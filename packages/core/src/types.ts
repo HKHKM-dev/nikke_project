@@ -390,11 +390,14 @@ export type TargetRateTable = Partial<Record<WeaponType, TargetRateRow | TargetR
 
 /**
  * 飛ぶ時間の表（フレーム。0 以上の整数）。shots は通常攻撃の発（武器種 → 弾の種類の行）、autoAttacks は周期の自動攻撃の
- * ヒット（キーは `<resourceId>:<スキルのスロット>`。アニス：スターのシューティングスターは `17:burst`）。行は着地点の id・帯・all の順で引く
+ * ヒット（キーは `<resourceId>:<スキルのスロット>`。アニス：スターのシューティングスターは `17:burst`）、weaponChanges は使用武器の変更の
+ * 発（キーは同じ形。E.H. のバーストの武器は `113:burst`。行のある変更の発のゲージは shots の行の代わりにこの行で着く。射撃ごとの倍率ダメージの
+ * ヒットは shots の行のまま）。行は着地点の id・帯・all の順で引く
  */
 export type FlightFramesTable = {
   shots?: TargetRateTable;
   autoAttacks?: Readonly<Record<string, TargetRateRow | null>>;
+  weaponChanges?: Readonly<Record<string, TargetRateRow | null>>;
 };
 
 /**

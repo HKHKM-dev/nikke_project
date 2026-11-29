@@ -1104,10 +1104,15 @@ export function landingNotes(
 /** 飛ぶ時間の区間（フレーム）。[start, end) に撃った発・刻みのヒットは、frames 後に着く */
 export type FlightFrameSpan = { start: number; end: number; frames: number };
 
-/** 枠の飛ぶ時間。shot は通常攻撃の発、autoAttacks はスキルのスロットごとの周期の自動攻撃（無いもの・どこも 0 のものは省く） */
+/**
+ * 枠の飛ぶ時間。shot は通常攻撃の発、autoAttacks はスキルのスロットごとの周期の自動攻撃、weaponChanges は使用武器の変更の発
+ * （鍵は的の表の行の鍵 `<resourceId>:<スロット>`。ChangedWeapon.targetRowKey と同じ。行のある変更の発は shot の代わりにこれを引く）。
+ * 無いもの・どこも 0 のものは省く（どこも 0 の変更の行は、無い行と同じく shot を引く）
+ */
 export type SlotFlight = {
   shot: FlightFrameSpan[] | null;
   autoAttacks: Partial<Record<SkillSlot, FlightFrameSpan[]>>;
+  weaponChanges: Readonly<Record<string, FlightFrameSpan[]>>;
 };
 
 /** 着地点の区間ごとに、行の値（着地点・配分の id → 帯 → all の順。無ければ 0）を引く。どこも 0 なら null */
@@ -1141,11 +1146,17 @@ export function slotFlightsOf(
     if (slot === null) return null;
     const shot = table.shots === undefined ? null : flightSpansOf(spans, rateRowOf(table.shots, slot.character));
     const autoAttacks: SlotFlight['autoAttacks'] = {};
+    const weaponChanges: Record<string, FlightFrameSpan[]> = {};
     for (const skill of SKILL_SLOTS) {
-      const s = flightSpansOf(spans, table.autoAttacks?.[`${slot.character.resourceId}:${skill}`]);
+      const key = `${slot.character.resourceId}:${skill}`;
+      const s = flightSpansOf(spans, table.autoAttacks?.[key]);
       if (s !== null) autoAttacks[skill] = s;
+      const w = flightSpansOf(spans, table.weaponChanges?.[key]);
+      if (w !== null) weaponChanges[key] = w;
     }
-    return shot === null && Object.keys(autoAttacks).length === 0 ? null : { shot, autoAttacks };
+    return shot === null && Object.keys(autoAttacks).length === 0 && Object.keys(weaponChanges).length === 0
+      ? null
+      : { shot, autoAttacks, weaponChanges };
   });
 }
 

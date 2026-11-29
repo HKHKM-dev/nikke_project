@@ -698,5 +698,189 @@
     },
     "source": "V-0829",
     "readAt": "2026-11-21"
+  },
+  {
+    "id": "1272-32",
+    "recording": "1272",
+    "kind": "position",
+    "use": "record",
+    "value": [584, 354, 228, 214],
+    "unit": "px",
+    "description": "中遠（4 区間目）の的の、足元の y・上端の y・高さ・幅（1920×1080。外接矩形。的だけが取れたコマの中央値）。足元で分けると中遠 A（C-0044。境目は 580 以上が A、568〜576 が B、558〜565 が C）",
+    "method": {
+      "tool": "recipe:midfar-landing@1",
+      "note": "aim.ts の部品で f5400〜9600 を 30f ごとに測った（背景は録画の全体の 120f ごとの、戦闘中のフレームの中央値）。使えたコマ 25 / 42（区間の始まりから後の、足元が 550〜595 のコマ。測った範囲の全体では 42）。区間の始まり（足元が 550〜595 のコマが 3 つ続いた最初のコマ）は f7440 で、その後 150f を除いた。爆発で隠れたコマ（fx 0.3 以上）・探す範囲の端に接したコマ・外接矩形の高さ 290px 以上のコマを除いた。最頻値 584、四分位 582〜584。足元の y は半分の解像度で測るので 2px 刻み。境目の間・外か、使えたコマが 8 未満なら着地点を決めない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [5400, 9600]
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1272-33",
+    "recording": "1272",
+    "kind": "position",
+    "use": "record",
+    "value": [534, 390, 144, 128],
+    "unit": "px",
+    "description": "遠（3 区間目）の的の、足元の y・上端の y・高さ・幅（1920×1080。外接矩形。的だけが取れたコマの中央値）。足元で分けると遠 B（C-0477。540 以上が遠 A、536 以下が遠 B）",
+    "method": {
+      "tool": "recipe:far-landing@1",
+      "note": "aim.ts の部品で f5080〜7297 を 30f ごとに測った（背景は録画の全体の 120f ごとの、戦闘中のフレームの中央値）。コマの選び方は V-0228「読み方」の 3（探す範囲の端に接していない・fx 0.3 未満・高さ 110〜190px・幅 80〜170px・足元の y 515〜552）。使えたコマ 29 / 74。足元の四分位 534〜534。使えたコマが 8 未満なら着地点を決めない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [5080, 7297]
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1272-34",
+    "recording": "1272",
+    "kind": "timing",
+    "use": "compare",
+    "value": 16,
+    "unit": "f",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "1 回目のバースト（中近）の使用武器変更の発の、発射から着弾までのフレーム。着弾は発の増分（f1533）、発射は戻った SMG の最初の発（f1542）の 25f 前",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "発射は画に出ないので、モデルの形（変更の発の 25f 後に SMG が撃ち始める。C-1642）で、SMG の最初の発から戻して置いた。どちらもフルバーストの窓の中で、間に止まりは無い。帯は HUD の止まりで読んだ的のジャンプ、着地点は midfar-landing・far-landing。近の A・B は分けていない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotFlightAt",
+      "args": {
+        "slot": 3,
+        "frame": 638
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "farLanding": ["B"],
+        "midFarLanding": "A"
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1272-35",
+    "recording": "1272",
+    "kind": "timing",
+    "use": "compare",
+    "value": 10,
+    "unit": "f",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "2 回目のバースト（近）の使用武器変更の発の、発射から着弾までのフレーム。着弾は発の増分（f3948）、発射は戻った SMG の最初の発（f3963）の 25f 前",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "発射は画に出ないので、モデルの形（変更の発の 25f 後に SMG が撃ち始める。C-1642）で、SMG の最初の発から戻して置いた。どちらもフルバーストの窓の中で、間に止まりは無い。帯は HUD の止まりで読んだ的のジャンプ、着地点は midfar-landing・far-landing。近の A・B は分けていない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotFlightAt",
+      "args": {
+        "slot": 3,
+        "frame": 3075
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "farLanding": ["B"],
+        "midFarLanding": "A"
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1272-36",
+    "recording": "1272",
+    "kind": "timing",
+    "use": "compare",
+    "value": 28,
+    "unit": "f",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "3 回目のバースト（遠 B）の使用武器変更の発の、発射から着弾までのフレーム。着弾は発の増分（f6596）、発射は戻った SMG の最初の発（f6593）の 25f 前",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "発射は画に出ないので、モデルの形（変更の発の 25f 後に SMG が撃ち始める。C-1642）で、SMG の最初の発から戻して置いた。どちらもフルバーストの窓の中で、間に止まりは無い。帯は HUD の止まりで読んだ的のジャンプ、着地点は midfar-landing・far-landing。近の A・B は分けていない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotFlightAt",
+      "args": {
+        "slot": 3,
+        "frame": 5578
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "farLanding": ["B"],
+        "midFarLanding": "A"
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1272-37",
+    "recording": "1272",
+    "kind": "timing",
+    "use": "compare",
+    "value": 20,
+    "unit": "f",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "4 回目のバースト（中遠 A）の使用武器変更の発の、発射から着弾までのフレーム。着弾は発の増分（f9226）、発射は戻った SMG の最初の発（f9231）の 25f 前",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "発射は画に出ないので、モデルの形（変更の発の 25f 後に SMG が撃ち始める。C-1642）で、SMG の最初の発から戻して置いた。どちらもフルバーストの窓の中で、間に止まりは無い。帯は HUD の止まりで読んだ的のジャンプ、着地点は midfar-landing・far-landing。近の A・B は分けていない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotFlightAt",
+      "args": {
+        "slot": 3,
+        "frame": 8075
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "farLanding": ["B"],
+        "midFarLanding": "A"
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
   }
 ]

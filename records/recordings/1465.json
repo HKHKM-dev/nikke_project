@@ -1,0 +1,46 @@
+{
+  "id": "1465",
+  "date": "2026-11-29",
+  "folder": "range",
+  "file": "20261129-1465_eh-burst-1.mp4",
+  "original": "2026-11-29_20-50-57.mp4",
+  "durationSec": 200.1,
+  "frames": 12006,
+  "fps": 60,
+  "sizeMB": 242.6,
+  "sha256": "bd33d3803d80",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 301,
+      "name": "ソルジャーF.A.",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 113,
+      "name": "E.H.",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Iron"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "",
+  "backup": {
+    "at": "2026-11-29T21:04+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

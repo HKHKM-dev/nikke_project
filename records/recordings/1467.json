@@ -1,0 +1,46 @@
+{
+  "id": "1467",
+  "date": "2026-11-29",
+  "folder": "range",
+  "file": "20261129-1467_eh-burst-body.mp4",
+  "original": "2026-11-29_20-59-23.mp4",
+  "durationSec": 211.3,
+  "frames": 12675,
+  "fps": 60,
+  "sizeMB": 255.7,
+  "sha256": "26b295113213",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 301,
+      "name": "ソルジャーF.A.",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 113,
+      "name": "E.H.",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Iron"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "E.H. はオート射撃 OFF で、バーストのたびに変更後の武器を手で胴体に向けて 1 発撃った（V-0907 の撮影 B）",
+  "backup": {
+    "at": "2026-11-29T21:06+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
