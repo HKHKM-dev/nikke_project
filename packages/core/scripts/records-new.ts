@@ -48,7 +48,7 @@
 //   列ごとの --cell。records:check と同じ課題の検査を通ったら書く。
 // verification・claim（--update と --dry-run を除く）・backlog は、作ったファイルだけを commit して git push -u origin HEAD する（番号を
 //   ほかのブランチから見えるようにする。reserve.ts）。--no-push でしない。
-// claim（--dry-run を除く）は、作った（--update なら書き直した）結論の ID を --from の検証記録の冒頭の「結論」に足す（保留の記録には足さない）。
+// claim（--dry-run を除く）は、作った（--update なら書き直した）結論の ID を --from の検証記録の冒頭の「結論」に足す（保留・打ち切りの記録には足さない）。
 //   observation（追加）は、観測値の録画を検証記録の冒頭の「録画」に足す（tools/captures/records-io.ts の writeObservations）。どちらも
 //   commit しない（plan/design-workflow-simplification-21.md 1 節）。
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -479,10 +479,11 @@ if (kind === 'verification') {
   const runs = parseRuns(values.run);
   const judgment = parseJudgmentOption(today);
   const dryRun = values['dry-run'];
-  // 結論の ID を検証記録の冒頭の「結論」に足す（plan/design-workflow-simplification-21.md 1 節）。保留の記録には「結論」を書けない
+  // 結論の ID を検証記録の冒頭の「結論」に足す（plan/design-workflow-simplification-21.md 1 節）。保留の記録には「結論」を書けず、
+  // 打ち切りの記録には範囲外の結論しか書けない
   const listInVerification = (id: string): void => {
-    if (verification.state === '保留') {
-      console.log(`注意: ${from} は保留なので、「結論」に ${id} を足さなかった`);
+    if (verification.state === '保留' || verification.state === '打ち切り') {
+      console.log(`注意: ${from} は${verification.state}なので、「結論」に ${id} を足さなかった`);
       return;
     }
     if (addToVerificationHeader(from, '結論', [id]).length > 0) console.log(`${from} の「結論」に ${id} を足した`);

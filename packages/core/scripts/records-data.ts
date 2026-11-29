@@ -81,15 +81,22 @@ export function verificationPath(v: Pick<Verification, 'file'>): string {
 
 /**
  * 検証記録の冒頭の「録画」か「結論」に、まだ無い ID を足して書く（plan/design-workflow-simplification-21.md 1 節）。足した ID。
- * 検証記録が無ければ何もしない
+ * 検証記録が無いか、いまの行が書式に合わなければ書かない（書式は知らせて続ける。呼ぶ側の番号の commit を止めない）
  */
 export function addToVerificationHeader(id: string, name: '録画' | '結論', ids: readonly string[]): string[] {
   const file = readdirSync(VERIFICATIONS_DIR).find((n) => n.startsWith(`${id}-`) && n.endsWith('.md'));
   if (file === undefined) return [];
   const path = `${VERIFICATIONS_DIR}${file}`;
-  const { markdown, added } = addHeaderIds(readFileSync(path, 'utf8'), name, ids);
-  if (added.length > 0) writeFileSync(path, markdown);
-  return added;
+  try {
+    const { markdown, added } = addHeaderIds(readFileSync(path, 'utf8'), name, ids);
+    if (added.length > 0) writeFileSync(path, markdown);
+    return added;
+  } catch (e) {
+    console.error(
+      `注意: ${id} の「${name}」に ${ids.join('・')} を足せなかった（${(e as Error).message}）。直して手で足す`,
+    );
+    return [];
+  }
 }
 
 /** records/verifications/ の V- で始まる .md（ファイル名の形が違っても読み、問題として返す） */
