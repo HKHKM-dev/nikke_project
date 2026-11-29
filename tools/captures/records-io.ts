@@ -3,11 +3,13 @@
 // - 観測値の id は次の空き番号。どれかのブランチ（手元か origin。main を含む）がこの録画に足したことのある番号を避ける
 //   （並行する読み取りが同じ番号を取らない。plan/design-investigation-review.md 4.3 節）。
 // - 同じ道具・同じ kind・同じ説明の観測値が既にあれば、同じ値なら足さず、違えば差を出して止まる（人が invalid を付けるか、版を上げる）。
+// - 足した観測値の録画は、source の検証記録の冒頭の「録画」に足す（plan/design-workflow-simplification-21.md 1 節）。
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { observationIdsInBranches } from '../../packages/core/scripts/records-data.ts';
+import { addToVerificationHeader, observationIdsInBranches } from '../../packages/core/scripts/records-data.ts';
+import { V_ID } from '../../packages/core/src/records/ids.ts';
 import type { JsonValue, Observation, ObservationDraft } from '../../packages/core/src/records/observations/types.ts';
 import { isLegacy, type RecordingEntry } from '../../packages/core/src/records/recordings.ts';
 import { capturesDir, legacyVideoPath } from './dirs.ts';
@@ -98,7 +100,7 @@ export function prepareObservations(
   return { existing, finished };
 }
 
-/** records/observations/<録画 id>.json に足して prettier で整える */
+/** records/observations/<録画 id>.json に足して prettier で整え、録画を source の検証記録の冒頭の「録画」に足す */
 export function writeObservations(
   recordingId: string,
   existing: readonly Observation[],
@@ -107,6 +109,14 @@ export function writeObservations(
   if (finished.length === 0) return;
   const path = saveObservations(recordingId, [...existing, ...finished]);
   console.error(`${path} に ${finished.length} 件を足した（${finished.map((o) => o.id).join('・')}）`);
+  const bySource = new Map<string, string[]>();
+  for (const o of finished)
+    if (V_ID.test(o.source))
+      bySource.set(o.source, [...(bySource.get(o.source) ?? []), ...(o.recordings ?? [o.recording])]);
+  for (const [source, ids] of bySource) {
+    const added = addToVerificationHeader(source, '録画', ids);
+    if (added.length > 0) console.error(`${source} の「録画」に ${added.join('・')} を足した`);
+  }
 }
 
 /**

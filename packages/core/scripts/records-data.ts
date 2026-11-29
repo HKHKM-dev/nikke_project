@@ -1,6 +1,6 @@
 // records/ と packages/core/data を Node で読む（records-table.ts・records-check.ts・テストで共有）。
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnemyPresets } from '../src/enemies.ts';
 import { MASTER_FILES } from '../src/load.ts';
@@ -22,7 +22,7 @@ import { sensitivityId, type SensitivityEntry } from '../src/records/relevance.t
 import type { DefinedCharacter } from '../src/records/skills.ts';
 import type { PredictionFile } from '../src/records/predictions.ts';
 import { idsInPaths } from '../src/records/drafts.ts';
-import { parseVerification, sortVerifications, type Verification } from '../src/records/verifications.ts';
+import { addHeaderIds, parseVerification, sortVerifications, type Verification } from '../src/records/verifications.ts';
 import { buildSkillSupportIndex } from '../src/skills/support.ts';
 import { TREASURE_PHASE_MAX, treasureSlots } from '../src/skills/treasure.ts';
 import { parseSkillDefinition } from '../src/skills/parse/definition.ts';
@@ -77,6 +77,19 @@ export const GENERATED_PATHS: readonly string[] = [
 /** 検証記録のファイルの絶対パス */
 export function verificationPath(v: Pick<Verification, 'file'>): string {
   return `${VERIFICATIONS_DIR}${v.file}`;
+}
+
+/**
+ * 検証記録の冒頭の「録画」か「結論」に、まだ無い ID を足して書く（plan/design-workflow-simplification-21.md 1 節）。足した ID。
+ * 検証記録が無ければ何もしない
+ */
+export function addToVerificationHeader(id: string, name: '録画' | '結論', ids: readonly string[]): string[] {
+  const file = readdirSync(VERIFICATIONS_DIR).find((n) => n.startsWith(`${id}-`) && n.endsWith('.md'));
+  if (file === undefined) return [];
+  const path = `${VERIFICATIONS_DIR}${file}`;
+  const { markdown, added } = addHeaderIds(readFileSync(path, 'utf8'), name, ids);
+  if (added.length > 0) writeFileSync(path, markdown);
+  return added;
 }
 
 /** records/verifications/ の V- で始まる .md（ファイル名の形が違っても読み、問題として返す） */

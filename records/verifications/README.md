@@ -2,7 +2,7 @@
 
 - 1 回の検証（1 つの問いについて、撮って・読んで・比べて・結論を出すまで）を 1 ファイルにする。設計は [design-stage20.md](../../plan/design-stage20.md) 3.2・3.2.1 節。
 - ファイル名は `V-NNNN-<短い名前>.md`（短い名前は英小文字・数字・`-`）。番号は通し番号で、抜けは許す。`npm run records:new -- verification --title "<題名>" --name <短い名前> --topic <話題>` が次の空き番号でひな形を作る（[design-records-automation.md](../../plan/design-records-automation.md) 3.1 節）。並行したブランチで同じ番号を使ったときの手順は、設計書 3.6 節（振り直しは `npm run records:renumber -- <古い ID> <新しい ID>`）。
-- 冒頭の箇条書きと本文の見出しは、下のひな形のとおりに書く。合わない行は `npm test` で落ちる。一覧は `npm run records:check` で [plan/verifications.md](../../plan/verifications.md) に生成する。
+- 冒頭の箇条書きと本文の見出しは、下のひな形のとおりに書く。合わない行は `npm test` で落ちる。「録画」は観測値を書く道具（`records:read --write`・`records:new observation`）が、「結論」は `records:new claim` が足す（観測値を書かずに読んだ録画だけ手で挙げる）。一覧は `npm run records:check` で [plan/verifications.md](../../plan/verifications.md) に生成する。
 - 大きさは 30KB を目安にする。超えそうなら問いを分ける。
 - 観測値にできる数値は観測値（`records/observations/`）に置き、観測値の `source` にこの記録の ID を書く。本文では ID で指し、同じ数値をほかの文書に書き写さない。
 - 検証の流れと、確定にできる条件・予測の扱いは [plan/verification-guide.md](../../plan/verification-guide.md)（2.2 節が正）。予測は任意で、確定の条件ではない（撮る前の順番も問わない）。撮影計画で、その録画で仮説を見分けられるかを確かめるときに書く。数値は予測ファイル（`records/predictions/V-NNNN.json`。`npm run records:predict`。[design-records-automation.md](../../plan/design-records-automation.md) 3.2 節）に置き、「予測」の節には仮説ごとの見え方と見分け方を書いて予測ファイルを指す。使わなければ「予測」は「なし」。予測ファイルがあれば、読んだ後の突き合わせは `npm run records:check` が [plan/verifications.md](../../plan/verifications.md) に出す。2026-10-10 までの記録の見出し「予測（撮る前に書く）」は「予測」として読む。

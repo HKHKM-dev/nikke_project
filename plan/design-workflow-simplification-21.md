@@ -15,6 +15,8 @@
 
 推奨: 1 と 2 を採る。1 はコード（`packages/core/scripts/`・`tools/captures/`）、2 は文書。1 で verification-guide.md の同じ節も触るので、1 本の PR にする。
 
+決定: 推奨のとおり、1 と 2 を行う（オーナーが承認）。
+
 ## 1. 検証記録の冒頭の「録画」「結論」
 
 **いま**
@@ -78,3 +80,4 @@
 ## 4. 経過
 
 - 2026-11-29: 起案した。
+- 2026-11-29: オーナーが 1 と 2 を承認した。1 本の PR で実装した。冒頭に足す形は `verifications.ts` の `addHeaderIds`、ファイルに書くのは `records-data.ts` の `addToVerificationHeader` で、`records-io.ts` の `writeObservations` と `records:new claim` が呼ぶ。4 本の書き漏れを足した。
