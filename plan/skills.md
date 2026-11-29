@@ -739,7 +739,7 @@ notes の種類: 未対応 41・前提の外 171・計算に無関係 106・補�
   - effects[1] timed・battleStart・elementDamage: C-1387（確定）
   - notes[0] 前提の外: 味方が破壊可能な発射体を破壊した時（1 個）・パーツを破壊した時（5 個）・敵が破壊された時（2 個）の廃品▲と、その回収の有利コードの攻撃ダメージ▲は、敵の発射体・パーツ・敵の破壊を扱わない前提（要件 4.2 節）の外: C-1387（確定）
 - **burst**: supported
-  - effects[0] weaponChange・burstUse: C-1388（確定）、C-1389（仮説）、C-1390（確定）
+  - effects[0] weaponChange・burstUse: C-1388（確定）、C-1640（確定）、C-1641（確定）、C-1642（確定）
   - effects[1] timed・burstUse・attack: C-1391（確定）
   - notes[0] 前提の外: 自家製弾倉が 2 本以上のときの最大装弾数（2 発以上）は、弾倉が 1 本で止まる前提（S1 の notes）の外: C-1387（確定）
 
