@@ -1,0 +1,20 @@
+{
+  "id": "C-1634",
+  "text": "マナの S2 の「基本チャージ時間が一番長い味方 1 機」へのチャージ時間▼は、チャージを持つ味方がスノーホワイト：ヘビーアームズ（基本チャージ時間 1.2 秒）とデルタ（1 秒）の 2 体の編成で、基本チャージ時間の長いスノーホワイト：ヘビーアームズに付き、デルタには付かない",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`0880-09`・`0881-09`。V-0908",
+  "model": "合う（data/skills/290.json の skill2 の effects[3]。対象の枠は skills/composition.ts の fixedTargetsOf が、CharacterData.shot.chargeTime の長い順に決める）",
+  "replaces": [],
+  "updated": "2026-11-29",
+  "subject": {
+    "places": ["data/skills/290.json の skill2 の effects[3]"]
+  },
+  "decidedOn": [],
+  "judgment": {
+    "decided": "2026-11-29",
+    "overrides": ["指標なし"],
+    "reason": "▼の付く枠をアイコンで読む問いで、比べる数値の指標が無い。2 本 × 5 回の窓のすべてで、説明文とモデル（基本チャージ時間の長い順）どおりスノーホワイト：ヘビーアームズに付き、デルタには付かない"
+  }
+}
