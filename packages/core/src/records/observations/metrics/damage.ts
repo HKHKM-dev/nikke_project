@@ -1,8 +1,13 @@
 // 指標: 与ダメージと 1 ヒットの値・命中率（plan/design-stage19.md 2.3.1 節）
 import { hitFrameOf } from '../../../burst/schedule.ts';
-import { DISTANCE_BONUS, PER_SHOT_DAMAGE_CORE, SKILL_HIT_FULL_BURST_BONUS } from '../../../damage.ts';
+import {
+  DISTANCE_BONUS,
+  PER_SHOT_DAMAGE_CORE,
+  partialChargeTriggerDamage,
+  SKILL_HIT_FULL_BURST_BONUS,
+} from '../../../damage.ts';
 import { perShotDamageOf } from '../../../frame/plan.ts';
-import type { SimResult } from '../../../sim/engine.ts';
+import type { SimResult, SimSlotSegment } from '../../../sim/engine.ts';
 import type { TeamSlotInput } from '../../../team.ts';
 import { applyCritBuffs, capCritRate, pelletsPerShot } from '../../../skills/buffs.ts';
 import { oneHitValue } from '../../../skills/burstDamage.ts';
@@ -171,7 +176,7 @@ function critRateAt(result: SimResult, ctx: MetricContext): number {
 }
 
 /**
- * 1 ヒットの値。モデルは会心・コアを期待値で持っているので、その時点の区間の 1 トリガーの値から、
+ * 1 ヒットの値。モデルは会心・コアを期待値で持っているので、その時点の区間の 1 トリガーの値（部分チャージの発はその発の値。shotTriggerAt）から、
  * 倍率グループ（1 + コア + 会心 + 距離 + フルバースト）だけをパターンに差し替えて組み直す。通常攻撃の 1 ヒット。
  * SG は 1 トリガー（武器倍率 = 全ペレットの合計）を、その区間の 1 発のペレットの数（shotCount。ペレット数の固定（singlePellet）と
  * ペレット数▲を入れた数。skills/buffs.ts の pelletsPerShot）で割った 1 ペレットの値
@@ -179,12 +184,8 @@ function critRateAt(result: SimResult, ctx: MetricContext): number {
 function hitDamage(result: SimResult, ctx: MetricContext): number {
   if ((ctx.args.source ?? 'normal') !== 'normal')
     throw new Error(`hitDamage の source ${String(ctx.args.source)} は未対応`);
-  const slot = slotOf(result.slots, ctx);
   const input = slotOf(ctx.input.slots, ctx);
-  const frame = frameArgOf(result, ctx);
-  const segment = slot.segments.find((s) => s.start <= frame && frame < s.end);
-  if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
-  const t = segment.trigger;
+  const t = shotTriggerAt(result, ctx, frameArgOf(result, ctx));
   if (t.hitRate === 0 || t.boost.total === 0) throw new Error('命中率か倍率グループが 0');
   const character: CharacterData = input.character;
   const shot = t.buffs.weapon?.shot ?? character.shot;
@@ -205,10 +206,7 @@ function hitDamage(result: SimResult, ctx: MetricContext): number {
 
 /** その時点の区間の、固定ダメージの通常攻撃の値に対する比（ΣX。無ければ 0） */
 function fixedShareRatio(result: SimResult, ctx: MetricContext): number {
-  const frame = frameArgOf(result, ctx);
-  const segment = slotOf(result.slots, ctx).segments.find((s) => s.start <= frame && frame < s.end);
-  if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
-  const t = segment.trigger;
+  const t = shotTriggerAt(result, ctx, frameArgOf(result, ctx));
   return t.normal === 0 ? 0 : t.fixedShare / t.normal;
 }
 
@@ -289,12 +287,8 @@ function perShotChanceCount(result: SimResult, ctx: MetricContext): number {
  */
 function perShotHitDamage(result: SimResult, ctx: MetricContext): number {
   if (PER_SHOT_DAMAGE_CORE) throw new Error('perShotHitDamage はコアの補正が乗る perShot に未対応');
-  const slot = slotOf(result.slots, ctx);
   const input = slotOf(ctx.input.slots, ctx);
-  const frame = frameArgOf(result, ctx);
-  const segment = slot.segments.find((s) => s.start <= frame && frame < s.end);
-  if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
-  const t = segment.trigger;
+  const t = shotTriggerAt(result, ctx, frameArgOf(result, ctx));
   if (t.hitRate === 0 || t.perShot === 0) throw new Error('命中率か射撃ごとの倍率ダメージが 0');
   const crit = applyCritBuffs(input.character.crit, t.buffs);
   const fullBurst = SKILL_HIT_FULL_BURST_BONUS ? t.boost.fullBurst : 0;
@@ -398,6 +392,17 @@ function skillHitsDamage(result: SimResult, ctx: MetricContext): number {
   for (let i = n; i < n + Number(ctx.args.count); i++)
     sum += skillHitDamage(result, { ...ctx, args: { ...ctx.args, n: i } });
   return sum;
+}
+
+/**
+ * フレーム frame の区間の 1 トリガーの値。frame が枠の部分チャージの発なら、2 パス目（sim/engine.ts の shotParts）と同じく、その発の
+ * チャージの進みで出し直し、フルチャージの発にだけ乗る項を外した値（partialChargeTriggerDamage。plan/design-full-charge-fold.md 3.2 節）
+ */
+function shotTriggerAt(result: SimResult, ctx: MetricContext, frame: number): SimSlotSegment['trigger'] {
+  const segment = slotOf(result.slots, ctx).segments.find((s) => s.start <= frame && frame < s.end);
+  if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
+  const partial = result.shots[slotIndexOf(ctx)]?.partialShots?.find((p) => p.frame === frame);
+  return partial === undefined ? segment.trigger : partialChargeTriggerDamage(segment.trigger, partial.progress);
 }
 
 /**

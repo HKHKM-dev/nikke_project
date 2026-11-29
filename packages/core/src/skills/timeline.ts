@@ -851,7 +851,7 @@ export function buildSegments(input: SegmentInput): TimelineSegment[] {
       });
     }
     // 値の固定（plan/design-stat-lock.md 3.4 節）: ほかの小片を全部足した後に、枠の和を固定の値で上書きする。止めた効果は一覧に
-    // 残し、足した量を 0 にする（付いたが効いていないことが表示で分かるように）
+    // 残し、足した量を 0 にする（付いたが効いていないことが表示で分かるように）。常時の効果（スキルの passive）も同じ
     for (const state of hasLock ? slotStates : []) {
       if (!state) continue;
       const locks = state.timedEffects.flatMap((e) => statLockOf(e) ?? []);
@@ -861,6 +861,7 @@ export function buildSegments(input: SegmentInput): TimelineSegment[] {
       state.timedEffects = state.timedEffects.map((e) =>
         e.lock !== true && locked.has(e.stat) ? { ...e, appliedAmount: 0 } : e,
       );
+      state.passiveEffects = state.passiveEffects.map((e) => (locked.has(e.stat) ? { ...e, appliedAmount: 0 } : e));
     }
     // 状態だけの stat の小片は timedEffects には入れない（表示は履歴の値の小片から作る）。buffs.hitRate・minEffectiveRange・maxEffectiveRange だけを足す
     for (const p of stateActive(start)) {

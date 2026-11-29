@@ -88,3 +88,4 @@
 - 2026-11-15: 起案。論点 1〜3 をオーナーに諮る。
 - 2026-11-15: オーナーが論点 1〜3 を推奨どおりに決めた。3 節のとおりに実装し、課題 2-68 を閉じた。
 - 2026-11-15: 手入力の条件 `fullCharge` を消した（[design-manual-full-charge.md](design-manual-full-charge.md)）。3.2 節の 1 の判定は、区間の武器がチャージ武器かだけになった。
+- 2026-11-29: 照合の指標（`hitDamage`・`perShotHitDamage` など）も、部分チャージの発のフレームでは 3.2 節の 2 の値から 1 回の値を出すようにした（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.1 節）。
