@@ -50,8 +50,8 @@
       "effects": [],
       "notes": [
         {
-          "ja": "自分を除く最終攻撃力が最も高い味方 1 機への、チャージダメージ▲（10 秒）は未対応（撮影の機会が無い）",
-          "en": "The charge damage up (10 s) on the 1 ally other than self with the highest final ATK is not modeled (there has been no chance to record it)",
+          "ja": "自分を除く最終攻撃力が最も高い味方 1 機への、チャージダメージ▲（10 秒）は未対応。語彙（timed の topAttack・excludeSelf・targetCount）はあるが撮っていない（撮影の機会が無い。案は V-0901「次に撮るもの」）。同値の向きは効果ごとに違う（C-1627・C-1628）ので、撮るまで決められない",
+          "en": "The charge damage up (10 s) on the 1 ally other than self with the highest final ATK is not modeled. The vocabulary exists (timed topAttack, excludeSelf, targetCount) but it has not been recorded (there has been no chance to record it; a plan is in V-0901 \"Next to record\"). The tie order differs by effect (C-1627, C-1628), so it cannot be set until recorded",
           "kind": "unimplemented",
           "effect": {
             "kind": "timed",
@@ -61,8 +61,8 @@
           }
         },
         {
-          "ja": "同じ味方へのクリティカル確率▲（10 秒）は未対応（撮影の機会が無い）",
-          "en": "The crit rate up (10 s) on the same ally is not modeled (there has been no chance to record it)",
+          "ja": "同じ味方へのクリティカル確率▲（10 秒）は未対応（notes[0] と同じ理由。語彙はあるが撮っていない）",
+          "en": "The crit rate up (10 s) on the same ally is not modeled (same reason as notes[0]: the vocabulary exists but it has not been recorded)",
           "kind": "unimplemented",
           "effect": {
             "kind": "timed",

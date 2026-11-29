@@ -7,8 +7,8 @@
       "effects": [],
       "notes": [
         {
-          "ja": "最終攻撃力が最も高い味方 2 機への攻撃力▲（10 秒）は未対応（きっかけの書かれていない CT ごとのアクティブで、周期を録画で読んでいない。宝物版を持つキャラはスペック固定でも宝物版が出るので、基礎版を撮れない。plan/design-skill-stage15.md 論点 3）",
-          "en": "The ATK up (10 s) on the 2 allies with the highest final ATK is not modeled (an active skill on its own cooldown with no trigger written; its interval has not been read from a recording. The base version cannot be recorded because the treasure version shows even with fixed spec. plan/design-skill-stage15.md issue 3)",
+          "ja": "最終攻撃力が最も高い味方 2 機への攻撃力▲（10 秒）は未対応。語彙（timed の { everySeconds }・topAttack・targetCount）はあるが撮っていない（きっかけの書かれていない CT ごとのアクティブで、周期を録画で読んでいない。宝物版を持つキャラはスペック固定でも宝物版が出るので、基礎版を撮れない。案は V-0901「次に撮るもの」。plan/design-skill-stage15.md 論点 3）。同値の向きは効果ごとに違う（C-1627・C-1628）",
+          "en": "The ATK up (10 s) on the 2 allies with the highest final ATK is not modeled (an active skill on its own cooldown with no trigger written; its interval has not been read from a recording. The base version cannot be recorded because the treasure version shows even with fixed spec; a plan is in V-0901 \"Next to record\". plan/design-skill-stage15.md issue 3). The vocabulary exists (timed { everySeconds }, topAttack, targetCount) but it has not been recorded. The tie order differs by effect (C-1627, C-1628)",
           "kind": "unimplemented",
           "effect": {
             "kind": "timed",

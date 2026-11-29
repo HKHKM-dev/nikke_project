@@ -88,8 +88,8 @@
           }
         },
         {
-          "ja": "味方に自分を除く防御型がいる場合の、忍法注射器（自分の吸収回復）と、4 秒ごとに注射器状態なら自分に付く忍法救急キット（4 秒の間に受けた回復を蓄積し、終わった後に味方全体を蓄積量に応じて回復）は定義していない。蓄積した回復を放出する語彙が無い。味方全体の回復は、回復を受けた時の効果を持つ味方の発動を変えうる",
-          "en": "Ninja Syringe (lifesteal on self) and Ninja First Aid Kit (applied to self every 4 s while in Ninja Syringe; it stores the healing received over 4 s and then heals all allies by the stored amount) when there is another Defender in the team are not defined. There is no vocabulary for releasing stored healing. The heal on all allies could change the activation of allies' effects triggered on being healed",
+          "ja": "味方に自分を除く防御型がいる場合の、忍法注射器（自分の吸収回復）と、4 秒ごとに注射器状態なら自分に付く忍法救急キット（4 秒の間に受けた回復を蓄積し、終わった後に味方全体を蓄積量に応じて回復）は定義していない。吸収回復は heal の維持で書けるが、2 つの語彙が無い: 「味方に自分を除く〈クラス〉型がいる場合」の編成の条件と、受けた回復を溜めて放出する回復（溜める窓・放出の時刻と、溜まらなかった時にも放出の回復が起きるか）。回復の対象の語彙（自分を除く・順位・HP の閾値）では書けない。味方全体の回復は、回復を受けた時の効果を持つ味方の発動を変えうる",
+          "en": "Ninja Syringe (lifesteal on self) and Ninja First Aid Kit (applied to self every 4 s while in Ninja Syringe; it stores the healing received over 4 s and then heals all allies by the stored amount) when there is another Defender in the team are not defined. The lifesteal can be written as a heal with a duration, but two pieces of vocabulary are missing: the team condition \"when there is an ally of class X other than this unit\", and a heal that stores healing received and releases it (the storing window, when it is released, and whether the release heals even when nothing was stored). The heal-target vocabulary (excluding self, rankings, HP thresholds) does not cover it. The heal on all allies could change the activation of allies' effects triggered on being healed",
           "kind": "unimplemented",
           "effect": {
             "kind": "heal",

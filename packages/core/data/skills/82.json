@@ -109,8 +109,8 @@
       ],
       "notes": [
         {
-          "ja": "3 体以上の編成で、遮蔽物 HP が最も低い味方 2 機をどう選ぶか（遮蔽物 HP が並んだ時・敵の攻撃で減った時）は未対応（モデルでは誰にも遮蔽物 HP 回復を起こさない。plan/design-skill-stage17.md 論点 3）",
-          "en": "Which 2 allies with the lowest cover HP are chosen in a team of 3 or more (on ties or after cover damage from enemy attacks) is not modeled (the model raises no cover HP recovery for anyone. plan/design-skill-stage17.md issue 3)",
+          "ja": "3 体以上の編成で、遮蔽物 HP が最も低い味方 2 機をどう選ぶか（遮蔽物 HP が並んだ時・敵の攻撃で減った時）は未対応（モデルでは誰にも遮蔽物 HP 回復を起こさない。plan/design-skill-stage17.md 論点 3）。語彙が足りない: 遮蔽物 HP の順位の同値の向き（モデルは遮蔽物 HP を持たず、全員が満タンで並ぶ。同値の向きの欄 rankTie は timed の最終攻撃力の順位にだけ書け、向きは効果ごとに違う。C-1627・C-1628）と、射撃場の敵の攻撃で遮蔽物 HP が減る分。回復の対象の順位（lowestHp など）はキャラの HP を読み、遮蔽物 HP には使えない",
+          "en": "Which 2 allies with the lowest cover HP are chosen in a team of 3 or more (on ties or after cover damage from enemy attacks) is not modeled (the model raises no cover HP recovery for anyone. plan/design-skill-stage17.md issue 3). Vocabulary is missing: the tie order of the cover HP ranking (the model has no cover HP, so all allies tie at full; the tie-order field rankTie is only for timed final-ATK rankings, and the order differs by effect, C-1627 and C-1628) and cover HP lost to the range enemy's attacks. The heal-target rankings (lowestHp etc.) read character HP and cannot be used for cover HP",
           "kind": "unimplemented",
           "effect": {
             "kind": "coverHeal"
