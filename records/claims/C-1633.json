@@ -1,0 +1,20 @@
+{
+  "id": "C-1633",
+  "text": "コア強化の倍率は、値 × (1 + コア × 倍率 / 10000) を倍精度の浮動小数で掛け、偶数への丸め（C# の Math.Round の既定）で整数にする。偶数への丸めが効くのは、掛けた浮動小数がちょうど .5 のときだけで、真の値が .5 でも浮動小数の誤差で .5 を超えれば切り上がる",
+  "state": "仮説",
+  "topic": "育成・ステータス",
+  "grade": "推論",
+  "basis": "V-0903",
+  "model": "反映（stats.ts の applyCoreRatio）",
+  "replaces": [],
+  "updated": "2026-11-29",
+  "subject": {
+    "mechanism": "damageFormula"
+  },
+  "decidedOn": [],
+  "judgment": {
+    "decided": "2026-11-29",
+    "overrides": ["指標なし"],
+    "reason": "録画の観測値ではなく、育成データの取得の戦闘力（ShiftyPad の combat・arena_combat）とモデルの値の突き合わせなので、モデルと比べる指定を書けない（2026-11-29 のオーナーの判断。V-0903。C-0981 と同じ扱い）"
+  }
+}
