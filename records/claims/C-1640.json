@@ -6,7 +6,7 @@
   "grade": "厳密一致",
   "basis": "`1467-07`・`1467-08`・`1467-09`・`1467-10`。V-0907",
   "model": "data/skills/113.json（burst の weaponChange の coreDamageRate）",
-  "replaces": [],
+  "replaces": ["C-1389"],
   "updated": "2026-11-29",
   "subject": {
     "places": ["data/skills/113.json の burst の effects[0]"]

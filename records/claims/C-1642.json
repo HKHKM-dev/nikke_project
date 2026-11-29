@@ -6,7 +6,7 @@
   "grade": "厳密一致",
   "basis": "`1271-16`・`1271-21`・`1271-22`・`1271-23`・`1271-24`・`1272-15`・`1272-21`・`1272-22`・`1272-23`・`1272-24`。V-0907",
   "model": "data/skills/113.json（burst の weaponChange の firstShotDelayFrames）",
-  "replaces": [],
+  "replaces": ["C-1390"],
   "updated": "2026-11-29",
   "subject": {
     "places": ["data/skills/113.json の burst の effects[0]"]

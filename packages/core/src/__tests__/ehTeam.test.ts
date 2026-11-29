@@ -1,11 +1,13 @@
 // E.H. 編（plan/design-eh.md）: E.H.（113）を含む編成で、廃品と自家製弾倉の増減（戦闘開始時の廃品 10 個 → 次のフレームに弾倉 1 本）、
 // 弾倉 1 本の間の S1 の攻撃力▲、戦闘開始時の S2 の有利コードの攻撃ダメージ▲（15 秒）、バーストの使用武器変更（1 発で戻る）と攻撃力▲が
-// 意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る
+// 意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る。変更の発は、的の表の飛ぶ時間（flightFrames.weaponChanges の 113:burst。
+// C-1641）の後に着き、SMG の発は撃ったフレームに着く
 import { describe, expect, it } from 'vitest';
 import { planTeamRun } from '../frame/plan.ts';
 import { effectFrameOf } from '../burst/schedule.ts';
 import { itemsOf } from '../skills/holders.ts';
 import { gameSecondsToFrames } from '../time.ts';
+import { slotFlightsOf } from '../frame/landing.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 
@@ -69,11 +71,33 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, eh: E }) => 
     }
   });
 
+  it('lands the changed-weapon shot after the flight time of its band and the SMG shots on the frame they are fired', () => {
+    const weapon = windows({ holder: E, kind: 'timed', skill: 'burst', stat: 'weapon' });
+    const gauges = plan.shotGauges.filter((g) => g.slotIndex === E);
+    const flights = gauges.map((g) => g.frame - g.shotFrame);
+    const inWeapon = (f: number) => weapon.some((w) => f >= w.start && f < w.end);
+    const changed = gauges.filter((g) => inWeapon(g.shotFrame)).map((g) => g.frame - g.shotFrame);
+    expect(changed.length).toBeGreaterThan(0);
+    // 帯の値（近 10・中近 16・中遠 22・遠 28。画面の時間割りは帯で引く）
+    for (const f of changed) expect([10, 16, 22, 28]).toContain(f);
+    expect(new Set(changed).size).toBeGreaterThan(1);
+    expect(flights.filter((f) => f > 0)).toHaveLength(changed.length);
+  });
+
   it('buffs ATK for 10 s at every Burst use', () => {
     const uses = plan.schedule!.activations.filter((a) => a.slotIndex === E).map(effectFrameOf);
     const buff = windows({ holder: E, kind: 'timed', skill: 'burst', stat: 'attack' });
     expect(buff.map((w) => w.start)).toEqual(uses);
     // 戦闘の終わりで切れる回のほかは 10 秒
     for (const w of buff) if (w.end <= lastShot) expect(w.end - w.start).toBe(gameSecondsToFrames(10));
+  });
+});
+
+describe('飛ぶ時間の表の使用武器変更の行', () => {
+  it('gives E.H. a Burst weapon-change flight row and no row for its SMG shots', () => {
+    const [eh] = slotFlightsOf([fixedSlot(EH)], ironEnemy, gameSecondsToFrames(180));
+    expect(eh?.shot).toBeNull();
+    expect(eh?.weaponChanges.burst?.length).toBeGreaterThan(0);
+    expect(eh?.weaponChanges.skill1).toBeUndefined();
   });
 });

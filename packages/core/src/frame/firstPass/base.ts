@@ -22,8 +22,8 @@ export type FirstPassBase = {
   /** 当てた即時効果の記録（チャージ・回復・ほか。発動の延長も入れ、窓が開かなかった延長は最後に捨てる） */
   instants: InstantApplication[];
   flights: (NonNullable<FirstPassOptions['flights']>[number] | null)[];
-  /** 枠 i のフレーム f の発の飛ぶ時間 */
-  shotFlightAt: (i: number, f: number) => number;
+  /** 枠 i のフレーム f の発の飛ぶ時間（weaponId は使用武器の変更の発の武器の識別子。基礎の武器の発は省く） */
+  shotFlightAt: (i: number, f: number, weaponId?: string | null) => number;
   /** このフレームの射撃（手順 1 が書く） */
   shotEvents: (ShotEvent | null)[];
   activationsOf: () => readonly BurstActivation[];

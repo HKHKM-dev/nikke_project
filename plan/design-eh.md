@@ -5,9 +5,9 @@
   - カウンタ: [design-skill-stage10.md](design-skill-stage10.md) 2.3 節（目録・`counterChange`・条件 `selfCounter`）、[design-skill-stage11.md](design-skill-stage11.md) 2.4 節（`{ counterFull }`・`passive` の `while.selfCounter`）、[design-skill-stage16.md](design-skill-stage16.md) 2.1 節（段階の効果を閾値ごとの `passive` で書く）、[design-maiden-ice-rose.md](design-maiden-ice-rose.md) 2.1 節（固有のカウンタを足した前例）
   - 使用武器の変更: [design-nayuta.md](design-nayuta.md) 2.6 節（チャージしない武器からチャージ武器への変更）、[design-true-damage-element.md](design-true-damage-element.md) 9 節（`maxAmmoRef` の撃ち切り）、[design-zwei.md](design-zwei.md)（最大装弾数 1 発のチャージ武器への変更）
   - 前提の外にする敵の構造（発射体・パーツ・敵の破壊）: [requirements.md](requirements.md) 4.2 節、[design-skill-catalog-tooltips.md](design-skill-catalog-tooltips.md)
-- 検証: V-0813
+- 検証: V-0813・V-0907
 - 作成日: 2026-11-21
-- 状態: 完了（8 節）
+- 状態: 完了（9 節）
 
 ## 0. 範囲
 
@@ -157,9 +157,18 @@
 - 案 A（推奨）: `firstShotDelayFrames` を 50 にして、SMG の撃ち始めを録画（00.00 から 92f）に合わせる。発は撃ったフレームに着くとみなす（動画で 00.00 から 67f。録画の着弾より 10〜31f 早い）。フルバーストとバーストの攻撃力▲の窓の中なので、1 発の値は変わらない。帯ごとの着弾の時刻は課題にする。
 - 案 B: 的の表に帯ごとの着弾のフレーム（`weaponChangeFirstHitFrames` の 113:burst の行）を足す。8 発を 4 つの帯に分けると、帯ごとに 1〜3 発しかなく、着地点も読み直しが要る。
 
+## 9. 変更の発の着弾の時刻（V-0907。録画 1465〜1467）
+
+- 決定（2026-11-29。オーナーの指示「着弾の時刻が撃ったフレームと違えば、着弾の遅れをモデルに入れる」による）: 変更の発の撃つフレームはいまのまま（`firstShotDelayFrames: 50`）にする。着弾は、撃ってから的の表の飛ぶ時間の後とする。的の表の `flightFrames` に使用武器変更の行 `weaponChanges`（キーは `<resourceId>:<スキルのスロット>`）を足し、E.H. は `113:burst`。行のある変更の発は、通常攻撃の行（`shots`）の代わりにこの行を引く（`frame/firstPass.ts` の `shotFlightAt`）。値は C-1641。
+- 理由: 戻った SMG の撃ち始めは、帯によらず III のタイマーの 00.00 から約 92f でそろう（C-1642）。着弾は帯で 8〜31f 遅れ、遠の回は SMG の発より後に着く。撃つ時刻は回で揺れる（録画 1466 の 3 回目は 12f 早く、SMG の撃ち始めも同じだけ早い）が、撃ってから着くまでは着地点でそろう（V-0907「結果」）。発射と着弾を分けると、両方を測った量で書ける。
+- 採らない案: 的の表の `weaponChangeFirstHitFrames`（発動の印から着弾まで。ウンファ：タクティカル・アップの形。[design-eunhwa-tu-burst-shot-timing.md](design-eunhwa-tu-burst-shot-timing.md)）。発を着弾のフレームに撃つので、戻った SMG の撃ち始めが帯で動き、録画（帯によらず約 92f）と合わなくなる。
+- 効くところ: 変更の発のゲージの着くフレーム（照合の指標 `shotFlightAt`）。1 発の値は、フルバーストとバーストの攻撃力▲の窓の中なので変わらない。ダメージを置くフレームは撃ったフレームのまま（飛ぶ時間のほかの行と同じ）。
+- フルバースト補正とコアの倍率（8.1 節の論点 6）は、手で胴体に撃った発で案 B（補正あり・コア ×2.0）に決まった（C-1640）。
+
 ## 経過
 
 - 2026-11-21: 起案（オーナーの指示: E.H. のスキルを定義して撮影で確かめる）。説明文を 1 行ずつ分け、論点 1〜5 を挙げた。オーナーの判断待ち。
 - 2026-11-21: 論点 1〜5 をオーナーが推奨どおりに決めた。目録のカウンタ（`scrap`・`homemadeMagazine`）と `weaponChange` の `maxAmmo` を実装し、定義を入れた。撮影 V-0813 を依頼した。
 - 2026-11-21: 撮影 V-0813（録画 1271・1272）を読んだ。バーストの武器の 1 発の値と時刻が合わず、論点 6・7 を挙げた（8 節）。オーナーの判断待ち。
 - 2026-11-21: 論点 6・7 をオーナーが推奨どおりに決めた。`coreDamageRate` を足し、定義を直し、結論を結んで V-0813 を閉じた（C-1387〜C-1391）。
+- 2026-11-29: 撮影 V-0907（録画 1465〜1467）で、8.1 節の 2 つの読みを案 B に決め、変更の発の着弾を、撃ってから着地点ごとの飛ぶ時間の後にした（9 節。C-1640〜C-1642）。

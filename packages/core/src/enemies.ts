@@ -353,12 +353,17 @@ const FIRE_TYPE_KEY = { pattern: /^[A-Za-z]+$/, label: 'a fire type' };
 function parseFlightFrames(v: unknown, path: string, keys: ReadonlySet<string>): FlightFramesTable {
   if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
   for (const key of Object.keys(v)) {
-    if (key !== 'shots' && key !== 'autoAttacks') throw new TypeError(`${path}.${key}: unknown key`);
+    if (key !== 'shots' && key !== 'autoAttacks' && key !== 'weaponChanges') {
+      throw new TypeError(`${path}.${key}: unknown key`);
+    }
   }
   const table: FlightFramesTable = {};
   if (v.shots !== undefined) table.shots = parseRateTable(v.shots, `${path}.shots`, keys, FRAMES);
   if (v.autoAttacks !== undefined) {
     table.autoAttacks = parseAutoAttackRows(v.autoAttacks, `${path}.autoAttacks`, keys, FRAMES);
+  }
+  if (v.weaponChanges !== undefined) {
+    table.weaponChanges = parseAutoAttackRows(v.weaponChanges, `${path}.weaponChanges`, keys, FRAMES);
   }
   return table;
 }

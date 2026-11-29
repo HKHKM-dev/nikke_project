@@ -1,0 +1,548 @@
+[
+  {
+    "id": "1466-01",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "record",
+    "value": [1371, 2589, 3815, 5139, 6443, 7821, 9074, 10275],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@4",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@1）。II の色が出るまでの読めないフレーム（白い光り）: 0・0・26・0・25・0・25・0f"
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-02",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "record",
+    "value": [1400, 2618, 3844, 5168, 6472, 7850, 9103, 10304],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@4",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@1）。III の色が出るまでの読めないフレーム（白い光り）: 0・0・26・7・26・0・25・0f"
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-03",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "record",
+    "value": [1429, 3873, 6502, 9132],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@4",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@1）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム"
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-04",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "record",
+    "value": [2038, 4482, 7792, 9741],
+    "unit": "f",
+    "description": "右のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@4",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@1）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム"
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-05",
+    "recording": "1466",
+    "kind": "interval",
+    "use": "record",
+    "value": [609, 609, 1290, 609],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーの 00.00 から、フルバーストの終わり（六角形の所が灰色に替わったフレーム）までの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:burst-panel@4",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@1）。上の 00.00 と終わりの差"
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-06",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "record",
+    "value": [10269],
+    "unit": "f",
+    "description": "右のバースト欄の I の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、I → II の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@4",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@1）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。I → II の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-07",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "record",
+    "value": [10298],
+    "unit": "f",
+    "description": "右のバースト欄の II の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、II → III の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@4",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@1）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。II → III の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-08",
+    "recording": "1466",
+    "kind": "position",
+    "use": "record",
+    "value": [584, 354, 229, 215],
+    "unit": "px",
+    "description": "中遠（4 区間目）の的の、足元の y・上端の y・高さ・幅（1920×1080。外接矩形。的だけが取れたコマの中央値）。足元で分けると中遠 A（C-0044。境目は 580 以上が A、568〜576 が B、558〜565 が C）",
+    "method": {
+      "tool": "recipe:midfar-landing@1",
+      "note": "aim.ts の部品で f5400〜9600 を 30f ごとに測った（背景は録画の全体の 120f ごとの、戦闘中のフレームの中央値）。使えたコマ 28 / 47（区間の始まりから後の、足元が 550〜595 のコマ。測った範囲の全体では 50）。区間の始まり（足元が 550〜595 のコマが 3 つ続いた最初のコマ）は f7440 で、その後 150f を除いた。爆発で隠れたコマ（fx 0.3 以上）・探す範囲の端に接したコマ・外接矩形の高さ 290px 以上のコマを除いた。最頻値 584、四分位 582〜584。足元の y は半分の解像度で測るので 2px 刻み。境目の間・外か、使えたコマが 8 未満なら着地点を決めない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [5400, 9600]
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-09",
+    "recording": "1466",
+    "kind": "position",
+    "use": "record",
+    "value": [534, 388, 146, 129],
+    "unit": "px",
+    "description": "遠（3 区間目）の的の、足元の y・上端の y・高さ・幅（1920×1080。外接矩形。的だけが取れたコマの中央値）。足元で分けると遠 B（C-0477。540 以上が遠 A、536 以下が遠 B）",
+    "method": {
+      "tool": "recipe:far-landing@1",
+      "note": "aim.ts の部品で f5056〜7287 を 30f ごとに測った（背景は録画の全体の 120f ごとの、戦闘中のフレームの中央値）。コマの選び方は V-0228「読み方」の 3（探す範囲の端に接していない・fx 0.3 未満・高さ 110〜190px・幅 80〜170px・足元の y 515〜552）。使えたコマ 24 / 75。足元の四分位 534〜534。使えたコマが 8 未満なら着地点を決めない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [5056, 7287]
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-10",
+    "recording": "1466",
+    "kind": "hit",
+    "use": "compare",
+    "value": 4097789,
+    "unit": "ダメージ",
+    "description": "1 回目のバースト（中近）の使用武器変更の発（コア・距離ボーナスあり・会心。f1513）。変更後の 1 発（最終攻撃力の 61% × 250%）に、コア ×2.0・フルバースト補正・バーストの攻撃力▲が乗った値（S2 の有利コードの攻撃ダメージ▲も）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "部位・会心・距離ボーナスは、増分がモデルの格子のどれに合うかで決めた。距離ボーナスの有無は、読んだ帯と着地点（SMG の距離ボーナスは近・中近・中遠 A）と同じ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 45,
+        "fullBurst": 0,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-11",
+    "recording": "1466",
+    "kind": "hit",
+    "use": "record",
+    "value": 3199866,
+    "unit": "ダメージ",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "2 回目のバースト（近）の使用武器変更の発の増分（f3952）。コア・会心なし・距離ボーナスありの 3,026,752（2.8u）と、同じフレームのソルジャーF.A. の 1 トリガー（フルバーストの中・距離ボーナスありの当たったペレット 8 つ、会心 1 つ分。173,114）の和",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "2.8u を引いた残りが、ソルジャーF.A. の胴体・会心なしのペレット（20,913）× 8 + 会心の差（5,809）に合う"
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-12",
+    "recording": "1466",
+    "kind": "hit",
+    "use": "compare",
+    "value": 2702457,
+    "unit": "ダメージ",
+    "description": "3 回目のバースト（遠 B）の使用武器変更の発（コア・距離ボーナスなし・会心なし。f6588）。変更後の 1 発（最終攻撃力の 61% × 250%）に、コア ×2.0・フルバースト補正・バーストの攻撃力▲が乗った値",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "部位・会心・距離ボーナスは、増分がモデルの格子のどれに合うかで決めた。距離ボーナスの有無は、読んだ帯と着地点（SMG の距離ボーナスは近・中近・中遠 A）と同じ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 45,
+        "fullBurst": 2,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-13",
+    "recording": "1466",
+    "kind": "hit",
+    "use": "compare",
+    "value": 3026752,
+    "unit": "ダメージ",
+    "description": "4 回目のバースト（中遠 A）の使用武器変更の発（コア・距離ボーナスあり・会心なし。f9219）。変更後の 1 発（最終攻撃力の 61% × 250%）に、コア ×2.0・フルバースト補正・バーストの攻撃力▲が乗った値",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "部位・会心・距離ボーナスは、増分がモデルの格子のどれに合うかで決めた。距離ボーナスの有無は、読んだ帯と着地点（SMG の距離ボーナスは近・中近・中遠 A）と同じ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 45,
+        "fullBurst": 3,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-14",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "compare",
+    "value": 17,
+    "unit": "f",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "1 回目のバースト（中近）の使用武器変更の発の、発射から着弾までのフレーム。着弾は発の増分（f1513）、発射は戻った SMG の最初の発（f1521）の 25f 前",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "発射は画に出ないので、モデルの形（変更の発の 25f 後に SMG が撃ち始める。C-1642）で、SMG の最初の発から戻して置いた。どちらもフルバーストの窓の中で、間に止まりは無い。帯は HUD の止まりで読んだ的のジャンプ、着地点は midfar-landing・far-landing。近の A・B は分けていない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotFlightAt",
+      "args": {
+        "slot": 3,
+        "frame": 638
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "farLanding": ["B"],
+        "midFarLanding": "A"
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-15",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "compare",
+    "value": 12,
+    "unit": "f",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "2 回目のバースト（近）の使用武器変更の発の、発射から着弾までのフレーム。着弾は発の増分（f3952）、発射は戻った SMG の最初の発（f3965）の 25f 前",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "発射は画に出ないので、モデルの形（変更の発の 25f 後に SMG が撃ち始める。C-1642）で、SMG の最初の発から戻して置いた。どちらもフルバーストの窓の中で、間に止まりは無い。帯は HUD の止まりで読んだ的のジャンプ、着地点は midfar-landing・far-landing。近の A・B は分けていない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotFlightAt",
+      "args": {
+        "slot": 3,
+        "frame": 3075
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "farLanding": ["B"],
+        "midFarLanding": "A"
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-16",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "compare",
+    "value": 31,
+    "unit": "f",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "3 回目のバースト（遠 B）の使用武器変更の発の、発射から着弾までのフレーム。着弾は発の増分（f6588）、発射は戻った SMG の最初の発（f6582）の 25f 前",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "発射は画に出ないので、モデルの形（変更の発の 25f 後に SMG が撃ち始める。C-1642）で、SMG の最初の発から戻して置いた。どちらもフルバーストの窓の中で、間に止まりは無い。帯は HUD の止まりで読んだ的のジャンプ、着地点は midfar-landing・far-landing。近の A・B は分けていない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotFlightAt",
+      "args": {
+        "slot": 3,
+        "frame": 5578
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "farLanding": ["B"],
+        "midFarLanding": "A"
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-17",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "compare",
+    "value": 20,
+    "unit": "f",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "4 回目のバースト（中遠 A）の使用武器変更の発の、発射から着弾までのフレーム。着弾は発の増分（f9219）、発射は戻った SMG の最初の発（f9224）の 25f 前",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "発射は画に出ないので、モデルの形（変更の発の 25f 後に SMG が撃ち始める。C-1642）で、SMG の最初の発から戻して置いた。どちらもフルバーストの窓の中で、間に止まりは無い。帯は HUD の止まりで読んだ的のジャンプ、着地点は midfar-landing・far-landing。近の A・B は分けていない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotFlightAt",
+      "args": {
+        "slot": 3,
+        "frame": 8075
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "farLanding": ["B"],
+        "midFarLanding": "A"
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-18",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "compare",
+    "value": [92],
+    "unit": "f",
+    "description": "1 回目のバーストの使用武器変更の後の、SMG の最初の発の、III のタイマーの 00.00（f1429）からの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "フルバーストの窓の中の E.H. の発のうち、使用武器変更の発の次の発（変更の発の増分より先に SMG が撃った回は、その SMG の発。同じフレームなら和の増分）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "shot",
+        "anchor": "fullBurst:0",
+        "within": "window",
+        "skip": 1,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-19",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "compare",
+    "value": [92],
+    "unit": "f",
+    "description": "2 回目のバーストの使用武器変更の後の、SMG の最初の発の、III のタイマーの 00.00（f3873）からの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "フルバーストの窓の中の E.H. の発のうち、使用武器変更の発の次の発（変更の発の増分より先に SMG が撃った回は、その SMG の発。同じフレームなら和の増分）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "shot",
+        "anchor": "fullBurst:1",
+        "within": "window",
+        "skip": 1,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-20",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "compare",
+    "value": [80],
+    "unit": "f",
+    "description": "3 回目のバーストの使用武器変更の後の、SMG の最初の発の、III のタイマーの 00.00（f6502）からの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "フルバーストの窓の中の E.H. の発のうち、使用武器変更の発の次の発（変更の発の増分より先に SMG が撃った回は、その SMG の発。同じフレームなら和の増分）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "shot",
+        "anchor": "fullBurst:2",
+        "within": "window",
+        "skip": 1,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1466-21",
+    "recording": "1466",
+    "kind": "timing",
+    "use": "compare",
+    "value": [92],
+    "unit": "f",
+    "description": "4 回目のバーストの使用武器変更の後の、SMG の最初の発の、III のタイマーの 00.00（f9132）からの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "フルバーストの窓の中の E.H. の発のうち、使用武器変更の発の次の発（変更の発の増分より先に SMG が撃った回は、その SMG の発。同じフレームなら和の増分）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "shot",
+        "anchor": "fullBurst:3",
+        "within": "window",
+        "skip": 1,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0907",
+    "readAt": "2026-11-29"
+  }
+]

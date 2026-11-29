@@ -354,7 +354,14 @@ export function createShooters({
     );
   };
   /** 発のゲージ（着地のフレームに足す分）。partialProgress は 1 未満の部分チャージの発の進み（ほかの発は null） */
-  const shotGauge = (i: number, slot: Slot, f: number, uncharged: boolean, partialProgress: number | null): number => {
+  const shotGauge = (
+    i: number,
+    slot: Slot,
+    f: number,
+    uncharged: boolean,
+    partialProgress: number | null,
+    weaponId: string | null,
+  ): number => {
     const shotEnergy = energyAt(i, f);
     // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない（変更後の武器の発のゲージは確かめていない。
     // V-0528）。ヒットの数（gaugeHitsOf）は 1 発 1 ヒットのまま
@@ -363,7 +370,7 @@ export function createShooters({
       gainEnergy *
         (partialProgress !== null ? partialGaugeRatio(slot.character.shot, i === controlledSlot, partialProgress) : 1) +
       (obstacles[i]!.get(shotCounts[i]!) ?? 0) * obstacleEnergyAt(i);
-    return landingGauge(i, f + shotFlightAt(i, f), f, energy, gaugeHitsOf(i, shotEnergy));
+    return landingGauge(i, f + shotFlightAt(i, f, weaponId), f, energy, gaugeHitsOf(i, shotEnergy));
   };
   /** 撃った発を記録し（射撃の列・命中・クリティカル・ペレット・出来事）、発のゲージを返す */
   const recordShot = (
@@ -435,7 +442,7 @@ export function createShooters({
       params.infiniteAmmo,
     );
     shotCounts[i]! += 1;
-    return shotGauge(i, slot, f, uncharged, isPartial ? partial : null);
+    return shotGauge(i, slot, f, uncharged, isPartial ? partial : null, params.weapon?.id ?? null);
   };
   /** 枠の順に射手を進め、発を記録し、発のゲージを足す（手順 1） */
   const stepShooters = (gauge: number, f: number): number => {
