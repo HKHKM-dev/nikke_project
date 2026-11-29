@@ -1,0 +1,5 @@
+{
+  "section": "4",
+  "order": 10,
+  "text": "C-0642（射撃場の AR の遠のコア命中率 0.0626）を、0646 の区間の切れ目の読み違いを直した 23 本の値 0.0603（`0587-15`）に替えるか。替えるなら C-0642 を棄却して新しい結論にし、`data/enemies.json` の `coreHitRate.AR.far` を直す（[V-0910](../records/verifications/V-0910-residual-new-causes.md)「分かったこと・分からないこと」）"
+}
