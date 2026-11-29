@@ -23,6 +23,7 @@ import {
   isSkillFiredTrigger,
   isStateStacksTrigger,
   isTimerTrigger,
+  selfBuffedOf,
   type SelfStateCondition,
   type ShotCountTrigger,
   SKILL_SLOTS,
@@ -158,6 +159,35 @@ function validateLockCount(entries: Partial<Record<SkillSlot, SkillEntry>>, root
   );
   const dup = stats.find((s, i) => stats.indexOf(s) !== i);
   if (dup !== undefined) fail(root, `at most one lock of "${dup}" per definition`);
+}
+
+/**
+ * 値の固定（timed の lock）の stat は、同じ定義の条件 selfBuffed ときっかけ { buffApplied } が見ない（plan/design-backlog-latent-fixes.md
+ * 2.2 節）。どちらも持ち主自身に付いた▲を見るが、固定を当てるのは持ち主の和を作る所だけなので、止めた▲も付いたと数える。固定は自分に
+ * だけ付き、この 2 つも自分の▲だけを見るので、定義 1 件の中で止まる
+ */
+function validateLockReaders(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
+  const locked = new Set<string>(
+    SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).flatMap((e) =>
+      e.kind === 'timed' && e.lock === true ? [e.stat] : [],
+    ),
+  );
+  if (locked.size === 0) return;
+  // 条件ときっかけは、効果の欄の下（状態の中身を含む）のどこにあっても見る
+  const visit = (v: unknown, path: string): void => {
+    if (Array.isArray(v)) return v.forEach((x, i) => visit(x, `${path}[${i}]`));
+    if (typeof v !== 'object' || v === null) return;
+    const o = v as Record<string, unknown>;
+    const watched = [
+      selfBuffedOf(o as Parameters<typeof selfBuffedOf>[0])?.stat,
+      typeof o.buffApplied === 'string' ? o.buffApplied : undefined,
+    ];
+    for (const stat of watched)
+      if (stat !== undefined && locked.has(stat))
+        fail(path, `a definition with a lock of "${stat}" cannot watch "${stat}" (selfBuffed or { buffApplied })`);
+    for (const [key, x] of Object.entries(o)) visit(x, `${path}.${key}`);
+  };
+  for (const slot of SKILL_SLOTS) entries[slot]?.effects.forEach((e, i) => visit(e, `${root}.${slot}.effects[${i}]`));
 }
 
 /**
@@ -771,6 +801,7 @@ export function validateCrossChecks(entries: Partial<Record<SkillSlot, SkillEntr
     validateCycles,
     validateFixedChargeTimeCount,
     validateLockCount,
+    validateLockReaders,
     validateWeaponChangeStages,
     validateStateGrants,
     validateStackChanges,

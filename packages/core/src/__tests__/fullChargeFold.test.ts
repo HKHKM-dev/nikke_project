@@ -2,6 +2,7 @@
 // 固定ダメージは、フルチャージでない発（部分チャージの発・チャージしない武器の発）に乗らず、ほかのきっかけの項は乗る
 import { describe, expect, it } from 'vitest';
 import { computeTriggerDamage, partialChargeTriggerDamage, type EnemyInput } from '../damage.ts';
+import { METRICS } from '../records/observations/metrics/index.ts';
 import type { ResolvedSkillDamage } from '../skills/burstDamage.ts';
 import { ZERO_BUFFS } from '../skills/buffs.ts';
 import { runSimulation } from '../sim/engine.ts';
@@ -119,6 +120,29 @@ describe.each([
       expect(shotEvents.get(frame)).toBeCloseTo(partialChargeTriggerDamage(t, progress).normal, 6);
       expect(shotEvents.get(frame)!).toBeLessThan(t.normal);
     }
+  });
+
+  // 照合の指標も、部分チャージの発のフレームでは、その発の値（2 パス目と同じ）から 1 回の値を出す
+  it('reads the value of the partially charged shot in the comparison metrics', () => {
+    const input = {
+      ...fixedTeam(ids, index),
+      slots: ids.map((x) => fixedSlot(x, { conditionMode: 'auto' as const })),
+      enemy,
+    };
+    const metric = (name: string, frame: number, extra: Record<string, string | number | boolean> = {}) =>
+      METRICS[name]!.sim(result, { args: { slot: index + 1, frame, crit: false, ...extra }, input }) as number;
+    for (const { frame, progress } of partial) {
+      const t = segmentAt(frame).trigger;
+      // 1 ヒットの値（コア・会心・距離なし）を 1 トリガーの通常攻撃の値に戻す（RL は 1 ペレット）
+      const hit = metric('hitDamage', frame, { core: false, distance: false });
+      const normal = (hit * t.hitRate * t.hitsPerShot * t.boost.total) / (1 + t.boost.fullBurst);
+      expect(normal / partialChargeTriggerDamage(t, progress).normal).toBeCloseTo(1, 9);
+      // 射撃ごとの倍率ダメージは、フルチャージの発ごとの追加ダメージだけなので、部分チャージの発には無い
+      expect(() => metric('perShotHitDamage', frame)).toThrow('射撃ごとの倍率ダメージが 0');
+    }
+    // フルチャージの発は区間の値のまま
+    const full = result.shots[index]!.frames.find((f) => !partial.some((p) => p.frame === f))!;
+    expect(metric('perShotHitDamage', full)).toBeGreaterThan(0);
   });
 
   it('sums the segments to the damage of every shot', () => {

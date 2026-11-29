@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { addRatioBuff, applyResolvedEffect, applyStatLocks, ZERO_BUFFS } from '../buffs.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { rawDefinition } from '../../__tests__/teamHelpers.ts';
+import { fixedSlot, fixedTeam, rawDefinition } from '../../__tests__/teamHelpers.ts';
+import { runSimulation } from '../../sim/engine.ts';
 
 type Raw = { skills: Record<string, { effects: Record<string, unknown>[] }> };
 
@@ -90,5 +91,57 @@ describe('applyStatLocks', () => {
     const applied = applyResolvedEffect(totals, { stat: 'reloadSpeed', scaling: 'ratio', value: 0.6, lock: true }, 0);
     expect(applied.totals).toBe(totals);
     expect(applied.appliedAmount).toBe(0.6);
+  });
+});
+
+describe('固定の stat を読む条件・きっかけ（plan/design-backlog-latent-fixes.md 2.2 節）', () => {
+  type BreadyRaw = { skills: Record<'skill1' | 'skill2', { effects: Record<string, unknown>[] }> };
+  const bready = rawDefinition<BreadyRaw>(520);
+  const withLock = (stat: string, patch: (copy: BreadyRaw) => void) => {
+    const copy = structuredClone(bready);
+    copy.skills.skill2.effects.push({ ...NULLIFY, stat });
+    patch(copy);
+    return () => parseSkillDefinition(copy);
+  };
+  const effectOf = (copy: BreadyRaw, state: string) => copy.skills.skill1.effects.find((e) => e.state === state)!;
+
+  it('rejects selfBuffed and { buffApplied } on the locked stat in the same definition', () => {
+    expect(
+      withLock('chargeSpeed', (c) => {
+        effectOf(c, 'lingeringTaste').trigger = { buffApplied: 'chargeSpeed' };
+      }),
+    ).toThrow(/lock of "chargeSpeed" cannot watch/);
+    expect(
+      withLock('reloadSpeed', (c) => {
+        effectOf(c, 'recommendedTaste').condition = { selfBuffed: { stat: 'reloadSpeed', present: false } };
+      }),
+    ).toThrow(/lock of "reloadSpeed" cannot watch/);
+  });
+
+  it('accepts them on another stat', () => {
+    expect(
+      withLock('reloadSpeed', (c) => {
+        effectOf(c, 'lingeringTaste').trigger = { buffApplied: 'chargeSpeed' };
+      }),
+    ).not.toThrow();
+  });
+});
+
+describe('止めた常時の効果の表示', () => {
+  // リバーレリオ（262）の skill2 に、自分へのチャージ速度▲の常時の効果を足す（チャージ速度の無効で止まる）
+  const json = structuredClone(rawDefinition<Raw>(262));
+  json.skills.skill2!.effects.push({ kind: 'passive', target: 'self', stat: 'chargeSpeed', ref: 1 });
+  const result = runSimulation(fixedTeam([fixedSlot(262, { definition: json })], 0));
+
+  it('keeps the passive effect in the list with the applied amount 0', () => {
+    const segments = result.slots[0]!.segments;
+    expect(segments.length).toBeGreaterThan(0);
+    for (const s of segments) {
+      expect(s.buffs.chargeSpeed).toBe(0);
+      const passive = s.passiveEffects.filter((e) => e.stat === 'chargeSpeed');
+      expect(passive.length).toBe(1);
+      expect(passive[0]!.value).toBeGreaterThan(0);
+      expect(passive[0]!.appliedAmount).toBe(0);
+    }
   });
 });

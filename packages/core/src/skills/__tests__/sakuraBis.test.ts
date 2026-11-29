@@ -115,3 +115,37 @@ describe('スタックする atApplication の刻み', () => {
     expect(dotTicks([0, 30], 1, 10, 100, 'atApplication', 10).every((t) => t.frame < 100)).toBe(true);
   });
 });
+
+// 持続ダメージは、倍率ダメージだけが受けるきっかけ（〈状態〉の終わり・フルスタックの消費・自分の状態の数える窓・回数の間隔の変更）を
+// 読み込みで止める。持続ダメージの付くフレームは frame/plan.ts の dotHits・名前の付いた状態の件・1 パス目のゲージの 3 か所が別に選ぶので、
+// どれも受けない（plan/design-backlog-latent-fixes.md 2.3 節）
+describe('持続ダメージが受けないきっかけ', () => {
+  const { perBurstHit: _, maxStacksRef: __, ...plain } = raw.skills.burst.effects[burstDot]!;
+  const withTrigger = (trigger: unknown) => {
+    const copy = structuredClone(raw);
+    copy.skills.burst.effects[burstDot] = { ...plain, trigger };
+    return () => parseSkillDefinition(copy);
+  };
+
+  it('accepts a plain shot count trigger', () => {
+    expect(withTrigger({ count: 'normalShot', every: 10 })).not.toThrow();
+  });
+
+  it('rejects the end of a state, the full-stack consumption and a counting window of a state', () => {
+    expect(withTrigger({ ended: 'hacked' })).toThrow(/an ended trigger \(\{ ended \}\) is only allowed in/);
+    expect(withTrigger({ fullStack: 'hacked' })).toThrow(/a full-stack trigger \(\{ fullStack \}\) is only allowed in/);
+    expect(withTrigger({ count: 'normalShot', every: 10, during: { state: 'hacked' } })).toThrow(
+      /a counting window \(during\) is only allowed in/,
+    );
+  });
+
+  it('rejects a dot on a shot count in a slot whose shot counts a cycleEvery changes', () => {
+    // 224 の skill2 の射撃の回数は、burst の cycleEvery（shotCounts）が窓の間に変える
+    const copy = structuredClone(rawDefinition<{ skills: { skill2: Effects } }>(224));
+    const counted = copy.skills.skill2.effects[0]!;
+    copy.skills.skill2.effects.push({ ...plain, trigger: counted.trigger });
+    expect(() => parseSkillDefinition(copy)).toThrow(
+      /a shot count trigger of dot in skill2 does not follow cycleEvery/,
+    );
+  });
+});
