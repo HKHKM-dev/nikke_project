@@ -1,0 +1,28 @@
+{
+  "id": "C-1642",
+  "text": "E.H. のバーストの使用武器変更の後、SMG は III のタイマーの 00.00 から動画で 91〜95f（ゲーム内で、フルバーストの始まりから約 70f）に撃ち始める。モデルは変更の窓が見えてから 50f で変更の発を撃ち、その 25f 後に SMG に戻る。変更の発の着弾は、撃ってから帯ごとの飛ぶ時間の後（C-1641）",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1271-16`・`1271-21`・`1271-22`・`1271-23`・`1271-24`・`1272-15`・`1272-21`・`1272-22`・`1272-23`・`1272-24`。V-0907",
+  "model": "data/skills/113.json（burst の weaponChange の firstShotDelayFrames）",
+  "replaces": [],
+  "updated": "2026-11-29",
+  "subject": {
+    "places": ["data/skills/113.json の burst の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1271",
+      "role": "値を合わせた"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1271",
+      "decided": "1",
+      "reproduced": "2,3,4",
+      "observations": ["1271-22", "1271-23", "1271-24"]
+    }
+  ]
+}
