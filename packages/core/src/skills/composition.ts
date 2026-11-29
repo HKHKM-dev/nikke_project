@@ -180,7 +180,7 @@ function fullCharacter(c: CompositionCharacter, index: number): Required<Composi
  * 想定の順、lowestHp・topDefense は枠の順で、並びは発火の時に skills/holders/views.ts の rankContext が決める）だけ。
  * targetSquad = 部隊が自分と同じ枠（自分を含む。枠の順）、targetCharacter = resourceId がそれの枠（「自分の王」。いなければ空。
  * plan/design-chime.md 2.1 節）、
- * longestChargeTime = 基本チャージ時間（CharacterData.shot.chargeTime）の長い順（同値は枠の若い順。仮定）。
+ * longestChargeTime = 基本チャージ時間（CharacterData.shot.chargeTime）の長い順（同値は枠の若い順。C-1636）。
  * targetState = 枠の静的な状態（states[i]。枠の定義の静的な付与が付ける状態）にその id がある枠、
  * targetAdjacent = 自分の左右の枠（空枠は無し。plan/design-rouge.md 2.1 節）、
  * targetBurstStep = 基本バースト段階が N の枠（countsAsBurstStep。再突入するキャラは除く）、allies の excludeSelf = 自分の枠を外す。
