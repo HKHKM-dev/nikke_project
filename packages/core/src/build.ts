@@ -290,7 +290,7 @@ export type CombatStat = Omit<CombatAttack, 'attack'> & { kind: StatKind; value:
 /**
  * 戦闘中のステータス（バフ前）。growth は育成値（レベル・限界突破・コア）。
  * 装備・キューブ・コレクション（宝物）はコアの外、好感度・リサイクルルームはコアの内側（実測。BUILD_CORE_APPLIES_TO）。
- * コア倍率の丸めは偶数への丸め（applyCoreRatio）。攻撃力・HP・防御力とも 13 体のキャラ画面と差 0（plan/verification.md Stage 12 節）
+ * コア倍率は倍精度で掛けて偶数へ丸める（applyCoreRatio。C-1633）。攻撃力・HP・防御力とも 13 体のキャラ画面と差 0（plan/verification.md Stage 12 節）
  */
 export function computeCombatStat(
   // treasure は宝物の有無だけを見る（null なら無い。戦闘力の表（combatTable.ts）は中身を持たない）
