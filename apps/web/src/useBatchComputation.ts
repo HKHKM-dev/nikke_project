@@ -28,10 +28,15 @@ export function batchWorkerCount(): number {
   return Math.min(8, Math.max(1, cores - 1));
 }
 
+/**
+ * totalOnly: 総ダメージだけを計算する（compute の同じ名前の引数）。スロットと注記が空の結果を cache に入れるので、
+ * 総ダメージしか読まない画面の、ほかと共有しない cache で使う（最適編成計算）
+ */
 export function useBatchComputation(
   inputs: Inputs,
   cache: ComputeCache,
   workers = 1,
+  totalOnly = false,
 ): {
   results: readonly (Computed | null)[] | null;
   /** 入力ごとに、いまの入力の結果がまだ無いか（出しているのは前の結果か、何も無い） */
@@ -78,7 +83,7 @@ export function useBatchComputation(
             exhausted = true;
             break;
           }
-          const request = { seq: ++seq, input: job.inputs[index]! };
+          const request = { seq: ++seq, input: job.inputs[index]!, ...(totalOnly ? { totalOnly } : {}) };
           let sent: boolean;
           try {
             sent = slot.worker!.post(request);
@@ -166,7 +171,7 @@ export function useBatchComputation(
       startRef.current = null;
       for (const slot of slots) slot.worker?.dispose();
     };
-  }, [cache, workers]);
+  }, [cache, workers, totalOnly]);
 
   useEffect(() => {
     startRef.current?.({ inputs, results: inputs.map(() => null), next: 0, retry: [], stops: new Map() });

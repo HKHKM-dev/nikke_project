@@ -10,9 +10,11 @@ import { BATCH_MAX_RETRIES, useBatchComputation } from './useBatchComputation.ts
 
 const inputsOf = (...totals: number[]) => totals.map((total) => ({ total }) as unknown as TeamInput);
 
-function renderBatch(inputs: readonly TeamInput[], workers: number) {
+function renderBatch(inputs: readonly TeamInput[], workers: number, totalOnly?: boolean) {
   const cache = new ComputeCache(64);
-  return renderHook(({ inputs }) => useBatchComputation(inputs, cache, workers), { initialProps: { inputs } });
+  return renderHook(({ inputs }) => useBatchComputation(inputs, cache, workers, totalOnly), {
+    initialProps: { inputs },
+  });
 }
 
 /** 送られた件（入力の total）を Worker ごとに */
@@ -44,6 +46,12 @@ describe('useBatchComputation', () => {
     act(() => FakeWorker.instances[1]!.reply());
     expect(result.current.computing).toBe(false);
     expect(result.current.results!.map(totalOf)).toEqual([1, 2, 3]);
+  });
+
+  it('asks for the total damage only when totalOnly is set (the optimal party search), and the whole result otherwise', () => {
+    renderBatch(inputsOf(1), 1, true);
+    renderBatch(inputsOf(2), 1);
+    expect(FakeWorker.instances.map((w) => w.last?.totalOnly)).toEqual([true, undefined]);
   });
 
   it('takes back the input of a stopped worker and does it again', () => {
