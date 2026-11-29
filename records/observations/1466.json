@@ -481,32 +481,17 @@
     "id": "1466-20",
     "recording": "1466",
     "kind": "timing",
-    "use": "compare",
+    "use": "record",
     "value": [80],
     "unit": "f",
-    "description": "3 回目のバーストの使用武器変更の後の、SMG の最初の発の、III のタイマーの 00.00（f6502）からの動画のフレーム（入りの止まりを含む）",
+    "description": "3 回目のバーストの使用武器変更の後の、SMG の最初の発の、III のタイマーの 00.00（f6502）からの動画のフレーム（入りの止まりを含む）。ほかの 15 回（91〜95f）より 12f 早い。この回だけ、持ち替えの時に E.H. の SMG がリロード中だった",
     "method": {
       "tool": "recipe:hud-jumps@3 の増分",
-      "note": "フルバーストの窓の中の E.H. の発のうち、使用武器変更の発の次の発（変更の発の増分より先に SMG が撃った回は、その SMG の発。同じフレームなら和の増分）"
+      "note": "E.H. の SMG の発は、リロードの明け（f6184 ごろ）から 289f（約 116 発）続き、II → III の替わり目（f6472）の直後の f6473 で止まり、00.00 まで出ない（マガジン 120 発を撃ち切った）。ほかの 15 回は、どれも 00.00 の直前まで撃っていた。リロード中の持ち替えは構え解除（13f）が無い規則（C-1566）のとおりで、変更の発も同じだけ早い（発射から着弾までは 1466-16 で許容内）。モデルのこの回の E.H. は持ち替えの時にリロード中でない（マガジンの位相が録画と違う）ので、比べない"
     },
-    "compare": {
-      "model": "sim",
-      "metric": "eventFrames",
-      "args": {
-        "slot": 3,
-        "event": "shot",
-        "anchor": "fullBurst:2",
-        "within": "window",
-        "skip": 1,
-        "count": 1
-      },
-      "tolerance": {
-        "abs": 3
-      },
-      "setup": {
-        "enemy": "range-bigarms-iron",
-        "events": ["range-3min-jump"]
-      }
+    "scope": {
+      "slot": 3,
+      "source": "burst"
     },
     "source": "V-0907",
     "readAt": "2026-11-29"
