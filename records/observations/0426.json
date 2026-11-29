@@ -93,7 +93,11 @@
         "midFarLanding": "C"
       }
     },
-    "readAt": "2026-10-11"
+    "readAt": "2026-10-11",
+    "invalid": {
+      "reason": "比べの設定に近の着地点（0426-10。2 区間とも近 A）が無く、モデルが近 A・近 B の配分の値になっていた。着地点を入れて比べ直した値は 0426-14（V-0910）",
+      "date": "2026-11-29"
+    }
   },
   {
     "id": "0426-06",
@@ -307,5 +311,44 @@
       "source": "normal"
     },
     "readAt": "2026-10-11"
+  },
+  {
+    "id": "0426-14",
+    "recording": "0426",
+    "kind": "rate",
+    "use": "compare",
+    "unit": "割合",
+    "value": 0.2199,
+    "description": "I-DOLL・オーシャン（SMG）単騎・AUTO 射撃 ON・オートバースト OFF・スペック固定 ON・灼熱 BigArms・3 分モードの近のコア命中率（近の 2 区間を合わせた、コア 245 ÷ 当たったヒット 1114。区間の頭を除かない全部のヒット）。近の着地点は 2 区間とも近 A（`0426-10`）で、表（range-bigarms の SMG）の近 A の値と比べる。幅は表の近 A の値の 2 項分布の 2σ",
+    "method": {
+      "tool": "recipe:smg-cores@1",
+      "note": "値は `0426-05` と同じ（`0426-04` の近の値）。比べの設定に近の着地点（`0426-10`。2・5 区間目とも近 A）を入れた。`0426-05` は近の着地点を書かずに比べていた（モデルは近 A・近 B の配分の値）"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [2558, 10975]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 1,
+        "frame": 3000
+      },
+      "tolerance": {
+        "abs": 0.0245
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "condition": "auto",
+        "midFarLanding": "C",
+        "nearLanding": ["A", "A"]
+      }
+    },
+    "source": "V-0910",
+    "readAt": "2026-11-29"
   }
 ]
