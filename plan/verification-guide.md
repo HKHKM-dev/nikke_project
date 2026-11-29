@@ -40,9 +40,8 @@
 ## 3. 起案
 
 - `npm run records:new -- verification --title "<題名>" --name <短い名前> --topic "<話題>" --question "<問い>"` で、次の空き番号の `records/verifications/V-NNNN-<短い名前>.md` を状態 `調査中` で作る（ほかのブランチが使っている番号は避ける）。
-- 番号を取ったら、すぐ push する（PR は出さない）。ほかのセッションに見えるのは origin のブランチだけで、push までの間に同じ番号を取られる（[design-workflow-simplification.md](design-workflow-simplification.md) 4 節）。`records:new` は、作ったファイルだけを commit して push する（`--no-push` でしない。並行のセッションがあるときは使わない。push しない番号は、ほかのセッションから見えずに重なる）。V-/C- の番号は `records:new` で取り、手で書かない。
-- 番号がほかのブランチと重なったら、AGENTS.md「コミット手順」の 1 のとおり `records:renumber` で振り直し、すぐ commit して push する。
-- 読み直しなら、冒頭の「録画」に録画を挙げる。別の検証の途中で出た問いなら「派生元」を書く。
+- V-/C- の番号は `records:new` で取り、手で書かない（道具が作ったファイルを commit して push し、ほかのブランチから見えるようにする。`--no-push` は並行のセッションが無いときだけ）。ほかのブランチとの重なりは、`pr:prep` が止めて振り直しのコマンドを出し、自動マージを待つ PR では Actions が振り直す。
+- 冒頭の「録画」は観測値を書く道具が、「結論」は `records:new claim` が足す（[design-workflow-simplification-21.md](design-workflow-simplification-21.md) 1 節）。観測値を書かずに読んだ録画だけ、「録画」に手で挙げる。別の検証の途中で出た問いなら「派生元」を書く。
 - 仮説の出どころ（どの録画のどの値・残差から立てたか）を書いておく。結論の `decidedOn` のもとになる（8 節）。
 
 ## 4. 撮影計画
@@ -102,7 +101,7 @@
 
 ## 9. 閉じる・PR
 
-- 検証記録の「結果」「分かったこと・分からないこと」「次に撮るもの」を書き、冒頭の「結論」に ID を足し、`npm run records:close -- V-NNNN --mark` で閉じる前の検査を通して状態を `完了` にする。この記録の仮説の結論のうち、仮説の理由が最小構成の警告だけのもの（理由が残っていないものを含む。`when`・`edge` の無いもの）は、まとめて確定とみなして確定にできる条件を見直し、通ったものを、閉じる前の検査が通ったときに確定に書き換える（等級も機械の候補に合わせる。`--mark` が無ければ出すだけで、閉じる前の検査は確定にした後の結論で見る）。落ちた検査は道具が出す（検査の一覧は `packages/core/scripts/records-close.ts` の冒頭。`judgment` で上書きできるものは 8 節）。CI と同じ確認は PR の前の `npm run pr:prep` が回す（閉じるときにも回したければ `--ci`。こちらは書式と lint も全部のファイルを見る）。
+- 検証記録の「結果」「分かったこと・分からないこと」「次に撮るもの」を書き、`npm run records:close -- V-NNNN --mark` で閉じる前の検査を通して状態を `完了` にする。この記録の仮説の結論のうち、仮説の理由が最小構成の警告だけのもの（理由が残っていないものを含む。`when`・`edge` の無いもの）は、まとめて確定とみなして確定にできる条件を見直し、通ったものを、閉じる前の検査が通ったときに確定に書き換える（等級も機械の候補に合わせる。`--mark` が無ければ出すだけで、閉じる前の検査は確定にした後の結論で見る）。落ちた検査は道具が出す（検査の一覧は `packages/core/scripts/records-close.ts` の冒頭。`judgment` で上書きできるものは 8 節）。CI と同じ確認は PR の前の `npm run pr:prep` が回す（閉じるときにも回したければ `--ci`。こちらは書式と lint も全部のファイルを見る）。
 - 閉じた記録にも、録画・観測値・表・結果を書き足してよい（[design-investigation-review.md](design-investigation-review.md) 4.2 節）。結論の根拠が変わったら `records:close` を回し直す。
 - 課題の状態が変わったら、その課題のファイル（`records/backlog/`。書き方は [backlog.md](backlog.md) の冒頭。足すときは `npm run records:new -- backlog`）を直す（ID と経過は書かない。Stage の状態が変わったときだけ [roadmap.md](roadmap.md) の 1 行も）。commit して `npm run pr:prep -- --push` を回し、[AGENTS.md](../AGENTS.md)「コミット手順」で PR を出す。題名の案と本文の骨組みは `records:close` が出す。本文は骨組みに「変更」（コード・データ）を足し、値と読み方は検証記録にあるので書き写さない（結論は ID で指す。[design-workflow-simplification-5.md](design-workflow-simplification-5.md) 2 節）。
 

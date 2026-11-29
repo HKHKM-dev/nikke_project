@@ -48,6 +48,9 @@
 //   列ごとの --cell。records:check と同じ課題の検査を通ったら書く。
 // verification・claim（--update と --dry-run を除く）・backlog は、作ったファイルだけを commit して git push -u origin HEAD する（番号を
 //   ほかのブランチから見えるようにする。reserve.ts）。--no-push でしない。
+// claim（--dry-run を除く）は、作った（--update なら書き直した）結論の ID を --from の検証記録の冒頭の「結論」に足す（保留・打ち切りの記録には足さない）。
+//   observation（追加）は、観測値の録画を検証記録の冒頭の「録画」に足す（tools/captures/records-io.ts の writeObservations）。どちらも
+//   commit しない（plan/design-workflow-simplification-21.md 1 節）。
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { backlogPlacement, parseBacklogTemplate, validateBacklog, type BacklogFile } from '../src/records/backlog.ts';
 import {
@@ -116,6 +119,7 @@ import {
   CLAIMS_DIR,
   ROOT,
   addedObservationErrors,
+  addToVerificationHeader,
   formatFiles,
   backlogContext,
   idsInBranches,
@@ -475,6 +479,15 @@ if (kind === 'verification') {
   const runs = parseRuns(values.run);
   const judgment = parseJudgmentOption(today);
   const dryRun = values['dry-run'];
+  // 結論の ID を検証記録の冒頭の「結論」に足す（plan/design-workflow-simplification-21.md 1 節）。保留の記録には「結論」を書けず、
+  // 打ち切りの記録には範囲外の結論しか書けない
+  const listInVerification = (id: string): void => {
+    if (verification.state === '保留' || verification.state === '打ち切り') {
+      console.log(`注意: ${from} は${verification.state}なので、「結論」に ${id} を足さなかった`);
+      return;
+    }
+    if (addToVerificationHeader(from, '結論', [id]).length > 0) console.log(`${from} の「結論」に ${id} を足した`);
+  };
 
   if (values.update !== undefined) {
     // 前からある結論を、新しい検証で書き直す（plan/design-workflow-simplification-17.md 2 節）
@@ -516,9 +529,8 @@ if (kind === 'verification') {
     else {
       writeJson(path, result.file);
       reportRewrite(`${path} を書き直した`, existing, result, tail);
-      console.log(
-        `検証記録 ${from} の「結論」に ${id} を足し、npm run records:check を回す（commit はしない。ほかの変更と一緒に commit する）`,
-      );
+      listInVerification(id);
+      console.log('npm run records:check を回す（commit はしない。ほかの変更と一緒に commit する）');
     }
   } else {
     noteExcluded(excluded.map((o) => o.id));
@@ -562,8 +574,9 @@ if (kind === 'verification') {
       writeJson(path, file);
       console.log(`${path} を作った: 状態 ${file.state}・等級 ${file.grade}・根拠の観測値 ${given.length} 件`);
       printReasons(draft.reasons);
+      listInVerification(id);
       console.log(
-        `text（結論の文）${values.model === undefined ? 'と model（モデル側）' : ''}を書き、検証記録の「結論」に ID を足してから npm run records:check を回す`,
+        `text（結論の文）${values.model === undefined ? 'と model（モデル側）' : ''}を書いてから npm run records:check を回す`,
       );
       if (subject !== undefined && 'places' in subject)
         console.log(

@@ -14,6 +14,7 @@ import type { Observation } from '../observations/types.ts';
 import { idReferencesIn } from '../references.ts';
 import {
   VERIFICATION_SECTIONS,
+  addHeaderIds,
   parseVerification,
   renderVerifications,
   unlistedConfirmedClaims,
@@ -209,6 +210,34 @@ describe('records/verifications・plan/verifications.md', () => {
     expect(all).toContain('  - 止めている検証: V-0012、V-0013');
     expect(all).toContain('  - 派生した検証: V-0012');
     expect(all).toContain('  - 訂正された（訂正した記録）: V-0015');
+  });
+});
+
+describe('冒頭の「録画」「結論」に ID を足す（addHeaderIds）', () => {
+  const md = doc('V-0001', header('調査中'));
+  it('行が無ければ「状態」の前に作り、「録画」は「結論」の前に置く', () => {
+    const withClaim = addHeaderIds(md, '結論', ['C-0001']).markdown;
+    const both = addHeaderIds(withClaim, '録画', ['1451', '1452']).markdown;
+    const v = parseVerification('V-0001-x.md', both);
+    expect(v.problems).toEqual([]);
+    expect(v.recordings).toEqual(['1451', '1452']);
+    expect(v.claims).toEqual(['C-0001']);
+    expect(both.split('\n').slice(5, 8)).toEqual(['- 録画: `1451`、`1452`', '- 結論: `C-0001`', '- 状態: 調査中']);
+  });
+  it('ある行には、範囲を崩さずに無い ID だけを後ろに足す', () => {
+    const base = doc('V-0001', header('調査中', ['- 録画: `1417`〜`1419`']));
+    const { markdown, added } = addHeaderIds(base, '録画', ['1418', '1420', '1420']);
+    expect(added).toEqual(['1420']);
+    expect(markdown).toContain('- 録画: `1417`〜`1419`、`1420`');
+    expect(addHeaderIds(markdown, '録画', ['1417'])).toEqual({ markdown, added: [] });
+  });
+  it('本文の箇条書きは見ない', () => {
+    const base = doc('V-0001', header('調査中'), { 条件: '- 結論: `C-0009`' });
+    const v = parseVerification('V-0001-x.md', addHeaderIds(base, '結論', ['C-0001']).markdown);
+    expect(v.claims).toEqual(['C-0001']);
+  });
+  it('いまの行が書式に合わなければ投げる', () => {
+    expect(() => addHeaderIds(doc('V-0001', header('調査中', ['- 結論: C-0001'])), '結論', ['C-0002'])).toThrow();
   });
 });
 

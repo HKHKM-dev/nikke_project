@@ -83,6 +83,40 @@ function parseIdList(value: string, ranges: boolean): string[] | undefined {
   return ids;
 }
 
+/**
+ * 冒頭の「録画」か「結論」に、まだ無い ID を後ろに足した本文と、足した ID（plan/design-workflow-simplification-21.md 1 節）。行が無ければ
+ * ひな形の順に合わせて作る（「録画」は「結論」の前、どちらも無ければ「状態」の前）。いまの行が書式に合わなければ投げる
+ */
+export function addHeaderIds(
+  markdown: string,
+  name: '録画' | '結論',
+  ids: readonly string[],
+): { markdown: string; added: string[] } {
+  const lines = markdown.split('\n');
+  let start = 1;
+  while (start < lines.length && lines[start]!.trim() === '') start++;
+  let end = start;
+  while (end < lines.length && lines[end]!.startsWith('- ')) end++;
+  const at = (item: string): number => {
+    for (let i = start; i < end; i++) if (lines[i]!.startsWith(`- ${item}: `)) return i;
+    return -1;
+  };
+  const row = at(name);
+  const value = row < 0 ? '' : lines[row]!.slice(`- ${name}: `.length).trim();
+  const existing = value === '' ? [] : parseIdList(value, name === '録画');
+  if (existing === undefined)
+    throw new Error(`「${name}」はバッククォートで囲んだ ID を「、」で区切って書く: ${value}`);
+  const added = [...new Set(ids)].filter((id) => !existing.includes(id));
+  if (added.length === 0) return { markdown, added };
+  const text = added.map((id) => `\`${id}\``).join('、');
+  if (row >= 0) lines[row] = value === '' ? `- ${name}: ${text}` : `${lines[row]!.trimEnd()}、${text}`;
+  else {
+    const before = [...(name === '録画' ? [at('結論')] : []), at('状態')].find((i) => i >= 0) ?? end;
+    lines.splice(before, 0, `- ${name}: ${text}`);
+  }
+  return { markdown: lines.join('\n'), added };
+}
+
 /** 検証記録を 1 ファイル読む。書式の問題は problems に入れる */
 export function parseVerification(file: string, markdown: string): Verification {
   const problems: string[] = [];
