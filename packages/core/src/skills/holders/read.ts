@@ -18,6 +18,7 @@ import { ALL_READS, type TrackReads, buildTrackItems, insertSorted, setLength, w
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
 import type { Sources } from './sources.ts';
+import { activeItemsAt } from '../liveItems.ts';
 
 /** 件の列の件を読む（読む入力が伸びたときだけ作り直す） */
 export function createRead({
@@ -126,8 +127,7 @@ export function createRead({
     }
     return track.items;
   };
-  const activeAt = (track: HeldTrack, frame: number): HeldItem[] =>
-    readItems(track).filter((it) => it.start <= frame && frame < it.end);
+  const activeAt = (track: HeldTrack, frame: number): HeldItem[] => activeItemsAt(readItems(track), frame);
   /**
    * while の件の列が見る、出どころの枠のその状態（家族の根なら家族のどれか）の
    * 段 1 の件の列（出どころは問わない。条件の selfState が見るものと同じ。plan/design-skill-stage9.md 1.3 節）。

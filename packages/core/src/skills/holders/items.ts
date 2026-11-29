@@ -255,6 +255,26 @@ function scaleLevels(items: readonly HeldItem[], levelScales: ReadonlyMap<number
 }
 
 /**
+ * 確率の状態の件の列の、段 level の小片（並びは列のまま）。同じ列・同じ段は 1 回だけ作り、同じ配列を返す（件の列は作った後に
+ * 書き換えない）。その状態を条件にする while の件の列は、効果を受ける枠ごとにあり、確率の状態の件の列は発ごとに作り直されるので、
+ * 枠ごとに作ると重い（plan/design-modern-ui.md の経過 2026-11-29）
+ */
+const chanceLevels = new WeakMap<readonly HeldItem[], Map<number | undefined, HeldItem[]>>();
+function chanceLevelItems(items: readonly HeldItem[], level: number | undefined): HeldItem[] {
+  let byLevel = chanceLevels.get(items);
+  if (byLevel === undefined) {
+    byLevel = new Map();
+    chanceLevels.set(items, byLevel);
+  }
+  let out = byLevel.get(level);
+  if (out === undefined) {
+    out = items.filter((it) => it.stack === level);
+    byLevel.set(level, out);
+  }
+  return out;
+}
+
+/**
  * while の件（plan/design-skill-stage9.md 1.3 節）。効果を出した枠のその状態の件（段 1）のうち、スタックの条件を満たす
  * 段の件（'full' は付与の上限の段、N は N 段以上、条件が無ければ全部）の和で、重なる件と接した件は 1 つにする（和集合の上書き延長と同じ
  * 見え方）。スタックの条件の見方は stacksHold と同じ
@@ -270,7 +290,7 @@ export function whileItems(
   if (chance !== undefined) {
     const max = chance.origin.kind === 'state' ? chance.origin.grant.maxStacks : undefined;
     const level = stacks === undefined ? 1 : stacks === 'full' ? max : stacks;
-    return chance.items.filter((it) => it.stack === level);
+    return chanceLevelItems(chance.items, level);
   }
   const spans: [number, number][] = [];
   for (const { origin, items } of own) {

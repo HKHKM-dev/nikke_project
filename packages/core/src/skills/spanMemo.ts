@@ -1,3 +1,5 @@
+import { endedHeadLastEdge, endedHeadLength } from './liveItems.ts';
+
 // 1 パス目の最適化の段 2（plan/design-first-pass-perf.md 3.2 節）: 効いている件の組で決まる値を、件の境目まで使い回す。
 // 射手の実効値（holders/views.ts の firingBuffsAt）は毎フレーム × 枠で読まれるが、効いている件の組は件の始まり・終わりでしか変わらない。
 
@@ -32,7 +34,12 @@ export function createSpanMemo<B, T>(
     from = 0;
     until = Infinity;
     for (let i = 0; i < count; i++) {
-      for (const it of items[i]!) {
+      const list = items[i]!;
+      // frame より前に終わった頭の件は、境目がどれも frame 以前なので、いちばん遅い境目だけを from に入れる（skills/liveItems.ts）
+      const head = endedHeadLength(list, frame);
+      from = Math.max(from, endedHeadLastEdge(list, head));
+      for (let k = head; k < list.length; k++) {
+        const it = list[k]!;
         if (it.start <= frame) from = Math.max(from, it.start);
         else until = Math.min(until, it.start);
         if (it.end <= frame) from = Math.max(from, it.end);
