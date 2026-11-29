@@ -2826,6 +2826,14 @@ export type RemoveDebuffEffect = TargetCountFields & {
   count: number;
   /** 時間の周期のきっかけの発動から外すまでのフレーム（coverHeal の delayFrames と同じ） */
   delayFrames?: number;
+  /**
+   * 「デバフ効果免疫 N 個」（plan/design-ade.md 9 節。C-1638・C-1639）。効くフレームに、対象の味方ごとに、付いているデバフの印の付いた状態を
+   * count 個まで外し、外さなかった分を免疫として持つ（持てるのは count 個まで）。免疫は、その味方への次のデバフの印の付いた状態の付与を
+   * 1 回ずつ防ぐ（付与の件を足さない）。味方に付く timed の▼は、外さず防がない（確かめていない）。target は allies だけ。
+   * 扱わないもの（今の使い手では起きない）: 免疫が付くフレームちょうどに付いたデバフは外れず、免疫も残る。スタック量の増加（stackChange）は
+   * 防がない。確率のきっかけの付与も、確率によらず防いで免疫を使う
+   */
+  immunity?: true;
   assumes?: LocalizedText;
 };
 

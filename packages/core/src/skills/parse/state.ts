@@ -777,7 +777,18 @@ export function parseRemoveStateEffect(v: Record<string, Json>, path: string): R
 export function parseRemoveDebuffEffect(v: Record<string, Json>, path: string): RemoveDebuffEffect {
   rejectUnknownKeys(
     v,
-    ['kind', 'trigger', 'target', 'count', 'targetCount', 'targetCountRef', 'delayFrames', 'assumes', 'claims'],
+    [
+      'kind',
+      'trigger',
+      'target',
+      'count',
+      'targetCount',
+      'targetCountRef',
+      'delayFrames',
+      'immunity',
+      'assumes',
+      'claims',
+    ],
     path,
   );
   const trigger = parseTrigger(v.trigger, `${path}.trigger`, { timer: true, partialChargeShot: true });
@@ -789,6 +800,12 @@ export function parseRemoveDebuffEffect(v: Record<string, Json>, path: string): 
     count: parsePositiveInt(v.count, `${path}.count`),
     ...parseTargetCount(v, target, path),
   };
+  // デバフ効果免疫（plan/design-ade.md 9 節）は味方全体だけ
+  if (v.immunity !== undefined) {
+    if (v.immunity !== true) fail(`${path}.immunity`, 'must be true');
+    if (target !== 'allies') fail(`${path}.immunity`, 'is only allowed with target allies');
+    effect.immunity = true;
+  }
   const delayFrames = parseTimerDelayFrames(v.delayFrames, trigger, `${path}.delayFrames`);
   if (delayFrames !== undefined) effect.delayFrames = delayFrames;
   parseAssumes(v, effect, path);

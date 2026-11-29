@@ -90,6 +90,11 @@ export function createFire({
     const q = chanceQ(trigger, shot);
     if (q > 0) opportunities.push({ start: f + 1, q });
   };
+  /**
+   * デバフ効果免疫（removeDebuff の immunity。plan/design-ade.md 9 節）の、持ち主ごとの残りの個数。ループのフレームの順に、免疫が付いて増え、
+   * デバフの印の付いた状態の付与を防いで減る（付与は、付く始まりではなく登録したフレームで防ぐ）
+   */
+  const immunities = slots.map(() => 0);
   // ---- 登録 ----
   /** timed の発火 1 つを、対象の持ち主の件の列に足す。対象になった枠を返す */
   const fireTimed = (src: TimedSource, start: number, context: FireContext): number[] => {
@@ -186,6 +191,11 @@ export function createFire({
     slots.forEach((target, holder) => {
       if (target === null) return;
       if (!isEffectTarget(g.grant, group.sourceSlotIndex, holder, target.character, context)) return;
+      // デバフ効果免疫があれば、デバフの印の付いた状態の付与（解除不可を除く）を 1 回防ぎ、免疫を 1 個減らす（C-1638）
+      if (immunities[holder]! > 0 && namedStateIsDebuff(group.state) && g.grant.undispellable !== true) {
+        immunities[holder]!--;
+        return;
+      }
       const track = group.tracks[holder];
       if (!track) throw new Error(`no state track for ${group.state} on slot ${holder}`);
       addStart(track);
@@ -306,10 +316,23 @@ export function createFire({
         }),
       );
     const { effect } = src;
+    // デバフ効果免疫は、印の付いた状態だけを外す（timed の▼は外さない。plan/design-ade.md 9 節）
+    const candidates = (removable: boolean) =>
+      effect.immunity === true
+        ? heldOf(removable).map((debuffs) => debuffs.filter((d) => d.tracks[0]!.origin.kind === 'state'))
+        : heldOf(removable);
     const pick = effect.target === 'debuffedRandom' ? effect.pick : undefined;
-    const { chosen } = pickRemoveDebuff(heldOf(true), effect.count, pick);
-    const { guesses } = pickRemoveDebuff(heldOf(false), effect.count, pick);
+    const { chosen } = pickRemoveDebuff(candidates(true), effect.count, pick);
+    const { guesses } = pickRemoveDebuff(candidates(false), effect.count, pick);
     for (const ts of chosen) for (const track of ts) closeTrack(track, at);
+    // 免疫は、外さなかった分を味方ごとに持つ（count 個まで。外した分は残らない。C-1639）
+    if (effect.immunity === true) {
+      slots.forEach((slot, holder) => {
+        if (slot === null) return;
+        const removed = chosen.filter((ts) => ts[0]!.holder === holder).length;
+        immunities[holder] = Math.min(effect.count, immunities[holder]! + effect.count - removed);
+      });
+    }
     for (const guess of guesses) {
       removeDebuffGuesses.push({
         frame: at,

@@ -4,9 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
 import { planTeamRun } from '../frame/plan.ts';
 import { itemsOf } from '../skills/holders.ts';
+import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
-import { characterOf, fixedSlot, fixedTeam } from './teamHelpers.ts';
+import type { RawDefinition } from './data.ts';
+import { stateItemsOf } from './historyHelpers.ts';
+import { characterOf, fixedSlot, fixedTeam, rawDefinition, SHOOTING_RANGE_ENEMY } from './teamHelpers.ts';
 
 /** 防御力もスペック固定にし、コア命中率を 0.1 にした枠 */
 const slot = (id: number): TeamSlotInput => ({
@@ -66,5 +69,66 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     // 戦闘の終わりで切れる件のほかは 5 秒
     const battleEnd = Math.max(...maxHpOnly.map((w) => w.end));
     for (const w of s1) expect(w.end === battleEnd || w.end - w.start === gameSecondsToFrames(5)).toBe(true);
+  });
+});
+
+// V-0906（plan/design-ade.md 9 節）: 完璧なメイド：デバフ効果免疫（S1 の戦闘開始時・S2 の 420 発ごと。removeDebuff の immunity）は、
+// 付いた時にほろ酔いがあればスタックごと外し、無ければ次のほろ酔いの付与を 1 回防ぐ。撮影の編成（I-DOLL・フラワー（I）・マスト：RM（II）・
+// エード（II・操作）。III なし）
+describe('完璧なメイド：デバフ効果免疫とマスト：RM のほろ酔い', () => {
+  const MAST = 354;
+  const input: TeamInput = fixedTeam([FLOWER, MAST, ADE], 2, { enemy: { ...SHOOTING_RANGE_ENEMY, element: 'Fire' } });
+  const plan = planTeamRun(input);
+  const drunken = stateItemsOf(plan).filter((s) => s.state === 'drunken' && s.slotIndex === 1);
+  const stageOne = plan.schedule!.gaugeFullFrames;
+  const adeShots = plan.shots[2]!.frames;
+  // エードの 420 発ごとの発（免疫が付く。回数のきっかけは次のフレームから効く）
+  const regrants = adeShots.filter((_, i) => (i + 1) % 420 === 0);
+
+  it('blocks the Drunken of the first Burst stage 1 entry with the battle-start immunity', () => {
+    expect(stageOne.length).toBeGreaterThan(3);
+    expect(drunken.length).toBeGreaterThan(0);
+    expect(Math.min(...drunken.map((s) => s.start))).toBeGreaterThan(stageOne[0]!);
+    expect(drunken.some((s) => s.start <= stageOne[1]! + 1)).toBe(true);
+  });
+
+  it('removes Drunken with all its stacks when the immunity is given again, and does not block the next grant', () => {
+    expect(regrants.length).toBeGreaterThan(1);
+    let removed = 0;
+    for (const shot of regrants) {
+      const held = drunken.filter((s) => s.start <= shot && shot < s.end);
+      if (held.length === 0) continue;
+      // 外れるのは 420 発目の 2 フレーム後（効くのは発の次のフレーム、閉じるのはその次）
+      for (const s of held) expect(s.end).toBe(shot + 2);
+      removed++;
+      // 外れた後の次の 1 段階突入では、また 1 スタックから付く（付き直しの免疫は外すのに使った）
+      const next = stageOne.find((f) => f > shot);
+      if (next === undefined) continue;
+      const after = drunken.filter((s) => s.start > shot && s.start <= next + 1);
+      expect(after.length).toBeGreaterThan(0);
+      expect(Math.max(...after.map((s) => s.stack ?? 1))).toBe(1);
+    }
+    expect(removed).toBeGreaterThan(1);
+  });
+
+  it('keeps Drunken stacking without Ade (the Flower + Mast: Romantic Maid pair)', () => {
+    const without = stateItemsOf(planTeamRun(fixedTeam([FLOWER, MAST], 1, { enemy: input.enemy })));
+    const own = without.filter((s) => s.state === 'drunken' && s.slotIndex === 1);
+    expect(Math.max(...own.map((s) => s.stack ?? 1))).toBe(3);
+  });
+});
+
+describe('removeDebuff の immunity の読み込み', () => {
+  const base = { kind: 'removeDebuff', trigger: 'battleStart', count: 1 };
+  const parse = (effect: Record<string, unknown>) => {
+    const raw = rawDefinition<RawDefinition>(ADE);
+    raw.skills['skill1']!.effects.push(effect);
+    return parseSkillDefinition(raw).skills.skill1.effects.at(-1);
+  };
+
+  it('takes immunity: true with target allies only', () => {
+    expect(parse({ ...base, target: 'allies', immunity: true })).toMatchObject({ immunity: true });
+    expect(() => parse({ ...base, target: 'debuffedRandom', targetCount: 1, immunity: true })).toThrow(/immunity/);
+    expect(() => parse({ ...base, target: 'allies', immunity: false })).toThrow(/immunity/);
   });
 });
