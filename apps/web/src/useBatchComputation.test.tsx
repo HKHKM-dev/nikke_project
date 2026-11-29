@@ -8,7 +8,7 @@ import { FakeWorker, installFakeWorker, liveWorkers, requestTotal } from './__te
 import { ComputeCache, WORKER_RESTART_DELAY_MS, type Computed } from './compute.ts';
 import { BATCH_MAX_RETRIES, useBatchComputation } from './useBatchComputation.ts';
 
-const inputsOf = (...totals: number[]) => totals.map((total) => ({ total }) as unknown as TeamInput);
+const inputsOf = (...totals: number[]) => totals.map((total) => ({ total, slots: [] }) as unknown as TeamInput);
 
 function renderBatch(inputs: readonly TeamInput[], workers: number, totalOnly?: boolean) {
   const cache = new ComputeCache(64);

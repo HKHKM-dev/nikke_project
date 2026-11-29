@@ -101,6 +101,18 @@ describe('chanceStackPieces', () => {
     expect(last).toEqual(chanceStackPieces([...ops], d, frames, k));
   });
 
+  it('does not change the pieces it returned before when the opportunities grow (callers index them by identity)', () => {
+    // skills/liveItems.ts と spanMemo は、返った列を作った後に書き換えないものとして覚える（伸ばせる最後の小片は後ろで写してから返す）
+    const grown: ChanceOpportunity[] = [];
+    const returned: { pieces: ReturnType<typeof chanceStackPieces>; copy: ReturnType<typeof chanceStackPieces> }[] = [];
+    for (const o of ops) {
+      grown.push(o);
+      const got = chanceStackPieces(grown, d, frames, k);
+      returned.push({ pieces: got, copy: structuredClone(got) });
+    }
+    for (const { pieces: got, copy } of returned) expect(got).toEqual(copy);
+  });
+
   it('is a single chain with q = 1 (deterministic stacks)', () => {
     const certain = [10, 20, 30, 400].map((start) => ({ start, q: 1 }));
     const got = chanceStackPieces(certain, 100, 1000, 3);

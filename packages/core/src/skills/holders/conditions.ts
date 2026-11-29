@@ -163,7 +163,7 @@ export function createConditions({
     state: NamedStateId;
     own: HeldTrack[];
     frame: number;
-    items: HeldItem[][];
+    items: (readonly HeldItem[])[];
     last: boolean;
     sawEnded: boolean;
     sawNotEnded: boolean;

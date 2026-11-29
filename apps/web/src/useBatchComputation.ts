@@ -29,8 +29,8 @@ export function batchWorkerCount(): number {
 }
 
 /**
- * totalOnly: 総ダメージだけを計算する（compute の同じ名前の引数）。スロットと注記が空の結果を cache に入れるので、
- * 総ダメージしか読まない画面の、ほかと共有しない cache で使う（最適編成計算）
+ * totalOnly: 総ダメージだけを計算する（compute の同じ名前の引数。最適編成計算）。スロットと注記が空の結果になる。
+ * cache には内訳のある結果と鍵を分けて入れるので（ComputeCache）、内訳を読む画面と cache を共有してもよい
  */
 export function useBatchComputation(
   inputs: Inputs,
@@ -63,7 +63,7 @@ export function useBatchComputation(
       for (; job.next < job.inputs.length; job.next++) {
         const input = job.inputs[job.next];
         if (input === null || input === undefined) continue;
-        const hit = cache.get(input);
+        const hit = cache.get(input, totalOnly);
         if (hit === undefined) return job.next++;
         job.results[job.next] = hit;
       }
@@ -132,7 +132,7 @@ export function useBatchComputation(
           const { job, index } = slot.inFlight;
           slot.inFlight = null;
           job.results[index] = data.computed;
-          if (data.computed.ok) cache.set(job.inputs[index]!, data.computed);
+          if (data.computed.ok) cache.set(job.inputs[index]!, data.computed, totalOnly);
           pump();
         },
         onMessageError: () => {
@@ -184,12 +184,12 @@ export function useBatchComputation(
     const pending = inputs.map(() => false);
     const results = inputs.map((input, i) => {
       if (input === null) return null;
-      const hit = cache.get(input);
+      const hit = cache.get(input, totalOnly);
       if (hit !== undefined) return hit;
       pending[i] = true;
       return shown?.results[i] ?? null;
     });
     const computing = pending.includes(true);
     return { results: shown === null && computing ? null : results, pending, computing };
-  }, [shown, inputs, cache]);
+  }, [shown, inputs, cache, totalOnly]);
 }

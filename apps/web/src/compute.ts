@@ -32,7 +32,7 @@ export function errorMessage(e: unknown): string {
 /**
  * totalOnly: 総ダメージだけを出す（最適編成計算。plan/design-modern-ui.md の経過 2026-11-29）。simTeamResult（内訳のまとめ）を作らず、
  * スロットと注記は空にする。総ダメージは SimResult.totalDamage で、TeamResult.totalDamage と同じ足し方（枠 0 から順。空の枠は飛ばす）。
- * この結果は、総ダメージしか読まない画面の覚え（ComputeCache）にだけ入れる
+ * ComputeCache には、内訳のある結果と鍵を分けて覚える（get・set の totalOnly）
  */
 export function compute(input: TeamInput, totalOnly = false): Computed {
   try {
@@ -70,8 +70,6 @@ export function respond(request: ComputeRequest, post: (response: ComputeRespons
   }
 }
 
-/** 鍵で番号に置き換える、重いオブジェクトの欄（キャラのデータとスキル定義。入力 1 件の大半を占める） */
-const BY_IDENTITY_KEYS = new Set(['character', 'definition']);
 const identities = new WeakMap<object, number>();
 let lastIdentity = 0;
 
@@ -86,7 +84,8 @@ function identityOf(value: object): number {
 }
 
 /**
- * 入力の鍵（ComputeCache）。キャラのデータとスキル定義（BY_IDENTITY_KEYS の欄）は、中身でなくオブジェクトの番号で書き、
+ * 入力の鍵（ComputeCache）。枠のキャラのデータ（slots[i].character）とスキル定義（slots[i].skills.definition）は、
+ * 入力 1 件の大半を占めるので、中身でなくオブジェクトの番号で書き（置き換えるのはこの 2 つの位置だけ。ほかの深さの同じ名前の欄は中身で書く）、
  * ほかは中身で書く。読み込んだデータは書き換えず、画面はどの入力にも同じオブジェクトを入れるので（useCharacterCache・
  * useSkillDefinitions）、同じ番号なら中身も同じ。中身が同じで別のオブジェクトなら別の鍵になり、覚えに当たらないだけで値は変わらない。
  * 中身を JSON にすると 1 件 2 ms ほどかかり、最適編成計算（約 200 件）で Worker が動き出すまで待たせていた（plan/design-modern-ui.md の経過 2026-11-29）。
@@ -94,8 +93,23 @@ function identityOf(value: object): number {
  * 取り違えないように印を付けて書く（JSON.stringify のままだと Map は {}、Infinity は null になり、違う入力が同じ鍵になる）
  */
 export function inputKey(input: TeamInput): string {
-  return JSON.stringify(input, (key, value: unknown) => {
-    if (BY_IDENTITY_KEYS.has(key) && typeof value === 'object' && value !== null) return { $ref: identityOf(value) };
+  const slots = input.slots.map((slot) => {
+    if (slot === null) return null;
+    const { skills } = slot;
+    return {
+      ...slot,
+      character: { $ref: identityOf(slot.character) },
+      ...(skills === undefined
+        ? {}
+        : {
+            skills: {
+              ...skills,
+              definition: skills.definition === null ? null : { $ref: identityOf(skills.definition) },
+            },
+          }),
+    };
+  });
+  return JSON.stringify({ ...input, slots }, (_key, value: unknown) => {
     if (value instanceof Map) return { $map: [...value.entries()] };
     if (value instanceof Set) return { $set: [...value.values()] };
     if (typeof value === 'number' && !Number.isFinite(value)) return { $number: String(value) };
@@ -107,8 +121,12 @@ export function inputKey(input: TeamInput): string {
 /**
  * 計算の結果を入力の鍵で覚える（編成を切り替えたとき・ほかの編成だけ変えたときに、同じ入力を計算し直さない）。
  * 今の編成の計算（useTeamComputation）と全編成の合計（useBatchComputation）で 1 つを共有する。
- * 鍵は入力のオブジェクトごとに 1 回だけ作り、結果は新しく使った順に limit 件まで残す
+ * 鍵は入力のオブジェクトごとに 1 回だけ作り、結果は新しく使った順に limit 件まで残す。
+ * totalOnly（compute の同じ名前の引数）の結果はスロットと注記が空なので、鍵を分けて覚え、内訳を読む画面の読みには当てない
  */
+/** totalOnly の結果の鍵の頭（inputKey は JSON なので「{」か「[」で始まり、これとは重ならない） */
+const TOTAL_ONLY_KEY_PREFIX = 'total:';
+
 export class ComputeCache {
   readonly #results = new Map<string, Computed>();
   readonly #keys = new WeakMap<TeamInput, string>();
@@ -118,17 +136,17 @@ export class ComputeCache {
     this.#limit = limit;
   }
 
-  #key(input: TeamInput): string {
+  #key(input: TeamInput, totalOnly: boolean): string {
     let key = this.#keys.get(input);
     if (key === undefined) {
       key = inputKey(input);
       this.#keys.set(input, key);
     }
-    return key;
+    return totalOnly ? TOTAL_ONLY_KEY_PREFIX + key : key;
   }
 
-  get(input: TeamInput): Computed | undefined {
-    const key = this.#key(input);
+  get(input: TeamInput, totalOnly = false): Computed | undefined {
+    const key = this.#key(input, totalOnly);
     const hit = this.#results.get(key);
     if (hit !== undefined) {
       this.#results.delete(key);
@@ -137,8 +155,8 @@ export class ComputeCache {
     return hit;
   }
 
-  set(input: TeamInput, computed: Computed): void {
-    const key = this.#key(input);
+  set(input: TeamInput, computed: Computed, totalOnly = false): void {
+    const key = this.#key(input, totalOnly);
     this.#results.delete(key);
     this.#results.set(key, computed);
     while (this.#results.size > this.#limit) this.#results.delete(this.#results.keys().next().value!);

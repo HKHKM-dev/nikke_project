@@ -256,11 +256,11 @@ function scaleLevels(items: readonly HeldItem[], levelScales: ReadonlyMap<number
 
 /**
  * 確率の状態の件の列の、段 level の小片（並びは列のまま）。同じ列・同じ段は 1 回だけ作り、同じ配列を返す（件の列は作った後に
- * 書き換えない）。その状態を条件にする while の件の列は、効果を受ける枠ごとにあり、確率の状態の件の列は発ごとに作り直されるので、
+ * 書き換えない）。返す配列は、同じ状態を条件にするどの枠の while の件の列（track.items）とも共有するので、書き換えない（readonly）。その状態を条件にする while の件の列は、効果を受ける枠ごとにあり、確率の状態の件の列は発ごとに作り直されるので、
  * 枠ごとに作ると重い（plan/design-modern-ui.md の経過 2026-11-29）
  */
-const chanceLevels = new WeakMap<readonly HeldItem[], Map<number | undefined, HeldItem[]>>();
-function chanceLevelItems(items: readonly HeldItem[], level: number | undefined): HeldItem[] {
+const chanceLevels = new WeakMap<readonly HeldItem[], Map<number | undefined, readonly HeldItem[]>>();
+function chanceLevelItems(items: readonly HeldItem[], level: number | undefined): readonly HeldItem[] {
   let byLevel = chanceLevels.get(items);
   if (byLevel === undefined) {
     byLevel = new Map();
@@ -282,7 +282,7 @@ function chanceLevelItems(items: readonly HeldItem[], level: number | undefined)
 export function whileItems(
   own: readonly { origin: HeldOrigin; items: readonly HeldItem[]; chance?: boolean }[],
   stacks: 'full' | number | undefined,
-): HeldItem[] {
+): readonly HeldItem[] {
   // 確率の状態の件の列（chance）は段ごとの期待値の小片なので、条件の段（条件が無ければ
   // 段 1）の小片をそのまま出す（scale はその条件が成り立つ確率。plan/design-tove-base.md 2.1 節）。
   // 確率の状態の付与はその状態の 1 つだけ（skills/parse/crossChecks.ts）

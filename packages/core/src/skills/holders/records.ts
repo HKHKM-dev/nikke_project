@@ -40,7 +40,7 @@ export type LateReaders = {
   /** 層 5（views）: 自分の HP の割合が閾値以下か */
   selfHpAtMostAt: (slotIndex: number, frame: number, threshold: number) => boolean;
   /** 層 4（read）: 件の列の件 */
-  readItems: (track: HeldTrack) => HeldItem[];
+  readItems: (track: HeldTrack) => readonly HeldItem[];
   /** 層 4（read）: 件の列のうち、そのフレームに効いている件 */
   activeAt: (track: HeldTrack, frame: number) => HeldItem[];
   /** 層 5（views）: 枠のその状態の、フレームのスタックの段の最大（{ stateStacks } の発火） */

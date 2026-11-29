@@ -318,6 +318,34 @@ describe('ComputeCache', () => {
     expect(withValue(undefined)).not.toBe(withValue(null));
   });
 
+  it('writes only the slot character and skill definition by identity, and other fields with those names by contents', () => {
+    // 番号に置き換えるのは slots[i].character と slots[i].skills.definition の位置だけ。ほかの欄は同じ名前でも中身で書く
+    const shared = { level: 1 };
+    const withNested = (value: { level: number }) =>
+      inputKey(input({ extra: { character: value, definition: value } } as Partial<TeamInput>));
+    const key = withNested(shared);
+    shared.level = 2;
+    expect(withNested(shared)).not.toBe(key);
+    // スキル定義の無い枠（null・省略）も鍵にできる
+    const noSkills = input({ slots: MAIN.slots.map((s) => s && { ...s, skills: undefined }) });
+    const nullDefinition = input({
+      slots: MAIN.slots.map((s) => s && { ...s, skills: { ...s.skills!, definition: null } }),
+    });
+    expect(inputKey(noSkills)).not.toBe(inputKey(nullDefinition));
+  });
+
+  it('keeps total-only results apart from full results of the same input', () => {
+    const cache = new ComputeCache(4);
+    const full: Computed = { ok: true, result: { totalDamage: 1, slots: [], enemyNotes: [] } };
+    const total: Computed = { ok: true, result: { totalDamage: 2, slots: [], enemyNotes: [] } };
+    cache.set(MAIN, total, true);
+    expect(cache.get(MAIN)).toBeUndefined();
+    expect(cache.get(MAIN, true)).toBe(total);
+    cache.set(MAIN, full);
+    expect(cache.get(MAIN)).toBe(full);
+    expect(cache.get(MAIN, true)).toBe(total);
+  });
+
   it('finds a result by the contents of the input, and keeps the latest used ones', () => {
     const cache = new ComputeCache(2);
     cache.set(input({ durationSeconds: 1 }), result('1'));
