@@ -6,7 +6,7 @@
   "grade": "厳密一致",
   "basis": "`1271-35`・`1271-36`・`1271-37`・`1271-38`・`1272-34`・`1272-35`・`1272-36`・`1272-37`・`1465-14`・`1465-15`・`1465-16`・`1465-17`・`1466-14`・`1466-15`・`1466-16`・`1466-17`。V-0907",
   "model": "data/enemies.json（range-bigarms の flightFrames.weaponChanges の 113:burst）、frame/firstPass.ts の shotFlightAt",
-  "replaces": [],
+  "replaces": ["C-1390"],
   "updated": "2026-11-29",
   "subject": {
     "places": ["data/skills/113.json の burst の effects[0]"]

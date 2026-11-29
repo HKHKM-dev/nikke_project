@@ -97,7 +97,7 @@ describe('飛ぶ時間の表の使用武器変更の行', () => {
   it('gives E.H. a Burst weapon-change flight row and no row for its SMG shots', () => {
     const [eh] = slotFlightsOf([fixedSlot(EH)], ironEnemy, gameSecondsToFrames(180));
     expect(eh?.shot).toBeNull();
-    expect(eh?.weaponChanges.burst?.length).toBeGreaterThan(0);
-    expect(eh?.weaponChanges.skill1).toBeUndefined();
+    expect(Object.keys(eh?.weaponChanges ?? {})).toEqual(['113:burst']);
+    expect(eh?.weaponChanges['113:burst']?.length).toBeGreaterThan(0);
   });
 });

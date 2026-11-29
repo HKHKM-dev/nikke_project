@@ -360,7 +360,7 @@ export function createShooters({
     f: number,
     uncharged: boolean,
     partialProgress: number | null,
-    weaponId: string | null,
+    rowKey: string | undefined,
   ): number => {
     const shotEnergy = energyAt(i, f);
     // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない（変更後の武器の発のゲージは確かめていない。
@@ -370,7 +370,7 @@ export function createShooters({
       gainEnergy *
         (partialProgress !== null ? partialGaugeRatio(slot.character.shot, i === controlledSlot, partialProgress) : 1) +
       (obstacles[i]!.get(shotCounts[i]!) ?? 0) * obstacleEnergyAt(i);
-    return landingGauge(i, f + shotFlightAt(i, f, weaponId), f, energy, gaugeHitsOf(i, shotEnergy));
+    return landingGauge(i, f + shotFlightAt(i, f, rowKey), f, energy, gaugeHitsOf(i, shotEnergy));
   };
   /** 撃った発を記録し（射撃の列・命中・クリティカル・ペレット・出来事）、発のゲージを返す */
   const recordShot = (
@@ -442,7 +442,7 @@ export function createShooters({
       params.infiniteAmmo,
     );
     shotCounts[i]! += 1;
-    return shotGauge(i, slot, f, uncharged, isPartial ? partial : null, params.weapon?.id ?? null);
+    return shotGauge(i, slot, f, uncharged, isPartial ? partial : null, params.weapon?.targetRowKey);
   };
   /** 枠の順に射手を進め、発を記録し、発のゲージを足す（手順 1） */
   const stepShooters = (gauge: number, f: number): number => {

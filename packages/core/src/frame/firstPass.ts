@@ -299,12 +299,9 @@ function runFirstPassOnce(
   lists.registerBattleStart();
   // plan/design-anis-star-gauge-timing.md 3 節: 枠 i がフレーム f に撃った発の飛ぶ時間（ゲージはその後のフレームに溜まる）
   const flights = slots.map((_, i) => options.flights?.[i] ?? null);
-  // 使用武器の変更の発（weaponId は `<resourceId>.<スロット>.<効果の番号>`）は、そのスロットの変更の行があればそちらを引く（V-0907）
-  const shotFlightAt = (i: number, f: number, weaponId: string | null = null): number => {
-    const skill = weaponId === null ? undefined : (weaponId.split('.')[1] as SkillSlot);
-    const changed = skill === undefined ? undefined : flights[i]?.weaponChanges[skill];
-    return flightFramesAt(changed ?? flights[i]?.shot, f);
-  };
+  // 使用武器の変更の発（rowKey は ChangedWeapon.targetRowKey）は、その変更の行があればそちらを引く（V-0907）
+  const shotFlightAt = (i: number, f: number, rowKey?: string): number =>
+    flightFramesAt((rowKey === undefined ? undefined : flights[i]?.weaponChanges[rowKey]) ?? flights[i]?.shot, f);
   const shotEvents: (ShotEvent | null)[] = slots.map(() => null);
   const instants: InstantApplication[] = [];
   const layerBase: FirstPassBase = {
