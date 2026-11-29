@@ -1,0 +1,20 @@
+{
+  "id": "C-1639",
+  "text": "エードの S2 の通常攻撃 420 回ごとの「完璧なメイド：デバフ効果免疫 1 個」は、付いた時にマスト：ロマンチックメイドのほろ酔いが付いていれば、スタックごと外す（2・3 スタックでも全部）。外すのに使った免疫は残らず、次のバースト 1 段階突入のほろ酔いは防がずに 1 スタックから付く",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1463-06`・`1463-07`・`1463-08`・`1463-09`・`1464-06`・`1464-07`・`1464-08`。V-0906",
+  "model": "removeDebuff の immunity（{ count: normalShot, everyRef }・味方全体・1 個）。付いた時にデバフの印の付いた状態があれば count 個まで外し（removeDebuff と同じく次のフレームで閉じる）、外した分の免疫は残らない（skills/holders/fire.ts の fireRemoveDebuff）",
+  "replaces": [],
+  "updated": "2026-11-29",
+  "subject": {
+    "places": ["data/skills/310.json の skill2 の effects[1]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1463",
+      "role": "仮説の出どころ"
+    }
+  ]
+}
