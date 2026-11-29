@@ -40,12 +40,12 @@ const CORE_RATIO_KEY = { attack: 'coreAttack', hp: 'coreHp', defence: 'coreDefen
 
 /**
  * value × (1 + core × ratio / 1e4) を倍精度の浮動小数で掛け、偶数への丸め（C# の Math.Round の既定 = MidpointRounding.ToEven）
- * で整数にする（V-0903）。偶数への丸めが効くのは、掛けた浮動小数がちょうど .5 のときだけ（10,317,862.5 → 10,317,862、
+ * で整数にする（C-1633）。偶数への丸めが効くのは、掛けた浮動小数がちょうど .5 のときだけ（10,317,862.5 → 10,317,862、
  * 9,942,667.5 → 9,942,668、64,898.5 → 64,898。plan/verification.md Stage 12 節）。真の値が .5 でも、浮動小数の誤差で .5 を
  * 少し超えれば切り上げる（472,615 × 1.1 = 519,876.50000000006 → 519,877）
  */
 export function applyCoreRatio(value: number, core: number, ratio: number): number {
-  if (!Number.isSafeInteger(value * (10000 + core * ratio))) {
+  if (![value, core, ratio, value * (10000 + core * ratio)].every(Number.isSafeInteger)) {
     throw new RangeError(`applyCoreRatio needs integers: value ${value}, core ${core}, ratio ${ratio}`);
   }
   const product = value * (1 + (core * ratio) / 10000);
