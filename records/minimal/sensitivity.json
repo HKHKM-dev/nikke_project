@@ -18106,222 +18106,6 @@
       "plus": null
     },
     {
-      "observation": "0774-01",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "6cd0e7d91a25058e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0774-02",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "72748a2a46da1f41",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0774-03",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "28ce17e7bb06e220",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0774-04",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "32eefcf0a5a9fc7b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0775-01",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "4ed5e2fd223a5d7e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0775-02",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "99d959955eed305e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0775-03",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "8673c3286a58263f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0775-04",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "9b58c3bb1bc82ad4",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0776-01",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "56a7bcaf919d062c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0776-02",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "4ccac5765c42f59f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0776-03",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "d1b4ace13a2217c8",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0776-04",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "8f22d47e38204e97",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0776-05",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "dd86f40703eda78a",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0776-06",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "8870739f08a45548",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0777-01",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "c84bb7372e1e2d04",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0777-02",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "656cda19571694b0",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0777-03",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "05964e1770f69a20",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0777-04",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "4f8cc428d848e513",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0777-05",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "bbe0eab784de9410",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0778-01",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "12cd09d58783f774",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0778-02",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "19a806201055218b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0778-03",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "1354fbcb429f8c5c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0778-04",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "fc5ecacc779402f9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0779-01",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "dee3685d43ca3768",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0779-02",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "ee8b7671fa696b0c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0779-03",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "023075b3aac4acb8",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0779-04",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "29a6db844f1330f5",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "0780-05",
       "element": "I-DOLL・オーシャン burst.effects[0]",
       "key": "7061ffe2a7cb69b7",
@@ -21614,110 +21398,6 @@
       "plus": null
     },
     {
-      "observation": "0860-09",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "c5eeb0151e4ecff2",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0860-10",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "6d775e6e93d86ed1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0860-11",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "4f0233f5bbf1b848",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0860-13",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "089b427d035ba788",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0860-14",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "f5ab54a2b631ebe7",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0860-15",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "7d26c1a3ab10f49e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0860-17",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "75b97f3ddce816ba",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0861-09",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "d3e496b06d2b39df",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0861-10",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "b13c7598f58e06c1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0861-12",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "a668c7addfd6b500",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0861-13",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "aa9b55d43f9e6287",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0861-14",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "9f49c955254c2766",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0861-17",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "ab6e0c21d01ae102",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "0864-05",
       "element": "A2 skill2.effects[0]",
       "key": "684a2d9b624383ba",
@@ -22536,36 +22216,68 @@
       "plus": null
     },
     {
-      "observation": "0882-07",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "24492c918a212ec8",
-      "effective": true,
-      "minus": -6,
-      "plus": 0
-    },
-    {
-      "observation": "0882-08",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "d759cc0cfacad993",
+      "observation": "0880-07",
+      "element": "マナ burst.effects[0]",
+      "key": "8ff1f3e0fb4c6cab",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
-      "observation": "0883-07",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "7421478c30717131",
-      "effective": true,
-      "minus": -6,
-      "plus": 0
+      "observation": "0880-07",
+      "element": "マナ burst.effects[1]",
+      "key": "8ff1f3e0fb4c6cab",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     },
     {
-      "observation": "0883-08",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "5ac9b137c46e72e6",
+      "observation": "0880-08",
+      "element": "マナ burst.effects[0]",
+      "key": "b903e205cb377818",
       "effective": false,
       "minus": 0,
       "plus": 0
+    },
+    {
+      "observation": "0880-08",
+      "element": "マナ burst.effects[1]",
+      "key": "b903e205cb377818",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0881-07",
+      "element": "マナ burst.effects[0]",
+      "key": "b110f172e5c6fd8f",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "0881-07",
+      "element": "マナ burst.effects[1]",
+      "key": "b110f172e5c6fd8f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0881-08",
+      "element": "マナ burst.effects[0]",
+      "key": "12fc5d57b518e57c",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "0881-08",
+      "element": "マナ burst.effects[1]",
+      "key": "12fc5d57b518e57c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     },
     {
       "observation": "0890-12",
@@ -28955,27 +28667,11 @@
     },
     {
       "observation": "1078-03",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "e2fcb47808bc18b9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1078-03",
       "element": "ドロシー burst.effects[0]",
       "key": "e2fcb47808bc18b9",
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1078-04",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "12b935b2f932e34b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1078-04",
@@ -28987,27 +28683,11 @@
     },
     {
       "observation": "1079-03",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "794fee820457346b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1079-03",
       "element": "ドロシー burst.effects[0]",
       "key": "794fee820457346b",
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1079-04",
-      "element": "スノーホワイト：ヘビーアームズ skill2.effects[0]",
-      "key": "1ddd2b78d38c2509",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1079-04",
