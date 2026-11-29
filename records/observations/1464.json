@@ -1,0 +1,245 @@
+[
+  {
+    "id": "1464-01",
+    "recording": "1464",
+    "kind": "timing",
+    "use": "record",
+    "value": [1483, 2702, 3930, 5276, 6622, 7961, 9194, 10451],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@4",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@1）。II の色が出るまでの読めないフレーム（白い光り）: 0・26・25・26・24・26・26・26f"
+    },
+    "source": "V-0906",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1464-02",
+    "recording": "1464",
+    "kind": "timing",
+    "use": "record",
+    "value": [1512, 2731, 3958, 5305, 6651, 7990, 9223, 10480],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@4",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@1）。III の色が出るまでの読めないフレーム（白い光り）: 0・25・25・25・25・25・25・25f"
+    },
+    "source": "V-0906",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1464-03",
+    "recording": "1464",
+    "use": "compare",
+    "kind": "hit",
+    "value": 6116,
+    "unit": "ダメージ",
+    "description": "マスト：ロマンチックメイドの、ほろ酔いと▲の無い 1 ヒット（胴体・会心なし・距離なし。1 回目の 1 段階突入の前）",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）と buff-edge@9 の格子",
+      "note": "HUD の総ダメージの増分のうち、1 回目の I → II の替わり目より前にある 6,116 の増分を読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 300,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0906",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1464-04",
+    "recording": "1464",
+    "use": "compare",
+    "kind": "hit",
+    "value": 7036,
+    "unit": "ダメージ",
+    "description": "1 回目のチェーンのマスト：RM のバーストの窓（f1522〜2102）の、ほろ酔いの無い 1 ヒット（攻撃ダメージ▲だけ。胴体・会心なし・距離なし）。217 個がこの値（とエードの S1 の▲の版）の格子に乗り、ほろ酔いの格子に乗る増分は 0",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）と buff-edge@9 の格子",
+      "note": "HUD の増分を、マスト：RM（枠 2）とエード（枠 3）の 1 ヒットの格子（ほろ酔いの S1 の▲ × マスト：RM のバーストの窓（攻撃ダメージ▲と攻撃力 × スタック数▲）× エードの S1・バーストの攻撃力▲ × コア・会心・距離。段の値はモデルの f300・f1100・f1300・f1600・f2100・f2400・f3450 の値と、その比から組んだ）に ±2 で当て、マスト：RM の 1 つの格子だけに乗る増分を数えた。モデルのフレームは、同じ区間（同じ状態の並び）の中から選んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 1100,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0906",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1464-05",
+    "recording": "1464",
+    "use": "compare",
+    "kind": "hit",
+    "value": 6116,
+    "unit": "ダメージ",
+    "description": "1 回目と 2 回目のゲージ満タンの間（バーストの窓の外。f2112〜2670）の、ほろ酔いの無い 1 ヒット（胴体・会心なし・距離なし）。215 個がこの値（とエードの S1 の▲の版）の格子に乗り、ほろ酔いの格子に乗る増分は 0",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）と buff-edge@9 の格子",
+      "note": "HUD の増分を、マスト：RM（枠 2）とエード（枠 3）の 1 ヒットの格子（ほろ酔いの S1 の▲ × マスト：RM のバーストの窓（攻撃ダメージ▲と攻撃力 × スタック数▲）× エードの S1・バーストの攻撃力▲ × コア・会心・距離。段の値はモデルの f300・f1100・f1300・f1600・f2100・f2400・f3450 の値と、その比から組んだ）に ±2 で当て、マスト：RM の 1 つの格子だけに乗る増分を数えた。モデルのフレームは、同じ区間（同じ状態の並び）の中から選んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 1400,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0906",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1464-06",
+    "recording": "1464",
+    "use": "compare",
+    "kind": "hit",
+    "value": 6116,
+    "unit": "ダメージ",
+    "description": "エードの 420 発目のころにほろ酔いが外れてから、3 回目のゲージ満タンまで（f3655〜3898。マスト：RM はリロードの後の撃ち始め）の、ほろ酔いの無い 1 ヒット（胴体・会心なし・距離なし）。13 個がこの値の格子に乗り、ほろ酔いの格子に乗る増分は 0",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）と buff-edge@9 の格子",
+      "note": "HUD の増分を、マスト：RM（枠 2）とエード（枠 3）の 1 ヒットの格子（ほろ酔いの S1 の▲ × マスト：RM のバーストの窓（攻撃ダメージ▲と攻撃力 × スタック数▲）× エードの S1・バーストの攻撃力▲ × コア・会心・距離。段の値はモデルの f300・f1100・f1300・f1600・f2100・f2400・f3450 の値と、その比から組んだ）に ±2 で当て、マスト：RM の 1 つの格子だけに乗る増分を数えた。モデルのフレームは、同じ区間（同じ状態の並び）の中から選んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 3000,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0906",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1464-07",
+    "recording": "1464",
+    "use": "compare",
+    "kind": "hit",
+    "value": 10916,
+    "unit": "ダメージ",
+    "description": "3 回目のチェーンのマスト：RM のバーストの窓（f3968〜4548）の、ほろ酔い 1 スタックの 1 ヒット（S1 の▲・攻撃ダメージ▲・攻撃力 20.06% × 1▲。胴体・会心なし・距離なし）。275 個がこの値（とエードの S1 の▲の版）の格子に乗り、2・3 スタックの格子に乗る増分は 0",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）と buff-edge@9 の格子",
+      "note": "HUD の増分を、マスト：RM（枠 2）とエード（枠 3）の 1 ヒットの格子（ほろ酔いの S1 の▲ × マスト：RM のバーストの窓（攻撃ダメージ▲と攻撃力 × スタック数▲）× エードの S1・バーストの攻撃力▲ × コア・会心・距離。段の値はモデルの f300・f1100・f1300・f1600・f2100・f2400・f3450 の値と、その比から組んだ）に ±2 で当て、マスト：RM の 1 つの格子だけに乗る増分を数えた。モデルのフレームは、同じ区間（同じ状態の並び）の中から選んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 3500,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0906",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1464-08",
+    "recording": "1464",
+    "use": "compare",
+    "kind": "hit",
+    "value": 10916,
+    "unit": "ダメージ",
+    "description": "5 回目のチェーンのマスト：RM のバーストの窓（f6661〜7241）の、ほろ酔い 1 スタックの 1 ヒット（胴体・会心なし・距離なし）。168 個がこの値（とエードの S1 の▲の版）の格子に乗り、2・3 スタックの格子に乗る増分は 0",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）と buff-edge@9 の格子",
+      "note": "HUD の増分を、マスト：RM（枠 2）とエード（枠 3）の 1 ヒットの格子（ほろ酔いの S1 の▲ × マスト：RM のバーストの窓（攻撃ダメージ▲と攻撃力 × スタック数▲）× エードの S1・バーストの攻撃力▲ × コア・会心・距離。段の値はモデルの f300・f1100・f1300・f1600・f2100・f2400・f3450 の値と、その比から組んだ）に ±2 で当て、マスト：RM の 1 つの格子だけに乗る増分を数えた。モデルのフレームは、同じ区間（同じ状態の並び）の中から選んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 6100,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0906",
+    "readAt": "2026-11-29"
+  },
+  {
+    "id": "1464-09",
+    "recording": "1464",
+    "use": "record",
+    "kind": "timing",
+    "value": [3650, 6445, 9311],
+    "unit": "f",
+    "description": "マスト：RM のほろ酔いが外れた後の最初の発（ほろ酔いの格子に乗らない 1 ヒット）のフレーム。その前のほろ酔いの格子に乗った最後の発は 3645・6431・9308。エードの通常攻撃の 420・840・1,260 発目のころ（840 発目は、エードの S1 の▲（120 発ごとの最大HP のみ▲で付く）の付き始め f6441 と同じころ）。3 回目は、マスト：RM のバーストの攻撃力 20.06% × 3▲と攻撃ダメージ▲が残ったまま S1 の▲だけが消えた",
+    "method": {
+      "tool": "hud-jumps@3 と buff-edge@9 の格子",
+      "note": "1463-04 などと同じ格子で、マスト：RM とエードの増分をほろ酔いの有無で分け、有る発から無い発に替わったフレームを読んだ。1 段階突入（I → II の替わり目の 29f 前）は 1454・2673・3901・5247・6593・7932・9165・10422"
+    },
+    "source": "V-0906",
+    "readAt": "2026-11-29"
+  }
+]

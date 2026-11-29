@@ -1255,7 +1255,7 @@ export function resolveRemoveStates(
 }
 
 /** 解決したデバフ解除（removeDebuff。plan/design-debuff-removal.md 2.2 節）。対象と個数は定義のまま */
-export type ResolvedRemoveDebuff = Pick<RemoveDebuffEffect, 'target' | 'count'> & {
+export type ResolvedRemoveDebuff = Pick<RemoveDebuffEffect, 'target' | 'count' | 'immunity'> & {
   source: ResolvedEffect['source'];
   effectIndex: number;
   trigger: ResolvedTrigger;
@@ -1284,6 +1284,7 @@ export function resolveRemoveDebuffs(
         count: effect.count,
         ...(pick === undefined ? {} : { pick }),
         ...(effect.delayFrames === undefined ? {} : { delayFrames: effect.delayFrames }),
+        ...(effect.immunity === true ? { immunity: true } : {}),
       });
     });
   }
