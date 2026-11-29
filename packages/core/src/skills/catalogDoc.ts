@@ -196,7 +196,7 @@ const KIND_INFO: Record<string, Info> = {
   'buffOp:immunity': [
     '効果の免疫',
     'check',
-    '自分に付く▼（デバフ）を防ぎうる。気絶免疫は射撃場では防ぐものが無く、状態（stunImmunity）としてだけ読む（D。C-0886）',
+    '自分に付く▼（デバフ）を防ぎうる。味方のデバフ効果免疫は removeDebuff の immunity（付いた時にデバフの印の付いた状態があれば外し、無ければ次のその付与を 1 回防ぐ。timed の▼は外さず防がない。plan/design-ade.md 9 節）。気絶免疫は射撃場では防ぐものが無く、状態（stunImmunity）としてだけ読む（D。C-0886）',
   ],
   'buffOp:nullify': [
     '増減効果の無効',

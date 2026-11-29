@@ -32,7 +32,10 @@
           "assumes": {
             "ja": "「完璧なメイド：デバフ効果免疫 1 個」（1 スタック・持続）。付いた時に、デバフの印の付いた状態（ほろ酔い）が付いていればスタックごと外して免疫は残らず、付いていなければ免疫を 1 個持ち、次のその付与を 1 回防ぐ（自分で付けるほろ酔いも防ぐ）。味方に付く時間の▼を外す・防ぐかは確かめていない（未実装）",
             "en": "\"Perfect Maid: debuff immunity ×1\" (1 stack, continuous). When it is given, a debuff-flagged state (Drunken) on the ally is removed with all its stacks and no immunity remains; with none, the ally keeps one immunity that blocks the next such grant once (including the Drunken an ally puts on itself). Whether it removes or blocks timed debuffs on allies is not verified (not implemented)"
-          }
+          },
+          "claims": [
+            "C-1638"
+          ]
         }
       ],
       "notes": []
@@ -69,9 +72,12 @@
           "count": 1,
           "immunity": true,
           "assumes": {
-            "ja": "「通常攻撃で 420 回攻撃した時」は撃った発の通算で数える（120 回の最大HP のみ▲ と同じ）。「完璧なメイド：デバフ効果免疫 1 個」（1 スタック・持続）。付いた時に、デバフの印の付いた状態（ほろ酔い）が付いていればスタックごと外して免疫は残らず、付いていなければ免疫を 1 個持ち、次のその付与を 1 回防ぐ（自分で付けるほろ酔いも防ぐ）。味方に付く時間の▼を外す・防ぐかは確かめていない（未実装）",
-            "en": "\"After 420 normal attacks\" counts every normal shot fired (like the 120-attack max-HP-only up). \"Perfect Maid: debuff immunity ×1\" (1 stack, continuous). When it is given, a debuff-flagged state (Drunken) on the ally is removed with all its stacks and no immunity remains; with none, the ally keeps one immunity that blocks the next such grant once (including the Drunken an ally puts on itself). Whether it removes or blocks timed debuffs on allies is not verified (not implemented)"
-          }
+            "ja": "「通常攻撃で 420 回攻撃した時」は撃った発の通算で数える（120 回の最大HP のみ▲ と同じ）。「完璧なメイド：デバフ効果免疫 1 個」（1 スタック・持続）。付いた時に、デバフの印の付いた状態（ほろ酔い）が付いていればスタックごと外して免疫は残らず、付いていなければ免疫を 1 個持ち、次のその付与を 1 回防ぐ（自分で付けるほろ酔いも防ぐ）。味方に付く時間の▼を外す・防ぐかは確かめていない（未実装）。付き直しの時にデバフが無ければ次の付与を防ぐのは、戦闘開始時（C-1638）と同じとみた（付き直しの時にほろ酔いが無い回は撮っていない）",
+            "en": "\"After 420 normal attacks\" counts every normal shot fired (like the 120-attack max-HP-only up). \"Perfect Maid: debuff immunity ×1\" (1 stack, continuous). When it is given, a debuff-flagged state (Drunken) on the ally is removed with all its stacks and no immunity remains; with none, the ally keeps one immunity that blocks the next such grant once (including the Drunken an ally puts on itself). Whether it removes or blocks timed debuffs on allies is not verified (not implemented). That a re-grant with no debuff blocks the next grant is taken to work as at the start of combat (C-1638); no re-grant without Drunken was recorded"
+          },
+          "claims": [
+            "C-1639"
+          ]
         }
       ],
       "notes": []

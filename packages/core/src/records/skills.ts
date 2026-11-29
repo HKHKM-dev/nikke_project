@@ -297,7 +297,7 @@ export function effectLabel(e: SkillEffect): string {
       : e.kind === 'removeState'
         ? e.state
         : e.kind === 'removeDebuff'
-          ? `デバフ ${e.count} 個${e.target === 'debuffedRandom' ? `（デバフのかかった味方 ${e.targetCount ?? `値 ${e.targetCountRef}`} 機）` : ''}`
+          ? `${e.immunity === true ? 'デバフ効果免疫' : 'デバフ'} ${e.count} 個${e.target === 'debuffedRandom' ? `（デバフのかかった味方 ${e.targetCount ?? `値 ${e.targetCountRef}`} 機）` : ''}`
           : e.kind === 'stackChange'
             ? isAllStackableChange(e)
               ? 'スタック可能バフの全部'

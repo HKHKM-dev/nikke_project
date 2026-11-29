@@ -777,7 +777,18 @@ export function parseRemoveStateEffect(v: Record<string, Json>, path: string): R
 export function parseRemoveDebuffEffect(v: Record<string, Json>, path: string): RemoveDebuffEffect {
   rejectUnknownKeys(
     v,
-    ['kind', 'trigger', 'target', 'count', 'targetCount', 'targetCountRef', 'delayFrames', 'immunity', 'assumes', 'claims'],
+    [
+      'kind',
+      'trigger',
+      'target',
+      'count',
+      'targetCount',
+      'targetCountRef',
+      'delayFrames',
+      'immunity',
+      'assumes',
+      'claims',
+    ],
     path,
   );
   const trigger = parseTrigger(v.trigger, `${path}.trigger`, { timer: true, partialChargeShot: true });

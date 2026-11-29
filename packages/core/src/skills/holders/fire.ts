@@ -191,7 +191,7 @@ export function createFire({
     slots.forEach((target, holder) => {
       if (target === null) return;
       if (!isEffectTarget(g.grant, group.sourceSlotIndex, holder, target.character, context)) return;
-      // デバフ効果免疫があれば、デバフの印の付いた状態の付与（解除不可を除く）を 1 回防ぎ、免疫を 1 個減らす
+      // デバフ効果免疫があれば、デバフの印の付いた状態の付与（解除不可を除く）を 1 回防ぎ、免疫を 1 個減らす（C-1638）
       if (immunities[holder]! > 0 && namedStateIsDebuff(group.state) && g.grant.undispellable !== true) {
         immunities[holder]!--;
         return;
@@ -325,7 +325,7 @@ export function createFire({
     const { chosen } = pickRemoveDebuff(candidates(true), effect.count, pick);
     const { guesses } = pickRemoveDebuff(candidates(false), effect.count, pick);
     for (const ts of chosen) for (const track of ts) closeTrack(track, at);
-    // 免疫は、外さなかった分を味方ごとに持つ（count 個まで）
+    // 免疫は、外さなかった分を味方ごとに持つ（count 個まで。外した分は残らない。C-1639）
     if (effect.immunity === true) {
       slots.forEach((slot, holder) => {
         if (slot === null) return;
