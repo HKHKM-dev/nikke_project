@@ -1,0 +1,100 @@
+{
+  "verification": "V-0907",
+  "note": "撮影の予測。ココア（I）+ ソルジャーF.A.（II）+ E.H.（III・操作）、オートバースト ON。射撃場の BigArms（鉄甲）・3 分モード・スペック固定 ON（スキル Lv10）。H1 はいまの定義（変更後の武器のコア ×2.0・フルバースト補正あり・撃ったフレームに着く）。補正が乗らずコアが ×2.5 の読み（H-A）と、帯ごとの飛ぶ時間の読み（H-band）は、定義やモデルの切り替えが要るので、検証記録の「予測」に手で書いた",
+  "team": [
+    {
+      "rid": 311
+    },
+    {
+      "rid": 301
+    },
+    {
+      "rid": 113,
+      "controlled": true
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "note": "いまの定義とモデル",
+      "override": {}
+    }
+  ],
+  "targets": [
+    {
+      "id": "body-plain",
+      "model": "sim",
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      },
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 45,
+        "fullBurst": 1,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "2 回目のバーストの使用武器変更の発が胴体に当たり、会心せず、距離ボーナスが無い時の値（戦闘開始から 15 秒の後。3・4 回目も同じ値）"
+    },
+    {
+      "id": "body-distance",
+      "model": "sim",
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      },
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 45,
+        "fullBurst": 1,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "同じ発の、距離ボーナスがある時（近・中近・中遠 A）の値"
+    },
+    {
+      "id": "weapon-shot-1",
+      "model": "sim",
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      },
+      "metric": "burstEffectFirstShot",
+      "args": {
+        "slot": 3,
+        "n": 0,
+        "weaponChange": true
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "note": "1 回目のバーストの、発動の印から使用武器変更の発（モデルでは撃つ = 着く）までのゲーム内のフレーム。帯によらない"
+    }
+  ],
+  "predicted": {
+    "at": "2026-11-29",
+    "commit": "c19a767713fd5d83fe615199531d4d4615e6fb8b",
+    "values": {
+      "H1": {
+        "body-plain": 1621474.0162499999,
+        "body-distance": 1945768.8195,
+        "weapon-shot-1": 45
+      }
+    }
+  }
+}
