@@ -1,13 +1,13 @@
 {
   "id": "C-0016",
   "text": "コア強化の倍率の丸めは偶数への丸め",
-  "state": "確定",
+  "state": "棄却",
   "topic": "育成・ステータス",
   "grade": "厳密一致",
-  "basis": "verification.md Stage 12（13 体 × 3 項目のうち .5 の 3 点）",
-  "model": "`stats.ts` の `applyCoreRatio`",
+  "basis": "verification.md Stage 12（13 体 × 3 項目のうち .5 の 3 点）。2026-11-29 棄却（V-0903）: 整数でちょうど .5 になる値でも、ゲームは倍精度の浮動小数で掛けた値を丸めるので、浮動小数の誤差で .5 を超えれば切り上がる。C-1633 に置き換えた",
+  "model": "—（C-1633）",
   "replaces": [],
-  "updated": "2026-09-24",
+  "updated": "2026-11-29",
   "subject": {
     "mechanism": "damageFormula"
   }

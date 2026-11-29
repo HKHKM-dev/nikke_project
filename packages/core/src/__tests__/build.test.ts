@@ -206,11 +206,15 @@ describe('computeCombatAttack', () => {
     expect(computeCombatStat(liter, growth, build, masters, 'defence').value).toBe(72202);
   });
 
-  // plan/verification.md Stage 12 節: コア倍率を掛けてちょうど .5 になった 3 点。偶数への丸め（C# の Math.Round の既定）
-  it('rounds the core multiplier half to even, as the character screen does', () => {
+  // C-1633: 倍精度で掛けた値を偶数へ丸める（C# の Math.Round の既定）。.5 の 3 点は plan/verification.md Stage 12 節、
+  // 浮動小数で .5 を超える 2 点は V-0903（整数ではちょうど .5 だが、戦闘力は切り上げた値で合う）
+  it('rounds the core multiplier half to even on the double product, as the game does', () => {
     expect(applyCoreRatio(9379875, 5, 200)).toBe(10317862); // 10,317,862.5（モダニアの HP）→ 切り捨て
     expect(applyCoreRatio(9379875, 3, 200)).toBe(9942668); // 9,942,667.5（紅蓮：ブラックシャドウの HP）→ 切り上げ
     expect(applyCoreRatio(61225, 3, 200)).toBe(64898); // 64,898.5（紅蓮：ブラックシャドウの防御力）→ 切り捨て
+    expect(applyCoreRatio(78075, 5, 200)).toBe(85882); // 78,075 × 1.1 = 85,882.5 ちょうど → 切り捨て
+    expect(applyCoreRatio(472615, 5, 200)).toBe(519877); // 519,876.50000000006 → 切り上げ
+    expect(applyCoreRatio(86315, 5, 200)).toBe(94947); // 94,946.50000000001 → 切り上げ
     expect(applyCoreRatio(339800, 7, 200)).toBe(387372); // .5 でない値は四捨五入と同じ
     expect(applyCoreRatio(1001, 0, 200)).toBe(1001);
     expect(() => applyCoreRatio(0.1, 1, 1)).toThrow(RangeError);
