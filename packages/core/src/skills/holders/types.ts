@@ -147,7 +147,7 @@ export type HeldTrack = {
    */
   levelScales?: Map<number, number[]>;
   /** 作った件（入力が変わったら作り直す。readItems で読む） */
-  items: HeldItem[];
+  items: readonly HeldItem[];
 };
 
 /** 強化（amplifies）の出どころ。受け付けと値は、ループの後に履歴を閉じる時に決める（amplify） */

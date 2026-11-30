@@ -29,9 +29,16 @@ export function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-export function compute(input: TeamInput): Computed {
+/**
+ * totalOnly: 総ダメージだけを出す（最適編成計算。plan/design-modern-ui.md の経過 2026-11-29）。simTeamResult（内訳のまとめ）を作らず、
+ * スロットと注記は空にする。総ダメージは SimResult.totalDamage で、TeamResult.totalDamage と同じ足し方（枠 0 から順。空の枠は飛ばす）。
+ * ComputeCache には、内訳のある結果と鍵を分けて覚える（get・set の totalOnly）
+ */
+export function compute(input: TeamInput, totalOnly = false): Computed {
   try {
-    return { ok: true, result: screenResult(simTeamResult(input, runSimulation(input))) };
+    const sim = runSimulation(input);
+    if (totalOnly) return { ok: true, result: { totalDamage: sim.totalDamage, slots: [], enemyNotes: [] } };
+    return { ok: true, result: screenResult(simTeamResult(input, sim)) };
   } catch (e) {
     return { ok: false, error: errorMessage(e) };
   }
@@ -45,8 +52,8 @@ export const WORKER_MAX_RESTARTS = 3;
 export const WORKER_RESTART_DELAY_MS = 300;
 export const WORKER_HANG_MS = 30_000;
 
-/** 画面 → Worker。seq は要求の通し番号 */
-export type ComputeRequest = { seq: number; input: TeamInput };
+/** 画面 → Worker。seq は要求の通し番号。totalOnly は compute の同じ名前の引数 */
+export type ComputeRequest = { seq: number; input: TeamInput; totalOnly?: boolean };
 /** Worker → 画面。seq は答えた要求の通し番号 */
 export type ComputeResponse = { seq: number; computed: Computed };
 
@@ -55,7 +62,7 @@ export type ComputeResponse = { seq: number; computed: Computed };
  * Worker の error にしないので、画面が error を受けるのは Worker が本当に止まったとき（読み込みの失敗など）だけになる（LatestComputeQueue.stop）
  */
 export function respond(request: ComputeRequest, post: (response: ComputeResponse) => void): void {
-  const computed = compute(request.input);
+  const computed = compute(request.input, request.totalOnly === true);
   try {
     post({ seq: request.seq, computed });
   } catch (e) {
@@ -63,12 +70,46 @@ export function respond(request: ComputeRequest, post: (response: ComputeRespons
   }
 }
 
+const identities = new WeakMap<object, number>();
+let lastIdentity = 0;
+
+/** オブジェクトの番号。同じオブジェクトはいつも同じ番号で、番号は使い回さない */
+function identityOf(value: object): number {
+  let id = identities.get(value);
+  if (id === undefined) {
+    id = ++lastIdentity;
+    identities.set(value, id);
+  }
+  return id;
+}
+
 /**
- * 入力の鍵（ComputeCache）。中身が同じ入力は同じ鍵になる。JSON に無い値（Map・Set・NaN・Infinity・undefined）も
+ * 入力の鍵（ComputeCache）。枠のキャラのデータ（slots[i].character）とスキル定義（slots[i].skills.definition）は、
+ * 入力 1 件の大半を占めるので、中身でなくオブジェクトの番号で書き（置き換えるのはこの 2 つの位置だけ。ほかの深さの同じ名前の欄は中身で書く）、
+ * ほかは中身で書く。読み込んだデータは書き換えず、画面はどの入力にも同じオブジェクトを入れるので（useCharacterCache・
+ * useSkillDefinitions）、同じ番号なら中身も同じ。中身が同じで別のオブジェクトなら別の鍵になり、覚えに当たらないだけで値は変わらない。
+ * 中身を JSON にすると 1 件 2 ms ほどかかり、最適編成計算（約 200 件）では Worker が動き出すまでの待ちになる（plan/design-modern-ui.md の経過 2026-11-29）。
+ * JSON に無い値（Map・Set・NaN・Infinity・undefined）も
  * 取り違えないように印を付けて書く（JSON.stringify のままだと Map は {}、Infinity は null になり、違う入力が同じ鍵になる）
  */
 export function inputKey(input: TeamInput): string {
-  return JSON.stringify(input, (_key, value: unknown) => {
+  const slots = input.slots.map((slot) => {
+    if (slot === null) return null;
+    const { skills } = slot;
+    return {
+      ...slot,
+      character: { $ref: identityOf(slot.character) },
+      ...(skills === undefined
+        ? {}
+        : {
+            skills: {
+              ...skills,
+              definition: skills.definition === null ? null : { $ref: identityOf(skills.definition) },
+            },
+          }),
+    };
+  });
+  return JSON.stringify({ ...input, slots }, (_key, value: unknown) => {
     if (value instanceof Map) return { $map: [...value.entries()] };
     if (value instanceof Set) return { $set: [...value.values()] };
     if (typeof value === 'number' && !Number.isFinite(value)) return { $number: String(value) };
@@ -80,10 +121,12 @@ export function inputKey(input: TeamInput): string {
 /**
  * 計算の結果を入力の鍵で覚える（編成を切り替えたとき・ほかの編成だけ変えたときに、同じ入力を計算し直さない）。
  * 今の編成の計算（useTeamComputation）と全編成の合計（useBatchComputation）で 1 つを共有する。
- * 鍵は入力のオブジェクトごとに 1 回だけ作り、結果は新しく使った順に limit 件まで残す
+ * 鍵は入力のオブジェクトごとに 1 回だけ作り、結果は新しく使った順に、内訳のある結果と totalOnly の結果でそれぞれ limit 件まで残す。
+ * totalOnly（compute の同じ名前の引数）の結果はスロットと注記が空なので、別に覚え、内訳を読む画面の読みには当てない
  */
 export class ComputeCache {
   readonly #results = new Map<string, Computed>();
+  readonly #totals = new Map<string, Computed>();
   readonly #keys = new WeakMap<TeamInput, string>();
   readonly #limit: number;
 
@@ -100,21 +143,23 @@ export class ComputeCache {
     return key;
   }
 
-  get(input: TeamInput): Computed | undefined {
+  get(input: TeamInput, totalOnly = false): Computed | undefined {
+    const results = totalOnly ? this.#totals : this.#results;
     const key = this.#key(input);
-    const hit = this.#results.get(key);
+    const hit = results.get(key);
     if (hit !== undefined) {
-      this.#results.delete(key);
-      this.#results.set(key, hit);
+      results.delete(key);
+      results.set(key, hit);
     }
     return hit;
   }
 
-  set(input: TeamInput, computed: Computed): void {
+  set(input: TeamInput, computed: Computed, totalOnly = false): void {
+    const results = totalOnly ? this.#totals : this.#results;
     const key = this.#key(input);
-    this.#results.delete(key);
-    this.#results.set(key, computed);
-    while (this.#results.size > this.#limit) this.#results.delete(this.#results.keys().next().value!);
+    results.delete(key);
+    results.set(key, computed);
+    while (results.size > this.#limit) results.delete(results.keys().next().value!);
   }
 }
 

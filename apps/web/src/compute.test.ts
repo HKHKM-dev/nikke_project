@@ -75,6 +75,23 @@ describe('compute (B-2)', () => {
     expect(direct.ok && direct.result.slots.map((s) => s?.resourceId)).toEqual([82, 330, 271, 870, 225]);
   });
 
+  it('gives only the same total damage with totalOnly (the optimal party search), on the main thread and through the request', () => {
+    // 1 人だけの編成・空の枠のある編成も（足す順は枠 0 から、空の枠は飛ばす）
+    const one: TeamInput = { ...MAIN, slots: [null, MAIN.slots[1]!, null, MAIN.slots[3]!] };
+    for (const input of [MAIN, one]) {
+      const full = compute(input);
+      const total = compute(input, true);
+      expect(total).toEqual({
+        ok: true,
+        result: { totalDamage: full.ok ? full.result.totalDamage : NaN, slots: [], enemyNotes: [] },
+      });
+      expect(Object.is(total.ok && total.result.totalDamage, full.ok && full.result.totalDamage)).toBe(true);
+    }
+    const sent: ComputeResponse[] = [];
+    respond({ seq: 9, input: MAIN, totalOnly: true }, (response) => sent.push(response));
+    expect(sent).toEqual([{ seq: 9, computed: compute(MAIN, true) }]);
+  });
+
   it('gives the same result for a structured clone of the input, and the result survives a clone', () => {
     expect(compute(structuredClone(MAIN))).toEqual(direct);
     expect(structuredClone(direct)).toEqual(direct);
@@ -278,13 +295,55 @@ describe('ComputeCache', () => {
   const result = (error: string): Computed => ({ ok: false, error });
 
   it('gives the same key to inputs with the same contents, and different keys to values JSON would merge', () => {
-    expect(inputKey(input({}))).toBe(inputKey(structuredClone(input({}))));
+    // キャラのデータとスキル定義はオブジェクトで見る。同じオブジェクトを指す、ほかの中身が同じ入力は同じ鍵
+    const sameObjects = structuredClone(MAIN);
+    sameObjects.slots = sameObjects.slots.map((s, i) => {
+      const original = MAIN.slots[i]!;
+      return (
+        s && {
+          ...s,
+          character: original.character,
+          skills: s.skills && { ...s.skills, definition: original.skills!.definition },
+        }
+      );
+    });
+    expect(inputKey(input({}))).toBe(inputKey(sameObjects));
+    // 中身が同じでも別のオブジェクトなら別の鍵（覚えに当たらないだけ）
+    expect(inputKey(input({}))).not.toBe(inputKey(structuredClone(input({}))));
     const withValue = (value: unknown) => inputKey(input({ extra: value } as Partial<TeamInput>));
     expect(withValue(new Map([[1, 2]]))).not.toBe(withValue(new Map()));
     expect(withValue(new Set([1]))).not.toBe(withValue(new Set()));
     expect(withValue(Infinity)).not.toBe(withValue(null));
     expect(withValue(NaN)).not.toBe(withValue(null));
     expect(withValue(undefined)).not.toBe(withValue(null));
+  });
+
+  it('writes only the slot character and skill definition by identity, and other fields with those names by contents', () => {
+    // 番号に置き換えるのは slots[i].character と slots[i].skills.definition の位置だけ。ほかの欄は同じ名前でも中身で書く
+    const shared = { level: 1 };
+    const withNested = (value: { level: number }) =>
+      inputKey(input({ extra: { character: value, definition: value } } as Partial<TeamInput>));
+    const key = withNested(shared);
+    shared.level = 2;
+    expect(withNested(shared)).not.toBe(key);
+    // スキル定義の無い枠（null・省略）も鍵にできる
+    const noSkills = input({ slots: MAIN.slots.map((s) => s && { ...s, skills: undefined }) });
+    const nullDefinition = input({
+      slots: MAIN.slots.map((s) => s && { ...s, skills: { ...s.skills!, definition: null } }),
+    });
+    expect(inputKey(noSkills)).not.toBe(inputKey(nullDefinition));
+  });
+
+  it('keeps total-only results apart from full results of the same input', () => {
+    const cache = new ComputeCache(4);
+    const full: Computed = { ok: true, result: { totalDamage: 1, slots: [], enemyNotes: [] } };
+    const total: Computed = { ok: true, result: { totalDamage: 2, slots: [], enemyNotes: [] } };
+    cache.set(MAIN, total, true);
+    expect(cache.get(MAIN)).toBeUndefined();
+    expect(cache.get(MAIN, true)).toBe(total);
+    cache.set(MAIN, full);
+    expect(cache.get(MAIN)).toBe(full);
+    expect(cache.get(MAIN, true)).toBe(total);
   });
 
   it('finds a result by the contents of the input, and keeps the latest used ones', () => {

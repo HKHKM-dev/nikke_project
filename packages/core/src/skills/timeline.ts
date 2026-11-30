@@ -248,9 +248,15 @@ const BUFF_FIELDS = [
  */
 export const KEY_DIGITS = CHANCE_VALUE_DIGITS;
 
+/** 0 の値の鍵の文字列（0 と -0 は toFixed で同じ文字列になる）。区間 × 枠ごとに数十の欄を書くうち大半は 0 なので、作り直さない */
+const ZERO_KEY = (0).toFixed(KEY_DIGITS);
+
 function keyOf(fullBurst: boolean, state: SlotBuffState, landing?: string | null): string {
   const parts: string[] = [fullBurst ? 'FB' : '--'];
-  for (const field of BUFF_FIELDS) parts.push(state.buffs[field].toFixed(KEY_DIGITS));
+  for (const field of BUFF_FIELDS) {
+    const value = state.buffs[field];
+    parts.push(value === 0 ? ZERO_KEY : value.toFixed(KEY_DIGITS));
+  }
   // 使用武器の変更は武器ごとに別の状態
   if (state.buffs.weapon !== null) parts.push(`W:${state.buffs.weapon.id}`);
   // 効いている効果の出どころも鍵に入れる。合計が同じでも別の効果なら別の状態として扱い、UI のラベルが混ざらないようにする

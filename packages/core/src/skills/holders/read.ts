@@ -18,6 +18,7 @@ import { ALL_READS, type TrackReads, buildTrackItems, insertSorted, setLength, w
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
 import type { Sources } from './sources.ts';
+import { liveItemsAt } from '../liveItems.ts';
 
 /** 件の列の件を読む（読む入力が伸びたときだけ作り直す） */
 export function createRead({
@@ -103,7 +104,7 @@ export function createRead({
     return setLength(lengths, 9, raised) || changed;
   };
   /** 件の列の件（件を作る関数が読む入力が変わったときだけ作り直す） */
-  const readItems = (track: HeldTrack): HeldItem[] => {
+  const readItems = (track: HeldTrack): readonly HeldItem[] => {
     // while の件は、出どころの枠の状態の件から作る（入力の長さでなく、元の件が作り直されたかで見る）
     if (track.origin.kind === 'while') {
       const effect = track.origin.effect;
@@ -126,8 +127,7 @@ export function createRead({
     }
     return track.items;
   };
-  const activeAt = (track: HeldTrack, frame: number): HeldItem[] =>
-    readItems(track).filter((it) => it.start <= frame && frame < it.end);
+  const activeAt = (track: HeldTrack, frame: number): HeldItem[] => liveItemsAt(readItems(track), frame);
   /**
    * while の件の列が見る、出どころの枠のその状態（家族の根なら家族のどれか）の
    * 段 1 の件の列（出どころは問わない。条件の selfState が見るものと同じ。plan/design-skill-stage9.md 1.3 節）。
@@ -137,8 +137,8 @@ export function createRead({
    */
   const whileOwn = new Map<HeldTrack, HeldTrack[]>();
   /** while の件を作った時の、元の状態の件（件の列ごとの items。作り直すと別の配列になる） */
-  const whileSeen = new Map<HeldTrack, readonly HeldItem[][]>();
-  const readWhileItems = (track: HeldTrack, effect: ResolvedWhileEffect): HeldItem[] => {
+  const whileSeen = new Map<HeldTrack, readonly (readonly HeldItem[])[]>();
+  const readWhileItems = (track: HeldTrack, effect: ResolvedWhileEffect): readonly HeldItem[] => {
     let own = whileOwn.get(track);
     if (own === undefined) {
       const family = statesMatching(effect.whileState);
@@ -161,7 +161,7 @@ export function createRead({
    * カウンタの記録が増えた時だけ作り直す
    */
   const counterWhileSeen = new Map<HeldTrack, number>();
-  const readCounterWhileItems = (track: HeldTrack, effect: ResolvedCounterWhileEffect): HeldItem[] => {
+  const readCounterWhileItems = (track: HeldTrack, effect: ResolvedCounterWhileEffect): readonly HeldItem[] => {
     if (counterWhileSeen.get(track) === counterRecords.length) return track.items;
     counterWhileSeen.set(track, counterRecords.length);
     const { counter, atLeast } = effect.whileCounter;

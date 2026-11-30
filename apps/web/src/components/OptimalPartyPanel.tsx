@@ -127,7 +127,8 @@ export function OptimalPartyPanel({
     );
   }, [settled, active, team, roster, status.ready, loadedCharacters, skills, masters, enemyMaster]);
 
-  const batch = useBatchComputation(inputs, computeCache, workerCount);
+  // 総ダメージしか読まないので、内訳のまとめ（simTeamResult）は作らない
+  const batch = useBatchComputation(inputs, computeCache, workerCount, true);
   const done = settled && inputs.length > 0 && !batch.computing && batch.results !== null;
 
   const view = useMemo(() => {
