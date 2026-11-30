@@ -7,7 +7,6 @@ import {
   type TreasurePhase,
 } from '@nikke/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { errorMessage } from './compute.ts';
 import { loadKey, SharedLoads } from './sharedLoads.ts';
 
 export type SkillDefinitionCache = {
@@ -71,7 +70,7 @@ export function useSkillDefinitions(resourceIds: readonly (number | null)[], bas
           fullySupported: new Set(s.fullySupported),
         })),
       )
-      .then(setSupport, (e: unknown) => setIndexError(errorMessage(e)));
+      .then(setSupport, (e: unknown) => setIndexError(e instanceof Error ? e.message : String(e)));
   }, [baseUrl]);
 
   const index = support?.defined ?? null;
@@ -97,7 +96,7 @@ export function useSkillDefinitions(resourceIds: readonly (number | null)[], bas
               return next;
             });
           },
-          (e: unknown) => setErrors((m) => new Map(m).set(id, errorMessage(e))),
+          (e: unknown) => setErrors((m) => new Map(m).set(id, e instanceof Error ? e.message : String(e))),
         );
     }
   }, [wantedKey, baseUrl, index, errors]);

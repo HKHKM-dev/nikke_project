@@ -7,7 +7,8 @@
 // その件を失敗にする（Worker を落とす件を、Worker を替えて送り続けない）。作り直してもだめだった Worker（dead）は、次の計算を始めるときに作り直す。
 // 渡す順（schedule.order）を受け取ると、その順に Worker へ渡す（重い件を先に回し、終わりに重い件が残って待つのを避ける。最適編成計算）。
 // 順を変えても、結果は入力の位置に入れるので並びは変わらない。1 件の答えが来るまでの時間（送ってから受け取るまで。画面の側で測る）は
-// schedule.onTimed で、その件の入力と組で知らせる（捨てた古い入力の件の答えも、その入力の時間として知らせる）
+// schedule.onTimed で、その件の入力と組で知らせる（捨てた古い入力の件の答えも、その入力の時間として知らせる）。
+// Worker の 1 件目（作り直した後も）は立ち上げの時間を含むので知らせず、失敗した件も知らせない
 import type { TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { superviseWorker, type SupervisedWorker } from './computeWorker.ts';
@@ -30,6 +31,8 @@ type Slot = {
   worker: SupervisedWorker | null;
   inFlight: { seq: number; job: Job; index: number; sentAt: number } | null;
   dead: boolean;
+  /** この Worker が 1 件目を返し終えたか（1 件目の時間は Worker の立ち上げを含むので、onTimed に渡さない） */
+  warm: boolean;
 };
 
 /** 1 つの件で Worker が止まったときに、やり直す回数の上限 */
@@ -84,6 +87,7 @@ export function useBatchComputation(
       worker: null,
       inFlight: null,
       dead: false,
+      warm: false,
     }));
 
     /** 次にやる件の位置（覚えている結果がある件は、その場で埋めて飛ばす）。もう無ければ undefined */
@@ -165,10 +169,14 @@ export function useBatchComputation(
           if (slot.inFlight === null || data.seq !== slot.inFlight.seq) return;
           const { job, index, sentAt } = slot.inFlight;
           slot.inFlight = null;
-          scheduleRef.current.onTimed?.(job.inputs[index]!, performance.now() - sentAt);
+          const ms = performance.now() - sentAt;
+          const timed = slot.warm && data.computed.ok;
+          slot.warm = true;
           job.results[index] = data.computed;
           if (data.computed.ok) cache.set(job.inputs[index]!, data.computed, totalOnly);
           pump();
+          // 呼び手の記録は、次の件を送った後に呼ぶ（記録で投げても、まとめての計算は止まらない）
+          if (timed) scheduleRef.current.onTimed?.(job.inputs[index]!, ms);
         },
         onMessageError: () => {
           if (slot.inFlight !== null)
@@ -178,6 +186,7 @@ export function useBatchComputation(
         },
         // 止まった Worker に送った 1 件は答えが来ないので、その件を取り戻して、作り直した Worker（かほかの Worker）でやり直す
         onRestart: (reason) => {
+          slot.warm = false;
           reclaim(reason);
           pump();
         },
@@ -198,6 +207,7 @@ export function useBatchComputation(
         if (!slot.dead) continue;
         slot.worker?.dispose();
         slot.dead = false;
+        slot.warm = false;
         slot.worker = supervise(slot);
       }
       pump();

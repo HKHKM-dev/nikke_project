@@ -160,7 +160,7 @@ describe('useBatchComputation', () => {
     expect(liveWorkers()).toHaveLength(0);
   });
 
-  it('hands the inputs in the given order, keeps the results in input order, and reports the time of each input', () => {
+  it('hands the inputs in the given order, keeps the results in input order, and reports the time of each input but the first of a worker', () => {
     const inputs = inputsOf(1, 2, 3);
     const timed: number[] = [];
     const cache = new ComputeCache(64);
@@ -175,7 +175,8 @@ describe('useBatchComputation', () => {
     );
     for (let i = 0; i < 3; i++) act(() => FakeWorker.instances[0]!.reply());
     expect(postedTotals()).toEqual([[3, 1, 2]]);
-    expect(timed).toEqual([3, 1, 2]);
+    // 1 件目（3）は Worker の立ち上げを含むので知らせない
+    expect(timed).toEqual([1, 2]);
     expect(result.current.results!.map(totalOf)).toEqual([1, 2, 3]);
   });
 

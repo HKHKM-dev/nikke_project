@@ -176,8 +176,11 @@ describe('OptimalPartyPopover', () => {
     expect(sent).toEqual([null, III2, II, I]);
     answerAll();
     await waitForRows(dialog);
-    // 答えが来た候補は、時間を覚え直す（「現在」は覚えない）
-    expect([...memory.durations.keys()].sort((a, b) => a - b)).toEqual([I, II, III2].sort((a, b) => a - b));
+    // どれも作ったばかりの Worker の 1 件目（立ち上げの時間を含む）なので、時間を覚え直さない
+    expect([...memory.durations]).toEqual([
+      [III2, 100],
+      [II, 50],
+    ]);
   });
 });
 

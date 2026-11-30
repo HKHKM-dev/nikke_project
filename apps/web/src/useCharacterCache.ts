@@ -1,6 +1,5 @@
 import { loadCharacter, type CharacterData } from '@nikke/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { errorMessage } from './compute.ts';
 import { loadKey, SharedLoads } from './sharedLoads.ts';
 
 export type CharacterCache = {
@@ -59,7 +58,7 @@ export function useCharacterCache(resourceIds: readonly (number | null)[], baseU
               return next;
             });
           },
-          (e: unknown) => setErrors((m) => new Map(m).set(id, errorMessage(e))),
+          (e: unknown) => setErrors((m) => new Map(m).set(id, e instanceof Error ? e.message : String(e))),
         )
         .finally(() => inflight.current.delete(id));
     }
