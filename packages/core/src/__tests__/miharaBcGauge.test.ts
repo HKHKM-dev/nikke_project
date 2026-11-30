@@ -37,7 +37,7 @@ describe('ミハラ：ボンディングチェーンのスキルのヒットの�
     expect(shotsToFull('1157')).toBe(1000);
   });
 
-  it('fills the gauge of 0754 as early as 0755 (C-1142)', () => {
+  it('fills the gauge of 0754 as early as 0755 (C-1637)', () => {
     expect(runSimulation(inputOf('0754')).schedule!.gaugeFullFrames[0]).toBe(398);
     expect(runSimulation(inputOf('0755')).schedule!.gaugeFullFrames[0]).toBe(398);
   });
