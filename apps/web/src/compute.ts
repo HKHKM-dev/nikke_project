@@ -109,11 +109,9 @@ export function inputKey(input: TeamInput): string {
           }),
     };
   });
-  // 的の表の無い入力（テストの入力など）は、enemy をそのまま書く
   const { enemy } = input;
-  const withTarget =
-    enemy?.target === undefined ? {} : { enemy: { ...enemy, target: { $ref: identityOf(enemy.target) } } };
-  return JSON.stringify({ ...input, slots, ...withTarget }, (_key, value: unknown) => {
+  const keyEnemy = enemy.target === undefined ? enemy : { ...enemy, target: { $ref: identityOf(enemy.target) } };
+  return JSON.stringify({ ...input, slots, enemy: keyEnemy }, (_key, value: unknown) => {
     if (value instanceof Map) return { $map: [...value.entries()] };
     if (value instanceof Set) return { $set: [...value.values()] };
     if (typeof value === 'number' && !Number.isFinite(value)) return { $number: String(value) };

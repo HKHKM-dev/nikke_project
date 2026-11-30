@@ -98,12 +98,7 @@ export function createOptimalPartyMemory(): OptimalPartyMemory {
  * 前に時間を測った候補を時間の長い順に、測っていない候補をもとの順で、その後に並べる（重い件が終わりに残って待つのを避ける）
  */
 export function optimalOrder(candidates: readonly number[], durations: ReadonlyMap<number, number>): number[] {
-  const known: { at: number; ms: number }[] = [];
-  const unknown: number[] = [];
-  candidates.forEach((id, i) => {
-    const ms = durations.get(id);
-    if (ms === undefined) unknown.push(i + 1);
-    else known.push({ at: i + 1, ms });
-  });
-  return [0, ...known.sort((a, b) => b.ms - a.ms).map((k) => k.at), ...unknown];
+  // 測っていない候補は -1 にして後ろへ。sort は安定なので、同じ時間ともとの順は崩さない
+  const ms = (at: number) => durations.get(candidates[at - 1]!) ?? -1;
+  return [0, ...candidates.map((_, i) => i + 1).sort((a, b) => ms(b) - ms(a))];
 }

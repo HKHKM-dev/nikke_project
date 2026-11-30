@@ -43,18 +43,15 @@ export function batchWorkerCount(): number {
 
 /** 渡す順と、1 件の時間の知らせ先（useBatchComputation の schedule） */
 export type BatchSchedule = {
-  /** 入力の位置を渡す順に並べたもの。入力と同じ数の並べ替えでなければ使わず、入力の順に渡す。入力と同じ描画で組む */
+  /** 入力の位置を渡す順に並べたもの（入力の位置の並べ替え。入力と同じ描画で組む）。入力と数が違えば使わず、入力の順に渡す */
   order?: readonly number[];
   /** 1 件の答えが来るまでの時間（ms）を、その件の入力と組で知らせる */
   onTimed?: (input: TeamInput, ms: number) => void;
 };
 
-/** order が inputs の位置の並べ替えなら、それ。違えば入力の順 */
+/** 渡す順。order が無いか入力と数が違えば（入力と別の描画で組んだもの）、入力の順 */
 function orderOf(order: readonly number[] | undefined, length: number): readonly number[] {
-  const identity = () => Array.from({ length }, (_, i) => i);
-  if (order === undefined || order.length !== length) return identity();
-  const seen = new Set(order);
-  return seen.size === length && order.every((i) => Number.isInteger(i) && i >= 0 && i < length) ? order : identity();
+  return order?.length === length ? order : Array.from({ length }, (_, i) => i);
 }
 
 /**

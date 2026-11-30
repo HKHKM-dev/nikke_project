@@ -9,7 +9,8 @@ import { FakeWorker, installFakeWorker, liveWorkers, requestTotal } from './__te
 import { ComputeCache, WORKER_RESTART_DELAY_MS, type Computed } from './compute.ts';
 import { BATCH_MAX_RETRIES, useBatchComputation } from './useBatchComputation.ts';
 
-const inputsOf = (...totals: number[]) => totals.map((total) => ({ total, slots: [] }) as unknown as TeamInput);
+const inputsOf = (...totals: number[]) =>
+  totals.map((total) => ({ total, slots: [], enemy: {} }) as unknown as TeamInput);
 
 function renderBatch(inputs: readonly TeamInput[], workers: number, totalOnly?: boolean) {
   const cache = new ComputeCache(64);
@@ -178,18 +179,11 @@ describe('useBatchComputation', () => {
     expect(result.current.results!.map(totalOf)).toEqual([1, 2, 3]);
   });
 
-  it('hands the inputs in input order when the order is not a rearrangement of the inputs', () => {
-    for (const order of [
-      [0, 1],
-      [0, 0, 1],
-      [0, 1, 5],
-    ]) {
-      FakeWorker.instances = [];
-      const cache = new ComputeCache(64);
-      const inputs = inputsOf(1, 2, 3);
-      renderHook(() => useBatchComputation(inputs, cache, 1, false, { order }));
-      for (let i = 0; i < 3; i++) act(() => FakeWorker.instances[0]!.reply());
-      expect(postedTotals()).toEqual([[1, 2, 3]]);
-    }
+  it('hands the inputs in input order when the order does not have as many entries as the inputs', () => {
+    const inputs = inputsOf(1, 2, 3);
+    const cache = new ComputeCache(64);
+    renderHook(() => useBatchComputation(inputs, cache, 1, false, { order: [1, 0] }));
+    for (let i = 0; i < 3; i++) act(() => FakeWorker.instances[0]!.reply());
+    expect(postedTotals()).toEqual([[1, 2, 3]]);
   });
 });

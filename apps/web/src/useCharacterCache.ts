@@ -1,5 +1,7 @@
 import { loadCharacter, type CharacterData } from '@nikke/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { errorMessage } from './compute.ts';
+import { loadKey, SharedLoads } from './sharedLoads.ts';
 
 export type CharacterCache = {
   /** 読み込み済みのキャラデータ。一度読んだものは枠から外しても保持する */
@@ -10,24 +12,10 @@ export type CharacterCache = {
 
 // 読んだキャラデータと読んでいる途中のものは、画面全体で 1 つに持つ（スロット・育成状況の編集の窓のどちらで読んだものも、
 // 開き直した窓でもすぐ出す）。失敗したものは持たず、次に要るときに読み直す
-const loaded = new Map<string, CharacterData>();
-const pending = new Map<string, Promise<CharacterData>>();
-const keyOf = (baseUrl: string, id: number) => `${baseUrl}\n${id}`;
+const loaded = new SharedLoads<CharacterData>();
 
 function loadShared(id: number, baseUrl: string): Promise<CharacterData> {
-  const key = keyOf(baseUrl, id);
-  const done = loaded.get(key);
-  if (done) return Promise.resolve(done);
-  let p = pending.get(key);
-  if (!p) {
-    p = loadCharacter(id, { baseUrl }).then((character) => {
-      loaded.set(key, character);
-      return character;
-    });
-    p.finally(() => pending.delete(key)).catch(() => {});
-    pending.set(key, p);
-  }
-  return p;
+  return loaded.load(loadKey(baseUrl, id), () => loadCharacter(id, { baseUrl }));
 }
 
 /** 次に要りそうなキャラ（育成状況の編集の窓の前後のニケ）を先に読んでおく。失敗は、要るときに読み直して知らせる */
@@ -39,7 +27,16 @@ export function prefetchCharacters(resourceIds: readonly (number | null)[], base
 export function useCharacterCache(resourceIds: readonly (number | null)[], baseUrl: string): CharacterCache {
   // 配列の同一性に依存しないよう、必要な id を文字列キーにして依存に使う
   const wantedKey = resourceIds.filter((id): id is number => id !== null).join(',');
-  const [characters, setCharacters] = useState<ReadonlyMap<number, CharacterData>>(() => new Map());
+  // 画面全体で読み終えているものは、最初の表に入れる（開き直した窓で、表に入るまでの描画で表が別の物に変わらない。
+  // 呼び手は表を計算の入力の依存にする）
+  const [characters, setCharacters] = useState<ReadonlyMap<number, CharacterData>>(() => {
+    const initial = new Map<number, CharacterData>();
+    for (const id of resourceIds) {
+      const character = id === null ? undefined : loaded.get(loadKey(baseUrl, id));
+      if (character !== undefined) initial.set(id!, character);
+    }
+    return initial;
+  });
   const [errors, setErrors] = useState<ReadonlyMap<number, string>>(() => new Map());
   const inflight = useRef(new Set<number>());
 
@@ -49,7 +46,7 @@ export function useCharacterCache(resourceIds: readonly (number | null)[], baseU
       const id = Number(text);
       // 読めなかったものは、ほかの所で読み終えたときだけ取り直す（共有のキャッシュから。fetch はしない）
       if (characters.has(id) || inflight.current.has(id)) continue;
-      if (errors.has(id) && !loaded.has(keyOf(baseUrl, id))) continue;
+      if (errors.has(id) && !loaded.has(loadKey(baseUrl, id))) continue;
       inflight.current.add(id);
       loadShared(id, baseUrl)
         .then(
@@ -62,7 +59,7 @@ export function useCharacterCache(resourceIds: readonly (number | null)[], baseU
               return next;
             });
           },
-          (e: unknown) => setErrors((m) => new Map(m).set(id, e instanceof Error ? e.message : String(e))),
+          (e: unknown) => setErrors((m) => new Map(m).set(id, errorMessage(e))),
         )
         .finally(() => inflight.current.delete(id));
     }
@@ -77,12 +74,12 @@ export function useCharacterCache(resourceIds: readonly (number | null)[], baseU
       ? ''
       : wantedKey
           .split(',')
-          .filter((text) => !characters.has(Number(text)) && loaded.has(keyOf(baseUrl, Number(text))))
+          .filter((text) => !characters.has(Number(text)) && loaded.has(loadKey(baseUrl, Number(text))))
           .join(',');
   const merged = useMemo(() => {
     if (extraKey === '') return characters;
     const next = new Map(characters);
-    for (const id of extraKey.split(',').map(Number)) next.set(id, loaded.get(keyOf(baseUrl, id))!);
+    for (const id of extraKey.split(',').map(Number)) next.set(id, loaded.get(loadKey(baseUrl, id))!);
     return next;
   }, [characters, extraKey, baseUrl]);
   if (extraKey === '') return { characters, errors };
