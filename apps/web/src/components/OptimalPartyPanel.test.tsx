@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // 最適編成計算のポップアップ（OptimalPartyPanel.tsx の OptimalPartyPopover。クラシックの ClassicView が置く）:
-// フルバーストでの候補の絞り込みと、ポップアップを閉じると計算の Worker を捨てること、「採用」で閉じないこと。
+// フルバーストでの候補の絞り込みと、ポップアップを閉じると計算の Worker を捨てること、「採用」で閉じないこと、
+// 開き直しても覚え（App が持つ memory）で計算し直さないこと、前に測った時間の長い候補から Worker に渡すこと。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える。
 // ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
 // 前後でモジュールを読み直す
@@ -19,6 +20,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { FakeWorker, installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
 import { withCharacters } from '../__tests__/team.ts';
 import type { TeamState } from '../team.ts';
+import type { OptimalPartyMemory, createOptimalPartyMemory as CreateMemory } from '../optimalParty.ts';
 import type { OptimalPartyPopover as Popover } from './OptimalPartyPanel.tsx';
 
 // ほかのテストの読み込みの覚え（useCharacterCache・useSkillDefinitions）と混ざらない置き場所
@@ -40,10 +42,12 @@ let masters: BuildMasters;
 let enemyMaster: EnemyPresetMaster;
 let index: CharacterIndex['characters'];
 let OptimalPartyPopover: typeof Popover;
+let createOptimalPartyMemory: typeof CreateMemory;
 
 beforeAll(async () => {
   vi.resetModules();
   ({ OptimalPartyPopover } = await import('./OptimalPartyPanel.tsx'));
+  ({ createOptimalPartyMemory } = await import('../optimalParty.ts'));
   masters = await loadBuildMasters({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   enemyMaster = await loadEnemyPresets({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   const all = await loadCharacterIndex({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
@@ -62,7 +66,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderPopover(team: TeamState, onAdopt = vi.fn()) {
+function renderPopover(team: TeamState, onAdopt = vi.fn(), memory: OptimalPartyMemory = createOptimalPartyMemory()) {
   render(
     <OptimalPartyPopover
       team={team}
@@ -72,11 +76,12 @@ function renderPopover(team: TeamState, onAdopt = vi.fn()) {
       masters={masters}
       enemyMaster={enemyMaster}
       baseUrl={BASE_URL}
+      memory={memory}
       onAdopt={onAdopt}
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: '最適編成計算' }));
-  return { dialog: screen.getByRole('dialog', { name: '最適編成計算' }), onAdopt };
+  return { dialog: screen.getByRole('dialog', { name: '最適編成計算' }), onAdopt, memory };
 }
 
 /** スロットを選んで「計算」を押し、Worker に送られた件が count 件になるまで待つ */
@@ -141,4 +146,43 @@ describe('OptimalPartyPopover', () => {
     expect(screen.queryByRole('dialog', { name: '最適編成計算' })).toBeNull();
     expect(liveWorkers()).toHaveLength(0);
   });
+
+  it('uses the remembered results after reopening, without computing again', async () => {
+    const team = withCharacters([II, III]);
+    const { dialog, memory } = renderPopover(team);
+    await run(dialog, 2, 2);
+    answerAll();
+    await within(dialog).findByRole('button', { name: '採用' });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    cleanup();
+    const before = FakeWorker.instances.flatMap((w) => w.posted).length;
+    const again = renderPopover(team, vi.fn(), memory);
+    fireEvent.change(within(again.dialog).getByRole('combobox'), { target: { value: '2' } });
+    fireEvent.click(within(again.dialog).getByRole('button', { name: '計算' }));
+    expect(rowNames(await waitForRows(again.dialog))).toEqual(['ネオン']);
+    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(before);
+  });
+
+  it('hands the candidates that took longer last time to the workers first', async () => {
+    const memory = createOptimalPartyMemory();
+    memory.durations.set(III2, 100).set(II, 50);
+    const { dialog } = renderPopover(withCharacters([III]), vi.fn(), memory);
+    await run(dialog, 1, 4);
+    const sent = FakeWorker.instances
+      .flatMap((w) => w.posted)
+      .sort((a, b) => a.seq - b.seq)
+      .map((r) => r.input.slots[1]?.character.resourceId ?? null);
+    // 「現在」（スロット 2 は空）が先頭、続いて時間の長い順（D・デルタ）、測っていないネオン
+    expect(sent).toEqual([null, III2, II, I]);
+    answerAll();
+    await waitForRows(dialog);
+    // 答えが来た候補は、時間を覚え直す（「現在」は覚えない）
+    expect([...memory.durations.keys()].sort((a, b) => a - b)).toEqual([I, II, III2].sort((a, b) => a - b));
+  });
 });
+
+/** 上位の行が出るまで待つ */
+async function waitForRows(dialog: HTMLElement) {
+  await within(dialog).findAllByRole('button', { name: '採用' });
+  return dialog;
+}

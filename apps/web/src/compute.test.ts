@@ -307,6 +307,7 @@ describe('ComputeCache', () => {
         }
       );
     });
+    if (MAIN.enemy.target !== undefined) sameObjects.enemy = { ...sameObjects.enemy, target: MAIN.enemy.target };
     expect(inputKey(input({}))).toBe(inputKey(sameObjects));
     // 中身が同じでも別のオブジェクトなら別の鍵（覚えに当たらないだけ）
     expect(inputKey(input({}))).not.toBe(inputKey(structuredClone(input({}))));
@@ -318,11 +319,20 @@ describe('ComputeCache', () => {
     expect(withValue(undefined)).not.toBe(withValue(null));
   });
 
-  it('writes only the slot character and skill definition by identity, and other fields with those names by contents', () => {
-    // 番号に置き換えるのは slots[i].character と slots[i].skills.definition の位置だけ。ほかの欄は同じ名前でも中身で書く
+  it('writes the enemy target profile by identity', () => {
+    const target = { id: 'a' } as unknown as NonNullable<TeamInput['enemy']['target']>;
+    const withTarget = (t: typeof target | undefined) => inputKey(input({ enemy: { ...MAIN.enemy, target: t } }));
+    expect(withTarget(target)).toBe(withTarget(target));
+    expect(withTarget(target)).not.toBe(withTarget({ ...target }));
+    expect(withTarget(target)).not.toBe(withTarget(undefined));
+    expect(withTarget(target)).not.toContain('"id":"a"');
+  });
+
+  it('writes only the slot character, skill definition and enemy target by identity, and other fields with those names by contents', () => {
+    // 番号に置き換えるのは slots[i].character と slots[i].skills.definition と enemy.target の位置だけ。ほかの欄は同じ名前でも中身で書く
     const shared = { level: 1 };
     const withNested = (value: { level: number }) =>
-      inputKey(input({ extra: { character: value, definition: value } } as Partial<TeamInput>));
+      inputKey(input({ extra: { character: value, definition: value, target: value } } as Partial<TeamInput>));
     const key = withNested(shared);
     shared.level = 2;
     expect(withNested(shared)).not.toBe(key);

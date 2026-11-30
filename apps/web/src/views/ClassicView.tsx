@@ -34,6 +34,7 @@ export function ClassicView({
   slotResults,
   parties,
   otherPartyIds,
+  optimalMemory,
   selectParty,
   totals,
   totalsPending,
@@ -66,6 +67,7 @@ export function ClassicView({
           masters={masters}
           enemyMaster={enemyMaster}
           baseUrl={baseUrl}
+          memory={optimalMemory}
           onAdopt={(index, resourceId) => dispatch({ type: 'selectCharacter', index, resourceId })}
         />
       </div>

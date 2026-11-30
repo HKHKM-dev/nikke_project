@@ -34,39 +34,94 @@ function wantedKeyOf(resourceIds: readonly (number | null)[]): string {
   return [...new Set(resourceIds.filter((id): id is number => id !== null))].sort((a, b) => a - b).join(',');
 }
 
+type Support = { defined: ReadonlySet<number>; fullySupported: ReadonlySet<number> };
+
+// 読んだ定義一覧と定義は、画面全体で 1 つに持つ（useCharacterCache と同じ）。最適編成計算のポップアップを開き直しても同じ物を返し、
+// 読み直さない（計算の結果の覚えの鍵は定義をオブジェクトの番号で書くので、作り直すと覚えに当たらない。compute.ts の inputKey）。
+// 失敗したものは持たず、次に要るときに読み直す
+const supports = new Map<string, Support>();
+const pendingSupports = new Map<string, Promise<Support>>();
+const loaded = new Map<string, SkillDefinition>();
+const pending = new Map<string, Promise<SkillDefinition>>();
+const keyOf = (baseUrl: string, id: number) => `${baseUrl}
+${id}`;
+
+function shared<T>(
+  done: Map<string, T>,
+  inflight: Map<string, Promise<T>>,
+  key: string,
+  load: () => Promise<T>,
+): Promise<T> {
+  const hit = done.get(key);
+  if (hit !== undefined) return Promise.resolve(hit);
+  let p = inflight.get(key);
+  if (!p) {
+    p = load().then((value) => {
+      done.set(key, value);
+      return value;
+    });
+    p.finally(() => inflight.delete(key)).catch(() => {});
+    inflight.set(key, p);
+  }
+  return p;
+}
+
 /** 定義一覧（support.json）を 1 回読み、枠が参照している定義済みニケの定義をまとめて読み込んでキャッシュする。 */
 export function useSkillDefinitions(resourceIds: readonly (number | null)[], baseUrl: string): SkillDefinitionCache {
-  // support.json の 2 つの一覧（読み込み前と、読めなかったときは null）
-  const [support, setSupport] = useState<{ defined: ReadonlySet<number>; fullySupported: ReadonlySet<number> } | null>(
-    null,
-  );
+  const wantedKey = useMemo(() => wantedKeyOf(resourceIds), [resourceIds]);
+  // support.json の 2 つの一覧（読み込み前と、読めなかったときは null）。画面全体で読み終えていれば最初から出す
+  const [support, setSupport] = useState<Support | null>(() => supports.get(baseUrl) ?? null);
   const [indexError, setIndexError] = useState<string | null>(null);
-  const [definitions, setDefinitions] = useState<ReadonlyMap<number, SkillDefinition>>(() => new Map());
+  // 画面全体で読み終えている定義は、最初の描画から出す（開き直したポップアップで、読み込み中の描画を挟まない）
+  const [definitions, setDefinitions] = useState<ReadonlyMap<number, SkillDefinition>>(() => {
+    const initial = new Map<number, SkillDefinition>();
+    for (const text of wantedKey === '' ? [] : wantedKey.split(',')) {
+      const def = loaded.get(keyOf(baseUrl, Number(text)));
+      if (def !== undefined) initial.set(Number(text), def);
+    }
+    return initial;
+  });
   const [errors, setErrors] = useState<ReadonlyMap<number, string>>(() => new Map());
   // 取得を開始した id（完了・失敗も含む）。state ではなく ref に持ち、取得完了で Effect を再実行させない
-  const requested = useRef(new Set<number>());
+  const requested = useRef(new Set<number>(definitions.keys()));
 
   useEffect(() => {
-    loadSkillSupportIndex({ baseUrl })
-      .then((s) => setSupport({ defined: new Set(s.defined), fullySupported: new Set(s.fullySupported) }))
-      .catch((e: unknown) => setIndexError(e instanceof Error ? e.message : String(e)));
+    shared(supports, pendingSupports, baseUrl, () =>
+      loadSkillSupportIndex({ baseUrl }).then((s) => ({
+        defined: new Set(s.defined),
+        fullySupported: new Set(s.fullySupported),
+      })),
+    ).then(
+      (s) => setSupport((now) => (now === s ? now : s)),
+      (e: unknown) => setIndexError(e instanceof Error ? e.message : String(e)),
+    );
   }, [baseUrl]);
 
-  const wantedKey = useMemo(() => wantedKeyOf(resourceIds), [resourceIds]);
   const index = support?.defined ?? null;
 
   useEffect(() => {
     if (index === null || wantedKey === '') return;
     for (const text of wantedKey.split(',')) {
       const id = Number(text);
-      if (!index.has(id) || requested.current.has(id)) continue;
+      if (!index.has(id)) continue;
+      // 読めなかったものは、ほかの所で読み終えていれば取り直す（共有の表から。fetch はしない）
+      const elsewhere = loaded.get(keyOf(baseUrl, id));
+      if (requested.current.has(id) && !(elsewhere !== undefined && errors.has(id))) continue;
       requested.current.add(id);
-      loadSkillDefinition(id, { baseUrl }).then(
-        (def) => setDefinitions((m) => new Map(m).set(id, def)),
+      shared(loaded, pending, keyOf(baseUrl, id), () => loadSkillDefinition(id, { baseUrl })).then(
+        (def) => {
+          setDefinitions((m) => (m.get(id) === def ? m : new Map(m).set(id, def)));
+          setErrors((m) => {
+            if (!m.has(id)) return m;
+            const next = new Map(m);
+            next.delete(id);
+            return next;
+          });
+        },
         (e: unknown) => setErrors((m) => new Map(m).set(id, e instanceof Error ? e.message : String(e))),
       );
     }
-  }, [wantedKey, baseUrl, index]);
+  }, [wantedKey, baseUrl, index, errors]);
 
   // 返す物は中身が変わるまで同じにする。App.tsx の計算の入力（teamInput）がこれに依存し、毎回作り直すと、計算の結果が
   // 届いて描き直すたびに入力が変わって計算を出し直し続ける

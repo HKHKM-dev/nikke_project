@@ -2,6 +2,7 @@ import type { BuildMasters, BuildSnapshot, CharacterData, CharacterIndexEntry, E
 import type { Dispatch } from 'react';
 import type { CalcView, NotesSummarySlot, SlotResultView } from '../calcView.ts';
 import type { Shown } from '../compute.ts';
+import type { OptimalPartyMemory } from '../optimalParty.ts';
 import type { OtherParties, PartiesState, PartySlotRef } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import type { TeamAction, TeamState } from '../team.ts';
@@ -19,6 +20,8 @@ export type ViewProps = {
   masters: BuildMasters | null;
   /** 敵のプリセット（最適編成計算が編成の入力を作るのに使う） */
   enemyMaster: EnemyPresetMaster | null;
+  /** 最適編成計算の覚え（App が 1 つ持ち、ポップアップを閉じても残す。optimalParty.ts） */
+  optimalMemory: OptimalPartyMemory;
   /** データの置き場所（最適編成計算が候補のキャラを読む） */
   baseUrl: string;
   mastersError: string | null;

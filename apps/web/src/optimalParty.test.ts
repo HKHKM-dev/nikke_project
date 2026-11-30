@@ -8,6 +8,7 @@ import {
   swappedTeam,
   topRows,
   type BurstMember,
+  optimalOrder,
 } from './optimalParty.ts';
 import { INITIAL_TEAM_STATE, teamReducer } from './team.ts';
 
@@ -111,5 +112,21 @@ describe('topRows', () => {
     ];
     expect(topRows(rows, 3).map((r) => r.resourceId)).toEqual([2, 5, 1]);
     expect(topRows(rows).map((r) => r.resourceId)).toEqual([2, 5, 1, 3]);
+  });
+});
+
+describe('optimalOrder', () => {
+  it('keeps the current team first, then the candidates that took longer last time, then the unmeasured ones in list order', () => {
+    expect(
+      optimalOrder(
+        [10, 20, 30, 40],
+        new Map([
+          [30, 5],
+          [20, 9],
+        ]),
+      ),
+    ).toEqual([0, 2, 3, 1, 4]);
+    expect(optimalOrder([10, 20], new Map())).toEqual([0, 1, 2]);
+    expect(optimalOrder([], new Map([[1, 1]]))).toEqual([0]);
   });
 });
