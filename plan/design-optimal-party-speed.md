@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算（1 スロットの総当たり）を速くする
 
-- 状態: **承認待ち**（5 節）
+- 状態: **完了**（6 節）
 - 関連: [design-optimal-party-search.md](design-optimal-party-search.md) 6 節（全スロットの最適化は入れず、1 スロットの総当たりの効率化を調べると決めた）、[design-modern-ui.md](design-modern-ui.md)（最適編成計算の振る舞いと経過。総ダメージだけの計算・軽い鍵・確率の状態の件の読みは経過の 2026-11-29 の項）、[design-first-pass-perf.md](design-first-pass-perf.md)（1 件の計算の速さ）
 - 作成日: 2026-11-30
 - 調べた時点: main の 5c739020e（#1460）
@@ -152,6 +152,15 @@
 
 ---
 
+## 6. 決定（2026-12-01、オーナー）
+
+1. 案 B を入れる。
+2. 案 E を入れる（案 B と同じ PR）。
+3. 案 C は、いまは入れない。案 B の後に測り直して決める。
+4. 案 D は、別の課題として起票する（`records/backlog/optimal-party-slow-candidates.json`）。
+
+---
+
 ## レビュー（2026-12-01、Antigravity）
 
 依頼は起案の版（#1454 の上）の 2〜5 節。指摘を 1 件ずつコードと測定で確かめた。
@@ -249,3 +258,4 @@
 - 2026-11-30: 画面と Node で、1 スロットの総当たりの時間の内訳・Worker の数・覚えの鍵を測った。承認待ち
 - 2026-12-01: Antigravity のレビューを受けて、#1459 の後の main で測り直し、案を B・E（入れる）、C（後で決める）、D（起票）に組み直した。承認待ち
 - 2026-12-01: Antigravity の 2 回目のレビューを受けて、案 B・E の実装の注意と、見込みの書き方を直した。承認待ち
+- 2026-12-01: オーナーが推奨どおり承認した（6 節）。案 B・E を実装した（`useSkillDefinitions` の共有の表、`optimalParty.ts` の `OptimalPartyMemory`・`optimalOrder`、`useBatchComputation` の `schedule`、`inputKey` の的の表）。画面で、ポップアップを開き直した後のスロット 3・4 の計算が 0.04 秒で、上位が開き直す前と同じことを確かめた。計算の後の JS のヒープは 52MB。案 D を起票した
