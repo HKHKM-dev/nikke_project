@@ -4,19 +4,35 @@
 // 覚えている結果（ComputeCache）がある入力は計算しない（編成を切り替えた・今の編成だけ変えたときに、ほかの編成を計算し直さない）
 // 覚えている結果は、入力が変わった最初の描画から出す。
 // Worker が止まったときに送っていた件は、ほかの Worker（か作り直した Worker）でやり直す。同じ件で BATCH_MAX_RETRIES 回より多く止まったら、
-// その件を失敗にする（Worker を落とす件を、Worker を替えて送り続けない）。作り直してもだめだった Worker（dead）は、次の計算を始めるときに作り直す
+// その件を失敗にする（Worker を落とす件を、Worker を替えて送り続けない）。作り直してもだめだった Worker（dead）は、次の計算を始めるときに作り直す。
+// 渡す順（schedule.order）を受け取ると、その順に Worker へ渡す（重い件を先に回し、終わりに重い件が残って待つのを避ける。最適編成計算）。
+// 順を変えても、結果は入力の位置に入れるので並びは変わらない。1 件の答えが来るまでの時間（送ってから受け取るまで。画面の側で測る）は
+// schedule.onTimed で、その件の入力と組で知らせる（捨てた古い入力の件の答えも、その入力の時間として知らせる）。
+// Worker の 1 件目（作り直した後も）は立ち上げの時間を含むので知らせず、失敗した件も知らせない
 import type { TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { superviseWorker, type SupervisedWorker } from './computeWorker.ts';
 import { errorMessage, type ComputeCache, type Computed } from './compute.ts';
 
 type Inputs = readonly (TeamInput | null)[];
-/** next: 次に見る入力の位置。retry: 止まった Worker から取り戻した件（先にやり直す）。stops: 件ごとの、Worker が止まった回数 */
-type Job = { inputs: Inputs; results: (Computed | null)[]; next: number; retry: number[]; stops: Map<number, number> };
+/**
+ * order: 入力の位置を渡す順に並べたもの。next: order の次に見る所。retry: 止まった Worker から取り戻した件（入力の位置。先にやり直す）。
+ * stops: 件ごとの、Worker が止まった回数
+ */
+type Job = {
+  inputs: Inputs;
+  order: readonly number[];
+  results: (Computed | null)[];
+  next: number;
+  retry: number[];
+  stops: Map<number, number>;
+};
 type Slot = {
   worker: SupervisedWorker | null;
-  inFlight: { seq: number; job: Job; index: number } | null;
+  inFlight: { seq: number; job: Job; index: number; sentAt: number } | null;
   dead: boolean;
+  /** この Worker が 1 件目を返し終えたか（1 件目の時間は Worker の立ち上げを含むので、onTimed に渡さない） */
+  warm: boolean;
 };
 
 /** 1 つの件で Worker が止まったときに、やり直す回数の上限 */
@@ -28,6 +44,19 @@ export function batchWorkerCount(): number {
   return Math.min(8, Math.max(1, cores - 1));
 }
 
+/** 渡す順と、1 件の時間の知らせ先（useBatchComputation の schedule） */
+export type BatchSchedule = {
+  /** 入力の位置を渡す順に並べたもの（入力の位置の並べ替え。入力と同じ描画で組む）。入力と数が違えば使わず、入力の順に渡す */
+  order?: readonly number[];
+  /** 1 件の答えが来るまでの時間（ms）を、その件の入力と組で知らせる */
+  onTimed?: (input: TeamInput, ms: number) => void;
+};
+
+/** 渡す順。order が無いか入力と数が違えば（入力と別の描画で組んだもの）、入力の順 */
+function orderOf(order: readonly number[] | undefined, length: number): readonly number[] {
+  return order?.length === length ? order : Array.from({ length }, (_, i) => i);
+}
+
 /**
  * totalOnly: 総ダメージだけを計算する（compute の同じ名前の引数。最適編成計算）。スロットと注記が空の結果になる。
  * cache には内訳のある結果と鍵を分けて入れるので（ComputeCache）、内訳を読む画面と cache を共有してもよい
@@ -37,6 +66,7 @@ export function useBatchComputation(
   cache: ComputeCache,
   workers = 1,
   totalOnly = false,
+  schedule: BatchSchedule = {},
 ): {
   results: readonly (Computed | null)[] | null;
   /** 入力ごとに、いまの入力の結果がまだ無いか（出しているのは前の結果か、何も無い） */
@@ -45,6 +75,9 @@ export function useBatchComputation(
 } {
   const [shown, setShown] = useState<{ inputs: Inputs; results: readonly (Computed | null)[] } | null>(null);
   const startRef = useRef<((job: Job) => void) | null>(null);
+  // 渡す順と知らせ先は、Worker を作る effect の依存にしない（変わるたびに Worker を作り直さない）。最新のものを読む
+  const scheduleRef = useRef(schedule);
+  scheduleRef.current = schedule;
 
   useEffect(() => {
     let seq = 0;
@@ -54,18 +87,23 @@ export function useBatchComputation(
       worker: null,
       inFlight: null,
       dead: false,
+      warm: false,
     }));
 
     /** 次にやる件の位置（覚えている結果がある件は、その場で埋めて飛ばす）。もう無ければ undefined */
     const take = (job: Job): number | undefined => {
       const retried = job.retry.shift();
       if (retried !== undefined) return retried;
-      for (; job.next < job.inputs.length; job.next++) {
-        const input = job.inputs[job.next];
+      for (; job.next < job.order.length; job.next++) {
+        const index = job.order[job.next]!;
+        const input = job.inputs[index];
         if (input === null || input === undefined) continue;
         const hit = cache.get(input, totalOnly);
-        if (hit === undefined) return job.next++;
-        job.results[job.next] = hit;
+        if (hit === undefined) {
+          job.next++;
+          return index;
+        }
+        job.results[index] = hit;
       }
       return undefined;
     };
@@ -97,7 +135,7 @@ export function useBatchComputation(
             job.retry.unshift(index);
             break;
           }
-          slot.inFlight = { seq: request.seq, job, index };
+          slot.inFlight = { seq: request.seq, job, index, sentAt: performance.now() };
         }
       }
       if (allDead) {
@@ -129,11 +167,16 @@ export function useBatchComputation(
       return superviseWorker({
         onMessage: (data) => {
           if (slot.inFlight === null || data.seq !== slot.inFlight.seq) return;
-          const { job, index } = slot.inFlight;
+          const { job, index, sentAt } = slot.inFlight;
           slot.inFlight = null;
+          const ms = performance.now() - sentAt;
+          const timed = slot.warm && data.computed.ok;
+          slot.warm = true;
           job.results[index] = data.computed;
           if (data.computed.ok) cache.set(job.inputs[index]!, data.computed, totalOnly);
           pump();
+          // 呼び手の記録は、次の件を送った後に呼ぶ（記録で投げても、まとめての計算は止まらない）
+          if (timed) scheduleRef.current.onTimed?.(job.inputs[index]!, ms);
         },
         onMessageError: () => {
           if (slot.inFlight !== null)
@@ -143,6 +186,7 @@ export function useBatchComputation(
         },
         // 止まった Worker に送った 1 件は答えが来ないので、その件を取り戻して、作り直した Worker（かほかの Worker）でやり直す
         onRestart: (reason) => {
+          slot.warm = false;
           reclaim(reason);
           pump();
         },
@@ -163,6 +207,7 @@ export function useBatchComputation(
         if (!slot.dead) continue;
         slot.worker?.dispose();
         slot.dead = false;
+        slot.warm = false;
         slot.worker = supervise(slot);
       }
       pump();
@@ -174,7 +219,14 @@ export function useBatchComputation(
   }, [cache, workers, totalOnly]);
 
   useEffect(() => {
-    startRef.current?.({ inputs, results: inputs.map(() => null), next: 0, retry: [], stops: new Map() });
+    startRef.current?.({
+      inputs,
+      order: orderOf(scheduleRef.current.order, inputs.length),
+      results: inputs.map(() => null),
+      next: 0,
+      retry: [],
+      stops: new Map(),
+    });
   }, [inputs]);
 
   // 入力が変わった直後の描画では、覚えている結果をその場で出す（effect を待つと、前の入力の結果を別の並びに当てて描く）。

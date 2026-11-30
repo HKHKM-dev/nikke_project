@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // 複数の編成の計算（useBatchComputation.ts）の割り振り: 手の空いた Worker に 1 件ずつ渡し、止まった Worker の件は取り戻してやり直す。
-// 同じ件で止まり続けたらその件を失敗にし、動く Worker が無くなったら残りを失敗にして終える。dead の Worker は次の計算で作り直す
+// 同じ件で止まり続けたらその件を失敗にし、動く Worker が無くなったら残りを失敗にして終える。dead の Worker は次の計算で作り直す。
+// 渡す順（schedule.order）に渡し、1 件の時間をその入力と組で知らせる
 import type { TeamInput } from '@nikke/core';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,7 +9,8 @@ import { FakeWorker, installFakeWorker, liveWorkers, requestTotal } from './__te
 import { ComputeCache, WORKER_RESTART_DELAY_MS, type Computed } from './compute.ts';
 import { BATCH_MAX_RETRIES, useBatchComputation } from './useBatchComputation.ts';
 
-const inputsOf = (...totals: number[]) => totals.map((total) => ({ total, slots: [] }) as unknown as TeamInput);
+const inputsOf = (...totals: number[]) =>
+  totals.map((total) => ({ total, slots: [], enemy: {} }) as unknown as TeamInput);
 
 function renderBatch(inputs: readonly TeamInput[], workers: number, totalOnly?: boolean) {
   const cache = new ComputeCache(64);
@@ -156,5 +158,33 @@ describe('useBatchComputation', () => {
     expect(liveWorkers()).toHaveLength(2);
     unmount();
     expect(liveWorkers()).toHaveLength(0);
+  });
+
+  it('hands the inputs in the given order, keeps the results in input order, and reports the time of each input but the first of a worker', () => {
+    const inputs = inputsOf(1, 2, 3);
+    const timed: number[] = [];
+    const cache = new ComputeCache(64);
+    const { result } = renderHook(() =>
+      useBatchComputation(inputs, cache, 1, false, {
+        order: [2, 0, 1],
+        onTimed: (input, ms) => {
+          expect(ms).toBeGreaterThanOrEqual(0);
+          timed.push((input as unknown as { total: number }).total);
+        },
+      }),
+    );
+    for (let i = 0; i < 3; i++) act(() => FakeWorker.instances[0]!.reply());
+    expect(postedTotals()).toEqual([[3, 1, 2]]);
+    // 1 件目（3）は Worker の立ち上げを含むので知らせない
+    expect(timed).toEqual([1, 2]);
+    expect(result.current.results!.map(totalOf)).toEqual([1, 2, 3]);
+  });
+
+  it('hands the inputs in input order when the order does not have as many entries as the inputs', () => {
+    const inputs = inputsOf(1, 2, 3);
+    const cache = new ComputeCache(64);
+    renderHook(() => useBatchComputation(inputs, cache, 1, false, { order: [1, 0] }));
+    for (let i = 0; i < 3; i++) act(() => FakeWorker.instances[0]!.reply());
+    expect(postedTotals()).toEqual([[1, 2, 3]]);
   });
 });

@@ -84,10 +84,10 @@ function identityOf(value: object): number {
 }
 
 /**
- * 入力の鍵（ComputeCache）。枠のキャラのデータ（slots[i].character）とスキル定義（slots[i].skills.definition）は、
- * 入力 1 件の大半を占めるので、中身でなくオブジェクトの番号で書き（置き換えるのはこの 2 つの位置だけ。ほかの深さの同じ名前の欄は中身で書く）、
+ * 入力の鍵（ComputeCache）。枠のキャラのデータ（slots[i].character）とスキル定義（slots[i].skills.definition）と的の表（enemy.target）は、
+ * 入力 1 件の大半を占めるので、中身でなくオブジェクトの番号で書き（置き換えるのはこの 3 つの位置だけ。ほかの深さの同じ名前の欄は中身で書く）、
  * ほかは中身で書く。読み込んだデータは書き換えず、画面はどの入力にも同じオブジェクトを入れるので（useCharacterCache・
- * useSkillDefinitions）、同じ番号なら中身も同じ。中身が同じで別のオブジェクトなら別の鍵になり、覚えに当たらないだけで値は変わらない。
+ * useSkillDefinitions・敵のプリセットの表）、同じ番号なら中身も同じ。中身が同じで別のオブジェクトなら別の鍵になり、覚えに当たらないだけで値は変わらない。
  * 中身を JSON にすると 1 件 2 ms ほどかかり、最適編成計算（約 200 件）では Worker が動き出すまでの待ちになる（plan/design-modern-ui.md の経過 2026-11-29）。
  * JSON に無い値（Map・Set・NaN・Infinity・undefined）も
  * 取り違えないように印を付けて書く（JSON.stringify のままだと Map は {}、Infinity は null になり、違う入力が同じ鍵になる）
@@ -109,7 +109,9 @@ export function inputKey(input: TeamInput): string {
           }),
     };
   });
-  return JSON.stringify({ ...input, slots }, (_key, value: unknown) => {
+  const { enemy } = input;
+  const keyEnemy = enemy.target === undefined ? enemy : { ...enemy, target: { $ref: identityOf(enemy.target) } };
+  return JSON.stringify({ ...input, slots, enemy: keyEnemy }, (_key, value: unknown) => {
     if (value instanceof Map) return { $map: [...value.entries()] };
     if (value instanceof Set) return { $set: [...value.values()] };
     if (typeof value === 'number' && !Number.isFinite(value)) return { $number: String(value) };

@@ -2,21 +2,23 @@
 // ニケに 1 人ずつ入れ替えて編成のダメージを計算し、いちばん大きい上位 10 人を出す（optimalParty.ts）。
 // 候補のキャラとスキル定義は、計算を始めたときに読む（200 人ぶん）。計算は専用の Worker（useBatchComputation）で回し、画面の計算とは別。
 // 「最適編成計算」のボタンで開くポップアップ（OptimalPartyPopover。クラシックの ClassicView が置く）の中身。
-// ポップアップを閉じるとパネルが外れ、計算の途中でも Worker と結果を捨てる。「採用」を押しても閉じない（ほかの候補も続けて試せる）
-import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
+// ポップアップを閉じるとパネルが外れ、計算の途中でも Worker と表示中の結果を捨てる。計算の結果の覚えと 1 件の時間は App が持ち（memory）、
+// 開き直した後やスロットを行き来したときに、同じ編成なら計算し直さない。「採用」を押しても閉じない（ほかの候補も続けて試せる）
+import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import { InertButton } from './InertButton.tsx';
 import { Popover } from './Popover.tsx';
 import { buildCalcView, type CalcDeps } from '../calcView.ts';
-import { ComputeCache } from '../compute.ts';
 import { formatCompact, formatDamage } from '../format.ts';
 import {
   OPTIMAL_TOP_COUNT,
   candidateEntries,
   fullBurstCandidates,
   swappedTeam,
+  optimalOrder,
   topRows,
   type BurstMember,
+  type OptimalPartyMemory,
 } from '../optimalParty.ts';
 import type { TeamState } from '../team.ts';
 import { batchWorkerCount, useBatchComputation } from '../useBatchComputation.ts';
@@ -32,6 +34,8 @@ type Props = {
   masters: BuildMasters | null;
   enemyMaster: EnemyPresetMaster | null;
   baseUrl: string;
+  /** 計算の結果の覚えと、候補ごとの 1 件の時間（App が 1 つ持つ。optimalParty.ts の createOptimalPartyMemory） */
+  memory: OptimalPartyMemory;
   /** 選んだスロットを、このニケに入れ替える（採用） */
   onAdopt: (slotIndex: number, resourceId: number) => void;
 };
@@ -51,13 +55,12 @@ export function OptimalPartyPanel({
   masters,
   enemyMaster,
   baseUrl,
+  memory,
   onAdopt,
 }: Props) {
   // 入れ替えるスロット（選んだだけでは計算しない）と、計算を始めたスロット（null: まだ始めていない）
   const [chosen, setChosen] = useState(0);
   const [target, setTarget] = useState<number | null>(null);
-  // この画面だけの、計算の結果の覚え（画面の計算の覚えは 16 件なので、数百件を入れて追い出さない）
-  const [computeCache] = useState(() => new ComputeCache(512));
   // 候補は数百通りなので、Worker を複数にして並列で回す
   const [workerCount] = useState(batchWorkerCount);
 
@@ -113,22 +116,36 @@ export function OptimalPartyPanel({
 
   const settled = active !== null && status.loading === 0 && !status.teamLoading && masters !== null;
 
-  // 計算の入力: 先頭が「いまの編成」、続いて 1 人ずつ入れ替えた編成
-  const inputs = useMemo(() => {
-    if (!settled || active === null) return [];
+  // 計算の入力: 先頭が「いまの編成」、続いて 1 人ずつ入れ替えた編成。渡す順（前に測った時間の長い候補から）と、
+  // 入力から候補を引く表（1 件の時間を候補ごとに覚える）も、入力と一緒に組む
+  const { inputs, order, candidateOf } = useMemo(() => {
+    if (!settled || active === null) return { inputs: [], order: [], candidateOf: new Map<TeamInput, number>() };
     const deps = (t: TeamState): CalcDeps => ({
       characters: loadedCharacters,
       skillsStatuses: t.slots.map((s) => (s.resourceId === null ? null : slotSkillsStatus(skills, s.resourceId))),
       masters,
       enemyMaster,
     });
-    return [team, ...status.ready.map((c) => swappedTeam(team, roster, active, c.resourceId))].map(
+    const ids = status.ready.map((c) => c.resourceId);
+    const built = [team, ...ids.map((id) => swappedTeam(team, roster, active, id))].map(
       (t) => buildCalcView(t, deps(t)).input,
     );
-  }, [settled, active, team, roster, status.ready, loadedCharacters, skills, masters, enemyMaster]);
+    return {
+      inputs: built,
+      order: optimalOrder(ids, memory.durations),
+      candidateOf: new Map(ids.map((id, i) => [built[i + 1]!, id])),
+    };
+  }, [settled, active, team, roster, status.ready, loadedCharacters, skills, masters, enemyMaster, memory]);
 
-  // 総ダメージしか読まないので、内訳のまとめ（simTeamResult）は作らない
-  const batch = useBatchComputation(inputs, computeCache, workerCount, true);
+  // 総ダメージしか読まないので、内訳のまとめ（simTeamResult）は作らない。1 件の時間は、その入力の候補の時間として覚える
+  // （「現在」と、入力が変わって表に無い古い入力は覚えない）
+  const batch = useBatchComputation(inputs, memory.results, workerCount, true, {
+    order,
+    onTimed: (input, ms) => {
+      const id = candidateOf.get(input);
+      if (id !== undefined) memory.durations.set(id, ms);
+    },
+  });
   const done = settled && inputs.length > 0 && !batch.computing && batch.results !== null;
 
   const view = useMemo(() => {

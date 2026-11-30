@@ -9,6 +9,7 @@ import {
   type CharacterIndexEntry,
   type SkillDefinition,
 } from '@nikke/core';
+import { ComputeCache } from './compute.ts';
 import { withRosterFields } from './roster.ts';
 import { teamReducer, type TeamState } from './team.ts';
 
@@ -77,4 +78,27 @@ export function topRows(rows: readonly OptimalRow[], count = OPTIMAL_TOP_COUNT):
     .filter((r) => Number.isFinite(r.total))
     .sort((a, b) => b.total - a.total)
     .slice(0, count);
+}
+
+/** 最適編成計算の覚えの件数。5 スロットぶんの候補（1 スロット約 200 件）が入る大きさ */
+export const OPTIMAL_CACHE_LIMIT = 1100;
+
+/**
+ * 最適編成計算の覚え（App に 1 つ持ち、ポップアップを閉じても残す。plan/design-optimal-party-speed.md 3.1・3.2 節）。
+ * results: 計算の結果（画面の計算の覚えとは分ける）。durations: 入れ替えた候補ごとの、前の計算で 1 件にかかった時間（ms。渡す順に使う）
+ */
+export type OptimalPartyMemory = { results: ComputeCache; durations: Map<number, number> };
+
+export function createOptimalPartyMemory(): OptimalPartyMemory {
+  return { results: new ComputeCache(OPTIMAL_CACHE_LIMIT), durations: new Map() };
+}
+
+/**
+ * 計算の入力（先頭が「現在」、続いて candidates の順に入れ替えた編成）を Worker に渡す順。「現在」を先頭のままにし、
+ * 前に時間を測った候補を時間の長い順に、測っていない候補をもとの順で、その後に並べる（重い件が終わりに残って待つのを避ける）
+ */
+export function optimalOrder(candidates: readonly number[], durations: ReadonlyMap<number, number>): number[] {
+  // 測っていない候補は -1 にして後ろへ。sort は安定なので、同じ時間ともとの順は崩さない
+  const ms = (at: number) => durations.get(candidates[at - 1]!) ?? -1;
+  return [0, ...candidates.map((_, i) => i + 1).sort((a, b) => ms(b) - ms(a))];
 }

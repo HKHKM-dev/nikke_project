@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useReducer, useState } from 'react';
 import { ComputeCache } from './compute.ts';
+import { createOptimalPartyMemory } from './optimalParty.ts';
 import { buildCalcView, notesSummarySlots, slotResultFor } from './calcView.ts';
 import { AccountMenu } from './components/AccountMenu.tsx';
 import { BadgeSprite } from './components/modern/BadgeIcon.tsx';
@@ -138,6 +139,8 @@ export function App() {
   const summarySlots = useMemo(() => notesSummarySlots(calc, slotResults), [calc, slotResults]);
 
   const otherPartyIds = useMemo(() => otherPartyResourceIds(parties), [parties]);
+  // 最適編成計算の覚え（計算の結果と候補ごとの 1 件の時間）。ポップアップを閉じても、クラシックとモダンを切り替えても残す
+  const [optimalMemory] = useState(createOptimalPartyMemory);
   // 一覧のニケを、ほかの編成 party のスロット index に置く（育成状況の育成を付ける。選んでいる編成は変えない）。
   // どこかの編成にいるニケは置かない（ソロレイドでは同じニケを 2 つの編成に入れられない）
   const placeInParty = (resourceId: number, party: number, index: number) => {
@@ -167,6 +170,7 @@ export function App() {
         fullySupported: skills.fullySupported,
         masters,
         enemyMaster,
+        optimalMemory,
         baseUrl: BASE_URL,
         mastersError,
         calc,
