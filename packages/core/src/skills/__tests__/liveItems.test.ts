@@ -2,7 +2,7 @@
 // 前から全部見る読みと同じ答えを返すこと
 import { describe, expect, it } from 'vitest';
 import type { HeldItem } from '../holders.ts';
-import { LIVE_INDEX_MIN_LENGTH, activeItemsAt, endedHeadLastEdge, endedHeadLength } from '../liveItems.ts';
+import { LIVE_INDEX_MIN_LENGTH, endedHead, liveItemsAt } from '../liveItems.ts';
 import { createSpanMemo } from '../spanMemo.ts';
 
 /** 決まった種から作る乱数（テストの結果を毎回同じにする） */
@@ -46,14 +46,14 @@ function plainSpan(lists: readonly (readonly HeldItem[])[], frame: number) {
   return { from, until };
 }
 
-describe('activeItemsAt', () => {
+describe('liveItemsAt', () => {
   it('短い列でも長い列でも、前から全部見る読みと同じ件を同じ並びで返す', () => {
     for (const length of [0, 1, LIVE_INDEX_MIN_LENGTH - 1, LIVE_INDEX_MIN_LENGTH, 500]) {
       for (let seed = 1; seed <= 5; seed++) {
         const items = randomItems(seed * 7919 + length, length);
         const last = items.reduce((m, it) => Math.max(m, it.start, it.end), 0);
         for (let frame = -5; frame <= last + 5; frame += 3) {
-          const got = activeItemsAt(items, frame);
+          const got = liveItemsAt(items, frame);
           const want = plainActive(items, frame);
           expect(got.length).toBe(want.length);
           got.forEach((it, i) => expect(it).toBe(want[i]));
@@ -63,21 +63,20 @@ describe('activeItemsAt', () => {
   });
 });
 
-describe('endedHeadLength・endedHeadLastEdge', () => {
+describe('endedHead', () => {
   it('短い列は飛ばさない', () => {
     const items = randomItems(3, LIVE_INDEX_MIN_LENGTH - 1);
-    expect(endedHeadLength(items, 1e9)).toBe(0);
-    expect(endedHeadLastEdge(items, 0)).toBe(0);
+    expect(endedHead(items, 1e9)).toEqual({ length: 0, lastEdge: 0 });
   });
 
   it('飛ばす頭の件は始まりも終わりも frame 以前で、すぐ後の件はどちらかが frame を超える', () => {
     const items = randomItems(11, 400);
     const last = items.reduce((m, it) => Math.max(m, it.start, it.end), 0);
     for (let frame = -5; frame <= last + 5; frame += 2) {
-      const head = endedHeadLength(items, frame);
+      const { length: head, lastEdge } = endedHead(items, frame);
       const edges = items.slice(0, head).flatMap((it) => [it.start, it.end]);
       expect(edges.every((e) => e <= frame)).toBe(true);
-      expect(endedHeadLastEdge(items, head)).toBe(head === 0 ? 0 : Math.max(...edges));
+      expect(lastEdge).toBe(head === 0 ? 0 : Math.max(...edges));
       if (head < items.length) {
         expect(Math.max(...edges, items[head]!.start, items[head]!.end)).toBeGreaterThan(frame);
       }

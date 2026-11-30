@@ -83,7 +83,7 @@ export function useBatchComputation(
             exhausted = true;
             break;
           }
-          const request = { seq: ++seq, input: job.inputs[index]!, ...(totalOnly ? { totalOnly } : {}) };
+          const request = { seq: ++seq, input: job.inputs[index]!, totalOnly };
           let sent: boolean;
           try {
             sent = slot.worker!.post(request);

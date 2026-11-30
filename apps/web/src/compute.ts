@@ -88,7 +88,7 @@ function identityOf(value: object): number {
  * 入力 1 件の大半を占めるので、中身でなくオブジェクトの番号で書き（置き換えるのはこの 2 つの位置だけ。ほかの深さの同じ名前の欄は中身で書く）、
  * ほかは中身で書く。読み込んだデータは書き換えず、画面はどの入力にも同じオブジェクトを入れるので（useCharacterCache・
  * useSkillDefinitions）、同じ番号なら中身も同じ。中身が同じで別のオブジェクトなら別の鍵になり、覚えに当たらないだけで値は変わらない。
- * 中身を JSON にすると 1 件 2 ms ほどかかり、最適編成計算（約 200 件）で Worker が動き出すまで待たせていた（plan/design-modern-ui.md の経過 2026-11-29）。
+ * 中身を JSON にすると 1 件 2 ms ほどかかり、最適編成計算（約 200 件）では Worker が動き出すまでの待ちになる（plan/design-modern-ui.md の経過 2026-11-29）。
  * JSON に無い値（Map・Set・NaN・Infinity・undefined）も
  * 取り違えないように印を付けて書く（JSON.stringify のままだと Map は {}、Infinity は null になり、違う入力が同じ鍵になる）
  */
@@ -121,14 +121,12 @@ export function inputKey(input: TeamInput): string {
 /**
  * 計算の結果を入力の鍵で覚える（編成を切り替えたとき・ほかの編成だけ変えたときに、同じ入力を計算し直さない）。
  * 今の編成の計算（useTeamComputation）と全編成の合計（useBatchComputation）で 1 つを共有する。
- * 鍵は入力のオブジェクトごとに 1 回だけ作り、結果は新しく使った順に limit 件まで残す。
- * totalOnly（compute の同じ名前の引数）の結果はスロットと注記が空なので、鍵を分けて覚え、内訳を読む画面の読みには当てない
+ * 鍵は入力のオブジェクトごとに 1 回だけ作り、結果は新しく使った順に、内訳のある結果と totalOnly の結果でそれぞれ limit 件まで残す。
+ * totalOnly（compute の同じ名前の引数）の結果はスロットと注記が空なので、別に覚え、内訳を読む画面の読みには当てない
  */
-/** totalOnly の結果の鍵の頭（inputKey は JSON なので「{」か「[」で始まり、これとは重ならない） */
-const TOTAL_ONLY_KEY_PREFIX = 'total:';
-
 export class ComputeCache {
   readonly #results = new Map<string, Computed>();
+  readonly #totals = new Map<string, Computed>();
   readonly #keys = new WeakMap<TeamInput, string>();
   readonly #limit: number;
 
@@ -136,30 +134,32 @@ export class ComputeCache {
     this.#limit = limit;
   }
 
-  #key(input: TeamInput, totalOnly: boolean): string {
+  #key(input: TeamInput): string {
     let key = this.#keys.get(input);
     if (key === undefined) {
       key = inputKey(input);
       this.#keys.set(input, key);
     }
-    return totalOnly ? TOTAL_ONLY_KEY_PREFIX + key : key;
+    return key;
   }
 
   get(input: TeamInput, totalOnly = false): Computed | undefined {
-    const key = this.#key(input, totalOnly);
-    const hit = this.#results.get(key);
+    const results = totalOnly ? this.#totals : this.#results;
+    const key = this.#key(input);
+    const hit = results.get(key);
     if (hit !== undefined) {
-      this.#results.delete(key);
-      this.#results.set(key, hit);
+      results.delete(key);
+      results.set(key, hit);
     }
     return hit;
   }
 
   set(input: TeamInput, computed: Computed, totalOnly = false): void {
-    const key = this.#key(input, totalOnly);
-    this.#results.delete(key);
-    this.#results.set(key, computed);
-    while (this.#results.size > this.#limit) this.#results.delete(this.#results.keys().next().value!);
+    const results = totalOnly ? this.#totals : this.#results;
+    const key = this.#key(input);
+    results.delete(key);
+    results.set(key, computed);
+    while (results.size > this.#limit) results.delete(results.keys().next().value!);
   }
 }
 

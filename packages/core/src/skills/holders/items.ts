@@ -255,9 +255,8 @@ function scaleLevels(items: readonly HeldItem[], levelScales: ReadonlyMap<number
 }
 
 /**
- * 確率の状態の件の列の、段 level の小片（並びは列のまま）。同じ列・同じ段は 1 回だけ作り、同じ配列を返す（件の列は作った後に
- * 書き換えない）。返す配列は、同じ状態を条件にするどの枠の while の件の列（track.items）とも共有するので、書き換えない（readonly）。その状態を条件にする while の件の列は、効果を受ける枠ごとにあり、確率の状態の件の列は発ごとに作り直されるので、
- * 枠ごとに作ると重い（plan/design-modern-ui.md の経過 2026-11-29）
+ * 確率の状態の件の列の、段 level の小片（並びは列のまま）。同じ列・同じ段は 1 回だけ作って同じ配列を返し、その状態を条件にする
+ * どの枠の while の件の列（track.items）もこれを共有する（readonly。plan/design-modern-ui.md の経過 2026-11-29）
  */
 const chanceLevels = new WeakMap<readonly HeldItem[], Map<number | undefined, readonly HeldItem[]>>();
 function chanceLevelItems(items: readonly HeldItem[], level: number | undefined): readonly HeldItem[] {

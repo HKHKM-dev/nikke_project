@@ -51,7 +51,7 @@ describe('useBatchComputation', () => {
   it('asks for the total damage only when totalOnly is set (the optimal party search), and the whole result otherwise', () => {
     renderBatch(inputsOf(1), 1, true);
     renderBatch(inputsOf(2), 1);
-    expect(FakeWorker.instances.map((w) => w.last?.totalOnly)).toEqual([true, undefined]);
+    expect(FakeWorker.instances.map((w) => w.last?.totalOnly)).toEqual([true, false]);
   });
 
   it('takes back the input of a stopped worker and does it again', () => {
