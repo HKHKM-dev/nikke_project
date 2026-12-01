@@ -189,7 +189,7 @@ export function OptimalPartyPanel({
             ? '育成のデータを読み込み中…'
             : !settled
               ? `ニケのデータを読み込み中…（あと ${status.loading} 人）`
-              : `計算中…（${status.ready.length} 人）`}
+              : `計算中…（あと ${batch.remaining} / ${inputs.length} 通り）`}
         </p>
       )}
       {view !== null && (

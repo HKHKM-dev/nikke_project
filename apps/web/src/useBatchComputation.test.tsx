@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // 複数の編成の計算（useBatchComputation.ts）の割り振り: 手の空いた Worker に 1 件ずつ渡し、止まった Worker の件は取り戻してやり直す。
 // 同じ件で止まり続けたらその件を失敗にし、動く Worker が無くなったら残りを失敗にして終える。dead の Worker は次の計算で作り直す。
-// 渡す順（schedule.order）に渡し、1 件の時間をその入力と組で知らせる
+// 渡す順（schedule.order）に渡し、1 件の時間をその入力と組で知らせる。まだ結果の無い件の数（remaining）は 1 件終わるたびに減らす
 import type { TeamInput } from '@nikke/core';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -186,5 +186,37 @@ describe('useBatchComputation', () => {
     renderHook(() => useBatchComputation(inputs, cache, 1, false, { order: [1, 0] }));
     for (let i = 0; i < 3; i++) act(() => FakeWorker.instances[0]!.reply());
     expect(postedTotals()).toEqual([[1, 2, 3]]);
+  });
+
+  it('counts down the inputs left at each answer, while the results wait for the last one', () => {
+    const { result } = renderBatch(inputsOf(1, 2, 3), 1);
+    expect(result.current.remaining).toBe(3);
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(result.current.remaining).toBe(2);
+    expect(result.current.results).toBeNull();
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(result.current.remaining).toBe(1);
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(result.current.remaining).toBe(0);
+    expect(result.current.results!.map(totalOf)).toEqual([1, 2, 3]);
+  });
+
+  it('does not count the remembered inputs from the first render, nor the answers of the old inputs', () => {
+    const { result, rerender } = renderBatch(inputsOf(1, 2), 1);
+    for (let i = 0; i < 2; i++) act(() => FakeWorker.instances[0]!.reply());
+    rerender({ inputs: inputsOf(1, 5, 2, 6) });
+    // 1 と 2 は覚えている。5 を送る
+    expect(result.current.remaining).toBe(2);
+    rerender({ inputs: inputsOf(7, 8) });
+    expect(result.current.remaining).toBe(2);
+    // 前の入力の 5 の答えは数えない
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(postedTotals()).toEqual([[1, 2, 5, 7]]);
+    expect(result.current.remaining).toBe(2);
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(result.current.remaining).toBe(1);
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(result.current.remaining).toBe(0);
+    expect(result.current.results!.map(totalOf)).toEqual([7, 8]);
   });
 });

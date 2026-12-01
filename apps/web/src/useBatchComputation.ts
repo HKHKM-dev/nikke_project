@@ -8,7 +8,8 @@
 // 渡す順（schedule.order）を受け取ると、その順に Worker へ渡す（重い件を先に回し、終わりに重い件が残って待つのを避ける。最適編成計算）。
 // 順を変えても、結果は入力の位置に入れるので並びは変わらない。1 件の答えが来るまでの時間（送ってから受け取るまで。画面の側で測る）は
 // schedule.onTimed で、その件の入力と組で知らせる（捨てた古い入力の件の答えも、その入力の時間として知らせる）。
-// Worker の 1 件目（作り直した後も）は立ち上げの時間を含むので知らせず、失敗した件も知らせない
+// Worker の 1 件目（作り直した後も）は立ち上げの時間を含むので知らせず、失敗した件も知らせない。
+// 結果を渡すのは全部が揃ったときの 1 回だが、まだ結果の無い件の数（remaining）は 1 件終わるたびに知らせる（計算中の表示）
 import type { TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { superviseWorker, type SupervisedWorker } from './computeWorker.ts';
@@ -17,7 +18,7 @@ import { errorMessage, type ComputeCache, type Computed } from './compute.ts';
 type Inputs = readonly (TeamInput | null)[];
 /**
  * order: 入力の位置を渡す順に並べたもの。next: order の次に見る所。retry: 止まった Worker から取り戻した件（入力の位置。先にやり直す）。
- * stops: 件ごとの、Worker が止まった回数
+ * stops: 件ごとの、Worker が止まった回数。done: 結果を埋めた件の数（覚えていた結果・失敗も数える）
  */
 type Job = {
   inputs: Inputs;
@@ -26,6 +27,7 @@ type Job = {
   next: number;
   retry: number[];
   stops: Map<number, number>;
+  done: number;
 };
 type Slot = {
   worker: SupervisedWorker | null;
@@ -72,8 +74,12 @@ export function useBatchComputation(
   /** 入力ごとに、いまの入力の結果がまだ無いか（出しているのは前の結果か、何も無い） */
   pending: readonly boolean[];
   computing: boolean;
+  /** いまの入力のうち、まだ結果の無い件の数（null の入力は数えない） */
+  remaining: number;
 } {
   const [shown, setShown] = useState<{ inputs: Inputs; results: readonly (Computed | null)[] } | null>(null);
+  // 計算中の入力の、結果を埋めた件の数（1 件終わるたびに変わる。結果そのものは shown で全部揃ってから渡す）
+  const [progress, setProgress] = useState<{ inputs: Inputs; done: number } | null>(null);
   const startRef = useRef<((job: Job) => void) | null>(null);
   // 渡す順と知らせ先は、Worker を作る effect の依存にしない（変わるたびに Worker を作り直さない）。最新のものを読む
   const scheduleRef = useRef(schedule);
@@ -90,6 +96,13 @@ export function useBatchComputation(
       warm: false,
     }));
 
+    /** 件の結果を埋めて、いまの入力の件なら終わった数を知らせる */
+    const fill = (job: Job, index: number, computed: Computed) => {
+      job.results[index] = computed;
+      job.done++;
+      if (job === current) setProgress({ inputs: job.inputs, done: job.done });
+    };
+
     /** 次にやる件の位置（覚えている結果がある件は、その場で埋めて飛ばす）。もう無ければ undefined */
     const take = (job: Job): number | undefined => {
       const retried = job.retry.shift();
@@ -97,13 +110,14 @@ export function useBatchComputation(
       for (; job.next < job.order.length; job.next++) {
         const index = job.order[job.next]!;
         const input = job.inputs[index];
-        if (input === null || input === undefined) continue;
+        // 始めるときに埋めた件（覚えていた結果）は飛ばす
+        if (input === null || input === undefined || job.results[index] !== null) continue;
         const hit = cache.get(input, totalOnly);
         if (hit === undefined) {
           job.next++;
           return index;
         }
-        job.results[index] = hit;
+        fill(job, index, hit);
       }
       return undefined;
     };
@@ -127,7 +141,7 @@ export function useBatchComputation(
             sent = slot.worker!.post(request);
           } catch (e) {
             // 構造化複製できない入力（DataCloneError）など
-            job.results[index] = { ok: false, error: errorMessage(e) };
+            fill(job, index, { ok: false, error: errorMessage(e) });
             continue;
           }
           if (!sent) {
@@ -141,7 +155,7 @@ export function useBatchComputation(
       if (allDead) {
         // 動く Worker がもう無い。残りの件は失敗にして終える
         for (let index = take(job); index !== undefined; index = take(job)) {
-          job.results[index] = { ok: false, error: giveUpMessage };
+          fill(job, index, { ok: false, error: giveUpMessage });
         }
         exhausted = true;
       }
@@ -161,7 +175,7 @@ export function useBatchComputation(
         const stops = (job.stops.get(index) ?? 0) + 1;
         job.stops.set(index, stops);
         if (stops > BATCH_MAX_RETRIES)
-          job.results[index] = { ok: false, error: `この編成の計算で Worker が ${stops} 回止まりました: ${reason}` };
+          fill(job, index, { ok: false, error: `この編成の計算で Worker が ${stops} 回止まりました: ${reason}` });
         else job.retry.push(index);
       };
       return superviseWorker({
@@ -172,7 +186,7 @@ export function useBatchComputation(
           const ms = performance.now() - sentAt;
           const timed = slot.warm && data.computed.ok;
           slot.warm = true;
-          job.results[index] = data.computed;
+          fill(job, index, data.computed);
           if (data.computed.ok) cache.set(job.inputs[index]!, data.computed, totalOnly);
           pump();
           // 呼び手の記録は、次の件を送った後に呼ぶ（記録で投げても、まとめての計算は止まらない）
@@ -180,7 +194,7 @@ export function useBatchComputation(
         },
         onMessageError: () => {
           if (slot.inFlight !== null)
-            slot.inFlight.job.results[slot.inFlight.index] = { ok: false, error: '計算の結果を受け取れませんでした' };
+            fill(slot.inFlight.job, slot.inFlight.index, { ok: false, error: '計算の結果を受け取れませんでした' });
           slot.inFlight = null;
           pump();
         },
@@ -203,6 +217,14 @@ export function useBatchComputation(
 
     startRef.current = (job) => {
       current = job;
+      // 覚えている結果は先に全部埋める（残りの数を、描画で数えた覚えていない件の数と合わせる）
+      job.inputs.forEach((input, index) => {
+        const hit = input === null ? undefined : cache.get(input, totalOnly);
+        if (hit === undefined) return;
+        job.results[index] = hit;
+        job.done++;
+      });
+      setProgress({ inputs: job.inputs, done: job.done });
       for (const slot of slots) {
         if (!slot.dead) continue;
         slot.worker?.dispose();
@@ -226,12 +248,13 @@ export function useBatchComputation(
       next: 0,
       retry: [],
       stops: new Map(),
+      done: 0,
     });
   }, [inputs]);
 
   // 入力が変わった直後の描画では、覚えている結果をその場で出す（effect を待つと、前の入力の結果を別の並びに当てて描く）。
   // 覚えていない入力は、前の結果のその位置を出したまま computing を立てる
-  return useMemo(() => {
+  const view = useMemo(() => {
     if (shown?.inputs === inputs) return { results: shown.results, pending: inputs.map(() => false), computing: false };
     const pending = inputs.map(() => false);
     const results = inputs.map((input, i) => {
@@ -244,4 +267,11 @@ export function useBatchComputation(
     const computing = pending.includes(true);
     return { results: shown === null && computing ? null : results, pending, computing };
   }, [shown, inputs, cache, totalOnly]);
+  // 残りの数は、計算を始めた後は Worker の側で埋めた数から、始める前（入力が変わった最初の描画）は覚えていない件の数から
+  const remaining = useMemo(() => {
+    if (!view.computing) return 0;
+    if (progress?.inputs === inputs) return inputs.filter((input) => input !== null).length - progress.done;
+    return view.pending.filter(Boolean).length;
+  }, [view, progress, inputs]);
+  return useMemo(() => ({ ...view, remaining }), [view, remaining]);
 }
