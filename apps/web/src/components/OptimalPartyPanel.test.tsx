@@ -66,7 +66,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderPopover(team: TeamState, onAdopt = vi.fn(), memory: OptimalPartyMemory = createOptimalPartyMemory()) {
+function renderPopover(
+  team: TeamState,
+  onAdopt = vi.fn(),
+  memory: OptimalPartyMemory = createOptimalPartyMemory(),
+  baseUrl = BASE_URL,
+) {
   render(
     <OptimalPartyPopover
       team={team}
@@ -75,7 +80,7 @@ function renderPopover(team: TeamState, onAdopt = vi.fn(), memory: OptimalPartyM
       otherPartyIds={new Map()}
       masters={masters}
       enemyMaster={enemyMaster}
-      baseUrl={BASE_URL}
+      baseUrl={baseUrl}
       memory={memory}
       onAdopt={onAdopt}
     />,
@@ -108,6 +113,24 @@ describe('OptimalPartyPopover', () => {
     const { dialog } = renderPopover(withCharacters([II, III]));
     expect([...dialog.classList]).toEqual(expect.arrayContaining(['popover-panel-center', 'optimal-party-popover']));
     expect(dialog.querySelector(':scope > fieldset.optimal-party > .optimal-party-controls')).not.toBeNull();
+  });
+
+  it('starts loading the candidates when opened, before 計算 is pressed', async () => {
+    // 読み込みの覚えは baseUrl ごとなので、ほかのテストが読んだものと混ざらない置き場所から読む
+    const baseUrl = '/optimal-party-preload-test/';
+    const fetched = vi.fn((url: string | URL | Request) => dataFetch(String(url).replace(baseUrl, BASE_URL)));
+    vi.stubGlobal('fetch', fetched);
+    renderPopover(withCharacters([II, III]), vi.fn(), createOptimalPartyMemory(), baseUrl);
+    const urls = () => fetched.mock.calls.map(([url]) => String(url));
+    // 候補（ネオン・D）のキャラデータとスキル定義
+    await waitFor(() =>
+      expect(urls()).toEqual(
+        expect.arrayContaining(
+          [I, III2].flatMap((id) => [`${baseUrl}characters/${id}.json`, `${baseUrl}skills/${id}.json`]),
+        ),
+      ),
+    );
+    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(0);
   });
 
   it('leaves out the candidates that stop the full burst, in a team with empty slots', async () => {

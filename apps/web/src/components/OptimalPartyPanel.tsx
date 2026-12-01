@@ -1,6 +1,6 @@
 // 最適編成計算（クラシック）。入れ替えるスロットを 1 つ選んで「計算」を押すと、そのスロットを、いまの編成にもほかの編成にもいない
 // ニケに 1 人ずつ入れ替えて編成のダメージを計算し、いちばん大きい上位 10 人を出す（optimalParty.ts）。
-// 候補のキャラとスキル定義は、計算を始めたときに読む（200 人ぶん）。計算は専用の Worker（useBatchComputation）で回し、画面の計算とは別。
+// 候補のキャラとスキル定義は、ポップアップを開いたときに読み始める（200 人ぶん。候補はスロットに依らない）。計算は専用の Worker（useBatchComputation）で回し、画面の計算とは別。
 // 「最適編成計算」のボタンで開くポップアップ（OptimalPartyPopover。クラシックの ClassicView が置く）の中身。
 // ポップアップを閉じるとパネルが外れ、計算の途中でも Worker と表示中の結果を捨てる。計算の結果の覚えと 1 件の時間は App が持ち（memory）、
 // 開き直した後やスロットを行き来したときに、同じ編成なら計算し直さない。「採用」を押しても閉じない（ほかの候補も続けて試せる）
@@ -69,15 +69,10 @@ export function OptimalPartyPanel({
   const active = target !== null && target < team.slots.length ? target : null;
   const slotLabel = (i: number) => `スロット ${i + 1}（${nameOf(team.slots[i]!.resourceId) || '空'}）`;
 
-  const candidates = useMemo(
-    () => (active === null ? [] : candidateEntries(index, team, otherPartyIds)),
-    [active, index, team, otherPartyIds],
-  );
+  // 候補はどのスロットを入れ替えても同じなので、「計算」を押す前（ポップアップを開いたとき）から読み始める
+  const candidates = useMemo(() => candidateEntries(index, team, otherPartyIds), [index, team, otherPartyIds]);
   const teamIds = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
-  const wantedIds = useMemo(
-    () => (active === null ? [] : [...teamIds, ...candidates.map((c) => c.resourceId)]),
-    [active, teamIds, candidates],
-  );
+  const wantedIds = useMemo(() => [...teamIds, ...candidates.map((c) => c.resourceId)], [teamIds, candidates]);
   // useCharacterCache の返す箱は描くたびに作り直される。表の Map（中身が変わるまで同じ）だけを以降の依存にする
   // （箱を依存にすると、描くたびに候補の入力（約 200 件）を作り直して、鍵（JSON）を作り直す）
   const { characters: loadedCharacters, errors: characterErrors } = useCharacterCache(wantedIds, baseUrl);
