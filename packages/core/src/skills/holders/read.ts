@@ -119,11 +119,11 @@ export function createRead({
     }
     const log = track.holder === ENEMY ? null : logs[track.holder];
     const seen = itemsSeen.get(track)!;
-    const { reads, lengths, verified } = seen;
     const version = inputVersion();
-    const fresh = seen.version === version && !seen.external;
+    const fresh = seen.version === version && !seen.volatile;
     seen.version = version;
     if (fresh && options.verifyItems !== true) return track.items;
+    const { reads, lengths, verified } = seen;
     if (!fresh && updateLengths(track, log, reads, lengths)) {
       track.items = buildTrackItems(track, log, options.fullBurstWindows(), frames, maxStacksAtOf(track));
     } else if (options.verifyItems === true) {
@@ -246,7 +246,7 @@ export function createRead({
     return out;
   };
   /** 件の列の入力の版によらず件が作り直されうる件の列（while と、外の入力を読む件の列） */
-  const volatileTrack = (track: HeldTrack): boolean => track.origin.kind === 'while' || itemsSeen.get(track)!.external;
+  const volatileTrack = (track: HeldTrack): boolean => itemsSeen.get(track)!.volatile;
   return { activeAt, consumeFullStacks, openWeaponChange, readItems, recordHeal, volatileTrack };
 }
 export type Read = ReturnType<typeof createRead>;

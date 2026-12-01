@@ -86,8 +86,7 @@ export function createShooterStates({ lists, model, passive, slots }: FirstPassB
   );
   // 枠ごとの、前に受け取った射撃のバフ（firingBuffsAt は件の境目まで同じ物を返す）と、それから組んだ実効値
   // （plan/design-normal-candidates-speed.md 3.3 節）
-  const lastBuffs: (BuffTotals | null | undefined)[] = slots.map(() => undefined);
-  const lastParams: (FiringParams | undefined)[] = slots.map(() => undefined);
+  const lastFiring: ({ buffs: BuffTotals | null; params: FiringParams } | undefined)[] = [];
   /**
    * 枠 i がフレーム f に使う実効値（件の一覧のうち、射撃に効く stat の件で start ≤ f < end のもの）。
    * 手順 1 で呼ぶときは f の件はまだ登録されていないので「f − 1 までに登録済み」になり、
@@ -95,14 +94,14 @@ export function createShooterStates({ lists, model, passive, slots }: FirstPassB
    */
   const paramsAt = (i: number, f: number): FiringParams => {
     const buffs = lists.firingBuffsAt(i, f, passiveFiring[i]!);
-    if (buffs === lastBuffs[i]) return lastParams[i]!;
+    const last = lastFiring[i];
+    if (last !== undefined && last.buffs === buffs) return last.params;
     // 和が 0 でも、常時の値が 0 でなければ基礎の実効値と違う（値の固定が常時のチャージ速度を 0 にした時など。plan/design-stat-lock.md）
     const params =
       buffs === null || (isZeroFiring(buffs) && isZeroFiring(passiveFiring[i]!))
         ? baseParams[i]!
         : firingParams(slots[i]!.character.shot, buffs);
-    lastBuffs[i] = buffs;
-    lastParams[i] = params;
+    lastFiring[i] = { buffs, params };
     return params;
   };
   const shooters: (ShooterState | null)[] = slots.map((slot, i) =>

@@ -8,15 +8,15 @@ import { endedHead, type Span } from './liveItems.ts';
  * 前に計算したフレームを含む区間 [from, until)（件の始まり・終わりのうち、そのフレーム以前で最も遅いものから、より後で最も早いものの手前まで）
  * の中で、どの件の列も作り直されておらず、base が同じなら、前の値を返す。フレームは前後してよい（射撃の回数のきっかけは f + 1 で読む）。
  * 毎フレーム呼ぶので、呼ぶたびの割り当てをしない（関数は作る時に 1 回だけ受け取る）。
- * version を渡すと（件の列の入力の版。plan/design-normal-candidates-speed.md 3.1 節）、区間の中で base が同じで、前に全部の件の列を見た時から
- * 版が進んでいなければ、volatile の件の列（版によらず作り直されうるもの）だけを見る
+ * version（件の列の入力の版。plan/design-normal-candidates-speed.md 3.1 節）が前に全部の件の列を見た時から進んでいなければ、
+ * volatile の件の列（版によらず作り直されうるもの）だけを読む。省くと、毎回全部の件の列を読む
  */
 export function createSpanMemo<B, T>(
   count: number,
   itemsAt: (i: number) => readonly Span[],
   compute: (frame: number, base: B) => T,
-  version?: () => number,
-  volatile: readonly number[] = [],
+  version: () => number = () => 0,
+  volatile: readonly number[] = Array.from({ length: count }, (_, i) => i),
 ): (frame: number, base: B) => T {
   /** 前に全部の件の列を見た時の版 */
   let checkedAt = -1;
@@ -27,15 +27,11 @@ export function createSpanMemo<B, T>(
   let lastBase: B | undefined;
   let value: T | undefined;
   return (frame, base) => {
-    const inSpan = from <= frame && frame < until && base === lastBase;
-    const now = version === undefined ? -1 : version();
-    if (inSpan && version !== undefined && now === checkedAt) {
-      let same = true;
-      for (let k = 0; same && k < volatile.length; k++) same = itemsAt(volatile[k]!) === items[volatile[k]!];
-      if (same) return value as T;
-    }
-    let same = inSpan;
-    for (let i = 0; i < count; i++) {
+    const now = version();
+    const known = now === checkedAt;
+    let same = from <= frame && frame < until && base === lastBase;
+    for (let k = 0, n = known ? volatile.length : count; k < n; k++) {
+      const i = known ? volatile[k]! : k;
       const list = itemsAt(i);
       if (list !== items[i]) same = false;
       items[i] = list;

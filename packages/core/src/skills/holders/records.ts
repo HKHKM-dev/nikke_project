@@ -55,13 +55,11 @@ export type HolderBase = { slots: readonly TimelineSlot[]; options: HolderListsO
 export type WithLate = { late: LateReaders };
 
 /** 件の列の入力（書き手のほかは読むだけの型。HeldTrack） */
+type Writable<T> = T extends readonly (infer U)[] ? U[] : T;
 type TrackInputs = {
-  starts: number[];
-  closes: number[];
-  consumes: number[];
-  decreases: StackDecrease[];
-  extensions?: { frame: number; frames: number }[];
-  opportunities: ChanceOpportunity[] | null;
+  [
+    K in keyof Pick<HeldTrack, 'starts' | 'closes' | 'consumes' | 'decreases' | 'extensions' | 'opportunities'>
+  ]: Writable<HeldTrack[K]>;
 };
 const inputsOf = (track: HeldTrack): TrackInputs => track as unknown as TrackInputs;
 
@@ -84,10 +82,11 @@ export function createRecords({ options, slots }: HolderBase) {
    * リロードの込め終わり・フルバーストの窓・閉じるフレーム・消費のフレーム・減少・上限を上げる状態の件の列の入力。読まない入力は 0。
    * updateLengths）
    */
-  // version: 前に readItems で読んだ時の件の列の入力の版。external: 件の列の外で書かれる入力（射撃の列など）を読むか
+  // version: 前に readItems で読んだ時の件の列の入力の版。volatile: 版によらず件が作り直されうるか（while と、件の列の外で
+  // 書かれる入力（射撃の列など）を読む件の列）
   const itemsSeen = new Map<
     HeldTrack,
-    { reads: TrackReads; lengths: number[]; verified: number[]; version: number; external: boolean }
+    { reads: TrackReads; lengths: number[]; verified: number[]; version: number; volatile: boolean }
   >();
   /**
    * 件の列の入力の版: 下の書き手が入力（始まり・機会・閉じるフレーム・消費のフレーム・減少・延長）を書くたびに 1 つ進む。
@@ -104,6 +103,11 @@ export function createRecords({ options, slots }: HolderBase) {
   const insertClose = (track: HeldTrack, frame: number): void => {
     version++;
     insertSorted(inputsOf(track).closes, frame);
+  };
+  /** 件の列の消費のフレームを入れる（consumeTrack は重ねない） */
+  const insertConsume = (track: HeldTrack, frame: number): void => {
+    version++;
+    insertSorted(inputsOf(track).consumes, frame);
   };
   /** スタック量の減少を入れる（フレームの昇順。同じフレームは後ろ） */
   const insertDecrease = (track: HeldTrack, decrease: StackDecrease): void => {
@@ -160,9 +164,9 @@ export function createRecords({ options, slots }: HolderBase) {
     tracks.push(track);
     // verified はテスト用（verifyItems）: 確かめた時の入力の長さ（件を作る関数が読まない入力も含む）
     const reads = trackReadsOf(origin);
-    const external =
-      reads.shots || reads.weaponChangeEnds || reads.reloadEnds || reads.fullBurstWindows || reads.untilEnds;
-    itemsSeen.set(track, { reads, lengths: new Array<number>(12).fill(-1), verified: [], version: -1, external });
+    // TrackReads の入力は、どれも件の列の外（射手・バーストの制御・HP の割合）で書かれる
+    const volatile = origin.kind === 'while' || Object.values(reads).includes(true);
+    itemsSeen.set(track, { reads, lengths: new Array<number>(12).fill(-1), verified: [], version: -1, volatile });
     return track;
   };
   const counterKey = (slotIndex: number, counter: CounterId): string => `${slotIndex}:${counter}`;
@@ -172,10 +176,7 @@ export function createRecords({ options, slots }: HolderBase) {
   };
   /** 件の列を frame で消費する（同じフレームに始まった件も次のフレームで切る。フルスタックの消費と、{ applied } の付与の切り替え） */
   const consumeTrack = (track: HeldTrack, frame: number): void => {
-    if (frame < frames && !track.consumes.includes(frame)) {
-      version++;
-      insertSorted(inputsOf(track).consumes, frame);
-    }
+    if (frame < frames && !track.consumes.includes(frame)) insertConsume(track, frame);
   };
   /** 枠のカウンタが上限に届いたフレームの次のフレーム（{ counterFull } の発火。届くたびに書き替える） */
   const counterFullAt = new Map<string, number>();
