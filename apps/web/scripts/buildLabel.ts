@@ -42,11 +42,14 @@ export function readBuildLabel(cwd: string): string {
   };
   const head = commitOf('HEAD');
   if (head === null) return '';
-  const dirty = git(['status', '--porcelain', '--untracked-files=no']) !== '';
+  // git に足していない新しいファイルも数える（生成物は .gitignore で除いてある）。status が読めないときは変更なしとみる
+  const status = git(['status', '--porcelain']);
+  const dirty = status !== null && status !== '';
   // main の先頭（取ってあれば）と中身が同じなら、その commit を出す。取っていない（GitHub Pages の浅い checkout など）ときは HEAD のまま
   const main = commitOf('origin/main');
   if (main === null) return buildLabel(head, dirty);
-  const sameTree = git(['rev-parse', 'HEAD^{tree}']) === git(['rev-parse', 'origin/main^{tree}']);
+  const headTree = git(['rev-parse', 'HEAD^{tree}']);
+  const sameTree = headTree !== null && headTree === git(['rev-parse', 'origin/main^{tree}']);
   if (sameTree) return buildLabel(main, dirty);
   const onMain = spawnSync('git', ['merge-base', '--is-ancestor', 'HEAD', 'origin/main'], { cwd }).status === 0;
   return buildLabel(head, dirty || !onMain);
