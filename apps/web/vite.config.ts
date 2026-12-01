@@ -1,12 +1,15 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { readBuildLabel } from './scripts/buildLabel.ts';
 
 const coreData = fileURLToPath(new URL('../../packages/core/data', import.meta.url));
 const monorepoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 export default defineConfig({
   plugins: [react()],
+  // 画面の左下に出す版の表記（コミットの日時と短い番号。scripts/buildLabel.ts）。テスト（vitest.config.ts）では入らず、表記を出さない
+  define: { 'import.meta.env.VITE_BUILD_LABEL': JSON.stringify(readBuildLabel(monorepoRoot)) },
   // GitHub Pages ではリポジトリ名のサブパスになるため環境変数で切り替える
   base: process.env.VITE_BASE_PATH ?? '/',
   // core のキャラデータをそのまま静的配信する（/characters/index.json など）

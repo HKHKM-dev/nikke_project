@@ -35,6 +35,8 @@ import { ModernView } from './views/ModernView.tsx';
 import type { ViewProps } from './views/ViewProps.ts';
 
 const BASE_URL = import.meta.env.BASE_URL;
+/** 版の表記（ビルドのときに埋め込む。テストなど埋め込まないときは空で、出さない） */
+const BUILD_LABEL: string = import.meta.env.VITE_BUILD_LABEL ?? '';
 
 export function App() {
   const [uiMode, setUiMode] = useUiMode();
@@ -192,36 +194,40 @@ export function App() {
     : null;
 
   return (
-    <main className="app">
-      {/* バッジ（BadgeIcon）が <use> で引くスプライト。モダン UI のほか、育成状況の編集画面（クラシックでも開く）が使う */}
-      <BadgeSprite />
-      <header className="app-header">
-        <h1>NIKKE ダメージ計算</h1>
-        <div className="app-header-actions">
-          <AccountMenu uiMode={uiMode} roster={rosterControls} onEditRoster={() => setRosterEditing(true)} />
-          <SettingsMenu uiMode={uiMode} onSelectUiMode={setUiMode} />
-        </div>
-      </header>
-      <UnreadableSavesNotice {...unreadableControls} />
-      {loadError && <p className="error">データの読み込みに失敗しました: {loadError}</p>}
-      {index === null && !loadError && <p>キャラ一覧を読み込み中…</p>}
-      {viewProps && (
-        <ListOrderContext value={listOrder}>
-          {uiMode === 'modern' ? <ModernView {...viewProps} /> : <ClassicView {...viewProps} />}
-        </ListOrderContext>
-      )}
-      {rosterEditing && rosterControls.editor !== null && orderedIndex !== null && (
-        <RosterEditModal
-          editor={rosterControls.editor}
-          hasEdits={rosterControls.hasEdits}
-          revertAll={rosterControls.revertAll}
-          index={orderedIndex}
-          masters={masters}
-          mastersError={mastersError}
-          baseUrl={BASE_URL}
-          onClose={closeRosterEdit}
-        />
-      )}
-    </main>
+    <>
+      <main className="app">
+        {/* バッジ（BadgeIcon）が <use> で引くスプライト。モダン UI のほか、育成状況の編集画面（クラシックでも開く）が使う */}
+        <BadgeSprite />
+        <header className="app-header">
+          <h1>NIKKE ダメージ計算</h1>
+          <div className="app-header-actions">
+            <AccountMenu uiMode={uiMode} roster={rosterControls} onEditRoster={() => setRosterEditing(true)} />
+            <SettingsMenu uiMode={uiMode} onSelectUiMode={setUiMode} />
+          </div>
+        </header>
+        <UnreadableSavesNotice {...unreadableControls} />
+        {loadError && <p className="error">データの読み込みに失敗しました: {loadError}</p>}
+        {index === null && !loadError && <p>キャラ一覧を読み込み中…</p>}
+        {viewProps && (
+          <ListOrderContext value={listOrder}>
+            {uiMode === 'modern' ? <ModernView {...viewProps} /> : <ClassicView {...viewProps} />}
+          </ListOrderContext>
+        )}
+        {rosterEditing && rosterControls.editor !== null && orderedIndex !== null && (
+          <RosterEditModal
+            editor={rosterControls.editor}
+            hasEdits={rosterControls.hasEdits}
+            revertAll={rosterControls.revertAll}
+            index={orderedIndex}
+            masters={masters}
+            mastersError={mastersError}
+            baseUrl={BASE_URL}
+            onClose={closeRosterEdit}
+          />
+        )}
+      </main>
+      {/* 版の表記（ページの左下。ビルドのときに git から作る。vite.config.ts・scripts/buildLabel.ts） */}
+      {BUILD_LABEL !== '' && <p className="build-label">{BUILD_LABEL}</p>}
+    </>
   );
 }
