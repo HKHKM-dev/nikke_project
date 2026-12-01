@@ -146,7 +146,8 @@ type AllRun = AllFold & { durationFrames: number; frames: number; maxStacks: num
 
 /**
  * 件の列の始まりの列ごとの、'all' の途中の状態（plan/design-slow-candidates-speed.md 3.3 節）。1 パス目のループは発火のたびに始まりを足して件を作り直すので（skills/holders/read.ts）、
- * 前に読んだ始まりが先頭にそのまま残り、足した始まりがどれもその後なら、続きから作る（作る件は refreshAll と同じ）
+ * 前に読んだ始まりが先頭にそのまま残り、足した始まりがどれもその後なら、続きから作る（作る件は refreshAll と同じ）。
+ * 件の列の確かめ（verifyItems）は同じ始まりの列で作り直すのでこの覚えに当たり、refreshAll との食い違いは捕まえない（stacksResume.test.ts で見る）
  */
 const allRuns = new WeakMap<readonly number[], AllRun>();
 
@@ -185,7 +186,8 @@ function continues(seen: readonly number[], starts: readonly number[]): boolean 
   for (let k = 0; k < seen.length; k++) if (seen[k] !== starts[k]) return false;
   let last = seen.length === 0 ? -Infinity : seen[seen.length - 1]!;
   for (let k = seen.length; k < starts.length; k++) {
-    if (starts[k]! < last) return false;
+    // NaN も昇順でないとみなす（並べ直す道に任せる）
+    if (!(starts[k]! >= last)) return false;
     last = starts[k]!;
   }
   return true;

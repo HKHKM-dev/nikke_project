@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { refreshAll, stackItems, type StackItem } from '../stacks.ts';
 
-/** 始まりの列の全部を一度に畳んだ件（直す前の stackItems の 'all' と同じ） */
+/** 始まりの列を並べ直して、refreshAll で一度に畳んだ件 */
 function folded(starts: readonly number[], duration: number, frames: number, maxStacks: number): StackItem[] {
   const sorted = starts.filter((s) => s < frames).sort((a, b) => a - b);
   return refreshAll(sorted, (s) => Math.min(s + duration, frames), frames, maxStacks);
@@ -57,6 +57,9 @@ describe('stackItems resumes the "all" items from the previous call', () => {
     expect(stackItems(appended, 4, 100, 3)).toEqual(folded(appended, 4, 100, 3));
     appended.push(3);
     expect(stackItems(appended, 4, 100, 3)).toEqual(folded(appended, 4, 100, 3));
+    // NaN を挟んでも、後ろの小さい始まりを続きとして畳まない
+    const withNaN = [10, Number.NaN, 5];
+    expect(stackItems(withNaN, 5, 100, 3)).toEqual(folded(withNaN, 5, 100, 3));
   });
 
   it('starts over when the same starts are read with another duration, length or cap', () => {
