@@ -69,3 +69,72 @@ describe('createSpanMemo', () => {
     expect(calls).toEqual([0]);
   });
 });
+
+// 件の列の入力の版（plan/design-normal-candidates-speed.md 3.1・4 節）: 版が同じ間は、版によらず作り直されうる件の列（volatile）だけを見る
+describe('createSpanMemo（件の列の入力の版）', () => {
+  /** 件の列 0 は版で見る、件の列 1 は volatile。読んだ件の列の番号を数える */
+  function setupVersioned(lists: HeldItem[][]) {
+    let version = 0;
+    const reads: number[] = [];
+    const calls: number[] = [];
+    const memo = createSpanMemo(
+      lists.length,
+      (i) => {
+        reads.push(i);
+        return lists[i]!;
+      },
+      (frame, base: string) => {
+        calls.push(frame);
+        return `${base}:${lists.flat().filter((it) => it.start <= frame && frame < it.end).length}`;
+      },
+      () => version,
+      [1],
+    );
+    return { memo, reads, calls, bump: () => version++ };
+  }
+
+  it('版が同じ間は、区間の中で volatile の件の列だけを読む', () => {
+    const { memo, reads, calls } = setupVersioned([[{ start: 10, end: 20 }], [{ start: 15, end: 30 }]]);
+    expect(memo(10, 'b')).toBe('b:1');
+    reads.length = 0;
+    expect(memo(12, 'b')).toBe('b:1');
+    expect(reads).toEqual([1]);
+    expect(calls).toEqual([10]);
+  });
+
+  it('版が進んだら全部の件の列を読み直し、作り直されていれば計算し直す', () => {
+    const lists: HeldItem[][] = [[{ start: 10, end: 20 }], []];
+    const { memo, reads, calls, bump } = setupVersioned(lists);
+    expect(memo(12, 'b')).toBe('b:1');
+    lists[0] = [
+      { start: 10, end: 20 },
+      { start: 12, end: 40 },
+    ];
+    bump();
+    reads.length = 0;
+    expect(memo(13, 'b')).toBe('b:2');
+    expect(reads).toEqual([0, 1]);
+    // 読み直して同じだった後は、また volatile だけを読む
+    reads.length = 0;
+    expect(memo(14, 'b')).toBe('b:2');
+    expect(reads).toEqual([1]);
+    expect(calls).toEqual([12, 13]);
+  });
+
+  it('volatile の件の列は、版が同じでも作り直されたら計算し直す', () => {
+    const lists: HeldItem[][] = [[{ start: 10, end: 20 }], []];
+    const { memo, calls } = setupVersioned(lists);
+    expect(memo(12, 'b')).toBe('b:1');
+    lists[1] = [{ start: 11, end: 40 }];
+    expect(memo(13, 'b')).toBe('b:2');
+    expect(calls).toEqual([12, 13]);
+  });
+
+  it('区間の外と、基礎の値の違いでは、版によらず計算し直す', () => {
+    const { memo, calls } = setupVersioned([[{ start: 10, end: 20 }], []]);
+    expect(memo(12, 'a')).toBe('a:1');
+    expect(memo(20, 'a')).toBe('a:0');
+    expect(memo(21, 'b')).toBe('b:0');
+    expect(calls).toEqual([12, 20, 21]);
+  });
+});
