@@ -123,6 +123,33 @@ describe('付き直しの境目（和集合）', () => {
   });
 });
 
+// 件の列の入力の版（plan/design-normal-candidates-speed.md 3.1・4 節）: 入力は書き手（版を進める）だけが書く。
+// 書き手を通さずに入力を書くと、版で見比べを省いた読みが古い件を返すので、verifyItems がそれを捕まえる
+describe('件の列の入力の版', () => {
+  it('書き手を通さずに始まりを足すと、verifyItems の読みで落ちる', () => {
+    const lists = listsOf([slotWith(1, [timed()])], { verifyItems: true });
+    lists.registerBattleStart();
+    lists.registerFrame(events(100, { fullBurstStart: true }));
+    lists.registerFrame(events(101));
+    const track = timedTrack(lists.history().tracks, 0, 0);
+    (track.starts as number[]).push(500);
+    expect(() => lists.registerFrame(events(102))).toThrow(/stale items/);
+  });
+
+  it('書き手で足した始まりは、版を進めて件を作り直す', () => {
+    const lists = listsOf([slotWith(1, [timed()])], { verifyItems: true });
+    lists.registerBattleStart();
+    lists.registerFrame(events(100, { fullBurstStart: true }));
+    lists.registerFrame(events(101));
+    lists.registerFrame(events(1000, { fullBurstStart: true }));
+    lists.registerFrame(events(1001));
+    expect(timedTrack(lists.history().tracks, 0, 0).items).toEqual([
+      { start: 100, end: 100 + D10 },
+      { start: 1000, end: 1000 + D10 },
+    ]);
+  });
+});
+
 describe('スタック・発数・出来事の終わり', () => {
   it('raises stacks and refreshes every stack on each fire (STACK_REFRESH all)', () => {
     const lists = listsOf([slotWith(1, [timed({ maxStacks: 2 })])]);

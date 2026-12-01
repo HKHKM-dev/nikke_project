@@ -8,7 +8,7 @@ import { dependsOnDefense, type FireContext } from '../targets.ts';
 import { emptyFrameEvents, fireContextOf, type FrameEvents } from '../triggers.ts';
 import { isEndedTrigger } from '../types.ts';
 import { ENEMY, type GrantSource, type HeldStage, type HolderLists, type TimedSource, leadShotKey } from './types.ts';
-import { atBattleStart, grantStartOf, insertSorted, lastAtOrBefore, startOfFire } from './items.ts';
+import { atBattleStart, grantStartOf, lastAtOrBefore, startOfFire } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
 import type { Sources } from './sources.ts';
@@ -50,6 +50,8 @@ export function createRegister({
   fireTimed,
   frames,
   holdsAt,
+  insertClose,
+  insertStart,
   lowerDefenseAt,
   options,
   ownAppliedOf,
@@ -137,7 +139,7 @@ export function createRegister({
   const registerCounters = ({ ev, battleStartOnly }: FrameStep): void => {
     if (counterSources.length === 0) return;
     const f = ev.frame;
-    const deltas = new Map<string, { slotIndex: number; counter: CounterId; delta: number; floor: number }>();
+    let deltas: Map<string, { slotIndex: number; counter: CounterId; delta: number; floor: number }> | undefined;
     for (const src of counterSources) {
       const t = src.effect.trigger;
       let fired: boolean;
@@ -158,12 +160,14 @@ export function createRegister({
         continue;
       }
       const key = counterKey(src.sourceSlotIndex, src.effect.counter);
+      deltas ??= new Map();
       const d = deltas.get(key) ?? { slotIndex: src.sourceSlotIndex, counter: src.effect.counter, delta: 0, floor: 0 };
       d.delta += src.effect.decrease === true ? -src.effect.amount : src.effect.amount;
       // 「最低 N を維持」は、増減の和を足した後に、このフレームで発火した下限の最大で止める（plan/design-elegg-bs.md 2.3 節）
       if (src.effect.floor !== undefined) d.floor = Math.max(d.floor, src.effect.floor);
       deltas.set(key, d);
     }
+    if (deltas === undefined) return;
     for (const [key, { slotIndex, counter, delta, floor }] of deltas) {
       const before = counterValues.get(key) ?? 0;
       // 減らす前が下限より小さければ、下限は減らす前の値（上げはしない）
@@ -221,7 +225,7 @@ export function createRegister({
       if (isResolvedChance(g.grant.trigger)) {
         if (!battleStartOnly) {
           const track = g.group.tracks.find((t) => t !== null);
-          pushChanceOpportunity(track?.opportunities, g.grant.trigger, ev.shots[g.group.sourceSlotIndex], f);
+          pushChanceOpportunity(track, g.grant.trigger, ev.shots[g.group.sourceSlotIndex], f);
         }
         continue;
       }
@@ -252,7 +256,7 @@ export function createRegister({
         const trigger = src.effect.trigger;
         if (!battleStartOnly && isResolvedChance(trigger)) {
           const track = src.enemy ?? src.tracks.find((t) => t !== null);
-          pushChanceOpportunity(track?.opportunities, trigger, ev.shots[src.sourceSlotIndex], f);
+          pushChanceOpportunity(track, trigger, ev.shots[src.sourceSlotIndex], f);
         }
         continue;
       }
@@ -298,7 +302,7 @@ export function createRegister({
       for (const { effect, fires } of e.effects) {
         if (!take(effect.trigger) || !(battleStartOnly || fires(ev))) continue;
         const at = battleStartOnly ? 0 : f + (effect.dot!.applyDelayFrames ?? 0);
-        if (at < frames) insertSorted(e.track.starts, at);
+        if (at < frames) insertStart(e.track, at);
       }
     }
     // 消去（f の判定には付いている。dotActiveSpans が f + 1 で切る）。敵に付けた状態の付与は、同じ枠のその状態の件の列を
@@ -307,7 +311,7 @@ export function createRegister({
       for (const c of dotCancelSources) {
         if (!c.fires(ev)) continue;
         if (c.track !== null) {
-          insertSorted(c.track.closes, f);
+          insertClose(c.track, f);
           continue;
         }
         // 件の列は組み立ての後に増えないので、初めての消去で集める
@@ -325,7 +329,7 @@ export function createRegister({
       for (const c of cycleSources) {
         if (!c.fires(ev)) continue;
         const start = startOfFire(c.effect.trigger, f);
-        if (start < frames) insertSorted(c.track.starts, start);
+        if (start < frames) insertStart(c.track, start);
       }
     }
   };

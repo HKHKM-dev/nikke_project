@@ -40,7 +40,18 @@ import { createHpViews } from './hpViews.ts';
 
 /** stat ごとの見る列・状態の件・HP・防御力・順位を読む */
 export function createViews(layers: HolderBase & Records & Fires & Sources & Read) {
-  const { activeAt, counterKey, passive, readItems, slots, stateTracks, tracks, updateHpAtLeast } = layers;
+  const {
+    activeAt,
+    counterKey,
+    inputVersion,
+    passive,
+    readItems,
+    slots,
+    stateTracks,
+    tracks,
+    updateHpAtLeast,
+    volatileTrack,
+  } = layers;
   // ---- 読む側の索引（持ち主ごと。並びは作った順） ----
   const viewsOf: ViewsOf = (test) =>
     slots.map((_, holder) => {
@@ -76,6 +87,8 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
         views.length,
         (i) => readItems(views[i]!.track),
         (frame, base: B) => compute(views, frame, base),
+        inputVersion,
+        views.flatMap((v, i) => (volatileTrack(v.track) ? [i] : [])),
       ),
     );
   // 射手: 射撃に効く stat（timed は段によらない。状態の中身も）

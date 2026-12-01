@@ -7,6 +7,7 @@ import type { ResolvedShotCountTrigger } from '../resolve.ts';
 import type { RankingRecord } from '../ranking.ts';
 import type { CounterId } from '../counters.ts';
 import type { NamedStateId } from '../states.ts';
+import type { StackDecrease } from '../stacks.ts';
 import type { FullStackRecord, HealRecord, TriggerTracker } from '../triggers.ts';
 import { resolvePassiveStates, type AppliedRecord, type ConditionSkip, type TimelineSlot } from '../timeline.ts';
 import type {
@@ -53,6 +54,17 @@ export type HolderBase = { slots: readonly TimelineSlot[]; options: HolderListsO
 /** 後の層を読む層（fires・sources）が受ける口 */
 export type WithLate = { late: LateReaders };
 
+/** 件の列の入力（書き手のほかは読むだけの型。HeldTrack） */
+type TrackInputs = {
+  starts: number[];
+  closes: number[];
+  consumes: number[];
+  decreases: StackDecrease[];
+  extensions?: { frame: number; frames: number }[];
+  opportunities: ChanceOpportunity[] | null;
+};
+const inputsOf = (track: HeldTrack): TrackInputs => track as unknown as TrackInputs;
+
 /** 記録の入れ物と、件の列を作る・閉じる・消費する関数 */
 export function createRecords({ options, slots }: HolderBase) {
   const { frames, logs } = options;
@@ -72,7 +84,45 @@ export function createRecords({ options, slots }: HolderBase) {
    * リロードの込め終わり・フルバーストの窓・閉じるフレーム・消費のフレーム・減少・上限を上げる状態の件の列の入力。読まない入力は 0。
    * updateLengths）
    */
-  const itemsSeen = new Map<HeldTrack, { reads: TrackReads; lengths: number[]; verified: number[] }>();
+  // version: 前に readItems で読んだ時の件の列の入力の版。external: 件の列の外で書かれる入力（射撃の列など）を読むか
+  const itemsSeen = new Map<
+    HeldTrack,
+    { reads: TrackReads; lengths: number[]; verified: number[]; version: number; external: boolean }
+  >();
+  /**
+   * 件の列の入力の版: 下の書き手が入力（始まり・機会・閉じるフレーム・消費のフレーム・減少・延長）を書くたびに 1 つ進む。
+   * readItems と使い回し（createSpanMemo）が、版が同じなら入力の長さの見比べを省く（plan/design-normal-candidates-speed.md 3.1 節）
+   */
+  let version = 0;
+  const inputVersion = (): number => version;
+  /** 件の列に始まりを入れる（昇順。同じフレームは後ろ） */
+  const insertStart = (track: HeldTrack, frame: number): void => {
+    version++;
+    insertSorted(inputsOf(track).starts, frame);
+  };
+  /** 件の列の閉じるフレームを入れる（同じフレームも入れる。closeTrack は重ねない） */
+  const insertClose = (track: HeldTrack, frame: number): void => {
+    version++;
+    insertSorted(inputsOf(track).closes, frame);
+  };
+  /** スタック量の減少を入れる（フレームの昇順。同じフレームは後ろ） */
+  const insertDecrease = (track: HeldTrack, decrease: StackDecrease): void => {
+    version++;
+    const decreases = inputsOf(track).decreases;
+    let i = decreases.length;
+    while (i > 0 && decreases[i - 1]!.frame > decrease.frame) i--;
+    decreases.splice(i, 0, decrease);
+  };
+  /** 状態の維持の延長を足す（発火のフレームの順に呼ぶ） */
+  const pushExtension = (track: HeldTrack, extension: { frame: number; frames: number }): void => {
+    version++;
+    (inputsOf(track).extensions ??= []).push(extension);
+  };
+  /** 確率のきっかけの機会を足す（出どころで共有する列。発のフレームの順に呼ぶ） */
+  const pushOpportunity = (track: HeldTrack, opportunity: ChanceOpportunity): void => {
+    version++;
+    inputsOf(track).opportunities!.push(opportunity);
+  };
   /**
    * 発動者の最大HP 基準（scaling casterMaxHp）の timed を、持ち主
    * holder の比率（X × 発動者のバフ前の最大HP ÷ 持ち主のバフ前の最大HP）の ratio に直す
@@ -109,17 +159,23 @@ export function createRecords({ options, slots }: HolderBase) {
     };
     tracks.push(track);
     // verified はテスト用（verifyItems）: 確かめた時の入力の長さ（件を作る関数が読まない入力も含む）
-    itemsSeen.set(track, { reads: trackReadsOf(origin), lengths: new Array<number>(12).fill(-1), verified: [] });
+    const reads = trackReadsOf(origin);
+    const external =
+      reads.shots || reads.weaponChangeEnds || reads.reloadEnds || reads.fullBurstWindows || reads.untilEnds;
+    itemsSeen.set(track, { reads, lengths: new Array<number>(12).fill(-1), verified: [], version: -1, external });
     return track;
   };
   const counterKey = (slotIndex: number, counter: CounterId): string => `${slotIndex}:${counter}`;
   /** 件の列を frame で閉じる（同じフレームは 1 つ。戦闘の後は閉じない）。効果解除（fireRemove）とカウンタの 0（registerCounters） */
   const closeTrack = (track: HeldTrack, frame: number): void => {
-    if (frame < frames && !track.closes.includes(frame)) insertSorted(track.closes, frame);
+    if (frame < frames && !track.closes.includes(frame)) insertClose(track, frame);
   };
   /** 件の列を frame で消費する（同じフレームに始まった件も次のフレームで切る。フルスタックの消費と、{ applied } の付与の切り替え） */
   const consumeTrack = (track: HeldTrack, frame: number): void => {
-    if (frame < frames && !track.consumes.includes(frame)) insertSorted(track.consumes, frame);
+    if (frame < frames && !track.consumes.includes(frame)) {
+      version++;
+      insertSorted(inputsOf(track).consumes, frame);
+    }
   };
   /** 枠のカウンタが上限に届いたフレームの次のフレーム（{ counterFull } の発火。届くたびに書き替える） */
   const counterFullAt = new Map<string, number>();
@@ -142,10 +198,16 @@ export function createRecords({ options, slots }: HolderBase) {
     frames,
     fullStacks,
     heals,
+    insertClose,
+    insertDecrease,
+    insertStart,
+    inputVersion,
     itemsSeen,
     logs,
     newTrack,
     passive,
+    pushExtension,
+    pushOpportunity,
     rankings,
     removeDebuffGuesses,
     stateEndGuesses,
