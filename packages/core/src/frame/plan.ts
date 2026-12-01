@@ -123,7 +123,7 @@ import {
 } from '../team.ts';
 import { untargetableRanges } from './events.ts';
 import type { FrameRange } from '../skills/timeline.ts';
-import { endedHead } from '../skills/liveItems.ts';
+import { heldBeforeAt } from '../skills/liveItems.ts';
 import { chanceDotTicks, dotStacksAt, dotTicks, groupDotsByState } from './dot.ts';
 export { DOT_LATER_TICK_DELAY_SECONDS, dotTickFrames, dotTickTracker, dotTicks, groupDotsByState } from './dot.ts';
 import { runFirstPass, type FirstPassResult, type InstantApplication } from './firstPass.ts';
@@ -594,13 +594,7 @@ function slotReadersOf(ctx: SkillHitsContext, slot: TeamSlotInput | null, slotIn
       items = ownStateItems.filter((i) => isStateOrigin(i.origin, state));
       ownItemsByState.set(state, items);
     }
-    const out: typeof ownStateItems = [];
-    for (let k = endedHead(items, frame).length; k < items.length; k++) {
-      const i = items[k]!;
-      if (i.start >= frame) break;
-      if (frame < i.end) out.push(i);
-    }
-    return out;
+    return heldBeforeAt(items, frame);
   };
   const selfStateHolds = (self: SelfStateCondition, frame: number): boolean => {
     const isStatic = [...ownStatics].some((s) => stateMatches(self.state, s));

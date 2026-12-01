@@ -2,7 +2,7 @@
 // 前から全部見る読みと同じ答えを返すこと
 import { describe, expect, it } from 'vitest';
 import type { HeldItem } from '../holders.ts';
-import { LIVE_INDEX_MIN_LENGTH, endedHead, liveItemsAt } from '../liveItems.ts';
+import { LIVE_INDEX_MIN_LENGTH, endedHead, heldBeforeAt, liveItemsAt } from '../liveItems.ts';
 import { createSpanMemo } from '../spanMemo.ts';
 
 /** 決まった種から作る乱数（テストの結果を毎回同じにする） */
@@ -107,5 +107,34 @@ describe('createSpanMemo（長い列）', () => {
       expect(memo(frame, 'b')).toBe(`b:${lists.reduce((n, list) => n + plainActive(list, frame).length, 0)}`);
     }
     expect(calls).toEqual(wantCalls);
+  });
+});
+
+describe('heldBeforeAt', () => {
+  /** 始まりの昇順（同じ始まりは列の順のまま）。長さ 0 の件と、同じフレームに始まる長さ違いの件を混ぜる */
+  function sortedItems(seed: number, length: number): HeldItem[] {
+    const r = rng(seed);
+    const out: HeldItem[] = [];
+    let t = 0;
+    for (let i = 0; i < length; i++) {
+      if (r() < 0.7) t += Math.floor(r() * 15);
+      const len = r() < 0.05 ? 0 : Math.floor(r() * 120);
+      out.push({ start: t, end: t + len });
+    }
+    return out;
+  }
+  it('returns the items held before the frame and still live (start < frame < end), like a full scan', () => {
+    for (const length of [5, LIVE_INDEX_MIN_LENGTH - 1, LIVE_INDEX_MIN_LENGTH, 400]) {
+      for (let seed = 1; seed <= 4; seed++) {
+        const items = sortedItems(seed * 31 + length, length);
+        const frames = new Set<number>([-1, 0]);
+        for (const it of items)
+          for (const f of [it.start - 1, it.start, it.start + 1, it.end - 1, it.end, it.end + 1]) frames.add(f);
+        // フレームは前後してよい（覚えは列ごとで、フレームに依らない）
+        for (const frame of [...frames].reverse()) {
+          expect(heldBeforeAt(items, frame)).toEqual(items.filter((it) => it.start < frame && frame < it.end));
+        }
+      }
+    }
   });
 });

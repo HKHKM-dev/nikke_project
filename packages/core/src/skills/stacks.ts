@@ -147,7 +147,7 @@ type AllRun = {
 };
 
 /**
- * 件の列の始まりの列ごとの、'all' の途中の状態。1 パス目のループは発火のたびに始まりを足して件を作り直すので（skills/holders/read.ts）、
+ * 件の列の始まりの列ごとの、'all' の途中の状態（plan/design-slow-candidates-speed.md 3.3 節）。1 パス目のループは発火のたびに始まりを足して件を作り直すので（skills/holders/read.ts）、
  * 前に読んだ始まりが先頭にそのまま残り、足した始まりがどれもその後なら、続きから作る（作る件は refreshAll と同じ）
  */
 const allRuns = new WeakMap<readonly number[], AllRun>();
@@ -166,7 +166,7 @@ function resumedAll(
     run.maxStacks !== maxStacks ||
     !continues(run.starts, starts)
   ) {
-    // 昇順でない列は、並べ直して作る元の道に任せる
+    // 昇順でない列は、下の stackItems の残りの道（並べ直して refreshAll）で作る
     if (!continues([], starts)) return null;
     run = { durationFrames, frames, maxStacks, starts: [], out: [], chain: [], chainEnd: -1 };
     allRuns.set(starts, run);
