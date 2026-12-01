@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 // スキル定義のキャッシュ（useSkillDefinitions.ts）: 画面全体で 1 つに持つ表、読めなかった後の取り直し、返す物の同一性。
-// 表はモジュールに 1 つで、鍵に baseUrl を含むので、テストごとに baseUrl を変えて分ける
+// 表はモジュールに 1 つで、鍵に baseUrl を含むので、テストごとに baseUrl を変えて分ける。
+// ファイルごとに隔離しないので（vitest.config.ts の isolate）、前のファイルが本物の @nikke/core で読んだ useSkillDefinitions.ts が
+// 残っていると、差し替えた読み込みが効かない。前後でモジュールを読み直し、差し替えた後に読む
 import type { SkillDefinition, SkillSupportIndex } from '@nikke/core';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useSkillDefinitions } from './useSkillDefinitions.ts';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { useSkillDefinitions as UseSkillDefinitions } from './useSkillDefinitions.ts';
 
 const loadSkillDefinition = vi.hoisted(() =>
   vi.fn<(id: number, options: { baseUrl: string }) => Promise<SkillDefinition>>(),
@@ -16,6 +18,14 @@ const definition = (id: number) => ({ resourceId: id }) as unknown as SkillDefin
 let n = 0;
 /** テストごとに別の表を使う baseUrl */
 let base = '';
+let useSkillDefinitions: typeof UseSkillDefinitions;
+
+beforeAll(async () => {
+  vi.resetModules();
+  ({ useSkillDefinitions } = await import('./useSkillDefinitions.ts'));
+});
+
+afterAll(() => vi.resetModules());
 
 beforeEach(() => {
   n += 1;
