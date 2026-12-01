@@ -70,14 +70,14 @@ function renderPopover(
   team: TeamState,
   onAdopt = vi.fn(),
   memory: OptimalPartyMemory = createOptimalPartyMemory(),
-  baseUrl = BASE_URL,
+  { baseUrl = BASE_URL, otherPartyIds = new Map<number, readonly number[]>() } = {},
 ) {
   render(
     <OptimalPartyPopover
       team={team}
       roster={null}
       index={index}
-      otherPartyIds={new Map()}
+      otherPartyIds={otherPartyIds}
       masters={masters}
       enemyMaster={enemyMaster}
       baseUrl={baseUrl}
@@ -120,7 +120,7 @@ describe('OptimalPartyPopover', () => {
     const baseUrl = '/optimal-party-preload-test/';
     const fetched = vi.fn((url: string | URL | Request) => dataFetch(String(url).replace(baseUrl, BASE_URL)));
     vi.stubGlobal('fetch', fetched);
-    renderPopover(withCharacters([II, III]), vi.fn(), createOptimalPartyMemory(), baseUrl);
+    renderPopover(withCharacters([II, III]), vi.fn(), createOptimalPartyMemory(), { baseUrl });
     const urls = () => fetched.mock.calls.map(([url]) => String(url));
     // 候補（ネオン・D）のキャラデータとスキル定義
     await waitFor(() =>
@@ -150,6 +150,27 @@ describe('OptimalPartyPopover', () => {
     await within(dialog).findByText(/フルバーストが起きるかでは絞っていません/);
     expect(rowNames(dialog)).toEqual(['D', 'デルタ', 'ネオン']);
     expect(within(dialog).queryByText(/入れ替えられるニケがいません/)).toBeNull();
+  });
+
+  it('computes the characters in the other parties too, but does not let them be adopted', async () => {
+    const { dialog } = renderPopover(withCharacters([III]), vi.fn(), createOptimalPartyMemory(), {
+      otherPartyIds: new Map([[I, [2]]]),
+    });
+    // ほかの編成のネオンも候補に入る（いまの編成と、ネオン・デルタ・D の 4 件）
+    await run(dialog, 1, 4);
+    answerAll();
+    await within(dialog).findAllByRole('button', { name: '採用' });
+    const rows = [...dialog.querySelectorAll('.optimal-party-row')].map((row) => ({
+      name: row.querySelector('.optimal-party-name')!.textContent,
+      adoptable: !row.querySelector('button')!.disabled,
+    }));
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        { name: 'ネオン（ほかの編成で使用中）', adoptable: false },
+        { name: 'デルタ', adoptable: true },
+        { name: 'D', adoptable: true },
+      ]),
+    );
   });
 
   it('does not close on 採用', async () => {

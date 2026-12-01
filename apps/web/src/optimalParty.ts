@@ -1,5 +1,5 @@
 // 最適編成計算（クラシックの「最適編成計算」）: 選んだ 1 つのスロットのニケを、ほかのニケに入れ替えて、
-// 編成のダメージがいちばん大きくなるニケの上位を出す。入れ替え先は、いまの編成にも、ほかの編成にもいないニケ
+// 編成のダメージがいちばん大きくなるニケの上位を出す。入れ替え先は、いまの編成にいないニケ（ほかの編成のニケも計算するが、採用はできない）
 // （ソロレイドでは同じニケを 2 つの編成に入れられない）。育成は、育成状況にいるニケはその育成、いなければ既定（別のニケに変えたときと同じ）
 import {
   assignBurstSteps,
@@ -48,16 +48,13 @@ export function fullBurstCandidates<T>(
 }
 
 /**
- * 入れ替え先のニケ（一覧の順のまま）。いまの編成のニケと、ほかの編成のニケは入れない。
+ * 入れ替え先のニケ（一覧の順のまま）。いまの編成のニケは入れない（同じ編成に 2 人は置けない）。ほかの編成のニケは入れる
+ * （計算はするが、採用はできない。OptimalPartyPanel）。
  * フルバーストが起きなくなるニケを省く判定（fullBurstCandidates）は、スキル定義を読んだ後に呼ぶ側がする
  */
-export function candidateEntries(
-  index: readonly CharacterIndexEntry[],
-  team: TeamState,
-  otherPartyIds: ReadonlyMap<number, unknown>,
-): CharacterIndexEntry[] {
+export function candidateEntries(index: readonly CharacterIndexEntry[], team: TeamState): CharacterIndexEntry[] {
   const used = new Set(team.slots.flatMap((s) => (s.resourceId === null ? [] : [s.resourceId])));
-  return index.filter((c) => !used.has(c.resourceId) && !otherPartyIds.has(c.resourceId));
+  return index.filter((c) => !used.has(c.resourceId));
 }
 
 /** スロット slotIndex のニケを resourceId に入れ替えた編成（別のニケに変えたときと同じ。育成状況のニケはその育成を写す） */
