@@ -70,7 +70,8 @@ function renderPopover(
   team: TeamState,
   onAdopt = vi.fn(),
   memory: OptimalPartyMemory = createOptimalPartyMemory(),
-  { baseUrl = BASE_URL, otherPartyIds = new Map<number, readonly number[]>() } = {},
+  baseUrl = BASE_URL,
+  otherPartyIds: ReadonlyMap<number, readonly number[]> = new Map(),
 ) {
   render(
     <OptimalPartyPopover
@@ -115,14 +116,20 @@ describe('OptimalPartyPopover', () => {
     expect(dialog.querySelector(':scope > fieldset.optimal-party > .optimal-party-controls')).not.toBeNull();
   });
 
-  it('starts loading the candidates when opened, before 計算 is pressed', async () => {
+  it('starts loading every character when opened, before 計算 is pressed, and computes only the candidates', async () => {
     // 読み込みの覚えは baseUrl ごとなので、ほかのテストが読んだものと混ざらない置き場所から読む
     const baseUrl = '/optimal-party-preload-test/';
     const fetched = vi.fn((url: string | URL | Request) => dataFetch(String(url).replace(baseUrl, BASE_URL)));
     vi.stubGlobal('fetch', fetched);
-    renderPopover(withCharacters([II, III]), vi.fn(), createOptimalPartyMemory(), { baseUrl });
+    const { dialog } = renderPopover(
+      withCharacters([II, III]),
+      vi.fn(),
+      createOptimalPartyMemory(),
+      baseUrl,
+      new Map([[I, [2]]]),
+    );
     const urls = () => fetched.mock.calls.map(([url]) => String(url));
-    // 候補（ネオン・D）のキャラデータとスキル定義
+    // ほかの編成にいるネオンも、候補の D も、キャラデータとスキル定義を読む
     await waitFor(() =>
       expect(urls()).toEqual(
         expect.arrayContaining(
@@ -131,6 +138,10 @@ describe('OptimalPartyPopover', () => {
       ),
     );
     expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(0);
+    // 計算するのは、いまの編成と、ネオンを除いた D だけ（どの候補でもフルバーストが起きない編成なので、絞らない）
+    await run(dialog, 1, 2);
+    answerAll();
+    expect(rowNames(await waitForRows(dialog))).toEqual(['D']);
   });
 
   it('leaves out the candidates that stop the full burst, in a team with empty slots', async () => {
@@ -150,27 +161,6 @@ describe('OptimalPartyPopover', () => {
     await within(dialog).findByText(/フルバーストが起きるかでは絞っていません/);
     expect(rowNames(dialog)).toEqual(['D', 'デルタ', 'ネオン']);
     expect(within(dialog).queryByText(/入れ替えられるニケがいません/)).toBeNull();
-  });
-
-  it('computes the characters in the other parties too, but does not let them be adopted', async () => {
-    const { dialog } = renderPopover(withCharacters([III]), vi.fn(), createOptimalPartyMemory(), {
-      otherPartyIds: new Map([[I, [2]]]),
-    });
-    // ほかの編成のネオンも候補に入る（いまの編成と、ネオン・デルタ・D の 4 件）
-    await run(dialog, 1, 4);
-    answerAll();
-    await within(dialog).findAllByRole('button', { name: '採用' });
-    const rows = [...dialog.querySelectorAll('.optimal-party-row')].map((row) => ({
-      name: row.querySelector('.optimal-party-name')!.textContent,
-      adoptable: !row.querySelector('button')!.disabled,
-    }));
-    expect(rows).toEqual(
-      expect.arrayContaining([
-        { name: 'ネオン（ほかの編成で使用中）', adoptable: false },
-        { name: 'デルタ', adoptable: true },
-        { name: 'D', adoptable: true },
-      ]),
-    );
   });
 
   it('does not close on 採用', async () => {

@@ -16,10 +16,11 @@ const entry = (resourceId: number, burstStep: BurstStep = 'Step1') =>
   ({ resourceId, burstStep }) as CharacterIndexEntry;
 
 describe('candidateEntries', () => {
-  it('leaves out the characters in this party, and keeps the characters in the other parties', () => {
+  it('leaves out the characters in this party and in the other parties', () => {
     let team = teamReducer(INITIAL_TEAM_STATE, { type: 'selectCharacter', index: 0, resourceId: 1 });
     team = teamReducer(team, { type: 'selectCharacter', index: 1, resourceId: 2 });
     team = teamReducer(team, { type: 'selectCharacter', index: 2, resourceId: 6 });
+    const others = new Map([[3, [2]]]);
     const index = [
       entry(1, 'Step1'),
       entry(2, 'Step2'),
@@ -28,8 +29,8 @@ describe('candidateEntries', () => {
       entry(5, 'Step1'),
       entry(6, 'Step3'),
     ];
-    const rows = candidateEntries(index, team);
-    expect(rows.map((r) => r.resourceId)).toEqual([3, 4, 5]);
+    const rows = candidateEntries(index, team, others);
+    expect(rows.map((r) => r.resourceId)).toEqual([4, 5]);
   });
 });
 
