@@ -111,10 +111,10 @@
 1 行の形は「題名（起票日）→ 状態: 設計書（あれば）。残りの行き先（この文書の節か行）」。状態は「進行中」「一部完了」「保留」などの一語に、要るときだけ短い括弧（撮影待ちの部分など）を添える。進み具合は設計書の経過に書く。題名は変えない（開いている課題を記録が題名で指す）。行は状態が変わったときだけ直し、閉じたら消す。
 
 - 戦闘力による一覧の並び替え（2026-11-07 起票）→ 一部完了（残りはデータ待ち）: [design-combat-power-sort.md](design-combat-power-sort.md) 4 節
-- 最適編成計算で遅い候補（トーブなど）の 1 件の計算を軽くする（2026-12-01 起票）→ 未着手: [design-optimal-party-speed.md](design-optimal-party-speed.md) 3.4 節
 
 ### 8.2 閉じた課題（2026-10-26 から）
 
+- 最適編成計算で遅い候補（トーブなど）の 1 件の計算を軽くする（2026-12-01 起票）→ 完了（2026-12-01）: [design-slow-candidates-speed.md](design-slow-candidates-speed.md) 7 節
 - 命中率▲が弾丸命中率に効く式（2026-10-03 起票）→ 閉じた（2026-11-29。残りは撮らないと決めた 2-1 だけで、行は残す）: [design-hit-rate-up-bullet-h2.md](design-hit-rate-up-bullet-h2.md)
 - アニス：スター（17）の S1（2026-10-03）→ 完了（2026-11-08。残りの未対応の notes は無くなった）: [design-anis-star-s1.md](design-anis-star-s1.md)・[design-anis-star-s2-burst.md](design-anis-star-s2-burst.md)・[design-anis-star-ally-gauge.md](design-anis-star-ally-gauge.md)・[design-anis-star-unimplemented.md](design-anis-star-unimplemented.md)
 - アニス：スター（17）のバーストのコアの経路（2026-10-05）→ 閉じた（2026-11-28。残りのうち、コアダメージ▲は入れ、窓でコアの割合が変わるかは問い不成立にし、遠の割合の食い違いはモデルを変えないと決めていた）: [design-anis-star-core-path.md](design-anis-star-core-path.md) 11 節・12 節
