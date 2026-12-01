@@ -496,5 +496,7 @@ export function buffTimelineOf(
     landings,
     sustainedHitRateUp,
   });
-  return { frames, segments, passive };
+  return landings === null
+    ? { frames, segments, passive }
+    : { frames, segments, passive, autoSlots: landings.autoSlots };
 }

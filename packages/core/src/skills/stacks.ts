@@ -174,7 +174,7 @@ function resumedAll(
   for (let k = run.starts.length; k < starts.length; k++) {
     const s = starts[k]!;
     run.starts.push(s);
-    if (s >= frames) continue;
+    if (!(s < frames)) continue;
     const end = Math.min(s + durationFrames, frames);
     if (run.chain.length > 0 && s <= run.chainEnd) {
       if (run.chain.length < maxStacks) {

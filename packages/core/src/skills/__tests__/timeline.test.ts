@@ -8,7 +8,7 @@ import { MAX_SKILL_LEVELS, isTimedItem, type ItemEffect } from '../resolve.ts';
 
 /** 件を持つ効果のトリガー（名前の付いた状態の中身はトリガーを持たない） */
 const triggerOf = (e: ItemEffect) => (isTimedItem(e) ? e.trigger : undefined);
-import { groupTimeline, triggerFrames, type TimelineSlot } from '../timeline.ts';
+import { groupTimeline, slotKeyOf, triggerFrames, type TimelineSlot } from '../timeline.ts';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
 import { itemsOf } from '../holders.ts';
 import type { BuffTrigger, SkillDefinition, SkillEntry, TimedEffect } from '../types.ts';
@@ -281,10 +281,10 @@ describe('groupTimeline', () => {
     expect(two.segments[0]?.slots[0]?.buffs.attackRatio).toBeCloseTo(0.5, 12);
     // 鍵の数値部分（FB フラグ + BuffTotals の 6 桁）は 0.5 と 0.30000000000000004 + 0.2 で同じになる
     const numeric = (key: string | null | undefined): string => (key ?? '').split('|').slice(0, 7).join('|');
-    expect(numeric(two.segments[0]?.slotKeys[0])).toBe(numeric(one.segments[0]?.slotKeys[0]));
+    expect(numeric(slotKeyOf(two, two.segments[0]!, 0))).toBe(numeric(slotKeyOf(one, one.segments[0]!, 0)));
     // 意味のある差（0.001）は別の鍵になる
     const other = run([timedSlot(3, 'Step3', [timed('battleStart')], '50.1', '0180')]).timeline;
-    expect(numeric(other.segments[0]?.slotKeys[0])).not.toBe(numeric(one.segments[0]?.slotKeys[0]));
+    expect(numeric(slotKeyOf(other, other.segments[0]!, 0))).not.toBe(numeric(slotKeyOf(one, one.segments[0]!, 0)));
   });
 
   it('keeps two effects with equal totals but different sources in separate groups', () => {
