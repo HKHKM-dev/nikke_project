@@ -123,6 +123,7 @@ import {
 } from '../team.ts';
 import { untargetableRanges } from './events.ts';
 import type { FrameRange } from '../skills/timeline.ts';
+import { endedHead } from '../skills/liveItems.ts';
 import { chanceDotTicks, dotStacksAt, dotTicks, groupDotsByState } from './dot.ts';
 export { DOT_LATER_TICK_DELAY_SECONDS, dotTickFrames, dotTickTracker, dotTicks, groupDotsByState } from './dot.ts';
 import { runFirstPass, type FirstPassResult, type InstantApplication } from './firstPass.ts';
@@ -585,9 +586,25 @@ function slotReadersOf(ctx: SkillHitsContext, slot: TeamSlotInput | null, slotIn
   // plan/design-skill-stage3.md 1.4 節）
   const ownStatics = new Set(staticStatesOf(definition));
   const ownStateItems = itemsOf(history, { holder: slotIndex, kind: 'state' });
+  // 状態ごとの、その状態の件（並びは ownStateItems のまま。始まりの昇順）。確率の状態の件は数千件になるので、呼ぶたびに全部をなめない
+  const ownItemsByState = new Map<NamedStateId, typeof ownStateItems>();
+  const ownActiveAt = (state: NamedStateId, frame: number): typeof ownStateItems => {
+    let items = ownItemsByState.get(state);
+    if (items === undefined) {
+      items = ownStateItems.filter((i) => isStateOrigin(i.origin, state));
+      ownItemsByState.set(state, items);
+    }
+    const out: typeof ownStateItems = [];
+    for (let k = endedHead(items, frame).length; k < items.length; k++) {
+      const i = items[k]!;
+      if (i.start >= frame) break;
+      if (frame < i.end) out.push(i);
+    }
+    return out;
+  };
   const selfStateHolds = (self: SelfStateCondition, frame: number): boolean => {
     const isStatic = [...ownStatics].some((s) => stateMatches(self.state, s));
-    const active = ownStateItems.filter((i) => isStateOrigin(i.origin, self.state) && i.start < frame && frame < i.end);
+    const active = ownActiveAt(self.state, frame);
     if (!isStacksCondition(self)) return (isStatic || active.length > 0) === self.present;
     return stacksHold(
       self,
@@ -601,10 +618,7 @@ function slotReadersOf(ctx: SkillHitsContext, slot: TeamSlotInput | null, slotIn
   // perCount が読む、自分のその状態のスタック数（selfStateHolds と同じ件。静的な状態は 1）
   const selfStackCount = (state: NamedStateId, frame: number): number => {
     let level = [...ownStatics].some((s) => stateMatches(state, s)) ? 1 : 0;
-    for (const i of ownStateItems) {
-      if (!isStateOrigin(i.origin, state)) continue;
-      if (i.start < frame && frame < i.end) level = Math.max(level, i.stack ?? 1);
-    }
+    for (const i of ownActiveAt(state, frame)) level = Math.max(level, i.stack ?? 1);
     return level;
   };
   // 条件 selfCounter と perCount の { counter } が読む、自分のカウンタの発火のフレームの値（前のフレームの終わりの

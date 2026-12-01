@@ -881,15 +881,19 @@ export function buildSegments(input: SegmentInput): TimelineSegment[] {
         slots[p.sourceSlotIndex]?.baseDefence,
       ).totals;
     }
+    let slotKeys: (string | null)[] | undefined;
     const segment: TimelineSegment = {
       start,
       end,
       seconds: framesToGameSeconds(end - start),
       fullBurst,
       slots: slotStates,
-      slotKeys: slotStates.map((state, i) =>
-        state === null ? null : keyOf(fullBurst, state, landings?.autoSlots[i] ? landing : undefined),
-      ),
+      get slotKeys() {
+        slotKeys ??= slotStates.map((state, i) =>
+          state === null ? null : keyOf(fullBurst, state, landings?.autoSlots[i] ? landing : undefined),
+        );
+        return slotKeys;
+      },
     };
     if (landing !== undefined) segment.landing = landing;
     segments.push(segment);
@@ -989,5 +993,15 @@ export function mergeAdjacentRanges(ranges: readonly FrameRange[]): FrameRange[]
 
 /** フレーム frame を含む区間の添字。範囲外なら -1 */
 export function segmentIndexAt(timeline: BuffTimeline, frame: number): number {
-  return timeline.segments.findIndex((s) => s.start <= frame && frame < s.end);
+  // 区間は [0, frames) を隙間・重なりなく始まりの順に覆うので、始まりが frame 以下の最後の区間を二分探索で引く
+  const { segments } = timeline;
+  let lo = 0;
+  let hi = segments.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (segments[mid]!.start <= frame) lo = mid + 1;
+    else hi = mid;
+  }
+  const index = lo - 1;
+  return index >= 0 && frame < segments[index]!.end ? index : -1;
 }

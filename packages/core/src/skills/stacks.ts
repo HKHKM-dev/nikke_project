@@ -42,6 +42,10 @@ export function stackItems(
   decreases: readonly StackDecrease[] = [],
 ): StackItem[] {
   if (durationFrames <= 0 || (typeof maxStacks === 'number' && maxStacks < 1)) return [];
+  if (mode === 'all' && typeof maxStacks === 'number' && decreases.length === 0) {
+    const resumed = resumedAll(starts, durationFrames, frames, maxStacks);
+    if (resumed !== null) return resumed;
+  }
   const sorted = starts.filter((s) => s < frames).sort((a, b) => a - b);
   if (mode === 'each' && decreases.length > 0) throw new RangeError('a stack decrease needs STACK_REFRESH "all"');
   if (mode === 'all')
@@ -129,4 +133,75 @@ function eachOwn(sorted: readonly number[], durationFrames: number, frames: numb
     }
   }
   return out.sort((x, y) => x.start - y.start || x.stack - y.stack);
+}
+
+/** 'all' の件を前から作る途中の状態（refreshAll と同じ）。starts は読んだ始まりの写し */
+type AllRun = {
+  durationFrames: number;
+  frames: number;
+  maxStacks: number;
+  starts: number[];
+  out: StackItem[];
+  chain: StackItem[];
+  chainEnd: number;
+};
+
+/**
+ * 件の列の始まりの列ごとの、'all' の途中の状態。1 パス目のループは発火のたびに始まりを足して件を作り直すので（skills/holders/read.ts）、
+ * 前に読んだ始まりが先頭にそのまま残り、足した始まりがどれもその後なら、続きから作る（作る件は refreshAll と同じ）
+ */
+const allRuns = new WeakMap<readonly number[], AllRun>();
+
+function resumedAll(
+  starts: readonly number[],
+  durationFrames: number,
+  frames: number,
+  maxStacks: number,
+): StackItem[] | null {
+  let run = allRuns.get(starts);
+  if (
+    run === undefined ||
+    run.durationFrames !== durationFrames ||
+    run.frames !== frames ||
+    run.maxStacks !== maxStacks ||
+    !continues(run.starts, starts)
+  ) {
+    // 昇順でない列は、並べ直して作る元の道に任せる
+    if (!continues([], starts)) return null;
+    run = { durationFrames, frames, maxStacks, starts: [], out: [], chain: [], chainEnd: -1 };
+    allRuns.set(starts, run);
+  }
+  for (let k = run.starts.length; k < starts.length; k++) {
+    const s = starts[k]!;
+    run.starts.push(s);
+    if (s >= frames) continue;
+    const end = Math.min(s + durationFrames, frames);
+    if (run.chain.length > 0 && s <= run.chainEnd) {
+      if (run.chain.length < maxStacks) {
+        const w = { stack: run.chain.length + 1, start: s, end };
+        run.chain.push(w);
+        run.out.push(w);
+      }
+      run.chainEnd = Math.max(run.chainEnd, end);
+      for (const w of run.chain) w.end = run.chainEnd;
+      continue;
+    }
+    const w = { stack: 1, start: s, end };
+    run.chain = [w];
+    run.chainEnd = end;
+    run.out.push(w);
+  }
+  return run.out.map((w) => ({ ...w }));
+}
+
+/** 前に読んだ始まりの列 seen が、いまの列 starts の先頭にそのまま残り、足した始まりがどれもその後（昇順のまま）か */
+function continues(seen: readonly number[], starts: readonly number[]): boolean {
+  if (starts.length < seen.length) return false;
+  for (let k = 0; k < seen.length; k++) if (seen[k] !== starts[k]) return false;
+  let last = seen.length === 0 ? -Infinity : seen[seen.length - 1]!;
+  for (let k = seen.length; k < starts.length; k++) {
+    if (starts[k]! < last) return false;
+    last = starts[k]!;
+  }
+  return true;
 }
