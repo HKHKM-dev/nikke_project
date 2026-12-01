@@ -133,7 +133,8 @@ describe('件の列の入力の版', () => {
     lists.registerFrame(events(101));
     const track = timedTrack(lists.history().tracks, 0, 0);
     (track.starts as number[]).push(500);
-    expect(() => lists.registerFrame(events(102))).toThrow(/stale items/);
+    // 版を進める書き込みを挟まずに読む（history は全部の件の列を読む）
+    expect(() => lists.history()).toThrow(/stale items/);
   });
 
   it('書き手で足した始まりは、版を進めて件を作り直す', () => {

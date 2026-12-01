@@ -60,6 +60,9 @@ export function createRead({
       }
     }
   });
+  // 上がる件の列は、件を作る時に上げる件の列の件を読むので、上げる件の列が版によらず作り直されうるなら、上がる件の列もそうする
+  for (const [target, { raisers }] of capRaisers)
+    if (raisers.some((r) => itemsSeen.get(r.track)!.volatile)) itemsSeen.get(target)!.volatile = true;
   /**
    * 件の列の、始まりのフレームごとの上限（上げる状態の件がそのフレームに付いていれば量を足す。上げる状態のスタック数によらず 1 回）。
    * 上げる件の列が無ければ undefined（付与の上限のまま）。上げる件の列の件は、件を作る直前に 1 回だけ読む（その入力が変われば updateLengths
