@@ -993,7 +993,7 @@ export function mergeAdjacentRanges(ranges: readonly FrameRange[]): FrameRange[]
 
 /** フレーム frame を含む区間の添字。範囲外なら -1 */
 export function segmentIndexAt(timeline: BuffTimeline, frame: number): number {
-  // 区間は [0, frames) を隙間・重なりなく始まりの順に覆うので、始まりが frame 以下の最後の区間を二分探索で引く
+  // 区間は始まりの順で重ならないので、始まりが frame 以下の最後の区間を二分探索で引き、frame を含むかを見る
   const { segments } = timeline;
   let lo = 0;
   let hi = segments.length;
