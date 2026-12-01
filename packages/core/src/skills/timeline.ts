@@ -123,12 +123,6 @@ export type TimelineSegment = {
    * （条件が自動の枠が無ければキーごと無い）
    */
   landing?: string | null;
-  /**
-   * 枠ごとの「同じバフ状態」をまとめるための鍵（fullBurst + その枠の BuffTotals）。空枠は null。
-   * 枠ごとに持つのが要点で、ある枠のバフが変わっても他の枠の区間はまとまったままになる。
-   * グループ化にしか使わない（計算には丸める前の buffs を使う）。
-   */
-  slotKeys: (string | null)[];
 };
 
 /**
@@ -141,6 +135,8 @@ export type BuffTimeline = {
   segments: TimelineSegment[];
   /** 常時パッシブだけの状態（resolvePassiveStates）。空枠は null */
   passive: (SlotBuffState | null)[];
+  /** 枠ごと: 条件が自動か（区間の鍵に着地点を入れる枠。slotKeyOf）。着地点の計画を渡さなければ無い */
+  autoSlots?: readonly boolean[];
 };
 
 /**
@@ -887,9 +883,6 @@ export function buildSegments(input: SegmentInput): TimelineSegment[] {
       seconds: framesToGameSeconds(end - start),
       fullBurst,
       slots: slotStates,
-      slotKeys: slotStates.map((state, i) =>
-        state === null ? null : keyOf(fullBurst, state, landings?.autoSlots[i] ? landing : undefined),
-      ),
     };
     if (landing !== undefined) segment.landing = landing;
     segments.push(segment);
@@ -934,6 +927,17 @@ export function rankSlotsOf(slots: readonly TimelineSlot[], passive: readonly (S
 }
 
 /**
+ * 区間の枠 slotIndex の「同じバフ状態」をまとめるための鍵（fullBurst + その枠の BuffTotals・効いている効果。条件が自動の枠は着地点も）。
+ * 空枠は null。枠ごとに作るので、ある枠のバフが変わっても他の枠の区間はまとまったままになる。グループ化にしか使わない
+ * （計算には丸める前の buffs を使う）。総ダメージだけの計算は読まないので、区間を作るときには作らない
+ */
+export function slotKeyOf(timeline: BuffTimeline, segment: TimelineSegment, slotIndex: number): string | null {
+  const state = segment.slots[slotIndex];
+  if (state === undefined || state === null) return null;
+  return keyOf(segment.fullBurst, state, timeline.autoSlots?.[slotIndex] === true ? segment.landing : undefined);
+}
+
+/**
  * 枠 slotIndex について、バフ状態が同じ区間をまとめる（出現順）。画面の形（sim/teamResult.ts）の通常攻撃の内訳はこの単位。
  * 空枠なら空配列。持続バフがなければ「通常区間 / フルバースト区間」の 2 つに退化する。
  */
@@ -941,9 +945,9 @@ export function groupTimeline(timeline: BuffTimeline, slotIndex: number): Timeli
   const groups: TimelineGroup[] = [];
   const byKey = new Map<string, TimelineGroup>();
   for (const segment of timeline.segments) {
-    const key = segment.slotKeys[slotIndex];
     const state = segment.slots[slotIndex];
-    if (key === null || key === undefined || state === undefined || state === null) continue;
+    const key = slotKeyOf(timeline, segment, slotIndex);
+    if (key === null || state === undefined || state === null) continue;
     const found = byKey.get(key);
     if (found !== undefined) {
       found.seconds += segment.seconds;
@@ -989,5 +993,15 @@ export function mergeAdjacentRanges(ranges: readonly FrameRange[]): FrameRange[]
 
 /** フレーム frame を含む区間の添字。範囲外なら -1 */
 export function segmentIndexAt(timeline: BuffTimeline, frame: number): number {
-  return timeline.segments.findIndex((s) => s.start <= frame && frame < s.end);
+  // 区間は始まりの順で重ならないので、始まりが frame 以下の最後の区間を二分探索で引き、frame を含むかを見る
+  const { segments } = timeline;
+  let lo = 0;
+  let hi = segments.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (segments[mid]!.start <= frame) lo = mid + 1;
+    else hi = mid;
+  }
+  const index = lo - 1;
+  return index >= 0 && frame < segments[index]!.end ? index : -1;
 }

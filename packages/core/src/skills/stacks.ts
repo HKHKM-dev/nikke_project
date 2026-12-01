@@ -42,6 +42,10 @@ export function stackItems(
   decreases: readonly StackDecrease[] = [],
 ): StackItem[] {
   if (durationFrames <= 0 || (typeof maxStacks === 'number' && maxStacks < 1)) return [];
+  if (mode === 'all' && typeof maxStacks === 'number' && decreases.length === 0) {
+    const resumed = resumedAll(starts, durationFrames, frames, maxStacks);
+    if (resumed !== null) return resumed;
+  }
   const sorted = starts.filter((s) => s < frames).sort((a, b) => a - b);
   if (mode === 'each' && decreases.length > 0) throw new RangeError('a stack decrease needs STACK_REFRESH "all"');
   if (mode === 'all')
@@ -65,10 +69,7 @@ export function refreshAll(
   strict = false,
 ): StackItem[] {
   const capAt = typeof maxStacks === 'number' ? () => maxStacks : maxStacks;
-  const out: StackItem[] = [];
-  /** いまのチェーンの段の件（段 1 から） */
-  let chain: StackItem[] = [];
-  let chainEnd = -1;
+  const fold: AllFold = { out: [], chain: [], chainEnd: -1 };
   const cuts = decreases.filter((d) => d.frame < frames).sort((a, b) => a.frame - b.frame);
   let next = 0;
   /**
@@ -78,32 +79,41 @@ export function refreshAll(
   const cutBefore = (limit: number): void => {
     while (next < cuts.length && cuts[next]!.frame < limit) {
       const { frame, amount, closesAtZero } = cuts[next++]!;
-      if (chain.length === 0 || frame >= chainEnd) continue;
+      const { chain } = fold;
+      if (chain.length === 0 || frame >= fold.chainEnd) continue;
       for (const w of chain.splice(Math.max(closesAtZero === true ? 0 : 1, chain.length - amount))) w.end = frame + 1;
-      if (chain.length === 0) chainEnd = -1;
+      if (chain.length === 0) fold.chainEnd = -1;
     }
   };
   for (const s of sorted) {
     cutBefore(s);
-    const end = endOf(s);
-    // 和集合（unionItems）と同じく、ちょうど切れたフレームの発火も続きとみなす（strict でなければ）
-    if (chain.length > 0 && (strict ? s < chainEnd : s <= chainEnd)) {
-      if (chain.length < capAt(s)) {
-        const w = { stack: chain.length + 1, start: s, end };
-        chain.push(w);
-        out.push(w);
-      }
-      chainEnd = Math.max(chainEnd, end);
-      for (const w of chain) w.end = chainEnd;
-      continue;
-    }
-    const w = { stack: 1, start: s, end };
-    chain = [w];
-    chainEnd = end;
-    out.push(w);
+    foldAllStart(fold, s, endOf(s), capAt, strict);
   }
   cutBefore(Infinity);
-  return out;
+  return fold.out;
+}
+
+/** 'all' の件を前から畳む途中の状態。out は作った件、chain はいまのチェーンの段の件（段 1 から）、chainEnd はその終わり */
+type AllFold = { out: StackItem[]; chain: StackItem[]; chainEnd: number };
+
+/** 'all' の件に、始まり s（終わり end）の発火を 1 つ畳み込む（refreshAll・resumedAll の共通の手順） */
+function foldAllStart(fold: AllFold, s: number, end: number, capAt: (frame: number) => number, strict: boolean): void {
+  const { chain } = fold;
+  // 和集合（unionItems）と同じく、ちょうど切れたフレームの発火も続きとみなす（strict でなければ）
+  if (chain.length > 0 && (strict ? s < fold.chainEnd : s <= fold.chainEnd)) {
+    if (chain.length < capAt(s)) {
+      const w = { stack: chain.length + 1, start: s, end };
+      chain.push(w);
+      fold.out.push(w);
+    }
+    fold.chainEnd = Math.max(fold.chainEnd, end);
+    for (const w of chain) w.end = fold.chainEnd;
+    return;
+  }
+  const w = { stack: 1, start: s, end };
+  fold.chain = [w];
+  fold.chainEnd = end;
+  fold.out.push(w);
 }
 
 function eachOwn(sorted: readonly number[], durationFrames: number, frames: number, maxStacks: number): StackItem[] {
@@ -129,4 +139,56 @@ function eachOwn(sorted: readonly number[], durationFrames: number, frames: numb
     }
   }
   return out.sort((x, y) => x.start - y.start || x.stack - y.stack);
+}
+
+/** resumedAll の途中の状態。starts は読んだ始まりの写し */
+type AllRun = AllFold & { durationFrames: number; frames: number; maxStacks: number; starts: number[] };
+
+/**
+ * 件の列の始まりの列ごとの、'all' の途中の状態（plan/design-slow-candidates-speed.md 3.3 節）。1 パス目のループは発火のたびに始まりを足して件を作り直すので（skills/holders/read.ts）、
+ * 前に読んだ始まりが先頭にそのまま残り、足した始まりがどれもその後なら、続きから作る（作る件は refreshAll と同じ）。
+ * 件の列の確かめ（verifyItems）は同じ始まりの列で作り直すのでこの覚えに当たり、refreshAll との食い違いは捕まえない（stacksResume.test.ts で見る）
+ */
+const allRuns = new WeakMap<readonly number[], AllRun>();
+
+function resumedAll(
+  starts: readonly number[],
+  durationFrames: number,
+  frames: number,
+  maxStacks: number,
+): StackItem[] | null {
+  let run = allRuns.get(starts);
+  if (
+    run === undefined ||
+    run.durationFrames !== durationFrames ||
+    run.frames !== frames ||
+    run.maxStacks !== maxStacks ||
+    !continues(run.starts, starts)
+  ) {
+    // 昇順でない列は、下の stackItems の残りの道（並べ直して refreshAll）で作る
+    if (!continues([], starts)) return null;
+    run = { durationFrames, frames, maxStacks, starts: [], out: [], chain: [], chainEnd: -1 };
+    allRuns.set(starts, run);
+  }
+  const capAt = (): number => maxStacks;
+  for (let k = run.starts.length; k < starts.length; k++) {
+    const s = starts[k]!;
+    run.starts.push(s);
+    if (s < frames) foldAllStart(run, s, Math.min(s + durationFrames, frames), capAt, false);
+  }
+  // 覚えた件は後の発火で終わりが延びるので、写しを返す
+  return run.out.map((w) => ({ stack: w.stack, start: w.start, end: w.end }));
+}
+
+/** 前に読んだ始まりの列 seen が、いまの列 starts の先頭にそのまま残り、足した始まりがどれもその後（昇順のまま）か */
+function continues(seen: readonly number[], starts: readonly number[]): boolean {
+  if (starts.length < seen.length) return false;
+  for (let k = 0; k < seen.length; k++) if (seen[k] !== starts[k]) return false;
+  let last = seen.length === 0 ? -Infinity : seen[seen.length - 1]!;
+  for (let k = seen.length; k < starts.length; k++) {
+    // NaN も昇順でないとみなす（並べ直す道に任せる）
+    if (!(starts[k]! >= last)) return false;
+    last = starts[k]!;
+  }
+  return true;
 }

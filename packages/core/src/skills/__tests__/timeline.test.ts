@@ -8,7 +8,17 @@ import { MAX_SKILL_LEVELS, isTimedItem, type ItemEffect } from '../resolve.ts';
 
 /** 件を持つ効果のトリガー（名前の付いた状態の中身はトリガーを持たない） */
 const triggerOf = (e: ItemEffect) => (isTimedItem(e) ? e.trigger : undefined);
-import { groupTimeline, triggerFrames, type TimelineSlot } from '../timeline.ts';
+import {
+  groupTimeline,
+  segmentIndexAt,
+  slotKeyOf,
+  triggerFrames,
+  type BuffTimeline,
+  type SlotBuffState,
+  type TimelineSegment,
+  type TimelineSlot,
+} from '../timeline.ts';
+import { ZERO_BUFFS } from '../buffs.ts';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
 import { itemsOf } from '../holders.ts';
 import type { BuffTrigger, SkillDefinition, SkillEntry, TimedEffect } from '../types.ts';
@@ -281,10 +291,10 @@ describe('groupTimeline', () => {
     expect(two.segments[0]?.slots[0]?.buffs.attackRatio).toBeCloseTo(0.5, 12);
     // 鍵の数値部分（FB フラグ + BuffTotals の 6 桁）は 0.5 と 0.30000000000000004 + 0.2 で同じになる
     const numeric = (key: string | null | undefined): string => (key ?? '').split('|').slice(0, 7).join('|');
-    expect(numeric(two.segments[0]?.slotKeys[0])).toBe(numeric(one.segments[0]?.slotKeys[0]));
+    expect(numeric(slotKeyOf(two, two.segments[0]!, 0))).toBe(numeric(slotKeyOf(one, one.segments[0]!, 0)));
     // 意味のある差（0.001）は別の鍵になる
     const other = run([timedSlot(3, 'Step3', [timed('battleStart')], '50.1', '0180')]).timeline;
-    expect(numeric(other.segments[0]?.slotKeys[0])).not.toBe(numeric(one.segments[0]?.slotKeys[0]));
+    expect(numeric(slotKeyOf(other, other.segments[0]!, 0))).not.toBe(numeric(slotKeyOf(one, one.segments[0]!, 0)));
   });
 
   it('keeps two effects with equal totals but different sources in separate groups', () => {
@@ -301,5 +311,54 @@ describe('groupTimeline', () => {
         expect(seg.slots[0]!.timedEffects.map((e) => `${triggerOf(e)}`).join(',')).toBe(ids);
       }
     }
+  });
+});
+
+describe('segmentIndexAt', () => {
+  const segment = (start: number, end: number) => ({ start, end }) as TimelineSegment;
+  const timelineOf = (segments: TimelineSegment[]): BuffTimeline => ({ frames: 100, segments, passive: [] });
+  const scan = (t: BuffTimeline, frame: number) => t.segments.findIndex((s) => s.start <= frame && frame < s.end);
+  it('finds the same segment as a scan from the head, at edges, outside the range and across a gap', () => {
+    for (const t of [
+      timelineOf([]),
+      timelineOf([segment(0, 100)]),
+      timelineOf([segment(0, 10), segment(10, 11), segment(11, 60), segment(60, 100)]),
+      // 隙間のある区間（sim/__tests__/shotCoverage.test.ts が作る形）
+      timelineOf([segment(0, 10), segment(20, 30), segment(30, 100)]),
+    ]) {
+      for (let frame = -2; frame <= 102; frame++) expect(segmentIndexAt(t, frame)).toBe(scan(t, frame));
+    }
+  });
+});
+
+describe('slotKeyOf', () => {
+  const state: SlotBuffState = { buffs: ZERO_BUFFS, passiveEffects: [], buildEffects: [], timedEffects: [] };
+  const segmentAt = (landing?: string | null): TimelineSegment => ({
+    start: 0,
+    end: 10,
+    seconds: 1,
+    fullBurst: false,
+    slots: [state, state, null],
+    ...(landing === undefined ? {} : { landing }),
+  });
+  it('puts the landing in the key only for the slots whose condition is automatic', () => {
+    const withLandings = (landing: string | null): BuffTimeline => ({
+      frames: 10,
+      segments: [segmentAt(landing)],
+      passive: [],
+      autoSlots: [true, false, false],
+    });
+    const near = withLandings('near');
+    expect(slotKeyOf(near, near.segments[0]!, 0)).toContain('|L:near|');
+    const unknown = withLandings(null);
+    expect(slotKeyOf(unknown, unknown.segments[0]!, 0)).toContain('|L:?|');
+    expect(slotKeyOf(near, near.segments[0]!, 1)).not.toContain('|L:');
+    const manual: BuffTimeline = { frames: 10, segments: [segmentAt()], passive: [] };
+    expect(slotKeyOf(manual, manual.segments[0]!, 0)).toBe(slotKeyOf(near, near.segments[0]!, 1));
+  });
+  it('is null for an empty slot and a slot outside the team', () => {
+    const t: BuffTimeline = { frames: 10, segments: [segmentAt()], passive: [] };
+    expect(slotKeyOf(t, t.segments[0]!, 2)).toBeNull();
+    expect(slotKeyOf(t, t.segments[0]!, 5)).toBeNull();
   });
 });

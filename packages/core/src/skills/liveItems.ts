@@ -55,3 +55,17 @@ export function liveItemsAt<T extends Span>(items: readonly T[], frame: number):
   }
   return out;
 }
+
+/**
+ * 始まりの昇順の件の列で、フレーム frame の前に付いていて frame にまだ効いている件（start < frame < end。並びは列のまま）。
+ * frame より前に終わった頭の件を飛ばし、始まりが frame 以上の件で止める（damage の条件 selfState の読み。frame/plan.ts）
+ */
+export function heldBeforeAt<T extends Span>(items: readonly T[], frame: number): T[] {
+  const out: T[] = [];
+  for (let i = endedHead(items, frame).length; i < items.length; i++) {
+    const it = items[i]!;
+    if (it.start >= frame) break;
+    if (frame < it.end) out.push(it);
+  }
+  return out;
+}
