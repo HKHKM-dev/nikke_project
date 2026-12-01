@@ -79,8 +79,28 @@ export function OptimalPartyPanel({
   );
   // useCharacterCache の返す箱は描くたびに作り直される。表の Map（中身が変わるまで同じ）だけを以降の依存にする
   // （箱を依存にすると、描くたびに候補の入力（約 200 件）を作り直して、鍵（JSON）を作り直す）
-  const { characters: loadedCharacters, errors: characterErrors } = useCharacterCache(wantedIds, baseUrl);
-  const skills = useSkillDefinitions(wantedIds, baseUrl);
+  const loaded = useCharacterCache(wantedIds, baseUrl);
+  const loadedSkills = useSkillDefinitions(wantedIds, baseUrl);
+  // 計算に使う表は、いまの編成と候補のニケの読み込みの状況が変わったときだけ替える。候補でないニケ（ほかの編成のニケなど）の
+  // 読み込みが計算の途中で済んでも、計算の入力を作り直さない（作り直すと、計算を始めからやり直す）。表は読んだものを足していくだけなので、
+  // 状況が変わったときの表に、いまの編成と候補のニケのデータは全部入っている
+  const dataKey = [...teamIds, ...candidates.map((c) => c.resourceId)]
+    .map((id) =>
+      id === null
+        ? '-'
+        : `${id}:${loaded.characters.has(id) ? 1 : 0}${loaded.errors.has(id) ? 1 : 0}:${slotSkillsStatus(loadedSkills, id).kind}`,
+    )
+    .join(',');
+  const [data, setData] = useState({
+    key: dataKey,
+    characters: loaded.characters,
+    errors: loaded.errors,
+    skills: loadedSkills,
+  });
+  if (data.key !== dataKey) {
+    setData({ key: dataKey, characters: loaded.characters, errors: loaded.errors, skills: loadedSkills });
+  }
+  const { characters: loadedCharacters, errors: characterErrors, skills } = data;
 
   // 読み込みの状況。キャラかスキル定義が読み込み中のものがあるうちは計算しない（スキル定義が無い・読めないニケは候補から除く）。
   // 読み込みが済んだら、入れるとフルバーストが起きなくなるニケも候補から省く（計算と同じ編成での段で見る。どの候補でも起きない編成では省かない。

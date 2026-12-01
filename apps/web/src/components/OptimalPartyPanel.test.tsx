@@ -15,7 +15,7 @@ import {
   type CharacterIndex,
   type EnemyPresetMaster,
 } from '@nikke/core';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
 import { withCharacters } from '../__tests__/team.ts';
@@ -140,6 +140,32 @@ describe('OptimalPartyPopover', () => {
     expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(0);
     // 計算するのは、いまの編成と、ネオンを除いた D だけ（どの候補でもフルバーストが起きない編成なので、絞らない）
     await run(dialog, 1, 2);
+    answerAll();
+    expect(rowNames(await waitForRows(dialog))).toEqual(['D']);
+  });
+
+  it('does not make the inputs again when a character that is not a candidate finishes loading', async () => {
+    const baseUrl = '/optimal-party-late-load-test/';
+    // ほかの編成にいるネオンのキャラデータだけ、計算が始まった後まで待たせる
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    let heldDone = false;
+    vi.stubGlobal('fetch', async (url: string | URL | Request) => {
+      const path = String(url).replace(baseUrl, BASE_URL);
+      if (!path.endsWith(`characters/${I}.json`)) return dataFetch(path);
+      await held;
+      heldDone = true;
+      return dataFetch(path);
+    });
+    const memory = createOptimalPartyMemory();
+    const { dialog } = renderPopover(withCharacters([II, III]), vi.fn(), memory, baseUrl, new Map([[I, [2]]]));
+    await run(dialog, 1, 2);
+    // 入力を作り直すと、計算を始めるときに覚えた結果を全部の入力で引く。その回数で作り直したかを見る
+    const lookups = vi.spyOn(memory.results, 'get');
+    release();
+    await waitFor(() => expect(heldDone).toBe(true));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(lookups).not.toHaveBeenCalled();
     answerAll();
     expect(rowNames(await waitForRows(dialog))).toEqual(['D']);
   });
