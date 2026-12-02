@@ -21,7 +21,7 @@ const REJECTED_FETCH_FIRST = [
   "error: failed to push some refs to 'github.com:o/r.git'",
 ].join('\n');
 
-type Command = 'ls-remote' | 'dry-run' | 'commit' | 'push';
+type Command = 'ls-remote' | 'dry-run' | 'add' | 'commit' | 'push';
 
 /** git のコマンド（最初の引数。-c の後は commit、--dry-run つきの push は dry-run）ごとの結果を返す偽物と、呼んだコマンドの列 */
 function fakeGit(results: Partial<Record<Command, GitRun>>) {
@@ -104,7 +104,7 @@ describe('commitGenerated', () => {
   it('commits and pushes the generated files', () => {
     const { calls, git } = fakeGit({ 'ls-remote': ok(`${SHA}\trefs/heads/main\n`) });
     expect(commitGenerated(input(git))).toBe('生成物を作り直して main に push した: plan/claims.md');
-    expect(calls).toEqual(['ls-remote', 'dry-run', 'commit', 'push']);
+    expect(calls).toEqual(['ls-remote', 'dry-run', 'add', 'commit', 'push']);
   });
 
   it('gives up quietly when main moved between ls-remote and push', () => {
@@ -178,5 +178,24 @@ describe('exportGenerated and restoreGenerated', () => {
     expect(readFileSync(join(root, 'plan/captures/recordings.md'), 'utf8')).toBe('r');
     expect(readFileSync(join(root, 'README.md'), 'utf8')).toBe('x');
     expect(existsSync(join(root, '.github/workflows/ci.yml'))).toBe(false);
+  });
+  it('exports and restores a generated folder whole, removing the files the artifact no longer has', () => {
+    const paths = ['plan/claims.md', 'plan/claims/'];
+    const root = tree({ 'plan/claims.md': 'i', 'plan/claims/a-01.md': '1', 'plan/claims/a-02.md': '2' });
+    const out = join(tree({}), 'generated');
+    exportGenerated(root, out, paths);
+    expect(readFileSync(join(out, 'plan/claims/a-02.md'), 'utf8')).toBe('2');
+    const artifact = tree({ 'plan/claims.md': 'j', 'plan/claims/a-01.md': '1x', 'plan/claims/b-01.md': 'b' });
+    expect(restoreGenerated(artifact, root, paths).sort()).toEqual(
+      ['plan/claims.md', 'plan/claims/a-01.md', 'plan/claims/a-02.md', 'plan/claims/b-01.md'].sort(),
+    );
+    expect(readFileSync(join(root, 'plan/claims/a-01.md'), 'utf8')).toBe('1x');
+    expect(readFileSync(join(root, 'plan/claims/b-01.md'), 'utf8')).toBe('b');
+    expect(existsSync(join(root, 'plan/claims/a-02.md'))).toBe(false);
+  });
+  it('leaves a generated folder alone when the artifact does not have it', () => {
+    const root = tree({ 'plan/claims/a-01.md': '1' });
+    expect(restoreGenerated(tree({ 'x.md': '' }), root, ['plan/claims/'])).toEqual([]);
+    expect(existsSync(join(root, 'plan/claims/a-01.md'))).toBe(true);
   });
 });

@@ -4,6 +4,7 @@
 import { CLAIM_TOPICS, type Claim } from './claims.ts';
 import { ID_DIGITS, V_ID, V_ID_IN_TEXT } from './ids.ts';
 import type { Observation } from './observations/types.ts';
+import { chunks, mdTable, partFile, partHeader, partLink, rangeText, type DocPart, type SplitDoc } from './split.ts';
 
 export const VERIFICATION_STATES = ['調査中', '保留', '完了', '打ち切り'] as const;
 export type VerificationState = (typeof VERIFICATION_STATES)[number];
@@ -290,15 +291,19 @@ const HEADER = `# 検証記録の一覧
 
 const listText = (ids: readonly string[]) => ids.join('、');
 
+/** 中身の 1 ファイルの検証記録の数（plan/design-generated-split.md 4.1 節） */
+export const VERIFICATIONS_PER_PART = 100;
+
 /**
- * plan/verifications.md の全文。extraLines は検証記録 ID → その項に足す行（「  - 」で始まる。予測との比べなど。
+ * plan/verifications.md（入口）と plan/verifications/（中身）。入口は決まりと件数と開いている検証と、中身のファイルの表。中身は
+ * 番号順に VERIFICATIONS_PER_PART 件ずつ（plan/design-generated-split.md 4 節）。extraLines は検証記録 ID → その項に足す行（「  - 」で始まる。予測との比べなど。
  * plan/design-records-automation.md 3.5 節）
  */
 export function renderVerifications(
   list: readonly Verification[],
   observations: readonly Observation[],
   extraLines: ReadonlyMap<string, readonly string[]> = new Map(),
-): string {
+): SplitDoc {
   const sorted = sortVerifications(list);
   const byId = new Map(sorted.map((v) => [v.id, v]));
   const reverse = (pick: (v: Verification) => readonly string[]) => {
@@ -338,10 +343,11 @@ export function renderVerifications(
   }
   lines.push('', '## 全件', '');
   if (sorted.length === 0) lines.push('まだ無い（最初の 1 件は、次に行う実際の検証で作る）。');
-  for (const v of sorted) {
+  const entry = (v: Verification): string[] => {
+    const out: string[] = [];
     const meta = [`話題: ${v.topic}`, `日付: ${v.date}`, `状態: ${v.state}`, ...(v.stage ? [`Stage: ${v.stage}`] : [])];
-    lines.push(`- **[${v.id}](../records/verifications/${v.file})** ${v.title}`, `  - 問い: ${v.question}`);
-    lines.push(`  - ${meta.join('・')}`);
+    out.push(`- **[${v.id}](../../records/verifications/${v.file})** ${v.title}`, `  - 問い: ${v.question}`);
+    out.push(`  - ${meta.join('・')}`);
     const rows: [string, readonly string[] | undefined][] = [
       ['録画', v.recordings],
       ['観測値', observationsOf.get(v.id)],
@@ -353,12 +359,27 @@ export function renderVerifications(
       ['派生した検証', derived.get(v.id)],
       ['訂正された（訂正した記録）', correctedBy.get(v.id)],
     ];
-    for (const [name, ids] of rows)
-      if (ids !== undefined && ids.length > 0) lines.push(`  - ${name}: ${listText(ids)}`);
-    if (v.waitingFor) lines.push(`  - 待ち: ${v.waitingFor}`);
-    lines.push(...(extraLines.get(v.id) ?? []));
-  }
-  return `${lines.join('\n')}\n`;
+    for (const [name, ids] of rows) if (ids !== undefined && ids.length > 0) out.push(`  - ${name}: ${listText(ids)}`);
+    if (v.waitingFor) out.push(`  - 待ち: ${v.waitingFor}`);
+    out.push(...(extraLines.get(v.id) ?? []));
+    return out;
+  };
+  const rows: string[][] = [];
+  const parts: DocPart[] = chunks(sorted, VERIFICATIONS_PER_PART).map((part, i) => {
+    const file = partFile(i + 1);
+    const range = rangeText(part[0]!.id, part.at(-1)!.id);
+    const states = VERIFICATION_STATES.map((s) => `${s} ${part.filter((v) => v.state === s).length}`).join('・');
+    rows.push([partLink('verifications.md', file), range, states]);
+    const body = [partHeader(`検証記録の一覧（${i + 1}）`, 'verifications.md', range), '', ...part.flatMap(entry)];
+    return { file, body: `${body.join('\n')}\n` };
+  });
+  if (rows.length > 0)
+    lines.push(
+      `番号の順に ${VERIFICATIONS_PER_PART} 件ずつのファイルに分けてある。`,
+      '',
+      mdTable(['ファイル', 'ID の範囲', '件数'], rows),
+    );
+  return { index: `${lines.join('\n')}\n`, parts };
 }
 
 /**

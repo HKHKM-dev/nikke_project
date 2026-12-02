@@ -51,7 +51,14 @@ import {
   renumberedName,
 } from '../../../tools/captures/renumber-files.ts';
 import { RECORDING_ID } from '../src/records/ids.ts';
-import { ROOT, idsInBranches, observationIdsInBranches, recordingIdsInBranches } from './records-data.ts';
+import {
+  GENERATED_PATHS,
+  ROOT,
+  idsInBranches,
+  observationIdsInBranches,
+  recordingIdsInBranches,
+} from './records-data.ts';
+import { isGenerated } from './generated-paths.ts';
 import { cliArgs, fail } from './cli.ts';
 
 const { values, positionals } = cliArgs(import.meta.url, {
@@ -264,14 +271,6 @@ if (kind === 'recording') {
 const changed: { path: string; count: number }[] = [];
 const ranges: string[] = [];
 const manual: string[] = [];
-const GENERATED = new Set([
-  'plan/claims.md',
-  'plan/verifications.md',
-  'plan/residuals.md',
-  'plan/minimal.md',
-  'plan/skills.md',
-  'plan/captures/recordings.md',
-]);
 const spot = (p: string, x: ManualSpot) => `  ${p}:${x.line}: ${x.reason}: ${x.text}`;
 for (const p of files) {
   const text = texts.get(p)!;
@@ -280,7 +279,7 @@ for (const p of files) {
   if (kind === 'recording') {
     const r = renumberRecordingInText(text, oldId, newId, { observations: observationIds, json: isRecordsJson(p) });
     // 生成物は records:check で作り直すので、人が見る所に出さない
-    if (!GENERATED.has(p)) for (const x of r.manual) manual.push(spot(p, x));
+    if (!isGenerated(p, GENERATED_PATHS)) for (const x of r.manual) manual.push(spot(p, x));
     out = r.text;
     count = r.count;
   } else {

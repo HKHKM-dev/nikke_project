@@ -19,6 +19,7 @@ plan/captures/*
 !plan/captures/storage.md
 !plan/captures/tools.md
 !plan/captures/recordings.md
+!plan/captures/recordings/
 !plan/captures/legacy-usage.md
 !plan/captures/backup-log.md
 !plan/captures/backup-log-old.md

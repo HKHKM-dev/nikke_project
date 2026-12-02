@@ -73,6 +73,12 @@ describe('splitGenerated', () => {
     });
     expect(splitGenerated(['plan/residuals.md'], GENERATED).other).toEqual([]);
   });
+  it('takes every file in a generated folder (a path ending in /)', () => {
+    expect(splitGenerated(['plan/claims/skill-01.md', 'plan/claimsx.md'], ['plan/claims/'])).toEqual({
+      generated: ['plan/claims/skill-01.md'],
+      other: ['plan/claimsx.md'],
+    });
+  });
 });
 
 describe('rebaseOutcome', () => {

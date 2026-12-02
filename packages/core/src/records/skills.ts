@@ -19,6 +19,7 @@ import {
 import { UNDEFINED_TREASURE_ENTRY } from '../skills/treasure.ts';
 import type { LocalizedText, SkillSlot } from '../types.ts';
 import type { Claim, ClaimState } from './claims.ts';
+import { chunks, mdTable, partFile, partHeader, partLink, rangeText, type DocPart, type SplitDoc } from './split.ts';
 
 export type SkillRoot = 'skills' | 'treasureSkills';
 const SKILL_ROOTS: readonly SkillRoot[] = ['skills', 'treasureSkills'];
@@ -333,8 +334,14 @@ function claimList(ids: readonly string[] | undefined, states: ReadonlyMap<strin
   return ids.map((id) => `${id}（${states.get(id) ?? '不明'}）`).join('、');
 }
 
-/** plan/skills.md の全文。キャラは resourceId の昇順、スロットは基礎版 → 宝物版の順 */
-export function renderSkills(characters: readonly DefinedCharacter[], claims: readonly Claim[]): string {
+/** 中身の 1 ファイルのキャラの数（plan/design-generated-split.md 4.1 節） */
+export const SKILL_CHARACTERS_PER_PART = 100;
+
+/**
+ * plan/skills.md（入口）と plan/skills/（中身）。入口は決まりと件数と、中身のファイルごとのキャラの名前。中身はキャラを resourceId の
+ * 昇順に SKILL_CHARACTERS_PER_PART 体ずつ。スロットは基礎版 → 宝物版の順
+ */
+export function renderSkills(characters: readonly DefinedCharacter[], claims: readonly Claim[]): SplitDoc {
   const states = new Map(claims.map((c) => [c.id, c.state]));
   let effects = 0;
   let citedEffects = 0;
@@ -342,9 +349,8 @@ export function renderSkills(characters: readonly DefinedCharacter[], claims: re
   let citedNotes = 0;
   const noteKinds = new Map<SkillNoteKind, number>(SKILL_NOTE_KINDS.map((k) => [k, 0]));
   const supports = new Map<SkillSupport, number>();
-  const body: string[] = [];
-  for (const { definition, name, treasureSlots = [] } of characters) {
-    body.push('', `## ${definition.resourceId} ${name.ja}`, '');
+  const characterLines = ({ definition, name, treasureSlots = [] }: DefinedCharacter): string[] => {
+    const body = ['', `## ${definition.resourceId} ${name.ja}`, ''];
     for (const { root, slot, entry } of entriesOf(definition, treasureSlots)) {
       body.push(`- **${root === 'skills' ? slot : `宝物版 ${slot}`}**: ${entry.support}`);
       supports.set(entry.support, (supports.get(entry.support) ?? 0) + 1);
@@ -367,9 +373,29 @@ export function renderSkills(characters: readonly DefinedCharacter[], claims: re
         body.push(`  - notes[${i}] ${kind}: ${n.ja}: ${claimList(n.claims, states)}`);
       });
     }
-  }
+    return body;
+  };
+  const rows: string[][] = [];
+  const parts: DocPart[] = chunks(characters, SKILL_CHARACTERS_PER_PART).map((part, i) => {
+    const file = partFile(i + 1);
+    const ids = (c: DefinedCharacter) => String(c.definition.resourceId);
+    const range = `resourceId ${rangeText(ids(part[0]!), ids(part.at(-1)!))}`;
+    rows.push([partLink('skills.md', file), part.map((c) => `${c.definition.resourceId} ${c.name.ja}`).join('、')]);
+    const body = [partHeader(`スキル定義の対応状況（${i + 1}）`, 'skills.md', range), ...part.flatMap(characterLines)];
+    return { file, body: `${body.join('\n')}\n` };
+  });
   const summary = `件数: キャラ ${characters.length}・効果 ${effects}（根拠あり ${citedEffects}）・notes ${notes}（根拠あり ${citedNotes}）`;
   const kindSummary = `notes の種類: ${SKILL_NOTE_KINDS.map((k) => `${NOTE_KIND_LABEL[k]} ${noteKinds.get(k)}`).join('・')}`;
   const supportSummary = `スロット: ${SUPPORT_ORDER.map((s) => `${s} ${supports.get(s) ?? 0}`).join('・')}`;
-  return `${[SKILLS_HEADER, '', summary, '', kindSummary, '', supportSummary, ...body].join('\n')}\n`;
+  const index = [SKILLS_HEADER, '', summary, '', kindSummary, '', supportSummary];
+  if (rows.length > 0)
+    index.push(
+      '',
+      '## ファイル',
+      '',
+      `キャラは resourceId の順に ${SKILL_CHARACTERS_PER_PART} 体ずつのファイルに分けてある。`,
+      '',
+      mdTable(['ファイル', 'キャラ'], rows),
+    );
+  return { index: `${index.join('\n')}\n`, parts };
 }
