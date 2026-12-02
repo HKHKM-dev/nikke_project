@@ -157,14 +157,14 @@ export function createSources(deps: SourceDeps) {
 export type Sources = ReturnType<typeof createSources>;
 
 /** 常時の件（スキルの常時パッシブと静的な状態の中身。論点 3）。戦闘の始めから終わりまで */
-function addPassiveTracks({ frames, newTrack, slots }: SourceDeps): void {
+function addPassiveTracks({ frames, insertStart, newTrack, slots }: SourceDeps): void {
   slots.forEach((slot, sourceSlotIndex) => {
     if (slot === null || slot.definition === null) return;
     for (const effect of resolvePassives(slot.definition, slot.character, slot.levels)) {
       slots.forEach((target, holder) => {
         if (target === null || !isEffectTarget(effect, sourceSlotIndex, holder, target.character)) return;
         const track = newTrack(holder, sourceSlotIndex, { kind: 'passive', effect }, 1);
-        if (frames > 0) track.starts.push(0);
+        if (frames > 0) insertStart(track, 0);
       });
     }
   });
@@ -186,7 +186,7 @@ function createTimedSources(
         continue;
       }
       const chance = isResolvedChance(effect.trigger);
-      const opportunities: ChanceOpportunity[] | null = chance ? [] : null;
+      const opportunities: readonly ChanceOpportunity[] | null = chance ? [] : null;
       const canTarget = slots.map(
         (target, holder) => target !== null && canEverTarget(effect, sourceSlotIndex, holder, target.character),
       );
@@ -239,7 +239,7 @@ function createStateGroups(
       continue;
     }
     // 確率のきっかけの付与は、機会を持ち主の件の列で共有する（付与はその状態の 1 つだけ。skills/parse/crossChecks.ts）
-    const opportunities: ChanceOpportunity[] | null = isResolvedChance(grant.trigger) ? [] : null;
+    const opportunities: readonly ChanceOpportunity[] | null = isResolvedChance(grant.trigger) ? [] : null;
     slots.forEach((target, holder) => {
       if (target === null) return;
       if (!group.grants.some((g) => canEverTarget(g.grant, group.sourceSlotIndex, holder, target.character))) return;

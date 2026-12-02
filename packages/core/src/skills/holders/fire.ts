@@ -1,6 +1,5 @@
 // 件の一覧の層 7: 発火（plan/design-split-first-pass.md 3.3 節・9.2 節）。持続バフ・状態の付与・解除・延長・デバフ解除・スタック量の発火を
 // 件の列に入れ、{ applied } の出どころに付いた記録を配る。条件で落とした記録と順位の記録もここで足す。
-import type { ChanceOpportunity } from '../chance.ts';
 import {
   isRecordTriggered,
   isResolvedApplied,
@@ -52,6 +51,10 @@ export function createFire({
   extendSources,
   frames,
   holdsAt,
+  insertDecrease,
+  insertStart,
+  pushExtension,
+  pushOpportunity,
   rankings,
   readItems,
   removeDebuffGuesses,
@@ -81,14 +84,14 @@ export function createFire({
    * 戦闘の後に始まる機会は除く。plan/design-soldier-eg.md 3.1 節）
    */
   const pushChanceOpportunity = (
-    opportunities: ChanceOpportunity[] | null | undefined,
+    track: HeldTrack | null | undefined,
     trigger: ResolvedShotCountTrigger & { chance: number },
     shot: ShotEvent | null | undefined,
     f: number,
   ): void => {
-    if (!opportunities || !shot || f + 1 >= frames) return;
+    if (!track?.opportunities || !shot || f + 1 >= frames) return;
     const q = chanceQ(trigger, shot);
-    if (q > 0) opportunities.push({ start: f + 1, q });
+    if (q > 0) pushOpportunity(track, { start: f + 1, q });
   };
   /**
    * デバフ効果免疫（removeDebuff の immunity。plan/design-ade.md 9 節）の、持ち主ごとの残りの個数。ループのフレームの順に、免疫が付いて増え、
@@ -115,14 +118,14 @@ export function createFire({
       if (!isEffectTarget(src.effect, src.sourceSlotIndex, holder, target.character, context)) return;
       // 敵の件の効果は、対象の味方があれば敵の件の列に 1 回だけ足す
       if (src.enemy !== null) {
-        if (targets.length === 0) insertSorted(src.enemy.starts, start);
+        if (targets.length === 0) insertStart(src.enemy, start);
         targets.push(holder);
         return;
       }
       const track = src.tracks[holder];
       if (!track)
         throw new Error(`no track for ${src.effect.source.skill}[${src.effect.effectIndex}] on slot ${holder}`);
-      insertSorted(track.starts, start);
+      insertStart(track, start);
       if (scale !== undefined) (track.startScales ??= new Map()).set(start, scale);
       recordBuffUp(src.effect, holder, start, context);
       targets.push(holder);
@@ -161,7 +164,7 @@ export function createFire({
         if (fires === undefined) byStart.set(start, (fires = []));
       }
       for (let k = 0; k < count; k++) {
-        insertSorted(track.starts, start);
+        insertStart(track, start);
         if (fires !== undefined) insertSorted(fires, fire!);
       }
       if (levels !== undefined) (track.levelScales ??= new Map()).set(start, levels);
@@ -265,7 +268,7 @@ export function createFire({
           (src.effect.target === 'self' ? track.holder === src.sourceSlotIndex : track.holder !== ENEMY),
       );
     }
-    for (const track of src.targets) (track.extensions ??= []).push({ frame, frames: src.effect.frames });
+    for (const track of src.targets) pushExtension(track, { frame, frames: src.effect.frames });
   };
   /**
    * 持ち主ごとの、デバフ 1 個ごとの件の列。デバフの印の付いた状態（解除不可を除く）は状態ごと、味方の timed の▼は効果ごと
@@ -350,18 +353,15 @@ export function createFire({
   const fireStackChange = (src: StackSource, start: number): void => {
     if (start >= frames) return;
     if (src.effect.decrease === true) {
-      const decreases = src.track.decreases;
-      let i = decreases.length;
-      while (i > 0 && decreases[i - 1]!.frame > start) i--;
       // 0 になったら件を閉じる減少（使用回数を使い切った時）
-      decreases.splice(i, 0, {
+      insertDecrease(src.track, {
         frame: start,
         amount: src.effect.amount,
         ...(src.effect.closesAtZero === true ? { closesAtZero: true as const } : {}),
       });
       return;
     }
-    for (let k = 0; k < src.effect.amount; k++) insertSorted(src.track.starts, start);
+    for (let k = 0; k < src.effect.amount; k++) insertStart(src.track, start);
     const record: AppliedRecord = {
       frame: start,
       state: src.effect.state,
@@ -389,7 +389,7 @@ export function createFire({
     );
     for (const track of src.tracks) {
       if (!readItems(track).some((it) => it.start <= start && start < it.end)) continue;
-      for (let k = 0; k < src.effect.amount; k++) insertSorted(track.starts, start);
+      for (let k = 0; k < src.effect.amount; k++) insertStart(track, start);
       // 敵の状態の記録は作らない（{ applied } が見るのは味方の状態だけ）
       if (track.origin.kind === 'state' && enemyState === undefined) {
         applications.push({

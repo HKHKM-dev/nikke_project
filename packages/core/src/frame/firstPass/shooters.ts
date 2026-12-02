@@ -3,7 +3,7 @@
 import { stunSlot } from '../../burst/controller.ts';
 import { partialGaugeRatio } from '../../burst/dynamic.ts';
 import { effectFrameOf, hexagonFrameOf } from '../../burst/schedule.ts';
-import { capCritRate, ZERO_BUFFS, type ChangedWeapon } from '../../skills/buffs.ts';
+import { capCritRate, ZERO_BUFFS, type BuffTotals, type ChangedWeapon } from '../../skills/buffs.ts';
 import { isChargeWeapon, lastBulletShotsOf } from '../../weapons.ts';
 import { firingParams, isZeroFiring, type FiringParams } from '../firing.ts';
 import {
@@ -84,17 +84,25 @@ export function createShooterStates({ lists, model, passive, slots }: FirstPassB
   const baseParams = slots.map((slot, i) =>
     slot === null ? null : firingParams(slot.character.shot, passiveFiring[i]!),
   );
+  // 枠ごとの、前に受け取った射撃のバフ（firingBuffsAt は件の境目まで同じ物を返す）と、それから組んだ実効値
+  // （plan/design-normal-candidates-speed.md 3.3 節）
+  const lastFiring: ({ buffs: BuffTotals | null; params: FiringParams } | undefined)[] = [];
   /**
    * 枠 i がフレーム f に使う実効値（件の一覧のうち、射撃に効く stat の件で start ≤ f < end のもの）。
    * 手順 1 で呼ぶときは f の件はまだ登録されていないので「f − 1 までに登録済み」になり、
    * 手順 3 の弾丸チャージで呼ぶときは f に付いた最大装弾数▲も含む（射撃の回数のきっかけの弾丸チャージは f + 1 で呼ぶ。C-0561）
    */
   const paramsAt = (i: number, f: number): FiringParams => {
-    const base = baseParams[i]!;
     const buffs = lists.firingBuffsAt(i, f, passiveFiring[i]!);
+    const last = lastFiring[i];
+    if (last !== undefined && last.buffs === buffs) return last.params;
     // 和が 0 でも、常時の値が 0 でなければ基礎の実効値と違う（値の固定が常時のチャージ速度を 0 にした時など。plan/design-stat-lock.md）
-    if (buffs === null || (isZeroFiring(buffs) && isZeroFiring(passiveFiring[i]!))) return base;
-    return firingParams(slots[i]!.character.shot, buffs);
+    const params =
+      buffs === null || (isZeroFiring(buffs) && isZeroFiring(passiveFiring[i]!))
+        ? baseParams[i]!
+        : firingParams(slots[i]!.character.shot, buffs);
+    lastFiring[i] = { buffs, params };
+    return params;
   };
   const shooters: (ShooterState | null)[] = slots.map((slot, i) =>
     slot === null ? null : initialShooter(slot.character.shot, model, paramsAt(i, 0)),

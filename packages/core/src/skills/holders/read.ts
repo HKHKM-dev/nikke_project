@@ -14,7 +14,7 @@ import type { MaxStacksAt } from '../stacks.ts';
 import { statesMatching } from '../states.ts';
 import type { FullStackEvent } from '../triggers.ts';
 import { ENEMY, type HeldItem, type HeldTrack, type HolderLists, counterEffectiveFrom } from './types.ts';
-import { ALL_READS, type TrackReads, buildTrackItems, insertSorted, setLength, whileItems } from './items.ts';
+import { ALL_READS, type TrackReads, buildTrackItems, setLength, whileItems } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
 import type { Sources } from './sources.ts';
@@ -31,6 +31,8 @@ export function createRead({
   healTracks,
   heals,
   hpWhileStates,
+  inputVersion,
+  insertStart,
   itemsSeen,
   logs,
   options,
@@ -58,9 +60,24 @@ export function createRead({
       }
     }
   });
+  // 上がる件の列は、件を作る時に上げる件の列の件を読む。上げる件の列は版によらず作り直されうる（外の入力・ほかの上がる件の列）ので、
+  // 上がる件の列は版で見比べを省かない
+  for (const target of capRaisers.keys()) itemsSeen.get(target)!.volatile = true;
+  // 上げる件の列をたどって同じ件の列に戻る（互いに上限を上げる）と、件を作る順が決まらず、読みが終わらないので止める
+  const visiting = new Set<HeldTrack>();
+  const visited = new Set<HeldTrack>();
+  const visitRaisers = (track: HeldTrack): void => {
+    if (visited.has(track)) return;
+    if (visiting.has(track)) throw new RangeError(`maxStacksUp raises in a cycle: track ${tracks.indexOf(track)}`);
+    visiting.add(track);
+    for (const r of capRaisers.get(track)?.raisers ?? []) visitRaisers(r.track);
+    visiting.delete(track);
+    visited.add(track);
+  };
+  for (const target of capRaisers.keys()) visitRaisers(target);
   /**
    * 件の列の、始まりのフレームごとの上限（上げる状態の件がそのフレームに付いていれば量を足す。上げる状態のスタック数によらず 1 回）。
-   * 上げる件の列が無ければ undefined（付与の上限のまま）。上げる件の列の件は、件を作る直前に 1 回だけ読む（その入力が変われば updateLengths
+   * 上げる件の列が無ければ undefined（付与の上限のまま）。上げる件の列の件は、件を作る直前に 1 回だけ読む（作り直されれば updateLengths
    * が作り直させる）
    */
   const maxStacksAtOf = (track: HeldTrack): MaxStacksAt | undefined => {
@@ -95,15 +112,20 @@ export function createRead({
     changed = setLength(lengths, 8, track.decreases.length) || changed;
     changed = setLength(lengths, 10, reads.untilEnds ? (track.untilEnds?.length ?? 0) : 0) || changed;
     changed = setLength(lengths, 11, track.extensions?.length ?? 0) || changed;
-    // 上限を上げる状態の件の列の入力（始まり・閉じる・消費・減少。その件の列は持続の付与で、ほかの入力を読まない）
+    // 上限を上げる状態の件の列を読み、件を作り直した回数を足す（回数は増えるだけなので、どれかが作り直されれば和が変わる）
     const raisers = capRaisers.get(track)?.raisers;
     if (raisers === undefined) return changed;
     let raised = 0;
-    for (const r of raisers)
-      raised += r.track.starts.length + r.track.closes.length + r.track.consumes.length + r.track.decreases.length;
+    for (const r of raisers) {
+      readItems(r.track);
+      raised += itemsSeen.get(r.track)!.builds;
+    }
     return setLength(lengths, 9, raised) || changed;
   };
-  /** 件の列の件（件を作る関数が読む入力が変わったときだけ作り直す） */
+  /**
+   * 件の列の件（件を作る関数が読む入力が変わったときだけ作り直す）。外の入力を読まない件の列は、件の列の入力の版（inputVersion）が
+   * 前に読んだ時と同じなら、入力の長さを見比べずに前の件を返す（plan/design-normal-candidates-speed.md 3.1 節）
+   */
   const readItems = (track: HeldTrack): readonly HeldItem[] => {
     // while の件は、出どころの枠の状態の件から作る（入力の長さでなく、元の件が作り直されたかで見る）
     if (track.origin.kind === 'while') {
@@ -113,9 +135,15 @@ export function createRead({
       return isCounterWhileEffect(effect) ? readCounterWhileItems(track, effect) : readWhileItems(track, effect);
     }
     const log = track.holder === ENEMY ? null : logs[track.holder];
-    const { reads, lengths, verified } = itemsSeen.get(track)!;
-    if (updateLengths(track, log, reads, lengths)) {
+    const seen = itemsSeen.get(track)!;
+    const version = inputVersion();
+    const fresh = seen.version === version && !seen.volatile;
+    seen.version = version;
+    if (fresh && options.verifyItems !== true) return track.items;
+    const { reads, lengths, verified } = seen;
+    if (!fresh && updateLengths(track, log, reads, lengths)) {
       track.items = buildTrackItems(track, log, options.fullBurstWindows(), frames, maxStacksAtOf(track));
+      seen.builds++;
     } else if (options.verifyItems === true) {
       // 作り直さずに返す件が、いまの入力から作り直した件と同じか（入力のどれも変わっていなければ確かめ直さない）
       if (
@@ -190,7 +218,7 @@ export function createRead({
     const track = healTracks.get(healKey(sourceSlotIndex, effect))?.[holder] ?? null;
     if (track === null) throw new Error(`no heal track for ${effect.source.skill}[${effect.effectIndex}] on ${holder}`);
     const opens = effect.durationFrames === undefined || activeAt(track, frame).length === 0;
-    if (frame < frames) insertSorted(track.starts, frame);
+    if (frame < frames) insertStart(track, frame);
     if (opens) heals.push({ frame, sourceSlotIndex, slotIndex: holder });
     return opens;
   };
@@ -211,12 +239,22 @@ export function createRead({
     state,
     own: tracks.filter((t) => t.holder === holder && t.origin.kind === 'state' && t.origin.state === state),
   }));
+  /** 消費のある件の列の、フルスタックの件の始まり（件の配列が変わったら作り直す。plan/design-normal-candidates-speed.md 3.2 節） */
+  const fullStartsOf = new Map<HeldTrack, { items: readonly HeldItem[]; starts: Set<number> }>();
   const consumeFullStacks: HolderLists['consumeFullStacks'] = (frame) => {
     const out: FullStackEvent[] = [];
     for (const { holder, state, own } of consumingTracks) {
       const full = own.some((t) => {
         const max = t.origin.kind === 'state' ? t.origin.grant.maxStacks : undefined;
-        return max !== undefined && readItems(t).some((it) => it.stack === max && it.start === frame);
+        if (max === undefined) return false;
+        const items = readItems(t);
+        let c = fullStartsOf.get(t);
+        if (c === undefined || c.items !== items) {
+          const starts = new Set<number>();
+          for (const it of items) if (it.stack === max) starts.add(it.start);
+          fullStartsOf.set(t, (c = { items, starts }));
+        }
+        return c.starts.has(frame);
       });
       if (!full) continue;
       for (const t of own) consumeTrack(t, frame);
@@ -225,6 +263,8 @@ export function createRead({
     }
     return out;
   };
-  return { activeAt, consumeFullStacks, openWeaponChange, readItems, recordHeal };
+  /** 件の列の入力の版によらず件が作り直されうる件の列（while と、外の入力を読む件の列） */
+  const volatileTrack = (track: HeldTrack): boolean => itemsSeen.get(track)!.volatile;
+  return { activeAt, consumeFullStacks, openWeaponChange, readItems, recordHeal, volatileTrack };
 }
 export type Read = ReturnType<typeof createRead>;

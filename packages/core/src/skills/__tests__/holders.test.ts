@@ -13,10 +13,12 @@ import {
   itemsOf,
   pickRemoveDebuff,
   valuePiecesOf,
+  type HeldOrigin,
   type HeldTrack,
   type HolderHistory,
   type HolderListsOptions,
 } from '../holders.ts';
+import { createRecords } from '../holders/records.ts';
 import { MAX_SKILL_LEVELS, resolveInstant } from '../resolve.ts';
 import { timerFramesOf, type TimelineSlot } from '../timeline.ts';
 import type { FrameEvents, ShotEvent } from '../triggers.ts';
@@ -120,6 +122,113 @@ describe('付き直しの境目（和集合）', () => {
     lists.registerBattleStart();
     lists.registerFrame(events(0));
     expect(timedTrack(lists.history().tracks, 0, 0).items).toEqual([{ start: 0, end: D10 }]);
+  });
+});
+
+// 件の列の入力の版（plan/design-normal-candidates-speed.md 3.1・4 節）: 入力は書き手（版を進める）だけが書く。
+// 書き手を通さずに入力を書くと、版で見比べを省いた読みが古い件を返すので、verifyItems がそれを捕まえる
+describe('件の列の入力の版', () => {
+  it('書き手を通さずに始まりを足すと、verifyItems の読みで落ちる', () => {
+    const lists = listsOf([slotWith(1, [timed()])], { verifyItems: true });
+    lists.registerBattleStart();
+    lists.registerFrame(events(100, { fullBurstStart: true }));
+    lists.registerFrame(events(101));
+    const track = timedTrack(lists.history().tracks, 0, 0);
+    (track.starts as number[]).push(500);
+    // 版を進める書き込みを挟まずに読む（history は全部の件の列を読む）
+    expect(() => lists.history()).toThrow(/stale items/);
+  });
+
+  it('書き手で足した始まりは、版を進めて件を作り直す', () => {
+    const lists = listsOf([slotWith(1, [timed()])], { verifyItems: true });
+    lists.registerBattleStart();
+    lists.registerFrame(events(100, { fullBurstStart: true }));
+    lists.registerFrame(events(101));
+    lists.registerFrame(events(1000, { fullBurstStart: true }));
+    lists.registerFrame(events(1001));
+    expect(timedTrack(lists.history().tracks, 0, 0).items).toEqual([
+      { start: 100, end: 100 + D10 },
+      { start: 1000, end: 1000 + D10 },
+    ]);
+  });
+
+  it('どの書き手も、書くたびに版を 1 つ進める', () => {
+    const records = createRecords({
+      slots: [],
+      options: { frames: FRAMES, scheduleModel: 'fixed', logs: [], fullBurstWindows: () => [] },
+    });
+    const origin = { kind: 'state', state: 'drunken', grant: {}, contents: [] } as unknown as HeldOrigin;
+    const track = records.newTrack(0, 0, origin, 1, []);
+    const writes: (() => void)[] = [
+      () => records.insertStart(track, 10),
+      () => records.insertClose(track, 20),
+      () => records.consumeTrack(track, 30),
+      () => records.insertDecrease(track, { frame: 40, amount: 1 }),
+      () => records.pushExtension(track, { frame: 50, frames: 60 }),
+      () => records.pushOpportunity(track, { start: 60, q: 0.5 }),
+    ];
+    for (const write of writes) {
+      const before = records.inputVersion();
+      write();
+      expect(records.inputVersion()).toBe(before + 1);
+    }
+    expect([
+      track.starts,
+      track.closes,
+      track.consumes,
+      track.decreases,
+      track.extensions,
+      track.opportunities,
+    ]).toEqual([[10], [20], [30], [{ frame: 40, amount: 1 }], [{ frame: 50, frames: 60 }], [{ start: 60, q: 0.5 }]]);
+  });
+
+  it('互いに上限を上げる状態は、件の一覧を作る時に落とす', () => {
+    const grant = (state: 'drunken' | 'autoFireReady', raises: 'drunken' | 'autoFireReady'): StateGrantEffect => ({
+      kind: 'state',
+      state,
+      trigger: 'fullBurstStart',
+      target: 'self',
+      durationRef: 2,
+      maxStacks: 3,
+      contents: [{ maxStacksUp: { state: raises, amountRef: 3 } }],
+    });
+    expect(() =>
+      listsOf([slotWith(1, [grant('drunken', 'autoFireReady'), grant('autoFireReady', 'drunken')])]),
+    ).toThrow(/maxStacksUp raises in a cycle/);
+  });
+
+  it('上限を上げる件の列が版によらず作り直されたら、上がる件の列も作り直す', () => {
+    // 上げる状態（フルバーストの終わりまで）は、フルバーストの窓が足されると、版を進めずに件が変わる
+    const raiser: StateGrantEffect = {
+      kind: 'state',
+      state: 'sevenDwarvesFullyActive',
+      trigger: 'fullBurstStart',
+      target: 'self',
+      durationUntil: 'fullBurstEnd',
+      contents: [{ maxStacksUp: { state: 'autoFireReady', amountRef: 3 } }],
+    };
+    const raised: StateGrantEffect = {
+      kind: 'state',
+      state: 'autoFireReady',
+      trigger: { count: 'normalShot', every: 1 },
+      target: 'self',
+      durationUntil: 'battleEnd',
+      maxStacks: 1,
+    };
+    const run = (late: boolean) => {
+      const windows: FullBurstWindow[] = late ? [] : [{ start: 10, end: 25, burstUsers: [] }];
+      const lists = listsOf([slotWith(1, [raiser, raised])], { verifyItems: true, fullBurstWindows: () => windows });
+      lists.registerBattleStart();
+      lists.registerFrame(events(10, { fullBurstStart: true }));
+      for (const f of [20, 30, 40]) lists.registerFrame(events(f, { shots: [SHOT] }));
+      windows.splice(0, windows.length, { start: 10, end: 25, burstUsers: [] });
+      lists.registerFrame(events(50));
+      return lists
+        .history()
+        .tracks.filter((t) => t.origin.kind === 'state' && t.origin.state === 'autoFireReady')
+        .flatMap((t) => t.items);
+    };
+    expect(run(true)).toEqual(run(false));
   });
 });
 

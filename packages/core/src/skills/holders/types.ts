@@ -96,31 +96,33 @@ export type HeldTrack = {
   casterMaxHp?: number;
   origin: HeldOrigin;
   stage: HeldStage;
+  // 下の始まり・閉じる・消費・減少・延長・機会は、件の列の入力の版を進める書き手（records.ts の insertStart など）だけが書く。
+  // 始まりごとの表（startScales・startDurations・levelScales・leadFires）は、その始まりを入れた insertStart と同じ手順で、読みを挟まずに書く
   /** 窓の始まり（昇順）。確率のきっかけは機会（opportunities）で持つ */
-  starts: number[];
+  readonly starts: readonly number[];
   /**
    * 状態の件の列を閉じる解除の発火のフレーム（昇順・重なりなし。plan/design-skill-stage1.md 1.2 節）。発火の f に
    * 効いている件を f + 1 で切る（同じフレーム f に始まりのある列は閉じない）。状態と、デバフ解除で外れる味方の timed の▼と、
    * 敵の状態の消去のほかは空
    */
-  closes: number[];
+  readonly closes: readonly number[];
   /**
    * フルスタックの消費のフレーム（昇順。plan/design-skill-stage3.md 1.3 節）。その時に付いている件を、同じフレームに
    * 始まった件も含めて次のフレームで切る（解除と違い、付与が勝つ規則を当てない）。状態のほかは空
    */
-  consumes: number[];
+  readonly consumes: readonly number[];
   /**
    * スタック量の減少（フレームの昇順。plan/design-skill-stage3.md 1.5 節）。そのフレームに効いている段の上から
    * N 段を次のフレームで切る（skills/stacks.ts）。スタックする状態のほかは空
    */
-  decreases: StackDecrease[];
+  readonly decreases: readonly StackDecrease[];
   /**
    * 状態の維持の延長（発火のフレームの昇順。plan/design-mint-prika.md 2.5 節）。そのフレームに付いていて後まで続く件の
    * 終わりを frames だけ延ばす（extendItems）。状態のほかは無い
    */
-  extensions?: { frame: number; frames: number }[];
+  readonly extensions?: readonly { frame: number; frames: number }[];
   /** 確率のきっかけの機会（出どころで共有。ほかは null） */
-  opportunities: ChanceOpportunity[] | null;
+  readonly opportunities: readonly ChanceOpportunity[] | null;
   /**
    * durationUntil "selfHpAbove" の窓の終わり（発動者の HP の割合が閾値を上回ったフレーム。昇順。
    * 同じ発動者・閾値の件の列で共有する。plan/design-mast.md 8 節）。ほかは無い
