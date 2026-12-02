@@ -30,6 +30,7 @@ import { parseSkillDefinition } from '../src/skills/parse/definition.ts';
 import type { SkillDefinition, SkillSupportIndex } from '../src/skills/types.ts';
 import type { BuildMasters, CharacterData } from '../src/types.ts';
 import { definedSkillIds, resourceIdsIn } from './defined-skills.ts';
+import { generatedFiles } from './generated-paths.ts';
 
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const DATA = `${ROOT}packages/core/data/`;
@@ -100,13 +101,12 @@ export function writeSplitDoc(indexPath: string, doc: SplitDoc): void {
 
 /** 生成物の Markdown のうち、1 ファイルの大きさの目安（GENERATED_DOC_LIMIT）を超えたもの（ROOT からの相対パスとバイト数） */
 export function oversizedGenerated(): { path: string; size: number }[] {
-  const files = GENERATED_PATHS.flatMap((p) =>
-    p.endsWith('/') ? (existsSync(`${ROOT}${p}`) ? readdirSync(`${ROOT}${p}`).map((n) => `${p}${n}`) : []) : [p],
-  );
-  return files
-    .filter((p) => p.endsWith('.md') && existsSync(`${ROOT}${p}`))
-    .map((path) => ({ path, size: statSync(`${ROOT}${path}`).size }))
-    .filter((f) => f.size > GENERATED_DOC_LIMIT);
+  return generatedFiles(ROOT, GENERATED_PATHS)
+    .filter((p) => p.endsWith('.md'))
+    .flatMap((path) => {
+      const size = statSync(`${ROOT}${path}`, { throwIfNoEntry: false })?.size;
+      return size !== undefined && size > GENERATED_DOC_LIMIT ? [{ path, size }] : [];
+    });
 }
 
 /** 検証記録のファイルの絶対パス */

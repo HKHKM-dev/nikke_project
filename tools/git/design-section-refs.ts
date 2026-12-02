@@ -4,7 +4,7 @@
 // 見ない。リポジトリの全部を見る確かめは design-section-refs.test.ts にあり、npm test（pr:prep と GitHub の CI）で回る。テストや例で
 // 仮の設計書の名前と節を書くときは、文字列をつないで書く（そのまま書くと、切れた参照として落ちる）。
 
-import { isGenerated } from './pr-prep-lib.ts';
+import { isGenerated } from '../../packages/core/scripts/generated-paths.ts';
 
 /** 設計書のパス（AGENTS.md「記録の置き場所」の設計書の行） */
 const DESIGN_DOC = /^plan\/(?:design-[^/]+|burst-effect-delay-candidates)\.md$/;

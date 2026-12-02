@@ -1,4 +1,5 @@
 // PR の前のリベースの決まりごと（plan/design-workflow-simplification-4.md 2 節）。git を呼ぶ部分（pr-prep.ts）と分けてテストする。
+import { isGenerated } from '../../packages/core/scripts/generated-paths.ts';
 import { idsInPaths, nextId } from '../../packages/core/src/records/drafts.ts';
 import { ID_DIGITS, ID_RECORD_DIRS } from '../../packages/core/src/records/ids.ts';
 import {
@@ -8,20 +9,14 @@ import {
   type BacklogFile,
 } from '../../packages/core/src/records/backlog.ts';
 
-/** path が生成物か。generated の `/` で終わるものはフォルダ（中のファイルが全部生成物。plan/design-generated-split.md 5 節） */
-export function isGenerated(path: string, generated: readonly string[]): boolean {
-  return generated.some((g) => (g.endsWith('/') ? path.startsWith(g) : path === g));
-}
-
 /** ファイルを生成物とほかに分ける */
 export function splitGenerated(
   paths: readonly string[],
   generated: readonly string[],
 ): { generated: string[]; other: string[] } {
-  return {
-    generated: paths.filter((p) => isGenerated(p, generated)),
-    other: paths.filter((p) => !isGenerated(p, generated)),
-  };
+  const out: { generated: string[]; other: string[] } = { generated: [], other: [] };
+  for (const p of paths) (isGenerated(p, generated) ? out.generated : out.other).push(p);
+  return out;
 }
 
 /**

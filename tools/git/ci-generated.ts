@@ -18,6 +18,7 @@ import { commitGenerated, exportGenerated, type GitRun, restoreGenerated } from 
 import { sshEnv } from './deploy-key.ts';
 import { nulPaths, pathListArgs, splitGenerated } from './pr-prep-lib.ts';
 import { cliArgs } from '../../packages/core/scripts/cli.ts';
+import { untrackedGenerated } from '../../packages/core/scripts/generated.ts';
 
 const { values } = cliArgs(import.meta.url, {
   options: { commit: { type: 'string' }, export: { type: 'string' } },
@@ -38,17 +39,7 @@ function git(args: readonly string[], env?: Readonly<Record<string, string>>): G
 function changedFiles(): { generated: string[]; other: string[] } {
   const diff = git(pathListArgs(['diff', '--name-only', 'HEAD']));
   if (diff.status !== 0) throw new Error(`git diff が ${diff.status} で終わった: ${diff.stderr}`);
-  // 生成物のフォルダに新しくできたファイル（追跡していないので git diff に出ない）
-  const added = git([
-    'ls-files',
-    '-z',
-    '--others',
-    '--exclude-standard',
-    '--',
-    ...GENERATED_PATHS.filter((p) => p.endsWith('/')),
-  ]);
-  if (added.status !== 0) throw new Error(`git ls-files が ${added.status} で終わった: ${added.stderr}`);
-  return splitGenerated([...nulPaths(diff.stdout), ...nulPaths(added.stdout)], GENERATED_PATHS);
+  return splitGenerated([...nulPaths(diff.stdout), ...untrackedGenerated()], GENERATED_PATHS);
 }
 const onMain = process.env['GITHUB_EVENT_NAME'] === 'push';
 

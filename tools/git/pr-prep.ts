@@ -68,7 +68,7 @@ import {
 import { gitRebaseIo, isRebasing, startRebase } from './git-rebase.ts';
 import { holdPrPrepLock } from './pr-prep-lock.ts';
 import { cliArgs } from '../../packages/core/scripts/cli.ts';
-import { resetGeneratedTo } from '../../packages/core/scripts/generated.ts';
+import { resetGeneratedTo, restoreGenerated } from '../../packages/core/scripts/generated.ts';
 
 const { values } = cliArgs(import.meta.url, {
   options: {
@@ -132,10 +132,7 @@ if (!rebasing()) {
   // 生成物だけの変更は PR に入れないので、HEAD の版へ戻して進む（plan/design-workflow-simplification-15.md 4 節）
   const dirty = splitGenerated(gitPaths(['diff', '--name-only', 'HEAD']), GENERATED_PATHS);
   if (dirty.other.length > 0) fail(`作業中の変更がある。commit してから回す: ${dirty.other.join('・')}`);
-  if (dirty.generated.length > 0) {
-    git(['checkout', 'HEAD', '--', ...dirty.generated]);
-    console.log(`作業中の生成物の変更を HEAD の版に戻した: ${dirty.generated.join('・')}`);
-  }
+  if (!restoreGenerated()) fail('作業中の生成物の変更を HEAD の版に戻せなかった');
   if (tryGit(['fetch', '--quiet', 'origin']) !== 0) fail('git fetch origin が落ちた');
   const upstream = `origin/${branch}`;
   // Actions の中（auto-rebase.ts）は自分の直しの上に直すので見ない

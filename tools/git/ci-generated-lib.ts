@@ -1,7 +1,8 @@
 // main への push の CI で、作り直した生成物を commit して push する決まりごと（plan/design-pr-conflicts.md 5 節）。git を呼ぶ部分
 // （ci-generated.ts）と分けてテストする。
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { generatedFiles } from '../../packages/core/scripts/generated-paths.ts';
 
 /** 書き込みのできるデプロイキーの秘密鍵を置く secret の名前 */
 export const DEPLOY_KEY_SECRET = 'GENERATED_DEPLOY_KEY';
@@ -98,19 +99,6 @@ export function exportGenerated(root: string, dir: string, paths: readonly strin
   }
 }
 
-/** 生成物のファイル（`/` で終わるパスはフォルダで、base にある中のファイルに広げる。base に無いフォルダは空） */
-export function generatedFiles(base: string, paths: readonly string[]): string[] {
-  return paths.flatMap((p) =>
-    p.endsWith('/')
-      ? existsSync(join(base, p))
-        ? readdirSync(join(base, p), { withFileTypes: true })
-            .filter((e) => e.isFile())
-            .map((e) => `${p}${e.name}`)
-        : []
-      : [p],
-  );
-}
-
 /**
  * --commit: dir（artifact）にある生成物を root に戻し、戻したパスを返す。生成物のパスのものだけを読み、ほかのファイルは dir に
  * あっても読まない（artifact は確認のジョブが書くので、そこで回るコードが何を置いても、鍵のジョブが commit するのは生成物だけ）
@@ -127,7 +115,8 @@ export function restoreGenerated(dir: string, root: string, paths: readonly stri
       restored.push(p);
     }
   for (const p of fromArtifact) {
-    if (!existsSync(join(dir, p))) continue;
+    // フォルダから広げたものは在る。決まったパスだけ、artifact に無ければ飛ばす
+    if (paths.includes(p) && !existsSync(join(dir, p))) continue;
     mkdirSync(dirname(join(root, p)), { recursive: true });
     copyFileSync(join(dir, p), join(root, p));
     restored.push(p);
