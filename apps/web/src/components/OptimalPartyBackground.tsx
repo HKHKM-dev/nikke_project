@@ -1,9 +1,11 @@
 // 最適編成計算を裏で先に進めておく（右上の設定の「最適編成計算」の「バックグラウンドで計算」を入れたとき。optimalBackground.ts）。
 // いまの編成の全スロット（空のスロットも）について、ポップアップ（OptimalPartyPanel.tsx）と同じ入力を組み、スロット 1 から順に計算して
 // App の覚え（memory）に入れておく。ポップアップで「計算」を押すと、覚えから引くので、済んだスロットはすぐに結果が出る。
-// ポップアップを開いている間は止め（計算の部品を外して Worker を捨てる。ポップアップも Worker を作るので、両方を同時に持たない）、
-// 閉じると、覚えに無い件から続ける。編成や育成・敵を変えたら、
-// 入力が変わるので新しい入力で始め直す（それまでに済んだ件は覚えに残る）。画面には何も描かない。クラシックの ClassicView が置く
+// ポップアップを開いている間とページが隠れている間は止め（計算の部品を外して Worker を捨てる。ポップアップも Worker を作るので、両方を同時に持たない）、
+// 戻ると、覚えに無い件から続ける。編成や育成・敵を変えたら、入力が変わるので新しい入力で始め直す（それまでに済んだ件は覚えに残る）。
+// 画面の操作の邪魔をしないように、CPU を控えめに使う: Worker は BACKGROUND_WORKERS 本だけにし、変えてから CHANGE_QUIET_MS 待って
+// その間に続けて変えなければ始め直す（続けて変えている間は、入力（全スロットで数百件）を組み直さない）。
+// 画面には何も描かない。クラシックの ClassicView が置く
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -14,8 +16,15 @@ import {
 } from '../optimalBackground.ts';
 import type { OptimalPartyMemory } from '../optimalParty.ts';
 import type { TeamState } from '../team.ts';
-import { batchWorkerCount, useBatchComputation } from '../useBatchComputation.ts';
+import { useBatchComputation } from '../useBatchComputation.ts';
 import { optimalSlotInputs, optimalSlotSettled, optimalSlotStatus, useOptimalPartyData } from '../useOptimalParty.ts';
+
+/** 裏の計算の Worker の数（ポップアップは計算を待たせないよう、コアの数に合わせて増やす。useBatchComputation の batchWorkerCount） */
+export const BACKGROUND_WORKERS = 1;
+/** 編成・育成・敵を変えてから始め直すまで待つ時間（ms） */
+export const CHANGE_QUIET_MS = 1000;
+
+const NO_INPUTS: TeamInput[] = [];
 
 type Props = {
   team: TeamState;
@@ -29,19 +38,48 @@ type Props = {
 };
 
 export function OptimalPartyBackground(props: Props) {
-  const { enabled, panelOpen } = useOptimalBackground();
+  const { enabled, panelOpen, pageHidden } = useOptimalBackground();
   if (!enabled) return null;
-  return panelOpen ? <BackgroundPaused /> : <BackgroundRunner {...props} />;
+  if (panelOpen) return <BackgroundPaused reason="panel" />;
+  if (pageHidden) return <BackgroundPaused reason="hidden" />;
+  return <BackgroundRunner {...props} />;
 }
 
-/** ポップアップを開いている間。進み具合に止めていることを出す（計算の部品を外した後に動く） */
-function BackgroundPaused() {
-  useEffect(() => setOptimalBackgroundProgress({ kind: 'paused' }), []);
+/** 止めている間。進み具合に止めていることを出す（計算の部品を外した後に動く） */
+function BackgroundPaused({ reason }: { reason: 'panel' | 'hidden' }) {
+  useEffect(() => setOptimalBackgroundProgress({ kind: 'paused', reason }), [reason]);
   return null;
 }
 
-function BackgroundRunner({ team, roster, index, otherPartyIds, masters, enemyMaster, baseUrl, memory }: Props) {
-  const [workerCount] = useState(batchWorkerCount);
+function sameValues(a: readonly unknown[], b: readonly unknown[]) {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+/**
+ * values（同じかは === で見る）が変わってから ms 待ち、その間に続けて変わらなければ、返す値を替える。最初の値は待たずに返す。
+ * waiting: 替える前の値を返している
+ */
+function useQuietValues<T extends readonly unknown[]>(values: T, ms: number): { values: T; waiting: boolean } {
+  const [quiet, setQuiet] = useState(values);
+  // 最後に見た値。値が変わったときだけ替えるので、待ち直すのも値が変わったときだけ（同じ値で描き直しても待ち直さない）
+  const [latest, setLatest] = useState(values);
+  if (!sameValues(latest, values)) setLatest(values);
+  const waiting = !sameValues(quiet, latest);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setQuiet(latest), ms);
+    return () => clearTimeout(timer);
+  }, [latest, waiting, ms]);
+  return { values: quiet, waiting };
+}
+
+function BackgroundRunner(props: Props) {
+  const { baseUrl, memory } = props;
+  const quiet = useQuietValues(
+    [props.team, props.roster, props.index, props.otherPartyIds, props.masters, props.enemyMaster] as const,
+    CHANGE_QUIET_MS,
+  );
+  const [team, roster, index, otherPartyIds, masters, enemyMaster] = quiet.values;
   const data = useOptimalPartyData(team, index, otherPartyIds, baseUrl);
   const empty = data.teamIds.every((id) => id === null);
   const statuses = useMemo(() => data.teamIds.map((_, slot) => optimalSlotStatus(data, slot)), [data]);
@@ -70,21 +108,24 @@ function BackgroundRunner({ team, roster, index, otherPartyIds, masters, enemyMa
     return { inputs, order, candidateOf };
   }, [empty, settled, masters, statuses, data, team, roster, enemyMaster, memory]);
 
-  const batch = useBatchComputation(plan.inputs, memory.results, workerCount, true, {
-    order: plan.order,
+  // 変えた後に待っている間は、前の入力の計算も止める
+  const batch = useBatchComputation(quiet.waiting ? NO_INPUTS : plan.inputs, memory.results, BACKGROUND_WORKERS, true, {
+    order: quiet.waiting ? undefined : plan.order,
     onTimed: (input, ms) => {
       const id = plan.candidateOf.get(input);
       if (id !== undefined) memory.durations.set(id, ms);
     },
   });
 
-  const progress: OptimalBackgroundProgress = empty
-    ? { kind: 'empty' }
-    : !settled
-      ? { kind: 'loading' }
-      : batch.computing || batch.results === null
-        ? { kind: 'computing', remaining: batch.remaining, total: plan.inputs.length }
-        : { kind: 'done', total: plan.inputs.length };
+  const progress: OptimalBackgroundProgress = quiet.waiting
+    ? { kind: 'waiting' }
+    : empty
+      ? { kind: 'empty' }
+      : !settled
+        ? { kind: 'loading' }
+        : batch.computing || batch.results === null
+          ? { kind: 'computing', remaining: batch.remaining, total: plan.inputs.length }
+          : { kind: 'done', total: plan.inputs.length };
   const progressKey = JSON.stringify(progress);
   useEffect(() => {
     setOptimalBackgroundProgress(JSON.parse(progressKey) as OptimalBackgroundProgress);
@@ -101,7 +142,11 @@ function progressText(progress: OptimalBackgroundProgress): string | null {
     case 'loading':
       return 'ニケのデータを読み込み中…';
     case 'paused':
-      return '最適編成計算を開いている間は止めています';
+      return progress.reason === 'panel'
+        ? '最適編成計算を開いている間は止めています'
+        : '画面が隠れている間は止めています';
+    case 'waiting':
+      return '編成などの変更を待っています…';
     case 'computing':
       return `計算中…（あと ${progress.remaining} / ${progress.total} 通り）`;
     case 'done':

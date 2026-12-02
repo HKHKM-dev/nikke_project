@@ -321,7 +321,60 @@ describe('OptimalPartyPopover', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(sent()).toBeGreaterThan(before));
   });
+
+  it('uses one worker, and stops while the page is hidden', async () => {
+    act(() => store.setOptimalBackgroundEnabled(true));
+    render(backgroundOf(withCharacters([II, III])));
+    const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
+    await waitFor(() => expect(sent()).toBeGreaterThan(0));
+    expect(liveWorkers()).toHaveLength(1);
+    setVisibility('hidden');
+    await waitFor(() => expect(store.getOptimalBackground().progress).toEqual({ kind: 'paused', reason: 'hidden' }));
+    expect(liveWorkers()).toHaveLength(0);
+    const before = sent();
+    setVisibility('visible');
+    await waitFor(() => expect(sent()).toBeGreaterThan(before));
+  });
+
+  it('waits a while after the team changes before starting again', async () => {
+    act(() => store.setOptimalBackgroundEnabled(true));
+    const view = render(backgroundOf(withCharacters([II, III])));
+    const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
+    await waitFor(() => expect(sent()).toBeGreaterThan(0));
+    view.rerender(backgroundOf(withCharacters([II, III2])));
+    expect(store.getOptimalBackground().progress.kind).toBe('waiting');
+    // 待っている間は、前の入力の続きも新しい入力も送らない
+    const before = sent();
+    answerAll();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(sent()).toBe(before);
+    await waitFor(() => expect(sent()).toBeGreaterThan(before), { timeout: 3000 });
+  });
 });
+
+/** 裏の計算の部品（覚えはテストごとに新しくする） */
+function backgroundOf(team: TeamState, memory: OptimalPartyMemory = createOptimalPartyMemory()) {
+  return (
+    <background.OptimalPartyBackground
+      team={team}
+      roster={null}
+      index={index}
+      otherPartyIds={new Map()}
+      masters={masters}
+      enemyMaster={enemyMaster}
+      baseUrl={BASE_URL}
+      memory={memory}
+    />
+  );
+}
+
+/** ページが隠れた・戻った知らせを出す */
+function setVisibility(value: DocumentVisibilityState) {
+  Object.defineProperty(document, 'visibilityState', { value, configurable: true });
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+}
 
 /** 上位の行が出るまで待つ */
 async function waitForRows(dialog: HTMLElement) {
