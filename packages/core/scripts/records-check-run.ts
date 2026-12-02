@@ -25,8 +25,11 @@ const HAND = [
 /** prettier で整える生成物 */
 const GENERATED = [
   'plan/claims.md',
+  'plan/claims',
   'plan/verifications.md',
+  'plan/verifications',
   'plan/skills.md',
+  'plan/skills',
   'plan/minimal.md',
   'plan/backlog.md',
   'records/minimal',

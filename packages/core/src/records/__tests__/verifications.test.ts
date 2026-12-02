@@ -1,5 +1,6 @@
 // Stage 20-D: 検証記録（records/verifications/）の書式・状態の規則と、
 // 文書の中の ID の参照がどれも実在すること（plan/design-stage20.md 3.2・3.2.1・3.6 節）。
+import { docText } from '../split.ts';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
@@ -195,7 +196,7 @@ describe('records/verifications・plan/verifications.md', () => {
       record('V-0015', '調査中', ['- 訂正: `V-0010`']),
     ];
     expect(check(list)).toEqual([]);
-    const text = renderVerifications(list, [{ ...observations[0]!, id: '0064-01', source: 'V-0010' }]);
+    const text = docText(renderVerifications(list, [{ ...observations[0]!, id: '0064-01', source: 'V-0010' }]));
     const open = text.slice(text.indexOf('## 開いている検証'), text.indexOf('## 全件'));
     expect(open).toContain('**V-0012** 題名 V-0012（状態: 保留・依存: V-0010） — **再開できる**');
     expect(open).toContain(
@@ -205,7 +206,7 @@ describe('records/verifications・plan/verifications.md', () => {
     expect(open).toContain('**V-0015**');
     expect(open).not.toContain('V-0010**');
     const all = text.slice(text.indexOf('## 全件'));
-    expect(all).toContain('[V-0010](../records/verifications/V-0010-x.md)');
+    expect(all).toContain('[V-0010](../../records/verifications/V-0010-x.md)');
     expect(all).toMatch(/V-0010-x\.md\)\*\* [^\n]*\n(?: {2}- [^\n]*\n)*? {2}- 観測値: 0064-01\n/);
     expect(all).toContain('  - 止めている検証: V-0012、V-0013');
     expect(all).toContain('  - 派生した検証: V-0012');

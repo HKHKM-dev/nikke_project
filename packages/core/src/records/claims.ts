@@ -4,6 +4,7 @@
 // ID の桁は決め打ちしない（録画 3 桁以上・連番 2 桁以上・結論 4 桁以上）。通し番号の抜けは許す。
 import { ELEMENTS } from '../element.ts';
 import { ID_DIGITS } from './ids.ts';
+import { chunks, mdTable, partFile, partHeader, partLink, rangeText, type DocPart, type SplitDoc } from './split.ts';
 import type { Observation, ObservationValue } from './observations/types.ts';
 import { BUFF_STATS, type BuffStat } from '../skills/types.ts';
 import type { BurstStep, Element, WeaponType } from '../types.ts';
@@ -612,7 +613,7 @@ export function gradeAboveCandidate(grade: ClaimGrade, candidate: ClaimGrade): b
 const CLAIMS_HEADER = `# 結論の台帳
 
 - **このファイルは生成する（手で書かない）**。結論は \`records/claims/C-NNNN.json\` に 1 件 1 ファイルで置き、\`npm run records:check\` で作り直す（[design-stage20.md](design-stage20.md) 3.3 節）。
-- 問い（機構・定数）からいまの結論を引くときは、ここを見る。話題ごとの節に、番号順に並べてある。
+- 問い（機構・定数）からいまの結論を引くときは、ここを見る。下の表から話題のファイルを開く。ファイルの中は番号順に並べてある。
 - 状態は \`確定\`・\`仮説\`・\`棄却\`・\`範囲外\` のどれか。\`範囲外\` は、モデルで扱わないものと、観測できないモデルの約束（単位など）。\`確定\` の結論の根拠の観測値は、\`npm test\` でモデルと比べ、許容幅の外なら落ちる。
 - 根拠の等級は、上から順に問い、最初に当てはまったもの（[design-stage20.md](design-stage20.md) 3.3 節）。新しく \`確定\` にするのは 1〜3 のとき。
   1. \`厳密一致\`: 合わせ込みの定数を持たない式やデータから計算した値と、実測が端数まで一致した
@@ -626,9 +627,85 @@ const CLAIMS_HEADER = `# 結論の台帳
 - 根拠の \`0010-01\` などは観測値の ID（\`records/observations/<録画 id>.json\`）。モデル側が「未反映」のものは、結論は確かだがモデルの既定などにまだ入れていない。
 - 関連: [design-stage19.md](design-stage19.md) 2.4 節、[verification.md](verification.md)（2026-09-26 までの根拠の記録）、[residuals.md](residuals.md)（残差の一覧）`;
 
+/** 話題の略名（中身のファイルの名前。CLAIM_TOPICS と同じ順） */
+export const CLAIM_TOPIC_SLUGS: Record<ClaimTopic, string> = {
+  '射撃（間隔・リロード・チャージ）': 'shooting',
+  バーストゲージ: 'burst-gauge',
+  バーストの段階とフルバースト: 'burst-stage',
+  '1 発の式・バフの掛かり方': 'formula',
+  '育成・ステータス': 'growth',
+  '命中率・距離': 'hit-rate',
+  'スキル・キャラ固有': 'skill',
+  '敵・的・場面': 'enemy',
+  '読み取り（HUD・画面）': 'reading',
+};
+
+/** 中身の 1 ファイルの結論の数（plan/design-generated-split.md 4.1 節） */
+export const CLAIMS_PER_PART = 80;
+
+/** renderClaims が結論の項を作るのに使う、ほかの記録から逆に引いたもの */
+interface ClaimContext {
+  replacedBy: ReadonlyMap<string, readonly string[]>;
+  verificationsOf: ReadonlyMap<string, readonly string[]>;
+  invalidReasons: ReadonlyMap<string, string>;
+  definitionPlaces: ReadonlyMap<string, readonly string[]>;
+  gradeCandidates: ReadonlyMap<string, ClaimGrade>;
+  minimalCounts: ReadonlyMap<string, { warned: number; pairs: number }>;
+}
+
+/** 結論 1 件の項（中身のファイルに置く。リンクは plan/claims/ から） */
+function claimEntry(c: Claim, ctx: ClaimContext): string[] {
+  const meta = [
+    `状態: ${c.state}`,
+    ...(c.grade ? [`等級: ${c.grade}`] : []),
+    ...(c.judgment !== undefined ? ['人の判断'] : []),
+    `更新日: ${c.updated}`,
+  ];
+  const lines = [
+    `- **${c.id}** ${c.text}`,
+    `  - ${meta.join('・')}`,
+    `  - 根拠: ${c.basis}`,
+    `  - モデル側: ${c.model}`,
+  ];
+  if (c.judgment !== undefined)
+    lines.push(
+      `  - 人の判断（${c.judgment.decided}）: ${c.judgment.overrides.join('・')}を上書きした。${c.judgment.reason}`,
+    );
+  if (c.decidedOn !== undefined)
+    lines.push(
+      `  - 決めるのに使った録画: ${c.decidedOn.length === 0 ? 'なし' : c.decidedOn.map((d) => `${d.recording}（${d.role}）`).join('、')}`,
+    );
+  if (c.runs !== undefined)
+    lines.push(
+      `  - 録画の中の反復: ${c.runs.map((r) => `${r.recording}（${r.decided === undefined ? '' : `${r.decided}で決め、`}${r.reproduced}${r.decided === undefined ? 'が合う' : 'で再現'}。${r.observations.join('・')}）`).join('、')}`,
+    );
+  if (c.parameterFree !== undefined) lines.push(`  - 合わせ込みの定数なし: ${c.parameterFree}`);
+  if (c.replaces.length > 0) lines.push(`  - 置き換え: ${c.replaces.join('、')}`);
+  const by = ctx.replacedBy.get(c.id);
+  if (by !== undefined) lines.push(`  - 置き換えた結論: ${by.join('、')}`);
+  const vs = ctx.verificationsOf.get(c.id);
+  if (vs !== undefined && vs.length > 0) lines.push(`  - 検証記録: ${vs.join('、')}`);
+  const places = ctx.definitionPlaces.get(c.id);
+  if (places !== undefined && places.length > 0) lines.push(`  - 定義: ${places.join('、')}`);
+  const invalid = c.observations.filter((o) => ctx.invalidReasons.has(o));
+  if (invalid.length > 0)
+    lines.push(`  - **失効した根拠**: ${invalid.map((o) => `${o}（${ctx.invalidReasons.get(o)}）`).join('、')}`);
+  const candidate = ctx.gradeCandidates.get(c.id);
+  if (candidate !== undefined && c.grade !== undefined && candidate !== c.grade && c.state !== '棄却') {
+    const above = gradeAboveCandidate(c.grade, candidate);
+    const reason = above && c.gradeReason !== undefined ? `。理由: ${c.gradeReason}` : '';
+    lines.push(`  - 等級の候補（機械）: ${candidate}${above ? `（書いた等級のほうが上${reason}）` : ''}`);
+  }
+  const minimal = ctx.minimalCounts.get(c.id);
+  if (minimal !== undefined && minimal.warned > 0)
+    lines.push(`  - 最小構成の警告: ${minimal.warned} / ${minimal.pairs} 組（[minimal.md](../minimal.md)）`);
+  return lines;
+}
+
 /**
- * plan/claims.md の全文。話題の語彙の順に節を作り、節の中は番号順。
- * verificationsOf は結論 ID → それを「結論」に書いた検証記録（検証記録の側から逆に引く）
+ * plan/claims.md（入口）と plan/claims/（中身）。入口は決まりと件数と、話題ごとの中身のファイルの表。中身は話題ごとに、番号順に
+ * CLAIMS_PER_PART 件ずつ（plan/design-generated-split.md 4 節）。verificationsOf は結論 ID → それを「結論」に書いた検証記録
+ * （検証記録の側から逆に引く）
  */
 export function renderClaims(
   claims: readonly Claim[],
@@ -641,65 +718,47 @@ export function renderClaims(
   gradeCandidates: ReadonlyMap<string, ClaimGrade> = new Map(),
   /** 結論 ID → 最小構成の検査の警告のある組の数と組の数（plan/design-minimal-relevance.md 5 節。警告のあるものだけ出す） */
   minimalCounts: ReadonlyMap<string, { warned: number; pairs: number }> = new Map(),
-): string {
+): SplitDoc {
   const replacedBy = new Map<string, string[]>();
   for (const c of claims) for (const r of c.replaces) replacedBy.set(r, [...(replacedBy.get(r) ?? []), c.id]);
-  const count = (state: ClaimState) => claims.filter((c) => c.state === state).length;
-  const lines = [
-    CLAIMS_HEADER,
-    '',
-    `件数: ${CLAIM_STATES.map((s) => `${s} ${count(s)}`).join('・')}（計 ${claims.length}）`,
-  ];
+  const ctx: ClaimContext = {
+    replacedBy,
+    verificationsOf,
+    invalidReasons,
+    definitionPlaces,
+    gradeCandidates,
+    minimalCounts,
+  };
+  const countIn = (list: readonly Claim[]) =>
+    CLAIM_STATES.map((s) => `${s} ${list.filter((c) => c.state === s).length}`).join('・');
+  const rows: string[][] = [];
+  const parts: DocPart[] = [];
   for (const topic of CLAIM_TOPICS) {
     const inTopic = claims.filter((c) => c.topic === topic);
-    if (inTopic.length === 0) continue;
-    lines.push('', `## ${topic}`, '');
-    for (const c of inTopic) {
-      const meta = [
-        `状態: ${c.state}`,
-        ...(c.grade ? [`等級: ${c.grade}`] : []),
-        ...(c.judgment !== undefined ? ['人の判断'] : []),
-        `更新日: ${c.updated}`,
+    chunks(inTopic, CLAIMS_PER_PART).forEach((part, i) => {
+      const file = partFile(i + 1, `${CLAIM_TOPIC_SLUGS[topic]}-`);
+      const range = rangeText(part[0]!.id, part.at(-1)!.id);
+      rows.push([topic, partLink('claims.md', file), range, countIn(part)]);
+      const body = [
+        partHeader(`結論の台帳: ${topic}（${i + 1}）`, 'claims.md', `「${topic}」の ${range}`),
+        '',
+        `## ${topic}`,
+        '',
       ];
-      lines.push(
-        `- **${c.id}** ${c.text}`,
-        `  - ${meta.join('・')}`,
-        `  - 根拠: ${c.basis}`,
-        `  - モデル側: ${c.model}`,
-      );
-      if (c.judgment !== undefined)
-        lines.push(
-          `  - 人の判断（${c.judgment.decided}）: ${c.judgment.overrides.join('・')}を上書きした。${c.judgment.reason}`,
-        );
-      if (c.decidedOn !== undefined)
-        lines.push(
-          `  - 決めるのに使った録画: ${c.decidedOn.length === 0 ? 'なし' : c.decidedOn.map((d) => `${d.recording}（${d.role}）`).join('、')}`,
-        );
-      if (c.runs !== undefined)
-        lines.push(
-          `  - 録画の中の反復: ${c.runs.map((r) => `${r.recording}（${r.decided === undefined ? '' : `${r.decided}で決め、`}${r.reproduced}${r.decided === undefined ? 'が合う' : 'で再現'}。${r.observations.join('・')}）`).join('、')}`,
-        );
-      if (c.parameterFree !== undefined) lines.push(`  - 合わせ込みの定数なし: ${c.parameterFree}`);
-      if (c.replaces.length > 0) lines.push(`  - 置き換え: ${c.replaces.join('、')}`);
-      const by = replacedBy.get(c.id);
-      if (by !== undefined) lines.push(`  - 置き換えた結論: ${by.join('、')}`);
-      const vs = verificationsOf.get(c.id);
-      if (vs !== undefined && vs.length > 0) lines.push(`  - 検証記録: ${vs.join('、')}`);
-      const places = definitionPlaces.get(c.id);
-      if (places !== undefined && places.length > 0) lines.push(`  - 定義: ${places.join('、')}`);
-      const invalid = c.observations.filter((o) => invalidReasons.has(o));
-      if (invalid.length > 0)
-        lines.push(`  - **失効した根拠**: ${invalid.map((o) => `${o}（${invalidReasons.get(o)}）`).join('、')}`);
-      const candidate = gradeCandidates.get(c.id);
-      if (candidate !== undefined && c.grade !== undefined && candidate !== c.grade && c.state !== '棄却') {
-        const above = gradeAboveCandidate(c.grade, candidate);
-        const reason = above && c.gradeReason !== undefined ? `。理由: ${c.gradeReason}` : '';
-        lines.push(`  - 等級の候補（機械）: ${candidate}${above ? `（書いた等級のほうが上${reason}）` : ''}`);
-      }
-      const minimal = minimalCounts.get(c.id);
-      if (minimal !== undefined && minimal.warned > 0)
-        lines.push(`  - 最小構成の警告: ${minimal.warned} / ${minimal.pairs} 組（[minimal.md](minimal.md)）`);
-    }
+      for (const c of part) body.push(...claimEntry(c, ctx));
+      parts.push({ file, body: `${body.join('\n')}\n` });
+    });
   }
-  return `${lines.join('\n')}\n`;
+  const index = [
+    CLAIMS_HEADER,
+    '',
+    `件数: ${countIn(claims)}（計 ${claims.length}）`,
+    '',
+    '## 話題ごとのファイル',
+    '',
+    `話題ごとに、番号の順に ${CLAIMS_PER_PART} 件ずつのファイルに分けてある。ID から引くときは範囲の列でファイルを選ぶ（\`records/claims/C-NNNN.json\` を直に開いてもよい）。`,
+    '',
+    mdTable(['話題', 'ファイル', 'ID の範囲', '件数'], rows),
+  ];
+  return { index: `${index.join('\n')}\n`, parts };
 }

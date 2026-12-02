@@ -52,7 +52,7 @@ interception の例: 20261001-0066_special_boss-name.mp4 （種類_ボス英名�
 - 読み方: `fps=60,crop=190:38:865:34` で HUD の総ダメージを切り出し、Stage 17 と同じ型の当てはめで読む。
 - どれも射撃場・3 分モード・スペック固定 ON・灼熱の的・単騎・完全放置（AUTO）。
 
-表は [recordings.md](recordings.md) の「旧プロジェクトの録画」。
+表は [recordings/legacy.md](recordings/legacy.md)（録画の一覧の中身。生成）。
 
 ### 素性
 

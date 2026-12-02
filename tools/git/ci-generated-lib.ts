@@ -1,6 +1,6 @@
 // main への push の CI で、作り直した生成物を commit して push する決まりごと（plan/design-pr-conflicts.md 5 節）。git を呼ぶ部分
 // （ci-generated.ts）と分けてテストする。
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 /** 書き込みのできるデプロイキーの秘密鍵を置く secret の名前 */
@@ -57,6 +57,9 @@ export function commitGenerated(input: CommitGeneratedInput): string {
   const head = ls.stdout.split('\t')[0] ?? '';
   if (head !== sha)
     return `origin/main が進んでいる（${head.slice(0, 8)}）。その commit の CI が作り直すので、ここでは commit しない`;
+  // 生成物のフォルダに新しくできたファイルは追跡していないので、先に index に入れる（消えたファイルの削除も入る）
+  const add = git(['add', '--all', '--', ...generated]);
+  if (add.status !== 0) throw new Error(`git add が ${add.status} で終わった\n${add.stderr.trim()}`);
   const commit = git([
     '-c',
     'user.name=github-actions[bot]',
@@ -89,10 +92,23 @@ export function isNotFastForward(stderr: string): boolean {
  * --export: 生成物を全部 root から dir に写す（変わったものだけでなく全部。artifact が空にならない。鍵のジョブは差分を自分で取る）
  */
 export function exportGenerated(root: string, dir: string, paths: readonly string[]): void {
-  for (const p of paths) {
+  for (const p of generatedFiles(root, paths)) {
     mkdirSync(dirname(join(dir, p)), { recursive: true });
     copyFileSync(join(root, p), join(dir, p));
   }
+}
+
+/** 生成物のファイル（`/` で終わるパスはフォルダで、base にある中のファイルに広げる。base に無いフォルダは空） */
+export function generatedFiles(base: string, paths: readonly string[]): string[] {
+  return paths.flatMap((p) =>
+    p.endsWith('/')
+      ? existsSync(join(base, p))
+        ? readdirSync(join(base, p), { withFileTypes: true })
+            .filter((e) => e.isFile())
+            .map((e) => `${p}${e.name}`)
+        : []
+      : [p],
+  );
 }
 
 /**
@@ -101,8 +117,18 @@ export function exportGenerated(root: string, dir: string, paths: readonly strin
  */
 export function restoreGenerated(dir: string, root: string, paths: readonly string[]): string[] {
   const restored: string[] = [];
-  for (const p of paths) {
+  // 生成物のフォルダは artifact と同じ中身にする（artifact に無いファイルは消す。件数の目安を変えてファイルが減ったとき）。artifact に
+  // フォルダが無ければ触らない
+  const fromArtifact = new Set(generatedFiles(dir, paths));
+  const folders = paths.filter((x) => x.endsWith('/') && existsSync(join(dir, x)));
+  for (const p of generatedFiles(root, folders))
+    if (!fromArtifact.has(p)) {
+      rmSync(join(root, p));
+      restored.push(p);
+    }
+  for (const p of fromArtifact) {
     if (!existsSync(join(dir, p))) continue;
+    mkdirSync(dirname(join(root, p)), { recursive: true });
     copyFileSync(join(dir, p), join(root, p));
     restored.push(p);
   }

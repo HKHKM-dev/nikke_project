@@ -8,15 +8,19 @@ import {
   type BacklogFile,
 } from '../../packages/core/src/records/backlog.ts';
 
+/** path が生成物か。generated の `/` で終わるものはフォルダ（中のファイルが全部生成物。plan/design-generated-split.md 5 節） */
+export function isGenerated(path: string, generated: readonly string[]): boolean {
+  return generated.some((g) => (g.endsWith('/') ? path.startsWith(g) : path === g));
+}
+
 /** ファイルを生成物とほかに分ける */
 export function splitGenerated(
   paths: readonly string[],
   generated: readonly string[],
 ): { generated: string[]; other: string[] } {
-  const set = new Set(generated);
   return {
-    generated: paths.filter((p) => set.has(p)),
-    other: paths.filter((p) => !set.has(p)),
+    generated: paths.filter((p) => isGenerated(p, generated)),
+    other: paths.filter((p) => !isGenerated(p, generated)),
   };
 }
 
@@ -436,7 +440,7 @@ export function oversizedDocs(
   sizeOf: (path: string) => number | undefined,
 ): { path: string; size: number; limit: number }[] {
   return changed.flatMap((path) => {
-    if (!path.endsWith('.md') || generated.includes(path)) return [];
+    if (!path.endsWith('.md') || isGenerated(path, generated)) return [];
     const size = sizeOf(path);
     const limit = /^records\/verifications\/V-[^/]+\.md$/.test(path) ? VERIFICATION_SIZE_LIMIT : DOC_SIZE_LIMIT;
     return size !== undefined && size > limit ? [{ path, size, limit }] : [];

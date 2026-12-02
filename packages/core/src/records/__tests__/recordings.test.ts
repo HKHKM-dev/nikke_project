@@ -1,6 +1,7 @@
 // Stage 19-A: 録画の台帳の検証と、台帳の表の組み立て。
 // Stage 20-A: 件数や ID の一覧は直書きしない。Stage 20-C: 録画は records/recordings/ に 1 本 1 ファイル、
 // 表は plan/captures/recordings.md に丸ごと生成する（plan/design-stage20.md 3.5・3.6 節）。
+import { docText } from '../split.ts';
 import { describe, expect, it } from 'vitest';
 import {
   knownRids as loadKnownRids,
@@ -123,7 +124,7 @@ describe('records/recordings', () => {
       expect(validateRecordings({ recordings: [at(false, bad)] }, knownRids)).toEqual([
         `${first.id}: buildSnapshot は YYYY-MM-DD か YYYY-MM-DD-<枝番>: ${bad}`,
       ]);
-    expect(renderRecordingsDoc({ recordings: [at(false, '2026-10-24-2')] }, characters)).toContain(
+    expect(docText(renderRecordingsDoc({ recordings: [at(false, '2026-10-24-2')] }, characters))).toContain(
       '| OFF（育成 2026-10-24-2） |',
     );
   });

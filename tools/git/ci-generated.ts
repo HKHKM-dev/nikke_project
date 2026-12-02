@@ -34,11 +34,21 @@ function git(args: readonly string[], env?: Readonly<Record<string, string>>): G
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? r.error?.message ?? '' };
 }
 
-/** 作業ツリーの HEAD からの差分を、生成物とほかに分ける */
+/** 作業ツリーの HEAD からの差分（生成物のフォルダに新しくできたファイルを含む）を、生成物とほかに分ける */
 function changedFiles(): { generated: string[]; other: string[] } {
   const diff = git(pathListArgs(['diff', '--name-only', 'HEAD']));
   if (diff.status !== 0) throw new Error(`git diff が ${diff.status} で終わった: ${diff.stderr}`);
-  return splitGenerated(nulPaths(diff.stdout), GENERATED_PATHS);
+  // 生成物のフォルダに新しくできたファイル（追跡していないので git diff に出ない）
+  const added = git([
+    'ls-files',
+    '-z',
+    '--others',
+    '--exclude-standard',
+    '--',
+    ...GENERATED_PATHS.filter((p) => p.endsWith('/')),
+  ]);
+  if (added.status !== 0) throw new Error(`git ls-files が ${added.status} で終わった: ${added.stderr}`);
+  return splitGenerated([...nulPaths(diff.stdout), ...nulPaths(added.stdout)], GENERATED_PATHS);
 }
 const onMain = process.env['GITHUB_EVENT_NAME'] === 'push';
 

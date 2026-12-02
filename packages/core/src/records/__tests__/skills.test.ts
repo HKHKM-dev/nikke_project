@@ -1,5 +1,6 @@
 // スキル定義の根拠（plan/skills-guide.md 3 節）: 定義の claims と結論の突き合わせ。
 // 件数や ID の一覧は直書きしない（plan/design-stage20.md 3.6 節）。
+import { docText } from '../split.ts';
 import { describe, expect, it } from 'vitest';
 import { loadClaims, loadSkillDefinitions } from '../../../scripts/records-data.ts';
 import { parseSkillDefinition } from '../../skills/parse/definition.ts';
@@ -167,7 +168,7 @@ describe('定義の claims と結論の突き合わせ', () => {
   it('renders the places back into claims.md and lists every slot in skills.md', () => {
     const chars = [defined(definition())];
     expect(definitionPlacesByClaim(chars).get('C-0002')).toEqual(['`data/skills/9001.json` の skill2 の notes[1]']);
-    const doc = renderSkills(chars, [claim({ id: 'C-0001', state: '仮説' })]);
+    const doc = docText(renderSkills(chars, [claim({ id: 'C-0001', state: '仮説' })]));
     expect(doc).toContain('## 9001 試し');
     expect(doc).toContain('  - effects[0] passive・attack: C-0001（仮説）');
     expect(doc).toContain('  - effects[1] dot・burstUse: 根拠なし');
@@ -184,7 +185,7 @@ describe('定義の claims と結論の突き合わせ', () => {
         treasureSlots: ['skill2', 'burst'] as const,
       },
     ];
-    const doc = renderSkills(chars, []);
+    const doc = docText(renderSkills(chars, []));
     expect(doc).toContain('- **宝物版 skill2**: supported');
     expect(doc).toContain('- **宝物版 burst**: unsupported');
     expect(doc).toContain('宝物版のスキル定義がない');

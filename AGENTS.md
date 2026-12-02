@@ -69,7 +69,7 @@ NIKKE のダメージ計算ツール。
   - **現状**: いまの決まり・状態・手順だけを書く。変わったら書き換え、古い記述は消す。決めた日・決めた人・前の形・移した先の案内は書かない（経緯は設計書・検証記録・git の履歴にある）。理由が要るときは、設計書の節を 1 つ指す。
   - **記録**: その時の事実・案・決定と理由・経過を書く（経緯はここに置く）。書いた事実は書き換えず、訂正は棄却か新しい記録で行う。
   - **設計**: 1 つの変更の目的・案・論点・決定と理由・採らない案とその理由・経過を書く。決定と理由の中身は変えず、変えるときは新しい決定を足す（前の決定は、代わりの決定に理由があれば消してよい）。「経過」には、設計・実装・状態が変わったときだけ 1 行足す（結論の確定は書き写さない）。設計書として要らない記述（調査の途中経過・実装の差分・ほかに置き場所のある実測（ID で指す）・済んだ段取り・細かい見た目の直し・取りやめて取り消した変更・作業のいきさつ・採った指摘のうち要点を決定と理由に入れた見直しの判断（採らなかった指摘と理由は残す））は、その設計書を触るどの PR で消してもよい（git の履歴で引ける。線引きは `plan/design-design-doc-trim.md` 3 節）。現状の文書・コードのコメント・データが指す節は消さないか、指す側を直す（切れたら `npm test` の `tools/git/design-section-refs.test.ts` が落ちる）。節と決定の番号は振り直さず、消したものは欠番にする。
-  - **生成**: 手で書かない。`npm run pr:prep` と、マージの後の GitHub の CI が作り直す。PR には入れない（上の「コミット手順」）。中身を手元で見たいときは `npm run records:minimal`（最小構成の検査の感度を計算し直し、`records:check` も回る）。
+  - **生成**: 手で書かない。大きい一覧は、入口（目次と件数）と同じ名前のフォルダの中身に分ける（1 ファイルの目安は `plan/design-generated-split.md` 3 節）。`npm run pr:prep` と、マージの後の GitHub の CI が作り直す。PR には入れない（上の「コミット手順」）。中身を手元で見たいときは `npm run records:minimal`（最小構成の検査の感度を計算し直し、`records:check` も回る）。
   - **凍結**: 書き足さない。
 - コードのコメントも現状の型で書く（いまの振る舞い・形・制約だけ。足した段・前の形・もう無いものとの比べは書かない。根拠の ID は残す。`plan/design-code-comments.md` 3 節）。
 - 記録が節の番号・見出し・題名で指しているのは、書いた時点の版（git で引ける）。現状の文書の見出し・節の番号・空の節・閉じた項目を、古い参照のために残さない。ID とファイルのパスは変えない。
@@ -97,13 +97,13 @@ NIKKE のダメージ計算ツール。
 | `plan/roadmap.md` | 現状 | Stage の一覧（1 つ 1 行） |
 | `records/backlog/`・`plan/backlog.md` | 現状・生成 | 残っている仕事（課題 1 件 1 ファイル。課題の起票もここ）と、その一覧（種類ごとに 1 行。書き方は一覧の冒頭） |
 | 設計書（`plan/design-*.md`・`plan/burst-effect-delay-candidates.md`） | 設計 | 1 つの変更の案・論点・決定と理由・経過 |
-| `records/claims/`・`plan/claims.md` | 記録・生成 | 結論（1 件 1 ファイル）と、話題ごとの一覧（問いから結論を引くのはここ） |
-| `records/verifications/`・`plan/verifications.md` | 記録・生成 | 検証記録（1 回の検証を 1 ファイル）と、その一覧 |
+| `records/claims/`・`plan/claims.md`・`plan/claims/` | 記録・生成 | 結論（1 件 1 ファイル）と、話題ごとの一覧（入口と中身。問いから結論を引くのはここ） |
+| `records/verifications/`・`plan/verifications.md`・`plan/verifications/` | 記録・生成 | 検証記録（1 回の検証を 1 ファイル）と、その一覧（入口と中身） |
 | `records/predictions/` | 記録 | 予測（任意。検証記録ごとに 1 ファイル） |
-| `records/recordings/`・`plan/captures/recordings.md` | 記録・生成 | 録画ごとの条件と素性（1 本 1 ファイル）と、その一覧 |
+| `records/recordings/`・`plan/captures/recordings.md`・`plan/captures/recordings/` | 記録・生成 | 録画ごとの条件と素性（1 本 1 ファイル）と、その一覧（入口と中身） |
 | `records/observations/`・`plan/residuals.md` | 記録・生成 | 録画から読んだ値（観測値）と、モデルとの残差の見る行（全部は `npm run records:residual`） |
 | `plan/minimal.md` | 生成 | 最小構成の検査 |
-| `packages/core/data/skills/`・`plan/skills.md`・`plan/skill-catalog.md` | データ・生成 | スキル定義と、キャラ × スロットの対応状況・説明文の効果の分類 |
+| `packages/core/data/skills/`・`plan/skills.md`・`plan/skills/`・`plan/skill-catalog.md` | データ・生成 | スキル定義と、キャラ × スロットの対応状況（入口と中身）・説明文の効果の分類 |
 | `plan/verification-guide.md` | 現状 | 検証の流れ（起案 → 撮影計画 → 撮る → 取り込み → 読む → 比べる → 結論 → 閉じる）と道具、確定にできる条件 |
 | `plan/skills-guide.md`・`plan/skill-phrases.md` | 現状 | キャラのスキルを定義する手順と、説明文の言い回しから語彙を引く表 |
 | `plan/captures/protocol.md` | 現状 | 撮影の手順と、撮影の依頼の型 |

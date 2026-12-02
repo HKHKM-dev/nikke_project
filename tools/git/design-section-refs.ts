@@ -4,6 +4,8 @@
 // 見ない。リポジトリの全部を見る確かめは design-section-refs.test.ts にあり、npm test（pr:prep と GitHub の CI）で回る。テストや例で
 // 仮の設計書の名前と節を書くときは、文字列をつないで書く（そのまま書くと、切れた参照として落ちる）。
 
+import { isGenerated } from './pr-prep-lib.ts';
+
 /** 設計書のパス（AGENTS.md「記録の置き場所」の設計書の行） */
 const DESIGN_DOC = /^plan\/(?:design-[^/]+|burst-effect-delay-candidates)\.md$/;
 
@@ -20,7 +22,7 @@ export function isDesignDoc(path: string): boolean {
 
 /** 参照を見る側か。generated は生成物のパス */
 export function isCurrentSource(path: string, generated: readonly string[]): boolean {
-  return TEXT.test(path) && !isDesignDoc(path) && !POINT_IN_TIME.test(path) && !generated.includes(path);
+  return TEXT.test(path) && !isDesignDoc(path) && !POINT_IN_TIME.test(path) && !isGenerated(path, generated);
 }
 
 export interface SectionRef {

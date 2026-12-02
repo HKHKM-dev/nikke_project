@@ -68,6 +68,7 @@ import {
 import { gitRebaseIo, isRebasing, startRebase } from './git-rebase.ts';
 import { holdPrPrepLock } from './pr-prep-lock.ts';
 import { cliArgs } from '../../packages/core/scripts/cli.ts';
+import { resetGeneratedTo } from '../../packages/core/scripts/generated.ts';
 
 const { values } = cliArgs(import.meta.url, {
   options: {
@@ -308,7 +309,7 @@ if (!values['no-ci']) {
   }
 }
 
-git(['checkout', 'origin/main', '--', ...GENERATED_PATHS]);
+resetGeneratedTo('origin/main');
 if (tryGit(['diff', '--cached', '--quiet']) !== 0) {
   git(['commit', '--quiet', '-m', '生成物を main の版に戻す']);
   console.log('生成物を main の版に戻した（マージの後に CI が main で作り直す）');
