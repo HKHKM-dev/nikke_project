@@ -72,8 +72,8 @@ describe('createSpanMemo', () => {
 
 // 件の列の入力の版（plan/design-normal-candidates-speed.md 3.1・4 節）: 版が同じ間は、版によらず作り直されうる件の列（volatile）だけを見る
 describe('createSpanMemo（件の列の入力の版）', () => {
-  /** 件の列 0 は版で見る、件の列 1 は volatile。読んだ件の列の番号を数える */
-  function setupVersioned(lists: HeldItem[][]) {
+  /** volatile の件の列（既定は件の列 1）のほかは版で見る。読んだ件の列の番号を数える */
+  function setupVersioned(lists: HeldItem[][], volatile: readonly number[] = [1]) {
     let version = 0;
     const reads: number[] = [];
     const calls: number[] = [];
@@ -88,7 +88,7 @@ describe('createSpanMemo（件の列の入力の版）', () => {
         return `${base}:${lists.flat().filter((it) => it.start <= frame && frame < it.end).length}`;
       },
       () => version,
-      [1],
+      volatile,
     );
     return { memo, reads, calls, bump: () => version++ };
   }
@@ -130,11 +130,40 @@ describe('createSpanMemo（件の列の入力の版）', () => {
     expect(calls).toEqual([12, 13]);
   });
 
-  it('区間の外と、基礎の値の違いでは、版によらず計算し直す', () => {
-    const { memo, calls } = setupVersioned([[{ start: 10, end: 20 }], []]);
+  it('区間の外と、基礎の値の違いでは、版によらず計算し直す（版が同じなら、前に読んだ件から区間を引き直す）', () => {
+    const { memo, reads, calls } = setupVersioned([[{ start: 10, end: 20 }], []]);
     expect(memo(12, 'a')).toBe('a:1');
+    reads.length = 0;
     expect(memo(20, 'a')).toBe('a:0');
     expect(memo(21, 'b')).toBe('b:0');
+    // 引き直した区間 [20, ∞) の中なら使い回す
+    expect(memo(30, 'b')).toBe('b:0');
+    expect(reads).toEqual([1, 1, 1]);
     expect(calls).toEqual([12, 20, 21]);
+  });
+
+  it('版が進んでも、どの件の列も同じ配列なら計算し直さず、その後はまた volatile だけを読む', () => {
+    const { memo, reads, calls, bump } = setupVersioned([[{ start: 10, end: 20 }], [{ start: 15, end: 30 }]]);
+    expect(memo(12, 'b')).toBe('b:1');
+    bump();
+    reads.length = 0;
+    expect(memo(13, 'b')).toBe('b:1');
+    expect(reads).toEqual([0, 1]);
+    reads.length = 0;
+    expect(memo(14, 'b')).toBe('b:1');
+    expect(reads).toEqual([1]);
+    expect(calls).toEqual([12]);
+  });
+
+  it('volatile が空なら、版が同じ間はどの件の列も読まない', () => {
+    const { memo, reads, calls, bump } = setupVersioned([[{ start: 10, end: 20 }]], []);
+    expect(memo(12, 'b')).toBe('b:1');
+    reads.length = 0;
+    expect(memo(13, 'b')).toBe('b:1');
+    expect(reads).toEqual([]);
+    bump();
+    expect(memo(14, 'b')).toBe('b:1');
+    expect(reads).toEqual([0]);
+    expect(calls).toEqual([12]);
   });
 });

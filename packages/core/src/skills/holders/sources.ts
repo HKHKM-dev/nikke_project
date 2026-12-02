@@ -186,7 +186,7 @@ function createTimedSources(
         continue;
       }
       const chance = isResolvedChance(effect.trigger);
-      const opportunities: ChanceOpportunity[] | null = chance ? [] : null;
+      const opportunities: readonly ChanceOpportunity[] | null = chance ? [] : null;
       const canTarget = slots.map(
         (target, holder) => target !== null && canEverTarget(effect, sourceSlotIndex, holder, target.character),
       );
@@ -239,7 +239,7 @@ function createStateGroups(
       continue;
     }
     // 確率のきっかけの付与は、機会を持ち主の件の列で共有する（付与はその状態の 1 つだけ。skills/parse/crossChecks.ts）
-    const opportunities: ChanceOpportunity[] | null = isResolvedChance(grant.trigger) ? [] : null;
+    const opportunities: readonly ChanceOpportunity[] | null = isResolvedChance(grant.trigger) ? [] : null;
     slots.forEach((target, holder) => {
       if (target === null) return;
       if (!group.grants.some((g) => canEverTarget(g.grant, group.sourceSlotIndex, holder, target.character))) return;

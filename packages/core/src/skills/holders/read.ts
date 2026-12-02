@@ -60,12 +60,24 @@ export function createRead({
       }
     }
   });
-  // 上がる件の列は、件を作る時に上げる件の列の件を読むので、上げる件の列が版によらず作り直されうるなら、上がる件の列もそうする
-  for (const [target, { raisers }] of capRaisers)
-    if (raisers.some((r) => itemsSeen.get(r.track)!.volatile)) itemsSeen.get(target)!.volatile = true;
+  // 上がる件の列は、件を作る時に上げる件の列の件を読む。上げる件の列は版によらず作り直されうる（外の入力・ほかの上がる件の列）ので、
+  // 上がる件の列は版で見比べを省かない
+  for (const target of capRaisers.keys()) itemsSeen.get(target)!.volatile = true;
+  // 上げる件の列をたどって同じ件の列に戻る（互いに上限を上げる）と、件を作る順が決まらず、読みが終わらないので止める
+  const visiting = new Set<HeldTrack>();
+  const visited = new Set<HeldTrack>();
+  const visitRaisers = (track: HeldTrack): void => {
+    if (visited.has(track)) return;
+    if (visiting.has(track)) throw new RangeError(`maxStacksUp raises in a cycle: track ${tracks.indexOf(track)}`);
+    visiting.add(track);
+    for (const r of capRaisers.get(track)?.raisers ?? []) visitRaisers(r.track);
+    visiting.delete(track);
+    visited.add(track);
+  };
+  for (const target of capRaisers.keys()) visitRaisers(target);
   /**
    * 件の列の、始まりのフレームごとの上限（上げる状態の件がそのフレームに付いていれば量を足す。上げる状態のスタック数によらず 1 回）。
-   * 上げる件の列が無ければ undefined（付与の上限のまま）。上げる件の列の件は、件を作る直前に 1 回だけ読む（その入力が変われば updateLengths
+   * 上げる件の列が無ければ undefined（付与の上限のまま）。上げる件の列の件は、件を作る直前に 1 回だけ読む（作り直されれば updateLengths
    * が作り直させる）
    */
   const maxStacksAtOf = (track: HeldTrack): MaxStacksAt | undefined => {
@@ -100,12 +112,14 @@ export function createRead({
     changed = setLength(lengths, 8, track.decreases.length) || changed;
     changed = setLength(lengths, 10, reads.untilEnds ? (track.untilEnds?.length ?? 0) : 0) || changed;
     changed = setLength(lengths, 11, track.extensions?.length ?? 0) || changed;
-    // 上限を上げる状態の件の列の入力（始まり・閉じる・消費・減少。その件の列は持続の付与で、ほかの入力を読まない）
+    // 上限を上げる状態の件の列を読み、件を作り直した回数を足す（回数は増えるだけなので、どれかが作り直されれば和が変わる）
     const raisers = capRaisers.get(track)?.raisers;
     if (raisers === undefined) return changed;
     let raised = 0;
-    for (const r of raisers)
-      raised += r.track.starts.length + r.track.closes.length + r.track.consumes.length + r.track.decreases.length;
+    for (const r of raisers) {
+      readItems(r.track);
+      raised += itemsSeen.get(r.track)!.builds;
+    }
     return setLength(lengths, 9, raised) || changed;
   };
   /**
@@ -129,6 +143,7 @@ export function createRead({
     const { reads, lengths, verified } = seen;
     if (!fresh && updateLengths(track, log, reads, lengths)) {
       track.items = buildTrackItems(track, log, options.fullBurstWindows(), frames, maxStacksAtOf(track));
+      seen.builds++;
     } else if (options.verifyItems === true) {
       // 作り直さずに返す件が、いまの入力から作り直した件と同じか（入力のどれも変わっていなければ確かめ直さない）
       if (

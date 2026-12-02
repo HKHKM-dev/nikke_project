@@ -18,8 +18,8 @@ export function createSpanMemo<B, T>(
   version: () => number = () => 0,
   volatile: readonly number[] = Array.from({ length: count }, (_, i) => i),
 ): (frame: number, base: B) => T {
-  /** 前に全部の件の列を見た時の版 */
-  let checkedAt = -1;
+  /** 前に全部の件の列を見た時の版（まだ見ていなければ undefined） */
+  let checkedAt: number | undefined;
   /** 前に計算した時の件の列ごとの件（同じ配列か見る） */
   const items: (readonly Span[] | null)[] = Array.from({ length: count }, () => null);
   let from = 0;
