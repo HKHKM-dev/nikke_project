@@ -9,7 +9,7 @@ import type { HeldTrack } from '../skills/holders.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import { toTimelineSlots, type TeamInput, type TeamSlotInput } from '../team.ts';
 import { battleSecondsToFrames } from '../time.ts';
-import { fixedEnemy, fixedSlot } from './teamHelpers.ts';
+import { fixedEnemy, fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 
 function team(slots: TeamSlotInput[], durationSeconds = 180): TeamInput {
   return {
@@ -18,6 +18,18 @@ function team(slots: TeamSlotInput[], durationSeconds = 180): TeamInput {
     durationSeconds,
     burst: true,
     controlledSlot: 2,
+  };
+}
+
+/** 条件は自動・射撃場の敵の 60 秒 */
+function autoTeam(ids: number[]): TeamInput {
+  return {
+    ...fixedTeam(
+      ids.map((id) => fixedSlot(id, { conditionMode: 'auto' })),
+      2,
+      { enemy: rangeEnemyWithEvents({ defence: 100, element: 'Wind' }) },
+    ),
+    durationSeconds: 60,
   };
 }
 
@@ -59,6 +71,10 @@ const TEAMS: [string, TeamInput][] = [
       60,
     ),
   ],
+  // 維持の延長（ミント・プリカのアンコール。条件は自動・射撃場の敵。mintPrikaTeam.test.ts の撮影 D）
+  ['304, 601, 600, 308, 161（条件は自動。60 秒）', autoTeam([304, 601, 600, 308, 161])],
+  // 上限を上げる状態（471）・HP の割合の窓の終わり（350）・デバフ解除を持つ枠（310）・被弾の窓（43）・始まりごとの維持（280）
+  ['471, 350, 310, 43, 280（条件は自動。60 秒）', autoTeam([471, 350, 310, 43, 280])],
 ];
 
 /** 件の列の種類と分かれ道（3.1 節の表の行） */
@@ -73,6 +89,9 @@ function kindsOf(track: HeldTrack): string[] {
   if (track.closes.length > 0) kinds.push('closes');
   if (track.consumes.length > 0) kinds.push('consumes');
   if (track.decreases.length > 0) kinds.push('decreases');
+  if ((track.extensions?.length ?? 0) > 0) kinds.push('extensions');
+  if ((track.untilEnds?.length ?? 0) > 0) kinds.push('untilEnds');
+  if ((track.startDurations?.size ?? 0) > 0) kinds.push('startDurations');
   return kinds;
 }
 
@@ -102,13 +121,16 @@ describe('件の列は、件を作る関数が読む入力が変わったとき�
         'cycleEvery',
         'decreases',
         'enemyState',
+        'extensions',
         'healWindow',
         'passive',
+        'startDurations',
         'state:stack',
         'timed:ammoSpent',
         'timed:fullBurstEnd',
         'timed:reloadEnd',
         'timed:shots',
+        'untilEnds',
         'while',
       ]),
     );

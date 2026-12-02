@@ -57,7 +57,7 @@ export type WithLate = { late: LateReaders };
 /** 件の列の入力（書き手のほかは読むだけの型。HeldTrack） */
 type Writable<T> = T extends readonly (infer U)[] ? U[] : T;
 type TrackInputs = {
-  [
+  -readonly [
     K in keyof Pick<HeldTrack, 'starts' | 'closes' | 'consumes' | 'decreases' | 'extensions' | 'opportunities'>
   ]: Writable<HeldTrack[K]>;
 };
@@ -83,10 +83,10 @@ export function createRecords({ options, slots }: HolderBase) {
    * updateLengths）
    */
   // version: 前に readItems で読んだ時の件の列の入力の版。volatile: 版によらず件が作り直されうるか（while と、件の列の外で
-  // 書かれる入力（射撃の列など）を読む件の列）
+  // 書かれる入力（射撃の列など）を読む件の列と、上限が上がる件の列）。builds: 件を作り直した回数
   const itemsSeen = new Map<
     HeldTrack,
-    { reads: TrackReads; lengths: number[]; verified: number[]; version: number; volatile: boolean }
+    { reads: TrackReads; lengths: number[]; verified: number[]; version: number; volatile: boolean; builds: number }
   >();
   /**
    * 件の列の入力の版: 下の書き手が入力（始まり・機会・閉じるフレーム・消費のフレーム・減少・延長）を書くたびに 1 つ進む。
@@ -145,7 +145,7 @@ export function createRecords({ options, slots }: HolderBase) {
     sourceSlotIndex: number,
     origin: HeldOrigin,
     stage: HeldStage,
-    opportunities: ChanceOpportunity[] | null = null,
+    opportunities: readonly ChanceOpportunity[] | null = null,
   ): HeldTrack => {
     const track: HeldTrack = {
       holder,
@@ -166,7 +166,14 @@ export function createRecords({ options, slots }: HolderBase) {
     const reads = trackReadsOf(origin);
     // TrackReads の入力は、どれも件の列の外（射手・バーストの制御・HP の割合）で書かれる
     const volatile = origin.kind === 'while' || Object.values(reads).includes(true);
-    itemsSeen.set(track, { reads, lengths: new Array<number>(12).fill(-1), verified: [], version: -1, volatile });
+    itemsSeen.set(track, {
+      reads,
+      lengths: new Array<number>(12).fill(-1),
+      verified: [],
+      version: -1,
+      volatile,
+      builds: 0,
+    });
     return track;
   };
   const counterKey = (slotIndex: number, counter: CounterId): string => `${slotIndex}:${counter}`;
