@@ -142,7 +142,7 @@ export function createRead({
     if (fresh && options.verifyItems !== true) return track.items;
     const { reads, lengths, verified } = seen;
     if (!fresh && updateLengths(track, log, reads, lengths)) {
-      track.items = buildTrackItems(track, log, options.fullBurstWindows(), frames, maxStacksAtOf(track));
+      track.items = buildTrackItems(track, log, options.fullBurstWindows(), frames, maxStacksAtOf(track), seen.closed);
       seen.builds++;
     } else if (options.verifyItems === true) {
       // 作り直さずに返す件が、いまの入力から作り直した件と同じか（入力のどれも変わっていなければ確かめ直さない）

@@ -18,6 +18,7 @@ import {
   type HolderHistory,
   type HolderListsOptions,
 } from '../holders.ts';
+import { buildTrackItems, type ClosedItemsMemo } from '../holders/items.ts';
 import { createRecords } from '../holders/records.ts';
 import { MAX_SKILL_LEVELS, resolveInstant } from '../resolve.ts';
 import { timerFramesOf, type TimelineSlot } from '../timeline.ts';
@@ -180,6 +181,34 @@ describe('件の列の入力の版', () => {
       track.extensions,
       track.opportunities,
     ]).toEqual([[10], [20], [30], [{ frame: 40, amount: 1 }], [{ frame: 50, frames: 60 }], [{ start: 60, q: 0.5 }]]);
+  });
+
+  it('区切る状態の件は、最後の区切りの続きから作っても、全部を作り直した件と同じ', () => {
+    const records = createRecords({
+      slots: [],
+      options: { frames: FRAMES, scheduleModel: 'fixed', logs: [], fullBurstWindows: () => [] },
+    });
+    const grant = { state: 'drunken', durationFrames: 100, maxStacks: 3 };
+    const origin = { kind: 'state', state: 'drunken', grant, contents: [] } as unknown as HeldOrigin;
+    const track = records.newTrack(0, 0, origin, 1);
+    const memo: ClosedItemsMemo = {};
+    const check = () => {
+      const items = buildTrackItems(track, null, [], FRAMES, undefined, memo);
+      expect(items).toEqual(buildTrackItems(track, null, [], FRAMES));
+      return memo.kept;
+    };
+    for (const f of [10, 20, 30]) records.insertStart(track, f);
+    records.consumeTrack(track, 30);
+    const first = check();
+    // 最後の区切りの後ろに始まりを足すだけなら、覚えた区切りまでの件を使う
+    for (const f of [40, 50]) records.insertStart(track, f);
+    expect(check()).toBe(first);
+    // 閉じるフレームが足されたら、全部を作り直す
+    records.closeTrack(track, 45);
+    const second = check();
+    expect(second).not.toBe(first);
+    records.insertStart(track, 70);
+    expect(check()).toBe(second);
   });
 
   it('互いに上限を上げる状態は、件の一覧を作る時に落とす', () => {
