@@ -1,0 +1,163 @@
+// 最適編成計算の入力を組む部品。ポップアップ（OptimalPartyPanel.tsx）と、裏で先に計算しておく部品（OptimalPartyBackground.tsx）が使う。
+// 両方が同じ組み方で入力を作るので、裏で計算した結果（App が持つ覚え。optimalParty.ts の OptimalPartyMemory）を、ポップアップが
+// 「計算」を押したときにそのまま引ける（覚えは入力の中身で引く。compute.ts の ComputeCache）
+import type {
+  BuildMasters,
+  BuildSnapshot,
+  CharacterData,
+  CharacterIndexEntry,
+  EnemyPresetMaster,
+  TeamInput,
+} from '@nikke/core';
+import { useMemo, useState } from 'react';
+import { buildCalcView, type CalcDeps } from './calcView.ts';
+import { candidateEntries, fullBurstCandidates, optimalOrder, swappedTeam, type BurstMember } from './optimalParty.ts';
+import type { TeamState } from './team.ts';
+import { useCharacterCache } from './useCharacterCache.ts';
+import { slotSkillsStatus, useSkillDefinitions, type SkillDefinitionCache } from './useSkillDefinitions.ts';
+
+/** 計算に使う、読み込んだキャラとスキル定義（いまの編成と候補のニケの読み込みの状況が変わったときだけ替わる） */
+export type OptimalPartyData = {
+  /** 入れ替え先のニケ（いまの編成とほかの編成にいるニケを除く。スロットに依らない） */
+  candidates: readonly CharacterIndexEntry[];
+  /** いまの編成のニケ（空のスロットは null） */
+  teamIds: readonly (number | null)[];
+  characters: ReadonlyMap<number, CharacterData>;
+  errors: ReadonlyMap<number, unknown>;
+  skills: SkillDefinitionCache;
+};
+
+/** 1 つのスロットを入れ替えるときの読み込みの状況と、計算する候補 */
+export type OptimalSlotStatus = {
+  /** 計算する候補（読み込みが済み、入れてもフルバーストが起きる） */
+  ready: readonly CharacterIndexEntry[];
+  /** 読み込み中の候補の数 */
+  loading: number;
+  /** スキル定義が無い・読めないため除いた候補の数 */
+  excluded: number;
+  /** いまの編成のニケに、読み込み中のものがある */
+  teamLoading: boolean;
+  /** どの候補を入れてもフルバーストが起きない編成なので、フルバーストでは絞っていない */
+  noneFullBurst: boolean;
+};
+
+/** 計算の入力: 先頭が「いまの編成」、続いて ready の順に 1 人ずつ入れ替えた編成。order は Worker に渡す順、candidateOf は入力から候補を引く表 */
+export type OptimalSlotInputs = {
+  inputs: TeamInput[];
+  order: number[];
+  candidateOf: Map<TeamInput, number>;
+};
+
+/**
+ * 全ニケのキャラとスキル定義を読み（約 200 人。候補はスロットに依らない）、計算に使う表を返す。
+ * 計算に使う表は、いまの編成と候補のニケの読み込みの状況が変わったときだけ替える。候補でないニケ（ほかの編成のニケなど）の
+ * 読み込みが計算の途中で済んでも、計算の入力を作り直さない（作り直すと、計算を始めからやり直す）。表は読んだものを足していくだけなので、
+ * 状況が変わったときの表に、いまの編成と候補のニケのデータは全部入っている
+ */
+export function useOptimalPartyData(
+  team: TeamState,
+  index: readonly CharacterIndexEntry[],
+  otherPartyIds: ReadonlyMap<number, unknown>,
+  baseUrl: string,
+): OptimalPartyData {
+  const candidates = useMemo(() => candidateEntries(index, team, otherPartyIds), [index, team, otherPartyIds]);
+  const teamIds = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
+  const wantedIds = useMemo(
+    () => [...new Set([...teamIds.filter((id) => id !== null), ...index.map((c) => c.resourceId)])],
+    [teamIds, index],
+  );
+  // useCharacterCache の返す箱は描くたびに作り直される。表の Map（中身が変わるまで同じ）だけを以降の依存にする
+  // （箱を依存にすると、描くたびに候補の入力（約 200 件）を作り直して、鍵（JSON）を作り直す）
+  const loaded = useCharacterCache(wantedIds, baseUrl);
+  const loadedSkills = useSkillDefinitions(wantedIds, baseUrl);
+  const dataKey = [...teamIds, ...candidates.map((c) => c.resourceId)]
+    .map((id) =>
+      id === null
+        ? '-'
+        : `${id}:${loaded.characters.has(id) ? 1 : 0}${loaded.errors.has(id) ? 1 : 0}:${slotSkillsStatus(loadedSkills, id).kind}`,
+    )
+    .join(',');
+  const [data, setData] = useState({
+    key: dataKey,
+    characters: loaded.characters,
+    errors: loaded.errors,
+    skills: loadedSkills,
+  });
+  if (data.key !== dataKey) {
+    setData({ key: dataKey, characters: loaded.characters, errors: loaded.errors, skills: loadedSkills });
+  }
+  return useMemo(
+    () => ({ candidates, teamIds, characters: data.characters, errors: data.errors, skills: data.skills }),
+    [candidates, teamIds, data],
+  );
+}
+
+/**
+ * スロット active を入れ替えるときの状況。キャラかスキル定義が読み込み中のものがあるうちは計算しない（スキル定義が無い・読めないニケは
+ * 候補から除く）。読み込みが済んだら、入れるとフルバーストが起きなくなるニケも候補から省く（計算と同じ編成での段で見る。
+ * どの候補でも起きない編成では省かない。optimalParty.ts の fullBurstCandidates）
+ */
+export function optimalSlotStatus(data: OptimalPartyData, active: number | null): OptimalSlotStatus {
+  const { candidates, teamIds, characters, errors, skills } = data;
+  const memberOf = (id: number): BurstMember | null => {
+    const character = characters.get(id);
+    if (character === undefined) return null;
+    const skill = slotSkillsStatus(skills, id);
+    return { character, definition: skill.kind === 'ready' ? skill.definition : null };
+  };
+  const teamLoading = teamIds.some(
+    (id) => id !== null && (!characters.has(id) || slotSkillsStatus(skills, id).kind === 'loading'),
+  );
+  const teamMembers = teamIds.map((id) => (id === null ? null : memberOf(id)));
+  const ready: CharacterIndexEntry[] = [];
+  let loading = 0;
+  let excluded = 0;
+  for (const c of candidates) {
+    const id = c.resourceId;
+    const skill = slotSkillsStatus(skills, id);
+    if (errors.has(id) || skill.kind === 'undefined' || skill.kind === 'error') excluded++;
+    else if (!characters.has(id) || skill.kind === 'loading') loading++;
+    else ready.push(c);
+  }
+  const { kept, noneFullBurst } =
+    teamLoading || active === null
+      ? { kept: ready, noneFullBurst: false }
+      : fullBurstCandidates(ready, (c) => teamMembers.map((m, i) => (i === active ? memberOf(c.resourceId) : m)));
+  return { ready: kept, loading, excluded, teamLoading, noneFullBurst };
+}
+
+/** 計算を始められるか（候補といまの編成の読み込みが済み、育成のデータがある） */
+export function optimalSlotSettled(status: OptimalSlotStatus, masters: BuildMasters | null): boolean {
+  return status.loading === 0 && !status.teamLoading && masters !== null;
+}
+
+/**
+ * スロット active を ready の候補に入れ替えた計算の入力。渡す順（前に測った時間の長い候補から）と、
+ * 入力から候補を引く表（1 件の時間を候補ごとに覚える）も、入力と一緒に組む
+ */
+export function optimalSlotInputs(
+  data: OptimalPartyData,
+  team: TeamState,
+  roster: BuildSnapshot | null,
+  active: number,
+  ready: readonly CharacterIndexEntry[],
+  masters: BuildMasters,
+  enemyMaster: EnemyPresetMaster | null,
+  durations: ReadonlyMap<number, number>,
+): OptimalSlotInputs {
+  const deps = (t: TeamState): CalcDeps => ({
+    characters: data.characters,
+    skillsStatuses: t.slots.map((s) => (s.resourceId === null ? null : slotSkillsStatus(data.skills, s.resourceId))),
+    masters,
+    enemyMaster,
+  });
+  const ids = ready.map((c) => c.resourceId);
+  const inputs = [team, ...ids.map((id) => swappedTeam(team, roster, active, id))].map(
+    (t) => buildCalcView(t, deps(t)).input,
+  );
+  return {
+    inputs,
+    order: optimalOrder(ids, durations),
+    candidateOf: new Map(ids.map((id, i) => [inputs[i + 1]!, id])),
+  };
+}

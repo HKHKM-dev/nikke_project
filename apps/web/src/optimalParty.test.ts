@@ -71,7 +71,6 @@ describe('fullBurstCandidates', () => {
     const team = [II, III, null, null, null];
     expect(fullBurstCandidates([I, III2], membersWith(team, 2))).toEqual({
       kept: [I],
-      dropped: 1,
       noneFullBurst: false,
     });
   });
@@ -81,13 +80,12 @@ describe('fullBurstCandidates', () => {
     const team = [III, null, null, null, null];
     expect(fullBurstCandidates([I, II, III2], membersWith(team, 1))).toEqual({
       kept: [I, II, III2],
-      dropped: 0,
       noneFullBurst: true,
     });
   });
 
   it('has nothing to keep when there are no candidates', () => {
-    expect(fullBurstCandidates([], membersWith([III], 1))).toEqual({ kept: [], dropped: 0, noneFullBurst: false });
+    expect(fullBurstCandidates([], membersWith([III], 1))).toEqual({ kept: [], noneFullBurst: false });
   });
 });
 

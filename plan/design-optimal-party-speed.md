@@ -259,3 +259,4 @@
 - 2026-12-01: Antigravity のレビューを受けて、#1459 の後の main で測り直し、案を B・E（入れる）、C（後で決める）、D（起票）に組み直した。承認待ち
 - 2026-12-01: Antigravity の 2 回目のレビューを受けて、案 B・E の実装の注意と、見込みの書き方を直した。承認待ち
 - 2026-12-01: オーナーが推奨どおり承認した（6 節）。案 B・E を実装した（`useSkillDefinitions` の共有の表、`optimalParty.ts` の `OptimalPartyMemory`・`optimalOrder`、`useBatchComputation` の `schedule`、`inputKey` の的の表）。画面で、ポップアップを開き直した後のスロット 3・4 の計算が 0.04 秒で、上位が開き直す前と同じことを確かめた。計算の後の JS のヒープは 52MB。案 D を起票した
+- 2026-12-02: オーナーの依頼で、設定に「最適編成計算」の「バックグラウンドで計算」を足した（`OptimalPartyBackground.tsx`・`optimalBackground.ts`。入力の組み方は `useOptimalParty.ts` に切り出してポップアップと共有）。入れると、閉じている間に全スロットの分を同じ覚え（案 B）へ先に計算し、ポップアップを開いている間は止める。画面で 5 人の編成（426 通り、Worker の数は既定）は約 20 秒で済み、その後の「計算」は 0.1 秒で結果が出た

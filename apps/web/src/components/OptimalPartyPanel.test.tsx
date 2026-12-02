@@ -2,6 +2,7 @@
 // 最適編成計算のポップアップ（OptimalPartyPanel.tsx の OptimalPartyPopover。クラシックの ClassicView が置く）:
 // フルバーストでの候補の絞り込みと、ポップアップを閉じると計算の Worker を捨てること、「採用」で閉じないこと、
 // 開き直しても覚え（App が持つ memory）で計算し直さないこと、前に測った時間の長い候補から Worker に渡すこと。
+// 設定の「バックグラウンドで計算」を入れると、閉じている間に先に計算した結果を「計算」ですぐ出し、開いている間は裏の計算を止めること。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える。
 // ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
 // 前後でモジュールを読み直す
@@ -22,6 +23,8 @@ import { withCharacters } from '../__tests__/team.ts';
 import type { TeamState } from '../team.ts';
 import type { OptimalPartyMemory, createOptimalPartyMemory as CreateMemory } from '../optimalParty.ts';
 import type { OptimalPartyPopover as Popover } from './OptimalPartyPanel.tsx';
+import type * as BackgroundModule from './OptimalPartyBackground.tsx';
+import type * as BackgroundStore from '../optimalBackground.ts';
 
 // ほかのテストの読み込みの覚え（useCharacterCache・useSkillDefinitions）と混ざらない置き場所
 const BASE_URL = '/optimal-party-test/';
@@ -43,11 +46,15 @@ let enemyMaster: EnemyPresetMaster;
 let index: CharacterIndex['characters'];
 let OptimalPartyPopover: typeof Popover;
 let createOptimalPartyMemory: typeof CreateMemory;
+let background: typeof BackgroundModule;
+let store: typeof BackgroundStore;
 
 beforeAll(async () => {
   vi.resetModules();
   ({ OptimalPartyPopover } = await import('./OptimalPartyPanel.tsx'));
   ({ createOptimalPartyMemory } = await import('../optimalParty.ts'));
+  background = await import('./OptimalPartyBackground.tsx');
+  store = await import('../optimalBackground.ts');
   masters = await loadBuildMasters({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   enemyMaster = await loadEnemyPresets({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   const all = await loadCharacterIndex({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
@@ -63,6 +70,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  store.setOptimalBackgroundEnabled(false);
   vi.unstubAllGlobals();
 });
 
@@ -175,8 +183,7 @@ describe('OptimalPartyPopover', () => {
     // 空のスロット 3 に入れる。ネオン（I）なら I・II・III がそろい、D（III）ではそろわない
     await run(dialog, 2, 2);
     answerAll();
-    await within(dialog).findByText(/入れるとフルバーストが起きなくなるため除いたニケ: 1 人/);
-    expect(rowNames(dialog)).toEqual(['ネオン']);
+    expect(rowNames(await waitForRows(dialog))).toEqual(['ネオン']);
   });
 
   it('keeps every candidate when no candidate makes a full burst', async () => {
@@ -241,6 +248,78 @@ describe('OptimalPartyPopover', () => {
       [III2, 100],
       [II, 50],
     ]);
+  });
+
+  it('shows the results at once when the background computed them while closed', async () => {
+    const team = withCharacters([II, III]);
+    const memory = createOptimalPartyMemory();
+    act(() => store.setOptimalBackgroundEnabled(true));
+    const { OptimalPartyBackground, OptimalBackgroundSettings } = background;
+    const view = render(
+      <>
+        <OptimalPartyBackground
+          team={team}
+          roster={null}
+          index={index}
+          otherPartyIds={new Map()}
+          masters={masters}
+          enemyMaster={enemyMaster}
+          baseUrl={BASE_URL}
+          memory={memory}
+        />
+        <OptimalBackgroundSettings />
+      </>,
+    );
+    // 「計算」を押す前から、全スロットの分を計算する（答えるたびに次の件が送られる）
+    await waitFor(() => expect(FakeWorker.instances.flatMap((w) => w.posted).length).toBeGreaterThan(0), {
+      timeout: 5000,
+    });
+    await waitFor(
+      () => {
+        answerAll();
+        expect(store.getOptimalBackground().progress.kind).toBe('done');
+      },
+      { timeout: 5000 },
+    );
+    expect(view.getByRole('status').textContent).toMatch(/^計算済み/);
+    view.unmount();
+    // 開いて「計算」を押すと、覚えから引くので Worker に送らずに結果を出す
+    const before = FakeWorker.instances.flatMap((w) => w.posted).length;
+    const { dialog } = renderPopover(team, vi.fn(), memory);
+    fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: '2' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: '計算' }));
+    expect(rowNames(await waitForRows(dialog))).toEqual(['ネオン']);
+    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(before);
+  });
+
+  it('stops the background while the popover is open', async () => {
+    act(() => store.setOptimalBackgroundEnabled(true));
+    const team = withCharacters([II, III]);
+    const memory = createOptimalPartyMemory();
+    render(
+      <background.OptimalPartyBackground
+        team={team}
+        roster={null}
+        index={index}
+        otherPartyIds={new Map()}
+        masters={masters}
+        enemyMaster={enemyMaster}
+        baseUrl={BASE_URL}
+        memory={memory}
+      />,
+    );
+    renderPopover(team, vi.fn(), memory);
+    await waitFor(() => expect(store.getOptimalBackground().progress.kind).toBe('paused'), { timeout: 5000 });
+    // 開いている間は裏の Worker を捨てる（ポップアップの Worker と同時に持たない）。止める前に送った件に答えても、次の件は送らない
+    expect(liveWorkers().every((w) => w.posted.length === 0)).toBe(true);
+    const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
+    const before = sent();
+    answerAll();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(sent()).toBe(before);
+    // 閉じると、覚えに無い件から続ける
+    fireEvent.keyDown(document, { key: 'Escape' });
+    await waitFor(() => expect(sent()).toBeGreaterThan(before));
   });
 });
 

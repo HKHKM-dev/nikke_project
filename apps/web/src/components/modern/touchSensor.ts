@@ -12,7 +12,7 @@
 // ページ全体の touch-action を none にし、新しく触れた指でブラウザーがスクロール・ズームを始めないようにする
 import type { Sensor, SensorInstance, SensorProps } from '@dnd-kit/core';
 import type { TouchEvent as ReactTouchEvent } from 'react';
-import { touchLog } from '../../touchLog.ts';
+import { logOperation } from '../../operationLog.ts';
 
 export type TrackedTouchSensorOptions = {
   /** 長押しで持ち上げるまでの時間（ms） */
@@ -71,7 +71,7 @@ class TrackedTouchSensorImpl implements SensorInstance {
     window.addEventListener('visibilitychange', this.cancel, { signal });
     window.addEventListener('contextmenu', preventDefault, { signal });
     document.addEventListener('keydown', this.onKeydown, { signal });
-    touchLog(`センサー 指${this.touchId}`);
+    logOperation(`センサー 指${this.touchId}`);
     this.timer = setTimeout(this.start, props.options.delay);
     props.onPending(props.active, props.options, this.initial);
   }
@@ -145,7 +145,7 @@ class TrackedTouchSensorImpl implements SensorInstance {
     const root = document.documentElement.style;
     this.touchActionBefore = root.touchAction;
     root.touchAction = 'none';
-    touchLog('持ち上げ');
+    logOperation('持ち上げ');
     this.props.onStart(this.initial);
   };
 
@@ -157,11 +157,11 @@ class TrackedTouchSensorImpl implements SensorInstance {
     if (event.code === 'Escape') this.finish('cancel', 'Esc');
   };
 
-  /** reason は ?touchlog の記録に書く終わった理由 */
+  /** reason は操作ログ（operationLog.ts）に書く終わった理由 */
   private finish(kind: 'end' | 'cancel', reason: string) {
     if (this.done) return;
     this.done = true;
-    touchLog(`センサー終わり ${kind} ${reason}${this.activated ? '' : '（持ち上げ前）'}`);
+    logOperation(`センサー終わり ${kind} ${reason}${this.activated ? '' : '（持ち上げ前）'}`);
     if (this.timer !== null) clearTimeout(this.timer);
     this.listeners.abort();
     if (this.touchActionBefore !== null) document.documentElement.style.touchAction = this.touchActionBefore;
@@ -181,9 +181,11 @@ export const TrackedTouchSensor: Sensor<TrackedTouchSensorOptions> = Object.assi
       eventName: 'onTouchStart' as const,
       // 新しく触れた指が 1 本のときに始める（ほかの指が触れていても始める）
       // dnd-kit は、ほかのドラッグが続いている（終わりを受けていない）か、知らせが preventDefault 済みなら、これを呼ばない。
-      // ?touchlog の記録で、触れたのにこの行が無ければ、そのどちらかで持ち上げられていない
+      // 操作ログで、触れたのにこの行が無ければ、そのどちらかで持ち上げられていない
       handler: ({ nativeEvent }: ReactTouchEvent) => {
-        touchLog(`始まりの判定 指${nativeEvent.changedTouches[0]?.identifier} ${nativeEvent.changedTouches.length}本`);
+        logOperation(
+          `始まりの判定 指${nativeEvent.changedTouches[0]?.identifier} ${nativeEvent.changedTouches.length}本`,
+        );
         if (nativeEvent.changedTouches.length !== 1) return false;
         // dnd-kit は落とす先の判定に、始めの知らせ（activatorEvent）の touches の 1 本目の位置を使う。
         // ほかの指（離したのに数え続けられている指も）が 1 本目に来ないよう、この知らせの touches をこの指だけにする

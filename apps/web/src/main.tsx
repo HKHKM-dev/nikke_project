@@ -5,7 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import './styles.css';
 import './modern.css';
 import { applyTheme, readTheme } from './theme.ts';
-import { installTouchLog } from './touchLog.ts';
+import { installOperationLog } from './operationLog.ts';
 import { applyUiMode, readUiMode } from './uiMode.ts';
 
 // 保存してある表示（モダン・クラシック）とテーマは、最初の描画の前に当てる。React の useEffect は描画の後に動くので、
@@ -13,8 +13,8 @@ import { applyUiMode, readUiMode } from './uiMode.ts';
 applyUiMode(readUiMode());
 applyTheme(readTheme());
 
-// ?touchlog を付けたときだけ、タッチの知らせを画面の下に書き出す（touchLog.ts）
-installTouchLog();
+// 設定の「デバッグ」で操作ログを入れてあれば（か ?touchlog を付けたら）、読み込んだときから記録する（operationLog.ts）
+installOperationLog();
 
 const container = document.getElementById('root');
 if (!container) throw new Error('#root not found');
