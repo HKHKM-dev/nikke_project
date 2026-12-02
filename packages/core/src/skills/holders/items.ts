@@ -167,7 +167,10 @@ export function closeTakesEffect(starts: readonly number[], c: number): boolean 
  * 無いもの（付与が勝つ）で始まりの列を区切り、区切りごとに今と同じ規則で件を作って、c より前の区切りの件を c + 1 で切る。
  * 区切りの後の件は c + 1 以降に始まる。スタックしない件は、切った件と後の区切りの件がちょうど続けば 1 つにする（和集合の上書き延長と
  * 同じ見え方）。スタックする件は段ごとに切り、後の区切りは段 1 から数え直す。
- * スタック量の減少（decreases）は、そのフレームを含む区切り（前の区切りのフレームより後で、区切りのフレーム以前）に渡す
+ * スタック量の減少（decreases）は、そのフレームを含む区切り（前の区切りのフレームより後で、区切りのフレーム以前）に渡す。
+ * memo を渡すと、最後の区切りより前の件を覚え、次に呼ばれた時に、始まりのほかの入力（inputs。build が読む入力の長さ）と最後の区切りと
+ * その前までの始まりの数が同じなら、覚えた件の後に最後の区切りの件だけを作って足す（plan/design-run-speed-next.md 3.1 節。
+ * 始まりは昇順で、足されるだけの列に限る）
  */
 function closedStateItems(
   starts: readonly number[],
@@ -175,25 +178,55 @@ function closedStateItems(
   build: (starts: readonly number[], decreases: readonly StackDecrease[]) => HeldItem[],
   consumes: readonly number[] = [],
   decreases: readonly StackDecrease[] = [],
+  memo?: { memo: ClosedItemsMemo; inputs: readonly number[] },
 ): HeldItem[] {
   // フルスタックの消費は、同じフレームに始まった件も切る（区切りの前に入れる）。解除の区切りには同じフレームの始まりが無い
   const effective = [...new Set([...closes.filter((c) => closeTakesEffect(starts, c)), ...consumes])].sort(
     (a, b) => a - b,
   );
   if (effective.length === 0) return build(starts, decreases);
-  const out: HeldItem[] = [];
-  let lower = -Infinity;
-  for (const c of [...effective, Infinity]) {
-    const segment = starts.filter((s) => s > lower && s <= c);
-    const cuts = decreases.filter((d) => d.frame > lower && d.frame <= c);
-    lower = c;
-    for (const item of build(segment, cuts)) {
-      const cut: HeldItem = { ...item, end: Math.min(item.end, c + 1) };
-      if (cut.start < cut.end) pushMerged(out, cut);
+  const lastCut = effective[effective.length - 1]!;
+  let before = 0;
+  while (before < starts.length && starts[before]! <= lastCut) before++;
+  const kept = memo?.memo.kept;
+  let out: HeldItem[];
+  if (
+    kept !== undefined &&
+    kept.lastCut === lastCut &&
+    kept.before === before &&
+    kept.inputs.length === memo!.inputs.length &&
+    kept.inputs.every((n, i) => n === memo!.inputs[i])
+  ) {
+    out = [...kept.prefix];
+  } else {
+    out = [];
+    let lower = -Infinity;
+    for (const c of effective) {
+      const segment = starts.filter((s) => s > lower && s <= c);
+      const cuts = decreases.filter((d) => d.frame > lower && d.frame <= c);
+      lower = c;
+      for (const item of build(segment, cuts)) {
+        const cut: HeldItem = { ...item, end: Math.min(item.end, c + 1) };
+        if (cut.start < cut.end) pushMerged(out, cut);
+      }
     }
+    if (memo !== undefined) memo.memo.kept = { inputs: memo.inputs, lastCut, before, prefix: [...out] };
   }
+  // 最後の区切りの件は、前の件と 1 つにすると前の件の終わりを書き換えるので、前の件は写してから足す（覚えた件と前に返した件は変えない）
+  const last = out.length - 1;
+  if (last >= 0) out[last] = { ...out[last]! };
+  for (const item of build(
+    starts.slice(before),
+    decreases.filter((d) => d.frame > lastCut),
+  ))
+    if (item.start < item.end) pushMerged(out, { ...item });
   return out;
 }
+
+/** 区切る状態の件の続き（closedStateItems の memo）。前に作った時の入力の長さ・最後の区切り・その前までの始まりの数・その前までの件 */
+export type ClosedItemsMemo = {
+  kept?: { inputs: readonly number[]; lastCut: number; before: number; prefix: readonly HeldItem[] };
+};
 
 /** 件を時刻の順の列 out の後ろに足す。スタックしない件は、前の件と重なるか接すれば 1 つにする（和集合の上書き延長と同じ見え方） */
 function pushMerged(out: HeldItem[], item: HeldItem): void {
@@ -449,6 +482,29 @@ export function setLength(lengths: number[], i: number, n: number): boolean {
  * 件の列（while のほか）の件を、いまの入力から作る。log は持ち主の射撃の記録（敵の件の列は null）。
  * 件は入力（追記・挿入だけで伸びる）と frames だけで決まるので、ループの後の件は、最後の入力から作り直した件と同じになる
  */
+/**
+ * 状態の件を作る関数が読む、始まりのほかの入力の長さ（closedStateItems の memo の鍵。読む入力は trackReadsOf と同じ。
+ * 始まりごとの表は始まりと同じ時に書くので、始まりの数で足りる）
+ */
+function closedInputsOf(
+  track: HeldTrack,
+  log: ShotLog | null | undefined,
+  fullBurstWindows: readonly FullBurstWindow[],
+): number[] {
+  const reads = trackReadsOf(track.origin);
+  return [
+    track.closes.length,
+    track.consumes.length,
+    track.decreases.length,
+    track.extensions?.length ?? 0,
+    reads.shots ? (log?.frames.length ?? 0) : 0,
+    reads.weaponChangeEnds ? (log?.weaponChangeEnds?.length ?? 0) : 0,
+    reads.reloadEnds ? (log?.reloadEnds?.length ?? 0) : 0,
+    reads.fullBurstWindows ? fullBurstWindows.length : 0,
+    reads.untilEnds ? (track.untilEnds?.length ?? 0) : 0,
+  ];
+}
+
 export function buildTrackItems(
   track: HeldTrack,
   log: ShotLog | null | undefined,
@@ -456,6 +512,8 @@ export function buildTrackItems(
   frames: number,
   /** 状態の件の列の、最大スタック数▲で上がる上限（無ければ付与の上限） */
   maxStacksAt?: MaxStacksAt,
+  /** 状態の件の列の、区切る件の続き（closedStateItems の memo。上限が上がる件の列では使わない） */
+  closedMemo?: ClosedItemsMemo,
 ): HeldItem[] {
   const o = track.origin;
   switch (o.kind) {
@@ -508,6 +566,9 @@ export function buildTrackItems(
           ),
         track.consumes,
         track.decreases,
+        closedMemo === undefined || maxStacksAt !== undefined
+          ? undefined
+          : { memo: closedMemo, inputs: closedInputsOf(track, log, fullBurstWindows) },
       );
       return track.levelScales === undefined ? items : scaleLevels(items, track.levelScales);
     }
