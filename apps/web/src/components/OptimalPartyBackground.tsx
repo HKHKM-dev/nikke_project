@@ -3,8 +3,8 @@
 // App の覚え（memory）に入れておく。ポップアップで「計算」を押すと、覚えから引くので、済んだスロットはすぐに結果が出る。
 // ポップアップを開いている間とページが隠れている間は止め（計算の部品を外して Worker を捨てる。ポップアップも Worker を作るので、両方を同時に持たない）、
 // 戻ると、覚えに無い件から続ける。編成や育成・敵を変えたら、入力が変わるので新しい入力で始め直す（それまでに済んだ件は覚えに残る）。
-// 画面の操作の邪魔をしないように、CPU を控えめに使う: Worker は BACKGROUND_WORKERS 本だけにし、変えてから CHANGE_QUIET_MS 待って
-// その間に続けて変えなければ始め直す（続けて変えている間は、入力（全スロットで数百件）を組み直さない）。
+// Worker はポップアップと同じ数（コアの数 − 1、最大 8。useBatchComputation の batchWorkerCount）を使う。むだな計算をしないように、
+// 変えてから CHANGE_QUIET_MS 待って、その間に続けて変えなければ始め直す（続けて変えている間は、入力（全スロットで数百件）を組み直さない）。
 // 画面には何も描かない。クラシックの ClassicView が置く
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useState } from 'react';
@@ -16,11 +16,9 @@ import {
 } from '../optimalBackground.ts';
 import type { OptimalPartyMemory } from '../optimalParty.ts';
 import type { TeamState } from '../team.ts';
-import { useBatchComputation } from '../useBatchComputation.ts';
+import { batchWorkerCount, useBatchComputation } from '../useBatchComputation.ts';
 import { optimalSlotInputs, optimalSlotSettled, optimalSlotStatus, useOptimalPartyData } from '../useOptimalParty.ts';
 
-/** 裏の計算の Worker の数（ポップアップは計算を待たせないよう、コアの数に合わせて増やす。useBatchComputation の batchWorkerCount） */
-export const BACKGROUND_WORKERS = 1;
 /** 編成・育成・敵を変えてから始め直すまで待つ時間（ms） */
 export const CHANGE_QUIET_MS = 1000;
 
@@ -75,6 +73,7 @@ function useQuietValues<T extends readonly unknown[]>(values: T, ms: number): { 
 
 function BackgroundRunner(props: Props) {
   const { baseUrl, memory } = props;
+  const [workerCount] = useState(batchWorkerCount);
   const quiet = useQuietValues(
     [props.team, props.roster, props.index, props.otherPartyIds, props.masters, props.enemyMaster] as const,
     CHANGE_QUIET_MS,
@@ -109,7 +108,7 @@ function BackgroundRunner(props: Props) {
   }, [empty, settled, masters, statuses, data, team, roster, enemyMaster, memory]);
 
   // 変えた後に待っている間は、前の入力の計算も止める
-  const batch = useBatchComputation(quiet.waiting ? NO_INPUTS : plan.inputs, memory.results, BACKGROUND_WORKERS, true, {
+  const batch = useBatchComputation(quiet.waiting ? NO_INPUTS : plan.inputs, memory.results, workerCount, true, {
     order: quiet.waiting ? undefined : plan.order,
     onTimed: (input, ms) => {
       const id = plan.candidateOf.get(input);

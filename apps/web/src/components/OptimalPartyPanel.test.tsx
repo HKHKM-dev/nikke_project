@@ -322,12 +322,11 @@ describe('OptimalPartyPopover', () => {
     await waitFor(() => expect(sent()).toBeGreaterThan(before));
   });
 
-  it('uses one worker, and stops while the page is hidden', async () => {
+  it('stops while the page is hidden, and goes on when it is shown again', async () => {
     act(() => store.setOptimalBackgroundEnabled(true));
     render(backgroundOf(withCharacters([II, III])));
     const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
     await waitFor(() => expect(sent()).toBeGreaterThan(0));
-    expect(liveWorkers()).toHaveLength(1);
     setVisibility('hidden');
     await waitFor(() => expect(store.getOptimalBackground().progress).toEqual({ kind: 'paused', reason: 'hidden' }));
     expect(liveWorkers()).toHaveLength(0);
