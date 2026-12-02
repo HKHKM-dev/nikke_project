@@ -114,6 +114,7 @@
 
 ### 8.2 閉じた課題（2026-10-26 から）
 
+- 最適編成計算の 1 件の計算をさらに軽くする方法を探す（2026-12-02 起票）→ 完了（2026-12-02）: [design-run-speed-next.md](design-run-speed-next.md) 7 節
 - 最適編成計算で普通の候補の 1 件の計算を軽くする（2026-12-01 起票）→ 完了（2026-12-02）: [design-normal-candidates-speed.md](design-normal-candidates-speed.md) 7 節
 - 最適編成計算で遅い候補（トーブなど）の 1 件の計算を軽くする（2026-12-01 起票）→ 完了（2026-12-01）: [design-slow-candidates-speed.md](design-slow-candidates-speed.md) 7 節
 - 命中率▲が弾丸命中率に効く式（2026-10-03 起票）→ 閉じた（2026-11-29。残りは撮らないと決めた 2-1 だけで、行は残す）: [design-hit-rate-up-bullet-h2.md](design-hit-rate-up-bullet-h2.md)
