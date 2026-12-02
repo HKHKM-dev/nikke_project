@@ -170,7 +170,8 @@ export function closeTakesEffect(starts: readonly number[], c: number): boolean 
  * スタック量の減少（decreases）は、そのフレームを含む区切り（前の区切りのフレームより後で、区切りのフレーム以前）に渡す。
  * memo を渡すと、最後の区切りより前の件を覚え、次に呼ばれた時に、始まりのほかの入力（inputs。build が読む入力の長さ）と最後の区切りと
  * その前までの始まりの数が同じなら、覚えた件の後に最後の区切りの件だけを作って足す（plan/design-run-speed-next.md 3.1 節。
- * 始まりは昇順で、足されるだけの列に限る）
+ * 始まりは昇順で、足されるだけの列に限る）。入力は長さだけで比べるので、どの入力も足されるだけで、書いた値を後から変えないことを前提にする
+ * （firstPassItems.test.ts の verifyItems が、覚えを使わずに全部を作り直した件と比べる）
  */
 function closedStateItems(
   starts: readonly number[],
@@ -479,10 +480,6 @@ export function setLength(lengths: number[], i: number, n: number): boolean {
 }
 
 /**
- * 件の列（while のほか）の件を、いまの入力から作る。log は持ち主の射撃の記録（敵の件の列は null）。
- * 件は入力（追記・挿入だけで伸びる）と frames だけで決まるので、ループの後の件は、最後の入力から作り直した件と同じになる
- */
-/**
  * 状態の件を作る関数が読む、始まりのほかの入力の長さ（closedStateItems の memo の鍵。読む入力は trackReadsOf と同じ。
  * 始まりごとの表は始まりと同じ時に書くので、始まりの数で足りる）
  */
@@ -505,6 +502,10 @@ function closedInputsOf(
   ];
 }
 
+/**
+ * 件の列（while のほか）の件を、いまの入力から作る。log は持ち主の射撃の記録（敵の件の列は null）。
+ * 件は入力（追記・挿入だけで伸びる）と frames だけで決まるので、ループの後の件は、最後の入力から作り直した件と同じになる
+ */
 export function buildTrackItems(
   track: HeldTrack,
   log: ShotLog | null | undefined,
