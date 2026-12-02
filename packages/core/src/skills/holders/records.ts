@@ -21,7 +21,7 @@ import type {
   RemoveDebuffGuessRecord,
   StateEndGuessRecord,
 } from './types.ts';
-import { type TrackReads, insertSorted, trackReadsOf } from './items.ts';
+import { type ClosedItemsMemo, type TrackReads, insertSorted, trackReadsOf } from './items.ts';
 
 /**
  * 前の層が、後の層の関数を、作った後に呼ばれた時に読む口。createHolderLists が後の層を作った後に埋める（埋める前に読むと落ちる）
@@ -83,10 +83,18 @@ export function createRecords({ options, slots }: HolderBase) {
    * updateLengths）
    */
   // version: 前に readItems で読んだ時の件の列の入力の版。volatile: 版によらず件が作り直されうるか（while と、件の列の外で
-  // 書かれる入力（射撃の列など）を読む件の列と、上限が上がる件の列）。builds: 件を作り直した回数
+  // 書かれる入力（射撃の列など）を読む件の列と、上限が上がる件の列）。builds: 件を作り直した回数。closed: 区切る状態の件の続き（closedStateItems）
   const itemsSeen = new Map<
     HeldTrack,
-    { reads: TrackReads; lengths: number[]; verified: number[]; version: number; volatile: boolean; builds: number }
+    {
+      reads: TrackReads;
+      lengths: number[];
+      verified: number[];
+      version: number;
+      volatile: boolean;
+      builds: number;
+      closed: ClosedItemsMemo;
+    }
   >();
   /**
    * 件の列の入力の版: 下の書き手が入力（始まり・機会・閉じるフレーム・消費のフレーム・減少・延長）を書くたびに 1 つ進む。
@@ -173,6 +181,7 @@ export function createRecords({ options, slots }: HolderBase) {
       version: -1,
       volatile,
       builds: 0,
+      closed: {},
     });
     return track;
   };
