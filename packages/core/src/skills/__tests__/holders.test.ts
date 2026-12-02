@@ -182,6 +182,21 @@ describe('件の列の入力の版', () => {
     ]).toEqual([[10], [20], [30], [{ frame: 40, amount: 1 }], [{ frame: 50, frames: 60 }], [{ start: 60, q: 0.5 }]]);
   });
 
+  it('互いに上限を上げる状態は、件の一覧を作る時に落とす', () => {
+    const grant = (state: 'drunken' | 'autoFireReady', raises: 'drunken' | 'autoFireReady'): StateGrantEffect => ({
+      kind: 'state',
+      state,
+      trigger: 'fullBurstStart',
+      target: 'self',
+      durationRef: 2,
+      maxStacks: 3,
+      contents: [{ maxStacksUp: { state: raises, amountRef: 3 } }],
+    });
+    expect(() =>
+      listsOf([slotWith(1, [grant('drunken', 'autoFireReady'), grant('autoFireReady', 'drunken')])]),
+    ).toThrow(/maxStacksUp raises in a cycle/);
+  });
+
   it('上限を上げる件の列が版によらず作り直されたら、上がる件の列も作り直す', () => {
     // 上げる状態（フルバーストの終わりまで）は、フルバーストの窓が足されると、版を進めずに件が変わる
     const raiser: StateGrantEffect = {

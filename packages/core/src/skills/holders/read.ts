@@ -63,6 +63,18 @@ export function createRead({
   // 上がる件の列は、件を作る時に上げる件の列の件を読む。上げる件の列は版によらず作り直されうる（外の入力・ほかの上がる件の列）ので、
   // 上がる件の列は版で見比べを省かない
   for (const target of capRaisers.keys()) itemsSeen.get(target)!.volatile = true;
+  // 上げる件の列をたどって同じ件の列に戻る（互いに上限を上げる）と、件を作る順が決まらず、読みが終わらないので止める
+  const visiting = new Set<HeldTrack>();
+  const visited = new Set<HeldTrack>();
+  const visitRaisers = (track: HeldTrack): void => {
+    if (visited.has(track)) return;
+    if (visiting.has(track)) throw new RangeError(`maxStacksUp raises in a cycle: track ${tracks.indexOf(track)}`);
+    visiting.add(track);
+    for (const r of capRaisers.get(track)?.raisers ?? []) visitRaisers(r.track);
+    visiting.delete(track);
+    visited.add(track);
+  };
+  for (const target of capRaisers.keys()) visitRaisers(target);
   /**
    * 件の列の、始まりのフレームごとの上限（上げる状態の件がそのフレームに付いていれば量を足す。上げる状態のスタック数によらず 1 回）。
    * 上げる件の列が無ければ undefined（付与の上限のまま）。上げる件の列の件は、件を作る直前に 1 回だけ読む（作り直されれば updateLengths

@@ -27,7 +27,7 @@ function autoTeam(ids: number[]): TeamInput {
     ...fixedTeam(
       ids.map((id) => fixedSlot(id, { conditionMode: 'auto' })),
       2,
-      { enemy: rangeEnemyWithEvents({ defence: 100, element: 'Wind' }) },
+      { enemy: rangeEnemyWithEvents({ defence: 100, element: 'Wind', durationSeconds: 60 }) },
     ),
     durationSeconds: 60,
   };
