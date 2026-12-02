@@ -322,17 +322,18 @@ describe('OptimalPartyPopover', () => {
     await waitFor(() => expect(sent()).toBeGreaterThan(before));
   });
 
-  it('stops while the page is hidden, and goes on when it is shown again', async () => {
+  it('keeps computing while the page is hidden', async () => {
     act(() => store.setOptimalBackgroundEnabled(true));
     render(backgroundOf(withCharacters([II, III])));
     const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
     await waitFor(() => expect(sent()).toBeGreaterThan(0));
     setVisibility('hidden');
-    await waitFor(() => expect(store.getOptimalBackground().progress).toEqual({ kind: 'paused', reason: 'hidden' }));
-    expect(liveWorkers()).toHaveLength(0);
+    expect(liveWorkers().length).toBeGreaterThan(0);
     const before = sent();
-    setVisibility('visible');
+    answerAll();
     await waitFor(() => expect(sent()).toBeGreaterThan(before));
+    expect(store.getOptimalBackground().progress.kind).toBe('computing');
+    setVisibility('visible');
   });
 
   it('waits a while after the team changes before starting again', async () => {

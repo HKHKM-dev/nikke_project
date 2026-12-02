@@ -1,8 +1,8 @@
 // 最適編成計算を裏で先に進めておく（右上の設定の「最適編成計算」の「バックグラウンドで計算」を入れたとき。optimalBackground.ts）。
 // いまの編成の全スロット（空のスロットも）について、ポップアップ（OptimalPartyPanel.tsx）と同じ入力を組み、スロット 1 から順に計算して
 // App の覚え（memory）に入れておく。ポップアップで「計算」を押すと、覚えから引くので、済んだスロットはすぐに結果が出る。
-// ポップアップを開いている間とページが隠れている間は止め（計算の部品を外して Worker を捨てる。ポップアップも Worker を作るので、両方を同時に持たない）、
-// 戻ると、覚えに無い件から続ける。編成や育成・敵を変えたら、入力が変わるので新しい入力で始め直す（それまでに済んだ件は覚えに残る）。
+// ポップアップを開いている間は止め（計算の部品を外して Worker を捨てる。ポップアップも Worker を作るので、両方を同時に持たない）、
+// 閉じると、覚えに無い件から続ける。編成や育成・敵を変えたら、入力が変わるので新しい入力で始め直す（それまでに済んだ件は覚えに残る）。
 // Worker はポップアップと同じ数（コアの数 − 1、最大 8。useBatchComputation の batchWorkerCount）を使う。むだな計算をしないように、
 // 変えてから CHANGE_QUIET_MS 待って、その間に続けて変えなければ始め直す（続けて変えている間は、入力（全スロットで数百件）を組み直さない）。
 // 画面には何も描かない。クラシックの ClassicView が置く
@@ -36,16 +36,15 @@ type Props = {
 };
 
 export function OptimalPartyBackground(props: Props) {
-  const { enabled, panelOpen, pageHidden } = useOptimalBackground();
+  // ページが隠れている間（別のタブ・アプリに移ったとき）も止めない（オーナーの指示）
+  const { enabled, panelOpen } = useOptimalBackground();
   if (!enabled) return null;
-  if (panelOpen) return <BackgroundPaused reason="panel" />;
-  if (pageHidden) return <BackgroundPaused reason="hidden" />;
-  return <BackgroundRunner {...props} />;
+  return panelOpen ? <BackgroundPaused /> : <BackgroundRunner {...props} />;
 }
 
-/** 止めている間。進み具合に止めていることを出す（計算の部品を外した後に動く） */
-function BackgroundPaused({ reason }: { reason: 'panel' | 'hidden' }) {
-  useEffect(() => setOptimalBackgroundProgress({ kind: 'paused', reason }), [reason]);
+/** ポップアップを開いている間。進み具合に止めていることを出す（計算の部品を外した後に動く） */
+function BackgroundPaused() {
+  useEffect(() => setOptimalBackgroundProgress({ kind: 'paused' }), []);
   return null;
 }
 
@@ -141,9 +140,7 @@ function progressText(progress: OptimalBackgroundProgress): string | null {
     case 'loading':
       return 'ニケのデータを読み込み中…';
     case 'paused':
-      return progress.reason === 'panel'
-        ? '最適編成計算を開いている間は止めています'
-        : '画面が隠れている間は止めています';
+      return '最適編成計算を開いている間は止めています';
     case 'waiting':
       return '編成などの変更を待っています…';
     case 'computing':
