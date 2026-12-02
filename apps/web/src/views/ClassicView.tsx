@@ -2,6 +2,7 @@ import { ClassicBurstFilter, ClassicFilter, useClassicFilter } from '../componen
 import { DamageTotalPanel } from '../components/DamageTotalPanel.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { ListOrderSettings } from '../components/ListOrderSettings.tsx';
+import { OptimalPartyBackground } from '../components/OptimalPartyBackground.tsx';
 import { OptimalPartyPopover } from '../components/OptimalPartyPanel.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
 import { Popover } from '../components/Popover.tsx';
@@ -69,6 +70,17 @@ export function ClassicView({
           baseUrl={baseUrl}
           memory={optimalMemory}
           onAdopt={(index, resourceId) => dispatch({ type: 'selectCharacter', index, resourceId })}
+        />
+        {/* 設定で「バックグラウンドで計算」を入れたときだけ、閉じている間に同じ覚えへ先に計算しておく（画面には何も描かない） */}
+        <OptimalPartyBackground
+          team={team}
+          roster={roster}
+          index={index}
+          otherPartyIds={otherPartyIds}
+          masters={masters}
+          enemyMaster={enemyMaster}
+          baseUrl={baseUrl}
+          memory={optimalMemory}
         />
       </div>
       <PartyTabs active={parties.active} onSelect={selectParty} totals={totals.parties} />

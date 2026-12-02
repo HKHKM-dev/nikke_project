@@ -211,6 +211,11 @@ header h1 {
   padding: 3px 0;
   cursor: pointer;
 }
+/* 設定の「最適編成計算」の欄の、裏の計算の進み具合（OptimalPartyBackground.tsx） */
+.optimal-background-status {
+  margin: 0 0 0 1.4em;
+  font-size: 0.8rem;
+}
 /* 設定の「デバッグ」の欄（DebugSettings.tsx）。道具の操作（画面に出す・コピー・消去）は、その道具の下に字下げして並べる */
 .debug-tool {
   padding-left: 1.4em;
