@@ -211,6 +211,83 @@ describe('件の列の入力の版', () => {
     expect(check()).toBe(second);
   });
 
+  /** 区切る状態の件の列 1 本と、続きの覚え。check は覚えを使って作り、覚えを使わずに作った件と同じかを見て、覚えを返す */
+  function closedTrack(grant: Record<string, unknown>) {
+    const records = createRecords({
+      slots: [],
+      options: { frames: FRAMES, scheduleModel: 'fixed', logs: [], fullBurstWindows: () => [] },
+    });
+    const origin = { kind: 'state', state: 'drunken', grant: { state: 'drunken', ...grant }, contents: [] };
+    const track = records.newTrack(0, 0, origin as unknown as HeldOrigin, 1);
+    const memo: ClosedItemsMemo = {};
+    const windows: FullBurstWindow[] = [];
+    const check = () => {
+      const items = buildTrackItems(track, null, windows, FRAMES, undefined, memo);
+      expect(items).toEqual(buildTrackItems(track, null, windows, FRAMES));
+      return memo.kept;
+    };
+    return { records, track, memo, windows, check };
+  }
+
+  it('スタックしない件が前の区切りの件につながっても、覚えた件と前に返した件を書き換えない', () => {
+    const { records, track, memo, check } = closedTrack({ durationFrames: 100 });
+    records.insertStart(track, 10);
+    records.closeTrack(track, 50);
+    const first = check();
+    const before = buildTrackItems(track, null, [], FRAMES, undefined, memo);
+    // 閉じた件の終わり（51）から始まる件は、前の件と 1 つになる
+    records.insertStart(track, 51);
+    expect(check()).toBe(first);
+    expect(buildTrackItems(track, null, [], FRAMES, undefined, memo)).toEqual([{ start: 10, end: 151 }]);
+    expect(before).toEqual([{ start: 10, end: 51 }]);
+    expect(first!.prefix).toEqual([{ start: 10, end: 51 }]);
+  });
+
+  it.each([
+    [
+      '最後の区切りより前に始まりを足す',
+      ({ records, track }: ReturnType<typeof closedTrack>) => records.insertStart(track, 25),
+    ],
+    ['消費を足す', ({ records, track }: ReturnType<typeof closedTrack>) => records.consumeTrack(track, 60)],
+    [
+      '減少を足す',
+      ({ records, track }: ReturnType<typeof closedTrack>) => records.insertDecrease(track, { frame: 45, amount: 1 }),
+    ],
+    [
+      '延長を足す',
+      ({ records, track }: ReturnType<typeof closedTrack>) => records.pushExtension(track, { frame: 45, frames: 30 }),
+    ],
+  ])('区切る状態の件は、%sと、全部を作り直す', (_, change) => {
+    const t = closedTrack({ durationFrames: 100, maxStacks: 3 });
+    for (const f of [10, 20, 30]) t.records.insertStart(t.track, f);
+    t.records.consumeTrack(t.track, 30);
+    t.records.insertStart(t.track, 40);
+    const first = t.check();
+    change(t);
+    expect(t.check()).not.toBe(first);
+  });
+
+  it('区切る状態の件は、外の入力（フルバーストの窓）が増えると、全部を作り直す', () => {
+    const t = closedTrack({ durationFrames: 100, durationUntil: 'fullBurstEnd' });
+    t.records.insertStart(t.track, 10);
+    t.records.closeTrack(t.track, 50);
+    t.records.insertStart(t.track, 60);
+    const first = t.check();
+    t.windows.push({ start: 30, end: 40, burstUsers: [] });
+    expect(t.check()).not.toBe(first);
+  });
+
+  it('上限が上がる件の列は、続きの覚えを使わない', () => {
+    const t = closedTrack({ durationFrames: 100, maxStacks: 3 });
+    for (const f of [10, 20, 30]) t.records.insertStart(t.track, f);
+    t.records.consumeTrack(t.track, 30);
+    const raised = () => 5;
+    expect(buildTrackItems(t.track, null, [], FRAMES, raised, t.memo)).toEqual(
+      buildTrackItems(t.track, null, [], FRAMES, raised),
+    );
+    expect(t.memo.kept).toBeUndefined();
+  });
+
   it('互いに上限を上げる状態は、件の一覧を作る時に落とす', () => {
     const grant = (state: 'drunken' | 'autoFireReady', raises: 'drunken' | 'autoFireReady'): StateGrantEffect => ({
       kind: 'state',

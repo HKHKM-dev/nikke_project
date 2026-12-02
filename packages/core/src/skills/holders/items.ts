@@ -168,9 +168,10 @@ export function closeTakesEffect(starts: readonly number[], c: number): boolean 
  * 区切りの後の件は c + 1 以降に始まる。スタックしない件は、切った件と後の区切りの件がちょうど続けば 1 つにする（和集合の上書き延長と
  * 同じ見え方）。スタックする件は段ごとに切り、後の区切りは段 1 から数え直す。
  * スタック量の減少（decreases）は、そのフレームを含む区切り（前の区切りのフレームより後で、区切りのフレーム以前）に渡す。
+ * 始まりは昇順の列（件の列の starts）に限る（memo の有無によらず、最後の区切りの始まりを列の後ろから取る）。
  * memo を渡すと、最後の区切りより前の件を覚え、次に呼ばれた時に、始まりのほかの入力（inputs。build が読む入力の長さ）と最後の区切りと
  * その前までの始まりの数が同じなら、覚えた件の後に最後の区切りの件だけを作って足す（plan/design-run-speed-next.md 3.1 節。
- * 始まりは昇順で、足されるだけの列に限る）。入力は長さだけで比べるので、どの入力も足されるだけで、書いた値を後から変えないことを前提にする
+ * 始まりは足されるだけの列に限る）。入力は長さだけで比べるので、どの入力も足されるだけで、書いた値を後から変えないことを前提にする
  * （firstPassItems.test.ts の verifyItems が、覚えを使わずに全部を作り直した件と比べる）
  */
 function closedStateItems(
@@ -480,16 +481,18 @@ export function setLength(lengths: number[], i: number, n: number): boolean {
 }
 
 /**
- * 状態の件を作る関数が読む、始まりのほかの入力の長さ（closedStateItems の memo の鍵。読む入力は trackReadsOf と同じ。
+ * 状態の件を作る関数が読む、始まりのほかの入力の長さと戦闘のフレーム数（closedStateItems の memo の鍵。読む入力は trackReadsOf と同じ。
  * 始まりごとの表は始まりと同じ時に書くので、始まりの数で足りる）
  */
 function closedInputsOf(
   track: HeldTrack,
   log: ShotLog | null | undefined,
   fullBurstWindows: readonly FullBurstWindow[],
+  frames: number,
 ): number[] {
   const reads = trackReadsOf(track.origin);
   return [
+    frames,
     track.closes.length,
     track.consumes.length,
     track.decreases.length,
@@ -569,7 +572,7 @@ export function buildTrackItems(
         track.decreases,
         closedMemo === undefined || maxStacksAt !== undefined
           ? undefined
-          : { memo: closedMemo, inputs: closedInputsOf(track, log, fullBurstWindows) },
+          : { memo: closedMemo, inputs: closedInputsOf(track, log, fullBurstWindows, frames) },
       );
       return track.levelScales === undefined ? items : scaleLevels(items, track.levelScales);
     }
