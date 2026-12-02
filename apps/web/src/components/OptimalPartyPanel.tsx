@@ -11,7 +11,6 @@ import { Popover } from './Popover.tsx';
 import { buildCalcView, type CalcDeps } from '../calcView.ts';
 import { formatCompact, formatDamage } from '../format.ts';
 import {
-  OPTIMAL_TOP_COUNT,
   candidateEntries,
   fullBurstCandidates,
   swappedTeam,
@@ -126,11 +125,11 @@ export function OptimalPartyPanel({
       else if (!loadedCharacters.has(id) || skill.kind === 'loading') loading++;
       else ready.push(c);
     }
-    const { kept, dropped, noneFullBurst } =
+    const { kept, noneFullBurst } =
       teamLoading || active === null
-        ? { kept: ready, dropped: 0, noneFullBurst: false }
+        ? { kept: ready, noneFullBurst: false }
         : fullBurstCandidates(ready, (c) => teamMembers.map((m, i) => (i === active ? memberOf(c.resourceId) : m)));
-    return { ready: kept, loading, excluded, teamLoading, dropped, noneFullBurst };
+    return { ready: kept, loading, excluded, teamLoading, noneFullBurst };
   }, [candidates, skills, loadedCharacters, characterErrors, teamIds, active]);
 
   const settled = active !== null && status.loading === 0 && !status.teamLoading && masters !== null;
@@ -234,17 +233,11 @@ export function OptimalPartyPanel({
               スキル定義が無い・読めない・計算できないため除いたニケ: {status.excluded + view.failed} 人
             </p>
           )}
-          {status.dropped > 0 && (
-            <p className="optimal-party-note">入れるとフルバーストが起きなくなるため除いたニケ: {status.dropped} 人</p>
-          )}
           {status.noneFullBurst && (
             <p className="optimal-party-note">
               どのニケを入れてもフルバーストが起きない編成なので、フルバーストが起きるかでは絞っていません。
             </p>
           )}
-          <p className="optimal-party-note">
-            上位 {OPTIMAL_TOP_COUNT} 人。いまの編成とほかの編成にいるニケは入れません。
-          </p>
         </>
       )}
     </fieldset>

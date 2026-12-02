@@ -175,8 +175,7 @@ describe('OptimalPartyPopover', () => {
     // 空のスロット 3 に入れる。ネオン（I）なら I・II・III がそろい、D（III）ではそろわない
     await run(dialog, 2, 2);
     answerAll();
-    await within(dialog).findByText(/入れるとフルバーストが起きなくなるため除いたニケ: 1 人/);
-    expect(rowNames(dialog)).toEqual(['ネオン']);
+    expect(rowNames(await waitForRows(dialog))).toEqual(['ネオン']);
   });
 
   it('keeps every candidate when no candidate makes a full burst', async () => {
