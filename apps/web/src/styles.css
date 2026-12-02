@@ -211,6 +211,30 @@ header h1 {
   padding: 3px 0;
   cursor: pointer;
 }
+/* 設定の「デバッグ」の欄（DebugSettings.tsx）。道具の操作（画面に出す・コピー・消去）は、その道具の下に字下げして並べる */
+.debug-tool {
+  padding-left: 1.4em;
+}
+.debug-tool-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+.debug-tool-actions > span {
+  margin-right: auto;
+  font-size: 0.8rem;
+}
+.debug-tool-note {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+}
+.debug-tool-text {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: 10px/1.25 monospace;
+}
 /* 見出しの行の右の、育成と設定のボタンを横に並べる */
 .app-header-actions {
   display: flex;
