@@ -1,7 +1,8 @@
 // 最適編成計算を裏で先に進めておく（右上の設定の「最適編成計算」の「バックグラウンドで計算」を入れたとき。optimalBackground.ts）。
 // いまの編成の全スロット（空のスロットも）について、ポップアップ（OptimalPartyPanel.tsx）と同じ入力を組み、スロット 1 から順に計算して
 // App の覚え（memory）に入れておく。ポップアップで「計算」を押すと、覚えから引くので、済んだスロットはすぐに結果が出る。
-// ポップアップを開いている間は止め（入力を空にする。Worker は残す）、閉じると、覚えに無い件から続ける。編成や育成・敵を変えたら、
+// ポップアップを開いている間は止め（計算の部品を外して Worker を捨てる。ポップアップも Worker を作るので、両方を同時に持たない）、
+// 閉じると、覚えに無い件から続ける。編成や育成・敵を変えたら、
 // 入力が変わるので新しい入力で始め直す（それまでに済んだ件は覚えに残る）。画面には何も描かない。クラシックの ClassicView が置く
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useState } from 'react';
@@ -27,29 +28,25 @@ type Props = {
   memory: OptimalPartyMemory;
 };
 
-const NO_INPUTS: TeamInput[] = [];
-
 export function OptimalPartyBackground(props: Props) {
   const { enabled, panelOpen } = useOptimalBackground();
-  return enabled ? <BackgroundRunner {...props} paused={panelOpen} /> : null;
+  if (!enabled) return null;
+  return panelOpen ? <BackgroundPaused /> : <BackgroundRunner {...props} />;
 }
 
-function BackgroundRunner({
-  team,
-  roster,
-  index,
-  otherPartyIds,
-  masters,
-  enemyMaster,
-  baseUrl,
-  memory,
-  paused,
-}: Props & { paused: boolean }) {
+/** ポップアップを開いている間。進み具合に止めていることを出す（計算の部品を外した後に動く） */
+function BackgroundPaused() {
+  useEffect(() => setOptimalBackgroundProgress({ kind: 'paused' }), []);
+  return null;
+}
+
+function BackgroundRunner({ team, roster, index, otherPartyIds, masters, enemyMaster, baseUrl, memory }: Props) {
   const [workerCount] = useState(batchWorkerCount);
   const data = useOptimalPartyData(team, index, otherPartyIds, baseUrl);
   const empty = data.teamIds.every((id) => id === null);
   const statuses = useMemo(() => data.teamIds.map((_, slot) => optimalSlotStatus(data, slot)), [data]);
-  const settled = masters !== null && statuses.every((s) => optimalSlotSettled(s, masters));
+  // ニケの一覧（index）が届くまでは、候補が無いので「済んだ」ことにせず、読み込み中とする
+  const settled = index.length > 0 && masters !== null && statuses.every((s) => optimalSlotSettled(s, masters));
 
   // 全スロットの入力を 1 つに並べる。「いまの編成」は先頭に 1 つだけ置き、続いてスロットごとに、入れ替えた編成を並べる。
   // 渡す順は、スロットの順に、スロットの中ではポップアップと同じ順（前に測った時間の長い候補から）
@@ -73,8 +70,8 @@ function BackgroundRunner({
     return { inputs, order, candidateOf };
   }, [empty, settled, masters, statuses, data, team, roster, enemyMaster, memory]);
 
-  const batch = useBatchComputation(paused ? NO_INPUTS : plan.inputs, memory.results, workerCount, true, {
-    order: paused ? undefined : plan.order,
+  const batch = useBatchComputation(plan.inputs, memory.results, workerCount, true, {
+    order: plan.order,
     onTimed: (input, ms) => {
       const id = plan.candidateOf.get(input);
       if (id !== undefined) memory.durations.set(id, ms);
@@ -85,11 +82,9 @@ function BackgroundRunner({
     ? { kind: 'empty' }
     : !settled
       ? { kind: 'loading' }
-      : paused
-        ? { kind: 'paused' }
-        : batch.computing || batch.results === null
-          ? { kind: 'computing', remaining: batch.remaining, total: plan.inputs.length }
-          : { kind: 'done', total: plan.inputs.length };
+      : batch.computing || batch.results === null
+        ? { kind: 'computing', remaining: batch.remaining, total: plan.inputs.length }
+        : { kind: 'done', total: plan.inputs.length };
   const progressKey = JSON.stringify(progress);
   useEffect(() => {
     setOptimalBackgroundProgress(JSON.parse(progressKey) as OptimalBackgroundProgress);

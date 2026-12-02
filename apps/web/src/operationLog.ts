@@ -1,6 +1,6 @@
 // 操作ログ: ページの操作（クリック・入力の変更・キー・タッチ）と、ほかの処理（タッチのセンサーなど）が知らせる出来事を記録する。
 // 実機でしか起きない不具合を調べるため。右上の設定の「デバッグ」で入り切りし（DebugSettings.tsx）、入り切りはブラウザに保存する
-// （入れたまま読み込み直すと、読み込んだときから記録する）。URL に ?touchlog を付けたときは、保存に関係なく初めから記録して画面に出す。
+// （入れたまま読み込み直すと、読み込んだときから記録する）。URL に ?touchlog を付けたとき（か VITE_TOUCHLOG=1 で作ったとき）は、保存に関係なく初めから記録して画面に出す。
 // 記録は新しい MAX_ENTRIES 行まで持ち、設定の「コピー」で、端末と版の見出しを付けて書き出す。「画面に出す」を入れると、
 // 新しい OVERLAY_LINES 行を画面の左下に重ねて出す。記録はその画面の間だけで、読み込み直すと消える。
 // タッチの 1 行は「経過秒 知らせ 変わった指[identifier] 触れている指[identifier] c=cancelable P=preventDefault 済み 触れた要素」。
@@ -142,18 +142,22 @@ function controlName(target: EventTarget | null) {
   return `${tagName(control)}${name ? `「${name.slice(0, NAME_LENGTH)}」` : ''}`;
 }
 
-/** 変わった入力欄の値。チェックとラジオは入り切り（どの選択肢かは名前のラベルで分かる） */
+/**
+ * 変わった入力欄の値。チェックとラジオは入り切り（どの選択肢かは名前のラベルで分かる）、選択と数・範囲の欄は値。
+ * 文字を書く欄（メモなど）は、書いた中身をコピーで人に渡さないように、文字の数だけ
+ */
 function controlValue(target: EventTarget | null) {
   if (target instanceof HTMLInputElement && (target.type === 'checkbox' || target.type === 'radio')) {
     return target.checked ? 'on' : 'off';
   }
   if (
-    target instanceof HTMLInputElement ||
     target instanceof HTMLSelectElement ||
-    target instanceof HTMLTextAreaElement
+    (target instanceof HTMLInputElement && ['number', 'range'].includes(target.type))
   ) {
     return target.value.slice(0, NAME_LENGTH);
   }
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)
+    return `（${target.value.length} 文字）`;
   return '';
 }
 
@@ -218,10 +222,12 @@ function listen() {
   window.addEventListener(
     'keydown',
     (event) => {
-      const isNamedKey = event.key.length > 1 && !['Shift', 'Control', 'Alt', 'Meta'].includes(event.key);
+      // 自動入力などで key の無い keydown も届く
+      const key: string = event.key ?? '';
+      const isNamedKey = key.length > 1 && !['Shift', 'Control', 'Alt', 'Meta'].includes(key);
       if (!isNamedKey && !event.ctrlKey && !event.metaKey) return;
       const mods = `${event.ctrlKey ? 'Ctrl+' : ''}${event.metaKey ? 'Meta+' : ''}${event.altKey ? 'Alt+' : ''}`;
-      push(`キー ${mods}${event.key} ${targetName(event.target)}`);
+      push(`キー ${mods}${key} ${targetName(event.target)}`);
     },
     capture,
   );
@@ -323,9 +329,12 @@ export async function copyOperationLog(): Promise<boolean> {
   return copied;
 }
 
-/** 読み込んだときに、保存してある入り切りで記録を始める。?touchlog が付いていれば、初めから記録して画面に出す（保存はしない） */
+/**
+ * 読み込んだときに、保存してある入り切りで記録を始める。?touchlog が付いているか、VITE_TOUCHLOG=1 で作ったとき（確かめ用のアーティファクト。
+ * claude.ai の中に埋め込まれ、URL の ?touchlog が届かない）は、初めから記録して画面に出す（保存はしない）
+ */
 export function installOperationLog() {
-  const forced = new URLSearchParams(location.search).has('touchlog');
+  const forced = import.meta.env.VITE_TOUCHLOG === '1' || new URLSearchParams(location.search).has('touchlog');
   setState({ overlay: forced || readStorage(OVERLAY_KEY) === '1' });
   applyRecording(forced || readStorage(RECORDING_KEY) === '1', false);
 }

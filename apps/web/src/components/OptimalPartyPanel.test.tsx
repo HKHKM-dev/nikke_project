@@ -310,7 +310,8 @@ describe('OptimalPartyPopover', () => {
     );
     renderPopover(team, vi.fn(), memory);
     await waitFor(() => expect(store.getOptimalBackground().progress.kind).toBe('paused'), { timeout: 5000 });
-    // 止める前に送った件に答えても、次の件は送らない
+    // 開いている間は裏の Worker を捨てる（ポップアップの Worker と同時に持たない）。止める前に送った件に答えても、次の件は送らない
+    expect(liveWorkers().every((w) => w.posted.length === 0)).toBe(true);
     const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
     const before = sent();
     answerAll();

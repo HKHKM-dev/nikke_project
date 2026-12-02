@@ -42,7 +42,8 @@ describe('操作ログ', () => {
   it('入れると、クリック・変更・名前のあるキー・ほかの処理の知らせを書き、文字のキーは書かない', () => {
     document.body.innerHTML =
       '<button type="button" aria-label="設定"><span>絵</span></button>' +
-      '<label><input type="checkbox" name="c" />操作ログ</label>';
+      '<label><input type="checkbox" name="c" />操作ログ</label>' +
+      '<label><textarea></textarea>メモ</label>';
     setOperationLogRecording(true);
     expect(getOperationLogState().recording).toBe(true);
     expect(localStorage.getItem(RECORDING_KEY)).toBe('1');
@@ -51,6 +52,10 @@ describe('操作ログ', () => {
     const box = document.querySelector('input')!;
     box.checked = true;
     box.dispatchEvent(new Event('change', { bubbles: true }));
+    // 文字を書く欄は、中身でなく文字の数だけ書く
+    const memo = document.querySelector('textarea')!;
+    memo.value = '秘密のメモ';
+    memo.dispatchEvent(new Event('change', { bubbles: true }));
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
     logOperation('持ち上げ');
@@ -59,6 +64,7 @@ describe('操作ログ', () => {
     expect(lines.slice(1)).toEqual([
       'クリック button「設定」',
       '変更 input「操作ログ」 = on',
+      '変更 textarea「メモ」 = （5 文字）',
       'キー Escape -',
       '  持ち上げ',
     ]);

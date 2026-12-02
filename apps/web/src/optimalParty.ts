@@ -35,16 +35,15 @@ export function canFullBurst(members: readonly (BurstMember | null)[]): boolean 
 
 /**
  * 候補のうち、入れるとフルバーストが起きる（canFullBurst）ものだけを残す。membersWith: その候補を入れた編成の枠。
- * どの候補を入れても起きない編成（1 人だけの編成など）では、省くと候補が残らないので、省かずに全部を残す（noneFullBurst）。
- * dropped: 省いた人数
+ * どの候補を入れても起きない編成（1 人だけの編成など）では、省くと候補が残らないので、省かずに全部を残す（noneFullBurst）
  */
 export function fullBurstCandidates<T>(
   candidates: readonly T[],
   membersWith: (candidate: T) => readonly (BurstMember | null)[],
-): { kept: readonly T[]; dropped: number; noneFullBurst: boolean } {
+): { kept: readonly T[]; noneFullBurst: boolean } {
   const kept = candidates.filter((c) => canFullBurst(membersWith(c)));
-  if (kept.length === 0 && candidates.length > 0) return { kept: candidates, dropped: 0, noneFullBurst: true };
-  return { kept, dropped: candidates.length - kept.length, noneFullBurst: false };
+  if (kept.length === 0 && candidates.length > 0) return { kept: candidates, noneFullBurst: true };
+  return { kept, noneFullBurst: false };
 }
 
 /**
