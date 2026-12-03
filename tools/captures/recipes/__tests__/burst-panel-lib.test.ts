@@ -16,6 +16,11 @@ const RED = { r: 218, g: 114, b: 92 };
 const FLASH = { r: 254, g: 252, b: 227 };
 const NONE = { r: 98, g: 75, b: 31 };
 const FB_OVERLAY = { r: 174, g: 145, b: 110 };
+// 操作枠が気絶して画面が灰色に沈んだ間（録画 1387 の f4051・f4087・f4115。V-0911）。六角形の数字の字に白の画素が無い
+const DIMMED = { hexWhite: 0 };
+const DIM_GREEN = { r: 38, g: 103, b: 42 };
+const DIM_ORANGE = { r: 129, g: 101, b: 33 };
+const DIM_RED = { r: 122, g: 61, b: 48 };
 
 type Color = { r: number; g: number; b: number };
 type Patch = Partial<Omit<PanelRow, 'frame'>>;
@@ -24,13 +29,15 @@ type Patch = Partial<Omit<PanelRow, 'frame'>>;
 function rows(...runs: [Color, number, Patch?][]): PanelRow[] {
   const out: PanelRow[] = [];
   for (const [color, n, patch] of runs)
-    for (let i = 0; i < n; i++) out.push({ frame: out.length, magenta: 0, white: 0, dim: 80, ...color, ...patch });
+    for (let i = 0; i < n; i++)
+      out.push({ frame: out.length, magenta: 0, purple: 0, hexWhite: 60, white: 0, dim: 80, ...color, ...patch });
   return out;
 }
 
 describe('classOf', () => {
   it('六角形の色を色相で I・II・III に分け、白い光り・暗い背景・フルバーストの紫を分ける', () => {
-    const at = (c: Color, patch: Patch = {}) => classOf({ frame: 0, magenta: 0, white: 0, dim: 0, ...c, ...patch });
+    const at = (c: Color, patch: Patch = {}) =>
+      classOf({ frame: 0, magenta: 0, purple: 0, hexWhite: 60, white: 0, dim: 0, ...c, ...patch });
     expect(at(GREEN)).toBe('1');
     expect(at(DARK_GREEN)).toBe('1');
     expect(at(ORANGE)).toBe('2');
@@ -41,6 +48,21 @@ describe('classOf', () => {
     expect(at(NONE)).toBe('-');
     expect(at(FB_OVERLAY)).toBe('-');
     expect(at(FB_OVERLAY, { magenta: 485 })).toBe('F');
+  });
+
+  it('画面が灰色に沈んだ間（六角形に白の画素が無い）は、暗く淡い六角形の色と、沈んだ紫をフルバーストに読む（V-0911）', () => {
+    const at = (c: Color, patch: Patch = {}) =>
+      classOf({ frame: 0, magenta: 0, purple: 0, hexWhite: 60, white: 0, dim: 0, ...c, ...patch });
+    expect(at(DIM_GREEN, DIMMED)).toBe('1');
+    expect(at(DIM_ORANGE, DIMMED)).toBe('2');
+    expect(at(DIM_RED, DIMMED)).toBe('3');
+    expect(at({ r: 58, g: 38, b: 30 }, { ...DIMMED, magenta: 33, purple: 662 })).toBe('F');
+    // 灰色の六角形（段が無い）は読まない
+    expect(at({ r: 93, g: 93, b: 90 }, DIMMED)).toBe('-');
+    // 白い字のある六角形（ふだんの画面）では、同じ色を読まない
+    expect(at(DIM_GREEN)).toBe('-');
+    expect(at(DIM_RED)).toBe('-');
+    expect(at(FB_OVERLAY, { purple: 662 })).toBe('-');
   });
 });
 
@@ -93,10 +115,35 @@ describe('panelEvents の替わり目', () => {
         [FB_OVERLAY, 3, { magenta: 495 }],
       ),
     );
-    expect(classOf({ frame: 0, magenta: 0, white: 0, dim: 0, r: 238, g: 185, b: 152 })).toBe('3');
+    expect(classOf({ frame: 0, magenta: 0, purple: 0, hexWhite: 60, white: 0, dim: 0, r: 238, g: 185, b: 152 })).toBe(
+      '3',
+    );
     expect(ev.oneToTwo).toEqual([{ frame: 10, firstColor: 24 }]);
     expect(ev.twoToThree).toEqual([{ frame: 34, firstColor: 58 }]);
     expect(ev.fullBurst).toEqual([62]);
+  });
+});
+
+describe('panelEvents の画面が灰色に沈んだ間のチェーン（V-0911）', () => {
+  it('灰色の間の I → II・II → III と 00.00 を、ふだんの画面と同じ形で読む', () => {
+    const ev = panelEvents(
+      rows(
+        [GREEN, 5],
+        [ORANGE, 29],
+        [RED, 29],
+        [FB_OVERLAY, 3, { magenta: 485 }],
+        [FB_OVERLAY, 600],
+        [{ r: 93, g: 93, b: 90 }, 20, DIMMED],
+        [DIM_GREEN, 10, DIMMED],
+        [DIM_ORANGE, 30, DIMMED],
+        [DIM_RED, 28, DIMMED],
+        [{ r: 58, g: 38, b: 30 }, 3, { ...DIMMED, purple: 600 }],
+        [{ r: 50, g: 41, b: 18 }, 20, DIMMED],
+      ),
+    );
+    expect(ev.oneToTwo.map((c) => c.frame)).toEqual([5, 696]);
+    expect(ev.twoToThree.map((c) => c.frame)).toEqual([34, 726]);
+    expect(ev.fullBurst).toEqual([63, 754]);
   });
 });
 

@@ -11,6 +11,7 @@ import {
   type PanelGeometry,
   WHITE_MIN,
   formatPanelTsv,
+  isDimPurple,
   isMagenta,
   panelEvents,
   parsePanelTsv,
@@ -20,8 +21,8 @@ import {
 import { derived } from './cache.ts';
 import { observation, type Recipe, type RecipeObservation } from './types.ts';
 
-/** 4: 欄の左右（--opt side）と、確かめていない左の欄では CT の明けを出さない（V-0703） */
-const VERSION = 4;
+/** 5: 操作枠が気絶して画面が灰色に沈んだ間の六角形の色とフルバーストの紫（特徴のキャッシュは burst-panel@2。V-0911） */
+const VERSION = 5;
 async function measure(video: string, panel: PanelGeometry): Promise<string> {
   const { x: X, y: Y, w: W, h: H } = panel.crop;
   const args = ['-v', 'error', '-i', video, '-vf', cropFilter(panel.crop), '-fps_mode', 'passthrough'];
@@ -34,19 +35,23 @@ async function measure(video: string, panel: PanelGeometry): Promise<string> {
     let g = 0;
     let b = 0;
     let n = 0;
+    let hexWhite = 0;
     for (let y = panel.hexagon.y0; y < panel.hexagon.y1; y++)
       for (let x = panel.hexagon.x0; x < panel.hexagon.x1; x++) {
         const i = at(x, y);
         r += buf[i]!;
         g += buf[i + 1]!;
         b += buf[i + 2]!;
+        if (Math.min(buf[i]!, buf[i + 1]!, buf[i + 2]!) > WHITE_MIN) hexWhite++;
         n++;
       }
     let magenta = 0;
+    let purple = 0;
     for (let y = panel.bar.y0; y < panel.bar.y1; y++)
       for (let x = panel.bar.x0; x < panel.bar.x1; x++) {
         const i = at(x, y);
         if (isMagenta(buf[i]!, buf[i + 1]!, buf[i + 2]!)) magenta++;
+        if (isDimPurple(buf[i]!, buf[i + 1]!, buf[i + 2]!)) purple++;
       }
     let white = 0;
     let other = 0;
@@ -69,6 +74,8 @@ async function measure(video: string, panel: PanelGeometry): Promise<string> {
       g: Math.round(g / n),
       b: Math.round(b / n),
       magenta,
+      purple,
+      hexWhite,
       white,
       dim: other === 0 ? 0 : Math.round((otherSum / other) * 10) / 10,
     });
