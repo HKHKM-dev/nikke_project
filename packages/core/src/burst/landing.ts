@@ -43,7 +43,8 @@ export type MeasuredBurstDelayRow = {
   sameActivationBuffsOnHit?: true;
   /**
    * 持ち替えの空き: true なら、そのキャラの発動の印（hexagonFrameOf）から効果の発火（effectFrames）のフレームまで、基礎の武器を撃たない
-   * （射手を進めない）。使用武器変更が効果の発火の次のフレームから撃つキャラに書く
+   * （射手を進めない。リロードも進まず、込め終わりも書かない）。使用武器変更が効果の発火の次のフレームから撃つキャラに書く。
+   * 確かめたのはチャージしない基礎の武器（モダニアの MG）だけで、狙えない窓の入りに撃つチャージ武器の発は止めない
    */
   holdFireUntilEffect?: true;
   delays: BurstDelays;

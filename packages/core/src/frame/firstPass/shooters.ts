@@ -234,11 +234,18 @@ export function createShooters({
     }
   };
   // 持ち替えの空き（burst/landing.ts の holdFireUntilEffect。C-0452）: 発動の印から効果の発火のフレームまで、基礎の武器を撃たない
+  // 枠ごとに、効果の発火が f 以降の最初の自分の発動を指す添字（同じ枠の発動の効果の発火は昇順なので、戻らない）
   const holdsUntilEffect = slots.map((slot) => slot !== null && holdsFireUntilEffect(slot.character));
-  const inSwapGap = (i: number, params: FiringParams, f: number): boolean =>
-    holdsUntilEffect[i]! &&
-    params.weapon === null &&
-    activationsOf().some((a) => a.slotIndex === i && hexagonFrameOf(a) <= f && f <= effectFrameOf(a));
+  const gapNext = slots.map(() => 0);
+  const inSwapGap = (i: number, params: FiringParams, f: number): boolean => {
+    if (!holdsUntilEffect[i]! || params.weapon !== null) return false;
+    const acts = activationsOf();
+    let k = gapNext[i]!;
+    while (k < acts.length && (acts[k]!.slotIndex !== i || effectFrameOf(acts[k]!) < f)) k += 1;
+    gapNext[i] = k;
+    const a = acts[k];
+    return a !== undefined && hexagonFrameOf(a) <= f;
+  };
   /** 枠 i の撃たない区間のうち、フレーム f にかかるか、f より後の最初のもの（見ている区間の添字を進める） */
   const blockAt = (i: number, f: number): SlotBlock | undefined => {
     const own = slotBlocks[i]!;
