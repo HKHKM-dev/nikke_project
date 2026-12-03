@@ -37,8 +37,9 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, nayuta }) =>
 
   it('carries the remainder of 3 s, so the k-th stack lands on the first frame reaching k × 3 s (C-1648)', () => {
     // 付与のたびに 177f で数え直すなら 354・1770・5310・10443（V-0920）
-    expect([ticks[1], ticks[9], ticks[29], ticks[58]]).toEqual([353, 1765, 5295, 10412]);
-    expect(ticks).toHaveLength(59);
+    const applied = appliedFrames(plan.history, 'memoryAbsorption', nayuta);
+    expect([applied[1], applied[9], applied[29], applied[58]]).toEqual([353, 1765, 5295, 10412]);
+    expect(applied).toHaveLength(59);
   });
 
   it('applies Memory Absorption on every tick, after the cap too', () => {
