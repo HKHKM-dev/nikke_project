@@ -82,8 +82,8 @@
       ],
       "notes": [
         {
-          "ja": "変更後の武器が 6 区間目（5 回目の着地の後の遠）でコアを外す発（V-0528。0121-21・0130-16・0131-16）は未対応（的の表の行はどの区間もコア命中率 1）。表の行は着地点で引くが、3 区間目の遠は遠 A（録画 0121）でも遠 B（0130・0131）でもすべてコアに当たったので、着地点では 6 区間目だけを分けられない",
-          "en": "Changed-weapon shots missing the core in the sixth segment (far, after the fifth landing; V-0528; observations 0121-21, 0130-16 and 0131-16) are not modeled (the target table row is a core hit rate of 1 everywhere). The table is looked up by landing point, but in the third segment every shot hit the core at both far A (recording 121) and far B (130, 131), so the landing point cannot single out the sixth segment",
+          "ja": "変更後の武器が 6 区間目（5 回目の着地の後の遠）でコアを外す発（V-0528）は未対応（的の表の行はどの区間もコア命中率 1）",
+          "en": "Changed-weapon shots missing the core in the sixth segment (far, after the fifth landing; V-0528) are not modeled (the target table row is a core hit rate of 1 everywhere)",
           "kind": "unimplemented",
           "effect": {
             "kind": "weaponChange",
