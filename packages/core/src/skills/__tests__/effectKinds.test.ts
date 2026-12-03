@@ -1,5 +1,5 @@
-// スキル定義の読み込みの検査（skills/parse/）の、効果の種類の振り分けの表。parse/ の最上位で types.ts の値を読まない約束（循環
-// import）は、types.ts を読み込むテストならどれでも落ちて分かる（types.ts から読み始めると parse/ が先に評価される）ので、ここでは見ない
+// スキル定義の読み込みの検査（skills/parse/）の、効果の種類の振り分けの表。skills/types.ts と skills/types/ が parse/ を読み込まない
+// 決まり（循環 import）は tools/code/import-cycles.test.ts が見るので、ここでは見ない
 import { describe, expect, it } from 'vitest';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { SKILL_EFFECT_KINDS } from '../types.ts';
