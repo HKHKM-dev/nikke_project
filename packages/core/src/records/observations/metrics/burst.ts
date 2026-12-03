@@ -143,8 +143,9 @@ export const burstMetrics: Readonly<Record<string, Metric>> = {
   },
   // V-0923（C-1650）: n 回目にチェーンが切れた（最後の発動から BURST_CHAIN_TIMEOUT_FRAMES。I・II の本当の発動から数えるので、
   // 録画の I の表示（六角形の替わり目）からは動画で約 583f）フレームより後に着いて、次の満タンのフレームまでに入った枠の発の
-  // ゲージ（shotGauges）を、1 回のゲージ（targetBurstEnergyPerShot）で割った数（小数 2 桁）。ゲージ速度・フルチャージ倍率の無い枠では、
-  // 当たりの数（期待値）。録画では、I の表示から 583f の後から次に BURST バーが消えたフレームまでの当たりと比べる
+  // ゲージ（shotGauges。射撃ごとの倍率ダメージのゲージのヒットも入る）を、1 回のゲージ（targetBurstEnergyPerShot）で割った数（小数 2 桁）。
+  // ゲージ速度・フルチャージ倍率・ゲージを溜める倍率ダメージの無い枠では、当たりの数（期待値）。録画では、I の表示から 583f の後から
+  // 次に BURST バーが消えたフレームまでの当たりと比べる
   chainTimeoutToGaugeFullHits: {
     description: 'n 回目のチェーン切れから次の満タンまでに、枠の当たりがゲージに入った数（1 回のゲージで割った数）',
     args: ['slot', 'n'],
@@ -444,6 +445,7 @@ function chainTimeoutToGaugeFullHits(result: SimResult, ctx: MetricContext): num
   const { timeout, full } = chainTimeoutToGaugeFull(result, ctx);
   const slotIndex = slotIndexOf(ctx);
   const unit = slotOf(result.slots, ctx).character.shot.targetBurstEnergyPerShot;
+  if (!(unit > 0)) throw new Error(`枠 ${String(ctx.args.slot)} の 1 回のゲージが 0`);
   const energy = result.shotGauges
     .filter((g) => g.slotIndex === slotIndex && g.frame > timeout && g.frame <= full)
     .reduce((a, g) => a + g.energy, 0);
