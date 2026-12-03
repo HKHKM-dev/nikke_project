@@ -3,7 +3,7 @@
 - 何のための文書か: 検証 1 件ごと・PR ごと・セッションごとに繰り返す手順のうち、要らない手順や重なりを洗い出し、簡素化の案を出す。
 - 前の回: [design-workflow-simplification.md](design-workflow-simplification.md)・[-2](design-workflow-simplification-2.md)〜[-21](design-workflow-simplification-21.md)。どれも実施済み。そこで扱ったものは繰り返さない。
 - この回で見たもの: 第 21 回（#1455）の後にマージした PR（#1456〜#1470）の本文・コミット・コメント。フック（`tools/git/review-flow.ts`・`sync-after-merge.ts`・`catch-up.ts`・`pr-prep.ts`）の止め方。相互検証の受け渡し（#1466・#1470、[design-cross-review.md](design-cross-review.md)）。AGENTS.md・[cloud-guide.md](cloud-guide.md)・[verification-guide.md](verification-guide.md) の手順。いまのクラウドのセッションで、`gh` の各コマンドが動くか。前の回で採らなかった案。
-- 調べ方: origin/main（d9b5a0e）のクラウドの環境で、GitHub の REST と git の履歴を直に見た（使い捨て。コミットしない）。
+- 調べ方: origin/main（4b2bdbd）のクラウドの環境で、GitHub の REST と git の履歴を直に見た（使い捨て。コミットしない）。
 
 ## 0. 案の一覧
 
