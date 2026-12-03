@@ -4,6 +4,9 @@
 import { cropFilter, rawFrames } from '../ffmpeg.ts';
 import {
   CT_END_LEAD_MAX,
+  DIM_PURPLE_BLUE_OVER_GREEN,
+  DIM_PURPLE_MIN,
+  DIM_PURPLE_RED_OVER_GREEN,
   FB_END_BLUE_JUMP,
   FB_END_GREEN_JUMP,
   FB_END_MIN_FRAMES,
@@ -13,6 +16,7 @@ import {
   formatPanelTsv,
   isDimPurple,
   isMagenta,
+  MAGENTA_MIN,
   panelEvents,
   parsePanelTsv,
   type PanelRow,
@@ -129,7 +133,7 @@ export const burstPanel: Recipe = {
           'timing',
           ev.fullBurst,
           `${sideName}のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレーム）`,
-          `${how}II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム`,
+          `${how}II → III の替わり目の後、最初にバーの行の紫の画素が ${MAGENTA_MIN} 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ ${DIM_PURPLE_RED_OVER_GREEN}・B − G ≥ ${DIM_PURPLE_BLUE_OVER_GREEN}）の画素が ${DIM_PURPLE_MIN} 以上になったフレームでもよい）`,
           { unit: 'f' },
         ),
       );

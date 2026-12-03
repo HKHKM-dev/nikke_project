@@ -56,6 +56,9 @@ describe('classOf', () => {
     expect(at(DIM_GREEN, DIMMED)).toBe('1');
     expect(at(DIM_ORANGE, DIMMED)).toBe('2');
     expect(at(DIM_RED, DIMMED)).toBe('3');
+    // フルバーストの背景と入りの止まりの暗い橙（六角形が消えて白の画素が無い）は、沈んだ間の色に読まない
+    expect(at(FB_OVERLAY, DIMMED)).toBe('-');
+    expect(at({ r: 94, g: 71, b: 31 }, DIMMED)).toBe('-');
     // 灰色の六角形（段が無い）は読まない
     expect(at({ r: 93, g: 93, b: 90 }, DIMMED)).toBe('-');
     // 白い字のある六角形（ふだんの画面）では、同じ色を読まない

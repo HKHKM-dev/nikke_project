@@ -90,7 +90,10 @@ export const DIM_PURPLE_MIN = 300;
  * 白の画素が無くなる（V-0911 の録画 1387・1388）
  */
 export const DIM_HEXAGON_WHITE_MAX = 0;
-/** 画面が灰色に沈んだ間の、六角形の色とみなす明るさと彩度（色がおよそ 0.55 倍に暗くなる。V-0911） */
+/**
+ * 画面が灰色に沈んだ間の、六角形の色とみなす明るさと彩度（色がおよそ 0.55 倍に暗くなる。V-0911）。I の緑と III の赤だけに使う
+ * （沈んだ II の橙は HEXAGON_MAX_MIN・HEXAGON_SATURATION_MIN に届く。フルバーストの背景と入りの止まりの暗い橙を II に読まない）
+ */
 export const DIM_HEXAGON_MAX_MIN = 90;
 export const DIM_HEXAGON_SATURATION_MIN = 50;
 /** 六角形の色とみなす明るさ（最大の成分）と彩度（最大 − 最小） */
@@ -133,20 +136,22 @@ function dimmed(row: PanelRow): boolean {
   return row.hexWhite <= DIM_HEXAGON_WHITE_MAX;
 }
 
-export function classOf(row: PanelRow): PanelClass {
-  if (row.magenta >= MAGENTA_MIN) return 'F';
-  const dim = dimmed(row);
-  const max = Math.max(row.r, row.g, row.b);
-  const sat = max - Math.min(row.r, row.g, row.b);
-  const ok =
-    (max >= HEXAGON_MAX_MIN && sat >= HEXAGON_SATURATION_MIN) ||
-    (dim && max >= DIM_HEXAGON_MAX_MIN && sat >= DIM_HEXAGON_SATURATION_MIN);
-  if (!ok) return '-';
-  const h = hueOf(row.r, row.g, row.b);
+function hueClass(r: number, g: number, b: number): PanelClass {
+  const h = hueOf(r, g, b);
   if (h >= 90 && h <= 160) return '1';
   if (h >= 25 && h <= 70) return '2';
   if (h < 25 || h > 330) return '3';
   return '-';
+}
+
+export function classOf(row: PanelRow): PanelClass {
+  if (row.magenta >= MAGENTA_MIN) return 'F';
+  const max = Math.max(row.r, row.g, row.b);
+  const sat = max - Math.min(row.r, row.g, row.b);
+  const k = hueClass(row.r, row.g, row.b);
+  if (max >= HEXAGON_MAX_MIN && sat >= HEXAGON_SATURATION_MIN) return k;
+  const dimColor = dimmed(row) && max >= DIM_HEXAGON_MAX_MIN && sat >= DIM_HEXAGON_SATURATION_MIN;
+  return dimColor && (k === '1' || k === '3') ? k : '-';
 }
 
 /** 段ごとに読む六角形の色（その段・次の段と、新しいチェーンの I の緑） */
@@ -210,7 +215,7 @@ export function panelEvents(rows: readonly PanelRow[]): PanelEvents {
   let last: PanelClass = '-';
   let lastAt = -1;
   for (let i = 0; i < cls.length; i++) {
-    // 沈んだ III の後の沈んだ紫は 00.00（DIM_PURPLE_MIN。III の段でなければ READS で読まない）
+    // 最後に読んだ III の六角形が沈んでいたら、沈んだ紫も 00.00（DIM_PURPLE_MIN）。III の段でなければ F は READS で読まない
     const dimFullBurst: boolean =
       last === '3' && dimmed(rows[lastAt]!) && dimmed(rows[i]!) && rows[i]!.purple >= DIM_PURPLE_MIN;
     const k: PanelClass = dimFullBurst ? 'F' : cls[i]!;
