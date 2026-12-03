@@ -83,7 +83,7 @@
     "use": "compare",
     "value": 541,
     "unit": "発",
-    "description": "ミサト（SMG）単騎・オートバースト ON で、2 回目のチェーン切れ（BURST バーが戻った f5306）の後から、3 回目に BURST バーが消えた発（f7108）までに撃った発の数。f5306 の残弾 38 から 38 発、完全なマガジン 4 つ（480 発）、ジャンプの後のマガジンの 120 → 97 で 23 発。V-0235 の副の指標（予測ファイルの far-shots）",
+    "description": "ミサト（SMG）単騎・オートバースト ON で、2 回目のチェーン切れ（BURST バーが戻った f5306）の後から、3 回目に BURST バーが消えた発（f7108）までに撃った発の数。f5306 の残弾 38 から 38 発、完全なマガジン 4 つ（480 発）、ジャンプの後のマガジンの 120 → 97 で 23 発。V-0235 の副の指標（予測ファイルの far-shots）。setup の着地点は録画で読んだもの（遠 A・`0274-13`、中遠 B・`0274-12`）",
     "method": {
       "tool": "tools/captures/gauge.ts --mode series（バーの戻り・消失）・tools/captures/hud.ts --mode jumps（hud-jumps@1 のキャッシュ）・tools/captures/reticle-ammo.ts --mode series（reticle-ammo-series@1 のキャッシュ）・使い捨てのスクリプト",
       "note": "チェーン切れは、I の発動（BURST バーがチェーンの UI に替わったフレーム f2361・f4716・f7140・f9494）から 590〜594f 後に BURST バーが戻ったフレーム（f2955・f5306・f7740・f10093）。満タンは BURST バーが消えたフレーム（f2330・f4507・f7108・f9431）のヒット。マガジンの切れ目は残弾の表示が 120 に戻ったフレーム（f5470・f5845・f6220・f6595・f6970）"
@@ -101,7 +101,9 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "condition": "auto"
+        "condition": "auto",
+        "farLanding": ["A"],
+        "midFarLanding": "B"
       }
     }
   },
@@ -218,5 +220,65 @@
       "source": "target",
       "frames": [5400, 9600]
     }
+  },
+  {
+    "id": "0274-13",
+    "recording": "0274",
+    "use": "record",
+    "kind": "position",
+    "unit": "px",
+    "value": [542, 384, 156, 137],
+    "description": "遠（3 区間目）の的の、足元の y・上端の y・高さ・幅（1920×1080。外接矩形。的だけが取れたコマの中央値）。足元で分けると遠 A（V-0328「読み方」の 2）",
+    "method": {
+      "tool": "tools/captures/aim.ts --from 4300 --to 7800 --step 35 --bg-step 240 + 使い捨てのスクリプト（V-0228「読み方」の 3 の規則）",
+      "note": "使えたコマ 40 / 101。四分位: 足元 538〜542。足元の y は半分の解像度で測るので 2px 刻み"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [4300, 7800]
+    },
+    "source": "V-0915",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "0274-14",
+    "recording": "0274",
+    "use": "record",
+    "kind": "count",
+    "unit": "ヒット",
+    "value": 22,
+    "description": "V-0235 の窓（2 回目のチェーン切れ f5306 から 3 回目に BURST バーが消えた発 f7108 まで）のうち、3 回目のジャンプの後の中遠の部分（23 発。V-0235 の `0274-06`）で的に当たった数。最初の増分 f7054〜満タンの発 f7108",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "増分は 6,407 が 15・9,611 が 3・12,814 が 3・16,018 が 1（胴体 6,407 の 1・1.5・2・2.5 倍）。どの増分も前のフレームが読めていた（gap 1）ので 1 ヒット（0266-05 と同じ数え方）。読みを落としたフレームは無い"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [7054, 7108]
+    },
+    "source": "V-0915",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "0274-15",
+    "recording": "0274",
+    "use": "record",
+    "kind": "count",
+    "unit": "個",
+    "value": 0,
+    "description": "V-0235 の窓（f5306〜f7108）の中で壊れた、的以外の物（射撃場のコンテナ）の数",
+    "method": {
+      "tool": "ffmpeg で切り出した画を目で比べた + 使い捨てのスクリプト（コンテナの周りの明るさの列）",
+      "note": "的の左の縦長のコンテナは、窓の始め（f5306）・3 回目のジャンプの直前（f6890）・着地の後（f6970）・満タン（f7108）の画のどれにもある。ほかの物も変わらない"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "target",
+      "frames": [5306, 7108]
+    },
+    "source": "V-0915",
+    "readAt": "2026-12-03"
   }
 ]

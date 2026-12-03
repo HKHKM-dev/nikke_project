@@ -5,7 +5,7 @@
   "topic": "バーストゲージ",
   "grade": "反復実測",
   "basis": "`0266-06`・`0274-06`・`0275-06`。V-0915",
-  "model": "（モデル側を書く。未反映ならそう書く）",
+  "model": "`frame/landing.ts` の着地点ごとの SMG の遠の弾丸命中率（C-0476）と `bulletHitRateWithHitRateUp`（C-0192）。比べの setup の `farLanding` で着地点を固定する。変更なし",
   "replaces": [],
   "updated": "2026-12-03",
   "subject": {
