@@ -113,7 +113,7 @@
       },
       "description": {
         "ja": "■対象のパーツに{description_value_01}回命中した時、味方全体に\n<color=#00AEFF>「<word_group=10011>パーツダメージ</word_group>{description_value_02}％▲」「{description_value_03}秒間維持」</color>",
-        "en": "■ Activates when hitting a target's Parts for {description_value_01} time(s). Affects all allies.\n<color=#00AEFF><word_group=10011>Damage to Parts</word_group> ▲ {description_value_02}% for {description_value_03} sec.</color>"
+        "en": "■ Activates after landing {description_value_01} attacks on a target's parts. Affects all allies.\n<color=#00AEFF><word_group=10011>Damage to Parts</word_group> ▲ {description_value_02}% for {description_value_03} sec.</color>"
       },
       "values": [
         ["5", "5", "5", "5", "5", "5", "5", "5", "5", "5"],

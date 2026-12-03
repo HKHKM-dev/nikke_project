@@ -86,7 +86,7 @@
       },
       "description": {
         "ja": "■自分が誓約解除状態ではない時のみ、\n味方全体に\n<color=#00AEFF>「回復独占誓約：スキル発動者基準で\n最大HP{description_value_01}％▲」「持続」</color>\n■<word_group=10027>回復効果が適用された時\n</word_group>自分が発動した効果でなければ自分に\n<color=#00AEFF>「誓約違反立証：与えるHP回復量\n{description_value_02}％▼」「最大{description_value_03}個」「持続」</color>",
-        "en": "■ Activates only while not in Terminated Contract status. Affects all allies.\n<color=#00AEFF>Exclusive Recovery Agreement: Max HP ▲ {description_value_01}% of the skill user's max HP continuously.</color>\n■ Activates when <word_group=10027>recovery takes effect</word_group> if the recovery is not coming from this unit. Affects self.\n<color=#00AEFF>Proof of Violation: Outgoing Healing ▼ {description_value_02}% continuously, up to {description_value_03} time(s).</color>"
+        "en": "■ Activates only while not in the Terminated Contract state. Affects all allies.\n<color=#00AEFF>Exclusive Recovery Agreement: Max HP ▲ {description_value_01}% of the skill user's max HP continuously.</color>\n■ Activates when <word_group=10027>recovery takes effect</word_group> if the recovery is not coming from this unit. Affects self.\n<color=#00AEFF>Proof of Violation: Outgoing Healing ▼ {description_value_02}% continuously, up to {description_value_03} time(s).</color>"
       },
       "values": [
         ["5.9", "6.36", "6.81", "7.27", "7.72", "8.18", "8.63", "9.09", "9.54", "10"],

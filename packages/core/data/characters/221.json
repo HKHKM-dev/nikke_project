@@ -137,7 +137,7 @@
       },
       "description": {
         "ja": "■味方全体に\n<color=#00AEFF>「スキル発動者の<word_group=10025>最終</word_group>最大HPの{description_value_01}％回復」</color>\n■戦闘不能状態の<word_group=10025>最終</word_group>攻撃力が\n最も高い味方{description_value_02}機に\n<color=#00AEFF>「HP{description_value_03}％で復活」</color>\n■自分のHPが{description_value_04}％以下なら敵全体に\n<color=#00AEFF>「気絶」「{description_value_05}秒間維持」</color>",
-        "en": "■ Affects all allies.\n<color=#00AEFF>Restores HP equal to {description_value_01}% of the skill user's <word_group=10025>final</word_group> max HP.</color>\n■ Affects the {description_value_02} incapacitated ally unit(s) with the highest <word_group=10025>final</word_group> ATK.\n<color=#00AEFF>Revives with {description_value_03}% HP.</color>\n■ Activates when this unit's HP is at {description_value_04}% or below. Affects all enemies.\n<color=#00AEFF>Stun for {description_value_05} sec.</color>"
+        "en": "■ Affects all allies.\n<color=#00AEFF>Restores HP equal to {description_value_01}% of the skill user's <word_group=10025>final</word_group> max HP.</color>\n■ Affects the {description_value_02} incapacitated ally unit(s) with the highest <word_group=10025>final</word_group> ATK.\n<color=#00AEFF>Revives with {description_value_03}% HP.</color>\n■ Activates when this unit's HP is at {description_value_04}% or below. Affects all enemies.\n<color=#00AEFF>Stuns for {description_value_05} sec.</color>"
       },
       "values": [
         ["18.56", "21.03", "23.51", "25.98", "28.46", "30.93", "33.41", "35.88", "38.36", "40.83"],

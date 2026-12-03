@@ -191,7 +191,7 @@
         },
         "description": {
           "ja": "■最後の弾丸が命中した時、対象に\n<color=#00AEFF>「受けるダメージ{description_value_03}％▲」「{description_value_04}秒間維持」\n「<word_group=10025>最終</word_group>攻撃力の{description_value_01}％の追加ダメージ」</color>\n■最後の弾丸が命中した時、対象がターゲット指定状態なら同じ敵に\n<color=#00AEFF>「<word_group=10025>最終</word_group>攻撃力の{description_value_02}％の追加ダメージ」</color>",
-          "en": "■ Activates when the last bullet hits the target. Affects the target.\n<color=#00AEFF>Damage Taken ▲ {description_value_03}% for {description_value_04} sec.\nDeals {description_value_01}% of <word_group=10025>final</word_group> ATK as additional damage.</color> \n■ Activates when the last bullet hits a target in Designated Target status. Affects the target.\n<color=#00AEFF>Deals {description_value_02}% of <word_group=10025>final</word_group> ATK as additional damage.</color>"
+          "en": "■ Activates when the last bullet hits the target. Affects the target.\n<color=#00AEFF>Damage Taken ▲ {description_value_03}% for {description_value_04} sec.\nDeals {description_value_01}% of <word_group=10025>final</word_group> ATK as additional damage.</color> \n■ Activates when the last bullet hits a target in the Designated Target state. Affects the target.\n<color=#00AEFF>Deals {description_value_02}% of <word_group=10025>final</word_group> ATK as additional damage.</color>"
         },
         "values": [
           ["151.37", "163.02", "174.66", "186.3", "197.95", "209.59", "221.24", "232.88", "244.53", "256.17"],

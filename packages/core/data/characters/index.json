@@ -227,6 +227,21 @@
       "hasTreasure": false
     },
     {
+      "resourceId": 34,
+      "nameCode": 5190,
+      "name": {
+        "ja": "キリ：ブラインドルドルフ",
+        "en": "Quiry: Blind Rudolph"
+      },
+      "rarity": "SSR",
+      "class": "Attacker",
+      "corporation": "ELYSION",
+      "element": "Wind",
+      "weaponType": "MG",
+      "burstStep": "Step3",
+      "hasTreasure": false
+    },
+    {
       "resourceId": 40,
       "nameCode": 1007,
       "name": {
@@ -2489,6 +2504,36 @@
       "element": "Water",
       "weaponType": "RL",
       "burstStep": "Step2",
+      "hasTreasure": false
+    },
+    {
+      "resourceId": 522,
+      "nameCode": 5189,
+      "name": {
+        "ja": "ブレッディ：サンタシュトーレン",
+        "en": "Bready: Santa Stollen"
+      },
+      "rarity": "SSR",
+      "class": "Attacker",
+      "corporation": "TETRA",
+      "element": "Wind",
+      "weaponType": "SR",
+      "burstStep": "Step2",
+      "hasTreasure": false
+    },
+    {
+      "resourceId": 530,
+      "nameCode": 5188,
+      "name": {
+        "ja": "スカイ",
+        "en": "Sky"
+      },
+      "rarity": "SSR",
+      "class": "Supporter",
+      "corporation": "ELYSION",
+      "element": "Iron",
+      "weaponType": "SR",
+      "burstStep": "Step1",
       "hasTreasure": false
     },
     {
