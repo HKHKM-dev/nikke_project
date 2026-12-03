@@ -1,0 +1,21 @@
+{
+  "id": "C-1647",
+  "text": "ナユタの S1 の「記憶吸収が適用される時」の自分の回復は、記憶吸収が付くたび（3 秒ごと。最初は 3 秒）に 1 回起き、30 スタックの上限に届いた後も周期の付与のたびに起きて、180 秒の戦闘で 59 回になる",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`0948-21`・`0948-22`・`0949-19`・`0949-20`。V-0916",
+  "model": "`data/skills/223.json`（skill1 の effects[4]。heal のきっかけ { applied: memoryAbsorption }・self。付いたフレームの次のフレームに当てる。plan/design-heal-trigger-vocab.md 2.1 節）",
+  "replaces": [],
+  "updated": "2026-12-03",
+  "subject": {
+    "places": ["data/skills/223.json の skill1 の effects[4]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "説明文のきっかけ（記憶吸収が適用される時）と、記憶吸収の付与の周期（C-0935）",
+  "judgment": {
+    "decided": "2026-12-03",
+    "overrides": ["最小構成の警告"],
+    "reason": "skill2.effects[0] の未確定の要素（命中率▲とスタック量増減効果無効。C-0939）は、回復の時刻と回数を変えない。付与の時刻は C-0935 で確定で、命中率▲は射撃にだけ効き、スタックを増減させる効果は単騎の編成に無い（C-0940 の minimal と同じ判断）"
+  }
+}
