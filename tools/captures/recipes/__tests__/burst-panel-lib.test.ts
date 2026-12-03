@@ -50,19 +50,17 @@ describe('classOf', () => {
     expect(at(FB_OVERLAY, { magenta: 485 })).toBe('F');
   });
 
-  it('画面が灰色に沈んだ間（六角形に白の画素が無い）は、暗く淡い六角形の色と、沈んだ紫をフルバーストに読む（V-0911）', () => {
+  it('画面が灰色に沈んだ間（六角形に白の画素が無い）は、暗く淡い六角形の色も読む（V-0911）', () => {
     const at = (c: Color, patch: Patch = {}) =>
       classOf({ frame: 0, magenta: 0, purple: 0, hexWhite: 60, white: 0, dim: 0, ...c, ...patch });
     expect(at(DIM_GREEN, DIMMED)).toBe('1');
     expect(at(DIM_ORANGE, DIMMED)).toBe('2');
     expect(at(DIM_RED, DIMMED)).toBe('3');
-    expect(at({ r: 58, g: 38, b: 30 }, { ...DIMMED, magenta: 33, purple: 662 })).toBe('F');
     // 灰色の六角形（段が無い）は読まない
     expect(at({ r: 93, g: 93, b: 90 }, DIMMED)).toBe('-');
     // 白い字のある六角形（ふだんの画面）では、同じ色を読まない
     expect(at(DIM_GREEN)).toBe('-');
     expect(at(DIM_RED)).toBe('-');
-    expect(at(FB_OVERLAY, { purple: 662 })).toBe('-');
   });
 });
 
@@ -144,6 +142,21 @@ describe('panelEvents の画面が灰色に沈んだ間のチェーン（V-0911�
     expect(ev.oneToTwo.map((c) => c.frame)).toEqual([5, 696]);
     expect(ev.twoToThree.map((c) => c.frame)).toEqual([34, 726]);
     expect(ev.fullBurst).toEqual([63, 754]);
+  });
+
+  it('沈んだ紫は、III の最後の六角形も沈んでいたときだけ 00.00 にする（ふだんの入りの止まりの後の紫は isMagenta を待つ。録画 1183）', () => {
+    const stop = { r: 94, g: 71, b: 31 };
+    const ev = panelEvents(
+      rows(
+        [GREEN, 5],
+        [ORANGE, 29],
+        [RED, 29],
+        [stop, 20, DIMMED],
+        [FB_OVERLAY, 1, { ...DIMMED, magenta: 92, purple: 700 }],
+        [FB_OVERLAY, 3, { ...DIMMED, magenta: 488, purple: 700 }],
+      ),
+    );
+    expect(ev.fullBurst).toEqual([84]);
   });
 });
 

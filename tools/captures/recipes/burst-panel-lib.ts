@@ -80,7 +80,10 @@ export function isDimPurple(r: number, g: number, b: number): boolean {
 }
 export const DIM_PURPLE_RED_OVER_GREEN = 40;
 export const DIM_PURPLE_BLUE_OVER_GREEN = 25;
-/** 画面が灰色に沈んだ間に、フルバーストとみなす isDimPurple の画素の数 */
+/**
+ * 画面が灰色に沈んだ間に、フルバーストとみなす isDimPurple の画素の数。III の段の最後の六角形も沈んでいたときだけ読む
+ * （ふだんの画面では、入りの止まりの後に紫が isMagenta に届く 1f 前から当たる。録画 1183 の f2895）
+ */
 export const DIM_PURPLE_MIN = 300;
 /**
  * 画面が灰色に沈んだとみなす、六角形の白の画素の数の上限。ふだんの六角形には段の数字の白い字があり、沈むと字が灰色になって
@@ -125,7 +128,7 @@ function hueOf(r: number, g: number, b: number): number {
   return h * 60 < 0 ? h * 60 + 360 : h * 60;
 }
 
-/** 画面が灰色に沈んでいる（六角形に段の数字の白い字が無い）。六角形が出ていない間も当たるが、そのときは色の閾値に届かない */
+/** 画面が灰色に沈んでいる（六角形に段の数字の白い字が無い）。六角形が出ていない間も当たる */
 function dimmed(row: PanelRow): boolean {
   return row.hexWhite <= DIM_HEXAGON_WHITE_MAX;
 }
@@ -133,7 +136,6 @@ function dimmed(row: PanelRow): boolean {
 export function classOf(row: PanelRow): PanelClass {
   if (row.magenta >= MAGENTA_MIN) return 'F';
   const dim = dimmed(row);
-  if (dim && row.purple >= DIM_PURPLE_MIN) return 'F';
   const max = Math.max(row.r, row.g, row.b);
   const sat = max - Math.min(row.r, row.g, row.b);
   const ok =
@@ -208,7 +210,10 @@ export function panelEvents(rows: readonly PanelRow[]): PanelEvents {
   let last: PanelClass = '-';
   let lastAt = -1;
   for (let i = 0; i < cls.length; i++) {
-    const k = cls[i]!;
+    // 沈んだ III の後の沈んだ紫は 00.00（DIM_PURPLE_MIN。III の段でなければ READS で読まない）
+    const dimFullBurst: boolean =
+      last === '3' && dimmed(rows[lastAt]!) && dimmed(rows[i]!) && rows[i]!.purple >= DIM_PURPLE_MIN;
+    const k: PanelClass = dimFullBurst ? 'F' : cls[i]!;
     if (READS[phase].includes(k)) {
       const near = k !== last && i - lastAt <= MAX_GAP;
       const change = () => ({ frame: rows[lastAt + 1]!.frame, firstColor: rows[i]!.frame });
