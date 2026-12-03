@@ -15,7 +15,7 @@
 - 根拠の `0010-01` などは観測値の ID（`records/observations/<録画 id>.json`）。モデル側が「未反映」のものは、結論は確かだがモデルの既定などにまだ入れていない。
 - 関連: [design-stage19.md](design-stage19.md) 2.4 節、[verification.md](verification.md)（2026-09-26 までの根拠の記録）、[residuals.md](residuals.md)（残差の一覧）
 
-件数: 確定 1200・仮説 227・棄却 167・範囲外 2（計 1596）
+件数: 確定 1201・仮説 227・棄却 167・範囲外 2（計 1597）
 
 ## 話題ごとのファイル
 
@@ -26,7 +26,7 @@
 | 射撃（間隔・リロード・チャージ） | [shooting-01](claims/shooting-01.md)       | C-0001〜C-0985 | 確定 48・仮説 6・棄却 26・範囲外 0  |
 | 射撃（間隔・リロード・チャージ） | [shooting-02](claims/shooting-02.md)       | C-0993〜C-1645 | 確定 13・仮説 7・棄却 0・範囲外 0   |
 | バーストゲージ                   | [burst-gauge-01](claims/burst-gauge-01.md) | C-0004〜C-1646 | 確定 44・仮説 22・棄却 13・範囲外 1 |
-| バーストゲージ                   | [burst-gauge-02](claims/burst-gauge-02.md) | C-1649         | 確定 0・仮説 1・棄却 0・範囲外 0    |
+| バーストゲージ                   | [burst-gauge-02](claims/burst-gauge-02.md) | C-1649〜C-1650 | 確定 0・仮説 2・棄却 0・範囲外 0    |
 | バーストの段階とフルバースト     | [burst-stage-01](claims/burst-stage-01.md) | C-0008〜C-1438 | 確定 24・仮説 7・棄却 11・範囲外 0  |
 | 1 発の式・バフの掛かり方         | [formula-01](claims/formula-01.md)         | C-0010〜C-1511 | 確定 43・仮説 2・棄却 5・範囲外 0   |
 | 育成・ステータス                 | [growth-01](claims/growth-01.md)           | C-0015〜C-1633 | 確定 10・仮説 2・棄却 5・範囲外 0   |
@@ -46,6 +46,6 @@
 | スキル・キャラ固有               | [skill-12](claims/skill-12.md)             | C-1367〜C-1456 | 確定 72・仮説 5・棄却 3・範囲外 0   |
 | スキル・キャラ固有               | [skill-13](claims/skill-13.md)             | C-1457〜C-1540 | 確定 65・仮説 15・棄却 0・範囲外 0  |
 | スキル・キャラ固有               | [skill-14](claims/skill-14.md)             | C-1541〜C-1630 | 確定 67・仮説 11・棄却 2・範囲外 0  |
-| スキル・キャラ固有               | [skill-15](claims/skill-15.md)             | C-1631〜C-1648 | 確定 9・仮説 2・棄却 0・範囲外 0    |
+| スキル・キャラ固有               | [skill-15](claims/skill-15.md)             | C-1631〜C-1648 | 確定 10・仮説 1・棄却 0・範囲外 0   |
 | 敵・的・場面                     | [enemy-01](claims/enemy-01.md)             | C-0025〜C-1356 | 確定 23・仮説 11・棄却 16・範囲外 1 |
 | 読み取り（HUD・画面）            | [reading-01](claims/reading-01.md)         | C-0042〜C-1635 | 確定 8・仮説 4・棄却 2・範囲外 0    |
