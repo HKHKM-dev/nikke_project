@@ -863,7 +863,7 @@ export type ResolvedStateGrant = ResolvedItemFields & {
   leadFrames?: number;
   /** 敵に付く状態の付与（件の列の持ち主は敵。target は "allies" に読み替えてある。plan/design-elegg.md 8.2 節） */
   enemy?: true;
-  /** スタックの維持の数え方（skills/types.ts の StateGrantEffect.stackRefresh。plan/design-mast.md 2.1 節） */
+  /** スタックの維持の数え方（skills/types/state.ts の StateGrantEffect.stackRefresh。plan/design-mast.md 2.1 節） */
   stackRefresh?: 'each';
   /**
    * 定義の durationUntil: { counterEmpty } のカウンタ（plan/design-skill-stage19.md 2.1 節）。持ち主（自分）のそのカウンタが 0 に

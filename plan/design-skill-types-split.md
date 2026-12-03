@@ -2,7 +2,7 @@
 
 - 何のための文書か: スキル定義の型（DSL の語彙）を 1 つのファイルに置いている `packages/core/src/skills/types.ts` を、語彙の種類ごとのファイルに分ける変更の、今の構造・案と得失・論点・段・確かめ方
 - 対象: `packages/core/src/skills/types.ts` と、そこに何があるかを書いた手引き（`plan/skills-guide.md` ほか）とコードのコメント。型の中身・名前・値と、計算は変えない
-- 状態: 設計（論点は 4 節）
+- 状態: 完了（10 節）
 - 関連: [design-import-cycle.md](design-import-cycle.md)（`types.ts` と `skills/parse/` の循環を無くした。このファイルが `parse/` を読まない決まり）、[design-catalog-doc-split.md](design-catalog-doc-split.md)（同じ進め方で一覧の書く側を分けた）、[design-split-skill-holders.md](design-split-skill-holders.md)（並行する PR の衝突を減らす目的で、同じ分け方（4.2 節の案 1）を見送った）
 - 作成日: 2026-12-03
 - 調べた時点: main の b7774fd1
@@ -181,3 +181,22 @@
 - **11. `effectKinds.test.ts` のコメントを変えない理由**: 確かめたこと: コメントは、循環を無くす前の約束の話で、3.6 節に書いた理由と合っていなかった。判断: 採る。理由を「この変更とは別の古い記述」に改めた（コメントは直さない）。反映先: 3.6 節。
 - **12. 開いている PR**: 確かめたこと: #1475〜#1477 はマージ済み。指摘にあった `claude/heal-trigger-vocab` も、その後にマージされた（`types.ts` の `healedByOthers`）。いま `types.ts` を触る開いた PR とブランチは無い。判断: 採る。PR を出す前に見直すと書いた。反映先: 7 節。
 - **13. 前の見送りとの関係・履歴・自動の直し・最上位の値の参照**: 確かめたこと: [design-split-skill-holders.md](design-split-skill-holders.md) は、衝突を減らす目的で同じ分け方を見送っている（4.5・5 節）。履歴のたどりにくさもそこに書いてある。最上位で別のファイルの値を使う所は 5 つ。判断: 採る。前の見送りとは目的が違う（読みやすさ）ことと、衝突が減らない見立ては変わらないことを書いた。反映先: 冒頭の関連・1 節・7 節。
+
+## 10. 作り（2026-12-03）
+
+論点は 3 つとも推奨の案で承認された（論点 1・2・3 とも案 a）。
+
+- **形**: `skills/types/` に 15 ファイルを置き、`skills/types.ts` は冒頭のコメントと `export *` の 15 行だけの入口にした。行の数（import と冒頭のコメントを含む）は、いちばん大きい `trigger.ts` が 572 行、いちばん小さい `cycle.ts` が 66 行。
+- **移し方**: 宣言の文（先頭のコメントを含む）を、TypeScript の構文木から切り出して移した（手で書き写していない）。各ファイルの import は、移した宣言が読む名前から作った（型の位置でだけ読む名前は `import type` か `type` の印）。
+- **手引きとコメント**: 3.6 節のとおり直した。
+
+**確かめた結果**（6 節。基の版は main の e9edf55e）:
+
+- `npm run typecheck`・`npm run lint`・`npm test`・`npm run build` が通る。`tools/code/import-cycles.test.ts` と `tools/git/design-section-refs.test.ts` も通る。
+- **抜けと重なり**: 変更の前の `types.ts` の文（243。`export type { SkillSlot }`・`void _allEffectKinds` を含む）と、新しいファイルの文の集まりが、冒頭のコメントを除いて同じ。
+- **出すもの**: `skills/types.ts` から出る名前（239。値か型かも）が前後で同じ。値（114）は、一覧の中身と関数の本体の文字列が前後で同じ。パッケージの入口（`index.ts`）は `skills/types.ts` を `export *` で出すだけなので、同じ。
+- `npm run code:survey -- --only unused,cycles`: 実行時の循環は前後とも 0。読まれない export（どこからも）は 412 から 406 に減った。減った 6 つ（`FixedTargetFields`・`isReloadEndTrigger`・`IndirectReads`・`NoteEffectTrigger`・`NoteEffectStat`・`NoteEffectTarget`）は、前は同じファイルの中だけで読まれていて、いまは別のファイルから読まれる。一緒に変わるファイル（`cochange`）は、マージの後の履歴が溜まってから見る。
+
+## 11. 経過
+
+- 2026-12-03: 起案。Antigravity の相互検証を受けて直した（9 節）。オーナーが論点 1・2・3 とも案 a で承認した。実装した（10 節）。

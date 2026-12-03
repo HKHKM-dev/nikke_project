@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、使用武器の変更（weaponChange）の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、使用武器の変更（weaponChange）の読み込み。型は ../types/weapon.ts
 import { isStacksCondition, type WeaponChangeEffect } from '../types.ts';
 import {
   assertPositiveFinite,

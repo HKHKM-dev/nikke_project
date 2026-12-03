@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、対象（target と、武器種・属性・クラス・分隊・機数などの絞り込み）の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、対象（target と、武器種・属性・クラス・分隊・機数などの絞り込み）の読み込み。型は ../types/target.ts
 import { ELEMENTS } from '../../element.ts';
 import type { Element, NikkeClass, WeaponType } from '../../types.ts';
 import { WEAPON_TYPES } from '../../weapons.ts';

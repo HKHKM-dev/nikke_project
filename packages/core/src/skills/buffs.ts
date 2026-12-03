@@ -354,7 +354,7 @@ function ratioFieldOf(stat: BuffStat): RatioField {
       return 'attackRatio';
     case 'maxAmmo':
       return 'maxAmmoRatio';
-    // 最大HP のみ▲ も最終最大HP には同じに足す（HP の割合を下げる読みは未実装。skills/types.ts の BUFF_STATS）
+    // 最大HP のみ▲ も最終最大HP には同じに足す（HP の割合を下げる読みは未実装。skills/types/stat.ts の BUFF_STATS）
     case 'maxHp':
     case 'maxHpOnly':
       return 'maxHpRatio';

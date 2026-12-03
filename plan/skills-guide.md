@@ -1,7 +1,7 @@
 # キャラのスキルを定義する手順
 
 - キャラ 1 体のスキルを `packages/core/data/skills/{resourceId}.json` に定義し、撮影で確かめるまでの手順。方針は 0 節。
-- DSL の語彙と検証の規則は `packages/core/src/skills/types.ts`、原則は [design-stage4.md](design-stage4.md) 2 節。
+- DSL の語彙と検証の規則は `packages/core/src/skills/types/`（語彙の種類ごとのファイル。入口は `skills/types.ts`）、原則は [design-stage4.md](design-stage4.md) 2 節。
 - **検証の共通の流れ（起案・撮影計画・撮る・読む・比べる・結論・閉じる・PR）と、確定にできる条件は [verification-guide.md](verification-guide.md)**。ここには、スキル定義に固有の手順だけを書く。
 
 ## 0. 方針
@@ -50,7 +50,7 @@
 ### 1.4 実装する
 
 - **語彙を足すとき**。1 段ごとに `npm test` を通す。
-  1. `skills/types.ts` の型と、`skills/parse/` の効果の種類ごとのモジュールの検証（入口は `skills/parse/definition.ts` の `parseSkillDefinition`）、その単体テスト。
+  1. `skills/types/` の型と、`skills/parse/` の検証（入口は `skills/parse/definition.ts` の `parseSkillDefinition`）、その単体テスト。どちらも語彙の種類ごとのファイルに分かれていて、同じ名前のファイル（`types/trigger.ts` と `parse/trigger.ts` など）を対で触る。効果の種類を足すときは、`types/definition.ts` の `SkillEffect` と `SKILL_EFFECT_KINDS` にも足す。
   2. 解決（`skills/resolve.ts` ほか）と、共通のフレームループ（`frame/`）。
   3. **既存のテストが数値を変えずに通る**ことを確かめる（退化）。
   4. CLI の表示（`packages/core/scripts/sim-run/` のラベル `labels.ts` と表 `tables.ts`。足した形はテストにも足す）。画面には効果の一覧を出さない（受けているバフとスキルの説明の欄は 2026-10-31 に消した）。
@@ -59,7 +59,7 @@
   - 数値は書かず、`ref` で説明文の値を指す。
   - スロットの対応状況（`support`）は書かない。効果の有無と、未対応（`unimplemented`）の notes の有無から読み込みで決まる（`supported`・`partial`・`unsupported`・`noEffect`。[design-skill-note-kinds.md](design-skill-note-kinds.md) 2.2 節）。効果の無いスロットには、理由の notes が要る。
   - いつも満たすとみなした条件は、効果の `assumes` に書く。
-  - 説明文の言い回しと語彙の対応は [skill-phrases.md](skill-phrases.md) の表で引く。決まり（欄の条件・組み合わせの制約・既定）は `skills/types.ts` の注記と、表の設計書の節にだけ書く。語彙を足したら、注記に決まりを書き、表に 1 行（言い回し・書き方・例・設計書）足す。
+  - 説明文の言い回しと語彙の対応は [skill-phrases.md](skill-phrases.md) の表で引く。決まり（欄の条件・組み合わせの制約・既定）は `skills/types/` の注記と、表の設計書の節にだけ書く。語彙を足したら、注記に決まりを書き、表に 1 行（言い回し・書き方・例・設計書）足す。
   - 根拠の結論の ID は、効果と notes の `claims` に書く（3 節）。結論を作ったとき（[verification-guide.md](verification-guide.md) 8 節）に書き足す。解釈の結論を先に `仮説`・等級 `推論` で作って ID を書いてもよい。
   - `checkedAt` は説明文を読んだ日。
 - **テスト**

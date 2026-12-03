@@ -1,6 +1,6 @@
 # 説明文の言い回しと語彙の対応
 
-- スキルの説明文の言い回しを、定義（`packages/core/data/skills/`）でどう書くかを引く表。定義の手順は [skills-guide.md](skills-guide.md)、語彙の決まり（欄の条件・組み合わせの制約・既定）は `packages/core/src/skills/types.ts` の注記と、表の設計書の節にある。
+- スキルの説明文の言い回しを、定義（`packages/core/data/skills/`）でどう書くかを引く表。定義の手順は [skills-guide.md](skills-guide.md)、語彙の決まり（欄の条件・組み合わせの制約・既定）は `packages/core/src/skills/types/` の注記と、表の設計書の節にある。
 - 語彙を足したら、表の末尾に 1 行（言い回し・書き方・例・設計書）足す。言い回しで引くときは、この文書を検索する。
 
 <!-- prettier-ignore -->

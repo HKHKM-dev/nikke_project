@@ -14,7 +14,7 @@ export type BurstStep = 'Step1' | 'Step2' | 'Step3' | 'AllStep';
 export type BurstNextStep = 'Step1' | 'Step2' | 'Step3' | 'StepFull' | 'NextStep';
 export type StatKind = 'attack' | 'hp' | 'defence';
 export type ShotInputType = 'DOWN' | 'UP' | 'DOWN_Charge';
-/** スキルの枠。skills/types.ts が SKILL_SLOTS と一緒に再エクスポートする（TreasureData から参照するのでここに置く） */
+/** スキルの枠。skills/types/definition.ts が SKILL_SLOTS と一緒に再エクスポートする（TreasureData から参照するのでここに置く） */
 export type SkillSlot = 'skill1' | 'skill2' | 'burst';
 
 /** 一覧とキャラのデータに共通の項目 */

@@ -1078,7 +1078,7 @@ function dotHits(ctx: SkillHitsContext, s: SlotReaders): void {
       }
       continue;
     }
-    // tick の刻み・スタックの数・効果の帰属は、発火の tickDelayFrames 後（skills/types.ts の DotEffect.tickDelayFrames）を起点にする
+    // tick の刻み・スタックの数・効果の帰属は、発火の tickDelayFrames 後（skills/types/dot.ts の DotEffect.tickDelayFrames）を起点にする
     const starts = fires.map((x) => x.f + (dot.tickDelayFrames ?? 0));
     const ticks = dotTicks(
       starts,

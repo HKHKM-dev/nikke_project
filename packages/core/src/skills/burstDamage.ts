@@ -138,7 +138,7 @@ export type ResolvedSkillDamage = {
 
 export type ResolvedBurstDamage = ResolvedSkillDamage;
 
-/** 周期の短縮の解決した形（skills/types.ts の PeriodShorten） */
+/** 周期の短縮の解決した形（skills/types/damage.ts の PeriodShorten） */
 export type ResolvedPeriodShorten = { seconds: number } & (
   | { state: NamedStateId; window?: never }
   | { window: { trigger: 'burstUse'; durationFrames: number; elapsed?: true }; state?: never }
@@ -215,9 +215,9 @@ export type ResolvedDamageEffect = ResolvedSkillDamage & {
     gaugeOnApply?: true;
     /** 付けたときのゲージを発火の何フレーム後に足すか（レイヴンは 6。frame/firstPass.ts） */
     gaugeOnApplyDelayFrames?: number;
-    /** 付け直しのたびに刻みを数え直す（skills/types.ts の DotEffect.restartOnReapply） */
+    /** 付け直しのたびに刻みを数え直す（skills/types/dot.ts の DotEffect.restartOnReapply） */
     restartOnReapply?: true;
-    /** tick の刻みを発火の何フレーム後から数えるか（skills/types.ts の DotEffect.tickDelayFrames） */
+    /** tick の刻みを発火の何フレーム後から数えるか（skills/types/dot.ts の DotEffect.tickDelayFrames） */
     tickDelayFrames?: number;
     gaugeOnTick?: true;
     /** 周期の自動攻撃（autoAttack）を dot の形にしたもの。表示のラベルだけが変わる */
@@ -233,7 +233,7 @@ export type ResolvedDamageEffect = ResolvedSkillDamage & {
      * plan/design-guillotine-ws.md 2.4 節）
      */
     stacksFrom?: { enemyState: NamedStateId } | { counter: CounterId };
-    /** stacksFrom を tick ごとに写し直す（skills/types.ts の DotEffect.copyEachTick） */
+    /** stacksFrom を tick ごとに写し直す（skills/types/dot.ts の DotEffect.copyEachTick） */
     copyEachTick?: true;
     /**
      * 「〈状態〉解除まで」の状態（定義の durationUntil: { stateEnd }。durationSeconds は無限）。付いたフレームを含む自分の件の

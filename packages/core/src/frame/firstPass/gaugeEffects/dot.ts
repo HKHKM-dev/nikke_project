@@ -31,7 +31,7 @@ export function createDotGauges({
     effects: { count: ShotCountKind; every: number; n: number; onApply: boolean }[];
     /** 付けたときのゲージを発火の何フレーム後に足すか（0 は発火のフレーム。C-0181） */
     applyDelay: number;
-    /** tick の刻みを発火の何フレーム後から数えるか（skills/types.ts の DotEffect.tickDelayFrames。0 は発火のフレーム） */
+    /** tick の刻みを発火の何フレーム後から数えるか（skills/types/dot.ts の DotEffect.tickDelayFrames。0 は発火のフレーム） */
     tickDelay: number;
     onBurstUse: boolean;
     tracker: DotTickTracker;

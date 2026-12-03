@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、きっかけ（trigger）の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、きっかけ（trigger）の読み込み。型は ../types/trigger.ts
 import { COUNTER_IDS } from '../counters.ts';
 import { SUMMON_IDS } from '../summons.ts';
 import {

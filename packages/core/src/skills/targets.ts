@@ -79,7 +79,7 @@ export type TargetFields = {
   rankTie?: RankTie;
   /** 「〈名前〉状態の」（目録の id） */
   targetState?: NamedStateId;
-  /** targetState が時間で変わる状態なら true（skills/types.ts の FixedTargetFields）。発火の文脈の stateHolders で絞る */
+  /** targetState が時間で変わる状態なら true（skills/types/target.ts の FixedTargetFields）。発火の文脈の stateHolders で絞る */
   targetStateHeld?: true;
   /**
    * 「自分と〈状態〉の味方」（plan/design-new-chars-1029.md 5.1 節）・「自分と両隣」。時間で変わる targetState では、発火の文脈の枠に
