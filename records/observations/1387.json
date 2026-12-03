@@ -148,8 +148,9 @@
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
         "condition": "auto",
-        "jumpWindows": "1387-19",
-        "midFarLanding": "A"
+        "jumpWindows": "1387-38",
+        "midFarLanding": "A",
+        "manualBursts": "1387-37"
       }
     },
     "source": "V-0864",
@@ -180,8 +181,9 @@
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
         "condition": "auto",
-        "jumpWindows": "1387-19",
-        "midFarLanding": "A"
+        "jumpWindows": "1387-38",
+        "midFarLanding": "A",
+        "manualBursts": "1387-37"
       }
     },
     "source": "V-0864",
@@ -212,8 +214,9 @@
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
         "condition": "auto",
-        "jumpWindows": "1387-19",
-        "midFarLanding": "A"
+        "jumpWindows": "1387-38",
+        "midFarLanding": "A",
+        "manualBursts": "1387-37"
       }
     },
     "source": "V-0864",
@@ -244,8 +247,9 @@
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
         "condition": "auto",
-        "jumpWindows": "1387-19",
-        "midFarLanding": "A"
+        "jumpWindows": "1387-38",
+        "midFarLanding": "A",
+        "manualBursts": "1387-37"
       }
     },
     "source": "V-0864",
@@ -276,8 +280,9 @@
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
         "condition": "auto",
-        "jumpWindows": "1387-19",
-        "midFarLanding": "A"
+        "jumpWindows": "1387-38",
+        "midFarLanding": "A",
+        "manualBursts": "1387-37"
       }
     },
     "source": "V-0864",
@@ -308,8 +313,9 @@
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
         "condition": "auto",
-        "jumpWindows": "1387-19",
-        "midFarLanding": "A"
+        "jumpWindows": "1387-38",
+        "midFarLanding": "A",
+        "manualBursts": "1387-37"
       }
     },
     "source": "V-0864",
@@ -340,8 +346,9 @@
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
         "condition": "auto",
-        "jumpWindows": "1387-19",
-        "midFarLanding": "A"
+        "jumpWindows": "1387-38",
+        "midFarLanding": "A",
+        "manualBursts": "1387-37"
       }
     },
     "source": "V-0864",
@@ -846,6 +853,77 @@
       "frames": [7300, 9400]
     },
     "source": "V-0922",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-37",
+    "recording": "1387",
+    "kind": "timing",
+    "use": "input",
+    "unit": "f",
+    "value": [275, 1211, 2110, 3120, 4193, 5101, 6248, 7235, 8224, 9249, 10169],
+    "spread": {
+      "kind": "range",
+      "low": -2,
+      "high": 2
+    },
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び（11 回とも II・III まで進んだチェーン）",
+    "method": {
+      "tool": "recipe:burst-panel@4 と tools/captures/timer.ts の戦闘開始",
+      "note": "戦闘開始は動画の f863（timer.ts。1387-19 と同じ）。I → II の六角形の替わり目（`1387-01`。8 回）の動画のフレームから、戦闘開始・替わり目までの 5f と発動の止まり 1f（C-0503）・それより前のフルバーストの入りの止まり 22f（C-0069）と I・II の発動の止まり 1f ずつを引いた（1262-08・1194-01 と同じ）。替わり目の読めていない 4・7・10 回目（画面が灰色に沈んだ間など）は、III のタイマーの 00.00（`1387-17` の f4119・f7319・f10392）の 58f 前を替わり目とした（読めた 8 回は 00.00 の 58〜59f 前）。幅は戦闘開始の読みの揺れと、置いた 3 回の替わり目の 1f"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "burst"
+    },
+    "source": "V-0924",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-38",
+    "recording": "1387",
+    "kind": "timing",
+    "use": "input",
+    "unit": "秒",
+    "value": [29.223, 31.059, 65.229, 67.184, 104.856, 106.76, 141.236, 143.157, 174.42, 176.256],
+    "description": "モラン・クラウン・マスト：ロマンチックメイド・I-DOLL・サン・ソルジャーE.G. の、的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。1387-19 と同じ増分の空きを、チェーンの始まり（1387-37）と同じ数え方（モデルの 1 フレーム = 動画の 1 フレーム、0.017 秒）で直したもの。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "レシピ hud-jumps@3 のキャッシュ（総ダメージの増分）",
+      "note": "ジャンプの前の最後の増分 → 着地の後の最初の増分は 1387-19 と同じ（f2605→2726, f4795→4923, f7174→7299, f9386→9512, f11386→11507）。終わりは着地の後の最初の増分の 12f 前、始まりは終わりの 2 秒前と最後の増分の 1f 後の遅いほう（1387-19 と同じ規則）。動画のフレームから、戦闘開始 f863 と、それより前のフルバーストの入りの止まり 22f と I・II の発動の止まり 1f ずつ（1 回のフルバーストで 24f。ジャンプの前に 1・4・6・9・11 回）を引き、0.017 秒を掛けた。1387-19 との違いは、窓ごとに +24・−1・+22・+21・+54f（1387-19 はタイマーのティックで数え、5 回目は延長）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-0924",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-39",
+    "recording": "1387",
+    "kind": "count",
+    "use": "record",
+    "unit": "個",
+    "value": [
+      [115, 116],
+      [73, 73],
+      [50, 80],
+      [46, 46],
+      [45, 55],
+      [29, 31],
+      [0, 0],
+      [26, 26]
+    ],
+    "description": "クラウン（2 枠）の、格子にコアの有無が 1 つに決まって合った増分のうち、コアの値に合ったものの数と全部の数の組。近（2・5 区間目）の窓の中・外、遠（3・6 区間目）の窓の中・外、中遠の窓の中・外、中近の窓の中・外の順",
+    "method": {
+      "tool": "使い捨てのスクリプト（モデルの指標 hitDamage の係数と、区間ごとの基準の値の格子に当てる）",
+      "note": "レシピ hud-jumps@3 のキャッシュ（総ダメージの増分）のうち、前のフレームも読めた増分（readGap 1）を、クラウンの 1 ヒットの格子（基準 b × (1 + コア 1 + 会心 0.5 + 距離 0.3 + 窓の中はフルバースト補正 0.5)。係数はモデルの指標 hitDamage から）に、値の 0.03% 以内で当てた（使い捨てのスクリプト。V-0924「読み方」）。基準 b の候補は、モデル（setup は enemy range-bigarms-fire・events range-3min-jump・condition auto・jumpWindows 1387-38・midFarLanding A・manualBursts 1387-37）のクラウンの区間ごとの値の全部で、時刻には合わせず、区間（窓の中・窓の間）ごとに増分を 5 個以上説明する b だけを使った。コアの有無が 1 つに決まる増分を数えた。窓の中は III のタイマーの 00.00（1387-17）の 40f 後から 590f 後まで、00.00 の 10f 前〜40f 後と 590〜630f 後は数えない。区間は着地点（増分の空きで読んだジャンプ f2605・4795・7174・9386・11386 で区切る: 中近・近・遠・中遠・近・遠）。V-0922 の 1387-34（時刻に合わせたモデルの格子と、ほかの 4 人の 1 ヒットに当てた単独の増分）と同じ録画を、この読み方で数え直した確かめ。5 人の編成なので、窓の外と中近は合う増分が少ない"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "source": "V-0924",
     "readAt": "2026-12-03"
   }
 ]
