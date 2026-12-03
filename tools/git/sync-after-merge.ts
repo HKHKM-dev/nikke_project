@@ -70,7 +70,16 @@ function run(cmd: string, args: readonly string[], cwd?: string): string | null 
 const git = (args: readonly string[], cwd?: string) => run('git', args, cwd);
 /** 追跡中のファイルに作業中の変更が無い */
 const isClean = (cwd?: string) => git(['status', '--porcelain', '--untracked-files=no'], cwd) === '';
-const PR_FIELDS = 'number,state,autoMergeRequest,mergedAt,mergeCommit';
+/** GitHub の REST を読む（{owner}・{repo} は gh が origin から置き換える）。GraphQL の gh pr はクラウドで通らないので使わない */
+const api = (path: string) => run('gh', ['api', `repos/{owner}/{repo}/${path}`]);
+/** ブランチ branch を head にした PR（新しい順） */
+function branchPulls(branch: string, state: 'all' | 'closed'): PrView[] | null {
+  const prs = parseJson<PrView[]>(api(`pulls?state=${state}&head={owner}:${encodeURIComponent(branch)}&per_page=10`));
+  return Array.isArray(prs) ? prs : null;
+}
+/** 開いている PR を 1 回で読む件数（REST の上限） */
+const OPEN_PULLS_PAGE = 100;
+const pull = (n: number) => parseJson<PrView>(api(`pulls/${n}`));
 
 /** 1・2（prune なら 3 も）を行い、知らせることを返す。origin を fetch できなければ null */
 function syncAfterMerge(prune: boolean): string[] | null {
@@ -103,20 +112,8 @@ function syncAfterMerge(prune: boolean): string[] | null {
   const branch = git(['symbolic-ref', '--short', '-q', 'HEAD']);
   const gone = branch && git(['for-each-ref', '--format=%(upstream:track)', `refs/heads/${branch}`]) === '[gone]';
   if (branch && branch !== 'main' && gone && isClean()) {
-    const merged = run('gh', [
-      'pr',
-      'list',
-      '--head',
-      branch,
-      '--state',
-      'merged',
-      '--json',
-      'headRefOid',
-      '--limit',
-      '1',
-    ]);
     const head = git(['rev-parse', 'HEAD']);
-    const prHead = parseJson<{ headRefOid?: string }[]>(merged)?.[0]?.headRefOid;
+    const prHead = branchPulls(branch, 'closed')?.find((p) => p.merged_at)?.head?.sha;
     if (head && prHead === head && git(['reset', '--hard', '--quiet', 'origin/main']) !== null) {
       git(['branch', '--unset-upstream']);
       done.push(`マージ済みの ${branch} を origin/main に揃えた`);
@@ -125,9 +122,7 @@ function syncAfterMerge(prune: boolean): string[] | null {
 
   // 3. 中身が main に入った origin のブランチ
   if (prune && process.env['CLAUDE_CODE_REMOTE'] !== 'true') {
-    const keep = openPrBranches(
-      run('gh', ['pr', 'list', '--state', 'open', '--json', 'headRefName,baseRefName', '--limit', '200']),
-    );
+    const keep = openPrBranches(api(`pulls?state=open&per_page=${OPEN_PULLS_PAGE}`), OPEN_PULLS_PAGE);
     if (keep !== null) {
       const branches = parseRemoteBranches(
         git([
@@ -170,7 +165,7 @@ function pushedBranch(): string | null {
 
 /** ブランチ branch の PR を待つ裏の処理を、要るなら切り離して起こす */
 function startWaiter(branch: string): void {
-  const pr = parseJson<PrView>(run('gh', ['pr', 'view', branch, '--json', PR_FIELDS]));
+  const pr = branchPulls(branch, 'all')?.[0] ?? null;
   const n = pr?.number;
   if (n === undefined || !shouldWaitMerge(pr, Date.now())) return;
   const lock = waitLock(n);
@@ -192,15 +187,15 @@ async function waitPr(n: number): Promise<void> {
   writeFileSync(lock, JSON.stringify({ pid: process.pid, time: Date.now() } satisfies Lock));
   try {
     const start = Date.now();
-    let pr = parseJson<PrView>(run('gh', ['pr', 'view', String(n), '--json', PR_FIELDS]));
+    let pr = pull(n);
     for (let state = mergeWaitState(pr); state !== 'merged'; state = mergeWaitState(pr)) {
       if (state === 'stop' || Date.now() - start > WAIT_MERGE_MS) return;
       await sleep(WAIT_POLL_MS);
-      pr = parseJson<PrView>(run('gh', ['pr', 'view', String(n), '--json', PR_FIELDS]));
+      pr = pull(n);
     }
     syncAfterMerge(false);
-    const mergedAt = pr?.mergedAt ? Date.parse(pr.mergedAt) : Date.now();
-    const sha = pr?.mergeCommit?.oid;
+    const mergedAt = pr?.merged_at ? Date.parse(pr.merged_at) : Date.now();
+    const sha = pr?.merge_commit_sha;
     while (
       sha &&
       Date.now() - mergedAt < WAIT_CI_MS &&

@@ -59,16 +59,19 @@ describe('parseJson・openPrBranches・parseReflogTime', () => {
   it('keeps both the head and the base of open PRs (deleting the base of a stacked PR closes it)', () => {
     expect(
       openPrBranches(
-        '[{"headRefName":"claude/top","baseRefName":"claude/base"},{"headRefName":"claude/x","baseRefName":"main"}]',
+        '[{"head":{"ref":"claude/top"},"base":{"ref":"claude/base"}},{"head":{"ref":"claude/x"},"base":{"ref":"main"}}]',
+        100,
       ),
     ).toEqual(new Set(['claude/top', 'claude/base', 'claude/x', 'main']));
-    expect(openPrBranches('[]')).toEqual(new Set());
+    expect(openPrBranches('[]', 100)).toEqual(new Set());
+    // 1 ページで満ちたら続きを見落とすかもしれないので、何も消さない
+    expect(openPrBranches('[{"head":{"ref":"claude/a"}},{"head":{"ref":"claude/b"}}]', 2)).toBeNull();
   });
 
   it('gives null (delete nothing) when the PR list cannot be read', () => {
-    expect(openPrBranches(null)).toBeNull();
-    expect(openPrBranches('HTTP 502')).toBeNull();
-    expect(openPrBranches('{"message":"Bad credentials"}')).toBeNull();
+    expect(openPrBranches(null, 100)).toBeNull();
+    expect(openPrBranches('HTTP 502', 100)).toBeNull();
+    expect(openPrBranches('{"message":"Bad credentials"}', 100)).toBeNull();
   });
 
   it('reads the time of the last reflog entry of the remote-tracking branch', () => {
@@ -354,29 +357,29 @@ describe('shouldWaitMerge', () => {
   const ago = (ms: number) => new Date(now - ms).toISOString();
 
   it('waits for an open PR only while auto-merge is reserved', () => {
-    expect(shouldWaitMerge({ number: 1, state: 'OPEN', autoMergeRequest: { mergeMethod: 'SQUASH' } }, now)).toBe(true);
-    expect(shouldWaitMerge({ number: 1, state: 'OPEN', autoMergeRequest: null }, now)).toBe(false);
+    expect(shouldWaitMerge({ number: 1, state: 'open', auto_merge: { merge_method: 'squash' } }, now)).toBe(true);
+    expect(shouldWaitMerge({ number: 1, state: 'open', auto_merge: null }, now)).toBe(false);
   });
 
   it('waits for a merged PR while the CI on main may still be committing the generated files', () => {
-    expect(shouldWaitMerge({ number: 1, state: 'MERGED', mergedAt: ago(WAIT_CI_MS - 1000) }, now)).toBe(true);
-    expect(shouldWaitMerge({ number: 1, state: 'MERGED', mergedAt: ago(WAIT_CI_MS + 1000) }, now)).toBe(false);
+    expect(shouldWaitMerge({ number: 1, state: 'closed', merged_at: ago(WAIT_CI_MS - 1000) }, now)).toBe(true);
+    expect(shouldWaitMerge({ number: 1, state: 'closed', merged_at: ago(WAIT_CI_MS + 1000) }, now)).toBe(false);
   });
 
   it('does not wait for a closed PR, a missing PR or an unreadable answer', () => {
-    expect(shouldWaitMerge({ number: 1, state: 'CLOSED', autoMergeRequest: {} }, now)).toBe(false);
-    expect(shouldWaitMerge({ state: 'OPEN', autoMergeRequest: {} }, now)).toBe(false);
+    expect(shouldWaitMerge({ number: 1, state: 'closed', auto_merge: {}, merged_at: null }, now)).toBe(false);
+    expect(shouldWaitMerge({ state: 'open', auto_merge: {} }, now)).toBe(false);
     expect(shouldWaitMerge(null, now)).toBe(false);
   });
 });
 
 describe('mergeWaitState', () => {
   it('reads merged, waiting (also when gh failed) and stopped', () => {
-    expect(mergeWaitState({ state: 'MERGED', autoMergeRequest: {} })).toBe('merged');
-    expect(mergeWaitState({ state: 'OPEN', autoMergeRequest: {} })).toBe('wait');
+    expect(mergeWaitState({ state: 'closed', merged_at: '2026-11-10T12:00:00Z', auto_merge: {} })).toBe('merged');
+    expect(mergeWaitState({ state: 'open', auto_merge: {} })).toBe('wait');
     expect(mergeWaitState(null)).toBe('wait');
-    expect(mergeWaitState({ state: 'OPEN', autoMergeRequest: null })).toBe('stop');
-    expect(mergeWaitState({ state: 'CLOSED' })).toBe('stop');
+    expect(mergeWaitState({ state: 'open', auto_merge: null })).toBe('stop');
+    expect(mergeWaitState({ state: 'closed', merged_at: null })).toBe('stop');
   });
 });
 

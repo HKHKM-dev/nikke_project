@@ -28,6 +28,17 @@ describe('flowEvent', () => {
     expect(flowEvent({ tool_name: 'Skill', tool_input: { skill: 'run' } })).toBeNull();
     expect(flowEvent({ tool_name: 'Bash', tool_input: { command: 'gh pr merge --auto --squash' } })).toBe('done');
     expect(flowEvent({ tool_name: 'Bash', tool_input: { command: 'gh pr create --fill' } })).toBeNull();
+    const bash = (command: string) => flowEvent({ tool_name: 'Bash', tool_input: { command } });
+    // クラウドの REST の予約（plan/design-workflow-simplification-22.md 1 節）
+    expect(bash('gh api -X PUT repos/{owner}/{repo}/pulls/12/ccr/auto_merge -f merge_method=squash')).toBe('done');
+    expect(bash("gh api --method PUT 'repos/o/r/pulls/12/ccr/auto_merge' -f merge_method=squash")).toBe('done');
+    expect(bash('git push -q\ngh api -XPUT repos/o/r/pulls/12/ccr/auto_merge')).toBe('done');
+    expect(bash('gh api -X put repos/o/r/pulls/12/ccr/auto_merge')).toBe('done');
+    expect(bash('gh api -X PUT \\\n  repos/o/r/pulls/12/ccr/auto_merge -f merge_method=squash')).toBe('done');
+    expect(bash('gh api -X PUT "repos/{owner}/{repo}/pulls/$n/ccr/auto_merge" -f merge_method=squash')).toBe('done');
+    expect(bash('gh api -X DELETE repos/o/r/pulls/12/ccr/auto_merge')).toBeNull();
+    expect(bash('gh api repos/o/r/pulls/12 --jq .auto_merge')).toBeNull();
+    expect(bash('gh api repos/o/r/pulls -f title=x -f head=claude/x -f base=main')).toBeNull();
     expect(flowEvent({ tool_name: 'mcp__github__enable_pr_auto_merge', tool_input: {} })).toBe('done');
     expect(flowEvent({})).toBeNull();
   });

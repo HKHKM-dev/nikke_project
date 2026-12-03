@@ -37,13 +37,14 @@ export function parseJson<T>(text: string | null): T | null {
 }
 
 /**
- * gh pr list --json headRefName,baseRefName の出力から、残すブランチ（開いている PR の head と base）を出す。base も残すのは、
+ * 開いている PR の一覧（REST の pulls?state=open）から、残すブランチ（開いている PR の head と base）を出す。base も残すのは、
  * 積んだ PR の土台を消すとその PR が閉じるため。読めなければ null（何も消さない）
  */
-export function openPrBranches(stdout: string | null): Set<string> | null {
-  const prs = parseJson<{ headRefName?: unknown; baseRefName?: unknown }[]>(stdout);
-  if (!Array.isArray(prs)) return null;
-  return new Set(prs.flatMap((p) => [p.headRefName, p.baseRefName]).filter((n): n is string => typeof n === 'string'));
+export function openPrBranches(stdout: string | null, perPage: number): Set<string> | null {
+  const prs = parseJson<PrView[]>(stdout);
+  // 1 ページで満ちたら続きがあるかもしれない（残すべきブランチを見落として消さないよう、読めなかったとみる）
+  if (!Array.isArray(prs) || prs.length >= perPage) return null;
+  return new Set(prs.flatMap((p) => [p.head?.ref, p.base?.ref]).filter((n): n is string => typeof n === 'string'));
 }
 
 /**
@@ -172,13 +173,18 @@ export function deleteArgs(branch: RemoteBranch): string[] {
 /** マージの後、main の CI（生成物を作り直して commit する）の終わりを待つ長さ */
 export const WAIT_CI_MS = 30 * 60 * 1000;
 
-/** gh pr view --json number,state,autoMergeRequest,mergedAt,mergeCommit の出力 */
+/**
+ * GitHub の REST の PR（pulls/<番号> と pulls?... の 1 件。使う欄だけ）。GraphQL を使う gh pr はクラウドで通らないので、
+ * REST を読む（plan/design-workflow-simplification-22.md 2 節）。state は open・closed で、マージ済みは merged_at で見分ける
+ */
 export interface PrView {
   number?: number;
   state?: string;
-  autoMergeRequest?: unknown;
-  mergedAt?: string | null;
-  mergeCommit?: { oid?: string } | null;
+  auto_merge?: unknown;
+  merged_at?: string | null;
+  merge_commit_sha?: string | null;
+  head?: { ref?: unknown; sha?: unknown };
+  base?: { ref?: unknown };
 }
 
 /**
@@ -187,8 +193,8 @@ export interface PrView {
  */
 export function shouldWaitMerge(pr: PrView | null, now: number): boolean {
   if (!pr || typeof pr.number !== 'number') return false;
-  if (pr.state === 'OPEN') return !!pr.autoMergeRequest;
-  return pr.state === 'MERGED' && !!pr.mergedAt && now - Date.parse(pr.mergedAt) < WAIT_CI_MS;
+  if (pr.state === 'open') return !!pr.auto_merge;
+  return !!pr.merged_at && now - Date.parse(pr.merged_at) < WAIT_CI_MS;
 }
 
 /**
@@ -197,8 +203,8 @@ export function shouldWaitMerge(pr: PrView | null, now: number): boolean {
  */
 export function mergeWaitState(pr: PrView | null): 'merged' | 'wait' | 'stop' {
   if (pr === null) return 'wait';
-  if (pr.state === 'MERGED') return 'merged';
-  return pr.state === 'OPEN' && pr.autoMergeRequest ? 'wait' : 'stop';
+  if (pr.merged_at) return 'merged';
+  return pr.state === 'open' && pr.auto_merge ? 'wait' : 'stop';
 }
 
 /** gh run list --commit <マージのコミット> --json status の出力から、そのコミットの CI がすべて終わったか（まだ 1 つも無ければ false） */
