@@ -2,6 +2,7 @@
 // 射手の実効値と状態（createShooterStates）と、フレームごとに枠の射手を進めて発を記録する手順（createShooters）。
 import { stunSlot } from '../../burst/controller.ts';
 import { partialGaugeRatio } from '../../burst/dynamic.ts';
+import { holdsFireUntilEffect } from '../../burst/landing.ts';
 import { effectFrameOf, hexagonFrameOf } from '../../burst/schedule.ts';
 import { capCritRate, ZERO_BUFFS, type BuffTotals, type ChangedWeapon } from '../../skills/buffs.ts';
 import { isChargeWeapon, lastBulletShotsOf } from '../../weapons.ts';
@@ -232,6 +233,12 @@ export function createShooters({
       resumeShooter(shooters[i]!, slot.character.shot, model, params, wait);
     }
   };
+  // 持ち替えの空き（burst/landing.ts の holdFireUntilEffect。C-0452）: 発動の印から効果の発火のフレームまで、基礎の武器を撃たない
+  const holdsUntilEffect = slots.map((slot) => slot !== null && holdsFireUntilEffect(slot.character));
+  const inSwapGap = (i: number, params: FiringParams, f: number): boolean =>
+    holdsUntilEffect[i]! &&
+    params.weapon === null &&
+    activationsOf().some((a) => a.slotIndex === i && hexagonFrameOf(a) <= f && f <= effectFrameOf(a));
   /** 枠 i の撃たない区間のうち、フレーム f にかかるか、f より後の最初のもの（見ている区間の添字を進める） */
   const blockAt = (i: number, f: number): SlotBlock | undefined => {
     const own = slotBlocks[i]!;
@@ -465,6 +472,7 @@ export function createShooters({
       const slotBlocked = ownBlock !== undefined && ownBlock.start <= f && f < ownBlock.end;
       const partial = stepBlock(i, state, shot, params, f, ownBlock, slotBlocked);
       if (stepPause(i, state, shot, params, f)) return;
+      if (inSwapGap(i, params, f)) return;
       if (!advanceShooter(i, state, shot, params, f, slotBlocked, partial)) return;
       gauge += recordShot(i, slot, state, shot, params, f, partial);
     });

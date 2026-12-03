@@ -41,6 +41,11 @@ export type MeasuredBurstDelayRow = {
    * 発動の直前のバフ（burstHitBuffs）に加えて、同じ発動で自分に付いた burst スロットの効果を足す。書かない行は乗せない（6 節の 5）
    */
   sameActivationBuffsOnHit?: true;
+  /**
+   * 持ち替えの空き: true なら、そのキャラの発動の印（hexagonFrameOf）から効果の発火（effectFrames）のフレームまで、基礎の武器を撃たない
+   * （射手を進めない）。使用武器変更が効果の発火の次のフレームから撃つキャラに書く
+   */
+  holdFireUntilEffect?: true;
   delays: BurstDelays;
   claim: string;
 };
@@ -116,8 +121,15 @@ export const MEASURED_BURST_DELAYS: readonly MeasuredBurstDelayRow[] = [
   // マナ（バーストの倍率ダメージは無い）: 効果の持続ダメージは、付与と 1 回目の tick が同じフレーム
   { resourceIds: [290], delays: { hitFrames: 0, effectFrames: 2 }, claim: 'C-0301' },
   // モダニア（バーストの倍率ダメージは無い）: モデルの使用武器変更は効果の発火の次のフレームから撃つので、効果は殲滅モードの
-  // 最初の発の 1f 前にした。止まりの明けから殲滅モードの最初の発まで撃たないことはモデルに無い（定義の burst の notes）
-  { resourceIds: [260], delays: { hitFrames: 0, effectFrames: 6 }, windowFromActivation: true, claim: 'C-0452' },
+  // 最初の発の 1f 前にした。止まりの明けから殲滅モードの最初の発までは撃たない。発動の前に撃たない回があることはモデルに無い
+  // （定義の burst の notes）
+  {
+    resourceIds: [260],
+    delays: { hitFrames: 0, effectFrames: 6 },
+    windowFromActivation: true,
+    holdFireUntilEffect: true,
+    claim: 'C-0452',
+  },
   // アドミ（バーストの倍率ダメージは無い）: 効果の付き始めは、味方の会心の発で挟んだ 16〜22f の真ん中にした
   { resourceIds: [172], delays: { hitFrames: 0, effectFrames: 19 }, claim: 'C-0479' },
   // サクラ（バーストの倍率ダメージは無い）: ▲は発火の次のフレームの発から乗る
@@ -311,6 +323,11 @@ export function measuredBurstDelayRow(character: DelayKey): MeasuredBurstDelayRo
 export function burstWindowTrimOf(character: DelayKey): number {
   const row = measuredBurstDelayRow(character);
   return row?.windowFromActivation === true ? row.delays.effectFrames : 0;
+}
+
+/** 発動の印から効果の発火まで基礎の武器を撃たないか（MeasuredBurstDelayRow.holdFireUntilEffect）。表に無ければ false */
+export function holdsFireUntilEffect(character: DelayKey): boolean {
+  return measuredBurstDelayRow(character)?.holdFireUntilEffect === true;
 }
 
 /** 同じ発動の▲がヒットに乗るか（plan/design-burst-landing.md 10 節）。表に無ければ false */

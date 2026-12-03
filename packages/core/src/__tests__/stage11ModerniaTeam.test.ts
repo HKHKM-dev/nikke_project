@@ -130,6 +130,21 @@ describe('録画 0044 の予測（7.5）', () => {
   });
 });
 
+describe('録画 0317 の編成（ココア + デルタ + モダニア。V-0310）: 持ち替えの空き', () => {
+  const plan = planTeamRun(team([fixedSlot(311), fixedSlot(20), fixedSlot(260)], 2));
+  const fb = plan.schedule!.fullBurstWindows;
+  const shots = plan.shots[2]!.frames;
+
+  it('does not fire the base MG from the full burst start until Annihilation Mode (C-0452. holdFireUntilEffect)', () => {
+    // 発動の印（III のタイマーの 00.00 = フルバーストの窓の始まり）から効果の発火（6f 後）まで基礎の MG を撃たず、
+    // 殲滅モードの最初の発は 7f 後
+    expect(fb.length).toBeGreaterThanOrEqual(4);
+    for (const w of fb) expect(shots.find((f) => f >= w.start)).toBe(w.start + 7);
+    // 本当の発動から 00.00 までは止めない（発動の前に撃たない回の決まりは分からない。burst の notes）。4 回目は印の直前まで撃つ
+    expect(shots).toContain(fb[3]!.start - 1);
+  });
+});
+
 describe('モダニア単騎（録画 0045 の編成。V-0035）', () => {
   it('fills the gauge on the frame of the 500th shot: 1,000 per shot + 1,000 per additional damage hit (C-0105、0045-03)', () => {
     const plan = planTeamRun(team([fixedSlot(260)], 0));
