@@ -7697,7 +7697,7 @@
     {
       "observation": "0287-05",
       "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
-      "key": "a8dc2a44f229cd7d",
+      "key": "fa748dded090e927",
       "effective": false,
       "minus": -4.656612873077393e-10,
       "plus": null
@@ -7705,7 +7705,7 @@
     {
       "observation": "0287-05",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "a8dc2a44f229cd7d",
+      "key": "fa748dded090e927",
       "effective": true,
       "minus": 0,
       "plus": 103086.45100584254
@@ -7713,7 +7713,7 @@
     {
       "observation": "0287-05",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "a8dc2a44f229cd7d",
+      "key": "fa748dded090e927",
       "effective": false,
       "minus": -4.656612873077393e-10,
       "plus": null
@@ -18740,7 +18740,7 @@
     {
       "observation": "0796-05",
       "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
-      "key": "771de6022cad0207",
+      "key": "2ff6d0f8b4ae82dd",
       "effective": false,
       "minus": -4.656612873077393e-10,
       "plus": null
@@ -18748,7 +18748,7 @@
     {
       "observation": "0796-05",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "771de6022cad0207",
+      "key": "2ff6d0f8b4ae82dd",
       "effective": true,
       "minus": 0,
       "plus": 103086.45100584254
@@ -18756,7 +18756,7 @@
     {
       "observation": "0796-05",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "771de6022cad0207",
+      "key": "2ff6d0f8b4ae82dd",
       "effective": false,
       "minus": -4.656612873077393e-10,
       "plus": null
@@ -18764,7 +18764,7 @@
     {
       "observation": "0796-06",
       "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
-      "key": "f5d0a50f06cb75bc",
+      "key": "1120c055bbe3a24e",
       "effective": false,
       "minus": -4.656612873077393e-10,
       "plus": null
@@ -18772,7 +18772,7 @@
     {
       "observation": "0796-06",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "f5d0a50f06cb75bc",
+      "key": "1120c055bbe3a24e",
       "effective": true,
       "minus": 0,
       "plus": 118549.41865671892
@@ -18780,7 +18780,7 @@
     {
       "observation": "0796-06",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "f5d0a50f06cb75bc",
+      "key": "1120c055bbe3a24e",
       "effective": false,
       "minus": -4.656612873077393e-10,
       "plus": null
@@ -32445,7 +32445,7 @@
     {
       "observation": "1196-03",
       "element": "アスカ：WILLE skill1.effects[1]",
-      "key": "7c07b876b4d65523",
+      "key": "36ea237504a49fd6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -32453,15 +32453,15 @@
     {
       "observation": "1196-03",
       "element": "アスカ：WILLE skill1.effects[2]",
-      "key": "7c07b876b4d65523",
-      "effective": true,
+      "key": "36ea237504a49fd6",
+      "effective": false,
       "minus": 0,
-      "plus": 0.008299999999999865
+      "plus": 0
     },
     {
       "observation": "1196-04",
       "element": "アスカ：WILLE skill1.effects[1]",
-      "key": "eb8a007f109159b4",
+      "key": "7abd80ccba2fc031",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -32470,15 +32470,15 @@
     {
       "observation": "1196-04",
       "element": "アスカ：WILLE skill1.effects[2]",
-      "key": "eb8a007f109159b4",
-      "effective": true,
+      "key": "7abd80ccba2fc031",
+      "effective": false,
       "minus": 0,
-      "plus": 0.00830000000000015
+      "plus": 0
     },
     {
       "observation": "1196-05",
       "element": "アスカ：WILLE skill1.effects[1]",
-      "key": "fb753ef3c814c058",
+      "key": "4fdbc4d09acd3965",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -32487,10 +32487,10 @@
     {
       "observation": "1196-05",
       "element": "アスカ：WILLE skill1.effects[2]",
-      "key": "fb753ef3c814c058",
+      "key": "4fdbc4d09acd3965",
       "effective": true,
       "minus": -0.03213317847464185,
-      "plus": -0.024099883855981236
+      "plus": -0.03213317847464185
     },
     {
       "observation": "1196-06",
@@ -32511,7 +32511,7 @@
     {
       "observation": "1196-07",
       "element": "アスカ：WILLE skill1.effects[1]",
-      "key": "4f8b6e6fe655c9ce",
+      "key": "3a28b5f66fc62069",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -32519,11 +32519,11 @@
     {
       "observation": "1196-07",
       "element": "アスカ：WILLE skill1.effects[2]",
-      "key": "4f8b6e6fe655c9ce",
+      "key": "3a28b5f66fc62069",
       "effective": true,
       "minus": null,
-      "plus": -0.9707800111281123,
-      "error": "minus: 0 回目の倍率ダメージが無い"
+      "plus": null,
+      "error": "plus: 3 回目の倍率ダメージが無い"
     },
     {
       "observation": "1196-08",
@@ -32645,7 +32645,7 @@
     {
       "observation": "1197-02",
       "element": "アスカ：WILLE skill1.effects[1]",
-      "key": "68c2ecff0ff555c6",
+      "key": "65aafb8862de5b13",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -32653,15 +32653,15 @@
     {
       "observation": "1197-02",
       "element": "アスカ：WILLE skill1.effects[2]",
-      "key": "68c2ecff0ff555c6",
-      "effective": true,
+      "key": "65aafb8862de5b13",
+      "effective": false,
       "minus": 0,
-      "plus": 0.008299999999999865
+      "plus": 0
     },
     {
       "observation": "1197-03",
       "element": "アスカ：WILLE skill1.effects[1]",
-      "key": "7d973c88c7f4a8cd",
+      "key": "e7d4976b1eff2c80",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -32670,15 +32670,15 @@
     {
       "observation": "1197-03",
       "element": "アスカ：WILLE skill1.effects[2]",
-      "key": "7d973c88c7f4a8cd",
-      "effective": true,
+      "key": "e7d4976b1eff2c80",
+      "effective": false,
       "minus": 0,
-      "plus": 0.00830000000000015
+      "plus": 0
     },
     {
       "observation": "1197-04",
       "element": "アスカ：WILLE skill1.effects[1]",
-      "key": "6de137436a5f6be8",
+      "key": "e78008982a8cf053",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -32686,11 +32686,11 @@
     {
       "observation": "1197-04",
       "element": "アスカ：WILLE skill1.effects[2]",
-      "key": "6de137436a5f6be8",
+      "key": "e78008982a8cf053",
       "effective": true,
       "minus": null,
-      "plus": -0.9707800111281124,
-      "error": "minus: 0 回目の倍率ダメージが無い"
+      "plus": null,
+      "error": "plus: 3 回目の倍率ダメージが無い"
     },
     {
       "observation": "1197-05",
