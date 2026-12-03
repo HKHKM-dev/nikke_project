@@ -11,7 +11,7 @@ function pushTo<K, V>(map: Map<K, V[]>, key: K, value: V): void {
 }
 
 /** テストのファイル（.test.ts・.test.tsx と、__tests__ の下の補助） */
-const isTestFile = (file: string): boolean => /\.test\.tsx?$/.test(file) || file.includes('/__tests__/');
+export const isTestFile = (file: string): boolean => /\.test\.tsx?$/.test(file) || file.includes('/__tests__/');
 
 const lineAt = (source: ts.SourceFile, pos: number): number => source.getLineAndCharacterOfPosition(pos).line + 1;
 const startLine = (node: ts.Node, source: ts.SourceFile): number => lineAt(source, node.getStart(source));

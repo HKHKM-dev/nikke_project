@@ -27,7 +27,8 @@
 //    --push なら git push --force-with-lease -u origin HEAD。
 // 7. push の前に、ブランチで変えた手書きの .md が大きさの目安（50KB。検証記録は 30KB）を超えていたら知らせる（止めない。
 //    plan/design-workflow-simplification-10.md 1 節）。撮影と読み取りの手引き（plan/captures/guide.md）で足すか変えた項目が 600 バイトを
-//    超えていたら知らせる（止めない。plan/design-workflow-simplification-11.md 2 節）。
+//    超えていたら知らせる（止めない。plan/design-workflow-simplification-11.md 2 節）。ブランチで変えた .ts・.tsx（テストを除く）の関数の
+//    分岐の多さが目安（40）を新しく超えたか、超えていて 5 以上増えたら知らせる（止めない。plan/design-complexity-notice.md 3 節）。
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -65,6 +66,7 @@ import {
   short,
   splitGenerated,
 } from './pr-prep-lib.ts';
+import { branchComplexityNotices, COMPLEXITY_JUMP, COMPLEXITY_LIMIT } from './complexity-notice.ts';
 import { gitRebaseIo, isRebasing, startRebase } from './git-rebase.ts';
 import { holdPrPrepLock } from './pr-prep-lock.ts';
 import { cliArgs } from '../../packages/core/scripts/cli.ts';
@@ -327,6 +329,14 @@ if (longItems.length > 0) {
     `${CAPTURE_GUIDE} に、1 項目の目安（${GUIDE_ITEM_LIMIT} バイト）を超えた項目を足すか伸ばした（索引は 1〜2 行の要約と ID。細部は指す先に置く）:`,
   );
   for (const l of longItems) console.warn(`  ${l}`);
+}
+const complex = branchComplexityNotices('origin/main', gitRaw);
+if (complex.length > 0) {
+  console.warn(
+    `分岐の多さ（循環的複雑度）が目安（${COMPLEXITY_LIMIT}）を新しく超えたか、超えていて ${COMPLEXITY_JUMP} 以上増えた関数がある。その PR では分けず、そのままにするか課題に起票するかを PR の本文に 1 行で書く（AGENTS.md「コミット手順」）:`,
+  );
+  for (const c of complex)
+    console.warn(`  ${c.file}:${c.line} ${c.name}: ${c.before ?? '（main に無い）'} → ${c.after}`);
 }
 
 if (values.push) {

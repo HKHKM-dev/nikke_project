@@ -26,7 +26,7 @@ NIKKE のダメージ計算ツール。
   2. バグ（1 をしたなら、その直しを入れた後の差分）。Claude Code では `/code-review medium`（`packages/core/src/frame/`・`packages/core/src/sim/`・`tools/git/` を変えた PR は `high`。medium で呼ぶとフック `tools/git/review-flow.ts` が止める）。指摘はコードと照らして確かめてから直し、直したら直したファイルに関係するテスト（`npx vitest related --run <ファイル>`）を回す（全部は `pr:prep` が回す）。
 - 見直し（1・2）から、PR を出して自動マージを予約するまでは、途中でオーナーに確かめずに続けて進める（Claude Code では、見直しのスキルを呼んだ後、自動マージを予約する前に応答を終えようとすると、フック `tools/git/review-flow.ts` が止める）。見直しで見送った指摘と結果は、PR を出した後にまとめて報告する。規模が大きいこと（直しの範囲を超える・多くのファイルに及ぶ）を理由に見送った指摘は、`records/backlog/` に課題として起票し、同じ PR に入れる。
 - PR を出す手順:
-  1. commit してから `npm run pr:prep -- --push`（main をリベースで取り込み（マージはしない）、生成物を作り直して CI と同じ確認を通し、生成物を main の版に戻して push する。中身は `tools/git/pr-prep.ts` の冒頭）。生成物は PR に入れず、マージの後に GitHub の CI が main で作り直す。止まったら、道具が出す直し方に従ってもう一度回す。
+  1. commit してから `npm run pr:prep -- --push`（main をリベースで取り込み（マージはしない）、生成物を作り直して CI と同じ確認を通し、生成物を main の版に戻して push する。中身は `tools/git/pr-prep.ts` の冒頭）。生成物は PR に入れず、マージの後に GitHub の CI が main で作り直す。止まったら、道具が出す直し方に従ってもう一度回す。分岐の多い関数の知らせ（`plan/design-complexity-notice.md` 3 節）が出たら、その PR では分けず、そのままにする（欄の検査・語彙ごとの分岐の並び）か `records/backlog/` に起票するかを、PR の本文に関数ごとに 1 行で書く。
   2. `gh pr create`
   3. `gh pr merge --auto --squash`（作成直後に自動マージを予約する。マージ方式はスカッシュ）
   - クラウドでは 2・3 を REST で行う（`plan/cloud-guide.md`「困ったとき」）。
