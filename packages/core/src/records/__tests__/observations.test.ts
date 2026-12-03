@@ -24,6 +24,13 @@ import {
   type Claim,
   type ClaimFile,
 } from '../claims.ts';
+import { BURST_CHAIN_TIMEOUT_FRAMES } from '../../burst/controller.ts';
+import {
+  activationVideoFrameOf,
+  type BurstActivation,
+  type BurstSchedule,
+  videoFrameOf,
+} from '../../burst/schedule.ts';
 import { coreHitRateWithHitRateUp } from '../../frame/landing.ts';
 import { computeBurstHit } from '../../skills/burstDamage.ts';
 import { runSimulation, type SimResult } from '../../sim/engine.ts';
@@ -431,6 +438,36 @@ describe('照合の部品', () => {
     expect(valueTwo({ slot: 1, frames: 294, n: 0 })).toBe(1.1);
     expect(valueTwo({ slot: 1, frames: 294, n: 1 })).toBe(1.2);
     expect(() => value({ slot: 2, frames: 294 })).toThrow('ほかの時の発が無い');
+  });
+
+  it('counts the gauge hits landing after the chain timeout up to the next full gauge (V-0923)', () => {
+    const result = {
+      slots: [{ character: { shot: { targetBurstEnergyPerShot: 2000 } } }],
+      schedule: { chainTimeouts: [1000], gaugeFullFrames: [500, 1300, 2000] },
+      shotGauges: [
+        // チェーン切れのフレームに着いたゲージは溜めない
+        { slotIndex: 0, shotFrame: 990, frame: 1000, energy: 2000 },
+        { slotIndex: 0, shotFrame: 995, frame: 1001, energy: 2000 },
+        { slotIndex: 0, shotFrame: 1100, frame: 1100, energy: 1500 },
+        { slotIndex: 1, shotFrame: 1200, frame: 1200, energy: 9000 },
+        { slotIndex: 0, shotFrame: 1290, frame: 1300, energy: 2000 },
+        { slotIndex: 0, shotFrame: 1301, frame: 1301, energy: 2000 },
+      ],
+    } as unknown as SimResult;
+    const metric = METRICS.chainTimeoutToGaugeFullHits!;
+    const value = (args: Record<string, unknown>) =>
+      metric.sim(result, { args, input: {} as TeamInput } as Parameters<typeof metric.sim>[1]);
+    expect(value({ slot: 1, n: 0 })).toBe(2.75);
+    expect(() => value({ slot: 1, n: 1 })).toThrow('1 回目のチェーン切れが無い');
+    const noFull = { ...result, schedule: { chainTimeouts: [1000], gaugeFullFrames: [500] } } as unknown as SimResult;
+    expect(() => metric.sim(noFull, { args: { slot: 1, n: 0 }, input: {} as TeamInput })).toThrow(
+      '0 回目のチェーン切れの後に満タンが無い',
+    );
+    // チェーン切れ（I の本当の発動から BURST_CHAIN_TIMEOUT_FRAMES）は、録画の I の表示（六角形の替わり目）から動画で 583f（C-1650）
+    const activation = { slotIndex: 0, frame: 1000, startsFullBurst: false } as BurstActivation;
+    const schedule = { activations: [activation] } as unknown as BurstSchedule;
+    const timeout = activation.frame + BURST_CHAIN_TIMEOUT_FRAMES;
+    expect(videoFrameOf(schedule, timeout) - activationVideoFrameOf(schedule, activation)).toBe(583);
   });
 
   it('counts the shot intervals from the n-th burst activation of the slot (V-0227)', () => {

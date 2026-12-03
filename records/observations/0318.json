@@ -254,5 +254,45 @@
     },
     "source": "V-0923",
     "readAt": "2026-12-03"
+  },
+  {
+    "id": "0318-11",
+    "recording": "0318",
+    "use": "compare",
+    "kind": "count",
+    "unit": "ヒット",
+    "value": 483.5,
+    "spread": {
+      "kind": "range",
+      "low": 467,
+      "high": 500
+    },
+    "description": "ミランダ（SMG）単騎・オートバースト ON の 3 回目のチェーン切れから次の満タンまでを、I の発動（f7752）から 583f の後から数えた、的に当たった数（467〜500。値は真ん中）。I + 583f から BURST バーが戻る（f8350）前までの当たり 6 と、f8350 から次にバーが消えた f10126 までの当たり 461〜494（`0318-10`）の和。満タンのヒット数は 500",
+    "method": {
+      "tool": "tools/captures/gauge.ts --mode series・tools/captures/hud.ts --mode jumps・tools/captures/reticle-ammo.ts --mode series・使い捨てのスクリプト",
+      "note": "当たりの数え方は `0318-10` と同じ（残弾の減りと HUD の総ダメージの増えの突き合わせ。上限 = 発 − 外れ、下限 = 上限 − HUD の読めなかった所の発）。モデルのチェーン切れは I の本当の発動から 588f で、録画の I（六角形の替わり目）からは動画で 583f なので、同じ所から数える。許容は読みの幅の半分。条件は手入力（命中率 1）で、モデルは満タンを越える発まで 1 発 1 ヒットで数える（当たりの数を比べるので、外れの割合は効かない）"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge",
+      "frames": [8335, 10126]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "chainTimeoutToGaugeFullHits",
+      "args": {
+        "slot": 1,
+        "n": 2
+      },
+      "tolerance": {
+        "abs": 16.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0923",
+    "readAt": "2026-12-03"
   }
 ]

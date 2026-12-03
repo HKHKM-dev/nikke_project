@@ -366,5 +366,85 @@
     },
     "source": "V-0923",
     "readAt": "2026-12-03"
+  },
+  {
+    "id": "1170-18",
+    "recording": "1170",
+    "use": "compare",
+    "kind": "count",
+    "unit": "ヒット",
+    "value": 990.5,
+    "spread": {
+      "kind": "range",
+      "low": 978,
+      "high": 1003
+    },
+    "description": "ロザンナ（MG）単騎・オートバースト ON の 1 回目のチェーン切れから次の満タンまでを、I の発動（f2742）から 583f の後から数えた、的に当たった数（978〜1003。値は真ん中）。I + 583f から BURST バーが戻る（f3339）前までの当たり 14 と、f3339 から次にバーが消えた f5331 までの当たり 964〜989（`1170-16`）の和。満タンのヒット数は 1000",
+    "method": {
+      "tool": "tools/captures/gauge.ts --mode series・tools/captures/hud.ts --mode jumps・tools/captures/reticle-ammo.ts --mode series・使い捨てのスクリプト",
+      "note": "当たりの数え方は `1170-16` と同じ（残弾の減りと HUD の総ダメージの増えの突き合わせ。上限 = 発 − 外れ、下限 = 上限 − HUD の読めなかった所の発）。モデルのチェーン切れは I の本当の発動から 588f で、録画の I（六角形の替わり目）からは動画で 583f なので、同じ所から数える。許容は読みの幅の半分。条件は手入力（命中率 1）で、モデルは満タンを越える発まで 1 発 1 ヒットで数える（当たりの数を比べるので、外れの割合は効かない）"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge",
+      "frames": [3325, 5331]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "chainTimeoutToGaugeFullHits",
+      "args": {
+        "slot": 1,
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 12.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0923",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1170-19",
+    "recording": "1170",
+    "use": "compare",
+    "kind": "count",
+    "unit": "ヒット",
+    "value": 973,
+    "spread": {
+      "kind": "range",
+      "low": 944,
+      "high": 1002
+    },
+    "description": "ロザンナ（MG）単騎・オートバースト ON の 2 回目のチェーン切れから次の満タンまでを、I の発動（f5363）から 583f の後から数えた、的に当たった数（944〜1002。値は真ん中）。I + 583f から BURST バーが戻る（f5960）前までの当たり 14 と、f5960 から次にバーが消えた f7794 までの当たり 930〜988（`1170-17`）の和。満タンのヒット数は 1000",
+    "method": {
+      "tool": "tools/captures/gauge.ts --mode series・tools/captures/hud.ts --mode jumps・tools/captures/reticle-ammo.ts --mode series・使い捨てのスクリプト",
+      "note": "当たりの数え方は `1170-17` と同じ（残弾の減りと HUD の総ダメージの増えの突き合わせ。上限 = 発 − 外れ、下限 = 上限 − HUD の読めなかった所の発）。モデルのチェーン切れは I の本当の発動から 588f で、録画の I（六角形の替わり目）からは動画で 583f なので、同じ所から数える。許容は読みの幅の半分。条件は手入力（命中率 1）で、モデルは満タンを越える発まで 1 発 1 ヒットで数える（当たりの数を比べるので、外れの割合は効かない）"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge",
+      "frames": [5946, 7794]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "chainTimeoutToGaugeFullHits",
+      "args": {
+        "slot": 1,
+        "n": 1
+      },
+      "tolerance": {
+        "abs": 29
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0923",
+    "readAt": "2026-12-03"
   }
 ]
