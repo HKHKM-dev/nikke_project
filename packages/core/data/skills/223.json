@@ -119,7 +119,8 @@
           "kind": "state",
           "state": "memoryAbsorption",
           "trigger": {
-            "everySeconds": 3
+            "everySeconds": 3,
+            "carry": true
           },
           "target": "self",
           "durationUntil": "battleEnd",
@@ -133,8 +134,8 @@
             }
           ],
           "assumes": {
-            "ja": "戦闘開始から 3 秒ごと（3 秒・6 秒…。0 秒には付かない）に 1 スタック付き、30 スタックで止まる（511 の美しさと同じ数え方とみる。未確認）。命中率▲はスタックごとに足す",
-            "en": "One stack every 3 s from the start of battle (3 s, 6 s, ...; none at 0 s), stopping at 30 stacks (taken to count like Beautiful of resource 511; unverified). The Hit Rate increase adds per stack"
+            "ja": "戦闘開始から 3 秒ごと（3 秒・6 秒…。0 秒には付かない）に 1 スタック付き、30 スタックで止まる（k 回目は k × 3 秒に達した最初のフレーム。端数を持ち越す。C-1648）。命中率▲はスタックごとに足す",
+            "en": "One stack every 3 s from the start of battle (3 s, 6 s, ...; none at 0 s), stopping at 30 stacks (the k-th at the first frame reaching k × 3 s, carrying the remainder; C-1648). The Hit Rate increase adds per stack"
           },
           "claims": [
             "C-0935",
