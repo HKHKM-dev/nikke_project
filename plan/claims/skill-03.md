@@ -244,9 +244,9 @@
   - 検証記録: V-0311
   - 定義: `data/skills/32.json` の treasureSkills.burst の effects[0]、`data/skills/32.json` の treasureSkills.burst の effects[1]
 - **C-0452** モダニアのバーストの殲滅モード（使用武器変更）の最初の発は、III の発動（III のタイマーが 00.00 になったフレーム）から、モデルのフレームで 7f 遅れる（動画のフレームで 28〜29f。フルバーストの入りの止まり 22f を含む）。止まりの明けから最初の発までモダニアの発は無い
-  - 状態: 確定・等級: 反復実測・更新日: 2026-10-29
+  - 状態: 確定・等級: 反復実測・更新日: 2026-12-03
   - 根拠: `0317-03`〜`0317-06`（録画 0317 の 4 回のフルバーストで 6・7・7・7f。値を決めた録画）を、値を決めるのに使っていない録画 0044 の `0044-15`・`0044-16`（2・3 回目で 6・7f。予測（H1 = 7 ± 1f）を読む前に commit した）で再現した（V-0312）。044 の 1・4 回目（凍結の記録と V-0180 で読まれていた回）も 7f（0044-17。根拠に数えない）。止まりの明けから最初の発まで増分が無いことは同じ観測値の method。どちらの録画も、I・II が機構の確定したキャラの最小構成（317 はココア・デルタ、044 はフラワー・デルタ）。殲滅モードの発の数（`0317-07` の 874・`0044-18` の 872）と、最後の発が発動から +898〜901f で窓の終わりが後ろにずれないこと（0317-11。記録。plan/design-burst-effect-window-end.md の根拠で、この結論の根拠には数えない）も合う。V-0310・V-0312。0317-11 は hud.ts の 0/8 の誤読を直した読みで出し直した観測値（V-0327） 2026-10-10 の既存の確定の点検（plan/design-investigation-review.md 1.4 節）: 録画 0044 の中を回で数える（2026-10-10 のオーナーの決定）: 仮説は 044 の 1 回目（凍結の記録の約 10f）と 4 回目（V-0180 の発の数）から、値は 317 の 4 回（`0317-03`〜`0317-06`）で決め、それまで読まれていなかった 044 の 2・3 回目（`0044-15`・`0044-16`。V-0312。予測（7 ± 1f）を読む前に commit）で 6・7f に再現
-  - モデル側: `burst/landing.ts` の `MEASURED_BURST_DELAYS` のモダニアの行（effectFrames 6。モデルの使用武器変更は効果の発火の次のフレームから撃つので、最初の発は 7f）。`windowFromActivation` で、装弾数無限と殲滅モードの窓の終わりは発動から数える（plan/design-burst-effect-window-end.md 案 B。2026-10-08 オーナー承認）。止まりの明けから最初の発まで撃たないことは未実装（`data/skills/260.json` の burst の notes[1]）。III の遅れは III のタイマーの 00.00（`burst/schedule.ts` の `hexagonFrameOf`。本当の発動の `FULL_BURST_AFTER_ACTIVATION_FRAMES` = 6f 後。2026-10-10 のオーナーの判断。plan/design-burst-hit-origin.md 8 節）から足す
+  - モデル側: `burst/landing.ts` の `MEASURED_BURST_DELAYS` のモダニアの行（effectFrames 6。モデルの使用武器変更は効果の発火の次のフレームから撃つので、最初の発は 7f）。`windowFromActivation` で、装弾数無限と殲滅モードの窓の終わりは発動から数える（plan/design-burst-effect-window-end.md 案 B。2026-10-08 オーナー承認）。止まりの明けから最初の発まで基礎の武器を撃たないのは、同じ行の `holdFireUntilEffect`（`frame/firstPass/shooters.ts` が発動の印から効果の発火のフレームまで射手を進めない）。発動の前に撃たない回は未実装（`data/skills/260.json` の burst の notes[1]）。III の遅れは III のタイマーの 00.00（`burst/schedule.ts` の `hexagonFrameOf`。本当の発動の `FULL_BURST_AFTER_ACTIVATION_FRAMES` = 6f 後。2026-10-10 のオーナーの判断。plan/design-burst-hit-origin.md 8 節）から足す
   - 決めるのに使った録画: 0044（仮説の出どころ）、0317（値を合わせた）
   - 録画の中の反復: 0044（1・4 回目で決め、2・3 回目で再現。0044-15・0044-16）
   - 検証記録: V-0310、V-0312
