@@ -30,7 +30,7 @@ function reservesAutoMerge(line: string): boolean {
   return (
     /\bgh\s+api\b/.test(line) &&
     /\/pulls\/\d+\/ccr\/auto_merge\b/.test(line) &&
-    /(?:-X\s*|--method[\s=]+)['"]?PUT\b/.test(line)
+    /(?:-X\s*|--method[\s=]+)['"]?PUT\b/i.test(line)
   );
 }
 
@@ -44,7 +44,14 @@ export function flowEvent(input: HookInput): 'start' | 'done' | null {
   if (input.tool_name === 'Skill' && typeof skill === 'string' && REVIEW_SKILLS.has(skill))
     return targetsPr(args) ? null : 'start';
   if (input.tool_name === 'mcp__github__enable_pr_auto_merge') return 'done';
-  if (input.tool_name === 'Bash' && typeof command === 'string' && command.split('\n').some(reservesAutoMerge))
+  if (
+    input.tool_name === 'Bash' &&
+    typeof command === 'string' &&
+    command
+      .replace(/\\\r?\n/g, ' ')
+      .split('\n')
+      .some(reservesAutoMerge)
+  )
     return 'done';
   return null;
 }

@@ -77,6 +77,8 @@ function branchPulls(branch: string, state: 'all' | 'closed'): PrView[] | null {
   const prs = parseJson<PrView[]>(api(`pulls?state=${state}&head={owner}:${encodeURIComponent(branch)}&per_page=10`));
   return Array.isArray(prs) ? prs : null;
 }
+/** 開いている PR を 1 回で読む件数（REST の上限） */
+const OPEN_PULLS_PAGE = 100;
 const pull = (n: number) => parseJson<PrView>(api(`pulls/${n}`));
 
 /** 1・2（prune なら 3 も）を行い、知らせることを返す。origin を fetch できなければ null */
@@ -120,7 +122,7 @@ function syncAfterMerge(prune: boolean): string[] | null {
 
   // 3. 中身が main に入った origin のブランチ
   if (prune && process.env['CLAUDE_CODE_REMOTE'] !== 'true') {
-    const keep = openPrBranches(api('pulls?state=open&per_page=100'));
+    const keep = openPrBranches(api(`pulls?state=open&per_page=${OPEN_PULLS_PAGE}`), OPEN_PULLS_PAGE);
     if (keep !== null) {
       const branches = parseRemoteBranches(
         git([

@@ -60,15 +60,18 @@ describe('parseJson・openPrBranches・parseReflogTime', () => {
     expect(
       openPrBranches(
         '[{"head":{"ref":"claude/top"},"base":{"ref":"claude/base"}},{"head":{"ref":"claude/x"},"base":{"ref":"main"}}]',
+        100,
       ),
     ).toEqual(new Set(['claude/top', 'claude/base', 'claude/x', 'main']));
-    expect(openPrBranches('[]')).toEqual(new Set());
+    expect(openPrBranches('[]', 100)).toEqual(new Set());
+    // 1 ページで満ちたら続きを見落とすかもしれないので、何も消さない
+    expect(openPrBranches('[{"head":{"ref":"claude/a"}},{"head":{"ref":"claude/b"}}]', 2)).toBeNull();
   });
 
   it('gives null (delete nothing) when the PR list cannot be read', () => {
-    expect(openPrBranches(null)).toBeNull();
-    expect(openPrBranches('HTTP 502')).toBeNull();
-    expect(openPrBranches('{"message":"Bad credentials"}')).toBeNull();
+    expect(openPrBranches(null, 100)).toBeNull();
+    expect(openPrBranches('HTTP 502', 100)).toBeNull();
+    expect(openPrBranches('{"message":"Bad credentials"}', 100)).toBeNull();
   });
 
   it('reads the time of the last reflog entry of the remote-tracking branch', () => {

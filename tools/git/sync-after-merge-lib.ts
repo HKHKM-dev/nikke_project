@@ -40,9 +40,10 @@ export function parseJson<T>(text: string | null): T | null {
  * 開いている PR の一覧（REST の pulls?state=open）から、残すブランチ（開いている PR の head と base）を出す。base も残すのは、
  * 積んだ PR の土台を消すとその PR が閉じるため。読めなければ null（何も消さない）
  */
-export function openPrBranches(stdout: string | null): Set<string> | null {
+export function openPrBranches(stdout: string | null, perPage: number): Set<string> | null {
   const prs = parseJson<PrView[]>(stdout);
-  if (!Array.isArray(prs)) return null;
+  // 1 ページで満ちたら続きがあるかもしれない（残すべきブランチを見落として消さないよう、読めなかったとみる）
+  if (!Array.isArray(prs) || prs.length >= perPage) return null;
   return new Set(prs.flatMap((p) => [p.head?.ref, p.base?.ref]).filter((n): n is string => typeof n === 'string'));
 }
 
