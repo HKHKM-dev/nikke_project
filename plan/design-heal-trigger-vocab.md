@@ -2,7 +2,7 @@
 
 - 関連: [design-nayuta.md](design-nayuta.md) 5 節の論点 3、[design-heal-vocabulary.md](design-heal-vocabulary.md)（回復を 1 つの `heal` にまとめる）、[design-hp-heal-restore.md](design-hp-heal-restore.md)（量で追う回復 `casterFinalMaxHp`）、[design-mint-prika.md](design-mint-prika.md) 2.6・2.7 節（即時効果の `{ applied }` と、回復の発火の条件）、[design-stage11.md](design-stage11.md) 3.3 節（回復は件の登録の前に当てる）、V-0666（ナユタ）・V-0899（シラツル）
 - 作成日: 2026-12-03
-- 状態: 起案（オーナーの承認待ち）
+- 状態: 承認（論点 1〜4 は推奨どおり）
 
 ## 0. 範囲
 
@@ -75,6 +75,8 @@
 
 ## 5. 論点
 
+決定（2026-12-03、オーナー）: 論点 1〜4 は推奨どおり。論点の文は諮った時のまま。
+
 1. **heal の `{ applied }` を当てるフレーム**（2.1 節）。推奨: A1（次のフレーム）。
 2. **「自分が発動した効果でない回復」のきっかけの形**（2.2 節）。推奨: B1（文字列 `healedByOthers`）。
 3. **「〈状態〉でない時のみ」の持続**（2.3 節）。推奨: C1（足さない。S2 の回復は発火の条件 `present: false` で書く）。
@@ -83,3 +85,4 @@
 ## 経過
 
 - 2026-12-03: 起案。
+- 2026-12-03: オーナーが論点 1〜4 を推奨どおりに決めた。
