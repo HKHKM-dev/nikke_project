@@ -113,7 +113,7 @@
       },
       "description": {
         "ja": "■最後の弾丸が命中した時、対象に\n<color=#00AEFF>「<word_group=10025>最終</word_group>攻撃力の{description_value_01}％の追加ダメージ」</color>\n■対象のパーツに命中した時、対象本体に\n<color=#00AEFF>「<word_group=10025>最終</word_group>攻撃力の{description_value_02}％の追加ダメージ」</color>",
-        "en": "■ Activates when the last bullet hits the target. Affects the target.\n<color=#00AEFF>Deals {description_value_01}% of <word_group=10025>final</word_group> ATK as additional damage.</color> \n■ Activates when hitting the target's Parts. Affects the target.\n<color=#00AEFF>Deals {description_value_02}% of <word_group=10025>final</word_group> ATK as additional damage.</color>"
+        "en": "■ Activates when the last bullet hits the target. Affects the target.\n<color=#00AEFF>Deals {description_value_01}% of <word_group=10025>final</word_group> ATK as additional damage.</color> \n■ Activates when hitting one of the target's parts. Affects the target.\n<color=#00AEFF>Deals {description_value_02}% of <word_group=10025>final</word_group> ATK as additional damage.</color>"
       },
       "values": [
         ["48.25", "51.96", "55.68", "59.39", "63.1", "66.81", "70.52", "74.24", "77.95", "81.66"],
@@ -170,7 +170,7 @@
         },
         "description": {
           "ja": "■フルチャージ攻撃が命中した時、対象に\n<color=#00AEFF>「<word_group=10025>最終</word_group>攻撃力の{description_value_01}％の追加ダメージ」</color>\n■対象のパーツに命中した時、対象本体に\n<color=#00AEFF>「<word_group=10025>最終</word_group>攻撃力の{description_value_02}％の追加ダメージ」</color>",
-          "en": "■ Activates when landing a Full Charge attack. Affects the target.\n<color=#00AEFF>Deals {description_value_01}% of <word_group=10025>final</word_group> ATK as additional damage.</color> \n■ Activates when hitting the target's Parts. Affects the target's body.\n<color=#00AEFF>Deals {description_value_02}% of <word_group=10025>final</word_group> ATK as additional damage.</color>"
+          "en": "■ Activates when landing a Full Charge attack. Affects the target.\n<color=#00AEFF>Deals {description_value_01}% of <word_group=10025>final</word_group> ATK as additional damage.</color> \n■ Activates when hitting one of the target's parts. Affects the target's body.\n<color=#00AEFF>Deals {description_value_02}% of <word_group=10025>final</word_group> ATK as additional damage.</color>"
         },
         "values": [
           ["78.26", "84.28", "90.3", "96.32", "102.34", "108.36", "114.38", "120.41", "126.43", "132.45"],

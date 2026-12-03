@@ -89,7 +89,7 @@
       },
       "description": {
         "ja": "■フルチャージして攻撃した時、\nミサイルガイド状態でなければ自分に\n<color=#00AEFF>「ミサイルガイド：チャージ速度{description_value_01}％▲」\n「{description_value_02}発間維持」</color>\n<color=#00AEFF>「チャージダメージ{description_value_03}％▲」\n「{description_value_04}発間維持」</color>\n■最大弾数のリロードが完了した時、自分に\n<color=#00AEFF>「ミサイルガイド解除」</color>",
-        "en": "■ Activates when performing a Full Charge attack while not in Missile Guide status. Affects self.\n<color=#00AEFF>Missile Guide: Charge Speed ▲ {description_value_01}% for {description_value_02} round(s).</color>\n<color=#00AEFF>Charge Damage ▲ {description_value_03}% for {description_value_04} round(s).</color>\n■ Activates upon reloading to max ammunition. Affects self.\n<color=#00AEFF>Removes Missile Guide.</color>"
+        "en": "■ Activates when performing a Full Charge attack while not in the Missile Guide state. Affects self.\n<color=#00AEFF>Missile Guide: Charge Speed ▲ {description_value_01}% for {description_value_02} round(s).</color>\n<color=#00AEFF>Charge Damage ▲ {description_value_03}% for {description_value_04} round(s).</color>\n■ Activates upon reloading to max ammunition. Affects self.\n<color=#00AEFF>Cancels Missile Guide.</color>"
       },
       "values": [
         ["100", "100", "100", "100", "100", "100", "100", "100", "100", "100"],

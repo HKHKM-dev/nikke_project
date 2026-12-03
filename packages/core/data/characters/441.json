@@ -110,7 +110,7 @@
       },
       "description": {
         "ja": "■フルバーストタイムが発動した時、自分のHPが{description_value_01}％以上で、\nスターゲイザー状態なら、自分に\n<color=#00AEFF>「現在のHP{description_value_02}％▼」</color>\n■フルバーストタイムが発動した時、自分がスターゲイザー状態の時に限り、<word_group=10103>自分のアイドル</word_group>に\n<color=#00AEFF>「<word_group=10066>発射体爆発ダメージ</word_group>{description_value_03}％▲」「持続」\n「攻撃ダメージ{description_value_04}％▲」「持続」</color>",
-        "en": "■ Activates when entering Full Burst while in Stargazer status with over {description_value_01}% HP. Affects self.\n<color=#00AEFF>Current HP ▼ {description_value_02}%</color>\n■ Activates when entering Full Burst while in Stargazer status. Affects <word_group=10103>her favorite pop star</word_group>.\n<color=#00AEFF><word_group=10066>Projectile Explosion Damage</word_group> ▲ {description_value_03}% continuously.\nAttack Damage ▲ {description_value_04}% continuously.</color>"
+        "en": "■ Activates when entering Full Burst while in the Stargazer state with over {description_value_01}% HP. Affects self.\n<color=#00AEFF>Current HP ▼ {description_value_02}%</color>\n■ Activates when entering Full Burst while in the Stargazer state. Affects <word_group=10103>her favorite pop star</word_group>.\n<color=#00AEFF><word_group=10066>Projectile Explosion Damage</word_group> ▲ {description_value_03}% continuously.\nAttack Damage ▲ {description_value_04}% continuously.</color>"
       },
       "values": [
         ["25", "25", "25", "25", "25", "25", "25", "25", "25", "25"],

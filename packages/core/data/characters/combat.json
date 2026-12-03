@@ -518,6 +518,28 @@
       "levelCurve": 12,
       "treasure": false
     },
+    "34": {
+      "rarity": "SSR",
+      "class": "Attacker",
+      "corporation": "ELYSION",
+      "corporationSubType": null,
+      "weaponType": "MG",
+      "statEnhance": {
+        "gradeRatio": 200,
+        "gradeAttack": 20,
+        "gradeHp": 3000,
+        "gradeDefence": 100,
+        "coreAttack": 200,
+        "coreHp": 200,
+        "coreDefence": 200
+      },
+      "crit": {
+        "rate": 0.15,
+        "damage": 1.5
+      },
+      "levelCurve": 3,
+      "treasure": false
+    },
     "40": {
       "rarity": "SSR",
       "class": "Attacker",
@@ -3838,6 +3860,50 @@
         "damage": 1.5
       },
       "levelCurve": 12,
+      "treasure": false
+    },
+    "522": {
+      "rarity": "SSR",
+      "class": "Attacker",
+      "corporation": "TETRA",
+      "corporationSubType": null,
+      "weaponType": "SR",
+      "statEnhance": {
+        "gradeRatio": 200,
+        "gradeAttack": 20,
+        "gradeHp": 3000,
+        "gradeDefence": 100,
+        "coreAttack": 200,
+        "coreHp": 200,
+        "coreDefence": 200
+      },
+      "crit": {
+        "rate": 0.15,
+        "damage": 1.5
+      },
+      "levelCurve": 18,
+      "treasure": false
+    },
+    "530": {
+      "rarity": "SSR",
+      "class": "Supporter",
+      "corporation": "ELYSION",
+      "corporationSubType": null,
+      "weaponType": "SR",
+      "statEnhance": {
+        "gradeRatio": 200,
+        "gradeAttack": 20,
+        "gradeHp": 3000,
+        "gradeDefence": 100,
+        "coreAttack": 200,
+        "coreHp": 200,
+        "coreDefence": 200
+      },
+      "crit": {
+        "rate": 0.15,
+        "damage": 1.5
+      },
+      "levelCurve": 13,
       "treasure": false
     },
     "532": {
