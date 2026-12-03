@@ -19,22 +19,32 @@ export const FLOW_EXPIRY_MS = 6 * 60 * 60 * 1000;
 
 const REVIEW_SKILLS = new Set(['simplify', 'code-review']);
 
-/**
- * ツールを使った後の出来事: 今のブランチの差分の見直しのスキルを呼んだら start、自動マージを予約したら done、ほかは null。
- * PR の番号を対象にした見直し（`/code-review 123`）は今のブランチの作業ではないので数えない。自動マージの予約は Bash の
- * `gh pr merge --auto` か GitHub の MCP の enable_pr_auto_merge
- */
 /** 見直しのスキルの引数が PR の番号を指しているか（今のブランチの差分でなく、その PR を見直す） */
 function targetsPr(args: unknown): boolean {
   return typeof args === 'string' && /(^|\s)#?\d+(\s|$)/.test(args.replace(/--max-findings\s+\S+/g, ''));
 }
 
+/** コマンドの 1 行が自動マージを予約するか（予約を外す DELETE は数えない） */
+function reservesAutoMerge(line: string): boolean {
+  if (/\bgh\s+pr\s+merge\b.*--auto\b/.test(line)) return true;
+  return (
+    /\bgh\s+api\b/.test(line) &&
+    /\/pulls\/\d+\/ccr\/auto_merge\b/.test(line) &&
+    /(?:-X\s*|--method[\s=]+)['"]?PUT\b/.test(line)
+  );
+}
+
+/**
+ * ツールを使った後の出来事: 今のブランチの差分の見直しのスキルを呼んだら start、自動マージを予約したら done、ほかは null。
+ * PR の番号を対象にした見直し（`/code-review 123`）は今のブランチの作業ではないので数えない。自動マージの予約は Bash の
+ * `gh pr merge --auto`・クラウドの REST（`gh api` で `pulls/<番号>/ccr/auto_merge` を PUT）・GitHub の MCP の enable_pr_auto_merge
+ */
 export function flowEvent(input: HookInput): 'start' | 'done' | null {
   const { skill, args, command } = input.tool_input ?? {};
   if (input.tool_name === 'Skill' && typeof skill === 'string' && REVIEW_SKILLS.has(skill))
     return targetsPr(args) ? null : 'start';
   if (input.tool_name === 'mcp__github__enable_pr_auto_merge') return 'done';
-  if (input.tool_name === 'Bash' && typeof command === 'string' && /\bgh\s+pr\s+merge\b[^\n]*--auto\b/.test(command))
+  if (input.tool_name === 'Bash' && typeof command === 'string' && command.split('\n').some(reservesAutoMerge))
     return 'done';
   return null;
 }

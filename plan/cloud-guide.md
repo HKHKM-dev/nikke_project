@@ -68,6 +68,8 @@ PC が使えないときに撮った録画は、Drive for desktop が「マイ �
   - 取れなかったものは、セッションの中で `node tools/drive/cloud-sync.ts --pull` で取り直せる
 - `scratch/` のファイルが無い: 裏の取り寄せが終わっていないか、取れなかった。`~/.cache/nikke-sync/pull-rest.log` の最後の行を見る。残りは `node tools/drive/cloud-sync.ts --pull-rest` で取る（裏で回っている途中なら、そう答えて何もしない）。
 - クラウドで Claude が自分で打つ curl などは、auto mode の判定で止まることがある。同期はフックで行うので、この判定は受けない。
-- クラウドでは `gh` のトークンが使えない。PR は GitHub の MCP の道具で出す（作成と自動マージの予約）。
+- クラウドでは `gh` は REST（`gh api`）だけが通る（`gh pr create`・`gh pr merge` などは GraphQL を使うので 403 で落ちる）。PR は次の 2 つで出す（本文は `-F body=@<ファイル>` で渡せる）。
+  - 作成: `gh api repos/{owner}/{repo}/pulls -f title=<題> -f head=<ブランチ> -f base=main -F body=@<ファイル>`
+  - 自動マージの予約: `gh api -X PUT repos/{owner}/{repo}/pulls/<番号>/ccr/auto_merge -f merge_method=squash`
 - クラウドの Node は 22（リポジトリの `.nvmrc` は 24）。CI と同じ確認は 22 でも通る（`npm ci` の EBADENGINE の警告は出る）。
 - 「npm ci が失敗した」と出たか、セッションの途中でブランチを替えて `package-lock.json` が変わった: セッションの中で `npm ci` を回す。`node_modules` が無いまま生成の道具を回すと、全体の別の版の prettier が整形し、手を入れていないファイルに書式の差分が出る。
