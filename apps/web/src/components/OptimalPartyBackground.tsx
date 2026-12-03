@@ -3,7 +3,8 @@
 // App の覚え（memory）に入れておく。ポップアップで「計算」を押すと、覚えから引くので、済んだスロットはすぐに結果が出る。
 // ポップアップを開いている間は止め（計算の部品を外して Worker を捨てる。ポップアップも Worker を作るので、両方を同時に持たない）、
 // 閉じると、覚えに無い件から続ける。編成や育成・敵を変えたら、入力が変わるので新しい入力で始め直す（それまでに済んだ件は覚えに残る）。
-// Worker はポップアップと同じ数（コアの数 − 1、最大 8。useBatchComputation の batchWorkerCount）を使う。むだな計算をしないように、
+// Worker はポップアップと同じ数（コアの数 − 1、最大 8。useBatchComputation の batchWorkerCount）を使い、どの Worker も BACKGROUND_DUTY の
+// 割合でだけ働かせる（1 件ごとに休ませ、1 つのコアの負荷の上限を下げる。設計書 plan/design-optimal-party-speed.md の経過）。むだな計算をしないように、
 // 変えてから CHANGE_QUIET_MS 待って、その間に続けて変えなければ始め直す（続けて変えている間は、入力（全スロットで数百件）を組み直さない）。
 // 画面には何も描かない。クラシックの ClassicView が置く
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster, TeamInput } from '@nikke/core';
@@ -21,6 +22,12 @@ import { optimalSlotInputs, optimalSlotSettled, optimalSlotStatus, useOptimalPar
 
 /** 編成・育成・敵を変えてから始め直すまで待つ時間（ms） */
 export const CHANGE_QUIET_MS = 1000;
+
+/**
+ * Worker ごとの働く割合（useBatchComputation の schedule.duty）。1 件を返すたびに、かかった時間の 3 倍休む。
+ * 4 コアで測ると、1 秒ごとのいちばん忙しいコアが 96% から 57% に下がり、4 つのコアに均等に散った（終わるまでは約 3 倍）
+ */
+export const BACKGROUND_DUTY = 0.25;
 
 const NO_INPUTS: TeamInput[] = [];
 
@@ -109,6 +116,7 @@ function BackgroundRunner(props: Props) {
   // 変えた後に待っている間は、前の入力の計算も止める
   const batch = useBatchComputation(quiet.waiting ? NO_INPUTS : plan.inputs, memory.results, workerCount, true, {
     order: quiet.waiting ? undefined : plan.order,
+    duty: BACKGROUND_DUTY,
     onTimed: (input, ms) => {
       const id = plan.candidateOf.get(input);
       if (id !== undefined) memory.durations.set(id, ms);

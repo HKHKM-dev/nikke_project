@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // 複数の編成の計算（useBatchComputation.ts）の割り振り: 手の空いた Worker に 1 件ずつ渡し、止まった Worker の件は取り戻してやり直す。
 // 同じ件で止まり続けたらその件を失敗にし、動く Worker が無くなったら残りを失敗にして終える。dead の Worker は次の計算で作り直す。
-// 渡す順（schedule.order）に渡し、1 件の時間をその入力と組で知らせる。まだ結果の無い件の数（remaining）は 1 件終わるたびに減らす
+// 渡す順（schedule.order）に渡し、1 件の時間をその入力と組で知らせる。働く割合（schedule.duty）が 1 未満なら、1 件ごとに時間に比例して休ませる。まだ結果の無い件の数（remaining）は 1 件終わるたびに減らす
 import type { TeamInput } from '@nikke/core';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -218,5 +218,33 @@ describe('useBatchComputation', () => {
     act(() => FakeWorker.instances[0]!.reply());
     expect(result.current.remaining).toBe(0);
     expect(result.current.results!.map(totalOf)).toEqual([7, 8]);
+  });
+  it('rests each worker in proportion to the time of its input when the duty is below 1, staggering the start', () => {
+    const inputs = inputsOf(1, 2, 3, 4);
+    const cache = new ComputeCache(64);
+    renderHook(() => useBatchComputation(inputs, cache, 2, false, { duty: 0.25 }));
+    // 2 本目は少し遅れて始める
+    expect(postedTotals()).toEqual([[1], []]);
+    act(() => vi.advanceTimersByTime(40));
+    expect(postedTotals()).toEqual([[1], [2]]);
+    // 1 本目が 100 ms で返したら、300 ms（100 × (1 / 0.25 − 1)）休む
+    act(() => vi.advanceTimersByTime(60));
+    act(() => FakeWorker.instances[0]!.reply());
+    act(() => vi.advanceTimersByTime(299));
+    expect(postedTotals()).toEqual([[1], [2]]);
+    act(() => vi.advanceTimersByTime(1));
+    expect(postedTotals()).toEqual([[1, 3], [2]]);
+  });
+
+  it('finishes without waiting out the rest when no input is left', () => {
+    const inputs = inputsOf(1, 2);
+    const cache = new ComputeCache(64);
+    const { result } = renderHook(() => useBatchComputation(inputs, cache, 1, false, { duty: 0.25 }));
+    act(() => vi.advanceTimersByTime(10));
+    act(() => FakeWorker.instances[0]!.reply());
+    act(() => vi.advanceTimersByTime(30));
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(result.current.computing).toBe(false);
+    expect(result.current.results!.map(totalOf)).toEqual([1, 2]);
   });
 });
