@@ -10,6 +10,10 @@ export type PanelRow = {
   b: number;
   /** バーの行（x 1800〜1899・y 438〜446）の紫の画素の数（フルバースト） */
   magenta: number;
+  /** バーの行の、画面が灰色に沈んでも残る紫の画素（isDimPurple）の数 */
+  purple: number;
+  /** 六角形の白の画素（min(R,G,B) > WHITE_MIN）の数。段の数字の字。0 なら画面が灰色に沈んでいる（DIM_HEXAGON_WHITE_MAX） */
+  hexWhite: number;
   /** 顔の枠（x 1785〜1884・y 465〜554）の白の画素（min(R,G,B) > 215）の数。CT の秒の字 */
   white: number;
   /** 顔の枠の白以外の画素の平均の明るさ（小数 1 桁） */
@@ -39,7 +43,7 @@ export type PanelGeometry = {
 export const PANEL_GEOMETRY: Record<PanelSide, PanelGeometry> = {
   right: {
     label: '右',
-    cacheKey: 'burst-panel@1',
+    cacheKey: 'burst-panel@2',
     faceVerified: true,
     crop: { x: 1740, y: 400, w: 180, h: 180 },
     hexagon: { x0: 1754, x1: 1780, y0: 428, y1: 452 },
@@ -48,7 +52,7 @@ export const PANEL_GEOMETRY: Record<PanelSide, PanelGeometry> = {
   },
   left: {
     label: '左',
-    cacheKey: 'burst-panel-left@1',
+    cacheKey: 'burst-panel-left@2',
     faceVerified: false,
     crop: { x: 0, y: 400, w: 180, h: 180 },
     hexagon: { x0: 134, x1: 160, y0: 428, y1: 452 },
@@ -66,6 +70,32 @@ export function isMagenta(r: number, g: number, b: number): boolean {
 
 /** フルバーストとみなす紫の画素の数 */
 export const MAGENTA_MIN = 100;
+
+/**
+ * 画面が灰色に沈んでも残る紫の画素（バーの行）。操作枠が気絶した間（顔のカードに STUNNED）は画面全体が暗く沈み、
+ * フルバーストのバーの紫が isMagenta に届かない（V-0911）。赤と青が緑より上にあることで見る（III のタイマーのバーの赤は青が緑より下）
+ */
+export function isDimPurple(r: number, g: number, b: number): boolean {
+  return r - g >= DIM_PURPLE_RED_OVER_GREEN && b - g >= DIM_PURPLE_BLUE_OVER_GREEN;
+}
+export const DIM_PURPLE_RED_OVER_GREEN = 40;
+export const DIM_PURPLE_BLUE_OVER_GREEN = 25;
+/**
+ * 画面が灰色に沈んだ間に、フルバーストとみなす isDimPurple の画素の数。III の段の最後の六角形も沈んでいたときだけ読む
+ * （ふだんの画面では、入りの止まりの後に紫が isMagenta に届く 1f 前から当たる。録画 1183 の f2895）
+ */
+export const DIM_PURPLE_MIN = 300;
+/**
+ * 画面が灰色に沈んだとみなす、六角形の白の画素の数の上限。ふだんの六角形には段の数字の白い字があり、沈むと字が灰色になって
+ * 白の画素が無くなる（V-0911 の録画 1387・1388）
+ */
+export const DIM_HEXAGON_WHITE_MAX = 0;
+/**
+ * 画面が灰色に沈んだ間の、六角形の色とみなす明るさと彩度（色がおよそ 0.55 倍に暗くなる。V-0911）。I の緑と III の赤だけに使う
+ * （沈んだ II の橙は HEXAGON_MAX_MIN・HEXAGON_SATURATION_MIN に届く。フルバーストの背景と入りの止まりの暗い橙を II に読まない）
+ */
+export const DIM_HEXAGON_MAX_MIN = 90;
+export const DIM_HEXAGON_SATURATION_MIN = 50;
 /** 六角形の色とみなす明るさ（最大の成分）と彩度（最大 − 最小） */
 export const HEXAGON_MAX_MIN = 120;
 export const HEXAGON_SATURATION_MIN = 75;
@@ -101,15 +131,27 @@ function hueOf(r: number, g: number, b: number): number {
   return h * 60 < 0 ? h * 60 + 360 : h * 60;
 }
 
-export function classOf(row: PanelRow): PanelClass {
-  if (row.magenta >= MAGENTA_MIN) return 'F';
-  const max = Math.max(row.r, row.g, row.b);
-  if (max < HEXAGON_MAX_MIN || max - Math.min(row.r, row.g, row.b) < HEXAGON_SATURATION_MIN) return '-';
-  const h = hueOf(row.r, row.g, row.b);
+/** 画面が灰色に沈んでいる（六角形に段の数字の白い字が無い）。六角形が出ていない間も当たる */
+function dimmed(row: PanelRow): boolean {
+  return row.hexWhite <= DIM_HEXAGON_WHITE_MAX;
+}
+
+function hueClass(r: number, g: number, b: number): PanelClass {
+  const h = hueOf(r, g, b);
   if (h >= 90 && h <= 160) return '1';
   if (h >= 25 && h <= 70) return '2';
   if (h < 25 || h > 330) return '3';
   return '-';
+}
+
+export function classOf(row: PanelRow): PanelClass {
+  if (row.magenta >= MAGENTA_MIN) return 'F';
+  const max = Math.max(row.r, row.g, row.b);
+  const sat = max - Math.min(row.r, row.g, row.b);
+  const k = hueClass(row.r, row.g, row.b);
+  if (max >= HEXAGON_MAX_MIN && sat >= HEXAGON_SATURATION_MIN) return k;
+  const dimColor = dimmed(row) && max >= DIM_HEXAGON_MAX_MIN && sat >= DIM_HEXAGON_SATURATION_MIN;
+  return dimColor && (k === '1' || k === '3') ? k : '-';
 }
 
 /** 段ごとに読む六角形の色（その段・次の段と、新しいチェーンの I の緑） */
@@ -173,7 +215,10 @@ export function panelEvents(rows: readonly PanelRow[]): PanelEvents {
   let last: PanelClass = '-';
   let lastAt = -1;
   for (let i = 0; i < cls.length; i++) {
-    const k = cls[i]!;
+    // 最後に読んだ III の六角形が沈んでいたら、沈んだ紫も 00.00（DIM_PURPLE_MIN）。III の段でなければ F は READS で読まない
+    const dimFullBurst: boolean =
+      last === '3' && dimmed(rows[lastAt]!) && dimmed(rows[i]!) && rows[i]!.purple >= DIM_PURPLE_MIN;
+    const k: PanelClass = dimFullBurst ? 'F' : cls[i]!;
     if (READS[phase].includes(k)) {
       const near = k !== last && i - lastAt <= MAX_GAP;
       const change = () => ({ frame: rows[lastAt + 1]!.frame, firstColor: rows[i]!.frame });
@@ -255,7 +300,7 @@ export function panelEvents(rows: readonly PanelRow[]): PanelEvents {
   return out;
 }
 
-const COLUMNS = ['frame', 'r', 'g', 'b', 'magenta', 'white', 'dim'] as const;
+const COLUMNS = ['frame', 'r', 'g', 'b', 'magenta', 'purple', 'hexWhite', 'white', 'dim'] as const;
 
 export function formatPanelTsv(rows: readonly PanelRow[]): string {
   return `${COLUMNS.join('\t')}\n${rows.map((r) => COLUMNS.map((c) => r[c]).join('\t')).join('\n')}\n`;
@@ -265,7 +310,9 @@ export function parsePanelTsv(text: string): PanelRow[] {
   const lines = text.trim().split('\n');
   if (lines[0] !== COLUMNS.join('\t')) throw new Error('burst-panel の TSV の見出しが違う');
   return lines.slice(1).map((line) => {
-    const [frame, r, g, b, magenta, white, dim] = line.split('\t').map(Number) as [
+    const [frame, r, g, b, magenta, purple, hexWhite, white, dim] = line.split('\t').map(Number) as [
+      number,
+      number,
       number,
       number,
       number,
@@ -274,6 +321,6 @@ export function parsePanelTsv(text: string): PanelRow[] {
       number,
       number,
     ];
-    return { frame, r, g, b, magenta, white, dim };
+    return { frame, r, g, b, magenta, purple, hexWhite, white, dim };
   });
 }

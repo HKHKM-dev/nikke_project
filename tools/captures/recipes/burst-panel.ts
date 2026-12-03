@@ -4,6 +4,9 @@
 import { cropFilter, rawFrames } from '../ffmpeg.ts';
 import {
   CT_END_LEAD_MAX,
+  DIM_PURPLE_BLUE_OVER_GREEN,
+  DIM_PURPLE_MIN,
+  DIM_PURPLE_RED_OVER_GREEN,
   FB_END_BLUE_JUMP,
   FB_END_GREEN_JUMP,
   FB_END_MIN_FRAMES,
@@ -11,7 +14,9 @@ import {
   type PanelGeometry,
   WHITE_MIN,
   formatPanelTsv,
+  isDimPurple,
   isMagenta,
+  MAGENTA_MIN,
   panelEvents,
   parsePanelTsv,
   type PanelRow,
@@ -20,8 +25,8 @@ import {
 import { derived } from './cache.ts';
 import { observation, type Recipe, type RecipeObservation } from './types.ts';
 
-/** 4: 欄の左右（--opt side）と、確かめていない左の欄では CT の明けを出さない（V-0703） */
-const VERSION = 4;
+/** 5: 操作枠が気絶して画面が灰色に沈んだ間の六角形の色とフルバーストの紫（特徴のキャッシュは burst-panel@2。V-0911） */
+const VERSION = 5;
 async function measure(video: string, panel: PanelGeometry): Promise<string> {
   const { x: X, y: Y, w: W, h: H } = panel.crop;
   const args = ['-v', 'error', '-i', video, '-vf', cropFilter(panel.crop), '-fps_mode', 'passthrough'];
@@ -34,19 +39,23 @@ async function measure(video: string, panel: PanelGeometry): Promise<string> {
     let g = 0;
     let b = 0;
     let n = 0;
+    let hexWhite = 0;
     for (let y = panel.hexagon.y0; y < panel.hexagon.y1; y++)
       for (let x = panel.hexagon.x0; x < panel.hexagon.x1; x++) {
         const i = at(x, y);
         r += buf[i]!;
         g += buf[i + 1]!;
         b += buf[i + 2]!;
+        if (Math.min(buf[i]!, buf[i + 1]!, buf[i + 2]!) > WHITE_MIN) hexWhite++;
         n++;
       }
     let magenta = 0;
+    let purple = 0;
     for (let y = panel.bar.y0; y < panel.bar.y1; y++)
       for (let x = panel.bar.x0; x < panel.bar.x1; x++) {
         const i = at(x, y);
         if (isMagenta(buf[i]!, buf[i + 1]!, buf[i + 2]!)) magenta++;
+        if (isDimPurple(buf[i]!, buf[i + 1]!, buf[i + 2]!)) purple++;
       }
     let white = 0;
     let other = 0;
@@ -69,6 +78,8 @@ async function measure(video: string, panel: PanelGeometry): Promise<string> {
       g: Math.round(g / n),
       b: Math.round(b / n),
       magenta,
+      purple,
+      hexWhite,
       white,
       dim: other === 0 ? 0 : Math.round((otherSum / other) * 10) / 10,
     });
@@ -122,7 +133,7 @@ export const burstPanel: Recipe = {
           'timing',
           ev.fullBurst,
           `${sideName}のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレーム）`,
-          `${how}II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム`,
+          `${how}II → III の替わり目の後、最初にバーの行の紫の画素が ${MAGENTA_MIN} 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ ${DIM_PURPLE_RED_OVER_GREEN}・B − G ≥ ${DIM_PURPLE_BLUE_OVER_GREEN}）の画素が ${DIM_PURPLE_MIN} 以上になったフレームでもよい）`,
           { unit: 'f' },
         ),
       );
