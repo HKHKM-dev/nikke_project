@@ -82,10 +82,10 @@
 
 ## 6. 実装
 
-- `tools/git/pr-prep-lib.ts` に、基点と HEAD の関数の一覧から知らせる関数を選ぶ純粋な関数と、git から読んで呼ぶ関数（`branchOversizedDocs` と同じ形）を足す。`pr:prep` の最後の知らせ（文書の大きさ・手引きの項目の長さ）の隣で呼ぶ。
-- テスト（`tools/git/pr-prep-lib.test.ts`）: 新しく超えた・超えていて増えた（閾値の前後）・減った・名前の変更・ファイルの名前の変更・同じ名前の順・テストのファイルを見ない。
+- `tools/git/complexity-notice.ts` に、基点と HEAD の関数の一覧から知らせる関数を選ぶ純粋な関数と、git から読んで呼ぶ関数（`branchOversizedDocs` と同じ形）を置く。`pr:prep` の最後の知らせ（文書の大きさ・手引きの項目の長さ）の隣で呼ぶ。`pr-prep-lib.ts` に置かないのは、typescript を読むため（`pr-prep-lib.ts` はフックの `git-rebase.ts` も読み、worktree で `npm ci` の前に回ることがある）。
+- テスト（`tools/git/complexity-notice.test.ts`）: 新しく超えた・超えていて増えた（閾値の前後）・減った・名前の変更・ファイルの名前の変更・同じ名前の順・テストのファイルを見ない。
 
 ## 7. 経過
 
 - 2026-12-03: 起案した。オーナーが論点 1〜5 を推奨のとおり承認した（4.1 節）。
-- 2026-12-03: 実装した（`tools/git/pr-prep-lib.ts` の `complexityNotices`・`branchComplexityNotices`。AGENTS.md「コミット手順」に知らせの後の扱いを足した）。
+- 2026-12-03: 実装した（`tools/git/complexity-notice.ts`。AGENTS.md「コミット手順」に知らせの後の扱いを足した）。

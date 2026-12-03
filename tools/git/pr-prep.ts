@@ -46,9 +46,6 @@ import {
   backlogProgressCopy,
   branchChangedChecks,
   branchOversizedDocs,
-  branchComplexityNotices,
-  COMPLEXITY_JUMP,
-  COMPLEXITY_LIMIT,
   CAPTURE_GUIDE,
   GUIDE_ITEM_LIMIT,
   branchLongGuideItems,
@@ -69,6 +66,7 @@ import {
   short,
   splitGenerated,
 } from './pr-prep-lib.ts';
+import { branchComplexityNotices, COMPLEXITY_JUMP, COMPLEXITY_LIMIT } from './complexity-notice.ts';
 import { gitRebaseIo, isRebasing, startRebase } from './git-rebase.ts';
 import { holdPrPrepLock } from './pr-prep-lock.ts';
 import { cliArgs } from '../../packages/core/scripts/cli.ts';
