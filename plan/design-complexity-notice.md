@@ -1,7 +1,7 @@
 # 設計書: 分岐の多い関数が PR で増えたら `pr:prep` が知らせる
 
 - 何のための文書か: ブランチで変えた関数の分岐の多さ（循環的複雑度）が目安を超えたとき、`pr:prep` が知らせる検査の案・論点・決定と理由・経過を書く
-- 状態: 起案（オーナーの承認待ち）
+- 状態: 完了（4.1 節の決定）
 - 関連: [design-complexity-candidates.md](design-complexity-candidates.md)（分岐の多い関数の作り替え。4 節が作り替えないとした型）、[design-workflow-simplification-10.md](design-workflow-simplification-10.md) 1 節・[-11](design-workflow-simplification-11.md) 2 節（`pr:prep` の知らせるだけの検査）、[design-workflow-simplification-17.md](design-workflow-simplification-17.md) 10 節（`code:survey`）
 - 作成日: 2026-12-03
 - 調べた時点: origin/main の b7774fd。使い捨てのスクリプト（コミットしない）で、main の first-parent の commit ごとに、変えた .ts・.tsx（テストを除く）の関数を前後で数えた
@@ -71,6 +71,10 @@
 | 4 | 止めるか知らせるか | 止める・知らせるだけ | **推奨: 知らせるだけ**（3.5 節） |
 | 5 | 知らせの後にすること | その PR で分ける・PR の本文に扱いを 1 行（そのまま か 起票） | **推奨: PR の本文に 1 行**（3.6 節）。見直しのやり直しとオーナーへの確認を増やさない |
 
+### 4.1 決めたこと（2026-12-03、オーナー）
+
+- 論点 1〜5: 推奨のとおり（案 b・目安 40・テストのファイルを見ない・知らせるだけ・PR の本文に 1 行）。
+
 ## 5. 採らない案
 
 - **ESLint の complexity ルールを入れる**: ファイル全体の関数を見るので、いま 40 を超える 21 個に例外の注記が要る。増えたかどうかは見られない。
@@ -83,4 +87,5 @@
 
 ## 7. 経過
 
-- 2026-12-03: 起案した。
+- 2026-12-03: 起案した。オーナーが論点 1〜5 を推奨のとおり承認した（4.1 節）。
+- 2026-12-03: 実装した（`tools/git/pr-prep-lib.ts` の `complexityNotices`・`branchComplexityNotices`。AGENTS.md「コミット手順」に知らせの後の扱いを足した）。
