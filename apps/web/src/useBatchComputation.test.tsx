@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // 複数の編成の計算（useBatchComputation.ts）の割り振り: 手の空いた Worker に 1 件ずつ渡し、止まった Worker の件は取り戻してやり直す。
 // 同じ件で止まり続けたらその件を失敗にし、動く Worker が無くなったら残りを失敗にして終える。dead の Worker は次の計算で作り直す。
-// 渡す順（schedule.order）に渡し、1 件の時間をその入力と組で知らせる。まだ結果の無い件の数（remaining）は 1 件終わるたびに減らす
+// 渡す順（schedule.order）に渡し、1 件の時間をその入力と組で知らせる。働く割合（schedule.duty）が 1 未満なら、1 件ごとに時間に比例して Worker の中で待たせる。まだ結果の無い件の数（remaining）は 1 件終わるたびに減らす
 import type { TeamInput } from '@nikke/core';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,6 +21,8 @@ function renderBatch(inputs: readonly TeamInput[], workers: number, totalOnly?: 
 
 /** 送られた件（入力の total）を Worker ごとに */
 const postedTotals = () => FakeWorker.instances.map((w) => w.posted.map(requestTotal));
+
+const postedDelays = () => FakeWorker.instances.map((w) => w.posted.map((r) => r.delayMs ?? 0));
 
 const totalOf = (c: Computed | null) => (c?.ok ? c.result.totalDamage : c === null ? null : c.error);
 
@@ -218,5 +220,37 @@ describe('useBatchComputation', () => {
     act(() => FakeWorker.instances[0]!.reply());
     expect(result.current.remaining).toBe(0);
     expect(result.current.results!.map(totalOf)).toEqual([7, 8]);
+  });
+  it('rests each worker in the worker, in proportion to the time of its input, when the duty is below 1', () => {
+    const inputs = inputsOf(1, 2, 3, 4);
+    const cache = new ComputeCache(64);
+    renderHook(() => useBatchComputation(inputs, cache, 2, false, { duty: 0.25 }));
+    // 2 本目は少し遅れて始める
+    expect(postedTotals()).toEqual([[1], [2]]);
+    expect(postedDelays()).toEqual([[0], [40]]);
+    // 1 件目は Worker の立ち上げを含むので、その後は休ませない
+    act(() => vi.advanceTimersByTime(100));
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(postedDelays()).toEqual([[0, 0], [40]]);
+    // 2 件目からは、100 ms かかったら 300 ms（100 × (1 / 0.25 − 1)）待たせて、すぐ渡す（画面のタイマーで待たない）
+    act(() => vi.advanceTimersByTime(100));
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(postedTotals()).toEqual([[1, 3, 4], [2]]);
+    expect(postedDelays()).toEqual([[0, 0, 300], [40]]);
+  });
+
+  it('measures the time of an input after its wait, and keeps the duty above 0', () => {
+    const inputs = inputsOf(1, 2, 3);
+    const cache = new ComputeCache(64);
+    const timed: number[] = [];
+    renderHook(() => useBatchComputation(inputs, cache, 1, false, { duty: 0, onTimed: (_, ms) => timed.push(ms) }));
+    act(() => FakeWorker.instances[0]!.reply());
+    act(() => vi.advanceTimersByTime(10));
+    act(() => FakeWorker.instances[0]!.reply());
+    // duty 0 は下限 0.05 にする: 10 × (1 / 0.05 − 1) = 190
+    expect(postedDelays()).toEqual([[0, 0, 190]]);
+    act(() => vi.advanceTimersByTime(190 + 20));
+    act(() => FakeWorker.instances[0]!.reply());
+    expect(timed).toEqual([10, 20]);
   });
 });

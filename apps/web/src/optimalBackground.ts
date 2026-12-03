@@ -1,6 +1,6 @@
 // 最適編成計算を裏で先に進めておく設定（右上の設定の「最適編成計算」の「バックグラウンドで計算」）と、その進み具合。
 // 入り切りはブラウザに保存する。裏の計算（OptimalPartyBackground.tsx）は、最適編成計算のポップアップを開いている間は止まり
-// （ポップアップの計算と Worker を取り合わない）、閉じると続きから進める。進み具合は設定の欄に出す。
+// （ポップアップの計算と Worker を取り合わない）、閉じると続きから進める。ページが隠れている間は止めない。進み具合は設定の欄に出す。
 // 画面全体で 1 つに持つ（App を描き直さずに、設定の欄と裏の計算の部品だけが読む）
 import { useEffect, useSyncExternalStore } from 'react';
 import { readStorage, removeStorage, writeStorage } from './storage.ts';
@@ -13,6 +13,7 @@ export type OptimalBackgroundProgress =
   | { kind: 'empty' }
   | { kind: 'loading' }
   | { kind: 'paused' }
+  | { kind: 'waiting' }
   | { kind: 'computing'; remaining: number; total: number }
   | { kind: 'done'; total: number };
 

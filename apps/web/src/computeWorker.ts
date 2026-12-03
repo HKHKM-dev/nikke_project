@@ -89,7 +89,9 @@ export function superviseWorker(handlers: {
       worker.postMessage(request);
       // 答えが来るまでの時間を測り直す（来ないまま WORKER_HANG_MS たったら止まったと見なす）
       disarm();
-      hangTimer = setTimeout(() => fail(`${WORKER_HANG_MS / 1000} 秒たっても答えがありません`), WORKER_HANG_MS);
+      // 待ってから計算する要求（delayMs）は、待つ間も足す
+      const limit = WORKER_HANG_MS + (request.delayMs ?? 0);
+      hangTimer = setTimeout(() => fail(`${limit / 1000} 秒たっても答えがありません`), limit);
       return true;
     },
     dispose() {
