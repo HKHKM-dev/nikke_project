@@ -196,6 +196,12 @@
 - 型だけを出す 3 ファイル（`weapon.ts`・`cycle.ts`・`gauge.ts`）を入口で `export type *` にする案。実行時の空の読み込みが 3 つ減るだけで、値を足したときに出し忘れる（3.4 節）。
 - 定義を見て回る関数（`staticStatesOf` など）を `skills/types/` の外に出す案。承認した 3.5 節の案 a のまま。
 
+バグの観点（`/code-review high`。コメントを直した所に `frame/` がある）で、この変更が足したバグの指摘は無かった。読む向きの検査が、型の中の `import('./x.ts')` を拾っていなかったので拾うようにし、入口のコメントを、検査が見るもの（循環しないこと）といまの向きに分けて書いた。見送ったもの:
+
+- 検査で段の順（stat が target を読まないなど）まで見る案。決まりは循環しないことで、いまの向きはその結果として書いている。
+- この節の数（文・名前・値の数）を書かない案。AGENTS.md の「件数は文書に書かず」は記録の一覧の件数の話で、ここは確かめた時の値（記録）。
+- `effectKinds.test.ts` の冒頭の古いコメント（3.6 節。この変更の外）。
+
 **確かめた結果**（6 節。基の版は main の e9edf55e）:
 
 - `npm run typecheck`・`npm run lint`・`npm test`・`npm run build` が通る。`tools/code/import-cycles.test.ts` と `tools/git/design-section-refs.test.ts` も通る。
