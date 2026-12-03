@@ -144,8 +144,10 @@ export function createRead({
     if (!fresh && updateLengths(track, log, reads, lengths)) {
       track.items = buildTrackItems(track, log, options.fullBurstWindows(), frames, maxStacksAtOf(track), seen.closed);
       seen.builds++;
-    } else if (options.verifyItems === true) {
-      // 作り直さずに返す件が、いまの入力から作り直した件と同じか（入力のどれも変わっていなければ確かめ直さない）
+    }
+    if (options.verifyItems === true) {
+      // 返す件が、いまの入力から覚えを使わずに作り直した件と同じか（入力のどれも変わっていなければ確かめ直さない）。
+      // 作り直した直後も確かめる（区切る状態の件の続き（closedStateItems の覚え）から作った件を比べる）
       if (
         updateLengths(track, log, ALL_READS, verified) &&
         JSON.stringify(track.items) !==

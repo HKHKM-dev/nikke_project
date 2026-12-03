@@ -1,6 +1,7 @@
 // Stage 19-B・19-C: 観測値（records/observations/）・結論（plan/claims.md）の検証と照合ランナー。
 // 確定の結論にひもづく観測値だけ、許容幅の外なら落とす（design-stage19.md 2.5 節）。
 // Stage 20-A: 件数や ID の一覧は直書きしない（plan/design-stage20.md 3.6 節）。
+import { docText } from '../split.ts';
 import { describe, expect, it } from 'vitest';
 import {
   loadClaims,
@@ -163,8 +164,10 @@ describe('records/claims・plan/claims.md', () => {
   });
 
   it('renders claims.md by topic, with the reverse of the replacements', () => {
-    const doc = renderClaims(claims);
-    const topics = [...doc.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+    const split = renderClaims(claims);
+    const doc = docText(split);
+    // 中身は話題ごと（大きい話題は決まった件数ずつ）。各ファイルの節は 1 つ
+    const topics = [...new Set(split.parts.map((p) => [...p.body.matchAll(/^## (.+)$/gm)].map((m) => m[1]).join()))];
     expect(topics).toEqual(CLAIM_TOPICS.filter((t) => claims.some((c) => c.topic === t)));
     for (const c of claims) expect(doc).toContain(`- **${c.id}** ${c.text}`);
     for (const c of claims.filter((x) => x.replaces.length > 0))
@@ -1206,7 +1209,7 @@ describe('観測値の形の拡張（Stage 20-E）', () => {
     const invalid = new Set(['0010-01']);
     expect(validateClaims(list, ids, invalid)).toEqual(['C-0001: 確定の結論の根拠の観測値が、すべて失効している']);
     expect(gatedObservations(list, invalid)).toEqual(new Set(['0010-02']));
-    expect(renderClaims(list, new Map(), new Map([['0010-01', '読み違い']]))).toContain(
+    expect(docText(renderClaims(list, new Map(), new Map([['0010-01', '読み違い']])))).toContain(
       '  - **失効した根拠**: 0010-01（読み違い）',
     );
   });

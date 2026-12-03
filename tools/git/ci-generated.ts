@@ -18,6 +18,7 @@ import { commitGenerated, exportGenerated, type GitRun, restoreGenerated } from 
 import { sshEnv } from './deploy-key.ts';
 import { nulPaths, pathListArgs, splitGenerated } from './pr-prep-lib.ts';
 import { cliArgs } from '../../packages/core/scripts/cli.ts';
+import { untrackedGenerated } from '../../packages/core/scripts/generated.ts';
 
 const { values } = cliArgs(import.meta.url, {
   options: { commit: { type: 'string' }, export: { type: 'string' } },
@@ -34,11 +35,11 @@ function git(args: readonly string[], env?: Readonly<Record<string, string>>): G
   return { status: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? r.error?.message ?? '' };
 }
 
-/** 作業ツリーの HEAD からの差分を、生成物とほかに分ける */
+/** 作業ツリーの HEAD からの差分（生成物のフォルダに新しくできたファイルを含む）を、生成物とほかに分ける */
 function changedFiles(): { generated: string[]; other: string[] } {
   const diff = git(pathListArgs(['diff', '--name-only', 'HEAD']));
   if (diff.status !== 0) throw new Error(`git diff が ${diff.status} で終わった: ${diff.stderr}`);
-  return splitGenerated(nulPaths(diff.stdout), GENERATED_PATHS);
+  return splitGenerated([...nulPaths(diff.stdout), ...untrackedGenerated()], GENERATED_PATHS);
 }
 const onMain = process.env['GITHUB_EVENT_NAME'] === 'push';
 

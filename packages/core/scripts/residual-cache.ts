@@ -27,6 +27,7 @@ export const MODEL_ROOTS = [
   `${ROOT}packages/core/data/`,
   `${ROOT}packages/core/scripts/records-data.ts`,
   `${ROOT}packages/core/scripts/defined-skills.ts`,
+  `${ROOT}packages/core/scripts/generated-paths.ts`,
   `${ROOT}packages/core/scripts/residual-cache.ts`,
 ];
 /**

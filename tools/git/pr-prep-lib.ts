@@ -1,4 +1,5 @@
 // PR の前のリベースの決まりごと（plan/design-workflow-simplification-4.md 2 節）。git を呼ぶ部分（pr-prep.ts）と分けてテストする。
+import { isGenerated } from '../../packages/core/scripts/generated-paths.ts';
 import { idsInPaths, nextId } from '../../packages/core/src/records/drafts.ts';
 import { ID_DIGITS, ID_RECORD_DIRS } from '../../packages/core/src/records/ids.ts';
 import {
@@ -13,11 +14,9 @@ export function splitGenerated(
   paths: readonly string[],
   generated: readonly string[],
 ): { generated: string[]; other: string[] } {
-  const set = new Set(generated);
-  return {
-    generated: paths.filter((p) => set.has(p)),
-    other: paths.filter((p) => !set.has(p)),
-  };
+  const out: { generated: string[]; other: string[] } = { generated: [], other: [] };
+  for (const p of paths) (isGenerated(p, generated) ? out.generated : out.other).push(p);
+  return out;
 }
 
 /**
@@ -436,7 +435,7 @@ export function oversizedDocs(
   sizeOf: (path: string) => number | undefined,
 ): { path: string; size: number; limit: number }[] {
   return changed.flatMap((path) => {
-    if (!path.endsWith('.md') || generated.includes(path)) return [];
+    if (!path.endsWith('.md') || isGenerated(path, generated)) return [];
     const size = sizeOf(path);
     const limit = /^records\/verifications\/V-[^/]+\.md$/.test(path) ? VERIFICATION_SIZE_LIMIT : DOC_SIZE_LIMIT;
     return size !== undefined && size > limit ? [{ path, size, limit }] : [];

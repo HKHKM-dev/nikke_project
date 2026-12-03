@@ -39,6 +39,7 @@ import {
   validateVerifications,
   verificationsByClaim,
 } from '../src/records/verifications.ts';
+import { GENERATED_DOC_LIMIT } from '../src/records/split.ts';
 import {
   BACKLOG_PATH,
   CLAIMS_PATH,
@@ -48,6 +49,7 @@ import {
   SKILLS_DOC_PATH,
   SKILL_SUPPORT_PATH,
   VERIFICATIONS_PATH,
+  writeSplitDoc,
   loadBacklog,
   loadBacklogTemplate,
   loadClaims,
@@ -59,6 +61,7 @@ import {
   loadRecordsData,
   loadSkillDefinitions,
   loadVerifications,
+  oversizedGenerated,
   misplacedClaims,
   misplacedObservations,
   misplacedPredictions,
@@ -158,7 +161,7 @@ for (const c of claims) {
 // 最小構成の検査（plan/design-minimal-relevance.md。確定の結論 × 根拠の観測値の組に、効きうる未確定の要素）
 const relevance = relevanceOf(claims, observations, relevanceCtx, loadSensitivity());
 writeFileSync(MINIMAL_PATH, renderMinimal(relevance, claims));
-writeFileSync(
+writeSplitDoc(
   CLAIMS_PATH,
   renderClaims(
     claims,
@@ -184,11 +187,11 @@ for (const p of predictions) {
     }
   }
 }
-writeFileSync(
+writeSplitDoc(
   VERIFICATIONS_PATH,
   renderVerifications(verifications, observations, verificationExtraLines(observations, predictions, staleness)),
 );
-writeFileSync(SKILLS_DOC_PATH, renderSkills(skills, claims));
+writeSplitDoc(SKILLS_DOC_PATH, renderSkills(skills, claims));
 writeFileSync(BACKLOG_PATH, renderBacklog(backlogTemplate, backlog));
 writeFileSync(SKILL_SUPPORT_PATH, renderSkillSupportIndex(skillSupportIndexOfData()));
 const gated = gatedObservations(claims, new Set(invalidReasons.keys()));
@@ -225,3 +228,8 @@ for (const p of predictions) {
     `最小構成: 確定の結論 ${counts.length}・組 ${counts.reduce((n, c) => n + c.pairs, 0)}。警告のある組 ${counts.reduce((n, c) => n + c.warned, 0)}（結論 ${warned}）`,
   );
 }
+// 生成物の 1 ファイルの大きさの目安（plan/design-generated-split.md 3 節）。落とさない（main の CI が止まる）。超えたら 1 ファイルの件数を減らす
+for (const o of oversizedGenerated())
+  console.warn(
+    `生成物 ${o.path} が ${Math.round(o.size / 1000)}KB で、目安（${GENERATED_DOC_LIMIT / 1000}KB）を超えた。1 ファイルの件数を減らす（plan/design-generated-split.md 3 節）`,
+  );

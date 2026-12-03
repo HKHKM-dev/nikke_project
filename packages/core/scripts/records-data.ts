@@ -1,6 +1,6 @@
 // records/ と packages/core/data を Node で読む（records-table.ts・records-check.ts・テストで共有）。
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnemyPresets } from '../src/enemies.ts';
 import { MASTER_FILES } from '../src/load.ts';
@@ -22,6 +22,7 @@ import { sensitivityId, type SensitivityEntry } from '../src/records/relevance.t
 import type { DefinedCharacter } from '../src/records/skills.ts';
 import type { PredictionFile } from '../src/records/predictions.ts';
 import { idsInPaths } from '../src/records/drafts.ts';
+import { GENERATED_DOC_LIMIT, type SplitDoc } from '../src/records/split.ts';
 import { addHeaderIds, parseVerification, sortVerifications, type Verification } from '../src/records/verifications.ts';
 import { buildSkillSupportIndex } from '../src/skills/support.ts';
 import { TREASURE_PHASE_MAX, treasureSlots } from '../src/skills/treasure.ts';
@@ -29,6 +30,7 @@ import { parseSkillDefinition } from '../src/skills/parse/definition.ts';
 import type { SkillDefinition, SkillSupportIndex } from '../src/skills/types.ts';
 import type { BuildMasters, CharacterData } from '../src/types.ts';
 import { definedSkillIds, resourceIdsIn } from './defined-skills.ts';
+import { generatedFiles } from './generated-paths.ts';
 
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const DATA = `${ROOT}packages/core/data/`;
@@ -60,7 +62,16 @@ const BACKLOG_DIR = `${ROOT}records/backlog/`;
 const BACKLOG_TEMPLATE_PATH = `${BACKLOG_DIR}template.md`;
 /** 残っている仕事の一覧（生成物。plan/design-backlog-files.md） */
 export const BACKLOG_PATH = `${ROOT}plan/backlog.md`;
-/** records:check（と records:minimal）が丸ごと書く生成物（ROOT からの相対パス。tools/git/pr-prep.ts が衝突を main の版で解く） */
+/** 入口と中身に分けた生成物の一覧（中身は入口と同じ名前のフォルダ。plan/design-generated-split.md 4.2 節） */
+const SPLIT_DOC_PATHS = [CLAIMS_PATH, VERIFICATIONS_PATH, RECORDINGS_DOC_PATH, SKILLS_DOC_PATH] as const;
+
+/** 分けた一覧の中身のフォルダ（絶対パス。`/` で終わる） */
+export const splitDocDir = (indexPath: string): string => indexPath.replace(/\.md$/, '/');
+
+/**
+ * records:check（と records:minimal）が丸ごと書く生成物（ROOT からの相対パス。tools/git/pr-prep.ts が衝突を main の版で解く）。
+ * `/` で終わるものはフォルダ（中のファイルが全部生成物。数は変わる）
+ */
 export const GENERATED_PATHS: readonly string[] = [
   RECORDINGS_DOC_PATH,
   RESIDUALS_PATH,
@@ -72,7 +83,31 @@ export const GENERATED_PATHS: readonly string[] = [
   SKILL_CATALOG_PATH,
   SENSITIVITY_PATH,
   BACKLOG_PATH,
+  ...SPLIT_DOC_PATHS.map(splitDocDir),
 ].map((p) => p.slice(ROOT.length));
+
+/**
+ * 分けた一覧を書く。中身はフォルダに書き、今回書かなかった .md はフォルダから消す（1 ファイルの件数を変えてファイルが減っても、
+ * 古いファイルが残らない）
+ */
+export function writeSplitDoc(indexPath: string, doc: SplitDoc): void {
+  const dir = splitDocDir(indexPath);
+  mkdirSync(dir, { recursive: true });
+  const written = new Set(doc.parts.map((p) => p.file));
+  for (const name of readdirSync(dir)) if (name.endsWith('.md') && !written.has(name)) rmSync(`${dir}${name}`);
+  for (const part of doc.parts) writeFileSync(`${dir}${part.file}`, part.body);
+  writeFileSync(indexPath, doc.index);
+}
+
+/** 生成物の Markdown のうち、1 ファイルの大きさの目安（GENERATED_DOC_LIMIT）を超えたもの（ROOT からの相対パスとバイト数） */
+export function oversizedGenerated(): { path: string; size: number }[] {
+  return generatedFiles(ROOT, GENERATED_PATHS)
+    .filter((p) => p.endsWith('.md'))
+    .flatMap((path) => {
+      const size = statSync(`${ROOT}${path}`, { throwIfNoEntry: false })?.size;
+      return size !== undefined && size > GENERATED_DOC_LIMIT ? [{ path, size }] : [];
+    });
+}
 
 /** 検証記録のファイルの絶対パス */
 export function verificationPath(v: Pick<Verification, 'file'>): string {

@@ -4,6 +4,7 @@ import type { CollectionInput, CubeInput, OverloadLine } from '../build.ts';
 import type { SkillLevels } from '../skills/resolve.ts';
 import type { CharacterData, Element, GearPart } from '../types.ts';
 import { RECORDING_ID, SNAPSHOT_NAME } from './ids.ts';
+import { chunks, mdTable, partFile, partHeader, partLink, rangeText, type DocPart, type SplitDoc } from './split.ts';
 
 /** 録画を置く種別フォルダ（plan/captures/storage.md「置き場所」の語彙） */
 export const RECORDING_FOLDERS = ['range', 'interception', 'raid', 'skill', 'burst', 'ui'] as const;
@@ -264,18 +265,6 @@ function flag(value: boolean | null, yes: string, no: string): string {
   return value === null ? '—' : value ? yes : no;
 }
 
-function escapeCell(text: string): string {
-  return text.replace(/\|/g, '\\|');
-}
-
-function row(cells: readonly string[]): string {
-  return `| ${cells.map(escapeCell).join(' | ')} |`;
-}
-
-function table(header: readonly string[], rows: readonly (readonly string[])[]): string {
-  return [row(header), row(header.map(() => '---')), ...rows.map(row)].join('\n');
-}
-
 function memberText(member: RecordingMember, characters: ReadonlyMap<number, CharacterData>): string {
   const c = characters.get(member.rid);
   const mark = member.controlled === true ? '◎' : member.controlled === null ? '?' : '';
@@ -299,20 +288,21 @@ function targetText(entry: RecordingEntry): string {
 }
 
 /** 録画の一覧（条件） */
-export function renderRecordingTable(file: RecordingsFile, characters: ReadonlyMap<number, CharacterData>): string {
-  const rows = file.recordings
-    .filter((e): e is ProjectRecording => !isLegacy(e))
-    .map((e) => [
-      e.id,
-      `\`${e.file}\``,
-      teamText(e, characters),
-      targetText(e),
-      e.mode === null ? '—' : MODE_JA[e.mode],
-      flag(e.fixedSpec, 'ON', 'OFF') + (e.buildSnapshot === undefined ? '' : `（育成 ${e.buildSnapshot}）`),
-      `${flag(e.autoFire, 'ON', 'OFF')} / ${flag(e.autoBurst, 'ON', 'OFF')}`,
-      e.conditionNote,
-    ]);
-  return table(
+function renderRecordingTable(
+  entries: readonly ProjectRecording[],
+  characters: ReadonlyMap<number, CharacterData>,
+): string {
+  const rows = entries.map((e) => [
+    e.id,
+    `\`${e.file}\``,
+    teamText(e, characters),
+    targetText(e),
+    e.mode === null ? '—' : MODE_JA[e.mode],
+    flag(e.fixedSpec, 'ON', 'OFF') + (e.buildSnapshot === undefined ? '' : `（育成 ${e.buildSnapshot}）`),
+    `${flag(e.autoFire, 'ON', 'OFF')} / ${flag(e.autoBurst, 'ON', 'OFF')}`,
+    e.conditionNote,
+  ]);
+  return mdTable(
     [
       '#',
       'ファイル',
@@ -328,11 +318,12 @@ export function renderRecordingTable(file: RecordingsFile, characters: ReadonlyM
 }
 
 /** 旧プロジェクトの録画 */
-export function renderLegacyTable(file: RecordingsFile, characters: ReadonlyMap<number, CharacterData>): string {
-  const rows = file.recordings
-    .filter(isLegacy)
-    .map((e) => [e.id, `\`${e.path}\``, teamText(e, characters), e.conditionNote]);
-  return table(['#', '置き場所（旧のまま）', 'キャラ', '条件の補足'], rows);
+function renderLegacyTable(
+  entries: readonly LegacyRecording[],
+  characters: ReadonlyMap<number, CharacterData>,
+): string {
+  const rows = entries.map((e) => [e.id, `\`${e.path}\``, teamText(e, characters), e.conditionNote]);
+  return mdTable(['#', '置き場所（旧のまま）', 'キャラ', '条件の補足'], rows);
 }
 
 // ---- 台帳への埋め込み ----
@@ -351,17 +342,46 @@ const RECORDINGS_DOC_HEADER = `# 録画の一覧
 
 - **このファイルは生成する（手で書かない）**。録画は \`records/recordings/<録画 id>.json\` に 1 本 1 ファイルで置き、\`npm run records:check\` で作り直す（[design-stage20.md](../design-stage20.md) 3.5 節）。素性（尺・フレーム数・fps・サイズ・sha256）は録画の JSON にだけある。
 - 武器・属性・レアはキャラのデータから引く。\`—\` は記録が無い値。「スペック固定」の列の（育成 YYYY-MM-DD）は、読むのに使う育成のスナップショット（\`buildSnapshot\`。[../design-build-snapshot.md](../design-build-snapshot.md) 6 節）。
-- 録画ごとの条件・写っているもの・注意（的・フレーム落ちなど）は、その録画の JSON の \`conditionNote\`（下の表の「条件」の列）。命名規約は [index.md](index.md)、撮影の手順は [protocol.md](protocol.md)、置き場所は [storage.md](storage.md)。`;
+- 録画ごとの条件・写っているもの・注意（的・フレーム落ちなど）は、その録画の JSON の \`conditionNote\`（中身のファイルの表の「条件の補足」の列）。命名規約は [index.md](index.md)、撮影の手順は [protocol.md](protocol.md)、置き場所は [storage.md](storage.md)。`;
 
-/** plan/captures/recordings.md の全文（録画の一覧・旧プロジェクトの録画の 2 つの表。素性は録画の JSON にだけ置く） */
-export function renderRecordingsDoc(file: RecordingsFile, characters: ReadonlyMap<number, CharacterData>): string {
-  return [
+/** 中身の 1 ファイルの録画の数（plan/design-generated-split.md 4.1 節） */
+export const RECORDINGS_PER_PART = 300;
+
+/**
+ * plan/captures/recordings.md（入口）と plan/captures/recordings/（中身）。中身は録画の表を番号順に RECORDINGS_PER_PART 本ずつと、
+ * 旧プロジェクトの録画の表（`legacy.md`）。素性は録画の JSON にだけ置く
+ */
+export function renderRecordingsDoc(file: RecordingsFile, characters: ReadonlyMap<number, CharacterData>): SplitDoc {
+  const project = file.recordings.filter((e): e is ProjectRecording => !isLegacy(e));
+  const legacy = file.recordings.filter(isLegacy);
+  const rows: string[][] = [];
+  const parts: DocPart[] = chunks(project, RECORDINGS_PER_PART).map((part, i) => {
+    const file = partFile(i + 1);
+    const range = rangeText(part[0]!.id, part.at(-1)!.id);
+    rows.push([partLink('recordings.md', file), range, String(part.length)]);
+    const body = [
+      partHeader(`録画の一覧（${i + 1}）`, 'recordings.md', `録画 ${range}`),
+      renderRecordingTable(part, characters),
+    ];
+    return { file, body: `${body.join('\n\n')}\n` };
+  });
+  if (legacy.length > 0) {
+    rows.push([
+      partLink('recordings.md', 'legacy.md'),
+      '旧プロジェクトの録画（参照のみ。移動しない）',
+      String(legacy.length),
+    ]);
+    const body = [
+      partHeader('録画の一覧: 旧プロジェクトの録画（参照のみ。移動しない）', 'recordings.md', '旧プロジェクトの録画'),
+      renderLegacyTable(legacy, characters),
+    ];
+    parts.push({ file: 'legacy.md', body: `${body.join('\n\n')}\n` });
+  }
+  const index = [
     RECORDINGS_DOC_HEADER,
-    '## 録画',
-    renderRecordingTable(file, characters),
-    '## 旧プロジェクトの録画（参照のみ。移動しない）',
-    renderLegacyTable(file, characters),
-  ]
-    .join('\n\n')
-    .concat('\n');
+    '## ファイル',
+    `録画は番号の順に ${RECORDINGS_PER_PART} 本ずつのファイルに分けてある。`,
+    mdTable(['ファイル', '範囲', '本数'], rows),
+  ];
+  return { index: `${index.join('\n\n')}\n`, parts };
 }

@@ -1,5 +1,6 @@
 // 分類の設計書の論点 7（plan/design-indirect-notes.md）: 間接の notes（indirect・path）と読む側の印（reads）の読み込み、最小構成の検査、
 // キャラ単位の判定、plan/skills.md の表示。録画とキャラは実データを使う（件数や ID の一覧は直書きしない）
+import { docText } from '../split.ts';
 import { describe, expect, it } from 'vitest';
 import { loadClaims, loadRecordsData, loadRecordingsFile, recordingMap } from '../../../scripts/records-data.ts';
 import { parseSkillDefinition } from '../../skills/parse/definition.ts';
@@ -229,7 +230,7 @@ describe('キャラ単位の判定と表示', () => {
       ],
       notes: [note({ kind: 'indirect', path: 'defense' }), note({ kind: 'unimplemented', reads: ['barrier'] })],
     });
-    const text = renderSkills([{ definition: d, name: { ja: 'x', en: 'x' } }], []);
+    const text = docText(renderSkills([{ definition: d, name: { ja: 'x', en: 'x' } }], []));
     expect(text).toContain('effects[0] timed・burstUse・attack（読む: HP）: 根拠なし');
     expect(text).toContain('notes[0] 間接（防御力）: n: 根拠なし');
     expect(text).toContain('notes[1] 未対応（読む: バリア）: n: 根拠なし');
