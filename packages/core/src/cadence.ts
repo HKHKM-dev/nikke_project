@@ -59,11 +59,28 @@ export function rateAfterShots(shot: ShotParams, spun: number, rateScale = 1): n
 export const ACC_EPSILON = 1e-9;
 
 /**
+ * 撃った発の後の、発射レートの蓄積の余り（acc。1 発分を引いた後）を、撃った後のレートの割合に直す。余りは時間で持ち越す:
+ * 余りの時間（余り ÷ 撃つ前のレート）は変えず、撃った後のレートを掛けて割合に戻す（MG の加速。V-0912）。
+ * spunBefore・spunAfter は撃つ前と後の立ち上がりの進み。レートが発で変わらない武器は余りのまま
+ */
+export function carryAccAfterShot(
+  shot: ShotParams,
+  acc: number,
+  spunBefore: number,
+  spunAfter: number,
+  rateScale = 1,
+): number {
+  const before = rateAfterShots(shot, spunBefore, rateScale);
+  const after = rateAfterShots(shot, spunAfter, rateScale);
+  return before > 0 && after !== before ? (acc * after) / before : acc;
+}
+
+/**
  * 各発の発射フレーム（1 発目 = 0）。
  * - チャージ武器: 毎発 チャージ時間 + 解放遅延（実測 82f）。押下チャージ型は解放遅延を足さない（C-0222）。
  *   押下チャージ型は、発射レートの 1 発分より短くなったら、射手（frame/shooter.ts）と同じく
  *   発射レートの蓄積も待つ（チャージを待つ間は 1 発分で止める。plan/design-cinderella-s1-charge.md 1.2 節）
- * - それ以外: 発射レートを 1 フレームごとに蓄積し、1 発分たまったフレームで発射（端数は持ち越し）。
+ * - それ以外: 発射レートを 1 フレームごとに蓄積し、1 発分たまったフレームで発射（端数は時間で持ち越す。carryAccAfterShot）。
  *   蓄積はゲーム内の時計（C-0058）。AR 720rpm は 5f が 9 回と 4f が 1 回の繰り返し、MG はレート上昇に従って間隔が縮む。
  */
 export function simulateShotFrames(
@@ -119,6 +136,15 @@ function simulateMagazine(
     if (acc >= 1 - ACC_EPSILON) {
       acc -= 1;
       frames.push(t);
+      // 最終弾の余りは、撃つ前のレートの割合のまま返す（reloadStartOffset が撃つ前のレートで割る）
+      if (frames.length < params.maxAmmo)
+        acc = carryAccAfterShot(
+          shot,
+          acc,
+          (frames.length - 1) * params.spinUpScale,
+          frames.length * params.spinUpScale,
+          params.rateScale,
+        );
     }
   }
   return { frames, lastAcc: acc };

@@ -89,6 +89,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives Freezing Witch to the first shot after her Burst only (a long charge)', () => {
     expect(uses.length).toBeGreaterThan(3);
+    let longCharges = 0;
     for (const [i, f] of witchShots.entries()) {
       const t = segmentAt(f).trigger;
       // 味方のチャージダメージ▲（実戦寄りの編成）も同じ和に入るので、次の発との差で見る
@@ -98,9 +99,13 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
           WITCH_DAMAGE - 0.1,
         );
       expect(t.buffs.chargeDamage, `use ${i}`).toBeGreaterThanOrEqual(WITCH_DAMAGE - 1e-9);
-      // チャージ時間は 1 秒 × (1 + 3 − S1)。溜めの途中で付くと溜めたフレームは残るが、ふだんの間隔（75f）の 2 倍を超える
+      // チャージ時間は 1 秒 × (1 + 3 − S1)。溜めの途中で付くと溜めたフレームは残るが、ふだんの間隔（75f）の 2 倍を超える。
+      // 前の発がマガジンの最終弾なら、リロードの間に付いた。入力が UP のチャージ武器の 1 発目の待ちは込め終えた時に決めるので見ない
       const before = shots[shots.indexOf(f) - 1]!;
+      if ((result.shots[e]!.lastShotFrames ?? []).includes(before)) continue;
       expect(f - before, `use ${i}`).toBeGreaterThan(150);
+      longCharges += 1;
     }
+    expect(longCharges).toBeGreaterThan(0);
   });
 });

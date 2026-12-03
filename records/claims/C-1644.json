@@ -5,7 +5,7 @@
   "topic": "射撃（間隔・リロード・チャージ）",
   "grade": "単独実測",
   "basis": "`0443-09`・`0440-05`・`0428-14`・`1170-15`・`1259-11`・`1119-13`。V-0912",
-  "model": "変えない（未実装）。直す案は plan/design-mg-spinup-carry.md。確定の結論の根拠の観測値が許容の外に出るので、オーナーの判断待ち",
+  "model": "反映（cadence.ts の carryAccAfterShot。simulateShotFrames と frame/shooter.ts の fire が呼ぶ）。plan/design-mg-spinup-carry.md 5 節",
   "replaces": [],
   "updated": "2026-12-03",
   "subject": {

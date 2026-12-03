@@ -16,15 +16,15 @@ const inputOf = (id: string, extra: Partial<CompareSetup> = {}) =>
 
 describe('ミハラ：ボンディングチェーンのスキルのヒットのゲージ（V-0761）', () => {
   it('reserves one hit of the shooter on each attack, application and tick before the first full gauge', () => {
-    // 撮り方 B2（単騎・操作）: 攻撃 10・付けた時 10・刻み 29 の 49 ヒットで、満タンまでの発は 1000 から 951（設計書 4 節）
+    // 撮り方 B2（単騎・操作）: 攻撃 10・付けた時 10・刻み 28 の 48 ヒットで、満タンまでの発は 1000 から 952（数え方は設計書 4 節）
     const plan = planTeamRun(inputOf('1119'));
     const full = plan.schedule!.gaugeFullFrames[0]!;
     const before = plan.counterGauges.filter((g) => g.frame <= full);
     expect(before.filter((g) => g.kind === 'attack')).toHaveLength(10);
     expect(before.filter((g) => g.kind === 'apply')).toHaveLength(10);
-    expect(before.filter((g) => g.kind === 'tick')).toHaveLength(29);
+    expect(before.filter((g) => g.kind === 'tick')).toHaveLength(28);
     for (const g of plan.counterGauges) expect(g.energy).toBe(1000);
-    expect(plan.shots[0]!.frames.filter((f) => f <= full)).toHaveLength(951);
+    expect(plan.shots[0]!.frames.filter((f) => f <= full)).toHaveLength(952);
   });
 
   it('charges the same amount when she does not fire (撮り方 C1)', () => {
@@ -33,7 +33,7 @@ describe('ミハラ：ボンディングチェーンのスキルのヒットの�
       const full = r.schedule!.gaugeFullFrames[0]!;
       return r.shots[0]!.frames.filter((f) => f <= full).length;
     };
-    expect(shotsToFull('1155')).toBe(951);
+    expect(shotsToFull('1155')).toBe(952);
     expect(shotsToFull('1157')).toBe(1000);
   });
 

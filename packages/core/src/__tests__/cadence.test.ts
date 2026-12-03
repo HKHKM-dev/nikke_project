@@ -163,15 +163,16 @@ describe('computeCadence (calibrated against recordings)', () => {
   // 2026-09-24 の再確認（plan/design-mg-fire-rate.md）。録画 0035（エマ AI）・41（クラウン AI）の残弾表示を 1 フレームずつ読んだ、
   // 描画が軽い場面のマガジン。重い場面（描画落ち）と 3 分モードの的が狙えない区間はモデルに入れない（撮影環境の性質）
   describe('MG re-check against recordings 35 and 41 (light scenes)', () => {
-    it('300 rounds span 388f, inside the measured 386–391f (0041-04)', () => {
+    it('300 rounds span 387f, inside the measured 386–391f (0041-04)', () => {
       const c = computeCadence(MG);
-      expect(c.magazineFrames).toBe(388);
+      expect(c.magazineFrames).toBe(387);
       expect(c.magazineFrames).toBeGreaterThanOrEqual(386);
       expect(c.magazineFrames).toBeLessThanOrEqual(391);
     });
 
-    it('spin-up has the measured shape and is at most 2f behind it (0035-02・0041-07; 4f before Stage 21-C3)', () => {
-      // k 発目（1 発目 = 0）の累積フレーム。軽い場面の 4 マガジンで同じ値。どの換算でも ±1f には入らない（V-0011）
+    it('spin-up has the measured shape and is at most 1f behind it (0035-02・0041-07)', () => {
+      // k 発目（1 発目 = 0）の累積フレーム。軽い場面の 4 マガジンで同じ値。蓄積の余りを時間で持ち越して 40 発目まで一致し、
+      // 50 発目からの 1f は、録画が 129f に 1 発多く撃つ分（C-1645。モデルに無い）
       const measured: Record<number, number> = {
         1: 23,
         2: 36,
@@ -188,12 +189,11 @@ describe('computeCadence (calibrated against recordings)', () => {
       const f = simulateShotFrames(MG);
       for (const [k, frame] of Object.entries(measured)) {
         const lag = f[Number(k)]! - frame;
-        expect(lag, `shot ${k}`).toBeGreaterThanOrEqual(0);
-        expect(lag, `shot ${k}`).toBeLessThanOrEqual(2);
+        expect(lag, `shot ${k}`).toBe(Number(k) >= 50 ? 1 : 0);
       }
-      // 30 発目以降は実測もモデルも 1 フレーム 1 発なので、差は広がらない
-      expect(f[299]! - f[30]!).toBe(386 - 117);
-      expect(f[299]! - f[0]!).toBe(388);
+      // 30 発目以降は実測もモデルも 1 フレーム 1 発。差は 129f の 1 発の分だけ（C-1645）
+      expect(f[299]! - f[30]!).toBe(386 - 117 + 1);
+      expect(f[299]! - f[0]!).toBe(387);
     });
 
     it('last shot to the next first shot: 171f plain (measured 171–176f), 106f with クラウン S1 reload speed 44.35% (measured 105–110f)', () => {

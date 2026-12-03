@@ -294,14 +294,14 @@
     "description": "マリアン：クイーンの窓 1 の 1 回目の槍の発動の 1 ヒット目（会心なし）",
     "method": {
       "tool": "recipe:hud-jumps@3 の増分（キャッシュ hud-jumps@2）を、使い捨てのスクリプトで 1 ヒットの格子に当てた（V-0538「読み方」）",
-      "note": "f1370（0740-10・0740-12）"
+      "note": "f1370（0740-10・0740-12）。MG の撃ち始めの加速の余りを時間で持ち越す形（plan/design-mg-spinup-carry.md の案 A）をモデルに入れて、マリアン：クイーン（MG）の発が速まって、このヒットの前の倍率ダメージが 1 回増えたので、同じヒットの n=19 に指し直した（前は n=18。2026-12-03）"
     },
     "compare": {
       "model": "sim",
       "metric": "skillHitDamage",
       "args": {
         "slot": 3,
-        "n": 18,
+        "n": 19,
         "crit": false
       },
       "tolerance": {
@@ -366,14 +366,14 @@
     "description": "I-DOLL・サンの窓 1（2 回目のフルバースト）の 1 回目の槍の発動の 1 ヒット目（会心なし）",
     "method": {
       "tool": "recipe:hud-jumps@3 の増分（キャッシュ hud-jumps@2）を、使い捨てのスクリプトで 1 ヒットの格子に当てた（V-0538「読み方」）",
-      "note": "0740-11・0740-13"
+      "note": "0740-11・0740-13。MG の撃ち始めの加速の余りを時間で持ち越す形（plan/design-mg-spinup-carry.md の案 A）をモデルに入れて、マリアン：クイーン（MG）の発が速まって、このヒットの前の倍率ダメージが 1 回増えたので、同じヒットの n=216 に指し直した（前は n=215。2026-12-03）"
     },
     "compare": {
       "model": "sim",
       "metric": "skillHitDamage",
       "args": {
         "slot": 3,
-        "n": 215,
+        "n": 216,
         "crit": false
       },
       "tolerance": {
@@ -587,7 +587,7 @@
     "description": "窓の外のリロードの明けの立ち上げの、最初の 7 発の間（立ち上げ速度▲なし）",
     "method": {
       "tool": "tools/captures/reticle-ammo.ts --mode series",
-      "note": "0740-17"
+      "note": "0740-17。MG の撃ち始めの加速の余りを時間で持ち越す形（plan/design-mg-spinup-carry.md の案 A）をモデルに入れて、モデルの 7 発目が f1509 から f1508 に、8 発目が f1514 から f1513 に早まり、[1440, 1514) に 8 発が入ったので、最初の 7 発だけを囲む to=1510 に直した（前は to=1514。2026-12-03）"
     },
     "compare": {
       "model": "sim",
@@ -595,7 +595,7 @@
       "args": {
         "slot": 3,
         "from": 1440,
-        "to": 1514
+        "to": 1510
       },
       "tolerance": {
         "abs": 1

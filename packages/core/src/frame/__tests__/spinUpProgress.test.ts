@@ -51,7 +51,7 @@ function fireMagazine(paramsOf: (f: number) => FiringParams, after = 0) {
 
 /**
  * 発ごとの進みの定義どおりの射撃の列（1 発目 = 0）: 前の発の翌フレームから rateAfterShots(進み) ÷ MAX_RPM を積み、1 発分たまったフレームで
- * 撃ち、その発のフレームの立ち上げ速度を進みに足す
+ * 撃ち、その発のフレームの立ち上げ速度を進みに足す。余りは時間で持ち越す（進みの前と後のレートの比を掛ける。V-0912）
  */
 function framesBySpun(scaleAt: (t: number) => number): number[] {
   const frames = [0];
@@ -62,7 +62,9 @@ function framesBySpun(scaleAt: (t: number) => number): number[] {
     if (acc < 1 - ACC_EPSILON) continue;
     acc -= 1;
     frames.push(t);
+    const before = rateAfterShots(shot, spun);
     spun += scaleAt(t);
+    acc *= rateAfterShots(shot, spun) / before;
   }
   return frames;
 }
