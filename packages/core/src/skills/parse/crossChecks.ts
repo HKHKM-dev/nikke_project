@@ -297,17 +297,29 @@ function validateEnemyRemoves(entries: Partial<Record<SkillSlot, SkillEntry>>, r
 
 /**
  * timed・付与の { applied } は連鎖させない（plan/design-skill-stage4.md 1.1 節）。同じ定義の中で、{ applied } の付与が
- * 付ける状態を、ほかの timed・付与の { applied } が見ない（damage の { applied } は見てよい。ダメージは記録を作らないので閉じる）
+ * 付ける状態を、ほかの timed・付与・CT▼▲・回復の { applied } が見ない（damage の { applied } は見てよい。ダメージは記録を作らないので閉じる。
+ * 即時効果の { applied } は連鎖した記録を読まないので、書けば発火しない）。回復の { applied } が見る状態を、回復を受けた時（healed・
+ * healedByOthers）の付与で付けない（回復と付与が 1 フレームずつ起こし合い、戦闘の終わりまで続く。plan/design-heal-trigger-vocab.md 2.1 節）
  */
 function validateAppliedTriggers(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
   const chained = new Set<NamedStateId>();
+  const onHealed = new Set<NamedStateId>();
   for (const slot of SKILL_SLOTS) {
-    for (const e of entries[slot]?.effects ?? [])
+    for (const e of entries[slot]?.effects ?? []) {
       if (e.kind === 'state' && isAppliedTrigger(e.trigger)) chained.add(e.state);
+      if (e.kind === 'state' && (e.trigger === 'healed' || e.trigger === 'healedByOthers')) onHealed.add(e.state);
+    }
   }
   for (const slot of SKILL_SLOTS) {
     entries[slot]?.effects.forEach((e, i) => {
-      if ((e.kind !== 'timed' && e.kind !== 'state') || !isAppliedTrigger(e.trigger)) return;
+      const kinds = ['timed', 'state', 'cooldownReduction', 'heal'];
+      if (!kinds.includes(e.kind) || !('trigger' in e) || !isAppliedTrigger(e.trigger)) return;
+      if (e.kind === 'heal' && onHealed.has(e.trigger.applied)) {
+        fail(
+          `${root}.${slot}.effects[${i}].trigger`,
+          `"${e.trigger.applied}" is granted on being healed in the definition (a heal on it would retrigger every frame)`,
+        );
+      }
       if (chained.has(e.trigger.applied)) {
         fail(
           `${root}.${slot}.effects[${i}].trigger`,

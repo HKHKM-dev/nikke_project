@@ -294,6 +294,11 @@ export type FrameEvents = {
   /** 枠ごとに、このフレームに回復を受けたか（heal 効果の対象になった） */
   healed: readonly boolean[];
   /**
+   * 枠ごとに、このフレームにほかの枠が発動した回復を受けたか（healed のうち、出どころが自分でないもの。トリガー healedByOthers。
+   * plan/design-heal-trigger-vocab.md 2.2 節）。省略は無し
+   */
+  healedByOthers?: readonly boolean[];
+  /**
    * このフレームにフルスタックになって外れた状態（持ち主の枠と状態。plan/design-skill-stage3.md 1.3 節）。1 パス目が
    * 回復の前に件の一覧から出す（skills/holders/read.ts の consumeFullStacks）。流し直し（replayEvents）では作らない。1 パス目で当てる
    * 効果（回復・使用武器の変更・弾丸チャージ・timed・状態の付与・解除）はこれを見て、2 パス目の倍率ダメージは 1 パス目の履歴の
@@ -362,6 +367,7 @@ export function emptyFrameEvents(
     fullBurstStartUsers: NO_USERS,
     fullBurstEndUsers: NO_USERS,
     healed,
+    healedByOthers: undefined,
     fullStacks: undefined,
     weaponChangeEnds: undefined,
     reloadEnds: undefined,
@@ -610,6 +616,8 @@ function trackerBody(
       return (ev) => ev.fullBurstEnd;
     case 'healed':
       return (ev) => ev.healed[slotIndex] === true;
+    case 'healedByOthers':
+      return (ev) => ev.healedByOthers?.[slotIndex] === true;
     case 'burstStage1Enter':
     case 'burstStage2Enter':
     case 'burstStage3Enter': {
@@ -740,6 +748,9 @@ export function replayEvents(
     const ev = at(h.frame);
     if (ev.healed === noHeal) ev.healed = [...noHeal];
     (ev.healed as boolean[])[h.slotIndex] = true;
+    if (h.sourceSlotIndex === h.slotIndex) continue;
+    ev.healedByOthers ??= [...noHeal];
+    (ev.healedByOthers as boolean[])[h.slotIndex] = true;
   }
   return byFrame.filter((ev) => ev !== undefined);
 }

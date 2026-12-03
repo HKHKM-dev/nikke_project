@@ -59,7 +59,7 @@ describe('読み込み', () => {
     expect(patched(prikaRaw, 'skill2', 4, { target: 'allies' })).toThrow(/must target "self"/);
     const refill = { kind: 'ammoRefill', trigger: { applied: 'singAlong' }, target: 'self', ref: 1 };
     expect(patched(prikaRaw, 'skill2', 4, { ...refill, increase: undefined, condition: undefined })).toThrow(
-      /only allowed in damage, timed and state grants/,
+      /only allowed in damage, timed, state grants, cooldownReduction and heal/,
     );
   });
 

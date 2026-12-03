@@ -502,5 +502,184 @@
     },
     "source": "V-0725",
     "readAt": "2026-11-11"
+  },
+  {
+    "id": "0949-19",
+    "recording": "0949",
+    "source": "V-0916",
+    "readAt": "2026-12-03",
+    "kind": "timing",
+    "use": "compare",
+    "value": 179,
+    "unit": "f",
+    "description": "ナユタの S1 の自分の回復の 1 回目の回復の数字（緑）がナユタの上に出たフレーム（戦闘開始の HUD が出た f842 から）。戦闘開始からここまで回復の数字は出ない",
+    "method": {
+      "tool": "使い捨てのスクリプト（V-0501「読み方」と同じ。純緑の画素の数）",
+      "note": "回復の数字の地の色（R < 60・G > 220・B < 70 の純緑）の画素を、画面の中央下（1920×1080 で x 560〜1360・y 400〜960）でフレームごとに数え、150 を超えた最初のフレーム（その前の 3 フレームが 150 以下）を数字の出たフレームとした。20f 未満で消える件は除いた（数字は 38〜41f 出続ける）。戦闘開始は timer.ts --mode changes の WARNING の後の変わり目のうち、HUD（残り時間 03:00）が出たフレーム（f842。画で確かめた）。許容は V-0501 と同じ ±3f"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healVideoFrame",
+      "args": {
+        "slot": 1,
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "skill",
+      "frames": [842, 1061]
+    }
+  },
+  {
+    "id": "0949-20",
+    "recording": "0949",
+    "source": "V-0916",
+    "readAt": "2026-12-03",
+    "kind": "count",
+    "use": "compare",
+    "value": 59,
+    "unit": "回",
+    "description": "戦闘の全体（f842〜f11438）の、ナユタの上に回復の数字が出始めたフレームの数。前の数字との間隔はどれも 175〜178f（平均 176.5f）で、30 回目（記憶吸収の上限の 30 スタック）の後も同じ間隔で出続ける",
+    "method": {
+      "tool": "使い捨てのスクリプト（V-0501「読み方」と同じ。純緑の画素の数）",
+      "note": "回復の数字の地の色（R < 60・G > 220・B < 70 の純緑）の画素を、画面の中央下（1920×1080 で x 560〜1360・y 400〜960）でフレームごとに数え、150 を超えた最初のフレーム（その前の 3 フレームが 150 以下）を数字の出たフレームとした。20f 未満で消える件は除いた（数字は 38〜41f 出続ける）。戦闘開始は timer.ts --mode changes の WARNING の後の変わり目のうち、HUD（残り時間 03:00）が出たフレーム（f842。画で確かめた）。許容は V-0501 と同じ ±3f"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "skill",
+      "frames": [842, 11438]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healFrameCount",
+      "args": {
+        "slot": 1
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    }
+  },
+  {
+    "id": "0949-21",
+    "recording": "0949",
+    "source": "V-0916",
+    "readAt": "2026-12-03",
+    "kind": "timing",
+    "use": "compare",
+    "value": 5296,
+    "unit": "f",
+    "description": "30 回目（記憶吸収が 30 スタックに届いた付与）の回復の数字が出たフレーム（f842 から）。モデル（記憶吸収の周期を付与のたびに 177f で数え直す）より早い（周期の端数。V-0916「分かったこと」）",
+    "method": {
+      "tool": "使い捨てのスクリプト（V-0501「読み方」と同じ。純緑の画素の数）",
+      "note": "回復の数字の地の色（R < 60・G > 220・B < 70 の純緑）の画素を、画面の中央下（1920×1080 で x 560〜1360・y 400〜960）でフレームごとに数え、150 を超えた最初のフレーム（その前の 3 フレームが 150 以下）を数字の出たフレームとした。20f 未満で消える件は除いた（数字は 38〜41f 出続ける）。戦闘開始は timer.ts --mode changes の WARNING の後の変わり目のうち、HUD（残り時間 03:00）が出たフレーム（f842。画で確かめた）。許容は V-0501 と同じ ±3f"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healVideoFrame",
+      "args": {
+        "slot": 1,
+        "n": 29
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "skill",
+      "frames": [842, 6178]
+    }
+  },
+  {
+    "id": "0949-22",
+    "recording": "0949",
+    "source": "V-0916",
+    "readAt": "2026-12-03",
+    "kind": "timing",
+    "use": "compare",
+    "value": 5473,
+    "unit": "f",
+    "description": "31 回目（上限の後の最初の付与）の回復の数字が出たフレーム（f842 から）。30 回目の後も回復は起きる",
+    "method": {
+      "tool": "使い捨てのスクリプト（V-0501「読み方」と同じ。純緑の画素の数）",
+      "note": "回復の数字の地の色（R < 60・G > 220・B < 70 の純緑）の画素を、画面の中央下（1920×1080 で x 560〜1360・y 400〜960）でフレームごとに数え、150 を超えた最初のフレーム（その前の 3 フレームが 150 以下）を数字の出たフレームとした。20f 未満で消える件は除いた（数字は 38〜41f 出続ける）。戦闘開始は timer.ts --mode changes の WARNING の後の変わり目のうち、HUD（残り時間 03:00）が出たフレーム（f842。画で確かめた）。許容は V-0501 と同じ ±3f"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healVideoFrame",
+      "args": {
+        "slot": 1,
+        "n": 30
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "skill",
+      "frames": [842, 6355]
+    }
+  },
+  {
+    "id": "0949-23",
+    "recording": "0949",
+    "source": "V-0916",
+    "readAt": "2026-12-03",
+    "kind": "timing",
+    "use": "compare",
+    "value": 10414,
+    "unit": "f",
+    "description": "59 回目（最後）の回復の数字が出たフレーム（f842 から）",
+    "method": {
+      "tool": "使い捨てのスクリプト（V-0501「読み方」と同じ。純緑の画素の数）",
+      "note": "回復の数字の地の色（R < 60・G > 220・B < 70 の純緑）の画素を、画面の中央下（1920×1080 で x 560〜1360・y 400〜960）でフレームごとに数え、150 を超えた最初のフレーム（その前の 3 フレームが 150 以下）を数字の出たフレームとした。20f 未満で消える件は除いた（数字は 38〜41f 出続ける）。戦闘開始は timer.ts --mode changes の WARNING の後の変わり目のうち、HUD（残り時間 03:00）が出たフレーム（f842。画で確かめた）。許容は V-0501 と同じ ±3f"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healVideoFrame",
+      "args": {
+        "slot": 1,
+        "n": 58
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "skill",
+      "frames": [842, 11296]
+    }
   }
 ]

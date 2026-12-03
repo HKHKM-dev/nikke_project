@@ -1,0 +1,106 @@
+{
+  "verification": "V-0916",
+  "note": "録画 0948・0949（V-0666 の撮影 A）の読み直しの予測。ナユタ単騎（操作）・灼熱の BigArms・3 分モード・スペック固定 ON（スキル Lv10）。II の単騎なのでバーストは起きない",
+  "team": [
+    {
+      "rid": 223,
+      "controlled": true
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "note": "いまの定義（記憶吸収が付くたび、付いたフレームの次のフレームに自分に回復。上限の 30 スタックの後も起きる）"
+    }
+  ],
+  "targets": [
+    {
+      "id": "first",
+      "model": "sim",
+      "metric": "healVideoFrame",
+      "args": {
+        "slot": 1,
+        "n": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      },
+      "note": "1 回目の回復（記憶吸収の 1 スタック目。戦闘開始から 3 秒）"
+    },
+    {
+      "id": "cap",
+      "model": "sim",
+      "metric": "healVideoFrame",
+      "args": {
+        "slot": 1,
+        "n": 29
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      },
+      "note": "30 回目（30 スタック目。90 秒）"
+    },
+    {
+      "id": "after-cap",
+      "model": "sim",
+      "metric": "healVideoFrame",
+      "args": {
+        "slot": 1,
+        "n": 30
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      },
+      "note": "31 回目（上限の後の最初の付与。93 秒）"
+    },
+    {
+      "id": "last",
+      "model": "sim",
+      "metric": "healVideoFrame",
+      "args": {
+        "slot": 1,
+        "n": 58
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      },
+      "note": "59 回目（177 秒）"
+    },
+    {
+      "id": "count",
+      "model": "sim",
+      "metric": "healFrameCount",
+      "args": {
+        "slot": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      },
+      "note": "戦闘の全体の回復のフレームの数"
+    }
+  ],
+  "predicted": {
+    "at": "2026-12-03",
+    "commit": "e4d5f27c3c8e40d3de226312529928752045e4ad",
+    "values": {
+      "H1": {
+        "first": 178,
+        "cap": 5311,
+        "after-cap": 5488,
+        "last": 10444,
+        "count": 59
+      }
+    }
+  }
+}

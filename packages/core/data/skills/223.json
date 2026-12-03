@@ -77,6 +77,22 @@
           "claims": [
             "C-0937"
           ]
+        },
+        {
+          "kind": "heal",
+          "trigger": {
+            "applied": "memoryAbsorption"
+          },
+          "target": "self",
+          "ref": 8,
+          "scaling": "casterFinalMaxHp",
+          "assumes": {
+            "ja": "記憶吸収（S2）が付くたび（3 秒ごと。上限の 30 スタックの後も。C-0940 と同じきっかけ）に 1 回。件の登録の前に当てるので、付いたフレームの次のフレーム（plan/design-heal-trigger-vocab.md 2.1 節）",
+            "en": "Once each time Memory Absorption (Skill 2) is applied (every 3 s, also after the 30-stack cap; same trigger as C-0940). Heals are applied before effects are registered, so it lands on the frame after the application (plan/design-heal-trigger-vocab.md 2.1)"
+          },
+          "claims": [
+            "C-1647"
+          ]
         }
       ],
       "notes": [
@@ -93,16 +109,6 @@
             "kind": "heal",
             "target": "allies",
             "trigger": "damaged"
-          }
-        },
-        {
-          "ja": "記憶吸収が適用される時の自分の HP 回復（最終最大HP の 25%）は未対応。語彙が足りない: heal のきっかけに { applied }（状態が適用される時）が書けない（timed・付与・damage だけ）。録画 0948・0949（単騎・操作）の操作枠の上の回復の数字で読める見込みで、撮り足しは要らない。対象は自分だけで、ナユタには回復を受けた時の効果が無いので、いまの定義では、ナユタの HP の割合を読む効果と組んだ時だけ与ダメージに効きうる（plan/design-nayuta.md の論点 3）",
-          "en": "The self heal (25% of final max HP) when Memory Absorption takes effect is not modeled. Vocabulary is missing: a heal cannot take the trigger { applied } (when a state is applied; only timed, state grants and damage can). It is likely readable from the heal numbers over the controlled slot in recordings 0948 and 0949 (solo, controlled), so no new recording is needed. It lands only on this unit, which has no effect triggered on being healed, so with the current definitions it can affect damage only together with effects that read this unit's HP ratio (plan/design-nayuta.md issue 3)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "heal",
-            "target": "self",
-            "trigger": "applied"
           }
         }
       ]
@@ -132,7 +138,8 @@
           },
           "claims": [
             "C-0935",
-            "C-0939"
+            "C-0939",
+            "C-1648"
           ]
         },
         {

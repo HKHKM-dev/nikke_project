@@ -123,7 +123,7 @@ describe('ペルソナの語彙の検証（parseSkillDefinition）', () => {
     ).toMatchObject({ trigger: { applied: 'followUp' } });
     const refill = { kind: 'ammoRefill', trigger: { applied: 'followUp' }, target: 'self', ref: 1 };
     expect(() => parseSkillDefinition(definitionWith(refill))).toThrow(
-      /only allowed in damage, timed and state grants/,
+      /only allowed in damage, timed, state grants, cooldownReduction and heal/,
     );
     expect(
       parseSkillDefinition(definitionWith({ ...damage, delayFrames: 104 })).skills.skill1.effects[0],

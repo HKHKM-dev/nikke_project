@@ -54,7 +54,15 @@ export function createFrameEvents({
   >();
   /** このフレームに回復を受けた枠（FrameEvents.healed）。毎フレーム作らずに使い回す */
   const healed: boolean[] = slots.map(() => false);
+  /** そのうち、ほかの枠が発動した回復を受けた枠（FrameEvents.healedByOthers）。healed と一緒に戻す */
+  const healedByOthers: boolean[] = slots.map(() => false);
   let healedDirty = false;
+  /** 枠 target が枠 source の回復を受けたことを、このフレームの出来事に立てる */
+  const markHealed = (source: number, target: number): void => {
+    healed[target] = true;
+    if (source !== target) healedByOthers[target] = true;
+    healedDirty = true;
+  };
   /** 次のフレーム以降に遮蔽物 HP 回復を受ける枠（射撃の回数起点で、撃った枠と同じか前の枠）。フレーム → 受ける枠 */
   const pendingCoverHeals = new Map<number, number[]>();
   /** このフレームに遮蔽物 HP 回復を受けた枠（FrameEvents.coverHealed）。healed と同じく使い回す */
@@ -123,12 +131,12 @@ export function createFrameEvents({
     // 出来事はこのフレームの判定にしか使わないので、配列は使い回す（立てたフレームの次に戻す）
     if (healedDirty) {
       healed.fill(false);
+      healedByOthers.fill(false);
       healedDirty = false;
     }
     const due = pendingHeals.size > 0 ? pendingHeals.get(f) : undefined;
     for (const h of due ?? []) {
-      healed[h.slotIndex] = true;
-      healedDirty = true;
+      markHealed(h.sourceSlotIndex, h.slotIndex);
       instants.push({
         frame: f,
         sourceSlotIndex: h.sourceSlotIndex,
@@ -173,6 +181,7 @@ export function createFrameEvents({
     }
     // 空の出来事（skills/triggers.ts の emptyFrameEvents）に欄を代入する（形を 1 つに保つ）
     const ev = emptyFrameEvents(f, shotEvents, healed, now, burstEffects);
+    ev.healedByOthers = healedByOthers;
     ev.burstHits = burstHits;
     ev.fullBurstStart = fullBurstStart;
     ev.fullBurstEnd = fullBurstEnd;
@@ -204,8 +213,7 @@ export function createFrameEvents({
         const at = healFrameOf(src.effect, f, src.sourceSlotIndex, target);
         if (at < frames && !lists.applyHeal(src.effect, src.sourceSlotIndex, target, at, f)) continue;
         if (at === f) {
-          healed[target] = true;
-          healedDirty = true;
+          markHealed(src.sourceSlotIndex, target);
           instants.push({
             frame: f,
             sourceSlotIndex: src.sourceSlotIndex,

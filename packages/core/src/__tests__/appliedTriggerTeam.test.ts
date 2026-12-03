@@ -83,7 +83,9 @@ describe('{ applied } を timed・付与に開く読み込み', () => {
 
   it('keeps rejecting it outside damage, timed and grants', () => {
     const refill = { kind: 'ammoRefill', trigger: { applied: 'camouflage' }, target: 'self', ref: 2 };
-    expect(() => defOf(TORB, [refill])).toThrow(/only allowed in damage, timed and state grants/);
+    expect(() => defOf(TORB, [refill])).toThrow(
+      /only allowed in damage, timed, state grants, cooldownReduction and heal/,
+    );
   });
 
   it('lets a grant lasting 0 seconds hold nothing', () => {

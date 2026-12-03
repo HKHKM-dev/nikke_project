@@ -669,6 +669,8 @@ export type BuffTrigger =
   | 'burstStage2Enter'
   | 'burstStage3Enter'
   | 'healed'
+  // 自分が発動した効果でない回復効果が適用された時（plan/design-heal-trigger-vocab.md 2.2 節）
+  | 'healedByOthers'
   | 'burstHit'
   | 'allyBurstUse';
 export const BUFF_TRIGGERS = [
@@ -680,6 +682,7 @@ export const BUFF_TRIGGERS = [
   'burstStage2Enter',
   'burstStage3Enter',
   'healed',
+  'healedByOthers',
   'burstHit',
   'allyBurstUse',
 ] as const satisfies readonly BuffTrigger[];

@@ -569,9 +569,9 @@ export function observedSource(o: Observation): ObservationSource | undefined {
   return o.scope?.source ?? (o.compare !== undefined ? METRIC_SOURCE[o.compare.metric] : undefined);
 }
 
-/** 編成に、回復を受けた時（trigger: healed）がきっかけの効果か notes を持つキャラがいるか（宝物版のスロットも見る） */
+/** 編成に、回復を受けた時（trigger: healed・healedByOthers）がきっかけの効果か notes を持つキャラがいるか（宝物版のスロットも見る） */
 export function teamHasHealedTrigger(recording: RecordingEntry, ctx: RelevanceContext): boolean {
-  return teamHasTrigger(recording, ctx, (t) => t === 'healed');
+  return teamHasTrigger(recording, ctx, (t) => t === 'healed' || t === 'healedByOthers');
 }
 
 /** 編成に、遮蔽物 HP 回復を受けた時（trigger: { coverHealed }）がきっかけの効果か notes を持つキャラがいるか */

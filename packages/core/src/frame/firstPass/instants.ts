@@ -73,12 +73,18 @@ export function createInstantSources({
   // 周期のフレーム（atStart ならフレーム 0 も。skills/timeline.ts の triggerFires）で発火する
   // 状態の付いた時から数える周期（since。currentHpDown。plan/design-hp-down-interval.md 2.1 節）は、件の一覧の sinceFires
   // （counterChange と同じ数え方）で決める
-  const instantTracker = (effect: { trigger: ResolvedTrigger }, sourceSlotIndex: number): TriggerTracker => {
+  const instantTracker = (
+    effect: { trigger: ResolvedTrigger },
+    sourceSlotIndex: number,
+    appliedLag: 0 | 1 = 0,
+  ): TriggerTracker => {
     // 「〈状態〉が適用された時」は、件の一覧がそのフレームに付けた記録で見る（件を
     // 登録した後に読む。即時効果のループは lists.registerFrame の後。plan/design-mint-prika.md 2.6 節）
+    // 回復は件の登録の前に当てる（frameEvents.ts の applyHeals）ので、前のフレームに付いた記録を読み、次のフレームに当てる
+    // （plan/design-heal-trigger-vocab.md 2.1 節の A1）
     if (isResolvedApplied(effect.trigger)) {
       const state = effect.trigger.applied;
-      return (ev) => listsOf().appliedAt(sourceSlotIndex, state, ev.frame);
+      return (ev) => ev.frame >= appliedLag && listsOf().appliedAt(sourceSlotIndex, state, ev.frame - appliedLag);
     }
     // 「〈状態〉が終了した時」（ammoDecrease）は件の一覧の endedAt で決める（plan/design-grave.md 2.1 節）
     const trigger = effect.trigger;
@@ -108,7 +114,7 @@ export function createInstantSources({
       instant.push({
         sourceSlotIndex,
         effect,
-        fires: instantTracker(effect, sourceSlotIndex),
+        fires: instantTracker(effect, sourceSlotIndex, effect.kind === 'heal' ? 1 : 0),
       });
     }
   });

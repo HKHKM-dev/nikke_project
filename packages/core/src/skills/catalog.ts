@@ -392,6 +392,8 @@ const TRIGGERS: Rules = [
   // ツールチップ「特定のタイミング」（T5）: 周期ではなく、フルバースト終了・バースト 3 段階突入・敵の出現
   [/特定のタイミング/, 'specificTiming'],
   [/回復効果が適用され/, 'healed'],
+  // 「自分が発動した効果でない回復効果が適用された時」（plan/design-heal-trigger-vocab.md 2.2 節）
+  [/自分が発動した効果でない回復効果が適用され/, 'healedByOthers'],
   [/攻撃を受けた時|撃たれたら/, 'damaged'],
   [/敵を倒した時|敵が(破壊|撃破)された時/, 'kill'],
   [/戦闘不能/, 'allyDown'],
@@ -560,7 +562,9 @@ function sideOf(targets: readonly string[]): CatalogSide {
 /** 頭のきっかけ。重なって当たる読みは、より狭いほうを残す */
 function lineTriggers(head: string): string[] {
   let triggers = tagsOf(TRIGGERS, head);
-  if (triggers.includes('healed')) triggers = triggers.filter((t) => t !== 'stateApplied');
+  if (triggers.includes('healedByOthers')) triggers = triggers.filter((t) => t !== 'healed');
+  if (triggers.includes('healed') || triggers.includes('healedByOthers'))
+    triggers = triggers.filter((t) => t !== 'stateApplied');
   if (triggers.includes('barrierApplied')) triggers = triggers.filter((t) => t !== 'stateApplied');
   if (triggers.includes('bunnyModeApplied')) triggers = triggers.filter((t) => t !== 'stateApplied');
   if (triggers.includes('chargeHold')) triggers = triggers.filter((t) => t !== 'fullChargeShot');
