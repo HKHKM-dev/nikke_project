@@ -60,6 +60,15 @@ describe('superviseWorker', () => {
     expect(handlers.onRestart).toHaveBeenCalledWith(expect.stringContaining('答えがありません'));
   });
 
+  it('adds the wait of a request (delayMs) to WORKER_HANG_MS', () => {
+    const { worker } = supervise();
+    worker.post({ ...request(1), delayMs: 5000 });
+    vi.advanceTimersByTime(WORKER_HANG_MS);
+    expect(FakeWorker.instances[0]!.terminated).toBe(false);
+    vi.advanceTimersByTime(5000);
+    expect(FakeWorker.instances[0]!.terminated).toBe(true);
+  });
+
   it('gives up after WORKER_MAX_RESTARTS restarts in a row, and an answer resets the count', () => {
     const { handlers, worker } = supervise();
     for (let n = 1; n <= WORKER_MAX_RESTARTS; n++) {

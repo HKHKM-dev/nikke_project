@@ -25,7 +25,7 @@ export const CHANGE_QUIET_MS = 1000;
 
 /**
  * Worker ごとの働く割合（useBatchComputation の schedule.duty）。1 件を返すたびに、かかった時間の 3 倍休む。
- * 4 コアで測ると、1 秒ごとのいちばん忙しいコアが 96% から 57% に下がり、4 つのコアに均等に散った（終わるまでは約 3 倍）
+ * 4 コアで測ると、1 秒ごとのいちばん忙しいコアが 96% から約 60% に下がり、4 つのコアに均等に散った（終わるまでは約 3 倍）
  */
 export const BACKGROUND_DUTY = 0.25;
 

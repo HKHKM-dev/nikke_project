@@ -52,8 +52,12 @@ export const WORKER_MAX_RESTARTS = 3;
 export const WORKER_RESTART_DELAY_MS = 300;
 export const WORKER_HANG_MS = 30_000;
 
-/** 画面 → Worker。seq は要求の通し番号。totalOnly は compute の同じ名前の引数 */
-export type ComputeRequest = { seq: number; input: TeamInput; totalOnly?: boolean };
+/**
+ * 画面 → Worker。seq は要求の通し番号。totalOnly は compute の同じ名前の引数。delayMs: Worker が受けてから、この時間（ms）待って計算する
+ * （まとめての計算で Worker を休ませる。useBatchComputation の schedule.duty。待つのを Worker の中でするのは、ページが隠れている間も
+ * 画面のタイマーのように間引かれないため）
+ */
+export type ComputeRequest = { seq: number; input: TeamInput; totalOnly?: boolean; delayMs?: number };
 /** Worker → 画面。seq は答えた要求の通し番号 */
 export type ComputeResponse = { seq: number; computed: Computed };
 

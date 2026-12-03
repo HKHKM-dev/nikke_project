@@ -35,8 +35,8 @@ type Slot = {
   dead: boolean;
   /** この Worker が 1 件目を返し終えたか（1 件目の時間は Worker の立ち上げを含むので、onTimed に渡さない） */
   warm: boolean;
-  /** この時刻（performance.now()）まで次の件を渡さない（schedule.duty で休ませる） */
-  restUntil: number;
+  /** 次に渡す件を、Worker の中で待たせる時間（ms。schedule.duty で休ませる。渡したら 0 に戻す） */
+  restMs: number;
 };
 
 /** 1 つの件で Worker が止まったときに、やり直す回数の上限 */
@@ -55,14 +55,23 @@ export type BatchSchedule = {
   /** 1 件の答えが来るまでの時間（ms）を、その件の入力と組で知らせる */
   onTimed?: (input: TeamInput, ms: number) => void;
   /**
-   * Worker ごとの働く割合（0 より大きく 1 以下。既定 1）。1 未満なら、1 件を返すたびに、その件にかかった時間 × (1 / duty − 1) だけ
-   * 次の件を渡さずに休ませる（1 つのコアに負荷を寄せず、どの Worker も同じ割合で動かす）。始めるときも、Worker ごとに少しずつずらす
+   * Worker ごとの働く割合（DUTY_MIN 以上 1 以下に収める。既定 1）。1 未満なら、1 件を返すたびに、その件にかかった時間 × (1 / duty − 1) だけ
+   * 休ませる（1 つのコアに負荷を寄せず、どの Worker も同じ割合で動かす）。始めるときも、Worker ごとに少しずつずらす。
+   * 休むのは Worker の中（次の件を待ち時間つきですぐ渡す。ComputeRequest の delayMs）。画面のタイマーで起こすと、ページが隠れている間に
+   * 間引かれて（1 秒・1 分に 1 回）計算がほとんど進まなくなる。Worker の 1 件目は立ち上げを含むので、その後は休ませない
    */
   duty?: number;
 };
 
 /** duty が 1 未満のとき、計算を始めるときに Worker ごとにずらす間（ms。i 本目は i × これ） */
 const DUTY_STAGGER_MS = 40;
+/** duty の下限（0 以下だと休みが無限になる） */
+const DUTY_MIN = 0.05;
+
+function dutyOf(schedule: BatchSchedule): number {
+  const duty = schedule.duty ?? 1;
+  return Number.isFinite(duty) ? Math.min(1, Math.max(DUTY_MIN, duty)) : 1;
+}
 
 /** 渡す順。order が無いか入力と数が違えば（入力と別の描画で組んだもの）、入力の順 */
 function orderOf(order: readonly number[] | undefined, length: number): readonly number[] {
@@ -104,20 +113,8 @@ export function useBatchComputation(
       inFlight: null,
       dead: false,
       warm: false,
-      restUntil: 0,
+      restMs: 0,
     }));
-    /** 休んでいる Worker を起こすタイマー */
-    let wakeTimer: ReturnType<typeof setTimeout> | null = null;
-    const wakeAt = (time: number) => {
-      if (wakeTimer !== null) clearTimeout(wakeTimer);
-      wakeTimer = setTimeout(
-        () => {
-          wakeTimer = null;
-          pump();
-        },
-        Math.max(0, time - performance.now()),
-      );
-    };
 
     /** 件の結果を埋めて、いまの入力の件なら終わった数を知らせる */
     const fill = (job: Job, index: number, computed: Computed) => {
@@ -145,31 +142,21 @@ export function useBatchComputation(
       return undefined;
     };
 
-    /** まだ渡していない件があるか（覚えている結果のある件も数える。take が埋める） */
-    const hasWork = (job: Job) =>
-      job.retry.length > 0 ||
-      job.order.slice(job.next).some((index) => job.inputs[index] != null && job.results[index] === null);
-
     const pump = () => {
       if (current === null) return;
       const job = current;
       const allDead = slots.every((s) => s.dead);
       let exhausted = false;
-      const now = performance.now();
-      let nextWake = Infinity;
       for (const slot of slots) {
         if (slot.dead) continue;
-        if (slot.inFlight === null && slot.restUntil > now) {
-          nextWake = Math.min(nextWake, slot.restUntil);
-          continue;
-        }
         while (slot.inFlight === null) {
           const index = take(job);
           if (index === undefined) {
             exhausted = true;
             break;
           }
-          const request = { seq: ++seq, input: job.inputs[index]!, totalOnly };
+          const delayMs = slot.restMs;
+          const request = { seq: ++seq, input: job.inputs[index]!, totalOnly, ...(delayMs > 0 ? { delayMs } : {}) };
           let sent: boolean;
           try {
             sent = slot.worker!.post(request);
@@ -183,13 +170,10 @@ export function useBatchComputation(
             job.retry.unshift(index);
             break;
           }
-          slot.inFlight = { seq: request.seq, job, index, sentAt: performance.now() };
+          slot.restMs = 0;
+          // 時間は、Worker が待ち終えてから測る
+          slot.inFlight = { seq: request.seq, job, index, sentAt: performance.now() + delayMs };
         }
-      }
-      // 休んでいる Worker があれば、起きる時刻に渡し直す。まだ渡していない件が無ければ、休みを待たずに終える
-      if (nextWake !== Infinity && !exhausted) {
-        if (hasWork(job)) wakeAt(nextWake);
-        else exhausted = true;
       }
       if (allDead) {
         // 動く Worker がもう無い。残りの件は失敗にして終える
@@ -224,9 +208,10 @@ export function useBatchComputation(
           slot.inFlight = null;
           const ms = performance.now() - sentAt;
           const timed = slot.warm && data.computed.ok;
+          // 1 件目（立ち上げを含む）の後は休ませない
+          const duty = dutyOf(scheduleRef.current);
+          slot.restMs = slot.warm && duty < 1 ? ms * (1 / duty - 1) : 0;
           slot.warm = true;
-          const duty = scheduleRef.current.duty ?? 1;
-          if (duty < 1) slot.restUntil = performance.now() + ms * (1 / duty - 1);
           fill(job, index, data.computed);
           if (data.computed.ok) cache.set(job.inputs[index]!, data.computed, totalOnly);
           pump();
@@ -266,10 +251,9 @@ export function useBatchComputation(
         job.done++;
       });
       setProgress({ inputs: job.inputs, done: job.done });
-      const duty = scheduleRef.current.duty ?? 1;
-      const startedAt = performance.now();
+      const duty = dutyOf(scheduleRef.current);
       slots.forEach((slot, i) => {
-        slot.restUntil = duty < 1 ? startedAt + i * DUTY_STAGGER_MS : 0;
+        if (slot.inFlight === null) slot.restMs = duty < 1 ? i * DUTY_STAGGER_MS : 0;
       });
       for (const slot of slots) {
         if (!slot.dead) continue;
@@ -282,7 +266,6 @@ export function useBatchComputation(
     };
     return () => {
       startRef.current = null;
-      if (wakeTimer !== null) clearTimeout(wakeTimer);
       for (const slot of slots) slot.worker?.dispose();
     };
   }, [cache, workers, totalOnly]);
