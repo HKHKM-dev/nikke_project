@@ -189,6 +189,12 @@
 - **形**: `skills/types/` に 15 ファイルを置き、`skills/types.ts` は冒頭のコメントと `export *` の 15 行だけの入口にした。行の数（import と冒頭のコメントを含む）は、いちばん大きい `trigger.ts` が 572 行、いちばん小さい `cycle.ts` が 66 行。
 - **移し方**: 宣言の文（先頭のコメントを含む）を、TypeScript の構文木から切り出して移した（手で書き写していない）。各ファイルの import は、移した宣言が読む名前から作った（型の位置でだけ読む名前は `import type` か `type` の印）。
 - **手引きとコメント**: 3.6 節のとおり直した。
+- **読む向きの検査**: `skills/__tests__/typesLayers.test.ts` が、`skills/types/` のファイルどうしの import（`import type` も含む）に循環が無いことを見る。`tools/code/import-cycles.test.ts` は `import type` を数えないので、3.5 節の案 b の形（型だけの読み戻し）に戻っても落ちないため。
+
+**見直し**: 整理の観点（`/simplify`）で、入口の冒頭のコメントの重なりを 1 か所にまとめ、各ファイルの冒頭から入口の案内を外し、`stat.ts`・`definition.ts` の冒頭を中身に合わせた。`notes.ts`・`target.ts` の冒頭に、`definition.ts` に置いたもの（`SkillNote`・`NoteEffect`・`deriveSkillSupport`・`isCountedTarget`）を書いた。読む向きの検査（上）を足し、`plan/skills-guide.md` 1.4 節に、新しいファイルを足すときの入口の行と、読む向き・置き場所の在りかを足した。見送ったもの:
+
+- 型だけを出す 3 ファイル（`weapon.ts`・`cycle.ts`・`gauge.ts`）を入口で `export type *` にする案。実行時の空の読み込みが 3 つ減るだけで、値を足したときに出し忘れる（3.4 節）。
+- 定義を見て回る関数（`staticStatesOf` など）を `skills/types/` の外に出す案。承認した 3.5 節の案 a のまま。
 
 **確かめた結果**（6 節。基の版は main の e9edf55e）:
 

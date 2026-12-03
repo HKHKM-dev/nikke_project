@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、対応状況と、notes（未対応・前提の外などの注記）の語彙。読み込みの検査は ../parse/notes.ts
+// スキル定義の型（DSL の語彙）のうち、対応状況と、notes（未対応・前提の外などの注記）の語彙。読み込みの検査は ../parse/notes.ts。notes の形（SkillNote・NoteEffect）と deriveSkillSupport は SkillEffect を読むので definition.ts
 import type { LocalizedText } from '../../types.ts';
 import { BUFF_STATS } from './stat.ts';
 import { BUFF_TARGETS } from './target.ts';
