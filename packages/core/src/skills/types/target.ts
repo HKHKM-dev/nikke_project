@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、効果の対象（target）と、武器種・属性・クラス・分隊・機数などの絞り込みの欄。読み込みの検査は ../parse/target.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、効果の対象（target）と、武器種・属性・クラス・分隊・機数などの絞り込みの欄。読み込みの検査は ../parse/target.ts
 import type { NikkeClass } from '../../types.ts';
 
 /**

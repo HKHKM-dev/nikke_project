@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、倍率ダメージ（burstDamage・damage）。読み込みの検査は ../parse/damage.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、倍率ダメージ（burstDamage・damage）。読み込みの検査は ../parse/damage.ts
 import type { Element, LocalizedText, SkillSlot } from '../../types.ts';
 import type { CounterId } from '../counters.ts';
 import type { NamedStateId } from '../states.ts';

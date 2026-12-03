@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、射撃と別に出る攻撃・射撃を止める効果（autoAttack・shotPause・summon）。読み込みの検査は ../parse/attack.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、射撃と別に出る攻撃・射撃を止める効果（autoAttack・shotPause・summon）。読み込みの検査は ../parse/attack.ts
 import type { LocalizedText } from '../../types.ts';
 import type { SummonId } from '../summons.ts';
 import type { DotFirstTick } from './dot.ts';

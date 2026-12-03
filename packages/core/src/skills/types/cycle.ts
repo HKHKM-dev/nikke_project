@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、段の循環（cycle）と、その間隔の変更（cycleEvery）。読み込みの検査は ../parse/cycle.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、段の循環（cycle）と、その間隔の変更（cycleEvery）。読み込みの検査は ../parse/cycle.ts
 import type { LocalizedText, SkillSlot } from '../../types.ts';
 import type { BurstStepMixCondition } from './condition.ts';
 import type { SkillDamageType } from './damage.ts';

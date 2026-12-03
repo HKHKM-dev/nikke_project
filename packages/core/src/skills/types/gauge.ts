@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、バーストゲージ・バースト段階に効く効果（burstGaugeHit・allyGaugeAdd・burstReentry・burstStepChange）。読み込みの検査は ../parse/gauge.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、バーストゲージ・バースト段階に効く効果（burstGaugeHit・allyGaugeAdd・burstReentry・burstStepChange）。読み込みの検査は ../parse/gauge.ts
 import type { LocalizedText } from '../../types.ts';
 import type { BasicBurstStep, BurstStepMixCondition, SelfStateCondition, SquadCondition } from './condition.ts';
 import type { ShotCountTrigger, TimerTrigger } from './trigger.ts';

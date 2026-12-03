@@ -1,7 +1,7 @@
 // スキル定義（DSL）の型の入口。定義は packages/core/data/skills/{resourceId}.json に手書きし、数値は CharacterData.skills の values を ref で参照する。
-// 型は語彙の種類ごとに skills/types/ に置き、ここで全部を出す（対になる読み込みの検査は skills/parse/ の同じ名前のファイル）。効果の種類は
-// types/definition.ts の SkillEffect、定義の全体は SkillDefinition。書き方の手順は plan/skills-guide.md。
-// 読み込みの検査は skills/parse/ に効果の種類ごとに置く（入口は parse/definition.ts の parseSkillDefinition）。このファイルと skills/types/ は
+// 型は語彙の種類ごとに skills/types/ に置き、ここで全部を出す。効果の種類は types/definition.ts の SkillEffect、定義の全体は
+// SkillDefinition。書き方の手順は plan/skills-guide.md。
+// 読み込みの検査は skills/parse/ の同じ名前のファイル（入口は parse/definition.ts の parseSkillDefinition）。このファイルと skills/types/ は
 // skills/parse/ を読み込まない（parse/ がこれらの値を読むので、読み込むと循環する import になる。tools/code/import-cycles.test.ts が見る）。
 // skills/types/ のファイルどうしは、型の参照も含めて一方向に読む（stat → 対象・条件・きっかけ → timed・notes → 効果の種類 → definition。
 // plan/design-skill-types-split.md 3.5 節）。

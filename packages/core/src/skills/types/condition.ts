@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、条件（condition・while・withCharacter・burstStepMix・squad）と、その判定。読み込みの検査は ../parse/condition.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、条件（condition・while・withCharacter・burstStepMix・squad）と、その判定。読み込みの検査は ../parse/condition.ts
 import type { CounterId } from '../counters.ts';
 import type { NamedStateId } from '../states.ts';
 import type { BuffStat } from './stat.ts';

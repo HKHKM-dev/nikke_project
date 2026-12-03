@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、常時の効果（passive）と持続の効果（timed）、持続の終わり（until）。読み込みの検査は ../parse/timed.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、常時の効果（passive）と持続の効果（timed）、持続の終わり（until）。読み込みの検査は ../parse/timed.ts
 import type { Element, LocalizedText, NikkeClass, SkillSlot, WeaponType } from '../../types.ts';
 import type { CounterId } from '../counters.ts';
 import type { NamedStateId } from '../states.ts';

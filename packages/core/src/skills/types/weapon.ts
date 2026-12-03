@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、使用武器の変更（weaponChange）。読み込みの検査は ../parse/weapon.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、使用武器の変更（weaponChange）。読み込みの検査は ../parse/weapon.ts
 import type { LocalizedText } from '../../types.ts';
 import type { NamedStateId } from '../states.ts';
 import type { EffectCondition } from './condition.ts';

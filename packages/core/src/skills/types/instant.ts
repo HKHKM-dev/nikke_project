@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、即時の効果（instant の種類）と、遮蔽物 HP 回復（coverHeal）。読み込みの検査は ../parse/instant.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、即時の効果（instant の種類）と、遮蔽物 HP 回復（coverHeal）。読み込みの検査は ../parse/instant.ts
 import type { Element, LocalizedText, NikkeClass, WeaponType } from '../../types.ts';
 import type {
   BasicBurstStep,

@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、何が上がるか（stat）の一覧と、stat の性質の判定・値の算出（scaling）。読み込みの検査は ../parse/timed.ts・../parse/state.ts ほか。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、何が上がるか（stat）の一覧と、stat の性質の判定・値の算出（scaling）。読み込みの検査は、stat を書く効果の ../parse/ のファイル（timed.ts・state.ts など）
 
 /**
  * 何が上がるか（stat）の一覧。BuffStat はここから導く。並びは読み込みのエラー文に出る（skills/parse/common.ts の oneOf）。

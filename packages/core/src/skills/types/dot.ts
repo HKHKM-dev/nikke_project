@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、持続ダメージ（dot）。読み込みの検査は ../parse/dot.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、持続ダメージ（dot）。読み込みの検査は ../parse/dot.ts
 import type { LocalizedText } from '../../types.ts';
 import type { CounterId } from '../counters.ts';
 import type { NamedStateId } from '../states.ts';

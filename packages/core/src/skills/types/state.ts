@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、状態の付与・解除・取り消し・延長、スタックとカウンタの増減。読み込みの検査は ../parse/state.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、状態の付与・解除・取り消し・延長、スタックとカウンタの増減。読み込みの検査は ../parse/state.ts
 import type { Element, LocalizedText, NikkeClass, WeaponType } from '../../types.ts';
 import type { CounterId } from '../counters.ts';
 import type { NamedStateId } from '../states.ts';

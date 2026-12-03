@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、効果の全体（SkillEffect）と、効果の種類をまたぐ判定、notes、定義の全体（SkillDefinition）。読み込みの検査は ../parse/definition.ts・../parse/effect.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、効果の全体（SkillEffect）と、効果の種類をまたぐ判定、notes の形（SkillNote）と対応状況の導出（deriveSkillSupport）、定義の全体（SkillDefinition）。読み込みの検査は ../parse/definition.ts・../parse/effect.ts
 import type { LocalizedText, SkillSlot } from '../../types.ts';
 import type { NamedStateId } from '../states.ts';
 import type { AutoAttackEffect, ShotPauseEffect, SummonEffect } from './attack.ts';

@@ -1,4 +1,4 @@
-// スキル定義の型（DSL の語彙）のうち、きっかけ（trigger）と、その判定。読み込みの検査は ../parse/trigger.ts。入口は ../types.ts
+// スキル定義の型（DSL の語彙）のうち、きっかけ（trigger）と、その判定。読み込みの検査は ../parse/trigger.ts
 import type { CounterId } from '../counters.ts';
 import type { NamedStateId } from '../states.ts';
 import type { SummonId } from '../summons.ts';
