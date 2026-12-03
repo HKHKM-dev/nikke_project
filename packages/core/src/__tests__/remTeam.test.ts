@@ -80,7 +80,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, rem, rl, flo
         input,
       }) as number[];
       // 込め終えた後に窓が切れたマガジンは削られて 6 + 窓の中で撃った発（7 本目と 13 本目）。窓の中で込め終えて撃ち切る 11 発の
-      // マガジンは、この編成では窓の始まりとリロードの終わりの前後で出ない（録画 1332 の 9 本目。V-0844・V-0912 からの派生の記録）
+      // マガジン（録画 1332 の 9 本目。V-0844）は、この編成では出ない（plan/design-mg-spinup-carry.md 5 節の決定 3）
       expect(magazines).toEqual([6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 7]);
     },
   );
