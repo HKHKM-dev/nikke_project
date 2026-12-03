@@ -97,7 +97,7 @@ describe('ナユタの S1 の自分の回復（C-1647）', () => {
     const plan = planTeamRun(fixedTeam([fixedSlot(NAYUTA)], 0, { enemy, burst: false, durationSeconds: 180 }));
     const heals = plan.history.heals.filter((h) => h.sourceSlotIndex === 0);
     expect(heals.every((h) => h.slotIndex === 0)).toBe(true);
-    const expected = timerFrames(3, plan.frames).map((f) => f + 1);
+    const expected = timerFrames(3, plan.frames, true).map((f) => f + 1);
     expect(heals.map((h) => h.frame)).toEqual(expected);
     expect(heals).toHaveLength(59);
   });

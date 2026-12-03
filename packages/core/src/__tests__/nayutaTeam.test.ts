@@ -25,13 +25,20 @@ const TEAMS: Record<string, { input: TeamInput; nayuta: number }> = {
 
 describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, nayuta }) => {
   const plan = planTeamRun(input);
-  const ticks = timerFrames(3, plan.history.frames);
+  // 3 秒の端数を持ち越す刻み（C-1648）
+  const ticks = timerFrames(3, plan.history.frames, true);
   const slots = input.slots.map((_, i) => i);
 
   it('stacks Memory Absorption every 3 s from the start of battle, up to 30', () => {
     const stacks = itemsOf(plan.history, { holder: nayuta, state: 'memoryAbsorption' });
     expect(stacks.map((i) => i.start)).toEqual(ticks.slice(0, 30));
     expect(stacks.every((i) => i.end === plan.history.frames)).toBe(true);
+  });
+
+  it('carries the remainder of 3 s, so the k-th stack lands on the first frame reaching k × 3 s (C-1648)', () => {
+    // 付与のたびに 177f で数え直すなら 354・1770・5310・10443（V-0920）
+    expect([ticks[1], ticks[9], ticks[29], ticks[58]]).toEqual([353, 1765, 5295, 10412]);
+    expect(ticks).toHaveLength(59);
   });
 
   it('applies Memory Absorption on every tick, after the cap too', () => {
