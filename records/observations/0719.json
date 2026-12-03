@@ -390,13 +390,29 @@
     "source": "V-0530",
     "readAt": "2026-10-28",
     "kind": "total",
-    "use": "record",
+    "use": "compare",
     "value": 56350491,
     "unit": "ダメージ",
     "description": "モラン（宝物版・段階 3）単騎（操作・AUTO 射撃・オートバースト ON・スペック固定 ON）の、180 秒の総ダメージ（HUD の最後の値。戦闘履歴の与ダメージと同じ）",
     "method": {
       "tool": "tools/captures/hud.ts --mode jumps",
       "note": "戦闘履歴のパネルの与ダメージの字と同じ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 1
+      },
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "jumpWindows": "0719-01",
+        "condition": "auto"
+      }
     },
     "scope": {
       "slot": 1,
