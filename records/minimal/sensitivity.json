@@ -8175,6 +8175,22 @@
       "plus": 0
     },
     {
+      "observation": "0318-11",
+      "element": "ミランダ treasureSkills.skill1.effects[0]",
+      "key": "2f758fb3ee7f4290",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "0318-11",
+      "element": "ミランダ treasureSkills.skill1.effects[1]",
+      "key": "2f758fb3ee7f4290",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
       "observation": "0319-09",
       "element": "ノワール burst.effects[1]",
       "key": "645b9aeb85a5afa0",
@@ -31230,6 +31246,22 @@
       "plus": 0
     },
     {
+      "observation": "1170-18",
+      "element": "ロザンナ treasureSkills.skill2.effects[0]",
+      "key": "926ef371f5425a88",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1170-19",
+      "element": "ロザンナ treasureSkills.skill2.effects[0]",
+      "key": "65009f3f90b10f2a",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
       "observation": "1171-04",
       "element": "ロザンナ treasureSkills.skill2.effects[0]",
       "key": "542012af840e47e6",
@@ -31273,6 +31305,22 @@
       "observation": "1171-11",
       "element": "ロザンナ treasureSkills.skill2.effects[0]",
       "key": "cdd4a6d33a708b66",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1171-17",
+      "element": "ロザンナ treasureSkills.skill2.effects[0]",
+      "key": "0368af11713ed838",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1171-18",
+      "element": "ロザンナ treasureSkills.skill2.effects[0]",
+      "key": "3d7bfbc6a0650873",
       "effective": false,
       "minus": 0,
       "plus": 0
