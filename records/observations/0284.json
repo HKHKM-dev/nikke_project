@@ -215,7 +215,7 @@
       "tool": "probe-result.ts",
       "note": "0284-09 のアスカの値"
     },
-    "note": "予測ファイルの asuka-total（参考。コア命中率と的のジャンプの窓の残差が乗る）",
+    "note": "予測ファイルの asuka-total（参考。コア命中率と的のジャンプの窓の残差が乗る）。射撃場の物を壊した分（0284-25〜0284-28。V-0921）を入力する",
     "compare": {
       "model": "sim",
       "metric": "slotTotalDamage",
@@ -228,7 +228,29 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "condition": "auto"
+        "condition": "auto",
+        "obstacles": [
+          {
+            "slot": 2,
+            "shot": 4,
+            "count": "0284-25"
+          },
+          {
+            "slot": 1,
+            "shot": 20,
+            "count": "0284-26"
+          },
+          {
+            "slot": 2,
+            "shot": 16,
+            "count": "0284-27"
+          },
+          {
+            "slot": 1,
+            "shot": 21,
+            "count": "0284-28"
+          }
+        ]
       }
     }
   },
