@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、倍率ダメージ（burstDamage・damage）の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、倍率ダメージ（burstDamage・damage）の読み込み。型は ../types/damage.ts
 import { COUNTER_IDS } from '../counters.ts';
 import {
   BURST_DAMAGE_TYPES,

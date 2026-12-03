@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、条件（condition・while・withCharacter・burstStepMix・squad）の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、条件（condition・while・withCharacter・burstStepMix・squad）の読み込み。型は ../types/condition.ts
 import { COUNTER_IDS, counterMax } from '../counters.ts';
 import {
   BASIC_BURST_STEPS,

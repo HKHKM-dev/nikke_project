@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、段の循環（cycle）と、その間隔の変更（cycleEvery）の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、段の循環（cycle）と、その間隔の変更（cycleEvery）の読み込み。型は ../types/cycle.ts
 import {
   type CycleEffect,
   type CycleEveryEffect,

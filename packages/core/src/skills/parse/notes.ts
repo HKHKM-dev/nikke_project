@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、notes（未対応・前提の外などの注記）の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、notes（未対応・前提の外などの注記）の読み込み。型は ../types/notes.ts
 import {
   INDIRECT_PATHS,
   type IndirectPath,

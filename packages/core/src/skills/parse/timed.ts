@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、常時の効果（passive）と持続の効果（timed）の読み込み。timed の欄の規則は状態の付与（state.ts）と共有する。型は ../types.ts
+// スキル定義の読み込みの検査のうち、常時の効果（passive）と持続の効果（timed）の読み込み。timed の欄の規則は状態の付与（state.ts）と共有する。型は ../types/timed.ts
 import type { WeaponType } from '../../types.ts';
 import { COUNTER_IDS } from '../counters.ts';
 import {

@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、バーストゲージ・バースト段階に効く効果（burstGaugeHit・allyGaugeAdd・burstReentry・burstStepChange）の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、バーストゲージ・バースト段階に効く効果（burstGaugeHit・allyGaugeAdd・burstReentry・burstStepChange）の読み込み。型は ../types/gauge.ts
 import {
   type AllyGaugeAddEffect,
   BASIC_BURST_STEPS,

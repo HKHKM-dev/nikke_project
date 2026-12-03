@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、状態の付与・解除・取り消し、スタックとカウンタの増減の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、状態の付与・解除・取り消し、スタックとカウンタの増減の読み込み。型は ../types/state.ts
 import { COUNTER_IDS, counterMax } from '../counters.ts';
 import { type NamedStateId, stateMatches } from '../states.ts';
 import { dependsOnContext } from '../targets.ts';

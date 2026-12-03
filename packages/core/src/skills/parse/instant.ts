@@ -1,4 +1,4 @@
-// スキル定義の読み込みの検査のうち、即時効果（instant の種類）と、遮蔽物 HP 回復（coverHeal）の読み込み。型は ../types.ts
+// スキル定義の読み込みの検査のうち、即時効果（instant の種類）と、遮蔽物 HP 回復（coverHeal）の読み込み。型は ../types/instant.ts
 import {
   type AmmoRefillEffect,
   BUFF_TARGETS,
