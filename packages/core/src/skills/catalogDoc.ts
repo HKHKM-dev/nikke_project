@@ -342,6 +342,11 @@ const TRIG_INFO: Record<string, Info> = {
   // ミハラ：ボンディングチェーンのチェーンの攻撃は、カウンタが上限に届いた時 { counterFull } で書いた（敵の出現は無い）
   specificTiming: ['特定のタイミング（フルバースト終了・バースト 3 段階突入・敵の出現。ツールチップ T5）', 'check'],
   healed: ['回復効果が適用された時', 'ok'],
+  healedByOthers: [
+    '自分が発動した効果でない回復効果が適用された時',
+    'ok',
+    'healedByOthers（timed・状態の付与。plan/design-heal-trigger-vocab.md 2.2 節）',
+  ],
   chance: ['確率', 'check'],
   stateApplied: ['〈状態〉が適用された時', 'check'],
   // バニーモードの 2 体の S1 の、自分に付いたモードを味方へ広げる行（plan/design-guilty-mighty-bunny.md 5 節の論点 5）
@@ -1204,7 +1209,7 @@ function healTriggerSection(heals: readonly CatalogEffect[]): string[] {
 
 /** 5.3 節: 回復を受ける側（回復効果が適用された時） */
 function healReceiverSection(L: readonly CatalogLine[]): string[] {
-  const recv = L.filter((l) => l.triggers.includes('healed'));
+  const recv = L.filter((l) => l.triggers.includes('healed') || l.triggers.includes('healedByOthers'));
   return [
     '### 5.3 回復を受ける側（回復効果が適用された時）',
     '',

@@ -73,7 +73,10 @@ export function createInstantSources({
   // 周期のフレーム（atStart ならフレーム 0 も。skills/timeline.ts の triggerFires）で発火する
   // 状態の付いた時から数える周期（since。currentHpDown。plan/design-hp-down-interval.md 2.1 節）は、件の一覧の sinceFires
   // （counterChange と同じ数え方）で決める
-  const instantTracker = (effect: { kind?: string; trigger: ResolvedTrigger }, sourceSlotIndex: number): TriggerTracker => {
+  const instantTracker = (
+    effect: { kind?: string; trigger: ResolvedTrigger },
+    sourceSlotIndex: number,
+  ): TriggerTracker => {
     // 「〈状態〉が適用された時」は、件の一覧がそのフレームに付けた記録で見る（件を
     // 登録した後に読む。即時効果のループは lists.registerFrame の後。plan/design-mint-prika.md 2.6 節）
     // 回復は件の登録の前に当てる（frameEvents.ts の applyHeals）ので、前のフレームに付いた記録を読み、次のフレームに当てる

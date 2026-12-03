@@ -108,7 +108,10 @@ export function parseTrigger(v: Json, path: string, options: TriggerOptions = {}
   if (!isRecord(v)) fail(path, 'expected a trigger name or a count trigger object');
   // 効果名のトリガー（{ applied }）は、受ける種類が parseAppliedTrigger で先に読む。ここ（parseTrigger）では受けない
   if (v.applied !== undefined) {
-    fail(path, 'an applied trigger ({ applied }) is only allowed in damage, timed, state grants, cooldownReduction and heal');
+    fail(
+      path,
+      'an applied trigger ({ applied }) is only allowed in damage, timed, state grants, cooldownReduction and heal',
+    );
   }
   // 状態の終わりのきっかけは counterChange・ammoDecrease・状態の付与・damage・timed・敵の状態の消去だけ（parseEndedTrigger で
   // 先に読む。plan/design-grave.md 2.1 節・plan/design-asuka-wille.md 2.1 節）

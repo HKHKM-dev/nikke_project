@@ -2,7 +2,7 @@
 
 - 関連: [design-nayuta.md](design-nayuta.md) 5 節の論点 3、[design-heal-vocabulary.md](design-heal-vocabulary.md)（回復を 1 つの `heal` にまとめる）、[design-hp-heal-restore.md](design-hp-heal-restore.md)（量で追う回復 `casterFinalMaxHp`）、[design-mint-prika.md](design-mint-prika.md) 2.6・2.7 節（即時効果の `{ applied }` と、回復の発火の条件）、[design-stage11.md](design-stage11.md) 3.3 節（回復は件の登録の前に当てる）、V-0666（ナユタ）・V-0899（シラツル）
 - 作成日: 2026-12-03
-- 状態: 承認（論点 1〜4 は推奨どおり）
+- 状態: 完了
 
 ## 0. 範囲
 
@@ -86,3 +86,4 @@
 
 - 2026-12-03: 起案。
 - 2026-12-03: オーナーが論点 1〜4 を推奨どおりに決めた。
+- 2026-12-03: heal の `{ applied }`（A1）と `healedByOthers` を実装し、ナユタの S1 の自分の回復を定義した（V-0916 で録画 0948・0949 を読み直した）。シラツルは定義せず、notes を直し、撮影の案を V-0899「次に撮るもの」に足した。記憶吸収の周期の刻みのずれは backlog 2-81。

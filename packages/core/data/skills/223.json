@@ -89,7 +89,10 @@
           "assumes": {
             "ja": "記憶吸収（S2）が付くたび（3 秒ごと。上限の 30 スタックの後も。C-0940 と同じきっかけ）に 1 回。件の登録の前に当てるので、付いたフレームの次のフレーム（plan/design-heal-trigger-vocab.md 2.1 節）",
             "en": "Once each time Memory Absorption (Skill 2) is applied (every 3 s, also after the 30-stack cap; same trigger as C-0940). Heals are applied before effects are registered, so it lands on the frame after the application (plan/design-heal-trigger-vocab.md 2.1)"
-          }
+          },
+          "claims": [
+            "C-1647"
+          ]
         }
       ],
       "notes": [
