@@ -2,10 +2,12 @@
 // burst スロットの sequential の検証。
 import { describe, expect, it } from 'vitest';
 import { C_ID } from '../../records/ids.ts';
+import { burstDelayOverrideOf } from '../../records/observations/setup.ts';
 import {
   burstDelaysFieldOf,
   burstDelaysOf,
   burstWindowTrimOf,
+  holdsFireUntilEffect,
   isTreasureBurst,
   MEASURED_BURST_DELAYS,
   sameActivationBuffsOnHit,
@@ -70,6 +72,16 @@ describe('遅れの表', () => {
       ['infiniteAmmo', 876],
       ['weapon', 876],
     ]);
+  });
+
+  it('holds the base weapon from the mark until the effect only for Modernia (C-0452), and follows an override row', () => {
+    expect(holdsFireUntilEffect(characterOf(260))).toBe(true);
+    for (const id of [ISABEL, 100, 862]) expect(holdsFireUntilEffect(characterOf(id))).toBe(false);
+    const row = { hitFrames: 0, effectFrames: 7, windowFromActivation: true as const };
+    const kept = burstDelayOverrideOf({ rid: 260, row: { ...row, holdFireUntilEffect: true } });
+    expect(holdsFireUntilEffect({ ...characterOf(260), burstDelayOverride: kept })).toBe(true);
+    const dropped = burstDelayOverrideOf({ rid: 260, row });
+    expect(holdsFireUntilEffect({ ...characterOf(260), burstDelayOverride: dropped })).toBe(false);
   });
 
   // 分かれたヒット編（plan/design-burst-split-hits.md 4.5 節）: 宝物の印のある行は、burst が宝物版のときだけ当てる
