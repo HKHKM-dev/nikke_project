@@ -18,6 +18,7 @@ const NAYUTA = 223;
 const YUKIKO = 871;
 const ASUKA = 830;
 const TORB = 192;
+const RAPI = 10;
 
 const empty = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
 const defOf = (resourceId: number, effects: Record<string, unknown>[]) =>
@@ -47,6 +48,23 @@ describe('heal の { applied } の読み込み', () => {
     });
     const cooldown = { kind: 'cooldownReduction', trigger: { applied: 'camouflage' }, target: 'allies', ref: 1 };
     expect(() => defOf(TORB, [marker(5), cooldown])).toThrow(/must target "self"/);
+  });
+
+  it('rejects a heal on a state granted on an applied trigger or on being healed', () => {
+    const chained = {
+      kind: 'state',
+      state: 'batonPass',
+      trigger: { applied: 'camouflage' },
+      target: 'self',
+      durationSeconds: 0,
+    };
+    expect(() =>
+      defOf(TORB, [marker(5), chained, { kind: 'heal', trigger: { applied: 'batonPass' }, target: 'self', ref: 1 }]),
+    ).toThrow(/do not chain/);
+    for (const trigger of ['healed', 'healedByOthers']) {
+      const onHealed = { kind: 'state', state: 'camouflage', trigger, target: 'self', durationSeconds: 0 };
+      expect(() => defOf(TORB, [onHealed, healOnApplied('self')])).toThrow(/retrigger every frame/);
+    }
   });
 
   it('rejects a heal triggered by healed or healedByOthers', () => {
@@ -108,6 +126,21 @@ describe('きっかけ healedByOthers', () => {
     expect(own.length).toBeGreaterThan(0);
     expect(others.length).toBeGreaterThan(0);
     expect(appliedFrames(plan.history, 'camouflage', 0)).toEqual([...new Set(others)].sort((a, b) => a - b));
+  });
+
+  it('fires on a shot-count heal from a later slot, which lands on the next frame', () => {
+    const shotHeal = { kind: 'heal', trigger: { count: 'normalShot', every: 5 }, target: 'allies', ref: 1 };
+    const plan = planTeamRun(
+      team([
+        fixedSlot(TORB, { parsed: defOf(TORB, [onOthers]) }),
+        fixedSlot(RAPI, { parsed: defOf(RAPI, [shotHeal]) }),
+      ]),
+    );
+    const fromRapi = plan.history.heals.filter((h) => h.slotIndex === 0 && h.sourceSlotIndex === 1).map((h) => h.frame);
+    expect(fromRapi.length).toBeGreaterThan(0);
+    const rapiShots = new Set(plan.shots[1]!.frames);
+    expect(fromRapi.every((f) => rapiShots.has(f - 1))).toBe(true);
+    expect(appliedFrames(plan.history, 'camouflage', 0)).toEqual(fromRapi);
   });
 
   it('is replayed from the heal records', () => {
