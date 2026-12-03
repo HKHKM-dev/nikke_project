@@ -76,11 +76,12 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, rem, rl, flo
     'lets Flower reload up to 11 rounds in the window, and clips it back to 6 when the window ends (C-1488)',
     () => {
       const magazines = firingMetrics.magazineShots!.sim(sim, {
-        args: { slot: flower! + 1, count: 12 },
+        args: { slot: flower! + 1, count: 13 },
         input,
       }) as number[];
-      // 窓の中で込め終えて撃ち切ったマガジンは 11 発、込め終えた後に窓が切れたマガジンは削られて 6 + 窓の中で撃った発（V-0844 の予測）
-      expect(magazines).toEqual([6, 6, 6, 6, 6, 6, 7, 6, 11, 6, 6, 9]);
+      // 込め終えた後に窓が切れたマガジンは削られて 6 + 窓の中で撃った発（7 本目と 13 本目）。窓の中で込め終えて撃ち切る 11 発の
+      // マガジンは、この編成では窓の始まりとリロードの終わりの前後で出ない（録画 1332 の 9 本目。V-0844・V-0912 からの派生の記録）
+      expect(magazines).toEqual([6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 7]);
     },
   );
 

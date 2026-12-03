@@ -41,7 +41,7 @@ describe('stepShooter', () => {
 
   // Stage 21-C3: rpm はゲーム内の時計（C-0058）。SR の戦闘開始の 1 発目は構え 11f + チャージ 59f + 満ちてから撃つまで 1f − 1 = 70f（C-0232）。
   // リロードはゲーム内の時計で数え、1 回ごとに丸める（plan/design-reload-rounding.md 案 E。AR 58f・SR 89f・MG 147f）、リロード明けは 24f（C-0148）
-  it('matches the absolute frames fixed in the design (AR 12…302 → 384, SR 70…480 → 651, MG 12…400 → 571)', () => {
+  it('matches the absolute frames fixed in the design (AR 12…302 → 384, SR 70…480 → 651, MG 12…399 → 570)', () => {
     // Stage 22-C: チャージの無い武器は戦闘開始から構え 12f の後に撃つ
     const ar = shotFramesUpTo(makeCharacter(fixtures.AR).shot, 400);
     expect(ar.slice(0, 3)).toEqual([12, 17, 22]);
@@ -53,8 +53,8 @@ describe('stepShooter', () => {
 
     const mg = shotFramesUpTo(makeCharacter(fixtures.MG).shot, 600);
     expect(mg[0]).toBe(12);
-    expect(mg[299]).toBe(400);
-    expect(mg[300]).toBe(571);
+    expect(mg[299]).toBe(399);
+    expect(mg[300]).toBe(570);
   });
 
   it('consumes the initial wait before the first shot (MG: frames 0..11 wait, 12 fires)', () => {

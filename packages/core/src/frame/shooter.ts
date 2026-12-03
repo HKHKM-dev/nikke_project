@@ -27,6 +27,7 @@
 //   攻撃できる敵がいないとハイドし、できればリロードする。窓の間に込め終われば満タンで、終わらなければ込め直しは無かったことになる。
 import {
   ACC_EPSILON,
+  carryAccAfterShot,
   ceilChunkFrames,
   firstShotFrames,
   fullReloadFrames,
@@ -240,10 +241,17 @@ export function spunBeforeLastShot(state: ShooterState, params: FiringParams): n
 function fire(state: ShooterState, shot: ShotParams, model: WeaponModel, params: FiringParams): void {
   state.idleFrames = 0;
   state.shotsInMagazine += 1;
+  const spunBefore = state.spunShots;
   state.spunShots += params.spinUpScale;
+  // 蓄積の余りは時間で持ち越す（cadence.ts の carryAccAfterShot）。最終弾の余りは撃つ前のレートの割合のまま（reloadStartOffset）
+  const carry = (): void => {
+    if (!isChargeWeapon(shot))
+      state.acc = carryAccAfterShot(shot, state.acc, spunBefore, state.spunShots, params.rateScale);
+  };
   if (params.infiniteAmmo) {
     // 装弾数無限。残弾は減らず、リロードも最後の弾丸も起きない
     state.lastShot = false;
+    carry();
     if (isChargeWeapon(shot)) {
       startNextCharge(state, params, model);
     }
@@ -272,6 +280,7 @@ function fire(state: ShooterState, shot: ShotParams, model: WeaponModel, params:
     if (fireNow) state.wait = 0;
     return;
   }
+  carry();
   if (isChargeWeapon(shot)) {
     startNextCharge(state, params, model);
   }

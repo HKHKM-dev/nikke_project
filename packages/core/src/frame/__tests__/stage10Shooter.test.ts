@@ -35,7 +35,7 @@ const characters: CharacterData[] = readdirSync(CHARACTERS_DIR)
  * Stage 21-C3 で意図して変えた 2 点（rpm の蓄積はゲーム内の時計 = MAX_RPM の値と誤差の幅、リロード明けの 1 発目の遅れ）と、
  * Stage 23・24 で変えた 2 点（チャージの秒はゲーム内の時計 = chargeSecondsToFrames、リロードの秒はゲーム内の時計 = reloadSecondsToFrames）と、
  * 分割リロードの込めない 1 段と段の切り上げ（C-0154）と、全弾リロードを 1 回ごとに丸める形（fullReloadFrames。
- * plan/design-reload-rounding.md 案 E）だけ写しにも入れた
+ * plan/design-reload-rounding.md 案 E）と、蓄積の余りを時間で持ち越す形（V-0912。plan/design-mg-spinup-carry.md）だけ写しにも入れた
  */
 function stage9ShotFrames(shot: ShotParams, frames: number, model: WeaponModel = DEFAULT_WEAPON_MODEL): number[] {
   const state = {
@@ -66,6 +66,8 @@ function stage9ShotFrames(shot: ShotParams, frames: number, model: WeaponModel =
     state.shotsInMagazine += 1;
     state.ammo -= 1;
     fired.push(f);
+    if (state.ammo > 0 && !charge)
+      state.acc *= rateAfterShots(shot, state.shotsInMagazine) / rateAfterShots(shot, state.shotsInMagazine - 1);
     if (state.ammo <= 0) {
       state.reloading = true;
       let reloadFrames: number;
