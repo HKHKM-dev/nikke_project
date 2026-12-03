@@ -147,7 +147,8 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "condition": "auto"
+        "condition": "auto",
+        "jumpWindows": "1387-19"
       }
     },
     "source": "V-0864",
@@ -177,7 +178,8 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "condition": "auto"
+        "condition": "auto",
+        "jumpWindows": "1387-19"
       }
     },
     "source": "V-0864",
@@ -207,7 +209,8 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "condition": "auto"
+        "condition": "auto",
+        "jumpWindows": "1387-19"
       }
     },
     "source": "V-0864",
@@ -237,7 +240,8 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "condition": "auto"
+        "condition": "auto",
+        "jumpWindows": "1387-19"
       }
     },
     "source": "V-0864",
@@ -267,7 +271,8 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "condition": "auto"
+        "condition": "auto",
+        "jumpWindows": "1387-19"
       }
     },
     "source": "V-0864",
@@ -297,7 +302,8 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "condition": "auto"
+        "condition": "auto",
+        "jumpWindows": "1387-19"
       }
     },
     "source": "V-0864",
@@ -327,7 +333,8 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "condition": "auto"
+        "condition": "auto",
+        "jumpWindows": "1387-19"
       }
     },
     "source": "V-0864",
@@ -451,5 +458,209 @@
     },
     "source": "V-0911",
     "readAt": "2026-11-29"
+  },
+  {
+    "id": "1387-19",
+    "recording": "1387",
+    "kind": "timing",
+    "use": "input",
+    "value": [28.822, 30.658, 65.25, 67.201, 104.482, 106.386, 140.879, 142.8, 173.52, 175.32],
+    "unit": "秒",
+    "description": "モラン・クラウン・マスト：ロマンチックメイド・I-DOLL・サン・ソルジャーE.G. の、的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "レシピ hud-jumps@3 のキャッシュ（総ダメージの増分）・still.ts（灰色の間の HUD）・tools/captures/timer.ts --mode ticks",
+      "note": "V-0086・0719-01 の読み方。ジャンプは、リロードより長い 120〜140f の増分の空き 5 か所（最後の増分 → 着地の後の最初の増分: f2605→2726, f4795→4923, f7174→7299, f9386→9512, f11386→11507）。3 回目は操作のマストの気絶で画面が灰色に沈んだ間（hud.ts が読めない）なので、HUD を 1f おきの並べ画で目で読んだ。終わりは着地の後の最初の増分の 12f 前、始まりは終わりの 2 秒前と最後の増分の 1f 後の遅いほう。timer.ts の戦闘開始は f863。5 回目は残り時間の表示が消えた後で ticks が出ないので、9500f → 8400 ティックから 1 フレーム 0.9804 ティックで延ばし、フルバーストの入りの止まり 2 回（約 22 ティックずつ）を引いた"
+    },
+    "source": "V-0914",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-20",
+    "recording": "1387",
+    "kind": "hit",
+    "use": "compare",
+    "value": 72388,
+    "unit": "ダメージ",
+    "description": "モラン（1 枠）の 1 回目のフルバーストの、バーストの使用武器の変更の変更後の武器の 1 ヒット（胴体・会心なし・距離ボーナスあり）",
+    "method": {
+      "tool": "レシピ hud-jumps@3 のキャッシュ（総ダメージの増分）",
+      "note": "クラウンとマストが同じ時にリロードしている間（f1285〜1367。1387-15・1387-16 の最終弾と次の 1 発目の間）は、2 人の MG の発が HUD に乗らない。その間の増分のうち、モランの発の格子（胴体を 1.5 + 距離 0.3 とし、会心 +0.5・コア +1.0）に乗る単独の増分の値（f1288・1296・1313・1293）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "fullBurst": 0,
+        "frame": 100,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "jumpWindows": "1387-19",
+        "condition": "auto"
+      }
+    },
+    "source": "V-0914",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-21",
+    "recording": "1387",
+    "kind": "hit",
+    "use": "compare",
+    "value": 92496,
+    "unit": "ダメージ",
+    "description": "モラン（1 枠）の 1 回目のフルバーストの、バーストの使用武器の変更の変更後の武器の 1 ヒット（胴体・会心・距離ボーナスあり）",
+    "method": {
+      "tool": "レシピ hud-jumps@3 のキャッシュ（総ダメージの増分）",
+      "note": "クラウンとマストが同じ時にリロードしている間（f1285〜1367。1387-15・1387-16 の最終弾と次の 1 発目の間）は、2 人の MG の発が HUD に乗らない。その間の増分のうち、モランの発の格子（胴体を 1.5 + 距離 0.3 とし、会心 +0.5・コア +1.0）に乗る単独の増分の値（f1288・1296・1313・1293）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "fullBurst": 0,
+        "frame": 100,
+        "core": false,
+        "crit": true,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "jumpWindows": "1387-19",
+        "condition": "auto"
+      }
+    },
+    "source": "V-0914",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-22",
+    "recording": "1387",
+    "kind": "hit",
+    "use": "compare",
+    "value": 112604,
+    "unit": "ダメージ",
+    "description": "モラン（1 枠）の 1 回目のフルバーストの、バーストの使用武器の変更の変更後の武器の 1 ヒット（コア・会心なし・距離ボーナスあり）",
+    "method": {
+      "tool": "レシピ hud-jumps@3 のキャッシュ（総ダメージの増分）",
+      "note": "クラウンとマストが同じ時にリロードしている間（f1285〜1367。1387-15・1387-16 の最終弾と次の 1 発目の間）は、2 人の MG の発が HUD に乗らない。その間の増分のうち、モランの発の格子（胴体を 1.5 + 距離 0.3 とし、会心 +0.5・コア +1.0）に乗る単独の増分の値（f1288・1296・1313・1293）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "fullBurst": 0,
+        "frame": 100,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "jumpWindows": "1387-19",
+        "condition": "auto"
+      }
+    },
+    "source": "V-0914",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-23",
+    "recording": "1387",
+    "kind": "hit",
+    "use": "compare",
+    "value": 132712,
+    "unit": "ダメージ",
+    "description": "モラン（1 枠）の 1 回目のフルバーストの、バーストの使用武器の変更の変更後の武器の 1 ヒット（コア・会心・距離ボーナスあり）",
+    "method": {
+      "tool": "レシピ hud-jumps@3 のキャッシュ（総ダメージの増分）",
+      "note": "クラウンとマストが同じ時にリロードしている間（f1285〜1367。1387-15・1387-16 の最終弾と次の 1 発目の間）は、2 人の MG の発が HUD に乗らない。その間の増分のうち、モランの発の格子（胴体を 1.5 + 距離 0.3 とし、会心 +0.5・コア +1.0）に乗る単独の増分の値（f1288・1296・1313・1293）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "fullBurst": 0,
+        "frame": 100,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "jumpWindows": "1387-19",
+        "condition": "auto"
+      }
+    },
+    "source": "V-0914",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-24",
+    "recording": "1387",
+    "kind": "count",
+    "use": "record",
+    "value": [362, 332, 502, 469, 404, 529, 350, 488, 338, 374, 119],
+    "unit": "発",
+    "description": "クラウン（2 枠・AI）が、フルバーストの窓（右のバースト欄の III のタイマーの 00.00 から 609f）ごとに撃った発の数（1〜11 回目）",
+    "method": {
+      "tool": "tools/captures/ammo.ts --card 2 --max 300 --mode series",
+      "note": "最大が同じフレームどうしの残弾の減りだけを足し、減ったフレームが窓（1387-17 の 00.00 から 609f。V-0911 の終わりの読み）の中の分を回ごとに足した。180 秒の和は 1387-13 と同じ。11 回目は戦闘の終わりで窓が切れる"
+    },
+    "source": "V-0914",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-25",
+    "recording": "1387",
+    "kind": "count",
+    "use": "record",
+    "value": 2632,
+    "unit": "発",
+    "description": "クラウン（2 枠・AI）が、フルバーストの窓（右のバースト欄の III のタイマーの 00.00 から 609f）の外で 180 秒に撃った発の数",
+    "method": {
+      "tool": "tools/captures/ammo.ts --card 2 --max 300 --mode series",
+      "note": "上と同じ読みで、窓の外の減りを足した（窓の中の分との和は 1387-13）"
+    },
+    "source": "V-0914",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1387-26",
+    "recording": "1387",
+    "kind": "interval",
+    "use": "record",
+    "value": [549, 548, 549, 528, 511, 549, 443, 549, 550, 549],
+    "unit": "f",
+    "description": "モランの変更後の武器の窓の終わり（顔のカードの残弾が ∞ から 60/60 に戻ったフレーム）の、その回のフルバーストの III のタイマーの 00.00 からのフレーム（1 回目から順に）",
+    "method": {
+      "tool": "tools/captures/ammo.ts --card 1 --max 60 --mode series",
+      "note": "∞ は「1」と読まれるので、「1」が 300f 以上続いた後に 60 になったフレームを窓の終わりとし、1387-17 の 00.00 を引いた。11 回目は戦闘の終わりで窓が切れる"
+    },
+    "source": "V-0914",
+    "readAt": "2026-12-03"
   }
 ]
