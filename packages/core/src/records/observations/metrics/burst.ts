@@ -137,12 +137,18 @@ export const burstMetrics: Readonly<Record<string, Metric>> = {
     description: 'n 回目のチェーン切れから次の満タンまでに、枠が撃った発の数',
     args: ['slot', 'n'],
     sim: (r, c) => {
-      const timeout = r.schedule?.chainTimeouts[Number(c.args.n)];
-      if (timeout === undefined) throw new Error(`${String(c.args.n)} 回目のチェーン切れが無い`);
-      const full = r.schedule?.gaugeFullFrames.find((f) => f > timeout);
-      if (full === undefined) throw new Error(`${String(c.args.n)} 回目のチェーン切れの後に満タンが無い`);
+      const { timeout, full } = chainTimeoutToGaugeFull(r, c);
       return slotOf(r.shots, c).frames.filter((f) => f > timeout && f <= full).length;
     },
+  },
+  // V-0923（C-1650）: n 回目にチェーンが切れた（最後の発動から BURST_CHAIN_TIMEOUT_FRAMES。I・II の本当の発動から数えるので、
+  // 録画の I の表示（六角形の替わり目）からは動画で約 583f）フレームより後に着いて、次の満タンのフレームまでに入った枠の発の
+  // ゲージ（shotGauges）を、1 回のゲージ（targetBurstEnergyPerShot）で割った数（小数 2 桁）。ゲージ速度・フルチャージ倍率の無い枠では、
+  // 当たりの数（期待値）。録画では、I の表示から 583f の後から次に BURST バーが消えたフレームまでの当たりと比べる
+  chainTimeoutToGaugeFullHits: {
+    description: 'n 回目のチェーン切れから次の満タンまでに、枠の当たりがゲージに入った数（1 回のゲージで割った数）',
+    args: ['slot', 'n'],
+    sim: (r, c) => chainTimeoutToGaugeFullHits(r, c),
   },
   burstCount: {
     description: '枠の倍率ダメージのバーストの回数',
@@ -418,6 +424,30 @@ function chainStepIntervals(result: { schedule: BurstSchedule | null }, ctx: Met
   const chain = schedule.activations.slice(last - window.burstUsers.length + 1, last + 1);
   const frames = chain.map((a) => videoFrameOf(schedule, a.frame));
   return frames.slice(1).map((f, i) => f - frames[i]!);
+}
+
+/** n 回目（ctx.args.n。0 始まり）のチェーン切れのフレームと、その後の最初の満タンのフレーム */
+function chainTimeoutToGaugeFull(result: SimResult, ctx: MetricContext): { timeout: number; full: number } {
+  const n = String(ctx.args.n);
+  const timeout = result.schedule?.chainTimeouts[Number(n)];
+  if (timeout === undefined) throw new Error(`${n} 回目のチェーン切れが無い`);
+  const full = result.schedule?.gaugeFullFrames.find((f) => f > timeout);
+  if (full === undefined) throw new Error(`${n} 回目のチェーン切れの後に満タンが無い`);
+  return { timeout, full };
+}
+
+/**
+ * チェーン切れのフレームに着いたゲージは溜めない（controller.ts の stepBurstController はそのフレームのゲージをチェーンの間に受ける）ので、
+ * 着いたフレームが (チェーン切れ, 満タン] の発のゲージを数える
+ */
+function chainTimeoutToGaugeFullHits(result: SimResult, ctx: MetricContext): number {
+  const { timeout, full } = chainTimeoutToGaugeFull(result, ctx);
+  const slotIndex = slotIndexOf(ctx);
+  const unit = slotOf(result.slots, ctx).character.shot.targetBurstEnergyPerShot;
+  const energy = result.shotGauges
+    .filter((g) => g.slotIndex === slotIndex && g.frame > timeout && g.frame <= full)
+    .reduce((a, g) => a + g.energy, 0);
+  return Math.round((energy / unit) * 100) / 100;
 }
 
 /**
