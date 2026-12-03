@@ -73,14 +73,15 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, rem, rl, flo
   });
 
   it.runIf(flower !== undefined)(
-    'lets Flower reload up to 11 rounds in the window, and clips it back to 6 when the window ends (C-1488)',
+    'clips Flower back to 6 rounds when the window ends (C-1488)',
     () => {
       const magazines = firingMetrics.magazineShots!.sim(sim, {
         args: { slot: flower! + 1, count: 13 },
         input,
       }) as number[];
       // 込め終えた後に窓が切れたマガジンは削られて 6 + 窓の中で撃った発（7 本目と 13 本目）。窓の中で込め終えて撃ち切る 11 発の
-      // マガジン（録画 1332 の 9 本目。V-0844）は、この編成では出ない（plan/design-mg-spinup-carry.md 5 節の決定 3）
+      // マガジン（録画 1332 の 9 本目。V-0844）は、この編成では出ない（plan/design-mg-spinup-carry.md 5 節の決定 3）。窓の中で
+      // 新しい最大まで込める射手の形は frame/__tests__/stage10Shooter.test.ts が見る
       expect(magazines).toEqual([6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 7]);
     },
   );

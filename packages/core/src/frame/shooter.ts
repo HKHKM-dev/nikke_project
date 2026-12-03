@@ -243,16 +243,14 @@ function fire(state: ShooterState, shot: ShotParams, model: WeaponModel, params:
   state.shotsInMagazine += 1;
   const spunBefore = state.spunShots;
   state.spunShots += params.spinUpScale;
+  const charge = isChargeWeapon(shot);
   // 蓄積の余りは時間で持ち越す（cadence.ts の carryAccAfterShot）。最終弾の余りは撃つ前のレートの割合のまま（reloadStartOffset）
-  const carry = (): void => {
-    if (!isChargeWeapon(shot))
-      state.acc = carryAccAfterShot(shot, state.acc, spunBefore, state.spunShots, params.rateScale);
-  };
+  if (!charge && (params.infiniteAmmo || state.ammo > 1))
+    state.acc = carryAccAfterShot(shot, state.acc, spunBefore, state.spunShots, params.rateScale);
   if (params.infiniteAmmo) {
     // 装弾数無限。残弾は減らず、リロードも最後の弾丸も起きない
     state.lastShot = false;
-    carry();
-    if (isChargeWeapon(shot)) {
+    if (charge) {
       startNextCharge(state, params, model);
     }
     return;
@@ -280,8 +278,7 @@ function fire(state: ShooterState, shot: ShotParams, model: WeaponModel, params:
     if (fireNow) state.wait = 0;
     return;
   }
-  carry();
-  if (isChargeWeapon(shot)) {
+  if (charge) {
     startNextCharge(state, params, model);
   }
 }
