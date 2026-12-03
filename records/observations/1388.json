@@ -507,5 +507,213 @@
     },
     "source": "V-0914",
     "readAt": "2026-12-03"
+  },
+  {
+    "id": "1388-22",
+    "recording": "1388",
+    "kind": "interval",
+    "use": "record",
+    "value": [12.31, 12.42, 12.27],
+    "unit": "f",
+    "description": "モランの変更後の武器の窓の、S1 の追加ダメージを含む増分の間隔（5 発ごと）の平均。窓の頭・中・後ろの順（1〜11 回目の窓を合わせる）",
+    "method": {
+      "tool": "recipe:buff-edge@9",
+      "note": "レシピ buff-edge@9 の --opt grid（setup は 1387-08・1388-08 と同じ条件。格子 M=1@400・MH=1@1400・S=1@skill@400・SH=1@skill@1400・MS=M+S・MSH=MH+SH）の増分ごとの当て方（derived/<録画>/buff-edge-grid.tsv）。モランの S1 の追加ダメージを含む増分（MS・MSH に合うもの）の、続く 2 つの間を、12.3f の 1〜3 倍（±2.5f）に当たるものだけ取り、倍数で割った。窓の頭（00.00 から 150f 未満）・中（150〜350f）・後ろ（350f 以上）ごとの平均。組の数は 13・13・15"
+    },
+    "source": "V-0917",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1388-23",
+    "recording": "1388",
+    "kind": "timing",
+    "use": "record",
+    "value": [
+      [1475, 2253, 2346, 3139],
+      [3183, 3482, 3530, 4338],
+      [4533, 4544, 4632, 5327],
+      [5748, 6165, 6361, 6630],
+      [7421, 7688, 7727, 8191],
+      [8755, 9085, 9303, 9511],
+      [9609, 10380, 10470, 11511]
+    ],
+    "unit": "f",
+    "description": "モランの増分がクラウンの S2 の回復の攻撃ダメージ▲ありの格子に乗った区間ごとの [前の▲なしの最後の増分, ▲ありの最初の増分, ▲ありの最後の増分, 後の▲なしの最初の増分] のフレーム。f11511〜11621 は▲なし",
+    "method": {
+      "tool": "recipe:buff-edge@9",
+      "note": "レシピ buff-edge@9 の --opt grid（setup は 1387-08・1388-08 と同じ条件。格子 M=1@400・MH=1@1400・S=1@skill@400・SH=1@skill@1400・MS=M+S・MSH=MH+SH）の増分ごとの当て方（derived/<録画>/buff-edge-grid.tsv）。モランの 1 発（M・MH）と S1 を含む増分（MS・MSH）を、▲なし（M・MS）と▲あり（MH・MSH）の続きに分けた。端は前後の増分で挟んだ幅"
+    },
+    "source": "V-0917",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1388-24",
+    "recording": "1388",
+    "kind": "count",
+    "use": "record",
+    "value": [18, 62],
+    "unit": "回",
+    "description": "モランの S1 の追加ダメージを含む増分のうち、追加ダメージが会心だったものの数と、全部の数（1〜11 回目の窓）",
+    "method": {
+      "tool": "recipe:buff-edge@9",
+      "note": "レシピ buff-edge@9 の --opt grid（setup は 1387-08・1388-08 と同じ条件。格子 M=1@400・MH=1@1400・S=1@skill@400・SH=1@skill@1400・MS=M+S・MSH=MH+SH）の増分ごとの当て方（derived/<録画>/buff-edge-grid.tsv）。MS・MSH の値をモランの 1 発の 8 通りと追加ダメージの会心なし・ありの和に分けた（どの和も 1 通りにしか合わない）。追加ダメージの会心は 29.0%（1 発の会心は 19/62）"
+    },
+    "source": "V-0917",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1388-25",
+    "recording": "1388",
+    "use": "compare",
+    "kind": "total",
+    "value": 329073149,
+    "unit": "ダメージ",
+    "description": "モラン（1 枠）の与ダメージ（戦闘履歴。5 人・スペック固定 ON・AUTO・オートバースト ON・180 秒）",
+    "method": {
+      "tool": "目視（戦闘履歴の画面 f12140 前後）",
+      "note": "5 人の和 891,298,764 は HUD の総ダメージの最後の値（1388-06）と 1 の位まで一致"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 1
+      },
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "1388-14"
+      }
+    },
+    "source": "V-0917",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1388-26",
+    "recording": "1388",
+    "use": "compare",
+    "kind": "total",
+    "value": 231939896,
+    "unit": "ダメージ",
+    "description": "クラウン（2 枠）の与ダメージ（戦闘履歴。5 人・スペック固定 ON・AUTO・オートバースト ON・180 秒）",
+    "method": {
+      "tool": "目視（戦闘履歴の画面 f12140 前後）",
+      "note": "5 人の和 891,298,764 は HUD の総ダメージの最後の値（1388-06）と 1 の位まで一致"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 2
+      },
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "1388-14"
+      }
+    },
+    "source": "V-0917",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1388-27",
+    "recording": "1388",
+    "use": "compare",
+    "kind": "total",
+    "value": 117668796,
+    "unit": "ダメージ",
+    "description": "マスト：ロマンチックメイド（3 枠）の与ダメージ（戦闘履歴。5 人・スペック固定 ON・AUTO・オートバースト ON・180 秒）",
+    "method": {
+      "tool": "目視（戦闘履歴の画面 f12140 前後）",
+      "note": "5 人の和 891,298,764 は HUD の総ダメージの最後の値（1388-06）と 1 の位まで一致"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 3
+      },
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "1388-14"
+      }
+    },
+    "source": "V-0917",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1388-28",
+    "recording": "1388",
+    "use": "compare",
+    "kind": "total",
+    "value": 99028767,
+    "unit": "ダメージ",
+    "description": "I-DOLL・サン（4 枠）の与ダメージ（戦闘履歴。5 人・スペック固定 ON・AUTO・オートバースト ON・180 秒）",
+    "method": {
+      "tool": "目視（戦闘履歴の画面 f12140 前後）",
+      "note": "5 人の和 891,298,764 は HUD の総ダメージの最後の値（1388-06）と 1 の位まで一致"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 4
+      },
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "1388-14"
+      }
+    },
+    "source": "V-0917",
+    "readAt": "2026-12-03"
+  },
+  {
+    "id": "1388-29",
+    "recording": "1388",
+    "use": "compare",
+    "kind": "total",
+    "value": 113588156,
+    "unit": "ダメージ",
+    "description": "ソルジャーE.G.（5 枠）の与ダメージ（戦闘履歴。5 人・スペック固定 ON・AUTO・オートバースト ON・180 秒）",
+    "method": {
+      "tool": "目視（戦闘履歴の画面 f12140 前後）",
+      "note": "5 人の和 891,298,764 は HUD の総ダメージの最後の値（1388-06）と 1 の位まで一致"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 5
+      },
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "1388-14"
+      }
+    },
+    "source": "V-0917",
+    "readAt": "2026-12-03"
   }
 ]
