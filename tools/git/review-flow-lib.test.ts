@@ -35,6 +35,7 @@ describe('flowEvent', () => {
     expect(bash('git push -q\ngh api -XPUT repos/o/r/pulls/12/ccr/auto_merge')).toBe('done');
     expect(bash('gh api -X put repos/o/r/pulls/12/ccr/auto_merge')).toBe('done');
     expect(bash('gh api -X PUT \\\n  repos/o/r/pulls/12/ccr/auto_merge -f merge_method=squash')).toBe('done');
+    expect(bash('gh api -X PUT "repos/{owner}/{repo}/pulls/$n/ccr/auto_merge" -f merge_method=squash')).toBe('done');
     expect(bash('gh api -X DELETE repos/o/r/pulls/12/ccr/auto_merge')).toBeNull();
     expect(bash('gh api repos/o/r/pulls/12 --jq .auto_merge')).toBeNull();
     expect(bash('gh api repos/o/r/pulls -f title=x -f head=claude/x -f base=main')).toBeNull();

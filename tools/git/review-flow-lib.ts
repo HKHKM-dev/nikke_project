@@ -24,12 +24,12 @@ function targetsPr(args: unknown): boolean {
   return typeof args === 'string' && /(^|\s)#?\d+(\s|$)/.test(args.replace(/--max-findings\s+\S+/g, ''));
 }
 
-/** コマンドの 1 行が自動マージを予約するか（予約を外す DELETE は数えない） */
+/** コマンドの 1 行が自動マージを予約するか（予約を外す DELETE は数えない。PR の番号はシェルの変数で書くこともある） */
 function reservesAutoMerge(line: string): boolean {
   if (/\bgh\s+pr\s+merge\b.*--auto\b/.test(line)) return true;
   return (
     /\bgh\s+api\b/.test(line) &&
-    /\/pulls\/\d+\/ccr\/auto_merge\b/.test(line) &&
+    /\/pulls\/[^/\s]+\/ccr\/auto_merge\b/.test(line) &&
     /(?:-X\s*|--method[\s=]+)['"]?PUT\b/i.test(line)
   );
 }
