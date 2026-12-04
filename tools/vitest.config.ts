@@ -14,6 +14,7 @@ export default defineConfig({
       'artifact/**/*.test.ts',
       'builds/**/*.test.ts',
       'code/**/*.test.ts',
+      '*.test.ts',
     ],
   },
 });

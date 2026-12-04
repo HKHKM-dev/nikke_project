@@ -118,7 +118,7 @@ prettier 3.9.8（`node_modules/prettier/internal/legacy-cli.mjs`）の覚えは�
 
 ## 7. 決定
 
-（オーナーの承認を待つ）
+決定（2026-12-04、オーナー）: 案 A・B・D・E を入れる。案 C は、その効果を測ってから決める。
 
 ## 8. レビュー（2026-12-04、Antigravity）
 
@@ -136,3 +136,4 @@ prettier 3.9.8（`node_modules/prettier/internal/legacy-cli.mjs`）の覚えは�
 ## 経過
 
 - 2026-12-04: 起案。Antigravity の見直しを受けて、案 D・E を足し、覚えのキーと `format-retry.ts` の直しを足した。
+- 2026-12-04: 案 A・B・D・E を実装した（`ci.yml`・`auto-rebase.yml` の `prepare`・`tools/format-retry.ts` とそのテスト）。
