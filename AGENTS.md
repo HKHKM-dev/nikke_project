@@ -14,20 +14,20 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 ## コミット手順
 
 - 作業はブランチで行い、PR で main にマージする。PR を出す段取り・自動マージを待つ間・マージの後は [plan/pr-guide.md](plan/pr-guide.md)。
-- PR の単位は**実装・検証が完了した時点**（動作するコード・確定した結論・テストが揃った状態）。設計起案や撮影待ちの段階では PR を出さない。撮影待ちの間は、トピックブランチを保持する（撮影計画や予測の commit もそのブランチで行う）。
+- PR の単位は**実装・検証が完了した時点**（動作するコード・確定した結論・テストが揃った状態）。設計起案や撮影待ちの段階では PR を出さない。撮影待ちの間は、トピックブランチを保持する（撮影計画や予測の commit もそのブランチで行う。main の取り込みは [plan/pr-guide.md](plan/pr-guide.md)「撮影待ちのブランチ」）。
 - 設計の承認は対話で得て、実装と同じ PR に含める。
-- コード（`packages/`・`apps/`・`tools/`）を変えた PR は、出す前に（テストが通った後に）差分を次の順に見直し、直しを同じ PR に入れる。文書・記録・データだけの PR と、数行の直しでは要らない。道具は pr-guide「見直し」。
+- コード（`packages/`・`apps/`・`tools/`）を変えた PR は、出す前に（テストが通った後に）差分を次の順に見直し、直しを同じ PR に入れる。文書・記録・データだけの PR と、数行の直しでは要らない。道具は [plan/pr-guide.md](plan/pr-guide.md)「見直し」。
   1. 整理の観点（再利用・簡素化・効率・深さ。バグは見ない）。構造が変わる PR（新しいモジュール・ファイルの分割・コードの追加が 100 行を超える）だけで行う。
   2. バグ（1 をしたなら、その直しを入れた後の差分）。`packages/core/src/frame/`・`packages/core/src/sim/`・`tools/git/` を変えた PR は `high`、ほかは `medium` の深さで見る。指摘はコードと照らして確かめてから直す。
 - 見直し（1・2）から、PR を出して自動マージを予約するまでは、途中でオーナーに確かめずに続けて進める。見直しで見送った指摘と結果は、PR を出した後にまとめて報告する。規模が大きいこと（直しの範囲を超える・多くのファイルに及ぶ）を理由に見送った指摘は、`records/backlog/` に課題として起票し、同じ PR に入れる。
-- PR は `npm run pr:prep -- --push` を通してから出し、作成の直後に自動マージ（スカッシュ）を予約する。生成物は PR に入れない。
+- PR は `npm run pr:prep -- --push` を通してから出し、作成の直後に自動マージ（スカッシュ）を予約する。生成物は PR に入れない。マージの後は、手元の main とブランチを origin/main に揃える（[plan/pr-guide.md](plan/pr-guide.md)「マージの後」）。
 - worktree では最初に `npm ci`。
 
 ## 併用ルール（Claude Code / Antigravity）
 
 - 同じ作業ツリーを 2 つのエージェントで同時に編集しない。並行するときはブランチと worktree を分ける。
 - ブランチ名と worktree の作成先: Claude Code は `claude/<topic>` と `.claude/worktrees/<session-name>`、Antigravity は `antigrav/<topic>` と `.antigrav/worktrees/<topic>`。
-- 相互検証（一方の成果物をもう一方が見直す）は、オーナーが頼んだときに行う。頼む・見る・受け取るときの段取りは pr-guide「相互検証」。
+- 相互検証（一方の成果物をもう一方が見直す）は、オーナーが頼んだときに行う。頼む・見る・受け取るときの段取りは [plan/pr-guide.md](plan/pr-guide.md)「相互検証」。
 - 受け取った指摘は 1 件ずつコード・データ・記録と照らして確かめ、根拠を確かめられない指摘は採らない。確定の結論・凍結の記録・AGENTS.md と食い違う指摘は、採る前にオーナーに確かめる。
 
 ## 事実と記録
@@ -90,7 +90,7 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 | `plan/captures/storage.md`・`plan/captures/tools.md` | 現状 | 録画の置き場所・バックアップ・取り寄せ（storage）と、解析ツール（tools） |
 | `plan/captures/guide.md`・`plan/captures/guide/` | 現状 | 撮影と読み取りの落とし穴の索引（入口と、話題ごとのファイル） |
 | `plan/captures/backup-log.md` | 記録 | ふだんと違う同期の出来事 |
-| `plan/pr-guide.md` | 現状 | PR を出す段取り・見直しの道具・自動マージを待つ間とマージの後・相互検証の段取り |
+| `plan/pr-guide.md` | 現状 | PR を出す段取り・見直しの道具・撮影待ちのブランチ・自動マージを待つ間とマージの後・相互検証の段取り |
 | `plan/cloud-guide.md` | 現状 | クラウドで作業するときの手引き |
 | `plan/references.md`・`plan/game-help.md` | 現状 | 外の資料の目録と、ゲーム内のヘルプ（ⓘ）の書き起こし |
 | `plan/verification.md`・`plan/captures/legacy-usage.md`・`plan/roadmap-archive.md`・`plan/captures/backup-log-old*.md` | 凍結 | 凍結した日までの記録（範囲は各文書の題名） |

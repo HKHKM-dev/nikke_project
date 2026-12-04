@@ -6,7 +6,7 @@
 
 ## 1. いま
 
-origin/main（95ddc4a）の AGENTS.md は 118 行・19,583 バイト。11 月からの 1 か月で 9 回変わり、決まりを足すたびに伸びている。節ごとの大きさ:
+origin/main（95ddc4a）の AGENTS.md は 118 行・19,583 バイト。2026-11-01〜12-04 に 22 回変わり、決まりを足すたびに伸びている。節ごとの大きさ:
 
 <!-- prettier-ignore -->
 | 節 | バイト | 中身 |
@@ -33,7 +33,7 @@ AGENTS.md の節を名前で指しているもの:
 
 - 道具: `tools/git/review-flow-lib.ts`（知らせの文が「コミット手順」と、その 1・2 を指す。`review-flow-lib.test.ts` が見直しの線の文を AGENTS.md の中から探す）・`tools/git/pr-prep.ts`（分岐の多い関数の知らせが「コミット手順」を指す。大きさと進み具合の知らせは「文書の書き方」）・`tools/git/pr-prep-lib.ts`（大きさの目安）・`tools/git/auto-rebase-lib.ts`・`tools/git/design-section-refs.ts`・`tools/git/main-checkout.ts`・`packages/core/src/records/minimal.ts`・`packages/core/scripts/records-close.ts`。
 - `tools/git/sync-after-merge-lib.ts` の `RULE_PATHS`（取り込んだときに「決まりと道具が変わった」と知らせる対象）。
-- 現状の文書: `plan/verification-guide.md`・`plan/cloud-guide.md`・`plan/skills-guide.md`・`plan/captures/guide.md`・`plan/captures/protocol.md`・`plan/requirements.md`（どれも「事実と記録」「離席と再開」「文書の書き方」「用語」を指し、指す節は残る）。
+- 現状の文書: `plan/verification-guide.md`・`plan/cloud-guide.md`・`plan/skills-guide.md`・`plan/captures/guide.md`・`plan/captures/protocol.md`・`plan/requirements.md`・`plan/references.md`（どれも「事実と記録」「コミット手順」「文書の書き方」と表を指し、指す節は残る。「離席と再開」と「用語」を指していた `plan/cloud-guide.md`・`plan/requirements.md` は 7.1 節で直した）。`.gitignore`・`tools/cloud/npm-ci.ts` のコメントも「記録の置き場所」と worktree の `npm ci` を指し、残る。
 - Claude Code のメモリ（リポジトリの外）: `pr-workflow`（「コミット手順」と auto-rebase のコメントの扱い）・`verify-review-feedback`・`MEMORY.md`（「併用ルール」の相互検証）・`records-layout`・`bash-pitfalls`。
 - 設計書・検証記録は書いた時点の版を指すので直さない。
 
@@ -57,7 +57,7 @@ AGENTS.md の節を名前で指しているもの:
 <!-- prettier-ignore -->
 | 今の節 | 決まり | 行き先 |
 | --- | --- | --- |
-| 冒頭 | 何のツールか | 残す（毎回守る規則と表を置き、場面の手順は手引きから指す、と 1 文足す） |
+| 冒頭 | 何のツールか | 残す（毎回守る規則と表を置き、場面の手順は手引きに置いてここから指す、と 1 文足す） |
 | 用語 | 6 項目 | オーナーと利用者の 2 項目だけ残し、1 パス目・2 パス目・sim・calc は消す（7.1 節の決定 2） |
 | 応答の言語 | 日本語で書く | 残す |
 | コミット手順 | ブランチで作業し PR で main にマージ | 残す（pr-guide への 1 行を添える） |
@@ -88,11 +88,11 @@ AGENTS.md の節を名前で指しているもの:
 | 併用ルール | 受け取った側: 1 件ずつ照らして確かめる・確かめられない指摘は採らない・確定の結論・凍結・AGENTS.md と食い違う指摘はオーナーに確かめる | 残す（毎回守る安全の規則なので） |
 | 併用ルール | 受け取った側: 採る・一部採る・採らないと理由・判断の置き場所と書き方・指摘の本文を入れない | pr-guide「相互検証」 |
 | 併用ルール | 1 往復で合意できなければオーナーに上げる | pr-guide「相互検証」 |
-| 離席と再開 | drive:sync・クラウドで続ける | 消す（オーナーの決定。7 節の後の決定 1） |
+| 離席と再開 | drive:sync・クラウドで続ける | 消す（7.1 節の決定 1） |
 | 事実と記録 | 全項目 | 残す（そのまま） |
 | 文書の書き方 | 型で決まる・現状・記録・凍結 | 残す（そのまま） |
 | 文書の書き方 | 設計の型 | 残す。消してよい記述の列挙は design-design-doc-trim.md 3 節を指す。3 節に無い「採った指摘の判断は、要点を決定と理由に入れたら消してよく、採らなかった指摘と理由は残す」は AGENTS.md に残す。参照の切れを見るテストの名前は落とす（テストの知らせが自分で示す） |
-| 文書の書き方 | 生成の型 | 残す（PR に入れない・pr:prep と CI が作り直す・分ける・records:minimal。「上のコミット手順」への案内は落とす） |
+| 文書の書き方 | 生成の型 | 残す（PR に入れない・pr:prep と CI が作り直す・分ける・records:minimal。「上のコミット手順」への案内と、「入口（目次と件数）」・records:minimal の働きの括弧書き（説明）は落とす） |
 | 文書の書き方 | コードのコメント | 残す（「足した段・前の形・もう無いものとの比べは書かない」は現状の型の定義と design-code-comments.md 3 節に重なるので落とす） |
 | 文書の書き方 | 記録は書いた時点の版を指す・見出しを残さない・ID とパスは変えない | 残す（「git で引ける」を落とす） |
 | 文書の書き方 | 進み具合は設計書の経過にだけ | 残す（pr:prep が止める対象の括弧書きは、道具の知らせが示すので落とす） |
@@ -105,20 +105,20 @@ AGENTS.md の節を名前で指しているもの:
 
 ## 4. 大きさ
 
-- 整理した後の AGENTS.md は 約 14.0KB（今の 72%）。`plan/pr-guide.md` は 約 5.5KB。
-- 依頼の目安（今の半分、約 10KB）には届かない。残りの大部分は「事実と記録」（2.5KB）・「文書の書き方」（約 2.9KB）・表（約 4.2KB）・用語（1.2KB）で、どれも毎回守る規則か、毎回引く表。これ以上縮めるには中身を変えるか、根拠の規則を手引きへ移すことになるので、この変更ではしない（6 節）。
+- 整理した後の AGENTS.md は 約 14.4KB（今の 73%）。`plan/pr-guide.md` は 約 5.5KB。
+- 依頼の目安（今の半分、約 10KB）には届かない。残りの大部分は「記録の置き場所」（約 4.3KB）・「文書の書き方」（約 3.1KB）・「事実と記録」（約 2.5KB）・「コミット手順」（約 2.1KB）で、どれも毎回守る規則か、毎回引く表。これ以上縮めるには中身を変えるか、根拠の規則を手引きへ移すことになるので、この変更ではしない（6 節）。
 
 ## 5. 伸びたら知らせる仕組み
 
 ### 案 i: `pr:prep` の大きさの検査に、AGENTS.md だけ 16KB の目安を置く（推奨）
 
-- `tools/git/pr-prep-lib.ts` の `oversizedDocs` で、AGENTS.md の目安を 16,000 バイトにする（今の 50KB の目安のままだと、2.5 倍に伸びるまで知らせない）。整理した後の 14.0KB から 2KB ほどの余り。超えたら、足す決まりを手引きへ移すか、ほかを縮めるかを、その PR で決める。
+- `tools/git/pr-prep-lib.ts` の `oversizedDocs` で、AGENTS.md の目安を 16,000 バイトにする（今の 50KB の目安のままだと、2.5 倍に伸びるまで知らせない）。整理した後の 14.4KB から 1.6KB ほどの余り。超えたら、足す決まりを手引きへ移すか、ほかを縮めるかを、その PR で決める。
 - AGENTS.md「文書の書き方」の大きさの項目に、AGENTS.md の目安を書く（全文の案には 16KB で入れてある。案 ii なら消す）。
 - `tools/git/` を変えるので、見直しは `/code-review high`。
 
 ### 案 ii: 目安を置かない
 
-- 決まりを足す PR の見直しに任せる。採らない理由: 1 か月で 9 回変わって伸びてきたので、見直しだけでは止まらなかった。
+- 決まりを足す PR の見直しに任せる。採らない理由: 2026-11-01〜12-04 に 22 回変わって伸びてきたので、見直しだけでは止まらなかった。
 
 ## 6. 別の論点（この変更ではしない）
 
@@ -137,14 +137,41 @@ AGENTS.md の節を名前で指しているもの:
 
 ## 8. 道具と文書の変更（承認の後）
 
-- `AGENTS.md`・`plan/pr-guide.md`（新規）。
+- `AGENTS.md`・`plan/pr-guide.md`（新規）・`plan/cloud-guide.md`・`plan/requirements.md`（7.1 節）。
+- `plan/verification-guide.md` の PR を出す行と `packages/core/scripts/records-close.ts` の残りの知らせは、指す先を `plan/pr-guide.md`「PR を出す」にする。
 - `tools/git/sync-after-merge-lib.ts` の `RULE_PATHS` に `plan/pr-guide.md` を足す。
 - `tools/git/pr-prep.ts` の分岐の多い関数の知らせの指す先を `plan/pr-guide.md`「PR を出す」にする。
-- 案 i なら `tools/git/pr-prep-lib.ts` の `oversizedDocs` とテスト。
+- 案 i なら `tools/git/pr-prep-lib.ts` の `oversizedDocs` とその上のコメント（目安の一覧）とテスト。
 - `review-flow-lib.ts` の知らせが指す「コミット手順」の 1・2 と、止めずに進む決まりは AGENTS.md に残るので直さない。
 - メモリ（リポジトリの外）: `pr-workflow` の auto-rebase の指す先を pr-guide にし、`verify-review-feedback` と索引の指す先を「併用ルール」と pr-guide「相互検証」にする。
+
+## 9. レビュー（2026-12-04、Antigravity）
+
+基準は origin/main（8c4374d）、対象は claude/agents-md-trim（be14d98）。決まりの抜け・線引き・参照の切れは無いとの見立てで、指摘は 6 件。
+
+1. 4 節の節ごとの大きさが 7.1 節の前のまま。
+   - 確かめたこと: 4 節の内訳が用語 1.2KB などの古い値だった。
+   - 判断: 採る。反映先: 4 節。
+2. 1 節の参照の一覧と 8 節の変更の一覧が 7.1 節とずれ、指している文書の一部が抜けている。
+   - 確かめたこと: 1 節が「離席と再開」「用語」を指す文書を残る側に数え、`plan/references.md`・`.gitignore`・`tools/cloud/npm-ci.ts` が抜けていた。8 節に `plan/cloud-guide.md`・`plan/requirements.md` が無かった。
+   - 判断: 採る。反映先: 1 節・8 節。
+3. 対応表などの誤記と書き漏らし（冒頭の 1 文の向き・生成の型で落とした括弧書き・決定の書き方の揺れ・変わった回数）。
+   - 確かめたこと: どれもそのとおり。変わった回数は GitHub の commits の API で 2026-11-01〜12-04 に 22 回。
+   - 判断: 採る。反映先: 1 節・3 節・5 節。
+4. pr-guide「撮影待ちのブランチ」へ AGENTS.md から引けない。
+   - 確かめたこと: AGENTS.md の撮影待ちの項目にも、表の pr-guide の行にも無かった。
+   - 判断: 採る。反映先: AGENTS.md「コミット手順」の撮影待ちの項目と、表の pr-guide の行。
+5. 「見直し」「相互検証」の指す先にパスが無い。マージの後の揃え方を AGENTS.md の PR の項目から引けない（Antigravity にはフックが無い）。
+   - 確かめたこと: 2 か所とも「pr-guide」の略称だけだった。マージの後は冒頭の項目にしか書いていなかった。
+   - 判断: 採る。2 か所をリンクにし、PR の項目にマージの後に揃えることと pr-guide「マージの後」を足した（元の AGENTS.md にあった決まりの要点なので、中身は増えない）。反映先: AGENTS.md「コミット手順」「併用ルール」。
+6. 案 i の `pr-prep-lib.ts` の目安のコメントと、PR を出す手順を「コミット手順」経由で指す 2 か所。
+   - 確かめたこと: `plan/verification-guide.md` と `packages/core/scripts/records-close.ts` が「コミット手順」で PR を出すと指す。切れはしないが、手順は pr-guide に移る。
+   - 判断: 採る。反映先: 8 節。
+
+7 節の論点には、案 A と案 i を支持する意見だった（根拠: cloud-guide の目的との不一致・verification-guide の大きさ・`isAppendMergeable` と `RULE_PATHS` にそのまま当てはまる・22 回の変更・`oversizedDocs` は知らせるだけで止めない）。
 
 ## 経過
 
 - 2026-12-04: 起案。
 - 2026-12-04: 「離席と再開」の節と、用語の 4 項目を消す形にした（7.1 節）。
+- 2026-12-04: Antigravity の相互検証の指摘 6 件を採った（9 節）。
