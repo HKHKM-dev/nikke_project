@@ -25,7 +25,8 @@
             "en": "\"Continuous\" is read as lasting until the removal at the end of Full Burst (effects[3]) (written as lasting until the end of battle plus the removal). Each last bullet adds 1 stack, and with the stack increase of effects[1] on the same shot, 1 + value 03 stacks (30 at Lv10). The last bullet fires once per magazine even for a dual-wield weapon (lastShotOnce; the rise of the critical rate in the solo runs of V-0848). It cannot be told apart from the grant alone firing twice per magazine (31 stacks)"
           },
           "claims": [
-            "C-1498"
+            "C-1498",
+            "C-1658"
           ]
         },
         {
@@ -63,7 +64,8 @@
           "trigger": "fullBurstEnd",
           "target": "self",
           "claims": [
-            "C-1502"
+            "C-1502",
+            "C-1658"
           ]
         }
       ],
