@@ -28,6 +28,7 @@ describe('isDesignDoc・isCurrentSource', () => {
       'AGENTS.md',
       'plan/requirements.md',
       'plan/captures/guide.md',
+      'plan/captures/guide/range.md',
       'records/backlog/2-1.json',
       'records/verifications/README.md',
     ])

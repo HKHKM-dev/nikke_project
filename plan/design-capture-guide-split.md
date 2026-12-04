@@ -2,7 +2,7 @@
 
 - 何のための文書か: 撮影と読み取りの手引き（`plan/captures/guide.md`）は検証のたびに 1〜2 行ずつ伸び（AGENTS.md「事実と記録」）、手書きの文書の目安（50KB。AGENTS.md「文書の書き方」）に近い。目安を超える前に、入口と話題ごとのファイルに分ける。
 - 関連: 生成物の一覧の分け方は [design-generated-split.md](design-generated-split.md)。索引の 1 項目の長さの目安は [design-workflow-simplification-11.md](design-workflow-simplification-11.md) 2 節と `tools/git/pr-prep-lib.ts` の `longNewGuideItems`。
-- 状態: 設計（6 節で判断を待つ）
+- 状態: 実装（9 節）
 
 ## 1. いま
 
@@ -190,6 +190,10 @@ origin/main（dd7400e）の `plan/captures/guide.md` は 47,677 バイト。節�
   - 判断: 採る。「3 分モードのジャンプの時刻」は 3 で range に置き、ほかは 7 節に足す。7 節は分ける PR で課題として起票する。
   - 反映先: 7 節。
 
+## 9. 決定と理由
+
+- 決定 1: 案 A で分ける（オーナーの承認）。振り分けは 3 節、道具と文書の変更は 4 節。理由は 2.2 節。
+
 ## 経過
 
-- 2026-12-04 設計を起案。Antigravity の見直しを受け、8 節のとおり直した。
+- 2026-12-04 設計を起案。Antigravity の見直しを受け、8 節のとおり直した。案 A で承認。実装。
