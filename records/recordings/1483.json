@@ -1,0 +1,40 @@
+{
+  "id": "1483",
+  "date": "2026-12-05",
+  "folder": "range",
+  "file": "20261205-1483_rl_anne-miracle-fairy_self-noshoot.mp4",
+  "original": "2026-12-05_05-08-41.mp4",
+  "durationSec": 199.1,
+  "frames": 11948,
+  "fps": 60,
+  "sizeMB": 240.9,
+  "sha256": "ebbfce544425",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 121,
+      "name": "エヌ : ミラクルフェアリー",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "V-0930 の B。I-DOLL・フラワー + エヌ：ミラクルフェアリー（2 枠目・操作・撃たない）。依頼では 3 枠目に置く計画だったが、2 枠目で撮った。終わりに戦闘履歴のパネル",
+  "backup": {
+    "at": "2026-12-05T05:32+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
