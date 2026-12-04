@@ -42,6 +42,7 @@ import {
   isEndedTrigger,
   isStateCountWindow,
   isSummonAttackTrigger,
+  TEAM_COUNT_KINDS,
   type EndedTrigger,
   type ShotCountKind,
 } from './types.ts';
@@ -633,7 +634,7 @@ function trackerBody(
 
 /**
  * 射撃のほかの出来事が無いフレームか（plan/design-register-quiet-frames.md 3.1 節）。フレーム 0（戦闘開始）は出来事のあるフレームに数える。
- * healedByOthers は healed の立った枠にだけ立つので、healed だけを見る
+ * healedByOthers は見ない: 出来事を作る側（1 パス目の markHealed と replayEvents）が、healed の立った枠にだけ立てる
  */
 export function isShotsOnlyFrame(ev: FrameEvents): boolean {
   return (
@@ -684,8 +685,12 @@ export function shotsOnlyPollOf(t: ResolvedTrigger): ShotsOnlyPoll {
     }
   }
   if (isResolvedShotCount(t)) {
-    // 味方の弾の合計は自分が撃たないフレームも数え、確率のきっかけは件の登録が発ごとに機会を貯め、自分の状態の窓の回数は件の一覧が追う
-    return t.count === 'teamAmmo' || t.chance !== undefined || isStateCountWindow(t.during) ? 'always' : 'ownShot';
+    // 全員の発を数える回数は自分が撃たないフレームも数え、確率のきっかけは件の登録が発ごとに機会を貯め、自分の状態の窓の回数は件の一覧が追う
+    return (TEAM_COUNT_KINDS as readonly ShotCountKind[]).includes(t.count) ||
+      t.chance !== undefined ||
+      isStateCountWindow(t.during)
+      ? 'always'
+      : 'ownShot';
   }
   if (
     isResolvedEventCount(t) ||
@@ -699,6 +704,31 @@ export function shotsOnlyPollOf(t: ResolvedTrigger): ShotsOnlyPoll {
   )
     return 'never';
   return 'always';
+}
+
+/** フレーム ev に、枠 slotIndex の、分け方 poll のきっかけの追い手を呼ばなくてよいか */
+export function isUnpolledAt(poll: ShotsOnlyPoll, slotIndex: number, ev: FrameEvents): boolean {
+  return poll !== 'always' && isShotsOnlyFrame(ev) && (poll === 'never' || !ev.shots[slotIndex]);
+}
+
+/**
+ * テスト用（verifyItems）: きっかけの分け方（shotsOnlyPollOf）を確かめる追い手。毎フレーム呼ばれ、同じきっかけの追い手 2 つのうち、every は
+ * 毎フレーム、polled は呼ばなくてよいフレーム（isUnpolledAt）を除いて呼ぶ。呼ばなくてよいフレームに every が発火するか、ほかのフレームで
+ * 2 つの発火が食い違えば（呼ばなくてよいフレームに every の状態が変わっていた）投げる。返すのは every の発火
+ */
+export function pollCheckedTracker(
+  poll: ShotsOnlyPoll,
+  slotIndex: number,
+  every: TriggerTracker,
+  polled: TriggerTracker,
+): TriggerTracker {
+  if (poll === 'always') return every;
+  return (ev) => {
+    const fired = every(ev);
+    if (isUnpolledAt(poll, slotIndex, ev) ? fired : polled(ev) !== fired)
+      throw new Error(`a trigger polled as ${poll} (slot ${slotIndex}) fires differently at frame ${ev.frame}`);
+    return fired;
+  };
 }
 
 /**

@@ -95,6 +95,27 @@ function kindsOf(track: HeldTrack): string[] {
   return kinds;
 }
 
+/**
+ * 件の登録の見る出どころを絞る版と絞らない版を比べる編成（上の編成に無い、射撃のほかの出来事のきっかけを足す）: 消去（162）・遮蔽物 HP 回復を
+ * 受けた時（451。82 の遮蔽物 HP 回復も受ける）・溜めの周期と溜めが満ちた時（471）・スロットの発動（80）・リロードの込め終わり（841）
+ */
+const POLL_TEAMS: [string, TeamInput][] = [
+  [
+    '162, 451, 471, 80, 841（60 秒）',
+    team(
+      [162, 451, 471, 80, 841].map((id) => fixedSlot(id)),
+      60,
+    ),
+  ],
+  [
+    '82, 451, 471, 80, 600（60 秒）',
+    team(
+      [82, 451, 471, 80, 600].map((id) => fixedSlot(id)),
+      60,
+    ),
+  ],
+];
+
 /** frame/plan.ts の planTeamRun と同じ入力の 1 パス目（条件は手入力なので、着地点の区間は無い） */
 function firstPassOf(input: TeamInput, verifyItems: boolean) {
   const { slots } = applyCompositionToTeam(applyTreasureToTeam(input));
@@ -109,6 +130,12 @@ function firstPassOf(input: TeamInput, verifyItems: boolean) {
 describe('件の列は、件を作る関数が読む入力が変わったときに作り直す（plan/design-first-pass-perf.md 3.1 節）', () => {
   it.each(TEAMS)('%s: ループの中で読む件 = いまの入力から作り直した件', (_, input) => {
     expect(() => firstPassOf(input, true)).not.toThrow();
+  });
+
+  // verifyItems の件の登録は全部の出どころを毎フレーム見る。ふだんの件の登録（射撃のほかの出来事が無いフレームでは、追い手を呼ぶ要のある
+  // 出どころだけを見る。plan/design-register-quiet-frames.md 7.1 節）と結果が同じ
+  it.each([...TEAMS, ...POLL_TEAMS])('%s: 見る出どころを絞った件の登録 = 全部の出どころを見る件の登録', (_, input) => {
+    expect(firstPassOf(input, false)).toEqual(firstPassOf(input, true));
   });
 
   it('編成が 3.1 節の表の種類と分かれ道をそろえる', () => {

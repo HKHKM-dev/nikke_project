@@ -12,7 +12,13 @@ import {
 } from '../resolve.ts';
 import { adjacentSlotsOf } from '../targets.ts';
 import { HP_RATIO_EPS } from './hpViews.ts';
-import { createTriggerTracker, type ShotCountEveryAt, type TriggerTracker } from '../triggers.ts';
+import {
+  createTriggerTracker,
+  pollCheckedTracker,
+  shotsOnlyPollOf,
+  type ShotCountEveryAt,
+  type TriggerTracker,
+} from '../triggers.ts';
 import { isEndedTrigger, isStateCountWindow, isCounterFullTrigger, type EffectCondition } from '../types.ts';
 import { timerFramesOf } from '../timeline.ts';
 import type { HolderBase, Records, WithLate } from './records.ts';
@@ -138,7 +144,13 @@ export function createFires({
       let fires: TriggerTracker | undefined;
       return (ev) => (fires ??= late.stateWindowFires(trigger, slotIndex, window, condition?.selfState?.state))(ev);
     }
-    if (!isResolvedTimer(trigger)) return createTriggerTracker(trigger, slotIndex, options.scheduleModel, everyAt);
+    if (!isResolvedTimer(trigger)) {
+      const tracker = (): TriggerTracker => createTriggerTracker(trigger, slotIndex, options.scheduleModel, everyAt);
+      // テスト用: 件の登録が呼ぶフレームだけ呼ぶ追い手を別に持ち、毎フレーム呼ぶ追い手と発火を比べる（件の登録は全部の出どころを毎フレーム見る）
+      return options.verifyItems === true
+        ? pollCheckedTracker(shotsOnlyPollOf(trigger), slotIndex, tracker(), tracker())
+        : tracker();
+    }
     const at = new Set(timerFramesOf(trigger, frames));
     return (ev) => at.has(ev.frame);
   };

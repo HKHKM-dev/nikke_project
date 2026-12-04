@@ -4,11 +4,17 @@
 import { describe, expect, it } from 'vitest';
 import type { BurstActivation, BurstStepKey } from '../../burst/schedule.ts';
 import type { ResolvedTrigger } from '../resolve.ts';
+import { COUNTER_IDS } from '../counters.ts';
 import { NAMED_STATE_IDS } from '../states.ts';
+import { SUMMON_IDS } from '../summons.ts';
 import {
   createFireCounter,
+  createTriggerTracker,
   emptyFrameEvents,
+  everyAtOf,
   isShotsOnlyFrame,
+  isUnpolledAt,
+  pollCheckedTracker,
   shotsOnlyPollOf,
   type FrameEvents,
   type ShotEvent,
@@ -16,6 +22,13 @@ import {
 } from '../triggers.ts';
 
 const STATE = NAMED_STATE_IDS[0]!;
+const COUNTER = COUNTER_IDS[0]!;
+const SUMMON = SUMMON_IDS[0]!;
+/** 射撃の回数のきっかけの間隔の変更（cycleEvery の shotCounts）の窓（間隔は 1 発の量の上限より大きく） */
+const EVERY_AT = everyAtOf([
+  { start: 1000, end: 2500, every: 12 },
+  { start: 4000, end: 4800, every: 15 },
+]);
 const OWN = 0;
 const SLOTS = 2;
 const FRAMES = 6000;
@@ -153,7 +166,14 @@ const TRIGGERS: [ResolvedTrigger, ShotsOnlyPoll][] = [
 /** 件の一覧が自分で追う（createTriggerTracker が追わない）きっかけ。毎フレーム見る */
 const HOLDER_TRACKED: ResolvedTrigger[] = [
   { count: 'normalShot', every: 3, during: { state: STATE } },
+  { count: 'teamHit', every: 3, during: { state: STATE } },
+  // 全員の発を数える回数は、自分の状態の窓が無くても毎フレーム見る
+  { count: 'teamHit', every: 3 },
   { everySeconds: 5 },
+  { counterFull: COUNTER },
+  { counterUp: COUNTER },
+  { summon: SUMMON, intervalSeconds: { 1: 1 }, startDelaySeconds: 0 },
+  { adjacentHpFull: true },
   { applied: STATE },
   { buffApplied: 'attack' },
   { selfHpAtMost: 0.5 },
@@ -181,21 +201,49 @@ describe('shotsOnlyPollOf', () => {
     expect(quiet.filter((ev) => ev.shots[OWN] !== null).length).toBeGreaterThan(FRAMES * 0.2);
     for (const model of ['fixed', 'dynamic'] as const) {
       for (const [trigger, poll] of TRIGGERS) {
-        const every = createFireCounter(trigger, OWN, model);
-        const polled = createFireCounter(trigger, OWN, model);
-        const fired: [number, number][] = [];
-        const firedPolled: [number, number][] = [];
-        for (const ev of events) {
-          const n = every(ev);
-          if (n > 0) fired.push([ev.frame, n]);
-          if (isShotsOnlyFrame(ev) && (poll === 'never' || (poll === 'ownShot' && ev.shots[OWN] === null))) continue;
-          const m = polled(ev);
-          if (m > 0) firedPolled.push([ev.frame, m]);
+        // 射撃の回数のきっかけは、間隔の変更の窓（everyAt）のある追い手も比べる
+        for (const everyAt of poll === 'ownShot' ? [undefined, EVERY_AT] : [undefined]) {
+          const every = createFireCounter(trigger, OWN, model, everyAt);
+          const polled = createFireCounter(trigger, OWN, model, everyAt);
+          const fired: [number, number][] = [];
+          const firedPolled: [number, number][] = [];
+          for (const ev of events) {
+            const n = every(ev);
+            if (n > 0) fired.push([ev.frame, n]);
+            if (isUnpolledAt(poll, OWN, ev)) continue;
+            const m = polled(ev);
+            if (m > 0) firedPolled.push([ev.frame, m]);
+          }
+          expect(firedPolled, label(trigger)).toEqual(fired);
+          // 発火が無いと比べにならない
+          expect(fired.length, label(trigger)).toBeGreaterThan(0);
         }
-        expect(firedPolled, label(trigger)).toEqual(fired);
-        // 発火が無いと比べにならない
-        expect(fired.length, label(trigger)).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+// テスト用の指定（verifyItems）で件の一覧の追い手（skills/holders/fires.ts の firesOf）が使う確かめ
+describe('pollCheckedTracker', () => {
+  const events = eventsOf(1);
+  const checked = (trigger: ResolvedTrigger, poll: ShotsOnlyPoll) =>
+    pollCheckedTracker(poll, OWN, createTriggerTracker(trigger, OWN, null), createTriggerTracker(trigger, OWN, null));
+  const run = (trigger: ResolvedTrigger, poll: ShotsOnlyPoll) => () => events.map(checked(trigger, poll));
+
+  it('分け方が正しければ、毎フレーム呼ぶ追い手の発火を返す', () => {
+    for (const [trigger, poll] of TRIGGERS) {
+      const plain = createTriggerTracker(trigger, OWN, null);
+      expect(run(trigger, poll)(), label(trigger)).toEqual(events.map(plain));
+    }
+  });
+
+  it('呼ばなくてよいフレームに発火するきっかけを投げる', () => {
+    // 撃つたびに発火するきっかけを、呼ばなくてよい（never）に分ける
+    expect(run({ count: 'normalShot', every: 1 }, 'never')).toThrow(/fires differently/);
+  });
+
+  it('呼ばなくてよいフレームに発火しなくても、数が進むきっかけを投げる', () => {
+    // 味方の弾の合計は、自分が撃たないフレームも数える。N が大きいと、自分が撃たないフレームでは発火しにくい
+    expect(run({ count: 'teamAmmo', every: 50 }, 'ownShot')).toThrow(/fires differently/);
   });
 });
