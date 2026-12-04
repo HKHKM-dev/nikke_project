@@ -110,7 +110,8 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
     sim: (r, c) => healFramesOf(r, c).length,
   },
   // 枠が出した回復のうち、枠 target（1 始まり）に当たったもののフレームの数（同じフレームの回復は 1 つ）（V-0930）。録画では、
-  // 撃たない操作枠の target の上に回復の数字が出たフレームの数と比べる（数字は操作枠の上にだけ、満タンでも出る。V-0456）
+  // 撃たない操作枠の target の上に回復の数字が出たフレームの数と比べる（数字は操作枠の上にだけ、満タンでも出る。V-0456）。
+  // 量によらず回復の記録を数える。撃たない受け手への吸収回復（C-0598）のように、録画で数字の出ない記録があるので、そうした回復の混ざる組では使わない
   healReceivedFrameCount: {
     description: '枠が出した回復のうち、枠 target に当たったもののフレームの数（同じフレームの回復は 1 つ）',
     args: ['slot', 'target'],
@@ -239,9 +240,12 @@ function healFramesOf(result: SimResult, ctx: MetricContext): number[] {
 
 /** 枠が出した回復のうち、枠 target に当たったもののフレームの数（同じフレームの回復は 1 つ）（V-0930） */
 function healReceivedFrameCount(result: SimResult, ctx: MetricContext): number {
+  // 編成にいない枠を指したら止める（0 を返すと「回復が来ない」観測値と黙って一致する）
+  slotOf(result.shots, ctx);
+  const targetCtx = withArgs(ctx, { slot: ctx.args.target });
+  slotOf(result.shots, targetCtx);
   const slotIndex = slotIndexOf(ctx);
-  const targetIndex = Number(ctx.args.target) - 1;
-  if (!Number.isInteger(targetIndex) || targetIndex < 0) throw new Error('target は 1 始まりの枠の番号');
+  const targetIndex = slotIndexOf(targetCtx);
   const frames = result.history.heals
     .filter((h) => h.sourceSlotIndex === slotIndex && h.slotIndex === targetIndex)
     .map((h) => h.frame);
