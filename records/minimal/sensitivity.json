@@ -36970,11 +36970,29 @@
     },
     {
       "observation": "1349-01",
+      "element": "K skill1.effects[0]",
+      "key": "bc4d79a0ecba4f63",
+      "effective": true,
+      "minus": null,
+      "plus": -61,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1349-01",
       "element": "K skill1.effects[2]",
       "key": "bc4d79a0ecba4f63",
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1349-02",
+      "element": "K skill1.effects[0]",
+      "key": "f7120966212aa21f",
+      "effective": true,
+      "minus": null,
+      "plus": 578.8662516000004,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
     },
     {
       "observation": "1349-02",
@@ -36986,11 +37004,29 @@
     },
     {
       "observation": "1349-03",
+      "element": "K skill1.effects[0]",
+      "key": "3d917a586e3cbb53",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1349-03",
       "element": "K skill1.effects[2]",
       "key": "3d917a586e3cbb53",
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1349-04",
+      "element": "K skill1.effects[0]",
+      "key": "b05035b6c397ecdf",
+      "effective": true,
+      "minus": null,
+      "plus": 3040.638112800003,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
     },
     {
       "observation": "1349-04",
@@ -37003,6 +37039,15 @@
     },
     {
       "observation": "1349-05",
+      "element": "K skill1.effects[0]",
+      "key": "2be1bb61f683d250",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1349-05",
       "element": "K skill1.effects[2]",
       "key": "2be1bb61f683d250",
       "effective": false,
@@ -37011,11 +37056,29 @@
     },
     {
       "observation": "1349-06",
+      "element": "K skill1.effects[0]",
+      "key": "a5796aa2230fc593",
+      "effective": true,
+      "minus": null,
+      "plus": 0.20999999999999908,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1349-06",
       "element": "K skill1.effects[2]",
       "key": "a5796aa2230fc593",
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1349-07",
+      "element": "K skill1.effects[0]",
+      "key": "24ef298e014dc56b",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
     },
     {
       "observation": "1349-07",
@@ -37035,6 +37098,15 @@
     },
     {
       "observation": "1350-01",
+      "element": "K skill1.effects[0]",
+      "key": "75fbc479ccef3d0e",
+      "effective": true,
+      "minus": null,
+      "plus": -7.275957614183426e-12,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1350-01",
       "element": "K skill1.effects[2]",
       "key": "75fbc479ccef3d0e",
       "effective": false,
@@ -37050,9 +37122,199 @@
       "plus": null
     },
     {
-      "observation": "1350-01",
-      "element": "K skill2.effects[1]",
-      "key": "75fbc479ccef3d0e",
+      "observation": "1350-07",
+      "element": "K burst.effects[0]",
+      "key": "bb3dc45add908b1f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-07",
+      "element": "K skill1.effects[0]",
+      "key": "bb3dc45add908b1f",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1350-07",
+      "element": "K skill1.effects[2]",
+      "key": "bb3dc45add908b1f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-07",
+      "element": "K skill1.effects[3]",
+      "key": "bb3dc45add908b1f",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1350-08",
+      "element": "K burst.effects[0]",
+      "key": "9866b60814a4f7ab",
+      "effective": true,
+      "minus": 0.22500000000000012,
+      "plus": null
+    },
+    {
+      "observation": "1350-08",
+      "element": "K skill1.effects[0]",
+      "key": "9866b60814a4f7ab",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1350-08",
+      "element": "K skill1.effects[2]",
+      "key": "9866b60814a4f7ab",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-08",
+      "element": "K skill1.effects[3]",
+      "key": "9866b60814a4f7ab",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1350-09",
+      "element": "K burst.effects[0]",
+      "key": "c3fb8ba75f209d08",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1350-09",
+      "element": "K skill1.effects[0]",
+      "key": "c3fb8ba75f209d08",
+      "effective": true,
+      "minus": null,
+      "plus": 0.7499999999999988,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1350-09",
+      "element": "K skill1.effects[2]",
+      "key": "c3fb8ba75f209d08",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-09",
+      "element": "K skill1.effects[3]",
+      "key": "c3fb8ba75f209d08",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1350-24",
+      "element": "K burst.effects[0]",
+      "key": "b0b43f034a3a10e0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-24",
+      "element": "K skill1.effects[0]",
+      "key": "b0b43f034a3a10e0",
+      "effective": true,
+      "minus": null,
+      "plus": -0.007499999999999951,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1350-24",
+      "element": "K skill1.effects[2]",
+      "key": "b0b43f034a3a10e0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-24",
+      "element": "K skill1.effects[3]",
+      "key": "b0b43f034a3a10e0",
+      "effective": true,
+      "minus": 0.2250000000000002,
+      "plus": null
+    },
+    {
+      "observation": "1350-26",
+      "element": "K burst.effects[0]",
+      "key": "6cce7f0cc588ab2f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-26",
+      "element": "K skill1.effects[0]",
+      "key": "6cce7f0cc588ab2f",
+      "effective": true,
+      "minus": null,
+      "plus": -0.022499999999999853,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1350-26",
+      "element": "K skill1.effects[2]",
+      "key": "6cce7f0cc588ab2f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-26",
+      "element": "K skill1.effects[3]",
+      "key": "6cce7f0cc588ab2f",
+      "effective": false,
+      "minus": 0.07499999999999951,
+      "plus": null
+    },
+    {
+      "observation": "1350-27",
+      "element": "K burst.effects[0]",
+      "key": "e9f3a8adf023a12c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-27",
+      "element": "K skill1.effects[0]",
+      "key": "e9f3a8adf023a12c",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1350-27",
+      "element": "K skill1.effects[2]",
+      "key": "e9f3a8adf023a12c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1350-27",
+      "element": "K skill1.effects[3]",
+      "key": "e9f3a8adf023a12c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37123,11 +37385,29 @@
     },
     {
       "observation": "1360-01",
+      "element": "K skill1.effects[0]",
+      "key": "fde21167ac9e90f6",
+      "effective": true,
+      "minus": null,
+      "plus": -61,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1360-01",
       "element": "K skill1.effects[2]",
       "key": "fde21167ac9e90f6",
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1360-02",
+      "element": "K skill1.effects[0]",
+      "key": "1cff26936c9b2206",
+      "effective": true,
+      "minus": null,
+      "plus": 578.8662516000004,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
     },
     {
       "observation": "1360-02",
@@ -37139,11 +37419,29 @@
     },
     {
       "observation": "1360-03",
+      "element": "K skill1.effects[0]",
+      "key": "979578f1d192feaa",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1360-03",
       "element": "K skill1.effects[2]",
       "key": "979578f1d192feaa",
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1360-04",
+      "element": "K skill1.effects[0]",
+      "key": "da79b39f7654abf6",
+      "effective": true,
+      "minus": null,
+      "plus": 3040.638112800003,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
     },
     {
       "observation": "1360-04",
@@ -37156,6 +37454,15 @@
     },
     {
       "observation": "1360-05",
+      "element": "K skill1.effects[0]",
+      "key": "d62c0feca08b65e9",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1360-05",
       "element": "K skill1.effects[2]",
       "key": "d62c0feca08b65e9",
       "effective": false,
@@ -37164,11 +37471,29 @@
     },
     {
       "observation": "1360-06",
+      "element": "K skill1.effects[0]",
+      "key": "c968a7df4b10178a",
+      "effective": true,
+      "minus": null,
+      "plus": 0.20999999999999908,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1360-06",
       "element": "K skill1.effects[2]",
       "key": "c968a7df4b10178a",
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1360-07",
+      "element": "K skill1.effects[0]",
+      "key": "d44fb0e1fe7b83de",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
     },
     {
       "observation": "1360-07",
@@ -39560,6 +39885,435 @@
       "key": "03c7eff0509f5f85",
       "effective": true,
       "minus": -21,
+      "plus": null
+    },
+    {
+      "observation": "1488-01",
+      "element": "K burst.effects[0]",
+      "key": "6d672b1a305d41b3",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-01",
+      "element": "K skill1.effects[0]",
+      "key": "6d672b1a305d41b3",
+      "effective": true,
+      "minus": null,
+      "plus": 0.22500000000000012,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1488-01",
+      "element": "K skill1.effects[2]",
+      "key": "6d672b1a305d41b3",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-01",
+      "element": "K skill1.effects[3]",
+      "key": "6d672b1a305d41b3",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-02",
+      "element": "K burst.effects[0]",
+      "key": "c86df6ff2842e7e0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-02",
+      "element": "K skill1.effects[0]",
+      "key": "c86df6ff2842e7e0",
+      "effective": true,
+      "minus": null,
+      "plus": 0.21750000000000025,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1488-02",
+      "element": "K skill1.effects[2]",
+      "key": "c86df6ff2842e7e0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-02",
+      "element": "K skill1.effects[3]",
+      "key": "c86df6ff2842e7e0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-03",
+      "element": "K burst.effects[0]",
+      "key": "20905f5e56cfb5c7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-03",
+      "element": "K skill1.effects[0]",
+      "key": "20905f5e56cfb5c7",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1488-03",
+      "element": "K skill1.effects[2]",
+      "key": "20905f5e56cfb5c7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-03",
+      "element": "K skill1.effects[3]",
+      "key": "20905f5e56cfb5c7",
+      "effective": true,
+      "minus": 0.22500000000000012,
+      "plus": null
+    },
+    {
+      "observation": "1488-04",
+      "element": "K burst.effects[0]",
+      "key": "3cce418cd64df263",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-04",
+      "element": "K skill1.effects[0]",
+      "key": "3cce418cd64df263",
+      "effective": true,
+      "minus": null,
+      "plus": -0.007499999999999951,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1488-04",
+      "element": "K skill1.effects[2]",
+      "key": "3cce418cd64df263",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-04",
+      "element": "K skill1.effects[3]",
+      "key": "3cce418cd64df263",
+      "effective": true,
+      "minus": 0.2250000000000002,
+      "plus": null
+    },
+    {
+      "observation": "1488-05",
+      "element": "K burst.effects[0]",
+      "key": "a76c29c5bccb39a4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-05",
+      "element": "K skill1.effects[0]",
+      "key": "a76c29c5bccb39a4",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1488-05",
+      "element": "K skill1.effects[2]",
+      "key": "a76c29c5bccb39a4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-05",
+      "element": "K skill1.effects[3]",
+      "key": "a76c29c5bccb39a4",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1488-06",
+      "element": "K burst.effects[0]",
+      "key": "508796ef3f522f70",
+      "effective": true,
+      "minus": 0.22500000000000012,
+      "plus": null
+    },
+    {
+      "observation": "1488-06",
+      "element": "K skill1.effects[0]",
+      "key": "508796ef3f522f70",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1488-06",
+      "element": "K skill1.effects[2]",
+      "key": "508796ef3f522f70",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-06",
+      "element": "K skill1.effects[3]",
+      "key": "508796ef3f522f70",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1488-07",
+      "element": "K burst.effects[0]",
+      "key": "34fa6436740ab457",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1488-07",
+      "element": "K skill1.effects[0]",
+      "key": "34fa6436740ab457",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1488-07",
+      "element": "K skill1.effects[2]",
+      "key": "34fa6436740ab457",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1488-07",
+      "element": "K skill1.effects[3]",
+      "key": "34fa6436740ab457",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1489-01",
+      "element": "K burst.effects[0]",
+      "key": "de7646a627c05a1b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-01",
+      "element": "K skill1.effects[0]",
+      "key": "de7646a627c05a1b",
+      "effective": true,
+      "minus": null,
+      "plus": 0.22500000000000012,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1489-01",
+      "element": "K skill1.effects[2]",
+      "key": "de7646a627c05a1b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-01",
+      "element": "K skill1.effects[3]",
+      "key": "de7646a627c05a1b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-02",
+      "element": "K burst.effects[0]",
+      "key": "ed7e2b83e2c28c28",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-02",
+      "element": "K skill1.effects[0]",
+      "key": "ed7e2b83e2c28c28",
+      "effective": true,
+      "minus": null,
+      "plus": 0.21750000000000025,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1489-02",
+      "element": "K skill1.effects[2]",
+      "key": "ed7e2b83e2c28c28",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-02",
+      "element": "K skill1.effects[3]",
+      "key": "ed7e2b83e2c28c28",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-03",
+      "element": "K burst.effects[0]",
+      "key": "102433c27db3a4cf",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-03",
+      "element": "K skill1.effects[0]",
+      "key": "102433c27db3a4cf",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1489-03",
+      "element": "K skill1.effects[2]",
+      "key": "102433c27db3a4cf",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-03",
+      "element": "K skill1.effects[3]",
+      "key": "102433c27db3a4cf",
+      "effective": true,
+      "minus": 0.22500000000000012,
+      "plus": null
+    },
+    {
+      "observation": "1489-05",
+      "element": "K burst.effects[0]",
+      "key": "1a16dd39dfa296cc",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-05",
+      "element": "K skill1.effects[0]",
+      "key": "1a16dd39dfa296cc",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1489-05",
+      "element": "K skill1.effects[2]",
+      "key": "1a16dd39dfa296cc",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-05",
+      "element": "K skill1.effects[3]",
+      "key": "1a16dd39dfa296cc",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1489-06",
+      "element": "K burst.effects[0]",
+      "key": "689f3033bf59f998",
+      "effective": true,
+      "minus": 0.22500000000000012,
+      "plus": null
+    },
+    {
+      "observation": "1489-06",
+      "element": "K skill1.effects[0]",
+      "key": "689f3033bf59f998",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1489-06",
+      "element": "K skill1.effects[2]",
+      "key": "689f3033bf59f998",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-06",
+      "element": "K skill1.effects[3]",
+      "key": "689f3033bf59f998",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1489-07",
+      "element": "K burst.effects[0]",
+      "key": "a2715daafee7f52f",
+      "effective": true,
+      "minus": 0.7499999999999988,
+      "plus": null
+    },
+    {
+      "observation": "1489-07",
+      "element": "K skill1.effects[0]",
+      "key": "a2715daafee7f52f",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1489-07",
+      "element": "K skill1.effects[2]",
+      "key": "a2715daafee7f52f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1489-07",
+      "element": "K skill1.effects[3]",
+      "key": "a2715daafee7f52f",
+      "effective": true,
+      "minus": 0.7499999999999988,
       "plus": null
     }
   ]
