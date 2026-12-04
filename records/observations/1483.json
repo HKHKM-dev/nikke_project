@@ -1,0 +1,130 @@
+[
+  {
+    "id": "1483-01",
+    "recording": "1483",
+    "kind": "timing",
+    "use": "record",
+    "value": [3768, 7822],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 6・25f"
+    },
+    "source": "V-0930",
+    "readAt": "2026-12-04"
+  },
+  {
+    "id": "1483-02",
+    "recording": "1483",
+    "kind": "timing",
+    "use": "record",
+    "value": [3797, 7851],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 0・25f"
+    },
+    "source": "V-0930",
+    "readAt": "2026-12-04",
+    "scope": {
+      "slot": [2],
+      "source": "burst"
+    }
+  },
+  {
+    "id": "1483-03",
+    "recording": "1483",
+    "kind": "timing",
+    "use": "input",
+    "value": [0, 10800],
+    "unit": "f",
+    "description": "エヌ：ミラクルフェアリー（枠 2。オート射撃 OFF の操作枠）が撃たなかった区間（ゲーム内のフレーム。戦闘の全体。比べる設定 holdFire の入力）",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴のパネルでエヌ：ミラクルフェアリーの与ダメージ 0、戦闘中の画面左上でオート射撃 OFF を確かめた"
+    },
+    "source": "V-0930",
+    "readAt": "2026-12-04"
+  },
+  {
+    "id": "1483-04",
+    "recording": "1483",
+    "kind": "count",
+    "use": "compare",
+    "value": [1, 2],
+    "unit": "枠",
+    "description": "バーストを撃った枠の並び（最初の 2 回。1 = I-DOLL・フラワー、2 = エヌ：ミラクルフェアリー）。III はいないので、どの回も II の後にチェーンが切れた",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "II → III の替わり目（`1483-02`）。II の候補はエヌ：ミラクルフェアリーだけ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "burstActivationSlots",
+      "args": {
+        "n": 2
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 2,
+            "frames": "1483-03"
+          }
+        ]
+      }
+    },
+    "scope": {
+      "slot": [1, 2],
+      "source": "burstChain"
+    },
+    "source": "V-0930",
+    "readAt": "2026-12-04"
+  },
+  {
+    "id": "1483-05",
+    "recording": "1483",
+    "kind": "count",
+    "use": "compare",
+    "value": 0,
+    "unit": "フレーム",
+    "description": "操作のエヌ：ミラクルフェアリー（撃たない）の上に回復の数字が出たフレームの数（戦闘の全体）。操作の枠の周り（x 450〜1350・y 420〜980）の純緑の画素（G > 200・R < 90・B < 90）は、エヌ：ミラクルフェアリーが II を撃った 2 回（II → III の替わり目 `1483-02`）とも替わり目から 80f の間で [0,0]、戦闘中の全フレームでも最大 0 だった（回復の数字が出れば数千になる。V-0456 の `0495-03`）",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "ffmpeg で切り出した全フレームを数えた。替わり目の約 21f 後の画で、エヌ：ミラクルフェアリーが範囲の中にいて、上に数字が無いことを確かめた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healReceivedFrameCount",
+      "args": {
+        "slot": 2,
+        "target": 2
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 2,
+            "frames": "1483-03"
+          }
+        ]
+      }
+    },
+    "scope": {
+      "slot": 2,
+      "source": "burst"
+    },
+    "source": "V-0930",
+    "readAt": "2026-12-04"
+  }
+]
