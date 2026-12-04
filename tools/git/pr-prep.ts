@@ -332,7 +332,7 @@ if (longItems.length > 0) {
 const complex = branchComplexityNotices('origin/main', gitRaw);
 if (complex.length > 0) {
   console.warn(
-    `分岐の多さ（循環的複雑度）が目安（${COMPLEXITY_LIMIT}）を新しく超えたか、超えていて ${COMPLEXITY_JUMP} 以上増えた関数がある。その PR では分けず、そのままにするか課題に起票するかを PR の本文に 1 行で書く（AGENTS.md「コミット手順」）:`,
+    `分岐の多さ（循環的複雑度）が目安（${COMPLEXITY_LIMIT}）を新しく超えたか、超えていて ${COMPLEXITY_JUMP} 以上増えた関数がある。その PR では分けず、そのままにするか課題に起票するかを PR の本文に 1 行で書く（plan/pr-guide.md「PR を出す」）:`,
   );
   for (const c of complex)
     console.warn(`  ${c.file}:${c.line} ${c.name}: ${c.before ?? '（main に無い）'} → ${c.after}`);

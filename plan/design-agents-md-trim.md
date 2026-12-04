@@ -2,7 +2,7 @@
 
 - 何のための文書か: AGENTS.md はどのセッションも毎回読み込むので、長さがそのまま毎回の読む手間と文脈の消費になる。場面でだけ要る手順を手引きへ移し、毎回守る短い規則と「記録の置き場所」の表だけを残す。決まりの中身は変えない（移す・短く言い換える・重なりを 1 か所にするだけ）。
 - 関連: 見直しの段の設計は [design-review-steps.md](design-review-steps.md)、相互検証の設計は [design-cross-review.md](design-cross-review.md)、手書きの文書の大きさの目安は [design-workflow-simplification-10.md](design-workflow-simplification-10.md) 1 節。
-- 状態: 承認待ち（7 節）
+- 状態: 実装（7.1 節）
 
 ## 1. いま
 
@@ -134,8 +134,10 @@ AGENTS.md の節を名前で指しているもの:
 
 1. （2026-12-04、オーナー）「離席と再開」の節は要らないので消す。`plan/cloud-guide.md` の同じ名前の節（AGENTS.md を指す 1 行と、PC が突然止まったときの 1 行）も消す。離席の前の `npm run drive:sync` は `plan/captures/storage.md`「バックアップ」に残る。
 2. （2026-12-04、オーナー）用語はオーナーと利用者の 2 項目だけ残し、1 パス目・2 パス目・sim・calc は消す。`plan/requirements.md` の「用語は AGENTS.md」の案内も消す。
+3. （2026-12-04、オーナー）移す先は案 A（`plan/pr-guide.md` を 1 本作る）。理由は 2 節。
+4. （2026-12-04、オーナー）伸びたら知らせる仕組みは案 i（`pr:prep` の大きさの検査で、AGENTS.md だけ 16KB の目安）。理由は 5 節。
 
-## 8. 道具と文書の変更（承認の後）
+## 8. 道具と文書の変更
 
 - `AGENTS.md`・`plan/pr-guide.md`（新規）・`plan/cloud-guide.md`・`plan/requirements.md`（7.1 節）。
 - `plan/verification-guide.md` の PR を出す行と `packages/core/scripts/records-close.ts` の残りの知らせは、指す先を `plan/pr-guide.md`「PR を出す」にする。
@@ -175,3 +177,4 @@ AGENTS.md の節を名前で指しているもの:
 - 2026-12-04: 起案。
 - 2026-12-04: 「離席と再開」の節と、用語の 4 項目を消す形にした（7.1 節）。
 - 2026-12-04: Antigravity の相互検証の指摘 6 件を採った（9 節）。
+- 2026-12-04: 案 A と案 i で承認（7.1 節）。実装した。
