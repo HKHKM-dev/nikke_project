@@ -114,6 +114,7 @@
 
 ### 8.2 閉じた課題（2026-10-26 から）
 
+- 最適編成計算で件の登録の見回りを出来事のあるフレームだけにする（2026-12-05 起票）→ 完了（2026-12-05）: [design-register-quiet-frames.md](design-register-quiet-frames.md) 7 節
 - 最適編成計算で射手を出来事のあるフレームだけ進める（2026-12-03 起票）→ 閉じた（2026-12-04。入れない）: [design-shooter-skip-frames.md](design-shooter-skip-frames.md) 6 節
 - MG の撃ち始めの加速の端数を時間で持ち越す（2026-12-03 起票）→ 完了（2026-12-03。案 A を入れ、許容の外に出た確定の結論の根拠の観測値は比べる設定を直し、アスカ：WILLE の 1 回目のスタックの位相は 2-82 に起票）: [design-mg-spinup-carry.md](design-mg-spinup-carry.md) 5 節
 - 最適編成計算の 1 件の計算をさらに軽くする方法を探す（2026-12-02 起票）→ 完了（2026-12-02）: [design-run-speed-next.md](design-run-speed-next.md) 7 節
