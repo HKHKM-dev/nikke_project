@@ -12,7 +12,13 @@ import {
 } from '../resolve.ts';
 import { adjacentSlotsOf } from '../targets.ts';
 import { HP_RATIO_EPS } from './hpViews.ts';
-import { createTriggerTracker, type ShotCountEveryAt, type TriggerTracker } from '../triggers.ts';
+import {
+  createPolledTracker,
+  pollCheckedTracker,
+  type ShotCountEveryAt,
+  type ShotsOnlyPoll,
+  type TriggerTracker,
+} from '../triggers.ts';
 import { isEndedTrigger, isStateCountWindow, isCounterFullTrigger, type EffectCondition } from '../types.ts';
 import { timerFramesOf } from '../timeline.ts';
 import type { HolderBase, Records, WithLate } from './records.ts';
@@ -22,6 +28,10 @@ import type { HolderBase, Records, WithLate } from './records.ts';
  * 1 − HP_RATIO_EPS より大きければ最大とみなす）
  */
 const BELOW_FULL_HP = 1 - 2 * HP_RATIO_EPS;
+
+/** 追い手の、射撃のほかの出来事が無いフレームでの見方と、追い手の枠（ownShot は、この枠が撃ったフレームだけ呼ぶ） */
+export type TrackerPoll = { poll: ShotsOnlyPoll; slotIndex: number };
+const ALWAYS: TrackerPoll = { poll: 'always', slotIndex: -1 };
 
 /** きっかけから発火の追跡（TriggerTracker）を作る */
 export function createFires({
@@ -69,6 +79,14 @@ export function createFires({
     }
     return state.dropped;
   };
+  /**
+   * 追い手 → 射撃のほかの出来事が無いフレームでの見方と、追い手の枠（plan/design-register-quiet-frames.md 7.1 節）。出来事の列で追う追い手
+   * （createPolledTracker）のうち、毎フレーム見なくてよいものだけを覚える
+   */
+  const polls = new Map<TriggerTracker, TrackerPoll>();
+  /** 追い手の見方（件の登録の見回りが使う）。件の一覧が自分で追う追い手と、追い手の無い出どころ（null）は、毎フレーム見る */
+  const pollOf = (fires: TriggerTracker | null): TrackerPoll =>
+    (fires === null ? undefined : polls.get(fires)) ?? ALWAYS;
   const firesOf = (
     trigger: ResolvedTrigger,
     slotIndex: number,
@@ -138,7 +156,15 @@ export function createFires({
       let fires: TriggerTracker | undefined;
       return (ev) => (fires ??= late.stateWindowFires(trigger, slotIndex, window, condition?.selfState?.state))(ev);
     }
-    if (!isResolvedTimer(trigger)) return createTriggerTracker(trigger, slotIndex, options.scheduleModel, everyAt);
+    if (!isResolvedTimer(trigger)) {
+      const tracker = () => createPolledTracker(trigger, slotIndex, options.scheduleModel, everyAt);
+      const { poll, fires } = tracker();
+      // テスト用: 件の登録が呼ぶはずのフレームだけ呼ぶ追い手を別に持ち、毎フレーム呼ぶ追い手と発火を比べる。見方は覚えないので、
+      // 件の登録はこの追い手を毎フレーム呼ぶ（pollOf）
+      if (options.verifyItems === true) return pollCheckedTracker(poll, slotIndex, fires, tracker().fires);
+      if (poll !== 'always') polls.set(fires, { poll, slotIndex });
+      return fires;
+    }
     const at = new Set(timerFramesOf(trigger, frames));
     return (ev) => at.has(ev.frame);
   };
@@ -149,6 +175,6 @@ export function createFires({
   const advanceSelfHpStates = (frame: number): void => {
     for (const state of selfHpStates.values()) selfHpDropped(state, frame);
   };
-  return { firesOf, selfHpStateOf, advanceSelfHpStates };
+  return { firesOf, pollOf, selfHpStateOf, advanceSelfHpStates };
 }
 export type Fires = ReturnType<typeof createFires>;
