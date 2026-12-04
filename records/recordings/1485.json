@@ -1,0 +1,40 @@
+{
+  "id": "1485",
+  "date": "2026-12-05",
+  "folder": "range",
+  "file": "20261205-1485_shiratsuru-oath.mp4",
+  "original": "2026-12-05_05-31-53.mp4",
+  "durationSec": 200.1,
+  "frames": 12005,
+  "fps": 60,
+  "sizeMB": 242.5,
+  "sha256": "b59ea64b152b",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 74,
+      "name": "ソリン：フロストチケット",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 620,
+      "name": "シラツル",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "",
+  "backup": {
+    "at": "2026-12-05T05:37+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

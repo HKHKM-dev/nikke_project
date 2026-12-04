@@ -204,6 +204,10 @@ export const NAMED_STATES = {
   memoryAbsorption: { name: { ja: '記憶吸収', en: 'Memory Absorption' }, holder: 'ally' },
   /** 記憶燃焼（ナユタのバースト） */
   memoryIncineration: { name: { ja: '記憶燃焼', en: 'Memory Incineration' }, holder: 'ally' },
+  /** 誓約違反立証（シラツルの S1） */
+  proofOfViolation: { name: { ja: '誓約違反立証', en: 'Proof of Violation' }, holder: 'ally' },
+  /** 誓約解除（シラツルの S2）。誓約違反立証の免疫は、戦闘の終わりまで続くので中身に書かない */
+  terminatedContract: { name: { ja: '誓約解除', en: 'Terminated Contract' }, holder: 'ally' },
   /** ほろ酔い（マスト：ロマンチックメイドの S1） */
   drunken: { name: { ja: 'ほろ酔い', en: 'Drunken' }, holder: 'ally', debuff: true },
   /** 二日酔い（マスト：ロマンチックメイドの S2） */
