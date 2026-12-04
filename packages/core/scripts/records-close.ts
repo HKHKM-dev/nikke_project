@@ -234,5 +234,5 @@ console.log(
 // 作り直した生成物は PR に入れないので、読み終えたら HEAD の版へ戻す（plan/design-workflow-simplification-15.md 4 節）
 if (!values['keep-generated'] && !restoreGenerated(dirtyAtStart)) process.exit(1);
 console.log(
-  '残り: 設計書のある仕事なら、設計か実装が変わったときだけ設計書の経過に 1 行書く（ほかの所には書かない。AGENTS.md「文書の書き方」）。課題の状態が変わったら課題のファイル（records/backlog/。plan/backlog.md は生成物）を直し（Stage の状態が変わったときだけ plan/roadmap.md）、commit して npm run pr:prep -- --push の後に PR を出す（AGENTS.md「コミット手順」）',
+  '残り: 設計書のある仕事なら、設計か実装が変わったときだけ設計書の経過に 1 行書く（ほかの所には書かない。AGENTS.md「文書の書き方」）。課題の状態が変わったら課題のファイル（records/backlog/。plan/backlog.md は生成物）を直し（Stage の状態が変わったときだけ plan/roadmap.md）、commit して npm run pr:prep -- --push の後に PR を出す（plan/pr-guide.md「PR を出す」）',
 );

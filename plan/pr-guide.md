@@ -1,0 +1,40 @@
+# PR と相互検証の手引き
+
+- 何のための文書か: PR を出すときの段取り（pr:prep・作成・自動マージの予約）、見直しの道具、自動マージを待つ間とマージの後にすること、相互検証の段取り。どのエージェントも毎回守る規則は [../AGENTS.md](../AGENTS.md)「コミット手順」「併用ルール」にあり、ここはその場面でだけ要る手順を置く。
+- 関連: 見直しの段の要否と止めずに進める仕組みは [design-review-steps.md](design-review-steps.md)、相互検証の決まりの理由は [design-cross-review.md](design-cross-review.md)、クラウドでの PR の出し方は [cloud-guide.md](cloud-guide.md)「困ったとき」。
+
+## 見直し
+
+- Claude Code では、整理の観点（AGENTS.md「コミット手順」の 1）は `/simplify`、バグ（2）は `/code-review medium`（`high` で見る場所を変えた PR は `/code-review high`）で見る。当たらない差分での `/simplify` と、`high` の場所を変えた PR での `medium` は、フック `tools/git/review-flow.ts` が呼び出しを止める。Antigravity は同じ観点を自分の道具で見る。
+- 1 を構造が変わる PR に絞る理由は [design-review-steps.md](design-review-steps.md) 2 節。
+- 指摘を直したら、直したファイルに関係するテスト（`npx vitest related --run <ファイル>`）を回す（全部は `pr:prep` が回す）。
+- Claude Code では、見直しのスキルを呼んだ後、自動マージを予約する前に応答を終えようとすると、フック `tools/git/review-flow.ts` が止める。
+
+## PR を出す
+
+1. commit してから `npm run pr:prep -- --push`（main をリベースで取り込み（マージはしない）、生成物を作り直して CI と同じ確認を通し、生成物を main の版に戻して push する。中身は `tools/git/pr-prep.ts` の冒頭）。生成物は PR に入れず、マージの後に GitHub の CI が main で作り直す。止まったら、道具が出す直し方に従ってもう一度回す。
+   - 分岐の多い関数の知らせ（[design-complexity-notice.md](design-complexity-notice.md) 3 節）が出たら、その PR では分けず、そのままにする（欄の検査・語彙ごとの分岐の並び）か `records/backlog/` に起票するかを、PR の本文に関数ごとに 1 行で書く。
+2. `gh pr create`
+3. `gh pr merge --auto --squash`（作成直後に自動マージを予約する。マージ方式はスカッシュ）
+
+クラウドでは 2・3 を REST で行う（[cloud-guide.md](cloud-guide.md)「困ったとき」）。
+
+## 撮影待ちのブランチ
+
+- Claude Code では、作業中の変更が無ければ、フック（`tools/git/sync-after-merge.ts` の `--catch-up` が呼ぶ `catch-up.ts`）がトピックブランチを origin/main へリベースする。衝突したら元に戻して知らせるので、`npm run pr:prep` で取り込んで直す。
+
+## 自動マージを待つ間
+
+- 自動マージを待つ PR の衝突と ID の重なりは、GitHub Actions（`.github/workflows/auto-rebase.yml`）が直して PR にコメントする。直したなら手元を `git reset --hard origin/<ブランチ>` で揃え、直せないなら `npm run pr:prep -- --push` で直して自動マージを予約し直す（[design-auto-conflict-fix.md](design-auto-conflict-fix.md)）。
+
+## マージの後
+
+- メインのチェックアウトの main を origin/main へ早送りし、マージ済みのブランチを origin/main に揃える。Claude Code ではフック（`tools/git/sync-after-merge.ts`）が行い、Antigravity はマージを待って自分で行う。
+
+## 相互検証
+
+- 頼む価値が高いのは、Stage 規模の設計書、確定の結論を棄却・訂正する変更、`packages/core/src/frame/`・`packages/core/src/sim/` の機構の変更（[design-cross-review.md](design-cross-review.md) 3.2 節）。
+- 依頼の文面を書く側（受け渡しはオーナー）: 未マージの対象は push し、パスにブランチ名（PR があれば番号）を添える。結論を誘導せず、対象と確かめたい問い・観点を渡す。設計は承認の前に、コードは PR の前の見直しを始める前に頼む（始めた後は止めずに進めるので、受け渡しを挟めない）。マージの後に頼まれたら、直しを新しい PR で出し、判断は元の設計書の節に残す。
+- 見る側: 最新の origin/main と対象のブランチを基準に、コード・データ・記録と照らして指摘し、確かめた根拠と推測を分けて書く。
+- 受け取った側: 指摘を 1 件ずつ確かめ（AGENTS.md「併用ルール」）、採る・一部採る・採らないを決め、採らないときは理由を書く。判断は指摘ごとに「確かめたこと・判断・反映先」で、対象の設計書の節「レビュー（日付、<見た側>）」に残す。検証記録では「分かったこと・分からないこと」の下に `###` で書き（`##` の見出しは増やせない）、設計書も検証記録も無いときは PR の本文に残す。指摘の本文はリポジトリに入れない。
+- 同じ論点で 1 往復（指摘 → 判断 → 再指摘）しても合意できなければ、両方の言い分と推奨をそろえてオーナーに上げる。

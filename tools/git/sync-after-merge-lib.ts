@@ -234,6 +234,7 @@ export const RULE_PATHS = [
   '.claude',
   'tools',
   'plan/verification-guide.md',
+  'plan/pr-guide.md',
   'plan/skills-guide.md',
   'plan/captures/protocol.md',
   'plan/captures/guide.md',

@@ -421,9 +421,10 @@ export function checkSteps(ci: string | undefined): string[] {
   return steps.filter((s) => !CHANGED_ONLY_STEPS.includes(s));
 }
 
-/** 手書きの文書の大きさの目安（バイト。AGENTS.md「文書の書き方」）。検証記録は 30KB、ほかは 50KB */
+/** 手書きの文書の大きさの目安（バイト。AGENTS.md「文書の書き方」）。AGENTS.md は 16KB、検証記録は 30KB、ほかは 50KB */
 export const DOC_SIZE_LIMIT = 50_000;
 export const VERIFICATION_SIZE_LIMIT = 30_000;
+export const AGENTS_SIZE_LIMIT = 16_000;
 
 /**
  * ブランチで変えた手書きの .md のうち、大きさの目安を超えたもの（plan/design-workflow-simplification-10.md 1 節）。生成物は見ない。
@@ -437,7 +438,12 @@ export function oversizedDocs(
   return changed.flatMap((path) => {
     if (!path.endsWith('.md') || isGenerated(path, generated)) return [];
     const size = sizeOf(path);
-    const limit = /^records\/verifications\/V-[^/]+\.md$/.test(path) ? VERIFICATION_SIZE_LIMIT : DOC_SIZE_LIMIT;
+    const limit =
+      path === 'AGENTS.md'
+        ? AGENTS_SIZE_LIMIT
+        : /^records\/verifications\/V-[^/]+\.md$/.test(path)
+          ? VERIFICATION_SIZE_LIMIT
+          : DOC_SIZE_LIMIT;
     return size !== undefined && size > limit ? [{ path, size, limit }] : [];
   });
 }
