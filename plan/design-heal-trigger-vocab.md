@@ -50,6 +50,7 @@
 - S1: 状態 `oathViolationEvidence`（自分・`trigger: "healedByOthers"`・最大 3 スタック・持続・中身は与える HP 回復量▼）。
 - S2: 状態 `oathReleased`（自分・`trigger: { applied: "oathViolationEvidence" }`・`condition.selfState: { state: "oathViolationEvidence", stacks: "full" }`・持続）。S2 の回復（フルチャージ 3 回ごと）に `condition.selfState: { state: "oathReleased", present: false }`。誓約違反立証の免疫は、誓約解除が戦闘の終わりまで続くので計算に効かない。
 - 撮影の案（3.2 節）は V-0899 の「次に撮るもの」と backlog 1.3 節に書く。
+- 状態の id は、状態の目録（`skills/states.ts`）の付け方（英語版の説明文の状態名）に合わせ、誓約違反立証を `proofOfViolation`、誓約解除を `terminatedContract` にする。
 
 ## 3. 検証
 
@@ -87,3 +88,4 @@
 - 2026-12-03: 起案。
 - 2026-12-03: オーナーが論点 1〜4 を推奨どおりに決めた。
 - 2026-12-03: heal の `{ applied }`（A1）と `healedByOthers` を実装し、ナユタの S1 の自分の回復を定義した（V-0916 で録画 0948・0949 を読み直した）。シラツルは定義せず、notes を直し、撮影の案を V-0899「次に撮るもの」に足した。記憶吸収の周期の刻みのずれは backlog 2-81。
+- 2026-12-04: V-0931（録画 1484・1485）で撮り、2.4 節のとおりシラツルの S1・S2 を定義した（C-1657）。

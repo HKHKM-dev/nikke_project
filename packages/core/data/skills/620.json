@@ -4,7 +4,30 @@
   "checkedAt": "2026-11-28",
   "skills": {
     "skill1": {
-      "effects": [],
+      "effects": [
+        {
+          "kind": "state",
+          "state": "proofOfViolation",
+          "trigger": "healedByOthers",
+          "target": "self",
+          "durationUntil": "battleEnd",
+          "maxStacksRef": 3,
+          "contents": [
+            {
+              "stat": "healDealt",
+              "ref": 2,
+              "decrease": true
+            }
+          ],
+          "assumes": {
+            "ja": "ほかの味方の回復を受けるたびに 1 スタック足し、3 スタックで止まる。自分の回復（S2・バースト）では付かない。中身の与えるHP回復量▼はスタックごとに足し、S2 の回復の量を下げる（V-0931）。誓約解除の後のスタックの扱い（外れるか）は定義していない（効くのはシラツルのバーストの回復の量だけ）",
+            "en": "One stack each time a heal from another ally is applied, stopping at 3 stacks; this unit's own heals (S2, Burst) do not add one. The Outgoing Healing down adds per stack and lowers the S2 heal (V-0931). What happens to the stacks after Terminated Contract is not defined (it would only change the amount of this unit's Burst heal)"
+          },
+          "claims": [
+            "C-1657"
+          ]
+        }
+      ],
       "notes": [
         {
           "ja": "自分が誓約解除状態でない時の、味方全体の回復独占誓約（発動者基準の最大HP▲・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
@@ -15,18 +38,6 @@
             "kind": "passive",
             "stat": "maxHp",
             "target": "allies"
-          }
-        },
-        {
-          "ja": "自分が発動した効果でない回復効果が自分に適用された時に自分に付く誓約違反立証（与える HP 回復量▼・3 スタック・持続）は、それ自体は与ダメージを変えない（自分の回復の量だけを変える）。最大数になった時の S2 の誓約解除は未対応（S2 の notes）",
-          "en": "Oath Violation Evidence, applied to self when a healing effect not triggered by this unit is applied to this unit (outgoing healing down, 3 stacks, continuous), does not change damage by itself (it only changes the amount this unit heals). Oath Released in S2 at max stacks is not implemented (S2 notes)",
-          "kind": "indirect",
-          "path": "hp",
-          "effect": {
-            "kind": "timed",
-            "stat": "healDealt",
-            "target": "self",
-            "trigger": "healed"
           }
         }
       ]
@@ -43,11 +54,41 @@
           "ref": 2,
           "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "「回復独占誓約状態の味方全体」は、シラツルが誓約解除にならない間は自分を含む味方全体（S1 の回復独占誓約が付いたまま）。誓約解除は未対応（notes）なので、モデルではずっと味方全体に付く",
-            "en": "\"All allies in Healing Monopoly Oath\" are all allies, including this unit, while Snow Crane is not in Oath Released (S1's oath stays on). Oath Released is not implemented (notes), so in the model it always goes to all allies"
+            "ja": "「回復独占誓約状態の味方全体」は、シラツルが誓約解除にならない間は自分を含む味方全体（S1 の回復独占誓約が付いたまま）。誓約解除の後は、回復独占誓約が外れて誰にも付かない（V-0931）",
+            "en": "\"All allies in Healing Monopoly Oath\" are all allies, including this unit, while Snow Crane is not in Terminated Contract (S1's oath stays on). After Terminated Contract the oath is gone and the heal reaches no one (V-0931)"
           },
           "claims": [
-            "C-1622"
+            "C-1622",
+            "C-1657"
+          ],
+          "condition": {
+            "selfState": {
+              "state": "terminatedContract",
+              "present": false
+            }
+          }
+        },
+        {
+          "kind": "state",
+          "state": "terminatedContract",
+          "trigger": {
+            "applied": "proofOfViolation"
+          },
+          "condition": {
+            "selfState": {
+              "state": "proofOfViolation",
+              "present": true,
+              "stacks": "full"
+            }
+          },
+          "target": "self",
+          "durationUntil": "battleEnd",
+          "assumes": {
+            "ja": "誓約違反立証が最大数になった付与の次のフレームに付き、戦闘の終わりまで続く。誓約違反立証の免疫は、誓約解除が続くので計算に効かない",
+            "en": "Applied on the frame after the grant that brings Proof of Violation to max stacks, lasting until the end of battle. The immunity to Proof of Violation has no effect on the calculation because Terminated Contract never ends"
+          },
+          "claims": [
+            "C-1657"
           ]
         }
       ],
@@ -62,16 +103,6 @@
             "stat": "unknown",
             "target": "allies",
             "trigger": "fullBurstStart"
-          }
-        },
-        {
-          "ja": "自分の誓約違反立証（S1）が最大数になった時の誓約解除（誓約違反立証の免疫・持続）は定義していない（語彙はあるが撮っていない）。誓約解除になると、S1 の回復独占誓約が外れ、この S2 のフルチャージ 3 回ごとの回復が止まる。書き方は、S1 の誓約違反立証をきっかけ healedByOthers の自分への付与（最大 3 スタック）、誓約解除をその { applied } とフルスタックの条件の付与、S2 の回復に condition.selfState の present: false（plan/design-heal-trigger-vocab.md 2.4 節）。撮影の案は V-0899「次に撮るもの」。モデルは誓約解除にならない（ほかの味方の回復を受けない編成では起きない）。回復が止まると、回復を受けた時の効果を持つ味方の発動を変えうる",
-          "en": "Oath Released (immunity to Oath Violation Evidence, continuous), applied when this unit's Oath Violation Evidence (S1) reaches max stacks, is not defined (the vocabulary exists but it has not been recorded). Once released, S1's Healing Monopoly Oath is removed and this S2's heal every 3 full-charge shots stops. It would be written as a self grant of Oath Violation Evidence on the trigger healedByOthers (max 3 stacks), Oath Released as a grant on its { applied } with a full-stack condition, and condition.selfState with present: false on the S2 heal (plan/design-heal-trigger-vocab.md 2.4). The recording plan is in V-0899 \"next to record\". The model never enters Oath Released (it does not happen in a team where no other ally heals). Stopping the heal could change the activation of allies' effects triggered on being healed",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "heal",
-            "target": "allies",
-            "trigger": "healed"
           }
         },
         {
