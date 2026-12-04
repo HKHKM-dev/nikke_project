@@ -42,7 +42,6 @@ import {
   isEndedTrigger,
   isStateCountWindow,
   isSummonAttackTrigger,
-  TEAM_COUNT_KINDS,
   type EndedTrigger,
   type ShotCountKind,
 } from './types.ts';
@@ -380,6 +379,41 @@ export function emptyFrameEvents(
   };
 }
 
+/**
+ * 射撃のほかの出来事が無いフレームか（plan/design-register-quiet-frames.md 3.1 節）。フレーム 0（戦闘開始）は出来事のあるフレームに数える。
+ * healedByOthers は見ない: 出来事を作る側（1 パス目の markHealed と replayEvents）が、healed の立った枠にだけ立てる。
+ * FrameEvents に欄を足したら、ここで見るか、見ない欄（shotsOnlyPoll.test.ts）に入れる
+ */
+export function isShotsOnlyFrame(ev: FrameEvents): boolean {
+  return (
+    ev.frame !== 0 &&
+    ev.activations.length === 0 &&
+    ev.burstEffects.length === 0 &&
+    ev.burstHits === undefined &&
+    !ev.fullBurstStart &&
+    !ev.fullBurstEnd &&
+    !ev.gaugeFull &&
+    ev.fullStacks === undefined &&
+    ev.weaponChangeEnds === undefined &&
+    ev.reloadEnds === undefined &&
+    ev.skillFired === undefined &&
+    ev.stageEntries === undefined &&
+    ev.chargeTicks === undefined &&
+    ev.chargeFulls === undefined &&
+    !ev.healed.includes(true) &&
+    (ev.coverHealed === undefined || !ev.coverHealed.includes(true))
+  );
+}
+
+/**
+ * 射撃のほかの出来事が無いフレーム（isShotsOnlyFrame）で、きっかけの追い手を呼ぶ要があるか（同 3.1・3.2 節）。
+ *   - never: 呼ばなくてよい。追い手は射撃のほかの出来事の欄だけを読み、出来事が無ければ状態を変えずに false を返す
+ *   - ownShot: 自分の枠が撃ったフレームだけ呼べばよい。自分の発が無ければ、数を変えずに false を返す
+ *   - always: 毎フレーム呼ぶ
+ * 追い手を作る枝（trackerBody）が、追い手と一緒に返す
+ */
+export type ShotsOnlyPoll = 'never' | 'ownShot' | 'always';
+
 /** 溜めの周期の発火（枠と間隔の秒） */
 export type ChargeTickEvent = { slotIndex: number; everySeconds: number };
 
@@ -437,8 +471,18 @@ export function createTriggerTracker(
   scheduleModel: BurstScheduleModel | null,
   everyAt?: ShotCountEveryAt,
 ): TriggerTracker {
-  const fires = trackerBody(trigger, slotIndex, scheduleModel, everyAt);
-  return (ev) => Number(fires(ev)) > 0;
+  return createPolledTracker(trigger, slotIndex, scheduleModel, everyAt).fires;
+}
+
+/** createTriggerTracker の追い手と、射撃のほかの出来事が無いフレームでの見方（件の一覧の firesOf が、件の登録の見回りに使う） */
+export function createPolledTracker(
+  trigger: ResolvedTrigger,
+  slotIndex: number,
+  scheduleModel: BurstScheduleModel | null,
+  everyAt?: ShotCountEveryAt,
+): { poll: ShotsOnlyPoll; fires: TriggerTracker } {
+  const { poll, fires } = trackerBody(trigger, slotIndex, scheduleModel, everyAt);
+  return { poll, fires: (ev) => Number(fires(ev)) > 0 };
 }
 
 /**
@@ -451,17 +495,22 @@ export function createFireCounter(
   scheduleModel: BurstScheduleModel | null,
   everyAt?: ShotCountEveryAt,
 ): (ev: FrameEvents) => number {
-  const fires = trackerBody(trigger, slotIndex, scheduleModel, everyAt);
+  const { fires } = trackerBody(trigger, slotIndex, scheduleModel, everyAt);
   return (ev) => Number(fires(ev));
 }
 
-/** 追い手の中身。critPelletHit の発火の数のほかは真偽を返す */
+/** 追い手の中身（critPelletHit の発火の数のほかは真偽を返す）と、射撃のほかの出来事が無いフレームでの見方 */
+type PolledFires = { poll: ShotsOnlyPoll; fires: (ev: FrameEvents) => boolean | number };
+
+/** 射撃のほかの出来事の欄だけを読む追い手（状態を持たないか、その出来事があったフレームにだけ状態を変える） */
+const eventOnly = (fires: PolledFires['fires']): PolledFires => ({ poll: 'never', fires });
+
 function trackerBody(
   trigger: ResolvedTrigger,
   slotIndex: number,
   scheduleModel: BurstScheduleModel | null,
   everyAt?: ShotCountEveryAt,
-): (ev: FrameEvents) => boolean | number {
+): PolledFires {
   let count = 0;
   let lastEventFrame: number | undefined;
   const t = trigger;
@@ -476,7 +525,9 @@ function trackerBody(
     // 窓の外の発も数え、発火だけを窓の中に限る。V-0443）。
     // 同じフレームの射撃は、開始なら窓の中、終了なら外（isInFullBurst と同じ境界）
     let inFullBurst = false;
-    return (ev) => {
+    // 自分の発が無いフレームは、フルバーストの出入りのほかは何も変えない。味方が消費した弾の合計だけは、自分が撃たないフレームも数える
+    const poll = t.count === 'teamAmmo' ? 'always' : 'ownShot';
+    const fires: PolledFires['fires'] = (ev) => {
       if (t.during === 'fullBurst' || t.firesDuring === 'fullBurst') {
         if (ev.fullBurstEnd) inFullBurst = false;
         if (ev.fullBurstStart) {
@@ -518,6 +569,7 @@ function trackerBody(
       if (t.firesOutside === 'weaponChange' && shot.weaponChange === true) return false;
       return next.fired;
     };
+    return { poll, fires };
   }
   // 時間の周期のトリガーは出来事の列に無いフレームで起きるので、ここでは追わない（skills/timeline.ts の triggerFires が並べる）
   if (isResolvedTimer(t)) {
@@ -525,17 +577,19 @@ function trackerBody(
   }
   // フルスタックの消費のきっかけは、このフレームに外れた状態（1 パス目が回復の前に出す）
   if (isResolvedFullStack(t)) {
-    return (ev) => (ev.fullStacks ?? []).some((x) => x.slotIndex === slotIndex && x.state === t.fullStack);
+    return eventOnly((ev) => (ev.fullStacks ?? []).some((x) => x.slotIndex === slotIndex && x.state === t.fullStack));
   }
   // 使用武器の変更の終わり（1 パス目の撃ち切りの終わりの列）
-  if (isResolvedWeaponChangeEnd(t)) return (ev) => (ev.weaponChangeEnds ?? []).includes(slotIndex);
+  if (isResolvedWeaponChangeEnd(t)) return eventOnly((ev) => (ev.weaponChangeEnds ?? []).includes(slotIndex));
   // リロードの込め終わり（1 パス目の込め終わりの列）
-  if (isResolvedReloadEnd(t)) return (ev) => (ev.reloadEnds ?? []).includes(slotIndex);
+  if (isResolvedReloadEnd(t)) return eventOnly((ev) => (ev.reloadEnds ?? []).includes(slotIndex));
   // 遮蔽物 HP 回復を受けた時（1 パス目が当てた遮蔽物 HP 回復の受け手）
-  if (isResolvedCoverHealed(t)) return (ev) => ev.coverHealed?.[slotIndex] === true;
+  if (isResolvedCoverHealed(t)) return eventOnly((ev) => ev.coverHealed?.[slotIndex] === true);
   // 自分の〈スロット〉を発動した時（1 パス目の、前のフレームの発動の記録）
   if (isResolvedSkillFired(t))
-    return (ev) => ev.skillFired?.some((x) => x.slotIndex === slotIndex && x.skill === t.skillFired) === true;
+    return eventOnly(
+      (ev) => ev.skillFired?.some((x) => x.slotIndex === slotIndex && x.skill === t.skillFired) === true,
+    );
   // 自分の HP の割合の窓は 1 パス目の件の一覧が追う（skills/holders/fires.ts の firesOf。plan/design-mast.md 8 節）。出来事の列では追わない
   if (isResolvedSelfHpAtMost(t) || isResolvedAdjacentHp(t)) {
     throw new RangeError('an HP ratio trigger is not tracked per event; the holder lists track it');
@@ -543,9 +597,11 @@ function trackerBody(
   // 溜めの周期と溜めが満ちた時（1 パス目の射撃の記録の列）
   if (isChargeTickTrigger(t)) {
     const every = t.chargeTick.everySeconds;
-    return (ev) => ev.chargeTicks?.some((x) => x.slotIndex === slotIndex && x.everySeconds === every) === true;
+    return eventOnly(
+      (ev) => ev.chargeTicks?.some((x) => x.slotIndex === slotIndex && x.everySeconds === every) === true,
+    );
   }
-  if (isChargeFullTrigger(t)) return (ev) => ev.chargeFulls?.includes(slotIndex) === true;
+  if (isChargeFullTrigger(t)) return eventOnly((ev) => ev.chargeFulls?.includes(slotIndex) === true);
   // 効果名のトリガーは 1 パス目の履歴の記録（HolderHistory.applications）で決まる。出来事の列では追わない
   if (isResolvedApplied(t)) {
     throw new RangeError(`an applied trigger (${t.applied}) is not tracked per event; use appliedFrames`);
@@ -578,7 +634,7 @@ function trackerBody(
     throw new RangeError(`a summon trigger (${t.summon}) is not tracked per event; use the first pass summonHits`);
   }
   if (isResolvedEventCount(t)) {
-    return (ev) => {
+    return eventOnly((ev) => {
       const happened =
         t.count === 'burstUse'
           ? ev.burstEffects.some((a) => a.slotIndex === slotIndex)
@@ -600,119 +656,51 @@ function trackerBody(
       count += 1;
       // atMost 回目まで（plan/design-diesel-ws.md 2.1 節）
       return count >= t.atLeast && (t.atMost === undefined || count <= t.atMost);
-    };
+    });
   }
   switch (t) {
+    // フレーム 0 は出来事のあるフレームに数える（isShotsOnlyFrame）
     case 'battleStart':
-      return (ev) => ev.frame === 0;
+      return eventOnly((ev) => ev.frame === 0);
     case 'burstUse':
-      return (ev) => ev.burstEffects.some((a) => a.slotIndex === slotIndex);
+      return eventOnly((ev) => ev.burstEffects.some((a) => a.slotIndex === slotIndex));
     case 'allyBurstUse':
-      return (ev) => ev.burstEffects.length > 0;
+      return eventOnly((ev) => ev.burstEffects.length > 0);
     case 'burstHit':
-      return (ev) => (ev.burstHits ?? []).some((a) => a.slotIndex === slotIndex);
+      return eventOnly((ev) => (ev.burstHits ?? []).some((a) => a.slotIndex === slotIndex));
     case 'fullBurstStart':
-      return (ev) => ev.fullBurstStart;
+      return eventOnly((ev) => ev.fullBurstStart);
     case 'fullBurstEnd':
-      return (ev) => ev.fullBurstEnd;
+      return eventOnly((ev) => ev.fullBurstEnd);
     case 'healed':
-      return (ev) => ev.healed[slotIndex] === true;
+      return eventOnly((ev) => ev.healed[slotIndex] === true);
     case 'healedByOthers':
-      return (ev) => ev.healedByOthers?.[slotIndex] === true;
+      return eventOnly((ev) => ev.healedByOthers?.[slotIndex] === true);
     case 'burstStage1Enter':
     case 'burstStage2Enter':
     case 'burstStage3Enter': {
       const step = STAGE_OF[t];
-      return (ev) => {
+      return eventOnly((ev) => {
         if (ev.stageEntries?.includes(step) === true) return true;
         if (step !== 'Step1') return false;
         return scheduleModel === 'fixed' ? ev.fullBurstStart : ev.gaugeFull;
-      };
+      });
     }
   }
 }
 
-/**
- * 射撃のほかの出来事が無いフレームか（plan/design-register-quiet-frames.md 3.1 節）。フレーム 0（戦闘開始）は出来事のあるフレームに数える。
- * healedByOthers は見ない: 出来事を作る側（1 パス目の markHealed と replayEvents）が、healed の立った枠にだけ立てる
- */
-export function isShotsOnlyFrame(ev: FrameEvents): boolean {
-  return (
-    ev.frame !== 0 &&
-    ev.activations.length === 0 &&
-    ev.burstEffects.length === 0 &&
-    ev.burstHits === undefined &&
-    !ev.fullBurstStart &&
-    !ev.fullBurstEnd &&
-    !ev.gaugeFull &&
-    ev.fullStacks === undefined &&
-    ev.weaponChangeEnds === undefined &&
-    ev.reloadEnds === undefined &&
-    ev.skillFired === undefined &&
-    ev.stageEntries === undefined &&
-    ev.chargeTicks === undefined &&
-    ev.chargeFulls === undefined &&
-    !ev.healed.includes(true) &&
-    (ev.coverHealed === undefined || !ev.coverHealed.includes(true))
-  );
-}
-
-/**
- * 射撃のほかの出来事が無いフレーム（isShotsOnlyFrame）で、きっかけの追い手（createTriggerTracker）を呼ぶ要があるか（同 3.1・3.2 節）。
- *   - never: 呼ばなくてよい。追い手は射撃のほかの出来事の欄だけを読み、出来事が無ければ状態を変えずに false を返す
- *   - ownShot: 自分の枠が撃ったフレームだけ呼べばよい。自分の発が無ければ、数を変えずに false を返す
- *   - always: 毎フレーム呼ぶ
- * 件の一覧が自分で追うきっかけ（skills/holders/fires.ts の firesOf。HP の割合・カウンタ・状態の終わり・周期・自分の状態の窓の回数など）と、
- * 下に挙げていないきっかけは always。追い手（trackerBody）の読む欄を変えたら、ここと isShotsOnlyFrame を合わせる
- * （shotsOnlyPoll.test.ts が、呼ばない追い手と毎フレーム呼ぶ追い手の発火を比べる）
- */
-export type ShotsOnlyPoll = 'never' | 'ownShot' | 'always';
-export function shotsOnlyPollOf(t: ResolvedTrigger): ShotsOnlyPoll {
-  if (typeof t === 'string') {
-    switch (t) {
-      case 'battleStart':
-      case 'burstUse':
-      case 'allyBurstUse':
-      case 'burstHit':
-      case 'fullBurstStart':
-      case 'fullBurstEnd':
-      case 'healed':
-      case 'healedByOthers':
-      case 'burstStage1Enter':
-      case 'burstStage2Enter':
-      case 'burstStage3Enter':
-        return 'never';
-    }
-  }
-  if (isResolvedShotCount(t)) {
-    // 全員の発を数える回数は自分が撃たないフレームも数え、確率のきっかけは件の登録が発ごとに機会を貯め、自分の状態の窓の回数は件の一覧が追う
-    return (TEAM_COUNT_KINDS as readonly ShotCountKind[]).includes(t.count) ||
-      t.chance !== undefined ||
-      isStateCountWindow(t.during)
-      ? 'always'
-      : 'ownShot';
-  }
-  if (
-    isResolvedEventCount(t) ||
-    isResolvedFullStack(t) ||
-    isResolvedWeaponChangeEnd(t) ||
-    isResolvedReloadEnd(t) ||
-    isResolvedCoverHealed(t) ||
-    isResolvedSkillFired(t) ||
-    isChargeTickTrigger(t) ||
-    isChargeFullTrigger(t)
-  )
-    return 'never';
-  return 'always';
+/** 射撃のほかの出来事が無いフレームに、分け方 poll のきっかけの追い手を呼ぶか（ownShot は、そのフレームに自分の枠が撃ったか） */
+export function isPolledOnShotsOnly(poll: ShotsOnlyPoll, ownShot: boolean): boolean {
+  return poll === 'always' || (poll === 'ownShot' && ownShot);
 }
 
 /** フレーム ev に、枠 slotIndex の、分け方 poll のきっかけの追い手を呼ばなくてよいか */
 export function isUnpolledAt(poll: ShotsOnlyPoll, slotIndex: number, ev: FrameEvents): boolean {
-  return poll !== 'always' && isShotsOnlyFrame(ev) && (poll === 'never' || !ev.shots[slotIndex]);
+  return isShotsOnlyFrame(ev) && !isPolledOnShotsOnly(poll, !!ev.shots[slotIndex]);
 }
 
 /**
- * テスト用（verifyItems）: きっかけの分け方（shotsOnlyPollOf）を確かめる追い手。毎フレーム呼ばれ、同じきっかけの追い手 2 つのうち、every は
+ * テスト用（verifyItems）: 追い手の見方（ShotsOnlyPoll）を確かめる追い手。毎フレーム呼ばれ、同じきっかけの追い手 2 つのうち、every は
  * 毎フレーム、polled は呼ばなくてよいフレーム（isUnpolledAt）を除いて呼ぶ。呼ばなくてよいフレームに every が発火するか、ほかのフレームで
  * 2 つの発火が食い違えば（呼ばなくてよいフレームに every の状態が変わっていた）投げる。返すのは every の発火
  */

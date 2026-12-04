@@ -8,17 +8,16 @@ import { dependsOnDefense, type FireContext } from '../targets.ts';
 import {
   emptyFrameEvents,
   fireContextOf,
+  isPolledOnShotsOnly,
   isShotsOnlyFrame,
-  shotsOnlyPollOf,
   type FrameEvents,
-  type ShotsOnlyPoll,
   type TriggerTracker,
 } from '../triggers.ts';
 import { isEndedTrigger } from '../types.ts';
 import { ENEMY, type GrantSource, type HeldStage, type HolderLists, type TimedSource, leadShotKey } from './types.ts';
 import { atBattleStart, grantStartOf, lastAtOrBefore, startOfFire } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
-import type { Fires } from './fires.ts';
+import type { Fires, TrackerPoll } from './fires.ts';
 import type { Sources } from './sources.ts';
 import type { Read } from './read.ts';
 import type { Views } from './views.ts';
@@ -52,6 +51,7 @@ export function createRegister({
   fireRemoveDebuff,
   advanceSelfHpStates,
   firesOf,
+  pollOf,
   fireStackChange,
   fireAllStackable,
   allStackSources,
@@ -138,66 +138,43 @@ export function createRegister({
   const stage15Stacks = stackSources.filter((x) => x.stage === 1.5);
   const ampFires = new Map(amplifiers.map((amp) => [amp, firesOf(amp.effect.trigger, amp.sourceSlotIndex)]));
   /**
-   * 出どころの列の見回り（plan/design-register-quiet-frames.md 3.1・3.2 節）。射撃のほかの出来事が無いフレーム（isShotsOnlyFrame）では、
-   * 追い手を呼ぶ要のある出どころ（shotsOnlyPollOf）だけを見る。順は all と同じ
+   * 出どころの列の見回り（plan/design-register-quiet-frames.md 3.1・3.2 節）: 出どころごとの、追い手の見方（pollOf）。
+   * 射撃のほかの出来事が無いフレーム（isShotsOnlyFrame）では、追い手を呼ぶ要のある出どころだけを見る（順は同じ）
    */
-  type Round<T> = {
-    all: readonly T[];
-    /** 射撃のほかの出来事が無いフレームに見る出どころと、その枠が撃ったフレームだけ見る枠（毎フレーム見るなら −1） */
-    polled: readonly { source: T; shotSlot: number }[];
-  };
-  type Poll = { poll: ShotsOnlyPoll; slotIndex: number };
-  const roundOf = <T>(all: readonly T[], pollOf: (source: T) => Poll): Round<T> => {
-    const polled: { source: T; shotSlot: number }[] = [];
-    for (const source of all) {
-      const { poll, slotIndex } = pollOf(source);
-      if (poll !== 'never') polled.push({ source, shotSlot: poll === 'ownShot' ? slotIndex : -1 });
-    }
-    return { all, polled };
-  };
-  // 確率のきっかけ（付与と timed が発ごとに機会を貯める）は、shotsOnlyPollOf が毎フレーム見るに分ける
-  const effectPoll = (x: {
-    sourceSlotIndex: number;
-    effect: { trigger: ResolvedTrigger };
-    fires?: TriggerTracker | null;
-  }): Poll => ({
-    // 追い手を持たない出どころ（カウンタの { ended }・{ applied }）は、件の一覧を毎フレーム読む
-    poll: x.fires === null ? 'always' : shotsOnlyPollOf(x.effect.trigger),
-    slotIndex: x.sourceSlotIndex,
-  });
-  const grantPoll = (g: GrantSource): Poll => ({
-    // 前の回の発から始める付与（leadFrames）は、発火によらず件の始まりのフレームに登録する
-    poll: g.grant.leadFrames !== undefined ? 'always' : shotsOnlyPollOf(g.grant.trigger),
-    slotIndex: g.group.sourceSlotIndex,
-  });
+  type Polled<T> = TrackerPoll & { source: T };
+  const roundOf = <T>(
+    sources: readonly T[],
+    firesOfSource: (source: T) => TriggerTracker | null,
+  ): readonly Polled<T>[] => sources.map((source) => ({ source, ...pollOf(firesOfSource(source)) }));
+  const ownFires = (x: { fires: TriggerTracker | null }): TriggerTracker | null => x.fires;
+  // 前の回の発から始める付与（leadFrames）は、発火によらず件の始まりのフレームに登録するので、毎フレーム見る
+  const grantFires = (g: GrantSource): TriggerTracker | null => (g.grant.leadFrames !== undefined ? null : g.fires);
   const rounds = {
-    stage1Grants: roundOf(stage1Grants, grantPoll),
-    stage1Timed: roundOf(stage1Timed, effectPoll),
-    stage1Removes: roundOf(stage1Removes, effectPoll),
-    stage1Stacks: roundOf(stage1Stacks, effectPoll),
+    stage1Grants: roundOf(stage1Grants, grantFires),
+    stage1Timed: roundOf(stage1Timed, ownFires),
+    stage1Removes: roundOf(stage1Removes, ownFires),
+    stage1Stacks: roundOf(stage1Stacks, ownFires),
     enemyStateEffects: roundOf(
-      enemyStateSources.flatMap(({ effects, track }) =>
-        effects.map(({ effect, fires }) => ({ effect, fires, track, sourceSlotIndex: track.sourceSlotIndex })),
-      ),
-      effectPoll,
+      enemyStateSources.flatMap(({ effects, track }) => effects.map(({ effect, fires }) => ({ effect, fires, track }))),
+      ownFires,
     ),
-    dotCancels: roundOf(dotCancelSources, (c) => ({ poll: shotsOnlyPollOf(c.trigger), slotIndex: c.sourceSlotIndex })),
-    cycles: roundOf(cycleSources, (c) => ({ poll: shotsOnlyPollOf(c.effect.trigger), slotIndex: c.slotIndex })),
-    stage15Grants: roundOf(stage15Grants, grantPoll),
-    stage15Timed: roundOf(stage15Timed, effectPoll),
-    stage15Removes: roundOf(stage15Removes, effectPoll),
+    dotCancels: roundOf(dotCancelSources, ownFires),
+    cycles: roundOf(cycleSources, ownFires),
+    stage15Grants: roundOf(stage15Grants, grantFires),
+    stage15Timed: roundOf(stage15Timed, ownFires),
+    stage15Removes: roundOf(stage15Removes, ownFires),
     // { applied } の延長は、付いた記録から発火する（dispatchApplied）
     extends: roundOf(
       extendSources.filter((x) => !isResolvedApplied(x.effect.trigger)),
-      effectPoll,
+      ownFires,
     ),
-    stage15Stacks: roundOf(stage15Stacks, effectPoll),
-    allStacks: roundOf(allStackSources, effectPoll),
-    stage2Grants: roundOf(stage2Grants, grantPoll),
-    stage2Timed: roundOf(stage2Timed, effectPoll),
-    removeDebuffs: roundOf(removeDebuffSources, effectPoll),
-    amplifiers: roundOf(amplifiers, effectPoll),
-    counters: roundOf(counterSources, effectPoll),
+    stage15Stacks: roundOf(stage15Stacks, ownFires),
+    allStacks: roundOf(allStackSources, ownFires),
+    stage2Grants: roundOf(stage2Grants, grantFires),
+    stage2Timed: roundOf(stage2Timed, ownFires),
+    removeDebuffs: roundOf(removeDebuffSources, ownFires),
+    amplifiers: roundOf(amplifiers, (amp) => ampFires.get(amp)!),
+    counters: roundOf(counterSources, ownFires),
   };
   /** 撃った枠の組（枠 i が撃っていればビット i。枠は TEAM_SIZE（5）までなので、組は 32 通りまで） */
   const shotMaskOf = (shots: FrameEvents['shots']): number => {
@@ -205,18 +182,21 @@ export function createRegister({
     for (let i = 0; i < shots.length; i++) if (shots[i]) mask |= 1 << i;
     return mask;
   };
-  /** 見回りのうち、枠 shotSlot だけを見る出どころを、撃った枠の組 shots のフレームに見るか */
-  const polledAt = (shotSlot: number, shots: number): boolean => shotSlot < 0 || ((shots >> shotSlot) & 1) === 1;
   /** 1 フレームに見る出どころ（見回りごとの列） */
-  type Seen = { [K in keyof typeof rounds]: (typeof rounds)[K]['all'] };
-  const seenOf = (pick: (round: Round<unknown>) => readonly unknown[]): Seen =>
-    Object.fromEntries(Object.entries(rounds).map(([key, round]) => [key, pick(round)])) as Seen;
-  const seenAll = seenOf((round) => round.all);
+  type Seen = { [K in keyof typeof rounds]: readonly (typeof rounds)[K][number]['source'][] };
+  const seenOf = (keep: (x: Polled<unknown>) => boolean): Seen =>
+    Object.fromEntries<readonly unknown[]>(
+      Object.entries<readonly Polled<unknown>[]>(rounds).map(([key, round]) => [
+        key,
+        round.filter(keep).map((x) => x.source),
+      ]),
+    ) as Seen;
+  const seenAll = seenOf(() => true);
   /** 射撃のほかの出来事が無いフレームに見る出どころ（撃った枠の組ごとに、初めてのフレームで作る） */
   const seenByShots: (Seen | undefined)[] = [];
   const seenQuiet = (shots: number): Seen =>
-    (seenByShots[shots] ??= seenOf((round) =>
-      round.polled.filter(({ shotSlot }) => polledAt(shotSlot, shots)).map(({ source }) => source),
+    (seenByShots[shots] ??= seenOf(({ poll, slotIndex }) =>
+      isPolledOnShotsOnly(poll, ((shots >> slotIndex) & 1) === 1),
     ));
   /** 1 フレームの登録の手順が共有する値 */
   type FrameStep = {
@@ -590,8 +570,7 @@ export function createRegister({
     updateHpAtLeast(f);
     const take = (trigger: ResolvedTrigger): boolean =>
       battleStartOnly ? atBattleStart(trigger) : trigger !== 'battleStart';
-    // テスト用（verifyItems）: 全部の出どころを毎フレーム見る（追い手が、呼ばなくてよいフレームの発火を自分で確かめる。firesOf）
-    const quiet = !battleStartOnly && options.verifyItems !== true && isShotsOnlyFrame(ev);
+    const quiet = !battleStartOnly && isShotsOnlyFrame(ev);
     const step: FrameStep = { ev, battleStartOnly, seen: quiet ? seenQuiet(shotMaskOf(ev.shots)) : seenAll, take };
     registerEnds(step);
     registerStage1(step);

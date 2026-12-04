@@ -304,7 +304,7 @@ export type HolderListsOptions = {
   /**
    * テスト用（plan/design-first-pass-perf.md 4 節）: 件の列を読むたびに、いまの入力から作り直した件と比べ、違えば投げる。
    * 作り直す判定（readItems）が、件を作る関数の読む入力を落としていないことを確かめる。フレームごとに全部の件の列を読む。
-   * 件の登録は全部の出どころを毎フレーム見て、追い手が、呼ばなくてよいフレームの分け方（skills/triggers.ts の pollCheckedTracker）を確かめる
+   * 件の登録は全部の出どころを毎フレーム見て、追い手が、呼ばなくてよいフレームの見方（skills/triggers.ts の pollCheckedTracker）を確かめる
    */
   verifyItems?: boolean;
   /**

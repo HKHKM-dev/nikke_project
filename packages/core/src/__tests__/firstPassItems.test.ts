@@ -128,15 +128,14 @@ function firstPassOf(input: TeamInput, verifyItems: boolean) {
 }
 
 describe('件の列は、件を作る関数が読む入力が変わったときに作り直す（plan/design-first-pass-perf.md 3.1 節）', () => {
-  it.each(TEAMS)('%s: ループの中で読む件 = いまの入力から作り直した件', (_, input) => {
-    expect(() => firstPassOf(input, true)).not.toThrow();
-  });
-
-  // verifyItems の件の登録は全部の出どころを毎フレーム見る。ふだんの件の登録（射撃のほかの出来事が無いフレームでは、追い手を呼ぶ要のある
-  // 出どころだけを見る。plan/design-register-quiet-frames.md 7.1 節）と結果が同じ
-  it.each([...TEAMS, ...POLL_TEAMS])('%s: 見る出どころを絞った件の登録 = 全部の出どころを見る件の登録', (_, input) => {
-    expect(firstPassOf(input, false)).toEqual(firstPassOf(input, true));
-  });
+  // verifyItems の 1 パス目は、読む件が作り直した件と違えば投げる。その件の登録は全部の出どころを毎フレーム見るので、ふだんの件の登録
+  // （射撃のほかの出来事が無いフレームでは、追い手を呼ぶ要のある出どころだけを見る。plan/design-register-quiet-frames.md 7.1 節）と結果も比べる
+  it.each([...TEAMS, ...POLL_TEAMS])(
+    '%s: ループの中で読む件 = いまの入力から作り直した件、見る出どころを絞った件の登録 = 全部を見る件の登録',
+    (_, input) => {
+      expect(firstPassOf(input, false)).toEqual(firstPassOf(input, true));
+    },
+  );
 
   it('編成が 3.1 節の表の種類と分かれ道をそろえる', () => {
     const kinds = TEAMS.flatMap(([, input]) => firstPassOf(input, false).history.tracks.flatMap(kindsOf));
