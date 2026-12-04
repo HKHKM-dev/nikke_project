@@ -468,20 +468,20 @@ describe('longNewGuideItems', () => {
   it('lists added body items over the limit, by bytes', () => {
     const fits = `- ${'あ'.repeat(199)}`; // 2 + 597 バイト
     const over = `- ${'あ'.repeat(200)}`;
-    expect(longNewGuideItems(guide(fits, over, '- short'), all)).toEqual([
+    expect(longNewGuideItems('plan/captures/guide.md', guide(fits, over, '- short'), all)).toEqual([
       `plan/captures/guide.md:8: ${short(over)}（602 バイト）`,
     ]);
   });
 
   it('skips long items the branch did not add, and the lead before the first section', () => {
-    expect(longNewGuideItems(guide(long('o'), long('n')), new Set([3, 8]))).toEqual([
+    expect(longNewGuideItems('plan/captures/guide.md', guide(long('o'), long('n')), new Set([3, 8]))).toEqual([
       `plan/captures/guide.md:8: ${short(long('n'))}（${GUIDE_ITEM_LIMIT + 2} バイト）`,
     ]);
   });
 
   it('counts a CRLF line without its carriage return', () => {
     const fits = `- ${'x'.repeat(GUIDE_ITEM_LIMIT - 2)}`;
-    expect(longNewGuideItems(guide(fits).replaceAll('\n', '\r\n'), all)).toEqual([]);
+    expect(longNewGuideItems('plan/captures/guide.md', guide(fits).replaceAll('\n', '\r\n'), all)).toEqual([]);
   });
 
   it('reads the lines the branch added with git, and skips a branch that deleted the guide', () => {
@@ -497,6 +497,24 @@ describe('longNewGuideItems', () => {
     git(cwd, ['rm', '-q', 'plan/captures/guide.md']);
     git(cwd, ['commit', '-q', '-m', 'delete']);
     expect(branchLongGuideItems(base, run, read)).toEqual([]);
+  });
+
+  it('also reads the topic files in the guide folder, by their own paths, and skips other files there', () => {
+    const { cwd, base } = baseRepo({
+      'plan/captures/guide.md': guide('- a'),
+      'plan/captures/guide/range.md': guide('- a'),
+    });
+    const run = (args: readonly string[]) => git(cwd, args);
+    const read = (p: string) => readFileSync(join(cwd, p), 'utf8');
+    writeFileSync(join(cwd, 'plan/captures/guide/range.md'), guide('- a', long('r')));
+    writeFileSync(join(cwd, 'plan/captures/guide/video.md'), guide(long('v')));
+    writeFileSync(join(cwd, 'plan/captures/guide/notes.txt'), guide(long('t')));
+    git(cwd, ['add', '.']);
+    git(cwd, ['commit', '-q', '-m', 'add']);
+    expect(branchLongGuideItems(base, run, read)).toEqual([
+      `plan/captures/guide/range.md:8: ${short(long('r'))}（${GUIDE_ITEM_LIMIT + 2} バイト）`,
+      `plan/captures/guide/video.md:7: ${short(long('v'))}（${GUIDE_ITEM_LIMIT + 2} バイト）`,
+    ]);
   });
 });
 

@@ -26,7 +26,7 @@
 //    コミットの生成物は合っていなくてよい）。作業ツリーの生成物も main の版になる。
 //    --push なら git push --force-with-lease -u origin HEAD。
 // 7. push の前に、ブランチで変えた手書きの .md が大きさの目安（50KB。検証記録は 30KB）を超えていたら知らせる（止めない。
-//    plan/design-workflow-simplification-10.md 1 節）。撮影と読み取りの手引き（plan/captures/guide.md）で足すか変えた項目が 600 バイトを
+//    plan/design-workflow-simplification-10.md 1 節）。撮影と読み取りの手引き（plan/captures/guide.md と plan/captures/guide/）で足すか変えた項目が 600 バイトを
 //    超えていたら知らせる（止めない。plan/design-workflow-simplification-11.md 2 節）。ブランチで変えた .ts・.tsx（テストを除く）の関数の
 //    分岐の多さが目安（40）を新しく超えたか、超えていて 5 以上増えたら知らせる（止めない。plan/design-complexity-notice.md 3 節）。
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -46,7 +46,6 @@ import {
   backlogProgressCopy,
   branchChangedChecks,
   branchOversizedDocs,
-  CAPTURE_GUIDE,
   GUIDE_ITEM_LIMIT,
   branchLongGuideItems,
   handEditedLines,
@@ -326,7 +325,7 @@ if (oversized.length > 0) {
 const longItems = branchLongGuideItems('origin/main', gitRaw, (p) => readFileSync(join(ROOT, p), 'utf8'));
 if (longItems.length > 0) {
   console.warn(
-    `${CAPTURE_GUIDE} に、1 項目の目安（${GUIDE_ITEM_LIMIT} バイト）を超えた項目を足すか伸ばした（索引は 1〜2 行の要約と ID。細部は指す先に置く）:`,
+    `撮影と読み取りの手引きに、1 項目の目安（${GUIDE_ITEM_LIMIT} バイト）を超えた項目を足すか伸ばした（索引は 1〜2 行の要約と ID。細部は指す先に置く）:`,
   );
   for (const l of longItems) console.warn(`  ${l}`);
 }

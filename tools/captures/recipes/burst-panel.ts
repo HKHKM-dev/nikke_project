@@ -1,6 +1,6 @@
 // レシピ burst-panel: バースト欄の表示の時刻（I・II の六角形の替わり目、III のタイマーの 00.00、段ごとの CT の明け）を
 // 観測値にする（plan/design-burst-panel-recipe.md）。欄を全フレーム切り出して特徴をキャッシュし（burst-panel@<版>.tsv）、
-// 事象は burst-panel-lib.ts で決める。欄を左に出した録画（guide.md「バーストの欄の左右」）は --opt side=left で読む。
+// 事象は burst-panel-lib.ts で決める。欄を左に出した録画（plan/captures/guide/screen-burst.md「バーストの欄の左右」）は --opt side=left で読む。
 import { cropFilter, rawFrames } from '../ffmpeg.ts';
 import {
   CT_END_LEAD_MAX,

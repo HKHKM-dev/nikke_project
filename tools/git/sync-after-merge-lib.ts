@@ -237,6 +237,7 @@ export const RULE_PATHS = [
   'plan/skills-guide.md',
   'plan/captures/protocol.md',
   'plan/captures/guide.md',
+  'plan/captures/guide',
 ];
 
 /** 取り込んだ結果の知らせ（セッションのエージェントに渡す） */

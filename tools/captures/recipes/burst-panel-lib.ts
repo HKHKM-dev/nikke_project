@@ -20,7 +20,7 @@ export type PanelRow = {
   dim: number;
 };
 
-/** 欄の左右（ゲームのオプション。plan/captures/guide.md「バーストの欄の左右」） */
+/** 欄の左右（ゲームのオプション。plan/captures/guide/screen-burst.md「バーストの欄の左右」） */
 export type PanelSide = 'right' | 'left';
 type Box = { x0: number; x1: number; y0: number; y1: number };
 /**
