@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { formatRetry } from './format-retry.ts';
+import { formatRetry } from './format-retry-lib.ts';
 
 const prettier = createRequire(import.meta.url).resolve('prettier/bin/prettier.cjs');
 
@@ -62,7 +62,7 @@ describe('prettier の覚え（content）', () => {
   });
 
   it('設定が変わると、覚えたファイルも見直す', () => {
-    write('.prettierrc.json', '{ "printWidth": 10 }\n');
+    write('.prettierrc.json', '{ "printWidth": 20 }\n');
     expect(check()).toBe(1);
   });
 });
