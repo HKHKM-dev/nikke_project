@@ -1,0 +1,46 @@
+{
+  "id": "1471",
+  "date": "2026-12-05",
+  "folder": "range",
+  "file": "20261205-1471_product12-ai.mp4",
+  "original": "2026-12-05_02-56-08.mp4",
+  "durationSec": 201.3,
+  "frames": 12080,
+  "fps": 60,
+  "sizeMB": 244,
+  "sha256": "3910c80aacc6",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 301,
+      "name": "ソルジャーF.A.",
+      "controlled": true
+    },
+    {
+      "slot": 3,
+      "rid": 303,
+      "name": "プロダクト12",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-0926 の撮影の依頼（2026-12-03）。同じ MG（プロダクト12）を操作の枠と AI の枠に入れ替えた比べ",
+  "backup": {
+    "at": "2026-12-05T03:04+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
