@@ -109,6 +109,14 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot'],
     sim: (r, c) => healFramesOf(r, c).length,
   },
+  // 枠が出した回復のうち、枠 target（1 始まり）に当たったもののフレームの数（同じフレームの回復は 1 つ）（V-0930）。録画では、
+  // 撃たない操作枠の target の上に回復の数字が出たフレームの数と比べる（数字は操作枠の上にだけ、満タンでも出る。V-0456）。
+  // 量によらず回復の記録を数える。撃たない受け手への吸収回復（C-0598）のように、録画で数字の出ない記録があるので、そうした回復の混ざる組では使わない
+  healReceivedFrameCount: {
+    description: '枠が出した回復のうち、枠 target に当たったもののフレームの数（同じフレームの回復は 1 つ）',
+    args: ['slot', 'target'],
+    sim: healReceivedFrameCount,
+  },
   // 枠 windowSlot の HP の割合が下がった窓（最大HP のみ▲ の間など）ごとに、枠が出した回復のうち窓の中で最初に当たったものの対象の枠
   // （1 始まり）の並び。回復の来ない窓は飛ばし、skip・count で切る（V-0752）。録画では、窓の中で最初に HP のバーが伸びた枠。窓は
   // 時刻で録画と対応させない（モデルと録画で窓の数・時刻がずれる）ので、どの窓でも同じ枠になる問いに使う
@@ -228,6 +236,20 @@ function healFramesOf(result: SimResult, ctx: MetricContext): number[] {
   const slotIndex = slotIndexOf(ctx);
   const frames = result.history.heals.filter((h) => h.sourceSlotIndex === slotIndex).map((h) => h.frame);
   return [...new Set(frames)].sort((a, b) => a - b);
+}
+
+/** 枠が出した回復のうち、枠 target に当たったもののフレームの数（同じフレームの回復は 1 つ）（V-0930） */
+function healReceivedFrameCount(result: SimResult, ctx: MetricContext): number {
+  // 編成にいない枠を指したら止める（0 を返すと「回復が来ない」観測値と黙って一致する）
+  slotOf(result.shots, ctx);
+  const targetCtx = withArgs(ctx, { slot: ctx.args.target });
+  slotOf(result.shots, targetCtx);
+  const slotIndex = slotIndexOf(ctx);
+  const targetIndex = slotIndexOf(targetCtx);
+  const frames = result.history.heals
+    .filter((h) => h.sourceSlotIndex === slotIndex && h.slotIndex === targetIndex)
+    .map((h) => h.frame);
+  return new Set(frames).size;
 }
 
 /**

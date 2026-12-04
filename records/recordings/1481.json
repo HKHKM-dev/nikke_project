@@ -1,0 +1,46 @@
+{
+  "id": "1481",
+  "date": "2026-12-05",
+  "folder": "range",
+  "file": "20261205-1481_rl_anne-miracle-fairy_admi-noshoot.mp4",
+  "original": "2026-12-05_04-53-48.mp4",
+  "durationSec": 650.8,
+  "frames": 39044,
+  "fps": 60,
+  "sizeMB": 780.7,
+  "sha256": "f4f027ee23b1",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 121,
+      "name": "エヌ : ミラクルフェアリー",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 172,
+      "name": "アドミ",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "V-0930 の A。I-DOLL・フラワー + エヌ：ミラクルフェアリー + アドミ（3 枠目・操作・撃たない）。戦闘の後、結果の画面が約 7 分続き、終わりに戦闘履歴のパネル",
+  "backup": {
+    "at": "2026-12-05T05:30+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
