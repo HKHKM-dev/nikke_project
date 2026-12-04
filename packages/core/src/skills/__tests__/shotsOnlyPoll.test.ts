@@ -1,0 +1,201 @@
+// 射撃のほかの出来事が無いフレームで追い手を呼ぶ要があるかの分け方（shotsOnlyPollOf。plan/design-register-quiet-frames.md 3.1・3.2・4 節）。
+// 件の登録は、never のきっかけの追い手を射撃のほかの出来事が無いフレームで呼ばず、ownShot のきっかけの追い手を自分の枠が撃たない
+// そのフレームで呼ばない。呼ばない追い手の発火が、毎フレーム呼ぶ追い手と同じになることを、作った出来事の列で見る
+import { describe, expect, it } from 'vitest';
+import type { BurstActivation, BurstStepKey } from '../../burst/schedule.ts';
+import type { ResolvedTrigger } from '../resolve.ts';
+import { NAMED_STATE_IDS } from '../states.ts';
+import {
+  createFireCounter,
+  emptyFrameEvents,
+  isShotsOnlyFrame,
+  shotsOnlyPollOf,
+  type FrameEvents,
+  type ShotEvent,
+  type ShotsOnlyPoll,
+} from '../triggers.ts';
+
+const STATE = NAMED_STATE_IDS[0]!;
+const OWN = 0;
+const SLOTS = 2;
+const FRAMES = 6000;
+
+/** 種から決まる 0 以上 1 未満の数の列 */
+function randomOf(seed: number): () => number {
+  let x = seed;
+  return () => {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    return x / 2 ** 32;
+  };
+}
+
+function shotOf(random: () => number): ShotEvent {
+  const hits = random() < 0.5 ? 1 : random();
+  return {
+    lastShot: random() < 0.1,
+    lastBullet: random() < 0.1,
+    fullCharge: random() < 0.3,
+    partialCharge: random() < 0.2 ? true : undefined,
+    hits,
+    coreHits: hits * random(),
+    critHits: hits * random() * 0.3,
+    critPellets: random() * 4,
+    pellets: Math.floor(random() * 10) + 1,
+    weaponChange: random() < 0.3,
+    ammo: random() < 0.1 ? 0 : undefined,
+  };
+}
+
+/**
+ * 出来事の列。射撃は枠ごとに 3 割のフレームで起き、射撃のほかの出来事は 1 割のフレームで、欄ごとに 3 割で起きる
+ * （フレーム 0 は戦闘開始。射撃のほかの出来事が無いフレームが 9 割近くになる）
+ */
+function eventsOf(seed: number): FrameEvents[] {
+  const random = randomOf(seed);
+  const activation = (frame: number): BurstActivation => {
+    const step: BurstStepKey = (['Step1', 'Step2', 'Step3'] as const)[Math.floor(random() * 3)]!;
+    return {
+      frame,
+      step,
+      slotIndex: Math.floor(random() * SLOTS),
+      startsFullBurst: step === 'Step3',
+      enteredStep: null,
+    };
+  };
+  const slotFlags = (): boolean[] => Array.from({ length: SLOTS }, () => random() < 0.5);
+  const slotList = (): number[] => [Math.floor(random() * SLOTS)];
+  const out: FrameEvents[] = [];
+  let inFullBurst = false;
+  for (let frame = 0; frame < FRAMES; frame++) {
+    const shots = Array.from({ length: SLOTS }, () => (random() < 0.3 ? shotOf(random) : null));
+    const ev = emptyFrameEvents(
+      frame,
+      shots,
+      Array.from({ length: SLOTS }, () => false),
+    );
+    if (frame > 0 && random() < 0.1) {
+      const on = (): boolean => random() < 0.3;
+      if (on()) ev.activations = [activation(frame)];
+      if (on()) ev.burstEffects = [activation(frame)];
+      if (on()) ev.burstHits = [activation(frame)];
+      if (on()) {
+        inFullBurst = !inFullBurst;
+        if (inFullBurst) ev.fullBurstStart = true;
+        else ev.fullBurstEnd = true;
+      }
+      if (on()) ev.gaugeFull = true;
+      if (on()) {
+        ev.healed = slotFlags();
+        ev.healedByOthers = ev.healed.map((x) => x && random() < 0.5);
+      }
+      if (on()) ev.fullStacks = [{ slotIndex: Math.floor(random() * SLOTS), state: STATE }];
+      if (on()) ev.weaponChangeEnds = slotList();
+      if (on()) ev.reloadEnds = slotList();
+      if (on()) ev.coverHealed = slotFlags();
+      if (on())
+        ev.skillFired = [{ slotIndex: Math.floor(random() * SLOTS), skill: random() < 0.5 ? 'skill1' : 'skill2' }];
+      if (on()) ev.stageEntries = [(['Step1', 'Step2', 'Step3'] as const)[Math.floor(random() * 3)]!];
+      if (on()) ev.chargeTicks = [{ slotIndex: Math.floor(random() * SLOTS), everySeconds: 1 }];
+      if (on()) ev.chargeFulls = slotList();
+    }
+    out.push(ev);
+  }
+  return out;
+}
+
+/** 追い手が見るきっかけと、分け方 */
+const TRIGGERS: [ResolvedTrigger, ShotsOnlyPoll][] = [
+  ['battleStart', 'never'],
+  ['burstUse', 'never'],
+  ['allyBurstUse', 'never'],
+  ['burstHit', 'never'],
+  ['fullBurstStart', 'never'],
+  ['fullBurstEnd', 'never'],
+  ['healed', 'never'],
+  ['healedByOthers', 'never'],
+  ['burstStage1Enter', 'never'],
+  ['burstStage2Enter', 'never'],
+  ['burstStage3Enter', 'never'],
+  [{ count: 'burstUse', atLeast: 2 }, 'never'],
+  [{ count: 'burstUse', atLeast: 1, resetAfterSeconds: 2 }, 'never'],
+  [{ count: 'fullBurstStart', atLeast: 2, atMost: 4 }, 'never'],
+  [{ count: 'fullBurstEnd', atLeast: 3 }, 'never'],
+  [{ count: 'burstStage3Enter', atLeast: 2 }, 'never'],
+  [{ fullStack: STATE }, 'never'],
+  [{ weaponChangeEnd: true }, 'never'],
+  [{ reloadEnd: true }, 'never'],
+  [{ coverHealed: true }, 'never'],
+  [{ skillFired: 'skill1' }, 'never'],
+  [{ chargeTick: { everySeconds: 1 } }, 'never'],
+  [{ chargeFull: true }, 'never'],
+  [{ count: 'normalShot', every: 3 }, 'ownShot'],
+  [{ count: 'normalHit', every: 4 }, 'ownShot'],
+  [{ count: 'coreHit', every: 2 }, 'ownShot'],
+  [{ count: 'nonCoreHit', every: 2 }, 'ownShot'],
+  [{ count: 'critHit', every: 1 }, 'ownShot'],
+  [{ count: 'critPelletHit', every: 3 }, 'ownShot'],
+  [{ count: 'fullChargeShot', every: 2 }, 'ownShot'],
+  [{ count: 'partialChargeShot', every: 2 }, 'ownShot'],
+  [{ count: 'lastShot', every: 1 }, 'ownShot'],
+  [{ count: 'lastShotOnce', every: 1 }, 'ownShot'],
+  [{ count: 'weaponChangeShot', every: 2 }, 'ownShot'],
+  [{ count: 'pelletHit', every: 30 }, 'ownShot'],
+  [{ count: 'normalShot', every: 2, minPellets: 5 }, 'ownShot'],
+  [{ count: 'normalShot', every: 3, during: 'fullBurst', reset: 'fullBurstStart' }, 'ownShot'],
+  [{ count: 'normalShot', every: 3, during: 'fullBurst', reset: 'never' }, 'ownShot'],
+  [{ count: 'normalShot', every: 3, firesDuring: 'fullBurst' }, 'ownShot'],
+  [{ count: 'normalShot', every: 3, firesDuring: 'weaponChange' }, 'ownShot'],
+  [{ count: 'normalShot', every: 3, firesOutside: 'weaponChange' }, 'ownShot'],
+  [{ count: 'teamAmmo', every: 5 }, 'always'],
+  [{ count: 'normalHit', every: 1, chance: 0.2 }, 'always'],
+];
+
+/** 件の一覧が自分で追う（createTriggerTracker が追わない）きっかけ。毎フレーム見る */
+const HOLDER_TRACKED: ResolvedTrigger[] = [
+  { count: 'normalShot', every: 3, during: { state: STATE } },
+  { everySeconds: 5 },
+  { applied: STATE },
+  { buffApplied: 'attack' },
+  { selfHpAtMost: 0.5 },
+  { adjacentHpAtMost: 0.5 },
+  { ended: STATE },
+  { stateStacks: STATE, step: 2 },
+];
+
+const label = (t: ResolvedTrigger): string => (typeof t === 'string' ? t : JSON.stringify(t));
+
+describe('shotsOnlyPollOf', () => {
+  it.each(TRIGGERS.map(([t, poll]) => [label(t), t, poll] as const))('%s', (_, trigger, poll) => {
+    expect(shotsOnlyPollOf(trigger)).toBe(poll);
+  });
+
+  it.each(HOLDER_TRACKED.map((t) => [label(t), t] as const))('%s は毎フレーム見る', (_, trigger) => {
+    expect(shotsOnlyPollOf(trigger)).toBe('always');
+  });
+
+  it.each([1, 2, 3])('呼ばない追い手の発火は、毎フレーム呼ぶ追い手と同じ（種 %i）', (seed) => {
+    const events = eventsOf(seed);
+    const quiet = events.filter(isShotsOnlyFrame);
+    // 射撃のほかの出来事が無いフレームが大半で、自分の枠が撃つフレームも撃たないフレームもある
+    expect(quiet.length).toBeGreaterThan(FRAMES * 0.8);
+    expect(quiet.filter((ev) => ev.shots[OWN] !== null).length).toBeGreaterThan(FRAMES * 0.2);
+    for (const model of ['fixed', 'dynamic'] as const) {
+      for (const [trigger, poll] of TRIGGERS) {
+        const every = createFireCounter(trigger, OWN, model);
+        const polled = createFireCounter(trigger, OWN, model);
+        const fired: [number, number][] = [];
+        const firedPolled: [number, number][] = [];
+        for (const ev of events) {
+          const n = every(ev);
+          if (n > 0) fired.push([ev.frame, n]);
+          if (isShotsOnlyFrame(ev) && (poll === 'never' || (poll === 'ownShot' && ev.shots[OWN] === null))) continue;
+          const m = polled(ev);
+          if (m > 0) firedPolled.push([ev.frame, m]);
+        }
+        expect(firedPolled, label(trigger)).toEqual(fired);
+        // 発火が無いと比べにならない
+        expect(fired.length, label(trigger)).toBeGreaterThan(0);
+      }
+    }
+  });
+});

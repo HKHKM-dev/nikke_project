@@ -29,6 +29,7 @@ import {
   type ResolvedInstantEffect,
   type ResolvedTimedEffect,
   type ResolvedShotCountTrigger,
+  type ResolvedTrigger,
   isHpWhileEffect,
   resolveCounterWhileEffects,
   resolveHpWhileEffects,
@@ -617,6 +618,7 @@ function createEnemyStateSources({ firesOf, newTrack, slots }: SourceDeps) {
     sourceSlotIndex: number;
     state: NamedStateId;
     delayFrames: number;
+    trigger: ResolvedTrigger;
     fires: TriggerTracker;
     /** 付与の状態の、閉じる件の列（register.ts が初めての消去で集める） */
     grantTracks?: HeldTrack[];
@@ -645,6 +647,7 @@ function createEnemyStateSources({ firesOf, newTrack, slots }: SourceDeps) {
         sourceSlotIndex,
         state: cancel.state,
         delayFrames: cancel.delayFrames ?? 0,
+        trigger: cancel.trigger,
         fires: firesOf(cancel.trigger, sourceSlotIndex),
       });
     }

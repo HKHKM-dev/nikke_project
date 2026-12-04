@@ -632,6 +632,76 @@ function trackerBody(
 }
 
 /**
+ * 射撃のほかの出来事が無いフレームか（plan/design-register-quiet-frames.md 3.1 節）。フレーム 0（戦闘開始）は出来事のあるフレームに数える。
+ * healedByOthers は healed の立った枠にだけ立つので、healed だけを見る
+ */
+export function isShotsOnlyFrame(ev: FrameEvents): boolean {
+  return (
+    ev.frame !== 0 &&
+    ev.activations.length === 0 &&
+    ev.burstEffects.length === 0 &&
+    ev.burstHits === undefined &&
+    !ev.fullBurstStart &&
+    !ev.fullBurstEnd &&
+    !ev.gaugeFull &&
+    ev.fullStacks === undefined &&
+    ev.weaponChangeEnds === undefined &&
+    ev.reloadEnds === undefined &&
+    ev.skillFired === undefined &&
+    ev.stageEntries === undefined &&
+    ev.chargeTicks === undefined &&
+    ev.chargeFulls === undefined &&
+    !ev.healed.includes(true) &&
+    (ev.coverHealed === undefined || !ev.coverHealed.includes(true))
+  );
+}
+
+/**
+ * 射撃のほかの出来事が無いフレーム（isShotsOnlyFrame）で、きっかけの追い手（createTriggerTracker）を呼ぶ要があるか（同 3.1・3.2 節）。
+ *   - never: 呼ばなくてよい。追い手は射撃のほかの出来事の欄だけを読み、出来事が無ければ状態を変えずに false を返す
+ *   - ownShot: 自分の枠が撃ったフレームだけ呼べばよい。自分の発が無ければ、数を変えずに false を返す
+ *   - always: 毎フレーム呼ぶ
+ * 件の一覧が自分で追うきっかけ（skills/holders/fires.ts の firesOf。HP の割合・カウンタ・状態の終わり・周期・自分の状態の窓の回数など）と、
+ * 下に挙げていないきっかけは always。追い手（trackerBody）の読む欄を変えたら、ここと isShotsOnlyFrame を合わせる
+ * （shotsOnlyPoll.test.ts が、呼ばない追い手と毎フレーム呼ぶ追い手の発火を比べる）
+ */
+export type ShotsOnlyPoll = 'never' | 'ownShot' | 'always';
+export function shotsOnlyPollOf(t: ResolvedTrigger): ShotsOnlyPoll {
+  if (typeof t === 'string') {
+    switch (t) {
+      case 'battleStart':
+      case 'burstUse':
+      case 'allyBurstUse':
+      case 'burstHit':
+      case 'fullBurstStart':
+      case 'fullBurstEnd':
+      case 'healed':
+      case 'healedByOthers':
+      case 'burstStage1Enter':
+      case 'burstStage2Enter':
+      case 'burstStage3Enter':
+        return 'never';
+    }
+  }
+  if (isResolvedShotCount(t)) {
+    // 味方の弾の合計は自分が撃たないフレームも数え、確率のきっかけは件の登録が発ごとに機会を貯め、自分の状態の窓の回数は件の一覧が追う
+    return t.count === 'teamAmmo' || t.chance !== undefined || isStateCountWindow(t.during) ? 'always' : 'ownShot';
+  }
+  if (
+    isResolvedEventCount(t) ||
+    isResolvedFullStack(t) ||
+    isResolvedWeaponChangeEnd(t) ||
+    isResolvedReloadEnd(t) ||
+    isResolvedCoverHealed(t) ||
+    isResolvedSkillFired(t) ||
+    isChargeTickTrigger(t) ||
+    isChargeFullTrigger(t)
+  )
+    return 'never';
+  return 'always';
+}
+
+/**
  * 条件の burstStep（この発動を撃った段階が N なら。plan/design-red-hood.md 2.1 節）。このフレームに効果が発火した自分の
  * 発動（burstEffects）の段階を見る。鍵が無ければ true
  */
