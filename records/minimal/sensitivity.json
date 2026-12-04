@@ -13623,24 +13623,8 @@
     },
     {
       "observation": "0508-05",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "7628e72c5a6437df",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0508-05",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "7628e72c5a6437df",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0508-06",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "71d4fbee83574c77",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -13655,24 +13639,8 @@
     },
     {
       "observation": "0508-07",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "71866291923062ca",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0508-07",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "71866291923062ca",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0508-08",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "c1105af836f58ee5",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -13687,24 +13655,8 @@
     },
     {
       "observation": "0508-09",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "9f307f46b2683b75",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0508-09",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "9f307f46b2683b75",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0508-11",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "f543bafc9000c237",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -13719,24 +13671,8 @@
     },
     {
       "observation": "0509-05",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "9f7c27cb23c220e6",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0509-05",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "9f7c27cb23c220e6",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0509-06",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "6194f50d7f229016",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -13751,24 +13687,8 @@
     },
     {
       "observation": "0509-07",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "f1ca774e43d66a23",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0509-07",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "f1ca774e43d66a23",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0509-08",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "c8f43eebbf61f3c4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -13783,24 +13703,8 @@
     },
     {
       "observation": "0509-09",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "29c2f5abd79465de",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0509-09",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "29c2f5abd79465de",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0509-11",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "63ee729a8b75898f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -13815,14 +13719,6 @@
     },
     {
       "observation": "0509-13",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "564039f9505875d6",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0509-13",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "564039f9505875d6",
       "effective": false,
@@ -13831,24 +13727,8 @@
     },
     {
       "observation": "0509-14",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "ac286ccdda374110",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0509-14",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "ac286ccdda374110",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0509-15",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "6a788df3f14b6bca",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -22105,24 +21985,8 @@
     },
     {
       "observation": "0878-05",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "4b65e293fef83244",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0878-05",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "4b65e293fef83244",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0878-08",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "845e442dc7fb6c80",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -22137,24 +22001,8 @@
     },
     {
       "observation": "0878-09",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "6da86ea317f8faf0",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0878-09",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "6da86ea317f8faf0",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0879-05",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "588cfa4bd5adf8da",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -22169,24 +22017,8 @@
     },
     {
       "observation": "0879-08",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "10ac57ffbe875b20",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0879-08",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "10ac57ffbe875b20",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0879-09",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "64cb8e915cd70790",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -22201,24 +22033,8 @@
     },
     {
       "observation": "0879-10",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "52f6ea0bba3e1ac0",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0879-10",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "52f6ea0bba3e1ac0",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0879-11",
-      "element": "エヌ : ミラクルフェアリー burst.effects[0]",
-      "key": "76b4bb59db3c219c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39665,6 +39481,54 @@
       "effective": false,
       "minus": 0,
       "plus": 0
+    },
+    {
+      "observation": "1480-12",
+      "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
+      "key": "794663f4e8305ec9",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1481-11",
+      "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
+      "key": "d19542252ae86cac",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1482-04",
+      "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
+      "key": "9b2c06bc8e393e1b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1482-05",
+      "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
+      "key": "c814b9e7e94fb93c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1483-04",
+      "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
+      "key": "e57a239f041dd838",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1483-05",
+      "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
+      "key": "d4b2e8783161b4ef",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     }
   ]
 }
