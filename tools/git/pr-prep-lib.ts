@@ -479,7 +479,9 @@ export function branchLongGuideItems(
   run: (args: readonly string[]) => string,
   read: (path: string) => string,
 ): string[] {
-  return [...addedLines(run(['diff', '-U0', `${base}...HEAD`, '--', ...CAPTURE_GUIDE_PATHS]))].flatMap(([path, added]) =>
+  // ファイル名を引用符で包まない（addedLines は +++ b/ の形だけを読む）
+  const diff = run(['-c', 'core.quotePath=false', 'diff', '-U0', `${base}...HEAD`, '--', ...CAPTURE_GUIDE_PATHS]);
+  return [...addedLines(diff)].flatMap(([path, added]) =>
     isCaptureGuide(path) && added.size > 0 ? longNewGuideItems(path, read(path), added) : [],
   );
 }
