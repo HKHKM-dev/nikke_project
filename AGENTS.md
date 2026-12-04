@@ -34,10 +34,6 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 - 相互検証（一方の成果物をもう一方が見直す）は、オーナーが頼んだときに行う。頼む・見る・受け取るときの段取りは pr-guide「相互検証」。
 - 受け取った指摘は 1 件ずつコード・データ・記録と照らして確かめ、根拠を確かめられない指摘は採らない。確定の結論・凍結の記録・AGENTS.md と食い違う指摘は、採る前にオーナーに確かめる。
 
-## 離席と再開
-
-- 離席や PC の電源を切る前は `npm run drive:sync` を回し（録画まわりを Google Drive にそろえる。`plan/captures/storage.md`「バックアップ」）、続ける作業はデスクトップのアプリの「クラウドで続ける」で移す。クラウドで作業するときの手順は `plan/cloud-guide.md`。
-
 ## 事実と記録
 
 - 結論の一覧は `plan/claims.md`（生成）、その根拠は検証記録（`records/verifications/`）と観測値（`records/observations/`）にある。2026-09-26 までの根拠は `plan/verification.md` と `plan/captures/legacy-usage.md`（どちらも凍結）。これと矛盾する変更は、オーナーに確認してから行う。結論を訂正するときは、古い結論を消さずに棄却にする。
@@ -99,7 +95,7 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 | `plan/captures/guide.md`・`plan/captures/guide/` | 現状 | 撮影と読み取りの落とし穴の索引（入口と、話題ごとのファイル） |
 | `plan/captures/backup-log.md` | 記録 | ふだんと違う同期の出来事 |
 | `plan/pr-guide.md` | 現状 | PR を出す段取り・見直しの道具・自動マージを待つ間とマージの後・相互検証の段取り |
-| `plan/cloud-guide.md` | 現状 | クラウドで作業するときの手引き |
+| `plan/cloud-guide.md` | 現状 | 離席と再開（離席や電源を切る前の手順）と、クラウドで作業するときの手引き |
 | `plan/references.md`・`plan/game-help.md` | 現状 | 外の資料の目録と、ゲーム内のヘルプ（ⓘ）の書き起こし |
 | `plan/verification.md`・`plan/captures/legacy-usage.md`・`plan/roadmap-archive.md`・`plan/captures/backup-log-old*.md` | 凍結 | 凍結した日までの記録（範囲は各文書の題名） |
 | `private/`（メインのチェックアウト直下、追跡しない） | — | 所持キャラ・宝物・育成状況・ローカルのパスなど個人の情報。worktree には無いので絶対パスで読む（クラウドでは始めのフックがリポジトリの直下に置く）。worktree のエージェントは書き込めないので、足すものはオーナーに渡す |
