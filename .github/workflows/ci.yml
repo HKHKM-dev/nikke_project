@@ -24,26 +24,65 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - id: node
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      # 生成物を読まない確認を先に回す（早く落ちる）
-      - run: npm run lint
-      - run: npm run typecheck
+      # npm ci の直後の node_modules の覚え。lock・package.json・node の版が合えば npm ci を飛ばす。npm ci は node_modules を
+      # 消してから作るので、node_modules の下のほかの覚えは、この後に戻す（plan/design-ci-speed.md 3.2 節）
+      - id: node-modules
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            node_modules
+            packages/*/node_modules
+            apps/*/node_modules
+          key: node-modules-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', 'packages/*/package.json', 'apps/*/package.json') }}
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            node_modules
+            packages/*/node_modules
+            apps/*/node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
+      # 生成物を読まない確認を先に回す（早く落ちる）。どちらもほぼ 1 コアなので並べて回し、両方を待ってから出力を順に出す
+      # （plan/design-ci-speed.md 3.5 節）
+      - name: lint と typecheck
+        run: |
+          npm run lint > "$RUNNER_TEMP/lint.log" 2>&1 &
+          lint=$!
+          npm run typecheck > "$RUNNER_TEMP/typecheck.log" 2>&1 &
+          typecheck=$!
+          status=0
+          wait "$lint" || { status=1; echo '::error::npm run lint が落ちた'; }
+          wait "$typecheck" || { status=1; echo '::error::npm run typecheck が落ちた'; }
+          cat "$RUNNER_TEMP/lint.log" "$RUNNER_TEMP/typecheck.log"
+          exit "$status"
       # 観測値のモデルの予測値の覚え（キーはモデルの入力の hash。中身も hash ごとに分かれるので、前の覚えを戻しても合う）
       - uses: actions/cache@v6
         with:
           path: node_modules/.cache/residuals
           key: residuals-${{ hashFiles('packages/core/src/**', 'packages/core/data/**', 'packages/core/scripts/records-data.ts', 'packages/core/scripts/defined-skills.ts', 'packages/core/scripts/generated-paths.ts', 'packages/core/scripts/residual-cache.ts') }}
           restore-keys: residuals-
+      # 整形の覚え（records:minimal の tools/format-retry.ts と format:check が分け合う）。中身の hash で当たるので、時刻の変わる
+      # checkout でも効き、崩れたファイルは見直す。実行ごとに保存し、PR の初回は main の最新の覚えを戻す（plan/design-ci-speed.md 3.1 節）
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.cache/prettier
+          key: prettier-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', '.prettierrc.json', '.prettierignore') }}-${{ github.run_id }}
+          restore-keys: prettier-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', '.prettierrc.json', '.prettierignore') }}-
       # PR は生成物を入れない（main の版のまま）。確認の前に作り直す（plan/design-pr-conflicts.md 3.1 節）
       - run: npm run records:minimal
       - run: node tools/git/ci-generated.ts
-      - run: npm run format:check
+      # 全部のファイルを見る。覚えを付けるのは CI だけ（手元では付けない。plan/design-ci-speed.md 3.1.2 節）
+      - run: npm run format:check -- --cache --cache-strategy content
       - run: npm test
-      - run: npm run build
+      # tsc は typecheck が回したので、vite build だけ回す（plan/design-ci-speed.md 3.6 節）
+      - run: npm exec -w @nikke/web -- vite build
       - if: github.event_name == 'push'
         run: node tools/git/ci-generated.ts --export "$RUNNER_TEMP/generated"
       - if: github.event_name == 'push'

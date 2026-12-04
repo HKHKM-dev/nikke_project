@@ -55,7 +55,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - id: node
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       # ID の空きはどのブランチも足していない番号から選び、PR のブランチを取り出すので、全部のブランチの履歴を取る
@@ -68,6 +69,12 @@ jobs:
           path: node_modules/.cache/residuals
           key: residuals-${{ hashFiles('packages/core/src/**', 'packages/core/data/**', 'packages/core/scripts/records-data.ts', 'packages/core/scripts/defined-skills.ts', 'packages/core/scripts/generated-paths.ts', 'packages/core/scripts/residual-cache.ts') }}
           restore-keys: residuals-
+      # pr:prep の records:minimal が整形に使う覚え（ci.yml と同じキー。npm ci の後に戻す）。戻すだけで、保存しない
+      - uses: actions/cache/restore@v6
+        with:
+          path: node_modules/.cache/prettier
+          key: prettier-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', '.prettierrc.json', '.prettierignore') }}-${{ github.run_id }}
+          restore-keys: prettier-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', '.prettierrc.json', '.prettierignore') }}-
       - id: prepare
         run: node tools/git/auto-rebase.ts --prepare "$RUNNER_TEMP/auto-rebase"
         env:
