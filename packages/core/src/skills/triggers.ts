@@ -525,8 +525,10 @@ function trackerBody(
     // 窓の外の発も数え、発火だけを窓の中に限る。V-0443）。
     // 同じフレームの射撃は、開始なら窓の中、終了なら外（isInFullBurst と同じ境界）
     let inFullBurst = false;
-    // 自分の発が無いフレームは、フルバーストの出入りのほかは何も変えない。味方が消費した弾の合計だけは、自分が撃たないフレームも数える
-    const poll = t.count === 'teamAmmo' ? 'always' : 'ownShot';
+    // 自分の発が無いフレームは、フルバーストの出入りのほかは何も変えない。全員の発を読む枝（味方が消費した弾の合計）だけは、
+    // 自分が撃たないフレームも数える
+    const readsTeamShots = t.count === 'teamAmmo';
+    const poll = readsTeamShots ? 'always' : 'ownShot';
     const fires: PolledFires['fires'] = (ev) => {
       if (t.during === 'fullBurst' || t.firesDuring === 'fullBurst') {
         if (ev.fullBurstEnd) inFullBurst = false;
@@ -539,7 +541,7 @@ function trackerBody(
       // 味方が消費した弾の合計は、自分を含む全員の発の残弾の減りを足す（自分が撃たないフレームも数える。plan/design-cinderella-cw.md 2.3 節）
       // 1 フレームの量（同じフレームに撃った枠の数）が N を超えても、N の倍数を越えたら 1 回だけ発火する。自分の発の回数の間隔の変更
       // （everyAt）は読まない（味方の発も数えるので、N は説明文の値のまま）
-      if (t.count === 'teamAmmo') {
+      if (readsTeamShots) {
         const weight = teamShotWeight('teamAmmo', ev.shots);
         const every = t.every;
         const fired = crossedMultiples(count, weight, every) > 0;

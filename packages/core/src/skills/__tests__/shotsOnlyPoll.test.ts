@@ -169,29 +169,45 @@ describe('追い手の見方（createPolledTracker の poll）', () => {
     expect(createPolledTracker(trigger, OWN, null).poll).toBe(poll);
   });
 
+  // isShotsOnlyFrame が見る欄ごとの、その欄だけが起きた出来事
+  const ACTIVATION: BurstActivation = {
+    frame: 10,
+    step: 'Step1',
+    slotIndex: OWN,
+    startsFullBurst: false,
+    enteredStep: null,
+  };
+  const SEEN = {
+    frame: { frame: 0 },
+    activations: { activations: [ACTIVATION] },
+    burstEffects: { burstEffects: [ACTIVATION] },
+    burstHits: { burstHits: [ACTIVATION] },
+    fullBurstStart: { fullBurstStart: true },
+    fullBurstEnd: { fullBurstEnd: true },
+    gaugeFull: { gaugeFull: true },
+    healed: { healed: [false, true] },
+    fullStacks: { fullStacks: [{ slotIndex: OWN, state: STATE }] },
+    weaponChangeEnds: { weaponChangeEnds: [OWN] },
+    reloadEnds: { reloadEnds: [OWN] },
+    coverHealed: { coverHealed: [false, true] },
+    skillFired: { skillFired: [{ slotIndex: OWN, skill: 'skill1' }] },
+    stageEntries: { stageEntries: ['Step1'] },
+    chargeTicks: { chargeTicks: [{ slotIndex: OWN, everySeconds: 1 }] },
+    chargeFulls: { chargeFulls: [OWN] },
+  } satisfies { [K in keyof FrameEvents]?: Pick<FrameEvents, K> };
+  const shotsOnly = (): FrameEvents => emptyFrameEvents(10, [shotOf(randomOf(1)), null], [false, false]);
+
   it('isShotsOnlyFrame が見る欄と見ない欄で、FrameEvents の欄が尽きる', () => {
-    type Seen =
-      | 'frame'
-      | 'activations'
-      | 'burstEffects'
-      | 'burstHits'
-      | 'fullBurstStart'
-      | 'fullBurstEnd'
-      | 'gaugeFull'
-      | 'healed'
-      | 'fullStacks'
-      | 'weaponChangeEnds'
-      | 'reloadEnds'
-      | 'coverHealed'
-      | 'skillFired'
-      | 'stageEntries'
-      | 'chargeTicks'
-      | 'chargeFulls';
     // 射撃は枠ごとに見る（ownShot）。開いたチェーンの枠はフルバーストの出入りと、healedByOthers は healed と一緒に立つ
     type Unseen = 'shots' | 'fullBurstStartUsers' | 'fullBurstEndUsers' | 'healedByOthers';
     // 欄を足すと、ここが型のエラーになる
-    const rest: Record<Exclude<keyof FrameEvents, Seen | Unseen>, never> = {};
+    const rest: Record<Exclude<keyof FrameEvents, keyof typeof SEEN | Unseen>, never> = {};
     expect(rest).toEqual({});
+    expect(isShotsOnlyFrame(shotsOnly())).toBe(true);
+  });
+
+  it.each(Object.entries(SEEN))('%s だけが起きたフレームは、射撃のほかの出来事があるフレーム', (_, patch) => {
+    expect(isShotsOnlyFrame({ ...shotsOnly(), ...patch })).toBe(false);
   });
 
   it.each([1, 2, 3])('呼ばない追い手の発火は、毎フレーム呼ぶ追い手と同じ（種 %i）', (seed) => {

@@ -146,6 +146,8 @@ export function createRegister({
     sources: readonly T[],
     firesOfSource: (source: T) => TriggerTracker | null,
   ): readonly Polled<T>[] => sources.map((source) => ({ source, ...pollOf(firesOfSource(source)) }));
+  // 確率のきっかけの付与・timed は、追い手を呼ばずに出どころの枠の発から機会を貯める（pushChanceOpportunity。発が無ければ貯めない）。
+  // 追い手の枠は出どころの枠なので、追い手の見方（ownShot）で同じフレームに絞れる
   const ownFires = (x: { fires: TriggerTracker | null }): TriggerTracker | null => x.fires;
   // 前の回の発から始める付与（leadFrames）は、発火によらず件の始まりのフレームに登録するので、毎フレーム見る
   const grantFires = (g: GrantSource): TriggerTracker | null => (g.grant.leadFrames !== undefined ? null : g.fires);
