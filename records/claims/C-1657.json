@@ -1,0 +1,19 @@
+{
+  "id": "C-1657",
+  "text": "シラツルの S1 の誓約違反立証は、ほかの味方の回復を受けるたびに 1 スタック（最大 3）付き、自分の回復（S2）では付かない。中身の与えるHP回復量▼はスタックごとに足す。3 スタックになると S2 の誓約解除が付き、S2 のフルチャージ 3 回ごとの回復が止まり、自分への 1 秒ごとの持続回復が始まる（説明文どおり）",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1484-04`・`1485-03`。V-0931",
+  "model": "反映（data/skills/620.json の skill1 の effects[0]、skill2 の effects[0] の条件と effects[1]）",
+  "replaces": [],
+  "updated": "2026-12-04",
+  "subject": {
+    "places": [
+      "data/skills/620.json の skill1 の effects[0]",
+      "data/skills/620.json の skill2 の effects[0]",
+      "data/skills/620.json の skill2 の effects[1]"
+    ]
+  },
+  "decidedOn": []
+}
