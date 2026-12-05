@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 40,
+  "text": "ほかの場所に Markdown を書き出すコードの中の、設計書の節への `../` 付きの参照は検査の外にある。`packages/core/src/records/recordings.ts` の `RECORDINGS_DOC_HEADER`（`plan/captures/recordings.md` の頭の文）の `../design-stage20.md` 3.5 節・`../design-build-snapshot.md` 6 節は、`sectionRefs`（`tools/git/design-section-refs.ts`）がコードのファイルの場所から辿るので拾わず、生成物の `recordings.md` も見る側の外なので、指す節を消しても検査が通る。書き出す先のディレクトリから辿るか、生成物も見る側に入れるかを決めて直す（[design-capture-guide-split.md](design-capture-guide-split.md) 9 節の決定 2）"
+}
