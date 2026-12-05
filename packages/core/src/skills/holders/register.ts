@@ -380,7 +380,7 @@ export function createRegister({
   };
 
   /** 敵の状態・消去・循環の間隔の変更（段 1 の { applied } の後。ループの中の判定は読まない） */
-  const registerEnemyStates = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
+  const registerEnemyStates = ({ ev, battleStartOnly, seen, times: timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 敵の状態（持続ダメージの発火のフレーム。ループの中の判定は読まない）
     for (const { effect, fires, track } of seen.enemyStateEffects) {
@@ -510,7 +510,7 @@ export function createRegister({
   };
 
   /** 段 2（順位・最終防御力の比べの対象）の付与と効果と、その { applied } */
-  const registerStage2 = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
+  const registerStage2 = ({ ev, battleStartOnly, seen, times: timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 段 2: 順位の対象。発火のフレームの順位（段 1・1.5 の攻撃力の件。同じフレームに付いたものも入れる）
     for (const g of seen.stage2Grants) {
@@ -559,7 +559,7 @@ export function createRegister({
   };
 
   /** デバフ解除（予約した解除を先に） */
-  const registerRemoveDebuffs = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
+  const registerRemoveDebuffs = ({ ev, battleStartOnly, seen, take }: FrameStep): void => {
     const f = ev.frame;
     // デバフ解除（解除と同じく、閉じるのは効くフレームの次のフレームなので、同じフレームの判定には効かない）。遅れのある解除は
     // 効くフレームに予約し、そのフレームで対象を選ぶ（予約した解除を先に）。対象は、このフレームのすべての段の付与の後に選ぶ
@@ -581,7 +581,7 @@ export function createRegister({
   };
 
   /** 強化の発火の窓の始まりを貯める */
-  const registerAmplifiers = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
+  const registerAmplifiers = ({ ev, battleStartOnly, seen, take }: FrameStep): void => {
     const f = ev.frame;
     // 2.5 段目: 強化は発火の窓の始まりだけを貯める（受け付けと値は、履歴を閉じる時に amplify で決める）
     for (const amp of seen.amplifiers) {

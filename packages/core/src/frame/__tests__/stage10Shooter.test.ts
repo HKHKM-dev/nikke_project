@@ -297,7 +297,8 @@ describe('stage 10 shooter: firing buffs (8.2)', () => {
     expect(instant.chargeFrames).toBe(0);
     const state = initialShooter(sr, DEFAULT_WEAPON_MODEL, instant);
     const fired: number[] = [];
-    for (let f = 0; f < 100; f++) for (let n = stepShooter(state, sr, DEFAULT_WEAPON_MODEL, instant); n > 0; n--) fired.push(f);
+    for (let f = 0; f < 100; f++)
+      for (let n = stepShooter(state, sr, DEFAULT_WEAPON_MODEL, instant); n > 0; n--) fired.push(f);
     expect(fired.slice(0, 3)).toEqual([11, 34, 57]);
   });
 

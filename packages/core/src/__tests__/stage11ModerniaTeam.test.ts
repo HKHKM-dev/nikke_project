@@ -226,7 +226,8 @@ describe('射手: 装弾数無限と基礎の武器に戻るとき（3.4・7.3�
     // 連射中だった（FB 4: 149 → 224）: 残弾は最大まで、レートの蓄積はそのまま、24f 後から最高レートで撃つ（Stage 24）
     expect(firing).toMatchObject({ phase: 'ready', ammo: 300, shotsInMagazine: state.shotsInMagazine, wait: 24 });
     const fired: number[] = [];
-    for (let f = 0; f < 30; f++) for (let n = stepShooter(firing, mg, DEFAULT_WEAPON_MODEL, params); n > 0; n--) fired.push(f);
+    for (let f = 0; f < 30; f++)
+      for (let n = stepShooter(firing, mg, DEFAULT_WEAPON_MODEL, params); n > 0; n--) fired.push(f);
     expect(fired[0]).toBe(24);
     expect(fired.slice(1).map((f, k) => f - fired[k]!)).toEqual(fired.slice(1).map(() => 1));
     // リロード中だった（FB 1〜3: 000 → 224）: 込め終えたマガジンの 1 発目から、スピンアップも最初から

@@ -37,7 +37,8 @@ function restart(reloadSpeed: number) {
   const params = firingParams(shot, { ...ZERO_FIRING_BUFFS, reloadSpeed });
   const state = initialShooter(shot, model, params);
   const frames: number[] = [];
-  for (let f = 0; frames.length < MAGAZINE + 11; f++) for (let n = stepShooter(state, shot, model, params); n > 0; n--) frames.push(f);
+  for (let f = 0; frames.length < MAGAZINE + 11; f++)
+    for (let n = stepShooter(state, shot, model, params); n > 0; n--) frames.push(f);
   return { pause: frames[MAGAZINE]! - frames[MAGAZINE - 1]!, span: frames[MAGAZINE + 10]! - frames[MAGAZINE]! };
 }
 
@@ -46,7 +47,8 @@ function freshSpan(): number {
   const params = firingParams(shot);
   const state = initialShooter(shot, model, params);
   const frames: number[] = [];
-  for (let f = 0; frames.length < 11; f++) for (let n = stepShooter(state, shot, model, params); n > 0; n--) frames.push(f);
+  for (let f = 0; frames.length < 11; f++)
+    for (let n = stepShooter(state, shot, model, params); n > 0; n--) frames.push(f);
   return frames[10]! - frames[0]!;
 }
 
