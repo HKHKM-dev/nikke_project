@@ -1,0 +1,36 @@
+{
+  "id": "1505",
+  "date": "2026-12-06",
+  "folder": "raid",
+  "file": "20261206-1505_union_modernia-lv2_cocoa.mp4",
+  "original": "2026-12-06_00-58-20.mp4",
+  "durationSec": 62.2,
+  "frames": 3734,
+  "fps": 60,
+  "sizeMB": 75.4,
+  "sha256": "7f04f8e26bc6",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "モダニア",
+    "element": "Wind",
+    "level": 2
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-05-3",
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "ユニオンレイド（2026-12-04〜12-10 の回）のハードの模擬戦闘。単騎（3 枠目）。戦闘の途中で録画を止めている（リザルトなし）。V-0934",
+  "backup": {
+    "at": "2026-12-06T01:07+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
