@@ -944,6 +944,8 @@ function dotHits(ctx: SkillHitsContext, s: SlotReaders): void {
   const { slot, slotIndex, definition, levels, ownStateItems, self, ownCounters, push } = s;
   // 持続ダメージの付くフレーム（plan/design-skill-stage13.md 2.3 節）。{ counterFull } の perCount は、発火の
   // applyDelayFrames 後から間隔ごとに、カウンタの数だけ 1 つずつ付く（キャプチャーチェーンの攻撃ごとのチェーンバインド）
+  /** 昇順のフレームの列から、同じフレームの重なりを除く */
+  const uniqueFrames = (fs: number[]): number[] => fs.filter((f, i) => i === 0 || f !== fs[i - 1]);
   const dotApplicationFrames = (effect: ResolvedDamageEffect): number[] => {
     const t = effect.trigger;
     // 付くフレームの条件（自分の状態。damage と同じ判定。plan/design-skill-stage17.md 2.2 節）
@@ -951,10 +953,11 @@ function dotHits(ctx: SkillHitsContext, s: SlotReaders): void {
     if (isResolvedApplied(t)) return appliedFrames(history, t.applied, slotIndex);
     if (!isCounterFullTrigger(t)) {
       // クールタイムの印のある周期は 1 パス目の記録（damage と同じ。plan/design-sakura-bis.md 2.1 節）
+      // 同じフレームに何回発火しても 1 回だけ付ける（1 パス目の件の一覧・持続ダメージのゲージと同じ。同じフレームの発。ShotEvent.shots）
       const at =
         isResolvedTimer(t) && t.cooldown === true
           ? cooldownFiresOf(cooldownTimerFires, slotIndex, effect.source.skill)
-          : triggerFrames(t, schedule, slotIndex, frames, shots);
+          : uniqueFrames(triggerFrames(t, schedule, slotIndex, frames, shots));
       const held =
         effect.condition === undefined
           ? at
@@ -1000,7 +1003,7 @@ function dotHits(ctx: SkillHitsContext, s: SlotReaders): void {
     const ups = dotStackUps.filter((u) => u.state === dot.state);
     if (ups.length > 0) {
       for (const up of ups)
-        for (const f of triggerFrames(up.trigger, schedule, slotIndex, frames, shots))
+        for (const f of uniqueFrames(triggerFrames(up.trigger, schedule, slotIndex, frames, shots)))
           if (damageConditionHolds(up.condition, f, schedule, enemySpans, self))
             for (let k = 0; k < up.amount; k++) fires.push({ f, effect: group[0]! });
       fires.sort((a, b) => a.f - b.f);

@@ -108,9 +108,9 @@ function runWithWindow(
   const lastShots: number[] = [];
   for (let f = 0; f < frames; f++) {
     const params = window.start <= f && f < window.end ? buffed : base;
-    if (stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params)) {
+    for (let n = stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params); n > 0; n--) {
       fired.push(f);
-      if (state.lastShot) lastShots.push(f);
+      if (state.lastShot && n === 1) lastShots.push(f);
     }
     ammo.push(state.ammo);
   }
