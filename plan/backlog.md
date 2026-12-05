@@ -85,6 +85,7 @@
 - 2 パス目の倍率ダメージ（`frame/plan.ts` の `damageEffectHits`）と持続ダメージ（`dotHits`）は、発火のフレームをきっかけの種類ごとに別々に選び、持続ダメージは〈状態〉の終わり・フルスタックの消費・自分の状態の数える窓・回数の間隔の変更を受けない。4 つとも持続ダメージの読み込みで止めている。持続ダメージの付くフレームは名前の付いた状態の件と 1 パス目のゲージも別に選ぶので、使い手が出たら、選ぶ関数を 1 つにして 3 か所から呼び、読み込みの制限を外す（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.3 節）
 - スタックする dot の `atApplication`（付けるたびに刻みを数え直す。`frame/dot.ts` の `stackingApplicationTicks`）は 2 パス目の tick だけが持ち、付いている区間（`dotActiveSpans`）と 1 パス目のゲージ（`dotTickTracker`）は前の刻みの規則のままなので、名前の付いた状態・ゲージとは組ませていない（`skills/parse/dot.ts`）。使い手が出たら、ゲージの予約を次の付与で取り消せる形にして 3 か所の刻みを揃える（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.4 節）
 - クラウドのセッションで `npm run records:check`・`records:close` を回すと、予測の表のある検証記録（350 件ほど）で、表が列幅をそろえない詰めた形に書き換わることがあった（中身は同じ。V-0921 の作業中の 2026-12-03、2 回とも）。表は `records-check.ts` が詰めた形で書き、`tools/format-retry.ts`（prettier）が整える。新しいコンテナのいまの main では再現しない。prettier の版（コンテナの `node_modules`）か、整えの段が飛んだかを疑う。起きたら `npx prettier --version` と、書き換わった 1 件に `npx prettier --check` を回してわけを確かめ、直るまでは自分の検証記録のほかの書き換えを `git checkout` で戻す
+- ほかの場所に Markdown を書き出すコードの中の、設計書の節への `../` 付きの参照は検査の外にある。`packages/core/src/records/recordings.ts` の `RECORDINGS_DOC_HEADER`（`plan/captures/recordings.md` の頭の文）の `../design-stage20.md` 3.5 節・`../design-build-snapshot.md` 6 節は、`sectionRefs`（`tools/git/design-section-refs.ts`）がコードのファイルの場所から辿るので拾わず、生成物の `recordings.md` も見る側の外なので、指す節を消しても検査が通る。書き出す先のディレクトリから辿るか、生成物も見る側に入れるかを決めて直す（[design-capture-guide-split.md](design-capture-guide-split.md) 9 節の決定 2）
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
