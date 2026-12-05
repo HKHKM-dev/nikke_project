@@ -1,0 +1,36 @@
+{
+  "id": "1501",
+  "date": "2026-12-06",
+  "folder": "raid",
+  "file": "20261206-1501_union_sinister-lv1_cocoa.mp4",
+  "original": "2026-12-06_00-53-08.mp4",
+  "durationSec": 55.4,
+  "frames": 3321,
+  "fps": 60,
+  "sizeMB": 67,
+  "sha256": "ae7f56d05810",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "シニスター",
+    "element": "Water",
+    "level": 1
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-05-3",
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "ユニオンレイド（2026-12-04〜12-10 の回）のハードの模擬戦闘。単騎（3 枠目）。戦闘の途中で録画を止めている（リザルトなし）。V-0934",
+  "backup": {
+    "at": "2026-12-06T01:05+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
