@@ -820,10 +820,10 @@ export function reaimShooter(
   state.wait = keep ? Math.max(state.wait, first) : first;
 }
 
-/** 最初の frames フレームで発射したフレームの列（テスト・CLI 用） */
+/** 最初の frames フレームで発射したフレームの列（同じフレームの発は発の数だけ並べる。テスト・CLI 用） */
 export function shotFramesUpTo(shot: ShotParams, frames: number, model: WeaponModel = DEFAULT_WEAPON_MODEL): number[] {
   const state = initialShooter(shot, model);
   const fired: number[] = [];
-  for (let f = 0; f < frames; f++) if (stepShooter(state, shot, model)) fired.push(f);
+  for (let f = 0; f < frames; f++) for (let n = stepShooter(state, shot, model); n > 0; n--) fired.push(f);
   return fired;
 }

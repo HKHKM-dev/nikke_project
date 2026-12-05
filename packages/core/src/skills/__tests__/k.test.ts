@@ -5,7 +5,7 @@ import type { EnemyInput } from '../../damage.ts';
 import { planTeamRun } from '../../frame/plan.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from '../../__tests__/teamHelpers.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { createFireCounter, shotCountWeight, type FrameEvents, type ShotEvent } from '../triggers.ts';
+import { createTriggerTracker, fireCount, shotCountWeight, type FrameEvents, type ShotEvent } from '../triggers.ts';
 
 const empty = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
 const parse = (effects: Record<string, unknown>[]) =>
@@ -67,7 +67,8 @@ describe('critPelletHit の読み込み', () => {
 
 describe('critPelletHit の数え方', () => {
   it('fires as many times as the multiples of N the count crosses on one shot', () => {
-    const count = createFireCounter({ count: 'critPelletHit', every: 4 }, 0, null);
+    const tracker = createTriggerTracker({ count: 'critPelletHit', every: 4 }, 0, null);
+    const count = (e: FrameEvents) => fireCount(tracker(e));
     // 6 → 4 を 1 回、12 → 8・12 を 2 回、13 → またがない、20 → 16・20 を 2 回
     const fires = [6, 6, 1, 7].map((w, f) => count(ev(f, shot({ critPellets: w }))));
     expect(fires).toEqual([1, 2, 0, 2]);

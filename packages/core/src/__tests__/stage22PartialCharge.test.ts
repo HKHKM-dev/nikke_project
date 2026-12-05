@@ -80,7 +80,7 @@ describe('partialChargeProgress（射手）', () => {
     expect(partialChargeProgress(state, shot)).toBe(1);
     expect(beginHide(state, shot)).toBeNull();
     expect(state.ammo).toBe(6);
-    expect(stepShooter(state, shot, DEFAULT_WEAPON_MODEL, undefined, true)).toBe(false);
+    expect(stepShooter(state, shot, DEFAULT_WEAPON_MODEL, undefined, true)).toBe(0);
     expect(stepHide(state, shot)).toBe(1);
     expect(state.ammo).toBe(5);
     expect(state.hideReload).toBe(true);

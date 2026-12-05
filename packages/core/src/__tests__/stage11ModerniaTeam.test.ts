@@ -42,7 +42,7 @@ describe('録画 0044 の予測（7.5）', () => {
     expect(fb.every((w) => w.end - w.start === Math.min(gameSecondsToFrames(15), plan.frames - w.start))).toBe(true);
     expect(fb.every((w) => w.burstUsers.includes(2))).toBe(true);
     // 録画 0044 の 1 回目のフルバーストは約 499f。2 回目以降は CT 律速でほぼ動かない（フレームの並びは、ゲージ・射撃の刻みを変えると動く）
-    expect(fb.map((w) => w.start)).toEqual([484, 3222, 5965, 8703]);
+    expect(fb.map((w) => w.start)).toEqual([484, 3221, 5965, 8702]);
   });
 
   it('stacks S1 on every 200th shot and keeps 5 stacks (300 → 285 → 270 → 255 → 240 → 224)', () => {
@@ -211,7 +211,7 @@ describe('射手: 装弾数無限と基礎の武器に戻るとき（3.4・7.3�
     const params = { ...firingParams(mg), infiniteAmmo: true };
     const state = initialShooter(mg, DEFAULT_WEAPON_MODEL, params);
     let fired = 0;
-    for (let f = 0; f < 2_000; f++) if (stepShooter(state, mg, DEFAULT_WEAPON_MODEL, params)) fired += 1;
+    for (let f = 0; f < 2_000; f++) fired += stepShooter(state, mg, DEFAULT_WEAPON_MODEL, params);
     expect(fired).toBeGreaterThan(300);
     expect(state.ammo).toBe(300);
     expect(state.phase).toBe('ready');
@@ -226,7 +226,7 @@ describe('射手: 装弾数無限と基礎の武器に戻るとき（3.4・7.3�
     // 連射中だった（FB 4: 149 → 224）: 残弾は最大まで、レートの蓄積はそのまま、24f 後から最高レートで撃つ（Stage 24）
     expect(firing).toMatchObject({ phase: 'ready', ammo: 300, shotsInMagazine: state.shotsInMagazine, wait: 24 });
     const fired: number[] = [];
-    for (let f = 0; f < 30; f++) if (stepShooter(firing, mg, DEFAULT_WEAPON_MODEL, params)) fired.push(f);
+    for (let f = 0; f < 30; f++) for (let n = stepShooter(firing, mg, DEFAULT_WEAPON_MODEL, params); n > 0; n--) fired.push(f);
     expect(fired[0]).toBe(24);
     expect(fired.slice(1).map((f, k) => f - fired[k]!)).toEqual(fired.slice(1).map(() => 1));
     // リロード中だった（FB 1〜3: 000 → 224）: 込め終えたマガジンの 1 発目から、スピンアップも最初から

@@ -100,10 +100,10 @@ describe('部分チャージ（設計書 3.2 節）', () => {
     expect(beginHide(state, shot, DEFAULT_WEAPON_MODEL, params)).toBeNull();
     expect(state.hidePending).toMatchObject({ progress: 1, full: true });
     // 1 パス目と同じ順（窓の中のフレームごとに stepHide → 窓で止めた stepShooter）
-    expect(stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params, true)).toBe(false);
+    expect(stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params, true)).toBe(0);
     for (let k = 1; k < 19; k++) {
       expect(stepHide(state, shot, DEFAULT_WEAPON_MODEL, params)).toBeNull();
-      expect(stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params, true)).toBe(false);
+      expect(stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params, true)).toBe(0);
     }
     // D（8f）の後に撃つ
     expect(DEFAULT_WEAPON_MODEL.hideDetectFrames).toBeLessThan(19);

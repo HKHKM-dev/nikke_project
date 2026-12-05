@@ -129,9 +129,9 @@ export function createDotGauges({
       let fired = false;
       let apply = false;
       for (const e of t.effects) {
-        const counted = advanceShotCount(e.n, shotCountWeight(e.count, shot), e.every);
+        const counted = advanceShotCount(e.n, shotCountWeight(e.count, shot), e.every, shot.shots);
         e.n = counted.count;
-        if (!counted.fired) continue;
+        if (counted.fires === 0) continue;
         fired = true;
         if (e.onApply) apply = true;
       }

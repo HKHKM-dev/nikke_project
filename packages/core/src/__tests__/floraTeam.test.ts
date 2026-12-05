@@ -51,7 +51,8 @@ describe('撮影の編成・宝物版（エクシアのバーストだけ使う�
     expect([...new Set(maxHpOnly.map((w) => w.holder))].sort()).toEqual([E, F, B]);
     const onExia = maxHpOnly.filter((w) => w.holder === E);
     expect(onExia.length).toBe(exiaUses.length);
-    for (const w of onExia) expect(w.end - w.start).toBe(gameSecondsToFrames(2));
+    // 戦闘の終わりで切れた件のほかは 2 秒
+    for (const w of onExia) expect(w.end - w.start).toBe(Math.min(gameSecondsToFrames(2), plan.frames - w.start));
   });
 
   it('puts a barrier on all allies when an adjacent ally drops to 90% or below', () => {
@@ -75,7 +76,8 @@ describe('撮影の編成・宝物版（エクシアのバーストだけ使う�
   it('raises True Damage of all allies when the max HP increase ends (HP back to max)', () => {
     // 戦闘開始時の持続回復の件（0 から）のほかは、最大HP のみ▲ の終わりから
     const onBesti = trueDamage.filter((w) => w.holder === B && w.start > 0);
-    const ends = maxHpOnly.filter((m) => m.holder === E).map((m) => m.end);
+    // 戦闘の終わりで切れた件は外れない
+    const ends = maxHpOnly.filter((m) => m.holder === E && m.end < plan.frames).map((m) => m.end);
     expect(onBesti.length).toBe(ends.length);
     onBesti.forEach((w, k) => {
       expect(w.start - ends[k]!).toBeGreaterThanOrEqual(0);

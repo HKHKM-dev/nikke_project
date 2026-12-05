@@ -82,9 +82,9 @@ describe('pelletHit の語彙', () => {
   });
 
   it('fires on the shot that reaches a multiple of every, also exactly (C-0408), and rejects more than every in one shot', () => {
-    expect(advanceShotCount(26, 4, 30)).toEqual({ count: 30, fired: true });
-    expect(advanceShotCount(26, 3, 30)).toEqual({ count: 29, fired: false });
-    expect(advanceShotCount(29, 10, 30)).toEqual({ count: 39, fired: true });
+    expect(advanceShotCount(26, 4, 30)).toEqual({ count: 30, fires: 1 });
+    expect(advanceShotCount(26, 3, 30)).toEqual({ count: 29, fires: 0 });
+    expect(advanceShotCount(29, 10, 30)).toEqual({ count: 39, fires: 1 });
     expect(() => advanceShotCount(0, 11, 10)).toThrow('more than every');
   });
 });

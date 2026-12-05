@@ -127,10 +127,13 @@ export function planShots(
     const bullets = lastBulletShotsOf(slot.character.weaponType, shot);
     const lastBulletFrames: number[] = [];
     for (let f = 0; f < frames; f++) {
-      if (!stepShooter(state, shot, model, params)) continue;
-      fired.push(f);
-      if (state.lastShot) lastShotFrames.push(f);
-      if (state.lastShot || state.ammo < bullets) lastBulletFrames.push(f);
+      // 同じフレームに撃った発（MG の撃ち始めの 2 発）は、発の数だけ並べる。最後の弾丸は最後の発だけ
+      const n = stepShooter(state, shot, model, params);
+      for (let later = n - 1; later >= 0; later--) {
+        fired.push(f);
+        if (state.lastShot && later === 0) lastShotFrames.push(f);
+        if ((state.lastShot && later === 0) || state.ammo + later < bullets) lastBulletFrames.push(f);
+      }
     }
     const log: ShotLog = { frames: fired, fullCharge: isChargeWeapon(shot), lastShotFrames };
     if (bullets > 1) log.lastBulletFrames = lastBulletFrames;

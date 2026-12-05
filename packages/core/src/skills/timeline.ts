@@ -45,6 +45,7 @@ import {
   createStateWindowTracker,
   replayEvents,
   chanceQ,
+  fireCount,
   trackTriggerFires,
   type FrameEvents,
   type HealRecord,
@@ -314,8 +315,9 @@ function eventsOf(
 }
 
 /**
- * トリガーが起きたフレーム列（昇順）。1 発で何回も発火する critPelletHit は、同じフレームを回数だけ並べる（plan/design-k.md 2.2 節。
- * 倍率ダメージにだけ書け、フレームごとに 1 回の前提の蓄積・バーストごとのヒットとは、きっかけの決まりで組めない）。schedule が null（バーストなし）なら battleStart と射撃の回数だけ発火する。
+ * トリガーが起きたフレーム列（昇順）。1 フレームに何回も発火したら、同じフレームを回数だけ並べる（1 発で何回も発火する critPelletHit。
+ * plan/design-k.md 2.2 節。倍率ダメージにだけ書け、フレームごとに 1 回の前提の蓄積・バーストごとのヒットとは、きっかけの決まりで組めない。
+ * と、同じフレームの発（ShotEvent.shots）の回数のきっかけ。plan/design-mg-two-shots-frame.md 3 節）。schedule が null（バーストなし）なら battleStart と射撃の回数だけ発火する。
  * burstUse はその枠が実際に撃った発動のフレーム（動的サイクルでは段階ごとに別フレーム、同じ段階の 2 体は交互になりうる）。
  * 射撃の回数は shots[slotIndex] の every・2 × every…番目の射撃のフレーム。件の始まりは skills/holders/items.ts の startOfFire が 1 つ後ろにずらす。
  * 判定は skills/triggers.ts の TriggerTracker（1 パス目のフレームループと共通）に出来事の列を流し直して行う。
@@ -355,7 +357,7 @@ export function triggerFires(
 
 /**
  * 確率のきっかけの発火の機会（plan/design-chance-dot-damage.md 3.1 節）。triggerFrames と同じ発火のフレーム（回数の量が正の自分の射撃）と、
- * その発で付く確率 min(1, 確率 × 回数の量)（skills/holders/fire.ts の pushChanceOpportunity と同じ量）
+ * その発で付く確率 min(1, 確率 × 回数の量)（skills/holders/fire.ts の pushChanceOpportunity と同じ量。同じフレームの発は発の数だけ並べる）
  */
 export function chanceFires(
   trigger: ResolvedShotCountTrigger & { chance: number },
@@ -369,7 +371,7 @@ export function chanceFires(
     const shot = ev.shots[slotIndex];
     if (!shot) continue;
     const q = chanceQ(trigger, shot);
-    if (q > 0) out.push({ frame: ev.frame, q });
+    if (q > 0) for (let k = 0; k < (shot.shots ?? 1); k++) out.push({ frame: ev.frame, q });
   }
   return out;
 }
@@ -389,7 +391,8 @@ export function stateWindowTriggerFrames(
 ): number[] {
   const fires = createStateWindowTracker(trigger, slotIndex, state, startOfHeld);
   const out: number[] = [];
-  for (const ev of eventsOf(schedule, shots, frames)) if (fires(ev)) out.push(ev.frame);
+  // 同じフレームに何回も発火したら、回数だけ並べる（triggerFrames と同じ）
+  for (const ev of eventsOf(schedule, shots, frames)) for (let k = fireCount(fires(ev)); k > 0; k--) out.push(ev.frame);
   return out;
 }
 

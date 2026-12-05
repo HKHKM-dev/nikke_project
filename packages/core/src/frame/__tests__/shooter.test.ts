@@ -61,8 +61,8 @@ describe('stepShooter', () => {
     const shot = makeCharacter(fixtures.MG).shot;
     const state = initialShooter(shot);
     expect(state.wait).toBe(DEFAULT_WEAPON_MODEL.aimInFrames);
-    for (let f = 0; f < 12; f++) expect(stepShooter(state, shot), `frame ${f}`).toBe(false);
-    expect(stepShooter(state, shot)).toBe(true);
+    for (let f = 0; f < 12; f++) expect(stepShooter(state, shot), `frame ${f}`).toBe(0);
+    expect(stepShooter(state, shot)).toBe(1);
     expect(state.ammo).toBe(299);
   });
 
@@ -96,7 +96,7 @@ describe('UP charge weapons carry the charge elapsed over a mid-charge charge sp
     const fired: number[] = [];
     for (let f = 0; fired.length < 2; f++) {
       const params = fired.length === 1 && f - fired[0]! >= switchAt ? after : before;
-      if (stepShooter(state, alice, DEFAULT_WEAPON_MODEL, params)) fired.push(f);
+      for (let n = stepShooter(state, alice, DEFAULT_WEAPON_MODEL, params); n > 0; n--) fired.push(f);
     }
     return fired[1]! - fired[0]!;
   };

@@ -11,6 +11,7 @@ import {
   isPolledOnShotsOnly,
   isShotsOnlyFrame,
   type FrameEvents,
+  fireCount,
   type TriggerTracker,
 } from '../triggers.ts';
 import { isEndedTrigger } from '../types.ts';
@@ -207,6 +208,11 @@ export function createRegister({
     /** このフレームに見る出どころ */
     seen: Seen;
     take: (trigger: ResolvedTrigger) => boolean;
+    /**
+     * そのきっかけのこのフレームの発火の数（受け取らないきっかけは 0、戦闘開始時の分は 1）。同じフレームの発（ShotEvent.shots）で
+     * 2 回以上発火したら、発を 1 発ずつ続けて流したのと同じく、回数だけ登録する（plan/design-mg-two-shots-frame.md 3 節の案 1A）
+     */
+    times: (trigger: ResolvedTrigger, fires: TriggerTracker) => number;
   };
   /** このフレームのカウンタの増減を、すべての判定の後に足す（0 と上限の間で切る） */
   const registerCounters = ({ ev, battleStartOnly, seen }: FrameStep): void => {
@@ -215,7 +221,7 @@ export function createRegister({
     let deltas: Map<string, { slotIndex: number; counter: CounterId; delta: number; floor: number }> | undefined;
     for (const src of seen.counters) {
       const t = src.effect.trigger;
-      let fired: boolean;
+      let fired: number | boolean;
       if (isEndedTrigger(t)) fired = !battleStartOnly && endedAt(src.sourceSlotIndex, t.ended, f);
       // 自分にその状態が付いたフレーム（このフレームのすべての付与の後。戦闘開始時の付与はフレーム 0 の
       // 出来事で読む）
@@ -235,7 +241,7 @@ export function createRegister({
       const key = counterKey(src.sourceSlotIndex, src.effect.counter);
       deltas ??= new Map();
       const d = deltas.get(key) ?? { slotIndex: src.sourceSlotIndex, counter: src.effect.counter, delta: 0, floor: 0 };
-      d.delta += src.effect.decrease === true ? -src.effect.amount : src.effect.amount;
+      d.delta += (src.effect.decrease === true ? -src.effect.amount : src.effect.amount) * fireCount(fired);
       // 「最低 N を維持」は、増減の和を足した後に、このフレームで発火した下限の最大で止める（plan/design-elegg-bs.md 2.3 節）
       if (src.effect.floor !== undefined) d.floor = Math.max(d.floor, src.effect.floor);
       deltas.set(key, d);
@@ -284,7 +290,7 @@ export function createRegister({
   };
 
   /** 段 1 の付与と効果・解除・スタック量の増減と、その { applied } */
-  const registerStage1 = ({ ev, battleStartOnly, seen, take }: FrameStep): void => {
+  const registerStage1 = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 段 1: 条件なし・順位の対象でない付与と効果（確率のきっかけは機会を貯める）
     for (const g of seen.stage1Grants) {
@@ -302,7 +308,8 @@ export function createRegister({
         }
         continue;
       }
-      if (!take(g.grant.trigger) || !(battleStartOnly || g.fires(ev))) continue;
+      const times = timesOf(g.grant.trigger, g.fires);
+      if (times === 0) continue;
       if (!fireContextHolds(g.grant.condition, g.grant.trigger, ev, g.group.sourceSlotIndex)) {
         skipGrant(g, f);
         continue;
@@ -313,16 +320,18 @@ export function createRegister({
         skipGrant(g, f);
         continue;
       }
-      if (lead !== undefined) {
-        lead.fired.push(f);
-        if (lead.known.has(f)) continue;
+      for (let k = 0; k < times; k++) {
+        if (lead !== undefined) {
+          lead.fired.push(f);
+          if (lead.known.has(f)) continue;
+        }
+        fireGrant(
+          g,
+          battleStartOnly ? 0 : grantStartOf(g.grant, f),
+          fireContextOf(g.grant.trigger, ev),
+          lead !== undefined ? f : undefined,
+        );
       }
-      fireGrant(
-        g,
-        battleStartOnly ? 0 : grantStartOf(g.grant, f),
-        fireContextOf(g.grant.trigger, ev),
-        lead !== undefined ? f : undefined,
-      );
     }
     for (const src of seen.stage1Timed) {
       if (src.chance) {
@@ -333,16 +342,18 @@ export function createRegister({
         }
         continue;
       }
-      if (!take(src.effect.trigger) || !(battleStartOnly || src.fires(ev))) continue;
+      const times = timesOf(src.effect.trigger, src.fires);
+      if (times === 0) continue;
       if (!fireContextHolds(src.effect.condition, src.effect.trigger, ev, src.sourceSlotIndex)) {
         skipEffect(src.sourceSlotIndex, src.effect, f);
         continue;
       }
-      fireTimed(
-        src,
-        battleStartOnly ? 0 : startOfFire(src.effect.trigger, f, src.effect.delayFrames),
-        fireContextOf(src.effect.trigger, ev),
-      );
+      for (let k = 0; k < times; k++)
+        fireTimed(
+          src,
+          battleStartOnly ? 0 : startOfFire(src.effect.trigger, f, src.effect.delayFrames),
+          fireContextOf(src.effect.trigger, ev),
+        );
     }
     // 解除（閉じるのは発火の次のフレームなので、段の中の順は同じフレームの判定に効かない。plan/design-skill-stage1.md 1.2 節）
     for (const r of seen.stage1Removes) {
@@ -356,23 +367,25 @@ export function createRegister({
     // スタック量の増減（増加は状態の件の列の始まりを足すだけなので、段 1 の付与と同じ見え方。減少は次のフレームで切るので、
     // 段の中の順は同じフレームの判定に効かない）
     for (const x of seen.stage1Stacks) {
-      if (!take(x.effect.trigger) || !(battleStartOnly || x.fires(ev))) continue;
+      const times = timesOf(x.effect.trigger, x.fires);
+      if (times === 0) continue;
       if (!fireContextHolds(x.effect.condition, x.effect.trigger, ev, x.sourceSlotIndex)) {
         skipEffect(x.sourceSlotIndex, x.effect, f);
         continue;
       }
-      fireStackChange(x, battleStartOnly ? 0 : startOfFire(x.effect.trigger, f));
+      for (let k = 0; k < times; k++) fireStackChange(x, battleStartOnly ? 0 : startOfFire(x.effect.trigger, f));
     }
     // 段 1 の { applied }（段 1 の付与・スタック量の増加で付いた記録から）
     dispatchApplied(1);
   };
 
   /** 敵の状態・消去・循環の間隔の変更（段 1 の { applied } の後。ループの中の判定は読まない） */
-  const registerEnemyStates = ({ ev, battleStartOnly, seen, take }: FrameStep): void => {
+  const registerEnemyStates = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 敵の状態（持続ダメージの発火のフレーム。ループの中の判定は読まない）
     for (const { effect, fires, track } of seen.enemyStateEffects) {
-      if (!take(effect.trigger) || !(battleStartOnly || fires(ev))) continue;
+      // 持続ダメージの付与は、同じフレームに何回発火しても 1 回
+      if (timesOf(effect.trigger, fires) === 0) continue;
       const at = battleStartOnly ? 0 : f + (effect.dot!.applyDelayFrames ?? 0);
       if (at < frames) insertStart(track, at);
     }
@@ -405,12 +418,13 @@ export function createRegister({
     }
   };
   /** 段 1.5 の付与と効果・解除・延長・スタック量の増減と、その { applied } */
-  const registerStage15 = ({ ev, battleStartOnly, seen, take }: FrameStep): void => {
+  const registerStage15 = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 段 1.5: 条件つきの付与と効果（と、状態のスタック数を数で読む付与）。判定は段 1 の件だけを見る（条件つきどうしは
     // 連鎖させない）
     for (const g of seen.stage15Grants) {
-      if (!take(g.grant.trigger) || !(battleStartOnly || g.fires(ev))) continue;
+      const times = timesOf(g.grant.trigger, g.fires);
+      if (times === 0) continue;
       if (
         !fireContextHolds(g.grant.condition, g.grant.trigger, ev, g.group.sourceSlotIndex) ||
         !holdsAt(g.grant.condition, g.group.sourceSlotIndex, f)
@@ -418,10 +432,12 @@ export function createRegister({
         skipGrant(g, f);
         continue;
       }
-      fireGrant(g, battleStartOnly ? 0 : grantStartOf(g.grant, f), fireContextOf(g.grant.trigger, ev));
+      for (let k = 0; k < times; k++)
+        fireGrant(g, battleStartOnly ? 0 : grantStartOf(g.grant, f), fireContextOf(g.grant.trigger, ev));
     }
     for (const src of seen.stage15Timed) {
-      if (!take(src.effect.trigger) || !(battleStartOnly || src.fires(ev))) continue;
+      const times = timesOf(src.effect.trigger, src.fires);
+      if (times === 0) continue;
       if (
         !fireContextHolds(src.effect.condition, src.effect.trigger, ev, src.sourceSlotIndex) ||
         !holdsAt(src.effect.condition, src.sourceSlotIndex, f)
@@ -429,11 +445,12 @@ export function createRegister({
         skipEffect(src.sourceSlotIndex, src.effect, f);
         continue;
       }
-      fireTimed(
-        src,
-        battleStartOnly ? 0 : startOfFire(src.effect.trigger, f, src.effect.delayFrames),
-        heldContext(src, fireContextOf(src.effect.trigger, ev), f),
-      );
+      for (let k = 0; k < times; k++)
+        fireTimed(
+          src,
+          battleStartOnly ? 0 : startOfFire(src.effect.trigger, f, src.effect.delayFrames),
+          heldContext(src, fireContextOf(src.effect.trigger, ev), f),
+        );
     }
     for (const r of seen.stage15Removes) {
       if (!take(r.effect.trigger) || !(battleStartOnly || r.fires(ev))) continue;
@@ -448,15 +465,17 @@ export function createRegister({
     }
     // 状態の維持の延長（{ applied } のほか。段 1.5 までに付いた件を延ばす。plan/design-mint-prika.md 2.5 節）
     for (const x of seen.extends) {
-      if (!take(x.effect.trigger) || !(battleStartOnly || x.fires(ev))) continue;
+      const times = timesOf(x.effect.trigger, x.fires);
+      if (times === 0) continue;
       if (!holdsAt(x.effect.condition, x.sourceSlotIndex, f)) {
         skipEffect(x.sourceSlotIndex, x.effect, f);
         continue;
       }
-      fireExtend(x, battleStartOnly ? 0 : startOfFire(x.effect.trigger, f));
+      for (let k = 0; k < times; k++) fireExtend(x, battleStartOnly ? 0 : startOfFire(x.effect.trigger, f));
     }
     for (const x of seen.stage15Stacks) {
-      if (!take(x.effect.trigger) || !(battleStartOnly || x.fires(ev))) continue;
+      const times = timesOf(x.effect.trigger, x.fires);
+      if (times === 0) continue;
       if (
         !fireContextHolds(x.effect.condition, x.effect.trigger, ev, x.sourceSlotIndex) ||
         !holdsAt(x.effect.condition, x.sourceSlotIndex, f) ||
@@ -472,11 +491,12 @@ export function createRegister({
         skipEffect(x.sourceSlotIndex, x.effect, f);
         continue;
       }
-      fireStackChange(x, battleStartOnly ? 0 : startOfFire(x.effect.trigger, f));
+      for (let k = 0; k < times; k++) fireStackChange(x, battleStartOnly ? 0 : startOfFire(x.effect.trigger, f));
     }
     // 味方の全部のスタック可能バフへのスタック量▲（足す先の件を読むので段 1.5。plan/design-adjacent-allies.md 2.5 節）
     for (const x of seen.allStacks) {
-      if (!take(x.effect.trigger) || !(battleStartOnly || x.fires(ev))) continue;
+      const times = timesOf(x.effect.trigger, x.fires);
+      if (times === 0) continue;
       if (
         !fireContextHolds(x.effect.condition, x.effect.trigger, ev, x.sourceSlotIndex) ||
         !holdsAt(x.effect.condition, x.sourceSlotIndex, f)
@@ -484,55 +504,62 @@ export function createRegister({
         skipEffect(x.sourceSlotIndex, x.effect, f);
         continue;
       }
-      fireAllStackable(x, battleStartOnly ? 0 : startOfFire(x.effect.trigger, f));
+      for (let k = 0; k < times; k++) fireAllStackable(x, battleStartOnly ? 0 : startOfFire(x.effect.trigger, f));
     }
     dispatchApplied(1.5);
   };
 
   /** 段 2（順位・最終防御力の比べの対象）の付与と効果と、その { applied } */
-  const registerStage2 = ({ ev, battleStartOnly, seen, take }: FrameStep): void => {
+  const registerStage2 = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 段 2: 順位の対象。発火のフレームの順位（段 1・1.5 の攻撃力の件。同じフレームに付いたものも入れる）
     for (const g of seen.stage2Grants) {
-      if (!take(g.grant.trigger) || !(battleStartOnly || g.fires(ev))) continue;
+      const times = timesOf(g.grant.trigger, g.fires);
+      if (times === 0) continue;
       const start = battleStartOnly ? 0 : startOfFire(g.grant.trigger, f, g.grant.delayFrames);
       if (start >= frames) continue;
       const finalAttacks = finalAttacksAtFrame(f);
       const attackRank = attackRankFor(g.grant, rankSlots, finalAttacks, g.group.sourceSlotIndex);
-      const targets = fireGrant(g, start, { ...fireContextOf(g.grant.trigger, ev), attackRank });
-      recordRanking(f, g.group.sourceSlotIndex, g.grant, attackRank, finalAttacks, targets);
+      for (let k = 0; k < times; k++) {
+        const targets = fireGrant(g, start, { ...fireContextOf(g.grant.trigger, ev), attackRank });
+        recordRanking(f, g.group.sourceSlotIndex, g.grant, attackRank, finalAttacks, targets);
+      }
     }
     for (const src of seen.stage2Timed) {
-      if (!take(src.effect.trigger) || !(battleStartOnly || src.fires(ev))) continue;
+      const times = timesOf(src.effect.trigger, src.fires);
+      if (times === 0) continue;
       const start = battleStartOnly ? 0 : startOfFire(src.effect.trigger, f, src.effect.delayFrames);
       if (start >= frames) continue;
       // 最終防御力の比べの対象（発火のフレームの最終防御力。段 1・1.5 の防御力▲ の件。同じフレームに付いたものも入れる）
       if (dependsOnDefense(src.effect)) {
-        fireTimed(
-          src,
-          start,
-          heldContext(
+        for (let k = 0; k < times; k++)
+          fireTimed(
             src,
-            { ...fireContextOf(src.effect.trigger, ev), lowerDefense: lowerDefenseAt(src.sourceSlotIndex, f) },
-            f,
-          ),
-        );
+            start,
+            heldContext(
+              src,
+              { ...fireContextOf(src.effect.trigger, ev), lowerDefense: lowerDefenseAt(src.sourceSlotIndex, f) },
+              f,
+            ),
+          );
         continue;
       }
       const finalAttacks = finalAttacksAtFrame(f);
       const attackRank = attackRankFor(src.effect, rankSlots, finalAttacks, src.sourceSlotIndex);
-      const targets = fireTimed(
-        src,
-        start,
-        heldContext(src, { ...fireContextOf(src.effect.trigger, ev), attackRank }, f),
-      );
-      recordRanking(f, src.sourceSlotIndex, src.effect, attackRank, finalAttacks, targets);
+      for (let k = 0; k < times; k++) {
+        const targets = fireTimed(
+          src,
+          start,
+          heldContext(src, { ...fireContextOf(src.effect.trigger, ev), attackRank }, f),
+        );
+        recordRanking(f, src.sourceSlotIndex, src.effect, attackRank, finalAttacks, targets);
+      }
     }
     dispatchApplied(2);
   };
 
   /** デバフ解除（予約した解除を先に） */
-  const registerRemoveDebuffs = ({ ev, battleStartOnly, seen, take }: FrameStep): void => {
+  const registerRemoveDebuffs = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
     const f = ev.frame;
     // デバフ解除（解除と同じく、閉じるのは効くフレームの次のフレームなので、同じフレームの判定には効かない）。遅れのある解除は
     // 効くフレームに予約し、そのフレームで対象を選ぶ（予約した解除を先に）。対象は、このフレームのすべての段の付与の後に選ぶ
@@ -554,7 +581,7 @@ export function createRegister({
   };
 
   /** 強化の発火の窓の始まりを貯める */
-  const registerAmplifiers = ({ ev, battleStartOnly, seen, take }: FrameStep): void => {
+  const registerAmplifiers = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 2.5 段目: 強化は発火の窓の始まりだけを貯める（受け付けと値は、履歴を閉じる時に amplify で決める）
     for (const amp of seen.amplifiers) {
@@ -573,7 +600,15 @@ export function createRegister({
     const take = (trigger: ResolvedTrigger): boolean =>
       battleStartOnly ? atBattleStart(trigger) : trigger !== 'battleStart';
     const quiet = !battleStartOnly && isShotsOnlyFrame(ev);
-    const step: FrameStep = { ev, battleStartOnly, seen: quiet ? seenQuiet(shotMaskOf(ev.shots)) : seenAll, take };
+    const times = (trigger: ResolvedTrigger, fires: TriggerTracker): number =>
+      !take(trigger) ? 0 : battleStartOnly ? 1 : fireCount(fires(ev));
+    const step: FrameStep = {
+      ev,
+      battleStartOnly,
+      seen: quiet ? seenQuiet(shotMaskOf(ev.shots)) : seenAll,
+      take,
+      times,
+    };
     registerEnds(step);
     registerStage1(step);
     registerEnemyStates(step);

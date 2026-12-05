@@ -189,7 +189,8 @@ function magazineShots(result: SimResult, ctx: MetricContext): number[] {
   if (ends.length < count) throw new Error(`マガジンが ${ends.length} 本しか撃ち切られていない`);
   let first = 0;
   return ends.map((end) => {
-    const last = log.frames.indexOf(end);
+    // 最後の弾丸のフレームの最後の発（同じフレームに 2 発を撃つこともある）
+    const last = lowerBound(log.frames, end + 1) - 1;
     const shots = last - first + 1;
     first = last + 1;
     return shots;
@@ -198,7 +199,7 @@ function magazineShots(result: SimResult, ctx: MetricContext): number[] {
 
 /**
  * V-0534（ラピ：レッドフード S2 の粘着榴弾。C-0717）: 1 フレーム 1 発で撃っている区間の、射撃の止まり（前後の発と発の間が 1f で、そこだけ
- * 2f の所）から次の止まりまでの発の数（間の発と発の間がすべて 1f の組だけ）。スピンアップが 1 フレーム 1 発に届く前の発の 2f は数えない。
+ * 2f の所）から次の止まりまでの発の数（間の発と発の間がすべて 1f の組だけ。同じフレームの 2 発を挟む組は数えない）。スピンアップが 1 フレーム 1 発に届く前の発の 2f は数えない。
  * どの組も同じならその数、違えば違う数の並び（昇順）。録画では、HUD の総ダメージが 1 フレームだけ増えなかったフレームから次のその
  * フレームまでの通常攻撃のヒットを数える
  */
@@ -250,7 +251,7 @@ function lastShotGapMedians(result: SimResult, ctx: MetricContext): number[] {
   const every = Number(ctx.args.every);
   const groups: [number[], number[]] = [[], []];
   for (const end of log.lastShotFrames ?? []) {
-    const k = log.frames.indexOf(end);
+    const k = lowerBound(log.frames, end + 1) - 1;
     const next = log.frames[k + 1];
     if (next === undefined) continue;
     groups[(k + 1) % every === 0 ? 0 : 1].push(next - end);
@@ -351,7 +352,7 @@ function reloadsAt(result: SimResult, ctx: MetricContext): { segment: SimSlotSeg
   );
   for (const last of lasts) {
     if (last < segment.start || last >= segment.end || changed.has(last)) continue;
-    const next = log.frames[lowerBound(log.frames, last) + 1];
+    const next = log.frames[lowerBound(log.frames, last + 1)];
     if (next === undefined || result.untargetable.some((w) => w.start <= next && last < w.end)) continue;
     const frames = next - last;
     if (videoFrameOf(result.schedule, next) - videoFrameOf(result.schedule, last) === frames) reloads.push(frames);

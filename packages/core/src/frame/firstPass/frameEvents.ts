@@ -10,7 +10,13 @@ import {
 } from '../../burst/schedule.ts';
 import type { ResolvedInstantEffect } from '../../skills/resolve.ts';
 import { healFrameOf } from '../../skills/heals.ts';
-import { emptyFrameEvents, fireContextOf, type ChargeTickEvent, type FrameEvents } from '../../skills/triggers.ts';
+import {
+  emptyFrameEvents,
+  fireContextOf,
+  fireCount,
+  type ChargeTickEvent,
+  type FrameEvents,
+} from '../../skills/triggers.ts';
 import type { FirstPassBase } from './base.ts';
 import type { InstantSources } from './instants.ts';
 import type { BurstScheduleLayer } from './burst.ts';
@@ -203,31 +209,32 @@ export function createFrameEvents({
     // 回復を先に当てる。射撃の回数起点は、撃った枠より後ろの枠にはこのフレーム、ほかの枠には次のフレームに送り（V-0490）、
     // それ以外はこのフレームの healed に立てる。対象の順位（topAttack）は、このフレームの件を登録する前に出す（回復を受けた時の
     // 攻撃力▲を含め、このフレームに付く窓は入れない。plan/design-heal-top-attack.md 2 節の A）
-    for (const src of heals) {
-      if (!src.fires(ev)) continue;
-      // 発火の条件（自分の状態。plan/design-mint-prika.md 2.7 節）。回復は件の登録の前に当てる（healed のきっかけが読む）ので、
-      // このフレームの件の登録より前に見る（同じフレームに付いた状態は見えない。ミントのダンスはバーストで付き、条件を読むフルチャージは後の発）
-      if (!lists.instantConditionHolds(src.effect, src.sourceSlotIndex, f)) continue;
-      const context = lists.rankContext(src.effect, src.sourceSlotIndex, fireContextOf(src.effect.trigger, ev), f);
-      for (const target of targetsAt(src.effect, src.sourceSlotIndex, context)) {
-        const at = healFrameOf(src.effect, f, src.sourceSlotIndex, target);
-        if (at < frames && !lists.applyHeal(src.effect, src.sourceSlotIndex, target, at, f)) continue;
-        if (at === f) {
-          markHealed(src.sourceSlotIndex, target);
-          instants.push({
-            frame: f,
-            sourceSlotIndex: src.sourceSlotIndex,
-            slotIndex: target,
-            effect: src.effect,
-            amount: 0,
-          });
-        } else if (at < frames) {
-          const list = pendingHeals.get(at) ?? [];
-          list.push({ sourceSlotIndex: src.sourceSlotIndex, slotIndex: target, effect: src.effect });
-          pendingHeals.set(at, list);
+    // 同じフレームに何回も発火したら（同じフレームの発。ShotEvent.shots）、回数だけ当てる
+    for (const src of heals)
+      for (let k = fireCount(src.fires(ev)); k > 0; k--) {
+        // 発火の条件（自分の状態。plan/design-mint-prika.md 2.7 節）。回復は件の登録の前に当てる（healed のきっかけが読む）ので、
+        // このフレームの件の登録より前に見る（同じフレームに付いた状態は見えない。ミントのダンスはバーストで付き、条件を読むフルチャージは後の発）
+        if (!lists.instantConditionHolds(src.effect, src.sourceSlotIndex, f)) continue;
+        const context = lists.rankContext(src.effect, src.sourceSlotIndex, fireContextOf(src.effect.trigger, ev), f);
+        for (const target of targetsAt(src.effect, src.sourceSlotIndex, context)) {
+          const at = healFrameOf(src.effect, f, src.sourceSlotIndex, target);
+          if (at < frames && !lists.applyHeal(src.effect, src.sourceSlotIndex, target, at, f)) continue;
+          if (at === f) {
+            markHealed(src.sourceSlotIndex, target);
+            instants.push({
+              frame: f,
+              sourceSlotIndex: src.sourceSlotIndex,
+              slotIndex: target,
+              effect: src.effect,
+              amount: 0,
+            });
+          } else if (at < frames) {
+            const list = pendingHeals.get(at) ?? [];
+            list.push({ sourceSlotIndex: src.sourceSlotIndex, slotIndex: target, effect: src.effect });
+            pendingHeals.set(at, list);
+          }
         }
       }
-    }
     // 遮蔽物 HP 回復も回復と同じく件の登録の前に当てる（同じフレームの { coverHealed } の timed が読む）
     for (const src of coverHeals) {
       if (!src.fires(ev)) continue;

@@ -36,7 +36,8 @@ const EVENTS: FrameEvents[] = [
   frameOf(32, shot),
   frameOf(40, null, 'end'),
 ];
-const firedFrames = (fires: (ev: FrameEvents) => boolean) => EVENTS.filter((ev) => fires(ev)).map((ev) => ev.frame);
+const firedFrames = (fires: (ev: FrameEvents) => number | boolean) =>
+  EVENTS.filter((ev) => fires(ev)).map((ev) => ev.frame);
 
 describe('firesDuring（発火の窓）', () => {
   it('counts every shot of the battle and fires only on multiples inside the window', () => {

@@ -28,7 +28,7 @@ import { reloadStartOffset } from '../../cadence.ts';
 import type { FrameRange, TimelineSlot } from '../../skills/timeline.ts';
 import type { HoldFire } from '../../team.ts';
 import { unionRanges } from '../events.ts';
-import { shotEventOf } from '../../skills/triggers.ts';
+import { addSameFrameShot, shotEventOf } from '../../skills/triggers.ts';
 import type { FirstPassBase } from './base.ts';
 import type { Gauge } from './gauge.ts';
 import type { GaugeEffects } from './gaugeEffects.ts';
@@ -308,8 +308,8 @@ export function createShooters({
     return true;
   };
   /**
-   * 射手を 1 フレーム進め、チャージの見張り・撃ち切りのクールタイムの待ち・リロードの込め終わりを書く。このフレームに撃ったら
-   * true（ふだんの発か、partial の狙えない窓で撃った部分チャージの発）
+   * 射手を 1 フレーム進め、チャージの見張り・撃ち切りのクールタイムの待ち・リロードの込め終わりを書く。このフレームに撃った発の数
+   * （ふだんの発か、partial の狙えない窓で撃った部分チャージの発。MG の撃ち始めは 2 発もある）を返す
    */
   const advanceShooter = (
     i: number,
@@ -394,7 +394,11 @@ export function createShooters({
       (obstacles[i]!.get(shotCounts[i]!) ?? 0) * obstacleEnergyAt(i);
     return landingGauge(i, f + shotFlightAt(i, f, rowKey), f, energy, gaugeHitsOf(i, shotEnergy));
   };
-  /** 撃った発を記録し（射撃の列・命中・クリティカル・ペレット・出来事）、発のゲージを返す */
+  /**
+   * 撃った発を記録し（射撃の列・命中・クリティカル・ペレット・出来事）、発のゲージを返す。同じフレームに続けて撃った発（MG の撃ち始めの
+   * 2 発）は、発ごとに呼ぶ。later はこのフレームでこの発の後に撃った発の数で、射手の状態（残弾・最後の弾丸）は最後の発の後のものなので、
+   * 最後の弾丸は later が 0 の発だけ、残弾は later だけ足して読む。出来事は同じフレームの発を 1 つにまとめる（ShotEvent.shots）
+   */
   const recordShot = (
     i: number,
     slot: Slot,
@@ -403,10 +407,12 @@ export function createShooters({
     params: FiringParams,
     f: number,
     partial: number | null,
+    later: number,
   ): number => {
     const log = logs[i]!;
+    const lastShot = state.lastShot && later === 0;
     log.frames.push(f);
-    if (state.lastShot) log.lastShotFrames!.push(f);
+    if (lastShot) log.lastShotFrames!.push(f);
     if (params.weapon !== null) (log.weaponChangeShotFrames ??= []).push(f);
     // チャージしない変更後の武器の発は fullChargeShot に数えない。チャージ武器への変更を持つチャージしない基礎の武器の発も
     // 数えない（どちらも、発の武器がチャージ武器でない。plan/design-nayuta.md 2.6 節）
@@ -416,7 +422,7 @@ export function createShooters({
     // plan/design-true-damage-element.md 9 節の論点 8）。件の終わりも同じ列から作る（skills/holders.ts）
     if (
       params.weapon !== null &&
-      state.lastShot &&
+      lastShot &&
       lists.openWeaponChange(i, params.weapon.id, f + WEAPON_CHANGE_END_DELAY)
     ) {
       (log.weaponChangeEnds ??= []).push(f + WEAPON_CHANGE_END_DELAY);
@@ -443,15 +449,15 @@ export function createShooters({
     const bullets = params.weapon === null ? lastBulletShotsOf(slot.character.weaponType, shot) : 1;
     let lastBullet: boolean | undefined;
     if (bullets > 1) {
-      lastBullet = state.lastShot || (!params.infiniteAmmo && state.ammo < bullets);
+      lastBullet = lastShot || (!params.infiniteAmmo && state.ammo + later < bullets);
       log.lastBulletFrames ??= [];
       if (lastBullet) log.lastBulletFrames.push(f);
     }
     // 装弾数無限の発は残弾を減らさないので、味方が消費した弾の合計（teamAmmo）に数えない（plan/design-cinderella-cw.md 2.3 節）。
     // 流し直し（replayEvents）も同じに数えるよう、射撃の列にも残す
     if (params.infiniteAmmo) (log.infiniteAmmoShotFrames ??= []).push(f);
-    shotEvents[i] = shotEventOf(
-      state.lastShot,
+    const event = shotEventOf(
+      lastShot,
       lastBullet,
       log.fullCharge && !isPartial && !uncharged,
       isPartial,
@@ -463,6 +469,8 @@ export function createShooters({
       params.weapon !== null,
       params.infiniteAmmo,
     );
+    const prev = shotEvents[i];
+    shotEvents[i] = prev ? addSameFrameShot(prev, event) : event;
     shotCounts[i]! += 1;
     return shotGauge(i, slot, f, uncharged, isPartial ? partial : null, params.weapon?.targetRowKey);
   };
@@ -481,8 +489,7 @@ export function createShooters({
       if (stepPause(i, state, shot, params, f)) return;
       if (inSwapGap(i, params, f)) return;
       const n = advanceShooter(i, state, shot, params, f, slotBlocked, partial);
-      for (let k = 0; k < n; k++) gauge += recordShot(i, slot, state, shot, params, f, partial);
-      if (n > 1) shotEvents[i] = { ...shotEvents[i]!, shots: n };
+      for (let k = 0; k < n; k++) gauge += recordShot(i, slot, state, shot, params, f, partial, n - 1 - k);
     });
     return gauge;
   };

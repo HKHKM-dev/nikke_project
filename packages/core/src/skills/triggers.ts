@@ -96,9 +96,18 @@ export type ShotEvent = {
    * 流し直し（replayEvents。射撃の列の infiniteAmmoShotFrames）が書く
    */
   ammo?: number;
-  /** 下書き: 同じフレームの発の数 */
+  /**
+   * 同じフレームに撃った発の数（MG の撃ち始めの 2 発。plan/design-mg-two-shots-frame.md 3 節の案 1A）。省略は 1。同じフレームの発は、
+   * 命中・コア・会心・ペレット・使用武器の変更・装弾数無限が同じなので 1 つにまとめ、「最後の弾丸」（lastShot・lastBullet）は最後の発のもの。
+   * 回数の量はこの数を掛けた値で、回数のきっかけはまたいだ N の倍数の数だけ発火し、確率のきっかけは発の数だけ機会を積む
+   */
   shots?: number;
 };
+
+/** 同じフレームの前の発の出来事 prev に、続けて撃った発の出来事 next を足す（ShotEvent.shots） */
+export function addSameFrameShot(prev: ShotEvent, next: ShotEvent): ShotEvent {
+  return { ...next, shots: (prev.shots ?? 1) + 1 };
+}
 
 /**
  * 発の出来事。ShotEvent はどれもここで作る（任意の欄も省かずに undefined で型の順に書き、1 パス目の発と流し直しの発の形を 1 つにする）
@@ -132,20 +141,25 @@ export function shotEventOf(
 }
 
 /**
- * 確率のきっかけの 1 発で付く確率 min(1, 確率 × その発の回数の量)。回数の量が 0 の発は 0（機会にしない）。
- * plan/design-soldier-eg.md 3.1 節
+ * 確率のきっかけの 1 発で付く確率 min(1, 確率 × その発の回数の量)。回数の量が 0 の発は 0（機会にしない）。同じフレームの発（ShotEvent.shots）は、
+ * 1 発ずつの確率で発の数だけ機会を積む（呼ぶ側）。plan/design-soldier-eg.md 3.1 節
  */
 export function chanceQ(trigger: { count: ShotCountKind; chance: number }, shot: ShotEvent): number {
-  const weight = shotCountWeight(trigger.count, shot);
+  const weight = oneShotWeight(trigger.count, shot);
   return weight > 0 ? Math.min(1, trigger.chance * weight) : 0;
 }
 
-/** 1 回の射撃が、その回数トリガーの回数に足す量（plan/design-ludmilla-wo.md 2.2・2.3 節） */
+/**
+ * 1 回の射撃の出来事が、その回数トリガーの回数に足す量（plan/design-ludmilla-wo.md 2.2・2.3 節）。同じフレームの発（ShotEvent.shots）は
+ * 1 発の量 × 発の数。最後の弾丸は最後の発だけ
+ */
 export function shotCountWeight(kind: ShotCountKind, shot: ShotEvent): number {
-  const one = shotCountWeight1(kind, shot);
+  const one = oneShotWeight(kind, shot);
   return kind === 'lastShot' || kind === 'lastShotOnce' ? one : one * (shot.shots ?? 1);
 }
-function shotCountWeight1(kind: ShotCountKind, shot: ShotEvent): number {
+
+/** 同じフレームの発（ShotEvent.shots）の 1 発が、その回数トリガーの回数に足す量 */
+export function oneShotWeight(kind: ShotCountKind, shot: ShotEvent): number {
   switch (kind) {
     case 'normalShot':
       return 1;
@@ -226,11 +240,11 @@ export function createStateWindowTracker(
   return (ev) => {
     const shot = ev.shots[slotIndex];
     const weight = team ? teamShotWeight('teamHit', ev.shots) : shot ? shotCountWeight(trigger.count, shot) : 0;
-    if (weight <= 0) return false;
+    if (weight <= 0) return 0;
     // 窓は前のフレームまでに付いた件で見る（同じフレームに付いた件が見えるかを、件の登録の中で読む付与と、登録の後に読む弾丸チャージ
     // でそろえる。plan/design-fortune-mate.md 2.2 節）
     const start = startOfHeld(state, ev.frame, ev.frame - 1);
-    if (start === undefined) return false;
+    if (start === undefined) return 0;
     if (start !== from) {
       from = start;
       count = origin;
@@ -238,16 +252,16 @@ export function createStateWindowTracker(
     // その発で付いた状態（同じ発の回数のきっかけで前に書いた付与。件は次のフレームから）も条件に入れる（V-0735: 過熱I を付けた発も
     // 過熱II の回数に、過熱II を付けた発も過熱III の回数に数える）。条件は自分の状態があるかだけ（skills/parse/state.ts）で、段 1.5 の件も
     // そのフレームに付いた件を見る
-    if (conditionState !== undefined && startOfHeld(conditionState, ev.frame, ev.frame + 1) === undefined) return false;
+    if (conditionState !== undefined && startOfHeld(conditionState, ev.frame, ev.frame + 1) === undefined) return 0;
     // 全員の発の和は 1 フレームで N を超えうるので、teamAmmo と同じく、N の倍数を越えたら 1 回だけ発火する
     if (team) {
       const fired = crossedMultiples(count, weight, trigger.every) > 0;
       count += weight;
-      return fired;
+      return fired ? 1 : 0;
     }
-    const next = advanceShotCount(count, weight, trigger.every);
+    const next = advanceShotCount(count, weight, trigger.every, shot?.shots);
     count = next.count;
-    return next.fired;
+    return next.fires;
   };
 }
 
@@ -255,15 +269,23 @@ export function createStateWindowTracker(
 const COUNT_EPSILON = 1e-9;
 
 /**
- * 回数の累計 count に weight を足した値と、この射撃で N（every）の倍数を越えたか。整数の量（射撃の回数・ペレットの数）なら
- * 「累計が every の倍数に届いた射撃」と同じ（ちょうど倍数になった射撃も発火する。C-0408）。期待値の量は、累計が every の倍数を
- * 越えた射撃で 1 回発火する。1 射撃で 2 回は発火しないので、1 発の量が every を超えたら RangeError（pelletHit の N が
- * ペレット数より小さい定義。plan/design-pellet-hit.md 2 節）
+ * 回数の累計 count に、射撃の出来事の量 weight を足した値と、この出来事で越えた N（every）の倍数の数（発火の数）。整数の量（射撃の回数・
+ * ペレットの数）なら「累計が every の倍数に届いた射撃」と同じ（ちょうど倍数になった射撃も発火する。C-0408）。期待値の量は、累計が
+ * every の倍数を越えた射撃で発火する。1 発では 2 回は発火しないので、1 発の量（weight ÷ 同じフレームの発の数 shots。ShotEvent.shots）が
+ * every を超えたら RangeError（pelletHit の N がペレット数より小さい定義。plan/design-pellet-hit.md 2 節）。同じフレームの発は、
+ * 1 発ずつ続けて数えたのと同じ数だけ発火する（plan/design-mg-two-shots-frame.md 3 節の案 1A）
  */
-export function advanceShotCount(count: number, weight: number, every: number): { count: number; fired: boolean; fires: number } {
-  if (weight <= 0) return { count, fired: false, fires: 0 };
-  const fires = crossedMultiples(count, weight, every);
-  return { count: count + weight, fired: fires > 0, fires };
+export function advanceShotCount(
+  count: number,
+  weight: number,
+  every: number,
+  shots = 1,
+): { count: number; fires: number } {
+  if (weight <= 0) return { count, fires: 0 };
+  if (weight / shots > every + COUNT_EPSILON) {
+    throw new RangeError(`a count trigger got ${weight / shots} in one shot, more than every (${every})`);
+  }
+  return { count: count + weight, fires: crossedMultiples(count, weight, every) };
 }
 
 /** 累計 count に weight を足すと、N（every）の倍数をいくつまたぐか（端数の誤差は COUNT_EPSILON で許す） */
@@ -440,8 +462,16 @@ const STAGE_OF: Record<'burstStage1Enter' | 'burstStage2Enter' | 'burstStage3Ent
   burstStage3Enter: 'Step3',
 };
 
-/** 1 つのトリガーの発火判定。フレームの昇順に呼ぶ（出来事の無いフレームは飛ばしてよい）。このフレームに発火したら true */
-export type TriggerTracker = (ev: FrameEvents) => boolean;
+/**
+ * 1 つのトリガーの発火判定。フレームの昇順に呼ぶ（出来事の無いフレームは飛ばしてよい）。このフレームの発火の数（真偽は 1・0。数は fireCount）を
+ * 返す。2 以上になるのは、同じフレームの発（ShotEvent.shots）の回数・確率のきっかけと、当たったペレットのクリティカル（critPelletHit）
+ */
+export type TriggerTracker = (ev: FrameEvents) => number | boolean;
+
+/** TriggerTracker の返す値の、発火の数 */
+export function fireCount(fired: number | boolean): number {
+  return typeof fired === 'number' ? fired : fired ? 1 : 0;
+}
 
 /**
  * 射撃の回数のきっかけの、フレームごとの間隔（N。plan/design-skill-stage12.md 2.4 節）。回数の間隔の変更
@@ -486,25 +516,11 @@ export function createPolledTracker(
   everyAt?: ShotCountEveryAt,
 ): { poll: ShotsOnlyPoll; fires: TriggerTracker } {
   const { poll, fires } = trackerBody(trigger, slotIndex, scheduleModel, everyAt);
-  return { poll, fires: (ev) => Number(fires(ev)) > 0 };
+  return { poll, fires };
 }
 
-/**
- * createTriggerTracker の、そのフレームの発火の数を返す版。1 発で何回も発火するのは critPelletHit だけ（plan/design-k.md 2.2 節）で、
- * ほかは 0 か 1。倍率ダメージの発動（trackTriggerFires）が、その数だけ同じフレームに並べる
- */
-export function createFireCounter(
-  trigger: ResolvedTrigger,
-  slotIndex: number,
-  scheduleModel: BurstScheduleModel | null,
-  everyAt?: ShotCountEveryAt,
-): (ev: FrameEvents) => number {
-  const { fires } = trackerBody(trigger, slotIndex, scheduleModel, everyAt);
-  return (ev) => Number(fires(ev));
-}
-
-/** 追い手の中身（critPelletHit の発火の数のほかは真偽を返す）と、射撃のほかの出来事が無いフレームでの見方 */
-type PolledFires = { poll: ShotsOnlyPoll; fires: (ev: FrameEvents) => boolean | number };
+/** 追い手の中身（発火の数か、0・1 の代わりの真偽を返す）と、射撃のほかの出来事が無いフレームでの見方 */
+type PolledFires = { poll: ShotsOnlyPoll; fires: TriggerTracker };
 
 /** 射撃のほかの出来事の欄だけを読む追い手（状態を持たないか、その出来事があったフレームにだけ状態を変える） */
 const eventOnly = (fires: PolledFires['fires']): PolledFires => ({ poll: 'never', fires });
@@ -550,14 +566,15 @@ function trackerBody(
         const every = t.every;
         const fired = crossedMultiples(count, weight, every) > 0;
         count += weight;
-        return fired;
+        return fired ? 1 : 0;
       }
       const shot = ev.shots[slotIndex];
       if (!shot) return false;
       // 1 発の当たったペレットの数がしきい値に届かない発は数えない（期待値もそのまま比べる。plan/design-privaty-um-s2.md 2.1 節）
-      if (t.minPellets !== undefined && shotCountWeight('pelletHit', shot) < t.minPellets - COUNT_EPSILON) return false;
-      // 確率のきっかけは、回数の量が正の射撃のたびに引く（付く確率は skills/chance.ts。plan/design-soldier-eg.md 3.1 節）
-      if (t.chance !== undefined) return shotCountWeight(t.count, shot) > 0;
+      if (t.minPellets !== undefined && oneShotWeight('pelletHit', shot) < t.minPellets - COUNT_EPSILON) return false;
+      // 確率のきっかけは、回数の量が正の射撃のたびに引く（同じフレームの発は発の数だけ。付く確率は skills/chance.ts。
+      // plan/design-soldier-eg.md 3.1 節）
+      if (t.chance !== undefined) return oneShotWeight(t.count, shot) > 0 ? (shot.shots ?? 1) : 0;
       // 当たったペレットのクリティカルは、1 発で N の倍数をまたいだ数だけ発火する（plan/design-k.md 2.2 節。窓は組まない）
       if (t.count === 'critPelletHit') {
         const weight = shotCountWeight(t.count, shot);
@@ -565,7 +582,7 @@ function trackerBody(
         count += weight;
         return fires;
       }
-      const next = advanceShotCount(count, shotCountWeight(t.count, shot), everyAt?.(ev.frame) ?? t.every);
+      const next = advanceShotCount(count, shotCountWeight(t.count, shot), everyAt?.(ev.frame) ?? t.every, shot.shots);
       count = next.count;
       // ソーダ：トゥインクルバニー S1 の数え方（V-0443）: 窓の外の発も数え、窓の外で届いた回は発火せずに過ぎる
       if (t.firesDuring === 'fullBurst' && !inFullBurst) return false;
@@ -573,7 +590,7 @@ function trackerBody(
       if (t.firesDuring === 'weaponChange' && shot.weaponChange !== true) return false;
       // 変更の発で届いた回は発火せずに過ぎる（plan/design-new-chars-1029.md 5.7 節）
       if (t.firesOutside === 'weaponChange' && shot.weaponChange === true) return false;
-      return next.fired;
+      return next.fires;
     };
     return { poll, fires };
   }
@@ -788,8 +805,8 @@ export function replayEvents(
     const partial = new Set((log.partialShots ?? []).map((p) => p.frame));
     log.frames.forEach((f, k) => {
       if (f >= frames) return;
-      const prev = (at(f).shots as (ShotEvent | null)[])[slotIndex];
-      (at(f).shots as (ShotEvent | null)[])[slotIndex] = prev ? { ...prev, shots: (prev.shots ?? 1) + 1 } : shotEventOf(
+      const row = at(f).shots as (ShotEvent | null)[];
+      const ev = shotEventOf(
         last.has(f),
         lastBullets === null ? undefined : lastBullets.has(f),
         full(f),
@@ -802,6 +819,9 @@ export function replayEvents(
         changed.has(f),
         infinite.has(f),
       );
+      // 同じフレームの発は 1 つの出来事にまとめる（ShotEvent.shots）
+      const prev = row[slotIndex];
+      row[slotIndex] = prev ? addSameFrameShot(prev, ev) : ev;
     });
     // 使用武器の変更の終わり（トリガー { weaponChangeEnd }）
     for (const f of log.weaponChangeEnds ?? []) pushAt(f, 'weaponChangeEnds', slotIndex);
@@ -861,11 +881,11 @@ export function trackTriggerFires(
   events: readonly FrameEvents[],
   everyAt?: ShotCountEveryAt,
 ): TriggerFire[] {
-  const fires = createFireCounter(trigger, slotIndex, schedule?.model ?? null, everyAt);
+  const fires = createTriggerTracker(trigger, slotIndex, schedule?.model ?? null, everyAt);
   const fired: TriggerFire[] = [];
   for (const ev of events) {
-    // 1 発で何回も発火したら、同じフレームに数だけ並べる（critPelletHit。plan/design-k.md 2.2 節）
-    const n = fires(ev);
+    // 1 フレームに何回も発火したら、同じフレームに数だけ並べる（critPelletHit・同じフレームの発。plan/design-k.md 2.2 節）
+    const n = fireCount(fires(ev));
     if (n === 0) continue;
     const fire = { frame: ev.frame, context: fireContextOf(trigger, ev) };
     for (let k = 0; k < n; k++) fired.push(fire);

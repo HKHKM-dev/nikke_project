@@ -119,7 +119,7 @@ function shotsWithWindow(partial: Partial<ShotParams>, window: FrameRange, frame
       if (beginHide(state, shot) !== null) fired.push(f);
     } else if (blocked && stepHide(state, shot) !== null) fired.push(f);
     if (f === window.end) unhideShooter(state, shot, window.end - window.start);
-    if (stepShooter(state, shot, DEFAULT_WEAPON_MODEL, undefined, blocked)) fired.push(f);
+    for (let n = stepShooter(state, shot, DEFAULT_WEAPON_MODEL, undefined, blocked); n > 0; n--) fired.push(f);
   }
   return fired;
 }

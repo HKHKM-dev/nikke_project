@@ -53,9 +53,9 @@ export function createShotPauses({ lists, logs, shotEvents, slots }: FirstPassBa
     for (const t of shotPauseTrackers) {
       const shot = shotEvents[t.slotIndex];
       if (shot === null || shot === undefined) continue;
-      const counted = advanceShotCount(t.n, shotCountWeight(t.count, shot), t.everyAt?.(f) ?? t.every);
+      const counted = advanceShotCount(t.n, shotCountWeight(t.count, shot), t.everyAt?.(f) ?? t.every, shot.shots);
       t.n = counted.count;
-      if (counted.fired) pauseLeft[t.slotIndex] = shot.lastShot ? t.framesOnLastShot : t.frames;
+      if (counted.fires > 0) pauseLeft[t.slotIndex] = shot.lastShot ? t.framesOnLastShot : t.frames;
     }
   };
   return { appliedPauses, burstPauseAim, burstUsePause, countShotPauses, pauseLeft };
