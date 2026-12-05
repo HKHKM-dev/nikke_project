@@ -17,7 +17,8 @@
 //
 // --screen union: ユニオンレイドの画面上部の「TOTAL DAMAGE」のパネルの数値（例: 2,690,952）を読む。数字は黄色の細い字（高さ約 11px）
 // なので、切り出し（UNION_CROP）を 3 倍に拡大し、min(R,G) を 2 値にする（数字 150 超・パネルの地 80 未満。V-0934）。
-// 見本は hud-union-templates.json。
+// 見本は hud-union-templates.json。パネルの後ろの演出の小さい塊を拾わないよう、カンマとみなす塊の大きさを狭くし、数字の並びの端の
+// カンマを外し、並びが切り出しの中央にあることを確かめる。ダメージの数字の表示がパネルに重なるフレームは読めない（V-0935）。
 //
 // 表示は白（FB 中などは薄い赤）の斜体の数字で、カンマ区切り・中央揃え。min(R,G,B) を 2 値にして連結成分に分け、
 // 高さの揃った成分を数字、低くて下に寄った成分をカンマとして左から並べ、数字は見本（hud-templates.json）と
@@ -109,6 +110,14 @@ const crop = parseCrop(values.crop ?? (union ? UNION_CROP : raid ? RAID_CROP : R
 const TEMPLATE_FILE = union ? UNION_TEMPLATE_FILE : raid ? RAID_TEMPLATE_FILE : RANGE_TEMPLATE_FILE;
 /** 数字の塊の幅の上限（数字の高さに対する比）。ソロレイドとユニオンレイドの字は横に広い（ソロレイドは高さ約 15px に幅 16px 前後。V-0802） */
 const DIGIT_MAX_ASPECT = raid || union ? 1.4 : 1;
+/**
+ * カンマとみなす塊の大きさ（数字の高さに対する比）。高さの下限と幅の上限。ユニオンレイドは、パネルの後ろを通る演出の小さい塊を
+ * カンマと読まないよう狭くする（カンマは高さ 10〜12px・幅 5〜7px、数字は 33px。3 倍に拡大した後の値。V-0934）
+ */
+const COMMA_MIN_HEIGHT = union ? 0.2 : 0;
+const COMMA_MAX_WIDTH = union ? 0.35 : 0.5;
+/** ユニオンレイドの数値の並びの中心が、切り出しの中央から外れてよい幅（数字の高さに対する比。読めた並びのずれは 2px 以内） */
+const CENTER_TOLERANCE = 0.2;
 /** 切り出しを読む前に拡大する倍率。ユニオンレイドの字は小さく細い */
 const SCALE = union ? 3 : 1;
 /** 読む画の大きさ（切り出しを SCALE 倍したもの） */
@@ -200,7 +209,13 @@ function glyphs(cs: Component[], digitHeight: number | null): Glyph[] {
     const h = c.maxY - c.minY + 1;
     const w = c.maxX - c.minX + 1;
     if (h >= dh * 0.8 && h <= dh * 1.2 && w <= dh * DIGIT_MAX_ASPECT) out.push({ kind: 'digit', c });
-    else if (h >= 2 && h <= dh * 0.5 && w <= dh * 0.5 && c.pixels.length >= 3) out.push({ kind: 'comma', c });
+    else if (
+      h >= Math.max(2, dh * COMMA_MIN_HEIGHT) &&
+      h <= dh * 0.5 &&
+      w <= dh * COMMA_MAX_WIDTH &&
+      c.pixels.length >= 3
+    )
+      out.push({ kind: 'comma', c });
   }
   out.sort((a, b) => a.c.minX + a.c.maxX - (b.c.minX + b.c.maxX));
   // 互いに近い（間が数字の高さより狭い）塊ごとに分け、数字の多いものを取る
@@ -211,7 +226,18 @@ function glyphs(cs: Component[], digitHeight: number | null): Glyph[] {
     else groups.push([g]);
   }
   const digitsIn = (gs: Glyph[]) => gs.filter((g) => g.kind === 'digit').length;
-  return groups.sort((a, b) => digitsIn(b) - digitsIn(a))[0] ?? [];
+  const best = groups.sort((a, b) => digitsIn(b) - digitsIn(a))[0] ?? [];
+  if (!union) return best;
+  // ユニオンレイド: 数字の並びの外（左右の端）にあるカンマの大きさの塊は、パネルの後ろの演出なので外す
+  let from = 0;
+  let to = best.length;
+  while (from < to && best[from]!.kind === 'comma') from++;
+  while (to > from && best[to - 1]!.kind === 'comma') to--;
+  const trimmed = best.slice(from, to);
+  // 数値はパネルの中央にそろう。中央から外れた並びは、ポップアップに隠れて一部だけ読めたものなので捨てる
+  if (trimmed.length === 0) return [];
+  const center = (trimmed[0]!.c.minX + trimmed.at(-1)!.c.maxX) / 2;
+  return Math.abs(center - W / 2) <= dh * CENTER_TOLERANCE ? trimmed : [];
 }
 
 /** 数字の並びを読む。カンマの位置が 3 桁区切りでない・照合の悪い数字がある読みは null */

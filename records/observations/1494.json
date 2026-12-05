@@ -1,0 +1,85 @@
+[
+  {
+    "id": "1494-01",
+    "recording": "1494",
+    "kind": "total",
+    "use": "record",
+    "value": 24497171182,
+    "unit": "ダメージ",
+    "description": "戦闘の終わりのリザルト画面の TOTAL DAMAGE（5 人編成の模擬戦闘）。戦闘の画面の TOTAL DAMAGE のパネルの最後の値（フレーム 11990）と同じ。リザルト画面の HP REMAINING は 25,435,929,059 / 226,262,720,400",
+    "method": {
+      "tool": "目視と hud.ts --screen union --mode series",
+      "note": "リザルト画面の数字を目で読み、パネルの最後の読みと比べた"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [1208, 12300]
+    },
+    "source": "V-0935",
+    "readAt": "2026-12-05"
+  },
+  {
+    "id": "1494-02",
+    "recording": "1494",
+    "kind": "total",
+    "use": "record",
+    "value": [1777457824, 12910333431, 704056392, 8431168157, 1056586354],
+    "unit": "ダメージ",
+    "description": "戦闘履歴のパネルの与ダメージ（枠 1〜5 の順）。和は 24,879,602,158 で、リザルト画面の TOTAL DAMAGE（-01）より 382,430,976（約 1.56%）大きい",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴のパネル（フレーム 12449〜12689）の数字を目で読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [12449, 12689]
+    },
+    "source": "V-0935",
+    "readAt": "2026-12-05"
+  },
+  {
+    "id": "1494-03",
+    "recording": "1494",
+    "kind": "total",
+    "use": "record",
+    "value": [
+      [1800, 48373964845, 1559135396],
+      [5400, 41580114517, 8352985724]
+    ],
+    "unit": "ダメージ",
+    "description": "戦闘の画面の [フレーム, ボスの残りの HP, TOTAL DAMAGE]。2 つの和はどちらのフレームも 49,933,100,241 で、リザルト画面の HP REMAINING と TOTAL DAMAGE（-01）の和と同じ",
+    "method": {
+      "tool": "目視と hud.ts --screen union --mode series",
+      "note": "HP の数値は目で読み、TOTAL DAMAGE は道具で読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [1800, 5400]
+    },
+    "source": "V-0935",
+    "readAt": "2026-12-05"
+  },
+  {
+    "id": "1494-04",
+    "recording": "1494",
+    "kind": "timing",
+    "use": "record",
+    "value": [4796, 5339],
+    "unit": "f",
+    "description": "戦闘の画面からボスの名前・HP・TOTAL DAMAGE のパネルが消える区間の、消える前の最後の読みと出た後の最初の読みのフレーム（約 9 秒）。この間も TOTAL DAMAGE は増えている（7,867,347,670 から 8,343,752,519）",
+    "method": {
+      "tool": "hud.ts --screen union --mode series",
+      "note": "読みの空きから出した。消えていることは、間のフレームを目で見て確かめた"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [4796, 5339]
+    },
+    "source": "V-0935",
+    "readAt": "2026-12-05"
+  }
+]
