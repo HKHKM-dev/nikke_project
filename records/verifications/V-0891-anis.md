@@ -59,15 +59,15 @@
 
 予測は 2026-11-28（commit fd7c3d1）に出した。
 
-| 指標 | 実測 | 予測 H1 | 予測 H2 |
-| --- | --- | --- | --- |
-| anis-hit-before（hitDamage） | （実測なし） | 102,842.134 | 102,842.134 |
-| anis-hit-down（hitDamage） | （実測なし） | 102,894.15 | 103,004.684 |
-| flower-hit-before（hitDamage） | （実測なし） | 83,086.02 | 83,086.02 |
-| flower-hit-down（hitDamage） | （実測なし） | 83,135.06 | 83,239.27 |
-| burst-hit（burstHitDamage） | （実測なし） | 99,159.936 | 99,159.936 |
-| burst-delays（burstHitDelays） | （実測なし） | [-6, -6, -6, -6] | [-6, -6, -6, -6] |
-| burst-count（burstActivationCount） | （実測なし） | 9 | 9 |
+| 指標                                | 実測         | 予測 H1          | 予測 H2          |
+| ----------------------------------- | ------------ | ---------------- | ---------------- |
+| anis-hit-before（hitDamage）        | （実測なし） | 102,842.134      | 102,842.134      |
+| anis-hit-down（hitDamage）          | （実測なし） | 102,894.15       | 103,004.684      |
+| flower-hit-before（hitDamage）      | （実測なし） | 83,086.02        | 83,086.02        |
+| flower-hit-down（hitDamage）        | （実測なし） | 83,135.06        | 83,239.27        |
+| burst-hit（burstHitDamage）         | （実測なし） | 99,159.936       | 99,159.936       |
+| burst-delays（burstHitDelays）      | （実測なし） | [-6, -6, -6, -6] | [-6, -6, -6, -6] |
+| burst-count（burstActivationCount） | （実測なし） | 9                | 9                |
 
 <!-- records:predictions:end -->
 
