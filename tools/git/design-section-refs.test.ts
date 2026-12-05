@@ -62,6 +62,21 @@ describe('sectionRefs', () => {
       { path: 'x.ts', line: 2, doc: `plan/${D}c-2.md`, section: '10' },
     ]);
   });
+
+  it('./ か ../ の付くディレクトリは、指している側のディレクトリから辿って plan/ になるものだけ拾う', () => {
+    const text = [
+      `[${D}a.md](../../${D}a.md) 3 節と ../${D}b.md 2 節`,
+      `./${D}c.md 1 節と ../../../plan/${D}d.md 4 節`,
+    ].join('\n');
+    expect(sectionRefs('plan/captures/guide/range.md', text)).toEqual([
+      { path: 'plan/captures/guide/range.md', line: 1, doc: `plan/${D}a.md`, section: '3' },
+      { path: 'plan/captures/guide/range.md', line: 2, doc: `plan/${D}d.md`, section: '4' },
+    ]);
+    expect(sectionRefs('plan/captures/index.md', `../${D}b.md 2 節と ./${D}c.md 1 節`).map((r) => r.doc)).toEqual([
+      `plan/${D}b.md`,
+    ]);
+    expect(sectionRefs('apps/web/x.ts', `../${D}b.md 2 節`)).toEqual([]);
+  });
 });
 
 describe('headingNumbers', () => {

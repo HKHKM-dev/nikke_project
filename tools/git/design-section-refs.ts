@@ -4,6 +4,7 @@
 // 見ない。リポジトリの全部を見る確かめは design-section-refs.test.ts にあり、npm test（pr:prep と GitHub の CI）で回る。テストや例で
 // 仮の設計書の名前と節を書くときは、文字列をつないで書く（そのまま書くと、切れた参照として落ちる）。
 
+import { posix } from 'node:path';
 import { isGenerated } from '../../packages/core/scripts/generated-paths.ts';
 
 /** 設計書のパス（AGENTS.md「記録の置き場所」の設計書の行） */
@@ -40,14 +41,19 @@ export interface SectionRef {
 const REF =
   /(?<![\w./-])((?:[\w.-]+\/)*)(design-[\w.-]+?|burst-effect-delay-candidates)\.md\)?\s*(?:の\s*)?(\d+(?:\.\d+)*)\s*節/g;
 
+/** ファイル名の前のディレクトリ（dir）が plan/ を指すか。plan/ のほかのディレクトリの design-*.md は設計書でない。空か plan/ で終わるものは
+ * そのまま、./ か ../ を含むものは指している側（path）のディレクトリから辿る（plan/captures/guide/ の ../../design-*.md など） */
+function inPlan(path: string, dir: string): boolean {
+  if (dir === '' || dir.endsWith('plan/')) return true;
+  return /(?:^|\/)\.\.?\//.test(dir) && posix.normalize(posix.join(posix.dirname(path), dir)) === 'plan/';
+}
+
 /** 文の中の、設計書の節への参照 */
 export function sectionRefs(path: string, text: string): SectionRef[] {
   const out: SectionRef[] = [];
   text.split(/\r?\n/).forEach((l, i) => {
     for (const m of l.matchAll(REF))
-      // plan/ のほかのディレクトリの design-*.md は設計書でない
-      if (m[1] === '' || m[1]!.endsWith('plan/'))
-        out.push({ path, line: i + 1, doc: `plan/${m[2]}.md`, section: m[3]! });
+      if (inPlan(path, m[1]!)) out.push({ path, line: i + 1, doc: `plan/${m[2]}.md`, section: m[3]! });
   });
   return out;
 }
