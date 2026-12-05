@@ -1,0 +1,24 @@
+[
+  {
+    "id": "1502-01",
+    "recording": "1502",
+    "kind": "hit",
+    "use": "record",
+    "value": [
+      [716509, 14],
+      [1074764, 3]
+    ],
+    "unit": "ダメージ",
+    "description": "TOTAL DAMAGE のパネルの増分の 1 ヒットの格子（[値, 回数]）。ココアのフルチャージの胴体と胴体会心（1.5）。増分 17 個がどれもこの 2 つの値で、シニスターの 1500・1501 と同じ",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1039, 2587]
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-06"
+  }
+]
