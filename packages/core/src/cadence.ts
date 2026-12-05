@@ -48,11 +48,16 @@ export function reloadChunks(shot: Pick<ShotParams, 'maxAmmo' | 'reloadBullet'>)
  * 立ち上げ速度が一定なら撃った数 × (1 + Σ)）
  */
 export function rateAfterShots(shot: ShotParams, spun: number, rateScale = 1): number {
+  return Math.min(MAX_RPM, uncappedRateAfterShots(shot, spun, rateScale));
+}
+
+/** rateAfterShots の、1 フレーム 1 発（MAX_RPM）の頭打ちの前のレート。蓄積の余りの持ち越し（carryAccAfterShot）に使う */
+export function uncappedRateAfterShots(shot: ShotParams, spun: number, rateScale = 1): number {
   // 立ち上げ速度▲は 1 発ごとの上がり幅に掛ける（plan/design-new-chars-1029.md 5.6 節）
   const rpm = hasSpinUp(shot)
     ? Math.min(shot.endRateOfFire, shot.rateOfFire + spun * shot.rateOfFireChangePerShot)
     : shot.rateOfFire;
-  return Math.min(MAX_RPM, rpm * rateScale);
+  return rpm * rateScale;
 }
 
 /** 1 発分たまったか。rpm ÷ MAX_RPM の和が割り算の誤差で整数のすぐ下に出ても 1 発にする */
@@ -70,8 +75,8 @@ export function carryAccAfterShot(
   spunAfter: number,
   rateScale = 1,
 ): number {
-  const before = rateAfterShots(shot, spunBefore, rateScale);
-  const after = rateAfterShots(shot, spunAfter, rateScale);
+  const before = uncappedRateAfterShots(shot, spunBefore, rateScale);
+  const after = uncappedRateAfterShots(shot, spunAfter, rateScale);
   return before > 0 && after !== before ? (acc * after) / before : acc;
 }
 
@@ -133,19 +138,20 @@ function simulateMagazine(
   while (frames.length < params.maxAmmo) {
     t += 1;
     acc += rateAfterShots(shot, frames.length * params.spinUpScale, params.rateScale) / MAX_RPM;
-    if (acc >= 1 - ACC_EPSILON) {
+    const before = frames.length;
+    while (acc >= 1 - ACC_EPSILON && frames.length < params.maxAmmo) {
       acc -= 1;
       frames.push(t);
-      // 最終弾の余りは、撃つ前のレートの割合のまま返す（reloadStartOffset が撃つ前のレートで割る）
-      if (frames.length < params.maxAmmo)
-        acc = carryAccAfterShot(
-          shot,
-          acc,
-          (frames.length - 1) * params.spinUpScale,
-          frames.length * params.spinUpScale,
-          params.rateScale,
-        );
     }
+    // 最終弾の余りは、撃つ前のレートの割合のまま返す（reloadStartOffset が撃つ前のレートで割る）
+    if (frames.length > before && frames.length < params.maxAmmo)
+      acc = carryAccAfterShot(
+        shot,
+        acc,
+        before * params.spinUpScale,
+        frames.length * params.spinUpScale,
+        params.rateScale,
+      );
   }
   return { frames, lastAcc: acc };
 }

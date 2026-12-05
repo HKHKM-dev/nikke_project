@@ -319,7 +319,7 @@ export function createShooters({
     f: number,
     slotBlocked: boolean,
     partial: number | null,
-  ): boolean => {
+  ): number => {
     const reloading = state.phase === 'reloading';
     // 撃つ前の溜めの進み（部分チャージの進みと同じ見え方）。リロード中・狙えない窓の間は溜めていない
     const progress =
@@ -327,7 +327,7 @@ export function createShooters({
         ? chargeProgressFrames(state, params, model)
         : null;
     const fired = stepShooter(state, shot, model, params, slotBlocked);
-    const shotNow = fired || partial !== null;
+    const shotNow = fired > 0 || partial !== null;
     // 撃ち切りで終わる変更の最後の弾丸から、この枠のクールタイムの周期の発動を待たせる（plan/design-snow-white.md 8.3 節の論点 7）。
     // 敵のジャンプの始まりの部分チャージの発で撃ち切った回も同じ（V-0840）
     if (shotNow && params.weapon?.returnCooldownFrames !== undefined && state.ammo === 0) {
@@ -345,10 +345,10 @@ export function createShooters({
       writesReloadEnds[i] &&
       params.weapon === null &&
       state.phase !== 'reloading' &&
-      (reloading || (fired && state.lastShot))
+      (reloading || (fired > 0 && state.lastShot))
     )
       (logs[i]!.reloadEnds ??= []).push(f + 1);
-    return shotNow;
+    return partial !== null && fired === 0 ? 1 : fired;
   };
   /**
    * 発のクリティカルのペレット（plan/design-k.md 2.2 節。V-0848）。ペレット数を替える使用武器変更の発は、変更後のペレット数で
@@ -480,8 +480,9 @@ export function createShooters({
       const partial = stepBlock(i, state, shot, params, f, ownBlock, slotBlocked);
       if (stepPause(i, state, shot, params, f)) return;
       if (inSwapGap(i, params, f)) return;
-      if (!advanceShooter(i, state, shot, params, f, slotBlocked, partial)) return;
-      gauge += recordShot(i, slot, state, shot, params, f, partial);
+      const n = advanceShooter(i, state, shot, params, f, slotBlocked, partial);
+      for (let k = 0; k < n; k++) gauge += recordShot(i, slot, state, shot, params, f, partial);
+      if (n > 1) shotEvents[i] = { ...shotEvents[i]!, shots: n };
     });
     return gauge;
   };

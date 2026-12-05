@@ -96,6 +96,8 @@ export type ShotEvent = {
    * 流し直し（replayEvents。射撃の列の infiniteAmmoShotFrames）が書く
    */
   ammo?: number;
+  /** 下書き: 同じフレームの発の数 */
+  shots?: number;
 };
 
 /**
@@ -140,6 +142,10 @@ export function chanceQ(trigger: { count: ShotCountKind; chance: number }, shot:
 
 /** 1 回の射撃が、その回数トリガーの回数に足す量（plan/design-ludmilla-wo.md 2.2・2.3 節） */
 export function shotCountWeight(kind: ShotCountKind, shot: ShotEvent): number {
+  const one = shotCountWeight1(kind, shot);
+  return kind === 'lastShot' || kind === 'lastShotOnce' ? one : one * (shot.shots ?? 1);
+}
+function shotCountWeight1(kind: ShotCountKind, shot: ShotEvent): number {
   switch (kind) {
     case 'normalShot':
       return 1;
@@ -256,9 +262,6 @@ const COUNT_EPSILON = 1e-9;
  */
 export function advanceShotCount(count: number, weight: number, every: number): { count: number; fired: boolean } {
   if (weight <= 0) return { count, fired: false };
-  if (weight > every + COUNT_EPSILON) {
-    throw new RangeError(`a count trigger got ${weight} in one shot, more than every (${every})`);
-  }
   return { count: count + weight, fired: crossedMultiples(count, weight, every) > 0 };
 }
 
@@ -784,7 +787,8 @@ export function replayEvents(
     const partial = new Set((log.partialShots ?? []).map((p) => p.frame));
     log.frames.forEach((f, k) => {
       if (f >= frames) return;
-      (at(f).shots as (ShotEvent | null)[])[slotIndex] = shotEventOf(
+      const prev = (at(f).shots as (ShotEvent | null)[])[slotIndex];
+      (at(f).shots as (ShotEvent | null)[])[slotIndex] = prev ? { ...prev, shots: (prev.shots ?? 1) + 1 } : shotEventOf(
         last.has(f),
         lastBullets === null ? undefined : lastBullets.has(f),
         full(f),

@@ -241,12 +241,8 @@ export function spunBeforeLastShot(state: ShooterState, params: FiringParams): n
 function fire(state: ShooterState, shot: ShotParams, model: WeaponModel, params: FiringParams): void {
   state.idleFrames = 0;
   state.shotsInMagazine += 1;
-  const spunBefore = state.spunShots;
   state.spunShots += params.spinUpScale;
   const charge = isChargeWeapon(shot);
-  // 蓄積の余りは時間で持ち越す（cadence.ts の carryAccAfterShot）。最終弾の余りは撃つ前のレートの割合のまま（reloadStartOffset）
-  if (!charge && (params.infiniteAmmo || state.ammo > 1))
-    state.acc = carryAccAfterShot(shot, state.acc, spunBefore, state.spunShots, params.rateScale);
   if (params.infiniteAmmo) {
     // 装弾数無限。残弾は減らず、リロードも最後の弾丸も起きない
     state.lastShot = false;
@@ -312,7 +308,7 @@ function restartSpin(state: ShooterState, shot: ShotParams, model: WeaponModel):
 }
 
 /**
- * 1 フレーム進める（state を書き換える）。このフレームに発射したら true。
+ * 1 フレーム進める（state を書き換える）。このフレームに撃った発の数を返す（撃たなければ 0。チャージの無い武器は 2 発以上もある）。
  * params はこのフレームの射撃の実効値（省略は基礎値）。最大装弾数が残弾より小さくなっていたら先に削る（MAX_AMMO_CLAMP_ON_DECREASE）。
  * blocked（敵を狙えない）なら撃たない。待ち・リロードは進み、撃てる状態のまま明けるのを待つ。ただしチャージの無い武器は、
  * 窓の始まりから D までの待ちの間は撃つ（firesUntilDetect）
@@ -323,7 +319,7 @@ export function stepShooter(
   model: WeaponModel = DEFAULT_WEAPON_MODEL,
   params: FiringParams = firingParams(shot),
   blocked = false,
-): boolean {
+): number {
   state.idleFrames += 1;
   clampAmmoToMax(state, params);
   // 基礎の武器で込めている間に装弾数無限が付いたら、このフレームで込め終える（最大装弾数のリロード完了（V-0735。C-1124）。1 発目の
@@ -331,7 +327,7 @@ export function stepShooter(
   // 「最大装弾リロード完了時に解除」の過熱I の外れ方から決めた
   if (params.infiniteAmmo && params.weapon === null && state.phase === 'reloading') {
     refillAmmo(state, params.maxAmmo, shot, model, params);
-    return false;
+    return 0;
   }
   if (state.chargeElapsed !== undefined) {
     // チャージ武器: 前の発（押下チャージ型のリロードの後は、込め終えてから解放の分の後）からの経過と、このフレームのチャージ時間で
@@ -349,27 +345,37 @@ export function stepShooter(
   if (state.wait > 0) {
     if (rateGated) state.acc = Math.min(state.acc, 1);
     state.wait -= 1;
-    return false;
+    return 0;
   }
   if (state.phase === 'reloading') {
     // 1 回分を込め終えた。最大に届いて 1 発目の遅延が 0 ならこのフレームに撃つ（チャージの無い武器は reloadFirstShotFrames を待つ）
-    if (!loadChunks(state, shot, model, params)) return false;
+    if (!loadChunks(state, shot, model, params)) return 0;
   }
-  if (blocked && !firesUntilDetect(state, shot)) return false;
+  if (blocked && !firesUntilDetect(state, shot)) return 0;
   if (state.phase === 'priming') restartSpin(state, shot, model);
   if (state.shotsInMagazine > 0 && !isChargeWeapon(shot)) {
-    // simulateShotFrames と同じ: 前の発射の翌フレームから毎フレーム蓄積し、1 発分たまったフレームで撃つ。
-    // 攻撃速度▲はこのフレームのレートに掛ける（params.rateScale。C-0600）。立ち上げ速度は発ごとに積んだ進み（spunShots）で効かせる
+    // simulateShotFrames と同じ: 前の発射の翌フレームから毎フレーム蓄積し、たまった分をこのフレームにすべて撃つ（1 フレームに足すのは
+    // 1 発分まで）。攻撃速度▲はこのフレームのレートに掛ける（params.rateScale。C-0600）。立ち上げ速度は発ごとに積んだ進み（spunShots）で効かせる
     state.acc += rateAfterShots(shot, state.spunShots, params.rateScale) / MAX_RPM;
-    if (state.acc < 1 - ACC_EPSILON) return false;
-    state.acc -= 1;
+    if (state.acc < 1 - ACC_EPSILON) return 0;
+    const spunBefore = state.spunShots;
+    let shots = 0;
+    do {
+      state.acc -= 1;
+      fire(state, shot, model, params);
+      shots += 1;
+    } while (state.acc >= 1 - ACC_EPSILON && state.phase === 'ready');
+    // 余りは時間で持ち越す（cadence.ts の carryAccAfterShot。フレームの始めと終わりの進みで 1 回）。最終弾の余りは撃つ前のレートの割合のまま（reloadStartOffset）
+    if (state.phase === 'ready')
+      state.acc = carryAccAfterShot(shot, state.acc, spunBefore, state.spunShots, params.rateScale);
+    return shots;
   }
   if (rateGated) {
-    if (state.acc < 1 - ACC_EPSILON) return false;
+    if (state.acc < 1 - ACC_EPSILON) return 0;
     state.acc -= 1;
   }
   fire(state, shot, model, params);
-  return true;
+  return 1;
 }
 
 /**
