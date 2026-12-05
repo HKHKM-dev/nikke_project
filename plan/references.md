@@ -116,3 +116,11 @@
 ## 戦闘力の式の解説
 
 - nikke.gg「Combat Power (CP)」: https://nikke.gg/combat-power-cp/ 。攻撃力・HP・防御力・会心・スキル Lv からの式（係数と取得の値との突き合わせは V-0685）
+
+## ユニオンレイドの解説
+
+- NIKKE wiki JP「ユニオンレイド」: https://wiki3.jp/nikke/page/2096 。ルール・開催の回の一覧・報酬。回ごとのページ（例: 第 46 回 https://wiki3.jp/nikke/page/9137 ）に、ボスと弱点・ハードの Level 1〜3 の HP・ボスごとの注意がある
+- ゲームウィズ「ユニオンレイドのボス攻略とおすすめ編成」: https://gamewith.jp/nikke/article/show/385054 。今の回の期間とボス（級・弱点・適した距離・仕掛け）
+- ゲームエイト「ユニオンレイドのおすすめ編成と報酬」: https://game8.jp/nikke/510135 。ルールとボスごとの仕掛け
+- 公式の告知（ハード難易度の改善）: https://x.com/NIKKE_japan/status/1925825529778725079 。ハードのボスの選択・Level 4 からの HP 無制限・討伐で入場回数が減ること
+- ゲーム内のヘルプの書き起こしは [game-help.md](game-help.md)「ユニオンレイド」
