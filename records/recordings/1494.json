@@ -1,0 +1,61 @@
+{
+  "id": "1494",
+  "date": "2026-12-05",
+  "folder": "raid",
+  "file": "20261205-1494_union_mother-whale-lv2_5team.mp4",
+  "original": "2026-12-05_16-47-10.mp4",
+  "durationSec": 211.7,
+  "frames": 12704,
+  "fps": 60,
+  "sizeMB": 256.6,
+  "sha256": "8475f3e33e68",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 17,
+      "name": "アニス：スター",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 515,
+      "name": "シンデレラ：クリスタルウェーブ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 80,
+      "name": "センチ",
+      "controlled": true,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 4,
+      "rid": 16,
+      "name": "ラピ：レッドフード",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 353,
+      "name": "ヘルム：アクアマリン",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "マザーホエール",
+    "element": "Electronic",
+    "level": 2
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-05",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "ユニオンレイド（2026-12-04〜12-10 の回）のハードのマザーホエール・Level 02 の模擬戦闘。5 人編成・操作は 3 枠目。戦闘時間の最後まで戦い、リザルトと戦闘履歴まで映る。ダメージのポップアップあり",
+  "backup": {
+    "at": "2026-12-05T19:27+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
