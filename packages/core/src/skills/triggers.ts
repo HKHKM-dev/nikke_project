@@ -260,9 +260,10 @@ const COUNT_EPSILON = 1e-9;
  * 越えた射撃で 1 回発火する。1 射撃で 2 回は発火しないので、1 発の量が every を超えたら RangeError（pelletHit の N が
  * ペレット数より小さい定義。plan/design-pellet-hit.md 2 節）
  */
-export function advanceShotCount(count: number, weight: number, every: number): { count: number; fired: boolean } {
-  if (weight <= 0) return { count, fired: false };
-  return { count: count + weight, fired: crossedMultiples(count, weight, every) > 0 };
+export function advanceShotCount(count: number, weight: number, every: number): { count: number; fired: boolean; fires: number } {
+  if (weight <= 0) return { count, fired: false, fires: 0 };
+  const fires = crossedMultiples(count, weight, every);
+  return { count: count + weight, fired: fires > 0, fires };
 }
 
 /** 累計 count に weight を足すと、N（every）の倍数をいくつまたぐか（端数の誤差は COUNT_EPSILON で許す） */

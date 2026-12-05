@@ -100,7 +100,8 @@ export function createDamageGauges({
       const per = t.effect.perCount;
       const count = per !== undefined && 'state' in per ? lists.selfStackCountAt(t.slotIndex, per.state, f) : undefined;
       const energy = hitGaugeEnergy(t.slotIndex) * t.effect.gaugePerHit!;
-      for (const hit of effectHitFrames(t.effect, f, count, frames)) landingGauge(t.slotIndex, hit, f, energy, 1);
+      for (let k = 0; k < counted.fires; k++)
+        for (const hit of effectHitFrames(t.effect, f, count, frames)) landingGauge(t.slotIndex, hit, f, energy, 1);
     }
   };
   return { countDamageHitGauges, damageEffects };
