@@ -1,0 +1,25 @@
+[
+  {
+    "id": "1500-01",
+    "recording": "1500",
+    "kind": "hit",
+    "use": "record",
+    "value": [
+      [716509, 14],
+      [931462, 1],
+      [1074764, 2]
+    ],
+    "unit": "ダメージ",
+    "description": "TOTAL DAMAGE のパネルの増分の 1 ヒットの格子（[値, 回数]）。ココアのフルチャージの胴体・距離ボーナス（1.3）・胴体会心（1.5）。増分 17 個がどれもこの 3 つの値",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [983, 2558]
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-06"
+  }
+]

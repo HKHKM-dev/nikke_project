@@ -1,0 +1,24 @@
+[
+  {
+    "id": "1504-01",
+    "recording": "1504",
+    "kind": "hit",
+    "use": "record",
+    "value": [
+      [1433018, 13],
+      [1791273, 2]
+    ],
+    "unit": "ダメージ",
+    "description": "TOTAL DAMAGE のパネルの増分の 1 ヒットの格子（[値, 回数]）。ココアのフルチャージのコア（2）とコア会心（2.5）。増分 15 個がどれもこの 2 つの値で、シニスターの胴体 716,509 の 2 倍と 2.5 倍",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1129, 2734]
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-06"
+  }
+]
