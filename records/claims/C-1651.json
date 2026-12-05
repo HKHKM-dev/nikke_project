@@ -5,9 +5,9 @@
   "topic": "射撃（間隔・リロード・チャージ）",
   "grade": "推論",
   "basis": "V-0925",
-  "model": "持たない（未実装）。1 フレームに 2 発を射撃の出来事に通す設計が要り、形も決まっていない",
+  "model": "反映（(2) の形。cadence.ts の simulateShotFrames と frame/shooter.ts の stepShooter。1 フレームの 2 発は射撃の出来事の発の数（ShotEvent.shots）で通す）。plan/design-mg-two-shots-frame.md 7 節",
   "replaces": [],
-  "updated": "2026-12-03",
+  "updated": "2026-12-05",
   "subject": {
     "mechanism": "firing"
   },

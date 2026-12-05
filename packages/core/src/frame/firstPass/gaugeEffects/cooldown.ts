@@ -2,7 +2,7 @@
 import { gameSecondsToFirstFrame } from '../../../time.ts';
 import { resolveSkillCooldownDowns, resolveSkillCooldownReductions } from '../../../skills/resolve.ts';
 import { cooldownTimer } from '../../../skills/timeline.ts';
-import { advanceShotCount, type FrameEvents, shotCountWeight } from '../../../skills/triggers.ts';
+import { countShotEvent, type FrameEvents } from '../../../skills/triggers.ts';
 import { isTimerTrigger, SKILL_SLOTS, type ShotCountKind } from '../../../skills/types.ts';
 import type { SkillSlot } from '../../../types.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
@@ -90,9 +90,10 @@ export function createCooldownTimers({
     if (t.cuts.length === 0 || shot === null || shot === undefined) return undefined;
     let keep: number | undefined;
     for (const c of t.cuts) {
-      const counted = advanceShotCount(c.n, shotCountWeight(c.count, shot), c.every);
+      const counted = countShotEvent(c.n, c.count, shot, c.every);
       c.n = counted.count;
-      if (counted.fired) keep = (keep ?? 1) * c.keep;
+      // 同じフレームの発で 2 回発火したら、2 回掛ける（ShotEvent.shots）
+      if (counted.fires > 0) keep = (keep ?? 1) * c.keep ** counted.fires;
     }
     return keep;
   };

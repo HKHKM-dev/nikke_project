@@ -6,7 +6,7 @@ import type { BurstActivation, BurstStepKey } from '../../burst/schedule.ts';
 import type { ResolvedTrigger } from '../resolve.ts';
 import { NAMED_STATE_IDS } from '../states.ts';
 import {
-  createFireCounter,
+  fireCount,
   createPolledTracker,
   createTriggerTracker,
   emptyFrameEvents,
@@ -220,8 +220,10 @@ describe('追い手の見方（createPolledTracker の poll）', () => {
       for (const [trigger, poll] of TRIGGERS) {
         // 射撃の回数のきっかけは、間隔の変更の窓（everyAt）のある追い手も比べる
         for (const everyAt of poll === 'ownShot' ? [undefined, EVERY_AT] : [undefined]) {
-          const every = createFireCounter(trigger, OWN, model, everyAt);
-          const polled = createFireCounter(trigger, OWN, model, everyAt);
+          const everyTracker = createTriggerTracker(trigger, OWN, model, everyAt);
+          const every = (e: FrameEvents) => fireCount(everyTracker(e));
+          const polledTracker = createTriggerTracker(trigger, OWN, model, everyAt);
+          const polled = (e: FrameEvents) => fireCount(polledTracker(e));
           const fired: [number, number][] = [];
           const firedPolled: [number, number][] = [];
           for (const ev of events) {

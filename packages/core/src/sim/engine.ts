@@ -758,16 +758,16 @@ function traceEvents(
       events.push({ frame: f, kind: x.effect.kind, slot: x.slotIndex, source: x.sourceSlotIndex, amount: x.amount });
     }
     inFullBurst = fb;
-    // 通常射撃（枠順）。射撃は 1 パス目の射撃の列どおり
+    // 通常射撃（枠順）。射撃は 1 パス目の射撃の列どおり（同じフレームの発は発ごとに出す）
     for (const runner of runners) {
       if (runner === null) continue;
-      const next = nextShot[runner.index]!;
-      if (runner.shots[next] !== f) continue;
-      nextShot[runner.index] = next + 1;
-      const segment = runner.result.segments[segIndex]!;
-      const { fired, late } = shotParts(runner, segmentEnds, segment, f, frames);
-      const damage = fired + (late?.damage ?? 0);
-      events.push({ frame: f, kind: 'trigger', slot: runner.index, fullBurst: fb, damage });
+      while (runner.shots[nextShot[runner.index]!] === f) {
+        nextShot[runner.index]! += 1;
+        const segment = runner.result.segments[segIndex]!;
+        const { fired, late } = shotParts(runner, segmentEnds, segment, f, frames);
+        const damage = fired + (late?.damage ?? 0);
+        events.push({ frame: f, kind: 'trigger', slot: runner.index, fullBurst: fb, damage });
+      }
     }
   }
   return events;

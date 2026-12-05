@@ -20,6 +20,7 @@ import {
   weaponChangeShooter,
   weaponFreeFrameAtSwap,
   spunBeforeLastShot,
+  sameFrameShotOf,
   type ShooterState,
 } from '../shooter.ts';
 import { flightFramesAt } from '../landing.ts';
@@ -28,7 +29,7 @@ import { reloadStartOffset } from '../../cadence.ts';
 import type { FrameRange, TimelineSlot } from '../../skills/timeline.ts';
 import type { HoldFire } from '../../team.ts';
 import { unionRanges } from '../events.ts';
-import { shotEventOf } from '../../skills/triggers.ts';
+import { addSameFrameShot, shotEventOf } from '../../skills/triggers.ts';
 import type { FirstPassBase } from './base.ts';
 import type { Gauge } from './gauge.ts';
 import type { GaugeEffects } from './gaugeEffects.ts';
@@ -308,8 +309,8 @@ export function createShooters({
     return true;
   };
   /**
-   * 射手を 1 フレーム進め、チャージの見張り・撃ち切りのクールタイムの待ち・リロードの込め終わりを書く。このフレームに撃ったら
-   * true（ふだんの発か、partial の狙えない窓で撃った部分チャージの発）
+   * 射手を 1 フレーム進め、チャージの見張り・撃ち切りのクールタイムの待ち・リロードの込め終わりを書く。このフレームに撃った発の数
+   * （ふだんの発か、partial の狙えない窓で撃った部分チャージの発。MG の撃ち始めは 2 発もある）を返す
    */
   const advanceShooter = (
     i: number,
@@ -319,7 +320,7 @@ export function createShooters({
     f: number,
     slotBlocked: boolean,
     partial: number | null,
-  ): boolean => {
+  ): number => {
     const reloading = state.phase === 'reloading';
     // 撃つ前の溜めの進み（部分チャージの進みと同じ見え方）。リロード中・狙えない窓の間は溜めていない
     const progress =
@@ -327,7 +328,7 @@ export function createShooters({
         ? chargeProgressFrames(state, params, model)
         : null;
     const fired = stepShooter(state, shot, model, params, slotBlocked);
-    const shotNow = fired || partial !== null;
+    const shotNow = fired > 0 || partial !== null;
     // 撃ち切りで終わる変更の最後の弾丸から、この枠のクールタイムの周期の発動を待たせる（plan/design-snow-white.md 8.3 節の論点 7）。
     // 敵のジャンプの始まりの部分チャージの発で撃ち切った回も同じ（V-0840）
     if (shotNow && params.weapon?.returnCooldownFrames !== undefined && state.ammo === 0) {
@@ -345,10 +346,10 @@ export function createShooters({
       writesReloadEnds[i] &&
       params.weapon === null &&
       state.phase !== 'reloading' &&
-      (reloading || (fired && state.lastShot))
+      (reloading || (fired > 0 && state.lastShot))
     )
       (logs[i]!.reloadEnds ??= []).push(f + 1);
-    return shotNow;
+    return partial !== null && fired === 0 ? 1 : fired;
   };
   /**
    * 発のクリティカルのペレット（plan/design-k.md 2.2 節。V-0848）。ペレット数を替える使用武器変更の発は、変更後のペレット数で
@@ -394,7 +395,11 @@ export function createShooters({
       (obstacles[i]!.get(shotCounts[i]!) ?? 0) * obstacleEnergyAt(i);
     return landingGauge(i, f + shotFlightAt(i, f, rowKey), f, energy, gaugeHitsOf(i, shotEnergy));
   };
-  /** 撃った発を記録し（射撃の列・命中・クリティカル・ペレット・出来事）、発のゲージを返す */
+  /**
+   * 撃った発を記録し（射撃の列・命中・クリティカル・ペレット・出来事）、発のゲージを返す。同じフレームに続けて撃った発（MG の撃ち始めの
+   * 2 発）は、発ごとに呼ぶ。later はこのフレームでこの発の後に撃った発の数（frame/shooter.ts の sameFrameShotOf）。出来事は同じフレームの
+   * 発を 1 つにまとめる（ShotEvent.shots）
+   */
   const recordShot = (
     i: number,
     slot: Slot,
@@ -403,10 +408,12 @@ export function createShooters({
     params: FiringParams,
     f: number,
     partial: number | null,
+    later: number,
   ): number => {
     const log = logs[i]!;
+    const { lastShot, ammoAfter } = sameFrameShotOf(state, later);
     log.frames.push(f);
-    if (state.lastShot) log.lastShotFrames!.push(f);
+    if (lastShot) log.lastShotFrames!.push(f);
     if (params.weapon !== null) (log.weaponChangeShotFrames ??= []).push(f);
     // チャージしない変更後の武器の発は fullChargeShot に数えない。チャージ武器への変更を持つチャージしない基礎の武器の発も
     // 数えない（どちらも、発の武器がチャージ武器でない。plan/design-nayuta.md 2.6 節）
@@ -416,7 +423,7 @@ export function createShooters({
     // plan/design-true-damage-element.md 9 節の論点 8）。件の終わりも同じ列から作る（skills/holders.ts）
     if (
       params.weapon !== null &&
-      state.lastShot &&
+      lastShot &&
       lists.openWeaponChange(i, params.weapon.id, f + WEAPON_CHANGE_END_DELAY)
     ) {
       (log.weaponChangeEnds ??= []).push(f + WEAPON_CHANGE_END_DELAY);
@@ -443,15 +450,15 @@ export function createShooters({
     const bullets = params.weapon === null ? lastBulletShotsOf(slot.character.weaponType, shot) : 1;
     let lastBullet: boolean | undefined;
     if (bullets > 1) {
-      lastBullet = state.lastShot || (!params.infiniteAmmo && state.ammo < bullets);
+      lastBullet = lastShot || (!params.infiniteAmmo && ammoAfter < bullets);
       log.lastBulletFrames ??= [];
       if (lastBullet) log.lastBulletFrames.push(f);
     }
     // 装弾数無限の発は残弾を減らさないので、味方が消費した弾の合計（teamAmmo）に数えない（plan/design-cinderella-cw.md 2.3 節）。
     // 流し直し（replayEvents）も同じに数えるよう、射撃の列にも残す
     if (params.infiniteAmmo) (log.infiniteAmmoShotFrames ??= []).push(f);
-    shotEvents[i] = shotEventOf(
-      state.lastShot,
+    const event = shotEventOf(
+      lastShot,
       lastBullet,
       log.fullCharge && !isPartial && !uncharged,
       isPartial,
@@ -463,6 +470,8 @@ export function createShooters({
       params.weapon !== null,
       params.infiniteAmmo,
     );
+    const prev = shotEvents[i];
+    shotEvents[i] = prev ? addSameFrameShot(prev, event) : event;
     shotCounts[i]! += 1;
     return shotGauge(i, slot, f, uncharged, isPartial ? partial : null, params.weapon?.targetRowKey);
   };
@@ -480,8 +489,8 @@ export function createShooters({
       const partial = stepBlock(i, state, shot, params, f, ownBlock, slotBlocked);
       if (stepPause(i, state, shot, params, f)) return;
       if (inSwapGap(i, params, f)) return;
-      if (!advanceShooter(i, state, shot, params, f, slotBlocked, partial)) return;
-      gauge += recordShot(i, slot, state, shot, params, f, partial);
+      const n = advanceShooter(i, state, shot, params, f, slotBlocked, partial);
+      for (let k = 0; k < n; k++) gauge += recordShot(i, slot, state, shot, params, f, partial, n - 1 - k);
     });
     return gauge;
   };

@@ -1,7 +1,7 @@
 // 1 パス目（../firstPass.ts の runFirstPassOnce）の射撃の止まり（plan/design-split-first-pass.md 3.4 節・9.3 節）: 射撃の回数で止まる
 // 止まり（shotPause）・自分のバーストの発動の止まり・状態が付いた時の止まり。止めるフレーム数は射手（手順 1）が減らす。
 import { resolveAppliedPauses, resolveBurstUsePause, resolveShotPauses } from '../../skills/burstDamage.ts';
-import { advanceShotCount, shotCountWeight, type ShotCountEveryAt } from '../../skills/triggers.ts';
+import { countShotEvent, type ShotCountEveryAt } from '../../skills/triggers.ts';
 import type { ShotCountKind } from '../../skills/types.ts';
 import type { FirstPassBase } from './base.ts';
 
@@ -53,9 +53,9 @@ export function createShotPauses({ lists, logs, shotEvents, slots }: FirstPassBa
     for (const t of shotPauseTrackers) {
       const shot = shotEvents[t.slotIndex];
       if (shot === null || shot === undefined) continue;
-      const counted = advanceShotCount(t.n, shotCountWeight(t.count, shot), t.everyAt?.(f) ?? t.every);
+      const counted = countShotEvent(t.n, t.count, shot, t.everyAt?.(f) ?? t.every);
       t.n = counted.count;
-      if (counted.fired) pauseLeft[t.slotIndex] = shot.lastShot ? t.framesOnLastShot : t.frames;
+      if (counted.fires > 0) pauseLeft[t.slotIndex] = shot.lastShot ? t.framesOnLastShot : t.frames;
     }
   };
   return { appliedPauses, burstPauseAim, burstUsePause, countShotPauses, pauseLeft };

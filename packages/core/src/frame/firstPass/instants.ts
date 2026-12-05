@@ -23,6 +23,7 @@ import {
   createTriggerTracker,
   emptyFrameEvents,
   fireContextOf,
+  fireCount,
   type FrameEvents,
   type TriggerTracker,
 } from '../../skills/triggers.ts';
@@ -193,8 +194,9 @@ export function createInstants({
     if (shotGaugeCharges.length > 0) {
       // 射撃の回数トリガーの判定（skills/triggers.ts）は射撃だけを見る。手順 3 の出来事はまだ無いので空で渡す
       const ev = emptyFrameEvents(f, shotEvents, []);
+      // 同じフレームに何回も発火したら（同じフレームの発。ShotEvent.shots）、回数だけ足す
       for (const src of shotGaugeCharges) {
-        if (src.fires(ev) && controller !== null) charges.push(src);
+        if (controller !== null) for (let k = fireCount(src.fires(ev)); k > 0; k--) charges.push(src);
       }
     }
     if (charges.length > 0 && controller !== null) {
@@ -213,36 +215,36 @@ export function createInstants({
   };
   /** 件の登録の後に、ほかの即時効果を当てる */
   const applyInstants = (ev: FrameEvents, f: number): void => {
-    for (const src of otherInstants) {
-      if (!src.fires(ev)) continue;
+    /** 1 回の発火を当てる（同じフレームに何回も発火したら、回数だけ呼ぶ。ShotEvent.shots） */
+    const apply = (src: (typeof otherInstants)[number]): void => {
       // 発火の条件（いまは cooldownReduction の selfState だけ。plan/design-skill-stage12.md 2.6 節）
-      if (!lists.instantConditionHolds(src.effect, src.sourceSlotIndex, f)) continue;
+      if (!lists.instantConditionHolds(src.effect, src.sourceSlotIndex, f)) return;
       // 使った段階（発火の文脈）と、戦闘中の発火の回数の上限（plan/design-red-hood.md 2.1・2.3 節）。どちらで出なかった
       // 発火も、件の条件と同じく不発に数える（timed の burstStep は件の一覧の fireContextHolds が数える。上限の後の発火は「条件を
       // 満たさない発火と同じ」。2.3 節）
       if (!burstStepHolds(src.effect.condition, ev, src.sourceSlotIndex)) {
         lists.skipInstant(src.effect, src.sourceSlotIndex, f);
-        continue;
+        return;
       }
       if (src.effect.maxFires !== undefined) {
         const fired = instantFireCounts.get(src) ?? 0;
         if (fired >= src.effect.maxFires) {
           lists.skipInstant(src.effect, src.sourceSlotIndex, f);
-          continue;
+          return;
         }
         instantFireCounts.set(src, fired + 1);
       }
       // 射撃の回数トリガーでないバーストゲージのチャージは、対象によらず 1 回だけ、次のフレームのゲージに足す
       if (src.effect.kind === 'burstGauge') {
-        if (controller === null || f + 1 >= frames) continue; // 固定サイクル・バーストなしではゲージを見ない
+        if (controller === null || f + 1 >= frames) return; // 固定サイクル・バーストなしではゲージを見ない
         const list = pendingGaugeCharges.get(f + 1) ?? [];
         list.push({ sourceSlotIndex: src.sourceSlotIndex, effect: src.effect });
         pendingGaugeCharges.set(f + 1, list);
-        continue;
+        return;
       }
       // 窓の外で発火したフルバーストタイムの延長（バースト 3 段階突入時）は、対象によらず 1 回だけ、次に作る窓に予約する
       if (src.effect.kind === 'fullBurstExtend') {
-        if (controller === null) continue; // 固定サイクル・バーストなしでは窓を延ばさない
+        if (controller === null) return; // 固定サイクル・バーストなしでは窓を延ばさない
         reserveFullBurstExtension(controller, src.effect.value);
         reserveExtension({
           frame: f,
@@ -251,7 +253,7 @@ export function createInstants({
           effect: src.effect,
           amount: src.effect.value,
         });
-        continue;
+        return;
       }
       // 現在の HP▼ は自分の HP の割合を下げるだけ（次のフレームから読む。plan/design-scarlet.md 2.1 節）
       if (src.effect.kind === 'currentHpDown') {
@@ -263,7 +265,7 @@ export function createInstants({
           effect: src.effect,
           amount: src.effect.value,
         });
-        continue;
+        return;
       }
       const context = lists.rankContext(src.effect, src.sourceSlotIndex, fireContextOf(src.effect.trigger, ev), f);
       for (const target of targetsAt(src.effect, src.sourceSlotIndex, context)) {
@@ -359,7 +361,8 @@ export function createInstants({
           amount: state.ammo - before,
         });
       }
-    }
+    };
+    for (const src of otherInstants) for (let k = fireCount(src.fires(ev)); k > 0; k--) apply(src);
   };
   return { addGaugeCharges, applyInstants };
 }

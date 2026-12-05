@@ -3,7 +3,7 @@ import { resolveDotEffects } from '../../../skills/burstDamage.ts';
 import type { BurstActivation } from '../../../burst/schedule.ts';
 import { isResolvedShotCount, isResolvedTimer } from '../../../skills/resolve.ts';
 import { timerFramesOf } from '../../../skills/timeline.ts';
-import { advanceShotCount, shotCountWeight } from '../../../skills/triggers.ts';
+import { countShotEvent } from '../../../skills/triggers.ts';
 import { isCounterFullTrigger, type ShotCountKind } from '../../../skills/types.ts';
 import { dotTickTracker, groupDotsByState, type DotTickTracker } from '../../dot.ts';
 import { flightFramesAt, type FlightFrameSpan } from '../../landing.ts';
@@ -129,9 +129,9 @@ export function createDotGauges({
       let fired = false;
       let apply = false;
       for (const e of t.effects) {
-        const counted = advanceShotCount(e.n, shotCountWeight(e.count, shot), e.every);
+        const counted = countShotEvent(e.n, e.count, shot, e.every);
         e.n = counted.count;
-        if (!counted.fired) continue;
+        if (counted.fires === 0) continue;
         fired = true;
         if (e.onApply) apply = true;
       }

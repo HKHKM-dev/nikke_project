@@ -7,7 +7,7 @@ import { planTeamRun } from '../frame/plan.ts';
 import { rateAfterShots } from '../cadence.ts';
 import { ZERO_BUFFS } from '../skills/buffs.ts';
 import { ENEMY, itemsOf } from '../skills/holders.ts';
-import { createTriggerTracker, type FrameEvents, type ShotEvent } from '../skills/triggers.ts';
+import { createTriggerTracker, fireCount, type FrameEvents, type ShotEvent } from '../skills/triggers.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
@@ -357,11 +357,8 @@ describe('5.7 クリティカル命中の回数（critHit）と、変更の外�
 
   it('counts the shots of a changed weapon but does not fire on them with firesOutside', () => {
     const track = createTriggerTracker({ count: 'critHit', every: 2, firesOutside: 'weaponChange' }, 0, null);
-    expect([shot(false), shot(true), shot(true), shot(false)].map((s) => track(events(s)))).toEqual([
-      false,
-      false,
-      false,
-      true,
+    expect([shot(false), shot(true), shot(true), shot(false)].map((s) => fireCount(track(events(s))))).toEqual([
+      0, 0, 0, 1,
     ]);
   });
 

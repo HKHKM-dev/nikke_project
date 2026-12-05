@@ -150,7 +150,7 @@ describe('fixedChargeTime（チャージ時間の固定）', () => {
       const fired: number[] = [];
       for (let f = 0; fired.length < 7; f++) {
         const params = fired.length === 6 && f - fired[5]! >= switchAt ? slow : fixed;
-        if (stepShooter(state, anis.shot, DEFAULT_WEAPON_MODEL, params)) fired.push(f);
+        for (let n = stepShooter(state, anis.shot, DEFAULT_WEAPON_MODEL, params); n > 0; n--) fired.push(f);
       }
       return fired[6]! - fired[5]!;
     };
@@ -173,7 +173,7 @@ describe('fixedChargeTime（チャージ時間の固定）', () => {
       const fired: number[] = [];
       for (let f = 0; fired.length < 2; f++) {
         const params = fired.length === 1 && f - fired[0]! >= switchAt ? fixed : slow;
-        if (stepShooter(state, anis.shot, DEFAULT_WEAPON_MODEL, params)) fired.push(f);
+        for (let n = stepShooter(state, anis.shot, DEFAULT_WEAPON_MODEL, params); n > 0; n--) fired.push(f);
       }
       return fired[1]! - fired[0]!;
     };

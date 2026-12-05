@@ -73,7 +73,7 @@ describe('回数の数え（skills/triggers.ts）', () => {
       for (let k = 1; k <= shots; k++) {
         const next = advanceShotCount(count, weight, every);
         count = next.count;
-        if (next.fired) fired.push(k);
+        if (next.fires > 0) fired.push(k);
       }
       return fired;
     };

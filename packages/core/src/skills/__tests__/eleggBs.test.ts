@@ -98,18 +98,18 @@ describe('味方全体の命中（teamHit）の数え方', () => {
   it('adds the hits of all slots, fires once even when a frame crosses N more than once, and counts frames without own shots', () => {
     const fires = createStateWindowTracker(trigger, 0, 'ghostPossession', () => 0);
     // 5 人で 5 命中（N = 2 を 2 回またぐ）でも 1 回
-    expect(fires(ev(1, [shot(1), shot(1), shot(1), shot(1), shot(1)]))).toBe(true);
+    expect(fires(ev(1, [shot(1), shot(1), shot(1), shot(1), shot(1)]))).toBe(1);
     // 自分が撃たないフレームの味方の命中も数える（5 → 6 で 2 の倍数をまたぐ）
-    expect(fires(ev(2, [null, shot(1)]))).toBe(true);
-    expect(fires(ev(3, [null, null]))).toBe(false);
+    expect(fires(ev(2, [null, shot(1)]))).toBe(1);
+    expect(fires(ev(3, [null, null]))).toBe(0);
   });
 
   it('starts over when a new item of the state starts', () => {
     let start = 0;
     const fires = createStateWindowTracker(trigger, 0, 'ghostPossession', () => start);
-    expect(fires(ev(1, [shot(1)]))).toBe(false);
+    expect(fires(ev(1, [shot(1)]))).toBe(0);
     start = 2;
-    expect(fires(ev(3, [shot(1)]))).toBe(false);
-    expect(fires(ev(4, [shot(1)]))).toBe(true);
+    expect(fires(ev(3, [shot(1)]))).toBe(0);
+    expect(fires(ev(4, [shot(1)]))).toBe(1);
   });
 });

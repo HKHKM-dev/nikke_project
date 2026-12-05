@@ -3,7 +3,7 @@
 import type { CharacterData } from '../types.ts';
 import { DEFAULT_WEAPON_MODEL, isChargeWeapon, lastBulletShotsOf, type WeaponModel } from '../weapons.ts';
 import { firingParams } from './firing.ts';
-import { initialShooter, stepShooter } from './shooter.ts';
+import { initialShooter, sameFrameShotOf, stepShooter } from './shooter.ts';
 
 export type ShotLog = {
   /** 発射フレーム（昇順）。1 要素 = 1 トリガー（弾薬 1 消費。SG は全ペレットで 1 つ） */
@@ -127,10 +127,14 @@ export function planShots(
     const bullets = lastBulletShotsOf(slot.character.weaponType, shot);
     const lastBulletFrames: number[] = [];
     for (let f = 0; f < frames; f++) {
-      if (!stepShooter(state, shot, model, params)) continue;
-      fired.push(f);
-      if (state.lastShot) lastShotFrames.push(f);
-      if (state.lastShot || state.ammo < bullets) lastBulletFrames.push(f);
+      // 同じフレームに撃った発（MG の撃ち始めの 2 発）は、発の数だけ並べる。最後の弾丸は最後の発だけ
+      const n = stepShooter(state, shot, model, params);
+      for (let later = n - 1; later >= 0; later--) {
+        const { lastShot, ammoAfter } = sameFrameShotOf(state, later);
+        fired.push(f);
+        if (lastShot) lastShotFrames.push(f);
+        if (lastShot || ammoAfter < bullets) lastBulletFrames.push(f);
+      }
     }
     const log: ShotLog = { frames: fired, fullCharge: isChargeWeapon(shot), lastShotFrames };
     if (bullets > 1) log.lastBulletFrames = lastBulletFrames;

@@ -96,8 +96,8 @@ describe('teamAmmo の数え方', () => {
   it('ignores the own shot count interval change (everyAt)', () => {
     const trigger = resolveTrigger({ count: 'teamAmmo', every: 3 }, character.skills.skill1, MAX_SKILL_LEVELS.skill1);
     const fires = createTriggerTracker(trigger, 0, null, () => 1);
-    expect(fires(frame(1, [shot(), shot()]))).toBe(false); // 2
-    expect(fires(frame(2, [shot()]))).toBe(true); // 3
+    expect(fires(frame(1, [shot(), shot()]))).toBe(0); // 2
+    expect(fires(frame(2, [shot()]))).toBe(1); // 3
   });
 
   it('counts one per shot and nothing for a shot under infinite ammo', () => {
@@ -108,10 +108,10 @@ describe('teamAmmo の数え方', () => {
   it('adds the shots of every slot and fires on the frame the total reaches each multiple, even without its own shot', () => {
     const trigger = resolveTrigger({ count: 'teamAmmo', every: 3 }, character.skills.skill1, MAX_SKILL_LEVELS.skill1);
     const fires = createTriggerTracker(trigger, 0, null);
-    expect(fires(frame(1, [shot(), shot()]))).toBe(false); // 2
-    expect(fires(frame(2, [null, shot()]))).toBe(true); // 3（自分は撃っていない）
-    expect(fires(frame(3, [shot(0), shot()]))).toBe(false); // 4（装弾数無限の発は数えない）
-    expect(fires(frame(4, [shot(), shot()]))).toBe(true); // 6
+    expect(fires(frame(1, [shot(), shot()]))).toBe(0); // 2
+    expect(fires(frame(2, [null, shot()]))).toBe(1); // 3（自分は撃っていない）
+    expect(fires(frame(3, [shot(0), shot()]))).toBe(0); // 4（装弾数無限の発は数えない）
+    expect(fires(frame(4, [shot(), shot()]))).toBe(1); // 6
   });
 
   it('marks the infinite-ammo shots of the shot log as no ammo in the replayed events', () => {
@@ -123,9 +123,9 @@ describe('teamAmmo の数え方', () => {
   it('fires once when the shots of one frame pass N', () => {
     const trigger = resolveTrigger({ count: 'teamAmmo', every: 2 }, character.skills.skill1, MAX_SKILL_LEVELS.skill1);
     const fires = createTriggerTracker(trigger, 0, null);
-    expect(fires(frame(1, [shot(), shot(), shot(), shot(), shot()]))).toBe(true); // 5
-    expect(fires(frame(2, [shot()]))).toBe(true); // 6
-    expect(fires(frame(3, [shot()]))).toBe(false); // 7
+    expect(fires(frame(1, [shot(), shot(), shot(), shot(), shot()]))).toBe(1); // 5
+    expect(fires(frame(2, [shot()]))).toBe(1); // 6
+    expect(fires(frame(3, [shot()]))).toBe(0); // 7
   });
 });
 

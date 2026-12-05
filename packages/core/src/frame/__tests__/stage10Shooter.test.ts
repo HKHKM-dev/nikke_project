@@ -9,6 +9,7 @@ import {
   firstShotFrames as stage9FirstShotFrames,
   fullReloadFrames,
   rateAfterShots,
+  uncappedRateAfterShots,
   reloadChunks,
   reloadFirstShotFrames,
   reloadStartOffset,
@@ -58,16 +59,21 @@ function stage9ShotFrames(shot: ShotParams, frames: number, model: WeaponModel =
       state.acc = 0;
     }
     const charge = isChargeWeapon(shot);
+    // 1 フレームに足す蓄積は 1 発分まで、たまった分をこのフレームにすべて撃ち、余りは頭打ちの前のレートで持ち越す
+    // （plan/design-mg-two-shots-frame.md 2 節）
+    const before = state.shotsInMagazine;
     if (state.shotsInMagazine > 0 && !charge) {
       state.acc += rateAfterShots(shot, state.shotsInMagazine) / MAX_RPM;
       if (state.acc < 1 - ACC_EPSILON) continue;
-      state.acc -= 1;
     }
-    state.shotsInMagazine += 1;
-    state.ammo -= 1;
-    fired.push(f);
+    do {
+      if (state.shotsInMagazine > 0 && !charge) state.acc -= 1;
+      state.shotsInMagazine += 1;
+      state.ammo -= 1;
+      fired.push(f);
+    } while (!charge && state.ammo > 0 && state.acc >= 1 - ACC_EPSILON);
     if (state.ammo > 0 && !charge)
-      state.acc *= rateAfterShots(shot, state.shotsInMagazine) / rateAfterShots(shot, state.shotsInMagazine - 1);
+      state.acc *= uncappedRateAfterShots(shot, state.shotsInMagazine) / uncappedRateAfterShots(shot, before);
     if (state.ammo <= 0) {
       state.reloading = true;
       let reloadFrames: number;
@@ -102,9 +108,9 @@ function runWithWindow(
   const lastShots: number[] = [];
   for (let f = 0; f < frames; f++) {
     const params = window.start <= f && f < window.end ? buffed : base;
-    if (stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params)) {
+    for (let n = stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params); n > 0; n--) {
       fired.push(f);
-      if (state.lastShot) lastShots.push(f);
+      if (state.lastShot && n === 1) lastShots.push(f);
     }
     ammo.push(state.ammo);
   }
@@ -291,7 +297,8 @@ describe('stage 10 shooter: firing buffs (8.2)', () => {
     expect(instant.chargeFrames).toBe(0);
     const state = initialShooter(sr, DEFAULT_WEAPON_MODEL, instant);
     const fired: number[] = [];
-    for (let f = 0; f < 100; f++) if (stepShooter(state, sr, DEFAULT_WEAPON_MODEL, instant)) fired.push(f);
+    for (let f = 0; f < 100; f++)
+      for (let n = stepShooter(state, sr, DEFAULT_WEAPON_MODEL, instant); n > 0; n--) fired.push(f);
     expect(fired.slice(0, 3)).toEqual([11, 34, 57]);
   });
 
@@ -308,7 +315,7 @@ describe('stage 10 shooter: firing buffs (8.2)', () => {
     };
     const state = initialShooter(ar, model, params);
     const fired: number[] = [];
-    for (let f = 0; f < 20; f++) if (stepShooter(state, ar, model, params)) fired.push(f);
+    for (let f = 0; f < 20; f++) for (let n = stepShooter(state, ar, model, params); n > 0; n--) fired.push(f);
     // 0・5・10 で撃ち切り、11 に次のマガジンの 1 発目（Stage 9 の Math.max(0, 0 + 0 − 1) = 0 と同じ）
     expect(fired).toEqual([0, 5, 10, 11, 16]);
   });
@@ -326,7 +333,7 @@ describe('stage 10 shooter: firing buffs (8.2)', () => {
     refillAmmo(reloading, 9, shot);
     expect(reloading.phase).toBe('priming');
     // SG はリロード明けの遅れ 24f（C-0148）→ 次のフレームから数えて 24 フレーム目に撃つ
-    for (let f = 1; f < 24; f++) expect(stepShooter(reloading, shot), `frame ${f}`).toBe(false);
-    expect(stepShooter(reloading, shot)).toBe(true);
+    for (let f = 1; f < 24; f++) expect(stepShooter(reloading, shot), `frame ${f}`).toBe(0);
+    expect(stepShooter(reloading, shot)).toBe(1);
   });
 });

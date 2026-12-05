@@ -150,7 +150,8 @@ export function planDynamicSchedule(
   for (let f = 0; f < frames; f++) {
     let gauge = 0;
     for (const feed of feeds) {
-      if (feed !== null && feed.frames[feed.next] === f) {
+      // 同じフレームの発（MG の撃ち始めの 2 発）は、発の数だけ足す
+      while (feed !== null && feed.frames[feed.next] === f) {
         gauge += feed.energy;
         feed.next += 1;
       }

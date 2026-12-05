@@ -115,7 +115,7 @@ describe('発火', () => {
 
   it('fires on every shot whose count weight is positive (not when the expected count crosses an integer)', () => {
     const fires = createTriggerTracker({ count: 'normalHit', every: 1, chance: 0.05 }, 0, null);
-    expect([0.9, 0.9, 0, 0.5].map((h, i) => fires(frameOf(i, shot(h))))).toEqual([true, true, false, true]);
+    expect([0.9, 0.9, 0, 0.5].map((h, i) => fires(frameOf(i, shot(h))))).toEqual([1, 1, 0, 1]);
     expect(fires(frameOf(9, null))).toBe(false);
   });
 });

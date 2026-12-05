@@ -37,7 +37,8 @@ function restart(reloadSpeed: number) {
   const params = firingParams(shot, { ...ZERO_FIRING_BUFFS, reloadSpeed });
   const state = initialShooter(shot, model, params);
   const frames: number[] = [];
-  for (let f = 0; frames.length < MAGAZINE + 11; f++) if (stepShooter(state, shot, model, params)) frames.push(f);
+  for (let f = 0; frames.length < MAGAZINE + 11; f++)
+    for (let n = stepShooter(state, shot, model, params); n > 0; n--) frames.push(f);
   return { pause: frames[MAGAZINE]! - frames[MAGAZINE - 1]!, span: frames[MAGAZINE + 10]! - frames[MAGAZINE]! };
 }
 
@@ -46,7 +47,8 @@ function freshSpan(): number {
   const params = firingParams(shot);
   const state = initialShooter(shot, model, params);
   const frames: number[] = [];
-  for (let f = 0; frames.length < 11; f++) if (stepShooter(state, shot, model, params)) frames.push(f);
+  for (let f = 0; frames.length < 11; f++)
+    for (let n = stepShooter(state, shot, model, params); n > 0; n--) frames.push(f);
   return frames[10]! - frames[0]!;
 }
 
@@ -82,7 +84,7 @@ describe('MG のリロード明けのレート', () => {
         refillAmmo(state, MAGAZINE, shot, model, params);
         refilled = true;
       }
-      if (stepShooter(state, shot, model, params)) frames.push(f);
+      for (let n = stepShooter(state, shot, model, params); n > 0; n--) frames.push(f);
     }
     expect(frames[MAGAZINE + 10]! - frames[MAGAZINE]!).toBe(freshSpan());
   });
@@ -102,7 +104,7 @@ describe('MG のリロード明けのレート', () => {
           reaimShooter(state, shot, 10, model, params);
           done = true;
         }
-        if (stepShooter(state, shot, model, params)) frames.push(f);
+        for (let n = stepShooter(state, shot, model, params); n > 0; n--) frames.push(f);
       }
       const first = interrupt === 'drain' ? MAGAZINE - 1 : MAGAZINE;
       expect(frames[first + 10]! - frames[first]!).toBe(freshSpan());
@@ -116,7 +118,7 @@ describe('MG のリロード明けのレートの、残す道に入らない回�
     const state = initialShooter(shot, model, params);
     let fired = 0;
     let f = 0;
-    for (; fired < 20; f++) if (stepShooter(state, shot, model, params)) fired += 1;
+    for (; fired < 20; f++) fired += stepShooter(state, shot, model, params);
     // 撃ち切っていないマガジン（20 発目まで）で窓に入り、ハイド中のリロードを窓の中で込め終える（ハイドで始めたリロードは最終弾から
     // 始めていないので残す道に入らず、明けの構え直しでも最初に戻す）
     const window = 30;
@@ -127,7 +129,7 @@ describe('MG のリロード明けのレートの、残す道に入らない回�
     expect(state.phase).toBe('priming');
     unhideShooter(state, shot, window, model, params);
     const frames: number[] = [];
-    for (; frames.length < 11; f++) if (stepShooter(state, shot, model, params)) frames.push(f);
+    for (; frames.length < 11; f++) for (let n = stepShooter(state, shot, model, params); n > 0; n--) frames.push(f);
     expect(frames[10]! - frames[0]!).toBe(freshSpan());
   });
 
@@ -189,7 +191,7 @@ describe('MG のリロード明けのレートの、残す道に入らない回�
       const frames: number[] = [];
       const spun: number[] = [];
       for (let f = 0; frames.length < MAGAZINE + 11; f++)
-        if (stepShooter(state, noReset, model, params)) {
+        for (let n = stepShooter(state, noReset, model, params); n > 0; n--) {
           frames.push(f);
           spun.push(state.spunShots);
         }

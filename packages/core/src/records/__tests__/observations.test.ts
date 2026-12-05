@@ -358,6 +358,7 @@ describe('照合の部品', () => {
         { slotIndex: 0, shotFrame: 1295, frame: 1309, energy: 29680 },
         { slotIndex: 0, shotFrame: 1337, frame: 1351, energy: 74200 },
       ],
+      shots: [],
     } as unknown as SimResult;
     const metric = METRICS.fullBurstCrossingShotGauge!;
     const value = (args: Record<string, unknown>) =>
@@ -410,6 +411,7 @@ describe('照合の部品', () => {
         { slotIndex: 0, shotFrame: 994, frame: 994, energy: 4000 },
         { slotIndex: 1, shotFrame: 800, frame: 800, energy: 56000 },
       ],
+      shots: [],
     } as unknown as SimResult;
     const metric = METRICS.shotGaugeRatioAfterFullBurst!;
     const value = (args: Record<string, unknown>) =>
@@ -431,6 +433,7 @@ describe('照合の部品', () => {
         { slotIndex: 0, shotFrame: 800, frame: 800, energy: 4400 },
         { slotIndex: 0, shotFrame: 2200, frame: 2200, energy: 4800 },
       ],
+      shots: [],
     } as unknown as SimResult;
     const valueTwo = (args: Record<string, unknown>) =>
       metric.sim(two, { args, input: {} as TeamInput } as Parameters<typeof metric.sim>[1]);
