@@ -79,12 +79,12 @@
 
 予測は 2026-11-28（commit 261e7c5）に出した。
 
-| 指標                                         | 実測         | 予測 Model |
-| -------------------------------------------- | ------------ | ---------- |
-| full-1-shots（gaugeFullShotIndex）           | （実測なし） | 420        |
-| full-2-shots（chainTimeoutToGaugeFullShots） | （実測なし） | 414        |
-| full-3-shots（chainTimeoutToGaugeFullShots） | （実測なし） | 414        |
-| full-1-frame（gaugeFullFrame）               | （実測なし） | 1,429      |
+| 指標 | 実測 | 予測 Model |
+| --- | --- | --- |
+| full-1-shots（gaugeFullShotIndex） | （実測なし） | 420 |
+| full-2-shots（chainTimeoutToGaugeFullShots） | （実測なし） | 414 |
+| full-3-shots（chainTimeoutToGaugeFullShots） | （実測なし） | 414 |
+| full-1-frame（gaugeFullFrame） | （実測なし） | 1,429 |
 
 <!-- records:predictions:end -->
 
