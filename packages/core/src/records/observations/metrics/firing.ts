@@ -61,7 +61,8 @@ export const firingMetrics: Readonly<Record<string, Metric>> = {
     sim: maxAmmoAtShot,
   },
   ammoRefillAmounts: {
-    description: '枠に入った弾丸チャージの発数（最初の count 回）',
+    description: '枠に入った弾丸チャージの発数（頭の skip 回を飛ばして count 回）',
+    optional: ['skip'],
     args: ['slot', 'count'],
     sim: ammoRefillAmounts,
   },
@@ -495,17 +496,14 @@ function maxAmmoAtShot(result: SimResult, ctx: MetricContext): number {
 }
 
 /**
- * 同: 枠に入った弾丸チャージの発数（最初の count 回。最大で止まった回は、足せた分だけ）。録画では照準の左の残弾の増え
+ * 同: 枠に入った弾丸チャージの発数（頭の skip 回（省略は 0）を飛ばして count 回。最大で止まった回は、足せた分だけ）。録画では照準の左の残弾の増え
  * （`reticle-ammo.ts --mode mags`）を読む
  */
 function ammoRefillAmounts(result: SimResult, ctx: MetricContext): number[] {
-  const count = Number(ctx.args.count);
   const amounts = result.instants
     .filter((e) => e.slotIndex === slotIndexOf(ctx) && e.effect.kind === 'ammoRefill')
-    .map((e) => e.amount)
-    .slice(0, count);
-  if (amounts.length < count) throw new Error(`弾丸チャージが ${amounts.length} 回しか無い`);
-  return amounts;
+    .map((e) => e.amount);
+  return firstCount(amounts, ctx, '弾丸チャージ');
 }
 
 /**
