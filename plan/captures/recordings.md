@@ -14,5 +14,5 @@
 | [02](recordings/02.md) | 0310〜0621 | 300 |
 | [03](recordings/03.md) | 0622〜0935 | 300 |
 | [04](recordings/04.md) | 0936〜1239 | 300 |
-| [05](recordings/05.md) | 1240〜1492 | 243 |
+| [05](recordings/05.md) | 1240〜1493 | 244 |
 | [legacy](recordings/legacy.md) | 旧プロジェクトの録画（参照のみ。移動しない） | 9 |
