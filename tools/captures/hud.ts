@@ -5,6 +5,7 @@
 //   node tools/captures/hud.ts <動画> --screen interception [--mode ...]   # 迎撃戦の段階の数値（V-0462）
 //   node tools/captures/hud.ts --screen interception --make-templates 516:1300:896779,514:1090:79191,...  # 録画 id:フレーム:左の値
 //   node tools/captures/hud.ts <動画> --screen raid [--mode ...]   # ソロレイドのボスの名前の下の累計ダメージ（V-0802）
+//   node tools/captures/hud.ts <動画> --screen union [--mode ...]   # ユニオンレイドの TOTAL DAMAGE のパネル（V-0934）
 //
 // --screen interception: 迎撃戦の画面上部のボスの段階の数値「被ダメージ/段階の HP」の左の値を読む。リザルト画面の TOTAL DAMAGE と
 // 同じ系列で増える（V-0462）。読み方は hud-interception.ts（灰色のまま見本と照合する）、見本は hud-interception-templates.json。
@@ -13,6 +14,10 @@
 // --screen raid: ソロレイドの画面上部のボスの名前の下の累計ダメージ（例: 796,370）を読む。読み方は range と同じで、切り出しの既定
 // （RAID_CROP）と見本（hud-raid-templates.json。--make-templates もこちらに書く）だけが違う。数字は細い字で、min(R,G,B) は
 // 数字 200 超・背景 110 未満（V-0802）。
+//
+// --screen union: ユニオンレイドの画面上部の「TOTAL DAMAGE」のパネルの数値（例: 2,690,952）を読む。数字は黄色の細い字（高さ約 11px）
+// なので、切り出し（UNION_CROP）を 3 倍に拡大し、min(R,G) を 2 値にする（数字 150 超・パネルの地 80 未満。V-0934）。
+// 見本は hud-union-templates.json。
 //
 // 表示は白（FB 中などは薄い赤）の斜体の数字で、カンマ区切り・中央揃え。min(R,G,B) を 2 値にして連結成分に分け、
 // 高さの揃った成分を数字、低くて下に寄った成分をカンマとして左から並べ、数字は見本（hud-templates.json）と
@@ -47,6 +52,7 @@ import { cliArgs, fail } from '../../packages/core/scripts/cli.ts';
 
 const RANGE_TEMPLATE_FILE = new URL('./hud-templates.json', import.meta.url);
 const RAID_TEMPLATE_FILE = new URL('./hud-raid-templates.json', import.meta.url);
+const UNION_TEMPLATE_FILE = new URL('./hud-union-templates.json', import.meta.url);
 const INTERCEPTION_TEMPLATE_FILE = new URL('./hud-interception-templates.json', import.meta.url);
 /** 数字とみなす明るさ（min(R,G,B)） */
 const THRESHOLD = 150;
@@ -82,12 +88,13 @@ const { values, positionals } = cliArgs(import.meta.url, {
 
 const interception = values.screen === 'interception';
 const raid = values.screen === 'raid';
-if (!interception && !raid && values.screen !== 'range') {
-  console.error('--screen は range・interception・raid');
+const union = values.screen === 'union';
+if (!interception && !raid && !union && values.screen !== 'range') {
+  console.error('--screen は range・interception・raid・union');
   process.exit(1);
 }
-if (interception && values.fallback) {
-  console.error('--fallback は --screen range だけ');
+if ((interception || union) && values.fallback) {
+  console.error('--fallback は --screen range・raid だけ');
   process.exit(1);
 }
 const video = positionals[0];
@@ -97,14 +104,25 @@ if (!video && !(interception && values['make-templates'] !== undefined)) {
 /** 切り出しの既定（元の画の px） */
 const RANGE_CROP = '810,34,300,38';
 const RAID_CROP = '850,58,220,34';
-const crop = parseCrop(values.crop ?? (raid ? RAID_CROP : RANGE_CROP));
-const TEMPLATE_FILE = raid ? RAID_TEMPLATE_FILE : RANGE_TEMPLATE_FILE;
-/** 数字の塊の幅の上限（数字の高さに対する比）。ソロレイドの字は横に広い（高さ約 15px に幅 16px 前後。V-0802） */
-const DIGIT_MAX_ASPECT = raid ? 1.4 : 1;
+const UNION_CROP = '840,114,240,22';
+const crop = parseCrop(values.crop ?? (union ? UNION_CROP : raid ? RAID_CROP : RANGE_CROP));
+const TEMPLATE_FILE = union ? UNION_TEMPLATE_FILE : raid ? RAID_TEMPLATE_FILE : RANGE_TEMPLATE_FILE;
+/** 数字の塊の幅の上限（数字の高さに対する比）。ソロレイドとユニオンレイドの字は横に広い（ソロレイドは高さ約 15px に幅 16px 前後。V-0802） */
+const DIGIT_MAX_ASPECT = raid || union ? 1.4 : 1;
+/** 切り出しを読む前に拡大する倍率。ユニオンレイドの字は小さく細い */
+const SCALE = union ? 3 : 1;
+/** 読む画の大きさ（切り出しを SCALE 倍したもの） */
+const W = crop.w * SCALE;
+const H = crop.h * SCALE;
+/** 数字とみなす明るさの既定。ユニオンレイドは min(R,G)（黄色の字）、ほかは min(R,G,B) */
+const DEFAULT_THRESHOLD = union ? 110 : THRESHOLD;
 
-function binarize(rgb: Buffer, w: number, h: number, threshold = THRESHOLD): Uint8Array {
+function binarize(rgb: Buffer, w: number, h: number, threshold = DEFAULT_THRESHOLD): Uint8Array {
   const out = new Uint8Array(w * h);
-  for (let i = 0; i < w * h; i++) out[i] = Math.min(rgb[i * 3]!, rgb[i * 3 + 1]!, rgb[i * 3 + 2]!) > threshold ? 1 : 0;
+  for (let i = 0; i < w * h; i++) {
+    const rg = Math.min(rgb[i * 3]!, rgb[i * 3 + 1]!);
+    out[i] = (union ? rg : Math.min(rg, rgb[i * 3 + 2]!)) > threshold ? 1 : 0;
+  }
   return out;
 }
 
@@ -236,12 +254,13 @@ function readValue(gs: Glyph[], templates: Templates): number | null {
 
 async function* frames(first: number, last: number | undefined): AsyncGenerator<{ n: number; rgb: Buffer }> {
   const select = last === undefined ? `gte(n\\,${first})` : `between(n\\,${first}\\,${last})`;
-  const args = ['-v', 'error', '-i', video!, '-vf', `select='${select}',${cropFilter(crop)}`];
+  const scale = SCALE === 1 ? '' : `,scale=${W}:${H}:flags=bicubic`;
+  const args = ['-v', 'error', '-i', video!, '-vf', `select='${select}',${cropFilter(crop)}${scale}`];
   args.push('-fps_mode', 'passthrough');
   if (last !== undefined) args.push('-frames:v', String(last - first + 1));
   args.push('-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1');
   let n = first;
-  for await (const rgb of rawFrames(args, crop.w * crop.h * 3)) {
+  for await (const rgb of rawFrames(args, W * H * 3)) {
     yield { n, rgb };
     n++;
   }
@@ -299,9 +318,7 @@ async function makeTemplates(spec: string): Promise<void> {
   for (const { frame, value } of samples) {
     let done = false;
     for await (const { rgb } of frames(frame, frame)) {
-      const gs = glyphs(components(binarize(rgb, crop.w, crop.h), crop.w, crop.h), null).filter(
-        (g) => g.kind === 'digit',
-      );
+      const gs = glyphs(components(binarize(rgb, W, H), W, H), null).filter((g) => g.kind === 'digit');
       const digits = String(value);
       if (gs.length !== digits.length) {
         throw new Error(`frame ${frame}: 数字の塊が ${gs.length} 個（${value} は ${digits.length} 桁）`);
@@ -374,12 +391,12 @@ async function main(): Promise<void> {
     }
   } else {
     const templates = JSON.parse(readFileSync(TEMPLATE_FILE, 'utf8')) as Templates;
-    const thresholds = values.fallback ? [THRESHOLD, ...FALLBACK_THRESHOLDS] : [THRESHOLD];
+    const thresholds = values.fallback ? [THRESHOLD, ...FALLBACK_THRESHOLDS] : [DEFAULT_THRESHOLD];
     for await (const { n, rgb } of frames(from, to)) {
       total++;
       for (const threshold of thresholds) {
-        const bin = binarize(rgb, crop.w, crop.h, threshold);
-        const value = readValue(glyphs(components(bin, crop.w, crop.h), templates.digitHeight), templates);
+        const bin = binarize(rgb, W, H, threshold);
+        const value = readValue(glyphs(components(bin, W, H), templates.digitHeight), templates);
         if (value === null) continue;
         reads.push({ n, value });
         break;
