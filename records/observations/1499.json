@@ -1,0 +1,25 @@
+[
+  {
+    "id": "1499-01",
+    "recording": "1499",
+    "kind": "hit",
+    "use": "record",
+    "value": [
+      [351589, 41],
+      [527384, 6],
+      [703178, 6]
+    ],
+    "unit": "ダメージ",
+    "description": "TOTAL DAMAGE のパネルの増分の 1 ヒットの格子（[値, 回数]。増分 53 個がどれもこの 3 つの値）。フルチャージの胴体・胴体会心（1.5）・コア（2）",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1019, 6519]
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-05"
+  }
+]
