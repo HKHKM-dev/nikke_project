@@ -232,6 +232,14 @@ function loadChunks(state: ShooterState, shot: ShotParams, model: WeaponModel, p
   }
 }
 
+/**
+ * stepShooter が同じフレームに撃った発のうち、後ろに later 発が続く発の印。射手の状態（残弾・最後の弾丸）は最後の発の後のものなので、
+ * 最後の弾丸は later が 0 の発だけ、撃った後の残弾は later だけ足して読む
+ */
+export function sameFrameShotOf(state: ShooterState, later: number): { lastShot: boolean; ammoAfter: number } {
+  return { lastShot: state.lastShot && later === 0, ammoAfter: state.ammo + later };
+}
+
 /** 最後に撃った発の前までの、マガジンの立ち上がりの進み（全弾リロードの始まりのずれ。cadence.ts の reloadStartOffset） */
 export function spunBeforeLastShot(state: ShooterState, params: FiringParams): number {
   return state.spunShots - params.spinUpScale;

@@ -215,145 +215,101 @@ export function createInstants({
   };
   /** 件の登録の後に、ほかの即時効果を当てる */
   const applyInstants = (ev: FrameEvents, f: number): void => {
-    // 同じフレームに何回も発火したら（同じフレームの発。ShotEvent.shots）、回数だけ当てる
-    for (const src of otherInstants)
-      for (let k = fireCount(src.fires(ev)); k > 0; k--) {
-        // 発火の条件（いまは cooldownReduction の selfState だけ。plan/design-skill-stage12.md 2.6 節）
-        if (!lists.instantConditionHolds(src.effect, src.sourceSlotIndex, f)) continue;
-        // 使った段階（発火の文脈）と、戦闘中の発火の回数の上限（plan/design-red-hood.md 2.1・2.3 節）。どちらで出なかった
-        // 発火も、件の条件と同じく不発に数える（timed の burstStep は件の一覧の fireContextHolds が数える。上限の後の発火は「条件を
-        // 満たさない発火と同じ」。2.3 節）
-        if (!burstStepHolds(src.effect.condition, ev, src.sourceSlotIndex)) {
+    /** 1 回の発火を当てる（同じフレームに何回も発火したら、回数だけ呼ぶ。ShotEvent.shots） */
+    const apply = (src: (typeof otherInstants)[number]): void => {
+      // 発火の条件（いまは cooldownReduction の selfState だけ。plan/design-skill-stage12.md 2.6 節）
+      if (!lists.instantConditionHolds(src.effect, src.sourceSlotIndex, f)) return;
+      // 使った段階（発火の文脈）と、戦闘中の発火の回数の上限（plan/design-red-hood.md 2.1・2.3 節）。どちらで出なかった
+      // 発火も、件の条件と同じく不発に数える（timed の burstStep は件の一覧の fireContextHolds が数える。上限の後の発火は「条件を
+      // 満たさない発火と同じ」。2.3 節）
+      if (!burstStepHolds(src.effect.condition, ev, src.sourceSlotIndex)) {
+        lists.skipInstant(src.effect, src.sourceSlotIndex, f);
+        return;
+      }
+      if (src.effect.maxFires !== undefined) {
+        const fired = instantFireCounts.get(src) ?? 0;
+        if (fired >= src.effect.maxFires) {
           lists.skipInstant(src.effect, src.sourceSlotIndex, f);
-          continue;
+          return;
         }
-        if (src.effect.maxFires !== undefined) {
-          const fired = instantFireCounts.get(src) ?? 0;
-          if (fired >= src.effect.maxFires) {
-            lists.skipInstant(src.effect, src.sourceSlotIndex, f);
-            continue;
-          }
-          instantFireCounts.set(src, fired + 1);
-        }
-        // 射撃の回数トリガーでないバーストゲージのチャージは、対象によらず 1 回だけ、次のフレームのゲージに足す
-        if (src.effect.kind === 'burstGauge') {
-          if (controller === null || f + 1 >= frames) continue; // 固定サイクル・バーストなしではゲージを見ない
-          const list = pendingGaugeCharges.get(f + 1) ?? [];
-          list.push({ sourceSlotIndex: src.sourceSlotIndex, effect: src.effect });
-          pendingGaugeCharges.set(f + 1, list);
-          continue;
-        }
-        // 窓の外で発火したフルバーストタイムの延長（バースト 3 段階突入時）は、対象によらず 1 回だけ、次に作る窓に予約する
-        if (src.effect.kind === 'fullBurstExtend') {
-          if (controller === null) continue; // 固定サイクル・バーストなしでは窓を延ばさない
-          reserveFullBurstExtension(controller, src.effect.value);
-          reserveExtension({
-            frame: f,
-            sourceSlotIndex: src.sourceSlotIndex,
-            slotIndex: src.sourceSlotIndex,
-            effect: src.effect,
-            amount: src.effect.value,
-          });
-          continue;
-        }
-        // 現在の HP▼ は自分の HP の割合を下げるだけ（次のフレームから読む。plan/design-scarlet.md 2.1 節）
-        if (src.effect.kind === 'currentHpDown') {
-          lists.lowerCurrentHp(src.sourceSlotIndex, f, src.effect.value);
+        instantFireCounts.set(src, fired + 1);
+      }
+      // 射撃の回数トリガーでないバーストゲージのチャージは、対象によらず 1 回だけ、次のフレームのゲージに足す
+      if (src.effect.kind === 'burstGauge') {
+        if (controller === null || f + 1 >= frames) return; // 固定サイクル・バーストなしではゲージを見ない
+        const list = pendingGaugeCharges.get(f + 1) ?? [];
+        list.push({ sourceSlotIndex: src.sourceSlotIndex, effect: src.effect });
+        pendingGaugeCharges.set(f + 1, list);
+        return;
+      }
+      // 窓の外で発火したフルバーストタイムの延長（バースト 3 段階突入時）は、対象によらず 1 回だけ、次に作る窓に予約する
+      if (src.effect.kind === 'fullBurstExtend') {
+        if (controller === null) return; // 固定サイクル・バーストなしでは窓を延ばさない
+        reserveFullBurstExtension(controller, src.effect.value);
+        reserveExtension({
+          frame: f,
+          sourceSlotIndex: src.sourceSlotIndex,
+          slotIndex: src.sourceSlotIndex,
+          effect: src.effect,
+          amount: src.effect.value,
+        });
+        return;
+      }
+      // 現在の HP▼ は自分の HP の割合を下げるだけ（次のフレームから読む。plan/design-scarlet.md 2.1 節）
+      if (src.effect.kind === 'currentHpDown') {
+        lists.lowerCurrentHp(src.sourceSlotIndex, f, src.effect.value);
+        instants.push({
+          frame: f,
+          sourceSlotIndex: src.sourceSlotIndex,
+          slotIndex: src.sourceSlotIndex,
+          effect: src.effect,
+          amount: src.effect.value,
+        });
+        return;
+      }
+      const context = lists.rankContext(src.effect, src.sourceSlotIndex, fireContextOf(src.effect.trigger, ev), f);
+      for (const target of targetsAt(src.effect, src.sourceSlotIndex, context)) {
+        if (src.effect.kind === 'cooldownReduction') {
+          if (controller === null) continue; // 固定サイクル・バーストなしでは CT を見ない
+          const before = controller.cooldownReductions.length;
+          // CT▲は走っている CT の残りに足す（記録の applied は負。plan/design-mint-prika.md 2.6 節）
+          const change = src.effect.increase === true ? extendCooldown : reduceCooldown;
+          change(controller, target, gameSecondsToFrames(src.effect.value), f, src.sourceSlotIndex);
+          const applied = controller.cooldownReductions[before]?.applied ?? 0;
           instants.push({
             frame: f,
             sourceSlotIndex: src.sourceSlotIndex,
-            slotIndex: src.sourceSlotIndex,
+            slotIndex: target,
             effect: src.effect,
-            amount: src.effect.value,
+            amount: applied,
           });
           continue;
         }
-        const context = lists.rankContext(src.effect, src.sourceSlotIndex, fireContextOf(src.effect.trigger, ev), f);
-        for (const target of targetsAt(src.effect, src.sourceSlotIndex, context)) {
-          if (src.effect.kind === 'cooldownReduction') {
-            if (controller === null) continue; // 固定サイクル・バーストなしでは CT を見ない
-            const before = controller.cooldownReductions.length;
-            // CT▲は走っている CT の残りに足す（記録の applied は負。plan/design-mint-prika.md 2.6 節）
-            const change = src.effect.increase === true ? extendCooldown : reduceCooldown;
-            change(controller, target, gameSecondsToFrames(src.effect.value), f, src.sourceSlotIndex);
-            const applied = controller.cooldownReductions[before]?.applied ?? 0;
-            instants.push({
-              frame: f,
-              sourceSlotIndex: src.sourceSlotIndex,
-              slotIndex: target,
-              effect: src.effect,
-              amount: applied,
-            });
-            continue;
-          }
-          const state = shooters[target];
-          const slot = slots[target];
-          if (!state || !slot) continue;
-          // 残弾数減少は基礎の武器の残弾から残弾 × X% を減らす（端数は切り上げ。plan/design-skill-stage11.md 2.2 節）
-          if (src.effect.kind === 'ammoDecrease') {
-            const params = paramsAt(target, f);
-            const before = state.ammo;
-            const wasReloading = state.phase === 'reloading';
-            // 使用武器の変更の撃ち切りで起きる残弾数減少は、最後の発の次のフレーム（ShotLog.weaponChangeEnds）に来るが、ゲームの
-            // リロードは変更後の武器の最後の発の本当の発の時刻（発射レートの蓄積の上の時刻。見える最終弾は 0〜1f 遅れることがある）から
-            // 始まる（V-0695 のラプラス）。始まりを最後の発のフレームに戻し、その発の蓄積の余りのぶん前にする
-            drainAmmo(
-              state,
-              Math.ceil(state.ammo * src.effect.value - 1e-9),
-              params.weapon?.shot ?? slot.character.shot,
-              model,
-              params,
-              isResolvedWeaponChangeEnd(src.effect.trigger)
-                ? weaponChangeEndOffset[target]! - WEAPON_CHANGE_END_DELAY
-                : 0,
-            );
-            // 減少でリロードを始めたら、その前の最後の発を記録に書く（照合のリロードの回。V-0735）
-            const lastFired = logs[target]?.frames.at(-1);
-            if (!wasReloading && state.phase === 'reloading' && lastFired !== undefined)
-              (logs[target]!.drainReloadShotFrames ??= []).push(lastFired);
-            instants.push({
-              frame: f,
-              sourceSlotIndex: src.sourceSlotIndex,
-              slotIndex: target,
-              effect: src.effect,
-              amount: state.ammo - before,
-            });
-            continue;
-          }
-          // 射撃の回数のきっかけの弾丸チャージは、同じ発のきっかけで付く件（f + 1 から。`{ applied }` の
-          // 付与で付く応急改造を含む。C-0561。仮説）を入れた最大装弾数で数える。フルスタックの消費のきっかけの弾丸チャージは、
-          // 外したスタック（f + 1 で閉じる）を除いた最大装弾数で数え、残弾もそこで止める（「スタック解除後」。plan/design-diesel.md
-          // 2.1 節）。残弾に足すのは発のフレーム f のまま
-          // 外すのは持ち主のスタックなので、外した後の値で数えるのは持ち主の枠だけ（ほかの味方は発火のフレームの値で数える）
-          const fullStack = isResolvedFullStack(src.effect.trigger) && target === src.sourceSlotIndex;
-          const params = paramsAt(target, fullStack || isResolvedShotCount(src.effect.trigger) ? f + 1 : f);
-          // 外した後の最大装弾数を超える残弾は、次のフレームの射手と同じくここで削る（記録の量を弾丸チャージの分だけにする）
-          if (fullStack) clampAmmoToMax(state, params);
+        const state = shooters[target];
+        const slot = slots[target];
+        if (!state || !slot) continue;
+        // 残弾数減少は基礎の武器の残弾から残弾 × X% を減らす（端数は切り上げ。plan/design-skill-stage11.md 2.2 節）
+        if (src.effect.kind === 'ammoDecrease') {
+          const params = paramsAt(target, f);
           const before = state.ammo;
-          // 発数の弾丸チャージ（scaling 'flat'）は値をそのまま足す
-          const rounds =
-            src.effect.scaling === 'flat' ? src.effect.value : refillRounds(params.maxAmmo, src.effect.value);
-          refillAmmo(state, rounds, slot.character.shot, model, params);
-          // V-0163: このフレームの最後の弾丸と同じ発の弾丸チャージは、リロードを取り消して撃ち続ける（その発は最後の弾丸に数えない）
-          const fired = shotEvents[target];
-          if (fired?.lastShot === true && resumeAfterLastShotRefill(state, slot.character.shot, model, params)) {
-            fired.lastShot = false;
-            const log = logs[target]!;
-            if (log.lastShotFrames![log.lastShotFrames!.length - 1] === f) log.lastShotFrames!.pop();
-            if (fired.lastBullet === true) {
-              fired.lastBullet = false;
-              if (log.lastBulletFrames!.at(-1) === f) log.lastBulletFrames!.pop();
-            }
-          } else if (
-            // 二丁持ちの最後の弾丸の前の発（残弾 1）と同じ発の弾丸チャージも、同じくその発を最後の弾丸に数えない
-            fired?.lastBullet === true &&
-            !fired.lastShot &&
-            state.ammo >= lastBulletShotsOf(slot.character.weaponType, slot.character.shot)
-          ) {
-            fired.lastBullet = false;
-            const log = logs[target]!;
-            if (log.lastBulletFrames!.at(-1) === f) log.lastBulletFrames!.pop();
-          }
+          const wasReloading = state.phase === 'reloading';
+          // 使用武器の変更の撃ち切りで起きる残弾数減少は、最後の発の次のフレーム（ShotLog.weaponChangeEnds）に来るが、ゲームの
+          // リロードは変更後の武器の最後の発の本当の発の時刻（発射レートの蓄積の上の時刻。見える最終弾は 0〜1f 遅れることがある）から
+          // 始まる（V-0695 のラプラス）。始まりを最後の発のフレームに戻し、その発の蓄積の余りのぶん前にする
+          drainAmmo(
+            state,
+            Math.ceil(state.ammo * src.effect.value - 1e-9),
+            params.weapon?.shot ?? slot.character.shot,
+            model,
+            params,
+            isResolvedWeaponChangeEnd(src.effect.trigger)
+              ? weaponChangeEndOffset[target]! - WEAPON_CHANGE_END_DELAY
+              : 0,
+          );
+          // 減少でリロードを始めたら、その前の最後の発を記録に書く（照合のリロードの回。V-0735）
+          const lastFired = logs[target]?.frames.at(-1);
+          if (!wasReloading && state.phase === 'reloading' && lastFired !== undefined)
+            (logs[target]!.drainReloadShotFrames ??= []).push(lastFired);
           instants.push({
             frame: f,
             sourceSlotIndex: src.sourceSlotIndex,
@@ -361,8 +317,52 @@ export function createInstants({
             effect: src.effect,
             amount: state.ammo - before,
           });
+          continue;
         }
+        // 射撃の回数のきっかけの弾丸チャージは、同じ発のきっかけで付く件（f + 1 から。`{ applied }` の
+        // 付与で付く応急改造を含む。C-0561。仮説）を入れた最大装弾数で数える。フルスタックの消費のきっかけの弾丸チャージは、
+        // 外したスタック（f + 1 で閉じる）を除いた最大装弾数で数え、残弾もそこで止める（「スタック解除後」。plan/design-diesel.md
+        // 2.1 節）。残弾に足すのは発のフレーム f のまま
+        // 外すのは持ち主のスタックなので、外した後の値で数えるのは持ち主の枠だけ（ほかの味方は発火のフレームの値で数える）
+        const fullStack = isResolvedFullStack(src.effect.trigger) && target === src.sourceSlotIndex;
+        const params = paramsAt(target, fullStack || isResolvedShotCount(src.effect.trigger) ? f + 1 : f);
+        // 外した後の最大装弾数を超える残弾は、次のフレームの射手と同じくここで削る（記録の量を弾丸チャージの分だけにする）
+        if (fullStack) clampAmmoToMax(state, params);
+        const before = state.ammo;
+        // 発数の弾丸チャージ（scaling 'flat'）は値をそのまま足す
+        const rounds =
+          src.effect.scaling === 'flat' ? src.effect.value : refillRounds(params.maxAmmo, src.effect.value);
+        refillAmmo(state, rounds, slot.character.shot, model, params);
+        // V-0163: このフレームの最後の弾丸と同じ発の弾丸チャージは、リロードを取り消して撃ち続ける（その発は最後の弾丸に数えない）
+        const fired = shotEvents[target];
+        if (fired?.lastShot === true && resumeAfterLastShotRefill(state, slot.character.shot, model, params)) {
+          fired.lastShot = false;
+          const log = logs[target]!;
+          if (log.lastShotFrames![log.lastShotFrames!.length - 1] === f) log.lastShotFrames!.pop();
+          if (fired.lastBullet === true) {
+            fired.lastBullet = false;
+            if (log.lastBulletFrames!.at(-1) === f) log.lastBulletFrames!.pop();
+          }
+        } else if (
+          // 二丁持ちの最後の弾丸の前の発（残弾 1）と同じ発の弾丸チャージも、同じくその発を最後の弾丸に数えない
+          fired?.lastBullet === true &&
+          !fired.lastShot &&
+          state.ammo >= lastBulletShotsOf(slot.character.weaponType, slot.character.shot)
+        ) {
+          fired.lastBullet = false;
+          const log = logs[target]!;
+          if (log.lastBulletFrames!.at(-1) === f) log.lastBulletFrames!.pop();
+        }
+        instants.push({
+          frame: f,
+          sourceSlotIndex: src.sourceSlotIndex,
+          slotIndex: target,
+          effect: src.effect,
+          amount: state.ammo - before,
+        });
       }
+    };
+    for (const src of otherInstants) for (let k = fireCount(src.fires(ev)); k > 0; k--) apply(src);
   };
   return { addGaugeCharges, applyInstants };
 }

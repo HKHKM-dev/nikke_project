@@ -104,9 +104,14 @@ export type ShotEvent = {
   shots?: number;
 };
 
+/** 射撃の出来事の、同じフレームの発の数（ShotEvent.shots。省略は 1） */
+export function shotsOf(shot: ShotEvent): number {
+  return shot.shots ?? 1;
+}
+
 /** 同じフレームの前の発の出来事 prev に、続けて撃った発の出来事 next を足す（ShotEvent.shots） */
 export function addSameFrameShot(prev: ShotEvent, next: ShotEvent): ShotEvent {
-  return { ...next, shots: (prev.shots ?? 1) + 1 };
+  return { ...next, shots: shotsOf(prev) + 1 };
 }
 
 /**
@@ -155,11 +160,11 @@ export function chanceQ(trigger: { count: ShotCountKind; chance: number }, shot:
  */
 export function shotCountWeight(kind: ShotCountKind, shot: ShotEvent): number {
   const one = oneShotWeight(kind, shot);
-  return kind === 'lastShot' || kind === 'lastShotOnce' ? one : one * (shot.shots ?? 1);
+  return kind === 'lastShot' || kind === 'lastShotOnce' ? one : one * shotsOf(shot);
 }
 
 /** 同じフレームの発（ShotEvent.shots）の 1 発が、その回数トリガーの回数に足す量 */
-export function oneShotWeight(kind: ShotCountKind, shot: ShotEvent): number {
+function oneShotWeight(kind: ShotCountKind, shot: ShotEvent): number {
   switch (kind) {
     case 'normalShot':
       return 1;
@@ -286,6 +291,16 @@ export function advanceShotCount(
     throw new RangeError(`a count trigger got ${weight / shots} in one shot, more than every (${every})`);
   }
   return { count: count + weight, fires: crossedMultiples(count, weight, every) };
+}
+
+/** 射撃の出来事 shot を、回数の種類 kind で数える advanceShotCount（量は shotCountWeight、同じフレームの発の数は shotsOf） */
+export function countShotEvent(
+  count: number,
+  kind: ShotCountKind,
+  shot: ShotEvent,
+  every: number,
+): { count: number; fires: number } {
+  return advanceShotCount(count, shotCountWeight(kind, shot), every, shotsOf(shot));
 }
 
 /** 累計 count に weight を足すと、N（every）の倍数をいくつまたぐか（端数の誤差は COUNT_EPSILON で許す） */
@@ -515,8 +530,7 @@ export function createPolledTracker(
   scheduleModel: BurstScheduleModel | null,
   everyAt?: ShotCountEveryAt,
 ): { poll: ShotsOnlyPoll; fires: TriggerTracker } {
-  const { poll, fires } = trackerBody(trigger, slotIndex, scheduleModel, everyAt);
-  return { poll, fires };
+  return trackerBody(trigger, slotIndex, scheduleModel, everyAt);
 }
 
 /** 追い手の中身（発火の数か、0・1 の代わりの真偽を返す）と、射撃のほかの出来事が無いフレームでの見方 */
@@ -574,7 +588,7 @@ function trackerBody(
       if (t.minPellets !== undefined && oneShotWeight('pelletHit', shot) < t.minPellets - COUNT_EPSILON) return false;
       // 確率のきっかけは、回数の量が正の射撃のたびに引く（同じフレームの発は発の数だけ。付く確率は skills/chance.ts。
       // plan/design-soldier-eg.md 3.1 節）
-      if (t.chance !== undefined) return oneShotWeight(t.count, shot) > 0 ? (shot.shots ?? 1) : 0;
+      if (t.chance !== undefined) return oneShotWeight(t.count, shot) > 0 ? shotsOf(shot) : 0;
       // 当たったペレットのクリティカルは、1 発で N の倍数をまたいだ数だけ発火する（plan/design-k.md 2.2 節。窓は組まない）
       if (t.count === 'critPelletHit') {
         const weight = shotCountWeight(t.count, shot);
@@ -582,7 +596,7 @@ function trackerBody(
         count += weight;
         return fires;
       }
-      const next = advanceShotCount(count, shotCountWeight(t.count, shot), everyAt?.(ev.frame) ?? t.every, shot.shots);
+      const next = countShotEvent(count, t.count, shot, everyAt?.(ev.frame) ?? t.every);
       count = next.count;
       // ソーダ：トゥインクルバニー S1 の数え方（V-0443）: 窓の外の発も数え、窓の外で届いた回は発火せずに過ぎる
       if (t.firesDuring === 'fullBurst' && !inFullBurst) return false;

@@ -12,7 +12,7 @@ import { namedStateGroup, namedStateIsDebuff, statesMatching, type NamedStateId 
 import { isEffectTarget, type FireContext } from '../targets.ts';
 
 const buffKey = (holder: number, stat: BuffStat): string => `${holder}:${stat}`;
-import { chanceQ, type ShotEvent } from '../triggers.ts';
+import { chanceQ, shotsOf, type ShotEvent } from '../triggers.ts';
 import { type BuffStat, isAllyDecrease, type EffectCondition, type RankTie } from '../types.ts';
 import type { AppliedRecord } from '../timeline.ts';
 import {
@@ -92,7 +92,7 @@ export function createFire({
     if (!track?.opportunities || !shot || f + 1 >= frames) return;
     const q = chanceQ(trigger, shot);
     // 同じフレームの発（ShotEvent.shots）は発の数だけ機会を積む
-    if (q > 0) for (let k = 0; k < (shot.shots ?? 1); k++) pushOpportunity(track, { start: f + 1, q });
+    if (q > 0) for (let k = shotsOf(shot); k > 0; k--) pushOpportunity(track, { start: f + 1, q });
   };
   /**
    * デバフ効果免疫（removeDebuff の immunity。plan/design-ade.md 9 節）の、持ち主ごとの残りの個数。ループのフレームの順に、免疫が付いて増え、

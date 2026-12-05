@@ -4,7 +4,7 @@
 import { burstDelaysOf } from '../../../burst/landing.ts';
 import { resolveDamageGauges, resolveShotGauges } from '../../../skills/burstDamage.ts';
 import { resolveCycleEvery, resolveCycles } from '../../../skills/cycles.ts';
-import { advanceShotCount, shotCountWeight } from '../../../skills/triggers.ts';
+import { advanceShotCount, countShotEvent, shotsOf } from '../../../skills/triggers.ts';
 import type { FirstPassResult } from '../../firstPass.ts';
 import type { FirstPassBase } from '../base.ts';
 import type { Gauge } from '../gauge.ts';
@@ -134,11 +134,12 @@ export function createShotCountGauges({
       if (t.fullChargeOnly && !ev.fullCharge) continue;
       let e = t.every;
       for (const every of lists.cycleEveryAt(t.slotIndex, t.skill, f)) e = Math.min(e, every);
-      // 同じフレームの発（ShotEvent.shots）は 1 発ずつ数える
-      for (let k = 0; k < (ev.shots ?? 1); k++) {
-        t.count += 1;
-        if (t.count % e !== 0) continue;
-        const energy = hitGaugeEnergy(t.slotIndex);
+      // 同じフレームの発（ShotEvent.shots）は、またいだ倍数の数だけ進める
+      const counted = advanceShotCount(t.count, shotsOf(ev), e, shotsOf(ev));
+      t.count = counted.count;
+      if (counted.fires === 0) continue;
+      const energy = hitGaugeEnergy(t.slotIndex);
+      for (let k = 0; k < counted.fires; k++) {
         for (const d of t.gaugeHits[t.step]!) {
           const at = f + d;
           cycleGaugeHits.push({ slotIndex: t.slotIndex, shotFrame: f, frame: at, energy });
@@ -154,11 +155,12 @@ export function createShotCountGauges({
     for (const t of damageGaugeTrackers) {
       const shot = shotEvents[t.slotIndex];
       if (shot === null || shot === undefined) continue;
-      const counted = advanceShotCount(t.n, shotCountWeight(t.count, shot), t.every, shot.shots);
+      const counted = countShotEvent(t.n, t.count, shot, t.every);
       t.n = counted.count;
+      if (counted.fires === 0) continue;
       // 射撃ごとの倍率ダメージのヒット（S1 の追加ダメージなど）も、発の着弾から数える（飛ぶ時間。plan/design-anis-star-gauge-timing.md 3.1 節）。
       // 同じフレームの発で何回も発火したら、回数だけ（ShotEvent.shots）
-      const flight = counted.fires > 0 ? shotFlightAt(t.slotIndex, f) : 0;
+      const flight = shotFlightAt(t.slotIndex, f);
       const energy = hitGaugeEnergy(t.slotIndex);
       for (let k = 0; k < counted.fires; k++)
         for (const d of t.gaugeHits) gauge += landingGauge(t.slotIndex, f + flight + d, f, energy, 1);
@@ -167,7 +169,7 @@ export function createShotCountGauges({
     for (const t of shotGaugeTrackers) {
       const shot = shotEvents[t.slotIndex];
       if (shot === null || shot === undefined) continue;
-      const counted = advanceShotCount(t.n, shotCountWeight(t.count, shot), t.every, shot.shots);
+      const counted = countShotEvent(t.n, t.count, shot, t.every);
       t.n = counted.count;
       if (counted.fires === 0) continue;
       const energy = hitGaugeEnergy(t.slotIndex) * counted.fires;

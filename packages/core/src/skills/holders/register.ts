@@ -212,7 +212,7 @@ export function createRegister({
      * そのきっかけのこのフレームの発火の数（受け取らないきっかけは 0、戦闘開始時の分は 1）。同じフレームの発（ShotEvent.shots）で
      * 2 回以上発火したら、発を 1 発ずつ続けて流したのと同じく、回数だけ登録する（plan/design-mg-two-shots-frame.md 3 節の案 1A）
      */
-    times: (trigger: ResolvedTrigger, fires: TriggerTracker) => number;
+    timesOf: (trigger: ResolvedTrigger, fires: TriggerTracker) => number;
   };
   /** このフレームのカウンタの増減を、すべての判定の後に足す（0 と上限の間で切る） */
   const registerCounters = ({ ev, battleStartOnly, seen }: FrameStep): void => {
@@ -290,7 +290,7 @@ export function createRegister({
   };
 
   /** 段 1 の付与と効果・解除・スタック量の増減と、その { applied } */
-  const registerStage1 = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
+  const registerStage1 = ({ ev, battleStartOnly, seen, take, timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 段 1: 条件なし・順位の対象でない付与と効果（確率のきっかけは機会を貯める）
     for (const g of seen.stage1Grants) {
@@ -380,7 +380,7 @@ export function createRegister({
   };
 
   /** 敵の状態・消去・循環の間隔の変更（段 1 の { applied } の後。ループの中の判定は読まない） */
-  const registerEnemyStates = ({ ev, battleStartOnly, seen, times: timesOf }: FrameStep): void => {
+  const registerEnemyStates = ({ ev, battleStartOnly, seen, timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 敵の状態（持続ダメージの発火のフレーム。ループの中の判定は読まない）
     for (const { effect, fires, track } of seen.enemyStateEffects) {
@@ -418,7 +418,7 @@ export function createRegister({
     }
   };
   /** 段 1.5 の付与と効果・解除・延長・スタック量の増減と、その { applied } */
-  const registerStage15 = ({ ev, battleStartOnly, seen, take, times: timesOf }: FrameStep): void => {
+  const registerStage15 = ({ ev, battleStartOnly, seen, take, timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 段 1.5: 条件つきの付与と効果（と、状態のスタック数を数で読む付与）。判定は段 1 の件だけを見る（条件つきどうしは
     // 連鎖させない）
@@ -510,7 +510,7 @@ export function createRegister({
   };
 
   /** 段 2（順位・最終防御力の比べの対象）の付与と効果と、その { applied } */
-  const registerStage2 = ({ ev, battleStartOnly, seen, times: timesOf }: FrameStep): void => {
+  const registerStage2 = ({ ev, battleStartOnly, seen, timesOf }: FrameStep): void => {
     const f = ev.frame;
     // 段 2: 順位の対象。発火のフレームの順位（段 1・1.5 の攻撃力の件。同じフレームに付いたものも入れる）
     for (const g of seen.stage2Grants) {
@@ -600,14 +600,14 @@ export function createRegister({
     const take = (trigger: ResolvedTrigger): boolean =>
       battleStartOnly ? atBattleStart(trigger) : trigger !== 'battleStart';
     const quiet = !battleStartOnly && isShotsOnlyFrame(ev);
-    const times = (trigger: ResolvedTrigger, fires: TriggerTracker): number =>
-      !take(trigger) ? 0 : battleStartOnly ? 1 : fireCount(fires(ev));
+    const timesOf = (trigger: ResolvedTrigger, fires: TriggerTracker): number =>
+      battleStartOnly ? (atBattleStart(trigger) ? 1 : 0) : trigger === 'battleStart' ? 0 : fireCount(fires(ev));
     const step: FrameStep = {
       ev,
       battleStartOnly,
       seen: quiet ? seenQuiet(shotMaskOf(ev.shots)) : seenAll,
       take,
-      times,
+      timesOf,
     };
     registerEnds(step);
     registerStage1(step);

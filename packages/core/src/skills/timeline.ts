@@ -45,6 +45,7 @@ import {
   createStateWindowTracker,
   replayEvents,
   chanceQ,
+  shotsOf,
   fireCount,
   trackTriggerFires,
   type FrameEvents,
@@ -371,7 +372,7 @@ export function chanceFires(
     const shot = ev.shots[slotIndex];
     if (!shot) continue;
     const q = chanceQ(trigger, shot);
-    if (q > 0) for (let k = 0; k < (shot.shots ?? 1); k++) out.push({ frame: ev.frame, q });
+    if (q > 0) for (let k = shotsOf(shot); k > 0; k--) out.push({ frame: ev.frame, q });
   }
   return out;
 }

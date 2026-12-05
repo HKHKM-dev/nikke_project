@@ -20,6 +20,7 @@ import {
   weaponChangeShooter,
   weaponFreeFrameAtSwap,
   spunBeforeLastShot,
+  sameFrameShotOf,
   type ShooterState,
 } from '../shooter.ts';
 import { flightFramesAt } from '../landing.ts';
@@ -396,8 +397,8 @@ export function createShooters({
   };
   /**
    * 撃った発を記録し（射撃の列・命中・クリティカル・ペレット・出来事）、発のゲージを返す。同じフレームに続けて撃った発（MG の撃ち始めの
-   * 2 発）は、発ごとに呼ぶ。later はこのフレームでこの発の後に撃った発の数で、射手の状態（残弾・最後の弾丸）は最後の発の後のものなので、
-   * 最後の弾丸は later が 0 の発だけ、残弾は later だけ足して読む。出来事は同じフレームの発を 1 つにまとめる（ShotEvent.shots）
+   * 2 発）は、発ごとに呼ぶ。later はこのフレームでこの発の後に撃った発の数（frame/shooter.ts の sameFrameShotOf）。出来事は同じフレームの
+   * 発を 1 つにまとめる（ShotEvent.shots）
    */
   const recordShot = (
     i: number,
@@ -410,7 +411,7 @@ export function createShooters({
     later: number,
   ): number => {
     const log = logs[i]!;
-    const lastShot = state.lastShot && later === 0;
+    const { lastShot, ammoAfter } = sameFrameShotOf(state, later);
     log.frames.push(f);
     if (lastShot) log.lastShotFrames!.push(f);
     if (params.weapon !== null) (log.weaponChangeShotFrames ??= []).push(f);
@@ -449,7 +450,7 @@ export function createShooters({
     const bullets = params.weapon === null ? lastBulletShotsOf(slot.character.weaponType, shot) : 1;
     let lastBullet: boolean | undefined;
     if (bullets > 1) {
-      lastBullet = lastShot || (!params.infiniteAmmo && state.ammo + later < bullets);
+      lastBullet = lastShot || (!params.infiniteAmmo && ammoAfter < bullets);
       log.lastBulletFrames ??= [];
       if (lastBullet) log.lastBulletFrames.push(f);
     }

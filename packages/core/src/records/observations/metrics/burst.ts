@@ -10,7 +10,7 @@ import {
   hitFramesOf,
   videoFrameOf,
 } from '../../../burst/schedule.ts';
-import { lowerBound } from '../../../frame/shots.ts';
+import { countShotsInRanges } from '../../../frame/shots.ts';
 import { unionRanges } from '../../../frame/events.ts';
 import { landingFrameSpans } from '../../../frame/landing.ts';
 import type { SimResult } from '../../../sim/engine.ts';
@@ -453,9 +453,13 @@ function chainTimeoutToGaugeFullHits(result: SimResult, ctx: MetricContext): num
   return Math.round((energy / unit) * 100) / 100;
 }
 
-/** 射撃の列 frames（昇順）のうち、フレーム f に撃った発の数（MG の撃ち始めは同じフレームに 2 発） */
-function shotsAtFrame(frames: readonly number[], f: number): number {
-  return lowerBound(frames, f + 1) - lowerBound(frames, f);
+/**
+ * 枠のフレーム f の発の、1 発のゲージ（記録の合計 energy を、そのフレームに撃った発の数で割る。MG の撃ち始めは同じフレームに 2 発。
+ * 射撃の列に発が無い記録はそのまま）
+ */
+function oneShotGauge(result: SimResult, slotIndex: number, f: number, energy: number): number {
+  const frames = result.shots[slotIndex]?.frames ?? [];
+  return energy / Math.max(1, countShotsInRanges(frames, [{ start: f, end: f + 1 }]));
 }
 
 /**
@@ -468,10 +472,14 @@ function shotGauge(result: SimResult, ctx: MetricContext): number {
   const n = Number(ctx.args.n);
   const frame = result.shots[slotIndex]?.frames[n - 1];
   if (frame === undefined) throw new Error(`${n} 発目が無い`);
-  const energy =
+  const energy = oneShotGauge(
+    result,
+    slotIndex,
+    frame,
     result.shotGauges
       .filter((g) => g.slotIndex === slotIndex && g.shotFrame === frame)
-      .reduce((a, g) => a + g.energy, 0) / shotsAtFrame(result.shots[slotIndex]!.frames, frame);
+      .reduce((a, g) => a + g.energy, 0),
+  );
   return Math.round((energy / BURST_GAUGE_MAX) * 10_000) / 100;
 }
 
@@ -495,9 +503,8 @@ function shotGaugeRatioAfterFullBurst(result: SimResult, ctx: MetricContext): nu
     if (g.slotIndex === slotIndex) perShot.set(g.shotFrame, (perShot.get(g.shotFrame) ?? 0) + g.energy);
   const inside: number[] = [];
   const outside: number[] = [];
-  const shotFrames = result.shots[slotIndex]?.frames ?? [];
   for (const [f, total] of perShot) {
-    const energy = total / Math.max(1, shotsAtFrame(shotFrames, f));
+    const energy = oneShotGauge(result, slotIndex, f, total);
     if (afterWindows.some((w) => w.end <= f && f < w.end + frames)) inside.push(energy);
     else if (!windows.some((w) => w.start <= f && f < w.end + frames)) outside.push(energy);
   }
@@ -565,9 +572,12 @@ function fullBurstCrossingShotGauge(result: SimResult, ctx: MetricContext): numb
     if (after.length === 0) continue;
     const first = Math.min(...after.map((g) => g.shotFrame));
     // 同じフレームの発は発の数で割る（1 発のゲージ）
-    const energy =
-      after.filter((g) => g.shotFrame === first).reduce((a, g) => a + g.energy, 0) /
-      Math.max(1, shotsAtFrame(result.shots[slotIndex]?.frames ?? [], first));
+    const energy = oneShotGauge(
+      result,
+      slotIndex,
+      first,
+      after.filter((g) => g.shotFrame === first).reduce((a, g) => a + g.energy, 0),
+    );
     return Math.round((energy / BURST_GAUGE_MAX) * 10_000) / 100;
   }
   throw new Error('フルバーストの窓の後に着く発が無い');

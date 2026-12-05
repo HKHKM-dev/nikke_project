@@ -7,7 +7,7 @@ import {
 } from '../../../skills/burstDamage.ts';
 import { isResolvedShotCount, isResolvedTimer } from '../../../skills/resolve.ts';
 import { shortenedTimer } from '../../../skills/timeline.ts';
-import { advanceShotCount, type ShotCountEveryAt, shotCountWeight } from '../../../skills/triggers.ts';
+import { countShotEvent, type ShotCountEveryAt } from '../../../skills/triggers.ts';
 import {
   enemyStateHolds,
   enemyStateOf,
@@ -93,7 +93,7 @@ export function createDamageGauges({
     for (const t of shotDamageGauges) {
       const shot = shotEvents[t.slotIndex];
       if (shot === null || shot === undefined) continue;
-      const counted = advanceShotCount(t.n, shotCountWeight(t.count, shot), t.everyAt?.(f) ?? t.every, shot.shots);
+      const counted = countShotEvent(t.n, t.count, shot, t.everyAt?.(f) ?? t.every);
       t.n = counted.count;
       if (counted.fires === 0) continue;
       if (!enemyStateHolds(t.enemyState, f, lists.enemyStateAt)) continue;
@@ -101,8 +101,8 @@ export function createDamageGauges({
       const count = per !== undefined && 'state' in per ? lists.selfStackCountAt(t.slotIndex, per.state, f) : undefined;
       const energy = hitGaugeEnergy(t.slotIndex) * t.effect.gaugePerHit!;
       // 同じフレームの発で何回も発火したら、回数だけ（ShotEvent.shots）
-      for (let k = 0; k < counted.fires; k++)
-        for (const hit of effectHitFrames(t.effect, f, count, frames)) landingGauge(t.slotIndex, hit, f, energy, 1);
+      const hits = effectHitFrames(t.effect, f, count, frames);
+      for (let k = 0; k < counted.fires; k++) for (const hit of hits) landingGauge(t.slotIndex, hit, f, energy, 1);
     }
   };
   return { countDamageHitGauges, damageEffects };
