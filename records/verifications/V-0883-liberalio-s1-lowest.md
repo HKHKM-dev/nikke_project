@@ -45,12 +45,12 @@
 
 予測は 2026-11-28（commit 70bb8cf）に出した。
 
-| 指標                                       | 実測         | 予測 H0 | 予測 H1 |
-| ------------------------------------------ | ------------ | ------- | ------- |
-| diesel-fb1（fullBurstShotIntervalDiff）    | （実測なし） | 0       | -11     |
-| diesel-fb2（fullBurstShotIntervalDiff）    | （実測なし） | 0       | -11     |
-| diesel-fb3（fullBurstShotIntervalDiff）    | （実測なし） | 0       | -11     |
-| liberalio-fb2（fullBurstShotIntervalDiff） | （実測なし） | 0       | 0       |
+| 指標 | 実測 | 予測 H0 | 予測 H1 |
+| --- | --- | --- | --- |
+| diesel-fb1（fullBurstShotIntervalDiff） | （実測なし） | 0 | -11 |
+| diesel-fb2（fullBurstShotIntervalDiff） | （実測なし） | 0 | -11 |
+| diesel-fb3（fullBurstShotIntervalDiff） | （実測なし） | 0 | -11 |
+| liberalio-fb2（fullBurstShotIntervalDiff） | （実測なし） | 0 | 0 |
 
 <!-- records:predictions:end -->
 

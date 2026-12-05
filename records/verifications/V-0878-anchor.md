@@ -59,13 +59,13 @@
 
 予測は 2026-11-28（commit c5946ec）に出した。
 
-| 指標                                       | 実測         | 予測 H1                             | 予測 H2                              |
-| ------------------------------------------ | ------------ | ----------------------------------- | ------------------------------------ |
-| gauge-full-shots（gaugeFullShotIndex）     | （実測なし） | 14                                  | 15                                   |
+| 指標 | 実測 | 予測 H1 | 予測 H2 |
+| --- | --- | --- | --- |
+| gauge-full-shots（gaugeFullShotIndex） | （実測なし） | 14 | 15 |
 | burst-frames（burstActivationVideoFrames） | （実測なし） | [1,417, 3,430, 5,508, 7,670, 9,713] | [1,499, 3,512, 5,790, 7,916, 10,159] |
-| burst-count（burstCount）                  | （実測なし） | 5                                   | 5                                    |
-| burst-hit（burstHitDamage）                | （実測なし） | 192,619.426                         | 192,619.426                          |
-| burst-delays（burstHitDelays）             | （実測なし） | [-6, -6, -6, -6]                    | [-6, -6, -6, -6]                     |
+| burst-count（burstCount） | （実測なし） | 5 | 5 |
+| burst-hit（burstHitDamage） | （実測なし） | 192,619.426 | 192,619.426 |
+| burst-delays（burstHitDelays） | （実測なし） | [-6, -6, -6, -6] | [-6, -6, -6, -6] |
 
 <!-- records:predictions:end -->
 

@@ -59,12 +59,12 @@
 
 予測は 2026-11-28（commit 222f9c6）に出した。
 
-| 指標                             | 実測         | 予測 H1    | 予測 H0-burst |
-| -------------------------------- | ------------ | ---------- | ------------- |
-| ludmilla-hit-burst（hitDamage）  | （実測なし） | 11,511.134 | 8,241.758     |
-| lily-hit-burst（hitDamage）      | （実測なし） | 8,973.909  | 6,407.829     |
-| ludmilla-hit-before（hitDamage） | （実測なし） | 8,241.758  | 8,241.758     |
-| lily-hit-before（hitDamage）     | （実測なし） | 6,407.829  | 6,407.829     |
+| 指標 | 実測 | 予測 H1 | 予測 H0-burst |
+| --- | --- | --- | --- |
+| ludmilla-hit-burst（hitDamage） | （実測なし） | 11,511.134 | 8,241.758 |
+| lily-hit-burst（hitDamage） | （実測なし） | 8,973.909 | 6,407.829 |
+| ludmilla-hit-before（hitDamage） | （実測なし） | 8,241.758 | 8,241.758 |
+| lily-hit-before（hitDamage） | （実測なし） | 6,407.829 | 6,407.829 |
 
 <!-- records:predictions:end -->
 
