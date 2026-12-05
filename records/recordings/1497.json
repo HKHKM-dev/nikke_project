@@ -1,0 +1,36 @@
+{
+  "id": "1497",
+  "date": "2026-12-05",
+  "folder": "raid",
+  "file": "20261205-1497_union_sinister-lv2_emma.mp4",
+  "original": "2026-12-05_22-47-57.mp4",
+  "durationSec": 78.7,
+  "frames": 4723,
+  "fps": 60,
+  "sizeMB": 95.3,
+  "sha256": "637b3a3f64b5",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 90,
+      "name": "エマ",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "シニスター",
+    "element": "Water",
+    "level": 2
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-05",
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "ユニオンレイド（2026-12-04〜12-10 の回）のハードのシニスター・Level 02 の模擬戦闘。単騎（3 枠目）。戦闘の途中で録画を止めている（リザルトなし）。V-0934",
+  "backup": {
+    "at": "2026-12-05T22:59+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

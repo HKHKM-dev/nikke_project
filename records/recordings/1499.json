@@ -1,0 +1,36 @@
+{
+  "id": "1499",
+  "date": "2026-12-05",
+  "folder": "raid",
+  "file": "20261205-1499_union_sinister-lv2_idoll-flower.mp4",
+  "original": "2026-12-05_22-51-26.mp4",
+  "durationSec": 120.2,
+  "frames": 7213,
+  "fps": 60,
+  "sizeMB": 145.6,
+  "sha256": "c7a95d3adacc",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "シニスター",
+    "element": "Water",
+    "level": 2
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-05",
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "ユニオンレイド（2026-12-04〜12-10 の回）のハードのシニスター・Level 02 の模擬戦闘。単騎（3 枠目）。戦闘の途中で録画を止めている（リザルトなし）。V-0934",
+  "backup": {
+    "at": "2026-12-05T23:00+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
