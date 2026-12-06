@@ -1,7 +1,10 @@
 // npm run records:check の本体。生成物を作り直して検査し、終わりに（途中で落ちても）書き換えた生成物を HEAD の版へ戻す
 // （回す前から書き換わっていたものは除く。generated.ts）。--keep-generated で残す（records:minimal は中身を見るために残す）。戻す生成物は整えない。
+// 整えの段は、前の段が落ちても回す。records-check.ts は予測の表を詰めた形で手書きのファイルに書き、整えるのはこの段なので、飛ばすと
+// 詰めた形が残る（`records:check | head` で head が先に終わると、前の段が出力の所で EPIPE で落ちる）。整えの段の出力は受け取ってから書く。
 //   npm run records:check [-- --keep-generated]
 import { spawnSync } from 'node:child_process';
+import { formatRetry } from '../../../tools/format-retry-lib.ts';
 import { dirtyGenerated, restoreGenerated } from './generated.ts';
 import { ROOT } from './records-data.ts';
 import { cliArgs } from './cli.ts';
@@ -38,13 +41,16 @@ const STEPS: readonly (readonly string[])[] = [
   ['packages/core/scripts/records-table.ts'],
   ['packages/core/scripts/skill-catalog.ts'],
   ['packages/core/scripts/records-check.ts'],
-  ['tools/format-retry.ts', ...(keep ? GENERATED : []), ...HAND],
 ];
 
+// 出力の先が閉じていても、整えと生成物の戻しまで回す
+for (const stream of [process.stdout, process.stderr]) stream.on('error', () => {});
 let status = 0;
 for (const [script, ...args] of STEPS) {
   status = spawnSync(process.execPath, [`${ROOT}${script}`, ...args], { cwd: ROOT, stdio: 'inherit' }).status ?? 1;
   if (status !== 0) break;
 }
+const formatted = formatRetry([...(keep ? GENERATED : []), ...HAND], { cwd: ROOT, pipeOutput: true });
+if (status === 0) status = formatted;
 if (!keep && !restoreGenerated(dirtyAtStart) && status === 0) status = 1;
 process.exit(status);
