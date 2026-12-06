@@ -32491,6 +32491,22 @@
       "plus": 0
     },
     {
+      "observation": "1196-15",
+      "element": "アスカ：WILLE skill1.effects[1]",
+      "key": "a381ad369a976f95",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1196-15",
+      "element": "アスカ：WILLE skill1.effects[2]",
+      "key": "a381ad369a976f95",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
       "observation": "1197-01",
       "element": "アスカ：WILLE skill1.effects[1]",
       "key": "0ed021a4bd232c2b",
