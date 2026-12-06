@@ -943,7 +943,8 @@ export function resolveStateGrants(
       const grant: ResolvedStateGrant = { ...window, state: effect.state, isStatic: statics.has(effect.state) };
       if (effect.undispellable) grant.undispellable = true;
       if (effect.stackImmutable) grant.stackImmutable = true;
-      if (effect.stacksFrom !== undefined) grant.stacksFrom = resolveStacksFrom(effect.stacksFrom, character.skills[slot], levels[slot]);
+      if (effect.stacksFrom !== undefined)
+        grant.stacksFrom = resolveStacksFrom(effect.stacksFrom, character.skills[slot], levels[slot]);
       if (effect.stacksPerFireRef !== undefined) {
         const n = amountOf({ amountRef: effect.stacksPerFireRef }, character.skills[slot], levels[slot]);
         if (n < 1 || n > (window.maxStacks ?? 1))

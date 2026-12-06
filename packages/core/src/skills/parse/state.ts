@@ -831,7 +831,8 @@ export function parseCancelStateEffect(v: Record<string, Json>, path: string): C
     const { kind: _, ...rest } = parseRemoveStateEffect({ ...own, kind: 'removeState' }, path);
     const effect: CancelStateEffect = { ...rest, kind: 'cancelState', target: 'self' };
     if (delayFrames !== undefined) {
-      if (effect.trigger !== 'burstUse') fail(`${path}.delayFrames`, 'delayFrames of a cancel on self needs the trigger burstUse');
+      if (effect.trigger !== 'burstUse')
+        fail(`${path}.delayFrames`, 'delayFrames of a cancel on self needs the trigger burstUse');
       effect.delayFrames = parsePositiveInt(delayFrames, `${path}.delayFrames`);
     }
     return effect;
