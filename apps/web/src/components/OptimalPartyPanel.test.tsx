@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 // 最適編成計算のポップアップ（OptimalPartyPanel.tsx の OptimalPartyPopover。クラシックの ClassicView が置く）:
-// フルバーストでの候補の絞り込みと、ポップアップを閉じると計算の Worker を捨てること、「採用」で閉じないこと、
+// フルバーストでの候補の絞り込みと、ポップアップを閉じても計算の Worker を捨てずに使い回すこと、「採用」で閉じないこと、
 // 開き直しても覚え（App が持つ memory）で計算し直さないこと、前に測った時間の長い候補から Worker に渡すこと。
-// 設定の「バックグラウンドで計算」を入れると、閉じている間に先に計算した結果を「計算」ですぐ出し、開いている間は裏の計算を止めること。
+// 設定の「バックグラウンドで計算」を入れると、閉じている間に先に計算した結果を「計算」ですぐ出し、開いている間は裏の計算を止めること
+// （同じ Worker の組を使う）。裏の計算の働く割合。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える。
 // ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
-// 前後でモジュールを読み直す
+// 前後でモジュールを読み直す。最適編成計算の Worker の組はページに 1 つなので、テストごとに作り直す
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -25,6 +26,7 @@ import type { OptimalPartyMemory, createOptimalPartyMemory as CreateMemory } fro
 import type { OptimalPartyPopover as Popover } from './OptimalPartyPanel.tsx';
 import type * as BackgroundModule from './OptimalPartyBackground.tsx';
 import type * as BackgroundStore from '../optimalBackground.ts';
+import type { resetOptimalPartyWorkers as ResetWorkers } from '../batchWorkers.ts';
 
 // ほかのテストの読み込みの覚え（useCharacterCache・useSkillDefinitions）と混ざらない置き場所
 const BASE_URL = '/optimal-party-test/';
@@ -48,6 +50,7 @@ let OptimalPartyPopover: typeof Popover;
 let createOptimalPartyMemory: typeof CreateMemory;
 let background: typeof BackgroundModule;
 let store: typeof BackgroundStore;
+let resetOptimalPartyWorkers: typeof ResetWorkers;
 
 beforeAll(async () => {
   vi.resetModules();
@@ -55,6 +58,7 @@ beforeAll(async () => {
   ({ createOptimalPartyMemory } = await import('../optimalParty.ts'));
   background = await import('./OptimalPartyBackground.tsx');
   store = await import('../optimalBackground.ts');
+  ({ resetOptimalPartyWorkers } = await import('../batchWorkers.ts'));
   masters = await loadBuildMasters({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   enemyMaster = await loadEnemyPresets({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   const all = await loadCharacterIndex({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
@@ -71,6 +75,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   store.setOptimalBackgroundEnabled(false);
+  resetOptimalPartyWorkers();
   vi.unstubAllGlobals();
 });
 
@@ -98,11 +103,17 @@ function renderPopover(
   return { dialog: screen.getByRole('dialog', { name: '最適編成計算' }), onAdopt, memory };
 }
 
+/** Worker に送られた件の数 */
+const sentCount = () => FakeWorker.instances.flatMap((w) => w.posted).length;
+
+/** ms だけ待つ（その間の描き直しも済ませる） */
+const pause = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+
 /** スロットを選んで「計算」を押し、Worker に送られた件が count 件になるまで待つ */
 async function run(dialog: HTMLElement, slot: number, count: number) {
   fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: String(slot) } });
   fireEvent.click(within(dialog).getByRole('button', { name: '計算' }));
-  await waitFor(() => expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(count), { timeout: 5000 });
+  await waitFor(() => expect(sentCount()).toBe(count), { timeout: 5000 });
 }
 
 /** 送られた件に、送った順で大きくなる総ダメージで答える */
@@ -145,7 +156,7 @@ describe('OptimalPartyPopover', () => {
         ),
       ),
     );
-    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(0);
+    expect(sentCount()).toBe(0);
     // 計算するのは、いまの編成と、ネオンを除いた D だけ（どの候補でもフルバーストが起きない編成なので、絞らない）
     await run(dialog, 1, 2);
     answerAll();
@@ -172,7 +183,7 @@ describe('OptimalPartyPopover', () => {
     const lookups = vi.spyOn(memory.results, 'get');
     release();
     await waitFor(() => expect(heldDone).toBe(true));
-    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    await pause(50);
     expect(lookups).not.toHaveBeenCalled();
     answerAll();
     expect(rowNames(await waitForRows(dialog))).toEqual(['D']);
@@ -205,13 +216,26 @@ describe('OptimalPartyPopover', () => {
     expect(screen.getByRole('dialog', { name: '最適編成計算' })).toBe(dialog);
   });
 
-  it('throws the workers away when closed, even while computing', async () => {
-    const { dialog } = renderPopover(withCharacters([II, III]));
+  it('keeps the workers when closed, even while computing, drops the answers that come after, and uses them again', async () => {
+    const team = withCharacters([II, III]);
+    const { dialog, memory } = renderPopover(team);
     await run(dialog, 2, 2);
-    expect(liveWorkers().length).toBeGreaterThan(0);
+    const workers = liveWorkers();
+    expect(workers.length).toBeGreaterThan(0);
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: '最適編成計算' })).toBeNull();
-    expect(liveWorkers()).toHaveLength(0);
+    expect(liveWorkers()).toEqual(workers);
+    // 計算中だった件の答えは捨て（覚えない）、次の件も送らない
+    answerAll();
+    await pause(20);
+    expect(sentCount()).toBe(2);
+    // 開き直して計算すると、同じ Worker に送る
+    cleanup();
+    const again = renderPopover(team, vi.fn(), memory);
+    await run(again.dialog, 2, 4);
+    expect(FakeWorker.instances).toEqual(workers);
+    answerAll();
+    expect(rowNames(await waitForRows(again.dialog))).toEqual(['ネオン']);
   });
 
   it('uses the remembered results after reopening, without computing again', async () => {
@@ -222,12 +246,12 @@ describe('OptimalPartyPopover', () => {
     await within(dialog).findByRole('button', { name: '採用' });
     fireEvent.keyDown(document, { key: 'Escape' });
     cleanup();
-    const before = FakeWorker.instances.flatMap((w) => w.posted).length;
+    const before = sentCount();
     const again = renderPopover(team, vi.fn(), memory);
     fireEvent.change(within(again.dialog).getByRole('combobox'), { target: { value: '2' } });
     fireEvent.click(within(again.dialog).getByRole('button', { name: '計算' }));
     expect(rowNames(await waitForRows(again.dialog))).toEqual(['ネオン']);
-    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(before);
+    expect(sentCount()).toBe(before);
   });
 
   it('hands the candidates that took longer last time to the workers first', async () => {
@@ -271,7 +295,7 @@ describe('OptimalPartyPopover', () => {
       </>,
     );
     // 「計算」を押す前から、全スロットの分を計算する（答えるたびに次の件が送られる）
-    await waitFor(() => expect(FakeWorker.instances.flatMap((w) => w.posted).length).toBeGreaterThan(0), {
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(0), {
       timeout: 5000,
     });
     await waitFor(
@@ -284,54 +308,45 @@ describe('OptimalPartyPopover', () => {
     expect(view.getByRole('status').textContent).toMatch(/^計算済み/);
     view.unmount();
     // 開いて「計算」を押すと、覚えから引くので Worker に送らずに結果を出す
-    const before = FakeWorker.instances.flatMap((w) => w.posted).length;
+    const before = sentCount();
     const { dialog } = renderPopover(team, vi.fn(), memory);
     fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: '2' } });
     fireEvent.click(within(dialog).getByRole('button', { name: '計算' }));
     expect(rowNames(await waitForRows(dialog))).toEqual(['ネオン']);
-    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(before);
+    expect(sentCount()).toBe(before);
   });
 
-  it('stops the background while the popover is open', async () => {
+  it('stops the background while the popover is open, and goes on with the same workers when closed', async () => {
     act(() => store.setOptimalBackgroundEnabled(true));
     const team = withCharacters([II, III]);
     const memory = createOptimalPartyMemory();
-    render(
-      <background.OptimalPartyBackground
-        team={team}
-        roster={null}
-        index={index}
-        otherPartyIds={new Map()}
-        masters={masters}
-        enemyMaster={enemyMaster}
-        baseUrl={BASE_URL}
-        memory={memory}
-      />,
-    );
+    render(backgroundOf(team, memory));
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(0), { timeout: 5000 });
+    const workers = [...FakeWorker.instances];
     renderPopover(team, vi.fn(), memory);
     await waitFor(() => expect(store.getOptimalBackground().progress.kind).toBe('paused'), { timeout: 5000 });
-    // 開いている間は裏の Worker を捨てる（ポップアップの Worker と同時に持たない）。止める前に送った件に答えても、次の件は送らない
-    expect(liveWorkers().every((w) => w.posted.length === 0)).toBe(true);
-    const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
-    const before = sent();
+    // ポップアップは裏の計算と同じ組を借りる。裏の計算の送った件は取り消し、その答えが来ても次の件は送らない
+    expect(FakeWorker.instances).toEqual(workers);
+    expect(workers.filter((w) => w.posted.length > 0).every((w) => w.cancels > 0)).toBe(true);
+    const before = sentCount();
     answerAll();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
-    expect(sent()).toBe(before);
-    // 閉じると、覚えに無い件から続ける
+    await pause(20);
+    expect(sentCount()).toBe(before);
+    // 閉じると、同じ Worker で、覚えに無い件から続ける
     fireEvent.keyDown(document, { key: 'Escape' });
-    await waitFor(() => expect(sent()).toBeGreaterThan(before));
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(before));
+    expect(FakeWorker.instances).toEqual(workers);
   });
 
   it('keeps computing while the page is hidden', async () => {
     act(() => store.setOptimalBackgroundEnabled(true));
     render(backgroundOf(withCharacters([II, III])));
-    const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
-    await waitFor(() => expect(sent()).toBeGreaterThan(0));
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(0));
     setVisibility('hidden');
     expect(liveWorkers().length).toBeGreaterThan(0);
-    const before = sent();
+    const before = sentCount();
     answerAll();
-    await waitFor(() => expect(sent()).toBeGreaterThan(before));
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(before));
     expect(store.getOptimalBackground().progress.kind).toBe('computing');
     setVisibility('visible');
   });
@@ -339,16 +354,24 @@ describe('OptimalPartyPopover', () => {
   it('waits a while after the team changes before starting again', async () => {
     act(() => store.setOptimalBackgroundEnabled(true));
     const view = render(backgroundOf(withCharacters([II, III])));
-    const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
-    await waitFor(() => expect(sent()).toBeGreaterThan(0));
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(0));
     view.rerender(backgroundOf(withCharacters([II, III2])));
     expect(store.getOptimalBackground().progress.kind).toBe('waiting');
     // 待っている間は、前の入力の続きも新しい入力も送らない
-    const before = sent();
+    const before = sentCount();
     answerAll();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
-    expect(sent()).toBe(before);
-    await waitFor(() => expect(sent()).toBeGreaterThan(before), { timeout: 3000 });
+    await pause(300);
+    expect(sentCount()).toBe(before);
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(before), { timeout: 3000 });
+  });
+});
+
+describe('backgroundDuty', () => {
+  it('keeps BACKGROUND_DUTY up to 8 workers, and keeps the workers within 2 cores above that', () => {
+    const { backgroundDuty, BACKGROUND_DUTY } = background;
+    expect([1, 3, 8].map(backgroundDuty)).toEqual([BACKGROUND_DUTY, BACKGROUND_DUTY, BACKGROUND_DUTY]);
+    expect(backgroundDuty(14)).toBeCloseTo(2 / 14);
+    expect(backgroundDuty(16)).toBe(0.125);
   });
 });
 

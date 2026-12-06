@@ -58,8 +58,36 @@ export const WORKER_HANG_MS = 30_000;
  * 画面のタイマーのように間引かれないため）
  */
 export type ComputeRequest = { seq: number; input: TeamInput; totalOnly?: boolean; delayMs?: number };
+/** 画面 → Worker の取り消し。待っている要求（delayMs）を全部捨てる。計算を始めた要求には効かない（batchWorkers.ts） */
+export type ComputeCancel = { cancel: true };
 /** Worker → 画面。seq は答えた要求の通し番号 */
 export type ComputeResponse = { seq: number; computed: Computed };
+
+/**
+ * Worker が受けたものを捌く（worker.ts）。要求は handle に渡す（delayMs があれば、待ってから）。取り消しは、待っている要求を捨てる。
+ * 取り消しの後に受けた要求は捨てない
+ */
+export function requestReceiver(
+  handle: (request: ComputeRequest) => void,
+): (message: ComputeRequest | ComputeCancel) => void {
+  const waiting = new Set<ReturnType<typeof setTimeout>>();
+  return (message) => {
+    if ('cancel' in message) {
+      for (const timer of waiting) clearTimeout(timer);
+      waiting.clear();
+      return;
+    }
+    if ((message.delayMs ?? 0) <= 0) {
+      handle(message);
+      return;
+    }
+    const timer = setTimeout(() => {
+      waiting.delete(timer);
+      handle(message);
+    }, message.delayMs);
+    waiting.add(timer);
+  };
+}
 
 /**
  * Worker が 1 件の要求に答える（worker.ts）。結果を送れなかったとき（構造化複製できない結果など）は、その要求にエラーの答えを返す。

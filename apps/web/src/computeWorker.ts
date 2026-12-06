@@ -1,6 +1,6 @@
-// 計算の Web Worker（worker.ts）を 1 つ持ち、止まったら作り直す。画面の計算（useTeamComputation）と全編成の合計（useBatchComputation）が使う。
-// 止まるのは、読み込みの失敗・異常終了（error イベント）と、要求に答えが来ないとき（WORKER_HANG_MS の間）。Worker を作れなかったとき
-// （new Worker が投げた）も、止まったのと同じに扱う。
+// 計算の Web Worker（worker.ts）を 1 つ持ち、止まったら作り直す。画面の計算（useTeamComputation）とまとめての計算（batchWorkers.ts）が使う。
+// 止まるのは、読み込みの失敗・異常終了（error イベント）と、最後に送った要求に答えが来ないとき（WORKER_HANG_MS の間。前に送った要求の
+// 答えが後から届いても、見張りは解かない）。Worker を作れなかったとき（new Worker が投げた）も、止まったのと同じに扱う。
 // 止まったら Worker を捨てて、少し待ってから作り直し、onRestart を呼ぶ（呼び手が、答えの来なかった要求を送り直す）。
 // 作り直しが WORKER_MAX_RESTARTS 回続けて失敗したら、あきらめて onGiveUp を呼ぶ。Worker から答えが 1 つでも届けば、失敗の数は 0 に戻す
 import {
@@ -8,6 +8,7 @@ import {
   WORKER_MAX_RESTARTS,
   WORKER_RESTART_DELAY_MS,
   errorMessage,
+  type ComputeCancel,
   type ComputeRequest,
   type ComputeResponse,
 } from './compute.ts';
@@ -18,6 +19,11 @@ export type SupervisedWorker = {
    * 構造化複製できない入力は、そのまま throw する
    */
   post(request: ComputeRequest): boolean;
+  /**
+   * 待っている要求（delayMs）を Worker に捨てさせ、最後に送った要求の答えの見張りをやめる。計算を始めた要求の答えは届く
+   * （onMessage に渡す）が、見張らない
+   */
+  cancel(): void;
   dispose(): void;
 };
 
@@ -35,10 +41,13 @@ export function superviseWorker(handlers: {
   let disposed = false;
   let restartTimer: ReturnType<typeof setTimeout> | undefined;
   let hangTimer: ReturnType<typeof setTimeout> | undefined;
+  /** 答えを見張っている要求の通し番号（最後に送った要求。見張っていなければ null） */
+  let watched: number | null = null;
 
   const disarm = () => {
     clearTimeout(hangTimer);
     hangTimer = undefined;
+    watched = null;
   };
 
   const fail = (reason: string) => {
@@ -69,7 +78,7 @@ export function superviseWorker(handlers: {
     w.addEventListener('message', (e: MessageEvent<ComputeResponse>) => {
       if (w !== worker) return;
       failures = 0;
-      disarm();
+      if (e.data.seq === watched) disarm();
       handlers.onMessage(e.data);
     });
     w.addEventListener('error', (e) => {
@@ -91,8 +100,14 @@ export function superviseWorker(handlers: {
       disarm();
       // 待ってから計算する要求（delayMs）は、待つ間も足す
       const limit = WORKER_HANG_MS + (request.delayMs ?? 0);
+      watched = request.seq;
       hangTimer = setTimeout(() => fail(`${limit / 1000} 秒たっても答えがありません`), limit);
       return true;
+    },
+    cancel() {
+      if (worker === null) return;
+      worker.postMessage({ cancel: true } satisfies ComputeCancel);
+      disarm();
     },
     dispose() {
       disposed = true;

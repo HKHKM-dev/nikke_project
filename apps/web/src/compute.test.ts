@@ -15,13 +15,14 @@ import {
   type TeamSlotInput,
 } from '@nikke/core';
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DEFINED_IDS } from '../../../packages/core/src/__tests__/data.ts';
 import {
   ComputeCache,
   LatestComputeQueue,
   compute,
   inputKey,
+  requestReceiver,
   respond,
   screenResult,
   type ComputeRequest,
@@ -117,6 +118,32 @@ describe('compute (B-2)', () => {
     const sent: ComputeResponse[] = [];
     respond({ seq: 8, input: MAIN }, (response) => sent.push(response));
     expect(sent).toEqual([{ seq: 8, computed: direct }]);
+  });
+});
+
+describe('requestReceiver (worker.ts)', () => {
+  it('handles a request at once or after its wait, and drops only the waiting requests on cancel', () => {
+    vi.useFakeTimers();
+    try {
+      const handled: number[] = [];
+      const receive = requestReceiver((request) => handled.push(request.seq));
+      const request = (seq: number, delayMs?: number): ComputeRequest => ({ seq, input: MAIN, delayMs });
+      receive(request(1));
+      receive(request(2, 100));
+      receive(request(3, 200));
+      expect(handled).toEqual([1]);
+      vi.advanceTimersByTime(100);
+      expect(handled).toEqual([1, 2]);
+      receive({ cancel: true });
+      vi.advanceTimersByTime(1000);
+      expect(handled).toEqual([1, 2]);
+      // 取り消しの後に受けた要求は捨てない
+      receive(request(4, 50));
+      vi.advanceTimersByTime(50);
+      expect(handled).toEqual([1, 2, 4]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
