@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { planTeamRun } from '../frame/plan.ts';
 import { itemsOf } from '../skills/holders.ts';
 import { selfHpRatioOf } from '../skills/holders/types.ts';
+import { gameSecondsToFrames } from '../time.ts';
 import { fixedTeam } from './teamHelpers.ts';
 
 const SANTA_STOLLEN = 522;
@@ -24,20 +25,21 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const s = input.slots.findIndex((slot) => slot?.character.resourceId === SANTA_STOLLEN);
   const plan = planTeamRun(input);
   const schedule = plan.schedule!;
+  const battleFrames = gameSecondsToFrames(input.durationSeconds);
   const stacksAt = (items: readonly { start: number; end: number }[], f: number) =>
     items.filter((w) => w.start <= f && f < w.end).length;
   const gifts = itemsOf(plan.history, { holder: s, state: 'lovelyPresent' });
   const cookies = itemsOf(plan.history, { holder: s, state: 'gingerbreadCookie' });
   const alliesAtLeastHalf = (f: number) =>
     input.slots.filter((slot, i) => slot !== null && selfHpRatioOf(plan.history, i, f) >= 0.5 - 1e-9).length;
-  const stage2Enters = schedule.activations.filter((a) => a.step === 'I').map((a) => a.frame);
+  const stage2Enters = schedule.activations.filter((a) => a.step === 'Step1').map((a) => a.frame);
   const ownBursts = schedule.activations.filter((a) => a.slotIndex === s).map((a) => a.frame);
 
   it('applies one Gift per ally with 50% or more HP at the start of battle and at each Full Burst end, and cancels them at each Full Burst start', () => {
     expect(stacksAt(gifts, 1)).toBe(Math.min(alliesAtLeastHalf(0), 5));
     for (const w of schedule.fullBurstWindows) {
       expect(stacksAt(gifts, w.start + 1)).toBe(0);
-      if (w.end < 10_000) expect(stacksAt(gifts, w.end + 1)).toBe(Math.min(alliesAtLeastHalf(w.end), 5));
+      if (w.end < battleFrames) expect(stacksAt(gifts, w.end + 1)).toBe(Math.min(alliesAtLeastHalf(w.end), 5));
     }
   });
 
@@ -65,7 +67,13 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     input.slots.forEach((slot, i) => {
       if (slot !== null) expect(holders.has(i)).toBe(slot.character.element === 'Wind');
     });
+    expect(stage2Enters.length).toBeGreaterThan(4);
     const last = stage2Enters[stage2Enters.length - 1]!;
-    expect(stacksAt(ups.filter((u) => u.holder === s), last + 1)).toBe(Math.min(stage2Enters.length, 4));
+    expect(
+      stacksAt(
+        ups.filter((u) => u.holder === s),
+        last + 1,
+      ),
+    ).toBe(Math.min(stage2Enters.length, 4));
   });
 });

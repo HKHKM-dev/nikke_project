@@ -18,6 +18,9 @@
               "hpAtLeastRef": 1
             }
           },
+          "reads": [
+            "hp"
+          ],
           "contents": [
             {
               "stat": "elementDamage",
@@ -45,6 +48,9 @@
               "hpAtLeastRef": 1
             }
           },
+          "reads": [
+            "hp"
+          ],
           "assumes": {
             "ja": "フルバーストタイムが終了した時に、effects[0] と同じ数え方で付け直す（フルバーストの始まりに effects[3] で消えている）",
             "en": "When Full Burst ends, re-applied counted the same way as effects[0] (it was cancelled by effects[3] when Full Burst started)"

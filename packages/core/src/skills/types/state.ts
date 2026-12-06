@@ -227,7 +227,8 @@ export type CancelStateEffect = {
   /**
    * 敵の状態の消去の、発火から消すまでのフレーム（1 以上の整数。きっかけが { ended } で、敵にスタックで付ける付与の状態のときだけ。
    * 殲滅のヒットの後に消す。plan/design-asuka-wille.md 2.3 節）。自分の状態の消去（self）は、きっかけが burstUse のときだけ書け、
-   * 発火のフレーム f の件を f + delayFrames + 1 で閉じる（同じバーストの delayFrames の倍率ダメージのヒットには付いている。
+   * 発火のフレーム f の件を f + delayFrames + 1 で閉じる（同じバーストの delayFrames の倍率ダメージのヒットには付いている。遅れの間に付き直した件も
+   * 閉じる。
    * plan/design-bready-santa-stollen.md 2.2 節）
    */
   delayFrames?: number;
