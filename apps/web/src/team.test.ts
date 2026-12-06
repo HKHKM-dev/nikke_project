@@ -574,8 +574,13 @@ describe('condition mode (Stage 18-C2)', () => {
     });
     const parsed = parseTeamState(JSON.stringify(raw), index)!;
     expect(parsed.slots.map((x) => x.conditionMode)).toEqual(['auto', 'auto', 'manual', 'manual', 'manual']);
-    // 手入力の値はそのまま残す
-    expect(parsed.slots[2]?.condition.coreHitRate).toBe(0.4);
+    // 版 4 までの射撃条件の値は既定に戻す（版 5 からは読む）
+    expect(parsed.slots.every((x) => x.condition.coreHitRate === 1 && x.condition.distanceBonus)).toBe(true);
+    expect(parsed.slots[4]?.condition.hitRate).toBe(1);
+    raw.formatVersion = TEAM_FORMAT_VERSION;
+    (raw as Record<string, unknown>).enemyKind = 'range';
+    expect(parseTeamState(JSON.stringify(raw), index)?.slots[2]?.condition.coreHitRate).toBe(0.4);
+    raw.formatVersion = 1;
     raw.slots[0]!.conditionMode = 'maybe';
     expect(parseTeamState(JSON.stringify(raw), index)).toBeNull();
   });

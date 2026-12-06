@@ -470,7 +470,7 @@ export const STORAGE_KEY = 'nikke-calc.team.v1';
  * 編成の保存形式の版。版 3 で、画面から消した項目（バースト・操作キャラ・撃たない・スロットごとの LV・リサイクルルーム・
  * その他攻撃加算）を書かなくした。版 1・2 の保存データのそれらは読み捨てる。版 4 で操作キャラ（controlledSlot）を戻した
  * （版 3 までの保存データは既定のスロット 3）。版 5 で敵の選び方（enemyKind）を足し、敵の防御力とコアの有無を読むようにした
- * （版 4 までの保存データは射撃場の敵）。版のない旧形式は読まない
+ * （版 4 までの保存データは射撃場の敵で、スロットの射撃条件は既定に戻す）。版のない旧形式は読まない
  */
 export const TEAM_FORMAT_VERSION = 5;
 
@@ -604,6 +604,8 @@ export function parseTeamObject(raw: Json, index: readonly CharacterIndexEntry[]
 
 function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterIndexEntry[]): TeamState | null {
   if (!Array.isArray(raw.slots) || raw.slots.length !== TEAM_SIZE) return null;
+  // 版は呼び出し側が確かめている（readVersionedJson）。版のないものは、いちばん古い版として読む
+  const version = formatVersionOf(raw) ?? 1;
 
   const known = new Set(index.map((e) => e.resourceId));
   const seen = new Set<number>();
@@ -616,8 +618,11 @@ function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterInd
       seen.add(id);
     }
     const growth = parseGrowth(s.growth);
-    const condition = parseCondition(s.condition);
-    const conditionMode = condition === null ? null : parseConditionMode(s.conditionMode, condition);
+    // 射撃条件は版 5 から読む。版 4 までの値は、形だけ確かめて既定に戻す（欄が画面に無かった間に残っていた古い手入力の値を、
+    // カスタムの敵の初めの値にしない。plan/design-union-raid.md 10.3 節）
+    const saved = parseCondition(s.condition);
+    const conditionMode = saved === null ? null : parseConditionMode(s.conditionMode, saved);
+    const condition = saved === null || version >= 5 ? saved : { ...DEFAULT_SLOT_CONDITION };
     // スキル Lv と育成は範囲だけ見る（マスタとの照合は計算時。core の buildJson.ts）。版 2 までの保存データのリサイクルルームと
     // その他攻撃加算は読み捨てる
     const skillLevels = parseSkillLevelsJson(s.skillLevels, 'skillLevels', []);
@@ -650,8 +655,6 @@ function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterInd
     });
   }
 
-  // 版は呼び出し側が確かめている（readVersionedJson）。版のないものは、いちばん古い版として読む
-  const version = formatVersionOf(raw) ?? 1;
   const enemy = parseEnemy(raw.enemyKind, raw.enemy, version);
   if (enemy === null) return null;
   if (!isFinite_(raw.durationSeconds) || raw.durationSeconds < 0) return null;
