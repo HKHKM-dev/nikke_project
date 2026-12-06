@@ -12,11 +12,11 @@
 // 段階 1（右側が 8,404,000）だけを読む。--crop は使わない。
 //
 // --screen raid: ソロレイドの画面上部のボスの名前の下の累計ダメージ（例: 796,370）を読む。読み方は range と同じで、切り出しの既定
-// （RAID_CROP）と見本（hud-raid-templates.json。--make-templates もこちらに書く）だけが違う。数字は細い字で、min(R,G,B) は
+// （SCREENS.raid）と見本（hud-raid-templates.json。--make-templates もこちらに書く）だけが違う。数字は細い字で、min(R,G,B) は
 // 数字 200 超・背景 110 未満（V-0802）。
 //
 // --screen union: ユニオンレイドの画面上部の「TOTAL DAMAGE」のパネルの数値（例: 2,690,952）を読む。数字は黄色の細い字（高さ約 11px）
-// なので、切り出し（UNION_CROP）を 3 倍に拡大し、min(R,G) を 2 値にする（数字 150 超・パネルの地 80 未満。V-0934）。
+// なので、切り出しを 3 倍に拡大し、min(R,G) を 2 値にする（数字 150 超・パネルの地 80 未満で、閾値はその間の 110。V-0934）。
 // 見本は hud-union-templates.json。パネルの後ろの演出の小さい塊を拾わないよう、カンマとみなす塊の大きさを狭くし、数字の並びの端の
 // カンマを外し、並びが切り出しの中央にあることを確かめる。ダメージの数字の表示がパネルに重なるフレームは読めない（V-0935）。
 //
@@ -51,9 +51,6 @@ import {
 import { capturesDir } from './dirs.ts';
 import { cliArgs, fail } from '../../packages/core/scripts/cli.ts';
 
-const RANGE_TEMPLATE_FILE = new URL('./hud-templates.json', import.meta.url);
-const RAID_TEMPLATE_FILE = new URL('./hud-raid-templates.json', import.meta.url);
-const UNION_TEMPLATE_FILE = new URL('./hud-union-templates.json', import.meta.url);
 const INTERCEPTION_TEMPLATE_FILE = new URL('./hud-interception-templates.json', import.meta.url);
 /** 数字とみなす明るさ（min(R,G,B)） */
 const THRESHOLD = 150;
@@ -87,14 +84,72 @@ const { values, positionals } = cliArgs(import.meta.url, {
   },
 });
 
+/** 画面ごとの読み方（--screen。interception は hud-interception.ts が読む） */
+type Screen = {
+  /** 切り出しの既定（元の画の px） */
+  crop: string;
+  /** 見本のファイル（--make-templates もここに書く） */
+  templates: URL;
+  /** 数字の塊の幅の上限（数字の高さに対する比）。ソロレイドとユニオンレイドの字は横に広い（ソロレイドは高さ約 15px に幅 16px 前後。V-0802） */
+  digitMaxAspect: number;
+  /** カンマとみなす塊の高さの下限と幅の上限（数字の高さに対する比） */
+  commaMinHeight: number;
+  commaMaxWidth: number;
+  /** 切り出しを読む前に拡大する倍率 */
+  scale: number;
+  /** 数字とみなす明るさの既定 */
+  threshold: number;
+  /** 2 値にする色。rgb は min(R,G,B)、rg は min(R,G)（黄色の字） */
+  channels: 'rgb' | 'rg';
+  /** 数値の並びの端のカンマを外し、並びが切り出しの中央にあることを確かめる（パネルの後ろを演出が通る画面） */
+  centered: boolean;
+};
+const SCREENS: Record<'range' | 'raid' | 'union', Screen> = {
+  range: {
+    crop: '810,34,300,38',
+    templates: new URL('./hud-templates.json', import.meta.url),
+    digitMaxAspect: 1,
+    commaMinHeight: 0,
+    commaMaxWidth: 0.5,
+    scale: 1,
+    threshold: THRESHOLD,
+    channels: 'rgb',
+    centered: false,
+  },
+  raid: {
+    crop: '850,58,220,34',
+    templates: new URL('./hud-raid-templates.json', import.meta.url),
+    digitMaxAspect: 1.4,
+    commaMinHeight: 0,
+    commaMaxWidth: 0.5,
+    scale: 1,
+    threshold: THRESHOLD,
+    channels: 'rgb',
+    centered: false,
+  },
+  // 字が小さく細いので 3 倍に拡大する。パネルの後ろを通る演出の小さい塊をカンマと読まないよう、カンマの大きさを狭くする
+  // （カンマは高さ 10〜12px・幅 5〜7px、数字は 33px。3 倍に拡大した後の値。V-0934）
+  union: {
+    crop: '840,114,240,22',
+    templates: new URL('./hud-union-templates.json', import.meta.url),
+    digitMaxAspect: 1.4,
+    commaMinHeight: 0.2,
+    commaMaxWidth: 0.35,
+    scale: 3,
+    threshold: 110,
+    channels: 'rg',
+    centered: true,
+  },
+};
+
 const interception = values.screen === 'interception';
-const raid = values.screen === 'raid';
-const union = values.screen === 'union';
-if (!interception && !raid && !union && values.screen !== 'range') {
+if (!interception && !Object.hasOwn(SCREENS, values.screen)) {
   console.error('--screen は range・interception・raid・union');
   process.exit(1);
 }
-if ((interception || union) && values.fallback) {
+/** 読む画面。interception では使わない（切り出しは hud-interception.ts の値） */
+const screen = SCREENS[interception ? 'range' : (values.screen as keyof typeof SCREENS)];
+if ((interception || screen === SCREENS.union) && values.fallback) {
   console.error('--fallback は --screen range・raid だけ');
   process.exit(1);
 }
@@ -102,35 +157,19 @@ const video = positionals[0];
 if (!video && !(interception && values['make-templates'] !== undefined)) {
   fail();
 }
-/** 切り出しの既定（元の画の px） */
-const RANGE_CROP = '810,34,300,38';
-const RAID_CROP = '850,58,220,34';
-const UNION_CROP = '840,114,240,22';
-const crop = parseCrop(values.crop ?? (union ? UNION_CROP : raid ? RAID_CROP : RANGE_CROP));
-const TEMPLATE_FILE = union ? UNION_TEMPLATE_FILE : raid ? RAID_TEMPLATE_FILE : RANGE_TEMPLATE_FILE;
-/** 数字の塊の幅の上限（数字の高さに対する比）。ソロレイドとユニオンレイドの字は横に広い（ソロレイドは高さ約 15px に幅 16px 前後。V-0802） */
-const DIGIT_MAX_ASPECT = raid || union ? 1.4 : 1;
-/**
- * カンマとみなす塊の大きさ（数字の高さに対する比）。高さの下限と幅の上限。ユニオンレイドは、パネルの後ろを通る演出の小さい塊を
- * カンマと読まないよう狭くする（カンマは高さ 10〜12px・幅 5〜7px、数字は 33px。3 倍に拡大した後の値。V-0934）
- */
-const COMMA_MIN_HEIGHT = union ? 0.2 : 0;
-const COMMA_MAX_WIDTH = union ? 0.35 : 0.5;
-/** ユニオンレイドの数値の並びの中心が、切り出しの中央から外れてよい幅（数字の高さに対する比。読めた並びのずれは 2px 以内） */
+const crop = parseCrop(values.crop ?? screen.crop);
+/** 数値の並びの中心が、切り出しの中央から外れてよい幅（数字の高さに対する比。読めた並びのずれは 2px 以内。Screen.centered） */
 const CENTER_TOLERANCE = 0.2;
-/** 切り出しを読む前に拡大する倍率。ユニオンレイドの字は小さく細い */
-const SCALE = union ? 3 : 1;
-/** 読む画の大きさ（切り出しを SCALE 倍したもの） */
-const W = crop.w * SCALE;
-const H = crop.h * SCALE;
-/** 数字とみなす明るさの既定。ユニオンレイドは min(R,G)（黄色の字）、ほかは min(R,G,B) */
-const DEFAULT_THRESHOLD = union ? 110 : THRESHOLD;
+/** 読む画の大きさ（切り出しを拡大したもの） */
+const W = crop.w * screen.scale;
+const H = crop.h * screen.scale;
 
-function binarize(rgb: Buffer, w: number, h: number, threshold = DEFAULT_THRESHOLD): Uint8Array {
+function binarize(rgb: Buffer, w: number, h: number, threshold = screen.threshold): Uint8Array {
   const out = new Uint8Array(w * h);
+  const rgOnly = screen.channels === 'rg';
   for (let i = 0; i < w * h; i++) {
     const rg = Math.min(rgb[i * 3]!, rgb[i * 3 + 1]!);
-    out[i] = (union ? rg : Math.min(rg, rgb[i * 3 + 2]!)) > threshold ? 1 : 0;
+    out[i] = (rgOnly ? rg : Math.min(rg, rgb[i * 3 + 2]!)) > threshold ? 1 : 0;
   }
   return out;
 }
@@ -208,11 +247,11 @@ function glyphs(cs: Component[], digitHeight: number | null): Glyph[] {
   for (const c of cs) {
     const h = c.maxY - c.minY + 1;
     const w = c.maxX - c.minX + 1;
-    if (h >= dh * 0.8 && h <= dh * 1.2 && w <= dh * DIGIT_MAX_ASPECT) out.push({ kind: 'digit', c });
+    if (h >= dh * 0.8 && h <= dh * 1.2 && w <= dh * screen.digitMaxAspect) out.push({ kind: 'digit', c });
     else if (
-      h >= Math.max(2, dh * COMMA_MIN_HEIGHT) &&
+      h >= Math.max(2, dh * screen.commaMinHeight) &&
       h <= dh * 0.5 &&
-      w <= dh * COMMA_MAX_WIDTH &&
+      w <= dh * screen.commaMaxWidth &&
       c.pixels.length >= 3
     )
       out.push({ kind: 'comma', c });
@@ -227,15 +266,12 @@ function glyphs(cs: Component[], digitHeight: number | null): Glyph[] {
   }
   const digitsIn = (gs: Glyph[]) => gs.filter((g) => g.kind === 'digit').length;
   const best = groups.sort((a, b) => digitsIn(b) - digitsIn(a))[0] ?? [];
-  if (!union) return best;
-  // ユニオンレイド: 数字の並びの外（左右の端）にあるカンマの大きさの塊は、パネルの後ろの演出なので外す
-  let from = 0;
-  let to = best.length;
-  while (from < to && best[from]!.kind === 'comma') from++;
-  while (to > from && best[to - 1]!.kind === 'comma') to--;
-  const trimmed = best.slice(from, to);
+  if (!screen.centered) return best;
+  // 数字の並びの外（左右の端）にあるカンマの大きさの塊は、パネルの後ろの演出なので外す
+  const from = best.findIndex((g) => g.kind === 'digit');
+  if (from < 0) return [];
+  const trimmed = best.slice(from, best.findLastIndex((g) => g.kind === 'digit') + 1);
   // 数値はパネルの中央にそろう。中央から外れた並びは、ポップアップに隠れて一部だけ読めたものなので捨てる
-  if (trimmed.length === 0) return [];
   const center = (trimmed[0]!.c.minX + trimmed.at(-1)!.c.maxX) / 2;
   return Math.abs(center - W / 2) <= dh * CENTER_TOLERANCE ? trimmed : [];
 }
@@ -280,7 +316,7 @@ function readValue(gs: Glyph[], templates: Templates): number | null {
 
 async function* frames(first: number, last: number | undefined): AsyncGenerator<{ n: number; rgb: Buffer }> {
   const select = last === undefined ? `gte(n\\,${first})` : `between(n\\,${first}\\,${last})`;
-  const scale = SCALE === 1 ? '' : `,scale=${W}:${H}:flags=bicubic`;
+  const scale = screen.scale === 1 ? '' : `,scale=${W}:${H}:flags=bicubic`;
   const args = ['-v', 'error', '-i', video!, '-vf', `select='${select}',${cropFilter(crop)}${scale}`];
   args.push('-fps_mode', 'passthrough');
   if (last !== undefined) args.push('-frames:v', String(last - first + 1));
@@ -370,9 +406,9 @@ async function makeTemplates(spec: string): Promise<void> {
       Object.entries(sums).map(([d, s]) => [d, s.map((x) => Math.round((x / counts[d]!) * 1000) / 1000)]),
     ),
   };
-  writeFileSync(TEMPLATE_FILE, `${JSON.stringify(templates)}\n`);
+  writeFileSync(screen.templates, `${JSON.stringify(templates)}\n`);
   console.log(
-    `${TEMPLATE_FILE.pathname.split('/').at(-1)}: 数字 10 種（${samples.length} フレームから）、数字の高さ ${templates.digitHeight}px`,
+    `${screen.templates.pathname.split('/').at(-1)}: 数字 10 種（${samples.length} フレームから）、数字の高さ ${templates.digitHeight}px`,
   );
 }
 
@@ -416,8 +452,8 @@ async function main(): Promise<void> {
       if (r !== null) reads.push({ n, value: r.value });
     }
   } else {
-    const templates = JSON.parse(readFileSync(TEMPLATE_FILE, 'utf8')) as Templates;
-    const thresholds = values.fallback ? [THRESHOLD, ...FALLBACK_THRESHOLDS] : [DEFAULT_THRESHOLD];
+    const templates = JSON.parse(readFileSync(screen.templates, 'utf8')) as Templates;
+    const thresholds = [screen.threshold, ...(values.fallback ? FALLBACK_THRESHOLDS : [])];
     for await (const { n, rgb } of frames(from, to)) {
       total++;
       for (const threshold of thresholds) {

@@ -1,5 +1,6 @@
 // 観測値の検査（plan/design-stage19.md 2.3 節）。1 つの観測値を、欄・比べる指定・比べる設定の順に見る
 // （plan/design-observations-split.md 3.3 節）
+import { enemyPresetById } from '../../enemies.ts';
 import type { EnemyPresetMaster } from '../../types.ts';
 import type { RecordingEntry } from '../recordings.ts';
 import { METRICS, missingMetricArgs } from './metrics/index.ts';
@@ -140,7 +141,7 @@ function compareErrors(
 /** 敵のプリセットと出来事のセット・条件の決め方・着地点 */
 function conditionErrors(setup: CompareSetup, enemies: Enemies, at: string): string[] {
   const errors: string[] = [];
-  const preset = enemies.enemies.find((e) => e.id === setup.enemy);
+  const preset = enemyPresetById(enemies.enemies, setup.enemy);
   if (preset === undefined) errors.push(`${at}: 敵のプリセット ${setup.enemy} が無い`);
   for (const set of setup.events ?? []) {
     if (!preset?.eventSets.includes(set)) errors.push(`${at}: 出来事のセット ${set} は ${setup.enemy} に無い`);

@@ -48,7 +48,7 @@ import type { TreasurePhase } from '../src/skills/treasure.ts';
 import { parseSkillDefinition } from '../src/skills/parse/definition.ts';
 import { TEAM_SIZE, type TeamSlotInput } from '../src/team.ts';
 import { ELEMENTS } from '../src/element.ts';
-import type { BuildMasters, CharacterData, CharacterIndex, Element } from '../src/types.ts';
+import type { BuildMasters, CharacterData, CharacterIndex, Element, EnemyPreset } from '../src/types.ts';
 import type { EnemyInput } from '../src/damage.ts';
 import { gameSecondsToFrame } from '../src/time.ts';
 import { cliArgs, fail } from './cli.ts';
@@ -259,11 +259,6 @@ const condition = {
 const modeOf = conditionMode === 'auto' ? { conditionMode: 'auto' as const } : {};
 // 敵のプリセット
 const enemyPresets = parseEnemyPresets(readJson(join(DATA_DIR, ENEMY_PRESETS_PATH)));
-const namedPreset = values.enemy === undefined ? undefined : enemyPresetById(enemyPresets.enemies, values.enemy);
-if (values.enemy !== undefined && namedPreset === undefined) {
-  console.error(`--enemy: unknown preset ${values.enemy} (${enemyPresets.enemies.map((e) => e.id).join(', ')})`);
-  process.exit(2);
-}
 if (values.element !== undefined && !(ELEMENTS as readonly string[]).includes(values.element)) {
   console.error(`--element must be one of ${ELEMENTS.join(', ')}, got ${values.element}`);
   process.exit(2);
@@ -273,33 +268,44 @@ if (values.defence !== undefined && !Number.isFinite(Number(values.defence))) {
   console.error(`--defence must be a number, got ${values.defence}`);
   process.exit(2);
 }
-if (namedPreset !== undefined) {
-  // 黙って捨てない: プリセットの値と違う防御力・属性を一緒に書いたら止める
-  if (values.defence !== undefined && Number(values.defence) !== namedPreset.defence) {
-    console.error(`--defence ${values.defence} differs from the preset ${namedPreset.id} (${namedPreset.defence})`);
+/**
+ * 敵の値と、的の条件の表・出来事のセットを引くプリセット（無ければプリセットなしの敵）、頭書きに出す名前。
+ * --enemy はそのプリセット。--enemy も --defence も無ければ射撃場の敵（プリセットからは表と出来事を引くだけで、属性は --element のまま。
+ * 属性なしの名前は range）。--defence を書いたらプリセットなしの敵
+ */
+function enemyOf(): { values: EnemyInput; preset?: EnemyPreset; label?: string } {
+  if (values.enemy !== undefined) {
+    const preset = enemyPresetById(enemyPresets.enemies, values.enemy);
+    if (preset === undefined) {
+      console.error(`--enemy: unknown preset ${values.enemy} (${enemyPresets.enemies.map((e) => e.id).join(', ')})`);
+      process.exit(2);
+    }
+    // 黙って捨てない: プリセットの値と違う防御力・属性を一緒に書いたら止める
+    if (values.defence !== undefined && Number(values.defence) !== preset.defence) {
+      console.error(`--defence ${values.defence} differs from the preset ${preset.id} (${preset.defence})`);
+      process.exit(2);
+    }
+    if (values.element !== undefined && enemyElement !== preset.element) {
+      console.error(`--element ${values.element} differs from the preset ${preset.id} (${preset.element ?? 'none'})`);
+      process.exit(2);
+    }
+    return { values: enemyInputOf(preset), preset, label: preset.id };
+  }
+  if (values.defence !== undefined) {
+    return { values: { defence: Number(values.defence), element: enemyElement, hasCore: true } };
+  }
+  const preset = rangeEnemyPreset(enemyPresets.enemies, enemyElement);
+  if (preset === undefined) {
+    console.error(`no shooting-range preset for the element ${enemyElement ?? 'none'}; give --enemy or --defence`);
     process.exit(2);
   }
-  if (values.element !== undefined && enemyElement !== namedPreset.element) {
-    console.error(
-      `--element ${values.element} differs from the preset ${namedPreset.id} (${namedPreset.element ?? 'none'})`,
-    );
-    process.exit(2);
-  }
+  return {
+    values: { ...enemyInputOf(preset), element: enemyElement },
+    preset,
+    label: enemyElement === null ? 'range' : preset.id,
+  };
 }
-// --enemy も --defence も無ければ射撃場の敵。プリセットは的の条件の表と出来事のセットを引くためのもので、属性は --element のまま
-const rangePreset =
-  namedPreset === undefined && values.defence === undefined
-    ? rangeEnemyPreset(enemyPresets.enemies, enemyElement)
-    : undefined;
-if (namedPreset === undefined && values.defence === undefined && rangePreset === undefined) {
-  console.error(`no shooting-range preset for the element ${enemyElement ?? 'none'}; give --enemy or --defence`);
-  process.exit(2);
-}
-/** 的の条件の表と出来事のセットを引くプリセット。無ければプリセットなしの敵（--defence を書いた） */
-const enemyPreset = namedPreset ?? rangePreset;
-/** 頭書きに出す敵の名前。プリセットの id。属性なしの射撃場の敵は range、プリセットなしの敵は undefined */
-const enemyLabel =
-  namedPreset?.id ?? (rangePreset === undefined ? undefined : enemyElement === null ? 'range' : rangePreset.id);
+const { values: plainEnemy, preset: enemyPreset, label: enemyLabel } = enemyOf();
 
 const slots: TeamSlotInput[] = ids.map((id) => {
   const character = readJson(join(DATA_DIR, `characters/${id}.json`)) as CharacterData;
@@ -380,10 +386,6 @@ function withBuild(
   };
 }
 
-const plainEnemy: EnemyInput =
-  enemyPreset === undefined
-    ? { defence: Number(values.defence), element: enemyElement, hasCore: true }
-    : { ...enemyInputOf(enemyPreset), element: namedPreset === undefined ? enemyElement : enemyPreset.element };
 if (values.events !== undefined && values['no-jump']) {
   console.error('--events and --no-jump cannot be used together');
   process.exit(2);
@@ -440,11 +442,9 @@ if (manualBursts !== undefined && (values['no-burst'] || values['fixed-cycle']))
   process.exit(2);
 }
 const enemyEvents = enemyEventsOf(enemyPresets, eventSetIds, durationSeconds, jumpWindows);
-const baseEnemy: EnemyInput = namedPreset
-  ? { ...plainEnemy, events: enemyEvents }
-  : { ...plainEnemy, ...(enemyEvents.length > 0 ? { events: enemyEvents } : {}) };
-// 的の条件の表（自動の条件のときだけ付ける）。射撃場のプリセットのほか、属性なしの射撃場の的（--enemy を
-// 省いた既定の敵）も射撃場の表を使う。表の無い敵では、自動でも手入力の値になり、注記が出る
+const baseEnemy: EnemyInput = { ...plainEnemy, ...(enemyEvents.length > 0 ? { events: enemyEvents } : {}) };
+// 的の条件の表（自動の条件のときだけ付ける）。プリセットの表を使う（属性なしの射撃場の的も射撃場の表）。表の無い敵では、
+// 自動でも手入力の値になり、注記が出る
 const target =
   conditionMode === 'auto' && enemyPreset !== undefined ? targetProfileOf(enemyPresets, enemyPreset) : undefined;
 if (values.condition === 'auto' && target === undefined) {

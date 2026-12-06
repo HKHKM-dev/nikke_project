@@ -1,7 +1,7 @@
 // 録画の条件と比べる設定から、モデルの入力（TeamInput）を組む（plan/design-stage19.md 2.3 節）
 import { type BuildInput, emptyBuild, GEAR_PARTS } from '../../build.ts';
 import { resolveBuildEffects } from '../../buildEffects.ts';
-import { enemyEventsOf, enemyInputOf, enemyLandingsOf, targetProfileOf } from '../../enemies.ts';
+import { enemyEventsOf, enemyInputOf, enemyLandingsOf, enemyPresetById, targetProfileOf } from '../../enemies.ts';
 import {
   computeFixedSpecAttack,
   computeFixedSpecDefence,
@@ -147,7 +147,7 @@ export function buildTeamInput(recording: RecordingEntry, setup: CompareSetup, d
         `rid ${readers.join('・')}: スペック固定 OFF の録画で最終防御力で対象を決める効果のある編成は未対応（台帳に防御力が無い）`,
       );
   } else if (setup.buildEffectsOff !== undefined) throw new Error('buildEffectsOff はスペック固定 OFF の録画だけ');
-  const preset = data.enemies.enemies.find((e) => e.id === setup.enemy);
+  const preset = enemyPresetById(data.enemies.enemies, setup.enemy);
   if (preset === undefined) throw new Error(`敵のプリセット ${setup.enemy} が無い`);
   const durationSeconds = setup.durationSeconds ?? 180;
   let windows: { start: number; end: number }[] | undefined;

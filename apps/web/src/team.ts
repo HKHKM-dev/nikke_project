@@ -352,6 +352,11 @@ export function takenResourceIds(state: TeamState, index: number): Set<number> {
   return ids;
 }
 
+/** ON にした出来事のセットのうち、プリセットが持つもの */
+function ownEventSets(preset: EnemyPreset, setIds: readonly string[]): string[] {
+  return setIds.filter((id) => preset.eventSets.includes(id));
+}
+
 /**
  * 計算に渡す敵。ON にした出来事のセットのうち、選んだプリセット（射撃場の敵は core の rangeEnemyPreset。属性なしの
  * 射撃場の的も射撃場のプリセット）が持つものだけを戦闘時間ぶん展開して足す。プリセットなしの敵・プリセットの読み込み前は出来事なし
@@ -364,7 +369,7 @@ export function enemyWithEvents(
   durationSeconds: number,
 ): EnemyInput {
   if (master === null || preset === undefined) return enemy;
-  const ids = setIds.filter((id) => preset.eventSets.includes(id));
+  const ids = ownEventSets(preset, setIds);
   if (ids.length === 0) return enemy;
   return { ...enemy, events: enemyEventsOf(master, ids, durationSeconds) };
 }
@@ -385,8 +390,11 @@ export function enemyForCalc(
   if (master === null || preset === undefined) return withEvents;
   const target = targetProfileOf(master, preset);
   if (target === undefined) return withEvents;
-  const active = setIds.filter((id) => preset.eventSets.includes(id));
-  return { ...withEvents, target, landings: enemyLandingsOf(master, active, durationSeconds, target) };
+  return {
+    ...withEvents,
+    target,
+    landings: enemyLandingsOf(master, ownEventSets(preset, setIds), durationSeconds, target),
+  };
 }
 
 /** min..max の整数に丸める（数でなければ min）。入力欄の打ちかけの値は intDraft.ts が持つ */
