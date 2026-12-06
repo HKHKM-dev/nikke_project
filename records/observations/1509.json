@@ -1,0 +1,577 @@
+[
+  {
+    "id": "1509-01",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "record",
+    "value": [1170, 2371, 3550, 4751, 5930, 7131, 8310, 9553, 10732],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 5・5・24・0・25・0・25・0・25f"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-02",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "record",
+    "value": [1198, 2400, 3579, 4780, 5959, 7160, 8339, 9582, 10761],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 0・0・24・0・25・0・25・0・25f"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-03",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "record",
+    "value": [1227, 3608, 5988, 8368, 10791],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ 40・B − G ≥ 25）の画素が 300 以上になったフレームでもよい）"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-04",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "record",
+    "value": [1837, 4217, 6597, 8977, 11400],
+    "unit": "f",
+    "description": "右のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-05",
+    "recording": "1509",
+    "kind": "interval",
+    "use": "record",
+    "value": [610, 609, 609, 609, 609],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーの 00.00 から、フルバーストの終わり（六角形の所が灰色に替わったフレーム）までの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。上の 00.00 と終わりの差"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-06",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "record",
+    "value": [2364, 3543, 4745, 5924, 7125, 8304, 10726],
+    "unit": "f",
+    "description": "右のバースト欄の I の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、I → II の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。I → II の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: f9505"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-07",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "record",
+    "value": [2393, 3572, 4774, 5953, 7154, 8333, 10755],
+    "unit": "f",
+    "description": "右のバースト欄の II の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、II → III の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。II → III の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-08",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "record",
+    "value": [3600, 5981, 8361],
+    "unit": "f",
+    "description": "右のバースト欄の III の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、00.00の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@5",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。00.00の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-09",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 578950,
+    "unit": "ダメージ",
+    "description": "戦闘開始から最初の II の突入までのサンタシュトーレンの発（コア・非会心。ギフト（ラブリープレゼント）3 個の有利コードの攻撃ダメージ▲が乗る）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f976 の増分（ほかの発も同じ値）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 100,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-10",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1083688,
+    "unit": "ダメージ",
+    "description": "1 回目のフルバーストの中のサンタシュトーレンの発（コア・非会心。バーストの攻撃力▲・赤のフレーバー・風圧の▲ 1 スタックが乗り、ギフトは消えている）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f1328 の増分（同じ窓のほかの非会心の発も同じ値）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 500,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-11",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 620304,
+    "unit": "ダメージ",
+    "description": "1 回目のフルバーストの終わりの後のサンタシュトーレンの発（コア・非会心。付け直したギフト 3 個と風圧の▲ 1 スタック）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f2221 の増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1100,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-12",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 661657,
+    "unit": "ダメージ",
+    "description": "2 回目の II の突入（フルバーストなし）の後、バーストの攻撃力▲が切れた後のサンタシュトーレンの発（コア・非会心。ギフト 3 個と風圧の▲ 2 スタック）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f3017 の増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2400,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-13",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 703011,
+    "unit": "ダメージ",
+    "description": "2 回目のフルバーストの終わりの後のサンタシュトーレンの発（コア・非会心。ギフト 3 個と風圧の▲ 3 スタック）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f4426 の増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 3500,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-14",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 744364,
+    "unit": "ダメージ",
+    "description": "4 回目より後の II の突入の後、フルバーストの外のサンタシュトーレンの発（コア・非会心。ギフト 3 個と風圧の▲ 4 スタック。突入は 4 回より多いが 4 スタックで止まる）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f10430 の増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9450,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-15",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 3479972,
+    "unit": "ダメージ",
+    "description": "1 回目のサンタシュトーレンのバーストの追加ダメージ（非会心。クッキー 1 個。同じバーストの攻撃力▲とクッキーの攻撃ダメージ▲が乗る）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f1197 の増分（II → III の六角形の替わり目の 1f 前）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 0,
+        "crit": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-16",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 3711970,
+    "unit": "ダメージ",
+    "description": "2 回目のサンタシュトーレンのバーストの追加ダメージ（非会心。クッキー 1 個。同じバーストの攻撃力▲とクッキーの攻撃ダメージ▲が乗る）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f2399 の増分（II → III の六角形の替わり目の 1f 前）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 1,
+        "crit": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-17",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 5915953,
+    "unit": "ダメージ",
+    "description": "3 回目のサンタシュトーレンのバーストの追加ダメージ（会心。クッキー 1 個。同じバーストの攻撃力▲とクッキーの攻撃ダメージ▲が乗る）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f3578 の増分（II → III の六角形の替わり目の 1f 前）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 2,
+        "crit": true
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-18",
+    "recording": "1509",
+    "kind": "hit",
+    "use": "compare",
+    "value": 4175966,
+    "unit": "ダメージ",
+    "description": "6 回目のサンタシュトーレンのバーストの追加ダメージ（非会心。クッキー 1 個。同じバーストの攻撃力▲とクッキーの攻撃ダメージ▲が乗る）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f7159 の増分（II → III の六角形の替わり目の 1f 前）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 5,
+        "crit": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-19",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "record",
+    "value": [1197, 2399, 3578, 4779, 5958, 7159, 8338, 9581, 10761],
+    "unit": "f",
+    "description": "サンタシュトーレンのバーストの追加ダメージのヒットの動画のフレーム（9 回）。どれも右のバースト欄の II → III の六角形の替わり目（1509-02）の 1f 前（最後の回は替わり目と同じフレームで、自分の発と重なった）",
+    "method": {
+      "tool": "recipe:hud-jumps@3・burst-panel@5",
+      "note": "バーストの直後の、発と別の 300 万以上の増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-20",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "compare",
+    "value": [-1],
+    "unit": "f",
+    "description": "1 回目のサンタシュトーレンのバースト（右のバースト欄の II → III の六角形の替わり目）から、追加ダメージのヒットまでの動画のフレーム",
+    "method": {
+      "tool": "recipe:hud-jumps@3・burst-panel@5",
+      "note": "ヒット f1197、替わり目 f1198（1509-02）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "anchor": "activation:0",
+        "within": "untilNext",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1509-21",
+    "recording": "1509",
+    "kind": "timing",
+    "use": "compare",
+    "value": [-1],
+    "unit": "f",
+    "description": "6 回目のサンタシュトーレンのバースト（右のバースト欄の II → III の六角形の替わり目）から、追加ダメージのヒットまでの動画のフレーム",
+    "method": {
+      "tool": "recipe:hud-jumps@3・burst-panel@5",
+      "note": "ヒット f7159、替わり目 f7160（1509-02）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "anchor": "activation:5",
+        "within": "untilNext",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  }
+]

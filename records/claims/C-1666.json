@@ -1,0 +1,27 @@
+{
+  "id": "C-1666",
+  "text": "ブレッディ：サンタシュトーレンの S2 の風圧の味方への有利コードの攻撃ダメージ 10%（Lv10）▲は、バースト 2 段階突入のたびに 1 スタックずつ付き（25 秒。突入が約 20 秒ごとなら切れない）、4 スタックで止まる（「4 スタック」は最大スタック数）。風圧の味方（自分を含む）にだけ付く",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1508-11`・`1508-12`・`1508-13`・`1508-14`・`1509-11`・`1509-12`・`1509-13`・`1509-14`・`1510-01`・`1510-02`。V-0937",
+  "model": "packages/core/data/skills/522.json（skill2 の elementDamage の timed。targetElement Wind・maxStacksRef 6）",
+  "replaces": [],
+  "updated": "2026-12-06",
+  "subject": {
+    "places": ["data/skills/522.json の skill2 の effects[1]"]
+  },
+  "decidedOn": [],
+  "runs": [
+    {
+      "recording": "1508",
+      "reproduced": "3・4 回目と 4 回目より後の突入",
+      "observations": ["1508-12", "1508-13", "1508-14"]
+    },
+    {
+      "recording": "1509",
+      "reproduced": "3・4 回目と 4 回目より後の突入",
+      "observations": ["1509-12", "1509-13", "1509-14"]
+    }
+  ]
+}

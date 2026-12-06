@@ -221,8 +221,14 @@ function parseStacksFrom(
   path: string,
 ): NonNullable<StateGrantEffect['stacksFrom']> {
   if (!isRecord(from) || Object.keys(from).length !== 1)
-    fail(`${path}.stacksFrom`, 'expected { counter } or { state }');
-  rejectUnknownKeys(from, ['counter', 'state'], `${path}.stacksFrom`);
+    fail(`${path}.stacksFrom`, 'expected { counter }, { state } or { allies }');
+  rejectUnknownKeys(from, ['counter', 'state', 'allies'], `${path}.stacksFrom`);
+  if (from.allies !== undefined) {
+    const allies = from.allies;
+    if (!isRecord(allies)) fail(`${path}.stacksFrom.allies`, 'expected { hpAtLeastRef }');
+    rejectUnknownKeys(allies, ['hpAtLeastRef'], `${path}.stacksFrom.allies`);
+    return { allies: { hpAtLeastRef: parseRef(allies.hpAtLeastRef, `${path}.stacksFrom.allies.hpAtLeastRef`) } };
+  }
   if (from.state !== undefined) {
     const source = parseNamedStateId(from.state, `${path}.stacksFrom.state`, 'ally');
     if (source === effect.state)
@@ -819,9 +825,17 @@ export function parseRemoveDebuffEffect(v: Record<string, Json>, path: string): 
 export function parseCancelStateEffect(v: Record<string, Json>, path: string): CancelStateEffect {
   rejectUnknownKeys(v, ['kind', 'state', 'trigger', 'target', 'condition', 'delayFrames', 'assumes', 'claims'], path);
   // self は自分の状態の消去（解除と同じ書き方。解除不可の件も閉じる。plan/design-mint-prika.md 2.1 節）
+  // delayFrames は burstUse のきっかけだけ（バーストの遅れたヒットの後に消す。plan/design-bready-santa-stollen.md 2.2 節）
   if (v.target === 'self') {
-    const { kind: _, ...rest } = parseRemoveStateEffect({ ...v, kind: 'removeState' }, path);
-    return { ...rest, kind: 'cancelState', target: 'self' };
+    const { delayFrames, ...own } = v;
+    const { kind: _, ...rest } = parseRemoveStateEffect({ ...own, kind: 'removeState' }, path);
+    const effect: CancelStateEffect = { ...rest, kind: 'cancelState', target: 'self' };
+    if (delayFrames !== undefined) {
+      if (effect.trigger !== 'burstUse')
+        fail(`${path}.delayFrames`, 'delayFrames of a cancel on self needs the trigger burstUse');
+      effect.delayFrames = parsePositiveInt(delayFrames, `${path}.delayFrames`);
+    }
+    return effect;
   }
   if (v.condition !== undefined) fail(`${path}.condition`, 'a cancel on the enemy cannot have a condition');
   if (v.target !== 'enemy') fail(`${path}.target`, `expected "enemy" or "self", got ${JSON.stringify(v.target)}`);

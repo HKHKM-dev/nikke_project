@@ -1,0 +1,31 @@
+{
+  "id": "C-1664",
+  "text": "ブレッディ：サンタシュトーレンの S1 のギフト（ラブリープレゼント）は、戦闘開始時とフルバーストタイムが終了した時に、HP が 50% 以上の味方（自分を含む）の数だけスタックで付き（最大 5 個。3 人の編成で 3 個）、1 個ごとに有利コードの攻撃ダメージ 10%（Lv10）を自分に与え、フルバーストタイムが発動した時に消える",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1508-09`・`1508-10`・`1508-11`・`1508-13`・`1509-09`・`1509-10`・`1509-11`・`1509-13`。V-0937",
+  "model": "packages/core/data/skills/522.json（skill1 の lovelyPresent の付与と消去。付与の stacksFrom の allies は skills/holders/fire.ts の fireGrant）",
+  "replaces": [],
+  "updated": "2026-12-06",
+  "subject": {
+    "places": [
+      "data/skills/522.json の skill1 の effects[0]",
+      "data/skills/522.json の skill1 の effects[1]",
+      "data/skills/522.json の skill1 の effects[3]"
+    ]
+  },
+  "decidedOn": [],
+  "runs": [
+    {
+      "recording": "1508",
+      "reproduced": "1・2 回目のフルバーストの終わり",
+      "observations": ["1508-11", "1508-13"]
+    },
+    {
+      "recording": "1509",
+      "reproduced": "1・2 回目のフルバーストの終わり",
+      "observations": ["1509-11", "1509-13"]
+    }
+  ]
+}

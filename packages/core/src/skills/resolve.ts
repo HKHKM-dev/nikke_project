@@ -851,9 +851,10 @@ export type ResolvedStateGrant = ResolvedItemFields & {
   stackImmutable?: true;
   /**
    * 1 回の発火で付けるスタックの数を、自分のカウンタの値か、自分の状態の
-   * スタック数にする（plan/design-skill-stage10.md 2.1 節）
+   * スタック数にする（plan/design-skill-stage10.md 2.1 節）。HP の割合が閾値以上の味方の数（allies）の閾値は、Lv の値を割合に解いたもの
+   * （plan/design-bready-santa-stollen.md 2.1 節）
    */
-  stacksFrom?: StacksFrom;
+  stacksFrom?: ResolvedStacksFrom;
   /**
    * 1 回の発火で付けるスタックの数（stacksPerFireRef を解いた整数。1 以上
    * maxStacks 以下。plan/design-skill-stage14.md 2.7 節）。無ければ 1（stacksFrom があればその数）
@@ -898,6 +899,14 @@ function secondsOnly(g: ResolvedStateGrant): boolean {
   );
 }
 
+/** 付与のスタックの数の出どころ（解いたもの）。allies の hpAtLeast は割合（説明文の % ÷ 100） */
+export type ResolvedStacksFrom = Exclude<StacksFrom, { allies: unknown }> | { allies: { hpAtLeast: number } };
+
+function resolveStacksFrom(from: StacksFrom, skill: SkillRaw, level: number): ResolvedStacksFrom {
+  if (!('allies' in from)) return from;
+  return { allies: { hpAtLeast: skillValue(skill, from.allies.hpAtLeastRef, level) / 100 } };
+}
+
 /**
  * 定義の付与を Lv の数値に解く（静的な付与も入る）。維持は timed と同じに解き、バーストの効果の窓の終わり
  * （burstWindowTrimOf）も同じに縮める。同じ状態の付与どうしは、解いた維持とスタックの上限が同じでなければ RangeError
@@ -934,7 +943,8 @@ export function resolveStateGrants(
       const grant: ResolvedStateGrant = { ...window, state: effect.state, isStatic: statics.has(effect.state) };
       if (effect.undispellable) grant.undispellable = true;
       if (effect.stackImmutable) grant.stackImmutable = true;
-      if (effect.stacksFrom !== undefined) grant.stacksFrom = effect.stacksFrom;
+      if (effect.stacksFrom !== undefined)
+        grant.stacksFrom = resolveStacksFrom(effect.stacksFrom, character.skills[slot], levels[slot]);
       if (effect.stacksPerFireRef !== undefined) {
         const n = amountOf({ amountRef: effect.stacksPerFireRef }, character.skills[slot], levels[slot]);
         if (n < 1 || n > (window.maxStacks ?? 1))
@@ -1217,6 +1227,8 @@ export type ResolvedRemoveState = {
   condition?: EffectCondition;
   /** 自分の状態の消去（cancelState の self。plan/design-mint-prika.md 2.1 節）。解除不可の件も閉じる */
   cancel?: true;
+  /** 自分の状態の消去を、発火のフレームの delayFrames 後に閉じる（同じ発動の遅れたヒットの後。plan/design-bready-santa-stollen.md 2.2 節） */
+  delayFrames?: number;
   /** 敵の状態の解除（removeState の enemy。plan/design-phantom.md 2.3 節） */
   enemy?: true;
   /** 味方全体の状態の解除（removeState の allies。plan/design-k.md 2.1 節） */
@@ -1246,6 +1258,7 @@ export function resolveRemoveStates(
       };
       if (effect.condition) r.condition = resolveCondition(effect.condition, skill, levels[slot]);
       if (effect.kind === 'cancelState') r.cancel = true;
+      if (effect.kind === 'cancelState' && effect.delayFrames !== undefined) r.delayFrames = effect.delayFrames;
       if (effect.target === 'enemy') r.enemy = true;
       if (effect.target === 'allies') r.allies = true;
       out.push(r);

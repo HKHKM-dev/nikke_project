@@ -313,6 +313,10 @@ export const NAMED_STATES = {
   recommendedTaste: { name: { ja: 'オススメの味', en: 'Recommended Taste' }, holder: 'ally', group: 'taste' },
   /** メイラード（クラストの S1） */
   maillard: { name: { ja: 'メイラード', en: 'Maillard' }, holder: 'ally' },
+  /** ギフト（ラブリープレゼント）（ブレッディ：サンタシュトーレンの S1） */
+  lovelyPresent: { name: { ja: 'ギフト（ラブリープレゼント）', en: 'Gift (Lovely Present)' }, holder: 'ally' },
+  /** ジンジャーブレッドクッキー（ブレッディ：サンタシュトーレンの S2） */
+  gingerbreadCookie: { name: { ja: 'ジンジャーブレッドクッキー', en: 'Gingerbread Cookie' }, holder: 'ally' },
   /** 思い出作り（アルカナ：フォーチュンメイトのバースト） */
   memoryMaking: { name: { ja: '思い出作り', en: 'Making Memories' }, holder: 'ally' },
   /** 幸せな思い出（アルカナ：フォーチュンメイトの S2） */

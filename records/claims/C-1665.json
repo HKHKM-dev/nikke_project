@@ -1,0 +1,15 @@
+{
+  "id": "C-1665",
+  "text": "ブレッディ：サンタシュトーレンの S1 の赤のフレーバーは、フルバーストタイムが発動した時に、自分の攻撃力の 4.88%（Lv10）× 同じフレームで消える前のギフト（ラブリープレゼント）の数を、味方全体の攻撃力に 10 秒足す。バーストの自分の攻撃力 60%▲（10 秒）と同じ窓では両方が乗る",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1508-10`・`1509-10`。V-0937",
+  "model": "packages/core/data/skills/522.json（skill1 の赤のフレーバーの timed（perCount の lovelyPresent・scaling casterAttack）と、burst の攻撃力▲）",
+  "replaces": [],
+  "updated": "2026-12-06",
+  "subject": {
+    "places": ["data/skills/522.json の skill1 の effects[2]", "data/skills/522.json の burst の effects[0]"]
+  },
+  "decidedOn": []
+}

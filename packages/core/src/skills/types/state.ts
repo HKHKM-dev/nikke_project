@@ -115,7 +115,9 @@ export type StateGrantEffect = Omit<
    * maxStacks（即値）がカウンタの上限以上であること。
    * { state } は、発火のフレームの自分のその状態のスタック数（段 1 の件。条件 selfState が見るものと
    * 同じ）。その場しのぎの奇跡（トーブの宝物版のバースト）は、応急改造のスタック数で付き、後で応急改造が減っても維持の間は変わらない
-   * （V-0523）。maxStacks（即値）を書く
+   * （V-0523）。maxStacks（即値）を書く。
+   * { allies: { hpAtLeastRef } } は、発火のフレームに HP の割合（skills/holders/hpViews.ts の selfHpRatioAt）が値の % 以上の
+   * 味方の枠（自分を含む）の数（「HP が X% 以上の味方ニケ数に応じて」。plan/design-bready-santa-stollen.md 2.1 節）。上限を超える分は付かない
    */
   stacksFrom?: StacksFrom;
   /**
@@ -152,8 +154,8 @@ export type StateGrantEffect = Omit<
   weaponChangeOf?: true;
 };
 
-/** 付与のスタックの数の出どころ（カウンタの値か、自分の状態のスタック数） */
-export type StacksFrom = { counter: CounterId } | { state: NamedStateId };
+/** 付与のスタックの数の出どころ（カウンタの値か、自分の状態のスタック数か、HP の割合が閾値以上の味方の数） */
+export type StacksFrom = { counter: CounterId } | { state: NamedStateId } | { allies: { hpAtLeastRef: number } };
 
 /**
  * 「〈名前〉解除」（Removes。plan/design-skill-stage1.md 1.2 節）。発火のフレーム f に、持ち主（自分）のその状態の件
@@ -224,7 +226,10 @@ export type CancelStateEffect = {
   condition?: EffectCondition;
   /**
    * 敵の状態の消去の、発火から消すまでのフレーム（1 以上の整数。きっかけが { ended } で、敵にスタックで付ける付与の状態のときだけ。
-   * 殲滅のヒットの後に消す。plan/design-asuka-wille.md 2.3 節）
+   * 殲滅のヒットの後に消す。plan/design-asuka-wille.md 2.3 節）。自分の状態の消去（self）は、きっかけが burstUse のときだけ書け、
+   * 発火のフレーム f の件を f + delayFrames + 1 で閉じる（同じバーストの delayFrames の倍率ダメージのヒットには付いている。遅れの間に付き直した件も
+   * 閉じる。
+   * plan/design-bready-santa-stollen.md 2.2 節）
    */
   delayFrames?: number;
   assumes?: LocalizedText;
