@@ -23,9 +23,10 @@ import {
   enemyEventsOf,
   enemyInputOf,
   enemyLandingsOf,
+  enemyPresetById,
   parseEnemyPresets,
-  presetForEnemy,
-  targetProfileForEnemy,
+  rangeEnemyPreset,
+  targetProfileOf,
 } from '../src/enemies.ts';
 import {
   jumpWindowsOf,
@@ -46,6 +47,7 @@ import { MAX_SKILL_LEVELS, type SkillLevels } from '../src/skills/resolve.ts';
 import type { TreasurePhase } from '../src/skills/treasure.ts';
 import { parseSkillDefinition } from '../src/skills/parse/definition.ts';
 import { TEAM_SIZE, type TeamSlotInput } from '../src/team.ts';
+import { ELEMENTS } from '../src/element.ts';
 import type { BuildMasters, CharacterData, CharacterIndex, Element } from '../src/types.ts';
 import type { EnemyInput } from '../src/damage.ts';
 import { gameSecondsToFrame } from '../src/time.ts';
@@ -99,8 +101,9 @@ const { values } = cliArgs(import.meta.url, {
     'fixed-cycle': { type: 'boolean', default: false },
     // 操作キャラの枠（1 始まり）。省略は全員 AI 扱い（SR / RL のフルチャージ倍率がゲージに乗らない）
     controlled: { type: 'string' },
-    // --enemy を省いたときの敵の防御力と属性
-    defence: { type: 'string', default: '100' },
+    // --enemy を省いたときの敵。--defence も省くと射撃場の敵（属性は --element。省略は属性なし）。--defence を書くと、
+    // プリセットなしの敵（防御力と属性だけ。的の条件の表も出来事も無い。plan/design-union-raid.md 8.3 節）
+    defence: { type: 'string' },
     element: { type: 'string' },
     // 手入力のコア命中率（省略 1）。指定すると条件は manual
     'core-hit-rate': { type: 'string' },
@@ -112,16 +115,16 @@ const { values } = cliArgs(import.meta.url, {
     build: { type: 'string' },
     // 手入力の命中率（射撃場 = 1 の相対値。全枠共通。省略 1）。指定すると条件は manual
     'hit-rate': { type: 'string' },
-    // 敵のプリセット（data/enemies.json の id。--defence / --element より優先）
+    // 敵のプリセット（data/enemies.json の id）。一緒に書いた --defence・--element がプリセットの値と違えば止まる
     enemy: { type: 'string' },
-    // 出来事のセット（data/enemies.json。カンマ区切り）。敵のプリセット（--enemy か、--enemy を省いた敵にあたるプリセット。
-    // presetForEnemy）が持つものだけ効く。省略は、そのプリセットの出来事のセットを全部入れる（射撃場の敵ではジャンプあり。画面の
+    // 出来事のセット（data/enemies.json。カンマ区切り）。敵のプリセット（--enemy か、射撃場の敵のプリセット）が持つものだけ効く。
+    //省略は、そのプリセットの出来事のセットを全部入れる（射撃場の敵ではジャンプあり。画面の
     // 既定と同じ。plan/design-ui-rebuild.md 5.2 節）
     events: { type: 'string' },
     // 出来事を入れない
     'no-jump': { type: 'boolean', default: false },
     // 条件の決め方（auto | manual）。既定は auto（射撃場の表と着地点の時間割りでコア命中率・距離ボーナス・弾丸命中率を決める。
-    // 射撃場のプリセットと、--enemy を省いた属性なしの射撃場の的で効く。ほかの敵では手入力の値と注記）。--core-hit-rate か
+    // 的の条件の表を持つプリセット（射撃場の敵）で効く。ほかの敵では手入力の値と注記）。--core-hit-rate か
     // --hit-rate を指定したら manual（距離ボーナスあり・フルチャージ）。自動の枠は、使った条件の発数平均を出す
     condition: { type: 'string' },
     // 着地点の固定（録画と比べるとき用）。中遠は A | B | C の 1 か所（省略は 3 か所の配分）、近（C-0155）・遠（C-0477）は
@@ -256,11 +259,47 @@ const condition = {
 const modeOf = conditionMode === 'auto' ? { conditionMode: 'auto' as const } : {};
 // 敵のプリセット
 const enemyPresets = parseEnemyPresets(readJson(join(DATA_DIR, ENEMY_PRESETS_PATH)));
-const enemyPreset = values.enemy === undefined ? undefined : enemyPresets.enemies.find((e) => e.id === values.enemy);
-if (values.enemy !== undefined && enemyPreset === undefined) {
+const namedPreset = values.enemy === undefined ? undefined : enemyPresetById(enemyPresets.enemies, values.enemy);
+if (values.enemy !== undefined && namedPreset === undefined) {
   console.error(`--enemy: unknown preset ${values.enemy} (${enemyPresets.enemies.map((e) => e.id).join(', ')})`);
   process.exit(2);
 }
+if (values.element !== undefined && !(ELEMENTS as readonly string[]).includes(values.element)) {
+  console.error(`--element must be one of ${ELEMENTS.join(', ')}, got ${values.element}`);
+  process.exit(2);
+}
+const enemyElement = (values.element as Element | undefined) ?? null;
+if (values.defence !== undefined && !Number.isFinite(Number(values.defence))) {
+  console.error(`--defence must be a number, got ${values.defence}`);
+  process.exit(2);
+}
+if (namedPreset !== undefined) {
+  // 黙って捨てない: プリセットの値と違う防御力・属性を一緒に書いたら止める
+  if (values.defence !== undefined && Number(values.defence) !== namedPreset.defence) {
+    console.error(`--defence ${values.defence} differs from the preset ${namedPreset.id} (${namedPreset.defence})`);
+    process.exit(2);
+  }
+  if (values.element !== undefined && enemyElement !== namedPreset.element) {
+    console.error(
+      `--element ${values.element} differs from the preset ${namedPreset.id} (${namedPreset.element ?? 'none'})`,
+    );
+    process.exit(2);
+  }
+}
+// --enemy も --defence も無ければ射撃場の敵。プリセットは的の条件の表と出来事のセットを引くためのもので、属性は --element のまま
+const rangePreset =
+  namedPreset === undefined && values.defence === undefined
+    ? rangeEnemyPreset(enemyPresets.enemies, enemyElement)
+    : undefined;
+if (namedPreset === undefined && values.defence === undefined && rangePreset === undefined) {
+  console.error(`no shooting-range preset for the element ${enemyElement ?? 'none'}; give --enemy or --defence`);
+  process.exit(2);
+}
+/** 的の条件の表と出来事のセットを引くプリセット。無ければプリセットなしの敵（--defence を書いた） */
+const enemyPreset = namedPreset ?? rangePreset;
+/** 頭書きに出す敵の名前。プリセットの id。属性なしの射撃場の敵は range、プリセットなしの敵は undefined */
+const enemyLabel =
+  namedPreset?.id ?? (rangePreset === undefined ? undefined : enemyElement === null ? 'range' : rangePreset.id);
 
 const slots: TeamSlotInput[] = ids.map((id) => {
   const character = readJson(join(DATA_DIR, `characters/${id}.json`)) as CharacterData;
@@ -341,22 +380,19 @@ function withBuild(
   };
 }
 
-const plainEnemy: EnemyInput = {
-  defence: Number(values.defence),
-  element: (values.element as Element | undefined) ?? null,
-  hasCore: true,
-};
-// 出来事のセットを持つプリセット。--enemy を省いたときは、敵の値にあたるプリセット（属性なしの射撃場の敵も射撃場のプリセット）
-const eventPreset = enemyPreset ?? presetForEnemy(enemyPresets.enemies, plainEnemy);
+const plainEnemy: EnemyInput =
+  enemyPreset === undefined
+    ? { defence: Number(values.defence), element: enemyElement, hasCore: true }
+    : { ...enemyInputOf(enemyPreset), element: namedPreset === undefined ? enemyElement : enemyPreset.element };
 if (values.events !== undefined && values['no-jump']) {
   console.error('--events and --no-jump cannot be used together');
   process.exit(2);
 }
 const eventSetIds =
-  values.events?.split(',').map((s) => s.trim()) ?? (values['no-jump'] ? [] : (eventPreset?.eventSets ?? []));
+  values.events?.split(',').map((s) => s.trim()) ?? (values['no-jump'] ? [] : (enemyPreset?.eventSets ?? []));
 for (const id of eventSetIds) {
-  if (!eventPreset?.eventSets.includes(id)) {
-    console.error(`--events: ${id} is not an event set of the enemy ${values.enemy ?? '(no preset)'}`);
+  if (!enemyPreset?.eventSets.includes(id)) {
+    console.error(`--events: ${id} is not an event set of the enemy ${enemyLabel ?? '(no preset)'}`);
     process.exit(2);
   }
 }
@@ -404,12 +440,13 @@ if (manualBursts !== undefined && (values['no-burst'] || values['fixed-cycle']))
   process.exit(2);
 }
 const enemyEvents = enemyEventsOf(enemyPresets, eventSetIds, durationSeconds, jumpWindows);
-const baseEnemy: EnemyInput = enemyPreset
-  ? { ...enemyInputOf(enemyPreset), events: enemyEvents }
+const baseEnemy: EnemyInput = namedPreset
+  ? { ...plainEnemy, events: enemyEvents }
   : { ...plainEnemy, ...(enemyEvents.length > 0 ? { events: enemyEvents } : {}) };
 // 的の条件の表（自動の条件のときだけ付ける）。射撃場のプリセットのほか、属性なしの射撃場の的（--enemy を
 // 省いた既定の敵）も射撃場の表を使う。表の無い敵では、自動でも手入力の値になり、注記が出る
-const target = conditionMode === 'auto' ? targetProfileForEnemy(enemyPresets, baseEnemy) : undefined;
+const target =
+  conditionMode === 'auto' && enemyPreset !== undefined ? targetProfileOf(enemyPresets, enemyPreset) : undefined;
 if (values.condition === 'auto' && target === undefined) {
   console.warn('--condition auto: the enemy has no target profile; manual values are used');
 }
@@ -441,7 +478,7 @@ const runSettings: RunSettings = {
   fixedSpec,
   build: values.build,
   manualBursts: values['manual-bursts'],
-  enemyPresetId: enemyPreset?.id,
+  enemyLabel,
   conditionMode,
   condition,
   midFar,

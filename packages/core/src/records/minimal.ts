@@ -3,7 +3,7 @@
 // （records/relevance.ts。plan/design-minimal-relevance.md）が出す。
 // 「機構が確定したキャラ」は、スキル定義の効果と notes（計算に無関係・間接を除く）の根拠がすべて確定（か範囲外）の結論に結び付き、
 // 通常攻撃の条件（コア命中率・弾丸命中率）がその的の表で測られているキャラ。
-import { targetProfileOf } from '../enemies.ts';
+import { rangeEnemyPreset, targetProfileOf } from '../enemies.ts';
 import { rateRowOf, targetRateOf } from '../frame/landing.ts';
 import type { SkillDefinition, SkillEntry } from '../skills/types.ts';
 import type { CharacterData, EnemyPresetMaster } from '../types.ts';
@@ -29,16 +29,13 @@ export function mechanismConfirmed(def: SkillDefinition | undefined, states: Rea
 
 /**
  * 録画の的の表（射撃場の的で、属性のプリセットがあるもの）。無ければ undefined。
- * 台帳の属性が空でも、射撃場 3 分モードの録画で、射撃場のプリセットがどれも同じ表を指すなら、その表を引く
- * （plan/design-minimal-check.md 5 節の D1。モデルの targetProfileForEnemy が属性の空の射撃場の的に射撃場の表を引くのと揃える）
+ * 台帳の属性が空でも、射撃場 3 分モードの録画なら、射撃場のプリセットの表を引く（plan/design-minimal-check.md 5 節の D1。
+ * モデルが属性の空の射撃場の的に射撃場の表を引くのと同じ rangeEnemyPreset で選ぶ）
  */
 export function targetProfileOfRecording(recording: RecordingEntry, enemies: EnemyPresetMaster) {
-  const range = enemies.enemies.filter((p) => p.content === 'range' && p.targetProfile !== undefined);
-  if (recording.target.element === null) {
-    if (recording.mode !== 'range-3min' || new Set(range.map((p) => p.targetProfile)).size !== 1) return undefined;
-    return targetProfileOf(enemies, range[0]!);
-  }
-  const preset = range.find((p) => p.element === recording.target.element);
+  const { element } = recording.target;
+  if (element === null && recording.mode !== 'range-3min') return undefined;
+  const preset = rangeEnemyPreset(enemies.enemies, element);
   return preset === undefined ? undefined : targetProfileOf(enemies, preset);
 }
 

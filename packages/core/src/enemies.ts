@@ -5,6 +5,7 @@
 import type { EnemyEvent, EnemyEventKind, EnemyInput, LandingSpan } from './damage.ts';
 import { ELEMENTS } from './element.ts';
 import type {
+  Element,
   EnemyContent,
   EnemyEventSet,
   EnemyEventSpec,
@@ -654,38 +655,29 @@ export function targetProfileOf(
   return master.targetProfiles.find((p) => p.id === preset.targetProfile);
 }
 
-/**
- * 敵の値（EnemyInput）にあたるプリセット。値がプリセットと一致すればそのプリセット。一致しなくても、属性だけを外した射撃場の的
- * （属性なし・防御力とコアの有無が射撃場のプリセットと同じ。画面の既定の敵）なら、射撃場のプリセット。それ以外（ボス・手入力の敵）は
- * undefined。射撃場のプリセットは属性のほかは同じなので、的の条件の表と出来事のセットはどれを引いても同じ
- */
-export function presetForEnemy(presets: readonly EnemyPreset[], enemy: EnemyInput): EnemyPreset | undefined {
-  const preset = matchingEnemyPreset(presets, enemy);
-  if (preset !== undefined || enemy.element !== null) return preset;
-  return presets.find(
-    (p) =>
-      p.content === 'range' &&
-      p.targetProfile !== undefined &&
-      p.defence === enemy.defence &&
-      p.hasCore === enemy.hasCore,
-  );
+/** id のプリセット。無ければ undefined（呼び出し側は、手元の値をプリセットなしの敵として計算する） */
+export function enemyPresetById(presets: readonly EnemyPreset[], id: string): EnemyPreset | undefined {
+  return presets.find((p) => p.id === id);
 }
 
-/** 敵の値（EnemyInput）から的の条件の表を引く（plan/design-stage18.md 12.9 節の 5）。プリセットは presetForEnemy */
-export function targetProfileForEnemy(
-  master: Pick<EnemyPresetMaster, 'enemies' | 'targetProfiles'>,
-  enemy: EnemyInput,
-): TargetProfile | undefined {
-  const preset = presetForEnemy(master.enemies, enemy);
-  return preset === undefined ? undefined : targetProfileOf(master, preset);
+/**
+ * 射撃場の敵のプリセットを属性から選ぶ。プリセットは的の条件の表と出来事のセットを引くためのもので、計算に使う値
+ * （防御力・属性・コアの有無）は EnemyInput が持つ（plan/design-union-raid.md 8.3 節）。
+ * 属性なし（属性有利の無い射撃場の的。画面の既定の敵）は、射撃場のプリセットがどれも同じ表と出来事のセットを指すときに、
+ * その先頭を返す（表と出来事だけを借りる。敵の属性は空のまま）。無ければ undefined
+ */
+export function rangeEnemyPreset(presets: readonly EnemyPreset[], element: Element | null): EnemyPreset | undefined {
+  const range = presets.filter((p) => p.content === 'range');
+  if (element !== null) return range.find((p) => p.element === element);
+  const first = range[0];
+  if (first === undefined || first.targetProfile === undefined) return undefined;
+  const same = range.every(
+    (p) => p.targetProfile === first.targetProfile && p.eventSets.join() === first.eventSets.join(),
+  );
+  return same ? first : undefined;
 }
 
 /** プリセットの計算の入力 */
 export function enemyInputOf(preset: EnemyPreset): EnemyInput {
   return { defence: preset.defence, element: preset.element, hasCore: preset.hasCore };
-}
-
-/** 入力と防御力・属性・コアの有無が同じプリセット（無ければ undefined）。presetForEnemy が最初に引く */
-function matchingEnemyPreset(presets: readonly EnemyPreset[], enemy: EnemyInput): EnemyPreset | undefined {
-  return presets.find((p) => p.defence === enemy.defence && p.element === enemy.element && p.hasCore === enemy.hasCore);
 }

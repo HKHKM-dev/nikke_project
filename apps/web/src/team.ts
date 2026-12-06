@@ -10,14 +10,14 @@ import {
   enemyLandingsOf,
   parseBuildFieldsJson,
   parseSkillLevelsJson,
-  presetForEnemy,
-  targetProfileForEnemy,
+  targetProfileOf,
   type BuildInput,
   type CharacterData,
   type CharacterIndexEntry,
   type ConditionMode,
   type Element,
   type EnemyInput,
+  type EnemyPreset,
   type EnemyPresetMaster,
   type GrowthInput,
   type NikkeClass,
@@ -353,39 +353,39 @@ export function takenResourceIds(state: TeamState, index: number): Set<number> {
 }
 
 /**
- * 計算に渡す敵。ON にした出来事のセットのうち、敵にあたるプリセット（core の presetForEnemy。属性なしの
- * 射撃場の的も射撃場のプリセット）が持つものだけを戦闘時間ぶん展開して足す。ほかの敵・プリセットの読み込み前は出来事なし
+ * 計算に渡す敵。ON にした出来事のセットのうち、選んだプリセット（射撃場の敵は core の rangeEnemyPreset。属性なしの
+ * 射撃場の的も射撃場のプリセット）が持つものだけを戦闘時間ぶん展開して足す。プリセットなしの敵・プリセットの読み込み前は出来事なし
  */
 export function enemyWithEvents(
   enemy: EnemyInput,
   master: EnemyPresetMaster | null,
+  preset: EnemyPreset | undefined,
   setIds: readonly string[],
   durationSeconds: number,
 ): EnemyInput {
-  if (master === null || setIds.length === 0) return enemy;
-  const preset = presetForEnemy(master.enemies, enemy);
-  const ids = setIds.filter((id) => preset?.eventSets.includes(id) ?? false);
+  if (master === null || preset === undefined) return enemy;
+  const ids = setIds.filter((id) => preset.eventSets.includes(id));
   if (ids.length === 0) return enemy;
   return { ...enemy, events: enemyEventsOf(master, ids, durationSeconds) };
 }
 
 /**
- * 計算に渡す敵。出来事（enemyWithEvents）に、的の条件の表と着地点の時間割りを足す。表があるのは射撃場のプリセットと
- * 一致する敵と、属性なしの射撃場の的（既定の敵）。3 分モードが OFF なら全体を初期位置（中近）にする。表が無い敵はそのまま
- * （自動の枠も手入力の値で計算し、注記が出る）。条件が手入力の枠には、表を付けても何も変わらない
+ * 計算に渡す敵。出来事（enemyWithEvents）に、選んだプリセットの的の条件の表と着地点の時間割りを足す。表があるのは
+ * 射撃場のプリセット（属性なしの射撃場の的も使う）。3 分モードが OFF なら全体を初期位置（中近）にする。プリセットなしの敵と
+ * 表が無いプリセットの敵はそのまま（自動の枠も手入力の値で計算し、注記が出る）。条件が手入力の枠には、表を付けても何も変わらない
  */
 export function enemyForCalc(
   enemy: EnemyInput,
   master: EnemyPresetMaster | null,
+  preset: EnemyPreset | undefined,
   setIds: readonly string[],
   durationSeconds: number,
 ): EnemyInput {
-  const withEvents = enemyWithEvents(enemy, master, setIds, durationSeconds);
-  if (master === null) return withEvents;
-  const target = targetProfileForEnemy(master, enemy);
+  const withEvents = enemyWithEvents(enemy, master, preset, setIds, durationSeconds);
+  if (master === null || preset === undefined) return withEvents;
+  const target = targetProfileOf(master, preset);
   if (target === undefined) return withEvents;
-  const preset = presetForEnemy(master.enemies, enemy);
-  const active = setIds.filter((id) => preset?.eventSets.includes(id) ?? false);
+  const active = setIds.filter((id) => preset.eventSets.includes(id));
   return { ...withEvents, target, landings: enemyLandingsOf(master, active, durationSeconds, target) };
 }
 

@@ -79,4 +79,53 @@ describe('sim-run.ts', () => {
       expect(bad.stderr).toBe(`--duration は 0 より大きい秒（数）: ${duration}\n`);
     }
   });
+
+  // 敵の決め方（plan/design-union-raid.md 8.3 節）
+  const ENEMY_BASE = ['--ids', '82', '--fixed-spec', '--duration', '40'];
+
+  it('uses the shooting-range enemy without --enemy and --defence, and its table and jumps', () => {
+    const plain = run(...ENEMY_BASE);
+    expect(plain.status).toBe(0);
+    expect(plain.stdout).toMatch(/, enemy range defence 100, element none, /);
+    expect(plain.stdout).toMatch(/^enemy events range-3min-jump: untargetable /m);
+    const fire = run(...ENEMY_BASE, '--element', 'Fire');
+    expect(fire.stdout).toMatch(/, enemy range-bigarms-fire defence 100, element Fire, /);
+    // --enemy で同じプリセットを選んでも、同じ値を一緒に書いても、同じ結果
+    expect(run(...ENEMY_BASE, '--enemy', 'range-bigarms-fire').stdout).toBe(fire.stdout);
+    const both = run(...ENEMY_BASE, '--enemy', 'range-bigarms-fire', '--element', 'Fire', '--defence', '100');
+    expect(both.status).toBe(0);
+    expect(both.stdout).toBe(fire.stdout);
+  });
+
+  it('takes an enemy without a preset from --defence: no table and no jumps, even with the shooting-range values', () => {
+    const custom = run(...ENEMY_BASE, '--defence', '100', '--element', 'Fire');
+    expect(custom.status).toBe(0);
+    expect(custom.stdout).toMatch(/, enemy custom defence 100, element Fire, /);
+    expect(custom.stdout).not.toMatch(/^enemy events /m);
+    expect(custom.stdout).not.toMatch(/^landings /m);
+    const events = run(...ENEMY_BASE, '--defence', '100', '--events', 'range-3min-jump');
+    expect(events.status).toBe(2);
+    expect(events.stderr).toBe('--events: range-3min-jump is not an event set of the enemy (no preset)\n');
+  });
+
+  it('stops with status 2 on enemy values that differ from the --enemy preset, or that are not valid', () => {
+    const cases: [string[], string][] = [
+      [
+        ['--enemy', 'range-bigarms-fire', '--defence', '140'],
+        '--defence 140 differs from the preset range-bigarms-fire (100)',
+      ],
+      [
+        ['--enemy', 'range-bigarms-fire', '--element', 'Water'],
+        '--element Water differs from the preset range-bigarms-fire (Fire)',
+      ],
+      [['--element', 'Foo'], '--element must be one of Fire, Wind, Iron, Electronic, Water, got Foo'],
+      [['--defence', 'x'], '--defence must be a number, got x'],
+    ];
+    for (const [args, message] of cases) {
+      const bad = run(...ENEMY_BASE, ...args);
+      expect(bad.status).toBe(2);
+      expect(bad.stdout).toBe('');
+      expect(bad.stderr).toBe(`${message}\n`);
+    }
+  });
 });

@@ -116,7 +116,7 @@ describe('headerLine', () => {
         fixedSpec: false,
         build: 'builds.json',
         manualBursts: '0263-01',
-        enemyPresetId: 'range-bigarms-fire',
+        enemyLabel: 'range-bigarms-fire',
         midFar: 'B',
         near: ['A', 'B'],
         far: ['B', 'A'],
