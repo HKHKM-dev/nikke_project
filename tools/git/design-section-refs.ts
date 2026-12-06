@@ -41,19 +41,59 @@ export interface SectionRef {
 const REF =
   /(?<![\w./-])((?:[\w.-]+\/)*)(design-[\w.-]+?|burst-effect-delay-candidates)\.md\)?\s*(?:の\s*)?(\d+(?:\.\d+)*)\s*節/g;
 
+/**
+ * ほかの場所に Markdown を書き出すコードと、その書き出す先のディレクトリ。このコードの中の `./`・`../` は、書き出す先から辿る
+ * （plan/design-capture-guide-split.md 9 節の決定 3）。生成物は記録の文も写すので見る側に入れず、書き出す元のコードで見る
+ */
+export const MARKDOWN_OUTPUT_DIRS: Readonly<Record<string, string>> = {
+  'packages/core/src/records/recordings.ts': 'plan/captures',
+};
+
+/** ./ か ../ を含むディレクトリか */
+function isRelative(dir: string): boolean {
+  return /(?:^|\/)\.\.?\//.test(dir);
+}
+
+/** ./ か ../ の付くディレクトリ（dir）を、指している側（path）から辿った先。書き出す先のあるコードは、書き出す先から辿る */
+function resolveDir(path: string, dir: string): string {
+  return posix.normalize(posix.join(MARKDOWN_OUTPUT_DIRS[path] ?? posix.dirname(path), dir));
+}
+
 /** ファイル名の前のディレクトリ（dir）が plan/ を指すか。plan/ のほかのディレクトリの design-*.md は設計書でない。空か plan/ で終わるものは
  * そのまま、./ か ../ を含むものは指している側（path）のディレクトリから辿る（plan/captures/guide/ の ../../design-*.md など） */
 function inPlan(path: string, dir: string): boolean {
   if (dir === '' || dir.endsWith('plan/')) return true;
-  return /(?:^|\/)\.\.?\//.test(dir) && posix.normalize(posix.join(posix.dirname(path), dir)) === 'plan/';
+  return isRelative(dir) && resolveDir(path, dir) === 'plan/';
 }
 
 /** 文の中の、設計書の節への参照 */
 export function sectionRefs(path: string, text: string): SectionRef[] {
-  const out: SectionRef[] = [];
+  return refMatches(path, text)
+    .filter((r) => inPlan(path, r.dir))
+    .map(({ line, doc, section }) => ({ path, line, doc, section }));
+}
+
+/**
+ * 文の中の、./ か ../ の付く設計書の節への参照のうち、辿っても plan/ にならないもの。ほかの場所に書き出す文の参照（書き出す先を
+ * MARKDOWN_OUTPUT_DIRS に足す）か、パスの誤り。返す doc は辿った先のパス
+ */
+export function strayRelativeRefs(path: string, text: string): SectionRef[] {
+  return refMatches(path, text)
+    .filter((r) => isRelative(r.dir) && !inPlan(path, r.dir))
+    .map(({ line, dir, doc, section }) => ({
+      path,
+      line,
+      doc: posix.join(resolveDir(path, dir), doc.slice('plan/'.length)),
+      section,
+    }));
+}
+
+/** 文の中の、設計書のファイル名の直後の N 節の全部。dir はファイル名の前のディレクトリ、doc は plan/ に置いたときのパス */
+function refMatches(path: string, text: string): (SectionRef & { dir: string })[] {
+  const out: (SectionRef & { dir: string })[] = [];
   text.split(/\r?\n/).forEach((l, i) => {
     for (const m of l.matchAll(REF))
-      if (inPlan(path, m[1]!)) out.push({ path, line: i + 1, doc: `plan/${m[2]}.md`, section: m[3]! });
+      out.push({ path, line: i + 1, dir: m[1]!, doc: `plan/${m[2]}.md`, section: m[3]! });
   });
   return out;
 }
