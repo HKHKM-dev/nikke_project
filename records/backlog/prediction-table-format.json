@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 30,
-  "text": "クラウドのセッションで `npm run records:check`・`records:close` を回すと、予測の表のある検証記録（350 件ほど）で、表が列幅をそろえない詰めた形に書き換わることがあった（中身は同じ。V-0921 の作業中の 2026-12-03、2 回とも）。表は `records-check.ts` が詰めた形で書き、`tools/format-retry.ts`（prettier）が整える。新しいコンテナのいまの main では再現しない。prettier の版（コンテナの `node_modules`）か、整えの段が飛んだかを疑う。起きたら `npx prettier --version` と、書き換わった 1 件に `npx prettier --check` を回してわけを確かめ、直るまでは自分の検証記録のほかの書き換えを `git checkout` で戻す"
-}
