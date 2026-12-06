@@ -59,11 +59,11 @@ function resolveDir(path: string, dir: string): string {
   return posix.normalize(posix.join(MARKDOWN_OUTPUT_DIRS[path] ?? posix.dirname(path), dir));
 }
 
-/** ファイル名の前のディレクトリ（dir）が plan/ を指すか。plan/ のほかのディレクトリの design-*.md は設計書でない。空か plan/ で終わるものは
- * そのまま、./ か ../ を含むものは指している側（path）のディレクトリから辿る（plan/captures/guide/ の ../../design-*.md など） */
+/** ファイル名の前のディレクトリ（dir）が plan/ を指すか。plan/ のほかのディレクトリの design-*.md は設計書でない。./ か ../ を含むものは
+ * 指している側（path）のディレクトリから辿り（plan/captures/guide/ の ../../design-*.md など）、ほかは空か plan/ で終わるもの */
 function inPlan(path: string, dir: string): boolean {
-  if (dir === '' || dir.endsWith('plan/')) return true;
-  return isRelative(dir) && resolveDir(path, dir) === 'plan/';
+  if (isRelative(dir)) return resolveDir(path, dir) === 'plan/';
+  return dir === '' || dir.endsWith('plan/');
 }
 
 /** 文の中の、設計書の節への参照 */

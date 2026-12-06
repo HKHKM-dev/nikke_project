@@ -50,7 +50,12 @@ for (const [script, ...args] of STEPS) {
   status = spawnSync(process.execPath, [`${ROOT}${script}`, ...args], { cwd: ROOT, stdio: 'inherit' }).status ?? 1;
   if (status !== 0) break;
 }
-const formatted = formatRetry([...(keep ? GENERATED : []), ...HAND], { cwd: ROOT, pipeOutput: true });
+// 前の段が落ちたときは繰り返さない（壊れたファイルを残して落ちたなら、繰り返しはキャッシュを消すだけで直らない）
+const formatted = formatRetry([...(keep ? GENERATED : []), ...HAND], {
+  cwd: ROOT,
+  pipeOutput: true,
+  attempts: status === 0 ? 3 : 1,
+});
 if (status === 0) status = formatted;
 if (!keep && !restoreGenerated(dirtyAtStart) && status === 0) status = 1;
 process.exit(status);

@@ -106,6 +106,10 @@ describe('strayRelativeRefs', () => {
       { path: 'packages/core/src/x.ts', line: 1, doc: `packages/core/${D}a.md`, section: '3' },
       { path: 'packages/core/src/x.ts', line: 1, doc: `packages/core/src/${D}b.md`, section: '1' },
     ]);
+    expect(strayRelativeRefs('packages/core/src/x.ts', `../plan/${D}a.md 3 節`)).toEqual([
+      { path: 'packages/core/src/x.ts', line: 1, doc: `packages/core/plan/${D}a.md`, section: '3' },
+    ]);
+    expect(sectionRefs('packages/core/src/x.ts', `../plan/${D}a.md 3 節`)).toEqual([]);
     expect(strayRelativeRefs('plan/captures/index.md', `../${D}a.md 3 節`)).toEqual([]);
     expect(strayRelativeRefs('packages/core/src/records/recordings.ts', `../${D}a.md 3 節`)).toEqual([]);
   });

@@ -84,6 +84,20 @@ describe('formatRetry', () => {
   });
 });
 
+describe('tryWrite', () => {
+  it('ノンブロッキングのパイプが詰まっても、全部を書き切る', () => {
+    // process.stdout に触れて fd 1 をノンブロッキングにした子が 1MB を書き、読む側は 0.3 秒おいてから読む
+    const script = join(root, 'write.ts');
+    writeFileSync(
+      script,
+      `import { tryWrite } from ${JSON.stringify(fileURLToPath(new URL('./format-retry-lib.ts', import.meta.url)))};\n` +
+        `process.stdout.on('error', () => {});\ntryWrite(1, 'x'.repeat(1 << 20));\n`,
+    );
+    const r = spawnSync('bash', ['-c', `"${process.execPath}" "${script}" | (sleep 0.3; wc -c)`], { encoding: 'utf8' });
+    expect(r.stdout.trim()).toBe(String(1 << 20));
+  });
+});
+
 describe('formatRetry の出力の先が閉じているとき', () => {
   const lib = fileURLToPath(new URL('./format-retry-lib.ts', import.meta.url));
   const files = Array.from({ length: 30 }, (_, i) => `c${i}.json`);
@@ -101,10 +115,11 @@ describe('formatRetry の出力の先が閉じているとき', () => {
     return files.filter((f) => readFileSync(join(dir, f), 'utf8') !== '{ "c": 1 }\n');
   }
 
-  it('pipeOutput なら、全部を整える（records:check | head で予測の表が詰めた形のまま残ったわけ）', () => {
+  it('pipeOutput なら、全部を整える', () => {
     expect(runIntoClosedPipe(true)).toEqual([]);
   });
 
+  // 対照: 上のテストが閉じたパイプを本当に作れていることを、prettier が落ちる側で確かめる
   it('pipeOutput なしでは、prettier が書いた所で落ち、整え残す', () => {
     expect(runIntoClosedPipe(false)).not.toEqual([]);
   });
