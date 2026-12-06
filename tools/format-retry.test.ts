@@ -1,11 +1,13 @@
 // prettier の覚え（--cache --cache-strategy content）が、CI で持ち越しても崩れたファイルを見落とさないことと、
-// format-retry.ts が構文エラーのファイルを繰り返しで通さないことを、使い捨てのフォルダで確かめる（plan/design-ci-speed.md 3.1 節）。
+// format-retry.ts が構文エラーのファイルを繰り返しで通さないことと、出力の先のパイプが閉じていても整え終えること（pipeOutput）を、
+// 使い捨てのフォルダで確かめる（plan/design-ci-speed.md 3.1 節）。
 // 覚えのファイルは確かめるフォルダの外に置く（中に置くと、覚えのファイル自体も --check の対象になる）。
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatRetry } from './format-retry-lib.ts';
 
@@ -79,5 +81,46 @@ describe('formatRetry', () => {
     write('b.json', '{"b":1}\n');
     expect(formatRetry([join(dir, 'b.json')], { cache, waitMs: 0 })).toBe(0);
     expect(check()).toBe(0);
+  });
+});
+
+describe('tryWrite', () => {
+  it('ノンブロッキングのパイプが詰まっても、全部を書き切る', () => {
+    // process.stdout に触れて fd 1 をノンブロッキングにした子が 1MB を書き、読む側は 0.3 秒おいてから読む
+    const script = join(root, 'write.ts');
+    writeFileSync(
+      script,
+      `import { tryWrite } from ${JSON.stringify(fileURLToPath(new URL('./format-retry-lib.ts', import.meta.url)))};\n` +
+        `process.stdout.on('error', () => {});\ntryWrite(1, 'x'.repeat(1 << 20));\n`,
+    );
+    const r = spawnSync('bash', ['-c', `"${process.execPath}" "${script}" | (sleep 0.3; wc -c)`], { encoding: 'utf8' });
+    expect(r.stdout.trim()).toBe(String(1 << 20));
+  });
+});
+
+describe('formatRetry の出力の先が閉じているとき', () => {
+  const lib = fileURLToPath(new URL('./format-retry-lib.ts', import.meta.url));
+  const files = Array.from({ length: 30 }, (_, i) => `c${i}.json`);
+
+  /** 整えていないファイルを置き、出力をすぐ閉じるパイプ（`| true`）につないで formatRetry を回す。整え残したファイルを返す */
+  function runIntoClosedPipe(pipeOutput: boolean): string[] {
+    for (const f of files) write(f, '{"c":1}\n');
+    const script = join(root, 'run.ts');
+    writeFileSync(
+      script,
+      `import { formatRetry } from ${JSON.stringify(lib)};\n` +
+        `formatRetry(${JSON.stringify(files)}, { cache: ${JSON.stringify(cache)}, attempts: 1, waitMs: 0, cwd: ${JSON.stringify(dir)}, pipeOutput: ${pipeOutput} });\n`,
+    );
+    spawnSync('bash', ['-c', `"${process.execPath}" "${script}" | true`], { stdio: 'ignore' });
+    return files.filter((f) => readFileSync(join(dir, f), 'utf8') !== '{ "c": 1 }\n');
+  }
+
+  it('pipeOutput なら、全部を整える', () => {
+    expect(runIntoClosedPipe(true)).toEqual([]);
+  });
+
+  // 対照: 上のテストが閉じたパイプを本当に作れていることを、prettier が落ちる側で確かめる
+  it('pipeOutput なしでは、prettier が書いた所で落ち、整え残す', () => {
+    expect(runIntoClosedPipe(false)).not.toEqual([]);
   });
 });

@@ -4,7 +4,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GENERATED_PATHS, ROOT } from '../../packages/core/scripts/records-data.ts';
-import { brokenSectionRefs, headingNumbers, isCurrentSource, isDesignDoc, sectionRefs } from './design-section-refs.ts';
+import {
+  MARKDOWN_OUTPUT_DIRS,
+  brokenSectionRefs,
+  headingNumbers,
+  isCurrentSource,
+  isDesignDoc,
+  sectionRefs,
+  strayRelativeRefs,
+  type SectionRef,
+} from './design-section-refs.ts';
 
 // このファイルも見る側なので、参照の形の文はつないで作る（そのまま書くと、このファイルの参照として切れて見える）
 const D = 'design-';
@@ -77,6 +86,33 @@ describe('sectionRefs', () => {
     ]);
     expect(sectionRefs('apps/web/x.ts', `../${D}b.md 2 節`)).toEqual([]);
   });
+
+  it('ほかの場所に Markdown を書き出すコードの ./ か ../ は、書き出す先（MARKDOWN_OUTPUT_DIRS）から辿る', () => {
+    const path = 'packages/core/src/records/recordings.ts';
+    expect(MARKDOWN_OUTPUT_DIRS[path]).toBe('plan/captures');
+    expect(sectionRefs(path, `[${D}a.md](../${D}a.md) 3.5 節と ./${D}b.md 1 節`)).toEqual([
+      { path, line: 1, doc: `plan/${D}a.md`, section: '3.5' },
+    ]);
+  });
+});
+
+describe('strayRelativeRefs', () => {
+  it('./ か ../ の付く参照のうち、辿っても plan/ にならないものを、辿った先のパスで返す', () => {
+    const text = [
+      `../${D}a.md 3 節と ./${D}b.md 1 節`,
+      `${D}c.md 2 節と plan/${D}d.md 4 節と ../../../plan/${D}e.md 5 節`,
+    ].join('\n');
+    expect(strayRelativeRefs('packages/core/src/x.ts', text)).toEqual([
+      { path: 'packages/core/src/x.ts', line: 1, doc: `packages/core/${D}a.md`, section: '3' },
+      { path: 'packages/core/src/x.ts', line: 1, doc: `packages/core/src/${D}b.md`, section: '1' },
+    ]);
+    expect(strayRelativeRefs('packages/core/src/x.ts', `../plan/${D}a.md 3 節`)).toEqual([
+      { path: 'packages/core/src/x.ts', line: 1, doc: `packages/core/plan/${D}a.md`, section: '3' },
+    ]);
+    expect(sectionRefs('packages/core/src/x.ts', `../plan/${D}a.md 3 節`)).toEqual([]);
+    expect(strayRelativeRefs('plan/captures/index.md', `../${D}a.md 3 節`)).toEqual([]);
+    expect(strayRelativeRefs('packages/core/src/records/recordings.ts', `../${D}a.md 3 節`)).toEqual([]);
+  });
 });
 
 describe('headingNumbers', () => {
@@ -110,14 +146,23 @@ describe('brokenSectionRefs', () => {
 });
 
 describe('リポジトリ', () => {
+  const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\0')
+    .filter((p) => p !== '' && isCurrentSource(p, GENERATED_PATHS));
+  const read = (p: string) => (existsSync(join(ROOT, p)) ? readFileSync(join(ROOT, p), 'utf8') : undefined);
+  const show = (r: SectionRef) => `${r.path}:${r.line}: ${r.doc} ${r.section} 節`;
+
   it('設計書のほかのファイルが指す設計書の節は、全部その設計書にある', () => {
-    const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0');
-    const read = (p: string) => (existsSync(join(ROOT, p)) ? readFileSync(join(ROOT, p), 'utf8') : undefined);
-    const broken = brokenSectionRefs(
-      files.filter((p) => p !== '' && isCurrentSource(p, GENERATED_PATHS)),
-      read,
-    ).map((r) => `${r.path}:${r.line}: ${r.doc} ${r.section} 節`);
     // 切れたら、節を設計書に残すか、指している側を直す（AGENTS.md「文書の書き方」の設計の型）
-    expect(broken).toEqual([]);
+    expect(brokenSectionRefs(files, read).map(show)).toEqual([]);
+  });
+
+  it('./ か ../ の付く設計書の節への参照は、全部 plan/ に辿り着く', () => {
+    // 落ちたら、ほかの場所に書き出す文なら書き出す先を MARKDOWN_OUTPUT_DIRS に足し、そうでなければパスを直す
+    expect(files.flatMap((p) => strayRelativeRefs(p, read(p) ?? '')).map(show)).toEqual([]);
+  });
+
+  it('MARKDOWN_OUTPUT_DIRS のコードは、リポジトリにある', () => {
+    for (const p of Object.keys(MARKDOWN_OUTPUT_DIRS)) expect(files, p).toContain(p);
   });
 });
