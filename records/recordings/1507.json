@@ -1,0 +1,36 @@
+{
+  "id": "1507",
+  "date": "2026-12-06",
+  "folder": "raid",
+  "file": "20261206-1507_union_modernia-lv2_idoll-flower.mp4",
+  "original": "2026-12-06_01-00-53.mp4",
+  "durationSec": 67.2,
+  "frames": 4034,
+  "fps": 60,
+  "sizeMB": 81.3,
+  "sha256": "ca0bc59d8fa6",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "モダニア",
+    "element": "Wind",
+    "level": 2
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-05-3",
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "ユニオンレイド（2026-12-04〜12-10 の回）のハードの模擬戦闘。単騎（3 枠目）。戦闘の途中で録画を止めている（リザルトなし）。V-0934",
+  "backup": {
+    "at": "2026-12-06T01:09+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

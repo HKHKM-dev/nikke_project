@@ -1,4 +1,4 @@
-import { parseEnemyPresets, type CharacterIndexEntry, type EnemyPresetMaster } from '@nikke/core';
+import { parseEnemyPresets, rangeEnemyPreset, type CharacterIndexEntry, type EnemyPresetMaster } from '@nikke/core';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { withCharacters } from './__tests__/team.ts';
@@ -261,12 +261,17 @@ describe('enemy event sets (Stage 16-B)', () => {
   });
 
   it('adds the events only when the set is on and the enemy matches a preset that has it', () => {
-    expect(enemyWithEvents(enemy, master, [], 180)).toBe(enemy);
-    expect(enemyWithEvents(enemy, null, ['jump'], 180)).toBe(enemy);
-    expect(enemyWithEvents({ ...enemy, defence: 140 }, master, ['jump'], 180).events).toBeUndefined();
-    const withJumps = enemyWithEvents(enemy, master, ['jump'], 180);
+    const preset = master.enemies[0]!;
+    expect(enemyWithEvents(enemy, master, preset, [], 180)).toBe(enemy);
+    expect(enemyWithEvents(enemy, null, preset, ['jump'], 180)).toBe(enemy);
+    // プリセットなしの敵は、射撃場の敵と同じ値でも出来事なし（plan/design-union-raid.md 8.3 節）
+    expect(enemyWithEvents(enemy, master, undefined, ['jump'], 180)).toBe(enemy);
+    // 値を書き換えても、選んだプリセットの出来事が付く（値はプリセットを選ばない）
+    expect(enemyWithEvents({ ...enemy, defence: 140 }, master, preset, ['jump'], 180).events).toHaveLength(5);
+    expect(enemyWithEvents(enemy, master, preset, ['other'], 180)).toBe(enemy);
+    const withJumps = enemyWithEvents(enemy, master, preset, ['jump'], 180);
     expect(withJumps.events?.map((e) => e.start.toFixed(1))).toEqual(['31.0', '67.4', '103.8', '140.2', '176.6']);
-    expect(enemyWithEvents(enemy, master, ['jump'], 60).events).toHaveLength(1);
+    expect(enemyWithEvents(enemy, master, preset, ['jump'], 60).events).toHaveLength(1);
   });
 });
 
@@ -527,21 +532,26 @@ describe('condition mode (Stage 18-C2)', () => {
     const master = parseEnemyPresets(
       JSON.parse(readFileSync(new URL('../../../packages/core/data/enemies.json', import.meta.url), 'utf8')) as unknown,
     );
-    const plain = enemyForCalc(SHOOTING_RANGE_ENEMY, master, [], 180);
+    const firePreset = rangeEnemyPreset(master.enemies, 'Fire');
+    const plainPreset = rangeEnemyPreset(master.enemies, null);
+    const plain = enemyForCalc(SHOOTING_RANGE_ENEMY, master, plainPreset, [], 180);
     expect(plain.target?.id).toBe('range-bigarms');
     expect(plain.landings).toEqual([{ start: 0, end: 180, landing: 'midNear' }]);
     expect(plain.events).toBeUndefined();
     const fire = { defence: 100, element: 'Fire' as const, hasCore: true };
-    const jumping = enemyForCalc(fire, master, ['range-3min-jump'], 180);
+    const jumping = enemyForCalc(fire, master, firePreset, ['range-3min-jump'], 180);
     expect(jumping.events).toHaveLength(5);
     expect(jumping.landings?.map((l) => l.landing)).toEqual(['midNear', 'near', 'far', 'midFar', 'near', 'far']);
-    // 3 分モードは、一致するプリセットのセットだけ。2026-10-31 から、属性なしの射撃場の的（既定の敵）も射撃場のプリセットのセットを使う
-    const plainJumping = enemyForCalc(SHOOTING_RANGE_ENEMY, master, ['range-3min-jump'], 180);
+    // 属性なしの射撃場の的（既定の敵）も射撃場のプリセットのセットと表を使い、属性は空のまま
+    const plainJumping = enemyForCalc(SHOOTING_RANGE_ENEMY, master, plainPreset, ['range-3min-jump'], 180);
+    expect(plainJumping.element).toBeNull();
     expect(plainJumping.events).toEqual(jumping.events);
     expect(plainJumping.landings).toEqual(jumping.landings);
+    // プリセットなしの敵は、射撃場の敵と同じ値でも表もジャンプも付かない
+    expect(enemyForCalc(fire, master, undefined, ['range-3min-jump'], 180)).toBe(fire);
     const boss = { defence: 140, element: 'Fire' as const, hasCore: true };
-    expect(enemyForCalc(boss, master, [], 180)).toEqual(boss);
-    expect(enemyForCalc(fire, null, ['range-3min-jump'], 180)).toBe(fire);
+    expect(enemyForCalc(boss, master, undefined, [], 180)).toBe(boss);
+    expect(enemyForCalc(fire, null, firePreset, ['range-3min-jump'], 180)).toBe(fire);
   });
 });
 

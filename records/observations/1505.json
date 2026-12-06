@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1505-01",
+    "recording": "1505",
+    "kind": "hit",
+    "use": "record",
+    "value": [
+      [787070, 8],
+      [1180606, 5],
+      [1574141, 4]
+    ],
+    "unit": "ダメージ",
+    "description": "TOTAL DAMAGE のパネルの増分の 1 ヒットの格子（[値, 回数]）。ココアのフルチャージの胴体・胴体会心（1.5）・コア（2）。増分 18 個のうち 17 個がこの 3 つの値",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps",
+      "note": "残りの 1 個（4,402,425）は読めないフレームをまたぐ和"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1162, 2792]
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-06"
+  }
+]

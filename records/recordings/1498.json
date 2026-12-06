@@ -1,0 +1,36 @@
+{
+  "id": "1498",
+  "date": "2026-12-05",
+  "folder": "raid",
+  "file": "20261205-1498_union_sinister-lv2_soldier-fa.mp4",
+  "original": "2026-12-05_22-49-39.mp4",
+  "durationSec": 84.5,
+  "frames": 5070,
+  "fps": 60,
+  "sizeMB": 102.3,
+  "sha256": "744718990965",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 301,
+      "name": "ソルジャーF.A.",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "シニスター",
+    "element": "Water",
+    "level": 2
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-05",
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "ユニオンレイド（2026-12-04〜12-10 の回）のハードのシニスター・Level 02 の模擬戦闘。単騎（3 枠目）。戦闘の途中で録画を止めている（リザルトなし）。V-0934",
+  "backup": {
+    "at": "2026-12-05T22:59+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

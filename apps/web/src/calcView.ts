@@ -21,7 +21,7 @@ import {
   growthLimits,
   hpRatioReadersOf,
   isEmptyBuild,
-  presetForEnemy,
+  rangeEnemyPreset,
   resolveBuildEffects,
   type BuildEffectNote,
   type BuildInput,
@@ -234,14 +234,14 @@ export function buildCalcView(team: TeamState, deps: CalcDeps): CalcView {
     team.slots.map((slot, i) => calcSlot(team, slot, i, deps)),
   );
   const enemy: EnemyInput = { ...SHOOTING_RANGE_ENEMY, element: team.enemy.element };
-  const preset = deps.enemyMaster === null ? undefined : presetForEnemy(deps.enemyMaster.enemies, enemy);
+  const preset = deps.enemyMaster === null ? undefined : rangeEnemyPreset(deps.enemyMaster.enemies, enemy.element);
   const eventSets = team.rangeJump ? (preset?.eventSets ?? []) : [];
   const noBurstSlots = team.slots.flatMap((s, i) => (s.noBurst && s.resourceId !== null ? [i] : []));
   return {
     slots,
     input: {
       slots: slots.map((s) => s.input),
-      enemy: enemyForCalc(enemy, deps.enemyMaster, eventSets, team.durationSeconds),
+      enemy: enemyForCalc(enemy, deps.enemyMaster, preset, eventSets, team.durationSeconds),
       durationSeconds: team.durationSeconds,
       burst: true,
       ...(noBurstSlots.length === 0 ? {} : { noBurstSlots }),

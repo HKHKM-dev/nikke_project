@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { SG_PELLET_GAUGE_HIT_RATE, energyPerTrigger } from '../burst/dynamic.ts';
 import { computeTriggerDamage, conditionNotes, type EnemyInput } from '../damage.ts';
-import { enemyInputOf, parseEnemyPresets, presetForEnemy } from '../enemies.ts';
+import { enemyInputOf, enemyPresetById, parseEnemyPresets, rangeEnemyPreset } from '../enemies.ts';
 import { FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { SkillDefinition } from '../skills/types.ts';
@@ -125,10 +125,28 @@ describe('敵のプリセット（data/enemies.json）', () => {
     expect(range.map((e) => e.element)).toEqual(['Fire', 'Wind', 'Iron', 'Electronic', 'Water']);
     for (const e of range) expect(e.defence).toBe(FIXED_SPEC_ENEMY_DEFENCE);
     expect(enemyInputOf(range[1]!)).toEqual({ defence: 100, element: 'Wind', hasCore: true });
-    expect(presetForEnemy(master.enemies, { defence: 100, element: 'Fire', hasCore: true })?.id).toBe(
-      'range-bigarms-fire',
-    );
-    expect(presetForEnemy(master.enemies, { defence: 140, element: 'Fire', hasCore: true })).toBeUndefined();
+  });
+
+  it('looks a preset up by id, and picks the shooting-range preset by element (plan/design-union-raid.md 8.3)', () => {
+    expect(enemyPresetById(master.enemies, 'range-bigarms-wind')?.element).toBe('Wind');
+    expect(enemyPresetById(master.enemies, 'gone')).toBeUndefined();
+    expect(rangeEnemyPreset(master.enemies, 'Water')?.id).toBe('range-bigarms-water');
+    // 属性なしの射撃場の的は、射撃場のプリセット（どれも同じ表と出来事のセット）の先頭を借りる
+    expect(rangeEnemyPreset(master.enemies, null)?.id).toBe('range-bigarms-fire');
+    const withoutWater = master.enemies.filter((e) => e.element !== 'Water');
+    expect(rangeEnemyPreset(withoutWater, 'Water')).toBeUndefined();
+    // 表か出来事のセットが 1 件でも違えば、属性なしの的には選ばない
+    const otherEvents = master.enemies.map((e) => (e.element === 'Iron' ? { ...e, eventSets: [] } : e));
+    expect(rangeEnemyPreset(otherEvents, null)).toBeUndefined();
+    // 出来事のセットは、並びの順が違っても同じ
+    const reordered = master.enemies.map((e, i) => ({ ...e, eventSets: i % 2 === 0 ? ['a', 'b'] : ['b', 'a'] }));
+    expect(rangeEnemyPreset(reordered, null)?.id).toBe('range-bigarms-fire');
+    const otherTable = master.enemies.map((e) => (e.element === 'Iron' ? { ...e, targetProfile: 'other' } : e));
+    expect(rangeEnemyPreset(otherTable, null)).toBeUndefined();
+    // 射撃場でない敵は、同じ属性でも選ばない
+    const boss = { ...master.enemies[0]!, id: 'boss', content: 'unionRaid' as const, element: 'Water' as const };
+    expect(rangeEnemyPreset([boss], 'Water')).toBeUndefined();
+    expect(rangeEnemyPreset([boss], null)).toBeUndefined();
   });
 
   it('rejects malformed presets (unmeasured defence, unknown content, duplicate ids)', () => {

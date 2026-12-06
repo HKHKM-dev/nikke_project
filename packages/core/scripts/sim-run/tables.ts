@@ -117,8 +117,8 @@ export type RunSettings = {
   build?: string;
   /** --manual-bursts の値（渡したとおりの文） */
   manualBursts?: string;
-  /** --enemy のプリセットの id */
-  enemyPresetId?: string;
+  /** 敵の名前。プリセットの id（属性なしの射撃場の敵は range）。プリセットなしの敵は省く */
+  enemyLabel?: string;
   conditionMode: 'auto' | 'manual';
   /** 手入力の条件 */
   condition: { coreHitRate: number; hitRate: number };
@@ -138,7 +138,7 @@ export function headerLine(
   return (
     `duration ${input.durationSeconds}s (${frames}f), burst ${input.burst ? input.burstModel : 'off'}${settings.manualBursts === undefined ? '' : ` (manual bursts ${settings.manualBursts})`}, ` +
     `fixed spec ${settings.fixedSpec}, build ${settings.build ?? 'none'}, controlled ${input.controlledSlot === null ? 'none (all AI)' : `slot ${input.controlledSlot + 1}`}, ` +
-    `enemy ${settings.enemyPresetId ?? 'custom'} defence ${input.enemy.defence}, element ${input.enemy.element ?? 'none'}, ` +
+    `enemy ${settings.enemyLabel ?? 'custom'} defence ${input.enemy.defence}, element ${input.enemy.element ?? 'none'}, ` +
     `conditions ${settings.conditionMode}${
       settings.conditionMode === 'manual'
         ? ` (core ${settings.condition.coreHitRate}, hit rate ${settings.condition.hitRate})`

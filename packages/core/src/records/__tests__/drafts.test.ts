@@ -653,6 +653,11 @@ describe('最小構成の警告', () => {
     expect(normalConditionMeasured(data.characters.get(103)!, recording, data.enemies)).toBe(true);
     const raid = { ...recording, mode: 'interception-special' as const, target: { name: 'boss', element: null } };
     expect(normalConditionMeasured(data.characters.get(307)!, raid, data.enemies)).toBe(false);
+    // ボスの録画は、台帳に属性があっても射撃場の表を引かない（ユニオンレイドの録画はモードが空で、的の属性がある）
+    const union = { ...recording, mode: null, target: { name: 'シニスター', element: 'Water' as const, level: 2 } };
+    expect(normalConditionMeasured(data.characters.get(307)!, union, data.enemies)).toBe(false);
+    // モードが空でも、的が BigArms なら射撃場の録画
+    expect(normalConditionMeasured(data.characters.get(307)!, { ...recording, mode: null }, data.enemies)).toBe(true);
     // 台帳の属性が空の射撃場 3 分モードの録画も、射撃場の表を引く（5 つの属性のプリセットが同じ表を指す。D1）
     const noElement = { ...recording, target: { ...recording.target, element: null } };
     expect(normalConditionMeasured(data.characters.get(307)!, noElement, data.enemies)).toBe(true);

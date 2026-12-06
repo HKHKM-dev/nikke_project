@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
 import type { EnemyInput } from '../damage.ts';
-import { enemyEventsOf, enemyLandingsOf, targetProfileForEnemy } from '../enemies.ts';
+import { enemyEventsOf, enemyLandingsOf, rangeEnemyPreset, targetProfileOf } from '../enemies.ts';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
 import { planTeamRun } from '../frame/plan.ts';
 import { METRICS } from '../records/observations/metrics/index.ts';
@@ -60,7 +60,7 @@ const REC163 = team(
   1,
 );
 const custom: EnemyInput = fixedEnemy({ defence: 100 });
-const profile = targetProfileForEnemy(ENEMY_PRESETS, custom)!;
+const profile = targetProfileOf(ENEMY_PRESETS, rangeEnemyPreset(ENEMY_PRESETS.enemies, null)!)!;
 const WAITING: TeamInput = {
   ...team(
     [ANIS_STAR, DELTA, CINDERELLA].map((id) => fixedSlot(id, { ...SLOT_OPTIONS, conditionMode: 'auto' })),

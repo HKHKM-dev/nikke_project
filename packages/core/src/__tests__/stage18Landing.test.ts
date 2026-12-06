@@ -6,13 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
 import type { EnemyInput } from '../damage.ts';
-import {
-  enemyEventsOf,
-  enemyLandingsOf,
-  parseEnemyPresets,
-  targetProfileForEnemy,
-  targetProfileOf,
-} from '../enemies.ts';
+import { enemyEventsOf, enemyLandingsOf, parseEnemyPresets, rangeEnemyPreset, targetProfileOf } from '../enemies.ts';
 import { runFirstPass } from '../frame/firstPass.ts';
 import {
   autoConditionAt,
@@ -252,7 +246,7 @@ describe('データ（data/enemies.json の的の条件の表）', () => {
   });
 });
 
-describe('敵の値から的の条件の表を引く（18-C2）', () => {
+describe('選んだプリセットから的の条件の表を引く（18-C2）', () => {
   it('reads the fire type row before the weapon type row (InstantBox. V-0675)', () => {
     // 紅蓮：神殺編（plan/design-new-chars-1029.md 12.2 節の a）: InstantBox の AR はどの区間もコア 1、ほかの AR は武器種の行
     const box = weapon('AR', { min: 25, max: 45 }, 1, { fireType: 'InstantBox' });
@@ -264,11 +258,9 @@ describe('敵の値から的の条件の表を引く（18-C2）', () => {
   });
 
   it('uses the preset table, and the range table for the shooting-range target without an element', () => {
-    expect(targetProfileForEnemy(master, { defence: 100, element: 'Fire', hasCore: true })).toBe(profile);
-    expect(targetProfileForEnemy(master, { defence: 100, element: null, hasCore: true })).toBe(profile);
-    expect(targetProfileForEnemy(master, { defence: 140, element: null, hasCore: true })).toBeUndefined();
-    expect(targetProfileForEnemy(master, { defence: 140, element: 'Fire', hasCore: true })).toBeUndefined();
-    expect(targetProfileForEnemy(master, { defence: 100, element: null, hasCore: false })).toBeUndefined();
+    expect(targetProfileOf(master, rangeEnemyPreset(master.enemies, 'Fire')!)).toBe(profile);
+    expect(targetProfileOf(master, rangeEnemyPreset(master.enemies, null)!)).toBe(profile);
+    expect(targetProfileOf(master, { targetProfile: undefined })).toBeUndefined();
   });
 
   it('names the band of a landing or a mix of one band', () => {
