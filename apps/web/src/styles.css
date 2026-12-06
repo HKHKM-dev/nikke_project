@@ -417,6 +417,10 @@ svg.roster-revert-icon {
   width: auto;
   max-width: 100%;
 }
+/* カスタムの敵の防御力の欄（6 桁の数字が見える幅） */
+.settings-simple .field input[type='number'] {
+  width: 7em;
+}
 /* 敵情報と共通育成の行（スロットの 2 列と同じ幅から横に並べる） */
 .settings-row {
   display: grid;
@@ -717,6 +721,13 @@ svg.roster-revert-icon {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+/* スロットの詳細設定の射撃条件の欄（カスタムの敵。SlotOptions）。名前を折り返さず、数の欄は 3 桁が見える幅 */
+.slot-condition .field:not(.checkbox) {
+  grid-template-columns: max-content 6em;
+}
+.slot-condition .field > span {
+  white-space: nowrap;
 }
 .toggle-button {
   padding: 4px 12px;

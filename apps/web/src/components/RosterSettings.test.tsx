@@ -127,7 +127,8 @@ describe('TeamSettingsForm の「育成状況の値に戻す」（共通育成�
     const dispatch = vi.fn();
     render(
       <TeamSettingsForm
-        element={team.enemy.element}
+        enemyKind={team.enemyKind}
+        enemy={team.enemy}
         fixedSpec={fixedSpec}
         consoleInput={withRoster && synchroLevel === 300 ? commonGrowthOf(ROSTER).console : team.console}
         synchroLevel={synchroLevel}
@@ -150,7 +151,8 @@ describe('TeamSettingsForm の「育成状況の値に戻す」（共通育成�
     const dispatch = vi.fn();
     render(
       <TeamSettingsForm
-        element={team.enemy.element}
+        enemyKind={team.enemyKind}
+        enemy={team.enemy}
         fixedSpec={false}
         consoleInput={team.console}
         synchroLevel={200}

@@ -17,7 +17,7 @@ import {
   listOrderLabel,
 } from '../listOrder.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
-import { takenResourceIds } from '../team.ts';
+import { manualConditionFieldsOf, takenResourceIds } from '../team.ts';
 import type { ViewProps } from './ViewProps.ts';
 
 export function ClassicView({
@@ -44,10 +44,12 @@ export function ClassicView({
   listOrder,
 }: ViewProps) {
   const { visibleIds, ...filter } = useClassicFilter(index);
+  const manualCondition = manualConditionFieldsOf(team);
   return (
     <>
       <TeamSettingsForm
-        element={team.enemy.element}
+        enemyKind={team.enemyKind}
+        enemy={team.enemy}
         fixedSpec={team.fixedSpec}
         consoleInput={team.console}
         synchroLevel={team.synchroLevel}
@@ -140,6 +142,7 @@ export function ClassicView({
               mastersError={mastersError}
               slotResult={slotResults[i] ?? null}
               usesHpRatio={shown.usesHpRatio}
+              manualCondition={manualCondition}
               rosterGrowth={rosterGrowthOf(roster, slot.resourceId)}
               dispatch={dispatch}
             />
@@ -151,7 +154,11 @@ export function ClassicView({
         fallback={(e) => <p className="error">計算の結果を表示できませんでした: {e.message}</p>}
       >
         {shown?.computed.ok === false && <p className="error">{shown.computed.error}</p>}
-        <NotesSummary slots={summarySlots} enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []} />
+        <NotesSummary
+          slots={summarySlots}
+          enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []}
+          enemyKind={team.enemyKind}
+        />
       </ErrorBoundary>
     </>
   );

@@ -17,6 +17,7 @@ import { slotCollectionBadge, slotGrowthEdited, slotGrowthMarks } from '../compo
 import { useSlotDrag } from '../components/modern/useSlotDrag.ts';
 import { useSlotPlacement } from '../components/modern/useSlotPlacement.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
+import { manualConditionFieldsOf } from '../team.ts';
 import { useTrayShape } from '../trayShape.ts';
 import { favoriteMarksOf, FavoritesContext, useFavorites } from '../favorites.ts';
 import { usePartySwitchAnimation } from '../components/modern/usePartySwitch.ts';
@@ -151,7 +152,8 @@ export function ModernView({
             {/* 敵情報・共通育成・合計ダメージ（縦に 1 列。styles.css の .modern-summary-row） */}
             <div className="modern-summary-row">
               <TeamSettingsForm
-                element={team.enemy.element}
+                enemyKind={team.enemyKind}
+                enemy={team.enemy}
                 fixedSpec={team.fixedSpec}
                 consoleInput={team.console}
                 synchroLevel={team.synchroLevel}
@@ -237,6 +239,7 @@ export function ModernView({
               masters={masters}
               mastersError={mastersError}
               usesHpRatio={editingCalcSlot.usesHpRatio}
+              manualCondition={manualConditionFieldsOf(team)}
               favoriteMarks={favoriteMarksOf(favorites, editingResourceId)}
               onToggleFavorite={(mark) => toggleFavorite(editingResourceId, mark)}
               rosterGrowth={rosterGrowthOf(roster, editingResourceId)}
@@ -253,6 +256,7 @@ export function ModernView({
             <NotesSummary
               slots={summarySlots}
               enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []}
+              enemyKind={team.enemyKind}
             />
           </ErrorBoundary>
 

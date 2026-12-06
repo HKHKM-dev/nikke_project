@@ -1,10 +1,11 @@
 // 未対応・近似・仮定の一覧を 1 画面にまとめる（plan/design-stage12.md 4.2 節。「未対応は明示」の原則）。
-// スキル・育成・計算の注記を出すのはここだけ。画面に欄の無い入力の既定もここに出す（plan/design-ui-rebuild.md 5.2 節）。
+// スキル・育成・計算の注記を出すのはここだけ。敵の選び方ごとの注意と、画面に欄の無い入力の既定もここに出す（plan/design-ui-rebuild.md 5.2 節）。
 import { SKILL_SLOTS, applyTreasure, type ModelNote } from '@nikke/core';
 import { useContext } from 'react';
 import { SKILL_SLOT_LABEL, formatBuildEffectSource } from '../skillLabels.ts';
 import { ListOrderContext } from '../useListOrder.ts';
 import type { NotesSummarySlot } from '../calcView.ts';
+import type { EnemyKind } from '../team.ts';
 
 type Item = {
   level: 'unsupported' | 'outOfScope' | 'approx' | 'assumed' | 'noDamage' | 'modeling' | 'default';
@@ -36,13 +37,35 @@ const COMBAT_POWER_TIES: Item = {
   text: '一覧の戦闘力順で、戦闘力が同じキャラは名前順に並べる。実機の一覧での順は、育成データに出ない値で決まるので再現できず、実機と違うことがある',
 };
 
+/**
+ * 射撃条件の決め方（敵の選び方ごと。calcView.ts）。カスタムの敵の手入力の値には実測の根拠が無い
+ * （plan/design-union-raid.md 10.4 節）
+ */
+const CONDITION_SOURCE: Record<EnemyKind, Item> = {
+  range: {
+    level: 'default',
+    text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、射撃場の敵の表から自動で決める',
+  },
+  custom: {
+    level: 'assumed',
+    text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、スロットの詳細設定の手入力の値（測っていない値。既定のコア命中率 100%・弾丸命中率 100%・距離ボーナスありは、実戦より高く出る）',
+  },
+};
+/** カスタムの敵で足す行 */
+const CUSTOM_ENEMY: Item[] = [
+  { level: 'assumed', text: '敵の値（防御力・属性・コアの有無）は手入力（測っていない値）' },
+  {
+    level: 'outOfScope',
+    text: '敵は、戦闘時間の最後まで撃てる的として計算する。敵の HP（倒した時刻で止めること）・阻止部位・バリア・雑魚・ニケが受ける効果（気絶など）と、オートの射撃が撃たない区間は入れない',
+  },
+];
+
 /** 画面に欄の無い入力の既定（calcView.ts の冒頭）。欄が無いので変えられないことを知らせる */
 const INPUT_DEFAULTS: Item[] = [
   {
     level: 'default',
     text: '操作キャラは既定でスロット 3。クラシックではスロットの見出しの「操作」、モダン UI ではカードの操作の印のドラッグで変えられる（チャージ武器のフルチャージ倍率がバーストゲージに乗るのは操作キャラだけ）',
   },
-  { level: 'default', text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、射撃場の敵の表から自動で決める' },
   { level: 'default', text: '想定 HP は、欄の無いスロットでは満タン（被弾は計算に入れない）' },
   { level: 'default', text: 'バーストはオートで回す（使わないスロットはスロットの詳細設定の「バーストしない」）' },
   {
@@ -141,10 +164,12 @@ function ItemList({ items }: { items: readonly Item[] }) {
 export function NotesSummary({
   slots,
   enemyNotes,
+  enemyKind,
 }: {
   slots: readonly (NotesSummarySlot | null)[];
   /** 敵の出来事の注記（未実装の種類・近似）。出来事が無ければ空 */
   enemyNotes: readonly ModelNote[];
+  enemyKind: EnemyKind;
 }) {
   const filled = slots.filter((s): s is NotesSummarySlot => s !== null);
   const { order } = useContext(ListOrderContext);
@@ -153,6 +178,8 @@ export function NotesSummary({
       <summary>未対応・近似・仮定の一覧</summary>
       <h3>モデル全体</h3>
       <ItemList items={MODEL_WIDE} />
+      <h3>敵と射撃条件</h3>
+      <ItemList items={[...(enemyKind === 'custom' ? CUSTOM_ENEMY : []), CONDITION_SOURCE[enemyKind]]} />
       <h3>画面に無い入力の既定</h3>
       <ItemList items={INPUT_DEFAULTS} />
       {order === 'combatPower' && (

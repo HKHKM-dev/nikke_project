@@ -33,6 +33,7 @@ function renderCard(controlled: boolean) {
       mastersError={null}
       slotResult={null}
       usesHpRatio={false}
+      manualCondition={null}
       rosterGrowth={null}
       dispatch={dispatch}
     />,
