@@ -85,6 +85,7 @@
 - 2 パス目の倍率ダメージ（`frame/plan.ts` の `damageEffectHits`）と持続ダメージ（`dotHits`）は、発火のフレームをきっかけの種類ごとに別々に選び、持続ダメージは〈状態〉の終わり・フルスタックの消費・自分の状態の数える窓・回数の間隔の変更を受けない。4 つとも持続ダメージの読み込みで止めている。持続ダメージの付くフレームは名前の付いた状態の件と 1 パス目のゲージも別に選ぶので、使い手が出たら、選ぶ関数を 1 つにして 3 か所から呼び、読み込みの制限を外す（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.3 節）
 - スタックする dot の `atApplication`（付けるたびに刻みを数え直す。`frame/dot.ts` の `stackingApplicationTicks`）は 2 パス目の tick だけが持ち、付いている区間（`dotActiveSpans`）と 1 パス目のゲージ（`dotTickTracker`）は前の刻みの規則のままなので、名前の付いた状態・ゲージとは組ませていない（`skills/parse/dot.ts`）。使い手が出たら、ゲージの予約を次の付与で取り消せる形にして 3 か所の刻みを揃える（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.4 節）
 - `tools/captures/hud.ts` の数字の並びを選ぶ所（`glyphs`。カンマの見分け・端のカンマを外す・並びの中心の確かめ）は、テストのある `hud-glyph.ts` の外にあり、テストが無い。端のカンマを外す処理と中心の確かめはユニオンレイドの画面（`SCREENS` の `centered`）でだけ効かせている。フレームを切り出す `frames` と迎撃戦の `strips` は、ffmpeg の引数の組み立てがほぼ同じ。`glyphs` を `hud-glyph.ts` に移してテストを書き、切り出しを 1 つの関数にまとめる。射撃場・迎撃戦・ソロレイドの録画で、読み取りの結果が変わらないことを確かめてから入れる（V-0934）
+- スロットの `conditionMode`（条件の決め方。`apps/web/src/team.ts` の `SlotState`）は、保存はするが計算に使っていない（射撃条件を手入力にするかは、敵の選び方で決める。`calcView.ts`）。状態・操作（`setConditionMode`）・保存の読み方（`parseConditionMode`）とテストを消し、保存データの欄は読み捨てる。ボスのプリセットで、スロットごとに自動と手入力を選ぶ形が要るかを決めてから（[design-union-raid.md](design-union-raid.md) 6 節の段 5）
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
