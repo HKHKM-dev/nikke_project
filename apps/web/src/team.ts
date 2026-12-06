@@ -35,6 +35,8 @@ export const SHOOTING_RANGE_ENEMY: EnemyInput = { defence: 100, element: null, h
  */
 export const ENEMY_KINDS = ['range', 'custom'] as const;
 export type EnemyKind = (typeof ENEMY_KINDS)[number];
+/** 敵の選択欄に出す名前 */
+export const ENEMY_KIND_LABEL: Record<EnemyKind, string> = { range: '射撃場BigArms', custom: 'カスタム' };
 /** 敵の属性の既定。灼熱（plan/design-ui-rebuild.md 4 節の 1） */
 export const DEFAULT_ENEMY_ELEMENT: Element = 'Fire';
 
@@ -623,7 +625,7 @@ function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterInd
   }
 
   // 版は呼び出し側が確かめている（readVersionedJson）。版のないものは、いちばん古い版として読む
-  const version = typeof raw.formatVersion === 'number' ? raw.formatVersion : 1;
+  const version = formatVersionOf(raw) ?? 1;
   const enemy = parseEnemy(raw.enemyKind, raw.enemy, version);
   if (enemy === null) return null;
   if (!isFinite_(raw.durationSeconds) || raw.durationSeconds < 0) return null;

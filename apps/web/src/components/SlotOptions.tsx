@@ -15,6 +15,27 @@ type Props = {
   dispatch: Dispatch<TeamAction>;
 };
 
+/** 割合（0..1）を % の整数で入れる欄 */
+function PercentField({
+  label,
+  ratio,
+  min,
+  onCommit,
+}: {
+  label: string;
+  ratio: number;
+  /** 下限（%） */
+  min: number;
+  onCommit: (ratio: number) => void;
+}) {
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <IntInput value={Math.round(ratio * 100)} min={min} max={100} onCommit={(n) => onCommit(n / 100)} />
+    </label>
+  );
+}
+
 export function SlotOptions({ slotIndex, slot, usesHpRatio, manualCondition, dispatch }: Props) {
   const setCondition = (patch: Partial<SlotCondition>) =>
     dispatch({ type: 'setSlotCondition', index: slotIndex, condition: { ...slot.condition, ...patch } });
@@ -31,38 +52,29 @@ export function SlotOptions({ slotIndex, slot, usesHpRatio, manualCondition, dis
         </button>
       </div>
       {usesHpRatio && (
-        <label className="field">
-          <span>想定 HP（%）</span>
-          <IntInput
-            value={Math.round(slot.hpRatio * 100)}
-            min={1}
-            max={100}
-            onCommit={(n) => dispatch({ type: 'setHpRatio', index: slotIndex, hpRatio: n / 100 })}
-          />
-        </label>
+        <PercentField
+          label="想定 HP（%）"
+          ratio={slot.hpRatio}
+          min={1}
+          onCommit={(hpRatio) => dispatch({ type: 'setHpRatio', index: slotIndex, hpRatio })}
+        />
       )}
       {manualCondition && (
         <div className="slot-condition">
           {manualCondition.hasCore && (
-            <label className="field">
-              <span>コア命中率（%）</span>
-              <IntInput
-                value={Math.round(slot.condition.coreHitRate * 100)}
-                min={0}
-                max={100}
-                onCommit={(n) => setCondition({ coreHitRate: n / 100 })}
-              />
-            </label>
-          )}
-          <label className="field">
-            <span>弾丸命中率（%）</span>
-            <IntInput
-              value={Math.round((slot.condition.hitRate ?? 1) * 100)}
+            <PercentField
+              label="コア命中率（%）"
+              ratio={slot.condition.coreHitRate}
               min={0}
-              max={100}
-              onCommit={(n) => setCondition({ hitRate: n / 100 })}
+              onCommit={(coreHitRate) => setCondition({ coreHitRate })}
             />
-          </label>
+          )}
+          <PercentField
+            label="弾丸命中率（%）"
+            ratio={slot.condition.hitRate ?? 1}
+            min={0}
+            onCommit={(hitRate) => setCondition({ hitRate })}
+          />
           <label className="field checkbox">
             <input
               type="checkbox"

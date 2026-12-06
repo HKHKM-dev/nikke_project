@@ -1,7 +1,15 @@
 import { ELEMENTS, ELEMENT_LABEL, FIXED_SPEC_LEVEL, type Element, type EnemyInput } from '@nikke/core';
 import type { Dispatch } from 'react';
 import type { RosterCommonGrowth } from '../roster.ts';
-import { emptyConsole, sameConsole, type ConsoleInput, type EnemyKind, type TeamAction } from '../team.ts';
+import {
+  ENEMY_KINDS,
+  ENEMY_KIND_LABEL,
+  emptyConsole,
+  sameConsole,
+  type ConsoleInput,
+  type EnemyKind,
+  type TeamAction,
+} from '../team.ts';
 import { ConsoleFields } from './ConsoleFields.tsx';
 import { InertButton } from './InertButton.tsx';
 import { IntInput } from './IntInput.tsx';
@@ -12,12 +20,6 @@ import { ELEMENT_BADGE_KIND, EMPTY_ELEMENT_BADGE, RETURN_BADGE } from './modern/
 
 /** スペック固定の間にリサイクルルームの欄に出す値（計算は研究なし） */
 const NO_CONSOLE = emptyConsole();
-
-/** 敵の選択欄の並びと名前 */
-const ENEMY_KIND_OPTIONS: readonly { kind: EnemyKind; label: string }[] = [
-  { kind: 'range', label: '射撃場BigArms' },
-  { kind: 'custom', label: 'カスタム' },
-];
 
 type Props = {
   enemyKind: EnemyKind;
@@ -82,9 +84,9 @@ export function TeamSettingsForm({
               aria-label="敵"
               onChange={(e) => dispatch({ type: 'setEnemyKind', enemyKind: e.target.value as EnemyKind })}
             >
-              {ENEMY_KIND_OPTIONS.map((o) => (
-                <option key={o.kind} value={o.kind}>
-                  {o.label}
+              {ENEMY_KINDS.map((kind) => (
+                <option key={kind} value={kind}>
+                  {ENEMY_KIND_LABEL[kind]}
                 </option>
               ))}
             </select>
