@@ -164,3 +164,5 @@
 | 残りの HP の割合が最も低い味方 N 機が HP X% 以下なら、対象に「…回復」 | `heal` の `target: "lowestHpRatio"`・`targetHpAtMostRef` | トリナの S1 | [design-heal-target-rank.md](design-heal-target-rank.md) 2.4 節 |
 | 〈状態〉が適用される時、「…回復」 | `heal` のきっかけ `{ "applied": 〈状態〉 }`（状態が付いたフレームの次のフレームに当てる） | ナユタの S1 | [design-heal-trigger-vocab.md](design-heal-trigger-vocab.md) 2.1 節 |
 | 自分が発動した効果でない回復効果が適用された時／自分が〈状態〉でない時のみ（回復） | きっかけ `healedByOthers`（timed・状態の付与）／`heal` の `condition.selfState: { "state": 〈状態〉, "present": false }` | シラツルの S1 の誓約違反立証・S2（定義は撮影待ち） | 同 2.2〜2.4 節 |
+| HP が X% 以上の味方ニケ数に応じて自分に〈状態〉（最大 N 個） | 状態の付与の `stacksFrom: { "allies": { "hpAtLeastRef": X } }`（発火のフレームの HP の割合で数える。自分を含む） | ブレッディ：サンタシュトーレンの S1 のギフト | [design-bready-santa-stollen.md](design-bready-santa-stollen.md) 2.1 節 |
+| （バーストの）〈名前〉の個数分の追加ダメージ・〈名前〉消去（同じバーストの攻撃力▲と〈名前〉の▲が乗る） | damage の `perCount: { state }`・`delayFrames` と、自分の消去 `cancelState` の同じ `delayFrames`（きっかけ `burstUse`） | ブレッディ：サンタシュトーレンのバースト | 同 2.2 節 |

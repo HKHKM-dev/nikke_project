@@ -28,6 +28,7 @@ import {
   type TimedSource,
   pickRemoveDebuff,
 } from './types.ts';
+import { HP_RATIO_EPS } from './hpViews.ts';
 import { closeTakesEffect, insertSorted, isBuffUp, isStackableBuffTrack } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
@@ -58,6 +59,7 @@ export function createFire({
   rankings,
   readItems,
   removeDebuffGuesses,
+  selfHpRatioAt,
   slots,
   stackLevelAt,
   stateGroups,
@@ -99,6 +101,9 @@ export function createFire({
    * デバフの印の付いた状態の付与を防いで減る（付与は、付く始まりではなく登録したフレームで防ぐ）
    */
   const immunities = slots.map(() => 0);
+  /** フレーム f に HP の割合が threshold（割合）以上の味方の枠の数（判定は HP の割合のほかの読み方と同じく誤差を許す） */
+  const alliesAtLeastHp = (threshold: number, f: number): number =>
+    slots.reduce((n, slot, i) => (slot !== null && selfHpRatioAt(i, f) >= threshold - HP_RATIO_EPS ? n + 1 : n), 0);
   // ---- 登録 ----
   /** timed の発火 1 つを、対象の持ち主の件の列に足す。対象になった枠を返す */
   const fireTimed = (src: TimedSource, start: number, context: FireContext): number[] => {
@@ -146,6 +151,7 @@ export function createFire({
     // 使用回数のある状態は、1 回の発火で stacksPerFire のスタック（セブンスドワーフ・フルアクティブの 2 回）
     // 確率の状態から写すときは、段ごとの「元のスタック数がその段以上の確率」で
     // 段を付け、件の段の scale にする（値はスタック数の期待値 × 値になる。plan/design-tove-base.md 2.1 節）
+    // HP の割合が閾値以上の味方（自分を含む）の数（plan/design-bready-santa-stollen.md 2.1 節）。上限を超える分は付かない
     const levels =
       from !== undefined && 'state' in from ? chanceLevelsAt(group.sourceSlotIndex, from.state, start) : undefined;
     const count =
@@ -153,9 +159,11 @@ export function createFire({
         ? (g.grant.stacksPerFire ?? 1)
         : 'counter' in from
           ? counterValue(group.sourceSlotIndex, from.counter)
-          : levels !== undefined
-            ? levels.filter((p) => p > 0).length
-            : stackLevelAt(group.sourceSlotIndex, from.state, start);
+          : 'allies' in from
+            ? Math.min(alliesAtLeastHp(from.allies.hpAtLeast, start), g.grant.maxStacks ?? 1)
+            : levels !== undefined
+              ? levels.filter((p) => p > 0).length
+              : stackLevelAt(group.sourceSlotIndex, from.state, start);
     if (count <= 0) return [];
     const addStart = (track: HeldTrack): void => {
       let fires: number[] | undefined;
@@ -251,7 +259,7 @@ export function createFire({
       // フルスタックの消費のきっかけの解除は、消費と同じく同じフレームに付いた件も外す（短剣が満ちた命中で付いた予告状。
       // plan/design-phantom.md 2.3 節）
       if (consume) consumeTrack(track, frame);
-      else closeTrack(track, frame);
+      else closeTrack(track, frame + (src.effect.delayFrames ?? 0));
     }
   };
   /**

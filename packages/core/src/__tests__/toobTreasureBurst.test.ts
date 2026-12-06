@@ -99,7 +99,7 @@ describe('トーブ（宝物版）のバースト（その場しのぎの奇跡�
     expect(withEffect({ maxStacks: undefined })).toThrow(/stacksFrom \{ state \} needs maxStacks/);
     expect(withEffect({ stacksFrom: { state: 'miracleOfMakeshifts' } })).toThrow(/cannot count its own stacks/);
     expect(withEffect({ stacksFrom: { state: 'temporaryModification', counter: 'firepowerGauge' } })).toThrow(
-      /expected \{ counter \} or \{ state \}/,
+      /expected \{ counter \}, \{ state \} or \{ allies \}/,
     );
     expect(withEffect({ stacksFrom: { state: 'hacked' } })).toThrow(/state/);
   });

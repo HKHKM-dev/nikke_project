@@ -1,0 +1,201 @@
+{
+  "formatVersion": 1,
+  "resourceId": 522,
+  "checkedAt": "2026-12-06",
+  "skills": {
+    "skill1": {
+      "effects": [
+        {
+          "kind": "state",
+          "state": "lovelyPresent",
+          "trigger": "battleStart",
+          "target": "self",
+          "maxStacksRef": 3,
+          "durationUntil": "battleEnd",
+          "undispellable": true,
+          "stacksFrom": {
+            "allies": {
+              "hpAtLeastRef": 1
+            }
+          },
+          "contents": [
+            {
+              "stat": "elementDamage",
+              "ref": 2
+            }
+          ],
+          "assumes": {
+            "ja": "戦闘開始時に、HP が 50% 以上の味方（自分を含む）の数だけスタックが付く（最大 5 個・持続・解除不可）。付いた後に HP の割合が変わってもスタックは変わらない",
+            "en": "At the start of battle, one stack per ally (including herself) with 50% or more HP (up to 5, continuous, cannot be removed). The stacks do not change if HP ratios change afterwards"
+          },
+          "claims": [
+            "C-1664"
+          ]
+        },
+        {
+          "kind": "state",
+          "state": "lovelyPresent",
+          "trigger": "fullBurstEnd",
+          "target": "self",
+          "maxStacksRef": 3,
+          "durationUntil": "battleEnd",
+          "undispellable": true,
+          "stacksFrom": {
+            "allies": {
+              "hpAtLeastRef": 1
+            }
+          },
+          "assumes": {
+            "ja": "フルバーストタイムが終了した時に、effects[0] と同じ数え方で付け直す（フルバーストの始まりに effects[3] で消えている）",
+            "en": "When Full Burst ends, re-applied counted the same way as effects[0] (it was cancelled by effects[3] when Full Burst started)"
+          },
+          "claims": [
+            "C-1664"
+          ]
+        },
+        {
+          "kind": "timed",
+          "trigger": "fullBurstStart",
+          "target": "allies",
+          "stat": "attack",
+          "scaling": "casterAttack",
+          "ref": 6,
+          "durationRef": 7,
+          "perCount": {
+            "state": "lovelyPresent"
+          },
+          "assumes": {
+            "ja": "赤のフレーバー。値は発動者の攻撃力の 4.88% × 同じフレームの消去（effects[3]）の前のラブリープレゼント数。ギフトが無ければ出ない",
+            "en": "Red Flavor. The value is 4.88% of the caster's ATK times the Lovely Present count before the cancel on the same frame (effects[3]). Nothing is applied without Gifts"
+          },
+          "claims": [
+            "C-1665"
+          ]
+        },
+        {
+          "kind": "cancelState",
+          "state": "lovelyPresent",
+          "trigger": "fullBurstStart",
+          "target": "self",
+          "claims": [
+            "C-1664"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "ja": "HP が 50% 以上ではない味方の数だけ付くギフト（ヒーリングプレゼント。攻撃ダメージの 2.12% の回復）と、フルバーストタイムが発動した時の緑のフレーバー（発動者の最終最大HP の 10.81% × ヒーリングプレゼント数の回復）は定義していない。味方の HP が 50% を下回るのは現在の HP▼ を持つ味方のいる編成だけで、撮っていない。回復は、回復を受けた時の効果を持つ味方の発動を変えうる",
+          "en": "The Gift (Healing Present) applied per ally below 50% HP (heals 2.12% of attack damage) and Green Flavor when Full Burst starts (heals 10.81% of the caster's final max HP times the Healing Present count) are not defined. Allies drop below 50% HP only in teams with an ally that lowers current HP, which is not recorded. The heals could change the activation of allies' effects triggered on being healed",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "heal",
+            "target": "allies",
+            "trigger": "fullBurstStart"
+          }
+        }
+      ]
+    },
+    "skill2": {
+      "effects": [
+        {
+          "kind": "state",
+          "state": "gingerbreadCookie",
+          "trigger": "burstStage2Enter",
+          "target": "self",
+          "maxStacksRef": 4,
+          "durationRef": 7,
+          "undispellable": true,
+          "contents": [
+            {
+              "stat": "attackDamage",
+              "ref": 3
+            }
+          ],
+          "assumes": {
+            "ja": "バースト 2 段階突入のたびに 1 スタック（最大 10 個・25 秒・解除不可）。スタックが付くたびに維持を付け直す",
+            "en": "One stack each time Burst Stage 2 is entered (up to 10, 25 s, cannot be removed). Each new stack refreshes the duration"
+          },
+          "claims": [
+            "C-1667"
+          ]
+        },
+        {
+          "kind": "timed",
+          "trigger": "burstStage2Enter",
+          "target": "allies",
+          "targetElement": "Wind",
+          "stat": "elementDamage",
+          "ref": 5,
+          "maxStacksRef": 6,
+          "durationRef": 8,
+          "assumes": {
+            "ja": "バースト 2 段階突入のたびに風圧の味方全体（自分を含む）に 1 スタック（最大 4 スタック・25 秒）",
+            "en": "One stack on all Wind allies (including herself) each time Burst Stage 2 is entered (up to 4 stacks, 25 s)"
+          },
+          "claims": [
+            "C-1666"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "ja": "フルチャージ状態を 0.5 秒以上維持した時、ヒーリングプレゼント状態なら味方全体に付く不屈（2 秒・戦闘中 1 回）はダメージに関係しない",
+          "en": "Indomitability on all allies (2 s, once per battle) when Full Charge is held for 0.5 s or more while in Healing Present does not affect damage",
+          "kind": "noDamage"
+        },
+        {
+          "ja": "バーストを使った時にジンジャーブレッドクッキーが最大数（10 個）なら味方全体に付くバースト再突入 2 段階は定義していない。10 個に届くには、自分のバーストを使わずにバースト 2 段階突入を 10 回（25 秒の中で付け直しながら）重ねる必要があり、そうなる編成を撮っていない",
+          "en": "Re-entering Burst Stage 2 for all allies when she uses her Burst with the max number (10) of Gingerbread Cookies is not defined. Reaching 10 needs 10 entries into Burst Stage 2 (each within 25 s of the last) without using her own Burst, and no such team is recorded",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "burstReentry",
+            "target": "allies",
+            "trigger": "burstUse"
+          }
+        }
+      ]
+    },
+    "burst": {
+      "effects": [
+        {
+          "kind": "timed",
+          "trigger": "burstUse",
+          "target": "self",
+          "stat": "attack",
+          "ref": 1,
+          "durationRef": 2,
+          "claims": [
+            "C-1665"
+          ]
+        },
+        {
+          "kind": "damage",
+          "trigger": "burstUse",
+          "damageType": "additional",
+          "ref": 3,
+          "perCount": {
+            "state": "gingerbreadCookie"
+          },
+          "delayFrames": 4,
+          "assumes": {
+            "ja": "最終攻撃力の 1100% × バーストを使ったフレームのジンジャーブレッドクッキーの数（同じチェーンのバースト 2 段階突入で付いた分を含む）の 1 ヒット。敵 1 体の前提",
+            "en": "One hit of 1100% of final ATK times the Gingerbread Cookie count on the frame she uses her Burst (including the one from this chain's Burst Stage 2 entry). A single enemy is assumed"
+          },
+          "claims": [
+            "C-1667"
+          ]
+        },
+        {
+          "kind": "cancelState",
+          "state": "gingerbreadCookie",
+          "trigger": "burstUse",
+          "target": "self",
+          "delayFrames": 4,
+          "claims": [
+            "C-1667"
+          ]
+        }
+      ]
+    }
+  }
+}

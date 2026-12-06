@@ -1,0 +1,99 @@
+[
+  {
+    "id": "1510-01",
+    "recording": "1510",
+    "kind": "hit",
+    "use": "compare",
+    "value": 682334,
+    "unit": "ダメージ",
+    "description": "1 回目の II の突入（サンタシュトーレンはバーストを使わない）の後のサンタシュトーレンの発（コア・非会心。ギフト 3 個・風圧の▲ 1 スタック・クッキー 1 個）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f1196 の増分（f1278・f1560 も同じ値）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 700,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1510-02",
+    "recording": "1510",
+    "kind": "hit",
+    "use": "compare",
+    "value": 793989,
+    "unit": "ダメージ",
+    "description": "2 回目の II の突入の後、1 個目のクッキーが付いてから 25 秒より後のサンタシュトーレンの発（コア・非会心。ギフト 3 個・風圧の▲ 2 スタック・クッキー 2 個。スタックごとの 25 秒なら 1 個目が切れて 1 個）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f2966 の増分（f2418・f3131・f3413 も同じ値。1 個目のクッキーが付いた f1140 前後から 25 秒は f2640 前後）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2170,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  },
+  {
+    "id": "1510-03",
+    "recording": "1510",
+    "kind": "hit",
+    "use": "record",
+    "value": [13983160, 14814627, 14805699],
+    "unit": "ダメージ",
+    "description": "3 回の突入ごとに使ったサンタシュトーレンのバーストの追加ダメージ（非会心。3 回目・6 回目・9 回目の突入の後。クッキー 3 個）。1 回目は撮り方 1 の 1 回目（クッキー 1 個・有利コードの攻撃ダメージの和 40%）の 3 × (1.3 ÷ 1.1) × (1.7 ÷ 1.5) = 4.018 倍（クッキー 3 個・攻撃ダメージ▲ 30%・和 60%）。2 個なら 2.47 倍",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f3528・f7152・f10735 の増分。モデルの手動バーストはチェーンごとの II の使い手を持てないので比べない"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-0937",
+    "readAt": "2026-12-06"
+  }
+]
