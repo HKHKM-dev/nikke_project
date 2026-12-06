@@ -1,0 +1,46 @@
+{
+  "id": "1509",
+  "date": "2026-12-06",
+  "folder": "range",
+  "file": "20261206-1509_santa-stollen_auto.mp4",
+  "original": "2026-12-06_13-14-55.mp4",
+  "durationSec": 204.7,
+  "frames": 12278,
+  "fps": 60,
+  "sizeMB": 248,
+  "sha256": "4ccdad3f45ba",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 110,
+      "name": "クロウ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 522,
+      "name": "ブレッディ：サンタシュトーレン",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Iron"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-0937 の撮影 撮り方 1: I-DOLL・フラワー（I）+ クロウ（III）+ ブレッディ：サンタシュトーレン（II・操作）・オートバースト ON",
+  "backup": {
+    "at": "2026-12-06T13:25+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
