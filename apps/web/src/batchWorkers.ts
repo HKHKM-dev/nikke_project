@@ -219,8 +219,10 @@ export function optimalPartyWorkers(): BatchWorkers {
   return optimalWorkers;
 }
 
-/** 最適編成計算の組を捨てる（テストの間で、前のテストの Worker を次のテストに残さない） */
+/** 最適編成計算の組を捨てる（テストの間と、開発中にこのモジュールを差し替えるとき、前の Worker を残さない） */
 export function resetOptimalPartyWorkers(): void {
   optimalWorkers?.dispose();
   optimalWorkers = null;
 }
+
+import.meta.hot?.dispose(() => resetOptimalPartyWorkers());
