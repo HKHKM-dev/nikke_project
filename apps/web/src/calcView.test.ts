@@ -206,6 +206,28 @@ describe('buildCalcView: team settings', () => {
     expect(buildCalcView(moved, deps()).input.controlledSlot).toBe(0);
   });
 
+  it('passes the custom enemy as entered, without the target table or the jumps, and with the manual slot conditions', () => {
+    let s = withCharacters([LAPI]);
+    s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'custom' });
+    s = teamReducer(s, { type: 'setEnemy', enemy: { defence: 11607, element: 'Wind', hasCore: false } });
+    const condition = { coreHitRate: 0.3, distanceBonus: false, hitRate: 0.5 };
+    s = teamReducer(s, { type: 'setSlotCondition', index: 0, condition });
+    expect(s.rangeJump).toBe(true);
+
+    const { input } = buildCalcView(s, deps({ enemyMaster }));
+    expect(input.enemy).toEqual({ defence: 11607, element: 'Wind', hasCore: false });
+    expect(input.slots[0]).toMatchObject({ conditionMode: 'manual', condition });
+
+    // 射撃場の敵に戻すと、表とジャンプが付き、条件は自動（手入力の値は残る）
+    const back = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'range' });
+    const range = buildCalcView(back, deps({ enemyMaster })).input;
+    expect(range.enemy).toMatchObject({ ...SHOOTING_RANGE_ENEMY, element: 'Wind' });
+    expect(range.enemy.target).toBeDefined();
+    expect(range.enemy.events?.length).toBeGreaterThan(0);
+    expect(range.slots[0]).toMatchObject({ conditionMode: 'auto', condition: DEFAULT_SLOT_CONDITION });
+    expect(back.slots[0]!.condition).toEqual(condition);
+  });
+
   it('adds the jumps of the shooting-range target only while the 3-minute mode is on', () => {
     const on = buildCalcView(initialTeamState(), deps({ enemyMaster })).input.enemy;
     expect(on.events?.length).toBeGreaterThan(0);

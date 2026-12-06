@@ -9,7 +9,9 @@ import {
   sameConsole,
   recycleRoomFromConsole,
   enemyForCalc,
+  enemyValuesOf,
   enemyWithEvents,
+  manualConditionFieldsOf,
   SHOOTING_RANGE_ENEMY,
   TEAM_FORMAT_VERSION,
   initialTeamState,
@@ -54,6 +56,7 @@ describe('teamReducer', () => {
   it('starts with five empty slots and the fire shooting-range enemy', () => {
     expect(INITIAL_TEAM_STATE.slots).toHaveLength(5);
     expect(INITIAL_TEAM_STATE.slots.every((s) => s.resourceId === null)).toBe(true);
+    expect(INITIAL_TEAM_STATE.enemyKind).toBe('range');
     expect(INITIAL_TEAM_STATE.enemy).toEqual({ defence: 100, element: 'Fire', hasCore: true });
     expect(INITIAL_TEAM_STATE.durationSeconds).toBe(180);
     expect(INITIAL_TEAM_STATE.fixedSpec).toBe(false);
@@ -162,11 +165,60 @@ describe('parseTeamState', () => {
     expect(parsed).toEqual(initialTeamState());
   });
 
-  it('puts the defence and core of a saved enemy back to the shooting-range enemy, keeping the element', () => {
-    const raw = { ...initialTeamState(), enemy: { defence: 140, element: 'Water', hasCore: false } };
-    expect(parseTeamState(versioned(raw), index)?.enemy).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Water' });
+  it('reads a saved enemy up to version 4 as the shooting-range enemy, keeping only the element', () => {
+    const raw = {
+      ...initialTeamState(),
+      enemyKind: 'custom',
+      enemy: { defence: 140, element: 'Water', hasCore: false },
+    };
+    const parsed = parseTeamState(JSON.stringify({ ...raw, formatVersion: 4 }), index);
+    expect(parsed?.enemyKind).toBe('range');
+    expect(parsed?.enemy).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Water' });
     const none = { ...initialTeamState(), enemy: { ...SHOOTING_RANGE_ENEMY, element: null } };
     expect(parseTeamState(versioned(none), index)?.enemy.element).toBeNull();
+  });
+
+  it('round-trips the enemy kind and the custom enemy values from version 5', () => {
+    const custom: TeamState = {
+      ...initialTeamState(),
+      enemyKind: 'custom',
+      enemy: { defence: 11607, element: null, hasCore: false },
+    };
+    expect(parseTeamState(serializeTeamState(custom), index)).toEqual(custom);
+    // 射撃場の敵を選んでいても、欄の値（カスタムの敵に戻したときの値）は残す
+    const range: TeamState = { ...custom, enemyKind: 'range' };
+    expect(parseTeamState(serializeTeamState(range), index)).toEqual(range);
+
+    const bad = (patch: object) => parseTeamState(versioned({ ...custom, ...patch }), index);
+    expect(bad({ enemyKind: 'boss' })).toBeNull();
+    expect(bad({ enemyKind: undefined })).toBeNull();
+    expect(bad({ enemy: { ...custom.enemy, defence: -1 } })).toBeNull();
+    expect(bad({ enemy: { ...custom.enemy, defence: 1.5 } })).toBeNull();
+    expect(bad({ enemy: { ...custom.enemy, hasCore: 'yes' } })).toBeNull();
+    expect(bad({ enemy: { defence: 100, element: 'Fire' } })).toBeNull();
+  });
+});
+
+describe('enemy kind (plan/design-union-raid.md 10.3)', () => {
+  it('uses the field values only for the custom enemy, and keeps them while the shooting-range enemy is selected', () => {
+    let s = initialTeamState();
+    expect(enemyValuesOf(s)).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Fire' });
+    expect(manualConditionFieldsOf(s)).toBeNull();
+
+    // 切り替えた直後は、その前の敵の値
+    s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'custom' });
+    expect(enemyValuesOf(s)).toEqual({ defence: 100, element: 'Fire', hasCore: true });
+    expect(manualConditionFieldsOf(s)).toEqual({ hasCore: true });
+
+    s = teamReducer(s, { type: 'setEnemy', enemy: { defence: 12181, element: 'Wind', hasCore: false } });
+    expect(enemyValuesOf(s)).toEqual({ defence: 12181, element: 'Wind', hasCore: false });
+    expect(manualConditionFieldsOf(s)).toEqual({ hasCore: false });
+
+    // 射撃場の敵に戻すと防御力とコアは射撃場の値。カスタムに戻すと元の値
+    s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'range' });
+    expect(enemyValuesOf(s)).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Wind' });
+    s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'custom' });
+    expect(enemyValuesOf(s)).toEqual({ defence: 12181, element: 'Wind', hasCore: false });
   });
 });
 
@@ -522,8 +574,13 @@ describe('condition mode (Stage 18-C2)', () => {
     });
     const parsed = parseTeamState(JSON.stringify(raw), index)!;
     expect(parsed.slots.map((x) => x.conditionMode)).toEqual(['auto', 'auto', 'manual', 'manual', 'manual']);
-    // 手入力の値はそのまま残す
-    expect(parsed.slots[2]?.condition.coreHitRate).toBe(0.4);
+    // 版 4 までの射撃条件の値は既定に戻す（版 5 からは読む）
+    expect(parsed.slots.every((x) => x.condition.coreHitRate === 1 && x.condition.distanceBonus)).toBe(true);
+    expect(parsed.slots[4]?.condition.hitRate).toBe(1);
+    raw.formatVersion = TEAM_FORMAT_VERSION;
+    (raw as Record<string, unknown>).enemyKind = 'range';
+    expect(parseTeamState(JSON.stringify(raw), index)?.slots[2]?.condition.coreHitRate).toBe(0.4);
+    raw.formatVersion = 1;
     raw.slots[0]!.conditionMode = 'maybe';
     expect(parseTeamState(JSON.stringify(raw), index)).toBeNull();
   });

@@ -10,6 +10,7 @@ import {
   enemyLandingsOf,
   parseBuildFieldsJson,
   parseSkillLevelsJson,
+  rangeEnemyPreset,
   targetProfileOf,
   type BuildInput,
   type CharacterData,
@@ -27,11 +28,16 @@ import {
   type TreasurePhase,
 } from '@nikke/core';
 
-/**
- * 射撃場の敵（防御力 100・コアあり）。画面で選べる敵はこれだけで、属性だけを選ぶ。ボスのプリセットを足すまでは、保存データの
- * 防御力・コアの有無もこの値に戻す（plan/design-ui-rebuild.md 5.2 節）
- */
+/** 射撃場の敵（防御力 100・コアあり）。画面では属性だけを選ぶ */
 export const SHOOTING_RANGE_ENEMY: EnemyInput = { defence: 100, element: null, hasCore: true };
+/**
+ * 敵の選び方（plan/design-union-raid.md 10.3 節）。range = 射撃場の敵（属性だけを選び、的の条件は表から自動）、
+ * custom = 手入力の敵（防御力・属性・コアの有無を入れ、射撃条件はスロットの手入力）
+ */
+export const ENEMY_KINDS = ['range', 'custom'] as const;
+export type EnemyKind = (typeof ENEMY_KINDS)[number];
+/** 敵の選択欄に出す名前 */
+export const ENEMY_KIND_LABEL: Record<EnemyKind, string> = { range: '射撃場BigArms', custom: 'カスタム' };
 /** 敵の属性の既定。灼熱（plan/design-ui-rebuild.md 4 節の 1） */
 export const DEFAULT_ENEMY_ELEMENT: Element = 'Fire';
 
@@ -77,8 +83,9 @@ export const DEFAULT_HP_RATIO = 1;
 export type SlotState = {
   resourceId: number | null;
   growth: SlotGrowth;
-  /** 条件の決め方。自動でも手入力の値（condition）は残し、未測定の項目・的の表の無い敵で使う */
+  /** 条件の決め方。保存はするが、計算には使わない（計算は敵の選び方で決める。calcView.ts） */
   conditionMode: ConditionMode;
+  /** 射撃条件の手入力の値。カスタムの敵でだけ計算に使う（欄はスロットの詳細設定）。射撃場の敵でも残す */
   condition: SlotCondition;
   skillLevels: SkillLevels;
   /** 宝物の段階。キャラを選び直すと 0 に戻る。スペック固定でも上書きしない */
@@ -100,6 +107,11 @@ export type SlotState = {
 export type TeamState = {
   /** 長さ TEAM_SIZE 固定 */
   slots: SlotState[];
+  enemyKind: EnemyKind;
+  /**
+   * 敵の欄の値（防御力・属性・コアの有無）。カスタムの敵ではそのまま計算に使う。射撃場の敵では属性だけを使い、防御力と
+   * コアの有無は残しておく（カスタムに戻すと元の値）。計算に使う値は enemyValuesOf
+   */
   enemy: EnemyInput;
   durationSeconds: number;
   /** ユニオン射撃場スペック固定（編成共通） */
@@ -191,6 +203,7 @@ export type TeamAction =
   | { type: 'setBuild'; index: number; build: SlotBuild }
   | { type: 'setHpRatio'; index: number; hpRatio: number }
   | { type: 'setNoBurst'; index: number; noBurst: boolean }
+  | { type: 'setEnemyKind'; enemyKind: EnemyKind }
   | { type: 'setEnemy'; enemy: EnemyInput }
   | { type: 'setDuration'; durationSeconds: number }
   | { type: 'setFixedSpec'; fixedSpec: boolean }
@@ -239,6 +252,7 @@ export const DEFAULT_CONTROLLED_SLOT = 2;
 export function initialTeamState(): TeamState {
   return {
     slots: Array.from({ length: TEAM_SIZE }, emptySlot),
+    enemyKind: 'range',
     enemy: { ...SHOOTING_RANGE_ENEMY, element: DEFAULT_ENEMY_ELEMENT },
     durationSeconds: DEFAULT_DURATION_SECONDS,
     fixedSpec: false,
@@ -251,6 +265,48 @@ export function initialTeamState(): TeamState {
 }
 
 export const INITIAL_TEAM_STATE: TeamState = initialTeamState();
+
+/**
+ * スロットの詳細設定に出す射撃条件の欄（components/SlotOptions.tsx）。カスタムの敵でだけ出し（射撃場の敵は表から自動で決める）、
+ * コアの無い敵ではコア命中率の欄を出さない。null は出さない
+ */
+export type ManualConditionFields = { hasCore: boolean } | null;
+export function manualConditionFieldsOf(team: Pick<TeamState, 'enemyKind' | 'enemy'>): ManualConditionFields {
+  switch (team.enemyKind) {
+    case 'range':
+      return null;
+    case 'custom':
+      return { hasCore: team.enemy.hasCore };
+  }
+}
+
+/** 計算に使う敵の値。射撃場の敵は、防御力とコアの有無が決まっていて、欄の値からは属性だけを使う */
+export function enemyValuesOf(team: Pick<TeamState, 'enemyKind' | 'enemy'>): EnemyInput {
+  switch (team.enemyKind) {
+    case 'range':
+      return { ...SHOOTING_RANGE_ENEMY, element: team.enemy.element };
+    case 'custom':
+      return team.enemy;
+  }
+}
+
+/**
+ * 的の条件の表と出来事のセットを引くプリセット（計算の値とは別に選んで渡す。plan/design-union-raid.md 8.3 節）。
+ * 射撃場の敵は属性から選び、カスタムの敵には無い
+ */
+export function enemyPresetOf(
+  team: Pick<TeamState, 'enemyKind' | 'enemy'>,
+  master: EnemyPresetMaster | null,
+): EnemyPreset | undefined {
+  switch (team.enemyKind) {
+    case 'range':
+      return master === null ? undefined : rangeEnemyPreset(master.enemies, team.enemy.element);
+    case 'custom':
+      return undefined;
+    default:
+      return team.enemyKind satisfies never;
+  }
+}
 
 function updateSlot(state: TeamState, index: number, patch: (slot: SlotState) => SlotState): TeamState {
   const slot = state.slots[index];
@@ -314,6 +370,8 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
       return updateSlot(state, action.index, (s) => ({ ...s, hpRatio: action.hpRatio }));
     case 'setNoBurst':
       return updateSlot(state, action.index, (s) => ({ ...s, noBurst: action.noBurst }));
+    case 'setEnemyKind':
+      return { ...state, enemyKind: action.enemyKind };
     case 'setEnemy':
       return { ...state, enemy: action.enemy };
     case 'setDuration':
@@ -411,9 +469,10 @@ export const STORAGE_KEY = 'nikke-calc.team.v1';
 /**
  * 編成の保存形式の版。版 3 で、画面から消した項目（バースト・操作キャラ・撃たない・スロットごとの LV・リサイクルルーム・
  * その他攻撃加算）を書かなくした。版 1・2 の保存データのそれらは読み捨てる。版 4 で操作キャラ（controlledSlot）を戻した
- * （版 3 までの保存データは既定のスロット 3）。版のない旧形式は読まない
+ * （版 3 までの保存データは既定のスロット 3）。版 5 で敵の選び方（enemyKind）を足し、敵の防御力とコアの有無を読むようにした
+ * （版 4 までの保存データは射撃場の敵で、スロットの射撃条件は既定に戻す）。版のない旧形式は読まない
  */
-export const TEAM_FORMAT_VERSION = 4;
+export const TEAM_FORMAT_VERSION = 5;
 
 export function serializeTeamState(state: TeamState): string {
   return JSON.stringify({ formatVersion: TEAM_FORMAT_VERSION, ...state });
@@ -490,12 +549,18 @@ function parseHpRatio(v: Json): number | null {
   return v;
 }
 
-/** 属性だけを読み、防御力とコアの有無は射撃場の敵に戻す（SHOOTING_RANGE_ENEMY） */
-function parseEnemy(v: Json): EnemyInput | null {
+/**
+ * 敵の選び方と欄の値。版 5 から、選び方と防御力（0 以上の整数）・コアの有無を読む。
+ * 版 4 までは属性だけを読み、射撃場の敵にする（画面で選べたのは射撃場の敵だけ）
+ */
+function parseEnemy(kind: Json, v: Json, version: number): Pick<TeamState, 'enemyKind' | 'enemy'> | null {
   if (!isRecord(v)) return null;
-  const element = v.element;
-  if (element !== null && !(ELEMENTS as readonly string[]).includes(String(element))) return null;
-  return { ...SHOOTING_RANGE_ENEMY, element: element === null ? null : (element as Element) };
+  if (v.element !== null && !(ELEMENTS as readonly string[]).includes(String(v.element))) return null;
+  const element = v.element as Element | null;
+  if (version < 5) return { enemyKind: 'range', enemy: { ...SHOOTING_RANGE_ENEMY, element } };
+  if (!(ENEMY_KINDS as readonly Json[]).includes(kind)) return null;
+  if (!isInt(v.defence, 0) || !isBool(v.hasCore)) return null;
+  return { enemyKind: kind as EnemyKind, enemy: { defence: v.defence, element, hasCore: v.hasCore } };
 }
 
 export type ReadResult<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -539,6 +604,8 @@ export function parseTeamObject(raw: Json, index: readonly CharacterIndexEntry[]
 
 function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterIndexEntry[]): TeamState | null {
   if (!Array.isArray(raw.slots) || raw.slots.length !== TEAM_SIZE) return null;
+  // 版は呼び出し側が確かめている（readVersionedJson）。版のないものは、いちばん古い版として読む
+  const version = formatVersionOf(raw) ?? 1;
 
   const known = new Set(index.map((e) => e.resourceId));
   const seen = new Set<number>();
@@ -551,8 +618,11 @@ function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterInd
       seen.add(id);
     }
     const growth = parseGrowth(s.growth);
-    const condition = parseCondition(s.condition);
-    const conditionMode = condition === null ? null : parseConditionMode(s.conditionMode, condition);
+    // 射撃条件は版 5 から読む。版 4 までの値は、形だけ確かめて既定に戻す（欄が画面に無かった間に残っていた古い手入力の値を、
+    // カスタムの敵の初めの値にしない。plan/design-union-raid.md 10.3 節）
+    const saved = parseCondition(s.condition);
+    const conditionMode = saved === null ? null : parseConditionMode(s.conditionMode, saved);
+    const condition = saved === null || version >= 5 ? saved : { ...DEFAULT_SLOT_CONDITION };
     // スキル Lv と育成は範囲だけ見る（マスタとの照合は計算時。core の buildJson.ts）。版 2 までの保存データのリサイクルルームと
     // その他攻撃加算は読み捨てる
     const skillLevels = parseSkillLevelsJson(s.skillLevels, 'skillLevels', []);
@@ -585,7 +655,7 @@ function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterInd
     });
   }
 
-  const enemy = parseEnemy(raw.enemy);
+  const enemy = parseEnemy(raw.enemyKind, raw.enemy, version);
   if (enemy === null) return null;
   if (!isFinite_(raw.durationSeconds) || raw.durationSeconds < 0) return null;
   if (!isBool(raw.fixedSpec)) return null;
@@ -603,13 +673,12 @@ function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterInd
   // 古い保存データには無いので、欠落は既定（ON）
   if (raw.rangeJump !== undefined && !isBool(raw.rangeJump)) return null;
   // 操作キャラは版 4 から読む（版 1・2 の値は、画面で選べなかった頃のものなので読み捨てる）。欠落は既定
-  const readsControlled = typeof raw.formatVersion === 'number' && raw.formatVersion >= 4;
-  const controlled = readsControlled ? raw.controlledSlot : undefined;
+  const controlled = version >= 4 ? raw.controlledSlot : undefined;
   if (controlled !== undefined && !(isInt(controlled, 0) && controlled < TEAM_SIZE)) return null;
 
   return {
     slots,
-    enemy,
+    ...enemy,
     durationSeconds: raw.durationSeconds,
     fixedSpec: raw.fixedSpec,
     enemyEventSets: eventSets === undefined ? [] : (eventSets as string[]),

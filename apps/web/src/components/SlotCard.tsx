@@ -3,7 +3,13 @@ import type { Dispatch } from 'react';
 import { InertButton } from './InertButton.tsx';
 import type { SlotResultView } from '../calcView.ts';
 import { formatDamage } from '../format.ts';
-import { growthFieldsActions, type SlotGrowthFields, type SlotState, type TeamAction } from '../team.ts';
+import {
+  growthFieldsActions,
+  type ManualConditionFields,
+  type SlotGrowthFields,
+  type SlotState,
+  type TeamAction,
+} from '../team.ts';
 import { CharacterPicker } from './CharacterPicker.tsx';
 import { GrowthEditor, type ShownGrowth } from './GrowthEditor.tsx';
 import { Popover } from './Popover.tsx';
@@ -35,6 +41,8 @@ type Props = {
   slotResult: SlotResultView | null;
   /** 想定 HP の欄を出すか（calcView.ts） */
   usesHpRatio: boolean;
+  /** 射撃条件の欄の出し方（カスタムの敵でだけ出す。team.ts の manualConditionFieldsOf） */
+  manualCondition: ManualConditionFields;
   /** 育成状況のこのニケの育成（育成状況にいなければ null）。あれば「育成状況の値に戻す」を出す */
   rosterGrowth: SlotGrowthFields | null;
   dispatch: Dispatch<TeamAction>;
@@ -57,6 +65,7 @@ export function SlotCard({
   mastersError,
   slotResult,
   usesHpRatio,
+  manualCondition,
   rosterGrowth,
   dispatch,
 }: Props) {
@@ -136,7 +145,13 @@ export function SlotCard({
           label={`スロット ${slotIndex + 1} の詳細設定`}
           align="right"
         >
-          <SlotOptions slotIndex={slotIndex} slot={slot} usesHpRatio={usesHpRatio} dispatch={dispatch} />
+          <SlotOptions
+            slotIndex={slotIndex}
+            slot={slot}
+            usesHpRatio={usesHpRatio}
+            manualCondition={manualCondition}
+            dispatch={dispatch}
+          />
         </Popover>
       </div>
       {error && <p className="error">読み込みに失敗しました: {error}</p>}

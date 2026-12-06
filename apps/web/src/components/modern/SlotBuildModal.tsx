@@ -1,6 +1,12 @@
 import type { BuildMasters, CharacterData } from '@nikke/core';
 import type { Dispatch } from 'react';
-import { growthFieldsActions, type SlotGrowthFields, type SlotState, type TeamAction } from '../../team.ts';
+import {
+  growthFieldsActions,
+  type ManualConditionFields,
+  type SlotGrowthFields,
+  type SlotState,
+  type TeamAction,
+} from '../../team.ts';
 import { GrowthEditor, type ShownGrowth } from '../GrowthEditor.tsx';
 import { Modal } from '../Modal.tsx';
 import { RosterRevertButton } from '../RosterRevertButton.tsx';
@@ -18,6 +24,8 @@ type Props = {
   masters: BuildMasters | null;
   mastersError: string | null;
   usesHpRatio: boolean;
+  /** 射撃条件の欄の出し方（カスタムの敵でだけ出す。team.ts の manualConditionFieldsOf） */
+  manualCondition: ManualConditionFields;
   /** このニケの押したお気に入りのバッジ */
   favoriteMarks: readonly FavoriteMark[];
   onToggleFavorite: (mark: FavoriteMark) => void;
@@ -36,6 +44,7 @@ export function SlotBuildModal({
   masters,
   mastersError,
   usesHpRatio,
+  manualCondition,
   favoriteMarks,
   onToggleFavorite,
   rosterGrowth,
@@ -67,7 +76,13 @@ export function SlotBuildModal({
       <div className="modal-body">
         <fieldset className="popover-group">
           <legend>スロット詳細設定</legend>
-          <SlotOptions slotIndex={slotIndex} slot={slot} usesHpRatio={usesHpRatio} dispatch={dispatch} />
+          <SlotOptions
+            slotIndex={slotIndex}
+            slot={slot}
+            usesHpRatio={usesHpRatio}
+            manualCondition={manualCondition}
+            dispatch={dispatch}
+          />
         </fieldset>
 
         <GrowthEditor
