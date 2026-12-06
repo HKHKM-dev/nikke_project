@@ -120,6 +120,7 @@ describe('sim-run.ts', () => {
       ],
       [['--element', 'Foo'], '--element must be one of Fire, Wind, Iron, Electronic, Water, got Foo'],
       [['--defence', 'x'], '--defence must be a number, got x'],
+      [['--defence='], '--defence must be a number, got '],
     ];
     for (const [args, message] of cases) {
       const bad = run(...ENEMY_BASE, ...args);

@@ -672,7 +672,10 @@ export function rangeEnemyPreset(presets: readonly EnemyPreset[], element: Eleme
   const first = range[0];
   if (first === undefined || first.targetProfile === undefined) return undefined;
   const same = range.every(
-    (p) => p.targetProfile === first.targetProfile && p.eventSets.join() === first.eventSets.join(),
+    (p) =>
+      p.targetProfile === first.targetProfile &&
+      p.eventSets.length === first.eventSets.length &&
+      p.eventSets.every((id) => first.eventSets.includes(id)),
   );
   return same ? first : undefined;
 }

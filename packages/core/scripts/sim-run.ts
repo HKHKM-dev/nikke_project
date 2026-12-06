@@ -118,8 +118,8 @@ const { values } = cliArgs(import.meta.url, {
     // 敵のプリセット（data/enemies.json の id）。一緒に書いた --defence・--element がプリセットの値と違えば止まる
     enemy: { type: 'string' },
     // 出来事のセット（data/enemies.json。カンマ区切り）。敵のプリセット（--enemy か、射撃場の敵のプリセット）が持つものだけ効く。
-    //省略は、そのプリセットの出来事のセットを全部入れる（射撃場の敵ではジャンプあり。画面の
-    // 既定と同じ。plan/design-ui-rebuild.md 5.2 節）
+    // 省略は、そのプリセットの出来事のセットを全部入れる（射撃場の敵ではジャンプあり。画面の既定と同じ。
+    // plan/design-ui-rebuild.md 5.2 節）
     events: { type: 'string' },
     // 出来事を入れない
     'no-jump': { type: 'boolean', default: false },
@@ -264,7 +264,7 @@ if (values.element !== undefined && !(ELEMENTS as readonly string[]).includes(va
   process.exit(2);
 }
 const enemyElement = (values.element as Element | undefined) ?? null;
-if (values.defence !== undefined && !Number.isFinite(Number(values.defence))) {
+if (values.defence !== undefined && (values.defence.trim() === '' || !Number.isFinite(Number(values.defence)))) {
   console.error(`--defence must be a number, got ${values.defence}`);
   process.exit(2);
 }

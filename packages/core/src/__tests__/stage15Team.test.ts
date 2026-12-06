@@ -138,6 +138,9 @@ describe('敵のプリセット（data/enemies.json）', () => {
     // 表か出来事のセットが 1 件でも違えば、属性なしの的には選ばない
     const otherEvents = master.enemies.map((e) => (e.element === 'Iron' ? { ...e, eventSets: [] } : e));
     expect(rangeEnemyPreset(otherEvents, null)).toBeUndefined();
+    // 出来事のセットは、並びの順が違っても同じ
+    const reordered = master.enemies.map((e, i) => ({ ...e, eventSets: i % 2 === 0 ? ['a', 'b'] : ['b', 'a'] }));
+    expect(rangeEnemyPreset(reordered, null)?.id).toBe('range-bigarms-fire');
     const otherTable = master.enemies.map((e) => (e.element === 'Iron' ? { ...e, targetProfile: 'other' } : e));
     expect(rangeEnemyPreset(otherTable, null)).toBeUndefined();
     // 射撃場でない敵は、同じ属性でも選ばない

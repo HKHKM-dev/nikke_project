@@ -271,7 +271,9 @@ function glyphs(cs: Component[], digitHeight: number | null): Glyph[] {
   const from = best.findIndex((g) => g.kind === 'digit');
   if (from < 0) return [];
   const trimmed = best.slice(from, best.findLastIndex((g) => g.kind === 'digit') + 1);
-  // 数値はパネルの中央にそろう。中央から外れた並びは、ポップアップに隠れて一部だけ読めたものなので捨てる
+  // 数値はパネルの中央にそろう。中央から外れた並びは、ポップアップに隠れて一部だけ読めたものなので捨てる。
+  // --crop で切り出しを変えたときは、パネルが切り出しの中央にあるとは限らないので確かめない
+  if (values.crop !== undefined) return trimmed;
   const center = (trimmed[0]!.c.minX + trimmed.at(-1)!.c.maxX) / 2;
   return Math.abs(center - W / 2) <= dh * CENTER_TOLERANCE ? trimmed : [];
 }
