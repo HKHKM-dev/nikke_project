@@ -418,7 +418,7 @@ svg.roster-revert-icon {
   max-width: 100%;
 }
 /* カスタムの敵の防御力の欄（6 桁の数字が見える幅） */
-.settings-simple .field input[type='number'] {
+.settings-simple > .field input[type='number'] {
   width: 7em;
 }
 /* 敵情報と共通育成の行（スロットの 2 列と同じ幅から横に並べる） */

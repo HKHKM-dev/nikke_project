@@ -2,13 +2,14 @@
 // 計算と画面の実効値はどちらもこの結果だけを読み、保存している編成（TeamState）は入力欄と dispatch だけが読む。
 //
 // 画面に欄の無い入力は、ここで既定値にする（未対応の一覧の「画面に無い入力の既定」に出す。components/NotesSummary.tsx）。
-// - スロット: 射撃条件（射撃場の敵では自動。保存データの condition は使わない。カスタムの敵ではスロットの詳細設定の手入力の値。
-//   保存データの conditionMode はどちらでも使わない）・想定 HP（欄の無いスロットは満タン）・
-//   その他攻撃加算（0）。リサイクルルームは編成共通のコンソールから取り、LV は編成共通のシンクロレベル。好感度はキャラごとの上限に収める
+// - スロット: 想定 HP（欄の無いスロットは満タン）・その他攻撃加算（0）。リサイクルルームは編成共通のコンソールから取り、
+//   LV は編成共通のシンクロレベル。好感度はキャラごとの上限に収める
 // - 編成: バースト（回す。使わないスロットはスロットの詳細設定の noBurst）・操作キャラ（既定はスロット 3。クラシックはスロットの見出しの「操作」、モダン UI は操作の印のドラッグで変える）。
-// 敵（plan/design-union-raid.md 10.3 節）: 射撃場の敵は、属性からプリセットを選んで的の条件の表を付け、ジャンプ移動（rangeJump）が
-// ON ならそのプリセットの出来事のセットを入れる（保存データの enemyEventSets は使わない）。カスタムの敵は、欄の値をそのまま使い、
-// 表も出来事も付けない
+// 敵と射撃条件（plan/design-union-raid.md 10.3 節。未対応の一覧の「敵と射撃条件」に出す）:
+// - 射撃場の敵は、属性からプリセットを選んで的の条件の表を付け、ジャンプ移動（rangeJump）が ON ならそのプリセットの出来事のセットを
+//   入れる（保存データの enemyEventSets は使わない）。射撃条件は自動（表から。スロットの condition は使わない）
+// - カスタムの敵は、欄の値をそのまま使い、表も出来事も付けない。射撃条件は、スロットの詳細設定の手入力の値（condition）
+// 保存データの conditionMode は、どちらでも使わない
 import {
   EMPTY_BUILD,
   MAX_SKILL_LEVELS,
@@ -24,7 +25,6 @@ import {
   growthLimits,
   hpRatioReadersOf,
   isEmptyBuild,
-  rangeEnemyPreset,
   resolveBuildEffects,
   type BuildEffectNote,
   type BuildInput,
@@ -45,7 +45,9 @@ import {
   DEFAULT_SLOT_CONDITION,
   clampInt,
   enemyForCalc,
+  enemyPresetOf,
   enemyValuesOf,
+  manualConditionFieldsOf,
   recycleRoomFromConsole,
   type SlotState,
   type TeamState,
@@ -195,6 +197,8 @@ function calcSlot(team: TeamState, slot: SlotState, index: number, deps: CalcDep
       ? { overrides: {}, notes: [] }
       : buildLayer(character, growth, build, treasurePhase, masters);
   const skills = skillsStatus ? toSlotSkills(skillsStatus, skillLevels, treasurePhase) : undefined;
+  // 射撃条件の欄を出す敵（カスタム）では、その欄の値で計算する
+  const manualCondition = manualConditionFieldsOf(team) !== null;
   return {
     character,
     growth,
@@ -208,9 +212,8 @@ function calcSlot(team: TeamState, slot: SlotState, index: number, deps: CalcDep
       ? {
           character,
           growth,
-          ...(team.enemyKind === 'custom'
-            ? { conditionMode: 'manual' as const, condition: slot.condition }
-            : { conditionMode: DEFAULT_CONDITION_MODE, condition: DEFAULT_SLOT_CONDITION }),
+          conditionMode: manualCondition ? 'manual' : DEFAULT_CONDITION_MODE,
+          condition: manualCondition ? slot.condition : DEFAULT_SLOT_CONDITION,
           hpRatio: DEFAULT_HP_RATIO,
           ...(team.fixedSpec ? fixedSpecOverrides(character) : layer.overrides),
           skills,
@@ -236,18 +239,14 @@ export function buildCalcView(team: TeamState, deps: CalcDeps): CalcView {
     team,
     team.slots.map((slot, i) => calcSlot(team, slot, i, deps)),
   );
-  const enemy = enemyValuesOf(team);
-  const preset =
-    team.enemyKind !== 'range' || deps.enemyMaster === null
-      ? undefined
-      : rangeEnemyPreset(deps.enemyMaster.enemies, enemy.element);
+  const preset = enemyPresetOf(team, deps.enemyMaster);
   const eventSets = team.rangeJump ? (preset?.eventSets ?? []) : [];
   const noBurstSlots = team.slots.flatMap((s, i) => (s.noBurst && s.resourceId !== null ? [i] : []));
   return {
     slots,
     input: {
       slots: slots.map((s) => s.input),
-      enemy: enemyForCalc(enemy, deps.enemyMaster, preset, eventSets, team.durationSeconds),
+      enemy: enemyForCalc(enemyValuesOf(team), deps.enemyMaster, preset, eventSets, team.durationSeconds),
       durationSeconds: team.durationSeconds,
       burst: true,
       ...(noBurstSlots.length === 0 ? {} : { noBurstSlots }),

@@ -66,6 +66,7 @@ export function TeamSettingsForm({
 }: Props) {
   const { element } = enemy;
   const custom = enemyKind === 'custom';
+  const setEnemy = (patch: Partial<EnemyInput>) => dispatch({ type: 'setEnemy', enemy: { ...enemy, ...patch } });
   // 育成状況の値に戻せるか: スペック固定の間と、いまの値が育成状況と同じときは押せない
   const canRevert =
     rosterCommon !== null &&
@@ -104,12 +105,7 @@ export function TeamSettingsForm({
             </span>
             <select
               value={element ?? ''}
-              onChange={(e) =>
-                dispatch({
-                  type: 'setEnemy',
-                  enemy: { ...enemy, element: e.target.value === '' ? null : (e.target.value as Element) },
-                })
-              }
+              onChange={(e) => setEnemy({ element: e.target.value === '' ? null : (e.target.value as Element) })}
             >
               <option value="">なし</option>
               {ELEMENTS.map((el) => (
@@ -123,19 +119,13 @@ export function TeamSettingsForm({
             <>
               <label className="field">
                 <span>防御力</span>
-                <IntInput
-                  value={enemy.defence}
-                  min={0}
-                  onCommit={(defence) => dispatch({ type: 'setEnemy', enemy: { ...enemy, defence } })}
-                />
+                <IntInput value={enemy.defence} min={0} onCommit={(defence) => setEnemy({ defence })} />
               </label>
               <label className="field">
                 <span>コア</span>
                 <select
                   value={enemy.hasCore ? 'yes' : 'no'}
-                  onChange={(e) =>
-                    dispatch({ type: 'setEnemy', enemy: { ...enemy, hasCore: e.target.value === 'yes' } })
-                  }
+                  onChange={(e) => setEnemy({ hasCore: e.target.value === 'yes' })}
                 >
                   <option value="yes">あり</option>
                   <option value="no">なし</option>

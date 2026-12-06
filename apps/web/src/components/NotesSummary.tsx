@@ -38,27 +38,28 @@ const COMBAT_POWER_TIES: Item = {
 };
 
 /**
- * 射撃条件の決め方（敵の選び方ごと。calcView.ts）。カスタムの敵の手入力の値には実測の根拠が無い
+ * 敵と射撃条件の決め方（敵の選び方ごと。calcView.ts）。カスタムの敵の手入力の値には実測の根拠が無い
  * （plan/design-union-raid.md 10.4 節）
  */
-const CONDITION_SOURCE: Record<EnemyKind, Item> = {
-  range: {
-    level: 'default',
-    text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、射撃場の敵の表から自動で決める',
-  },
-  custom: {
-    level: 'assumed',
-    text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、スロットの詳細設定の手入力の値（測っていない値。既定のコア命中率 100%・弾丸命中率 100%・距離ボーナスありは、実戦より高く出る）',
-  },
+const ENEMY_ITEMS: Record<EnemyKind, readonly Item[]> = {
+  range: [
+    {
+      level: 'default',
+      text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、射撃場の敵の表から自動で決める',
+    },
+  ],
+  custom: [
+    { level: 'assumed', text: '敵の値（防御力・属性・コアの有無）は手入力（測っていない値）' },
+    {
+      level: 'outOfScope',
+      text: '敵は、戦闘時間の最後まで撃てる的として計算する。敵の HP（倒した時刻で止めること）・阻止部位・バリア・雑魚・ニケが受ける効果（気絶など）と、オートの射撃が撃たない区間は入れない',
+    },
+    {
+      level: 'assumed',
+      text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、スロットの詳細設定の手入力の値（測っていない値。既定のコア命中率 100%・弾丸命中率 100%・距離ボーナスありは、実戦より高く出る）',
+    },
+  ],
 };
-/** カスタムの敵で足す行 */
-const CUSTOM_ENEMY: Item[] = [
-  { level: 'assumed', text: '敵の値（防御力・属性・コアの有無）は手入力（測っていない値）' },
-  {
-    level: 'outOfScope',
-    text: '敵は、戦闘時間の最後まで撃てる的として計算する。敵の HP（倒した時刻で止めること）・阻止部位・バリア・雑魚・ニケが受ける効果（気絶など）と、オートの射撃が撃たない区間は入れない',
-  },
-];
 
 /** 画面に欄の無い入力の既定（calcView.ts の冒頭）。欄が無いので変えられないことを知らせる */
 const INPUT_DEFAULTS: Item[] = [
@@ -179,7 +180,7 @@ export function NotesSummary({
       <h3>モデル全体</h3>
       <ItemList items={MODEL_WIDE} />
       <h3>敵と射撃条件</h3>
-      <ItemList items={[...(enemyKind === 'custom' ? CUSTOM_ENEMY : []), CONDITION_SOURCE[enemyKind]]} />
+      <ItemList items={ENEMY_ITEMS[enemyKind]} />
       <h3>画面に無い入力の既定</h3>
       <ItemList items={INPUT_DEFAULTS} />
       {order === 'combatPower' && (

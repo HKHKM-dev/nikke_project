@@ -188,12 +188,10 @@ describe('parseTeamState', () => {
     // 射撃場の敵を選んでいても、欄の値（カスタムの敵に戻したときの値）は残す
     const range: TeamState = { ...custom, enemyKind: 'range' };
     expect(parseTeamState(serializeTeamState(range), index)).toEqual(range);
-    // 選び方の欠落は射撃場の敵
-    const { enemyKind: _kind, ...noKind } = custom;
-    expect(parseTeamState(versioned(noKind), index)?.enemyKind).toBe('range');
 
     const bad = (patch: object) => parseTeamState(versioned({ ...custom, ...patch }), index);
     expect(bad({ enemyKind: 'boss' })).toBeNull();
+    expect(bad({ enemyKind: undefined })).toBeNull();
     expect(bad({ enemy: { ...custom.enemy, defence: -1 } })).toBeNull();
     expect(bad({ enemy: { ...custom.enemy, defence: 1.5 } })).toBeNull();
     expect(bad({ enemy: { ...custom.enemy, hasCore: 'yes' } })).toBeNull();
@@ -219,7 +217,6 @@ describe('enemy kind (plan/design-union-raid.md 10.3)', () => {
     // 射撃場の敵に戻すと防御力とコアは射撃場の値。カスタムに戻すと元の値
     s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'range' });
     expect(enemyValuesOf(s)).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Wind' });
-    expect(teamReducer(s, { type: 'setEnemyKind', enemyKind: 'range' })).toBe(s);
     s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'custom' });
     expect(enemyValuesOf(s)).toEqual({ defence: 12181, element: 'Wind', hasCore: false });
   });

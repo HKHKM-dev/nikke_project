@@ -10,6 +10,7 @@ import {
   enemyLandingsOf,
   parseBuildFieldsJson,
   parseSkillLevelsJson,
+  rangeEnemyPreset,
   targetProfileOf,
   type BuildInput,
   type CharacterData,
@@ -82,8 +83,9 @@ export const DEFAULT_HP_RATIO = 1;
 export type SlotState = {
   resourceId: number | null;
   growth: SlotGrowth;
-  /** 条件の決め方。自動でも手入力の値（condition）は残し、未測定の項目・的の表の無い敵で使う */
+  /** 条件の決め方。保存はするが、計算には使わない（計算は敵の選び方で決める。calcView.ts） */
   conditionMode: ConditionMode;
+  /** 射撃条件の手入力の値。カスタムの敵でだけ計算に使う（欄はスロットの詳細設定）。射撃場の敵でも残す */
   condition: SlotCondition;
   skillLevels: SkillLevels;
   /** 宝物の段階。キャラを選び直すと 0 に戻る。スペック固定でも上書きしない */
@@ -270,12 +272,40 @@ export const INITIAL_TEAM_STATE: TeamState = initialTeamState();
  */
 export type ManualConditionFields = { hasCore: boolean } | null;
 export function manualConditionFieldsOf(team: Pick<TeamState, 'enemyKind' | 'enemy'>): ManualConditionFields {
-  return team.enemyKind === 'custom' ? { hasCore: team.enemy.hasCore } : null;
+  switch (team.enemyKind) {
+    case 'range':
+      return null;
+    case 'custom':
+      return { hasCore: team.enemy.hasCore };
+  }
 }
 
 /** 計算に使う敵の値。射撃場の敵は、防御力とコアの有無が決まっていて、欄の値からは属性だけを使う */
 export function enemyValuesOf(team: Pick<TeamState, 'enemyKind' | 'enemy'>): EnemyInput {
-  return team.enemyKind === 'custom' ? team.enemy : { ...SHOOTING_RANGE_ENEMY, element: team.enemy.element };
+  switch (team.enemyKind) {
+    case 'range':
+      return { ...SHOOTING_RANGE_ENEMY, element: team.enemy.element };
+    case 'custom':
+      return team.enemy;
+  }
+}
+
+/**
+ * 的の条件の表と出来事のセットを引くプリセット（計算の値とは別に選んで渡す。plan/design-union-raid.md 8.3 節）。
+ * 射撃場の敵は属性から選び、カスタムの敵には無い
+ */
+export function enemyPresetOf(
+  team: Pick<TeamState, 'enemyKind' | 'enemy'>,
+  master: EnemyPresetMaster | null,
+): EnemyPreset | undefined {
+  switch (team.enemyKind) {
+    case 'range':
+      return master === null ? undefined : rangeEnemyPreset(master.enemies, team.enemy.element);
+    case 'custom':
+      return undefined;
+    default:
+      return team.enemyKind satisfies never;
+  }
 }
 
 function updateSlot(state: TeamState, index: number, patch: (slot: SlotState) => SlotState): TeamState {
@@ -341,7 +371,7 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
     case 'setNoBurst':
       return updateSlot(state, action.index, (s) => ({ ...s, noBurst: action.noBurst }));
     case 'setEnemyKind':
-      return action.enemyKind === state.enemyKind ? state : { ...state, enemyKind: action.enemyKind };
+      return { ...state, enemyKind: action.enemyKind };
     case 'setEnemy':
       return { ...state, enemy: action.enemy };
     case 'setDuration':
@@ -520,21 +550,17 @@ function parseHpRatio(v: Json): number | null {
 }
 
 /**
- * 敵の選び方と欄の値。版 5 から、選び方と防御力（0 以上の整数）・コアの有無を読む（選び方の欠落は射撃場の敵）。
+ * 敵の選び方と欄の値。版 5 から、選び方と防御力（0 以上の整数）・コアの有無を読む。
  * 版 4 までは属性だけを読み、射撃場の敵にする（画面で選べたのは射撃場の敵だけ）
  */
 function parseEnemy(kind: Json, v: Json, version: number): Pick<TeamState, 'enemyKind' | 'enemy'> | null {
   if (!isRecord(v)) return null;
-  const element = v.element;
-  if (element !== null && !(ELEMENTS as readonly string[]).includes(String(element))) return null;
-  const range = { ...SHOOTING_RANGE_ENEMY, element: element === null ? null : (element as Element) };
-  if (version < 5) return { enemyKind: 'range', enemy: range };
-  if (kind !== undefined && !(ENEMY_KINDS as readonly Json[]).includes(kind)) return null;
+  if (v.element !== null && !(ELEMENTS as readonly string[]).includes(String(v.element))) return null;
+  const element = v.element as Element | null;
+  if (version < 5) return { enemyKind: 'range', enemy: { ...SHOOTING_RANGE_ENEMY, element } };
+  if (!(ENEMY_KINDS as readonly Json[]).includes(kind)) return null;
   if (!isInt(v.defence, 0) || !isBool(v.hasCore)) return null;
-  return {
-    enemyKind: kind === undefined ? 'range' : (kind as EnemyKind),
-    enemy: { ...range, defence: v.defence, hasCore: v.hasCore },
-  };
+  return { enemyKind: kind as EnemyKind, enemy: { defence: v.defence, element, hasCore: v.hasCore } };
 }
 
 export type ReadResult<T> = { ok: true; value: T } | { ok: false; error: string };
