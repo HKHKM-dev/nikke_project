@@ -1,5 +1,6 @@
 // 計算の Worker（computeWorker.ts の new Worker）の代わり。テストが答え・異常終了・作れないことを起こす。
 // installFakeWorker で Worker を差し替え、テストの後に vi.unstubAllGlobals で戻す（vitest はファイルごとに隔離しない）
+import type { TeamInput } from '@nikke/core';
 import { vi } from 'vitest';
 import type { ComputeCancel, ComputeRequest, ComputeResponse, Computed } from '../compute.ts';
 
@@ -59,9 +60,14 @@ export class FakeWorker extends EventTarget {
   }
 }
 
-/** 要求の入力の total（テストの入力は { total } の形） */
+/** 入力の total（テストの入力は { total } の形） */
+export function inputTotal(input: TeamInput | undefined): number | undefined {
+  return (input as unknown as { total?: number } | undefined)?.total;
+}
+
+/** 要求の入力の total */
 export function requestTotal(request: ComputeRequest | undefined): number | undefined {
-  return (request?.input as unknown as { total?: number } | undefined)?.total;
+  return inputTotal(request?.input);
 }
 
 export function installFakeWorker(): void {

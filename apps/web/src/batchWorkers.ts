@@ -7,20 +7,18 @@
 // Worker の状態だけを直す。作り直してもだめだった Worker（dead）は、使い手が remakeDead を呼んだときに作り直す。
 // 1 件の時間は、Worker の 1 件目（立ち上げを含む。Worker を作るたびに数え直す）と、取り消した件をまだ計算しているかもしれない Worker に
 // 送った件（それを待った分を含む）では知らせない。
-// idleMs を渡すと、最後に返してからその間借り手がいなければ Worker を全部捨て、次に借りるときに作る
-// （最適編成計算の組。plan/design-optimal-party-workers.md 3.1 節・6 節）
+// 最後に返してから idleMs の間借り手がいなければ Worker を全部捨て（0 なら返したときに捨てる。null なら dispose まで持つ）、次に借りるときに
+// 作る（最適編成計算の組は 10 分、全編成の合計の組は 0。plan/design-optimal-party-workers.md 3.1 節・6 節）
 import type { ComputeRequest, Computed } from './compute.ts';
 import { superviseWorker, type SupervisedWorker } from './computeWorker.ts';
 
 /** 使い手が受ける知らせ。slot は Worker の位置、payload は使い手が post に添えたもの */
 export type BatchClient<T> = {
   /**
-   * 送った件の答え。ms: 送ってから受け取るまで（Worker の中で待った時間を除く）。Worker の 1 件目と、取り消した件を待ったかもしれない
-   * 件は null
+   * 送った件の答え（結果を受け取れなかったとき（messageerror。Worker は生きている）は失敗の結果）。ms: 送ってから受け取るまで（Worker の
+   * 中で待った時間を除く）。Worker の 1 件目と、取り消した件を待ったかもしれない件と、受け取れなかった件は null
    */
   answer(slot: number, payload: T, computed: Computed, ms: number | null): void;
-  /** 送った件の結果を受け取れなかった（messageerror。Worker は生きている） */
-  unreadable(slot: number, payload: T): void;
   /**
    * Worker が止まり、作り直した（gaveUp: false）か、あきらめた（true。その Worker はもう使えない）。payload: 送っていた件（無ければ null）。
    * その件の答えはもう来ない
@@ -46,6 +44,9 @@ export type BatchLease<T> = {
   release(): void;
 };
 
+/** 使い手。借りるたびに作り、札の印を兼ねる */
+type Holder = { client: BatchClient<unknown> };
+
 type Slot = {
   worker: SupervisedWorker;
   dead: boolean;
@@ -53,8 +54,8 @@ type Slot = {
   warm: boolean;
   /** 取り消した件を、Worker がまだ計算しているかもしれない（次に送る件の時間は、それを待った分を含みうる） */
   stale: boolean;
-  /** 答えを待っている件（いまの使い手のもの。使い手が替わる・返すときに消す）。sentAt: Worker が待ち終える時刻 */
-  sent: { seq: number; payload: unknown; sentAt: number; timed: boolean } | null;
+  /** 答えを待っている件（いまの使い手のもの。使い手が替わる・返すときに消す）。sentAt: Worker が待ち終える時刻（時間を知らせない件は null） */
+  sent: { seq: number; payload: unknown; sentAt: number | null } | null;
 };
 
 /** 論理プロセッサーの数（navigator.hardwareConcurrency。分からなければ 2） */
@@ -76,9 +77,8 @@ export class BatchWorkers {
   readonly #idleMs: number | null;
   /** 空: Worker を作っていない（初めて借りる前か、借り手のいない間に捨てた後） */
   #slots: Slot[] = [];
-  /** いまの使い手の札の印（null: 借り手がいない） */
-  #holder: object | null = null;
-  #client: BatchClient<unknown> | null = null;
+  /** いまの使い手（札の印を兼ねる。null: 借り手がいない） */
+  #holder: Holder | null = null;
   #seq = 0;
   #idleTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -88,12 +88,8 @@ export class BatchWorkers {
   }
 
   borrow<T>(client: BatchClient<T>): BatchLease<T> {
-    clearTimeout(this.#idleTimer);
-    this.#idleTimer = undefined;
-    this.#cancelSent();
-    const holder = {};
-    this.#holder = holder;
-    this.#client = client;
+    const holder: Holder = { client };
+    this.#handOver(holder);
     if (this.#slots.length === 0) this.#slots = Array.from({ length: this.size }, (_, i) => this.#spawn(i));
     const mine = () => this.#holder === holder;
     return {
@@ -109,28 +105,33 @@ export class BatchWorkers {
       },
       release: () => {
         if (!mine()) return;
-        this.#cancelSent();
-        this.#holder = null;
-        this.#client = null;
-        if (this.#idleMs !== null) this.#idleTimer = setTimeout(() => this.#disposeWorkers(), this.#idleMs);
+        this.#handOver(null);
+        if (this.#idleMs === 0) this.#disposeWorkers();
+        else if (this.#idleMs !== null) this.#idleTimer = setTimeout(() => this.#disposeWorkers(), this.#idleMs);
       },
     };
   }
 
   /** Worker を全部捨てる（この組を使い終えたとき。札はどれも効かなくなる） */
   dispose(): void {
+    this.#holder = null;
+    this.#disposeWorkers();
+  }
+
+  /** 使い手を替える（答えを待っている件を取り消し、捨てるのを待つタイマーを止める） */
+  #handOver(holder: Holder | null) {
     clearTimeout(this.#idleTimer);
     this.#idleTimer = undefined;
-    this.#holder = null;
-    this.#client = null;
-    this.#disposeWorkers();
+    this.#cancelSent();
+    this.#holder = holder;
   }
 
   #post(index: number, request: Omit<ComputeRequest, 'seq'>, payload: unknown): boolean {
     const slot = this.#slots[index]!;
     const seq = ++this.#seq;
     if (!slot.worker.post({ ...request, seq })) return false;
-    slot.sent = { seq, payload, sentAt: performance.now() + (request.delayMs ?? 0), timed: slot.warm && !slot.stale };
+    const timed = slot.warm && !slot.stale;
+    slot.sent = { seq, payload, sentAt: timed ? performance.now() + (request.delayMs ?? 0) : null };
     slot.stale = false;
     return true;
   }
@@ -154,6 +155,7 @@ export class BatchWorkers {
   }
 
   #disposeWorkers() {
+    clearTimeout(this.#idleTimer);
     this.#idleTimer = undefined;
     for (const slot of this.#slots) slot.worker.dispose();
     this.#slots = [];
@@ -173,21 +175,28 @@ export class BatchWorkers {
           // 取り消した件の答えは捨てる
           if (slot.sent?.seq !== response.seq) return;
           const sent = take()!;
-          const ms = sent.timed ? performance.now() - sent.sentAt : null;
-          this.#client?.answer(index, sent.payload, response.computed, ms);
+          const ms = sent.sentAt === null ? null : performance.now() - sent.sentAt;
+          this.#holder?.client.answer(index, sent.payload, response.computed, ms);
         },
         onMessageError: () => {
           const sent = take();
-          if (sent !== null) this.#client?.unreadable(index, sent.payload);
+          if (sent !== null) {
+            this.#holder?.client.answer(
+              index,
+              sent.payload,
+              { ok: false, error: '計算の結果を受け取れませんでした' },
+              null,
+            );
+          }
         },
         onRestart: (reason) => {
           slot.warm = false;
           slot.stale = false;
-          this.#client?.stopped(index, take()?.payload ?? null, reason, false);
+          this.#holder?.client.stopped(index, take()?.payload ?? null, reason, false);
         },
         onGiveUp: (message) => {
           slot.dead = true;
-          this.#client?.stopped(index, take()?.payload ?? null, message, true);
+          this.#holder?.client.stopped(index, take()?.payload ?? null, message, true);
         },
       }),
       dead: false,
@@ -200,7 +209,7 @@ export class BatchWorkers {
 }
 
 /** 最適編成計算の組を、最後に返してから捨てるまでの時間（ms。plan/design-optimal-party-workers.md 6 節） */
-export const OPTIMAL_WORKERS_IDLE_MS = 10 * 60 * 1000;
+const OPTIMAL_WORKERS_IDLE_MS = 10 * 60 * 1000;
 
 let optimalWorkers: BatchWorkers | null = null;
 

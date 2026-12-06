@@ -1,7 +1,8 @@
 // 全編成の合計ダメージ（partyTotals.ts）。ほかの編成は、共通の設定かほかの編成の中身が変わったときだけ計算し直す
 // （共通の設定は文字列にして比べ、選んでいる編成のスロットを変えても作り直さない）
 import type { BuildMasters, EnemyPresetMaster } from '@nikke/core';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { BatchWorkers } from './batchWorkers.ts';
 import type { CalcView } from './calcView.ts';
 import type { ComputeCache, Shown } from './compute.ts';
 import { sharedSettingsOf, type PartiesState, type SharedSettings } from './parties.ts';
@@ -48,7 +49,9 @@ export function usePartyTotals({
     [parties, sharedJson, cache.characters, cache.errors, skills, masters, enemyMaster],
   );
   const batchInputs = useMemo(() => allPartyInputs.map((p) => (p.kind === 'ready' ? p.input : null)), [allPartyInputs]);
-  const batch = useBatchComputation(batchInputs, computeCache);
+  // Worker 1 本の組を、外れたら捨てる（plan/design-optimal-party-workers.md 3.1 節の 8）
+  const [workers] = useState(() => new BatchWorkers(1, 0));
+  const batch = useBatchComputation(batchInputs, computeCache, workers);
   const totals = partyTotals(allPartyInputs, { computed: shown?.computed ?? null, computing }, batch);
   const totalsPending =
     computing || batch.computing || shown === null || allPartyInputs.some((p) => p.kind === 'loading');

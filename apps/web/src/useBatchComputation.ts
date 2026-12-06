@@ -1,6 +1,5 @@
 // 複数の編成の計算（全編成の合計 = usePartyTotals、最適編成計算 = OptimalPartyPanel・OptimalPartyBackground）: Worker の組（batchWorkers.ts）を
-// 借り、1 件ずつ手の空いた Worker に渡す。Worker の数を渡すと、この部品だけの組を作って外れたら捨てる。組を渡すと、それを借りて外れたら返す
-// （最適編成計算は、ポップアップと裏の計算が 1 つの組を使い回す）。後から別の使い手が組を借りると、この部品の計算は止まる。
+// 借りて、1 件ずつ手の空いた Worker に渡し、外れたら返す。後から別の使い手が組を借りると、この部品の計算は止まる。
 // 入力が変わったら、計算中の件の答えは待って捨て、新しい入力の分を始めからやり直す（Worker に待ちの列を積まない）。
 // 全部の答えが揃うまでは前の結果を出したまま computing を立てる。null の入力（空の編成・読み込み中）は計算せず、結果も null。
 // 覚えている結果（ComputeCache）がある入力は計算しない（編成を切り替えた・今の編成だけ変えたときに、ほかの編成を計算し直さない）
@@ -10,12 +9,11 @@
 // 渡す順（schedule.order）を受け取ると、その順に Worker へ渡す（重い件を先に回し、終わりに重い件が残って待つのを避ける。最適編成計算）。
 // 順を変えても、結果は入力の位置に入れるので並びは変わらない。1 件の答えが来るまでの時間（送ってから受け取るまで。画面の側で測る）は
 // schedule.onTimed で、その件の入力と組で知らせる（捨てた古い入力の件の答えも、その入力の時間として知らせる）。
-// Worker の 1 件目（作り直した後も）は立ち上げの時間を含むので知らせず、前の使い手の件を計算していたかもしれない Worker の 1 件目も
-// 知らせない（batchWorkers.ts）。失敗した件も知らせない。
+// 組が時間を渡さない件（Worker の 1 件目など。batchWorkers.ts の BatchClient）と、失敗した件は知らせない。
 // 結果を渡すのは全部が揃ったときの 1 回だが、まだ結果の無い件の数（remaining）は 1 件終わるたびに知らせる（計算中の表示）
 import type { TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BatchWorkers } from './batchWorkers.ts';
+import type { BatchWorkers } from './batchWorkers.ts';
 import { errorMessage, type ComputeCache, type Computed } from './compute.ts';
 
 type Inputs = readonly (TeamInput | null)[];
@@ -48,7 +46,7 @@ export type BatchSchedule = {
    * Worker ごとの働く割合（DUTY_MIN 以上 1 以下に収める。既定 1）。1 未満なら、1 件を返すたびに、その件にかかった時間 × (1 / duty − 1) だけ
    * 休ませる（1 つのコアに負荷を寄せず、どの Worker も同じ割合で動かす）。始めるときも、Worker ごとに少しずつずらす。
    * 休むのは Worker の中（次の件を待ち時間つきですぐ渡す。ComputeRequest の delayMs）。画面のタイマーで起こすと、ページが隠れている間に
-   * 間引かれて（1 秒・1 分に 1 回）計算がほとんど進まなくなる。Worker の 1 件目は立ち上げを含むので、その後は休ませない
+   * 間引かれて（1 秒・1 分に 1 回）計算がほとんど進まなくなる。時間の分からない件（Worker の 1 件目など）の後は休ませない
    */
   duty?: number;
 };
@@ -69,14 +67,14 @@ function orderOf(order: readonly number[] | undefined, length: number): readonly
 }
 
 /**
- * workers: Worker の数（この部品だけの組を作る）か、借りる組。
+ * workers: 借りる組（batchWorkers.ts）。
  * totalOnly: 総ダメージだけを計算する（compute の同じ名前の引数。最適編成計算）。スロットと注記が空の結果になる。
  * cache には内訳のある結果と鍵を分けて入れるので（ComputeCache）、内訳を読む画面と cache を共有してもよい
  */
 export function useBatchComputation(
   inputs: Inputs,
   cache: ComputeCache,
-  workers: number | BatchWorkers = 1,
+  workers: BatchWorkers,
   totalOnly = false,
   schedule: BatchSchedule = {},
 ): {
@@ -91,15 +89,14 @@ export function useBatchComputation(
   // 計算中の入力の、結果を埋めた件の数（1 件終わるたびに変わる。結果そのものは shown で全部揃ってから渡す）
   const [progress, setProgress] = useState<{ inputs: Inputs; done: number } | null>(null);
   const startRef = useRef<((job: Job) => void) | null>(null);
-  // 渡す順と知らせ先は、Worker を作る effect の依存にしない（変わるたびに Worker を作り直さない）。最新のものを読む
+  // 渡す順と知らせ先は、組を借りる effect の依存にしない（変わるたびに借り直さない）。最新のものを読む
   const scheduleRef = useRef(schedule);
   scheduleRef.current = schedule;
 
   useEffect(() => {
     let current: Job | null = null;
     let giveUpMessage = '';
-    const pool = typeof workers === 'number' ? new BatchWorkers(workers) : workers;
-    const slots = Array.from({ length: pool.size }, (_, i) => i);
+    const slots = Array.from({ length: workers.size }, (_, i) => i);
     /** Worker ごとの、次に渡す件を Worker の中で待たせる時間（ms。schedule.duty で休ませる。渡したら 0 に戻す。前の使い手の分は持ち越さない） */
     const rest = slots.map(() => 0);
 
@@ -140,7 +137,7 @@ export function useBatchComputation(
     };
 
     // 組の知らせと pump は互いを呼ぶが、知らせが来るのは借りた後
-    const lease = pool.borrow<Sent>({
+    const lease = workers.borrow<Sent>({
       answer: (slot, { job, index }, computed, ms) => {
         // 時間の分からない件（Worker の 1 件目など）の後は休ませない
         const duty = dutyOf(scheduleRef.current);
@@ -150,10 +147,6 @@ export function useBatchComputation(
         pump();
         // 呼び手の記録は、次の件を送った後に呼ぶ（記録で投げても、まとめての計算は止まらない）
         if (ms !== null && computed.ok) scheduleRef.current.onTimed?.(job.inputs[index]!, ms);
-      },
-      unreadable: (_slot, { job, index }) => {
-        fill(job, index, { ok: false, error: '計算の結果を受け取れませんでした' });
-        pump();
       },
       // 止まった Worker に送った 1 件は答えが来ないので、作り直した Worker（かほかの Worker）でやり直す。あきらめた Worker の件は
       // ほかの Worker に回す（全部使えなければ pump が失敗にして終える）
@@ -226,7 +219,6 @@ export function useBatchComputation(
     return () => {
       startRef.current = null;
       lease.release();
-      if (pool !== workers) pool.dispose();
     };
   }, [cache, workers, totalOnly]);
 

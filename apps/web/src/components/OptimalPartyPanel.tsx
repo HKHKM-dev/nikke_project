@@ -2,10 +2,10 @@
 // ニケに 1 人ずつ入れ替えて編成のダメージを計算し、いちばん大きい上位 10 人を出す（optimalParty.ts）。
 // 全ニケのキャラとスキル定義を、ポップアップを開いたときに読み始める（約 200 人。候補はスロットに依らない）。計算は専用の Worker（useBatchComputation）で回し、画面の計算とは別。
 // 「最適編成計算」のボタンで開くポップアップ（OptimalPartyPopover。クラシックの ClassicView が置く）の中身。
-// ポップアップを閉じるとパネルが外れ、表示中の結果を捨てる。Worker の組は捨てずに返す（計算中の件は回し切って答えを捨てる）。組は
-// 裏の計算と 1 つを使い回し、温まった Worker で計算する（batchWorkers.ts の optimalPartyWorkers）。計算の結果の覚えと 1 件の時間は
-// App が持ち（memory）、開き直した後やスロットを行き来したときに、同じ編成なら計算し直さない。設定で「バックグラウンドで計算」を入れると、
-// 閉じている間に OptimalPartyBackground.tsx が同じ覚えに先に計算しておく。「採用」を押しても閉じない（ほかの候補も続けて試せる）
+// ポップアップを閉じるとパネルが外れ、表示中の結果を捨てる。Worker の組は、裏の計算と同じ 1 つを借りる（batchWorkers.ts の
+// optimalPartyWorkers）。計算の結果の覚えと 1 件の時間は App が持ち（memory）、開き直した後やスロットを行き来したときに、同じ編成なら
+// 計算し直さない。設定で「バックグラウンドで計算」を入れると、閉じている間に OptimalPartyBackground.tsx が同じ覚えに先に計算しておく。
+// 「採用」を押しても閉じない（ほかの候補も続けて試せる）
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import { InertButton } from './InertButton.tsx';

@@ -103,11 +103,17 @@ function renderPopover(
   return { dialog: screen.getByRole('dialog', { name: '最適編成計算' }), onAdopt, memory };
 }
 
+/** Worker に送られた件の数 */
+const sentCount = () => FakeWorker.instances.flatMap((w) => w.posted).length;
+
+/** ms だけ待つ（その間の描き直しも済ませる） */
+const pause = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
+
 /** スロットを選んで「計算」を押し、Worker に送られた件が count 件になるまで待つ */
 async function run(dialog: HTMLElement, slot: number, count: number) {
   fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: String(slot) } });
   fireEvent.click(within(dialog).getByRole('button', { name: '計算' }));
-  await waitFor(() => expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(count), { timeout: 5000 });
+  await waitFor(() => expect(sentCount()).toBe(count), { timeout: 5000 });
 }
 
 /** 送られた件に、送った順で大きくなる総ダメージで答える */
@@ -150,7 +156,7 @@ describe('OptimalPartyPopover', () => {
         ),
       ),
     );
-    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(0);
+    expect(sentCount()).toBe(0);
     // 計算するのは、いまの編成と、ネオンを除いた D だけ（どの候補でもフルバーストが起きない編成なので、絞らない）
     await run(dialog, 1, 2);
     answerAll();
@@ -177,7 +183,7 @@ describe('OptimalPartyPopover', () => {
     const lookups = vi.spyOn(memory.results, 'get');
     release();
     await waitFor(() => expect(heldDone).toBe(true));
-    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    await pause(50);
     expect(lookups).not.toHaveBeenCalled();
     answerAll();
     expect(rowNames(await waitForRows(dialog))).toEqual(['D']);
@@ -221,8 +227,8 @@ describe('OptimalPartyPopover', () => {
     expect(liveWorkers()).toEqual(workers);
     // 計算中だった件の答えは捨て（覚えない）、次の件も送らない
     answerAll();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
-    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(2);
+    await pause(20);
+    expect(sentCount()).toBe(2);
     // 開き直して計算すると、同じ Worker に送る
     cleanup();
     const again = renderPopover(team, vi.fn(), memory);
@@ -240,12 +246,12 @@ describe('OptimalPartyPopover', () => {
     await within(dialog).findByRole('button', { name: '採用' });
     fireEvent.keyDown(document, { key: 'Escape' });
     cleanup();
-    const before = FakeWorker.instances.flatMap((w) => w.posted).length;
+    const before = sentCount();
     const again = renderPopover(team, vi.fn(), memory);
     fireEvent.change(within(again.dialog).getByRole('combobox'), { target: { value: '2' } });
     fireEvent.click(within(again.dialog).getByRole('button', { name: '計算' }));
     expect(rowNames(await waitForRows(again.dialog))).toEqual(['ネオン']);
-    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(before);
+    expect(sentCount()).toBe(before);
   });
 
   it('hands the candidates that took longer last time to the workers first', async () => {
@@ -289,7 +295,7 @@ describe('OptimalPartyPopover', () => {
       </>,
     );
     // 「計算」を押す前から、全スロットの分を計算する（答えるたびに次の件が送られる）
-    await waitFor(() => expect(FakeWorker.instances.flatMap((w) => w.posted).length).toBeGreaterThan(0), {
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(0), {
       timeout: 5000,
     });
     await waitFor(
@@ -302,12 +308,12 @@ describe('OptimalPartyPopover', () => {
     expect(view.getByRole('status').textContent).toMatch(/^計算済み/);
     view.unmount();
     // 開いて「計算」を押すと、覚えから引くので Worker に送らずに結果を出す
-    const before = FakeWorker.instances.flatMap((w) => w.posted).length;
+    const before = sentCount();
     const { dialog } = renderPopover(team, vi.fn(), memory);
     fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: '2' } });
     fireEvent.click(within(dialog).getByRole('button', { name: '計算' }));
     expect(rowNames(await waitForRows(dialog))).toEqual(['ネオン']);
-    expect(FakeWorker.instances.flatMap((w) => w.posted)).toHaveLength(before);
+    expect(sentCount()).toBe(before);
   });
 
   it('stops the background while the popover is open, and goes on with the same workers when closed', async () => {
@@ -315,34 +321,32 @@ describe('OptimalPartyPopover', () => {
     const team = withCharacters([II, III]);
     const memory = createOptimalPartyMemory();
     render(backgroundOf(team, memory));
-    const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
-    await waitFor(() => expect(sent()).toBeGreaterThan(0), { timeout: 5000 });
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(0), { timeout: 5000 });
     const workers = [...FakeWorker.instances];
     renderPopover(team, vi.fn(), memory);
     await waitFor(() => expect(store.getOptimalBackground().progress.kind).toBe('paused'), { timeout: 5000 });
     // ポップアップは裏の計算と同じ組を借りる。裏の計算の送った件は取り消し、その答えが来ても次の件は送らない
     expect(FakeWorker.instances).toEqual(workers);
     expect(workers.filter((w) => w.posted.length > 0).every((w) => w.cancels > 0)).toBe(true);
-    const before = sent();
+    const before = sentCount();
     answerAll();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
-    expect(sent()).toBe(before);
+    await pause(20);
+    expect(sentCount()).toBe(before);
     // 閉じると、同じ Worker で、覚えに無い件から続ける
     fireEvent.keyDown(document, { key: 'Escape' });
-    await waitFor(() => expect(sent()).toBeGreaterThan(before));
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(before));
     expect(FakeWorker.instances).toEqual(workers);
   });
 
   it('keeps computing while the page is hidden', async () => {
     act(() => store.setOptimalBackgroundEnabled(true));
     render(backgroundOf(withCharacters([II, III])));
-    const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
-    await waitFor(() => expect(sent()).toBeGreaterThan(0));
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(0));
     setVisibility('hidden');
     expect(liveWorkers().length).toBeGreaterThan(0);
-    const before = sent();
+    const before = sentCount();
     answerAll();
-    await waitFor(() => expect(sent()).toBeGreaterThan(before));
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(before));
     expect(store.getOptimalBackground().progress.kind).toBe('computing');
     setVisibility('visible');
   });
@@ -350,16 +354,15 @@ describe('OptimalPartyPopover', () => {
   it('waits a while after the team changes before starting again', async () => {
     act(() => store.setOptimalBackgroundEnabled(true));
     const view = render(backgroundOf(withCharacters([II, III])));
-    const sent = () => FakeWorker.instances.flatMap((w) => w.posted).length;
-    await waitFor(() => expect(sent()).toBeGreaterThan(0));
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(0));
     view.rerender(backgroundOf(withCharacters([II, III2])));
     expect(store.getOptimalBackground().progress.kind).toBe('waiting');
     // 待っている間は、前の入力の続きも新しい入力も送らない
-    const before = sent();
+    const before = sentCount();
     answerAll();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
-    expect(sent()).toBe(before);
-    await waitFor(() => expect(sent()).toBeGreaterThan(before), { timeout: 3000 });
+    await pause(300);
+    expect(sentCount()).toBe(before);
+    await waitFor(() => expect(sentCount()).toBeGreaterThan(before), { timeout: 3000 });
   });
 });
 
