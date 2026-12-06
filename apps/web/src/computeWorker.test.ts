@@ -1,4 +1,5 @@
-// 計算の Worker の見張り（computeWorker.ts）: 止まったら作り直して onRestart、続けて止まったら onGiveUp。Worker を作れないときも同じに扱う
+// 計算の Worker の見張り（computeWorker.ts）: 止まったら作り直して onRestart、続けて止まったら onGiveUp。Worker を作れないときも同じに扱う。
+// 答えの見張りは最後に送った要求だけで、取り消すと見張りをやめる
 import type { TeamInput } from '@nikke/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker, liveWorkers } from './__tests__/fakeWorker.ts';
@@ -67,6 +68,31 @@ describe('superviseWorker', () => {
     expect(FakeWorker.instances[0]!.terminated).toBe(false);
     vi.advanceTimersByTime(5000);
     expect(FakeWorker.instances[0]!.terminated).toBe(true);
+  });
+
+  it('keeps watching the last request when the answer to an earlier request comes after it', () => {
+    const { handlers, worker } = supervise();
+    worker.post(request(1));
+    worker.post(request(2));
+    const [w] = FakeWorker.instances;
+    w!.reply(undefined, w!.posted[0]);
+    expect(handlers.onMessage).toHaveBeenCalledWith(expect.objectContaining({ seq: 1 }));
+    vi.advanceTimersByTime(WORKER_HANG_MS);
+    expect(w!.terminated).toBe(true);
+  });
+
+  it('sends a cancel to the worker and stops watching the last request', () => {
+    const { handlers, worker } = supervise();
+    worker.post({ ...request(1), delayMs: 1000 });
+    worker.cancel();
+    expect(FakeWorker.instances[0]!.cancels).toBe(1);
+    expect(FakeWorker.instances[0]!.posted).toHaveLength(1);
+    vi.advanceTimersByTime(WORKER_HANG_MS + 1000);
+    expect(FakeWorker.instances[0]!.terminated).toBe(false);
+    // 計算を始めていた要求の答えは届く
+    FakeWorker.instances[0]!.reply();
+    expect(handlers.onMessage).toHaveBeenCalledWith(expect.objectContaining({ seq: 1 }));
+    expect(handlers.onRestart).not.toHaveBeenCalled();
   });
 
   it('gives up after WORKER_MAX_RESTARTS restarts in a row, and an answer resets the count', () => {

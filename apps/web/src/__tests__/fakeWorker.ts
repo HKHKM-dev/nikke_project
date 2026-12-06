@@ -1,7 +1,7 @@
 // 計算の Worker（computeWorker.ts の new Worker）の代わり。テストが答え・異常終了・作れないことを起こす。
 // installFakeWorker で Worker を差し替え、テストの後に vi.unstubAllGlobals で戻す（vitest はファイルごとに隔離しない）
 import { vi } from 'vitest';
-import type { ComputeRequest, ComputeResponse, Computed } from '../compute.ts';
+import type { ComputeCancel, ComputeRequest, ComputeResponse, Computed } from '../compute.ts';
 
 export class FakeWorker extends EventTarget {
   /** 作った順の Worker */
@@ -9,7 +9,10 @@ export class FakeWorker extends EventTarget {
   /** これが 0 より大きい間は、作ると投げる（1 回ごとに 1 減らす。Infinity ならずっと投げる） */
   static failCreates = 0;
 
+  /** 受けた要求（取り消しは含めない） */
   readonly posted: ComputeRequest[] = [];
+  /** 受けた取り消しの数 */
+  cancels = 0;
   terminated = false;
 
   constructor() {
@@ -21,8 +24,9 @@ export class FakeWorker extends EventTarget {
     FakeWorker.instances.push(this);
   }
 
-  postMessage(request: ComputeRequest): void {
-    this.posted.push(request);
+  postMessage(message: ComputeRequest | ComputeCancel): void {
+    if ('cancel' in message) this.cancels += 1;
+    else this.posted.push(message);
   }
 
   terminate(): void {
@@ -39,9 +43,8 @@ export class FakeWorker extends EventTarget {
     return this.posted.at(-1);
   }
 
-  /** 最後に受けた要求に答える（computed を省くと、入力の total を総ダメージにした結果） */
-  reply(computed?: Computed): void {
-    const request = this.last!;
+  /** 要求（省くと最後に受けた要求）に答える（computed を省くと、入力の total を総ダメージにした結果） */
+  reply(computed?: Computed, request: ComputeRequest = this.last!): void {
     const total = requestTotal(request) ?? 0;
     const data: ComputeResponse = {
       seq: request.seq,
