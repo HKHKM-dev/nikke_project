@@ -1,0 +1,41 @@
+{
+  "id": "1479",
+  "date": "2026-12-05",
+  "folder": "range",
+  "file": "20261205-1479_smg+smg_miranda+liter_auto.mp4",
+  "original": "2026-12-05_03-28-58.mp4",
+  "durationSec": 201.4,
+  "frames": 12086,
+  "fps": 60,
+  "sizeMB": 244,
+  "sha256": "223919554a9b",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 32,
+      "name": "ミランダ",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 2,
+      "rid": 82,
+      "name": "リター",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "V-0929。ミランダ（AI）+ リター（操作）。撮影の依頼（2026-12-04）の 8 本",
+  "backup": {
+    "at": "2026-12-05T04:44+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
