@@ -22,7 +22,7 @@ import {
   consumesRerunMark,
   isConflictName,
   type Lock,
-  lockBusyAction,
+  lockPolicy,
   lockIsLive,
   memoryProjectName,
   type Pair,
@@ -150,7 +150,7 @@ function localConflicts(root: string, rel = ''): string[] {
   return out;
 }
 
-if (values.stop && (values.pair !== undefined || values.resync || values['dry-run'] || values.hook))
+if (values.stop && (values.pair !== undefined || values.resync || values['dry-run'] || values.hook || values.conflicts))
   done(1, '--stop はほかの引数と一緒に使わない');
 const stopPairs = PAIRS.filter((p) => (STOP_PAIRS as readonly string[]).includes(p.name));
 const pairs =
@@ -184,8 +184,9 @@ if (
   log('hook skip（前の成功から 30 分たっていない）');
   process.exit(0);
 }
-if (!(await takeLock(lockBusyAction(kind) === 'wait' ? 10 * 60_000 : 0))) {
-  if (lockBusyAction(kind) !== 'mark') done(1, 'ほかの同期が回っていて、ロックが取れなかった');
+const policy = lockPolicy(kind);
+if (!(await takeLock(policy.waitMs))) {
+  if (policy.onBusy === 'give-up') done(1, 'ほかの同期が回っていて、ロックが取れなかった');
   // 印を書いてから、もう一度だけ試す（ロックを持つ側は、外した後に印を見る。4.5 節）
   writeFileSync(rerunPath, String(Date.now()));
   if (!(await takeLock(0))) {
@@ -197,6 +198,7 @@ if (!(await takeLock(lockBusyAction(kind) === 'wait' ? 10 * 60_000 : 0))) {
 type Run = { pairs: PairDef[]; resync: boolean; dryRun: boolean; label: string };
 /** 対を順に回す（ロックを持って呼ぶ）。失敗の数と、フックで知らせることを返す */
 function runPairs(run: Run): { failed: number; message?: string } {
+  const rerun = run.label === 'stop rerun';
   let failed = 0;
   let message: string | undefined;
   for (const pair of run.pairs) {
@@ -253,7 +255,7 @@ function runPairs(run: Run): { failed: number; message?: string } {
           ? `重大なエラー（終了コード 7）。npm run drive:sync -- --pair ${pair.name} --resync --dry-run で何が動くかを見てから --resync する`
           : `終了コード ${r.status}`;
       if (hook) message = `${pair.name} の同期が失敗した（${hint}。${join(stateDir, `last-${pair.name}.log`)}）`;
-      else console.error(`${pair.name}: 同期が失敗した（${hint}）`);
+      else console.error(`${pair.name}: ${rerun ? '応答の終わりの分のやり直しが' : '同期が'}失敗した（${hint}）`);
     }
   }
   return { failed, message };
@@ -275,14 +277,14 @@ for (let rounds = 0; ; rounds++) {
     const r = runPairs(run);
     failed += r.failed;
     hookMessage = r.message ?? hookMessage;
-    // 最初の回が全部の対を回して成功したときだけ、SessionStart の飛ばしの基準を進める（Stop は captures を回さない）
-    if (rounds === 0 && kind !== 'stop' && r.failed === 0 && !run.dryRun)
+    // 最初の回が全部の対を回して成功したときだけ、SessionStart の飛ばしの基準を進める（Stop と --pair は captures を回さないことがある）
+    if (rounds === 0 && kind !== 'stop' && values.pair === undefined && r.failed === 0 && !run.dryRun)
       writeFileSync(lastOkPath, JSON.stringify({ time: Date.now() }));
   } finally {
     rmSync(lockPath, { force: true });
   }
   // ロックを外してから印を見る（印を残す側は、印を書いてからロックを試す。4.5 節）
-  if (!rerunAfterRelease(existsSync(rerunPath), rounds)) break;
+  if (!rerunAfterRelease(existsSync(rerunPath), rounds, values['dry-run'])) break;
   if (!(await takeLock(0))) break; // ほかの同期がロックを取った。その側が外した後に印を見る
   run = { pairs: stopPairs, resync: false, dryRun: false, label: 'stop rerun' };
 }

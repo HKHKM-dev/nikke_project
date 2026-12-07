@@ -8,7 +8,7 @@ import {
   driveRenames,
   hookShouldSkip,
   isConflictName,
-  lockBusyAction,
+  lockPolicy,
   lockIsLive,
   type Pair,
   relUnder,
@@ -108,18 +108,20 @@ describe('drive/sync-lib', () => {
     expect(runShouldSkip('manual', lastOk, now, boot)).toBe(false);
   });
 
-  it('ロックが取れないとき、手は待ち、SessionStart は諦め、Stop は「もう一度」の印を残す', () => {
-    expect(lockBusyAction('manual')).toBe('wait');
-    expect(lockBusyAction('session')).toBe('give-up');
-    expect(lockBusyAction('stop')).toBe('mark');
+  it('ロックは、手は 10 分・SessionStart は 5 分待って諦め、Stop は待たずに「もう一度」の印を残す', () => {
+    expect(lockPolicy('manual')).toEqual({ waitMs: 10 * 60_000, onBusy: 'give-up' });
+    expect(lockPolicy('session')).toEqual({ waitMs: 5 * 60_000, onBusy: 'give-up' });
+    expect(lockPolicy('stop')).toEqual({ waitMs: 0, onBusy: 'mark' });
   });
 
   it('ロックを外した後は、印があれば上限の回数まで小さい対をもう一度回す', () => {
-    expect(rerunAfterRelease(false, 0)).toBe(false);
-    expect(rerunAfterRelease(true, 0)).toBe(true);
-    expect(rerunAfterRelease(true, 2)).toBe(true);
+    expect(rerunAfterRelease(false, 0, false)).toBe(false);
+    expect(rerunAfterRelease(true, 0, false)).toBe(true);
+    expect(rerunAfterRelease(true, 2, false)).toBe(true);
     // 上限で止める（印は残り、次の同期の後に回る）
-    expect(rerunAfterRelease(true, 3)).toBe(false);
+    expect(rerunAfterRelease(true, 3, false)).toBe(false);
+    // 空打ちの後は、本番の同期を回さない
+    expect(rerunAfterRelease(true, 0, true)).toBe(false);
   });
 
   it('印を消すのは、小さい 3 つの対を全部本番で回すときだけ', () => {

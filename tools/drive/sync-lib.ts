@@ -182,20 +182,22 @@ export function runShouldSkip(kind: RunKind, lastOk: number | null, now: number,
 }
 
 /**
- * ロックが取れなかったときにすること。手は待つ（10 分まで）。SessionStart は諦める（次の節目で回る）。Stop は「もう一度」の印を
- * 残し、もう一度だけロックを試す（取れなければ、ロックを持つ側が外した後に印を見て回す）
+ * ロックの待ち方。手は 10 分、SessionStart は 5 分待ち（応答の終わりの同期は小さいので、たいてい待てば取れる）、取れなければ諦める。
+ * Stop は待たずに「もう一度」の印を残し、もう一度だけロックを試す（取れなければ、ロックを持つ側が外した後に印を見て回す）
  */
-export function lockBusyAction(kind: RunKind): 'wait' | 'give-up' | 'mark' {
-  return kind === 'manual' ? 'wait' : kind === 'session' ? 'give-up' : 'mark';
+export function lockPolicy(kind: RunKind): { waitMs: number; onBusy: 'give-up' | 'mark' } {
+  if (kind === 'stop') return { waitMs: 0, onBusy: 'mark' };
+  return { waitMs: (kind === 'manual' ? 10 : 5) * 60_000, onBusy: 'give-up' };
 }
 
 /**
- * ロックを外した後に、STOP_PAIRS をもう一度回すか。印があり、続けて回した回数（rounds）が上限より少なければ回す。
+ * ロックを外した後に、STOP_PAIRS をもう一度回すか。印があり、続けて回した回数（rounds）が上限より少なければ回す。空打ち
+ * （dryRun）の後は回さない（何も変えないと約束しているため。印は残り、次の同期の後に回る）。
  * 印を残す側は「印を書く → ロックを試す」、ロックを持つ側は「ロックを外す → 印を見る」の順にするので、取りこぼさない。
  * 上限で止めたときは印が残り、次の同期（どれでも）の後に回る
  */
-export function rerunAfterRelease(marked: boolean, rounds: number, maxRounds = 3): boolean {
-  return marked && rounds < maxRounds;
+export function rerunAfterRelease(marked: boolean, rounds: number, dryRun: boolean, maxRounds = 3): boolean {
+  return marked && !dryRun && rounds < maxRounds;
 }
 
 /** 回すたびに印を消すか（回す対が STOP_PAIRS を全部含み、本番で回すとき。消した後の変更は、次の印で回る） */
