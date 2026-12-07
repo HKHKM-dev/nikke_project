@@ -1,0 +1,5 @@
+{
+  "impact": { "A": 0.05, "B": 0.02, "C": 0.01 },
+  "prerequisite": { "A": 3, "B": 1 },
+  "rangeCharacters": 5
+}

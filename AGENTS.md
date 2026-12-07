@@ -75,6 +75,7 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 | `plan/requirements.md` | 現状 | 目的・方針・構成・範囲と前提（モデルで扱わないもの） |
 | `plan/roadmap.md` | 現状 | Stage の一覧（1 つ 1 行） |
 | `records/backlog/`・`plan/backlog.md` | 現状・生成 | 残っている仕事（課題 1 件 1 ファイル。課題の起票もここ）と、その一覧（種類ごとに 1 行。書き方は一覧の冒頭） |
+| `records/priority/`・`plan/priority.md` | 現状・生成 | 優先度の境の値と、仮説の結論の段の上書きの表（課題の上書きは課題のファイルの `priority`）と、課題と仮説の結論を段ごとに並べた一覧 |
 | 設計書（`plan/design-*.md`・`plan/burst-effect-delay-candidates.md`） | 設計 | 1 つの変更の案・論点・決定と理由・経過 |
 | `records/claims/`・`plan/claims.md`・`plan/claims/` | 記録・生成 | 結論（1 件 1 ファイル）と、話題ごとの一覧（入口と中身。問いから結論を引くのはここ） |
 | `records/verifications/`・`plan/verifications.md`・`plan/verifications/` | 記録・生成 | 検証記録（1 回の検証を 1 ファイル）と、その一覧（入口と中身） |

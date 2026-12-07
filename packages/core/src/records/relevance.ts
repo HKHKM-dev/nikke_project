@@ -703,8 +703,11 @@ export function notRelevantReason(
 export type PairWarning = {
   observation: string;
   recordings: string[];
-  /** 効きうる未確定の要素（名前と、未確定の理由） */
-  elements: { name: string; reason: string }[];
+  /**
+   * 効きうる未確定の要素（名前と、未確定の理由）。hypotheses は理由の開いた結論のうち仮説のもの、sensitivity は感度で決めた要素の
+   * 結果（計算できなかったときは error）。優先度の前提がこれを数える（plan/design-priority.md 2.3 節）
+   */
+  elements: { name: string; reason: string; hypotheses?: string[]; sensitivity?: 'effective' | 'error' }[];
   /** 印で外した要素 */
   marked: string[];
 };
@@ -873,7 +876,7 @@ export function relevanceOf(
           if (reason === undefined) continue;
           if (impossibleReason(e, rec) !== undefined) continue;
           // 感度（4.1 節）: sim と比べる観測値と定義の効果の組は、今の入力の鍵と合う結果があればそれで決める
-          let measured = false;
+          let measured: 'effective' | 'error' | undefined;
           if (usesSensitivity(o) && e.type === 'effect') {
             const cacheKey = `${o.id}|${rec.id}`;
             const key = keys.get(cacheKey) ?? sensitivityKey(o, rec, ctx);
@@ -883,14 +886,25 @@ export function relevanceOf(
             if (s !== undefined && s.key === key && sameEdgeRange(s.edge?.range, edge)) {
               if (!s.effective) continue;
               reason = `${reason}${edge === undefined ? '' : '（端）'}・感度で効く`;
-              measured = true;
+              measured = s.error === undefined ? 'effective' : 'error';
             } else unmeasured++;
           }
-          if (!measured && notRelevantReason(e, o, rec, ctx, readerExcluded) !== undefined) continue;
+          if (measured === undefined && notRelevantReason(e, o, rec, ctx, readerExcluded) !== undefined) continue;
           if (elements.some((x) => x.name === e.name) || marked.includes(e.name)) continue;
           const mark = markedFor(e.name);
           if (mark) marked.push(e.name);
-          else elements.push({ name: e.name, reason });
+          else {
+            const hypotheses =
+              e.path === undefined && e.claims.length > 0
+                ? openClaims(e, rec, ctx, byId).filter((id) => byId.get(id)?.state === '仮説')
+                : [];
+            elements.push({
+              name: e.name,
+              reason,
+              ...(hypotheses.length > 0 ? { hypotheses } : {}),
+              ...(measured === undefined ? {} : { sensitivity: measured }),
+            });
+          }
         }
       }
       if (elements.length > 0 || marked.length > 0)

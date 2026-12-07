@@ -22,6 +22,12 @@ export type BacklogSlot = { section: string; columns?: string[] };
 
 /** `#` の列（ファイル名の番号を出す列） */
 const ID_COLUMN = '#';
+/** 段の列（優先度の段を出す列。表の先頭に置く。plan/design-priority.md 4.5 節） */
+const TIER_COLUMN = '段';
+/** 段の無い課題の段の列のセル */
+const NO_TIER = '—';
+/** 生成の列（課題のファイルの cells には書かない） */
+export const GENERATED_COLUMNS: readonly string[] = [ID_COLUMN, TIER_COLUMN];
 
 const MARKER = /^<!-- backlog (\S+)(?: (\|.*\|))? -->$/;
 /** 番号のない課題の名前（英小文字・数字・ハイフン） */
@@ -58,7 +64,7 @@ function sortItems(slot: BacklogSlot, items: readonly BacklogItem[]): BacklogIte
   );
 }
 
-function renderSlot(slot: BacklogSlot, items: readonly BacklogItem[]): string[] {
+function renderSlot(slot: BacklogSlot, items: readonly BacklogItem[], tiers: ReadonlyMap<string, string>): string[] {
   if (items.length === 0) return ['（なし）'];
   const sorted = sortItems(slot, items);
   if (slot.columns === undefined) return sorted.map((i) => `- ${i.text ?? ''}`);
@@ -67,12 +73,25 @@ function renderSlot(slot: BacklogSlot, items: readonly BacklogItem[]): string[] 
     '<!-- prettier-ignore -->',
     row(slot.columns),
     row(slot.columns.map(() => '---')),
-    ...sorted.map((i) => row(slot.columns!.map((c) => (c === ID_COLUMN ? i.name : (i.cells?.[c] ?? ''))))),
+    ...sorted.map((i) =>
+      row(
+        slot.columns!.map((c) =>
+          c === ID_COLUMN ? i.name : c === TIER_COLUMN ? (tiers.get(i.name) ?? NO_TIER) : (i.cells?.[c] ?? ''),
+        ),
+      ),
+    ),
   ];
 }
 
-/** plan/backlog.md の中身（雛形の印を、その節の課題の表・箇条か「（なし）」に置き換える） */
-export function renderBacklog(template: string, items: readonly BacklogItem[]): string {
+/**
+ * plan/backlog.md の中身（雛形の印を、その節の課題の表・箇条か「（なし）」に置き換える）。tiers は課題の名前 → 段（段の列に出す。
+ * 無い課題は「—」）
+ */
+export function renderBacklog(
+  template: string,
+  items: readonly BacklogItem[],
+  tiers: ReadonlyMap<string, string> = new Map(),
+): string {
   return template
     .split('\n')
     .flatMap((line) => {
@@ -82,6 +101,7 @@ export function renderBacklog(template: string, items: readonly BacklogItem[]): 
         : renderSlot(
             slot,
             items.filter((i) => i.section === slot.section),
+            tiers,
           );
     })
     .join('\n');
@@ -112,6 +132,9 @@ export function validateBacklog(
   const bySection = new Map<string, BacklogSlot>();
   for (const s of slots) {
     if (bySection.has(s.section)) errors.push(`backlog の雛形: 節 ${s.section} の印が 2 つある`);
+    // 段の列は先頭に置く（手で直した行の検査が、先頭のセルとして除く。withoutTierCell）
+    if (s.columns !== undefined && s.columns.indexOf(TIER_COLUMN) > 0)
+      errors.push(`backlog の雛形: 節 ${s.section} の ${TIER_COLUMN} の列は表の先頭に置く`);
     bySection.set(s.section, s);
   }
   for (const item of items) {
@@ -137,7 +160,7 @@ export function validateBacklog(
         errors.push(`${at}: 節 ${item.section} は箇条なので text が要る`);
       texts = [item.text ?? ''];
     } else {
-      const want = slot.columns.filter((c) => c !== ID_COLUMN);
+      const want = slot.columns.filter((c) => !GENERATED_COLUMNS.includes(c));
       const got = Object.keys(item.cells ?? {});
       if (item.cells === undefined || want.join('\u0000') !== got.join('\u0000'))
         errors.push(
@@ -159,6 +182,17 @@ export function validateBacklog(
     }
   }
   return errors;
+}
+
+/** 段の列の見出しか、段のセル（1 文字の英大文字か NO_TIER）で始まる表の行 */
+const TIER_CELL = new RegExp(`^\\| (?:${TIER_COLUMN}|[A-Z]|${NO_TIER}) \\| `);
+
+/**
+ * plan/backlog.md の 1 行から、段の列（表の先頭の列）のセルを除く。段は作り直しのたびに変わりうるので、手で直した行の検査
+ * （pr:prep）はこれを通した行どうしで比べる。段の列の無い表の行と、表でない行はそのまま
+ */
+export function withoutTierCell(line: string): string {
+  return line.replace(TIER_CELL, '| ');
 }
 
 /** 番号の課題の名前（`2-44` など）。ほかは undefined */
