@@ -322,7 +322,7 @@ describe('validatePriority（3.1・3.2 節）', () => {
       'records/priority/claims.json の C-0001: 知らない欄 until（tier・reason・dependsOn）',
       'priority の dependsOn が循環している: c → c',
       'priority の dependsOn が循環している: d → e → d',
-      'records/priority/config.json: impact は A ≥ B ≥ C の比（0 以上の数）',
+      'records/priority/config.json: impact は A ≥ B ≥ C の比（0 より大きい数）',
     ]);
   });
 });
@@ -331,5 +331,51 @@ describe('todayInJapan（4.4 節）', () => {
   it('is the date in UTC+9', () => {
     expect(todayInJapan(new Date('2026-12-06T15:00:00Z'))).toBe('2026-12-07');
     expect(todayInJapan(new Date('2026-12-06T14:59:59Z'))).toBe('2026-12-06');
+  });
+});
+
+describe('見直しで足した検査', () => {
+  const claims = [claim('C-0001'), claim('C-0002')];
+  const config = { impact: { A: 0.05, B: 0.02, C: 0.01 }, prerequisite: { A: 3, B: 1 }, rangeCharacters: 5 };
+
+  it('reads a name after the ・ separator', () => {
+    expect([...charactersInText('レイヴン・クラウン', CHARACTERS.characters)].sort()).toEqual([4, 6]);
+  });
+
+  it('reports null fields instead of throwing', () => {
+    const backlog = [{ name: 'a', section: '2', priority: null }] as unknown as PriorityBacklogItem[];
+    expect(validatePriority(backlog, { 'C-0001': null }, claims, config)).toEqual([
+      'records/backlog/a.json の priority: 欄の組（オブジェクト）にする',
+      'records/priority/claims.json の C-0001: 欄の組（オブジェクト）にする',
+    ]);
+  });
+
+  it('stops a tier override in the claims table for a hypothesis merged into a backlog row', () => {
+    const backlog: PriorityBacklogItem[] = [{ name: '2-1', section: '2', cells: { 課題: 'C-0001 のこと' } }];
+    expect(
+      validatePriority(
+        backlog,
+        { 'C-0001': { tier: 'A', reason: 'r' }, 'C-0002': { dependsOn: ['2-1'] } },
+        claims,
+        config,
+      ),
+    ).toEqual([
+      'records/priority/claims.json の C-0001: 課題 2-1 の行にまとまるので、段の上書きは records/backlog/2-1.json の priority に書く',
+    ]);
+  });
+
+  it('stops dates that are not on the calendar and zero thresholds', () => {
+    const backlog: PriorityBacklogItem[] = [{ name: 'a', section: '2', priority: { until: '2026-02-30' } }];
+    expect(validatePriority(backlog, {}, claims, { ...config, prerequisite: { A: 3, B: 0 } })).toEqual([
+      'records/backlog/a.json の priority: until は YYYY-MM-DD の日付',
+      'records/priority/config.json: prerequisite は A ≥ B の件数（1 以上の整数）',
+    ]);
+  });
+
+  it('does not report the until of a closed item', () => {
+    const backlog: PriorityBacklogItem[] = [
+      { name: 'a', section: '8.2', order: 1, text: 't', priority: { until: '2026-01-01' } },
+    ];
+    expect(expiredUntilNotices(backlog, '2026-12-07')).toEqual([]);
   });
 });

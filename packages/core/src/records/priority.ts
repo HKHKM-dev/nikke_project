@@ -53,6 +53,14 @@ const TITLE_COLUMNS = ['課題', '見たいこと', '内容', '対象'];
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** 暦にある日付か（Date.parse は 2 月 30 日などを翌月にずらして通すので、作り直して同じ日に戻るかで見る） */
+function isCalendarDate(ymd: string): boolean {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y!, m! - 1, d!)).toISOString().slice(0, 10) === ymd;
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
 /** 文の中の結論の ID（references.ts の境の付いた拾い方） */
 const claimIdsIn = (text: string) => idReferencesIn(text).flatMap((r) => (r.kind === 'claim' ? [r.id] : []));
 
@@ -71,7 +79,7 @@ const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** キャラの一覧ごとに、名前の長い順に並べた当て方（一覧は records:check の間ずっと同じなので 1 回だけ作る） */
 const namePatterns = new WeakMap<readonly CharacterRef[], { rid: number; re: RegExp }[]>();
 
-/** 名前の前後が英字・数字・カタカナ（と名前の区切りの「・」「：」）に続いていれば当てない */
+/** 名前の前後が英字・数字・カタカナに続いていれば当てない（並べる区切りの「・」の後は当てる） */
 function patternsOf(characters: readonly CharacterRef[]): { rid: number; re: RegExp }[] {
   let patterns = namePatterns.get(characters);
   if (patterns === undefined) {
@@ -79,7 +87,7 @@ function patternsOf(characters: readonly CharacterRef[]): { rid: number; re: Reg
       .sort((a, b) => b.name.length - a.name.length)
       .map((c) => ({
         rid: c.rid,
-        re: new RegExp(`(?<![A-Za-z0-9ァ-ヶー・：])${escapeRegExp(c.name)}(?![A-Za-z0-9ァ-ヶー])`, 'g'),
+        re: new RegExp(`(?<![A-Za-z0-9ァ-ヶー])${escapeRegExp(c.name)}(?![A-Za-z0-9ァ-ヶー])`, 'g'),
       }));
     namePatterns.set(characters, patterns);
   }
@@ -506,10 +514,7 @@ function fieldErrors(
   if (f.tier !== undefined && f.reason === undefined) errors.push(`${at}: tier を書いたら reason（理由）も書く`);
   if (f.reason !== undefined && (typeof f.reason !== 'string' || f.reason.trim() === '' || /[\r\n]/.test(f.reason)))
     errors.push(`${at}: reason は 1 行の文`);
-  if (
-    f.until !== undefined &&
-    (typeof f.until !== 'string' || !DATE.test(f.until) || Number.isNaN(Date.parse(f.until)))
-  )
+  if (f.until !== undefined && (typeof f.until !== 'string' || !DATE.test(f.until) || !isCalendarDate(f.until)))
     errors.push(`${at}: until は YYYY-MM-DD の日付`);
   if (f.dependsOn !== undefined) {
     if (!Array.isArray(f.dependsOn) || f.dependsOn.some((x) => typeof x !== 'string'))
@@ -561,12 +566,18 @@ export function validatePriority(
     return section === undefined ? '無い課題' : section === '8.2' ? '閉じた課題（消す）' : undefined;
   };
   const edges = new Map<string, string[]>();
+  // 課題の行にまとまる仮説（4.1 節）。その段の上書きは課題の priority に書く（結論の表に書いても行が無いので効かない）
+  const merged = new Map<string, string>();
+  for (const item of backlog)
+    if (isPriorityBacklog(item))
+      for (const id of claimIdsIn(backlogText(item))) if (state.get(id) === '仮説') merged.set(id, item.name);
   for (const item of backlog) {
     if (item.priority === undefined) continue;
     errors.push(
       ...fieldErrors(`records/backlog/${item.name}.json の priority`, item.priority, true, target(item.name)),
     );
-    if (Array.isArray(item.priority.dependsOn)) edges.set(item.name, item.priority.dependsOn);
+    const fields: unknown = item.priority;
+    if (isObject(fields) && Array.isArray(fields.dependsOn)) edges.set(item.name, fields.dependsOn as string[]);
   }
   const at = 'records/priority/claims.json';
   if (typeof overrides !== 'object' || overrides === null || Array.isArray(overrides))
@@ -579,8 +590,13 @@ export function validatePriority(
         continue;
       }
       errors.push(...fieldErrors(`${at} の ${id}`, fields, false, target(id)));
-      const deps = (fields as PriorityFields).dependsOn;
-      if (Array.isArray(deps)) edges.set(id, deps);
+      if (!isObject(fields)) continue;
+      if (Array.isArray(fields.dependsOn)) edges.set(id, fields.dependsOn as string[]);
+      const into = merged.get(id);
+      if (into !== undefined && (fields.tier !== undefined || fields.reason !== undefined))
+        errors.push(
+          `${at} の ${id}: 課題 ${into} の行にまとまるので、段の上書きは records/backlog/${into}.json の priority に書く`,
+        );
     }
   for (const cycle of dependencyCycles(edges)) errors.push(`priority の dependsOn が循環している: ${cycle}`);
   errors.push(...configErrors(config));
@@ -590,22 +606,30 @@ export function validatePriority(
 function configErrors(config: unknown): string[] {
   const at = 'records/priority/config.json';
   const c = config as Partial<PriorityConfig> | null;
-  const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  // 境が 0 だと、手がかりの無い行も全部その段に上がる
+  const positive = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v > 0;
+  const count = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 1;
   if (typeof c !== 'object' || c === null) return [`${at}: 欄の組にする`];
   const errors: string[] = [];
   const impact = c.impact;
-  if (!num(impact?.A) || !num(impact?.B) || !num(impact?.C) || !(impact!.A >= impact!.B && impact!.B >= impact!.C))
-    errors.push(`${at}: impact は A ≥ B ≥ C の比（0 以上の数）`);
+  if (
+    !positive(impact?.A) ||
+    !positive(impact?.B) ||
+    !positive(impact?.C) ||
+    !(impact!.A >= impact!.B && impact!.B >= impact!.C)
+  )
+    errors.push(`${at}: impact は A ≥ B ≥ C の比（0 より大きい数）`);
   const pre = c.prerequisite;
-  if (!num(pre?.A) || !num(pre?.B) || !(pre!.A >= pre!.B)) errors.push(`${at}: prerequisite は A ≥ B の件数`);
-  if (!num(c.rangeCharacters)) errors.push(`${at}: rangeCharacters は 0 以上の数`);
+  if (!count(pre?.A) || !count(pre?.B) || !(pre!.A >= pre!.B))
+    errors.push(`${at}: prerequisite は A ≥ B の件数（1 以上の整数）`);
+  if (!count(c.rangeCharacters)) errors.push(`${at}: rangeCharacters は 1 以上の整数`);
   return errors;
 }
 
 /** 過ぎた until の知らせ（止めない。4.4 節） */
 export function expiredUntilNotices(backlog: readonly PriorityBacklogItem[], today: string): string[] {
   return backlog.flatMap((b) =>
-    b.priority?.until !== undefined && b.priority.until < today
+    b.section !== '8.2' && b.priority?.until !== undefined && b.priority.until < today
       ? [
           `records/backlog/${b.name}.json の priority.until（${b.priority.until}）が過ぎた。期限の扱いから外した（欄を消してよい）`,
         ]

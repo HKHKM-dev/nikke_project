@@ -231,18 +231,21 @@ export function loadPriorityOverrides(): unknown {
  */
 export function removePriorityReferences(ids: readonly string[]): string[] {
   const gone = new Set(ids);
+  /** dependsOn から消したら true。欄が残らなければ、呼ぶ側が欄の組ごと消す（空の {} は検査が止める） */
   const prune = (fields: { dependsOn?: string[] } | undefined): boolean => {
     if (fields?.dependsOn === undefined || !fields.dependsOn.some((d) => gone.has(d))) return false;
     fields.dependsOn = fields.dependsOn.filter((d) => !gone.has(d));
     if (fields.dependsOn.length === 0) delete fields.dependsOn;
     return true;
   };
+  const isEmpty = (fields: object | undefined) => fields !== undefined && Object.keys(fields).length === 0;
   const written: string[] = [];
   const table = loadPriorityOverrides() as Record<string, { dependsOn?: string[] }>;
   let tableChanged = false;
   for (const id of Object.keys(table)) {
     if (gone.has(id)) delete table[id];
     else if (!prune(table[id])) continue;
+    else if (isEmpty(table[id])) delete table[id];
     tableChanged = true;
   }
   if (tableChanged) {
@@ -253,6 +256,7 @@ export function removePriorityReferences(ids: readonly string[]): string[] {
     const path = `${BACKLOG_DIR}${name}`;
     const item = readJson<{ priority?: { dependsOn?: string[] } }>(path);
     if (!prune(item.priority)) continue;
+    if (isEmpty(item.priority)) delete item.priority;
     writeFileSync(path, `${JSON.stringify(item, null, 2)}\n`);
     written.push(path);
   }
