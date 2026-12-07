@@ -392,7 +392,8 @@ function rowOf(src: RowSource, { input, byId, dependents }: RowContext): Priorit
       : undefined;
   if (exact !== undefined && (impact === undefined || exact.value > impact.ratio))
     impact = { ratio: exact.value, text: `sim の差 ${percent(exact.value)}（${exact.claim}）` };
-  const upper = fields?.alternative === 'minus' ? undefined : sim;
+  // 影響に使わなかった sim は、上限か測れない理由として出す
+  const upper = exact === undefined ? sim : undefined;
   const draft = draftTier(
     {
       sensitive,

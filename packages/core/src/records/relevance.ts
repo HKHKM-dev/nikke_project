@@ -777,7 +777,8 @@ export function hash(text: string): string {
 }
 
 /** 計算に効かない欄（根拠・notes・表示の文）を除く */
-export const keyReplacer = (k: string, v: unknown) => (['claims', 'notes', 'ja', 'en', 'reads'].includes(k) ? undefined : v);
+export const keyReplacer = (k: string, v: unknown) =>
+  ['claims', 'notes', 'ja', 'en', 'reads'].includes(k) ? undefined : v;
 
 /** 大きい入力（キャラのデータ・的の表・育成のマスタ）の要約。同じオブジェクトを何度も JSON にしない（読み込んだデータは書き換えない前提） */
 const digests = new WeakMap<object, string>();

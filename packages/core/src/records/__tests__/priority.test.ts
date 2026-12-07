@@ -259,14 +259,19 @@ describe('sim の差（5 節・7.5 の 1）', () => {
   it('uses the difference only as an upper bound unless alternative is minus', () => {
     const rows = priorityRows(
       input({
-        claims: ['C-0001', 'C-0002', 'C-0003', 'C-0004', 'C-0005'].map((id) => claim(id)),
-        overrides: { 'C-0003': { alternative: 'minus' }, 'C-0004': { alternative: 'minus' } },
+        claims: ['C-0001', 'C-0002', 'C-0003', 'C-0004', 'C-0005', 'C-0006'].map((id) => claim(id)),
+        overrides: {
+          'C-0003': { alternative: 'minus' },
+          'C-0004': { alternative: 'minus' },
+          'C-0006': { alternative: 'minus' },
+        },
         impacts: new Map([
           ['C-0001', entry('C-0001', 0.004)],
           ['C-0002', entry('C-0002', 0.3)],
           ['C-0003', entry('C-0003', 0.03)],
           ['C-0004', entry('C-0004', 0.004)],
           ['C-0005', entry('C-0005', null, '代表の編成で効かない')],
+          ['C-0006', entry('C-0006', null, '結果が古い')],
         ]),
       }),
     );
@@ -276,6 +281,8 @@ describe('sim の差（5 節・7.5 の 1）', () => {
     expect(of('C-0003')).toMatchObject({ tier: 'B', reason: '影響: sim の差 3.0%（C-0003）' });
     expect(of('C-0004').tier).toBe('E');
     expect(of('C-0005')).toMatchObject({ tier: 'D', reason: '影響: sim で測れない（代表の編成で効かない）' });
+    // minus の行でも、使えなかった sim の理由を出す
+    expect(of('C-0006')).toMatchObject({ tier: 'D', reason: '影響: sim で測れない（結果が古い）' });
   });
 
   it('needs every hypothesis of a row measured before calling it small', () => {
