@@ -44,9 +44,8 @@
    - 定義済みキャラの ja の文言の変化: `ref` の指す値の意味が変わっていないかを読む。
    - 新しいキャラ: スキルは定義しない（`plan/skills.md` に未定義として出る）。
    - 対応表に無いマスタのスキル: 説明文から `src/buildEffects.ts` に足す。ダメージに効くが未対応のものは `unsupported` の notes にする。
-4. キャラの数を直書きしたテスト（`src/frame/__tests__/stage10Shooter.test.ts`）の数を直す。
-5. `npm run records:minimal`（生成物を作り直す）→ `npm run ci`。
-6. PR の本文に 3. のレポートと、読んだ結果を書く。
+4. `npm run records:minimal`（生成物を作り直す）→ `npm run ci`。
+5. PR の本文に 3. のレポートと、読んだ結果を書く。
 
 ## 5. 2026-10-29 の取り込み
 
