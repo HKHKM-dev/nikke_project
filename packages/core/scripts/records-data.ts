@@ -19,6 +19,7 @@ import type { RecordsData } from '../src/records/observations/teamInput.ts';
 import { validateObservations } from '../src/records/observations/validate.ts';
 import { sortRecordings, type RecordingEntry, type RecordingsFile } from '../src/records/recordings.ts';
 import { sensitivityId, type SensitivityEntry } from '../src/records/relevance.ts';
+import type { ImpactEntry, ImpactFile } from '../src/records/priorityImpact.ts';
 import type { DefinedCharacter } from '../src/records/skills.ts';
 import type { PredictionFile } from '../src/records/predictions.ts';
 import { idsInPaths } from '../src/records/drafts.ts';
@@ -67,6 +68,8 @@ export const BACKLOG_PATH = `${ROOT}plan/backlog.md`;
 export const PRIORITY_PATH = `${ROOT}plan/priority.md`;
 const PRIORITY_CONFIG_PATH = `${ROOT}records/priority/config.json`;
 const PRIORITY_CLAIMS_PATH = `${ROOT}records/priority/claims.json`;
+/** 優先度の第 2 段の sim の差（records:minimal が書く。plan/design-priority.md 5.4 節） */
+export const IMPACT_PATH = `${ROOT}records/priority/impact.json`;
 /** 入口と中身に分けた生成物の一覧（中身は入口と同じ名前のフォルダ。plan/design-generated-split.md 4.2 節） */
 const SPLIT_DOC_PATHS = [CLAIMS_PATH, VERIFICATIONS_PATH, RECORDINGS_DOC_PATH, SKILLS_DOC_PATH] as const;
 
@@ -87,6 +90,7 @@ export const GENERATED_PATHS: readonly string[] = [
   MINIMAL_PATH,
   SKILL_CATALOG_PATH,
   SENSITIVITY_PATH,
+  IMPACT_PATH,
   BACKLOG_PATH,
   PRIORITY_PATH,
   ...SPLIT_DOC_PATHS.map(splitDocDir),
@@ -510,4 +514,11 @@ export function loadSensitivity(): Map<string, SensitivityEntry> {
   if (!existsSync(SENSITIVITY_PATH)) return new Map();
   const file = readJson<SensitivityFile>(SENSITIVITY_PATH);
   return new Map(file.entries.map((e) => [sensitivityId(e.observation, e.element), e]));
+}
+
+/** 優先度の影響の sim の結果（結論 ID → 結果）。ファイルが無いか版が違えば空 */
+export function loadImpact(version: number): Map<string, ImpactEntry> {
+  if (!existsSync(IMPACT_PATH)) return new Map();
+  const file = readJson<ImpactFile>(IMPACT_PATH);
+  return file.version === version ? new Map(file.entries.map((e) => [e.claim, e])) : new Map();
 }

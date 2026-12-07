@@ -54,7 +54,18 @@ export function formatRetry(
 ): number {
   const piped = pipeOutput && !isatty(1);
   for (let attempt = 1; ; attempt++) {
-    const args = [prettier, '--write', '--cache', '--cache-strategy', 'content', '--cache-location', cache, ...paths];
+    // 無いパス（records:minimal を回す前の生成物など）は飛ばす（prettier は一致するファイルが無いと落ちる）
+    const args = [
+      prettier,
+      '--write',
+      '--no-error-on-unmatched-pattern',
+      '--cache',
+      '--cache-strategy',
+      'content',
+      '--cache-location',
+      cache,
+      ...paths,
+    ];
     const result = piped
       ? spawnSync(process.execPath, args, {
           cwd,

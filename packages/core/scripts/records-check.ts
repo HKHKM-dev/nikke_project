@@ -54,6 +54,14 @@ import {
   type PriorityFields,
 } from '../src/records/priority.ts';
 import {
+  IMPACT_VERSION,
+  STALE_IMPACT,
+  freshImpacts,
+  impactPlans,
+  partnerErrors,
+  partnersOf,
+} from '../src/records/priorityImpact.ts';
+import {
   BACKLOG_PATH,
   CLAIMS_PATH,
   MINIMAL_PATH,
@@ -68,6 +76,7 @@ import {
   loadBacklogTemplate,
   loadCharacterRefs,
   loadClaims,
+  loadImpact,
   loadPriorityConfig,
   loadPriorityOverrides,
   loadSensitivity,
@@ -87,15 +96,14 @@ import {
   verificationPath,
 } from './records-data.ts';
 import { renumberMarksFromGit } from './records-marks.ts';
+import { definedSkillIds } from './defined-skills.ts';
 import { runObservationsCached } from './residual-cache.ts';
 
 const file = loadRecordingsFile();
 const recordings = recordingMap(file);
 const predictions = loadPredictions();
-const data = loadRecordsData(
-  file,
-  predictions.flatMap((p) => predictionRids(p)),
-);
+// 定義のある全キャラも読む（優先度の影響の sim の計画と相棒の表の検査。plan/design-priority.md 5 節）
+const data = loadRecordsData(file, [...predictions.flatMap((p) => predictionRids(p)), ...definedSkillIds()]);
 // 印の notes の添字を、このブランチでの定義の変更に合わせて付け替える（plan/design-workflow-simplification-5.md 1 節の (a)）
 const renumbered = renumberMarksFromGit();
 for (const line of renumbered.changes) console.log(`印を付け替えた: ${line}`);
@@ -143,6 +151,7 @@ const errors = [
     ),
   ),
   ...validatePriority(backlog, priorityOverrides, claims, priorityConfig),
+  ...partnerErrors(priorityConfig, relevanceCtx),
 ];
 if (errors.length > 0) {
   console.error(errors.join('\n'));
@@ -217,6 +226,14 @@ writeSplitDoc(SKILLS_DOC_PATH, renderSkills(skills, claims));
 // 優先度の段（plan/design-priority.md 4 節）。日付は日本時間（期限の扱い。4.4 節）
 const today = todayInJapan();
 const damage = damageResiduals(residuals);
+// 影響の sim は records:minimal が回す。鍵が今の入力と合う結果だけ使う（5.4 節）
+const impactPlanList = impactPlans({ ...relevanceCtx, partners: partnersOf(priorityConfig) });
+const impacts = freshImpacts(impactPlanList, loadImpact(IMPACT_VERSION));
+const staleImpacts = [...impacts.values()].filter((e) => e.unknown === STALE_IMPACT).length;
+if (staleImpacts > 0)
+  console.log(
+    `注意: 影響の sim の結果が古い仮説が ${staleImpacts} 件ある（npm run records:minimal で作り直す。それまでは測れないとみなす）`,
+  );
 const priority = priorityRows({
   backlog,
   claims,
@@ -226,6 +243,7 @@ const priority = priorityRows({
   damage,
   characters: { characters: loadCharacterRefs(), definedPlaces },
   today,
+  impacts,
 });
 writeFileSync(PRIORITY_PATH, renderPriority(priority, unlinkedDamageResiduals(damage, backlog, claims)));
 writeFileSync(

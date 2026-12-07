@@ -39,6 +39,7 @@ const GENERATED = [
   'plan/backlog.md',
   'plan/priority.md',
   'records/minimal',
+  'records/priority/impact.json',
 ];
 const STEPS: readonly (readonly string[])[] = [
   ['packages/core/scripts/records-table.ts'],

@@ -37,6 +37,7 @@ const CONFIG: PriorityConfig = {
   impact: { A: 0.05, B: 0.02, C: 0.01 },
   prerequisite: { A: 3, B: 1 },
   rangeCharacters: 3,
+  partners: [],
 };
 
 const claim = (id: string, over: Partial<Claim> = {}): Claim =>
@@ -235,6 +236,85 @@ describe('priorityRows（4.1・4.2 節）', () => {
   });
 });
 
+describe('sim の差（5 節・7.5 の 1）', () => {
+  const input = (over: Partial<PriorityInput>): PriorityInput => ({
+    backlog: [],
+    claims: [],
+    overrides: {},
+    config: CONFIG,
+    prerequisites: new Map(),
+    damage: new Map(),
+    characters: CHARACTERS,
+    today: '2026-12-07',
+    ...over,
+  });
+  const entry = (claim: string, ratio: number | null, unknown?: string) => ({
+    claim,
+    key: 'k',
+    ratio,
+    rid: ratio === null ? null : 1,
+    ...(unknown === undefined ? {} : { unknown }),
+  });
+
+  it('uses the difference only as an upper bound unless alternative is minus', () => {
+    const rows = priorityRows(
+      input({
+        claims: ['C-0001', 'C-0002', 'C-0003', 'C-0004', 'C-0005', 'C-0006'].map((id) => claim(id)),
+        overrides: {
+          'C-0003': { alternative: 'minus' },
+          'C-0004': { alternative: 'minus' },
+          'C-0006': { alternative: 'minus' },
+        },
+        impacts: new Map([
+          ['C-0001', entry('C-0001', 0.004)],
+          ['C-0002', entry('C-0002', 0.3)],
+          ['C-0003', entry('C-0003', 0.03)],
+          ['C-0004', entry('C-0004', 0.004)],
+          ['C-0005', entry('C-0005', null, '代表の編成で効かない')],
+          ['C-0006', entry('C-0006', null, '結果が古い')],
+        ]),
+      }),
+    );
+    const of = (id: string) => rows.find((r) => r.id === id)!;
+    expect(of('C-0001')).toMatchObject({ tier: 'E', reason: '影響: sim の差の上限 0.40%（C-0001）（小さい）' });
+    expect(of('C-0002')).toMatchObject({ tier: 'D', reason: '影響: sim の差の上限 30.0%（C-0002）（段は上げない）' });
+    expect(of('C-0003')).toMatchObject({ tier: 'B', reason: '影響: sim の差 3.0%（C-0003）' });
+    expect(of('C-0004').tier).toBe('E');
+    expect(of('C-0005')).toMatchObject({ tier: 'D', reason: '影響: sim で測れない（代表の編成で効かない）' });
+    // minus の行でも、使えなかった sim の理由を出す
+    expect(of('C-0006')).toMatchObject({ tier: 'D', reason: '影響: sim で測れない（結果が古い）' });
+  });
+
+  it('needs every hypothesis of a row measured before calling it small', () => {
+    const rows = priorityRows(
+      input({
+        backlog: [{ name: '2-1', section: '2', cells: { 課題: 'x', 次: 'C-0001 と C-0002' } }],
+        claims: [claim('C-0001'), claim('C-0002')],
+        impacts: new Map([
+          ['C-0001', entry('C-0001', 0.004)],
+          ['C-0002', entry('C-0002', null, '編成の条件を満たせない')],
+        ]),
+      }),
+    );
+    expect(rows[0]).toMatchObject({ tier: 'D', reason: '影響: sim で測れない（編成の条件を満たせない）' });
+    // sim の対象でない仮説（機構など）が混ざる行も、上限にしない
+    const mixed = priorityRows(
+      input({
+        backlog: [{ name: '2-1', section: '2', cells: { 課題: 'x', 次: 'C-0001 と C-0002' } }],
+        claims: [claim('C-0001'), claim('C-0002')],
+        impacts: new Map([['C-0001', entry('C-0001', 0.004)]]),
+      }),
+    );
+    expect(mixed[0]).toMatchObject({ tier: 'D', reason: '影響: sim で測れない（sim の対象でない仮説がある）' });
+  });
+
+  it('checks alternative', () => {
+    expect(validatePriority([], { 'C-0001': { alternative: 'plus' } }, [claim('C-0001')], CONFIG)).toEqual([
+      'records/priority/claims.json の C-0001: alternative は minus（効果の有無が問いの行）だけ',
+    ]);
+  });
+});
+
 describe('renderPriority（4.5 節）', () => {
   it('puts timed rows first and groups the rest by tier', () => {
     const md = renderPriority(
@@ -313,7 +393,7 @@ describe('validatePriority（3.1・3.2 節）', () => {
       },
     );
     expect(errors).toEqual([
-      'records/backlog/a.json の priority: 知らない欄 extra（tier・reason・dependsOn・until）',
+      'records/backlog/a.json の priority: 知らない欄 extra（tier・reason・dependsOn・until・alternative）',
       'records/backlog/a.json の priority: tier は A・B・C・D・E・F のどれか',
       'records/backlog/a.json の priority: tier を書いたら reason（理由）も書く',
       'records/backlog/a.json の priority: until は YYYY-MM-DD の日付',
@@ -323,7 +403,7 @@ describe('validatePriority（3.1・3.2 節）', () => {
       'records/backlog/c.json の priority: dependsOn の z は無い課題',
       'records/backlog/c.json の priority: dependsOn の closed は閉じた課題（消す）',
       'records/priority/claims.json: C-0002 は確定の結論（仮説でなくなった）。行を消す',
-      'records/priority/claims.json の C-0001: 知らない欄 until（tier・reason・dependsOn）',
+      'records/priority/claims.json の C-0001: 知らない欄 until（tier・reason・dependsOn・alternative）',
       'priority の dependsOn が循環している: c → c',
       'priority の dependsOn が循環している: d → e → d',
       'records/priority/config.json: impact は A ≥ B ≥ C の比（0 より大きい数）',
@@ -364,7 +444,7 @@ describe('見直しで足した検査', () => {
         config,
       ),
     ).toEqual([
-      'records/priority/claims.json の C-0001: 課題 2-1 の行にまとまるので、段の上書きは records/backlog/2-1.json の priority に書く',
+      'records/priority/claims.json の C-0001: 課題 2-1 の行にまとまるので、段の上書きと alternative は records/backlog/2-1.json の priority に書く',
     ]);
   });
 
