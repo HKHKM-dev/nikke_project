@@ -265,6 +265,8 @@ function simImpactOf(claimIds: readonly string[], impacts: ReadonlyMap<string, I
   const entries = claimIds.flatMap((id) => impacts.get(id) ?? []);
   if (entries.length === 0) return undefined;
   const unknowns = new Set(entries.flatMap((e) => e.unknown?.split('・') ?? []));
+  // sim の対象でない仮説（機構・notes だけ）があれば、行の上限にならない
+  if (entries.length < claimIds.length) unknowns.add('sim の対象でない仮説がある');
   let ratio: SimImpact['ratio'];
   for (const e of entries)
     if (e.ratio !== null && (ratio === undefined || e.ratio > ratio.value)) ratio = { value: e.ratio, claim: e.claim };

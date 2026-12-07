@@ -441,7 +441,7 @@ function openClaims(
 export type EdgeRange = { start: [number, number]; end: [number, number] };
 
 /** 付き始めを早める変換を当ててよい分類（2 パス目のダメージで読む効果。plan/design-minimal-edge.md 3.3 節の限界） */
-const EDGE_EARLY_CLASSES: readonly ElementClass[] = ['damageValue', 'critRate'];
+export const EDGE_EARLY_CLASSES: readonly ElementClass[] = ['damageValue', 'critRate'];
 
 /**
  * 端だけ未確定か（plan/design-minimal-edge.md 3.1 節）。timed の定義の効果で、根拠に確定の結論が 1 つ以上あり、開いた結論がすべて

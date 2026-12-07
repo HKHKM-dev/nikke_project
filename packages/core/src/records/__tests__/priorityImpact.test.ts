@@ -34,7 +34,11 @@ const fake = (rid: number, burstStep: CharacterData['burstStep'], cooldownSecond
   ...character(partners[0]!),
   resourceId: rid,
   burstStep,
-  burstSkill: { ...character(partners[0]!).burstSkill, cooldownSeconds },
+  burstSkill: {
+    ...character(partners[0]!).burstSkill,
+    cooldownSeconds,
+    nextStep: burstStep === 'Step1' ? 'Step2' : burstStep === 'Step2' ? 'Step3' : 'StepFull',
+  },
 });
 
 describe('代表の編成（5.3 節）', () => {
@@ -72,6 +76,21 @@ describe('代表の編成（5.3 節）', () => {
       '2:Step2',
       '3:Step3',
       '4:Step3',
+    ]);
+  });
+
+  it('does not count a target that re-enters its own step, and puts an AllStep target in III', () => {
+    const reentry = {
+      ...fake(9, 'Step1', 20),
+      burstSkill: { ...fake(9, 'Step1', 20).burstSkill, nextStep: 'Step1' as const },
+    };
+    expect(steps(representativeTeam(reentry, table))).toEqual(['9:Step1', '1:Step1', '2:Step2', '3:Step3', '4:Step3']);
+    expect(steps(representativeTeam(fake(9, 'AllStep', 40), table))).toEqual([
+      '1:Step1',
+      '5:Step1',
+      '2:Step2',
+      '9:AllStep',
+      '3:Step3',
     ]);
   });
 });

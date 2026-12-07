@@ -5,9 +5,9 @@
 import { isAdvantage } from '../element.ts';
 import { rangeEnemyPreset } from '../enemies.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { compositionConditionsOf } from '../skills/composition.ts';
+import { compositionConditionsOf, countsAsBurstStep } from '../skills/composition.ts';
 import { TREASURE_PHASE_MAX } from '../skills/treasure.ts';
-import type { SkillDefinition } from '../skills/types.ts';
+import type { SkillDefinition, SkillEffect } from '../skills/types.ts';
 import type { BurstStep, CharacterData, Element } from '../types.ts';
 import type { Claim, ClaimState } from './claims.ts';
 import { mechanismConfirmed, normalConditionMeasured } from './minimal.ts';
@@ -16,7 +16,8 @@ import { buildTeamInput } from './observations/teamInput.ts';
 import type { LegacyRecording } from './recordings.ts';
 import {
   digestOf,
-  edgeRangeOf,
+  classOf,
+  EDGE_EARLY_CLASSES,
   elementsOf,
   hash,
   keyReplacer,
@@ -119,8 +120,12 @@ export function partnerErrors(
     }
     if (!confirmed.has(rid)) errors.push(`${at}: ${rid}（${c.name.ja}）は機構が確定したキャラでない（表から外す）`);
     if (c.burstStep === 'AllStep') errors.push(`${at}: ${rid}（${c.name.ja}）は段の決まらないキャラ（AllStep）`);
-    else if (c.burstStep !== 'Step3' && c.burstSkill.cooldownSeconds > BURST_INTERVAL)
-      errors.push(`${at}: ${rid}（${c.name.ja}）は I・II で CT が ${BURST_INTERVAL} 秒を超える`);
+    else if (!countsAsBurstStep(c, c.burstStep))
+      errors.push(`${at}: ${rid}（${c.name.ja}）はバーストの後に同じ段へ再突入するキャラ（次の段へ進まない）`);
+    else if (c.burstSkill.cooldownSeconds > (c.burstStep === 'Step3' ? 2 : 1) * BURST_INTERVAL)
+      errors.push(
+        `${at}: ${rid}（${c.name.ja}）は CT が ${(c.burstStep === 'Step3' ? 2 : 1) * BURST_INTERVAL} 秒を超える（I・II は 20 秒、III は 40 秒まで）`,
+      );
   }
   for (const step of STEPS) {
     const n = (partners as number[]).filter((rid) => ctx.characters.get(rid)?.burstStep === step).length;
@@ -132,29 +137,41 @@ export function partnerErrors(
 
 // ---- 代表の編成（5.3 節） ----
 
+/** 編成の段の置き場所。全段階（AllStep）のキャラは III に数え、III の枠に置く（5 枠目に回すと III の枠で発動しない） */
+const stepOf = (c: CharacterData): BurstStep => (c.burstStep === 'AllStep' ? 'Step3' : c.burstStep);
+
+/**
+ * 段 step のバーストの回しの足り具合（「20 秒 ÷ CT」の和。1 以上でフルバーストが 20 秒ごとに回る）。同じ段へ再突入するキャラは
+ * 次の段へ進めないので数えない（countsAsBurstStep。C-0555）
+ */
+function coverageOf(team: readonly CharacterData[], step: BurstStep): number {
+  return team
+    .filter((m) => (m.burstStep === 'AllStep' ? step === 'Step3' : countsAsBurstStep(m, step)))
+    .reduce((s, m) => s + BURST_INTERVAL / Math.max(BURST_INTERVAL, m.burstSkill.cooldownSeconds), 0);
+}
+
+/** 3 つの段がどれも回る編成か */
+const burstsCovered = (team: readonly CharacterData[]) => STEPS.every((step) => coverageOf(team, step) >= 1 - 1e-9);
+
 /**
  * 対象のキャラと相棒で 5 人をそろえる。段ごとに、CT を 20 秒で割った数の和が 1 以上になるまで、表の順に同じ段の相棒を足す
- * （I・II は CT 20 秒の 1 人、III は CT 40 秒の 2 人。対象が CT 40 秒の I・II なら同じ段の相棒を 1 人足す）。余った枠は、
+ * （I・II は CT 20 秒の 1 人、III は CT 40 秒の 2 人。対象が CT 40 秒の I・II か、同じ段へ再突入するキャラなら、同じ段の相棒を足す）。余った枠は、
  * 表の順で対象と違う段の相棒で埋める（同じ段の相棒が対象より先にバーストを使わないように）。並びは段の順で、同じ段では対象が先
  */
 export function representativeTeam(target: CharacterData, partners: readonly CharacterData[]): CharacterData[] {
   const team = [target];
   const has = (c: CharacterData) => team.some((m) => m.resourceId === c.resourceId);
   for (const step of STEPS) {
-    const coverage = () =>
-      team
-        .filter((m) => m.burstStep === step)
-        .reduce((s, m) => s + BURST_INTERVAL / Math.max(BURST_INTERVAL, m.burstSkill.cooldownSeconds), 0);
     for (const p of partners) {
-      if (coverage() >= 1 - 1e-9 || team.length >= TEAM_SIZE) break;
+      if (coverageOf(team, step) >= 1 - 1e-9 || team.length >= TEAM_SIZE) break;
       if (p.burstStep === step && !has(p)) team.push(p);
     }
   }
   for (const p of partners) {
     if (team.length >= TEAM_SIZE) break;
-    if (p.burstStep !== target.burstStep && !has(p)) team.push(p);
+    if (stepOf(p) !== stepOf(target) && !has(p)) team.push(p);
   }
-  const order = (c: CharacterData) => (c.burstStep === 'AllStep' ? STEPS.length : STEPS.indexOf(c.burstStep));
+  const order = (c: CharacterData) => STEPS.indexOf(stepOf(c));
   return team
     .map((c, i) => ({ c, i }))
     .sort((a, b) => order(a.c) - order(b.c) || a.i - b.i)
@@ -204,21 +221,37 @@ export type ImpactPlan = { claim: string; key: string; runs: Run[] };
 const sameRef = (a: EffectRef, b: EffectRef) =>
   a.rid === b.rid && a.root === b.root && a.slot === b.slot && a.index === b.index && a.subIndex === b.subIndex;
 
-/** 結論 ID → それを claims に書いた定義の効果（notes は除く）。キャラの昇順 */
+/**
+ * 結論 ID → それを claims に書いた定義の効果。効果を指す補足の notes（refers）の claims は、指す効果の根拠に数える（elementsOf と
+ * 同じ）。ほかの notes は効果が無いので除く。キャラの昇順
+ */
 export function citedEffects(skills: ReadonlyMap<number, SkillDefinition>): Map<string, EffectRef[]> {
   const out = new Map<string, EffectRef[]>();
-  for (const rid of [...skills.keys()].sort((a, b) => a - b))
-    for (const { place, claims } of claimCitations(skills.get(rid)!)) {
-      if (place.part !== 'effects' || place.index === undefined) continue;
+  const add = (id: string, ref: EffectRef) => {
+    const refs = out.get(id) ?? [];
+    if (!refs.some((r) => sameRef(r, ref))) out.set(id, [...refs, ref]);
+  };
+  for (const rid of [...skills.keys()].sort((a, b) => a - b)) {
+    const def = skills.get(rid)!;
+    for (const { place, claims } of claimCitations(def)) {
+      if (place.index === undefined) continue;
+      let index = place.index;
+      if (place.part === 'notes') {
+        const entry = place.root === 'skills' ? def.skills[place.slot] : def.treasureSkills?.[place.slot];
+        const refers = /^effects\[(\d+)\]$/.exec(entry?.notes?.[place.index]?.refers ?? '');
+        if (refers === null) continue;
+        index = Number(refers[1]);
+      }
       const ref: EffectRef = {
         rid,
         root: place.root,
         slot: place.slot,
-        index: place.index,
-        ...(place.subIndex === undefined ? {} : { subIndex: place.subIndex }),
+        index,
+        ...(place.part === 'effects' && place.subIndex !== undefined ? { subIndex: place.subIndex } : {}),
       };
-      for (const id of claims) out.set(id, [...(out.get(id) ?? []), ref]);
+      for (const id of claims) add(id, ref);
     }
+  }
   return out;
 }
 
@@ -236,6 +269,26 @@ function matchElements(recording: LegacyRecording, refs: readonly EffectRef[], c
   const elements = elementsOf(recording, ctx).filter((e) => e.type === 'effect' && e.effectRef !== undefined);
   const found = refs.map((r) => elements.find((e) => sameRef(e.effectRef!, r)));
   return { found, missing: refs.filter((_, i) => found[i] === undefined) };
+}
+
+/** 敵の防御力▼の効果か（状態の付与は、指す中身の項目か、中身のどれか） */
+function readsEnemyDefense(effect: SkillEffect, r: EffectRef): boolean {
+  if ('stat' in effect && effect.stat === 'enemyDefenseDown') return true;
+  if (effect.kind !== 'state') return false;
+  const items = r.subIndex === undefined ? (effect.contents ?? []) : [effect.contents?.[r.subIndex]];
+  return items.some((c) => c !== undefined && 'stat' in c && c.stat === 'enemyDefenseDown');
+}
+
+/**
+ * 仮説の edge の範囲（plan/design-minimal-edge.md 3.1 節）。付き始めを早める範囲は、1 パス目で読む分類の効果には当てない
+ * （edgeRangeOf と同じ制約。当てられなければ undefined）
+ */
+function edgeRangeOfClaim(claim: Claim, element: MinimalElement): EdgeRange | undefined {
+  if (claim.edge === undefined || element.shape?.kind !== 'timed' || element.effectRef?.subIndex !== undefined)
+    return undefined;
+  const range: EdgeRange = { start: [...(claim.edge.start ?? [0, 0])], end: [...(claim.edge.end ?? [0, 0])] };
+  if (range.start[0] < 0 && !EDGE_EARLY_CLASSES.includes(classOf(element))) return undefined;
+  return range;
 }
 
 function definitionEffect(def: SkillDefinition | undefined, r: EffectRef) {
@@ -263,8 +316,12 @@ function planRun(
   if (preset === undefined) return { rid, phase, unknown: '射撃場の的のプリセットが無い' };
   const setup: CompareSetup = { enemy: preset.id, events: RANGE_EVENTS, condition: 'auto' };
   const def = ctx.skills.get(rid);
-  if (refs.some((r) => compositionConditionsOf(definitionEffect(def, r)!).enemyElement !== undefined))
+  // 敵の属性の条件は、有利な属性の的で満たせるときだけ測る
+  if (refs.some((r) => (compositionConditionsOf(definitionEffect(def, r)!).enemyElement ?? element) !== element))
     return { rid, phase, unknown: '敵の属性の条件' };
+  // 射撃場の的は防御 100 なので、敵の防御力▼の差は防御の高い敵での影響の上限にならない
+  if (refs.some((r) => readsEnemyDefense(definitionEffect(def, r)!, r)))
+    return { rid, phase, unknown: '射撃場の的の防御では測れない' };
   const partners = ctx.partners.flatMap((p) => (p === rid ? [] : (ctx.characters.get(p) ?? [])));
   const team = representativeTeam(target, partners);
   let recording = asRecording(team, rid, phase, element);
@@ -277,6 +334,8 @@ function planRun(
         const m = team[j]!;
         if (m.resourceId === rid || m.burstStep !== c.burstStep) continue;
         const next = team.map((x, k) => (k === j ? c : x));
+        // 差し替えでバーストの回しを崩さない（CT の長いキャラ・再突入するキャラで段が欠けない）
+        if (!burstsCovered(next)) continue;
         const r = asRecording(next, rid, phase, element);
         const matched = matchElements(r, refs, ctx);
         if (matched.missing.length === 0) {
@@ -289,7 +348,6 @@ function planRun(
   }
   if (missing.length > 0) return { rid, phase, unknown: '編成の条件を満たせない' };
   if (claim.edge === undefined) return { rid, phase, recording, setup, refs };
-  const byId = new Map(ctx.claims.map((c) => [c.id, c]));
   const places = new Set(
     (claim.subject !== undefined && 'places' in claim.subject ? claim.subject.places : []).map((p) =>
       p.replaceAll('`', '').trim(),
@@ -298,7 +356,8 @@ function planRun(
   const edges: { ref: EffectRef; range: EdgeRange }[] = [];
   for (const [i, r] of refs.entries()) {
     if (!places.has(placeText(r))) continue;
-    const range = edgeRangeOf(found[i]!, recording, ctx, byId);
+    // 範囲はこの仮説の edge（同じ効果のほかの仮説に引きずられないように。edgeRangeOf は要素の開いた仮説の和をとる）
+    const range = edgeRangeOfClaim(claim, found[i]!);
     if (range === undefined) return { rid, phase, unknown: '端の範囲が決まらない' };
     edges.push({ ref: r, range });
   }
@@ -420,8 +479,9 @@ export function impactOf(plan: ImpactPlan, ctx: ImpactContext, baseCache = new M
           return Math.abs(totalDamage(run.recording, run.setup, ctx, skills) - base) / base;
         }),
       );
-      // 差がちょうど 0 は、効果が代表の編成で一度も効かない（読む側・絞り込みに当たる味方がいない）。小さいとは言えない
-      if (r === 0) {
+      // 効果を外した差がちょうど 0 は、効果が代表の編成で一度も効かない（読む側・絞り込みに当たる味方がいない）。小さいとは言えない。
+      // 端のずらしの 0 は、効く効果の端を動かしても発をまたがなかったので、小さい
+      if (r === 0 && run.edges === undefined) {
         unknowns.add('代表の編成で効かない');
         continue;
       }

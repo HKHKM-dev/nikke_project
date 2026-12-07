@@ -290,6 +290,15 @@ describe('sim の差（5 節・7.5 の 1）', () => {
       }),
     );
     expect(rows[0]).toMatchObject({ tier: 'D', reason: '影響: sim で測れない（編成の条件を満たせない）' });
+    // sim の対象でない仮説（機構など）が混ざる行も、上限にしない
+    const mixed = priorityRows(
+      input({
+        backlog: [{ name: '2-1', section: '2', cells: { 課題: 'x', 次: 'C-0001 と C-0002' } }],
+        claims: [claim('C-0001'), claim('C-0002')],
+        impacts: new Map([['C-0001', entry('C-0001', 0.004)]]),
+      }),
+    );
+    expect(mixed[0]).toMatchObject({ tier: 'D', reason: '影響: sim で測れない（sim の対象でない仮説がある）' });
   });
 
   it('checks alternative', () => {
