@@ -124,11 +124,13 @@ export function claimCharacters(claim: Claim, lookup: CharacterLookup): Set<numb
   const subjectPlaces = subject !== undefined && 'places' in subject ? subject.places : [];
   const places = ridsOfPlaces([...subjectPlaces, ...(lookup.definedPlaces.get(claim.id) ?? [])]);
   if (places.size > 0) return places;
+  const mechanism = subject !== undefined && 'mechanism' in subject;
+  const weapons = weaponCharactersInText(claim.text, lookup.characters);
+  if (mechanism && weapons.size > 0) return weapons;
   const named = charactersInText(claim.text, lookup.characters);
   if (named.size > 0) return named;
-  const weapons = weaponCharactersInText(claim.text, lookup.characters);
   if (weapons.size > 0) return weapons;
-  return subject !== undefined && 'mechanism' in subject ? new Set(lookup.characters.map((c) => c.rid)) : new Set();
+  return mechanism ? new Set(lookup.characters.map((c) => c.rid)) : new Set();
 }
 
 // ---- 前提（2.3 節） ----
