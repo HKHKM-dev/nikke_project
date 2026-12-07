@@ -41,9 +41,23 @@ import {
 } from '../src/records/verifications.ts';
 import { GENERATED_DOC_LIMIT } from '../src/records/split.ts';
 import {
+  damageResiduals,
+  expiredUntilNotices,
+  prerequisitesOf,
+  priorityRows,
+  renderPriority,
+  todayInJapan,
+  unlinkedDamageResiduals,
+  validatePriority,
+  type PriorityBacklogItem,
+  type PriorityConfig,
+  type PriorityFields,
+} from '../src/records/priority.ts';
+import {
   BACKLOG_PATH,
   CLAIMS_PATH,
   MINIMAL_PATH,
+  PRIORITY_PATH,
   backlogContext,
   RESIDUALS_PATH,
   SKILLS_DOC_PATH,
@@ -52,7 +66,10 @@ import {
   writeSplitDoc,
   loadBacklog,
   loadBacklogTemplate,
+  loadCharacterRefs,
   loadClaims,
+  loadPriorityConfig,
+  loadPriorityOverrides,
   loadSensitivity,
   knownRids,
   loadObservations,
@@ -88,7 +105,9 @@ const verifications = loadVerifications();
 const skills = loadSkillDefinitions();
 // 最小構成の検査の文脈（行き先の無い印の検査と、警告の判定）
 const relevanceCtx = { recordings, ...data, claims };
-const backlog = loadBacklog();
+const backlog: PriorityBacklogItem[] = loadBacklog();
+const priorityOverrides = loadPriorityOverrides();
+const priorityConfig = loadPriorityConfig();
 const backlogTemplate = loadBacklogTemplate();
 // 失効した観測値は照合と結論の根拠から外す
 const invalidReasons = invalidReasonsOf(observations);
@@ -123,6 +142,7 @@ const errors = [
       observations.map((o) => o.id),
     ),
   ),
+  ...validatePriority(backlog, priorityOverrides, claims, priorityConfig),
 ];
 if (errors.length > 0) {
   console.error(errors.join('\n'));
@@ -159,7 +179,9 @@ for (const c of claims) {
   if (g !== undefined) gradeCandidates.set(c.id, g);
 }
 // 最小構成の検査（plan/design-minimal-relevance.md。確定の結論 × 根拠の観測値の組に、効きうる未確定の要素）
-const relevance = relevanceOf(claims, observations, relevanceCtx, loadSensitivity());
+const sensitivity = loadSensitivity();
+const relevance = relevanceOf(claims, observations, relevanceCtx, sensitivity);
+const definedPlaces = definitionPlacesByClaim(skills);
 writeFileSync(MINIMAL_PATH, renderMinimal(relevance, claims));
 writeSplitDoc(
   CLAIMS_PATH,
@@ -167,7 +189,7 @@ writeSplitDoc(
     claims,
     verificationsByClaim(verifications),
     invalidReasons,
-    definitionPlacesByClaim(skills),
+    definedPlaces,
     gradeCandidates,
     relevanceCounts(relevance),
   ),
@@ -192,7 +214,29 @@ writeSplitDoc(
   renderVerifications(verifications, observations, verificationExtraLines(observations, predictions, staleness)),
 );
 writeSplitDoc(SKILLS_DOC_PATH, renderSkills(skills, claims));
-writeFileSync(BACKLOG_PATH, renderBacklog(backlogTemplate, backlog));
+// 優先度の段（plan/design-priority.md 4 節）。日付は日本時間（期限の扱い。4.4 節）
+const today = todayInJapan();
+const damage = damageResiduals(residuals);
+const priority = priorityRows({
+  backlog,
+  claims,
+  overrides: priorityOverrides as Record<string, PriorityFields>,
+  config: priorityConfig as PriorityConfig,
+  prerequisites: prerequisitesOf(relevance, sensitivity),
+  damage,
+  characters: { characters: loadCharacterRefs(), definedPlaces },
+  today,
+});
+writeFileSync(PRIORITY_PATH, renderPriority(priority, unlinkedDamageResiduals(damage, backlog, claims)));
+writeFileSync(
+  BACKLOG_PATH,
+  renderBacklog(
+    backlogTemplate,
+    backlog,
+    new Map(priority.filter((r) => r.kind === 'backlog').map((r) => [r.id, r.tier])),
+  ),
+);
+for (const n of expiredUntilNotices(backlog, today)) console.log(`注意: ${n}`);
 writeFileSync(SKILL_SUPPORT_PATH, renderSkillSupportIndex(skillSupportIndexOfData()));
 const gated = gatedObservations(claims, new Set(invalidReasons.keys()));
 for (const r of residuals.filter((x) => x.status !== 'ok' && x.status !== 'invalid')) {

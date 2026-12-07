@@ -5,6 +5,7 @@ import {
   parseBacklogTemplate,
   renderBacklog,
   validateBacklog,
+  withoutTierCell,
   type BacklogItem,
 } from '../backlog.ts';
 
@@ -156,5 +157,38 @@ describe('backlogPlacement（records:new backlog）', () => {
     if (typeof placed === 'string') throw new Error(placed);
     const item: BacklogItem = { ...placed, section: '8', text: '新しい課題' };
     expect(validateBacklog(slots, [item], { ids: new Set(), exists: () => true })).toEqual([]);
+  });
+});
+
+describe('段の列（plan/design-priority.md 4.5 節）', () => {
+  const template = '<!-- backlog 2 | 段 | # | 課題 | -->';
+  const items: BacklogItem[] = [
+    { name: '2-1', section: '2', cells: { 課題: 'a' } },
+    { name: '2-2', section: '2', cells: { 課題: 'b' } },
+  ];
+
+  it('fills 段 from the tiers and — for names without one', () => {
+    expect(renderBacklog(template, items, new Map([['2-1', 'B']]))).toBe(
+      [
+        '<!-- prettier-ignore -->',
+        '| 段 | # | 課題 |',
+        '| --- | --- | --- |',
+        '| B | 2-1 | a |',
+        '| — | 2-2 | b |',
+      ].join('\n'),
+    );
+  });
+
+  it('does not ask cells for the 段 column', () => {
+    const errors = validateBacklog(parseBacklogTemplate(template), items, { ids: new Set(), exists: () => true });
+    expect(errors).toEqual([]);
+  });
+
+  it('withoutTierCell drops the leading 段 cell only', () => {
+    expect(withoutTierCell('| B | 2-1 | a |')).toBe('| 2-1 | a |');
+    expect(withoutTierCell('| — | 2-2 | b |')).toBe('| 2-2 | b |');
+    expect(withoutTierCell('| 段 | # | 課題 |')).toBe('| # | 課題 |');
+    expect(withoutTierCell('| 2-1 | a |')).toBe('| 2-1 | a |');
+    expect(withoutTierCell('- 箇条')).toBe('- 箇条');
   });
 });

@@ -28,7 +28,8 @@ import { buildSkillSupportIndex } from '../src/skills/support.ts';
 import { TREASURE_PHASE_MAX, treasureSlots } from '../src/skills/treasure.ts';
 import { parseSkillDefinition } from '../src/skills/parse/definition.ts';
 import type { SkillDefinition, SkillSupportIndex } from '../src/skills/types.ts';
-import type { BuildMasters, CharacterData } from '../src/types.ts';
+import type { BuildMasters, CharacterData, CharacterIndex } from '../src/types.ts';
+import type { CharacterRef } from '../src/records/priority.ts';
 import { definedSkillIds, resourceIdsIn } from './defined-skills.ts';
 import { generatedFiles } from './generated-paths.ts';
 
@@ -62,6 +63,10 @@ const BACKLOG_DIR = `${ROOT}records/backlog/`;
 const BACKLOG_TEMPLATE_PATH = `${BACKLOG_DIR}template.md`;
 /** 残っている仕事の一覧（生成物。plan/design-backlog-files.md） */
 export const BACKLOG_PATH = `${ROOT}plan/backlog.md`;
+/** 優先度の一覧（生成物）と、手で書く境の値・結論の上書きの表（plan/design-priority.md 3・4 節） */
+export const PRIORITY_PATH = `${ROOT}plan/priority.md`;
+const PRIORITY_CONFIG_PATH = `${ROOT}records/priority/config.json`;
+const PRIORITY_CLAIMS_PATH = `${ROOT}records/priority/claims.json`;
 /** 入口と中身に分けた生成物の一覧（中身は入口と同じ名前のフォルダ。plan/design-generated-split.md 4.2 節） */
 const SPLIT_DOC_PATHS = [CLAIMS_PATH, VERIFICATIONS_PATH, RECORDINGS_DOC_PATH, SKILLS_DOC_PATH] as const;
 
@@ -83,6 +88,7 @@ export const GENERATED_PATHS: readonly string[] = [
   SKILL_CATALOG_PATH,
   SENSITIVITY_PATH,
   BACKLOG_PATH,
+  PRIORITY_PATH,
   ...SPLIT_DOC_PATHS.map(splitDocDir),
 ].map((p) => p.slice(ROOT.length));
 
@@ -207,6 +213,38 @@ export function loadBacklog(): BacklogItem[] {
     .filter((name) => name.endsWith('.json'))
     .sort()
     .map((name) => ({ ...readJson<BacklogFile>(`${BACKLOG_DIR}${name}`), name: name.slice(0, -'.json'.length) }));
+}
+
+/** 境の値（records/priority/config.json）。形は validatePriority が見る */
+export function loadPriorityConfig(): unknown {
+  return readJson<unknown>(PRIORITY_CONFIG_PATH);
+}
+
+/** 結論の上書きの表（records/priority/claims.json）。形は validatePriority が見る */
+export function loadPriorityOverrides(): unknown {
+  return readJson<unknown>(PRIORITY_CLAIMS_PATH);
+}
+
+/**
+ * 結論の上書きの表から、ids の行を消して書く（仮説でなくなった結論の行。records:close が確定にしたとき。plan/design-priority.md 3.2 節）。
+ * 消した ID を返す
+ */
+export function removePriorityOverrides(ids: readonly string[]): string[] {
+  const table = loadPriorityOverrides() as Record<string, unknown>;
+  const removed = ids.filter((id) => id in table);
+  if (removed.length === 0) return [];
+  for (const id of removed) delete table[id];
+  writeFileSync(PRIORITY_CLAIMS_PATH, `${JSON.stringify(table, null, 2)}\n`);
+  return removed;
+}
+
+/** 全キャラの名前と武器種（data/characters/index.json。優先度の関わるキャラを引く） */
+export function loadCharacterRefs(): CharacterRef[] {
+  return readJson<CharacterIndex>(`${DATA}characters/index.json`).characters.map((c) => ({
+    rid: c.resourceId,
+    name: c.name.ja,
+    weaponType: c.weaponType,
+  }));
 }
 
 /** plan/backlog.md の雛形（records/backlog/template.md） */

@@ -52,7 +52,13 @@
 //   observation（追加）は、観測値の録画を検証記録の冒頭の「録画」に足す（tools/captures/records-io.ts の writeObservations）。どちらも
 //   commit しない（plan/design-workflow-simplification-21.md 1 節）。
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { backlogPlacement, parseBacklogTemplate, validateBacklog, type BacklogFile } from '../src/records/backlog.ts';
+import {
+  GENERATED_COLUMNS,
+  backlogPlacement,
+  parseBacklogTemplate,
+  validateBacklog,
+  type BacklogFile,
+} from '../src/records/backlog.ts';
 import {
   CLAIM_MECHANISMS,
   CLAIM_TOPICS,
@@ -760,7 +766,7 @@ if (kind === 'verification') {
     fail(`節 ${section} が雛形（records/backlog/template.md）に無い（${slots.map((s) => s.section).join('・')}）`);
   const items = loadBacklog();
   // ほかのブランチが使った番号を見るのは、番号の列のある節だけ（git を回すので）
-  const columns = slot.columns?.filter((c) => c !== '#');
+  const columns = slot.columns?.filter((c) => !GENERATED_COLUMNS.includes(c));
   let taken: readonly string[] = [];
   if (slot.columns?.includes('#') === true) {
     const branches = idsInBranches();

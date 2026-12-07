@@ -10,9 +10,9 @@ import { isGenerated } from '../../packages/core/scripts/generated-paths.ts';
 /** 設計書のパス（AGENTS.md「記録の置き場所」の設計書の行） */
 const DESIGN_DOC = /^plan\/(?:design-[^/]+|burst-effect-delay-candidates)\.md$/;
 
-/** 書いた時点の版を指してよいもの: 記録（records/ のうち課題と README のほか）と、凍結の文書・記録の型の plan/ の文書 */
+/** 書いた時点の版を指してよいもの: 記録（records/ のうち課題・優先度の表と README のほか）と、凍結の文書・記録の型の plan/ の文書 */
 const POINT_IN_TIME =
-  /^(?:records\/(?!backlog\/|(?:[^/]+\/)*README\.md$)|plan\/(?:verification|roadmap-archive|captures\/legacy-usage|captures\/backup-log[^/]*)\.md$)/;
+  /^(?:records\/(?!backlog\/|priority\/|(?:[^/]+\/)*README\.md$)|plan\/(?:verification|roadmap-archive|captures\/legacy-usage|captures\/backup-log[^/]*)\.md$)/;
 
 /** 文を持つファイル */
 const TEXT = /\.(?:ts|tsx|mts|js|mjs|cjs|json|md|ya?ml|css|html)$/;
