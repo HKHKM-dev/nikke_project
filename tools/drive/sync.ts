@@ -1,9 +1,11 @@
 // デスクトップと Google Drive の双方向同期（plan/design-cloud-environment.md 4 節）。rclone bisync で対ごとに回す。
 //   npm run drive:sync [-- --pair captures] [--resync] [--dry-run]
 //   npm run drive:conflicts                  衝突で別名にしたファイル（*.conflict-*）の一覧（両側）
-//   node tools/drive/sync.ts --hook          SessionStart フックから（PC を付けてから 30 分以内に回っていれば・回っている途中なら飛ばす。
-//                                            rclone の準備が無い環境とクラウド環境では何もしない。失敗しても終了コード 0）
-// 回すのは作業の節目だけ（道具の終わり・デスクトップのセッションの始め）。
+//   node tools/drive/sync.ts --hook          SessionStart フックから（PC を付けてから 30 分以内に回っていれば・回っている途中なら飛ばす）
+//   node tools/drive/sync.ts --stop          Stop フックから（private・scratch・claude だけ。毎回回す。回っている途中なら「もう一度」の
+//                                            印を残し、回っている側が終わった後にもう一度回す。4.5 節）
+//   --hook と --stop は、rclone の準備が無い環境とクラウド環境では何もしない。失敗しても終了コード 0。
+// 回すのは、デスクトップのセッションの始め（全部の対）・応答の終わり（小さい 3 つの対）・道具の終わり（扱ったファイルだけ）・手。
 // 初回は --resync --dry-run で送られるものを見てから --resync（4.3 節）。フィルタを変えたら、その対だけ --resync する。
 // 記録は NIKKE_SYNC_STATE_DIR（無ければホームの下の .nikke-sync。追跡しない）の sync.log に 1 回 1 行、rclone の出力は
 // last-<対>.log に残す。
@@ -17,12 +19,17 @@ import { driveCaptures, driveSync, driveUnavailable, lsjson, rclone } from './rc
 import {
   alive,
   bisyncArgs,
-  hookShouldSkip,
+  consumesRerunMark,
   isConflictName,
   type Lock,
+  lockBusyAction,
   lockIsLive,
   memoryProjectName,
   type Pair,
+  rerunAfterRelease,
+  type RunKind,
+  runShouldSkip,
+  STOP_PAIRS,
   SYNC_MARKER,
   SYNC_MARKER_TEXT,
 } from './sync-lib.ts';
@@ -36,10 +43,12 @@ const { values } = cliArgs(import.meta.url, {
     resync: { type: 'boolean', default: false },
     'dry-run': { type: 'boolean', default: false },
     hook: { type: 'boolean', default: false },
+    stop: { type: 'boolean', default: false },
     conflicts: { type: 'boolean', default: false },
   },
 });
-const hook = values.hook;
+const kind: RunKind = values.stop ? 'stop' : values.hook ? 'session' : 'manual';
+const hook = kind !== 'manual';
 
 const main = mainCheckout();
 const claudeDir = process.env['CLAUDE_CONFIG_DIR'] ?? join(homedir(), '.claude');
@@ -83,6 +92,8 @@ const PAIRS: PairDef[] = [
 const stateDir = process.env['NIKKE_SYNC_STATE_DIR'] ?? join(homedir(), '.nikke-sync');
 const lockPath = join(stateDir, 'sync.lock');
 const lastOkPath = join(stateDir, 'last-ok.json');
+// Stop が「もう一度」を頼む印（ロックを持つ側が、外した後に見る）
+const rerunPath = join(stateDir, 'stop-rerun');
 
 function done(code: number, message?: string): never {
   if (message !== undefined) {
@@ -100,9 +111,9 @@ function readJson<T>(path: string): T | null {
   }
 }
 
-/** ロックを取る。取れなければ false（フックはすぐ諦め、手で回したときは 10 分まで待つ） */
-async function takeLock(): Promise<boolean> {
-  const deadline = Date.now() + (hook ? 0 : 10 * 60_000);
+/** ロックを取る。waitMs まで待って取れなければ false */
+async function takeLock(waitMs: number): Promise<boolean> {
+  const deadline = Date.now() + waitMs;
   for (;;) {
     if (!lockIsLive(readJson<Lock>(lockPath), Date.now(), alive)) rmSync(lockPath, { force: true });
     try {
@@ -139,7 +150,11 @@ function localConflicts(root: string, rel = ''): string[] {
   return out;
 }
 
-const pairs = values.pair === undefined ? PAIRS : PAIRS.filter((p) => p.name === values.pair);
+if (values.stop && (values.pair !== undefined || values.resync || values['dry-run'] || values.hook))
+  done(1, '--stop はほかの引数と一緒に使わない');
+const stopPairs = PAIRS.filter((p) => (STOP_PAIRS as readonly string[]).includes(p.name));
+const pairs =
+  kind === 'stop' ? stopPairs : values.pair === undefined ? PAIRS : PAIRS.filter((p) => p.name === values.pair);
 if (pairs.length === 0) done(1, `--pair は ${PAIRS.map((p) => p.name).join(' / ')}`);
 
 const unavailable = driveUnavailable();
@@ -164,25 +179,33 @@ if (values.conflicts) {
 
 mkdirSync(stateDir, { recursive: true });
 if (
-  hook &&
-  hookShouldSkip(readJson<{ time: number }>(lastOkPath)?.time ?? null, Date.now(), Date.now() - uptime() * 1000)
+  runShouldSkip(kind, readJson<{ time: number }>(lastOkPath)?.time ?? null, Date.now(), Date.now() - uptime() * 1000)
 ) {
   log('hook skip（前の成功から 30 分たっていない）');
   process.exit(0);
 }
-if (!(await takeLock())) done(1, 'ほかの同期が回っていて、ロックが取れなかった');
+if (!(await takeLock(lockBusyAction(kind) === 'wait' ? 10 * 60_000 : 0))) {
+  if (lockBusyAction(kind) !== 'mark') done(1, 'ほかの同期が回っていて、ロックが取れなかった');
+  // 印を書いてから、もう一度だけ試す（ロックを持つ側は、外した後に印を見る。4.5 節）
+  writeFileSync(rerunPath, String(Date.now()));
+  if (!(await takeLock(0))) {
+    log('stop 印を残した（ほかの同期が回っている途中。終わった後に回す）');
+    process.exit(0);
+  }
+}
 
-let failed = 0;
-// フックで知らせること（process.exit は finally を飛ばすので、ロックを外した後で出す）
-let hookMessage: string | undefined;
-try {
-  for (const pair of pairs) {
-    const mode = `${hook ? 'hook' : 'manual'}${values.resync ? ' resync' : ''}${values['dry-run'] ? ' dry-run' : ''}`;
+type Run = { pairs: PairDef[]; resync: boolean; dryRun: boolean; label: string };
+/** 対を順に回す（ロックを持って呼ぶ）。失敗の数と、フックで知らせることを返す */
+function runPairs(run: Run): { failed: number; message?: string } {
+  let failed = 0;
+  let message: string | undefined;
+  for (const pair of run.pairs) {
+    const mode = `${run.label}${run.resync ? ' resync' : ''}${run.dryRun ? ' dry-run' : ''}`;
     let checkAccess = pair.checkAccess;
     if (pair.checkAccess) {
       const t = hasMarker(pair);
       if (!t.local || !t.remote) {
-        if (!values.resync) {
+        if (!run.resync) {
           failed++;
           log(`${mode} ${pair.name} skipped (${SYNC_MARKER} が無い)`);
           console.error(
@@ -190,7 +213,7 @@ try {
           );
           continue;
         }
-        if (values['dry-run']) {
+        if (run.dryRun) {
           checkAccess = false;
           console.log(
             `${pair.name}: ${SYNC_MARKER} が無いので、空打ちでは --check-access を外した（本番の --resync で置く）`,
@@ -203,8 +226,8 @@ try {
       }
     }
     // 初めての対は Drive にフォルダが無い。空打ちでは数えるだけ、本番の --resync では作ってから回す
-    if (values.resync && lsjson(pair.remote, ['--max-depth', '1']) === null) {
-      if (values['dry-run']) {
+    if (run.resync && lsjson(pair.remote, ['--max-depth', '1']) === null) {
+      if (run.dryRun) {
         console.log(`${pair.name}: Drive に ${pair.remote} がまだ無い。本番の --resync で作り、ローカルを上げる`);
         continue;
       }
@@ -217,12 +240,7 @@ try {
     if (!existsSync(filters) || readFileSync(filters, 'utf8') !== text) writeFileSync(filters, text);
     const args = bisyncArgs(
       { ...pair, filters },
-      {
-        resync: values.resync,
-        dryRun: values['dry-run'],
-        checkAccess,
-        verbose: !hook || values['dry-run'],
-      },
+      { resync: run.resync, dryRun: run.dryRun, checkAccess, verbose: !hook || run.dryRun },
     );
     const started = Date.now();
     const r = rclone(args, !hook);
@@ -234,14 +252,40 @@ try {
         r.status === 7
           ? `重大なエラー（終了コード 7）。npm run drive:sync -- --pair ${pair.name} --resync --dry-run で何が動くかを見てから --resync する`
           : `終了コード ${r.status}`;
-      if (hook) hookMessage = `${pair.name} の同期が失敗した（${hint}。${join(stateDir, `last-${pair.name}.log`)}）`;
+      if (hook) message = `${pair.name} の同期が失敗した（${hint}。${join(stateDir, `last-${pair.name}.log`)}）`;
       else console.error(`${pair.name}: 同期が失敗した（${hint}）`);
     }
   }
-} finally {
-  rmSync(lockPath, { force: true });
+  return { failed, message };
 }
 
-if (failed === 0 && !values['dry-run']) writeFileSync(lastOkPath, JSON.stringify({ time: Date.now() }));
+let run: Run = { pairs, resync: values.resync, dryRun: values['dry-run'], label: kind === 'session' ? 'hook' : kind };
+let failed = 0;
+// フックで知らせること（process.exit は finally を飛ばすので、ロックを外した後で出す）
+let hookMessage: string | undefined;
+for (let rounds = 0; ; rounds++) {
+  try {
+    if (
+      consumesRerunMark(
+        run.pairs.map((p) => p.name),
+        run.dryRun,
+      )
+    )
+      rmSync(rerunPath, { force: true });
+    const r = runPairs(run);
+    failed += r.failed;
+    hookMessage = r.message ?? hookMessage;
+    // 最初の回が全部の対を回して成功したときだけ、SessionStart の飛ばしの基準を進める（Stop は captures を回さない）
+    if (rounds === 0 && kind !== 'stop' && r.failed === 0 && !run.dryRun)
+      writeFileSync(lastOkPath, JSON.stringify({ time: Date.now() }));
+  } finally {
+    rmSync(lockPath, { force: true });
+  }
+  // ロックを外してから印を見る（印を残す側は、印を書いてからロックを試す。4.5 節）
+  if (!rerunAfterRelease(existsSync(rerunPath), rounds)) break;
+  if (!(await takeLock(0))) break; // ほかの同期がロックを取った。その側が外した後に印を見る
+  run = { pairs: stopPairs, resync: false, dryRun: false, label: 'stop rerun' };
+}
+
 if (failed > 0) done(1, hookMessage);
 if (!hook) console.log(values['dry-run'] ? '空打ちを終えた（何も変えていない）' : '同期を終えた');

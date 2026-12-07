@@ -59,11 +59,12 @@ E:/nikke_project_captures/      このプロジェクトが採用した録画（
 
 `E:/nikke_project_captures/` は、Google Drive のマイドライブの `nikke_project_captures` と、デスクトップの rclone の双方向同期（bisync）でそろえる（[../design-cloud-environment.md](../design-cloud-environment.md) 4 節）。片側で消したものは、Drive ではごみ箱へ、E: では `E:/nikke_sync_trash/captures/` へ移る（どちらも戻せる）。`derived/` と `desktop.ini` は同期しない（`tools/drive/filters/captures.txt`）。
 
-- 回すのは作業の節目:
+- 回すとき（`captures` は応答の終わりには回さない）:
   - 道具の終わり: `intake.ts` が取り込んだ録画を Drive に置き、`still.ts` が `frames/` に切り出した証拠フレームを上げ、`npm run records:renumber -- <古い番号> <新しい番号>` が Drive でも名前を変える（Drive の中で変えるので上げ直さない。クラウドでは受け口で変える。[backup-log.md](backup-log.md) に段落を足す。[../design-recording-renumber.md](../design-recording-renumber.md) 5 節。手でリネームしない）
   - デスクトップのセッションの始め: SessionStart フックが裏で `npm run drive:sync` を回す（30 分以内に回っていれば飛ばす）
+  - デスクトップの応答の終わり: Stop フックが裏で `node tools/drive/sync.ts --stop` を回す（`private`・`scratch`・`claude` だけ。毎回回す。ほかの同期が回っている途中なら、それが終わった後にもう一度回す。[../design-cloud-environment.md](../design-cloud-environment.md) 4.5 節）
 - 衝突（前の同期から両側で変わった）ファイルは両方を残し、名前に側を付ける（`<名前>.conflict-desktop.<拡張子>` と `<名前>.conflict-drive.<拡張子>`）。一覧は `npm run drive:conflicts`。中身を見て 1 つにまとめ、別名の方を消す。
-- 実行の記録は、ホームの下の `.nikke-sync/sync.log`（1 回 1 行。フックで回した rclone の出力は `last-captures.log`）。
+- 実行の記録は、ホームの下の `.nikke-sync/sync.log`（1 回 1 行。フックで回した rclone の出力は `last-<対>.log`）。
 - 重大なエラー（終了コード 7）が出たら、`npm run drive:sync -- --pair captures --resync --dry-run` で何が動くかを見てから `--resync` する（`--resync` はローカルが勝つ）。フィルタを変えたときも `--resync` が要る。
 - `captures` と `private` の根には、両側に目印 `SYNC_MARKER_DO_NOT_DELETE.txt` がある（`--check-access` が見る。消すと同期が止まる）。無いと言われたら、ドライブがつながっているかを確かめてから、その対を `--resync --dry-run` で見て `--resync`（目印を置き直す）。
 - `Safety abort: all files were changed` で止まったら、片側で全部のファイルが変わっている。その側の中身を見てから直す（起きた例は [../design-cloud-environment-log.md](../design-cloud-environment-log.md) 12.2 節）。

@@ -4,12 +4,16 @@ import { describe, expect, it } from 'vitest';
 import {
   bisyncArgs,
   classifyDriveRenames,
+  consumesRerunMark,
   driveRenames,
   hookShouldSkip,
   isConflictName,
+  lockBusyAction,
   lockIsLive,
   type Pair,
   relUnder,
+  rerunAfterRelease,
+  runShouldSkip,
   splitRel,
   SYNC_MARKER,
   topFolder,
@@ -93,6 +97,37 @@ describe('drive/sync-lib', () => {
     expect(hookShouldSkip(now + 60_000, now, boot)).toBe(false);
     // 前の成功が PC の起動より前（切る前の同期）なら、30 分たっていなくても飛ばさない
     expect(hookShouldSkip(now - 20 * 60_000, now, now - 5 * 60_000)).toBe(false);
+  });
+
+  it('30 分の飛ばしは SessionStart だけに当て、Stop と手には当てない', () => {
+    const now = Date.UTC(2026, 11, 7, 12, 0);
+    const boot = now - 3600_000;
+    const lastOk = now - 60_000;
+    expect(runShouldSkip('session', lastOk, now, boot)).toBe(true);
+    expect(runShouldSkip('stop', lastOk, now, boot)).toBe(false);
+    expect(runShouldSkip('manual', lastOk, now, boot)).toBe(false);
+  });
+
+  it('ロックが取れないとき、手は待ち、SessionStart は諦め、Stop は「もう一度」の印を残す', () => {
+    expect(lockBusyAction('manual')).toBe('wait');
+    expect(lockBusyAction('session')).toBe('give-up');
+    expect(lockBusyAction('stop')).toBe('mark');
+  });
+
+  it('ロックを外した後は、印があれば上限の回数まで小さい対をもう一度回す', () => {
+    expect(rerunAfterRelease(false, 0)).toBe(false);
+    expect(rerunAfterRelease(true, 0)).toBe(true);
+    expect(rerunAfterRelease(true, 2)).toBe(true);
+    // 上限で止める（印は残り、次の同期の後に回る）
+    expect(rerunAfterRelease(true, 3)).toBe(false);
+  });
+
+  it('印を消すのは、小さい 3 つの対を全部本番で回すときだけ', () => {
+    expect(consumesRerunMark(['private', 'scratch', 'claude'], false)).toBe(true);
+    expect(consumesRerunMark(['captures', 'private', 'scratch', 'claude'], false)).toBe(true);
+    expect(consumesRerunMark(['private', 'scratch', 'claude'], true)).toBe(false);
+    expect(consumesRerunMark(['captures'], false)).toBe(false);
+    expect(consumesRerunMark(['private'], false)).toBe(false);
   });
 
   it('ロックは、持ち主が生きていて 2 時間たっていないときだけ効く', () => {
