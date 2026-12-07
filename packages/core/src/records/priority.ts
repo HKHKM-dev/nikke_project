@@ -118,17 +118,22 @@ function ridsOfPlaces(places: readonly string[]): Set<number> {
   return new Set(places.flatMap((p) => /data\/skills\/(\d+)\.json/.exec(p)?.[1] ?? []).map(Number));
 }
 
-/** 結論の関わるキャラ（2.2 節の順: 定義の場所 → 本文の名前 → 本文の武器種 → 機構なら全キャラ） */
+/**
+ * 結論の関わるキャラ（2.2 節の順: 定義の場所 → 本文の名前 → 本文の武器種 → 機構なら全キャラ）。機構の結論は、本文に武器種があれば
+ * 名前より先に武器種全体を引く（撮ったキャラの名前を書いた、武器種全体の話が多いため。plan/design-priority-tune.md 2.2 節）
+ */
 export function claimCharacters(claim: Claim, lookup: CharacterLookup): Set<number> {
   const subject = claim.subject;
   const subjectPlaces = subject !== undefined && 'places' in subject ? subject.places : [];
   const places = ridsOfPlaces([...subjectPlaces, ...(lookup.definedPlaces.get(claim.id) ?? [])]);
   if (places.size > 0) return places;
+  const mechanism = subject !== undefined && 'mechanism' in subject;
+  const weapons = weaponCharactersInText(claim.text, lookup.characters);
+  if (mechanism && weapons.size > 0) return weapons;
   const named = charactersInText(claim.text, lookup.characters);
   if (named.size > 0) return named;
-  const weapons = weaponCharactersInText(claim.text, lookup.characters);
   if (weapons.size > 0) return weapons;
-  return subject !== undefined && 'mechanism' in subject ? new Set(lookup.characters.map((c) => c.rid)) : new Set();
+  return mechanism ? new Set(lookup.characters.map((c) => c.rid)) : new Set();
 }
 
 // ---- 前提（2.3 節） ----

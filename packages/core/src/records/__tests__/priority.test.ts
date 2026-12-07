@@ -64,6 +64,10 @@ describe('関わるキャラ（2.2 節）', () => {
     expect([...claimCharacters(claim('C-0003', { text: 'クラウン' }), CHARACTERS)]).toEqual([6]);
     const named = claim('C-0002', { subject: { mechanism: 'damageFormula' }, text: 'クラウンの▼' });
     expect([...claimCharacters(named, CHARACTERS)]).toEqual([6]);
+    // 機構の結論は、本文に武器種があれば名前より先に武器種全体（plan/design-priority-tune.md 2.2 節）
+    const recorded = claim('C-0007', { subject: { mechanism: 'firing' }, text: 'SG（アニス）の撃ち始め' });
+    expect([...claimCharacters(recorded, CHARACTERS)].sort()).toEqual([1, 2]);
+    expect([...claimCharacters(claim('C-0008', { text: 'SG（アニス）の撃ち始め' }), CHARACTERS)]).toEqual([1]);
     const weapon = claim('C-0004', { subject: { mechanism: 'targetTable' }, text: 'SG の中近' });
     expect([...claimCharacters(weapon, CHARACTERS)].sort()).toEqual([1, 2]);
     const all = claim('C-0005', { subject: { mechanism: 'gauge' }, text: 'ゲージ' });
