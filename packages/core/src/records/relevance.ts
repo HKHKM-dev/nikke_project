@@ -756,7 +756,7 @@ export function usesSensitivity(o: Observation): boolean {
 }
 
 /** FNV-1a（64 ビットを 2 つの 32 ビットで）。ブラウザでも動くように node:crypto は使わない */
-function hash(text: string): string {
+export function hash(text: string): string {
   let a = 0x811c9dc5;
   let b = 0x01000193 ^ 0x5bd1e995;
   for (let i = 0; i < text.length; i++) {
@@ -768,11 +768,11 @@ function hash(text: string): string {
 }
 
 /** 計算に効かない欄（根拠・notes・表示の文）を除く */
-const keyReplacer = (k: string, v: unknown) => (['claims', 'notes', 'ja', 'en', 'reads'].includes(k) ? undefined : v);
+export const keyReplacer = (k: string, v: unknown) => (['claims', 'notes', 'ja', 'en', 'reads'].includes(k) ? undefined : v);
 
 /** 大きい入力（キャラのデータ・的の表・育成のマスタ）の要約。同じオブジェクトを何度も JSON にしない（読み込んだデータは書き換えない前提） */
 const digests = new WeakMap<object, string>();
-function digestOf(value: object): string {
+export function digestOf(value: object): string {
   let d = digests.get(value);
   if (d === undefined) {
     d = hash(JSON.stringify(value, keyReplacer));

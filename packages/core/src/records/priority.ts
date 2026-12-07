@@ -1,11 +1,12 @@
-// 検証の課題と仮説の結論の優先度の段（plan/design-priority.md）。第 1 段（4 節）: 前提（感度で効く最小構成の警告と dependsOn）・
-// 許容外の残差・関わるキャラの数・期限から段を下書きし、人の上書き（課題の priority と records/priority/claims.json）を重ねる。
-// 読む・検査・書くの純粋な部分。
+// 検証の課題と仮説の結論の優先度の段（plan/design-priority.md）。前提（感度で効く最小構成の警告と dependsOn）・許容外の残差・
+// 代表の編成の sim の差（5 節。priorityImpact.ts）・関わるキャラの数・期限から段を下書きし、人の上書き（課題の priority と
+// records/priority/claims.json）を重ねる。読む・検査・書くの純粋な部分。
 import type { BacklogItem } from './backlog.ts';
 import { observationIdsIn, type Claim } from './claims.ts';
 import { C_ID } from './ids.ts';
 import type { Residual } from './observations/run.ts';
 import { idReferencesIn } from './references.ts';
+import type { ImpactEntry } from './priorityImpact.ts';
 import type { ClaimRelevance } from './relevance.ts';
 import { WEAPON_TYPES } from '../weapons.ts';
 import type { WeaponType } from '../types.ts';
@@ -30,6 +31,8 @@ export type PriorityFields = {
   reason?: string;
   dependsOn?: string[];
   until?: string;
+  /** 効果の有無が問いの行（sim の差をそのまま影響の段にする。7.5 の 1） */
+  alternative?: 'minus';
 };
 
 /** 課題のファイルの priority を持つ形 */
@@ -43,6 +46,8 @@ export type PriorityConfig = {
   prerequisite: { A: number; B: number };
   /** 範囲で段を上げる、関わるキャラの数 */
   rangeCharacters: number;
+  /** 代表の編成の相棒（resourceId。表の順に取る。5.3 節。検査は priorityImpact.ts の partnerErrors） */
+  partners: number[];
 };
 
 /** 段を付ける課題の節（3.1 節）。ほかの節（8.2 節を除く）は priority を持つものだけ */
@@ -216,6 +221,8 @@ export type PriorityInput = {
   characters: CharacterLookup;
   /** 生成した日（日本時間の YYYY-MM-DD） */
   today: string;
+  /** 仮説 ID → 代表の編成の sim の差（records/priority/impact.json のうち鍵の合うもの。5 節） */
+  impacts?: ReadonlyMap<string, ImpactEntry>;
 };
 
 /** 段を付ける課題か（3.1 節） */
@@ -247,12 +254,48 @@ function countWithExample(ids: ReadonlySet<string>): string {
 
 type Draft = { tier: Tier; reason: string };
 
-/** 観点ごとの段を出し、いちばん上を採る（4.2 節） */
+/**
+ * 行の sim の差（5 節）。ratio は測れた仮説の差の最大、bounded は行の仮説が全部測れた（ratio が上限になる）か、unknown は測れなかった理由。
+ * 行の仮説のどれも sim の対象でなければ undefined
+ */
+type SimImpact = { ratio?: { value: number; claim: string }; bounded: boolean; unknown?: string };
+
+function simImpactOf(claimIds: readonly string[], impacts: ReadonlyMap<string, ImpactEntry> | undefined) {
+  if (impacts === undefined) return undefined;
+  const entries = claimIds.flatMap((id) => impacts.get(id) ?? []);
+  if (entries.length === 0) return undefined;
+  const unknowns = new Set(entries.flatMap((e) => e.unknown?.split('・') ?? []));
+  let ratio: SimImpact['ratio'];
+  for (const e of entries)
+    if (e.ratio !== null && (ratio === undefined || e.ratio > ratio.value)) ratio = { value: e.ratio, claim: e.claim };
+  const out: SimImpact = { bounded: entries.length === claimIds.length && unknowns.size === 0 };
+  if (ratio !== undefined) out.ratio = ratio;
+  if (unknowns.size > 0) out.unknown = [...unknowns].sort().join('・');
+  return out;
+}
+
+/** 影響の段（4.2 節。影響 1〜2% は範囲で B に上げる）。C の境に届かなければ undefined */
+function impactDraft(ratio: number, base: string, wide: boolean, characters: number, config: PriorityConfig) {
+  if (ratio >= config.impact.A) return { tier: 'A' as const, reason: base };
+  if (ratio >= config.impact.B) return { tier: 'B' as const, reason: base };
+  if (ratio >= config.impact.C)
+    return wide
+      ? { tier: 'B' as const, reason: `${base}、範囲で上げた（${characters} 人）` }
+      : { tier: 'C' as const, reason: base };
+  return undefined;
+}
+
+/**
+ * 観点ごとの段を出し、いちばん上を採る（4.2 節）。sim の差は、exact（alternative が minus）ならそのまま影響の段にし、ほかは上限として
+ * だけ使う（1% 未満と分かれば E、1% 以上なら段を上げずに理由に出す。7.5 の 1）
+ */
 function draftTier(
   x: {
     sensitive: ReadonlySet<string>;
     weak: ReadonlySet<string>;
     impact?: { ratio: number; observation: string };
+    sim?: SimImpact;
+    exact: boolean;
     characters: number;
   },
   config: PriorityConfig,
@@ -264,21 +307,31 @@ function draftTier(
   if (pre >= config.prerequisite.A) candidates.push({ tier: 'A', reason: preReason });
   else if (pre >= config.prerequisite.B) candidates.push({ tier: 'B', reason: preReason });
   const imp = x.impact;
+  const residualReason = imp === undefined ? '' : `影響: 残差 \`${imp.observation}\` ${percent(imp.ratio)}`;
   if (imp !== undefined) {
-    const base = `影響: 残差 \`${imp.observation}\` ${percent(imp.ratio)}`;
-    if (imp.ratio >= config.impact.A) candidates.push({ tier: 'A', reason: base });
-    else if (imp.ratio >= config.impact.B) candidates.push({ tier: 'B', reason: base });
-    else if (imp.ratio >= config.impact.C)
-      candidates.push(
-        wide ? { tier: 'B', reason: `${base}、範囲で上げた（${x.characters} 人）` } : { tier: 'C', reason: base },
-      );
-  } else if (wide) candidates.push({ tier: 'C', reason: `範囲: 関わるキャラ ${x.characters} 人（影響は不明）` });
+    const d = impactDraft(imp.ratio, residualReason, wide, x.characters, config);
+    if (d !== undefined) candidates.push(d);
+  }
+  const sim = x.sim?.ratio;
+  const simReason = sim === undefined ? '' : `sim の差${x.exact ? '' : 'の上限'} ${percent(sim.value)}（${sim.claim}）`;
+  const exactSim = x.exact && sim !== undefined;
+  if (exactSim) {
+    const d = impactDraft(sim.value, `影響: ${simReason}`, wide, x.characters, config);
+    if (d !== undefined) candidates.push(d);
+  }
+  // 上限が 1% 未満と分かった（行の仮説が全部測れた）
+  const smallSim = sim !== undefined && x.sim!.bounded && sim.value < config.impact.C;
+  if (imp === undefined && !exactSim && !smallSim && wide)
+    candidates.push({ tier: 'C', reason: `範囲: 関わるキャラ ${x.characters} 人（影響は不明）` });
   if (x.weak.size > 0)
     candidates.push({ tier: 'C', reason: `前提: 静的な判定か計算できない警告だけ ${countWithExample(x.weak)}` });
   const best = candidates.sort((a, b) => tierIndex(a.tier) - tierIndex(b.tier))[0];
   if (best !== undefined) return best;
-  if (imp !== undefined)
-    return { tier: 'E', reason: `影響: 残差 \`${imp.observation}\` ${percent(imp.ratio)}（小さい）` };
+  if (imp !== undefined) return { tier: 'E', reason: `${residualReason}（小さい）` };
+  if (smallSim) return { tier: 'E', reason: `影響: ${simReason}（小さい）` };
+  if (sim !== undefined && !x.exact && sim.value >= config.impact.C)
+    return { tier: 'D', reason: `影響: ${simReason}（段は上げない）` };
+  if (x.sim?.unknown !== undefined) return { tier: 'D', reason: `影響: sim で測れない（${x.sim.unknown}）` };
   return { tier: 'D', reason: '—' };
 }
 
@@ -330,8 +383,13 @@ function rowOf(src: RowSource, { input, byId, dependents }: RowContext): Priorit
   }
   const characters = new Set(src.extraCharacters);
   for (const c of claims) for (const rid of claimCharacters(c, input.characters)) characters.add(rid);
-  const draft = draftTier({ sensitive, weak, impact, characters: characters.size }, input.config);
   const { fields } = src;
+  const exact = fields?.alternative === 'minus';
+  const sim = simImpactOf(src.claimIds, input.impacts);
+  const draft = draftTier(
+    { sensitive, weak, impact, ...(sim === undefined ? {} : { sim }), exact, characters: characters.size },
+    input.config,
+  );
   const until = fields?.until !== undefined && fields.until >= input.today ? fields.until : undefined;
   return {
     id: src.id,
@@ -342,7 +400,9 @@ function rowOf(src: RowSource, { input, byId, dependents }: RowContext): Priorit
     reason: fields?.tier !== undefined ? `上書き: ${fields.reason ?? ''}` : draft.reason,
     ...(until === undefined ? {} : { until }),
     prerequisite: sensitive.size,
-    ...(impact === undefined ? {} : { impact: impact.ratio }),
+    ...(impact === undefined && !(exact && sim?.ratio !== undefined)
+      ? {}
+      : { impact: Math.max(impact?.ratio ?? 0, exact ? (sim?.ratio?.value ?? 0) : 0) }),
   };
 }
 
@@ -459,9 +519,10 @@ export function renderPriority(rows: readonly PriorityRow[], unlinked: readonly 
   return [
     '# 優先度の一覧',
     '',
-    '- **このファイルは生成する（手で書かない）**。`npm run records:check` が、課題（`records/backlog/`）・仮説の結論・最小構成の検査・残差から作り直す（[design-priority.md](design-priority.md)）。',
+    '- **このファイルは生成する（手で書かない）**。`npm run records:check` が、課題（`records/backlog/`）・仮説の結論・最小構成の検査・残差・sim の差から作り直す（[design-priority.md](design-priority.md)）。',
     '- 何のための文書か: 検証に関わる課題と仮説の結論を、優先度の段（A〜F）ごとに並べたもの。課題が仮説の結論を指していれば、その課題の行にまとめる。段の決め方は [design-priority.md](design-priority.md) 4.2 節、使い方は [verification-guide.md](verification-guide.md) 3 節。',
-    '- 段を直すときは、課題の `priority` か `records/priority/claims.json` に上書きと理由を書く。境の値は `records/priority/config.json`。',
+    '- 段を直すときは、課題の `priority` か `records/priority/claims.json` に上書きと理由を書く。境の値と相棒の表は `records/priority/config.json`。',
+    '- 「sim の差」は、仮説が指す定義の効果を外した代表の編成の総ダメージの差（`records/priority/impact.json`。[design-priority.md](design-priority.md) 5 節）。影響の上限で、`alternative` が `minus` の行だけ、そのまま影響の段にする。',
     '- 節の中は、前提の数・残差の大きさ・ID の順に並べる。',
     '',
     ...section(
@@ -492,7 +553,7 @@ export function renderPriority(rows: readonly PriorityRow[], unlinked: readonly 
 
 // ---- 検査と知らせ（3.1・3.2・4.4 節） ----
 
-const FIELD_KEYS = ['tier', 'reason', 'dependsOn', 'until'] as const;
+const FIELD_KEYS = ['tier', 'reason', 'dependsOn', 'until', 'alternative'] as const;
 
 /** 仮説でない結論を指したときの文（無ければ undefined） */
 function claimProblem(state: ReadonlyMap<string, string>, id: string): string | undefined {
@@ -521,6 +582,8 @@ function fieldErrors(
     errors.push(`${at}: reason は 1 行の文`);
   if (f.until !== undefined && (typeof f.until !== 'string' || !DATE.test(f.until) || !isCalendarDate(f.until)))
     errors.push(`${at}: until は YYYY-MM-DD の日付`);
+  if (f.alternative !== undefined && f.alternative !== 'minus')
+    errors.push(`${at}: alternative は minus（効果の有無が問いの行）だけ`);
   if (f.dependsOn !== undefined) {
     if (!Array.isArray(f.dependsOn) || f.dependsOn.some((x) => typeof x !== 'string'))
       errors.push(`${at}: dependsOn は ID（C-NNNN か課題の名前）の並び`);
@@ -598,9 +661,12 @@ export function validatePriority(
       if (!isObject(fields)) continue;
       if (Array.isArray(fields.dependsOn)) edges.set(id, fields.dependsOn as string[]);
       const into = merged.get(id);
-      if (into !== undefined && (fields.tier !== undefined || fields.reason !== undefined))
+      if (
+        into !== undefined &&
+        (fields.tier !== undefined || fields.reason !== undefined || fields.alternative !== undefined)
+      )
         errors.push(
-          `${at} の ${id}: 課題 ${into} の行にまとまるので、段の上書きは records/backlog/${into}.json の priority に書く`,
+          `${at} の ${id}: 課題 ${into} の行にまとまるので、段の上書きと alternative は records/backlog/${into}.json の priority に書く`,
         );
     }
   for (const cycle of dependencyCycles(edges)) errors.push(`priority の dependsOn が循環している: ${cycle}`);
