@@ -222,7 +222,7 @@ const priority = priorityRows({
   claims,
   overrides: priorityOverrides as Record<string, PriorityFields>,
   config: priorityConfig as PriorityConfig,
-  prerequisites: prerequisitesOf(relevance, sensitivity),
+  prerequisites: prerequisitesOf(relevance),
   damage,
   characters: { characters: loadCharacterRefs(), definedPlaces },
   today,

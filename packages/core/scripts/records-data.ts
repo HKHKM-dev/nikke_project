@@ -226,16 +226,38 @@ export function loadPriorityOverrides(): unknown {
 }
 
 /**
- * 結論の上書きの表から、ids の行を消して書く（仮説でなくなった結論の行。records:close が確定にしたとき。plan/design-priority.md 3.2 節）。
- * 消した ID を返す
+ * 仮説でなくなった結論（ids。records:close が確定にしたとき）を、優先度の手で書く所から消す: 結論の上書きの表の行と、表と課題の
+ * priority の dependsOn の中の参照（plan/design-priority.md 3.1・3.2 節。残すと records:check が止める）。書いたファイルを返す
  */
-export function removePriorityOverrides(ids: readonly string[]): string[] {
-  const table = loadPriorityOverrides() as Record<string, unknown>;
-  const removed = ids.filter((id) => id in table);
-  if (removed.length === 0) return [];
-  for (const id of removed) delete table[id];
-  writeFileSync(PRIORITY_CLAIMS_PATH, `${JSON.stringify(table, null, 2)}\n`);
-  return removed;
+export function removePriorityReferences(ids: readonly string[]): string[] {
+  const gone = new Set(ids);
+  const prune = (fields: { dependsOn?: string[] } | undefined): boolean => {
+    if (fields?.dependsOn === undefined || !fields.dependsOn.some((d) => gone.has(d))) return false;
+    fields.dependsOn = fields.dependsOn.filter((d) => !gone.has(d));
+    if (fields.dependsOn.length === 0) delete fields.dependsOn;
+    return true;
+  };
+  const written: string[] = [];
+  const table = loadPriorityOverrides() as Record<string, { dependsOn?: string[] }>;
+  let tableChanged = false;
+  for (const id of Object.keys(table)) {
+    if (gone.has(id)) delete table[id];
+    else if (!prune(table[id])) continue;
+    tableChanged = true;
+  }
+  if (tableChanged) {
+    writeFileSync(PRIORITY_CLAIMS_PATH, `${JSON.stringify(table, null, 2)}\n`);
+    written.push(PRIORITY_CLAIMS_PATH);
+  }
+  for (const name of readdirSync(BACKLOG_DIR).filter((n) => n.endsWith('.json'))) {
+    const path = `${BACKLOG_DIR}${name}`;
+    const item = readJson<{ priority?: { dependsOn?: string[] } }>(path);
+    if (!prune(item.priority)) continue;
+    writeFileSync(path, `${JSON.stringify(item, null, 2)}\n`);
+    written.push(path);
+  }
+  formatFiles(written);
+  return written;
 }
 
 /** 全キャラの名前と武器種（data/characters/index.json。優先度の関わるキャラを引く） */

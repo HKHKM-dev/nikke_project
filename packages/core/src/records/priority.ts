@@ -3,15 +3,19 @@
 // 読む・検査・書くの純粋な部分。
 import type { BacklogItem } from './backlog.ts';
 import { observationIdsIn, type Claim } from './claims.ts';
+import { C_ID } from './ids.ts';
 import type { Residual } from './observations/run.ts';
-import { sensitivityId, type ClaimRelevance, type SensitivityEntry } from './relevance.ts';
+import { idReferencesIn } from './references.ts';
+import type { ClaimRelevance } from './relevance.ts';
+import { WEAPON_TYPES } from '../weapons.ts';
+import type { WeaponType } from '../types.ts';
 
 /** 段（4.2 節）。A が上。F は人だけが付ける */
-export const TIERS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
+const TIERS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 export type Tier = (typeof TIERS)[number];
 
 /** 段の意味（4.2 節の表）。一覧の節の見出し */
-export const TIER_MEANINGS: Readonly<Record<Tier, string>> = {
+const TIER_MEANINGS: Readonly<Record<Tier, string>> = {
   A: '大きいと分かっている',
   B: '中くらいと分かっている',
   C: '大きいかもしれない（測れていない）',
@@ -42,18 +46,19 @@ export type PriorityConfig = {
 };
 
 /** 段を付ける課題の節（3.1 節）。ほかの節（8.2 節を除く）は priority を持つものだけ */
-export const PRIORITY_SECTIONS: readonly string[] = ['1.1', '1.2', '1.3', '2', '3', '6'];
+const PRIORITY_SECTIONS: readonly string[] = ['1.1', '1.2', '1.3', '2', '3', '6'];
 
 /** 課題の題の列（2.2 節。キャラはここからだけ名前で引く） */
 const TITLE_COLUMNS = ['課題', '見たいこと', '内容', '対象'];
 
-const WEAPONS = ['AR', 'SMG', 'SG', 'MG', 'SR', 'RL'] as const;
-const CLAIM_REF = /C-\d{4,}/g;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** 文の中の結論の ID（references.ts の境の付いた拾い方） */
+const claimIdsIn = (text: string) => idReferencesIn(text).flatMap((r) => (r.kind === 'claim' ? [r.id] : []));
 
 // ---- 関わるキャラ（2.2 節） ----
 
-export type CharacterRef = { rid: number; name: string; weaponType: string };
+export type CharacterRef = { rid: number; name: string; weaponType: WeaponType };
 
 /** 関わるキャラを引く材料。definedPlaces は結論 ID → 定義の claims に書かれた場所（definitionPlacesByClaim） */
 export type CharacterLookup = {
@@ -63,18 +68,32 @@ export type CharacterLookup = {
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** キャラの一覧ごとに、名前の長い順に並べた当て方（一覧は records:check の間ずっと同じなので 1 回だけ作る） */
+const namePatterns = new WeakMap<readonly CharacterRef[], { rid: number; re: RegExp }[]>();
+
 /** 名前の前後が英字・数字・カタカナ（と名前の区切りの「・」「：」）に続いていれば当てない */
-const nameRegExp = (name: string) =>
-  new RegExp(`(?<![A-Za-z0-9ァ-ヶー・：])${escapeRegExp(name)}(?![A-Za-z0-9ァ-ヶー])`, 'g');
+function patternsOf(characters: readonly CharacterRef[]): { rid: number; re: RegExp }[] {
+  let patterns = namePatterns.get(characters);
+  if (patterns === undefined) {
+    patterns = [...characters]
+      .sort((a, b) => b.name.length - a.name.length)
+      .map((c) => ({
+        rid: c.rid,
+        re: new RegExp(`(?<![A-Za-z0-9ァ-ヶー・：])${escapeRegExp(c.name)}(?![A-Za-z0-9ァ-ヶー])`, 'g'),
+      }));
+    namePatterns.set(characters, patterns);
+  }
+  return patterns;
+}
 
 /** 文の中のキャラの名前。長い名前から当て、当てた所は消してから次を当てる（「アニス：スター」と「アニス」を二重に数えない） */
 export function charactersInText(text: string, characters: readonly CharacterRef[]): Set<number> {
   const found = new Set<number>();
   let rest = text;
-  for (const c of [...characters].sort((a, b) => b.name.length - a.name.length)) {
-    const re = nameRegExp(c.name);
+  for (const { rid, re } of patternsOf(characters)) {
+    re.lastIndex = 0;
     if (!re.test(rest)) continue;
-    found.add(c.rid);
+    found.add(rid);
     rest = rest.replace(re, '□');
   }
   return found;
@@ -82,8 +101,8 @@ export function charactersInText(text: string, characters: readonly CharacterRef
 
 /** 文の中の武器種（前後が英字でないもの）のキャラ全員 */
 export function weaponCharactersInText(text: string, characters: readonly CharacterRef[]): Set<number> {
-  const weapons = WEAPONS.filter((w) => new RegExp(`(?<![A-Za-z])${w}(?![A-Za-z])`).test(text));
-  return new Set(characters.filter((c) => weapons.some((w) => w === c.weaponType)).map((c) => c.rid));
+  const weapons = WEAPON_TYPES.filter((w) => new RegExp(`(?<![A-Za-z])${w}(?![A-Za-z])`).test(text));
+  return new Set(characters.filter((c) => weapons.includes(c.weaponType)).map((c) => c.rid));
 }
 
 /** 定義の場所の文字列（`data/skills/<rid>.json の …`）のキャラ */
@@ -106,30 +125,23 @@ export function claimCharacters(claim: Claim, lookup: CharacterLookup): Set<numb
 
 // ---- 前提（2.3 節） ----
 
-/** 仮説 → それを前提にする確定の結論。sensitive は感度で効く警告、weak は静的な判定だけか感度の計算が失敗した警告 */
+/**
+ * 仮説 → それを前提にする確定の結論。sensitive は感度で効く警告、weak は静的な判定だけか感度の計算が失敗した警告（sensitive と
+ * 重なりうる。行で合わせてから除く）
+ */
 export type Prerequisites = ReadonlyMap<string, { sensitive: ReadonlySet<string>; weak: ReadonlySet<string> }>;
 
-/**
- * 最小構成の警告から、仮説ごとの前提を数える。警告の要素の理由（unconfirmedReason の「仮説 C-NNNN」）から仮説を引き、
- * 理由に「感度で効く」があり感度の結果に error が無ければ sensitive、ほかは weak
- */
-export function prerequisitesOf(
-  relevance: readonly ClaimRelevance[],
-  sensitivity: ReadonlyMap<string, SensitivityEntry>,
-): Prerequisites {
+/** 最小構成の警告の要素の、開いた仮説（hypotheses）と感度の結果（sensitivity）から、仮説ごとの前提を数える */
+export function prerequisitesOf(relevance: readonly ClaimRelevance[]): Prerequisites {
   const out = new Map<string, { sensitive: Set<string>; weak: Set<string> }>();
   for (const r of relevance)
     for (const w of r.warnings)
-      for (const e of w.elements) {
-        const sensitive =
-          e.reason.includes('感度で効く') && sensitivity.get(sensitivityId(w.observation, e.name))?.error === undefined;
-        for (const m of e.reason.matchAll(/仮説 (C-\d{4,})/g)) {
-          const p = out.get(m[1]!) ?? { sensitive: new Set<string>(), weak: new Set<string>() };
-          out.set(m[1]!, p);
-          (sensitive ? p.sensitive : p.weak).add(r.claim);
+      for (const e of w.elements)
+        for (const h of e.hypotheses ?? []) {
+          const p = out.get(h) ?? { sensitive: new Set<string>(), weak: new Set<string>() };
+          out.set(h, p);
+          (e.sensitivity === 'effective' ? p.sensitive : p.weak).add(r.claim);
         }
-      }
-  for (const p of out.values()) for (const c of p.sensitive) p.weak.delete(c);
   return out;
 }
 
@@ -194,7 +206,7 @@ export type PriorityInput = {
 };
 
 /** 段を付ける課題か（3.1 節） */
-export function isPriorityBacklog(item: PriorityBacklogItem): boolean {
+function isPriorityBacklog(item: PriorityBacklogItem): boolean {
   if (item.section === '8.2') return false;
   return PRIORITY_SECTIONS.includes(item.section) || item.priority !== undefined;
 }
@@ -214,13 +226,19 @@ function backlogTitle(item: BacklogItem): string {
 const percent = (r: number) => `${(r * 100).toFixed(r < 0.001 ? 3 : r < 0.01 ? 2 : 1)}%`;
 const tierIndex = (t: Tier) => TIERS.indexOf(t);
 
+/** 「n 件（例 ほか）」 */
+function countWithExample(ids: ReadonlySet<string>): string {
+  const first = [...ids].sort()[0] ?? '';
+  return `${ids.size} 件（${first}${ids.size > 1 ? ' ほか' : ''}）`;
+}
+
 type Draft = { tier: Tier; reason: string };
 
 /** 観点ごとの段を出し、いちばん上を採る（4.2 節） */
 function draftTier(
   x: {
-    prerequisite: { count: number; example?: string };
-    weak: { count: number; example?: string };
+    sensitive: ReadonlySet<string>;
+    weak: ReadonlySet<string>;
     impact?: { ratio: number; observation: string };
     characters: number;
   },
@@ -228,10 +246,10 @@ function draftTier(
 ): Draft {
   const wide = x.characters >= config.rangeCharacters;
   const candidates: Draft[] = [];
-  const pre = x.prerequisite;
-  const preReason = `前提: ${pre.count} 件（${pre.example ?? ''}${pre.count > 1 ? ' ほか' : ''}）`;
-  if (pre.count >= config.prerequisite.A) candidates.push({ tier: 'A', reason: preReason });
-  else if (pre.count >= config.prerequisite.B) candidates.push({ tier: 'B', reason: preReason });
+  const pre = x.sensitive.size;
+  const preReason = `前提: ${countWithExample(x.sensitive)}`;
+  if (pre >= config.prerequisite.A) candidates.push({ tier: 'A', reason: preReason });
+  else if (pre >= config.prerequisite.B) candidates.push({ tier: 'B', reason: preReason });
   const imp = x.impact;
   if (imp !== undefined) {
     const base = `影響: 残差 \`${imp.observation}\` ${percent(imp.ratio)}`;
@@ -242,11 +260,8 @@ function draftTier(
         wide ? { tier: 'B', reason: `${base}、範囲で上げた（${x.characters} 人）` } : { tier: 'C', reason: base },
       );
   } else if (wide) candidates.push({ tier: 'C', reason: `範囲: 関わるキャラ ${x.characters} 人（影響は不明）` });
-  if (x.weak.count > 0)
-    candidates.push({
-      tier: 'C',
-      reason: `前提: 静的な判定か計算できない警告だけ（${x.weak.count} 件。${x.weak.example ?? ''}${x.weak.count > 1 ? ' ほか' : ''}）`,
-    });
+  if (x.weak.size > 0)
+    candidates.push({ tier: 'C', reason: `前提: 静的な判定か計算できない警告だけ ${countWithExample(x.weak)}` });
   const best = candidates.sort((a, b) => tierIndex(a.tier) - tierIndex(b.tier))[0];
   if (best !== undefined) return best;
   if (imp !== undefined)
@@ -254,93 +269,120 @@ function draftTier(
   return { tier: 'D', reason: '—' };
 }
 
-/** 課題・結論の dependsOn の逆向き（挙げられた ID → 挙げた行の ID） */
+/** 課題・結論の dependsOn の逆向き（挙げられた ID → 挙げた行の ID）。閉じた課題の欄は数えない */
 function dependentsOf(input: PriorityInput): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
   const add = (from: string, fields: PriorityFields | undefined) => {
     for (const to of fields?.dependsOn ?? []) out.set(to, (out.get(to) ?? new Set()).add(from));
   };
-  for (const item of input.backlog) if (isPriorityBacklog(item)) add(item.name, item.priority);
+  for (const item of input.backlog) if (item.section !== '8.2') add(item.name, item.priority);
   for (const [id, fields] of Object.entries(input.overrides)) add(id, fields);
   return out;
+}
+
+/** 1 行の材料 */
+type RowSource = {
+  id: string;
+  kind: PriorityRow['kind'];
+  title: string;
+  claimIds: string[];
+  /** 課題の本文が指す観測値（結論の行は、結論の根拠だけを見る） */
+  observations: readonly string[];
+  /** 課題の題の列から引いたキャラ */
+  extraCharacters: ReadonlySet<number>;
+  fields: PriorityFields | undefined;
+};
+
+type RowContext = {
+  input: PriorityInput;
+  byId: ReadonlyMap<string, Claim>;
+  dependents: ReadonlyMap<string, ReadonlySet<string>>;
+};
+
+function rowOf(src: RowSource, { input, byId, dependents }: RowContext): PriorityRow {
+  const claims = src.claimIds.map((c) => byId.get(c)!);
+  const sensitive = new Set<string>();
+  const weak = new Set<string>();
+  for (const c of src.claimIds) {
+    const p = input.prerequisites.get(c);
+    p?.sensitive.forEach((x) => sensitive.add(x));
+    p?.weak.forEach((x) => weak.add(x));
+  }
+  for (const key of [src.id, ...src.claimIds]) dependents.get(key)?.forEach((x) => x !== src.id && sensitive.add(x));
+  for (const x of sensitive) weak.delete(x);
+  let impact: { ratio: number; observation: string } | undefined;
+  for (const o of [...new Set([...src.observations, ...claims.flatMap((c) => c.observations)])].sort()) {
+    const ratio = input.damage.get(o);
+    if (ratio !== undefined && (impact === undefined || ratio > impact.ratio)) impact = { ratio, observation: o };
+  }
+  const characters = new Set(src.extraCharacters);
+  for (const c of claims) for (const rid of claimCharacters(c, input.characters)) characters.add(rid);
+  const draft = draftTier({ sensitive, weak, impact, characters: characters.size }, input.config);
+  const { fields } = src;
+  const until = fields?.until !== undefined && fields.until >= input.today ? fields.until : undefined;
+  return {
+    id: src.id,
+    kind: src.kind,
+    title: src.title,
+    claims: src.claimIds,
+    tier: fields?.tier ?? draft.tier,
+    reason: fields?.tier !== undefined ? `上書き: ${fields.reason ?? ''}` : draft.reason,
+    ...(until === undefined ? {} : { until }),
+    prerequisite: sensitive.size,
+    ...(impact === undefined ? {} : { impact: impact.ratio }),
+  };
 }
 
 /** 行と段（4.1・4.2 節）。並びは renderPriority が決める */
 export function priorityRows(input: PriorityInput): PriorityRow[] {
   const byId = new Map(input.claims.map((c) => [c.id, c]));
-  const isHypothesis = (id: string) => byId.get(id)?.state === '仮説';
-  const dependents = dependentsOf(input);
-  const characterCount = (claimIds: readonly string[], extra: ReadonlySet<number>) => {
-    const all = new Set(extra);
-    for (const id of claimIds) for (const rid of claimCharacters(byId.get(id)!, input.characters)) all.add(rid);
-    return all.size;
-  };
-  const rowOf = (
-    id: string,
-    kind: PriorityRow['kind'],
-    title: string,
-    claimIds: string[],
-    observations: readonly string[],
-    extraCharacters: ReadonlySet<number>,
-    fields: PriorityFields | undefined,
-  ): PriorityRow => {
-    const sensitive = new Set<string>();
-    const weak = new Set<string>();
-    for (const c of claimIds) {
-      const p = input.prerequisites.get(c);
-      p?.sensitive.forEach((x) => sensitive.add(x));
-      p?.weak.forEach((x) => weak.add(x));
-    }
-    for (const key of [id, ...claimIds]) dependents.get(key)?.forEach((x) => x !== id && sensitive.add(x));
-    for (const x of sensitive) weak.delete(x);
-    const allObservations = new Set([...observations, ...claimIds.flatMap((c) => byId.get(c)!.observations)]);
-    let impact: { ratio: number; observation: string } | undefined;
-    for (const o of [...allObservations].sort()) {
-      const ratio = input.damage.get(o);
-      if (ratio !== undefined && (impact === undefined || ratio > impact.ratio)) impact = { ratio, observation: o };
-    }
-    const first = (s: ReadonlySet<string>) => [...s].sort()[0];
-    const draft = draftTier(
-      {
-        prerequisite: { count: sensitive.size, example: first(sensitive) },
-        weak: { count: weak.size, example: first(weak) },
-        impact,
-        characters: characterCount(claimIds, extraCharacters),
-      },
-      input.config,
-    );
-    const overridden = fields?.tier !== undefined;
-    const until = fields?.until !== undefined && fields.until >= input.today ? fields.until : undefined;
-    return {
-      id,
-      kind,
-      title,
-      claims: claimIds,
-      tier: fields?.tier ?? draft.tier,
-      reason: overridden ? `上書き: ${fields.reason ?? ''}` : draft.reason,
-      ...(until === undefined ? {} : { until }),
-      prerequisite: sensitive.size,
-      ...(impact === undefined ? {} : { impact: impact.ratio }),
-    };
-  };
-
+  const ctx: RowContext = { input, byId, dependents: dependentsOf(input) };
   const rows: PriorityRow[] = [];
   const covered = new Set<string>();
   for (const item of input.backlog) {
     if (!isPriorityBacklog(item)) continue;
     const text = backlogText(item);
-    const claimIds = [...new Set(text.match(CLAIM_REF) ?? [])].filter(isHypothesis).sort();
+    const claimIds = [...new Set(claimIdsIn(text))].filter((id) => byId.get(id)?.state === '仮説').sort();
     claimIds.forEach((c) => covered.add(c));
     const title = backlogTitle(item);
-    const extra = new Set([
-      ...charactersInText(title, input.characters.characters),
-      ...weaponCharactersInText(title, input.characters.characters),
+    const { characters } = input.characters;
+    const extraCharacters = new Set([
+      ...charactersInText(title, characters),
+      ...weaponCharactersInText(title, characters),
     ]);
-    rows.push(rowOf(item.name, 'backlog', title, claimIds, observationIdsIn(text), extra, item.priority));
+    rows.push(
+      rowOf(
+        {
+          id: item.name,
+          kind: 'backlog',
+          title,
+          claimIds,
+          observations: observationIdsIn(text),
+          extraCharacters,
+          fields: item.priority,
+        },
+        ctx,
+      ),
+    );
   }
   for (const c of input.claims) {
     if (c.state !== '仮説' || covered.has(c.id)) continue;
-    rows.push(rowOf(c.id, 'claim', c.text, [c.id], [], new Set(), input.overrides[c.id]));
+    const fields = input.overrides[c.id];
+    rows.push(
+      rowOf(
+        {
+          id: c.id,
+          kind: 'claim',
+          title: c.text,
+          claimIds: [c.id],
+          observations: [],
+          extraCharacters: new Set(),
+          // 結論の上書きは until を持たない（検査が止める）
+          fields: fields === undefined ? undefined : { ...fields, until: undefined },
+        },
+        ctx,
+      ),
+    );
   }
   return rows;
 }
@@ -360,33 +402,48 @@ export function unlinkedDamageResiduals(
 
 // ---- 書く（4.5 節） ----
 
+/** 表のセル（改行をつぶし、エスケープしていない | だけをエスケープする。課題のセルは既に \| を持つ） */
 const cell = (s: string) => s.replace(/\r?\n/g, ' ').replace(/(?<!\\)\|/g, '\\|');
 const clip = (s: string, n = 80) => {
-  const flat = cell(s);
-  return [...flat].length > n ? `${[...flat].slice(0, n).join('')}…` : flat;
+  const chars = [...cell(s)];
+  return chars.length > n ? `${chars.slice(0, n).join('')}…` : chars.join('');
 };
 
-function sortRows(rows: readonly PriorityRow[]): PriorityRow[] {
-  return [...rows].sort(
-    (a, b) => b.prerequisite - a.prerequisite || (b.impact ?? -1) - (a.impact ?? -1) || a.id.localeCompare(b.id, 'en'),
-  );
+/** 前提の数・残差の大きさ・ID の順 */
+const byStrength = (a: PriorityRow, b: PriorityRow) =>
+  b.prerequisite - a.prerequisite || (b.impact ?? -1) - (a.impact ?? -1) || a.id.localeCompare(b.id, 'en');
+
+/** 節（見出し・説明と、表か「（なし）」） */
+function section(heading: string, lead: readonly string[], header: readonly string[], rows: readonly string[][]) {
+  const table =
+    rows.length === 0
+      ? ['（なし）']
+      : [
+          '<!-- prettier-ignore -->',
+          `| ${header.join(' | ')} |`,
+          `| ${header.map(() => '---').join(' | ')} |`,
+          ...rows.map((r) => `| ${r.join(' | ')} |`),
+        ];
+  return [`## ${heading}`, '', ...lead.flatMap((l) => [l, '']), ...table, ''];
 }
 
-function rowLine(r: PriorityRow, withTier: boolean): string {
-  const id = r.kind === 'backlog' ? `\`${r.id}\`` : r.id;
-  const cells = [
-    id,
+function rowCells(r: PriorityRow, withTier: boolean): string[] {
+  return [
+    r.kind === 'backlog' ? `\`${r.id}\`` : r.id,
     ...(withTier ? [r.tier, r.until ?? ''] : []),
     cell(r.reason),
     r.kind === 'backlog' ? r.claims.join('・') || '—' : '—',
     clip(r.title),
   ];
-  return `| ${cells.join(' | ')} |`;
 }
 
 /** plan/priority.md の中身 */
 export function renderPriority(rows: readonly PriorityRow[], unlinked: readonly [string, number][]): string {
-  const lines = [
+  const header = (withTier: boolean) => ['行', ...(withTier ? ['段', '終わりの日'] : []), '理由', 'まとめた仮説', '題'];
+  const timed = rows
+    .filter((r) => r.until !== undefined)
+    .sort((a, b) => (a.until ?? '').localeCompare(b.until ?? '') || byStrength(a, b));
+  return [
     '# 優先度の一覧',
     '',
     '- **このファイルは生成する（手で書かない）**。`npm run records:check` が、課題（`records/backlog/`）・仮説の結論・最小構成の検査・残差から作り直す（[design-priority.md](design-priority.md)）。',
@@ -394,44 +451,41 @@ export function renderPriority(rows: readonly PriorityRow[], unlinked: readonly 
     '- 段を直すときは、課題の `priority` か `records/priority/claims.json` に上書きと理由を書く。境の値は `records/priority/config.json`。',
     '- 節の中は、前提の数・残差の大きさ・ID の順に並べる。',
     '',
-  ];
-  const head = (withTier: boolean) => [
-    '<!-- prettier-ignore -->',
-    `| 行 | ${withTier ? '段 | 終わりの日 | ' : ''}理由 | まとめた仮説 | 題 |`,
-    `| --- | ${withTier ? '--- | --- | ' : ''}--- | --- | --- |`,
-  ];
-  const timed = sortRows(rows.filter((r) => r.until !== undefined)).sort((a, b) =>
-    (a.until ?? '').localeCompare(b.until ?? ''),
-  );
-  lines.push('## 期限のあるもの', '');
-  if (timed.length === 0) lines.push('（なし）', '');
-  else lines.push(...head(true), ...timed.map((r) => rowLine(r, true)), '');
-  for (const t of TIERS) {
-    const inTier = sortRows(rows.filter((r) => r.tier === t && r.until === undefined));
-    lines.push(`## ${t}: ${TIER_MEANINGS[t]}（${inTier.length} 行）`, '');
-    if (inTier.length === 0) lines.push('（なし）', '');
-    else lines.push(...head(false), ...inTier.map((r) => rowLine(r, false)), '');
-  }
-  lines.push('## どの行にも結び付かない許容外の残差', '');
-  lines.push(
-    'ダメージの % に直せる許容外の観測値のうち、どの課題の本文にも、どの結論の根拠にも無いもの。課題に起票する手がかり。',
-    '',
-  );
-  if (unlinked.length === 0) lines.push('（なし）', '');
-  else
-    lines.push(
-      '<!-- prettier-ignore -->',
-      '| 観測値 | 差 |',
-      '| --- | --- |',
-      ...unlinked.map(([id, r]) => `| \`${id}\` | ${percent(r)} |`),
-      '',
-    );
-  return lines.join('\n');
+    ...section(
+      '期限のあるもの',
+      [],
+      header(true),
+      timed.map((r) => rowCells(r, true)),
+    ),
+    ...TIERS.flatMap((t) => {
+      const inTier = rows.filter((r) => r.tier === t && r.until === undefined).sort(byStrength);
+      return section(
+        `${t}: ${TIER_MEANINGS[t]}（${inTier.length} 行）`,
+        [],
+        header(false),
+        inTier.map((r) => rowCells(r, false)),
+      );
+    }),
+    ...section(
+      'どの行にも結び付かない許容外の残差',
+      [
+        'ダメージの % に直せる許容外の観測値のうち、どの課題の本文にも、どの結論の根拠にも無いもの。課題に起票する手がかり。',
+      ],
+      ['観測値', '差'],
+      unlinked.map(([id, r]) => [`\`${id}\``, percent(r)]),
+    ),
+  ].join('\n');
 }
 
 // ---- 検査と知らせ（3.1・3.2・4.4 節） ----
 
 const FIELD_KEYS = ['tier', 'reason', 'dependsOn', 'until'] as const;
+
+/** 仮説でない結論を指したときの文（無ければ undefined） */
+function claimProblem(state: ReadonlyMap<string, string>, id: string): string | undefined {
+  const s = state.get(id);
+  return s === undefined ? '無い結論' : s === '仮説' ? undefined : `${s}の結論（仮説でなくなった）`;
+}
 
 function fieldErrors(
   at: string,
@@ -495,15 +549,15 @@ export function validatePriority(
   config: unknown,
 ): string[] {
   const errors: string[] = [];
-  const state = new Map(claims.map((c) => [c.id, c.state]));
-  const open = new Map(backlog.map((b) => [b.name, b.section]));
+  const state = new Map<string, string>(claims.map((c) => [c.id, c.state]));
+  const sections = new Map(backlog.map((b) => [b.name, b.section]));
   const target = (self: string) => (id: string) => {
     if (id === self) return '自分自身';
-    if (/^C-\d{4,}$/.test(id)) {
-      const s = state.get(id);
-      return s === undefined ? '無い結論' : s === '仮説' ? undefined : `${s}の結論（仮説でなくなった。消す）`;
+    if (C_ID.test(id)) {
+      const problem = claimProblem(state, id);
+      return problem === undefined ? undefined : `${problem}。消す`;
     }
-    const section = open.get(id);
+    const section = sections.get(id);
     return section === undefined ? '無い課題' : section === '8.2' ? '閉じた課題（消す）' : undefined;
   };
   const edges = new Map<string, string[]>();
@@ -519,9 +573,9 @@ export function validatePriority(
     errors.push(`${at}: C-ID → 欄の組にする`);
   else
     for (const [id, fields] of Object.entries(overrides as Record<string, unknown>)) {
-      const s = state.get(id);
-      if (s !== '仮説') {
-        errors.push(`${at}: ${id} は${s === undefined ? '無い結論' : `${s}の結論（仮説でなくなった。行を消す）`}`);
+      const problem = claimProblem(state, id);
+      if (problem !== undefined) {
+        errors.push(`${at}: ${id} は${problem}。行を消す`);
         continue;
       }
       errors.push(...fieldErrors(`${at} の ${id}`, fields, false, target(id)));
@@ -539,15 +593,11 @@ function configErrors(config: unknown): string[] {
   const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
   if (typeof c !== 'object' || c === null) return [`${at}: 欄の組にする`];
   const errors: string[] = [];
-  if (
-    !num(c.impact?.A) ||
-    !num(c.impact?.B) ||
-    !num(c.impact?.C) ||
-    !(c.impact!.A >= c.impact!.B && c.impact!.B >= c.impact!.C)
-  )
+  const impact = c.impact;
+  if (!num(impact?.A) || !num(impact?.B) || !num(impact?.C) || !(impact!.A >= impact!.B && impact!.B >= impact!.C))
     errors.push(`${at}: impact は A ≥ B ≥ C の比（0 以上の数）`);
-  if (!num(c.prerequisite?.A) || !num(c.prerequisite?.B) || !(c.prerequisite!.A >= c.prerequisite!.B))
-    errors.push(`${at}: prerequisite は A ≥ B の件数`);
+  const pre = c.prerequisite;
+  if (!num(pre?.A) || !num(pre?.B) || !(pre!.A >= pre!.B)) errors.push(`${at}: prerequisite は A ≥ B の件数`);
   if (!num(c.rangeCharacters)) errors.push(`${at}: rangeCharacters は 0 以上の数`);
   return errors;
 }

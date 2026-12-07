@@ -201,6 +201,7 @@
 - 書き換え:
   - `packages/core/src/records/backlog.ts`（`priority` の型・検査・生成の列の定数・段の列）と `__tests__/backlog.test.ts`
   - `packages/core/scripts/records-check.ts`（行と段の計算・書き出し・知らせ）
+  - `packages/core/src/records/relevance.ts`（警告の要素に、開いた仮説の ID と感度の結果を構造の欄で持たせる。前提は理由の文を読み直さずにこれを数える）
   - `packages/core/scripts/records-data.ts`（読み込みと生成物の一覧 `GENERATED_PATHS`）
   - `packages/core/scripts/records-check-run.ts`（整える一覧。手書きの `records/priority/config.json`・`claims.json` と、生成物の `plan/priority.md`。`records/priority` はフォルダでなくファイルで挙げる。第 2 段の生成物 `impact.json` と混ざらないように）
   - `packages/core/scripts/records-new.ts`（生成の列を定数から除く）

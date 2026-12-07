@@ -192,3 +192,13 @@ describe('段の列（plan/design-priority.md 4.5 節）', () => {
     expect(withoutTierCell('- 箇条')).toBe('- 箇条');
   });
 });
+
+describe('段の列の置き場所', () => {
+  it('stops a 段 column that is not first', () => {
+    const errors = validateBacklog(parseBacklogTemplate('<!-- backlog 2 | # | 段 | 課題 | -->'), [], {
+      ids: new Set(),
+      exists: () => true,
+    });
+    expect(errors).toEqual(['backlog の雛形: 節 2 の 段 の列は表の先頭に置く']);
+  });
+});

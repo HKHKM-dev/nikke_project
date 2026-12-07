@@ -22,8 +22,10 @@ export type BacklogSlot = { section: string; columns?: string[] };
 
 /** `#` の列（ファイル名の番号を出す列） */
 const ID_COLUMN = '#';
-/** 段の列（優先度の段を出す列。plan/design-priority.md 4.5 節） */
-export const TIER_COLUMN = '段';
+/** 段の列（優先度の段を出す列。表の先頭に置く。plan/design-priority.md 4.5 節） */
+const TIER_COLUMN = '段';
+/** 段の無い課題の段の列のセル */
+const NO_TIER = '—';
 /** 生成の列（課題のファイルの cells には書かない） */
 export const GENERATED_COLUMNS: readonly string[] = [ID_COLUMN, TIER_COLUMN];
 
@@ -74,7 +76,7 @@ function renderSlot(slot: BacklogSlot, items: readonly BacklogItem[], tiers: Rea
     ...sorted.map((i) =>
       row(
         slot.columns!.map((c) =>
-          c === ID_COLUMN ? i.name : c === TIER_COLUMN ? (tiers.get(i.name) ?? '—') : (i.cells?.[c] ?? ''),
+          c === ID_COLUMN ? i.name : c === TIER_COLUMN ? (tiers.get(i.name) ?? NO_TIER) : (i.cells?.[c] ?? ''),
         ),
       ),
     ),
@@ -130,6 +132,9 @@ export function validateBacklog(
   const bySection = new Map<string, BacklogSlot>();
   for (const s of slots) {
     if (bySection.has(s.section)) errors.push(`backlog の雛形: 節 ${s.section} の印が 2 つある`);
+    // 段の列は先頭に置く（手で直した行の検査が、先頭のセルとして除く。withoutTierCell）
+    if (s.columns !== undefined && s.columns.indexOf(TIER_COLUMN) > 0)
+      errors.push(`backlog の雛形: 節 ${s.section} の ${TIER_COLUMN} の列は表の先頭に置く`);
     bySection.set(s.section, s);
   }
   for (const item of items) {
@@ -179,12 +184,15 @@ export function validateBacklog(
   return errors;
 }
 
+/** 段の列の見出しか、段のセル（1 文字の英大文字か NO_TIER）で始まる表の行 */
+const TIER_CELL = new RegExp(`^\\| (?:${TIER_COLUMN}|[A-Z]|${NO_TIER}) \\| `);
+
 /**
  * plan/backlog.md の 1 行から、段の列（表の先頭の列）のセルを除く。段は作り直しのたびに変わりうるので、手で直した行の検査
  * （pr:prep）はこれを通した行どうしで比べる。段の列の無い表の行と、表でない行はそのまま
  */
 export function withoutTierCell(line: string): string {
-  return line.replace(/^\| (?:段|[A-F]|—) \| /, '| ');
+  return line.replace(TIER_CELL, '| ');
 }
 
 /** 番号の課題の名前（`2-44` など）。ほかは undefined */

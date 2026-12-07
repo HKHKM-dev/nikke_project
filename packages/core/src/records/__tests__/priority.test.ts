@@ -19,7 +19,7 @@ import {
   type PriorityConfig,
   type PriorityInput,
 } from '../priority.ts';
-import { sensitivityId, type ClaimRelevance, type SensitivityEntry } from '../relevance.ts';
+import type { ClaimRelevance } from '../relevance.ts';
 
 const CHARACTERS: CharacterLookup = {
   characters: [
@@ -84,13 +84,13 @@ describe('prerequisitesOf（2.3 節）', () => {
             observation: '0001-01',
             recordings: [],
             marked: [],
-            elements: [{ name: 'a', reason: '仮説 C-0010・感度で効く' }],
+            elements: [{ name: 'a', reason: '', hypotheses: ['C-0010'], sensitivity: 'effective' }],
           },
           {
             observation: '0001-02',
             recordings: [],
             marked: [],
-            elements: [{ name: 'b', reason: '仮説 C-0011・感度で効く' }],
+            elements: [{ name: 'b', reason: '', hypotheses: ['C-0011'], sensitivity: 'error' }],
           },
         ],
       },
@@ -99,17 +99,16 @@ describe('prerequisitesOf（2.3 節）', () => {
         pairs: 1,
         unmeasured: 0,
         warnings: [
-          { observation: '0002-01', recordings: [], marked: [], elements: [{ name: 'a', reason: '仮説 C-0010' }] },
+          {
+            observation: '0002-01',
+            recordings: [],
+            marked: [],
+            elements: [{ name: 'a', reason: '', hypotheses: ['C-0010'] }],
+          },
         ],
       },
     ];
-    const sensitivity = new Map<string, SensitivityEntry>([
-      [
-        sensitivityId('0001-02', 'b'),
-        { observation: '0001-02', element: 'b', key: 'k', effective: true, minus: null, plus: null, error: 'minus: x' },
-      ],
-    ]);
-    const got = prerequisitesOf(relevance, sensitivity);
+    const got = prerequisitesOf(relevance);
     expect([...got.get('C-0010')!.sensitive]).toEqual(['C-0100']);
     expect([...got.get('C-0010')!.weak]).toEqual(['C-0101']);
     expect([...got.get('C-0011')!.sensitive]).toEqual([]);
@@ -316,10 +315,10 @@ describe('validatePriority（3.1・3.2 節）', () => {
       'records/backlog/a.json の priority: until は YYYY-MM-DD の日付',
       'records/backlog/b.json の priority: 欄が 1 つも無い（空の {} は書かない）',
       'records/backlog/c.json の priority: dependsOn の c は自分自身',
-      'records/backlog/c.json の priority: dependsOn の C-0002 は確定の結論（仮説でなくなった。消す）',
+      'records/backlog/c.json の priority: dependsOn の C-0002 は確定の結論（仮説でなくなった）。消す',
       'records/backlog/c.json の priority: dependsOn の z は無い課題',
       'records/backlog/c.json の priority: dependsOn の closed は閉じた課題（消す）',
-      'records/priority/claims.json: C-0002 は確定の結論（仮説でなくなった。行を消す）',
+      'records/priority/claims.json: C-0002 は確定の結論（仮説でなくなった）。行を消す',
       'records/priority/claims.json の C-0001: 知らない欄 until（tier・reason・dependsOn）',
       'priority の dependsOn が循環している: c → c',
       'priority の dependsOn が循環している: d → e → d',

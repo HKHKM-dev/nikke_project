@@ -35,7 +35,7 @@ import {
   loadSensitivity,
   loadVerifications,
   recordingMap,
-  removePriorityOverrides,
+  removePriorityReferences,
   verificationPath,
 } from './records-data.ts';
 import { dirtyGenerated, restoreGenerated } from './generated.ts';
@@ -205,10 +205,12 @@ if (values.mark && together.promoted.length > 0) {
     );
   formatFiles(paths);
   console.log(`同じ記録の結論をまとめて確定にした: ${together.promoted.join('・')}`);
-  // 仮説でなくなった結論の、優先度の上書きの行（plan/design-priority.md 3.2 節）
-  const removed = removePriorityOverrides(together.promoted);
-  if (removed.length > 0)
-    console.log(`優先度の上書きの表（records/priority/claims.json）から消した: ${removed.join('・')}`);
+  // 仮説でなくなった結論の、優先度の上書きの行と dependsOn の参照（plan/design-priority.md 3.2 節）
+  const written = removePriorityReferences(together.promoted);
+  if (written.length > 0)
+    console.log(
+      `優先度の手で書く所から、確定にした結論を消した: ${written.map((p) => p.slice(ROOT.length)).join('・')}`,
+    );
 }
 const run = (cmd: string): void => {
   console.log(`$ ${cmd}`);
