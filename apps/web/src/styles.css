@@ -217,6 +217,11 @@ header h1 {
 .optimal-background-status {
   margin: 0 0 0 1.4em;
   font-size: 0.8rem;
+  /* 計算中は残りの数が刻々と変わる。ポップアップの幅（中身の長さで決まる）を揺らさないように、この文では幅を決めず
+     （幅 0 から広げて、ほかの項目で決まった幅に収める）、数字も同じ幅で描く */
+  width: 0;
+  min-width: calc(100% - 1.4em);
+  font-variant-numeric: tabular-nums;
 }
 /* 設定の「デバッグ」の欄（DebugSettings.tsx）。道具の操作（画面に出す・コピー・消去）は、その道具の下に字下げして並べる */
 .debug-tool {
