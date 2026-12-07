@@ -19,6 +19,7 @@ import {
   partnersOf,
   representativeTeam,
   reusedImpact,
+  STALE_IMPACT,
   withoutRefs,
 } from '../priorityImpact.ts';
 
@@ -97,16 +98,16 @@ describe('代表の編成（5.3 節）', () => {
 
 describe('相棒の表の検査', () => {
   it('accepts the table in config.json', () => {
-    expect(partnerErrors(partners, ctx)).toEqual([]);
+    expect(partnerErrors({ partners }, ctx)).toEqual([]);
   });
 
   it('stops characters whose mechanism is not confirmed and missing steps', () => {
     const confirmed = new Set(confirmedCharacters(ctx));
     const open = [...data.skills.keys()].find((rid) => !confirmed.has(rid))!;
-    const errors = partnerErrors([open], ctx);
+    const errors = partnerErrors({ partners: [open] }, ctx);
     expect(errors.some((e) => e.includes('機構が確定したキャラでない'))).toBe(true);
     expect(errors.some((e) => e.includes('Step3 のキャラが 0 人'))).toBe(true);
-    expect(partnerErrors('x', ctx)).toEqual([
+    expect(partnerErrors({ partners: 'x' }, ctx)).toEqual([
       'records/priority/config.json の partners: resourceId（整数）の並びにする',
     ]);
   });
@@ -147,6 +148,9 @@ describe('結論ごとの計算', () => {
     const previous = new Map([[target.id, entry]]);
     expect(reusedImpact(plan, previous)).toBe(entry);
     expect(reusedImpact({ ...plan, key: 'other' }, previous)).toBeUndefined();
-    expect(freshImpacts([{ ...plan, key: 'other' }], previous).size).toBe(0);
+    expect(freshImpacts([{ ...plan, key: 'other' }], previous).get(target.id)).toMatchObject({
+      ratio: null,
+      unknown: STALE_IMPACT,
+    });
   });
 });

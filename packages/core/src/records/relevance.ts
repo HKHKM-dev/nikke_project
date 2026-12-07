@@ -441,12 +441,28 @@ function openClaims(
 export type EdgeRange = { start: [number, number]; end: [number, number] };
 
 /** 付き始めを早める変換を当ててよい分類（2 パス目のダメージで読む効果。plan/design-minimal-edge.md 3.3 節の限界） */
-export const EDGE_EARLY_CLASSES: readonly ElementClass[] = ['damageValue', 'critRate'];
+const EDGE_EARLY_CLASSES: readonly ElementClass[] = ['damageValue', 'critRate'];
 
 /**
- * 端だけ未確定か（plan/design-minimal-edge.md 3.1 節）。timed の定義の効果で、根拠に確定の結論が 1 つ以上あり、開いた結論がすべて
- * edge を持つ仮説でその subject.places がこの効果の場所を含むとき、端ごとに範囲の和をとって返す。そうでなければ undefined。
- * 付き始めを早める範囲は、1 パス目で読む分類の効果には当てない（undefined）
+ * 1 つの仮説の edge の、その効果の要素での範囲（plan/design-minimal-edge.md 3.1 節）。timed の定義の効果で、仮説の subject.places が
+ * この効果の場所を含むときだけ返す。付き始めを早める範囲は、1 パス目で読む分類の効果には当てない（undefined）
+ */
+export function claimEdgeRange(claim: Claim, element: MinimalElement): EdgeRange | undefined {
+  if (element.type !== 'effect' || element.shape?.kind !== 'timed' || element.effectRef?.subIndex !== undefined)
+    return undefined;
+  if (claim.state !== '仮説' || claim.edge === undefined || claim.subject === undefined || !('places' in claim.subject))
+    return undefined;
+  const places = claim.subject.places.map((p) => p.replaceAll('`', ''));
+  if (!element.places.some((p) => places.includes(p))) return undefined;
+  const s = claim.edge.start ?? [0, 0];
+  const e = claim.edge.end ?? [0, 0];
+  if (s[0] < 0 && !EDGE_EARLY_CLASSES.includes(classOf(element))) return undefined;
+  return { start: [s[0], s[1]], end: [e[0], e[1]] };
+}
+
+/**
+ * 端だけ未確定か（plan/design-minimal-edge.md 3.1 節）。根拠に確定の結論が 1 つ以上あり、開いた結論がすべて、この効果で範囲の
+ * 決まる仮説（claimEdgeRange）のとき、端ごとに範囲の和をとって返す。そうでなければ undefined
  */
 export function edgeRangeOf(
   element: MinimalElement,
@@ -454,29 +470,22 @@ export function edgeRangeOf(
   ctx: RelevanceContext,
   byId: ReadonlyMap<string, Claim> = new Map(ctx.claims.map((c) => [c.id, c])),
 ): EdgeRange | undefined {
-  if (element.type !== 'effect' || element.shape?.kind !== 'timed' || element.effectRef?.subIndex !== undefined)
-    return undefined;
   if (!element.claims.some((id) => byId.get(id)?.state === '確定')) return undefined;
   const open = openClaims(element, recording, ctx, byId);
   if (open.length === 0) return undefined;
   let range: EdgeRange | undefined;
   for (const id of open) {
     const c = byId.get(id);
-    if (c?.state !== '仮説' || c.edge === undefined || c.subject === undefined || !('places' in c.subject))
-      return undefined;
-    const places = c.subject.places.map((p) => p.replaceAll('`', ''));
-    if (!element.places.some((p) => places.includes(p))) return undefined;
-    const s = c.edge.start ?? [0, 0];
-    const e = c.edge.end ?? [0, 0];
+    const r = c === undefined ? undefined : claimEdgeRange(c, element);
+    if (r === undefined) return undefined;
     range =
       range === undefined
-        ? { start: [s[0], s[1]], end: [e[0], e[1]] }
+        ? r
         : {
-            start: [Math.min(range.start[0], s[0]), Math.max(range.start[1], s[1])],
-            end: [Math.min(range.end[0], e[0]), Math.max(range.end[1], e[1])],
+            start: [Math.min(range.start[0], r.start[0]), Math.max(range.start[1], r.start[1])],
+            end: [Math.min(range.end[0], r.end[0]), Math.max(range.end[1], r.end[1])],
           };
   }
-  if (range!.start[0] < 0 && !EDGE_EARLY_CLASSES.includes(classOf(element))) return undefined;
   return range;
 }
 

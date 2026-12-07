@@ -288,16 +288,15 @@ function impactDraft(ratio: number, base: string, wide: boolean, characters: num
 }
 
 /**
- * 観点ごとの段を出し、いちばん上を採る（4.2 節）。sim の差は、exact（alternative が minus）ならそのまま影響の段にし、ほかは上限として
- * だけ使う（1% 未満と分かれば E、1% 以上なら段を上げずに理由に出す。7.5 の 1）
+ * 観点ごとの段を出し、いちばん上を採る（4.2 節）。impact は影響の値（残差か、alternative が minus の行の sim の差）。upper は sim の差を
+ * 上限としてだけ使う行の差（1% 未満と分かれば E、1% 以上なら段を上げずに理由に出す。7.5 の 1）
  */
 function draftTier(
   x: {
     sensitive: ReadonlySet<string>;
     weak: ReadonlySet<string>;
-    impact?: { ratio: number; observation: string };
-    sim?: SimImpact;
-    exact: boolean;
+    impact?: { ratio: number; text: string };
+    upper?: SimImpact;
     characters: number;
   },
   config: PriorityConfig,
@@ -309,31 +308,26 @@ function draftTier(
   if (pre >= config.prerequisite.A) candidates.push({ tier: 'A', reason: preReason });
   else if (pre >= config.prerequisite.B) candidates.push({ tier: 'B', reason: preReason });
   const imp = x.impact;
-  const residualReason = imp === undefined ? '' : `影響: 残差 \`${imp.observation}\` ${percent(imp.ratio)}`;
+  const impReason = imp === undefined ? '' : `影響: ${imp.text}`;
   if (imp !== undefined) {
-    const d = impactDraft(imp.ratio, residualReason, wide, x.characters, config);
+    const d = impactDraft(imp.ratio, impReason, wide, x.characters, config);
     if (d !== undefined) candidates.push(d);
   }
-  const sim = x.sim?.ratio;
-  const simReason = sim === undefined ? '' : `sim の差${x.exact ? '' : 'の上限'} ${percent(sim.value)}（${sim.claim}）`;
-  const exactSim = x.exact && sim !== undefined;
-  if (exactSim) {
-    const d = impactDraft(sim.value, `影響: ${simReason}`, wide, x.characters, config);
-    if (d !== undefined) candidates.push(d);
-  }
+  const { ratio: upper, bounded = false, unknown } = x.upper ?? {};
+  const upperReason = upper === undefined ? '' : `影響: sim の差の上限 ${percent(upper.value)}（${upper.claim}）`;
   // 上限が 1% 未満と分かった（行の仮説が全部測れた）
-  const smallSim = sim !== undefined && x.sim!.bounded && sim.value < config.impact.C;
-  if (imp === undefined && !exactSim && !smallSim && wide)
+  const smallUpper = upper !== undefined && bounded && upper.value < config.impact.C;
+  if (imp === undefined && !smallUpper && wide)
     candidates.push({ tier: 'C', reason: `範囲: 関わるキャラ ${x.characters} 人（影響は不明）` });
   if (x.weak.size > 0)
     candidates.push({ tier: 'C', reason: `前提: 静的な判定か計算できない警告だけ ${countWithExample(x.weak)}` });
   const best = candidates.sort((a, b) => tierIndex(a.tier) - tierIndex(b.tier))[0];
   if (best !== undefined) return best;
-  if (imp !== undefined) return { tier: 'E', reason: `${residualReason}（小さい）` };
-  if (smallSim) return { tier: 'E', reason: `影響: ${simReason}（小さい）` };
-  if (sim !== undefined && !x.exact && sim.value >= config.impact.C)
-    return { tier: 'D', reason: `影響: ${simReason}（段は上げない）` };
-  if (x.sim?.unknown !== undefined) return { tier: 'D', reason: `影響: sim で測れない（${x.sim.unknown}）` };
+  if (imp !== undefined) return { tier: 'E', reason: `${impReason}（小さい）` };
+  if (smallUpper) return { tier: 'E', reason: `${upperReason}（小さい）` };
+  if (upper !== undefined && upper.value >= config.impact.C)
+    return { tier: 'D', reason: `${upperReason}（段は上げない）` };
+  if (unknown !== undefined) return { tier: 'D', reason: `影響: sim で測れない（${unknown}）` };
   return { tier: 'D', reason: '—' };
 }
 
@@ -378,18 +372,35 @@ function rowOf(src: RowSource, { input, byId, dependents }: RowContext): Priorit
   }
   for (const key of [src.id, ...src.claimIds]) dependents.get(key)?.forEach((x) => x !== src.id && sensitive.add(x));
   for (const x of sensitive) weak.delete(x);
-  let impact: { ratio: number; observation: string } | undefined;
+  let impact: { ratio: number; text: string } | undefined;
   for (const o of [...new Set([...src.observations, ...claims.flatMap((c) => c.observations)])].sort()) {
     const ratio = input.damage.get(o);
-    if (ratio !== undefined && (impact === undefined || ratio > impact.ratio)) impact = { ratio, observation: o };
+    if (ratio !== undefined && (impact === undefined || ratio > impact.ratio))
+      impact = { ratio, text: `残差 \`${o}\` ${percent(ratio)}` };
   }
   const characters = new Set(src.extraCharacters);
   for (const c of claims) for (const rid of claimCharacters(c, input.characters)) characters.add(rid);
   const { fields } = src;
-  const exact = fields?.alternative === 'minus';
   const sim = simImpactOf(src.claimIds, input.impacts);
+  // 効果の有無が問いの行（alternative が minus）は、sim の差をそのまま影響にする（残差と大きいほう）。測れない組があれば、測れた差は
+  // 下限なので、境に届くときだけ使う
+  const exact =
+    fields?.alternative === 'minus' &&
+    sim?.ratio !== undefined &&
+    (sim.bounded || sim.ratio.value >= input.config.impact.C)
+      ? sim.ratio
+      : undefined;
+  if (exact !== undefined && (impact === undefined || exact.value > impact.ratio))
+    impact = { ratio: exact.value, text: `sim の差 ${percent(exact.value)}（${exact.claim}）` };
+  const upper = fields?.alternative === 'minus' ? undefined : sim;
   const draft = draftTier(
-    { sensitive, weak, impact, ...(sim === undefined ? {} : { sim }), exact, characters: characters.size },
+    {
+      sensitive,
+      weak,
+      ...(impact === undefined ? {} : { impact }),
+      ...(upper === undefined ? {} : { upper }),
+      characters: characters.size,
+    },
     input.config,
   );
   const until = fields?.until !== undefined && fields.until >= input.today ? fields.until : undefined;
@@ -402,9 +413,7 @@ function rowOf(src: RowSource, { input, byId, dependents }: RowContext): Priorit
     reason: fields?.tier !== undefined ? `上書き: ${fields.reason ?? ''}` : draft.reason,
     ...(until === undefined ? {} : { until }),
     prerequisite: sensitive.size,
-    ...(impact === undefined && !(exact && sim?.ratio !== undefined)
-      ? {}
-      : { impact: Math.max(impact?.ratio ?? 0, exact ? (sim?.ratio?.value ?? 0) : 0) }),
+    ...(impact === undefined ? {} : { impact: impact.ratio }),
   };
 }
 

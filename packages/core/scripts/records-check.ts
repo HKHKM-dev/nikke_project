@@ -53,7 +53,14 @@ import {
   type PriorityConfig,
   type PriorityFields,
 } from '../src/records/priority.ts';
-import { IMPACT_VERSION, freshImpacts, impactPlans, partnerErrors, partnersOf } from '../src/records/priorityImpact.ts';
+import {
+  IMPACT_VERSION,
+  STALE_IMPACT,
+  freshImpacts,
+  impactPlans,
+  partnerErrors,
+  partnersOf,
+} from '../src/records/priorityImpact.ts';
 import {
   BACKLOG_PATH,
   CLAIMS_PATH,
@@ -144,7 +151,7 @@ const errors = [
     ),
   ),
   ...validatePriority(backlog, priorityOverrides, claims, priorityConfig),
-  ...partnerErrors((priorityConfig as { partners?: unknown } | null)?.partners, relevanceCtx),
+  ...partnerErrors(priorityConfig, relevanceCtx),
 ];
 if (errors.length > 0) {
   console.error(errors.join('\n'));
@@ -222,9 +229,10 @@ const damage = damageResiduals(residuals);
 // 影響の sim は records:minimal が回す。鍵が今の入力と合う結果だけ使う（5.4 節）
 const impactPlanList = impactPlans({ ...relevanceCtx, partners: partnersOf(priorityConfig) });
 const impacts = freshImpacts(impactPlanList, loadImpact(IMPACT_VERSION));
-if (impacts.size < impactPlanList.length)
+const staleImpacts = [...impacts.values()].filter((e) => e.unknown === STALE_IMPACT).length;
+if (staleImpacts > 0)
   console.log(
-    `注意: 影響の sim の結果が古い仮説が ${impactPlanList.length - impacts.size} 件ある（npm run records:minimal で作り直す。それまでは測っていないとみなす）`,
+    `注意: 影響の sim の結果が古い仮説が ${staleImpacts} 件ある（npm run records:minimal で作り直す。それまでは測れないとみなす）`,
   );
 const priority = priorityRows({
   backlog,

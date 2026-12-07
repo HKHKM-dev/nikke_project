@@ -4,7 +4,6 @@
 // 詰めた形が残る（`records:check | head` で head が先に終わると、前の段が出力の所で EPIPE で落ちる）。整えの段の出力は受け取ってから書く。
 //   npm run records:check [-- --keep-generated]
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { formatRetry } from '../../../tools/format-retry-lib.ts';
 import { dirtyGenerated, restoreGenerated } from './generated.ts';
 import { ROOT } from './records-data.ts';
@@ -56,8 +55,7 @@ for (const [script, ...args] of STEPS) {
   if (status !== 0) break;
 }
 // 前の段が落ちたときは繰り返さない（壊れたファイルを残して落ちたなら、繰り返しはキャッシュを消すだけで直らない）
-// 生成物のうち無いもの（records:minimal を回す前の impact.json など）は渡さない（prettier が一致するファイル無しで落ちる）
-const formatted = formatRetry([...(keep ? GENERATED.filter((p) => existsSync(`${ROOT}${p}`)) : []), ...HAND], {
+const formatted = formatRetry([...(keep ? GENERATED : []), ...HAND], {
   cwd: ROOT,
   pipeOutput: true,
   attempts: status === 0 ? 3 : 1,

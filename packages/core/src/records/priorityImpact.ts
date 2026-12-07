@@ -2,10 +2,11 @@
 // 差を取る（案 X1）。代表の編成は、対象のキャラと相棒の表（records/priority/config.json の partners）でバースト I・II・III をそろえた 5 人、
 // 敵は射撃場の的（3 分モード。対象のキャラが有利な属性）、時間は 180 秒（案 R3・E1・T1）。差は影響の上限として使う（7.5 の 1）。
 // 計算は records:minimal で回して records/priority/impact.json に置き（鍵の変わった結論だけ計算し直す）、records:check は鍵の合う結果を読む。
-import { isAdvantage } from '../element.ts';
+import { ELEMENTS, isAdvantage } from '../element.ts';
 import { rangeEnemyPreset } from '../enemies.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { compositionConditionsOf, countsAsBurstStep } from '../skills/composition.ts';
+import { NOTE_REFERS } from '../skills/parse/notes.ts';
 import { TREASURE_PHASE_MAX } from '../skills/treasure.ts';
 import type { SkillDefinition, SkillEffect } from '../skills/types.ts';
 import type { BurstStep, CharacterData, Element } from '../types.ts';
@@ -15,9 +16,8 @@ import type { CompareSetup } from './observations/setup.ts';
 import { buildTeamInput } from './observations/teamInput.ts';
 import type { LegacyRecording } from './recordings.ts';
 import {
+  claimEdgeRange,
   digestOf,
-  classOf,
-  EDGE_EARLY_CLASSES,
   elementsOf,
   hash,
   keyReplacer,
@@ -58,10 +58,10 @@ export type ImpactEntry = {
 export type ImpactFile = { version: number; entries: ImpactEntry[] };
 
 /** 結論 ID → 結果 */
-export type ImpactIndex = ReadonlyMap<string, ImpactEntry>;
+type ImpactIndex = ReadonlyMap<string, ImpactEntry>;
 
 /** 計算の文脈。skills と characters には、定義のある全キャラを入れる（相棒の差し替えの候補と、録画の無いキャラの仮説のため） */
-export type ImpactContext = RelevanceContext & {
+type ImpactContext = RelevanceContext & {
   /** 相棒の表（resourceId。表の順に取る） */
   partners: readonly number[];
 };
@@ -101,11 +101,12 @@ const STEPS: readonly BurstStep[] = ['Step1', 'Step2', 'Step3'];
 /** 表に要る段ごとの人数（対象のキャラが表の 1 人でも、残りで段がそろうように。III は CT 40 秒の 2 人で回す） */
 const PARTNERS_PER_STEP: Readonly<Record<string, number>> = { Step1: 2, Step2: 2, Step3: 3 };
 
-/** 相棒の表（config.json の partners）の検査。機構が確定したキャラだけで、段ごとに人数が足りること */
+/** 相棒の表（境の値のファイルの partners）の検査。機構が確定したキャラだけで、段ごとに人数が足りること */
 export function partnerErrors(
-  partners: unknown,
+  config: unknown,
   ctx: Pick<RelevanceContext, 'characters' | 'skills' | 'enemies' | 'claims'>,
 ): string[] {
+  const partners = (config as { partners?: unknown } | null)?.partners;
   const at = 'records/priority/config.json の partners';
   if (!Array.isArray(partners) || partners.some((r) => !Number.isInteger(r)))
     return [`${at}: resourceId（整数）の並びにする`];
@@ -119,13 +120,13 @@ export function partnerErrors(
       continue;
     }
     if (!confirmed.has(rid)) errors.push(`${at}: ${rid}（${c.name.ja}）は機構が確定したキャラでない（表から外す）`);
-    if (c.burstStep === 'AllStep') errors.push(`${at}: ${rid}（${c.name.ja}）は段の決まらないキャラ（AllStep）`);
-    else if (!countsAsBurstStep(c, c.burstStep))
-      errors.push(`${at}: ${rid}（${c.name.ja}）はバーストの後に同じ段へ再突入するキャラ（次の段へ進まない）`);
-    else if (c.burstSkill.cooldownSeconds > (c.burstStep === 'Step3' ? 2 : 1) * BURST_INTERVAL)
+    const maxCt = (c.burstStep === 'Step3' ? 2 : 1) * BURST_INTERVAL;
+    if (rotationStep(c) !== c.burstStep)
       errors.push(
-        `${at}: ${rid}（${c.name.ja}）は CT が ${(c.burstStep === 'Step3' ? 2 : 1) * BURST_INTERVAL} 秒を超える（I・II は 20 秒、III は 40 秒まで）`,
+        `${at}: ${rid}（${c.name.ja}）は段の決まらないキャラ（AllStep）か、バーストの後に同じ段へ再突入するキャラ`,
       );
+    else if (c.burstSkill.cooldownSeconds > maxCt)
+      errors.push(`${at}: ${rid}（${c.name.ja}）は CT が ${maxCt} 秒を超える（I・II は 20 秒、III は 40 秒まで）`);
   }
   for (const step of STEPS) {
     const n = (partners as number[]).filter((rid) => ctx.characters.get(rid)?.burstStep === step).length;
@@ -137,21 +138,28 @@ export function partnerErrors(
 
 // ---- 代表の編成（5.3 節） ----
 
-/** 編成の段の置き場所。全段階（AllStep）のキャラは III に数え、III の枠に置く（5 枠目に回すと III の枠で発動しない） */
-const stepOf = (c: CharacterData): BurstStep => (c.burstStep === 'AllStep' ? 'Step3' : c.burstStep);
-
 /**
- * 段 step のバーストの回しの足り具合（「20 秒 ÷ CT」の和。1 以上でフルバーストが 20 秒ごとに回る）。同じ段へ再突入するキャラは
- * 次の段へ進めないので数えない（countsAsBurstStep。C-0555）
+ * バーストの回しで受け持つ段。全段階（AllStep）のキャラは III（5 枠目に回すと III の枠で発動しない）。同じ段へ再突入するキャラは
+ * 次の段へ進めないので受け持たない（null。countsAsBurstStep。C-0555）
  */
-function coverageOf(team: readonly CharacterData[], step: BurstStep): number {
-  return team
-    .filter((m) => (m.burstStep === 'AllStep' ? step === 'Step3' : countsAsBurstStep(m, step)))
+function rotationStep(c: CharacterData): BurstStep | null {
+  if (c.burstStep === 'AllStep') return 'Step3';
+  return countsAsBurstStep(c, c.burstStep) ? c.burstStep : null;
+}
+
+/** 並べる段（回しを受け持たないキャラは、自分の段に置く） */
+const placeStep = (c: CharacterData): BurstStep => rotationStep(c) ?? (c.burstStep as BurstStep);
+
+/** 段 step が回るか（受け持つキャラの「20 秒 ÷ CT」の和が 1 以上。フルバーストが 20 秒ごとに回る） */
+function covered(team: readonly CharacterData[], step: BurstStep): boolean {
+  const sum = team
+    .filter((m) => rotationStep(m) === step)
     .reduce((s, m) => s + BURST_INTERVAL / Math.max(BURST_INTERVAL, m.burstSkill.cooldownSeconds), 0);
+  return sum >= 1 - 1e-9;
 }
 
 /** 3 つの段がどれも回る編成か */
-const burstsCovered = (team: readonly CharacterData[]) => STEPS.every((step) => coverageOf(team, step) >= 1 - 1e-9);
+const burstsCovered = (team: readonly CharacterData[]) => STEPS.every((step) => covered(team, step));
 
 /**
  * 対象のキャラと相棒で 5 人をそろえる。段ごとに、CT を 20 秒で割った数の和が 1 以上になるまで、表の順に同じ段の相棒を足す
@@ -163,15 +171,15 @@ export function representativeTeam(target: CharacterData, partners: readonly Cha
   const has = (c: CharacterData) => team.some((m) => m.resourceId === c.resourceId);
   for (const step of STEPS) {
     for (const p of partners) {
-      if (coverageOf(team, step) >= 1 - 1e-9 || team.length >= TEAM_SIZE) break;
-      if (p.burstStep === step && !has(p)) team.push(p);
+      if (covered(team, step) || team.length >= TEAM_SIZE) break;
+      if (rotationStep(p) === step && !has(p)) team.push(p);
     }
   }
   for (const p of partners) {
     if (team.length >= TEAM_SIZE) break;
-    if (stepOf(p) !== stepOf(target) && !has(p)) team.push(p);
+    if (placeStep(p) !== placeStep(target) && !has(p)) team.push(p);
   }
-  const order = (c: CharacterData) => STEPS.indexOf(stepOf(c));
+  const order = (c: CharacterData) => STEPS.indexOf(placeStep(c));
   return team
     .map((c, i) => ({ c, i }))
     .sort((a, b) => order(a.c) - order(b.c) || a.i - b.i)
@@ -180,7 +188,7 @@ export function representativeTeam(target: CharacterData, partners: readonly Cha
 
 /** 対象のキャラが有利な属性（射撃場の的の属性。有利コードの条件の効果が差に出るように） */
 function advantageElement(c: CharacterData): Element {
-  return (['Fire', 'Wind', 'Iron', 'Electronic', 'Water'] as const).find((e) => isAdvantage(c.element, e))!;
+  return ELEMENTS.find((e) => isAdvantage(c.element, e))!;
 }
 
 /** 編成を録画の形にする（buildTeamInput と elementsOf に渡す）。全員を AI の枠にする */
@@ -238,7 +246,7 @@ export function citedEffects(skills: ReadonlyMap<number, SkillDefinition>): Map<
       let index = place.index;
       if (place.part === 'notes') {
         const entry = place.root === 'skills' ? def.skills[place.slot] : def.treasureSkills?.[place.slot];
-        const refers = /^effects\[(\d+)\]$/.exec(entry?.notes?.[place.index]?.refers ?? '');
+        const refers = NOTE_REFERS.exec(entry?.notes?.[place.index]?.refers ?? '');
         if (refers === null) continue;
         index = Number(refers[1]);
       }
@@ -256,19 +264,14 @@ export function citedEffects(skills: ReadonlyMap<number, SkillDefinition>): Map<
 }
 
 /** 影響を測る仮説（定義の効果を指すもの）。notes だけを指す仮説と、定義を指さない機構の仮説（案 X2）は除く */
-export function impactTargets(claims: readonly Claim[], cited: ReadonlyMap<string, readonly EffectRef[]>): Claim[] {
+function impactTargets(claims: readonly Claim[], cited: ReadonlyMap<string, readonly EffectRef[]>): Claim[] {
   return claims.filter((c) => c.state === '仮説' && (cited.get(c.id)?.length ?? 0) > 0);
 }
 
-/** 場所の文字列（subject.places の形）。バッククォートを除く */
-const placeText = (r: EffectRef) =>
-  `data/skills/${r.rid}.json の ${r.root === 'skills' ? '' : `${r.root}.`}${r.slot} の effects[${r.index}]${r.subIndex === undefined ? '' : `.contents[${r.subIndex}]`}`;
-
-/** 編成の、対象の枠の効果の要素のうち refs に当たるもの。当たらない ref は missing */
+/** 編成の効果の要素のうち、refs のそれぞれに当たるもの（編成の条件で外れて当たらなければ undefined） */
 function matchElements(recording: LegacyRecording, refs: readonly EffectRef[], ctx: ImpactContext) {
   const elements = elementsOf(recording, ctx).filter((e) => e.type === 'effect' && e.effectRef !== undefined);
-  const found = refs.map((r) => elements.find((e) => sameRef(e.effectRef!, r)));
-  return { found, missing: refs.filter((_, i) => found[i] === undefined) };
+  return refs.map((r) => elements.find((e) => sameRef(e.effectRef!, r)));
 }
 
 /** 敵の防御力▼の効果か（状態の付与は、指す中身の項目か、中身のどれか） */
@@ -277,18 +280,6 @@ function readsEnemyDefense(effect: SkillEffect, r: EffectRef): boolean {
   if (effect.kind !== 'state') return false;
   const items = r.subIndex === undefined ? (effect.contents ?? []) : [effect.contents?.[r.subIndex]];
   return items.some((c) => c !== undefined && 'stat' in c && c.stat === 'enemyDefenseDown');
-}
-
-/**
- * 仮説の edge の範囲（plan/design-minimal-edge.md 3.1 節）。付き始めを早める範囲は、1 パス目で読む分類の効果には当てない
- * （edgeRangeOf と同じ制約。当てられなければ undefined）
- */
-function edgeRangeOfClaim(claim: Claim, element: MinimalElement): EdgeRange | undefined {
-  if (claim.edge === undefined || element.shape?.kind !== 'timed' || element.effectRef?.subIndex !== undefined)
-    return undefined;
-  const range: EdgeRange = { start: [...(claim.edge.start ?? [0, 0])], end: [...(claim.edge.end ?? [0, 0])] };
-  if (range.start[0] < 0 && !EDGE_EARLY_CLASSES.includes(classOf(element))) return undefined;
-  return range;
 }
 
 function definitionEffect(def: SkillDefinition | undefined, r: EffectRef) {
@@ -324,45 +315,62 @@ function planRun(
     return { rid, phase, unknown: '射撃場の的の防御では測れない' };
   const partners = ctx.partners.flatMap((p) => (p === rid ? [] : (ctx.characters.get(p) ?? [])));
   const team = representativeTeam(target, partners);
-  let recording = asRecording(team, rid, phase, element);
-  let { found, missing } = matchElements(recording, refs, ctx);
-  if (missing.length > 0) {
-    search: for (const cand of confirmed) {
-      const c = ctx.characters.get(cand)!;
-      if (team.some((m) => m.resourceId === cand)) continue;
-      for (let j = team.length - 1; j >= 0; j--) {
-        const m = team[j]!;
-        if (m.resourceId === rid || m.burstStep !== c.burstStep) continue;
-        const next = team.map((x, k) => (k === j ? c : x));
-        // 差し替えでバーストの回しを崩さない（CT の長いキャラ・再突入するキャラで段が欠けない）
-        if (!burstsCovered(next)) continue;
-        const r = asRecording(next, rid, phase, element);
-        const matched = matchElements(r, refs, ctx);
-        if (matched.missing.length === 0) {
-          recording = r;
-          ({ found, missing } = matched);
-          break search;
-        }
-      }
-    }
-  }
-  if (missing.length > 0) return { rid, phase, unknown: '編成の条件を満たせない' };
-  if (claim.edge === undefined) return { rid, phase, recording, setup, refs };
+  const recording = asRecording(team, rid, phase, element);
+  const found = matchElements(recording, refs, ctx);
+  const matched = found.every((e) => e !== undefined)
+    ? { recording, found }
+    : substitute(team, rid, phase, element, refs, ctx, confirmed);
+  if (matched === undefined) return { rid, phase, unknown: '編成の条件を満たせない' };
+  if (claim.edge === undefined) return { rid, phase, recording: matched.recording, setup, refs };
+  // 範囲はこの仮説の edge（同じ効果のほかの仮説の範囲とは合わせない）。subject.places の効果だけをずらす
   const places = new Set(
     (claim.subject !== undefined && 'places' in claim.subject ? claim.subject.places : []).map((p) =>
-      p.replaceAll('`', '').trim(),
+      p.replaceAll('`', ''),
     ),
   );
-  const edges: { ref: EffectRef; range: EdgeRange }[] = [];
-  for (const [i, r] of refs.entries()) {
-    if (!places.has(placeText(r))) continue;
-    // 範囲はこの仮説の edge（同じ効果のほかの仮説に引きずられないように。edgeRangeOf は要素の開いた仮説の和をとる）
-    const range = edgeRangeOfClaim(claim, found[i]!);
-    if (range === undefined) return { rid, phase, unknown: '端の範囲が決まらない' };
-    edges.push({ ref: r, range });
+  const edges = refs.flatMap((ref, i) => {
+    const element = matched.found[i]!;
+    return element.places.some((p) => places.has(p)) ? [{ ref, range: claimEdgeRange(claim, element) }] : [];
+  });
+  if (edges.length === 0 || edges.some((e) => e.range === undefined))
+    return { rid, phase, unknown: '端の範囲が決まらない' };
+  return {
+    rid,
+    phase,
+    recording: matched.recording,
+    setup,
+    refs,
+    edges: edges as { ref: EffectRef; range: EdgeRange }[],
+  };
+}
+
+/**
+ * 効果が編成の条件で外れるとき、機構が確定したキャラを 1 人、同じ段の相棒と差し替えて満たす編成（候補は resourceId の順、
+ * 差し替える相棒は編成の後ろから。差し替えた後も 3 つの段がどれも回るものだけ）。見つからなければ undefined
+ */
+function substitute(
+  team: readonly CharacterData[],
+  rid: number,
+  phase: number,
+  element: Element,
+  refs: readonly EffectRef[],
+  ctx: ImpactContext,
+  confirmed: readonly number[],
+): { recording: LegacyRecording; found: (MinimalElement | undefined)[] } | undefined {
+  for (const cand of confirmed) {
+    const c = ctx.characters.get(cand)!;
+    if (team.some((m) => m.resourceId === cand)) continue;
+    for (let j = team.length - 1; j >= 0; j--) {
+      const m = team[j]!;
+      if (m.resourceId === rid || placeStep(m) !== placeStep(c)) continue;
+      const next = team.map((x, k) => (k === j ? c : x));
+      if (!burstsCovered(next)) continue;
+      const recording = asRecording(next, rid, phase, element);
+      const found = matchElements(recording, refs, ctx);
+      if (found.every((e) => e !== undefined)) return { recording, found };
+    }
   }
-  if (edges.length === 0) return { rid, phase, unknown: '端の範囲が決まらない' };
-  return { rid, phase, recording, setup, refs, edges };
+  return undefined;
 }
 
 /** 結論 1 件の計画と鍵。組は、指す効果のキャラ × 根（基礎版は段階 0、宝物版は最上の段階）ごと */
@@ -392,7 +400,10 @@ export function impactPlan(
                 team: r.recording.team.map((m) => m.rid),
                 refs: r.refs,
                 edges: r.edges ?? null,
-                defs: r.recording.team.map((m) => ctx.skills.get(m.rid) ?? null),
+                defs: r.recording.team.map((m) => {
+                  const d = ctx.skills.get(m.rid);
+                  return d === undefined ? null : digestOf(d);
+                }),
                 characters: r.recording.team.map((m) => digestOf(ctx.characters.get(m.rid)!)),
               },
         ),
@@ -467,15 +478,21 @@ export function impactOf(plan: ImpactPlan, ctx: ImpactContext, baseCache = new M
       }
       if (!(base > 0)) throw new Error('定義のままの総ダメージが 0');
       const def = ctx.skills.get(run.rid)!;
-      const variants =
-        run.edges === undefined
-          ? [withoutRefs(def, run.refs)]
-          : (['widen', 'narrow'] as const).map((v) => withEdges(def, run.edges!, v)).filter((d) => d !== undefined);
-      if (variants.length === 0 || variants.some((d) => d === undefined)) throw new Error('定義を変えられない');
+      // 端は広げる・縮めるの片方だけずらしの無い範囲がある（ずらしの無い側は回さない）
+      const variants: SkillDefinition[] = [];
+      if (run.edges === undefined) {
+        const d = withoutRefs(def, run.refs);
+        if (d !== undefined) variants.push(d);
+      } else
+        for (const v of ['widen', 'narrow'] as const) {
+          const d = withEdges(def, run.edges, v);
+          if (d !== undefined) variants.push(d);
+        }
+      if (variants.length === 0) throw new Error('定義を変えられない');
       const r = Math.max(
         ...variants.map((d) => {
           const skills = new Map(ctx.skills);
-          skills.set(run.rid, d!);
+          skills.set(run.rid, d);
           return Math.abs(totalDamage(run.recording, run.setup, ctx, skills) - base) / base;
         }),
       );
@@ -508,10 +525,19 @@ export function reusedImpact(plan: ImpactPlan, previous: ImpactIndex): ImpactEnt
   return p !== undefined && p.key === plan.key ? p : undefined;
 }
 
-/** 読み込んだ結果のうち、鍵が今の入力と合うもの（records:check。合わないものは測っていないとみなす） */
+/** 結果が古い（鍵が今の入力と合わない）ときの理由 */
+export const STALE_IMPACT = '結果が古い';
+
+/**
+ * 計画ごとの結果（records:check）。鍵が今の入力と合わないものは、測れない（STALE_IMPACT）として返す。計画の無い仮説（sim の対象でない
+ * もの）は入らない
+ */
 export function freshImpacts(plans: readonly ImpactPlan[], loaded: ImpactIndex): Map<string, ImpactEntry> {
   return new Map(
-    plans.flatMap((p) => (reusedImpact(p, loaded) === undefined ? [] : [[p.claim, loaded.get(p.claim)!]])),
+    plans.map((p) => [
+      p.claim,
+      reusedImpact(p, loaded) ?? { claim: p.claim, key: p.key, ratio: null, rid: null, unknown: STALE_IMPACT },
+    ]),
   );
 }
 
