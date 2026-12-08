@@ -175,7 +175,7 @@ header h1 {
   max-width: calc(100vw - 32px);
   box-sizing: border-box;
   padding: 10px 12px;
-  border: 2px solid var(--popover-border);
+  border: 1px solid var(--popover-border);
   background: var(--app-bg);
   color: var(--app-fg);
 }
