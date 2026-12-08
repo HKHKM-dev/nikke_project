@@ -215,6 +215,38 @@ describe('キャラ単位の判定と表示', () => {
     expect(mechanismConfirmed(def('outOfScope'), states)).toBe(false);
   });
 
+  it('counts the claims of the state contents in the mechanism check, as the minimal check does', () => {
+    const grant = (contentClaims?: string[]): SkillDefinition =>
+      ({
+        ...def('noDamage'),
+        skills: {
+          ...def('noDamage').skills,
+          skill1: {
+            support: 'full',
+            effects: [
+              {
+                kind: 'state',
+                state: 'Vamp',
+                trigger: 'battleStart',
+                target: 'self',
+                claims: ['C-9001'],
+                contents: [{ stat: 'atk', value: 10, ...(contentClaims ? { claims: contentClaims } : {}) }],
+              },
+            ],
+          },
+        },
+      }) as unknown as SkillDefinition;
+    const states = new Map<string, ClaimState>([
+      ['C-9001', '確定'],
+      ['C-9002', '仮説'],
+      ['C-9003', '範囲外'],
+    ]);
+    expect(mechanismConfirmed(grant(), states)).toBe(true);
+    expect(mechanismConfirmed(grant(['C-9002']), states)).toBe(false);
+    expect(mechanismConfirmed(grant(['C-9003']), states)).toBe(true);
+    expect(mechanismConfirmed(grant([]), states)).toBe(false);
+  });
+
   it('shows the path of an indirect note and the reads in plan/skills.md', () => {
     const d = parse({
       effects: [
