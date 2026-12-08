@@ -1,14 +1,20 @@
-// ソロレイド用の編成 01〜05 の切り替えボタン（parties.ts）。スロットの並びの上に置き、各ボタンの下にその編成のダメージを小さく出す
+// 編成の切り替えボタン（parties.ts。ソロレイドは 01〜05、ユニオンレイドは 01〜03）。スロットの並びの上に置き、各ボタンの下にその編成の
+// ダメージを小さく出す。ユニオンレイドでは、その下に編成の敵も出す
 import type { MouseEvent, PointerEvent } from 'react';
 import { formatDamage } from '../format.ts';
-import { PARTY_COUNT, partyLabel, partyNumber } from '../parties.ts';
+import { RAID_MODE_LABEL, partyLabel, partyNumber, type RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
+import type { TeamEnemyPart } from '../team.ts';
+import { PartyEnemyTag } from './PartyEnemyTag.tsx';
 
 type Props = {
+  mode: RaidMode;
   active: number;
   onSelect: (index: number) => void;
-  /** 編成ごとのダメージ（partyTotals.ts） */
+  /** 編成ごとのダメージ（partyTotals.ts）。編成の数だけある */
   totals: readonly PartyTotal[];
+  /** 編成ごとの敵（parties.ts の partyEnemies。ソロレイドは null） */
+  enemies: readonly TeamEnemyPart[] | null;
 };
 
 /** 編成のダメージの欄（format.ts の formatDamage。出せない値は「—」）。エラーの文は読み上げにだけ渡す（名前を読ませるため role を付ける） */
@@ -25,15 +31,16 @@ export function PartyTabTotal({ total }: { total: PartyTotal | undefined }) {
   );
 }
 
-export function PartyTabs({ active, onSelect, totals }: Props) {
+export function PartyTabs({ mode, active, onSelect, totals, enemies }: Props) {
   return (
-    <div className="party-tabs" role="group" aria-label="ソロレイドの編成">
-      {Array.from({ length: PARTY_COUNT }, (_, i) => {
-        const total = totals[i];
+    <div className="party-tabs" role="group" aria-label={`${RAID_MODE_LABEL[mode]}の編成`} data-mode={mode}>
+      {totals.map((total, i) => {
+        const enemy = enemies?.[i];
         return (
           <div className="party-tab-cell" key={i}>
             <PartyTabButton partyIndex={i} active={i === active} onClick={() => onSelect(i)} />
             <PartyTabTotal total={total} />
+            {enemy && <PartyEnemyTag enemy={enemy} />}
           </div>
         );
       })}

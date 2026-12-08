@@ -143,8 +143,9 @@ it('consoleFromRoster: リサイクルルームの研究（tid）をコンソー
 describe('applyRoster と rosterSlotCount', () => {
   const team = teamWith(82, null, 30);
   const parties: PartiesState = {
+    mode: 'solo',
     active: 0,
-    parties: [null, partyOf(teamWith(10, 82)), null, null, null],
+    parties: [null, partyOf(teamWith(10, 82), 'solo'), null, null, null],
   };
 
   it('シンクロ LV・コンソールと、全部の編成の育成状況にいるキャラのスロットに写す', () => {
@@ -169,8 +170,9 @@ describe('applyRoster と rosterSlotCount', () => {
 describe('clearRosterFromTeam（育成状況を消すとき）', () => {
   const team = teamWith(82, null, 30);
   const parties: PartiesState = {
+    mode: 'solo',
     active: 0,
-    parties: [null, partyOf(teamWith(10, 82)), null, null, null],
+    parties: [null, partyOf(teamWith(10, 82), 'solo'), null, null, null],
   };
 
   it('シンクロ LV・コンソールと、全部の編成の育成状況にいるキャラのスロットの育成を既定に戻す。キャラとほかのスロットは変えない', () => {
@@ -259,8 +261,9 @@ describe('保存と表示', () => {
 describe('育成状況の編集で写すもの（plan/design-roster-edit.md 5.4 節・7 節）', () => {
   const team = teamWith(82, null, 30);
   const parties: PartiesState = {
+    mode: 'solo',
     active: 0,
-    parties: [null, partyOf(teamWith(10, 82)), null, null, null],
+    parties: [null, partyOf(teamWith(10, 82), 'solo'), null, null, null],
   };
 
   it('applyRosterSlots にニケを渡すと、全部の編成のそのニケのスロットだけに写す（共通育成・ほかのニケは変えない）', () => {
@@ -282,9 +285,14 @@ describe('育成状況の編集で写すもの（plan/design-roster-edit.md 5.4 
     expect(absent.team).toBe(team);
     expect(absent.parties).toBe(parties);
     // いまの編成にだけいるニケなら、ほかの編成の一覧はそのまま
-    const onlyHere = applyRosterSlots(teamWith(82), { active: 0, parties: [null, partyOf(teamWith(10))] }, ROSTER, 82);
+    const onlyHere = applyRosterSlots(
+      teamWith(82),
+      { mode: 'solo', active: 0, parties: [null, partyOf(teamWith(10), 'solo')] },
+      ROSTER,
+      82,
+    );
     expect(onlyHere.team.slots[0]).toMatchObject(rosterFields(ROSTER.characters['82']!));
-    expect(onlyHere.parties.parties[1]).toEqual(partyOf(teamWith(10)));
+    expect(onlyHere.parties.parties[1]).toEqual(partyOf(teamWith(10), 'solo'));
   });
 
   it('applyRosterAccount は、共通育成のシンクロ LV とコンソールだけを写す', () => {

@@ -1,12 +1,22 @@
 // 起動時の編成の保存の復元と、読めなかった保存の退避（savedTeams.ts。plan/design-unreadable-team-save.md 5 節）
 import type { CharacterIndexEntry } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
-import { INITIAL_PARTIES, PARTIES_STORAGE_KEY, serializeParties, switchParty } from './parties.ts';
+import {
+  INITIAL_PARTIES,
+  PARTIES_STORAGE_KEY,
+  initialParties,
+  serializeParties,
+  switchParty,
+  type PartiesEdit,
+} from './parties.ts';
 import {
   MAX_UNREADABLE_PER_KIND,
+  SAVE_SLOTS,
   UNREADABLE_KEY_PREFIX,
   backupUnreadable,
+  editOtherModeSaves,
   listUnreadable,
+  otherModeSaves,
   restoreSaves,
   unreadableFileName,
   unreadableMessage,
@@ -39,13 +49,13 @@ const LEGACY = JSON.stringify({ slots: [], enemy: { defence: 100 } });
 
 describe('restoreSaves', () => {
   it('reads what it can and backs nothing up when the saves are readable or absent', () => {
-    expect(restoreSaves(memoryStore(), index, NOW)).toEqual({ team: null, parties: null, unsaved: [] });
+    expect(restoreSaves(memoryStore(), index, NOW, 'solo')).toEqual({ team: null, parties: null, unsaved: [] });
     const { parties } = switchParty(INITIAL_PARTIES, TEAM, 1);
     const store = memoryStore({
       [STORAGE_KEY]: serializeTeamState(TEAM),
       [PARTIES_STORAGE_KEY]: serializeParties(parties),
     });
-    expect(restoreSaves(store, index, NOW)).toEqual({ team: TEAM, parties, unsaved: [] });
+    expect(restoreSaves(store, index, NOW, 'solo')).toEqual({ team: TEAM, parties, unsaved: [] });
     expect(listUnreadable(store)).toEqual([]);
   });
 
@@ -57,7 +67,7 @@ describe('restoreSaves', () => {
       [serializeTeamState(teamReducer(TEAM, { type: 'selectCharacter', index: 1, resourceId: 999 })), TEAM_SHAPE_ERROR],
     ] as const) {
       const store = memoryStore({ [STORAGE_KEY]: raw });
-      const result = restoreSaves(store, index, NOW);
+      const result = restoreSaves(store, index, NOW, 'solo');
       expect(result).toEqual({ team: null, parties: null, unsaved: [] });
       // 画面は復元の直後に初期値で保存する。退避は残る
       store.write(STORAGE_KEY, serializeTeamState(initialTeamState()));
@@ -69,14 +79,14 @@ describe('restoreSaves', () => {
 
   it('backs up the whole list, or the list with the parties it emptied', () => {
     const broken = memoryStore({ [PARTIES_STORAGE_KEY]: 'x' });
-    expect(restoreSaves(broken, index, NOW).parties).toBeNull();
+    expect(restoreSaves(broken, index, NOW, 'solo').parties).toBeNull();
     expect(listUnreadable(broken)).toMatchObject([{ kind: 'parties', raw: 'x', error: 'JSON として読めません' }]);
 
     const { parties } = switchParty(INITIAL_PARTIES, TEAM, 1);
     const raw = JSON.parse(serializeParties(parties));
     raw.parties[3] = { slots: 'x' };
     const partial = memoryStore({ [PARTIES_STORAGE_KEY]: JSON.stringify(raw) });
-    const result = restoreSaves(partial, index, NOW);
+    const result = restoreSaves(partial, index, NOW, 'solo');
     expect(result.parties?.parties[0]?.slots[0]?.resourceId).toBe(10);
     expect(result.parties?.parties[3]).toBeNull();
     expect(listUnreadable(partial)).toMatchObject([
@@ -86,7 +96,7 @@ describe('restoreSaves', () => {
 
   it('reports what it could not back up, so the screen does not save', () => {
     const store = memoryStore({ [STORAGE_KEY]: LEGACY, [PARTIES_STORAGE_KEY]: 'x' }, false);
-    const result = restoreSaves(store, index, NOW);
+    const result = restoreSaves(store, index, NOW, 'solo');
     expect(result.unsaved).toMatchObject([
       { kind: 'team', raw: LEGACY, key: null, savedAt: NOW },
       { kind: 'parties', raw: 'x', key: null, savedAt: NOW },
@@ -97,8 +107,8 @@ describe('restoreSaves', () => {
 describe('backupUnreadable', () => {
   it('does not add the same save twice (StrictMode runs the restore twice)', () => {
     const store = memoryStore({ [STORAGE_KEY]: LEGACY });
-    restoreSaves(store, index, NOW);
-    restoreSaves(store, index, NOW + 1);
+    restoreSaves(store, index, NOW, 'solo');
+    restoreSaves(store, index, NOW + 1, 'solo');
     expect(listUnreadable(store)).toHaveLength(1);
   });
 
@@ -166,6 +176,86 @@ describe('backup keys', () => {
     const [save] = listUnreadable(store);
     expect(save?.savedAt).toBeNull();
     expect(unreadableMessage(save!)).toContain('以前に');
+  });
+});
+
+describe('ユニオンレイドの保存（モードごとに別のキー）', () => {
+  it('そのモードのキーだけを読み、読めない保存はそのモードの種類で退避する', () => {
+    const union = initialParties('union');
+    const store = memoryStore({
+      [STORAGE_KEY]: 'x',
+      [PARTIES_STORAGE_KEY]: 'x',
+      [SAVE_SLOTS.union.team.key]: serializeTeamState(TEAM),
+      [SAVE_SLOTS.union.parties.key]: serializeParties(union),
+    });
+    // ソロレイドの読めない保存は、ユニオンレイドを読むときには触らない
+    expect(restoreSaves(store, index, NOW, 'union')).toEqual({ team: TEAM, parties: union, unsaved: [] });
+    expect(listUnreadable(store)).toEqual([]);
+
+    const broken = memoryStore({ [SAVE_SLOTS.union.team.key]: LEGACY, [SAVE_SLOTS.union.parties.key]: 'x' });
+    expect(restoreSaves(broken, index, NOW, 'union')).toEqual({ team: null, parties: null, unsaved: [] });
+    expect(listUnreadable(broken).map((s) => s.kind)).toEqual(['unionTeam', 'unionParties']);
+    expect(restoreSaves(broken, index, NOW, 'solo')).toEqual({ team: null, parties: null, unsaved: [] });
+  });
+
+  it('ソロレイドの保存のキーと退避の種類は、モードを足す前のまま', () => {
+    expect(SAVE_SLOTS.solo).toEqual({
+      team: { key: 'nikke-calc.team.v1', kind: 'team' },
+      parties: { key: 'nikke-calc.parties.v1', kind: 'parties' },
+    });
+  });
+
+  it('知らせの文とファイルの名前に、モードが分かるものを入れる', () => {
+    const save = { kind: 'unionTeam', raw: LEGACY, error: 'e', key: 'k', savedAt: NOW } as const;
+    expect(unreadableMessage(save)).toBe(
+      '2026-11-09 12:34 に、ブラウザに保存したユニオンレイドの編成を読めなかったので、選んでいた編成と共通の設定（敵・コンソールなど）を初期値に戻しました。',
+    );
+    expect(unreadableMessage({ ...save, kind: 'unionParties', dropped: [1] })).toBe(
+      '2026-11-09 12:34 に、ブラウザに保存したユニオンレイドの編成02 を読めなかったので、空にしました。',
+    );
+    expect(unreadableFileName(save)).toBe('nikke-calc-unreadable-unionTeam-20261109-1234.json');
+  });
+});
+
+describe('開いていないモードの保存してある組（育成状況の変更を入れる）', () => {
+  const union = initialParties('union');
+  const unionSaves = {
+    [SAVE_SLOTS.union.team.key]: serializeTeamState(TEAM),
+    [SAVE_SLOTS.union.parties.key]: serializeParties(union),
+  };
+  const withLevel: PartiesEdit = (team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties });
+
+  it('ほかのモードの組だけを読む。保存の無いモードは入れない', () => {
+    const store = memoryStore({ [STORAGE_KEY]: serializeTeamState(TEAM), ...unionSaves });
+    expect(otherModeSaves(store, index, 'solo')).toEqual([{ mode: 'union', saved: { team: TEAM, parties: union } }]);
+    // 一覧の保存が無ければ、初めの一覧として読む
+    expect(otherModeSaves(store, index, 'union')).toEqual([
+      { mode: 'solo', saved: { team: TEAM, parties: INITIAL_PARTIES } },
+    ]);
+    expect(otherModeSaves(memoryStore(), index, 'solo')).toEqual([]);
+  });
+
+  it('変わったものだけを書き戻し、いまのモードの保存には触らない', () => {
+    const store = memoryStore({ [STORAGE_KEY]: 'solo', ...unionSaves });
+    editOtherModeSaves(store, index, 'solo', withLevel);
+    expect(JSON.parse(store.data.get(SAVE_SLOTS.union.team.key)!).synchroLevel).toBe(321);
+    expect(store.data.get(SAVE_SLOTS.union.parties.key)).toBe(unionSaves[SAVE_SLOTS.union.parties.key]);
+    expect(store.data.get(STORAGE_KEY)).toBe('solo');
+  });
+
+  it('読めない所のある保存には触らない（そのモードを開いたときに退避する）', () => {
+    const raw = JSON.parse(serializeParties(switchParty(union, TEAM, 1).parties));
+    raw.parties[0] = { slots: 'x' };
+    for (const broken of [
+      { ...unionSaves, [SAVE_SLOTS.union.team.key]: LEGACY },
+      { ...unionSaves, [SAVE_SLOTS.union.parties.key]: 'x' },
+      { ...unionSaves, [SAVE_SLOTS.union.parties.key]: JSON.stringify(raw) },
+    ]) {
+      const store = memoryStore(broken);
+      expect(otherModeSaves(store, index, 'solo')).toEqual([]);
+      editOtherModeSaves(store, index, 'solo', withLevel);
+      expect(Object.fromEntries(store.data)).toEqual(broken);
+    }
   });
 });
 

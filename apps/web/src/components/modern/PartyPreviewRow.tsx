@@ -5,6 +5,8 @@ import { memo, type ReactNode } from 'react';
 import type { Party } from '../../parties.ts';
 import { partyLabel } from '../../parties.ts';
 import type { PartyTotal } from '../../partyTotals.ts';
+import type { TeamEnemyPart } from '../../team.ts';
+import { PartyEnemyTag } from '../PartyEnemyTag.tsx';
 import { PartyTabButton, PartyTabTotal } from '../PartyTabs.tsx';
 import { BadgeIcon } from './BadgeIcon.tsx';
 import { BUILD_BADGE } from './badges.ts';
@@ -117,12 +119,15 @@ export function PartyRowLabel({
   partyIndex,
   active,
   total,
+  enemy,
   onSelect,
 }: {
   partyIndex: number;
   active: boolean;
   /** その編成のダメージ（番号の下に出す。partyTotals.ts） */
   total: PartyTotal | undefined;
+  /** その編成の敵（ユニオンレイド。ダメージの下に属性のバッジを出す。parties.ts の partyEnemies） */
+  enemy: TeamEnemyPart | undefined;
   onSelect: () => void;
 }) {
   const press = usePressSelect(onSelect);
@@ -142,6 +147,7 @@ export function PartyRowLabel({
       <BadgeIcon className="party-label-gear" name={BUILD_BADGE} />
       <PartyTabButton partyIndex={partyIndex} active={active} {...press} />
       <PartyTabTotal total={total} />
+      {enemy && <PartyEnemyTag enemy={enemy} elementBadge />}
     </div>
   );
 }

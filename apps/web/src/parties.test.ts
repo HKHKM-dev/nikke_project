@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterIndexEntry } from '@nikke/core';
 import {
   INITIAL_PARTIES,
+  enterRaidMode,
   exchangePartySlots,
+  initialParties,
+  partyEnemies,
+  sharedSettingsOf,
   otherPartyResourceIds,
   partyOf,
   readParties,
@@ -18,11 +22,13 @@ import { INITIAL_TEAM_STATE, TEAM_FORMAT_VERSION, TEAM_SHAPE_ERROR, teamReducer,
 /** readParties の読めた中身だけ（無い・全体が読めないは null） */
 function parseParties(json: string | null, index: readonly CharacterIndexEntry[]): PartiesState | null {
   if (json === null) return null;
-  const read = readParties(json, index);
+  const read = readParties(json, index, 'solo');
   return read.ok ? read.value : null;
 }
 
 const index = [{ resourceId: 10 }, { resourceId: 11 }] as unknown as CharacterIndexEntry[];
+
+const soloParty = (team: TeamState) => partyOf(team, 'solo');
 
 function withCharacter(team: TeamState, slot: number, resourceId: number): TeamState {
   return teamReducer(team, { type: 'selectCharacter', index: slot, resourceId });
@@ -41,7 +47,7 @@ describe('parties', () => {
     const team1 = withCharacter(to1.team, 2, 11);
     const back = switchParty(to1.parties, team1, 0);
     expect(back.team.slots[0]!.resourceId).toBe(10);
-    expect(back.parties.parties[1]).toEqual(partyOf(team1));
+    expect(back.parties.parties[1]).toEqual(soloParty(team1));
     // 選んでいる編成の中身は画面の編成が持つ
     expect(back.parties.parties[0]).toBeNull();
   });
@@ -57,7 +63,7 @@ describe('parties', () => {
     const { parties } = switchParty(INITIAL_PARTIES, team0, 3);
     const read = parseParties(serializeParties(parties), index);
     expect(read).toEqual(parties);
-    expect(read?.parties[0]).toEqual(partyOf(team0));
+    expect(read?.parties[0]).toEqual(soloParty(team0));
   });
 
   it('empties only a party that does not parse, and rejects a broken list', () => {
@@ -76,21 +82,21 @@ describe('parties', () => {
   it('readParties gives the reason for a broken list and the parties it emptied', () => {
     const { parties } = switchParty(INITIAL_PARTIES, withCharacter(INITIAL_TEAM_STATE, 0, 10), 1);
     const raw = JSON.parse(serializeParties(parties));
-    expect(readParties('{', index)).toEqual({ ok: false, error: 'JSON として読めません' });
-    expect(readParties('[]', index)).toEqual({ ok: false, error: '編成の一覧の JSON ではありません' });
-    expect(readParties(JSON.stringify({ ...raw, formatVersion: undefined }), index)).toEqual({
+    expect(readParties('{', index, 'solo')).toEqual({ ok: false, error: 'JSON として読めません' });
+    expect(readParties('[]', index, 'solo')).toEqual({ ok: false, error: '編成の一覧の JSON ではありません' });
+    expect(readParties(JSON.stringify({ ...raw, formatVersion: undefined }), index, 'solo')).toEqual({
       ok: false,
       error: 'この版の編成の一覧は読めません（formatVersion undefined）',
     });
-    expect(readParties(JSON.stringify({ ...raw, active: 5 }), index).ok).toBe(false);
-    expect(readParties(JSON.stringify({ ...raw, parties: [] }), index).ok).toBe(false);
+    expect(readParties(JSON.stringify({ ...raw, active: 5 }), index, 'solo').ok).toBe(false);
+    expect(readParties(JSON.stringify({ ...raw, parties: [] }), index, 'solo').ok).toBe(false);
 
     // 未使用の編成（null）と選んでいる編成の欄は数えない。オブジェクトでない値と形が合わないものは空にして数える
-    expect(readParties(serializeParties(parties), index)).toEqual({ ok: true, value: parties, dropped: null });
+    expect(readParties(serializeParties(parties), index, 'solo')).toEqual({ ok: true, value: parties, dropped: null });
     raw.parties[1] = { slots: 'ignored' };
     raw.parties[2] = { slots: 'x' };
     raw.parties[4] = 5;
-    const read = readParties(JSON.stringify(raw), index);
+    const read = readParties(JSON.stringify(raw), index, 'solo');
     expect(read.ok && read.dropped).toEqual({ indices: [2, 4], error: TEAM_SHAPE_ERROR });
     expect(read.ok && read.value.parties[0]?.slots[0]?.resourceId).toBe(10);
   });
@@ -153,9 +159,9 @@ describe('parties', () => {
 
   it('keeps a character only in the lowest-numbered party', () => {
     // 編成 01: 10、編成 02（選んでいる）: 10 と 11、編成 03: 11
-    const p0 = partyOf(withCharacter(INITIAL_TEAM_STATE, 0, 10));
-    const p2 = partyOf(withCharacter(INITIAL_TEAM_STATE, 4, 11));
-    const state: PartiesState = { active: 1, parties: [p0, null, p2, null, null] };
+    const p0 = soloParty(withCharacter(INITIAL_TEAM_STATE, 0, 10));
+    const p2 = soloParty(withCharacter(INITIAL_TEAM_STATE, 4, 11));
+    const state: PartiesState = { mode: 'solo', active: 1, parties: [p0, null, p2, null, null] };
     const team = withCharacter(withCharacter(INITIAL_TEAM_STATE, 1, 10), 3, 11);
     const next = withoutCrossPartyDuplicates(state, team);
     expect(next.team.slots.map((s) => s.resourceId)).toEqual([null, null, null, 11, null]);
@@ -166,8 +172,9 @@ describe('parties', () => {
 
   it('returns the same objects when no character is in two parties', () => {
     const state: PartiesState = {
+      mode: 'solo',
       active: 0,
-      parties: [null, partyOf(withCharacter(INITIAL_TEAM_STATE, 0, 11)), null, null, null],
+      parties: [null, soloParty(withCharacter(INITIAL_TEAM_STATE, 0, 11)), null, null, null],
     };
     const team = withCharacter(INITIAL_TEAM_STATE, 0, 10);
     const next = withoutCrossPartyDuplicates(state, team);
@@ -241,5 +248,116 @@ describe('ほかの編成へ置く・移す（モダン UI のドラッグ）', 
     expect(within.parties.parties[1]!.slots.map((s) => s.resourceId)).toEqual([null, null, 10, null, null]);
     expect(exchangePartySlots(state, team, { party: 1, index: 0 }, { party: 1, index: 0 }).parties).toBe(state);
     expect(exchangePartySlots(state, team, { party: 1, index: 0 }, { party: 5, index: 0 }).parties).toBe(state);
+  });
+});
+
+describe('ユニオンレイドの編成の組（編成ごとに敵を持つ）', () => {
+  const UNION = initialParties('union');
+  const CUSTOM = { defence: 11607, element: 'Fire', hasCore: false } as const;
+  const withCustomEnemy = (team: TeamState): TeamState =>
+    teamReducer(teamReducer(team, { type: 'setEnemyKind', enemyKind: 'custom' }), { type: 'setEnemy', enemy: CUSTOM });
+
+  it('編成は 3 つで、ソロレイドは 5 つ', () => {
+    expect(UNION.parties).toHaveLength(3);
+    expect(INITIAL_PARTIES.parties).toHaveLength(5);
+    // 範囲の外の編成には切り替えない
+    expect(switchParty(UNION, INITIAL_TEAM_STATE, 3).parties).toBe(UNION);
+  });
+
+  it('編成を切り替えると、敵は編成のものに変わり、共通の設定は残る', () => {
+    let team = withCustomEnemy(withCharacter(INITIAL_TEAM_STATE, 0, 10));
+    team = teamReducer(team, { type: 'setDuration', durationSeconds: 60 });
+    const to1 = switchParty(UNION, team, 1);
+    // 未使用の編成の敵は、初めの敵
+    expect(to1.team.enemyKind).toBe(INITIAL_TEAM_STATE.enemyKind);
+    expect(to1.team.enemy).toEqual(INITIAL_TEAM_STATE.enemy);
+    expect(to1.team.durationSeconds).toBe(60);
+    expect(to1.parties.parties[0]).toMatchObject({ enemyKind: 'custom', enemy: CUSTOM });
+    const back = switchParty(to1.parties, to1.team, 0);
+    expect(back.team.enemyKind).toBe('custom');
+    expect(back.team.enemy).toEqual(CUSTOM);
+  });
+
+  it('ソロレイドでは、編成を切り替えても敵は変わらない（編成は敵を持たない）', () => {
+    const team = withCustomEnemy(INITIAL_TEAM_STATE);
+    const to1 = switchParty(INITIAL_PARTIES, team, 1);
+    expect(to1.team.enemy).toEqual(CUSTOM);
+    expect(Object.keys(to1.parties.parties[0]!).sort()).toEqual(['controlledSlot', 'slots']);
+  });
+
+  it('編成の中身を入れ替えると、敵も編成と一緒に動く。ほかの編成のスロットを変えても、その編成の敵は残る', () => {
+    const team = withCustomEnemy(withCharacter(INITIAL_TEAM_STATE, 0, 10));
+    const swapped = swapParties(UNION, team, 0, 2);
+    expect(swapped.team.enemyKind).toBe(INITIAL_TEAM_STATE.enemyKind);
+    expect(swapped.parties.parties[2]).toMatchObject({ enemyKind: 'custom', enemy: CUSTOM });
+    const placed = updateOtherParty(swapped.parties, swapped.team, 2, {
+      type: 'selectCharacter',
+      index: 1,
+      resourceId: 11,
+    });
+    expect(placed.parties[2]).toMatchObject({ enemyKind: 'custom', enemy: CUSTOM });
+    // スロットの中身だけを入れ替える操作では、敵は動かない
+    const moved = exchangePartySlots(placed, swapped.team, { party: 2, index: 0 }, { party: 0, index: 0 });
+    expect(moved.team.slots[0]!.resourceId).toBe(10);
+    expect(moved.team.enemyKind).toBe(INITIAL_TEAM_STATE.enemyKind);
+    expect(moved.parties.parties[2]).toMatchObject({ enemyKind: 'custom', enemy: CUSTOM });
+  });
+
+  it('編成ごとの敵を並べる（選んでいる編成は画面の編成の敵。ソロレイドは null）', () => {
+    const team = withCustomEnemy(INITIAL_TEAM_STATE);
+    const { parties, team: team1 } = switchParty(UNION, team, 1);
+    const range = { enemyKind: INITIAL_TEAM_STATE.enemyKind, enemy: INITIAL_TEAM_STATE.enemy };
+    expect(partyEnemies(parties, team1)).toEqual([{ enemyKind: 'custom', enemy: CUSTOM }, range, range]);
+    expect(partyEnemies(INITIAL_PARTIES, team)).toBeNull();
+  });
+
+  it('共通の設定に、ユニオンレイドでは敵を入れない', () => {
+    expect(sharedSettingsOf(INITIAL_TEAM_STATE, 'solo')).toHaveProperty('enemy');
+    const shared = sharedSettingsOf(INITIAL_TEAM_STATE, 'union');
+    expect(shared).not.toHaveProperty('enemy');
+    expect(shared).not.toHaveProperty('enemyKind');
+    expect(shared).toHaveProperty('durationSeconds');
+  });
+
+  it('保存を往復する。敵の無い編成は空にし、編成の数の違う一覧（ほかのモードの保存）は読まない', () => {
+    const { parties } = switchParty(UNION, withCustomEnemy(withCharacter(INITIAL_TEAM_STATE, 0, 10)), 2);
+    const saved = serializeParties(parties);
+    expect(readParties(saved, index, 'union')).toEqual({ ok: true, value: parties, dropped: null });
+    expect(readParties(saved, index, 'solo').ok).toBe(false);
+    expect(readParties(serializeParties(INITIAL_PARTIES), index, 'union').ok).toBe(false);
+    const raw = JSON.parse(saved);
+    delete raw.parties[0].enemyKind;
+    const read = readParties(JSON.stringify(raw), index, 'union');
+    expect(read.ok && read.dropped).toEqual({ indices: [0], error: TEAM_SHAPE_ERROR });
+  });
+});
+
+describe('enterRaidMode（モードに入るときの編成の組）', () => {
+  it('保存が無ければ初めの組。切り替える前の共通育成を持っていく', () => {
+    const from = { ...INITIAL_TEAM_STATE, synchroLevel: 321, fixedSpec: !INITIAL_TEAM_STATE.fixedSpec };
+    const entered = enterRaidMode('union', { team: null, parties: null }, from);
+    expect(entered.parties).toEqual(initialParties('union'));
+    expect(entered.team).toEqual({ ...INITIAL_TEAM_STATE, synchroLevel: 321, fixedSpec: from.fixedSpec });
+    // 起動時（切り替える前の画面が無い）は、保存のまま
+    expect(enterRaidMode('solo', { team: from, parties: null }, null).team).toBe(from);
+  });
+
+  it('保存した組の編成と敵・戦闘時間はそのままで、共通育成だけを切り替える前の値にする', () => {
+    const saved = teamReducer(withCharacter(INITIAL_TEAM_STATE, 0, 10), { type: 'setDuration', durationSeconds: 60 });
+    const from = { ...withCharacter(INITIAL_TEAM_STATE, 1, 11), synchroLevel: 321 };
+    const entered = enterRaidMode('union', { team: saved, parties: null }, from);
+    expect(entered.team.slots.map((s) => s.resourceId)).toEqual([10, null, null, null, null]);
+    expect(entered.team.durationSeconds).toBe(60);
+    expect(entered.team.synchroLevel).toBe(321);
+  });
+
+  it('同じニケが 2 つの編成にいたら、番号の小さい編成にだけ残す', () => {
+    const parties: PartiesState = {
+      mode: 'union',
+      active: 1,
+      parties: [partyOf(withCharacter(INITIAL_TEAM_STATE, 0, 10), 'union'), null, null],
+    };
+    const entered = enterRaidMode('union', { team: withCharacter(INITIAL_TEAM_STATE, 2, 10), parties }, null);
+    expect(entered.team.slots.every((s) => s.resourceId === null)).toBe(true);
   });
 });

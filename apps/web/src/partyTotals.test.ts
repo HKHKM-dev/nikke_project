@@ -1,7 +1,7 @@
 import type { CharacterData } from '@nikke/core';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { INITIAL_PARTIES, partyOf, sharedSettingsOf } from './parties.ts';
+import { INITIAL_PARTIES, initialParties, partyOf, sharedSettingsOf, type PartiesState } from './parties.ts';
 import type { ScreenResult } from './compute.ts';
 import { partyInputs, partyTotals, type PartyInputDeps } from './partyTotals.ts';
 import { initialTeamState, teamReducer } from './team.ts';
@@ -12,9 +12,16 @@ const lapi = JSON.parse(
 ) as CharacterData;
 
 const team = teamReducer(initialTeamState(), { type: 'selectCharacter', index: 0, resourceId: LAPI });
-const parties = {
+const parties: PartiesState = {
+  mode: 'solo',
   active: 0,
-  parties: [null, partyOf(team), null, partyOf(teamReducer(team, { type: 'setSynchroLevel', synchroLevel: 1 })), null],
+  parties: [
+    null,
+    partyOf(team, 'solo'),
+    null,
+    partyOf(teamReducer(team, { type: 'setSynchroLevel', synchroLevel: 1 }), 'solo'),
+    null,
+  ],
 };
 
 function deps(over: Partial<PartyInputDeps> = {}): PartyInputDeps {
@@ -37,7 +44,7 @@ function deps(over: Partial<PartyInputDeps> = {}): PartyInputDeps {
 
 describe('partyInputs', () => {
   it('builds the inputs of the other parties with the shared settings of the screen', () => {
-    const shared = sharedSettingsOf(teamReducer(team, { type: 'setSynchroLevel', synchroLevel: 120 }));
+    const shared = sharedSettingsOf(teamReducer(team, { type: 'setSynchroLevel', synchroLevel: 120 }), 'solo');
     const inputs = partyInputs(parties, shared, deps());
     expect(inputs.map((p) => p.kind)).toEqual(['active', 'ready', 'empty', 'ready', 'empty']);
     // 編成ごとに持つのはスロットだけで、シンクロレベルは画面の共通の設定
@@ -48,7 +55,7 @@ describe('partyInputs', () => {
   });
 
   it('waits while a character or a skill definition of the party is loading', () => {
-    const shared = sharedSettingsOf(team);
+    const shared = sharedSettingsOf(team, 'solo');
     expect(partyInputs(parties, shared, deps({ characters: new Map() }))[1]!.kind).toBe('loading');
     const skills = { ...deps().skills, index: null };
     expect(partyInputs(parties, shared, deps({ skills }))[1]!.kind).toBe('loading');
@@ -62,11 +69,26 @@ describe('partyInputs', () => {
   });
 });
 
+describe('partyInputs（ユニオンレイド）', () => {
+  it('ほかの編成の入力は、その編成の敵で作る（画面の編成の敵ではない）', () => {
+    const custom = teamReducer(teamReducer(team, { type: 'setEnemyKind', enemyKind: 'custom' }), {
+      type: 'setEnemy',
+      enemy: { defence: 11607, element: 'Fire', hasCore: false },
+    });
+    // 編成 02 はカスタムの敵、編成 03 は敵を決めていない（初めの敵）、編成 01（選んでいる）は画面の編成
+    const union: PartiesState = { ...initialParties('union'), parties: [null, partyOf(custom, 'union'), null] };
+    const inputs = partyInputs(union, sharedSettingsOf(team, 'union'), deps());
+    expect(inputs.map((p) => p.kind)).toEqual(['active', 'ready', 'empty']);
+    const p = inputs[1]!;
+    expect(p.kind === 'ready' && p.input.enemy).toMatchObject({ defence: 11607, element: 'Fire', hasCore: false });
+  });
+});
+
 describe('partyTotals', () => {
   const ok = (totalDamage: number) => ({ ok: true as const, result: { totalDamage } as ScreenResult });
 
   it('adds the active party and the computed other parties', () => {
-    const inputs = partyInputs(parties, sharedSettingsOf(team), deps());
+    const inputs = partyInputs(parties, sharedSettingsOf(team, 'solo'), deps());
     const totals = partyTotals(
       inputs,
       { computed: ok(100), computing: false },
@@ -79,7 +101,7 @@ describe('partyTotals', () => {
   });
 
   it('leaves out the parties without results yet', () => {
-    const inputs = partyInputs(parties, sharedSettingsOf(team), deps());
+    const inputs = partyInputs(parties, sharedSettingsOf(team, 'solo'), deps());
     expect(partyTotals(inputs, { computed: null, computing: true }, { results: null, pending: [] })).toEqual({
       parties: inputs.map((p) => ({ kind: p.kind, total: null, computing: p.kind === 'active' })),
       total: null,

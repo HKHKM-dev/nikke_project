@@ -13,6 +13,7 @@ import {
   INITIAL_PARTIES,
   exchangePartySlots,
   otherPartyResourceIds,
+  partyEnemies,
   swapParties,
   switchParty,
   updateOtherParty,
@@ -41,12 +42,12 @@ const BUILD_LABEL: string = import.meta.env.VITE_BUILD_LABEL ?? '';
 export function App() {
   const [uiMode, setUiMode] = useUiMode();
   const [team, dispatch] = useReducer(teamReducer, INITIAL_TEAM_STATE);
-  // ソロレイド用の編成 01〜05（parties.ts）。選んでいる編成の中身は team
+  // モードと、そのモードの編成の組（parties.ts。ソロレイドは 01〜05、ユニオンレイドは 01〜03）。選んでいる編成の中身は team
   const [parties, setParties] = useState<PartiesState>(INITIAL_PARTIES);
   // 育成のマスタと敵のプリセット（起動時に 1 回読む）
   const { masters, mastersError, enemyMaster } = useMasters(BASE_URL);
-  // キャラ一覧の読み込みと、編成の保存の復元・保存（読めなかった保存の退避と知らせも）
-  const { index, loadError, unreadableControls } = useSavedTeam({
+  // キャラ一覧の読み込みと、編成の保存の復元・保存（読めなかった保存の退避と知らせも）と、モードの切り替え
+  const { index, loadError, unreadableControls, selectRaidMode, otherModeTeams, editOtherModes } = useSavedTeam({
     baseUrl: BASE_URL,
     team,
     dispatch,
@@ -66,7 +67,12 @@ export function App() {
     team,
     parties,
     dispatch,
-    applyPartiesChange,
+    // 育成状況の変更は、いまの組と、開いていないモードの保存してある組の両方に入れる
+    applyRosterEdit: (edit) => {
+      applyPartiesChange(edit(team, parties));
+      editOtherModes(edit);
+    },
+    otherModeTeams,
   });
   // 育成状況の編集画面を開いているか（育成のメニューの「編集」。plan/design-roster-edit.md 6 節）
   const [rosterEditing, setRosterEditing] = useState(false);
@@ -141,10 +147,12 @@ export function App() {
   const summarySlots = useMemo(() => notesSummarySlots(calc, slotResults), [calc, slotResults]);
 
   const otherPartyIds = useMemo(() => otherPartyResourceIds(parties), [parties]);
+  // 編成ごとの敵（ユニオンレイド。編成のダメージに添える）
+  const enemies = useMemo(() => partyEnemies(parties, team), [parties, team]);
   // 最適編成計算の覚え（計算の結果と候補ごとの 1 件の時間）。ポップアップを閉じても、クラシックとモダンを切り替えても残す
   const [optimalMemory] = useState(createOptimalPartyMemory);
   // 一覧のニケを、ほかの編成 party のスロット index に置く（育成状況の育成を付ける。選んでいる編成は変えない）。
-  // どこかの編成にいるニケは置かない（ソロレイドでは同じニケを 2 つの編成に入れられない）
+  // どこかの編成にいるニケは置かない（同じニケは 2 つの編成に入れられない）
   const placeInParty = (resourceId: number, party: number, index: number) => {
     if (otherPartyIds.has(resourceId) || team.slots.some((s) => s.resourceId === resourceId)) return;
     const action = withRosterFields({ type: 'selectCharacter', index, resourceId }, rosterControls.roster);
@@ -153,7 +161,7 @@ export function App() {
   // ほかの編成 party のスロット index を空にする（ニケを一覧へ戻す）
   const clearPartySlot = (party: number, index: number) =>
     setParties(updateOtherParty(parties, team, party, { type: 'clearSlot', index }));
-  // ほかの編成で使っているニケは、いまの編成に入れない（ソロレイドでは同じニケを 2 つの編成に入れられない）。
+  // ほかの編成で使っているニケは、いまの編成に入れない（同じニケは 2 つの編成に入れられない）。
   // 一覧と選択肢でも選べなくしてあるが、編成を変える操作はすべてここを通るので、ここで止める
   const dispatchToTeam = useCallback(
     (action: TeamAction) => {
@@ -179,6 +187,8 @@ export function App() {
         shown,
         slotResults,
         parties,
+        selectRaidMode,
+        partyEnemies: enemies,
         otherPartyIds,
         selectParty,
         placeInParty,

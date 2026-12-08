@@ -811,7 +811,22 @@ svg.roster-revert-icon {
     grid-area: adopt;
   }
 }
-/* ソロレイドの編成 01〜05 の切り替え（PartyTabs） */
+/* モードの切り替え（RaidModeSwitch）。敵情報の枠の上に、2 つのボタンをくっつけて置く */
+.raid-mode-switch {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.raid-mode-switch > .toggle-button:first-child {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.raid-mode-switch > .toggle-button:last-child {
+  margin-inline-start: -1px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+/* 編成の切り替え（PartyTabs。ソロレイドは 01〜05、ユニオンレイドは 01〜03） */
 .party-tabs {
   display: flex;
   gap: 4px;
@@ -821,7 +836,7 @@ svg.roster-revert-icon {
 .party-tabs + .slots {
   margin-top: 8px;
 }
-/* スマホの幅でも 5 つを 1 行に並べる。各ボタンの下に、その編成のダメージを小さく出す */
+/* スマホの幅でも全部を 1 行に並べる。各ボタンの下に、その編成のダメージを小さく出す */
 .party-tab-cell {
   flex: 1 1 0;
   max-width: 6.5em;
@@ -850,6 +865,36 @@ svg.roster-revert-icon {
   text-align: center;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+/* 編成の敵（PartyEnemyTag。ユニオンレイド）。ダメージの下に、名前と属性を小さく 1 行で出す。ユニオンレイドの編成のタブは 3 つなので、
+   名前が入る幅まで広げ、それでも足りない幅（スマホ）では名前を隠して属性だけにする */
+.party-tabs[data-mode='union'] .party-tab-cell {
+  max-width: 11em;
+}
+.party-enemy-tag {
+  display: flex;
+  gap: 0.4em;
+  justify-content: center;
+  align-items: center;
+  height: 1.4em;
+  overflow: hidden;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: GrayText;
+}
+@container (max-width: 8.5rem) {
+  .party-enemy-name {
+    display: none;
+  }
+}
+/* モダン UI の行の左の番号の下は 4em しかないので、属性のバッジだけを出す */
+.modern-party-row-label .party-enemy-name {
+  display: none;
+}
+.party-enemy-badge {
+  width: 16px;
+  height: 16px;
 }
 /* モダン表示モード（Step 1 基盤 & Step 2/3 カード・トレイ） */
 .modern-view-container {
@@ -985,7 +1030,7 @@ svg.roster-revert-icon {
   /* 立ち絵どうしの横の間は 4px（カードの左右の余白 2px ×2 だけ）。落とす先の枠（立ち絵の外へ 2px 出る）が、隣どうしでちょうど重ならない */
   gap: 12px 0;
 }
-/* 5 つの編成の行（モダン UI。ModernView）。左に編成の番号とダメージ（PartyRowLabel）、右にスロット 5 枚。選んでいる編成の行だけ操作でき、
+/* 編成の行（モダン UI。ModernView。ソロレイドは 5 行、ユニオンレイドは 3 行）。左に編成の番号とダメージ（PartyRowLabel）、右にスロット 5 枚。選んでいる編成の行だけ操作でき、
    ほかの行（PartyPreviewRow）は押すとその編成を選ぶ。狭い画面では、番号とダメージをスロットの上に置く。
    スロット 5 枚を行の中央に置く（オーナーの指示）。真ん中の列にスロット、左右に同じ幅の列を置き、番号は左の列の右端に寄せる。
    左の列は --party-row-lead（番号の幅）より狭くしない。スロットの列は、元の大きさの絵 5 枚（幅 256/3 px・枠線 2px・左右の余白）の幅まで広がり、
@@ -1076,13 +1121,13 @@ svg.roster-revert-icon {
   text-align: inherit;
   cursor: pointer;
 }
-/* 狭い画面では、5 つの編成の番号を上に横に並べ、その下にスロットの行を並べる（オーナーの指示）。行の箱はほどき（display: contents）、
-   番号を 1 段目の真ん中の 5 列に、スロットの並びを 2 段目から 1 段ずつ横いっぱいに置く。番号もスロットも中央に寄せる（オーナーの指示）。
+/* 狭い画面では、編成の番号（--party-count 個。ModernView が付ける）を上に横に並べ、その下にスロットの行を並べる（オーナーの指示）。行の箱はほどき（display: contents）、
+   番号を 1 段目の真ん中の列に、スロットの並びを 2 段目から 1 段ずつ横いっぱいに置く。番号もスロットも中央に寄せる（オーナーの指示）。
    番号は 4em の正方形で、幅が足りなければ縮める */
 @media (max-width: 699px) {
   .modern-slots-area {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(5, minmax(0, 4em)) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) repeat(var(--party-count, 5), minmax(0, 4em)) minmax(0, 1fr);
     gap: 4px;
   }
   .modern-party-row {

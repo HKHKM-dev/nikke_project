@@ -7,6 +7,7 @@ import { OptimalPartyPopover } from '../components/OptimalPartyPanel.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
 import { Popover } from '../components/Popover.tsx';
 import { PartyTabs } from '../components/PartyTabs.tsx';
+import { RaidModeSwitch } from '../components/RaidModeSwitch.tsx';
 import { SlotCard } from '../components/SlotCard.tsx';
 import { TeamSettingsForm } from '../components/TeamSettingsForm.tsx';
 import {
@@ -16,6 +17,7 @@ import {
   LIST_ORDER_LABEL,
   listOrderLabel,
 } from '../listOrder.ts';
+import { partyLabel } from '../parties.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
 import { manualConditionFieldsOf, takenResourceIds } from '../team.ts';
 import type { ViewProps } from './ViewProps.ts';
@@ -34,6 +36,8 @@ export function ClassicView({
   shown,
   slotResults,
   parties,
+  selectRaidMode,
+  partyEnemies,
   otherPartyIds,
   optimalMemory,
   selectParty,
@@ -47,8 +51,10 @@ export function ClassicView({
   const manualCondition = manualConditionFieldsOf(team);
   return (
     <>
+      <RaidModeSwitch mode={parties.mode} onSelect={selectRaidMode} />
       <TeamSettingsForm
         enemyKind={team.enemyKind}
+        enemyPartyLabel={partyEnemies && partyLabel(parties.active)}
         enemy={team.enemy}
         fixedSpec={team.fixedSpec}
         consoleInput={team.console}
@@ -85,7 +91,13 @@ export function ClassicView({
           memory={optimalMemory}
         />
       </div>
-      <PartyTabs active={parties.active} onSelect={selectParty} totals={totals.parties} />
+      <PartyTabs
+        mode={parties.mode}
+        active={parties.active}
+        onSelect={selectParty}
+        totals={totals.parties}
+        enemies={partyEnemies}
+      />
       {/* キャラの選択肢のバースト段階の絞り込み（ClassicBurstFilter）・絞り込み（ClassicFilter）・並べ替え（ボタンで開くポップアップに「一覧の並び」を出す）。この順でスロットの上の中央に置く */}
       <div className="classic-list-order">
         <ClassicBurstFilter {...filter} />
