@@ -1,5 +1,5 @@
 // 全編成の合計ダメージ（App.tsx の「合計ダメージ」の枠）。選んでいないほかの編成の計算の入力を、選んでいる編成と同じ
-// buildCalcView で作る（共通の設定はいまの画面のもの）。計算は useBatchComputation、選んでいる編成の値は画面の計算の結果
+// buildCalcView で作る（共通の設定はいまの画面のもの。敵は、ソロレイドでは共通の設定、ユニオンレイドでは編成のもの）。計算は useBatchComputation、選んでいる編成の値は画面の計算の結果
 import type { TeamInput } from '@nikke/core';
 import { buildCalcView, type CalcDeps } from './calcView.ts';
 import type { Computed } from './compute.ts';
@@ -20,7 +20,7 @@ export function partyInputs(state: PartiesState, shared: SharedSettings, deps: P
   return state.parties.map((party, i): PartyInput => {
     if (i === state.active) return { kind: 'active' };
     if (party === null || !partyHasCharacters(party)) return { kind: 'empty' };
-    const team = withParty(shared, party);
+    const team = withParty(shared, party, state.mode);
     const skillsStatuses = team.slots.map((s) =>
       s.resourceId === null ? null : slotSkillsStatus(deps.skills, s.resourceId),
     );

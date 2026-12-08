@@ -36,7 +36,7 @@ export function usePartyTotals({
   shown,
   computing,
 }: Params) {
-  const sharedJson = JSON.stringify(sharedSettingsOf(team));
+  const sharedJson = JSON.stringify(sharedSettingsOf(team, parties.mode));
   const allPartyInputs = useMemo(
     () =>
       partyInputs(parties, JSON.parse(sharedJson) as SharedSettings, {

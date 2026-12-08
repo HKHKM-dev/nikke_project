@@ -137,6 +137,11 @@ export type TeamState = {
   controlledSlot: number;
 };
 
+/** 編成のうち、スロットと操作キャラ（編成ごとに持つ。parties.ts） */
+export type TeamSlotsPart = Pick<TeamState, 'slots' | 'controlledSlot'>;
+/** 編成のうち、敵の選び方と欄の値（ユニオンレイドでは編成ごとに持つ。parties.ts） */
+export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy'>;
+
 /** コンソールの企業研究の企業（data/masters/recycleRoom.json の corporation と同じ） */
 export const CONSOLE_CORPORATIONS = ['ELYSION', 'MISSILIS', 'TETRA', 'PILGRIM', 'ABNORMAL'] as const;
 export type ConsoleCorporation = (typeof CONSOLE_CORPORATIONS)[number];
@@ -271,7 +276,7 @@ export const INITIAL_TEAM_STATE: TeamState = initialTeamState();
  * コアの無い敵ではコア命中率の欄を出さない。null は出さない
  */
 export type ManualConditionFields = { hasCore: boolean } | null;
-export function manualConditionFieldsOf(team: Pick<TeamState, 'enemyKind' | 'enemy'>): ManualConditionFields {
+export function manualConditionFieldsOf(team: TeamEnemyPart): ManualConditionFields {
   switch (team.enemyKind) {
     case 'range':
       return null;
@@ -281,7 +286,7 @@ export function manualConditionFieldsOf(team: Pick<TeamState, 'enemyKind' | 'ene
 }
 
 /** 計算に使う敵の値。射撃場の敵は、防御力とコアの有無が決まっていて、欄の値からは属性だけを使う */
-export function enemyValuesOf(team: Pick<TeamState, 'enemyKind' | 'enemy'>): EnemyInput {
+export function enemyValuesOf(team: TeamEnemyPart): EnemyInput {
   switch (team.enemyKind) {
     case 'range':
       return { ...SHOOTING_RANGE_ENEMY, element: team.enemy.element };
@@ -290,14 +295,17 @@ export function enemyValuesOf(team: Pick<TeamState, 'enemyKind' | 'enemy'>): Ene
   }
 }
 
+/** 画面に出す敵の名前と属性（編成ごとの敵。components/PartyEnemyTag.tsx） */
+export type EnemyLabel = { name: string; element: Element | null };
+export function enemyLabelOf(team: TeamEnemyPart): EnemyLabel {
+  return { name: ENEMY_KIND_LABEL[team.enemyKind], element: enemyValuesOf(team).element };
+}
+
 /**
  * 的の条件の表と出来事のセットを引くプリセット（計算の値とは別に選んで渡す。plan/design-union-raid.md 8.3 節）。
  * 射撃場の敵は属性から選び、カスタムの敵には無い
  */
-export function enemyPresetOf(
-  team: Pick<TeamState, 'enemyKind' | 'enemy'>,
-  master: EnemyPresetMaster | null,
-): EnemyPreset | undefined {
+export function enemyPresetOf(team: TeamEnemyPart, master: EnemyPresetMaster | null): EnemyPreset | undefined {
   switch (team.enemyKind) {
     case 'range':
       return master === null ? undefined : rangeEnemyPreset(master.enemies, team.enemy.element);
@@ -463,9 +471,6 @@ export function clampInt(value: number, min: number, max: number): number {
 
 // ---- 永続化 ----
 
-/** localStorage のキー */
-export const STORAGE_KEY = 'nikke-calc.team.v1';
-
 /**
  * 編成の保存形式の版。版 3 で、画面から消した項目（バースト・操作キャラ・撃たない・スロットごとの LV・リサイクルルーム・
  * その他攻撃加算）を書かなくした。版 1・2 の保存データのそれらは読み捨てる。版 4 で操作キャラ（controlledSlot）を戻した
@@ -553,7 +558,8 @@ function parseHpRatio(v: Json): number | null {
  * 敵の選び方と欄の値。版 5 から、選び方と防御力（0 以上の整数）・コアの有無を読む。
  * 版 4 までは属性だけを読み、射撃場の敵にする（画面で選べたのは射撃場の敵だけ）
  */
-function parseEnemy(kind: Json, v: Json, version: number): Pick<TeamState, 'enemyKind' | 'enemy'> | null {
+export function parseEnemyPart(raw: Record<string, Json>, version: number): TeamEnemyPart | null {
+  const { enemyKind: kind, enemy: v } = raw;
   if (!isRecord(v)) return null;
   if (v.element !== null && !(ELEMENTS as readonly string[]).includes(String(v.element))) return null;
   const element = v.element as Element | null;
@@ -566,10 +572,13 @@ function parseEnemy(kind: Json, v: Json, version: number): Pick<TeamState, 'enem
 export type ReadResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /**
- * 版つきの JSON（編成・保存した編成の一覧）の前置き: JSON として読め、オブジェクトで、読める版か。what は理由の文の名前
- * （「編成」「編成の一覧」）
+ * 版つきの JSON（編成・保存した編成の一覧）の前置き: JSON として読め、オブジェクトで、読める版か。読めたら、中身と版を返す。
+ * what は理由の文の名前（「編成」「編成の一覧」）
  */
-export function readVersionedJson(json: string, what: string): ReadResult<Record<string, Json>> {
+export function readVersionedJson(
+  json: string,
+  what: string,
+): ReadResult<{ fields: Record<string, Json>; version: number }> {
   let raw: Json;
   try {
     raw = JSON.parse(json);
@@ -577,10 +586,11 @@ export function readVersionedJson(json: string, what: string): ReadResult<Record
     return { ok: false, error: 'JSON として読めません' };
   }
   if (!isRecord(raw)) return { ok: false, error: `${what}の JSON ではありません` };
-  if (formatVersionOf(raw) === null) {
+  const version = formatVersionOf(raw);
+  if (version === null) {
     return { ok: false, error: `この版の${what}は読めません（formatVersion ${String(raw.formatVersion)}）` };
   }
-  return { ok: true, value: raw };
+  return { ok: true, value: { fields: raw, version } };
 }
 
 /** 編成の中身の形が合わないときの理由（保存した編成の一覧の 1 つの編成にも使う。parties.ts） */
@@ -593,19 +603,57 @@ export const TEAM_SHAPE_ERROR = '編成の JSON の形が合いません（範�
 export function readTeamJson(json: string, index: readonly CharacterIndexEntry[]): ReadResult<TeamState> {
   const raw = readVersionedJson(json, '編成');
   if (!raw.ok) return raw;
-  const state = parseTeamFields(raw.value, index);
+  const state = parseTeamFields(raw.value.fields, index, raw.value.version);
   return state === null ? { ok: false, error: TEAM_SHAPE_ERROR } : { ok: true, value: state };
 }
 
-/** JSON.parse した値を編成として検証する（readTeamJson の中身。版は見ない）。形が合わなければ null */
-export function parseTeamObject(raw: Json, index: readonly CharacterIndexEntry[]): TeamState | null {
-  return isRecord(raw) ? parseTeamFields(raw, index) : null;
+function parseTeamFields(
+  raw: Record<string, Json>,
+  index: readonly CharacterIndexEntry[],
+  version: number,
+): TeamState | null {
+  const slotsPart = parseSlotsPart(raw, index, version);
+  if (slotsPart === null) return null;
+  const enemy = parseEnemyPart(raw, version);
+  if (enemy === null) return null;
+  if (!isFinite_(raw.durationSeconds) || raw.durationSeconds < 0) return null;
+  if (!isBool(raw.fixedSpec)) return null;
+  // 古い保存データには無いので、欠落は空（OFF）
+  const eventSets = raw.enemyEventSets;
+  if (eventSets !== undefined && !(Array.isArray(eventSets) && eventSets.every((id) => typeof id === 'string'))) {
+    return null;
+  }
+
+  // 古い保存データには無いので、欠落は全部 0
+  const consoleInput = raw.console === undefined ? emptyConsole() : parseConsole(raw.console);
+  if (consoleInput === null) return null;
+  // 古い保存データには無いので、欠落は既定（LV200）
+  if (raw.synchroLevel !== undefined && !isInt(raw.synchroLevel, 1)) return null;
+  // 古い保存データには無いので、欠落は既定（ON）
+  if (raw.rangeJump !== undefined && !isBool(raw.rangeJump)) return null;
+
+  return {
+    ...slotsPart,
+    ...enemy,
+    durationSeconds: raw.durationSeconds,
+    fixedSpec: raw.fixedSpec,
+    enemyEventSets: eventSets === undefined ? [] : (eventSets as string[]),
+    console: consoleInput,
+    synchroLevel: raw.synchroLevel === undefined ? DEFAULT_SYNCHRO_LEVEL : raw.synchroLevel,
+    rangeJump: raw.rangeJump === undefined ? true : raw.rangeJump,
+  };
 }
 
-function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterIndexEntry[]): TeamState | null {
+/**
+ * スロットと操作キャラ（編成ごとに持つ部分）を、版 version の保存データから読む。保存した編成の一覧（parties.ts）も、編成 1 つを
+ * これで読む。形が合わない・index に存在しないニケ・同じニケが 2 スロットは null
+ */
+export function parseSlotsPart(
+  raw: Record<string, Json>,
+  index: readonly CharacterIndexEntry[],
+  version: number,
+): TeamSlotsPart | null {
   if (!Array.isArray(raw.slots) || raw.slots.length !== TEAM_SIZE) return null;
-  // 版は呼び出し側が確かめている（readVersionedJson）。版のないものは、いちばん古い版として読む
-  const version = formatVersionOf(raw) ?? 1;
 
   const known = new Set(index.map((e) => e.resourceId));
   const seen = new Set<number>();
@@ -655,38 +703,11 @@ function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterInd
     });
   }
 
-  const enemy = parseEnemy(raw.enemyKind, raw.enemy, version);
-  if (enemy === null) return null;
-  if (!isFinite_(raw.durationSeconds) || raw.durationSeconds < 0) return null;
-  if (!isBool(raw.fixedSpec)) return null;
-  // 古い保存データには無いので、欠落は空（OFF）
-  const eventSets = raw.enemyEventSets;
-  if (eventSets !== undefined && !(Array.isArray(eventSets) && eventSets.every((id) => typeof id === 'string'))) {
-    return null;
-  }
-
-  // 古い保存データには無いので、欠落は全部 0
-  const consoleInput = raw.console === undefined ? emptyConsole() : parseConsole(raw.console);
-  if (consoleInput === null) return null;
-  // 古い保存データには無いので、欠落は既定（LV200）
-  if (raw.synchroLevel !== undefined && !isInt(raw.synchroLevel, 1)) return null;
-  // 古い保存データには無いので、欠落は既定（ON）
-  if (raw.rangeJump !== undefined && !isBool(raw.rangeJump)) return null;
   // 操作キャラは版 4 から読む（版 1・2 の値は、画面で選べなかった頃のものなので読み捨てる）。欠落は既定
   const controlled = version >= 4 ? raw.controlledSlot : undefined;
   if (controlled !== undefined && !(isInt(controlled, 0) && controlled < TEAM_SIZE)) return null;
 
-  return {
-    slots,
-    ...enemy,
-    durationSeconds: raw.durationSeconds,
-    fixedSpec: raw.fixedSpec,
-    enemyEventSets: eventSets === undefined ? [] : (eventSets as string[]),
-    console: consoleInput,
-    synchroLevel: raw.synchroLevel === undefined ? DEFAULT_SYNCHRO_LEVEL : raw.synchroLevel,
-    rangeJump: raw.rangeJump === undefined ? true : raw.rangeJump,
-    controlledSlot: controlled === undefined ? DEFAULT_CONTROLLED_SLOT : controlled,
-  };
+  return { slots, controlledSlot: controlled === undefined ? DEFAULT_CONTROLLED_SLOT : controlled };
 }
 
 /**

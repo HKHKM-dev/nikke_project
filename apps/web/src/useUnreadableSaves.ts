@@ -3,12 +3,14 @@ import type { CharacterIndexEntry } from '@nikke/core';
 import { useCallback, useState } from 'react';
 import { downloadText } from './download.ts';
 import {
+  isSaveKindOf,
   listUnreadable,
   restoreSaves,
   unreadableFileName,
   type RestoredSaves,
   type UnreadableSave,
 } from './savedTeams.ts';
+import type { RaidMode } from './parties.ts';
 import { BROWSER_STORE, type SaveStore } from './storage.ts';
 
 export type UnreadableControls = {
@@ -21,17 +23,18 @@ export type UnreadableControls = {
 
 export function useUnreadableSaves(store: SaveStore = BROWSER_STORE): {
   controls: UnreadableControls;
-  /** 起動時の復元（restoreSaves）。退避を読み直し、書けなかったものを覚える */
-  restore: (index: readonly CharacterIndexEntry[]) => RestoredSaves;
+  /** モード mode の保存の復元（restoreSaves。起動時と、モードを切り替えたとき）。退避を読み直し、書けなかったものを覚える */
+  restore: (index: readonly CharacterIndexEntry[], mode: RaidMode) => RestoredSaves;
 } {
   const [stored, setStored] = useState(() => listUnreadable(store));
   const [unsaved, setUnsaved] = useState<UnreadableSave[]>([]);
 
   const restore = useCallback(
-    (index: readonly CharacterIndexEntry[]) => {
-      const result = restoreSaves(store, index, Date.now());
+    (index: readonly CharacterIndexEntry[], mode: RaidMode) => {
+      const result = restoreSaves(store, index, Date.now(), mode);
       setStored(listUnreadable(store));
-      setUnsaved(result.unsaved);
+      // ほかのモードの、書けなかった退避は残す
+      setUnsaved((prev) => [...prev.filter((s) => !isSaveKindOf(s.kind, mode)), ...result.unsaved]);
       return result;
     },
     [store],

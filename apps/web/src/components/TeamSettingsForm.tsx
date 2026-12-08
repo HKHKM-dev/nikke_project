@@ -16,13 +16,15 @@ import { IntInput } from './IntInput.tsx';
 import { Popover } from './Popover.tsx';
 import { ROSTER_REVERT_LABEL } from './RosterRevertButton.tsx';
 import { BadgeIcon } from './modern/BadgeIcon.tsx';
-import { ELEMENT_BADGE_KIND, EMPTY_ELEMENT_BADGE, RETURN_BADGE } from './modern/badges.ts';
+import { RETURN_BADGE, enemyElementBadge } from './modern/badges.ts';
 
 /** スペック固定の間にリサイクルルームの欄に出す値（計算は研究なし） */
 const NO_CONSOLE = emptyConsole();
 
 type Props = {
   enemyKind: EnemyKind;
+  /** 敵が編成ごとのとき（ユニオンレイド）の、選んでいる編成の名前（見出しに添える。parties.ts の partyLabel） */
+  enemyPartyLabel?: string | null;
   /** 敵の欄の値（team.ts の TeamState.enemy）。射撃場の敵では属性だけを出す */
   enemy: EnemyInput;
   fixedSpec: boolean;
@@ -46,13 +48,14 @@ type Props = {
 };
 
 /**
- * 編成共通の設定: 「敵情報」の枠（敵・属性）と、「共通育成」の枠（スペック固定（ユニオン射撃場の固定値）・シンクロレベルと、折りたたみのリサイクルルーム（コンソール））。
+ * チームの設定: 「敵情報」の枠（敵・属性。ソロレイドは全編成で共通、ユニオンレイドは選んでいる編成の敵）と、「共通育成」の枠（スペック固定（ユニオン射撃場の固定値）・シンクロレベルと、折りたたみのリサイクルルーム（コンソール））。
  * 敵は射撃場の敵（選べるのは属性。防御力 100・コアあり。team.ts の SHOOTING_RANGE_ENEMY）か、カスタム（防御力・属性・コアの有無を
  * 入れる。射撃条件はスロットの詳細設定。plan/design-union-raid.md 10.2 節）。
  * 「詳細設定」のポップアップで、戦闘時間と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）を設定する（バーストを使うかはスロットの詳細設定）
  */
 export function TeamSettingsForm({
   enemyKind,
+  enemyPartyLabel = null,
   enemy,
   fixedSpec,
   consoleInput,
@@ -76,7 +79,7 @@ export function TeamSettingsForm({
     // 敵情報と共通育成は横に並べる（狭い画面では縦）
     <div className="settings-row">
       <fieldset className="panel settings">
-        <legend>敵情報</legend>
+        <legend>敵情報{enemyPartyLabel !== null && `（${enemyPartyLabel}）`}</legend>
         <div className="settings-simple">
           {/* 見出し（敵情報）で分かるので、敵の欄の名前は出さない */}
           <label className="field">
@@ -96,12 +99,7 @@ export function TeamSettingsForm({
           <label className="field">
             <span className="settings-element-label">
               属性
-              {elementBadge && (
-                <BadgeIcon
-                  name={element ? ELEMENT_BADGE_KIND.badges[element]!.name : EMPTY_ELEMENT_BADGE}
-                  className="settings-element-badge"
-                />
-              )}
+              {elementBadge && <BadgeIcon name={enemyElementBadge(element)} className="settings-element-badge" />}
             </span>
             <select
               value={element ?? ''}

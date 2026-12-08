@@ -9,6 +9,7 @@ import {
   ELEMENT_LABEL,
   TREASURE_PHASE_MAX,
   WEAPON_LABEL,
+  type Element,
   type BuildSnapshot,
   type CharacterIndexEntry,
   type CollectionInput,
@@ -92,8 +93,8 @@ export const FAVORITE_BADGES = {
   club: badgeName('main_club'),
 } as const;
 
-/** 属性が「なし」のときの、空の六角形のバッジ（敵情報の属性の横。TeamSettingsForm）。属性のバッジと同じ六角形 */
-export const EMPTY_ELEMENT_BADGE = badgeName('ui_blank_hexagon');
+/** 属性が「なし」のときの、空の六角形のバッジ（enemyElementBadge）。属性のバッジと同じ六角形 */
+const EMPTY_ELEMENT_BADGE = badgeName('ui_blank_hexagon');
 
 /** ニケ一覧の絞り込みを外すボタン（CharacterTray）のバッジ */
 export const RETURN_BADGE = badgeName('ui_return');
@@ -188,6 +189,10 @@ export const VISUAL_BADGE_KINDS: readonly BadgeKind[] = [kindOf('element'), kind
 
 /** ニケ一覧の正方形の絵の右下に出す属性のバッジ */
 export const ELEMENT_BADGE_KIND: BadgeKind = kindOf('element');
+/** 敵の属性のバッジの名前（属性なしは空の六角形。敵情報の属性の横と、編成ごとの敵） */
+export function enemyElementBadge(element: Element | null): string {
+  return element === null ? EMPTY_ELEMENT_BADGE : ELEMENT_BADGE_KIND.badges[element]!.name;
+}
 /** バースト段階のバッジの種類（クラシックの Ⅰ・Ⅱ・Ⅲ の絞り込み） */
 export const BURST_STEP_BADGE_KIND: BadgeKind = kindOf('burstStep');
 

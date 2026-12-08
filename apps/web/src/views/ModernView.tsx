@@ -1,8 +1,9 @@
 import { DndContext, pointerWithin } from '@dnd-kit/core';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { DamageTotalPanel } from '../components/DamageTotalPanel.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
+import { RaidModeSwitch } from '../components/RaidModeSwitch.tsx';
 import { TeamSettingsForm } from '../components/TeamSettingsForm.tsx';
 import type { ViewProps } from './ViewProps.ts';
 import { CharacterTray } from '../components/modern/CharacterTray.tsx';
@@ -32,6 +33,9 @@ export function ModernView({
   calc,
   shown,
   parties,
+  selectRaidMode,
+  partyEnemies,
+  enemyPartyLabel,
   otherPartyIds,
   selectParty,
   placeInParty,
@@ -151,8 +155,10 @@ export function ModernView({
           <div className="modern-top-row">
             {/* 敵情報・共通育成・合計ダメージ（縦に 1 列。styles.css の .modern-summary-row） */}
             <div className="modern-summary-row">
+              <RaidModeSwitch mode={parties.mode} onSelect={selectRaidMode} />
               <TeamSettingsForm
                 enemyKind={team.enemyKind}
+                enemyPartyLabel={enemyPartyLabel}
                 enemy={team.enemy}
                 fixedSpec={team.fixedSpec}
                 consoleInput={team.console}
@@ -167,15 +173,16 @@ export function ModernView({
 
               <DamageTotalPanel title="合計ダメージ" value={totals.total} computing={totalsPending} />
             </div>
-            {/* 5 つの編成のスロットを 1 行ずつ並べる（オーナーの指示）。行の左に編成の番号。選んでいる編成の行だけ操作でき、
+            {/* 編成（ソロレイドは 5 つ、ユニオンレイドは 3 つ）のスロットを 1 行ずつ並べる（オーナーの指示）。行の左に編成の番号。選んでいる編成の行だけ操作でき、
               ほかの行は押すとその編成を選ぶ。ドラッグで、一覧のニケを置き、選んでいる編成のニケを移せる（PartyPreviewRow） */}
-            <div className="modern-slots-area">
+            <div className="modern-slots-area" style={{ '--party-count': parties.parties.length } as CSSProperties}>
               {parties.parties.map((party, p) => (
                 <div key={p} className={`modern-party-row ${p === parties.active ? 'modern-party-row-active' : ''}`}>
                   <PartyRowLabel
                     partyIndex={p}
                     active={p === parties.active}
                     total={totals.parties[p]}
+                    enemy={partyEnemies?.[p]}
                     onSelect={() => switchParty(p)}
                   />
                   {p === parties.active ? (

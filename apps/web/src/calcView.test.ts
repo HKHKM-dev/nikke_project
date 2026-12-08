@@ -14,7 +14,7 @@ import {
 } from '@nikke/core';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { withCharacters } from './__tests__/team.ts';
+import { withCharacters, withCustomEnemy } from './__tests__/team.ts';
 import { buildCalcView, slotResultFor, type CalcDeps, type CalcView } from './calcView.ts';
 import type { ScreenResult, Shown } from './compute.ts';
 import {
@@ -207,9 +207,7 @@ describe('buildCalcView: team settings', () => {
   });
 
   it('passes the custom enemy as entered, without the target table or the jumps, and with the manual slot conditions', () => {
-    let s = withCharacters([LAPI]);
-    s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'custom' });
-    s = teamReducer(s, { type: 'setEnemy', enemy: { defence: 11607, element: 'Wind', hasCore: false } });
+    let s = withCustomEnemy(withCharacters([LAPI]), { defence: 11607, element: 'Wind', hasCore: false });
     const condition = { coreHitRate: 0.3, distanceBonus: false, hitRate: 0.5 };
     s = teamReducer(s, { type: 'setSlotCondition', index: 0, condition });
     expect(s.rangeJump).toBe(true);
