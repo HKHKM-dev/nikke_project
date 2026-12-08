@@ -481,7 +481,7 @@ export function serializeTeamState(state: TeamState): string {
 }
 
 /** 読めた版。版のないもの・未知の版・形が合わないものは null。保存した編成の一覧（parties.ts）も同じ版を使う */
-export function formatVersionOf(raw: Record<string, unknown>): number | null {
+function formatVersionOf(raw: Record<string, unknown>): number | null {
   const v = raw.formatVersion;
   return typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= TEAM_FORMAT_VERSION ? v : null;
 }
@@ -569,10 +569,13 @@ export function parseEnemyPart(raw: Record<string, Json>, version: number): Team
 export type ReadResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /**
- * 版つきの JSON（編成・保存した編成の一覧）の前置き: JSON として読め、オブジェクトで、読める版か。what は理由の文の名前
- * （「編成」「編成の一覧」）
+ * 版つきの JSON（編成・保存した編成の一覧）の前置き: JSON として読め、オブジェクトで、読める版か。読めたら、中身と版を返す。
+ * what は理由の文の名前（「編成」「編成の一覧」）
  */
-export function readVersionedJson(json: string, what: string): ReadResult<Record<string, Json>> {
+export function readVersionedJson(
+  json: string,
+  what: string,
+): ReadResult<{ fields: Record<string, Json>; version: number }> {
   let raw: Json;
   try {
     raw = JSON.parse(json);
@@ -580,10 +583,11 @@ export function readVersionedJson(json: string, what: string): ReadResult<Record
     return { ok: false, error: 'JSON として読めません' };
   }
   if (!isRecord(raw)) return { ok: false, error: `${what}の JSON ではありません` };
-  if (formatVersionOf(raw) === null) {
+  const version = formatVersionOf(raw);
+  if (version === null) {
     return { ok: false, error: `この版の${what}は読めません（formatVersion ${String(raw.formatVersion)}）` };
   }
-  return { ok: true, value: raw };
+  return { ok: true, value: { fields: raw, version } };
 }
 
 /** 編成の中身の形が合わないときの理由（保存した編成の一覧の 1 つの編成にも使う。parties.ts） */
@@ -596,13 +600,15 @@ export const TEAM_SHAPE_ERROR = '編成の JSON の形が合いません（範�
 export function readTeamJson(json: string, index: readonly CharacterIndexEntry[]): ReadResult<TeamState> {
   const raw = readVersionedJson(json, '編成');
   if (!raw.ok) return raw;
-  const state = parseTeamFields(raw.value, index);
+  const state = parseTeamFields(raw.value.fields, index, raw.value.version);
   return state === null ? { ok: false, error: TEAM_SHAPE_ERROR } : { ok: true, value: state };
 }
 
-function parseTeamFields(raw: Record<string, Json>, index: readonly CharacterIndexEntry[]): TeamState | null {
-  // 版は呼び出し側が確かめている（readVersionedJson）。版のないものは、いちばん古い版として読む
-  const version = formatVersionOf(raw) ?? 1;
+function parseTeamFields(
+  raw: Record<string, Json>,
+  index: readonly CharacterIndexEntry[],
+  version: number,
+): TeamState | null {
   const slotsPart = parseSlotsPart(raw, index, version);
   if (slotsPart === null) return null;
   const enemy = parseEnemyPart(raw, version);

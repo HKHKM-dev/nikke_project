@@ -3,7 +3,7 @@
 import { ELEMENT_LABEL } from '@nikke/core';
 import { ENEMY_KIND_LABEL, type TeamEnemyPart } from '../team.ts';
 import { BadgeIcon } from './modern/BadgeIcon.tsx';
-import { ELEMENT_BADGE_KIND, EMPTY_ELEMENT_BADGE } from './modern/badges.ts';
+import { enemyElementBadge } from './modern/badges.ts';
 
 type Props = {
   enemy: TeamEnemyPart;
@@ -20,10 +20,7 @@ export function PartyEnemyTag({ enemy, elementBadge = false }: Props) {
     <span className="party-enemy-tag" role="img" aria-label={label} title={label}>
       <span className="party-enemy-name">{name}</span>
       {elementBadge ? (
-        <BadgeIcon
-          name={element ? ELEMENT_BADGE_KIND.badges[element]!.name : EMPTY_ELEMENT_BADGE}
-          className="party-enemy-badge"
-        />
+        <BadgeIcon name={enemyElementBadge(element)} className="party-enemy-badge" />
       ) : (
         <span className="party-enemy-element">{elementText}</span>
       )}

@@ -1,6 +1,7 @@
 import type { CharacterData } from '@nikke/core';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { withCustomEnemy } from './__tests__/team.ts';
 import { INITIAL_PARTIES, initialParties, partyOf, sharedSettingsOf, type PartiesState } from './parties.ts';
 import type { ScreenResult } from './compute.ts';
 import { partyInputs, partyTotals, type PartyInputDeps } from './partyTotals.ts';
@@ -71,10 +72,7 @@ describe('partyInputs', () => {
 
 describe('partyInputs（ユニオンレイド）', () => {
   it('ほかの編成の入力は、その編成の敵で作る（画面の編成の敵ではない）', () => {
-    const custom = teamReducer(teamReducer(team, { type: 'setEnemyKind', enemyKind: 'custom' }), {
-      type: 'setEnemy',
-      enemy: { defence: 11607, element: 'Fire', hasCore: false },
-    });
+    const custom = withCustomEnemy(team, { defence: 11607, element: 'Fire', hasCore: false });
     // 編成 02 はカスタムの敵、編成 03 は敵を決めていない（初めの敵）、編成 01（選んでいる）は画面の編成
     const union: PartiesState = { ...initialParties('union'), parties: [null, partyOf(custom, 'union'), null] };
     const inputs = partyInputs(union, sharedSettingsOf(team, 'union'), deps());

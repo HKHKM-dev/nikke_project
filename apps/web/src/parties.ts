@@ -10,7 +10,6 @@ import {
   TEAM_FORMAT_VERSION,
   TEAM_SHAPE_ERROR,
   clearedSlot,
-  formatVersionOf,
   isRecord,
   parseEnemyPart,
   parseSlotsPart,
@@ -270,7 +269,8 @@ export type PartiesRead =
 export function readParties(json: string, index: readonly CharacterIndexEntry[], mode: RaidMode): PartiesRead {
   const raw = readVersionedJson(json, '編成の一覧');
   if (!raw.ok) return raw;
-  const { active, parties } = raw.value;
+  const { fields, version } = raw.value;
+  const { active, parties } = fields;
   const count = PARTY_COUNTS[mode];
   if (
     typeof active !== 'number' ||
@@ -282,8 +282,6 @@ export function readParties(json: string, index: readonly CharacterIndexEntry[],
   ) {
     return { ok: false, error: '編成の一覧の形が合いません（選んでいる編成の番号・編成の数）' };
   }
-  // readVersionedJson が版を確かめている
-  const version = formatVersionOf(raw.value) ?? 1;
   const readParty = (p: unknown): Party | null => {
     if (!isRecord(p)) return null;
     const slots = parseSlotsPart(p, index, version);

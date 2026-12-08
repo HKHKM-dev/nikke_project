@@ -34,6 +34,21 @@ export function useSavedTeam({ baseUrl, team, dispatch, parties, setParties }: P
   const [restored, setRestored] = useState(false);
   const { controls: unreadableControls, restore } = useUnreadableSaves();
 
+  /**
+   * モード mode の組を保存から読んで、画面に入れる（編成と一覧を同じ更新で入れ替える）。読めなかった保存は、ここで同期して退避する
+   * （下の保存の effect が上書きする前に）。退避できなかったものがあれば、そのモードの間は保存しない
+   */
+  const enter = useCallback(
+    (characters: readonly CharacterIndexEntry[], mode: RaidMode, growthFrom: TeamState | null) => {
+      const saved = restore(characters, mode);
+      const next = enterRaidMode(mode, saved, growthFrom);
+      dispatch({ type: 'replace', state: next.team });
+      setParties(next.parties);
+      setRestored(saved.unsaved.length === 0);
+    },
+    [restore, dispatch, setParties],
+  );
+
   useEffect(() => {
     // StrictMode で 2 回走るので、片付けた後の結果は捨てる（読めなかった保存の退避も 1 回だけ）
     let cancelled = false;
@@ -41,13 +56,8 @@ export function useSavedTeam({ baseUrl, team, dispatch, parties, setParties }: P
       .then((i) => {
         if (cancelled) return;
         setIndex(i.characters);
-        // 前に選んでいたモードの組を読む。読めなかった保存は、ここで同期して退避してから保存を始める（下の effect が上書きする前に）
-        const mode = parseRaidMode(readStorage(RAID_MODE_STORAGE_KEY));
-        const saved = restore(i.characters, mode);
-        const next = enterRaidMode(mode, saved, null);
-        dispatch({ type: 'replace', state: next.team });
-        setParties(next.parties);
-        if (saved.unsaved.length === 0) setRestored(true);
+        // 前に選んでいたモードの組を読む
+        enter(i.characters, parseRaidMode(readStorage(RAID_MODE_STORAGE_KEY)), null);
       })
       .catch((e: unknown) => {
         if (!cancelled) setLoadError(String(e));
@@ -55,7 +65,7 @@ export function useSavedTeam({ baseUrl, team, dispatch, parties, setParties }: P
     return () => {
       cancelled = true;
     };
-  }, [restore, baseUrl, dispatch, setParties]);
+  }, [enter, baseUrl]);
 
   // モードごとに別のキーに保存する（savedTeams.ts の SAVE_SLOTS）
   const slots = SAVE_SLOTS[parties.mode];
@@ -68,16 +78,12 @@ export function useSavedTeam({ baseUrl, team, dispatch, parties, setParties }: P
   }, [parties, restored, slots]);
 
   /**
-   * モードを切り替える。いまの組は上の effect が保存してあるので、切り替え先の組を保存から読んで画面に入れる
-   * （編成と一覧を同じ更新で入れ替え、前の組を切り替え先のキーに書かない）。共通育成は、いまの値を持っていく
+   * モードを切り替える。いまの組は上の effect が保存してあるので、切り替え先の組を保存から読んで画面に入れる。
+   * 共通育成は、いまの値を持っていく
    */
   const selectRaidMode = (mode: RaidMode) => {
     if (index === null || mode === parties.mode) return;
-    const saved = restore(index, mode);
-    const next = enterRaidMode(mode, saved, team);
-    dispatch({ type: 'replace', state: next.team });
-    setParties(next.parties);
-    setRestored(saved.unsaved.length === 0);
+    enter(index, mode, team);
     writeStorage(RAID_MODE_STORAGE_KEY, mode);
   };
 

@@ -16,7 +16,7 @@ import { IntInput } from './IntInput.tsx';
 import { Popover } from './Popover.tsx';
 import { ROSTER_REVERT_LABEL } from './RosterRevertButton.tsx';
 import { BadgeIcon } from './modern/BadgeIcon.tsx';
-import { ELEMENT_BADGE_KIND, EMPTY_ELEMENT_BADGE, RETURN_BADGE } from './modern/badges.ts';
+import { RETURN_BADGE, enemyElementBadge } from './modern/badges.ts';
 
 /** スペック固定の間にリサイクルルームの欄に出す値（計算は研究なし） */
 const NO_CONSOLE = emptyConsole();
@@ -99,12 +99,7 @@ export function TeamSettingsForm({
           <label className="field">
             <span className="settings-element-label">
               属性
-              {elementBadge && (
-                <BadgeIcon
-                  name={element ? ELEMENT_BADGE_KIND.badges[element]!.name : EMPTY_ELEMENT_BADGE}
-                  className="settings-element-badge"
-                />
-              )}
+              {elementBadge && <BadgeIcon name={enemyElementBadge(element)} className="settings-element-badge" />}
             </span>
             <select
               value={element ?? ''}

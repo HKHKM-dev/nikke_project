@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { withCustomEnemy as withEnemy } from './__tests__/team.ts';
 import type { CharacterIndexEntry } from '@nikke/core';
 import {
   INITIAL_PARTIES,
@@ -254,8 +255,7 @@ describe('ほかの編成へ置く・移す（モダン UI のドラッグ）', 
 describe('ユニオンレイドの編成の組（編成ごとに敵を持つ）', () => {
   const UNION = initialParties('union');
   const CUSTOM = { defence: 11607, element: 'Fire', hasCore: false } as const;
-  const withCustomEnemy = (team: TeamState): TeamState =>
-    teamReducer(teamReducer(team, { type: 'setEnemyKind', enemyKind: 'custom' }), { type: 'setEnemy', enemy: CUSTOM });
+  const withCustomEnemy = (team: TeamState): TeamState => withEnemy(team, CUSTOM);
 
   it('編成は 3 つで、ソロレイドは 5 つ', () => {
     expect(UNION.parties).toHaveLength(3);
