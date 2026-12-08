@@ -162,7 +162,7 @@ function progressText(progress: OptimalBackgroundProgress): string | null {
     case 'waiting':
       return '編成などの変更を待っています…';
     case 'computing':
-      return `計算中…（あと ${progress.remaining} / ${progress.total} 通り）`;
+      return `計算中… 残り ${progress.remaining} / ${progress.total} 通り`;
     case 'done':
       return `計算済み（${progress.total} 通り）`;
     case 'idle':

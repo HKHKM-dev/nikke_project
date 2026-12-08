@@ -4,8 +4,10 @@
      ライト・ダークは色を直接決める（下）。表示枠がルート要素の color-scheme を閲覧側のテーマに書き換えても、画面の色がずれない */
   --app-bg: Canvas;
   --app-fg: CanvasText;
-  /* 枠線の色（入力欄のブラウザ既定の灰色と同じ値。パネル・ポップアップ・入力欄で共通） */
+  /* 枠線の色（入力欄のブラウザ既定の灰色と同じ値。パネル・入力欄で共通。ポップアップは --popover-border） */
   --app-border: light-dark(#767676, #858585);
+  /* ポップアップの枠線の色。開くと後ろの画面が暗くなり、--app-border では見分けにくいので、ライトは濃く・ダークは明るくする */
+  --popover-border: light-dark(#333333, #a3a3a3);
   /* スクロールバーを常に出し、ページが縦長になっても表示が横に動かないようにする。幅を空けるだけ（scrollbar-gutter）だと、
      スクロールバーが無い間の空きがブラウザによってテーマと違う色で塗られた */
   overflow-y: scroll;
@@ -173,7 +175,7 @@ header h1 {
   max-width: calc(100vw - 32px);
   box-sizing: border-box;
   padding: 10px 12px;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--popover-border);
   background: var(--app-bg);
   color: var(--app-fg);
 }
@@ -215,6 +217,11 @@ header h1 {
 .optimal-background-status {
   margin: 0 0 0 1.4em;
   font-size: 0.8rem;
+  /* 計算中は残りの数が刻々と変わる。ポップアップの幅（中身の長さで決まる）を揺らさないように、この文では幅を決めず
+     （幅 0 から広げて、ほかの項目で決まった幅に収める）、数字も同じ幅で描く */
+  width: 0;
+  min-width: calc(100% - 1.4em);
+  font-variant-numeric: tabular-nums;
 }
 /* 設定の「デバッグ」の欄（DebugSettings.tsx）。道具の操作（画面に出す・コピー・消去）は、その道具の下に字下げして並べる */
 .debug-tool {
