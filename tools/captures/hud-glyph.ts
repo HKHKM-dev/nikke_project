@@ -1,4 +1,4 @@
-// HUD の総ダメージの数字の塊の純粋な部分。hud.ts が使い、hud-glyph.test.ts でテストする。録画は読まない。
+// HUD の総ダメージの数字の塊の純粋な部分（穴の数・数字の並びの選び方）。hud.ts が使い、hud-glyph.test.ts でテストする。録画は読まない。
 
 /** 2 値の画の連結成分（前景は 8 近傍でつなぐ） */
 export type Component = { minX: number; maxX: number; minY: number; maxY: number; pixels: [number, number][] };
@@ -36,4 +36,78 @@ export function holes(c: Component, minArea = 1): number {
     if (start > 0 && area >= minArea) count++;
   }
   return count;
+}
+
+/** 数字の並びの 1 つの塊 */
+export type Glyph = { kind: 'digit' | 'comma'; c: Component };
+
+/** 画面ごとの、数字とカンマの見分け方（hud.ts の Screen） */
+export type GlyphRules = {
+  /** 数字の塊の幅の上限（数字の高さに対する比） */
+  digitMaxAspect: number;
+  /** カンマとみなす塊の高さの下限と幅の上限（数字の高さに対する比） */
+  commaMinHeight: number;
+  commaMaxWidth: number;
+  /** 数値の並びの端のカンマを外し、並びが切り出しの中央にあることを確かめる（パネルの後ろを演出が通る画面） */
+  centered: boolean;
+};
+
+/** 数値の並びの中心が、切り出しの中央から外れてよい幅（数字の高さに対する比。読めた並びのずれは 2px 以内。V-0934） */
+const CENTER_TOLERANCE = 0.2;
+
+/** いちばん多い高さ（10px 以上の塊のうち。同数なら高いほう）。無ければ null */
+function modeHeight(heights: number[]): number | null {
+  const tall = heights.filter((h) => h >= 10);
+  if (tall.length === 0) return null;
+  const mode = new Map<number, number>();
+  for (const h of tall) mode.set(h, (mode.get(h) ?? 0) + 1);
+  return [...mode.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]![0];
+}
+
+/**
+ * 数字の並び（左から）。digitHeight が分かっていれば高さで数字とカンマを分け、互いに近い塊のうち数字の最も多いものを取る。
+ * 分からない（見本を作るとき）なら、いちばん多い高さを数字の高さとみなす。
+ * rules.centered のときは並びの端のカンマを外し、frameWidth があれば並びの中心が frameWidth の中央から外れたものを捨てる
+ * （frameWidth が null なら中心を確かめない）
+ */
+export function glyphs(
+  cs: readonly Component[],
+  digitHeight: number | null,
+  rules: GlyphRules,
+  frameWidth: number | null,
+): Glyph[] {
+  const dh = digitHeight ?? modeHeight(cs.map((c) => c.maxY - c.minY + 1));
+  if (dh === null) return [];
+  const out: Glyph[] = [];
+  for (const c of cs) {
+    const h = c.maxY - c.minY + 1;
+    const w = c.maxX - c.minX + 1;
+    if (h >= dh * 0.8 && h <= dh * 1.2 && w <= dh * rules.digitMaxAspect) out.push({ kind: 'digit', c });
+    else if (
+      h >= Math.max(2, dh * rules.commaMinHeight) &&
+      h <= dh * 0.5 &&
+      w <= dh * rules.commaMaxWidth &&
+      c.pixels.length >= 3
+    )
+      out.push({ kind: 'comma', c });
+  }
+  out.sort((a, b) => a.c.minX + a.c.maxX - (b.c.minX + b.c.maxX));
+  // 互いに近い（間が数字の高さより狭い）塊ごとに分け、数字の多いものを取る
+  const groups: Glyph[][] = [];
+  for (const g of out) {
+    const last = groups.at(-1);
+    if (last && g.c.minX - last.at(-1)!.c.maxX <= dh) last.push(g);
+    else groups.push([g]);
+  }
+  const digitsIn = (gs: Glyph[]) => gs.filter((g) => g.kind === 'digit').length;
+  const best = groups.sort((a, b) => digitsIn(b) - digitsIn(a))[0] ?? [];
+  if (!rules.centered) return best;
+  // 数字の並びの外（左右の端）にあるカンマの大きさの塊は、パネルの後ろの演出なので外す
+  const from = best.findIndex((g) => g.kind === 'digit');
+  if (from < 0) return [];
+  const trimmed = best.slice(from, best.findLastIndex((g) => g.kind === 'digit') + 1);
+  // 数値はパネルの中央にそろう。中央から外れた並びは、ポップアップに隠れて一部だけ読めたものなので捨てる
+  if (frameWidth === null) return trimmed;
+  const center = (trimmed[0]!.c.minX + trimmed.at(-1)!.c.maxX) / 2;
+  return Math.abs(center - frameWidth / 2) <= dh * CENTER_TOLERANCE ? trimmed : [];
 }
