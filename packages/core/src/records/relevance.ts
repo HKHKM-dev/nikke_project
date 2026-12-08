@@ -26,7 +26,7 @@ import { namedStateIsDebuff, type NamedStateId } from '../skills/states.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { SkillSlot } from '../types.ts';
 import { markElements, type Claim, type ClaimState, type ClaimWhen } from './claims.ts';
-import { normalConditionMeasured } from './minimal.ts';
+import { claimedContentsOf, normalConditionMeasured } from './minimal.ts';
 import type { Observation, ObservationKind, ObservationSource } from './observations/types.ts';
 import type { RecordsData } from './observations/teamInput.ts';
 import { type RecordingEntry, teamBySlot } from './recordings.ts';
@@ -329,9 +329,7 @@ export function elementsOf(recording: RecordingEntry, ctx: RelevanceContext): Mi
           });
           // 中身の項目に claims があれば、項目を 1 つの要素にする（plan/design-named-state-impl.md 1.8 節）
           // （付与の要素は状態の窓。中身の値の根拠は項目の claims）
-          if (e.kind !== 'state') return;
-          e.contents?.forEach((item, subIndex) => {
-            if (item.claims === undefined) return;
+          claimedContentsOf(e).forEach(({ item, subIndex, claims }) => {
             const { stats: _stats, ...grantShape } = shape;
             out.push({
               slot: member.slot,
@@ -341,7 +339,7 @@ export function elementsOf(recording: RecordingEntry, ctx: RelevanceContext): Mi
               shape: { ...grantShape, stat: contentStatOf(item) },
               skillSlot: slot,
               effectRef: { rid: member.rid, root, slot, index, subIndex },
-              claims: item.claims,
+              claims,
             });
           });
         });
