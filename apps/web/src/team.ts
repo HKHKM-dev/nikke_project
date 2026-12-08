@@ -471,8 +471,6 @@ export function clampInt(value: number, min: number, max: number): number {
 
 // ---- 永続化 ----
 
-/** localStorage のキー */
-
 /**
  * 編成の保存形式の版。版 3 で、画面から消した項目（バースト・操作キャラ・撃たない・スロットごとの LV・リサイクルルーム・
  * その他攻撃加算）を書かなくした。版 1・2 の保存データのそれらは読み捨てる。版 4 で操作キャラ（controlledSlot）を戻した

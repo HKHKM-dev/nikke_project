@@ -34,7 +34,7 @@ export function PartyTabTotal({ total }: { total: PartyTotal | undefined }) {
 export function PartyTabs({ mode, active, onSelect, totals, enemies }: Props) {
   return (
     <div
-      className={`party-tabs ${enemies === null ? '' : 'party-tabs-with-enemies'}`}
+      className={enemies === null ? 'party-tabs' : 'party-tabs party-tabs-with-enemies'}
       role="group"
       aria-label={`${RAID_MODE_DEFS[mode].label}の編成`}
     >
