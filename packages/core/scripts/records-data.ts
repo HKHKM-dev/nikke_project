@@ -19,6 +19,7 @@ import type { RecordsData } from '../src/records/observations/teamInput.ts';
 import { validateObservations } from '../src/records/observations/validate.ts';
 import { sortRecordings, type RecordingEntry, type RecordingsFile } from '../src/records/recordings.ts';
 import { sensitivityId, type SensitivityEntry } from '../src/records/relevance.ts';
+import type { ImpactEntry, ImpactFile } from '../src/records/priorityImpact.ts';
 import type { DefinedCharacter } from '../src/records/skills.ts';
 import type { PredictionFile } from '../src/records/predictions.ts';
 import { idsInPaths } from '../src/records/drafts.ts';
@@ -28,7 +29,8 @@ import { buildSkillSupportIndex } from '../src/skills/support.ts';
 import { TREASURE_PHASE_MAX, treasureSlots } from '../src/skills/treasure.ts';
 import { parseSkillDefinition } from '../src/skills/parse/definition.ts';
 import type { SkillDefinition, SkillSupportIndex } from '../src/skills/types.ts';
-import type { BuildMasters, CharacterData } from '../src/types.ts';
+import type { BuildMasters, CharacterData, CharacterIndex } from '../src/types.ts';
+import type { CharacterRef } from '../src/records/priority.ts';
 import { definedSkillIds, resourceIdsIn } from './defined-skills.ts';
 import { generatedFiles } from './generated-paths.ts';
 
@@ -62,6 +64,12 @@ const BACKLOG_DIR = `${ROOT}records/backlog/`;
 const BACKLOG_TEMPLATE_PATH = `${BACKLOG_DIR}template.md`;
 /** 残っている仕事の一覧（生成物。plan/design-backlog-files.md） */
 export const BACKLOG_PATH = `${ROOT}plan/backlog.md`;
+/** 優先度の一覧（生成物）と、手で書く境の値・結論の上書きの表（plan/design-priority.md 3・4 節） */
+export const PRIORITY_PATH = `${ROOT}plan/priority.md`;
+const PRIORITY_CONFIG_PATH = `${ROOT}records/priority/config.json`;
+const PRIORITY_CLAIMS_PATH = `${ROOT}records/priority/claims.json`;
+/** 優先度の第 2 段の sim の差（records:minimal が書く。plan/design-priority.md 5.4 節） */
+export const IMPACT_PATH = `${ROOT}records/priority/impact.json`;
 /** 入口と中身に分けた生成物の一覧（中身は入口と同じ名前のフォルダ。plan/design-generated-split.md 4.2 節） */
 const SPLIT_DOC_PATHS = [CLAIMS_PATH, VERIFICATIONS_PATH, RECORDINGS_DOC_PATH, SKILLS_DOC_PATH] as const;
 
@@ -82,7 +90,9 @@ export const GENERATED_PATHS: readonly string[] = [
   MINIMAL_PATH,
   SKILL_CATALOG_PATH,
   SENSITIVITY_PATH,
+  IMPACT_PATH,
   BACKLOG_PATH,
+  PRIORITY_PATH,
   ...SPLIT_DOC_PATHS.map(splitDocDir),
 ].map((p) => p.slice(ROOT.length));
 
@@ -207,6 +217,64 @@ export function loadBacklog(): BacklogItem[] {
     .filter((name) => name.endsWith('.json'))
     .sort()
     .map((name) => ({ ...readJson<BacklogFile>(`${BACKLOG_DIR}${name}`), name: name.slice(0, -'.json'.length) }));
+}
+
+/** 境の値（records/priority/config.json）。形は validatePriority が見る */
+export function loadPriorityConfig(): unknown {
+  return readJson<unknown>(PRIORITY_CONFIG_PATH);
+}
+
+/** 結論の上書きの表（records/priority/claims.json）。形は validatePriority が見る */
+export function loadPriorityOverrides(): unknown {
+  return readJson<unknown>(PRIORITY_CLAIMS_PATH);
+}
+
+/**
+ * 仮説でなくなった結論（ids。records:close が確定にしたとき）を、優先度の手で書く所から消す: 結論の上書きの表の行と、表と課題の
+ * priority の dependsOn の中の参照（plan/design-priority.md 3.1・3.2 節。残すと records:check が止める）。書いたファイルを返す
+ */
+export function removePriorityReferences(ids: readonly string[]): string[] {
+  const gone = new Set(ids);
+  /** dependsOn から消したら true。欄が残らなければ、呼ぶ側が欄の組ごと消す（空の {} は検査が止める） */
+  const prune = (fields: { dependsOn?: string[] } | undefined): boolean => {
+    if (fields?.dependsOn === undefined || !fields.dependsOn.some((d) => gone.has(d))) return false;
+    fields.dependsOn = fields.dependsOn.filter((d) => !gone.has(d));
+    if (fields.dependsOn.length === 0) delete fields.dependsOn;
+    return true;
+  };
+  const isEmpty = (fields: object | undefined) => fields !== undefined && Object.keys(fields).length === 0;
+  const written: string[] = [];
+  const table = loadPriorityOverrides() as Record<string, { dependsOn?: string[] }>;
+  let tableChanged = false;
+  for (const id of Object.keys(table)) {
+    if (gone.has(id)) delete table[id];
+    else if (!prune(table[id])) continue;
+    else if (isEmpty(table[id])) delete table[id];
+    tableChanged = true;
+  }
+  if (tableChanged) {
+    writeFileSync(PRIORITY_CLAIMS_PATH, `${JSON.stringify(table, null, 2)}\n`);
+    written.push(PRIORITY_CLAIMS_PATH);
+  }
+  for (const name of readdirSync(BACKLOG_DIR).filter((n) => n.endsWith('.json'))) {
+    const path = `${BACKLOG_DIR}${name}`;
+    const item = readJson<{ priority?: { dependsOn?: string[] } }>(path);
+    if (!prune(item.priority)) continue;
+    if (isEmpty(item.priority)) delete item.priority;
+    writeFileSync(path, `${JSON.stringify(item, null, 2)}\n`);
+    written.push(path);
+  }
+  formatFiles(written);
+  return written;
+}
+
+/** 全キャラの名前と武器種（data/characters/index.json。優先度の関わるキャラを引く） */
+export function loadCharacterRefs(): CharacterRef[] {
+  return readJson<CharacterIndex>(`${DATA}characters/index.json`).characters.map((c) => ({
+    rid: c.resourceId,
+    name: c.name.ja,
+    weaponType: c.weaponType,
+  }));
 }
 
 /** plan/backlog.md の雛形（records/backlog/template.md） */
@@ -446,4 +514,11 @@ export function loadSensitivity(): Map<string, SensitivityEntry> {
   if (!existsSync(SENSITIVITY_PATH)) return new Map();
   const file = readJson<SensitivityFile>(SENSITIVITY_PATH);
   return new Map(file.entries.map((e) => [sensitivityId(e.observation, e.element), e]));
+}
+
+/** 優先度の影響の sim の結果（結論 ID → 結果）。ファイルが無いか版が違えば空 */
+export function loadImpact(version: number): Map<string, ImpactEntry> {
+  if (!existsSync(IMPACT_PATH)) return new Map();
+  const file = readJson<ImpactFile>(IMPACT_PATH);
+  return file.version === version ? new Map(file.entries.map((e) => [e.claim, e])) : new Map();
 }

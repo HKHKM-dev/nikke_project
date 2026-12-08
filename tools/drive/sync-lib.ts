@@ -166,3 +166,41 @@ export function topFolder(rel: string): string {
 export function memoryProjectName(checkout: string): string {
   return checkout.replace(/[^a-zA-Z0-9]/g, '-');
 }
+
+/**
+ * 同期の起こし方。manual は手（npm run drive:sync）、session はデスクトップの SessionStart フック（全部の対）、stop は Stop フック
+ * （STOP_PAIRS だけ）。plan/design-cloud-environment.md 4.5 節
+ */
+export type RunKind = 'manual' | 'session' | 'stop';
+
+/** 応答の終わりに回す対（小さいものだけ。録画の captures は道具の終わりとセッションの始めに回す） */
+export const STOP_PAIRS = ['private', 'scratch', 'claude'] as const;
+
+/** 回す前に飛ばすか。30 分の飛ばし（hookShouldSkip）は SessionStart だけに当て、Stop と手には当てない */
+export function runShouldSkip(kind: RunKind, lastOk: number | null, now: number, bootAt: number): boolean {
+  return kind === 'session' && hookShouldSkip(lastOk, now, bootAt);
+}
+
+/**
+ * ロックの待ち方。手は 10 分、SessionStart は 5 分待ち（応答の終わりの同期は小さいので、たいてい待てば取れる）、取れなければ諦める。
+ * Stop は待たずに「もう一度」の印を残し、もう一度だけロックを試す（取れなければ、ロックを持つ側が外した後に印を見て回す）
+ */
+export function lockPolicy(kind: RunKind): { waitMs: number; onBusy: 'give-up' | 'mark' } {
+  if (kind === 'stop') return { waitMs: 0, onBusy: 'mark' };
+  return { waitMs: (kind === 'manual' ? 10 : 5) * 60_000, onBusy: 'give-up' };
+}
+
+/**
+ * ロックを外した後に、STOP_PAIRS をもう一度回すか。印があり、続けて回した回数（rounds）が上限より少なければ回す。空打ち
+ * （dryRun）の後は回さない（何も変えないと約束しているため。印は残り、次の同期の後に回る）。
+ * 印を残す側は「印を書く → ロックを試す」、ロックを持つ側は「ロックを外す → 印を見る」の順にするので、取りこぼさない。
+ * 上限で止めたときは印が残り、次の同期（どれでも）の後に回る
+ */
+export function rerunAfterRelease(marked: boolean, rounds: number, dryRun: boolean, maxRounds = 3): boolean {
+  return marked && !dryRun && rounds < maxRounds;
+}
+
+/** 回すたびに印を消すか（回す対が STOP_PAIRS を全部含み、本番で回すとき。消した後の変更は、次の印で回る） */
+export function consumesRerunMark(pairNames: readonly string[], dryRun: boolean): boolean {
+  return !dryRun && STOP_PAIRS.every((p) => pairNames.includes(p));
+}

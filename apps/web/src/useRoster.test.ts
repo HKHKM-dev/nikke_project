@@ -10,7 +10,7 @@ import {
 } from '@nikke/core';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { INITIAL_PARTIES, type PartiesChange, type PartiesState } from './parties.ts';
+import { INITIAL_PARTIES, type PartiesChange, type PartiesEdit, type PartiesState } from './parties.ts';
 import {
   ROSTER_STORAGE_KEY,
   applyRoster,
@@ -79,7 +79,14 @@ function render(index: readonly CharacterIndexEntry[] | null = INDEX) {
     setParties(next.parties);
     if (next.team !== TEAM) dispatch({ type: 'replace', state: next.team });
   };
-  const props = { index, team: TEAM, parties: INITIAL_PARTIES, dispatch, applyPartiesChange };
+  const props = {
+    index,
+    team: TEAM,
+    parties: INITIAL_PARTIES,
+    dispatch,
+    applyRosterEdit: (edit: PartiesEdit) => applyPartiesChange(edit(TEAM, INITIAL_PARTIES)),
+    otherModeTeams: () => [],
+  };
   const { result, rerender } = renderHook(useRoster, { initialProps: props });
   return { result, rerender, dispatch, setParties, props };
 }

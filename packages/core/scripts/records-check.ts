@@ -41,9 +41,31 @@ import {
 } from '../src/records/verifications.ts';
 import { GENERATED_DOC_LIMIT } from '../src/records/split.ts';
 import {
+  damageResiduals,
+  expiredUntilNotices,
+  prerequisitesOf,
+  priorityRows,
+  renderPriority,
+  todayInJapan,
+  unlinkedDamageResiduals,
+  validatePriority,
+  type PriorityBacklogItem,
+  type PriorityConfig,
+  type PriorityFields,
+} from '../src/records/priority.ts';
+import {
+  IMPACT_VERSION,
+  STALE_IMPACT,
+  freshImpacts,
+  impactPlans,
+  partnerErrors,
+  partnersOf,
+} from '../src/records/priorityImpact.ts';
+import {
   BACKLOG_PATH,
   CLAIMS_PATH,
   MINIMAL_PATH,
+  PRIORITY_PATH,
   backlogContext,
   RESIDUALS_PATH,
   SKILLS_DOC_PATH,
@@ -52,7 +74,11 @@ import {
   writeSplitDoc,
   loadBacklog,
   loadBacklogTemplate,
+  loadCharacterRefs,
   loadClaims,
+  loadImpact,
+  loadPriorityConfig,
+  loadPriorityOverrides,
   loadSensitivity,
   knownRids,
   loadObservations,
@@ -70,15 +96,14 @@ import {
   verificationPath,
 } from './records-data.ts';
 import { renumberMarksFromGit } from './records-marks.ts';
+import { definedSkillIds } from './defined-skills.ts';
 import { runObservationsCached } from './residual-cache.ts';
 
 const file = loadRecordingsFile();
 const recordings = recordingMap(file);
 const predictions = loadPredictions();
-const data = loadRecordsData(
-  file,
-  predictions.flatMap((p) => predictionRids(p)),
-);
+// 定義のある全キャラも読む（優先度の影響の sim の計画と相棒の表の検査。plan/design-priority.md 5 節）
+const data = loadRecordsData(file, [...predictions.flatMap((p) => predictionRids(p)), ...definedSkillIds()]);
 // 印の notes の添字を、このブランチでの定義の変更に合わせて付け替える（plan/design-workflow-simplification-5.md 1 節の (a)）
 const renumbered = renumberMarksFromGit();
 for (const line of renumbered.changes) console.log(`印を付け替えた: ${line}`);
@@ -88,7 +113,9 @@ const verifications = loadVerifications();
 const skills = loadSkillDefinitions();
 // 最小構成の検査の文脈（行き先の無い印の検査と、警告の判定）
 const relevanceCtx = { recordings, ...data, claims };
-const backlog = loadBacklog();
+const backlog: PriorityBacklogItem[] = loadBacklog();
+const priorityOverrides = loadPriorityOverrides();
+const priorityConfig = loadPriorityConfig();
 const backlogTemplate = loadBacklogTemplate();
 // 失効した観測値は照合と結論の根拠から外す
 const invalidReasons = invalidReasonsOf(observations);
@@ -123,6 +150,8 @@ const errors = [
       observations.map((o) => o.id),
     ),
   ),
+  ...validatePriority(backlog, priorityOverrides, claims, priorityConfig),
+  ...partnerErrors(priorityConfig, relevanceCtx),
 ];
 if (errors.length > 0) {
   console.error(errors.join('\n'));
@@ -159,7 +188,9 @@ for (const c of claims) {
   if (g !== undefined) gradeCandidates.set(c.id, g);
 }
 // 最小構成の検査（plan/design-minimal-relevance.md。確定の結論 × 根拠の観測値の組に、効きうる未確定の要素）
-const relevance = relevanceOf(claims, observations, relevanceCtx, loadSensitivity());
+const sensitivity = loadSensitivity();
+const relevance = relevanceOf(claims, observations, relevanceCtx, sensitivity);
+const definedPlaces = definitionPlacesByClaim(skills);
 writeFileSync(MINIMAL_PATH, renderMinimal(relevance, claims));
 writeSplitDoc(
   CLAIMS_PATH,
@@ -167,7 +198,7 @@ writeSplitDoc(
     claims,
     verificationsByClaim(verifications),
     invalidReasons,
-    definitionPlacesByClaim(skills),
+    definedPlaces,
     gradeCandidates,
     relevanceCounts(relevance),
   ),
@@ -192,7 +223,38 @@ writeSplitDoc(
   renderVerifications(verifications, observations, verificationExtraLines(observations, predictions, staleness)),
 );
 writeSplitDoc(SKILLS_DOC_PATH, renderSkills(skills, claims));
-writeFileSync(BACKLOG_PATH, renderBacklog(backlogTemplate, backlog));
+// 優先度の段（plan/design-priority.md 4 節）。日付は日本時間（期限の扱い。4.4 節）
+const today = todayInJapan();
+const damage = damageResiduals(residuals);
+// 影響の sim は records:minimal が回す。鍵が今の入力と合う結果だけ使う（5.4 節）
+const impactPlanList = impactPlans({ ...relevanceCtx, partners: partnersOf(priorityConfig) });
+const impacts = freshImpacts(impactPlanList, loadImpact(IMPACT_VERSION));
+const staleImpacts = [...impacts.values()].filter((e) => e.unknown === STALE_IMPACT).length;
+if (staleImpacts > 0)
+  console.log(
+    `注意: 影響の sim の結果が古い仮説が ${staleImpacts} 件ある（npm run records:minimal で作り直す。それまでは測れないとみなす）`,
+  );
+const priority = priorityRows({
+  backlog,
+  claims,
+  overrides: priorityOverrides as Record<string, PriorityFields>,
+  config: priorityConfig as PriorityConfig,
+  prerequisites: prerequisitesOf(relevance),
+  damage,
+  characters: { characters: loadCharacterRefs(), definedPlaces },
+  today,
+  impacts,
+});
+writeFileSync(PRIORITY_PATH, renderPriority(priority, unlinkedDamageResiduals(damage, backlog, claims)));
+writeFileSync(
+  BACKLOG_PATH,
+  renderBacklog(
+    backlogTemplate,
+    backlog,
+    new Map(priority.filter((r) => r.kind === 'backlog').map((r) => [r.id, r.tier])),
+  ),
+);
+for (const n of expiredUntilNotices(backlog, today)) console.log(`注意: ${n}`);
 writeFileSync(SKILL_SUPPORT_PATH, renderSkillSupportIndex(skillSupportIndexOfData()));
 const gated = gatedObservations(claims, new Set(invalidReasons.keys()));
 for (const r of residuals.filter((x) => x.status !== 'ok' && x.status !== 'invalid')) {

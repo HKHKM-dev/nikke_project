@@ -3,7 +3,7 @@
 import { readBuildSnapshot, type BuildSnapshot, type CharacterIndexEntry } from '@nikke/core';
 import { useCallback, useMemo, useState, type Dispatch } from 'react';
 import { downloadText } from './download.ts';
-import type { PartiesChange, PartiesState } from './parties.ts';
+import type { PartiesChange, PartiesEdit, PartiesState } from './parties.ts';
 import {
   ROSTER_STORAGE_KEY,
   applyRoster,
@@ -92,15 +92,20 @@ type Args = {
   team: TeamState;
   parties: PartiesState;
   dispatch: Dispatch<TeamAction>;
-  /** 編成を直した結果を、編成の一覧と選んでいる編成に入れる（App の applyPartiesChange） */
-  applyPartiesChange: (next: PartiesChange) => void;
+  /**
+   * 育成状況の変更を編成に入れる（App の applyRosterEdit）。いまの組（team・parties）と、開いていないモードの保存してある組の
+   * 両方に入れる（育成状況はアカウントの値で、モードで変わらない）
+   */
+  applyRosterEdit: (edit: PartiesEdit) => void;
+  /** 開いていないモードの保存してある組（消すときの確かめの文のスロットの数に数える。useSavedTeam の otherModeTeams） */
+  otherModeTeams: () => readonly PartiesChange[];
 };
 
 /** 編集をブラウザに保存できなかったときの知らせ */
 const SAVE_FAILED = 'この編集をブラウザに保存できなかった（再読み込みすると、保存できた所まで戻る）';
 
 /** 育成状況と、キャラをスロットに入れたときに育成状況の育成を写す dispatch */
-export function useRoster({ index, team, parties, dispatch, applyPartiesChange }: Args): {
+export function useRoster({ index, team, parties, dispatch, applyRosterEdit, otherModeTeams }: Args): {
   controls: RosterControls;
   dispatchWithRoster: Dispatch<TeamAction>;
 } {
@@ -171,7 +176,7 @@ export function useRoster({ index, team, parties, dispatch, applyPartiesChange }
     writeStorage(ROSTER_STORAGE_KEY, text);
     setSaved(text);
     dropEdits();
-    applyPartiesChange(applyRoster(team, parties, read.snapshot));
+    applyRosterEdit((t, p) => applyRoster(t, p, read.snapshot));
     const lines = importSummary(read.snapshot, read.notices);
     setMessage(lines.length > 0 ? { kind: 'ok', lines } : null);
   };
@@ -185,7 +190,7 @@ export function useRoster({ index, team, parties, dispatch, applyPartiesChange }
 
   const confirmClear = () => {
     // 育成状況から写したもの（シンクロ LV・コンソール・スロットの育成）も既定に戻す
-    applyPartiesChange(clearRosterFromTeam(team, parties, roster));
+    applyRosterEdit((t, p) => clearRosterFromTeam(t, p, roster));
     removeStorage(ROSTER_STORAGE_KEY);
     setSaved(null);
     dropEdits();
@@ -195,7 +200,7 @@ export function useRoster({ index, team, parties, dispatch, applyPartiesChange }
   const confirmRevertAll = () => {
     dropEdits();
     setMessage(null);
-    if (baseline !== null) applyPartiesChange(applyRoster(team, parties, baseline));
+    if (baseline !== null) applyRosterEdit((t, p) => applyRoster(t, p, baseline));
   };
 
   /**
@@ -204,7 +209,7 @@ export function useRoster({ index, team, parties, dispatch, applyPartiesChange }
    */
   const commit = (
     change: (edits: RosterEdits | null, baseline: BuildSnapshot, now: string) => RosterEdits | null,
-    copy: (roster: BuildSnapshot) => PartiesChange,
+    copy: (roster: BuildSnapshot) => PartiesEdit,
   ) => {
     if (index === null || saved === null || baseline === null) return;
     const next = change(edits, baseline, new Date().toISOString());
@@ -216,18 +221,18 @@ export function useRoster({ index, team, parties, dispatch, applyPartiesChange }
     const written = saveEdits(next && JSON.stringify(next));
     setEditProblem(written ? null : [SAVE_FAILED]);
     setMessage(null);
-    applyPartiesChange(copy(read?.snapshot ?? baseline));
+    applyRosterEdit(copy(read?.snapshot ?? baseline));
   };
 
   const editCharacter = (resourceId: number, edit: RosterCharacterEdit | null) =>
     commit(
       (current, base, now) => withCharacterEdit(current, base, resourceId, edit, now),
-      (r) => applyRosterSlots(team, parties, r, resourceId),
+      (r) => (t, p) => applyRosterSlots(t, p, r, resourceId),
     );
   const editAccount = (account: RosterAccount | null) =>
     commit(
       (current, base, now) => withAccountEdit(current, base, account, now),
-      (r) => ({ team: applyRosterAccount(team, r), parties }),
+      (r) => (t, p) => ({ team: applyRosterAccount(t, r), parties: p }),
     );
 
   const editor: RosterEditor | null =
@@ -264,7 +269,16 @@ export function useRoster({ index, team, parties, dispatch, applyPartiesChange }
       exportFile,
       clear: confirmed(
         'clear',
-        () => clearConfirmText(roster === null ? 0 : rosterSlotCount(team, parties, roster), editsJson !== null),
+        () =>
+          clearConfirmText(
+            roster === null
+              ? 0
+              : [{ team, parties }, ...otherModeTeams()].reduce(
+                  (sum, s) => sum + rosterSlotCount(s.team, s.parties, roster),
+                  0,
+                ),
+            editsJson !== null,
+          ),
         confirmClear,
       ),
       editor,

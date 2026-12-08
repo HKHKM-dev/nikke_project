@@ -40,7 +40,12 @@ import {
   idsInBranches,
   renderBacklogOfData,
 } from '../../packages/core/scripts/records-data.ts';
-import { backlogNameOfPath, backlogNumber, type BacklogFile } from '../../packages/core/src/records/backlog.ts';
+import {
+  backlogNameOfPath,
+  backlogNumber,
+  withoutTierCell,
+  type BacklogFile,
+} from '../../packages/core/src/records/backlog.ts';
 import {
   addedLines,
   backlogProgressCopy,
@@ -169,14 +174,16 @@ if (!rebasing()) {
   const removed = removedLines(backlogDiff).get(backlogPath) ?? [];
   if (editedLines.size > 0 || removed.length > 0) {
     // 作業中の変更が無いことは確かめたので、作業ツリーのファイルがブランチの版
-    const branchText = readFileSync(BACKLOG_PATH, 'utf8');
+    // 段の列は作り直しのたびに変わりうる（優先度。plan/design-priority.md 4.5 節）ので、除いた行どうしで比べる
+    const strip = (t: string) => t.split('\n').map(withoutTierCell).join('\n');
+    const branchText = strip(readFileSync(BACKLOG_PATH, 'utf8'));
     const text = branchText.split('\n');
-    const generated = renderBacklogOfData();
+    const generated = strip(renderBacklogOfData());
     const edited = handEditedLines(
       [...editedLines].map((n) => text[n - 1] ?? ''),
       generated,
     );
-    const dropped = handRemovedLines(removed, generated, branchText);
+    const dropped = handRemovedLines(removed.map(withoutTierCell), generated, branchText);
     if (edited.length > 0 || dropped.length > 0) {
       // 戻す先は分かれ目の版。この検査はリベースの前に回り、差分は分かれ目から取るので、進んだ origin/main の版に戻すと、
       // main で足した・閉じた課題の行が手の直しに見えて止まり続ける

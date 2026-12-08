@@ -444,9 +444,25 @@ export type EdgeRange = { start: [number, number]; end: [number, number] };
 const EDGE_EARLY_CLASSES: readonly ElementClass[] = ['damageValue', 'critRate'];
 
 /**
- * 端だけ未確定か（plan/design-minimal-edge.md 3.1 節）。timed の定義の効果で、根拠に確定の結論が 1 つ以上あり、開いた結論がすべて
- * edge を持つ仮説でその subject.places がこの効果の場所を含むとき、端ごとに範囲の和をとって返す。そうでなければ undefined。
- * 付き始めを早める範囲は、1 パス目で読む分類の効果には当てない（undefined）
+ * 1 つの仮説の edge の、その効果の要素での範囲（plan/design-minimal-edge.md 3.1 節）。timed の定義の効果で、仮説の subject.places が
+ * この効果の場所を含むときだけ返す。付き始めを早める範囲は、1 パス目で読む分類の効果には当てない（undefined）
+ */
+export function claimEdgeRange(claim: Claim, element: MinimalElement): EdgeRange | undefined {
+  if (element.type !== 'effect' || element.shape?.kind !== 'timed' || element.effectRef?.subIndex !== undefined)
+    return undefined;
+  if (claim.state !== '仮説' || claim.edge === undefined || claim.subject === undefined || !('places' in claim.subject))
+    return undefined;
+  const places = claim.subject.places.map((p) => p.replaceAll('`', ''));
+  if (!element.places.some((p) => places.includes(p))) return undefined;
+  const s = claim.edge.start ?? [0, 0];
+  const e = claim.edge.end ?? [0, 0];
+  if (s[0] < 0 && !EDGE_EARLY_CLASSES.includes(classOf(element))) return undefined;
+  return { start: [s[0], s[1]], end: [e[0], e[1]] };
+}
+
+/**
+ * 端だけ未確定か（plan/design-minimal-edge.md 3.1 節）。根拠に確定の結論が 1 つ以上あり、開いた結論がすべて、この効果で範囲の
+ * 決まる仮説（claimEdgeRange）のとき、端ごとに範囲の和をとって返す。そうでなければ undefined
  */
 export function edgeRangeOf(
   element: MinimalElement,
@@ -454,29 +470,22 @@ export function edgeRangeOf(
   ctx: RelevanceContext,
   byId: ReadonlyMap<string, Claim> = new Map(ctx.claims.map((c) => [c.id, c])),
 ): EdgeRange | undefined {
-  if (element.type !== 'effect' || element.shape?.kind !== 'timed' || element.effectRef?.subIndex !== undefined)
-    return undefined;
   if (!element.claims.some((id) => byId.get(id)?.state === '確定')) return undefined;
   const open = openClaims(element, recording, ctx, byId);
   if (open.length === 0) return undefined;
   let range: EdgeRange | undefined;
   for (const id of open) {
     const c = byId.get(id);
-    if (c?.state !== '仮説' || c.edge === undefined || c.subject === undefined || !('places' in c.subject))
-      return undefined;
-    const places = c.subject.places.map((p) => p.replaceAll('`', ''));
-    if (!element.places.some((p) => places.includes(p))) return undefined;
-    const s = c.edge.start ?? [0, 0];
-    const e = c.edge.end ?? [0, 0];
+    const r = c === undefined ? undefined : claimEdgeRange(c, element);
+    if (r === undefined) return undefined;
     range =
       range === undefined
-        ? { start: [s[0], s[1]], end: [e[0], e[1]] }
+        ? r
         : {
-            start: [Math.min(range.start[0], s[0]), Math.max(range.start[1], s[1])],
-            end: [Math.min(range.end[0], e[0]), Math.max(range.end[1], e[1])],
+            start: [Math.min(range.start[0], r.start[0]), Math.max(range.start[1], r.start[1])],
+            end: [Math.min(range.end[0], r.end[0]), Math.max(range.end[1], r.end[1])],
           };
   }
-  if (range!.start[0] < 0 && !EDGE_EARLY_CLASSES.includes(classOf(element))) return undefined;
   return range;
 }
 
@@ -703,8 +712,11 @@ export function notRelevantReason(
 export type PairWarning = {
   observation: string;
   recordings: string[];
-  /** 効きうる未確定の要素（名前と、未確定の理由） */
-  elements: { name: string; reason: string }[];
+  /**
+   * 効きうる未確定の要素（名前と、未確定の理由）。hypotheses は理由の開いた結論のうち仮説のもの、sensitivity は感度で決めた要素の
+   * 結果（計算できなかったときは error）。優先度の前提がこれを数える（plan/design-priority.md 2.3 節）
+   */
+  elements: { name: string; reason: string; hypotheses?: string[]; sensitivity?: 'effective' | 'error' }[];
   /** 印で外した要素 */
   marked: string[];
 };
@@ -753,7 +765,7 @@ export function usesSensitivity(o: Observation): boolean {
 }
 
 /** FNV-1a（64 ビットを 2 つの 32 ビットで）。ブラウザでも動くように node:crypto は使わない */
-function hash(text: string): string {
+export function hash(text: string): string {
   let a = 0x811c9dc5;
   let b = 0x01000193 ^ 0x5bd1e995;
   for (let i = 0; i < text.length; i++) {
@@ -765,11 +777,12 @@ function hash(text: string): string {
 }
 
 /** 計算に効かない欄（根拠・notes・表示の文）を除く */
-const keyReplacer = (k: string, v: unknown) => (['claims', 'notes', 'ja', 'en', 'reads'].includes(k) ? undefined : v);
+export const keyReplacer = (k: string, v: unknown) =>
+  ['claims', 'notes', 'ja', 'en', 'reads'].includes(k) ? undefined : v;
 
 /** 大きい入力（キャラのデータ・的の表・育成のマスタ）の要約。同じオブジェクトを何度も JSON にしない（読み込んだデータは書き換えない前提） */
 const digests = new WeakMap<object, string>();
-function digestOf(value: object): string {
+export function digestOf(value: object): string {
   let d = digests.get(value);
   if (d === undefined) {
     d = hash(JSON.stringify(value, keyReplacer));
@@ -873,7 +886,7 @@ export function relevanceOf(
           if (reason === undefined) continue;
           if (impossibleReason(e, rec) !== undefined) continue;
           // 感度（4.1 節）: sim と比べる観測値と定義の効果の組は、今の入力の鍵と合う結果があればそれで決める
-          let measured = false;
+          let measured: 'effective' | 'error' | undefined;
           if (usesSensitivity(o) && e.type === 'effect') {
             const cacheKey = `${o.id}|${rec.id}`;
             const key = keys.get(cacheKey) ?? sensitivityKey(o, rec, ctx);
@@ -883,14 +896,25 @@ export function relevanceOf(
             if (s !== undefined && s.key === key && sameEdgeRange(s.edge?.range, edge)) {
               if (!s.effective) continue;
               reason = `${reason}${edge === undefined ? '' : '（端）'}・感度で効く`;
-              measured = true;
+              measured = s.error === undefined ? 'effective' : 'error';
             } else unmeasured++;
           }
-          if (!measured && notRelevantReason(e, o, rec, ctx, readerExcluded) !== undefined) continue;
+          if (measured === undefined && notRelevantReason(e, o, rec, ctx, readerExcluded) !== undefined) continue;
           if (elements.some((x) => x.name === e.name) || marked.includes(e.name)) continue;
           const mark = markedFor(e.name);
           if (mark) marked.push(e.name);
-          else elements.push({ name: e.name, reason });
+          else {
+            const hypotheses =
+              e.path === undefined && e.claims.length > 0
+                ? openClaims(e, rec, ctx, byId).filter((id) => byId.get(id)?.state === '仮説')
+                : [];
+            elements.push({
+              name: e.name,
+              reason,
+              ...(hypotheses.length > 0 ? { hypotheses } : {}),
+              ...(measured === undefined ? {} : { sensitivity: measured }),
+            });
+          }
         }
       }
       if (elements.length > 0 || marked.length > 0)

@@ -24,6 +24,8 @@ const HAND = [
   'records/recordings',
   'records/predictions',
   'records/observations',
+  'records/priority/config.json',
+  'records/priority/claims.json',
 ];
 /** prettier で整える生成物 */
 const GENERATED = [
@@ -35,7 +37,9 @@ const GENERATED = [
   'plan/skills',
   'plan/minimal.md',
   'plan/backlog.md',
+  'plan/priority.md',
   'records/minimal',
+  'records/priority/impact.json',
 ];
 const STEPS: readonly (readonly string[])[] = [
   ['packages/core/scripts/records-table.ts'],

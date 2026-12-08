@@ -5,12 +5,13 @@ import type { CharacterIndexEntry } from '@nikke/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UNREADABLE_KEY_PREFIX } from '../savedTeams.ts';
+import { SAVE_SLOTS, UNREADABLE_KEY_PREFIX } from '../savedTeams.ts';
 import { BROWSER_STORE, type SaveStore } from '../storage.ts';
-import { STORAGE_KEY, initialTeamState, serializeTeamState } from '../team.ts';
+import { initialTeamState, serializeTeamState } from '../team.ts';
 import { useUnreadableSaves } from '../useUnreadableSaves.ts';
 import { UnreadableSavesNotice } from './UnreadableSavesNotice.tsx';
 
+const STORAGE_KEY = SAVE_SLOTS.solo.team.key;
 const index = [{ resourceId: 10 }] as unknown as CharacterIndexEntry[];
 /** 版の無い旧形式（Stage 3〜13） */
 const LEGACY = JSON.stringify({ slots: [], enemy: { defence: 100 } });
@@ -18,7 +19,7 @@ const LEGACY = JSON.stringify({ slots: [], enemy: { defence: 100 } });
 /** 画面（App.tsx）と同じく、描いた後に起動時の復元を回す */
 function Harness({ store = BROWSER_STORE }: { store?: SaveStore }) {
   const { controls, restore } = useUnreadableSaves(store);
-  useEffect(() => void restore(index), [restore]);
+  useEffect(() => void restore(index, 'solo'), [restore]);
   return <UnreadableSavesNotice {...controls} />;
 }
 

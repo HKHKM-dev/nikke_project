@@ -4,12 +4,16 @@ import { describe, expect, it } from 'vitest';
 import {
   bisyncArgs,
   classifyDriveRenames,
+  consumesRerunMark,
   driveRenames,
   hookShouldSkip,
   isConflictName,
+  lockPolicy,
   lockIsLive,
   type Pair,
   relUnder,
+  rerunAfterRelease,
+  runShouldSkip,
   splitRel,
   SYNC_MARKER,
   topFolder,
@@ -93,6 +97,39 @@ describe('drive/sync-lib', () => {
     expect(hookShouldSkip(now + 60_000, now, boot)).toBe(false);
     // 前の成功が PC の起動より前（切る前の同期）なら、30 分たっていなくても飛ばさない
     expect(hookShouldSkip(now - 20 * 60_000, now, now - 5 * 60_000)).toBe(false);
+  });
+
+  it('30 分の飛ばしは SessionStart だけに当て、Stop と手には当てない', () => {
+    const now = Date.UTC(2026, 11, 7, 12, 0);
+    const boot = now - 3600_000;
+    const lastOk = now - 60_000;
+    expect(runShouldSkip('session', lastOk, now, boot)).toBe(true);
+    expect(runShouldSkip('stop', lastOk, now, boot)).toBe(false);
+    expect(runShouldSkip('manual', lastOk, now, boot)).toBe(false);
+  });
+
+  it('ロックは、手は 10 分・SessionStart は 5 分待って諦め、Stop は待たずに「もう一度」の印を残す', () => {
+    expect(lockPolicy('manual')).toEqual({ waitMs: 10 * 60_000, onBusy: 'give-up' });
+    expect(lockPolicy('session')).toEqual({ waitMs: 5 * 60_000, onBusy: 'give-up' });
+    expect(lockPolicy('stop')).toEqual({ waitMs: 0, onBusy: 'mark' });
+  });
+
+  it('ロックを外した後は、印があれば上限の回数まで小さい対をもう一度回す', () => {
+    expect(rerunAfterRelease(false, 0, false)).toBe(false);
+    expect(rerunAfterRelease(true, 0, false)).toBe(true);
+    expect(rerunAfterRelease(true, 2, false)).toBe(true);
+    // 上限で止める（印は残り、次の同期の後に回る）
+    expect(rerunAfterRelease(true, 3, false)).toBe(false);
+    // 空打ちの後は、本番の同期を回さない
+    expect(rerunAfterRelease(true, 0, true)).toBe(false);
+  });
+
+  it('印を消すのは、小さい 3 つの対を全部本番で回すときだけ', () => {
+    expect(consumesRerunMark(['private', 'scratch', 'claude'], false)).toBe(true);
+    expect(consumesRerunMark(['captures', 'private', 'scratch', 'claude'], false)).toBe(true);
+    expect(consumesRerunMark(['private', 'scratch', 'claude'], true)).toBe(false);
+    expect(consumesRerunMark(['captures'], false)).toBe(false);
+    expect(consumesRerunMark(['private'], false)).toBe(false);
   });
 
   it('ロックは、持ち主が生きていて 2 時間たっていないときだけ効く', () => {

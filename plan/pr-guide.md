@@ -22,6 +22,7 @@
 ## 撮影待ちのブランチ
 
 - Claude Code では、作業中の変更が無ければ、フック（`tools/git/sync-after-merge.ts` の `--catch-up` が呼ぶ `catch-up.ts`）がトピックブランチを origin/main へリベースする。衝突したら元に戻して知らせるので、`npm run pr:prep` で取り込んで直す。
+- 何件かの検証の撮影の依頼をまとめて書くときも、検証ごとにトピックブランチを分け、それぞれ origin/main から作る（撮った分から別々に PR にできる。[design-workflow-simplification-23.md](design-workflow-simplification-23.md) 2 節）。
 
 ## 自動マージを待つ間
 
