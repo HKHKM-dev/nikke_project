@@ -76,6 +76,17 @@ export function entriesOf(
   );
 }
 
+/**
+ * 状態の付与の中身のうち、claims を持つ項目（と位置）。最小構成の検査は、これを付与とは別の要素に数える
+ * （付与の claims は状態の窓、項目の claims は中身の値の根拠。plan/design-named-state-impl.md 1.8 節）
+ */
+export function claimedContentsOf(e: SkillEffect) {
+  if (e.kind !== 'state') return [];
+  return (e.contents ?? []).flatMap((item, subIndex) =>
+    item.claims === undefined ? [] : [{ item, subIndex, claims: item.claims }],
+  );
+}
+
 /** 定義の効果・notes（と状態の付与の中身の項目）のうち claims を書いたもの（定義の中の順） */
 export function claimCitations(def: SkillDefinition): { place: SkillPlace; claims: string[] }[] {
   const out: { place: SkillPlace; claims: string[] }[] = [];
@@ -83,11 +94,8 @@ export function claimCitations(def: SkillDefinition): { place: SkillPlace; claim
     const base = { resourceId: def.resourceId, root, slot };
     entry.effects.forEach((e, index) => {
       if (e.claims !== undefined) out.push({ place: { ...base, part: 'effects', index }, claims: e.claims });
-      if (e.kind !== 'state') return;
-      e.contents?.forEach((item, subIndex) => {
-        if (item.claims !== undefined)
-          out.push({ place: { ...base, part: 'effects', index, subIndex }, claims: item.claims });
-      });
+      for (const { subIndex, claims } of claimedContentsOf(e))
+        out.push({ place: { ...base, part: 'effects', index, subIndex }, claims });
     });
     entry.notes?.forEach((n, index) => {
       if (n.claims !== undefined) out.push({ place: { ...base, part: 'notes', index }, claims: n.claims });

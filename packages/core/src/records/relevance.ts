@@ -26,11 +26,11 @@ import { namedStateIsDebuff, type NamedStateId } from '../skills/states.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { SkillSlot } from '../types.ts';
 import { markElements, type Claim, type ClaimState, type ClaimWhen } from './claims.ts';
-import { claimedContentsOf, normalConditionMeasured } from './minimal.ts';
+import { normalConditionMeasured } from './minimal.ts';
 import type { Observation, ObservationKind, ObservationSource } from './observations/types.ts';
 import type { RecordsData } from './observations/teamInput.ts';
 import { type RecordingEntry, teamBySlot } from './recordings.ts';
-import type { SkillRoot } from './skills.ts';
+import { claimedContentsOf, type SkillRoot } from './skills.ts';
 
 /** 効果の分類（plan/design-minimal-check.md 8.4 節の段 3）。unknown は分類が決まらない（stat や種類が unknown の notes） */
 export type ElementClass =

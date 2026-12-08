@@ -5,24 +5,13 @@
 // 通常攻撃の条件（コア命中率・弾丸命中率）がその的の表で測られているキャラ。
 import { rangeEnemyPreset, targetProfileOf } from '../enemies.ts';
 import { rateRowOf, targetRateOf } from '../frame/landing.ts';
-import type { SkillDefinition, SkillEffect, SkillEntry } from '../skills/types.ts';
+import type { SkillDefinition, SkillEntry } from '../skills/types.ts';
 import type { CharacterData, EnemyPresetMaster } from '../types.ts';
 import type { ClaimState } from './claims.ts';
 import type { RecordingEntry } from './recordings.ts';
-import { entriesOf } from './skills.ts';
+import { claimedContentsOf, entriesOf } from './skills.ts';
 
 const CONFIRMED_STATES: readonly ClaimState[] = ['確定', '範囲外'];
-
-/**
- * 状態の付与の中身のうち、claims を持つ項目（と位置）。最小構成の検査は、これを付与とは別の要素に数える
- * （付与の claims は状態の窓、項目の claims は中身の値の根拠。plan/design-named-state-impl.md 1.8 節）
- */
-export function claimedContentsOf(e: SkillEffect) {
-  if (e.kind !== 'state') return [];
-  return (e.contents ?? []).flatMap((item, subIndex) =>
-    item.claims === undefined ? [] : [{ item, subIndex, claims: item.claims }],
-  );
-}
 
 /**
  * 定義の効果（状態の付与は、claims を持つ中身の項目も）と notes（計算に無関係の notes は除く。plan/design-minimal-relevance.md 9 節の 4）の根拠が、すべて確定（か範囲外）の結論に
