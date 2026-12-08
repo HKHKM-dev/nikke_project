@@ -21,7 +21,7 @@
 // カンマを外し、並びが切り出しの中央にあることを確かめる。ダメージの数字の表示がパネルに重なるフレームは読めない（V-0935）。
 //
 // 表示は白（FB 中などは薄い赤）の斜体の数字で、カンマ区切り・中央揃え。min(R,G,B) を 2 値にして連結成分に分け、
-// 高さの揃った成分を数字、低くて下に寄った成分をカンマとして左から並べ、数字は見本（hud-templates.json）と
+// 高さの揃った成分を数字、低くて下に寄った成分をカンマとして左から並べ（hud-glyph.ts の glyphs）、数字は見本（hud-templates.json）と
 // 正規化相互相関で照合する。0 と 8 は照合の差が小さいとき、字の穴の数で分ける（V-0327）。
 // カンマの位置が 3 桁区切りにならない読みは捨てる。
 // 総ダメージは減らないので、読めた値の列から最長の非減少列を残し、そこから外れた読み（1 桁の誤読・先頭の桁の欠け）を落とす。
@@ -34,8 +34,9 @@
 //   jumps   値が増えたフレームと増分（単騎で 1 フレームに 1 ヒットなら、増分がそのまま 1 ヒットの値）
 //   series  読めたフレームごとの値（落とした読みには「x」を付ける）
 import { readFileSync, writeFileSync } from 'node:fs';
+import { selectExpr } from './aim-lib.ts';
 import { cropFilter, parseCrop, rawFrames, type Crop } from './ffmpeg.ts';
-import { holes, type Component } from './hud-glyph.ts';
+import { glyphs, holes, type Component, type Glyph, type GlyphRules } from './hud-glyph.ts';
 import {
   CROP as INTERCEPTION_CROP,
   SCALE as INTERCEPTION_SCALE,
@@ -84,25 +85,18 @@ const { values, positionals } = cliArgs(import.meta.url, {
   },
 });
 
-/** 画面ごとの読み方（--screen。interception は hud-interception.ts が読む） */
-type Screen = {
+/** 画面ごとの読み方（--screen。interception は hud-interception.ts が読む）。数字とカンマの見分け方は GlyphRules */
+type Screen = GlyphRules & {
   /** 切り出しの既定（元の画の px） */
   crop: string;
   /** 見本のファイル（--make-templates もここに書く） */
   templates: URL;
-  /** 数字の塊の幅の上限（数字の高さに対する比）。ソロレイドとユニオンレイドの字は横に広い（ソロレイドは高さ約 15px に幅 16px 前後。V-0802） */
-  digitMaxAspect: number;
-  /** カンマとみなす塊の高さの下限と幅の上限（数字の高さに対する比） */
-  commaMinHeight: number;
-  commaMaxWidth: number;
   /** 切り出しを読む前に拡大する倍率 */
   scale: number;
   /** 数字とみなす明るさの既定 */
   threshold: number;
   /** 2 値にする色。rgb は min(R,G,B)、rg は min(R,G)（黄色の字） */
   channels: 'rgb' | 'rg';
-  /** 数値の並びの端のカンマを外し、並びが切り出しの中央にあることを確かめる（パネルの後ろを演出が通る画面） */
-  centered: boolean;
 };
 const SCREENS: Record<'range' | 'raid' | 'union', Screen> = {
   range: {
@@ -116,6 +110,7 @@ const SCREENS: Record<'range' | 'raid' | 'union', Screen> = {
     channels: 'rgb',
     centered: false,
   },
+  // 字が横に広いので digitMaxAspect を広げる（高さ約 15px に幅 16px 前後。V-0802。ユニオンレイドも同じ）
   raid: {
     crop: '850,58,220,34',
     templates: new URL('./hud-raid-templates.json', import.meta.url),
@@ -158,11 +153,11 @@ if (!video && !(interception && values['make-templates'] !== undefined)) {
   fail();
 }
 const crop = parseCrop(values.crop ?? screen.crop);
-/** 数値の並びの中心が、切り出しの中央から外れてよい幅（数字の高さに対する比。読めた並びのずれは 2px 以内。Screen.centered） */
-const CENTER_TOLERANCE = 0.2;
 /** 読む画の大きさ（切り出しを拡大したもの） */
 const W = crop.w * screen.scale;
 const H = crop.h * screen.scale;
+/** 並びの中心を確かめる幅（glyphs の frameWidth）。--crop で切り出しを変えたときは、パネルが切り出しの中央にあるとは限らないので確かめない */
+const centerWidth = values.crop === undefined ? W : null;
 
 function binarize(rgb: Buffer, w: number, h: number, threshold = screen.threshold): Uint8Array {
   const out = new Uint8Array(w * h);
@@ -227,57 +222,6 @@ function normalize(c: Component): number[] {
   return Array.from(grid, (v, i) => (count[i]! > 0 ? v / count[i]! : 0));
 }
 
-type Glyph = { kind: 'digit'; c: Component } | { kind: 'comma'; c: Component };
-
-/**
- * 数字の並び（左から）。digitHeight が分かっていれば高さで数字とカンマを分け、互いに近い塊のうち最も長いものを取る。
- * 分からない（テンプレート作成中）なら、いちばん多い高さを数字の高さとみなす
- */
-function glyphs(cs: Component[], digitHeight: number | null): Glyph[] {
-  const heights = cs.map((c) => c.maxY - c.minY + 1);
-  let dh = digitHeight;
-  if (dh === null) {
-    const tall = heights.filter((h) => h >= 10);
-    if (tall.length === 0) return [];
-    const mode = new Map<number, number>();
-    for (const h of tall) mode.set(h, (mode.get(h) ?? 0) + 1);
-    dh = [...mode.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]![0];
-  }
-  const out: Glyph[] = [];
-  for (const c of cs) {
-    const h = c.maxY - c.minY + 1;
-    const w = c.maxX - c.minX + 1;
-    if (h >= dh * 0.8 && h <= dh * 1.2 && w <= dh * screen.digitMaxAspect) out.push({ kind: 'digit', c });
-    else if (
-      h >= Math.max(2, dh * screen.commaMinHeight) &&
-      h <= dh * 0.5 &&
-      w <= dh * screen.commaMaxWidth &&
-      c.pixels.length >= 3
-    )
-      out.push({ kind: 'comma', c });
-  }
-  out.sort((a, b) => a.c.minX + a.c.maxX - (b.c.minX + b.c.maxX));
-  // 互いに近い（間が数字の高さより狭い）塊ごとに分け、数字の多いものを取る
-  const groups: Glyph[][] = [];
-  for (const g of out) {
-    const last = groups.at(-1);
-    if (last && g.c.minX - last.at(-1)!.c.maxX <= dh) last.push(g);
-    else groups.push([g]);
-  }
-  const digitsIn = (gs: Glyph[]) => gs.filter((g) => g.kind === 'digit').length;
-  const best = groups.sort((a, b) => digitsIn(b) - digitsIn(a))[0] ?? [];
-  if (!screen.centered) return best;
-  // 数字の並びの外（左右の端）にあるカンマの大きさの塊は、パネルの後ろの演出なので外す
-  const from = best.findIndex((g) => g.kind === 'digit');
-  if (from < 0) return [];
-  const trimmed = best.slice(from, best.findLastIndex((g) => g.kind === 'digit') + 1);
-  // 数値はパネルの中央にそろう。中央から外れた並びは、ポップアップに隠れて一部だけ読めたものなので捨てる。
-  // --crop で切り出しを変えたときは、パネルが切り出しの中央にあるとは限らないので確かめない
-  if (values.crop !== undefined) return trimmed;
-  const center = (trimmed[0]!.c.minX + trimmed.at(-1)!.c.maxX) / 2;
-  return Math.abs(center - W / 2) <= dh * CENTER_TOLERANCE ? trimmed : [];
-}
-
 /** 数字の並びを読む。カンマの位置が 3 桁区切りでない・照合の悪い数字がある読みは null */
 function readValue(gs: Glyph[], templates: Templates): number | null {
   const firstDigit = gs.find((g) => g.kind === 'digit');
@@ -316,18 +260,31 @@ function readValue(gs: Glyph[], templates: Templates): number | null {
   return Number(text.replace(/,/g, ''));
 }
 
-async function* frames(first: number, last: number | undefined): AsyncGenerator<{ n: number; rgb: Buffer }> {
-  const select = last === undefined ? `gte(n\\,${first})` : `between(n\\,${first}\\,${last})`;
-  const scale = screen.scale === 1 ? '' : `,scale=${W}:${H}:flags=bicubic`;
-  const args = ['-v', 'error', '-i', video!, '-vf', `select='${select}',${cropFilter(crop)}${scale}`];
+/** 録画の first〜last（含む。last が無ければ最後まで）のフレームを、crop で切り出して scale 倍に拡大した rgb24 で返す */
+async function* croppedFrames(
+  path: string,
+  c: Crop,
+  scale: number,
+  first: number,
+  last: number | undefined,
+): AsyncGenerator<{ n: number; rgb: Buffer }> {
+  const w = c.w * scale;
+  const h = c.h * scale;
+  const resize = scale === 1 ? '' : `,scale=${w}:${h}:flags=bicubic`;
+  const args = ['-v', 'error', '-i', path, '-vf', `select='${selectExpr(first, last, 1)}',${cropFilter(c)}${resize}`];
   args.push('-fps_mode', 'passthrough');
   if (last !== undefined) args.push('-frames:v', String(last - first + 1));
   args.push('-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1');
   let n = first;
-  for await (const rgb of rawFrames(args, W * H * 3)) {
+  for await (const rgb of rawFrames(args, w * h * 3)) {
     yield { n, rgb };
     n++;
   }
+}
+
+/** 読む画面の切り出し */
+function frames(first: number, last: number | undefined): AsyncGenerator<{ n: number; rgb: Buffer }> {
+  return croppedFrames(video!, crop, screen.scale, first, last);
 }
 
 /** 迎撃戦: 段階の数値の切り出しを 4 倍に拡大し、せん断した帯にして返す */
@@ -336,18 +293,8 @@ async function* strips(
   first: number,
   last: number | undefined,
 ): AsyncGenerator<{ n: number; strip: Strip }> {
-  const c = INTERCEPTION_CROP;
-  const w = c.w * INTERCEPTION_SCALE;
-  const h = c.h * INTERCEPTION_SCALE;
-  const select = last === undefined ? `gte(n\\,${first})` : `between(n\\,${first}\\,${last})`;
-  const args = ['-v', 'error', '-i', path, '-vf', `select='${select}',${cropFilter(c)},scale=${w}:${h}:flags=bicubic`];
-  args.push('-fps_mode', 'passthrough');
-  if (last !== undefined) args.push('-frames:v', String(last - first + 1));
-  args.push('-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1');
-  let n = first;
-  for await (const rgb of rawFrames(args, w * h * 3)) {
+  for await (const { n, rgb } of croppedFrames(path, INTERCEPTION_CROP, INTERCEPTION_SCALE, first, last)) {
     yield { n, strip: toStrip(rgb) };
-    n++;
   }
 }
 
@@ -382,7 +329,9 @@ async function makeTemplates(spec: string): Promise<void> {
   for (const { frame, value } of samples) {
     let done = false;
     for await (const { rgb } of frames(frame, frame)) {
-      const gs = glyphs(components(binarize(rgb, W, H), W, H), null).filter((g) => g.kind === 'digit');
+      const gs = glyphs(components(binarize(rgb, W, H), W, H), null, screen, centerWidth).filter(
+        (g) => g.kind === 'digit',
+      );
       const digits = String(value);
       if (gs.length !== digits.length) {
         throw new Error(`frame ${frame}: 数字の塊が ${gs.length} 個（${value} は ${digits.length} 桁）`);
@@ -460,7 +409,7 @@ async function main(): Promise<void> {
       total++;
       for (const threshold of thresholds) {
         const bin = binarize(rgb, W, H, threshold);
-        const value = readValue(glyphs(components(bin, W, H), templates.digitHeight), templates);
+        const value = readValue(glyphs(components(bin, W, H), templates.digitHeight, screen, centerWidth), templates);
         if (value === null) continue;
         reads.push({ n, value });
         break;
