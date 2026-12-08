@@ -88,17 +88,11 @@ export function useSavedTeam({ baseUrl, team, dispatch, parties, setParties }: P
   };
 
   // 開いていないモードの保存してある組（savedTeams.ts）。育成状況の変更（アカウントの値で、モードで変わらない）を、そちらにも入れる
-  const mode = parties.mode;
-  const otherModeTeams = useCallback(
-    (): PartiesChange[] => (index === null ? [] : otherModeSaves(BROWSER_STORE, index, mode).map((s) => s.saved)),
-    [index, mode],
-  );
-  const editOtherModes = useCallback(
-    (edit: PartiesEdit) => {
-      if (index !== null) editOtherModeSaves(BROWSER_STORE, index, mode, edit);
-    },
-    [index, mode],
-  );
+  const otherModeTeams = (): PartiesChange[] =>
+    index === null ? [] : otherModeSaves(BROWSER_STORE, index, parties.mode);
+  const editOtherModes = (edit: PartiesEdit) => {
+    if (index !== null) editOtherModeSaves(BROWSER_STORE, index, parties.mode, edit);
+  };
 
   return { index, loadError, unreadableControls, selectRaidMode, otherModeTeams, editOtherModes };
 }

@@ -17,7 +17,6 @@ import { SlotDragOverlay } from '../components/modern/SlotDragOverlay.tsx';
 import { slotCollectionBadge, slotGrowthEdited, slotGrowthMarks } from '../components/modern/slotBadges.ts';
 import { useSlotDrag } from '../components/modern/useSlotDrag.ts';
 import { useSlotPlacement } from '../components/modern/useSlotPlacement.ts';
-import { partyLabel } from '../parties.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
 import { manualConditionFieldsOf } from '../team.ts';
 import { useTrayShape } from '../trayShape.ts';
@@ -36,6 +35,7 @@ export function ModernView({
   parties,
   selectRaidMode,
   partyEnemies,
+  enemyPartyLabel,
   otherPartyIds,
   selectParty,
   placeInParty,
@@ -158,7 +158,7 @@ export function ModernView({
               <RaidModeSwitch mode={parties.mode} onSelect={selectRaidMode} />
               <TeamSettingsForm
                 enemyKind={team.enemyKind}
-                enemyPartyLabel={partyEnemies && partyLabel(parties.active)}
+                enemyPartyLabel={enemyPartyLabel}
                 enemy={team.enemy}
                 fixedSpec={team.fixedSpec}
                 consoleInput={team.console}

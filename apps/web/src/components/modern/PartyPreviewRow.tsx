@@ -5,7 +5,7 @@ import { memo, type ReactNode } from 'react';
 import type { Party } from '../../parties.ts';
 import { partyLabel } from '../../parties.ts';
 import type { PartyTotal } from '../../partyTotals.ts';
-import type { TeamEnemyPart } from '../../team.ts';
+import type { EnemyLabel } from '../../team.ts';
 import { PartyEnemyTag } from '../PartyEnemyTag.tsx';
 import { PartyTabButton, PartyTabTotal } from '../PartyTabs.tsx';
 import { BadgeIcon } from './BadgeIcon.tsx';
@@ -126,8 +126,8 @@ export function PartyRowLabel({
   active: boolean;
   /** その編成のダメージ（番号の下に出す。partyTotals.ts） */
   total: PartyTotal | undefined;
-  /** その編成の敵（ユニオンレイド。ダメージの下に属性のバッジを出す。parties.ts の partyEnemies） */
-  enemy: TeamEnemyPart | undefined;
+  /** その編成の敵（編成が敵を持つモード。ダメージの下に属性のバッジを出す） */
+  enemy: EnemyLabel | undefined;
   onSelect: () => void;
 }) {
   const press = usePressSelect(onSelect);

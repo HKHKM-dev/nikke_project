@@ -4,10 +4,9 @@
 // （components/UnreadableSavesNotice.tsx）。退避を書けなかったら、画面は編成を保存しない（App.tsx）
 import { jstDateTime, type CharacterIndexEntry } from '@nikke/core';
 import {
-  PARTIES_STORAGE_KEY,
   RAID_MODES,
-  RAID_MODE_LABEL,
-  initialParties,
+  RAID_MODE_DEFS,
+  initialRaidSet,
   partyLabel,
   readParties,
   serializeParties,
@@ -18,15 +17,7 @@ import {
   type RaidMode,
 } from './parties.ts';
 import type { SaveStore } from './storage.ts';
-import {
-  INITIAL_TEAM_STATE,
-  STORAGE_KEY,
-  isRecord,
-  readTeamJson,
-  serializeTeamState,
-  type ReadResult,
-  type TeamState,
-} from './team.ts';
+import { isRecord, readTeamJson, serializeTeamState, type ReadResult, type TeamState } from './team.ts';
 
 /** 退避のキーは `<prefix><種類>.<退避した時刻のミリ秒>`。1 件を 1 つのキーに置く（1 つのキーの一覧だと、壊れたときに足すと消える） */
 export const UNREADABLE_KEY_PREFIX = 'nikke-calc.unreadable.';
@@ -40,8 +31,8 @@ export type SaveKind = 'team' | 'parties' | 'unionTeam' | 'unionParties';
 /** モードごとの保存のキーと、退避の種類。ソロレイドは、モードを足す前からのキーと種類のまま */
 export const SAVE_SLOTS: Record<RaidMode, Record<'team' | 'parties', { key: string; kind: SaveKind }>> = {
   solo: {
-    team: { key: STORAGE_KEY, kind: 'team' },
-    parties: { key: PARTIES_STORAGE_KEY, kind: 'parties' },
+    team: { key: 'nikke-calc.team.v1', kind: 'team' },
+    parties: { key: 'nikke-calc.parties.v1', kind: 'parties' },
   },
   union: {
     team: { key: 'nikke-calc.union.team.v1', kind: 'unionTeam' },
@@ -204,8 +195,8 @@ export function otherModeSaves(
   store: SaveStore,
   index: readonly CharacterIndexEntry[],
   mode: RaidMode,
-): { mode: RaidMode; saved: PartiesChange }[] {
-  return RAID_MODES.flatMap((other) => {
+): PartiesChange[] {
+  return RAID_MODES.flatMap((other): PartiesChange[] => {
     if (other === mode) return [];
     const saves = readModeSaves(store, index, other);
     const team = saves.team?.read;
@@ -213,11 +204,8 @@ export function otherModeSaves(
     if (team === undefined && parties === undefined) return [];
     if (team !== undefined && !team.ok) return [];
     if (parties !== undefined && (!parties.ok || parties.dropped !== null)) return [];
-    const saved: PartiesChange = {
-      team: team?.value ?? INITIAL_TEAM_STATE,
-      parties: parties?.value ?? initialParties(other),
-    };
-    return [{ mode: other, saved }];
+    const initial = initialRaidSet(other);
+    return [{ team: team?.value ?? initial.team, parties: parties?.value ?? initial.parties }];
   });
 }
 
@@ -228,10 +216,11 @@ export function editOtherModeSaves(
   mode: RaidMode,
   edit: PartiesEdit,
 ): void {
-  for (const { mode: other, saved } of otherModeSaves(store, index, mode)) {
+  for (const saved of otherModeSaves(store, index, mode)) {
+    const slots = SAVE_SLOTS[saved.parties.mode];
     const next = edit(saved.team, saved.parties);
-    if (next.team !== saved.team) store.write(SAVE_SLOTS[other].team.key, serializeTeamState(next.team));
-    if (next.parties !== saved.parties) store.write(SAVE_SLOTS[other].parties.key, serializeParties(next.parties));
+    if (next.team !== saved.team) store.write(slots.team.key, serializeTeamState(next.team));
+    if (next.parties !== saved.parties) store.write(slots.parties.key, serializeParties(next.parties));
   }
 }
 
@@ -241,7 +230,7 @@ export function unreadableMessage(save: UnreadableSave): string {
   if (save.broken) return `${when}退避した、読めなかった編成の保存の中身を読めません（壊れています）。`;
   // ソロレイドの文は、モードを足す前からのまま。ユニオンレイドの保存は、モードの名前を添える
   const slot = saveSlotOf(save.kind) ?? { mode: 'solo', part: 'team' };
-  const head = `${when}、ブラウザに保存した${slot.mode === 'solo' ? '' : `${RAID_MODE_LABEL[slot.mode]}の`}`;
+  const head = `${when}、ブラウザに保存した${slot.mode === 'solo' ? '' : `${RAID_MODE_DEFS[slot.mode].label}の`}`;
   if (slot.part === 'team') {
     return `${head}編成を読めなかったので、選んでいた編成と共通の設定（敵・コンソールなど）を初期値に戻しました。`;
   }

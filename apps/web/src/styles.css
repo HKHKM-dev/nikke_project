@@ -866,9 +866,9 @@ svg.roster-revert-icon {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-/* 編成の敵（PartyEnemyTag。ユニオンレイド）。ダメージの下に、名前と属性を小さく 1 行で出す。ユニオンレイドの編成のタブは 3 つなので、
-   名前が入る幅まで広げ、それでも足りない幅（スマホ）では名前を隠して属性だけにする */
-.party-tabs[data-mode='union'] .party-tab-cell {
+/* 編成の敵（PartyEnemyTag。ユニオンレイド）。ダメージの下に、名前と属性を小さく 1 行で出す。敵を出す編成のタブは、名前が入る幅まで広げ、
+   それでも足りない幅（スマホ）では名前を隠して属性だけにする。長い名前は末尾を省く */
+.party-tabs-with-enemies .party-tab-cell {
   max-width: 11em;
 }
 .party-enemy-tag {
@@ -882,6 +882,11 @@ svg.roster-revert-icon {
   line-height: 1.4;
   white-space: nowrap;
   color: GrayText;
+}
+.party-enemy-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 @container (max-width: 8.5rem) {
   .party-enemy-name {

@@ -1,14 +1,7 @@
 // 起動時の編成の保存の復元と、読めなかった保存の退避（savedTeams.ts。plan/design-unreadable-team-save.md 5 節）
 import type { CharacterIndexEntry } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
-import {
-  INITIAL_PARTIES,
-  PARTIES_STORAGE_KEY,
-  initialParties,
-  serializeParties,
-  switchParty,
-  type PartiesEdit,
-} from './parties.ts';
+import { INITIAL_PARTIES, initialParties, serializeParties, switchParty, type PartiesEdit } from './parties.ts';
 import {
   MAX_UNREADABLE_PER_KIND,
   SAVE_SLOTS,
@@ -22,7 +15,11 @@ import {
   unreadableMessage,
 } from './savedTeams.ts';
 import type { SaveStore } from './storage.ts';
-import { STORAGE_KEY, TEAM_SHAPE_ERROR, initialTeamState, serializeTeamState, teamReducer } from './team.ts';
+import { TEAM_SHAPE_ERROR, initialTeamState, serializeTeamState, teamReducer } from './team.ts';
+
+/** ソロレイドの保存のキー（編成と、ほかの編成の一覧） */
+const STORAGE_KEY = SAVE_SLOTS.solo.team.key;
+const PARTIES_STORAGE_KEY = SAVE_SLOTS.solo.parties.key;
 
 const index = [{ resourceId: 10 }, { resourceId: 11 }] as unknown as CharacterIndexEntry[];
 /** 2026-11-09 12:34（日本時間） */
@@ -227,11 +224,9 @@ describe('開いていないモードの保存してある組（育成状況の�
 
   it('ほかのモードの組だけを読む。保存の無いモードは入れない', () => {
     const store = memoryStore({ [STORAGE_KEY]: serializeTeamState(TEAM), ...unionSaves });
-    expect(otherModeSaves(store, index, 'solo')).toEqual([{ mode: 'union', saved: { team: TEAM, parties: union } }]);
+    expect(otherModeSaves(store, index, 'solo')).toEqual([{ team: TEAM, parties: union }]);
     // 一覧の保存が無ければ、初めの一覧として読む
-    expect(otherModeSaves(store, index, 'union')).toEqual([
-      { mode: 'solo', saved: { team: TEAM, parties: INITIAL_PARTIES } },
-    ]);
+    expect(otherModeSaves(store, index, 'union')).toEqual([{ team: TEAM, parties: INITIAL_PARTIES }]);
     expect(otherModeSaves(memoryStore(), index, 'solo')).toEqual([]);
   });
 

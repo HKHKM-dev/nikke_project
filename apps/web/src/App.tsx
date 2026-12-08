@@ -7,13 +7,14 @@ import { BadgeSprite } from './components/modern/BadgeIcon.tsx';
 import { RosterEditModal } from './components/RosterEditModal.tsx';
 import { SettingsMenu } from './components/SettingsMenu.tsx';
 import { UnreadableSavesNotice } from './components/UnreadableSavesNotice.tsx';
-import { INITIAL_TEAM_STATE, teamReducer, type TeamAction } from './team.ts';
+import { INITIAL_TEAM_STATE, enemyLabelOf, teamReducer, type TeamAction } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
 import {
   INITIAL_PARTIES,
   exchangePartySlots,
   otherPartyResourceIds,
   partyEnemies,
+  partyLabel,
   swapParties,
   switchParty,
   updateOtherParty,
@@ -148,7 +149,7 @@ export function App() {
 
   const otherPartyIds = useMemo(() => otherPartyResourceIds(parties), [parties]);
   // 編成ごとの敵（ユニオンレイド。編成のダメージに添える）
-  const enemies = useMemo(() => partyEnemies(parties, team), [parties, team]);
+  const enemies = useMemo(() => partyEnemies(parties, team)?.map(enemyLabelOf) ?? null, [parties, team]);
   // 最適編成計算の覚え（計算の結果と候補ごとの 1 件の時間）。ポップアップを閉じても、クラシックとモダンを切り替えても残す
   const [optimalMemory] = useState(createOptimalPartyMemory);
   // 一覧のニケを、ほかの編成 party のスロット index に置く（育成状況の育成を付ける。選んでいる編成は変えない）。
@@ -189,6 +190,7 @@ export function App() {
         parties,
         selectRaidMode,
         partyEnemies: enemies,
+        enemyPartyLabel: enemies && partyLabel(parties.active),
         otherPartyIds,
         selectParty,
         placeInParty,

@@ -5,7 +5,7 @@ import type { Shown } from '../compute.ts';
 import type { OptimalPartyMemory } from '../optimalParty.ts';
 import type { OtherParties, PartiesState, PartySlotRef, RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
-import type { TeamAction, TeamEnemyPart, TeamState } from '../team.ts';
+import type { EnemyLabel, TeamAction, TeamState } from '../team.ts';
 import type { ListOrderControls } from '../useListOrder.ts';
 
 export type ViewProps = {
@@ -31,8 +31,10 @@ export type ViewProps = {
   parties: PartiesState;
   /** モード（ソロレイド / ユニオンレイド）を切り替える。編成の組はモードごとに別（useSavedTeam.ts） */
   selectRaidMode: (mode: RaidMode) => void;
-  /** 編成ごとの敵（parties.ts の partyEnemies。ソロレイドは null） */
-  partyEnemies: readonly TeamEnemyPart[] | null;
+  /** 編成ごとの敵（編成が敵を持つモード＝ユニオンレイド。敵が全編成で共通のモードは null） */
+  partyEnemies: readonly EnemyLabel[] | null;
+  /** 敵が編成ごとのときの、選んでいる編成の名前（敵情報の枠の見出しに添える。敵が全編成で共通のモードは null） */
+  enemyPartyLabel: string | null;
   /** ほかの編成で選んでいるニケ（parties.ts の otherPartyResourceIds） */
   otherPartyIds: OtherParties;
   selectParty: (to: number) => void;

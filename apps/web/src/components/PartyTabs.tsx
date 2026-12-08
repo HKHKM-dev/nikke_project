@@ -2,9 +2,9 @@
 // ダメージを小さく出す。ユニオンレイドでは、その下に編成の敵も出す
 import type { MouseEvent, PointerEvent } from 'react';
 import { formatDamage } from '../format.ts';
-import { RAID_MODE_LABEL, partyLabel, partyNumber, type RaidMode } from '../parties.ts';
+import { RAID_MODE_DEFS, partyLabel, partyNumber, type RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
-import type { TeamEnemyPart } from '../team.ts';
+import type { EnemyLabel } from '../team.ts';
 import { PartyEnemyTag } from './PartyEnemyTag.tsx';
 
 type Props = {
@@ -13,8 +13,8 @@ type Props = {
   onSelect: (index: number) => void;
   /** 編成ごとのダメージ（partyTotals.ts）。編成の数だけある */
   totals: readonly PartyTotal[];
-  /** 編成ごとの敵（parties.ts の partyEnemies。ソロレイドは null） */
-  enemies: readonly TeamEnemyPart[] | null;
+  /** 編成ごとの敵（敵が全編成で共通のモードは null） */
+  enemies: readonly EnemyLabel[] | null;
 };
 
 /** 編成のダメージの欄（format.ts の formatDamage。出せない値は「—」）。エラーの文は読み上げにだけ渡す（名前を読ませるため role を付ける） */
@@ -33,7 +33,11 @@ export function PartyTabTotal({ total }: { total: PartyTotal | undefined }) {
 
 export function PartyTabs({ mode, active, onSelect, totals, enemies }: Props) {
   return (
-    <div className="party-tabs" role="group" aria-label={`${RAID_MODE_LABEL[mode]}の編成`} data-mode={mode}>
+    <div
+      className={`party-tabs ${enemies === null ? '' : 'party-tabs-with-enemies'}`}
+      role="group"
+      aria-label={`${RAID_MODE_DEFS[mode].label}の編成`}
+    >
       {totals.map((total, i) => {
         const enemy = enemies?.[i];
         return (

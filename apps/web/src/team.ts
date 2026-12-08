@@ -295,6 +295,12 @@ export function enemyValuesOf(team: TeamEnemyPart): EnemyInput {
   }
 }
 
+/** 画面に出す敵の名前と属性（編成ごとの敵。components/PartyEnemyTag.tsx） */
+export type EnemyLabel = { name: string; element: Element | null };
+export function enemyLabelOf(team: TeamEnemyPart): EnemyLabel {
+  return { name: ENEMY_KIND_LABEL[team.enemyKind], element: enemyValuesOf(team).element };
+}
+
 /**
  * 的の条件の表と出来事のセットを引くプリセット（計算の値とは別に選んで渡す。plan/design-union-raid.md 8.3 節）。
  * 射撃場の敵は属性から選び、カスタムの敵には無い
@@ -466,7 +472,6 @@ export function clampInt(value: number, min: number, max: number): number {
 // ---- 永続化 ----
 
 /** localStorage のキー */
-export const STORAGE_KEY = 'nikke-calc.team.v1';
 
 /**
  * 編成の保存形式の版。版 3 で、画面から消した項目（バースト・操作キャラ・撃たない・スロットごとの LV・リサイクルルーム・

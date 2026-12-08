@@ -17,7 +17,6 @@ import {
   LIST_ORDER_LABEL,
   listOrderLabel,
 } from '../listOrder.ts';
-import { partyLabel } from '../parties.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
 import { manualConditionFieldsOf, takenResourceIds } from '../team.ts';
 import type { ViewProps } from './ViewProps.ts';
@@ -38,6 +37,7 @@ export function ClassicView({
   parties,
   selectRaidMode,
   partyEnemies,
+  enemyPartyLabel,
   otherPartyIds,
   optimalMemory,
   selectParty,
@@ -54,7 +54,7 @@ export function ClassicView({
       <RaidModeSwitch mode={parties.mode} onSelect={selectRaidMode} />
       <TeamSettingsForm
         enemyKind={team.enemyKind}
-        enemyPartyLabel={partyEnemies && partyLabel(parties.active)}
+        enemyPartyLabel={enemyPartyLabel}
         enemy={team.enemy}
         fixedSpec={team.fixedSpec}
         consoleInput={team.console}

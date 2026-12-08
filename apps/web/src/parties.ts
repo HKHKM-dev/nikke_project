@@ -1,4 +1,5 @@
 // 編成の組（モードごとに別に持つ。plan/design-union-raid.md 11 節）と、その中の編成の切り替え。
+// モードの違いは RAID_MODE_DEFS（編成の数と、編成が敵を持つか）に置く。
 // - ソロレイド: 編成 01〜05。編成ごとに持つのは、スロット（ニケ・育成・スキル・スロットの詳細設定）と操作キャラだけ。敵は全編成で共通
 //   （5 編成で同じボスに挑む）
 // - ユニオンレイド: 編成 01〜03。編成ごとに、敵（選び方と値）も持つ（編成ごとにボスを選ぶ）
@@ -22,26 +23,29 @@ import {
   type TeamState,
 } from './team.ts';
 
-/** モード。編成の数と、編成が敵を持つかが違う */
-export const RAID_MODES = ['solo', 'union'] as const;
-export type RaidMode = (typeof RAID_MODES)[number];
-export const RAID_MODE_LABEL: Record<RaidMode, string> = { solo: 'ソロレイド', union: 'ユニオンレイド' };
-/** モードごとの編成の数 */
-export const PARTY_COUNTS: Record<RaidMode, number> = { solo: 5, union: 3 };
-/** ソロレイドの、ほかの編成の保存のキー（モードごとのキーは savedTeams.ts の SAVE_SLOTS） */
-export const PARTIES_STORAGE_KEY = 'nikke-calc.parties.v1';
+/**
+ * モードの定義。違うのは、編成の数（partyCount）と、編成が敵を持つか（partyOwnsEnemy。持たなければ、敵は全編成で共通）。
+ * 保存のキーは savedTeams.ts の SAVE_SLOTS
+ */
+export const RAID_MODE_DEFS = {
+  solo: { label: 'ソロレイド', partyCount: 5, partyOwnsEnemy: false },
+  union: { label: 'ユニオンレイド', partyCount: 3, partyOwnsEnemy: true },
+} as const satisfies Record<string, { label: string; partyCount: number; partyOwnsEnemy: boolean }>;
+export type RaidMode = keyof typeof RAID_MODE_DEFS;
+export const RAID_MODES = Object.keys(RAID_MODE_DEFS) as RaidMode[];
 /** 選んでいるモードの保存のキー */
 export const RAID_MODE_STORAGE_KEY = 'nikke-calc.raid-mode';
 
+/** 保存したモード（無い・知らない値はソロレイド） */
 export function parseRaidMode(value: string | null): RaidMode {
-  return value === 'union' ? 'union' : 'solo';
+  return RAID_MODES.find((mode) => mode === value) ?? 'solo';
 }
 
 /** 編成ごとに持つ部分。敵（選び方と値）は、ユニオンレイドの編成だけが持つ */
 export type Party = TeamSlotsPart & Partial<TeamEnemyPart>;
 
 /**
- * モードと、選んでいる編成の番号（0 から）と、ほかの編成の中身（長さは PARTY_COUNTS[mode]）。選んでいる編成の中身は画面の編成
+ * モードと、選んでいる編成の番号（0 から）と、ほかの編成の中身（長さはモードの partyCount）。選んでいる編成の中身は画面の編成
  * （TeamState）が正で、parties[active] は null にしておく。未使用の編成も null（空の 5 スロット）
  */
 export type PartiesState = { mode: RaidMode; active: number; parties: (Party | null)[] };
@@ -52,32 +56,32 @@ export type PartiesChange = { parties: PartiesState; team: TeamState };
 export type PartiesEdit = (team: TeamState, parties: PartiesState) => PartiesChange;
 
 export function initialParties(mode: RaidMode): PartiesState {
-  return { mode, active: 0, parties: Array.from({ length: PARTY_COUNTS[mode] }, () => null) };
+  return { mode, active: 0, parties: Array.from({ length: RAID_MODE_DEFS[mode].partyCount }, () => null) };
 }
 export const INITIAL_PARTIES: PartiesState = initialParties('solo');
 
-export function partyOf(team: TeamState, mode: RaidMode): Party {
-  const slots: TeamSlotsPart = { slots: team.slots, controlledSlot: team.controlledSlot };
-  switch (mode) {
-    case 'solo':
-      return slots;
-    case 'union':
-      return { ...slots, enemyKind: team.enemyKind, enemy: team.enemy };
-  }
+/** モードの初めの組（保存が無いとき）。未使用の編成の中身も、この編成（空の 5 スロットと初めの敵）から作る */
+export function initialRaidSet(mode: RaidMode): PartiesChange {
+  return { team: INITIAL_TEAM_STATE, parties: initialParties(mode) };
 }
 
-/** 未使用の編成の中身（空の 5 スロット。ユニオンレイドでは初めの敵も） */
+export function partyOf(team: TeamState, mode: RaidMode): Party {
+  const { slots, controlledSlot, enemyKind, enemy } = team;
+  return RAID_MODE_DEFS[mode].partyOwnsEnemy ? { slots, controlledSlot, enemyKind, enemy } : { slots, controlledSlot };
+}
+
+/** 未使用の編成の中身（空の 5 スロット。編成が敵を持つモードでは初めの敵も） */
 function emptyParty(mode: RaidMode): Party {
-  return partyOf(INITIAL_TEAM_STATE, mode);
+  return partyOf(initialRaidSet(mode).team, mode);
 }
 
 /**
- * 編成ごとの敵（ユニオンレイド。選んでいる編成は画面の編成 team の敵）。ソロレイドは null（敵は全編成で共通）
+ * 編成ごとの敵（編成が敵を持つモード。選んでいる編成は画面の編成 team の敵）。敵が全編成で共通のモードは null
  */
 export function partyEnemies(state: PartiesState, team: TeamState): TeamEnemyPart[] | null {
-  if (state.mode === 'solo') return null;
+  if (!RAID_MODE_DEFS[state.mode].partyOwnsEnemy) return null;
   return state.parties.map((p, i) => {
-    const { enemyKind, enemy } = withParty(team, i === state.active ? partyOf(team, state.mode) : p, state.mode);
+    const { enemyKind, enemy } = i === state.active ? team : withParty(team, p, state.mode);
     return { enemyKind, enemy };
   });
 }
@@ -144,10 +148,10 @@ export function withoutCrossPartyDuplicates(state: PartiesState, team: TeamState
   return { parties: changed ? { ...state, parties } : state, team: nextTeam };
 }
 
-/** 全編成で共通の設定だけを取り出す（編成ごとに持つ部分を除く。ユニオンレイドでは敵も除く） */
+/** 全編成で共通の設定だけを取り出す（編成ごとに持つ部分を除く。編成が敵を持つモードでは敵も除く） */
 export function sharedSettingsOf(team: TeamState, mode: RaidMode): SharedSettings {
   const { slots: _slots, controlledSlot: _controlled, ...shared } = team;
-  if (mode === 'solo') return shared;
+  if (!RAID_MODE_DEFS[mode].partyOwnsEnemy) return shared;
   const { enemyKind: _kind, enemy: _enemy, ...rest } = shared;
   return rest;
 }
@@ -157,8 +161,9 @@ export type SharedSettings = Omit<TeamState, keyof TeamSlotsPart | keyof TeamEne
 
 /** 共通の設定はそのままに、編成ごとに持つ部分を編成のものにする。null は空の編成 */
 export function withParty(shared: SharedSettings, party: Party | null, mode: RaidMode): TeamState {
-  // 敵は、共通の設定（ソロレイド）か編成（ユニオンレイド。空の編成は初めの敵）のどちらかに必ずある
-  return { ...shared, ...(party ?? emptyParty(mode)) } as TeamState;
+  // 敵は、共通の設定（ソロレイド）か編成（ユニオンレイド。空の編成は初めの敵）のどちらかにある。先に初めの敵を置いて型を満たす
+  const { enemyKind, enemy } = INITIAL_TEAM_STATE;
+  return { enemyKind, enemy, ...shared, ...(party ?? emptyParty(mode)) };
 }
 
 function inRange(state: PartiesState, party: number): boolean {
@@ -263,7 +268,7 @@ export type PartiesRead =
 /**
  * モード mode の保存した編成の一覧を読む。全体が読めなければ理由を返す。1 つの編成だけ形が合わないときは、その編成を空にして
  * dropped に数える。版は編成（team.ts）と同じで、版のないものと未知の版（新しい版で書き出したもの）は読まない。
- * 編成の中身は、編成ごとに持つ部分だけを読む（team.ts の parseSlotsPart。ユニオンレイドは parseEnemyPart も）。
+ * 編成の中身は、編成ごとに持つ部分だけを読む（team.ts の parseSlotsPart。編成が敵を持つモードは parseEnemyPart も）。
  * 画面は読めなかった保存を退避してから、読めたものを書き戻す（savedTeams.ts・App.tsx）
  */
 export function readParties(json: string, index: readonly CharacterIndexEntry[], mode: RaidMode): PartiesRead {
@@ -271,7 +276,7 @@ export function readParties(json: string, index: readonly CharacterIndexEntry[],
   if (!raw.ok) return raw;
   const { fields, version } = raw.value;
   const { active, parties } = fields;
-  const count = PARTY_COUNTS[mode];
+  const { partyCount: count, partyOwnsEnemy } = RAID_MODE_DEFS[mode];
   if (
     typeof active !== 'number' ||
     !Number.isInteger(active) ||
@@ -285,7 +290,7 @@ export function readParties(json: string, index: readonly CharacterIndexEntry[],
   const readParty = (p: unknown): Party | null => {
     if (!isRecord(p)) return null;
     const slots = parseSlotsPart(p, index, version);
-    if (slots === null || mode === 'solo') return slots;
+    if (slots === null || !partyOwnsEnemy) return slots;
     const enemy = parseEnemyPart(p, version);
     return enemy === null ? null : { ...slots, ...enemy };
   };
@@ -313,7 +318,8 @@ export function enterRaidMode(
   saved: { team: TeamState | null; parties: PartiesState | null },
   growthFrom: TeamState | null,
 ): PartiesChange {
-  const base = withoutCrossPartyDuplicates(saved.parties ?? initialParties(mode), saved.team ?? INITIAL_TEAM_STATE);
+  const initial = initialRaidSet(mode);
+  const base = withoutCrossPartyDuplicates(saved.parties ?? initial.parties, saved.team ?? initial.team);
   if (growthFrom === null) return base;
   const { synchroLevel, console, fixedSpec } = growthFrom;
   return { parties: base.parties, team: { ...base.team, synchroLevel, console, fixedSpec } };
