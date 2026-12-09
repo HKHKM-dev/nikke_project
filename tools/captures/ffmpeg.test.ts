@@ -81,4 +81,9 @@ describe('croppedFramesArgs', () => {
   it('crop も scale も無ければ大きさが決まらないので止める', () => {
     expect(() => croppedFramesArgs('v.mp4', 0, 1, {})).toThrow();
   });
+
+  it('every が 1 未満か、終わりが始めより前なら止める', () => {
+    expect(() => croppedFramesArgs('v.mp4', 0, 100, { crop, every: 0 })).toThrow();
+    expect(() => croppedFramesArgs('v.mp4', 10, 9, { crop })).toThrow();
+  });
 });

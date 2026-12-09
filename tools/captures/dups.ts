@@ -31,9 +31,10 @@ const threshold = Number(values.threshold);
 const frames = croppedFrames(video, first, last, { scale: { w: W, h: H, flags: 'area' }, pixFmt: 'gray' });
 
 let prev: Buffer | null = null;
-let n = first;
+/** 読んだ最後のフレームの次 */
+let end = first;
 const dups: number[] = [];
-for await (const { data: frame } of frames) {
+for await (const { n, data: frame } of frames) {
   if (prev !== null) {
     let sum = 0;
     for (let i = 0; i < W * H; i++) sum += Math.abs(frame[i]! - prev[i]!);
@@ -42,7 +43,7 @@ for await (const { data: frame } of frames) {
     if (mean < threshold) dups.push(n);
   }
   prev = Buffer.from(frame);
-  n++;
+  end = n + 1;
 }
 
 if (values.mode === 'list') console.log(dups.join(' '));
@@ -53,7 +54,7 @@ if (values.mode === 'summary') {
     if (r !== undefined && d === r[1] + 1) r[1] = d;
     else runs.push([d, d]);
   }
-  console.log(`フレーム ${first}〜${n - 1}（${n - first}）・重複 ${dups.length}`);
+  console.log(`フレーム ${first}〜${end - 1}（${end - first}）・重複 ${dups.length}`);
   const long = runs.filter(([a, b]) => b - a + 1 >= 3);
   if (long.length > 0)
     console.log(`3 フレーム以上続く重複: ${long.map(([a, b]) => `${a}-${b}(${b - a + 1})`).join(' ')}`);

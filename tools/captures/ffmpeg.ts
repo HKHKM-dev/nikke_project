@@ -160,6 +160,9 @@ export function croppedFramesArgs(
   const { crop, scale, pixFmt = 'rgb24', formatFirst = false, every = 1 } = options;
   const size = scale ?? crop;
   if (size === undefined) throw new Error('croppedFrames: crop か scale が要る');
+  if (!Number.isInteger(every) || every < 1)
+    throw new Error(`croppedFrames: every は 1 以上の整数（受け取った値: ${every}）`);
+  if (last !== undefined && last < first) throw new Error(`croppedFrames: 終わり（${last}）が始め（${first}）より前`);
   const filters = [`select='${selectExpr(first, last, every)}'`];
   if (formatFirst) filters.push(`format=${pixFmt}`);
   if (crop) filters.push(cropFilter(crop));
