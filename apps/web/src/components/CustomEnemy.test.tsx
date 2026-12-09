@@ -79,6 +79,7 @@ describe('敵情報の枠のボス', () => {
       'リビルドスプーキー',
       'モダニア',
       'マザーホエール',
+      'ヘビーメタル',
       'カスタム',
     ]);
     expect(screen.getByRole('group', { name: 'ユニオンレイド（ハード）' })).toBeTruthy();

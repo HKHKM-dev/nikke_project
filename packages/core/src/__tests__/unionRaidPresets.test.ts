@@ -29,6 +29,7 @@ describe('union raid boss presets', () => {
       'union-hard-rebuild-spooky',
       'union-hard-modernia',
       'union-hard-mother-whale',
+      'union-hard-heavy-metal',
     ]);
     const firstBoss = ENEMY_PRESETS.enemies.findIndex((p) => p.content === 'unionRaid');
     expect(ENEMY_PRESETS.enemies.slice(0, firstBoss).every((p) => p.content === 'range')).toBe(true);
@@ -54,6 +55,10 @@ describe('union raid boss presets', () => {
     expect(cocoaHit('union-hard-mother-whale', 426734, 1.3)).toBe(930174);
     expect(cocoaHit('union-hard-mother-whale', 426734, 1.5)).toBe(1073278);
     expect(cocoaHit('union-hard-mother-whale', 426734, 2.8)).toBe(2003452);
+    // ヘビーメタル: 有利コードなし・コアなし。胴体と胴体会心（1.5）（1502-01・1511-01。C-1673）
+    expect(enemyPresetById(ENEMY_PRESETS.enemies, 'union-hard-heavy-metal')?.hasCore).toBe(false);
+    expect(cocoaHit('union-hard-heavy-metal', 426734, 1)).toBe(716509);
+    expect(cocoaHit('union-hard-heavy-metal', 426734, 1.5)).toBe(1074764);
   });
 
   it('rejects malformed notes', () => {
