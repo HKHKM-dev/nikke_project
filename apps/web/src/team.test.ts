@@ -1,7 +1,7 @@
 import { parseEnemyPresets, rangeEnemyPreset, type CharacterIndexEntry, type EnemyPresetMaster } from '@nikke/core';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { withCharacters } from './__tests__/team.ts';
+import { loadEnemyMaster, withBoss, withCharacters } from './__tests__/team.ts';
 import {
   INITIAL_TEAM_STATE,
   emptyConsole,
@@ -9,9 +9,8 @@ import {
   sameConsole,
   recycleRoomFromConsole,
   enemyForCalc,
-  enemyValuesOf,
   enemyWithEvents,
-  manualConditionFieldsOf,
+  resolveEnemy,
   SHOOTING_RANGE_ENEMY,
   TEAM_FORMAT_VERSION,
   initialTeamState,
@@ -21,6 +20,8 @@ import {
   takenResourceIds,
   teamReducer,
   DEFAULT_CONTROLLED_SLOT,
+  bossPresets,
+  enemyLabelOf,
   type TeamState,
 } from './team.ts';
 
@@ -202,23 +203,23 @@ describe('parseTeamState', () => {
 describe('enemy kind (plan/design-union-raid.md 10.3)', () => {
   it('uses the field values only for the custom enemy, and keeps them while the shooting-range enemy is selected', () => {
     let s = initialTeamState();
-    expect(enemyValuesOf(s)).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Fire' });
-    expect(manualConditionFieldsOf(s)).toBeNull();
+    expect(resolveEnemy(s, null).values).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Fire' });
+    expect(resolveEnemy(s, null).manualCondition).toBeNull();
 
     // 切り替えた直後は、その前の敵の値
     s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'custom' });
-    expect(enemyValuesOf(s)).toEqual({ defence: 100, element: 'Fire', hasCore: true });
-    expect(manualConditionFieldsOf(s)).toEqual({ hasCore: true });
+    expect(resolveEnemy(s, null).values).toEqual({ defence: 100, element: 'Fire', hasCore: true });
+    expect(resolveEnemy(s, null).manualCondition).toEqual({ hasCore: true });
 
     s = teamReducer(s, { type: 'setEnemy', enemy: { defence: 12181, element: 'Wind', hasCore: false } });
-    expect(enemyValuesOf(s)).toEqual({ defence: 12181, element: 'Wind', hasCore: false });
-    expect(manualConditionFieldsOf(s)).toEqual({ hasCore: false });
+    expect(resolveEnemy(s, null).values).toEqual({ defence: 12181, element: 'Wind', hasCore: false });
+    expect(resolveEnemy(s, null).manualCondition).toEqual({ hasCore: false });
 
     // 射撃場の敵に戻すと防御力とコアは射撃場の値。カスタムに戻すと元の値
     s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'range' });
-    expect(enemyValuesOf(s)).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Wind' });
+    expect(resolveEnemy(s, null).values).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Wind' });
     s = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'custom' });
-    expect(enemyValuesOf(s)).toEqual({ defence: 12181, element: 'Wind', hasCore: false });
+    expect(resolveEnemy(s, null).values).toEqual({ defence: 12181, element: 'Wind', hasCore: false });
   });
 });
 
@@ -743,5 +744,102 @@ describe('育成の欄の変更をスロットの操作にする（growthFieldsA
     expect(sameConsole(a, { ...a, personal: 1 })).toBe(false);
     expect(sameConsole(a, { ...a, class: { ...a.class, Attacker: 1 } })).toBe(false);
     expect(sameConsole(a, { ...a, corporation: { ...a.corporation, TETRA: 1 } })).toBe(false);
+  });
+});
+
+describe('boss enemy (plan/design-union-raid-presets.md 3・4 節)', () => {
+  const master = loadEnemyMaster();
+  const SINISTER = 'union-hard-sinister';
+  const sinister = master.enemies.find((p) => p.id === SINISTER)!;
+  const sinisterValues = { defence: sinister.defence, element: sinister.element, hasCore: sinister.hasCore };
+
+  it('lists the bosses of the enemy data, apart from the shooting-range presets', () => {
+    expect(bossPresets(master).map((p) => p.content)).toEqual(['unionRaid', 'unionRaid', 'unionRaid']);
+    expect(bossPresets(null)).toEqual([]);
+  });
+
+  it('uses the values of the enemy data while a boss is selected, without touching the field values', () => {
+    const custom = { defence: 500, element: 'Fire' as const, hasCore: false };
+    const s0 = teamReducer(initialTeamState(), { type: 'setEnemy', enemy: custom });
+    const s = withBoss(s0, master, SINISTER);
+    expect(s.enemy).toEqual(custom);
+    const enemy = resolveEnemy(s, master);
+    expect(enemy).toMatchObject({ kind: 'boss', bossId: SINISTER, name: 'シニスター', values: sinisterValues });
+    expect(enemy.fields).toEqual(sinisterValues);
+    expect(enemy.preset).toBe(sinister);
+    expect(enemy.manualCondition).toEqual({ hasCore: true });
+    expect(enemyLabelOf(enemy)).toEqual({ name: 'シニスター', element: 'Water' });
+
+    // 射撃場に戻すと属性は元のまま。カスタムを選ぶと、前に入れていた値
+    const range = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'range' });
+    expect(range.enemyBoss).toBeNull();
+    expect(resolveEnemy(range, master).values).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Fire' });
+    const back = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'custom' });
+    expect(resolveEnemy(back, master).values).toEqual(custom);
+  });
+
+  it('switches to the custom enemy when a field is rewritten while a boss is selected', () => {
+    const s = withBoss(initialTeamState(), master, SINISTER);
+    const edited = teamReducer(s, { type: 'setEnemy', enemy: { ...sinisterValues, defence: 12000 } });
+    expect(edited).toMatchObject({
+      enemyKind: 'custom',
+      enemyBoss: null,
+      enemy: { ...sinisterValues, defence: 12000 },
+    });
+    expect(resolveEnemy(edited, master)).toMatchObject({ kind: 'custom', bossId: null, name: 'カスタム' });
+  });
+
+  it('follows the enemy data, not the saved copy, when they differ', () => {
+    const stale = { defence: 1, element: null, hasCore: false };
+    const s: TeamState = { ...initialTeamState(), enemyKind: 'boss', enemyBoss: { id: SINISTER, values: stale } };
+    expect(resolveEnemy(s, master)).toMatchObject({ kind: 'boss', values: sinisterValues, fields: sinisterValues });
+    // 敵のデータの読み込み前は、写しで計算する（ボスのまま。名前は出せない）
+    expect(resolveEnemy(s, null)).toMatchObject({
+      kind: 'boss',
+      bossId: SINISTER,
+      name: 'ボス',
+      values: stale,
+      preset: undefined,
+      manualCondition: { hasCore: false },
+    });
+  });
+
+  it('treats a boss that the enemy data does not have as the custom enemy with the saved copy', () => {
+    const copy = { defence: 9999, element: 'Iron' as const, hasCore: true };
+    const s: TeamState = { ...initialTeamState(), enemyKind: 'boss', enemyBoss: { id: 'gone', values: copy } };
+    const enemy = resolveEnemy(s, master);
+    expect(enemy).toMatchObject({ kind: 'custom', bossId: null, name: 'カスタム', values: copy, fields: copy });
+    expect(enemy.preset).toBeUndefined();
+    // そのモードに出さないボス（敵のデータから外してある）も同じ
+    const withoutBosses = { ...master, enemies: master.enemies.filter((p) => p.content === 'range') };
+    expect(resolveEnemy(withBoss(initialTeamState(), master, SINISTER), withoutBosses).kind).toBe('custom');
+    // 欄を書き換えると、ふつうのカスタムの敵になる
+    const edited = teamReducer(s, { type: 'setEnemy', enemy: { ...copy, hasCore: false } });
+    expect(edited).toMatchObject({ enemyKind: 'custom', enemyBoss: null, enemy: { ...copy, hasCore: false } });
+  });
+
+  it('round-trips the selected boss from version 6, and rejects a boss without its id or copy', () => {
+    const s = withBoss(withCharacters([10]), master, SINISTER);
+    expect(parseTeamState(serializeTeamState(s), index)).toEqual(s);
+    const bad = (patch: object) => parseTeamState(versioned({ ...s, ...patch }), index);
+    expect(bad({ enemyBoss: null })).toBeNull();
+    expect(bad({ enemyBoss: undefined })).toBeNull();
+    expect(bad({ enemyBoss: { id: '', values: sinisterValues } })).toBeNull();
+    expect(bad({ enemyBoss: { id: SINISTER } })).toBeNull();
+    expect(bad({ enemyBoss: { id: SINISTER, values: { ...sinisterValues, defence: -1 } } })).toBeNull();
+    // 敵のデータにあるかは、読むときには見ない
+    expect(bad({ enemyBoss: { id: 'gone', values: sinisterValues } })?.enemyBoss?.id).toBe('gone');
+    // 射撃場とカスタムの保存にあるボスは読み捨てる
+    expect(bad({ enemyKind: 'range' })).toMatchObject({ enemyKind: 'range', enemyBoss: null });
+  });
+
+  it('reads a version 5 save (no boss field) as before', () => {
+    const custom: TeamState = {
+      ...initialTeamState(),
+      enemyKind: 'custom',
+      enemy: { defence: 11607, element: null, hasCore: false },
+    };
+    const { enemyBoss: _boss, ...v5 } = custom;
+    expect(parseTeamState(JSON.stringify({ ...v5, formatVersion: 5 }), index)).toEqual(custom);
   });
 });

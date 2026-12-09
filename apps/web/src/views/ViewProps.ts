@@ -3,7 +3,7 @@ import type { Dispatch } from 'react';
 import type { CalcView, NotesSummarySlot, SlotResultView } from '../calcView.ts';
 import type { Shown } from '../compute.ts';
 import type { OptimalPartyMemory } from '../optimalParty.ts';
-import type { OtherParties, PartiesState, PartySlotRef, RaidMode } from '../parties.ts';
+import type { BossGroup, OtherParties, PartiesState, PartySlotRef, RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import type { EnemyLabel, TeamAction, TeamState } from '../team.ts';
 import type { ListOrderControls } from '../useListOrder.ts';
@@ -18,8 +18,10 @@ export type ViewProps = {
   };
   fullySupported: ReadonlySet<number> | null;
   masters: BuildMasters | null;
-  /** 敵のプリセット（最適編成計算が編成の入力を作るのに使う） */
+  /** 選んでいるモードで使う敵のプリセット（最適編成計算が編成の入力を作るのに使う。parties.ts の enemyMasterForMode） */
   enemyMaster: EnemyPresetMaster | null;
+  /** 敵の選択欄に出すボスのグループ（ボスを出さないモードは null） */
+  bossGroup: BossGroup | null;
   /** 最適編成計算の覚え（App が 1 つ持ち、ポップアップを閉じても残す。optimalParty.ts） */
   optimalMemory: OptimalPartyMemory;
   /** データの置き場所（最適編成計算が候補のキャラを読む） */

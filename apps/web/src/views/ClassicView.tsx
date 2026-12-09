@@ -18,7 +18,7 @@ import {
   listOrderLabel,
 } from '../listOrder.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
-import { manualConditionFieldsOf, takenResourceIds } from '../team.ts';
+import { takenResourceIds } from '../team.ts';
 import type { ViewProps } from './ViewProps.ts';
 
 export function ClassicView({
@@ -29,6 +29,7 @@ export function ClassicView({
   fullySupported,
   masters,
   enemyMaster,
+  bossGroup,
   baseUrl,
   mastersError,
   calc,
@@ -48,14 +49,14 @@ export function ClassicView({
   listOrder,
 }: ViewProps) {
   const { visibleIds, ...filter } = useClassicFilter(index);
-  const manualCondition = manualConditionFieldsOf(team);
+  const { manualCondition } = calc.enemy;
   return (
     <>
       <RaidModeSwitch mode={parties.mode} onSelect={selectRaidMode} />
       <TeamSettingsForm
-        enemyKind={team.enemyKind}
+        enemy={calc.enemy}
+        bossGroup={bossGroup}
         enemyPartyLabel={enemyPartyLabel}
-        enemy={team.enemy}
         fixedSpec={team.fixedSpec}
         consoleInput={team.console}
         synchroLevel={team.synchroLevel}
@@ -169,7 +170,7 @@ export function ClassicView({
         <NotesSummary
           slots={summarySlots}
           enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []}
-          enemyKind={team.enemyKind}
+          enemy={calc.enemy}
         />
       </ErrorBoundary>
     </>

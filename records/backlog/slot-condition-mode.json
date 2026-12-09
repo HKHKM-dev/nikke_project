@@ -1,5 +1,5 @@
 {
   "section": "5",
   "order": 40,
-  "text": "スロットの `conditionMode`（条件の決め方。`apps/web/src/team.ts` の `SlotState`）は、保存はするが計算に使っていない（射撃条件を手入力にするかは、敵の選び方で決める。`calcView.ts`）。状態・操作（`setConditionMode`）・保存の読み方（`parseConditionMode`）とテストを消し、保存データの欄は読み捨てる。ボスのプリセットで、スロットごとに自動と手入力を選ぶ形が要るかを決めてから（[design-union-raid.md](design-union-raid.md) 6 節の段 5）"
+  "text": "スロットの `conditionMode`（条件の決め方。`apps/web/src/team.ts` の `SlotState`）は、保存はするが計算に使っていない（射撃条件を手入力にするかは、敵の選び方で決める。`calcView.ts`）。状態・操作（`setConditionMode`）・保存の読み方（`parseConditionMode`）とテストを消し、保存データの欄は読み捨てる（消すと決めた。[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 7）"
 }

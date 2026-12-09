@@ -11,6 +11,8 @@ import type {
   EnemyEventSpec,
   EnemyPreset,
   EnemyPresetMaster,
+  EnemyPresetNote,
+  EnemyPresetNoteLevel,
   CoreHitRateTable,
   RateTableWithWeaponChanges,
   FlightFramesTable,
@@ -31,6 +33,8 @@ export const ENEMY_CONTENTS = [
   'unionRaid',
 ] as const satisfies readonly EnemyContent[];
 
+export const ENEMY_PRESET_NOTE_LEVELS = ['outOfScope', 'assumed'] as const satisfies readonly EnemyPresetNoteLevel[];
+
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export const ENEMY_EVENT_KINDS = [
@@ -44,6 +48,15 @@ export const IMPLEMENTED_ENEMY_EVENT_KINDS: readonly EnemyEventKind[] = ['untarg
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function parseEnemyNote(v: unknown, path: string): EnemyPresetNote {
+  if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
+  if (!(ENEMY_PRESET_NOTE_LEVELS as readonly unknown[]).includes(v.level)) {
+    throw new TypeError(`${path}.level: unknown ${String(v.level)}`);
+  }
+  if (typeof v.ja !== 'string' || v.ja === '') throw new TypeError(`${path}.ja: must be a non-empty string`);
+  return { level: v.level as EnemyPresetNoteLevel, ja: v.ja };
 }
 
 function parseEnemy(v: unknown, path: string): EnemyPreset {
@@ -96,6 +109,11 @@ function parseEnemy(v: unknown, path: string): EnemyPreset {
     eventSets: eventSets as string[],
   };
   if (targetProfile !== undefined) preset.targetProfile = targetProfile;
+  if (v.notes !== undefined) {
+    if (!Array.isArray(v.notes) || v.notes.length === 0)
+      throw new TypeError(`${path}.notes: must be a non-empty array`);
+    preset.notes = v.notes.map((n, i) => parseEnemyNote(n, `${path}.notes[${i}]`));
+  }
   return preset;
 }
 

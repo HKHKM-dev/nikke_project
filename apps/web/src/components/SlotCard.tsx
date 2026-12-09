@@ -41,7 +41,7 @@ type Props = {
   slotResult: SlotResultView | null;
   /** 想定 HP の欄を出すか（calcView.ts） */
   usesHpRatio: boolean;
-  /** 射撃条件の欄の出し方（カスタムの敵でだけ出す。team.ts の manualConditionFieldsOf） */
+  /** 射撃条件の欄の出し方（ボスとカスタムの敵で出す。team.ts の ResolvedEnemy.manualCondition） */
   manualCondition: ManualConditionFields;
   /** 育成状況のこのニケの育成（育成状況にいなければ null）。あれば「育成状況の値に戻す」を出す */
   rosterGrowth: SlotGrowthFields | null;

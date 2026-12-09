@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { withCustomEnemy as withEnemy } from './__tests__/team.ts';
+import { loadEnemyMaster, withBoss, withCustomEnemy as withEnemy } from './__tests__/team.ts';
 import type { CharacterIndexEntry } from '@nikke/core';
 import {
   INITIAL_PARTIES,
+  bossGroupOf,
+  enemyMasterForMode,
   enterRaidMode,
   exchangePartySlots,
   initialParties,
@@ -18,7 +20,14 @@ import {
   updateOtherParty,
   withoutCrossPartyDuplicates,
 } from './parties.ts';
-import { INITIAL_TEAM_STATE, TEAM_FORMAT_VERSION, TEAM_SHAPE_ERROR, teamReducer, type TeamState } from './team.ts';
+import {
+  INITIAL_TEAM_STATE,
+  TEAM_FORMAT_VERSION,
+  TEAM_SHAPE_ERROR,
+  enemyPartOf,
+  teamReducer,
+  type TeamState,
+} from './team.ts';
 
 /** readParties の読めた中身だけ（無い・全体が読めないは null） */
 function parseParties(json: string | null, index: readonly CharacterIndexEntry[]): PartiesState | null {
@@ -306,16 +315,15 @@ describe('ユニオンレイドの編成の組（編成ごとに敵を持つ）'
   it('編成ごとの敵を並べる（選んでいる編成は画面の編成の敵。ソロレイドは null）', () => {
     const team = withCustomEnemy(INITIAL_TEAM_STATE);
     const { parties, team: team1 } = switchParty(UNION, team, 1);
-    const range = { enemyKind: INITIAL_TEAM_STATE.enemyKind, enemy: INITIAL_TEAM_STATE.enemy };
-    expect(partyEnemies(parties, team1)).toEqual([{ enemyKind: 'custom', enemy: CUSTOM }, range, range]);
+    const range = enemyPartOf(INITIAL_TEAM_STATE);
+    expect(partyEnemies(parties, team1)).toEqual([enemyPartOf(team), range, range]);
     expect(partyEnemies(INITIAL_PARTIES, team)).toBeNull();
   });
 
   it('共通の設定に、ユニオンレイドでは敵を入れない', () => {
     expect(sharedSettingsOf(INITIAL_TEAM_STATE, 'solo')).toHaveProperty('enemy');
     const shared = sharedSettingsOf(INITIAL_TEAM_STATE, 'union');
-    expect(shared).not.toHaveProperty('enemy');
-    expect(shared).not.toHaveProperty('enemyKind');
+    for (const key of Object.keys(enemyPartOf(INITIAL_TEAM_STATE))) expect(shared).not.toHaveProperty(key);
     expect(shared).toHaveProperty('durationSeconds');
   });
 
@@ -359,5 +367,52 @@ describe('enterRaidMode（モードに入るときの編成の組）', () => {
     };
     const entered = enterRaidMode('union', { team: withCharacter(INITIAL_TEAM_STATE, 2, 10), parties }, null);
     expect(entered.team.slots.every((s) => s.resourceId === null)).toBe(true);
+  });
+});
+
+describe('ボスのプリセット（plan/design-union-raid-presets.md 4 節）', () => {
+  const master = loadEnemyMaster();
+  const UNION = initialParties('union');
+  const boss = (id: string) => withBoss(withCharacter(INITIAL_TEAM_STATE, 0, 10), master, id);
+
+  it('編成の切り替え・入れ替え・保存で、編成ごとのボスが保たれ、ほかの編成に混ざらない', () => {
+    const team = boss('union-hard-sinister');
+    const to1 = switchParty(UNION, team, 1);
+    expect(to1.team).toMatchObject(enemyPartOf(INITIAL_TEAM_STATE));
+    const team1 = withBoss(to1.team, master, 'union-hard-modernia');
+    expect(partyEnemies(to1.parties, team1)?.map((e) => e.enemyBoss?.id ?? null)).toEqual([
+      'union-hard-sinister',
+      'union-hard-modernia',
+      null,
+    ]);
+    const swapped = swapParties(to1.parties, team1, 0, 1);
+    expect(swapped.team.enemyBoss?.id).toBe('union-hard-sinister');
+    expect(swapped.parties.parties[0]).toMatchObject({ enemyKind: 'boss', enemyBoss: team1.enemyBoss });
+    const saved = serializeParties(to1.parties);
+    expect(readParties(saved, index, 'union')).toEqual({ ok: true, value: to1.parties, dropped: null });
+    // ボスなのに選んだボスの無い編成は、空にする
+    const raw = JSON.parse(saved);
+    delete raw.parties[0].enemyBoss;
+    const read = readParties(JSON.stringify(raw), index, 'union');
+    expect(read.ok && read.dropped).toEqual({ indices: [0], error: TEAM_SHAPE_ERROR });
+  });
+
+  it('モードで使う敵のデータは、射撃場の敵とそのモードのボスだけ', () => {
+    expect(enemyMasterForMode(null, 'union')).toBeNull();
+    const contents = (mode: 'solo' | 'union') => [
+      ...new Set(enemyMasterForMode(master, mode)!.enemies.map((p) => p.content)),
+    ];
+    expect(contents('solo')).toEqual(['range']);
+    expect(contents('union')).toEqual(['range', 'unionRaid']);
+    expect(enemyMasterForMode(master, 'union')!.eventSets).toBe(master.eventSets);
+  });
+
+  it('敵の選択欄のボスのグループは、ボスを出すモードにだけある', () => {
+    expect(bossGroupOf(master, 'solo')).toBeNull();
+    const group = bossGroupOf(enemyMasterForMode(master, 'union'), 'union');
+    expect(group?.label).toBe('ユニオンレイド（ハード）');
+    expect(group?.bosses.map((p) => p.name.ja)).toEqual(['シニスター', 'リビルドスプーキー', 'モダニア']);
+    // 敵のデータの読み込み前は、見出しだけ
+    expect(bossGroupOf(null, 'union')).toEqual({ label: 'ユニオンレイド（ハード）', bosses: [] });
   });
 });

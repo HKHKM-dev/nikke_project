@@ -5,7 +5,7 @@ import { BUILD_SNAPSHOT_FORMAT_VERSION, type BuildSnapshot } from '@nikke/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { commonGrowthOf } from '../roster.ts';
-import { emptySlot, initialTeamState, type SlotGrowthFields } from '../team.ts';
+import { emptySlot, initialTeamState, resolveEnemy, type SlotGrowthFields } from '../team.ts';
 import type { ConfirmedAction, RosterControls, RosterEditor } from '../useRoster.ts';
 import { RosterRevertButton } from './RosterRevertButton.tsx';
 import { RosterSettings } from './RosterSettings.tsx';
@@ -127,8 +127,8 @@ describe('TeamSettingsForm の「育成状況の値に戻す」（共通育成�
     const dispatch = vi.fn();
     render(
       <TeamSettingsForm
-        enemyKind={team.enemyKind}
-        enemy={team.enemy}
+        enemy={resolveEnemy(team, null)}
+        bossGroup={null}
         fixedSpec={fixedSpec}
         consoleInput={withRoster && synchroLevel === 300 ? commonGrowthOf(ROSTER).console : team.console}
         synchroLevel={synchroLevel}
@@ -151,8 +151,8 @@ describe('TeamSettingsForm の「育成状況の値に戻す」（共通育成�
     const dispatch = vi.fn();
     render(
       <TeamSettingsForm
-        enemyKind={team.enemyKind}
-        enemy={team.enemy}
+        enemy={resolveEnemy(team, null)}
+        bossGroup={null}
         fixedSpec={false}
         consoleInput={team.console}
         synchroLevel={200}

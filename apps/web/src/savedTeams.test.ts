@@ -238,6 +238,23 @@ describe('開いていないモードの保存してある組（育成状況の�
     expect(store.data.get(STORAGE_KEY)).toBe('solo');
   });
 
+  it('敵のデータを持たずに書き直しても、開いていないモードのボスはそのまま残る', () => {
+    const boss = { id: 'union-hard-sinister', values: { defence: 11607, element: 'Water' as const, hasCore: true } };
+    const team = teamReducer(TEAM, { type: 'selectBoss', boss });
+    const { parties } = switchParty(union, team, 1);
+    const store = memoryStore({
+      [SAVE_SLOTS.union.team.key]: serializeTeamState(team),
+      [SAVE_SLOTS.union.parties.key]: serializeParties(parties),
+    });
+    editOtherModeSaves(store, index, 'solo', withLevel);
+    const saved = JSON.parse(store.data.get(SAVE_SLOTS.union.team.key)!);
+    expect(saved).toMatchObject({ synchroLevel: 321, enemyKind: 'boss', enemyBoss: boss });
+    expect(JSON.parse(store.data.get(SAVE_SLOTS.union.parties.key)!).parties[0]).toMatchObject({
+      enemyKind: 'boss',
+      enemyBoss: boss,
+    });
+  });
+
   it('読めない所のある保存には触らない（そのモードを開いたときに退避する）', () => {
     const raw = JSON.parse(serializeParties(switchParty(union, TEAM, 1).parties));
     raw.parties[0] = { slots: 'x' };

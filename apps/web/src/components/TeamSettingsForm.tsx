@@ -1,13 +1,13 @@
-import { ELEMENTS, ELEMENT_LABEL, FIXED_SPEC_LEVEL, type Element, type EnemyInput } from '@nikke/core';
+import { ELEMENTS, ELEMENT_LABEL, FIXED_SPEC_LEVEL, enemyInputOf, type Element, type EnemyInput } from '@nikke/core';
 import type { Dispatch } from 'react';
+import type { BossGroup } from '../parties.ts';
 import type { RosterCommonGrowth } from '../roster.ts';
 import {
-  ENEMY_KINDS,
   ENEMY_KIND_LABEL,
   emptyConsole,
   sameConsole,
   type ConsoleInput,
-  type EnemyKind,
+  type ResolvedEnemy,
   type TeamAction,
 } from '../team.ts';
 import { ConsoleFields } from './ConsoleFields.tsx';
@@ -21,12 +21,17 @@ import { RETURN_BADGE, enemyElementBadge } from './modern/badges.ts';
 /** スペック固定の間にリサイクルルームの欄に出す値（計算は研究なし） */
 const NO_CONSOLE = emptyConsole();
 
+/** 敵の選択欄の、ボスの選択肢の値（敵の選び方の名前と重ならない形） */
+const BOSS_OPTION_PREFIX = 'boss:';
+const bossOption = (id: string) => `${BOSS_OPTION_PREFIX}${id}`;
+
 type Props = {
-  enemyKind: EnemyKind;
+  /** 編成の敵（calcView.ts の CalcView.enemy）。射撃場の敵では属性だけを出す */
+  enemy: ResolvedEnemy;
+  /** 敵の選択欄に出すボス（ボスを出さないモードは null） */
+  bossGroup: BossGroup | null;
   /** 敵が編成ごとのとき（ユニオンレイド）の、選んでいる編成の名前（見出しに添える。parties.ts の partyLabel） */
   enemyPartyLabel?: string | null;
-  /** 敵の欄の値（team.ts の TeamState.enemy）。射撃場の敵では属性だけを出す */
-  enemy: EnemyInput;
   fixedSpec: boolean;
   /** コンソール（リサイクルルームの研究 Lv）。スペック固定の間は使わない */
   consoleInput: ConsoleInput;
@@ -49,14 +54,15 @@ type Props = {
 
 /**
  * チームの設定: 「敵情報」の枠（敵・属性。ソロレイドは全編成で共通、ユニオンレイドは選んでいる編成の敵）と、「共通育成」の枠（スペック固定（ユニオン射撃場の固定値）・シンクロレベルと、折りたたみのリサイクルルーム（コンソール））。
- * 敵は射撃場の敵（選べるのは属性。防御力 100・コアあり。team.ts の SHOOTING_RANGE_ENEMY）か、カスタム（防御力・属性・コアの有無を
- * 入れる。射撃条件はスロットの詳細設定。plan/design-union-raid.md 10.2 節）。
+ * 敵は射撃場の敵（選べるのは属性。防御力 100・コアあり。team.ts の SHOOTING_RANGE_ENEMY）か、ボス（敵のデータの値を出す。欄を
+ * 書き換えるとカスタムに切り替わる。plan/design-union-raid-presets.md 3 節）か、カスタム（防御力・属性・コアの有無を入れる。
+ * plan/design-union-raid.md 10.2 節）。ボスとカスタムの射撃条件は、スロットの詳細設定の値。
  * 「詳細設定」のポップアップで、戦闘時間と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）を設定する（バーストを使うかはスロットの詳細設定）
  */
 export function TeamSettingsForm({
-  enemyKind,
-  enemyPartyLabel = null,
   enemy,
+  bossGroup,
+  enemyPartyLabel = null,
   fixedSpec,
   consoleInput,
   synchroLevel,
@@ -67,9 +73,17 @@ export function TeamSettingsForm({
   elementBadge = false,
   dispatch,
 }: Props) {
-  const { element } = enemy;
-  const custom = enemyKind === 'custom';
-  const setEnemy = (patch: Partial<EnemyInput>) => dispatch({ type: 'setEnemy', enemy: { ...enemy, ...patch } });
+  const { fields } = enemy;
+  const { element } = fields;
+  const range = enemy.kind === 'range';
+  const bosses = bossGroup?.bosses ?? [];
+  const setEnemy = (patch: Partial<EnemyInput>) => dispatch({ type: 'setEnemy', enemy: { ...fields, ...patch } });
+  const selected = enemy.bossId === null ? enemy.kind : bossOption(enemy.bossId);
+  const selectEnemy = (value: string) => {
+    if (value === 'range' || value === 'custom') return dispatch({ type: 'setEnemyKind', enemyKind: value });
+    const boss = bosses.find((p) => bossOption(p.id) === value);
+    if (boss !== undefined) dispatch({ type: 'selectBoss', boss: { id: boss.id, values: enemyInputOf(boss) } });
+  };
   // 育成状況の値に戻せるか: スペック固定の間と、いまの値が育成状況と同じときは押せない
   const canRevert =
     rosterCommon !== null &&
@@ -83,16 +97,22 @@ export function TeamSettingsForm({
         <div className="settings-simple">
           {/* 見出し（敵情報）で分かるので、敵の欄の名前は出さない */}
           <label className="field">
-            <select
-              value={enemyKind}
-              aria-label="敵"
-              onChange={(e) => dispatch({ type: 'setEnemyKind', enemyKind: e.target.value as EnemyKind })}
-            >
-              {ENEMY_KINDS.map((kind) => (
-                <option key={kind} value={kind}>
-                  {ENEMY_KIND_LABEL[kind]}
-                </option>
-              ))}
+            <select value={selected} aria-label="敵" onChange={(e) => selectEnemy(e.target.value)}>
+              <option value="range">{ENEMY_KIND_LABEL.range}</option>
+              {bossGroup !== null && bosses.length > 0 && (
+                <optgroup label={bossGroup.label}>
+                  {bosses.map((p) => (
+                    <option key={p.id} value={bossOption(p.id)}>
+                      {p.name.ja}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {/* 敵のデータの読み込み前に、選んであるボスだけを出す（名前は読み込みの後に出る） */}
+              {enemy.bossId !== null && !bosses.some((p) => p.id === enemy.bossId) && (
+                <option value={selected}>{enemy.name}</option>
+              )}
+              <option value="custom">{ENEMY_KIND_LABEL.custom}</option>
             </select>
           </label>
           {/* 属性の文字の横に、選んでいる属性のバッジを出す（属性なしは空の六角形。モダン UI だけ）。バッジは選択欄の外 */}
@@ -113,16 +133,16 @@ export function TeamSettingsForm({
               ))}
             </select>
           </label>
-          {custom && (
+          {!range && (
             <>
               <label className="field">
                 <span>防御力</span>
-                <IntInput value={enemy.defence} min={0} onCommit={(defence) => setEnemy({ defence })} />
+                <IntInput value={fields.defence} min={0} onCommit={(defence) => setEnemy({ defence })} />
               </label>
               <label className="field">
                 <span>コア</span>
                 <select
-                  value={enemy.hasCore ? 'yes' : 'no'}
+                  value={fields.hasCore ? 'yes' : 'no'}
                   onChange={(e) => setEnemy({ hasCore: e.target.value === 'yes' })}
                 >
                   <option value="yes">あり</option>
@@ -141,8 +161,8 @@ export function TeamSettingsForm({
                   onCommit={(seconds) => dispatch({ type: 'setDuration', durationSeconds: seconds })}
                 />
               </label>
-              {/* ジャンプ移動は射撃場の敵の出来事。カスタムの敵では欄を出さない（値は残す） */}
-              {!custom && (
+              {/* ジャンプ移動は射撃場の敵の出来事。ボスとカスタムの敵では欄を出さない（値は残す） */}
+              {range && (
                 <label className="field checkbox">
                   <input
                     type="checkbox"
@@ -155,6 +175,12 @@ export function TeamSettingsForm({
             </div>
           </Popover>
         </div>
+        {/* 表の無い敵（ボス・カスタム）は、射撃条件が手入力。欄がスロットの詳細設定にあることと、既定が高く出ることを知らせる */}
+        {enemy.manualCondition !== null && (
+          <p className="hint settings-condition-hint">
+            射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、各スロットの詳細設定の値で計算します。既定の値は実戦より高く出ます。
+          </p>
+        )}
       </fieldset>
       <fieldset className="panel common-growth">
         <legend>共通育成</legend>
