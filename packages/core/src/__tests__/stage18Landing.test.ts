@@ -28,7 +28,9 @@ import {
   projectileKeyOf,
   projectileRowListedUnmeasured,
   rateRowOf,
+  START_MISS_CLIP_SHOTS,
   startBodyHitRateUp,
+  startShotHitRates,
   targetRateOf,
 } from '../frame/landing.ts';
 import { runSimulation } from '../sim/engine.ts';
@@ -699,6 +701,67 @@ describe('編成（自動の条件）', () => {
     }
     const note = landingNotes(plan, slots[0]!, 0, enemy()).find((x) => x.code === 'auto-condition')!;
     expect(note.message.ja).toContain('C-1554');
+  });
+
+  describe('MG の撃ち始めの外れ（C-0780。plan/design-mg-start-misses.md 3 節）', () => {
+    const ratios = profile.startMissRatios!.MG!;
+    const sum = ratios.reduce((a, r) => a + r, 0);
+    /** 帯の表の値 p の着地点の、撃ち始めの i 発目の弾丸命中率（案 5B） */
+    const expected = (p: number) => [...ratios.map((r) => 1 - ((1 - p) * START_MISS_CLIP_SHOTS * r) / sum), 1];
+    const mgSlots = [slot(weapon('MG', { min: 35, max: 55 }, 3, mgShot), true)];
+    const plan = planLandings(mgSlots, enemy(), battleSecondsToFrames(180), [null])!;
+    const parts = (landing: string, n: HitRateN) => landingPartsWith(plan, mgSlots[0]!, 0, landing, n);
+    const band = (b: string) => (profile.bulletHitRate.MG as Record<string, number>)[b]!;
+
+    it('places one full clip of table misses on the first shots after a start, and none on the rest', () => {
+      const rates = startShotHitRates(parts('far', upOnly(0)), upOnly(0))!;
+      expect(rates).toHaveLength(ratios.length + 1);
+      rates.forEach((r, k) => expect(r).toBeCloseTo(expected(band('far'))[k]!, 12));
+      // 完全な 1 クリップでは表と同じ数が外れる（どの帯も、1 発目の外れが 1 を超えない）
+      for (const b of ['near', 'midNear', 'midFar', 'far']) {
+        const row = startShotHitRates(parts(b, upOnly(0)), upOnly(0))!;
+        expect(Math.min(...row)).toBeGreaterThan(0);
+        const clip = row.slice(0, -1).reduce((a, r) => a + r, 0) + (START_MISS_CLIP_SHOTS - ratios.length);
+        expect(clip / START_MISS_CLIP_SHOTS).toBeCloseTo(band(b), 12);
+      }
+      // 帯ごとに量が違う（近は少なく、遠は多い）
+      const near = startShotHitRates(parts('near', upOnly(0)), upOnly(0))!;
+      expect(near[0]).toBeGreaterThan(rates[0]!);
+    });
+
+    it('drops the start-of-firing shape where the hit-rate-down table value is used, and keeps it where it is missing', () => {
+      // 遠の −40% は▼の表の値がある（表が撃ち始めの外れを含む。案 4A）
+      expect(startShotHitRates(parts('far', downOnly(-0.4)), downOnly(-0.4))).toBeUndefined();
+      // 近の −40% は▼の表に値が無く、元の表の値に戻る
+      const rates = startShotHitRates(parts('near', downOnly(-0.4)), downOnly(-0.4))!;
+      rates.forEach((r, k) => expect(r).toBeCloseTo(expected(band('near'))[k]!, 12));
+    });
+
+    it('raises each shot with the bullet hit rate form under hit rate up (C-0192)', () => {
+      const rates = startShotHitRates(parts('far', upOnly(0.2)), upOnly(0.2))!;
+      rates.forEach((r, k) => expect(r).toBeCloseTo(bulletHitRateWithHitRateUp(expected(band('far'))[k]!, 0.2), 12));
+    });
+
+    it('weights the shots after each start in the shot log, the hits and the normal damage, and notes it', () => {
+      const sim = runSimulation(input(mgSlots, enemy()));
+      const log = sim.shots[0]!;
+      const weights = log.hitWeights!;
+      expect(weights).toHaveLength(log.frames.length);
+      const segment = sim.slots[0]!.segments.find((s) => s.start <= log.frames[0]! && log.frames[0]! < s.end)!;
+      // 戦闘開始の 1 発目は外れやすく、連射の途中の発は外れない（倍率は 1 ÷ 区間の弾丸命中率）
+      expect(weights[0]).toBeLessThan(1);
+      expect(weights[30]).toBeCloseTo(1 / segment.trigger.hitRate, 12);
+      expect(log.hits![0]).toBeCloseTo(segment.trigger.hitRate * weights[0]!, 12);
+      for (const s of sim.slots[0]!.segments) {
+        if (s.triggers === 0) continue;
+        expect(s.damage).toBeCloseTo(s.trigger.perTrigger * s.hitTriggers!, 6);
+      }
+      const note = landingNotes(plan, mgSlots[0]!, 0, enemy()).find((x) => x.code === 'auto-condition')!;
+      expect(note.message.ja).toContain('C-0780');
+      // 手入力の枠には掛けない
+      const manual = runSimulation(input([slot(weapon('MG', { min: 35, max: 55 }, 3, mgShot), false)], enemy()));
+      expect(manual.shots[0]!.hitWeights).toBeUndefined();
+    });
   });
 
   it('changes nothing for manual slots, even with the target profile attached', () => {

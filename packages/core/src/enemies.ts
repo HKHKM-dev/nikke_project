@@ -416,8 +416,8 @@ function parseHitRateDown(v: unknown, path: string, keys: ReadonlySet<string>): 
   return table;
 }
 
-/** startBodyRatios: 武器種 → ヒット順の胴体の割合（[0, 1] の空でない列。和は 0 より大きい） */
-function parseStartBodyRatios(v: unknown, path: string): NonNullable<TargetProfile['startBodyRatios']> {
+/** startBodyRatios・startMissRatios: 武器種 → 撃ち始めの順の割合（[0, 1] の空でない列。和は 0 より大きい） */
+function parseStartRatios(v: unknown, path: string): Readonly<Partial<Record<WeaponType, readonly number[]>>> {
   if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
   const table: Partial<Record<WeaponType, readonly number[]>> = {};
   for (const [weapon, row] of Object.entries(v)) {
@@ -485,7 +485,10 @@ function parseTargetProfile(v: unknown, path: string): TargetProfile {
       : { hitRateDown: parseHitRateDown(v.hitRateDown, `${path}.hitRateDown`, keys) }),
     ...(v.startBodyRatios === undefined
       ? {}
-      : { startBodyRatios: parseStartBodyRatios(v.startBodyRatios, `${path}.startBodyRatios`) }),
+      : { startBodyRatios: parseStartRatios(v.startBodyRatios, `${path}.startBodyRatios`) }),
+    ...(v.startMissRatios === undefined
+      ? {}
+      : { startMissRatios: parseStartRatios(v.startMissRatios, `${path}.startMissRatios`) }),
     source: v.source,
   };
 }

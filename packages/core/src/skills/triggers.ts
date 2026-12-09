@@ -109,9 +109,31 @@ export function shotsOf(shot: ShotEvent): number {
   return shot.shots ?? 1;
 }
 
-/** 同じフレームの前の発の出来事 prev に、続けて撃った発の出来事 next を足す（ShotEvent.shots） */
+/**
+ * 同じフレームの前の発の出来事 prev に、続けて撃った発の出来事 next を足す（ShotEvent.shots）。命中・コア・会心・ペレットは発の平均
+ * （撃ち始めの外れで発ごとに違いうる。回数の量は平均 × 発の数で和に合う。plan/design-mg-start-misses.md 3 節）、ほかは後の発のもの
+ */
 export function addSameFrameShot(prev: ShotEvent, next: ShotEvent): ShotEvent {
-  return { ...next, shots: shotsOf(prev) + 1 };
+  const n = shotsOf(prev);
+  return {
+    ...next,
+    hits: shotMean(prev.hits, next.hits, n),
+    coreHits: shotMean(prev.coreHits, next.coreHits, n),
+    critHits: optionalShotMean(prev.critHits, next.critHits, n),
+    critPellets: optionalShotMean(prev.critPellets, next.critPellets, n),
+    pellets: optionalShotMean(prev.pellets, next.pellets, n),
+    shots: n + 1,
+  };
+}
+
+/** n 発の平均 a に 1 発 b を足した平均（同じ値ならそのまま） */
+function shotMean(a: number, b: number, n: number): number {
+  return a === b ? b : (a * n + b) / (n + 1);
+}
+
+/** shotMean の、省略のある欄（どちらかが省略なら後の発の値） */
+function optionalShotMean(a: number | undefined, b: number | undefined, n: number): number | undefined {
+  return a === undefined || b === undefined ? b : shotMean(a, b, n);
 }
 
 /**

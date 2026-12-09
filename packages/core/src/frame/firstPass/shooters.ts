@@ -131,6 +131,7 @@ export function createShooters({
   controller,
   energyAt,
   gaugeHitsOf,
+  hitWeightAt,
   hitsAt,
   landingGauge,
   lists,
@@ -376,7 +377,10 @@ export function createShooters({
           : (shot.shotCount * hits) / muzzleHits[i]!)
     );
   };
-  /** 発のゲージ（着地のフレームに足す分）。partialProgress は 1 未満の部分チャージの発の進み（ほかの発は null） */
+  /**
+   * 発のゲージ（着地のフレームに足す分）。partialProgress は 1 未満の部分チャージの発の進み（ほかの発は null）、weight は発の命中の倍率
+   * （撃ち始めの外れ。壊した障害物のゲージには掛けない）
+   */
   const shotGauge = (
     i: number,
     slot: Slot,
@@ -384,8 +388,9 @@ export function createShooters({
     uncharged: boolean,
     partialProgress: number | null,
     rowKey: string | undefined,
+    weight: number,
   ): number => {
-    const shotEnergy = energyAt(i, f);
+    const shotEnergy = energyAt(i, f) * weight;
     // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない（変更後の武器の発のゲージは確かめていない。
     // V-0528）。ヒットの数（gaugeHitsOf）は 1 発 1 ヒットのまま
     const gainEnergy = uncharged ? shotEnergy / chargeGaugeOf(i) : shotEnergy;
@@ -431,7 +436,16 @@ export function createShooters({
     }
     const isPartial = partial !== null && partial < 1;
     if (isPartial) (log.partialShots ??= []).push({ frame: f, progress: partial });
-    const { hits, coreHits } = hitsAt(i, f, params.weapon?.targetRowKey);
+    // 撃ち始めの外れ（基礎の武器の発だけ。使用武器の変更の発の撃ち始めは測っていない。plan/design-mg-start-misses.md 2 節の案 2A）。
+    // 撃ち始めからの発の数は、マガジンの中の発の数（この発を含む）から後に続く発の数を引いた値
+    const weight = params.weapon === null ? hitWeightAt(i, f, state.shotsInMagazine - 1 - later) : 1;
+    if (weight !== 1 || log.hitWeights !== undefined) {
+      log.hitWeights ??= log.frames.slice(1).map(() => 1);
+      log.hitWeights.push(weight);
+    }
+    const base = hitsAt(i, f, params.weapon?.targetRowKey);
+    const hits = base.hits * weight;
+    const coreHits = base.coreHits * weight;
     const pelletCount = pelletsAt(i, f, shotCounts[i]!, hits);
     log.hits!.push(hits);
     log.coreHits!.push(coreHits);
@@ -473,7 +487,7 @@ export function createShooters({
     const prev = shotEvents[i];
     shotEvents[i] = prev ? addSameFrameShot(prev, event) : event;
     shotCounts[i]! += 1;
-    return shotGauge(i, slot, f, uncharged, isPartial ? partial : null, params.weapon?.targetRowKey);
+    return shotGauge(i, slot, f, uncharged, isPartial ? partial : null, params.weapon?.targetRowKey, weight);
   };
   /** 枠の順に射手を進め、発を記録し、発のゲージを足す（手順 1） */
   const stepShooters = (gauge: number, f: number): number => {

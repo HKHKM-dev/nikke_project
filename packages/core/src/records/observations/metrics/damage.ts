@@ -273,11 +273,14 @@ function perShotChanceOf(input: TeamSlotInput): number | undefined {
   return [...chances][0];
 }
 
-/** 確率のきっかけの射撃ごとの倍率ダメージの回数の期待値（区間ごとの発数 × 弾丸命中率 × 確率の和）。確率のきっかけが無ければ落とす */
+/** 確率のきっかけの射撃ごとの倍率ダメージの回数の期待値（区間ごとの発数（撃ち始めの外れの倍率の和）× 弾丸命中率 × 確率の和）。確率のきっかけが無ければ落とす */
 function perShotChanceCount(result: SimResult, ctx: MetricContext): number {
   const chance = perShotChanceOf(slotOf(ctx.input.slots, ctx));
   if (chance === undefined) throw new Error('確率のきっかけの射撃ごとの倍率ダメージが無い');
-  return chance * slotOf(result.slots, ctx).segments.reduce((sum, s) => sum + s.triggers * s.trigger.hitRate, 0);
+  return (
+    chance *
+    slotOf(result.slots, ctx).segments.reduce((sum, s) => sum + (s.hitTriggers ?? s.triggers) * s.trigger.hitRate, 0)
+  );
 }
 
 /**

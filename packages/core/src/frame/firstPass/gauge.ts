@@ -3,7 +3,7 @@
 import { SG_PELLET_GAUGE_HIT_RATE, energyPerTrigger, fullChargeGaugeOf } from '../../burst/dynamic.ts';
 import { ZERO_HIT_RATE, pelletsPerShot } from '../../skills/buffs.ts';
 import { muzzleHitsOf } from '../../weapons.ts';
-import type { LandingHitRateSpan } from '../landing.ts';
+import { shotHitRateAt, type LandingHitRateSpan, type SpanHitRates } from '../landing.ts';
 import type { FirstPassBase } from './base.ts';
 
 /** 枠ごとのゲージの量（速度・発・命中・ペレット・障害物）を作る */
@@ -51,13 +51,20 @@ export function createGauge({ controlledSlot, lists, options, passive, slots }: 
     return spans[hitRateAt[i]!];
   };
   /** 枠 i がフレーム f の区間の値（持続の命中率▲が効いていれば出し直した値。▲は件の一覧の当たりの件。スタックは段の数だけ） */
-  const spanValueAt = (
-    i: number,
-    f: number,
-  ): LandingHitRateSpan | { hitRate: number; coreHits: number } | undefined => {
+  const spanValueAt = (i: number, f: number): SpanHitRates | undefined => {
     const span = spanAt(i, f);
     if (span === undefined || options.hitRateWith === undefined || !lists.hasHitTracks) return span;
     return options.hitRateWith(i, span, lists.hitRateAt(i, f));
+  };
+  /**
+   * 枠 i のフレーム f の、撃ち始めの k 発目（0 始まり。マガジンの中の発の数）の基礎の武器の発の命中の倍率（その発の弾丸命中率 ÷ 区間の
+   * 弾丸命中率。plan/design-mg-start-misses.md 3 節）。命中・コアの命中・発のゲージに掛ける。撃ち始めの外れの無い区間・自動でない枠は 1
+   */
+  const hitWeightAt = (i: number, f: number, k: number): number => {
+    const span = spanValueAt(i, f);
+    const rates = span?.shotHits;
+    if (rates === undefined || span!.hitRate <= 0) return 1;
+    return shotHitRateAt(rates, k) / span!.hitRate;
   };
   /**
    * 枠 i のフレーム f の発の、基礎のペレットの数に対する実効のペレットの数の比（固定なら 1 ÷ 基礎、▲なら (基礎 + Σ) ÷ 基礎。
@@ -154,6 +161,7 @@ export function createGauge({ controlledSlot, lists, options, passive, slots }: 
     energyAt,
     gaugeHitsOf,
     hitGaugeEnergy,
+    hitWeightAt,
     hitsAt,
     muzzleHits,
     obstacleEnergyAt,
