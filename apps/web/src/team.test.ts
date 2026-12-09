@@ -577,6 +577,8 @@ describe('slot condition (saved data and the range table)', () => {
     raw.slots.forEach((slot, i) => {
       slot.condition = conditions[i];
     });
+    // 条件の決め方は、古い版でも値を見ずに読み捨てる
+    raw.slots[0]!.conditionMode = 'maybe';
     const parsed = parseTeamState(JSON.stringify(raw), index)!;
     // 版 4 までの射撃条件の値は既定に戻す（版 5 からは読む）
     expect(parsed.slots.every((x) => x.condition.coreHitRate === 1 && x.condition.distanceBonus)).toBe(true);
