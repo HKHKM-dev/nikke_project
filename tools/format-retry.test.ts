@@ -7,7 +7,6 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { formatRetry } from './format-retry-lib.ts';
 
@@ -90,7 +89,7 @@ describe('tryWrite', () => {
     const script = join(root, 'write.ts');
     writeFileSync(
       script,
-      `import { tryWrite } from ${JSON.stringify(fileURLToPath(new URL('./format-retry-lib.ts', import.meta.url)))};\n` +
+      `import { tryWrite } from ${JSON.stringify(new URL('./format-retry-lib.ts', import.meta.url).href)};\n` +
         `process.stdout.on('error', () => {});\ntryWrite(1, 'x'.repeat(1 << 20));\n`,
     );
     const r = spawnSync('bash', ['-c', `"${process.execPath}" "${script}" | (sleep 0.3; wc -c)`], { encoding: 'utf8' });
@@ -99,7 +98,8 @@ describe('tryWrite', () => {
 });
 
 describe('formatRetry の出力の先が閉じているとき', () => {
-  const lib = fileURLToPath(new URL('./format-retry-lib.ts', import.meta.url));
+  // import には file: の URL を渡す（Windows のパスは import できない）
+  const lib = new URL('./format-retry-lib.ts', import.meta.url).href;
   const files = Array.from({ length: 30 }, (_, i) => `c${i}.json`);
 
   /** 整えていないファイルを置き、出力をすぐ閉じるパイプ（`| true`）につないで formatRetry を回す。整え残したファイルを返す */
