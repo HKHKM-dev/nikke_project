@@ -754,7 +754,7 @@ describe('boss enemy (plan/design-union-raid-presets.md 3・4 節)', () => {
   const sinisterValues = enemyInputOf(sinister);
 
   it('lists the bosses of the enemy data, apart from the shooting-range presets', () => {
-    expect(bossPresets(master).map((p) => p.content)).toEqual(['unionRaid', 'unionRaid', 'unionRaid']);
+    expect(bossPresets(master).map((p) => p.content)).toEqual(['unionRaid', 'unionRaid', 'unionRaid', 'unionRaid']);
     expect(bossPresets(null)).toEqual([]);
   });
 

@@ -1,0 +1,137 @@
+[
+  {
+    "id": "1512-01",
+    "recording": "1512",
+    "use": "record",
+    "kind": "hit",
+    "value": [
+      [930174, 5],
+      [1645693, 5],
+      [2003452, 2]
+    ],
+    "unit": "ダメージ",
+    "description": "TOTAL DAMAGE のパネルの増分の 1 ヒットの格子（[値, 回数]）。ココアの手動のフルチャージの、胴体＋距離ボーナス（1.3）・コア＋距離ボーナス（2.3）・コア会心＋距離ボーナス（2.8）。12 ヒットがどれもこの 3 つの値で、フルチャージでないヒット（格子に合わない増分）は無い",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps",
+      "note": "初めのヒットは、パネルに初めて出た値（1,645,693）。順は、2.3・2.8・2.3 × 4（フレーム 806〜1253）、1.3 × 5（1468〜1819）、2.8（1912）。各ヒットの直前のフレームの照準を目で見た: コアのセルの 7 ヒットは、照準が「コア」と名前の出る赤い部位（開いている）の上。1.3 の 5 ヒットは、赤い部位が画面の下へ動いて照準から外れ、照準は胴の上にある。フレーム 1912 の後は、紫のバリアが出て、録画の終わり（フレーム 4225 まで読めた）までパネルの値が増えない（撃ってはいる）。コアは録画の中で壊れていない"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [806, 1912]
+    },
+    "source": "V-0938",
+    "readAt": "2026-12-09"
+  },
+  {
+    "id": "1512-02",
+    "recording": "1512",
+    "use": "compare",
+    "kind": "hit",
+    "value": 1645693,
+    "unit": "ダメージ",
+    "description": "ココアの単騎の通常攻撃の 1 ヒット（コア・会心なし・距離ボーナスあり）。`1512-01` の格子のセル",
+    "method": {
+      "note": "`1512-01` の格子から、このセルの値を取り出した（読み直していない。5 ヒットとも同じ値で、パネルの値の和とも合う）。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）。各ヒットは四捨五入なので、許容は 0.5。モデルの値は 1,645,692.4994 で、丸めの境（.5）を 0.0006 だけ下回る（差 0.5006）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [806, 1912]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "union-hard-mother-whale",
+        "burst": false
+      }
+    },
+    "source": "V-0938",
+    "readAt": "2026-12-09"
+  },
+  {
+    "id": "1512-03",
+    "recording": "1512",
+    "use": "compare",
+    "kind": "hit",
+    "value": 2003452,
+    "unit": "ダメージ",
+    "description": "ココアの単騎の通常攻撃の 1 ヒット（コア・会心・距離ボーナスあり）。`1512-01` の格子のセル",
+    "method": {
+      "note": "`1512-01` の格子から、このセルの値を取り出した（読み直していない）。モデルの攻撃力は、台帳の育成（build）。各ヒットは四捨五入なので、許容は 0.5"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [806, 1912]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "union-hard-mother-whale",
+        "burst": false
+      }
+    },
+    "source": "V-0938",
+    "readAt": "2026-12-09"
+  },
+  {
+    "id": "1512-04",
+    "recording": "1512",
+    "use": "compare",
+    "kind": "hit",
+    "value": 930174,
+    "unit": "ダメージ",
+    "description": "ココアの単騎の通常攻撃の 1 ヒット（胴体・会心なし・距離ボーナスあり）。`1512-01` の格子のセル",
+    "method": {
+      "note": "`1512-01` の格子から、このセルの値を取り出した（読み直していない）。モデルの攻撃力は、台帳の育成（build）。各ヒットは四捨五入なので、許容は 0.5"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [806, 1912]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "union-hard-mother-whale",
+        "burst": false
+      }
+    },
+    "source": "V-0938",
+    "readAt": "2026-12-09"
+  }
+]

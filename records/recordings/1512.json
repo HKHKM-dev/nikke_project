@@ -1,0 +1,44 @@
+{
+  "id": "1512",
+  "date": "2026-12-09",
+  "folder": "raid",
+  "file": "20261209-1512_union_mother-whale-lv3_cocoa-manual.mp4",
+  "original": "2026-12-09_21-37-58.mp4",
+  "durationSec": 80.7,
+  "frames": 4842,
+  "fps": 60,
+  "sizeMB": 97.7,
+  "sha256": "980bc49d247a",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": true,
+      "build": {
+        "attack": 426734,
+        "skillLevels": {
+          "skill1": 1,
+          "skill2": 1,
+          "burst": 1
+        }
+      }
+    }
+  ],
+  "target": {
+    "name": "マザーホエール",
+    "element": "Electronic",
+    "level": 3
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-05-3",
+  "autoFire": false,
+  "autoBurst": false,
+  "conditionNote": "ユニオンレイド（2026-12-04〜12-10 の回）のハードの模擬戦闘。単騎（3 枠目）。手動の射撃（フルチャージで部位を狙う）。依頼は Level 02 だが、撮れたのは Level 03（画面の最大 HP から）。戦闘の途中で録画を止めている（リザルトなし）。V-0938",
+  "backup": {
+    "at": "2026-12-09T21:43+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

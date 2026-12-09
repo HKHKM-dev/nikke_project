@@ -411,7 +411,12 @@ describe('ボスのプリセット（plan/design-union-raid-presets.md 4 節）'
     expect(bossGroupOf(master, 'solo')).toBeNull();
     const group = bossGroupOf(enemyMasterForMode(master, 'union'), 'union');
     expect(group?.label).toBe('ユニオンレイド（ハード）');
-    expect(group?.bosses.map((p) => p.name.ja)).toEqual(['シニスター', 'リビルドスプーキー', 'モダニア']);
+    expect(group?.bosses.map((p) => p.name.ja)).toEqual([
+      'シニスター',
+      'リビルドスプーキー',
+      'モダニア',
+      'マザーホエール',
+    ]);
     // 敵のデータの読み込み前は、見出しだけ
     expect(bossGroupOf(null, 'union')).toEqual({ label: 'ユニオンレイド（ハード）', bosses: [] });
   });

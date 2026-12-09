@@ -1,5 +1,5 @@
 // ユニオンレイドのボスのプリセット（data/enemies.json。plan/design-union-raid-presets.md 2 節）。
-// プリセットの防御力と属性で、単騎の通常攻撃の 1 ヒットの実測（V-0934）が出ることを見る。
+// プリセットの防御力と属性で、単騎の通常攻撃の 1 ヒットの実測（V-0934・V-0938）が出ることを見る。
 import { describe, expect, it } from 'vitest';
 import { computeTriggerDamage } from '../damage.ts';
 import { enemyInputOf, enemyPresetById, parseEnemyPresets, targetProfileOf } from '../enemies.ts';
@@ -28,6 +28,7 @@ describe('union raid boss presets', () => {
       'union-hard-sinister',
       'union-hard-rebuild-spooky',
       'union-hard-modernia',
+      'union-hard-mother-whale',
     ]);
     const firstBoss = ENEMY_PRESETS.enemies.findIndex((p) => p.content === 'unionRaid');
     expect(ENEMY_PRESETS.enemies.slice(0, firstBoss).every((p) => p.content === 'range')).toBe(true);
@@ -39,7 +40,7 @@ describe('union raid boss presets', () => {
     }
   });
 
-  it('reproduces the measured single hits (V-0934)', () => {
+  it('reproduces the measured single hits (V-0934, V-0938)', () => {
     // シニスター: 有利コードなし。胴体（1493-02）
     expect(cocoaHit('union-hard-sinister', 401374, 1)).toBe(672738);
     // リビルドスプーキー: 有利コードなし。コア（2）とコア会心（2.5）（1504-01）
@@ -48,6 +49,11 @@ describe('union raid boss presets', () => {
     // モダニア: 灼熱に有利コード 1.1。胴体とコア（1505-01）
     expect(cocoaHit('union-hard-modernia', 426734, 1)).toBe(787070);
     expect(cocoaHit('union-hard-modernia', 426734, 2)).toBe(1574141);
+    // マザーホエール: 有利コードなし。胴体＋距離ボーナス（1.3）・胴体会心（1.5）（1503-01）とコア会心＋距離ボーナス（2.8）（1512-01）。
+    // コア＋距離ボーナス（2.3）は、式の値が丸めの境を 0.0006 下回り、実測（1,645,693）より 1 小さい（1512-02。V-0938）
+    expect(cocoaHit('union-hard-mother-whale', 426734, 1.3)).toBe(930174);
+    expect(cocoaHit('union-hard-mother-whale', 426734, 1.5)).toBe(1073278);
+    expect(cocoaHit('union-hard-mother-whale', 426734, 2.8)).toBe(2003452);
   });
 
   it('rejects malformed notes', () => {

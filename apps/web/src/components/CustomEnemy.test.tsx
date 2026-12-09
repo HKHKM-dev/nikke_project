@@ -73,7 +73,14 @@ describe('敵情報の枠のボス', () => {
 
   it('選択欄に、射撃場・ボス（グループ）・カスタムを出し、ボスを選ぶと、その値の写しを送る', () => {
     const dispatch = form();
-    expect(options()).toEqual(['射撃場BigArms', 'シニスター', 'リビルドスプーキー', 'モダニア', 'カスタム']);
+    expect(options()).toEqual([
+      '射撃場BigArms',
+      'シニスター',
+      'リビルドスプーキー',
+      'モダニア',
+      'マザーホエール',
+      'カスタム',
+    ]);
     expect(screen.getByRole('group', { name: 'ユニオンレイド（ハード）' })).toBeTruthy();
     expect(screen.queryByText(/射撃条件（コア命中率/)).toBeNull();
     fireEvent.change(screen.getByLabelText('敵'), { target: { value: 'boss:union-hard-sinister' } });
