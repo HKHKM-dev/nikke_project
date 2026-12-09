@@ -5,7 +5,7 @@
   "topic": "敵・的・場面",
   "grade": "厳密一致",
   "basis": "`1502-02`・`1502-03`・`1511-01`・`1511-02`・`1511-03`。V-0938",
-  "model": "`data/enemies.json` の `union-hard-heavy-metal` の `hasCore: false`",
+  "model": "`data/enemies.json` の `union-hard-heavy-metal` の `hasCore: false`（撃っていない部位と約 65 秒より後を含めて「コアは無い」とする所は C-1674）",
   "replaces": [],
   "updated": "2026-12-09",
   "subject": {

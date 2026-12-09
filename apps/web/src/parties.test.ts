@@ -416,6 +416,7 @@ describe('ボスのプリセット（plan/design-union-raid-presets.md 4 節）'
       'リビルドスプーキー',
       'モダニア',
       'マザーホエール',
+      'ヘビーメタル',
     ]);
     // 敵のデータの読み込み前は、見出しだけ
     expect(bossGroupOf(null, 'union')).toEqual({ label: 'ユニオンレイド（ハード）', bosses: [] });

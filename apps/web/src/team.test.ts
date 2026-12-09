@@ -754,8 +754,21 @@ describe('boss enemy (plan/design-union-raid-presets.md 3・4 節)', () => {
   const sinisterValues = enemyInputOf(sinister);
 
   it('lists the bosses of the enemy data, apart from the shooting-range presets', () => {
-    expect(bossPresets(master).map((p) => p.content)).toEqual(['unionRaid', 'unionRaid', 'unionRaid', 'unionRaid']);
+    expect(bossPresets(master).map((p) => p.content)).toEqual([
+      'unionRaid',
+      'unionRaid',
+      'unionRaid',
+      'unionRaid',
+      'unionRaid',
+    ]);
     expect(bossPresets(null)).toEqual([]);
+  });
+
+  it('gives the condition fields the core flag of the boss (a boss without a core hides the core hit rate)', () => {
+    const boss = (id: string) => resolveEnemy(withBoss(initialTeamState(), master, id), master);
+    expect(boss(SINISTER).manualCondition).toEqual({ hasCore: true });
+    expect(boss('union-hard-heavy-metal').values.hasCore).toBe(false);
+    expect(boss('union-hard-heavy-metal').manualCondition).toEqual({ hasCore: false });
   });
 
   it('uses the values of the enemy data while a boss is selected, without touching the field values', () => {
