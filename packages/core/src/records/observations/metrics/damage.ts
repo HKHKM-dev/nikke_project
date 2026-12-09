@@ -278,7 +278,8 @@ function perShotChanceCount(result: SimResult, ctx: MetricContext): number {
   const chance = perShotChanceOf(slotOf(ctx.input.slots, ctx));
   if (chance === undefined) throw new Error('確率のきっかけの射撃ごとの倍率ダメージが無い');
   return (
-    chance * slotOf(result.slots, ctx).segments.reduce((sum, s) => sum + (s.hitTriggers ?? s.triggers) * s.trigger.hitRate, 0)
+    chance *
+    slotOf(result.slots, ctx).segments.reduce((sum, s) => sum + (s.hitTriggers ?? s.triggers) * s.trigger.hitRate, 0)
   );
 }
 
