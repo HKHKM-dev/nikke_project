@@ -1,6 +1,6 @@
 // 未対応・近似・仮定の一覧を 1 画面にまとめる（plan/design-stage12.md 4.2 節。「未対応は明示」の原則）。
 // スキル・育成・計算の注記を出すのはここだけ。敵の選び方ごとの注意と、画面に欄の無い入力の既定もここに出す（plan/design-ui-rebuild.md 5.2 節）。
-import { SKILL_SLOTS, applyTreasure, type ModelNote } from '@nikke/core';
+import { SKILL_SLOTS, applyTreasure, type EnemyContent, type ModelNote } from '@nikke/core';
 import { useContext } from 'react';
 import { SKILL_SLOT_LABEL, formatBuildEffectSource } from '../skillLabels.ts';
 import { ListOrderContext } from '../useListOrder.ts';
@@ -37,11 +37,7 @@ const COMBAT_POWER_TIES: Item = {
   text: '一覧の戦闘力順で、戦闘力が同じキャラは名前順に並べる。実機の一覧での順は、育成データに出ない値で決まるので再現できず、実機と違うことがある',
 };
 
-/**
- * 敵と射撃条件の決め方（敵の選び方ごと。calcView.ts）。カスタムの敵の手入力の値には実測の根拠が無い
- * （plan/design-union-raid.md 10.4 節）
- */
-/** 的の条件の表の無い敵（ボス・カスタム）に共通の行 */
+/** 的の条件の表の無い敵（ボス・カスタム）に共通の行。手入力の値には実測の根拠が無い（plan/design-union-raid.md 10.4 節） */
 const WHOLE_BATTLE_TARGET: Item = {
   level: 'outOfScope',
   text: '敵は、戦闘時間の最後まで撃てる的として計算する。敵の HP（倒した時刻で止めること）・阻止部位・バリア・雑魚・ニケが受ける効果（気絶など）と、オートの射撃が撃たない区間は入れない',
@@ -59,10 +55,6 @@ const ENEMY_ITEMS: Record<EnemyKind, readonly Item[]> = {
     },
   ],
   boss: [
-    {
-      level: 'modeling',
-      text: '敵の値（防御力・属性・コアの有無）は、ユニオンレイドのハードで測った値。ノーマルやほかの回では違いうる',
-    },
     WHOLE_BATTLE_TARGET,
     {
       level: 'outOfScope',
@@ -76,8 +68,20 @@ const ENEMY_ITEMS: Record<EnemyKind, readonly Item[]> = {
     MANUAL_CONDITION,
   ],
 };
+/** プリセットの値の出どころ（コンテンツごと。ボスの行の先頭に出す。敵のデータの読み込みの前は出ない） */
+const PRESET_VALUES: Partial<Record<EnemyContent, Item>> = {
+  unionRaid: {
+    level: 'modeling',
+    text: '敵の値（防御力・属性・コアの有無）は、ユニオンレイドのハードで測った値。ノーマルやほかの回では違いうる',
+  },
+};
 function enemyItems(enemy: ResolvedEnemy): Item[] {
-  return [...ENEMY_ITEMS[enemy.kind], ...(enemy.preset?.notes ?? []).map((n) => ({ level: n.level, text: n.ja }))];
+  const measured = enemy.preset === undefined ? undefined : PRESET_VALUES[enemy.preset.content];
+  return [
+    ...(measured === undefined ? [] : [measured]),
+    ...ENEMY_ITEMS[enemy.kind],
+    ...(enemy.preset?.notes ?? []).map((n) => ({ level: n.level, text: n.ja })),
+  ];
 }
 
 /** 画面に欄の無い入力の既定（calcView.ts の冒頭）。欄が無いので変えられないことを知らせる */

@@ -1,10 +1,11 @@
-import { ELEMENTS, ELEMENT_LABEL, FIXED_SPEC_LEVEL, enemyInputOf, type Element, type EnemyInput } from '@nikke/core';
+import { ELEMENTS, ELEMENT_LABEL, FIXED_SPEC_LEVEL, type Element, type EnemyInput } from '@nikke/core';
 import type { Dispatch } from 'react';
 import type { BossGroup } from '../parties.ts';
 import type { RosterCommonGrowth } from '../roster.ts';
 import {
   ENEMY_KIND_LABEL,
   emptyConsole,
+  enemyBossOf,
   sameConsole,
   type ConsoleInput,
   type ResolvedEnemy,
@@ -82,7 +83,7 @@ export function TeamSettingsForm({
   const selectEnemy = (value: string) => {
     if (value === 'range' || value === 'custom') return dispatch({ type: 'setEnemyKind', enemyKind: value });
     const boss = bosses.find((p) => bossOption(p.id) === value);
-    if (boss !== undefined) dispatch({ type: 'selectBoss', boss: { id: boss.id, values: enemyInputOf(boss) } });
+    if (boss !== undefined) dispatch({ type: 'selectBoss', boss: enemyBossOf(boss) });
   };
   // 育成状況の値に戻せるか: スペック固定の間と、いまの値が育成状況と同じときは押せない
   const canRevert =
@@ -176,7 +177,7 @@ export function TeamSettingsForm({
           </Popover>
         </div>
         {/* 表の無い敵（ボス・カスタム）は、射撃条件が手入力。欄がスロットの詳細設定にあることと、既定が高く出ることを知らせる */}
-        {enemy.manualCondition !== null && (
+        {!range && (
           <p className="hint settings-condition-hint">
             射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、各スロットの詳細設定の値で計算します。既定の値は実戦より高く出ます。
           </p>

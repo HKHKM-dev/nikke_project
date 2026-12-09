@@ -1,5 +1,10 @@
-import { parseEnemyPresets, rangeEnemyPreset, type CharacterIndexEntry, type EnemyPresetMaster } from '@nikke/core';
-import { readFileSync } from 'node:fs';
+import {
+  enemyInputOf,
+  enemyPresetById,
+  rangeEnemyPreset,
+  type CharacterIndexEntry,
+  type EnemyPresetMaster,
+} from '@nikke/core';
 import { describe, expect, it } from 'vitest';
 import { loadEnemyMaster, withBoss, withCharacters } from './__tests__/team.ts';
 import {
@@ -587,9 +592,7 @@ describe('condition mode (Stage 18-C2)', () => {
   });
 
   it('attaches the range table to range presets and the default target, with landings when the 3-minute mode is on', () => {
-    const master = parseEnemyPresets(
-      JSON.parse(readFileSync(new URL('../../../packages/core/data/enemies.json', import.meta.url), 'utf8')) as unknown,
-    );
+    const master = loadEnemyMaster();
     const firePreset = rangeEnemyPreset(master.enemies, 'Fire');
     const plainPreset = rangeEnemyPreset(master.enemies, null);
     const plain = enemyForCalc(SHOOTING_RANGE_ENEMY, master, plainPreset, [], 180);
@@ -750,8 +753,8 @@ describe('育成の欄の変更をスロットの操作にする（growthFieldsA
 describe('boss enemy (plan/design-union-raid-presets.md 3・4 節)', () => {
   const master = loadEnemyMaster();
   const SINISTER = 'union-hard-sinister';
-  const sinister = master.enemies.find((p) => p.id === SINISTER)!;
-  const sinisterValues = { defence: sinister.defence, element: sinister.element, hasCore: sinister.hasCore };
+  const sinister = enemyPresetById(master.enemies, SINISTER)!;
+  const sinisterValues = enemyInputOf(sinister);
 
   it('lists the bosses of the enemy data, apart from the shooting-range presets', () => {
     expect(bossPresets(master).map((p) => p.content)).toEqual(['unionRaid', 'unionRaid', 'unionRaid']);

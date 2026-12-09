@@ -8,6 +8,7 @@ import {
   emptyBuild,
   enemyEventsOf,
   enemyInputOf,
+  enemyPresetById,
   enemyLandingsOf,
   parseBuildFieldsJson,
   parseSkillLevelsJson,
@@ -36,12 +37,16 @@ export const SHOOTING_RANGE_ENEMY: EnemyInput = { defence: 100, element: null, h
  * range = 射撃場の敵（属性だけを選び、的の条件は表から自動）、boss = ボスのプリセット（値は敵のデータ。射撃条件はスロットの手入力）、
  * custom = 手入力の敵（防御力・属性・コアの有無を入れ、射撃条件はスロットの手入力）
  */
-export const ENEMY_KINDS = ['range', 'boss', 'custom'] as const;
+const ENEMY_KINDS = ['range', 'boss', 'custom'] as const;
 export type EnemyKind = (typeof ENEMY_KINDS)[number];
 /** 敵の名前（選択欄と、編成ごとの敵）。ボスは、敵のデータが読めていればプリセットの名前を出す（resolveEnemy） */
 export const ENEMY_KIND_LABEL: Record<EnemyKind, string> = { range: '射撃場BigArms', boss: 'ボス', custom: 'カスタム' };
 /** 選んだボス: プリセットの id と、選んだ時の値（防御力・属性・コアの有無）の写し。写しを使う場面は resolveEnemy */
 export type EnemyBoss = { id: string; values: EnemyInput };
+/** プリセットを選んだときの EnemyBoss（写しは、そのときのプリセットの値） */
+export function enemyBossOf(preset: EnemyPreset): EnemyBoss {
+  return { id: preset.id, values: enemyInputOf(preset) };
+}
 /** 敵の属性の既定。灼熱（plan/design-ui-rebuild.md 4 節の 1） */
 export const DEFAULT_ENEMY_ELEMENT: Element = 'Fire';
 
@@ -355,7 +360,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
     case 'boss': {
       const boss = team.enemyBoss;
       if (boss === null) return custom(team.enemy);
-      const preset = bossPresets(master).find((p) => p.id === boss.id);
+      const preset = enemyPresetById(bossPresets(master), boss.id);
       if (master !== null && preset === undefined) return custom(boss.values);
       const values = preset === undefined ? boss.values : enemyInputOf(preset);
       return {

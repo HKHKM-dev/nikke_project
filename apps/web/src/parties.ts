@@ -10,7 +10,6 @@ import {
   INITIAL_TEAM_STATE,
   TEAM_FORMAT_VERSION,
   TEAM_SHAPE_ERROR,
-  bossPresets,
   clearedSlot,
   enemyPartOf,
   isRecord,
@@ -63,11 +62,12 @@ export function enemyMasterForMode(master: EnemyPresetMaster | null, mode: RaidM
   return { ...master, enemies: master.enemies.filter((p) => p.content === 'range' || p.content === bossContent) };
 }
 
-/** 敵の選択欄に出すボスのグループ（見出しと、そのモードのボス。team.ts の bossPresets）。ボスを出さないモードは null */
+/** 敵の選択欄に出すボスのグループ（見出しと、そのモードのボス）。ボスを出さないモードは null */
 export type BossGroup = { label: string; bosses: readonly EnemyPreset[] };
-export function bossGroupOf(modeMaster: EnemyPresetMaster | null, mode: RaidMode): BossGroup | null {
+export function bossGroupOf(master: EnemyPresetMaster | null, mode: RaidMode): BossGroup | null {
   const def = RAID_MODE_DEFS[mode].bosses;
-  return def === null ? null : { label: def.label, bosses: bossPresets(modeMaster) };
+  if (def === null) return null;
+  return { label: def.label, bosses: master?.enemies.filter((p) => p.content === def.content) ?? [] };
 }
 
 /** 保存したモード（無い・知らない値はソロレイド） */

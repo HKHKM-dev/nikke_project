@@ -1,8 +1,8 @@
 // テストの編成を作る道具
-import { enemyInputOf, parseEnemyPresets, type EnemyInput, type EnemyPresetMaster } from '@nikke/core';
+import { enemyPresetById, parseEnemyPresets, type EnemyInput, type EnemyPresetMaster } from '@nikke/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { initialTeamState, teamReducer, type TeamState } from '../team.ts';
+import { enemyBossOf, initialTeamState, teamReducer, type TeamState } from '../team.ts';
 
 /** スロットの順にニケを入れた編成（null の枠は空のまま） */
 export function withCharacters(ids: readonly (number | null)[]): TeamState {
@@ -21,9 +21,9 @@ export function loadEnemyMaster(): EnemyPresetMaster {
 
 /** 敵をボスにした編成（写しは、敵のデータのプリセットの値） */
 export function withBoss(team: TeamState, master: EnemyPresetMaster, id: string): TeamState {
-  const preset = master.enemies.find((p) => p.id === id);
+  const preset = enemyPresetById(master.enemies, id);
   if (preset === undefined) throw new Error(`no enemy preset ${id}`);
-  return teamReducer(team, { type: 'selectBoss', boss: { id, values: enemyInputOf(preset) } });
+  return teamReducer(team, { type: 'selectBoss', boss: enemyBossOf(preset) });
 }
 
 /** 敵をカスタムにして、値を入れた編成 */
