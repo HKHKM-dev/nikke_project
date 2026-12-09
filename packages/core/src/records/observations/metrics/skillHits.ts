@@ -333,17 +333,18 @@ function healVideoFrame(result: SimResult, ctx: MetricContext): number {
 function healHitCounts(result: SimResult, ctx: MetricContext): number[] {
   const slotIndex = slotIndexOf(ctx);
   const slot = slotOf(result.slots, ctx);
-  const frames = slotOf(result.shots, ctx).frames;
+  const { frames, hitWeights: weights } = slotOf(result.shots, ctx);
   const heals = result.history.heals.filter((h) => h.sourceSlotIndex === slotIndex).map((h) => h.frame);
   const starts = [...new Set(heals)].sort((a, b) => a - b);
   let from = 0;
   return starts.map((to) => {
     let hits = 0;
-    for (const f of frames) {
+    for (const [k, f] of frames.entries()) {
       if (f < from || f >= to) continue;
       const segment = slot.segments.find((s) => s.start <= f && f < s.end);
       if (!segment) throw new Error(`フレーム ${f} の区間が無い`);
-      hits += segment.trigger.hitRate;
+      // 撃ち始めの外れの命中の倍率（ShotLog.hitWeights）も掛ける
+      hits += segment.trigger.hitRate * (weights?.[k] ?? 1);
     }
     from = to;
     return Math.round(hits * 100) / 100;

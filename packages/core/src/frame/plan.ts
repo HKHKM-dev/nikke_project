@@ -143,6 +143,7 @@ import {
   weaponChangeParts,
   type FlightFrameSpan,
   type LandingHitRateSpan,
+  type SpanHitRates,
   type LandingPlan,
 } from './landing.ts';
 import type { ShotLog } from './shots.ts';
@@ -275,13 +276,13 @@ export type TeamPlan = {
  */
 function lastValueBySlot(
   slotCount: number,
-  compute: (slotIndex: number, span: LandingHitRateSpan, timed: HitRateN) => { hitRate: number; coreHits: number },
-): (slotIndex: number, span: LandingHitRateSpan, timed: HitRateN) => { hitRate: number; coreHits: number } {
+  compute: (slotIndex: number, span: LandingHitRateSpan, timed: HitRateN) => SpanHitRates,
+): (slotIndex: number, span: LandingHitRateSpan, timed: HitRateN) => SpanHitRates {
   const last = Array.from({ length: slotCount }, () => ({
     span: null as LandingHitRateSpan | null,
     n: 0,
     up: 0,
-    value: { hitRate: 0, coreHits: 0 },
+    value: { hitRate: 0, coreHits: 0 } as SpanHitRates,
   }));
   return (slotIndex, span, timed) => {
     const l = last[slotIndex]!;

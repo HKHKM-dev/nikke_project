@@ -1,6 +1,7 @@
 // 1 パス目（../firstPass.ts の runFirstPassOnce）の蓄積して爆発するダメージ（plan/design-split-first-pass.md 3.4 節。
 // plan/design-accumulate-explosion.md）: 付いている間の発を溜め、爆発のゲージを足す。
 import { ZERO_BUFFS, isNoRangeUp } from '../../skills/buffs.ts';
+import { shotsOf } from '../../skills/triggers.ts';
 import type { AccumulateRelease } from '../firstPass.ts';
 import type { FirstPassBase } from './base.ts';
 import type { Gauge } from './gauge.ts';
@@ -38,7 +39,7 @@ export function createAccumulate({
             stored: number;
             reached: number | null;
           },
-          pending: [] as { frame: number; progress: number | undefined }[],
+          pending: [] as { frame: number; progress: number | undefined; weight: number }[],
         },
       ];
     }),
@@ -80,7 +81,7 @@ export function createAccumulate({
     for (const p of a.pending) {
       if (s.reached !== null || p.frame > lastStored) break;
       const at = accumulateShotAt(a.slotIndex, p.frame, p.progress);
-      s.stored += at.value * (a.acc.ratio + at.buffs.accumulateRatio);
+      s.stored += at.value * p.weight * (a.acc.ratio + at.buffs.accumulateRatio);
       if (s.stored >= s.cap) s.reached = p.frame;
     }
     a.pending.length = 0;
@@ -121,8 +122,12 @@ export function createAccumulate({
             reached: null,
           };
       } else if (a.active.reached === null) {
-        const last = logs[a.slotIndex]!.partialShots?.at(-1);
-        a.pending.push({ frame: f, progress: last?.frame === f ? last.progress : undefined });
+        const log = logs[a.slotIndex]!;
+        const last = log.partialShots?.at(-1);
+        // 発の命中の倍率（撃ち始めの外れ。2 パス目の発の値と同じ。同じフレームの発は 1 つの発として溜めるので、その平均）
+        const weights = log.hitWeights?.slice(-shotsOf(shot)) ?? [];
+        const weight = weights.length === 0 ? 1 : weights.reduce((x, w) => x + w, 0) / weights.length;
+        a.pending.push({ frame: f, progress: last?.frame === f ? last.progress : undefined, weight });
       }
     }
   };

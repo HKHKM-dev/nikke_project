@@ -87,7 +87,18 @@ export type LandingPart = {
   coreHitRateUp?: CoreHitRateUpForm;
   tableBulletHitRate?: number;
   hitRateDown?: HitRateDownAt;
+  /** 撃ち始めの外れ（TargetProfile.startMissRatios に武器種の行があり、弾丸命中率を的の表から取ったときだけ。startShotHitRates） */
+  startMiss?: StartMiss;
 };
+
+/**
+ * 的の表の弾丸命中率が何発の完全なクリップの率か（C-0543 の表は完全な 1 クリップ（300 発）の率。`0428-13`）。撃ち始めの外れの量
+ * （startShotHitRates）に使う
+ */
+export const START_MISS_CLIP_SHOTS = 300;
+
+/** 撃ち始めの外れ。base は的の表の弾丸命中率（命中率▲▼を掛ける前）、ratios は撃ち始めの i 発目の外れの割合の形（C-0780） */
+export type StartMiss = { readonly base: number; readonly ratios: readonly number[] };
 
 /** 着地点の計画（自動の枠が 1 つも無い、または的の表の無い敵では作らない） */
 export type LandingPlan = {
@@ -481,6 +492,7 @@ export function planLandings(
   });
   const parts = slots.map((slot, i) => {
     if (slot === null || !autoSlots[i]) return null;
+    const startMiss = profile.startMissRatios?.[slot.character.weaponType];
     const map = new Map<string | null, LandingPart[]>();
     for (const id of ids) {
       map.set(
@@ -506,6 +518,7 @@ export function planLandings(
                   ? {}
                   : { tableBulletHitRate: bullet }),
                 ...(down === undefined ? {} : { hitRateDown: down }),
+                ...(startMiss === undefined || bullet === null ? {} : { startMiss: { base: bullet, ratios: startMiss } }),
               };
             }),
       );
@@ -657,6 +670,40 @@ export function mixedCoreHits(parts: readonly LandingPart[]): number {
   return parts.reduce((sum, p) => sum + p.weight * (p.condition.hitRate ?? 1) * p.condition.coreHitRate, 0);
 }
 
+/**
+ * 着地点 1 か所の、撃ち始めの i 発目（0 始まり。マガジンの中の発の数）の弾丸命中率の列（plan/design-mg-start-misses.md 3 節）。最後の要素は
+ * 形より後の発の値（外れない。1）。外れの量は、表の値の外れの数 (1 − base) × START_MISS_CLIP_SHOTS を撃ち始め 1 回に形 ratios で配る
+ * （同 2 節の案 5B）。命中率▼だけが効いて的の▼の表の値を使うときは undefined（▼の表は撃ち始めの外れを含む。案 4A）。命中率▲は、発ごとの率に
+ * 弾丸命中率と同じ式（bulletHitRateAt。C-0192）を当てる。撃ち始めの外れの無い部分は undefined
+ */
+function partShotHitRates(part: LandingPart, hitRate: HitRateN): number[] | undefined {
+  const miss = part.startMiss;
+  if (miss === undefined) return undefined;
+  if (downOnly(hitRate) && valueAtN(part.hitRateDown?.bullet, hitRate.n) !== undefined) return undefined;
+  const sum = miss.ratios.reduce((a, r) => a + r, 0);
+  const misses = (1 - miss.base) * START_MISS_CLIP_SHOTS;
+  const raises = part.tableBulletHitRate !== undefined;
+  return [...miss.ratios.map((r) => Math.max(0, 1 - (misses * r) / sum)), 1].map((h) =>
+    raises ? bulletHitRateAt(h, hitRate, part.hitRateDown) : h,
+  );
+}
+
+/**
+ * 配分の、撃ち始めの i 発目の弾丸命中率の列（Σ w × 部分の率。撃ち始めの外れの無い部分は条件の弾丸命中率）。どの部分にも撃ち始めの外れが
+ * 無ければ undefined。命中率の和 hitRate は、配分の条件を出した和（計画の常時の和か、持続の▲▼を足した和）
+ */
+export function startShotHitRates(parts: readonly LandingPart[], hitRate: HitRateN): readonly number[] | undefined {
+  const rows = parts.map((p) => partShotHitRates(p, hitRate));
+  if (rows.every((r) => r === undefined)) return undefined;
+  const length = Math.max(...rows.map((r) => r?.length ?? 0));
+  return Array.from({ length }, (_, k) =>
+    parts.reduce((sum, p, j) => {
+      const row = rows[j];
+      return sum + p.weight * (row === undefined ? (p.condition.hitRate ?? 1) : row[Math.min(k, row.length - 1)]!);
+    }, 0),
+  );
+}
+
 /** 配分の弾丸命中率（Σ w × 弾丸命中率）。1 パス目のゲージに使う */
 export function mixedHitRate(parts: readonly LandingPart[]): number {
   if (parts.length === 1) return parts[0]!.condition.hitRate ?? 1;
@@ -672,8 +719,10 @@ export function hitRateSpansOf(plan: LandingPlan | null, slotCount: number): (La
   return Array.from({ length: slotCount }, (_, i) => {
     const parts = plan?.parts[i];
     if (plan === null || parts === null || parts === undefined) return null;
+    const hitRate = plan.hitRate[i] ?? ZERO_HIT_RATE;
     return plan.spans.map((s) => {
       const landingParts = parts.get(s.landing)!;
+      const shotHits = startShotHitRates(landingParts, hitRate);
       return {
         start: s.start,
         end: s.end,
@@ -681,6 +730,7 @@ export function hitRateSpansOf(plan: LandingPlan | null, slotCount: number): (La
         hitRate: mixedHitRate(landingParts),
         coreHits: mixedCoreHits(landingParts),
         measured: landingParts.every((p) => p.measuredHitRate === true),
+        ...(shotHits === undefined ? {} : { shotHits }),
       };
     });
   });
@@ -689,7 +739,8 @@ export function hitRateSpansOf(plan: LandingPlan | null, slotCount: number): (La
 /**
  * measured: 区間の弾丸命中率を的の表から取ったか（配分は全部の着地点で）。SG のゲージの割合を決める。
  * coreHits: 1 発のコアの命中の期待値（mixedCoreHits。coreHit の回数トリガーに使う）。
- * landing: 区間の着地点（hitRateSpanWith で出し直すときの鍵。省略は着地点なし）
+ * landing: 区間の着地点（hitRateSpanWith で出し直すときの鍵。省略は着地点なし）。
+ * shotHits: 撃ち始めの i 発目の弾丸命中率の列（startShotHitRates。撃ち始めの外れの無い区間は省略）
  */
 export type LandingHitRateSpan = {
   start: number;
@@ -698,7 +749,11 @@ export type LandingHitRateSpan = {
   hitRate: number;
   coreHits: number;
   measured: boolean;
+  shotHits?: readonly number[];
 };
+
+/** 区間の弾丸命中率と 1 発のコアの命中の期待値と、撃ち始めの i 発目の弾丸命中率の列（LandingHitRateSpan と同じ。1 パス目が読む） */
+export type SpanHitRates = { hitRate: number; coreHits: number; shotHits?: readonly number[] };
 
 /**
  * plan/design-sustained-hit-rate-gauge.md: 区間 span の弾丸命中率とコアの命中の期待値を、計画の常時の和に持続の命中率▲▼の和
@@ -710,14 +765,13 @@ export function hitRateSpanWith(
   slotIndex: number,
   span: LandingHitRateSpan,
   timed: HitRateN,
-): { hitRate: number; coreHits: number } {
+): SpanHitRates {
   if (timed.n === 0 && timed.up === 0) return span;
   const constant = plan.hitRate[slotIndex] ?? ZERO_HIT_RATE;
-  const parts = landingPartsWith(plan, slot, slotIndex, span.landing ?? null, {
-    n: constant.n + timed.n,
-    up: constant.up + timed.up,
-  });
-  return { hitRate: mixedHitRate(parts), coreHits: mixedCoreHits(parts) };
+  const hitRate = { n: constant.n + timed.n, up: constant.up + timed.up };
+  const parts = landingPartsWith(plan, slot, slotIndex, span.landing ?? null, hitRate);
+  const shotHits = startShotHitRates(parts, hitRate);
+  return { hitRate: mixedHitRate(parts), coreHits: mixedCoreHits(parts), ...(shotHits === undefined ? {} : { shotHits }) };
 }
 
 /**
@@ -981,6 +1035,8 @@ export function landingNotes(
   const forms = [...parts.values()].flat().map((p) => p.coreHitRateUp);
   const exponentCore = forms.includes('exponent');
   const startBodyCore = forms.some((f) => typeof f === 'object');
+  // 撃ち始めの外れを配る着地点（MG。C-0780）があるか
+  const startMiss = [...parts.values()].flat().some((p) => p.startMiss !== undefined);
   // 和（1/(1 − N)² 倍）で上げる着地点が無い（MG だけの計画）なら、常時の▲の文に倍率を書かない
   const sumCore = forms.includes('sum');
   const ja = [
@@ -1004,6 +1060,11 @@ export function landingNotes(
           'MG のコア命中率は、命中率▲が効くとき 1/(1 − N)² 倍にせず、表の外れを撃ち始めの外れとみて、撃ち始めのヒット順の胴体の割合に 1 ヒットずつ 1/(1 − N)² を当てて縮める（C-1554。割合はアリアの録画で測った形を、ほかの MG と着地点にも当てる）',
         ]
       : []),
+    ...(startMiss
+      ? [
+          'MG の弾丸命中率の外れは、表の外れの数（完全な 1 クリップぶん）を撃ち始め（戦闘開始・リロード明け・ジャンプなどで連射が戻った明け）の 1〜11 発目に配り、連射の途中の発は外れないものとした（C-0780。仮説。配り方はエレグの録画で測った形を、ほかの MG と着地点にも当てる）',
+        ]
+      : []),
     bullet.ja,
   ];
   const en = [
@@ -1025,6 +1086,11 @@ export function landingNotes(
     ...(startBodyCore
       ? [
           'for MG, hit rate buffs, when active, do not scale core hit rate by 1/(1 − N)²; the table core misses are taken as start-of-firing misses and shrunk by applying 1/(1 − N)² hit by hit to the per-hit body ratio at the start of firing (C-1554; the ratio measured on Aria is applied to other MGs and landings too)',
+        ]
+      : []),
+    ...(startMiss
+      ? [
+          'for MG, the table bullet misses (one full clip worth) are placed on shots 1–11 after each start of firing (battle start, reload, or resuming after jumps and other stops), and shots in sustained fire do not miss (C-0780; hypothesis; the shape measured on Elegg is applied to other MGs and landings too)',
         ]
       : []),
     bullet.en,

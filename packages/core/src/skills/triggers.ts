@@ -109,9 +109,24 @@ export function shotsOf(shot: ShotEvent): number {
   return shot.shots ?? 1;
 }
 
-/** 同じフレームの前の発の出来事 prev に、続けて撃った発の出来事 next を足す（ShotEvent.shots） */
+/**
+ * 同じフレームの前の発の出来事 prev に、続けて撃った発の出来事 next を足す（ShotEvent.shots）。命中・コア・会心・ペレットは発の平均
+ * （撃ち始めの外れで発ごとに違いうる。回数の量は平均 × 発の数で和に合う。plan/design-mg-start-misses.md 3 節）、ほかは後の発のもの
+ */
 export function addSameFrameShot(prev: ShotEvent, next: ShotEvent): ShotEvent {
-  return { ...next, shots: shotsOf(prev) + 1 };
+  const n = shotsOf(prev);
+  const mean = (a: number, b: number): number => (a === b ? b : (a * n + b) / (n + 1));
+  const meanOpt = (a: number | undefined, b: number | undefined): number | undefined =>
+    a === undefined || b === undefined ? b : mean(a, b);
+  return {
+    ...next,
+    hits: mean(prev.hits, next.hits),
+    coreHits: mean(prev.coreHits, next.coreHits),
+    critHits: meanOpt(prev.critHits, next.critHits),
+    critPellets: meanOpt(prev.critPellets, next.critPellets),
+    pellets: meanOpt(prev.pellets, next.pellets),
+    shots: n + 1,
+  };
 }
 
 /**

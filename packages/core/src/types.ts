@@ -483,6 +483,12 @@ export type TargetProfile = {
    * 表の値に C-0036 の式をそのまま当てる
    */
   startBodyRatios?: Readonly<Partial<Record<WeaponType, readonly number[]>>>;
+  /**
+   * 武器種ごとの、撃ち始め（マガジンの中の発の数が 0 の発から）の i 発目の外れの割合の形（C-0780。仮説）。行のある武器種は、条件が自動の
+   * 枠で、帯の弾丸命中率の外れの数（完全な 1 クリップ（START_MISS_CLIP_SHOTS 発）の分）を撃ち始め 1 回にこの形で配り、残りの発は外れない
+   * ものとする（frame/landing.ts の startShotHitRates。plan/design-mg-start-misses.md 3 節）。省略・行の無い武器種は、どの発も帯の値
+   */
+  startMissRatios?: Readonly<Partial<Record<WeaponType, readonly number[]>>>;
   /** セルごとの出どころ（verification.md の節・claims.md の ID） */
   source: string;
 };

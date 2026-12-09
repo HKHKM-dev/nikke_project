@@ -43,7 +43,13 @@ import type { ShotEvent } from '../skills/triggers.ts';
 import type { SummonId } from '../skills/summons.ts';
 import { DEFAULT_WEAPON_MODEL, type WeaponModel } from '../weapons.ts';
 import type { ShotLog } from './shots.ts';
-import { flightFramesAt, type FlightFrameSpan, type LandingHitRateSpan, type SlotFlight } from './landing.ts';
+import {
+  flightFramesAt,
+  type FlightFrameSpan,
+  type LandingHitRateSpan,
+  type SlotFlight,
+  type SpanHitRates,
+} from './landing.ts';
 import type { SkillSlot } from '../types.ts';
 import type { HoldFire, ObstacleBreak, PelletHits } from '../team.ts';
 import type { FirstPassBase } from './firstPass/base.ts';
@@ -116,7 +122,7 @@ export type FirstPassOptions = {
    * timed を足した和で出し直す（frame/landing.ts の hitRateSpanWith。timed が▲も▼も 0 なら span の値のまま）。省略なら持続の▲の窓を
    * 追わない（計画の値のまま）
    */
-  hitRateWith?: (slotIndex: number, span: LandingHitRateSpan, timed: HitRateN) => { hitRate: number; coreHits: number };
+  hitRateWith?: (slotIndex: number, span: LandingHitRateSpan, timed: HitRateN) => SpanHitRates;
   /**
    * plan/design-k.md 2.5 節: 枠 slotIndex の区間 span の使用武器の変更の発（的の表の変更後の武器の行の鍵 rowKey）の弾丸命中率とコアの
    * 命中の期待値（frame/landing.ts の weaponChangeHitRateWith。timed は持続の命中率▲▼の和）。行の無い変更は undefined（区間の値のまま）。

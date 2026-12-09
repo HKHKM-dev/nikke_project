@@ -76,6 +76,7 @@ import {
   countShotsInRanges,
   lowerBound,
   partialShotsInRanges,
+  weightedShotsInRanges,
   type ShotLog,
 } from '../frame/shots.ts';
 
@@ -118,6 +119,11 @@ export type SimSlotSegment = {
   trigger: TriggerDamage;
   /** この区間に実際に撃った数（整数。1 パス目の射撃の列から数えた発数） */
   triggers: number;
+  /**
+   * この区間の発の命中の倍率（撃ち始めの外れ。ShotLog.hitWeights）の和。damage の通常攻撃は triggers ではなくこの数で数える
+   * （plan/design-mg-start-misses.md 3 節）。撃ち始めの外れの無い枠はキーごと無い（triggers と同じ）
+   */
+  hitTriggers?: number;
   damage: number;
   /** triggers・damage のうち部分チャージの発。無ければキーごと無い */
   partialCharge?: PartialChargeTotals;
@@ -195,6 +201,8 @@ type Runner = {
   index: number;
   /** 射撃の列 */
   shots: readonly number[];
+  /** 射撃の列と同じ並びの、発の命中の倍率（ShotLog.hitWeights。撃ち始めの外れの無い枠は undefined） */
+  weights: readonly number[] | undefined;
   /** 部分チャージの発のフレーム → チャージの進み */
   partial: ReadonlyMap<number, number>;
   /** 射撃ごとの倍率ダメージを着弾で出す枠の、発のフレーム → 着弾のフレーム（ほかの枠は null） */
@@ -297,11 +305,11 @@ export function runSimulation(simInput: SimInput): SimResult {
   for (const runner of runners) {
     if (runner === null) continue;
     let segIndex = 0;
-    for (const f of runner.shots) {
+    for (const [j, f] of runner.shots.entries()) {
       if (f >= frames) break;
       while (segIndex + 1 < timeline.segments.length && timeline.segments[segIndex]!.end <= f) segIndex += 1;
       const segment = runner.result.segments[segIndex]!;
-      const { fired, late } = shotParts(runner, segmentEnds, segment, f, frames);
+      const { fired, late } = shotParts(runner, segmentEnds, segment, f, frames, runner.weights?.[j] ?? 1);
       addPerSecond(runner.index, f, fired);
       if (late !== null && late.frame < frames) addPerSecond(runner.index, late.frame, late.damage);
       const own = ownShots[runner.index];
@@ -382,6 +390,16 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
           .filter((f) => f < frames)
           .sort((a, b) => a - b);
   const landings = landingsOf(shotFrames);
+  // 発の命中の倍率（撃ち始めの外れ。plan/design-mg-start-misses.md 3 節）と、着弾の列に並べ替えた倍率
+  const weights = shots[index]?.hitWeights;
+  const landingWeights =
+    weights === undefined || landAt === null
+      ? undefined
+      : shotFrames
+          .map((f, k) => ({ at: landAt(f), w: weights[k]! }))
+          .filter((x) => x.at < frames)
+          .sort((a, b) => a.at - b.at)
+          .map((x) => x.w);
   const partialLandings = landingsOf((shots[index]?.partialShots ?? []).map((p) => p.frame));
   // 区間ごとの 1 トリガー値と発数。発数は射撃の列から二分探索で引く（区間は [0, frames) を隙間なく覆う）
   const segments: SimSlotSegment[] = timeline.segments.map((segment) => {
@@ -399,19 +417,21 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
     );
     const range = [{ start: segment.start, end: segment.end }];
     const triggers = countShotsInRanges(shotFrames, range);
+    const hitTriggers = weightedShotsInRanges(shotFrames, weights, range);
     // 部分チャージの発（C-1001。値は C-0855）は、その発のチャージの進みで値を出し直す
     const partial = partialShotsInRanges(shots[index]?.partialShots, range);
     const partialDamage = partial.reduce((sum, p) => sum + partialChargeTriggerDamage(trigger, p).perTrigger, 0);
     const landed = landAt === null ? undefined : countShotsInRanges(landings, range);
+    const hitLanded = landAt === null ? undefined : weightedShotsInRanges(landings, landingWeights, range);
     // 着弾で出す枠は、射撃ごとの倍率ダメージを撃った数から着いた数に置き換える。部分チャージの発の射撃ごとの倍率ダメージは、
     // フルチャージの発にだけ乗る分を外す（shotParts と同じ。plan/design-full-charge-fold.md 3.3 節）
     const landedPartial = landAt === null ? 0 : countShotsInRanges(partialLandings, range);
     const damage =
-      trigger.perTrigger * (triggers - partial.length) +
+      trigger.perTrigger * (hitTriggers - partial.length) +
       partialDamage +
-      (landed === undefined
+      (hitLanded === undefined
         ? 0
-        : trigger.perShot * (landed - triggers) - trigger.perShotFullCharge * (landedPartial - partial.length));
+        : trigger.perShot * (hitLanded - hitTriggers) - trigger.perShotFullCharge * (landedPartial - partial.length));
     return {
       start: segment.start,
       end: segment.end,
@@ -422,6 +442,7 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
       timedEffects: state.timedEffects,
       trigger,
       triggers,
+      ...(weights === undefined ? {} : { hitTriggers }),
       damage,
       ...(partial.length > 0 ? { partialCharge: { triggers: partial.length, damage: partialDamage } } : {}),
       ...(landed === undefined ? {} : { landedShots: landed }),
@@ -437,6 +458,7 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
   return {
     index,
     shots: shotFrames,
+    weights,
     partial: new Map((shots[index]?.partialShots ?? []).map((p) => [p.frame, p.progress])),
     landAt,
     result: {
@@ -582,7 +604,8 @@ function settleAccumulates(
 /**
  * 1 発のダメージの分け: 撃ったフレームに出す分（fired）と、射撃ごとの倍率ダメージを着弾で出す枠の、着弾のフレームとその区間の
  * 射撃ごとの倍率ダメージ（late。戦闘の終わりの後に着く発は 0。ほかの枠は null）。部分チャージの発は、その発のチャージの進みで出し直し、
- * 着弾の分もフルチャージの発にだけ乗る項を外す（plan/design-full-charge-fold.md 3.3 節）
+ * 着弾の分もフルチャージの発にだけ乗る項を外す（plan/design-full-charge-fold.md 3.3 節）。weight は発の命中の倍率（撃ち始めの外れ。
+ * ShotLog.hitWeights）で、どちらの分にも掛ける
  */
 function shotParts(
   runner: Runner,
@@ -590,16 +613,17 @@ function shotParts(
   segment: SimSlotSegment,
   frame: number,
   frames: number,
+  weight: number,
 ): { fired: number; late: { frame: number; damage: number } | null } {
   const progress = runner.partial.get(frame);
   const shot = progress === undefined ? segment.trigger : partialChargeTriggerDamage(segment.trigger, progress);
-  if (runner.landAt === null) return { fired: shot.perTrigger, late: null };
-  const fired = shot.perTrigger - shot.perShot;
+  if (runner.landAt === null) return { fired: shot.perTrigger * weight, late: null };
+  const fired = (shot.perTrigger - shot.perShot) * weight;
   const at = runner.landAt(frame);
   if (at >= frames) return { fired, late: { frame: at, damage: 0 } };
   const landing = runner.result.segments[lowerBound(segmentEnds, at + 1)]!.trigger;
   const late = progress === undefined ? landing : nonFullChargeTriggerDamage(landing);
-  return { fired, late: { frame: at, damage: late.perShot } };
+  return { fired, late: { frame: at, damage: late.perShot * weight } };
 }
 
 /**
@@ -762,9 +786,10 @@ function traceEvents(
     for (const runner of runners) {
       if (runner === null) continue;
       while (runner.shots[nextShot[runner.index]!] === f) {
+        const weight = runner.weights?.[nextShot[runner.index]!] ?? 1;
         nextShot[runner.index]! += 1;
         const segment = runner.result.segments[segIndex]!;
-        const { fired, late } = shotParts(runner, segmentEnds, segment, f, frames);
+        const { fired, late } = shotParts(runner, segmentEnds, segment, f, frames, weight);
         const damage = fired + (late?.damage ?? 0);
         events.push({ frame: f, kind: 'trigger', slot: runner.index, fullBurst: fb, damage });
       }

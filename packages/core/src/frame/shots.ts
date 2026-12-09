@@ -79,6 +79,11 @@ export type ShotLog = {
   hits?: number[];
   coreHits?: number[];
   /**
+   * frames と同じ並びの、発ごとの命中の倍率（撃ち始めの外れ。その発の弾丸命中率 ÷ 区間の弾丸命中率。plan/design-mg-start-misses.md 3 節）。
+   * 1 パス目が書き、hits・coreHits・発のゲージに掛けてある。2 パス目は通常攻撃のダメージに掛ける。省略はどの発も 1
+   */
+  hitWeights?: number[];
+  /**
    * frames と同じ並びの、発ごとのクリティカルの命中の期待値
    * （命中の期待値 × その発の通常攻撃の会心率。1 パス目が書く。plan/design-new-chars-1029.md 5.7 節）。省略は 0
    */
@@ -154,6 +159,24 @@ export function countShotsInRanges(
   let count = 0;
   for (const r of ranges) count += lowerBound(frames, r.end) - lowerBound(frames, r.start);
   return count;
+}
+
+/**
+ * countShotsInRanges の、発ごとの重み weights（frames と同じ並び。省略はどの発も 1）を足した値。撃ち始めの外れの命中の倍率
+ * （ShotLog.hitWeights）で、区間の当たった発の数の期待値を出す
+ */
+export function weightedShotsInRanges(
+  frames: readonly number[],
+  weights: readonly number[] | undefined,
+  ranges: readonly { start: number; end: number }[],
+): number {
+  if (weights === undefined) return countShotsInRanges(frames, ranges);
+  let sum = 0;
+  for (const r of ranges) {
+    const to = lowerBound(frames, r.end);
+    for (let k = lowerBound(frames, r.start); k < to; k++) sum += weights[k]!;
+  }
+  return sum;
 }
 
 /**
