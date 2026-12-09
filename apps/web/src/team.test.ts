@@ -548,20 +548,20 @@ describe('hit rate (Stage 15)', () => {
   });
 });
 
-describe('condition mode (Stage 18-C2)', () => {
-  it('defaults every slot to auto, updates per slot, keeps it on clearSlot and round-trips', () => {
-    expect(INITIAL_TEAM_STATE.slots.every((s) => s.conditionMode === 'auto')).toBe(true);
-    let s = withCharacters([10, 20]);
-    s = teamReducer(s, { type: 'setConditionMode', index: 1, conditionMode: 'manual' });
-    expect(s.slots.map((x) => x.conditionMode)).toEqual(['auto', 'manual', 'auto', 'auto', 'auto']);
-    s = teamReducer(s, { type: 'clearSlot', index: 1 });
-    expect(s.slots[1]?.conditionMode).toBe('manual');
+describe('slot condition (saved data and the range table)', () => {
+  it('drops the condition mode of old saved data, whatever its value, and does not write it', () => {
+    const s = withCharacters([10, 20]);
     const json = serializeTeamState(s);
     expect((JSON.parse(json) as { formatVersion: number }).formatVersion).toBe(TEAM_FORMAT_VERSION);
-    expect(parseTeamState(json, index)).toEqual(s);
+    const raw = JSON.parse(json) as { slots: Record<string, unknown>[] };
+    expect(raw.slots.every((slot) => !('conditionMode' in slot))).toBe(true);
+    ['auto', 'manual', 'maybe', 1, null].forEach((v, i) => {
+      raw.slots[i]!.conditionMode = v;
+    });
+    expect(parseTeamState(JSON.stringify(raw), index)).toEqual(s);
   });
 
-  it('reads version 1 slots as auto when the condition is untouched (1, on, 1 or missing), manual otherwise', () => {
+  it('resets the slot conditions of versions up to 4 to the default, and reads them from version 5', () => {
     const raw = JSON.parse(serializeTeamState(withCharacters([10, 20, 30, 40, 50]))) as {
       formatVersion: number;
       slots: Record<string, unknown>[];
@@ -575,20 +575,17 @@ describe('condition mode (Stage 18-C2)', () => {
       { coreHitRate: 1, distanceBonus: true, hitRate: 0.8 },
     ];
     raw.slots.forEach((slot, i) => {
-      delete slot.conditionMode;
       slot.condition = conditions[i];
     });
+    // 条件の決め方は、古い版でも値を見ずに読み捨てる
+    raw.slots[0]!.conditionMode = 'maybe';
     const parsed = parseTeamState(JSON.stringify(raw), index)!;
-    expect(parsed.slots.map((x) => x.conditionMode)).toEqual(['auto', 'auto', 'manual', 'manual', 'manual']);
     // 版 4 までの射撃条件の値は既定に戻す（版 5 からは読む）
     expect(parsed.slots.every((x) => x.condition.coreHitRate === 1 && x.condition.distanceBonus)).toBe(true);
     expect(parsed.slots[4]?.condition.hitRate).toBe(1);
     raw.formatVersion = TEAM_FORMAT_VERSION;
     (raw as Record<string, unknown>).enemyKind = 'range';
     expect(parseTeamState(JSON.stringify(raw), index)?.slots[2]?.condition.coreHitRate).toBe(0.4);
-    raw.formatVersion = 1;
-    raw.slots[0]!.conditionMode = 'maybe';
-    expect(parseTeamState(JSON.stringify(raw), index)).toBeNull();
   });
 
   it('attaches the range table to range presets and the default target, with landings when the 3-minute mode is on', () => {

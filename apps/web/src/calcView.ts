@@ -9,7 +9,6 @@
 // - 射撃場の敵は、属性からプリセットを選んで的の条件の表を付け、ジャンプ移動（rangeJump）が ON ならそのプリセットの出来事のセットを
 //   入れる（保存データの enemyEventSets は使わない）。射撃条件は自動（表から。スロットの condition は使わない）
 // - カスタムの敵は、欄の値をそのまま使い、表も出来事も付けない。射撃条件は、スロットの詳細設定の手入力の値（condition）
-// 保存データの conditionMode は、どちらでも使わない
 import {
   EMPTY_BUILD,
   MAX_SKILL_LEVELS,
@@ -40,7 +39,6 @@ import {
 } from '@nikke/core';
 import type { ScreenSlotResult, Shown } from './compute.ts';
 import {
-  DEFAULT_CONDITION_MODE,
   DEFAULT_HP_RATIO,
   DEFAULT_SLOT_CONDITION,
   clampInt,
@@ -213,7 +211,7 @@ function calcSlot(team: TeamState, slot: SlotState, index: number, deps: CalcDep
       ? {
           character,
           growth,
-          conditionMode: manualCondition ? 'manual' : DEFAULT_CONDITION_MODE,
+          conditionMode: manualCondition ? 'manual' : 'auto',
           condition: manualCondition ? slot.condition : DEFAULT_SLOT_CONDITION,
           hpRatio: DEFAULT_HP_RATIO,
           ...(team.fixedSpec ? fixedSpecOverrides(character) : layer.overrides),

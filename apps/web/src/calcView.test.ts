@@ -64,7 +64,6 @@ function deps(over: Partial<CalcDeps> = {}): CalcDeps {
 describe('buildCalcView: inputs removed from the screen', () => {
   it('uses the defaults for the shooting condition, the HP ratio and the extra attack, and leaves the saved values', () => {
     let s = withCharacters([LAPI]);
-    s = teamReducer(s, { type: 'setConditionMode', index: 0, conditionMode: 'manual' });
     s = teamReducer(s, {
       type: 'setSlotCondition',
       index: 0,
@@ -79,7 +78,7 @@ describe('buildCalcView: inputs removed from the screen', () => {
     expect(slot.usesHpRatio).toBe(false);
     expect(slot.input).toMatchObject({ conditionMode: 'auto', condition: DEFAULT_SLOT_CONDITION, hpRatio: 1 });
     // 保存している値は消さない
-    expect(s.slots[0]!.conditionMode).toBe('manual');
+    expect(s.slots[0]!.condition).toEqual({ coreHitRate: 0.3, distanceBonus: false, hitRate: 0.5 });
   });
 
   it('takes the recycle room from the console by class and corporation, and caps the affection rank per character', () => {

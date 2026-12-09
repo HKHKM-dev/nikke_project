@@ -17,7 +17,6 @@ import {
   type BuildInput,
   type CharacterData,
   type CharacterIndexEntry,
-  type ConditionMode,
   type Element,
   type EnemyInput,
   type EnemyPreset,
@@ -76,11 +75,6 @@ export const DEFAULT_SLOT_CONDITION: SlotCondition = {
 export const DEFAULT_SKILL_LEVELS: SkillLevels = MAX_SKILL_LEVELS;
 /** 戦闘時間の規定値。レイド・射撃場ともに 180 秒（スペック固定でも変えない） */
 export const DEFAULT_DURATION_SECONDS = 180;
-/**
- * 条件の決め方の既定。自動 = 射撃場の的の表と着地点の時間割り（plan/design-stage18.md 12.9 節の 5）。
- * 操作キャラの枠も自動（AUTO で撃つ前提）。人が狙う操作は手入力にしてもらう
- */
-export const DEFAULT_CONDITION_MODE: ConditionMode = 'auto';
 /** 宝物の段階の既定。0 = 宝物なし（ユーザー指定） */
 export const DEFAULT_TREASURE_PHASE: TreasurePhase = 0;
 /**
@@ -92,8 +86,6 @@ export const DEFAULT_HP_RATIO = 1;
 export type SlotState = {
   resourceId: number | null;
   growth: SlotGrowth;
-  /** 条件の決め方。保存はするが、計算には使わない（計算は敵の選び方で決める。calcView.ts） */
-  conditionMode: ConditionMode;
   /** 射撃条件の手入力の値。ボスとカスタムの敵で計算に使う（欄はスロットの詳細設定）。射撃場の敵でも残す */
   condition: SlotCondition;
   skillLevels: SkillLevels;
@@ -223,7 +215,6 @@ export type TeamAction =
   | { type: 'clearSlot'; index: number }
   | { type: 'setGrowth'; index: number; growth: SlotGrowth }
   | { type: 'setSlotCondition'; index: number; condition: SlotCondition }
-  | { type: 'setConditionMode'; index: number; conditionMode: ConditionMode }
   | { type: 'setSkillLevels'; index: number; skillLevels: SkillLevels }
   | { type: 'setTreasurePhase'; index: number; treasurePhase: TreasurePhase }
   | { type: 'setBuild'; index: number; build: SlotBuild }
@@ -266,7 +257,6 @@ export function emptySlot(): SlotState {
   return {
     resourceId: null,
     growth: { ...DEFAULT_SLOT_GROWTH },
-    conditionMode: DEFAULT_CONDITION_MODE,
     condition: { ...DEFAULT_SLOT_CONDITION },
     skillLevels: { ...DEFAULT_SKILL_LEVELS },
     treasurePhase: DEFAULT_TREASURE_PHASE,
@@ -434,8 +424,6 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
       return updateSlot(state, action.index, (s) => ({ ...s, growth: action.growth }));
     case 'setSlotCondition':
       return updateSlot(state, action.index, (s) => ({ ...s, condition: action.condition }));
-    case 'setConditionMode':
-      return updateSlot(state, action.index, (s) => ({ ...s, conditionMode: action.conditionMode }));
     case 'setSkillLevels':
       return updateSlot(state, action.index, (s) => ({ ...s, skillLevels: action.skillLevels }));
     case 'setTreasurePhase':
@@ -548,7 +536,7 @@ export function clampInt(value: number, min: number, max: number): number {
  * その他攻撃加算）を書かなくした。版 1・2 の保存データのそれらは読み捨てる。版 4 で操作キャラ（controlledSlot）を戻した
  * （版 3 までの保存データは既定のスロット 3）。版 5 で敵の選び方（enemyKind）を足し、敵の防御力とコアの有無を読むようにした
  * （版 4 までの保存データは射撃場の敵で、スロットの射撃条件は既定に戻す）。版 6 で、選んだボス（enemyBoss）を足した。
- * 版のない旧形式は読まない
+ * 古い保存データのスロットの条件の決め方（conditionMode）は、どの版でも読み捨てる。版のない旧形式は読まない
  */
 export const TEAM_FORMAT_VERSION = 6;
 
@@ -581,20 +569,6 @@ function isBool(v: Json): v is boolean {
 function parseGrowth(v: Json): SlotGrowth | null {
   if (!isRecord(v) || !isInt(v.grade, 0) || !isInt(v.core, 0)) return null;
   return { grade: v.grade, core: v.core };
-}
-
-/**
- * 条件の決め方。版 2 から保存する。欠落（版 1）は、条件が既定のまま（コア命中率 1・距離ボーナスあり・弾丸命中率 1 か欠落）
- * なら自動に読み替え、それ以外は手入力として残す（plan/design-stage18.md 12.9 節の 5）
- */
-function parseConditionMode(v: Json, condition: SlotCondition): ConditionMode | null {
-  if (v === 'auto' || v === 'manual') return v;
-  if (v !== undefined) return null;
-  const untouched =
-    condition.coreHitRate === 1 &&
-    condition.distanceBonus &&
-    (condition.hitRate === undefined || condition.hitRate === 1);
-  return untouched ? 'auto' : 'manual';
 }
 
 function parseCondition(v: Json): SlotCondition | null {
@@ -766,7 +740,6 @@ export function parseSlotsPart(
     // 射撃条件は版 5 から読む。版 4 までの値は、形だけ確かめて既定に戻す（欄が画面に無かった間に残っていた古い手入力の値を、
     // カスタムの敵の初めの値にしない。plan/design-union-raid.md 10.3 節）
     const saved = parseCondition(s.condition);
-    const conditionMode = saved === null ? null : parseConditionMode(s.conditionMode, saved);
     const condition = saved === null || version >= 5 ? saved : { ...DEFAULT_SLOT_CONDITION };
     // スキル Lv と育成は範囲だけ見る（マスタとの照合は計算時。core の buildJson.ts）。版 2 までの保存データのリサイクルルームと
     // その他攻撃加算は読み捨てる
@@ -779,7 +752,6 @@ export function parseSlotsPart(
     if (
       growth === null ||
       condition === null ||
-      conditionMode === null ||
       skillLevels === null ||
       treasurePhase === null ||
       build === null ||
@@ -790,7 +762,6 @@ export function parseSlotsPart(
     slots.push({
       resourceId: id,
       growth,
-      conditionMode,
       condition,
       skillLevels,
       treasurePhase,
