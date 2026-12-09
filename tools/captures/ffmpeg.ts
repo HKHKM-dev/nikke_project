@@ -1,4 +1,4 @@
-// ffmpeg / ffprobe の薄いラッパ。録画解析ツール（probe / still / diff）が共有する。
+// ffmpeg / ffprobe の薄いラッパ。録画解析ツールが共有する。
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, statSync } from 'node:fs';
@@ -126,4 +126,66 @@ export async function* rawFrames(args: string[], frameBytes: number): AsyncGener
     }
   }
   await done;
+}
+
+/** select の式。first〜last（含む。last が無ければ最後まで）を every 枚ごとに選ぶ。コンマはフィルタの区切りと取られないよう \, にする */
+export function selectExpr(first: number, last: number | undefined, every = 1): string {
+  const range = last === undefined ? `gte(n\\,${first})` : `between(n\\,${first}\\,${last})`;
+  return every > 1 ? `${range}*not(mod(n-${first}\\,${every}))` : range;
+}
+
+export type FrameReadOptions = {
+  /** 切り出し。省くと画面全体（そのときは scale が要る） */
+  crop?: Crop;
+  /** 切り出した後の大きさと拡大・縮小の方式。省くと切り出したままの大きさ */
+  scale?: { w: number; h: number; flags: 'bicubic' | 'area' };
+  /** 画素の形式（既定 rgb24）。gray は 1 画素 1 バイト */
+  pixFmt?: 'rgb24' | 'gray';
+  /**
+   * 切り出す前に pixFmt に変える。yuv420p の録画では crop が奇数の幅・位置を偶数に丸める（フレームの区切りもずれる）が、
+   * 変えた後なら奇数のまま切れる。変える前と後で切り出す画素の位置が違いうるので、既定は false（切り出してから変える）
+   */
+  formatFirst?: boolean;
+  /** every 枚ごとに取る（既定 1） */
+  every?: number;
+};
+
+/** croppedFrames の ffmpeg の引数と、1 フレームのバイト数 */
+export function croppedFramesArgs(
+  video: string,
+  first: number,
+  last: number | undefined,
+  options: FrameReadOptions,
+): { args: string[]; frameBytes: number } {
+  const { crop, scale, pixFmt = 'rgb24', formatFirst = false, every = 1 } = options;
+  const size = scale ?? crop;
+  if (size === undefined) throw new Error('croppedFrames: crop か scale が要る');
+  const filters = [`select='${selectExpr(first, last, every)}'`];
+  if (formatFirst) filters.push(`format=${pixFmt}`);
+  if (crop) filters.push(cropFilter(crop));
+  if (scale) filters.push(`scale=${scale.w}:${scale.h}:flags=${scale.flags}`);
+  const args = ['-v', 'error', '-i', video, '-vf', filters.join(','), '-fps_mode', 'passthrough'];
+  // 終わりがあれば、選んだ枚数を出したところで止める（録画の終わりまでデコードしない）
+  if (last !== undefined) args.push('-frames:v', String(Math.floor((last - first) / every) + 1));
+  args.push('-f', 'rawvideo', '-pix_fmt', pixFmt, 'pipe:1');
+  return { args, frameBytes: size.w * size.h * (pixFmt === 'gray' ? 1 : 3) };
+}
+
+/**
+ * 録画の first〜last（含む。last が無ければ最後まで）のフレームを、切り出して生の画素で返す。n はフレームの番号
+ * （tools.md「フレーム番号の約束」）。select を必ず通す（通さないと番号がずれる）
+ */
+export async function* croppedFrames(
+  video: string,
+  first: number,
+  last: number | undefined,
+  options: FrameReadOptions,
+): AsyncGenerator<{ n: number; data: Buffer }> {
+  const { args, frameBytes } = croppedFramesArgs(video, first, last, options);
+  const every = options.every ?? 1;
+  let n = first;
+  for await (const data of rawFrames(args, frameBytes)) {
+    yield { n, data };
+    n += every;
+  }
 }

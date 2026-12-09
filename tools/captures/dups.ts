@@ -6,7 +6,7 @@
 //   summary  区間のフレーム数・重複フレーム数と、重複の続く区間（3 フレーム以上）の一覧
 //   list     重複フレームの番号
 //   diff     フレームごとの差の平均（しきい値を決めるとき用）
-import { rawFrames } from './ffmpeg.ts';
+import { croppedFrames } from './ffmpeg.ts';
 import { cliArgs, fail } from '../../packages/core/scripts/cli.ts';
 
 const { values, positionals } = cliArgs(import.meta.url, {
@@ -28,24 +28,12 @@ const first = Number(values.from);
 const last = values.to === undefined ? undefined : Number(values.to);
 const threshold = Number(values.threshold);
 
-const select = last === undefined ? `gte(n\\,${first})` : `between(n\\,${first}\\,${last})`;
-const args = [
-  '-v',
-  'error',
-  '-i',
-  video,
-  '-vf',
-  `select='${select}',scale=${W}:${H}:flags=area`,
-  '-fps_mode',
-  'passthrough',
-];
-if (last !== undefined) args.push('-frames:v', String(last - first + 1));
-args.push('-f', 'rawvideo', '-pix_fmt', 'gray', 'pipe:1');
+const frames = croppedFrames(video, first, last, { scale: { w: W, h: H, flags: 'area' }, pixFmt: 'gray' });
 
 let prev: Buffer | null = null;
 let n = first;
 const dups: number[] = [];
-for await (const frame of rawFrames(args, W * H)) {
+for await (const { data: frame } of frames) {
   if (prev !== null) {
     let sum = 0;
     for (let i = 0; i < W * H; i++) sum += Math.abs(frame[i]! - prev[i]!);

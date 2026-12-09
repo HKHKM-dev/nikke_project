@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 30,
-  "text": "録画の区間を切り出して rgb24 で読む ffmpeg の引数（select の範囲・crop・passthrough・`-frames:v`・rawvideo）を、`tools/captures/hud.ts` の `croppedFrames` のほか、`reload.ts`・`reticle-ammo.ts`・`gauge.ts`・`dups.ts`・`banner.ts`・`ammo.ts` もそれぞれ組んでいる（拡大・gray・`-frames:v` の有無が少しずつ違う）。`croppedFrames` を `ffmpeg.ts` に移し（select の式は `aim-lib.ts` の `selectExpr` から `ffmpeg.ts` に移す）、形の合うものから置き換える。置き換えたツールは、録画で読み取りの結果が変わる前と後で同じことを確かめてから入れる"
-}

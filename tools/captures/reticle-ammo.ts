@@ -21,7 +21,7 @@
 //           （弾丸チャージ。STEP_UP 以上の増え）・増えたフレームと量。発数 = 減った量の合計（間のフレームが読めずに
 //           増えと減りが打ち消し合うと過小になるので、増えの回数と合わせて見る）
 import { readFileSync, writeFileSync } from 'node:fs';
-import { rawFrames } from './ffmpeg.ts';
+import { croppedFrames } from './ffmpeg.ts';
 import {
   averageTemplates,
   clean,
@@ -192,24 +192,7 @@ function cellsOf(rgb: Buffer): { patches: number[][]; x: number; y: number } | n
 }
 
 async function* frames(first: number, last: number | undefined): AsyncGenerator<{ frame: number; rgb: Buffer }> {
-  const select = last === undefined ? `gte(n\\,${first})` : `between(n\\,${first}\\,${last})`;
-  const args = [
-    '-v',
-    'error',
-    '-i',
-    video!,
-    '-vf',
-    `select='${select}',crop=${SEARCH.w}:${SEARCH.h}:${SEARCH.x}:${SEARCH.y}`,
-    '-fps_mode',
-    'passthrough',
-    '-f',
-    'rawvideo',
-    '-pix_fmt',
-    'rgb24',
-    '-',
-  ];
-  let frame = first;
-  for await (const rgb of rawFrames(args, SEARCH.w * SEARCH.h * 3)) yield { frame: frame++, rgb };
+  for await (const { n, data } of croppedFrames(video!, first, last, { crop: SEARCH })) yield { frame: n, rgb: data };
 }
 
 async function makeTemplates(spec: string): Promise<void> {

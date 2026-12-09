@@ -15,7 +15,7 @@
 //   events  「溜め始め」「満タン」「バー消失」のフレーム。1 回目の溜め始めからの相対フレームも出す
 // --subpixel（series だけ）: 充填を % ではなく px で、境目の画素の中間の明るさも足して 1px 未満まで出す（画素ごとに
 //   (輝度 − 未充填) ÷ (充填 − 未充填) を 0..1 に切って足す。V-0483）。背景の動く録画は 1 フレームが ±1px ほど揺れるので、区間の中央値をとる
-import { rawFrames } from './ffmpeg.ts';
+import { croppedFrames } from './ffmpeg.ts';
 import { cliArgs, fail } from '../../packages/core/scripts/cli.ts';
 
 const BARS = {
@@ -77,26 +77,12 @@ function readSubpixel(frame: Buffer): number | null {
   return px;
 }
 
-const select = to === undefined ? `gte(n\\,${from})` : `between(n\\,${from}\\,${to})`;
-const args = [
-  '-v',
-  'error',
-  '-i',
-  video,
-  '-vf',
-  `select='${select}',format=gray,crop=${BAR.w}:${BAR.h}:${BAR.x}:${BAR.y}`,
-  '-fps_mode',
-  'passthrough',
-  '-f',
-  'rawvideo',
-  '-',
-];
+// バーの幅は奇数なので、灰色にしてから切り出す（yuv420p のまま切ると幅と位置が偶数に丸まる）
+const frames = croppedFrames(video, from, to, { crop: BAR, pixFmt: 'gray', formatFirst: true });
 
 const series: { frame: number; fill: number | null; px: number | null }[] = [];
-let n = from;
-for await (const buf of rawFrames(args, BAR.w * BAR.h)) {
-  series.push({ frame: n, fill: readFill(buf), px: values.subpixel ? readSubpixel(buf) : null });
-  n += 1;
+for await (const { n, data } of frames) {
+  series.push({ frame: n, fill: readFill(data), px: values.subpixel ? readSubpixel(data) : null });
 }
 
 const pct = (v: number): string => (v * 100).toFixed(1);
