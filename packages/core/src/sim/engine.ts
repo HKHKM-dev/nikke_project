@@ -305,7 +305,8 @@ export function runSimulation(simInput: SimInput): SimResult {
   for (const runner of runners) {
     if (runner === null) continue;
     let segIndex = 0;
-    for (const [j, f] of runner.shots.entries()) {
+    for (let j = 0; j < runner.shots.length; j++) {
+      const f = runner.shots[j]!;
       if (f >= frames) break;
       while (segIndex + 1 < timeline.segments.length && timeline.segments[segIndex]!.end <= f) segIndex += 1;
       const segment = runner.result.segments[segIndex]!;
@@ -389,17 +390,19 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
           .map(landAt)
           .filter((f) => f < frames)
           .sort((a, b) => a - b);
-  const landings = landingsOf(shotFrames);
-  // 発の命中の倍率（撃ち始めの外れ。plan/design-mg-start-misses.md 3 節）と、着弾の列に並べ替えた倍率
+  // 発の命中の倍率（撃ち始めの外れ。plan/design-mg-start-misses.md 3 節）。着弾で出す枠は、着弾の列と同じ並びの倍率も作る
   const weights = shots[index]?.hitWeights;
-  const landingWeights =
-    weights === undefined || landAt === null
-      ? undefined
-      : shotFrames
-          .map((f, k) => ({ at: landAt(f), w: weights[k]! }))
-          .filter((x) => x.at < frames)
-          .sort((a, b) => a.at - b.at)
-          .map((x) => x.w);
+  let landings: number[];
+  let landingWeights: number[] | undefined;
+  if (weights === undefined || landAt === null) landings = landingsOf(shotFrames);
+  else {
+    const order = shotFrames
+      .map((f, k) => ({ at: landAt(f), k }))
+      .filter((x) => x.at < frames)
+      .sort((a, b) => a.at - b.at);
+    landings = order.map((x) => x.at);
+    landingWeights = order.map((x) => weights[x.k]!);
+  }
   const partialLandings = landingsOf((shots[index]?.partialShots ?? []).map((p) => p.frame));
   // 区間ごとの 1 トリガー値と発数。発数は射撃の列から二分探索で引く（区間は [0, frames) を隙間なく覆う）
   const segments: SimSlotSegment[] = timeline.segments.map((segment) => {

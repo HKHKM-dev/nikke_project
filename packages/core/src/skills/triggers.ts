@@ -115,18 +115,25 @@ export function shotsOf(shot: ShotEvent): number {
  */
 export function addSameFrameShot(prev: ShotEvent, next: ShotEvent): ShotEvent {
   const n = shotsOf(prev);
-  const mean = (a: number, b: number): number => (a === b ? b : (a * n + b) / (n + 1));
-  const meanOpt = (a: number | undefined, b: number | undefined): number | undefined =>
-    a === undefined || b === undefined ? b : mean(a, b);
   return {
     ...next,
-    hits: mean(prev.hits, next.hits),
-    coreHits: mean(prev.coreHits, next.coreHits),
-    critHits: meanOpt(prev.critHits, next.critHits),
-    critPellets: meanOpt(prev.critPellets, next.critPellets),
-    pellets: meanOpt(prev.pellets, next.pellets),
+    hits: shotMean(prev.hits, next.hits, n),
+    coreHits: shotMean(prev.coreHits, next.coreHits, n),
+    critHits: optionalShotMean(prev.critHits, next.critHits, n),
+    critPellets: optionalShotMean(prev.critPellets, next.critPellets, n),
+    pellets: optionalShotMean(prev.pellets, next.pellets, n),
     shots: n + 1,
   };
+}
+
+/** n 発の平均 a に 1 発 b を足した平均（同じ値ならそのまま） */
+function shotMean(a: number, b: number, n: number): number {
+  return a === b ? b : (a * n + b) / (n + 1);
+}
+
+/** shotMean の、省略のある欄（どちらかが省略なら後の発の値） */
+function optionalShotMean(a: number | undefined, b: number | undefined, n: number): number | undefined {
+  return a === undefined || b === undefined ? b : shotMean(a, b, n);
 }
 
 /**

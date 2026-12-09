@@ -3,7 +3,7 @@
 import { SG_PELLET_GAUGE_HIT_RATE, energyPerTrigger, fullChargeGaugeOf } from '../../burst/dynamic.ts';
 import { ZERO_HIT_RATE, pelletsPerShot } from '../../skills/buffs.ts';
 import { muzzleHitsOf } from '../../weapons.ts';
-import type { LandingHitRateSpan, SpanHitRates } from '../landing.ts';
+import { shotHitRateAt, type LandingHitRateSpan, type SpanHitRates } from '../landing.ts';
 import type { FirstPassBase } from './base.ts';
 
 /** 枠ごとのゲージの量（速度・発・命中・ペレット・障害物）を作る */
@@ -64,7 +64,7 @@ export function createGauge({ controlledSlot, lists, options, passive, slots }: 
     const span = spanValueAt(i, f);
     const rates = span?.shotHits;
     if (rates === undefined || span!.hitRate <= 0) return 1;
-    return rates[Math.min(k, rates.length - 1)]! / span!.hitRate;
+    return shotHitRateAt(rates, k) / span!.hitRate;
   };
   /**
    * 枠 i のフレーム f の発の、基礎のペレットの数に対する実効のペレットの数の比（固定なら 1 ÷ 基礎、▲なら (基礎 + Σ) ÷ 基礎。

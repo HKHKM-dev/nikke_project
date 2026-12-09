@@ -518,7 +518,9 @@ export function planLandings(
                   ? {}
                   : { tableBulletHitRate: bullet }),
                 ...(down === undefined ? {} : { hitRateDown: down }),
-                ...(startMiss === undefined || bullet === null ? {} : { startMiss: { base: bullet, ratios: startMiss } }),
+                ...(startMiss === undefined || bullet === null
+                  ? {}
+                  : { startMiss: { base: bullet, ratios: startMiss } }),
               };
             }),
       );
@@ -688,6 +690,11 @@ function partShotHitRates(part: LandingPart, hitRate: HitRateN): number[] | unde
   );
 }
 
+/** 撃ち始めの k 発目（0 始まり）の弾丸命中率（startShotHitRates の列。列より後の発は最後の要素） */
+export function shotHitRateAt(rates: readonly number[], k: number): number {
+  return rates[Math.min(k, rates.length - 1)]!;
+}
+
 /**
  * 配分の、撃ち始めの i 発目の弾丸命中率の列（Σ w × 部分の率。撃ち始めの外れの無い部分は条件の弾丸命中率）。どの部分にも撃ち始めの外れが
  * 無ければ undefined。命中率の和 hitRate は、配分の条件を出した和（計画の常時の和か、持続の▲▼を足した和）
@@ -699,7 +706,7 @@ export function startShotHitRates(parts: readonly LandingPart[], hitRate: HitRat
   return Array.from({ length }, (_, k) =>
     parts.reduce((sum, p, j) => {
       const row = rows[j];
-      return sum + p.weight * (row === undefined ? (p.condition.hitRate ?? 1) : row[Math.min(k, row.length - 1)]!);
+      return sum + p.weight * (row === undefined ? (p.condition.hitRate ?? 1) : shotHitRateAt(row, k));
     }, 0),
   );
 }
@@ -742,17 +749,14 @@ export function hitRateSpansOf(plan: LandingPlan | null, slotCount: number): (La
  * landing: 区間の着地点（hitRateSpanWith で出し直すときの鍵。省略は着地点なし）。
  * shotHits: 撃ち始めの i 発目の弾丸命中率の列（startShotHitRates。撃ち始めの外れの無い区間は省略）
  */
-export type LandingHitRateSpan = {
+export type LandingHitRateSpan = SpanHitRates & {
   start: number;
   end: number;
   landing?: string | null;
-  hitRate: number;
-  coreHits: number;
   measured: boolean;
-  shotHits?: readonly number[];
 };
 
-/** 区間の弾丸命中率と 1 発のコアの命中の期待値と、撃ち始めの i 発目の弾丸命中率の列（LandingHitRateSpan と同じ。1 パス目が読む） */
+/** 区間の弾丸命中率と 1 発のコアの命中の期待値と、撃ち始めの i 発目の弾丸命中率の列（1 パス目が読む） */
 export type SpanHitRates = { hitRate: number; coreHits: number; shotHits?: readonly number[] };
 
 /**
@@ -771,7 +775,11 @@ export function hitRateSpanWith(
   const hitRate = { n: constant.n + timed.n, up: constant.up + timed.up };
   const parts = landingPartsWith(plan, slot, slotIndex, span.landing ?? null, hitRate);
   const shotHits = startShotHitRates(parts, hitRate);
-  return { hitRate: mixedHitRate(parts), coreHits: mixedCoreHits(parts), ...(shotHits === undefined ? {} : { shotHits }) };
+  return {
+    hitRate: mixedHitRate(parts),
+    coreHits: mixedCoreHits(parts),
+    ...(shotHits === undefined ? {} : { shotHits }),
+  };
 }
 
 /**
