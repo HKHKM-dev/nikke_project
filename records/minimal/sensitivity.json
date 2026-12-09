@@ -1826,70 +1826,6 @@
       }
     },
     {
-      "observation": "0099-04",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[0]",
-      "key": "de45cf0fb44bc3d2",
-      "effective": true,
-      "minus": -26221.77363484804,
-      "plus": 0
-    },
-    {
-      "observation": "0099-04",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[1]",
-      "key": "de45cf0fb44bc3d2",
-      "effective": true,
-      "minus": -90515.08887484804,
-      "plus": null
-    },
-    {
-      "observation": "0099-04",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[2]",
-      "key": "de45cf0fb44bc3d2",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0099-04",
-      "element": "ルドミラ：ウィンターオーナー skill2.effects[0]",
-      "key": "de45cf0fb44bc3d2",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0099-15",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[0]",
-      "key": "49ef7d9eae567d35",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0099-15",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[1]",
-      "key": "49ef7d9eae567d35",
-      "effective": true,
-      "minus": 16,
-      "plus": null
-    },
-    {
-      "observation": "0099-15",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[2]",
-      "key": "49ef7d9eae567d35",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0099-15",
-      "element": "ルドミラ：ウィンターオーナー skill2.effects[0]",
-      "key": "49ef7d9eae567d35",
-      "effective": true,
-      "minus": 16,
-      "plus": null
-    },
-    {
       "observation": "0119-02",
       "element": "ミハラ：ボンディングチェーン skill1.effects[2]",
       "key": "4c40357351cb8768",
@@ -4802,118 +4738,6 @@
       "effective": true,
       "minus": 4,
       "plus": null
-    },
-    {
-      "observation": "0192-04",
-      "element": "ルドミラ：ウィンターオーナー burst.effects[0]",
-      "key": "0a1a91e278367aa9",
-      "effective": true,
-      "minus": -220631.87866935605,
-      "plus": 0
-    },
-    {
-      "observation": "0192-04",
-      "element": "ルドミラ：ウィンターオーナー burst.effects[1]",
-      "key": "0a1a91e278367aa9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0192-04",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[0]",
-      "key": "0a1a91e278367aa9",
-      "effective": true,
-      "minus": -63951.85373662808,
-      "plus": 0
-    },
-    {
-      "observation": "0192-04",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[1]",
-      "key": "0a1a91e278367aa9",
-      "effective": true,
-      "minus": -428643.8959016281,
-      "plus": null
-    },
-    {
-      "observation": "0192-04",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[2]",
-      "key": "0a1a91e278367aa9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0192-04",
-      "element": "ルドミラ：ウィンターオーナー skill2.effects[0]",
-      "key": "0a1a91e278367aa9",
-      "effective": true,
-      "minus": -338128.80702678004,
-      "plus": null
-    },
-    {
-      "observation": "0192-04",
-      "element": "ルドミラ：ウィンターオーナー skill2.effects[1]",
-      "key": "0a1a91e278367aa9",
-      "effective": false,
-      "minus": 1.1641532182693481e-10,
-      "plus": 0
-    },
-    {
-      "observation": "0192-06",
-      "element": "ルドミラ：ウィンターオーナー burst.effects[0]",
-      "key": "802c8a6781f3591e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0192-06",
-      "element": "ルドミラ：ウィンターオーナー burst.effects[1]",
-      "key": "802c8a6781f3591e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0192-06",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[0]",
-      "key": "802c8a6781f3591e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0192-06",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[1]",
-      "key": "802c8a6781f3591e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0192-06",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[2]",
-      "key": "802c8a6781f3591e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0192-06",
-      "element": "ルドミラ：ウィンターオーナー skill2.effects[0]",
-      "key": "802c8a6781f3591e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0192-06",
-      "element": "ルドミラ：ウィンターオーナー skill2.effects[1]",
-      "key": "802c8a6781f3591e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "0211-01",
@@ -8977,102 +8801,6 @@
       "key": "51f733ceada2ca9f",
       "effective": false,
       "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0440-03",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[0]",
-      "key": "47b3a2e8056ea5ed",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0440-03",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[1]",
-      "key": "47b3a2e8056ea5ed",
-      "effective": true,
-      "minus": 16,
-      "plus": null
-    },
-    {
-      "observation": "0440-03",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[2]",
-      "key": "47b3a2e8056ea5ed",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0440-03",
-      "element": "ルドミラ：ウィンターオーナー skill2.effects[0]",
-      "key": "47b3a2e8056ea5ed",
-      "effective": true,
-      "minus": 16,
-      "plus": null
-    },
-    {
-      "observation": "0441-03",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[0]",
-      "key": "889b0c4499659fc1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0441-03",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[1]",
-      "key": "889b0c4499659fc1",
-      "effective": true,
-      "minus": 16,
-      "plus": null
-    },
-    {
-      "observation": "0441-03",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[2]",
-      "key": "889b0c4499659fc1",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0441-03",
-      "element": "ルドミラ：ウィンターオーナー skill2.effects[0]",
-      "key": "889b0c4499659fc1",
-      "effective": true,
-      "minus": 16,
-      "plus": null
-    },
-    {
-      "observation": "0442-03",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[0]",
-      "key": "a53bb41868511a11",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0442-03",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[1]",
-      "key": "a53bb41868511a11",
-      "effective": true,
-      "minus": 16,
-      "plus": null
-    },
-    {
-      "observation": "0442-03",
-      "element": "ルドミラ：ウィンターオーナー skill1.effects[2]",
-      "key": "a53bb41868511a11",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0442-03",
-      "element": "ルドミラ：ウィンターオーナー skill2.effects[0]",
-      "key": "a53bb41868511a11",
-      "effective": true,
-      "minus": 16,
       "plus": null
     },
     {
@@ -27760,27 +27488,11 @@
     },
     {
       "observation": "1084-09",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "06310ca0b9311971",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1084-09",
       "element": "A2 skill2.effects[0]",
       "key": "06310ca0b9311971",
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1084-10",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "8cc2f51459268aa1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1084-10",
@@ -27791,12 +27503,12 @@
       "plus": null
     },
     {
-      "observation": "1084-12",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "abe6b37477bf12ad",
+      "observation": "1084-11",
+      "element": "A2 skill2.effects[0]",
+      "key": "90a6d9ef811117cc",
       "effective": false,
       "minus": 0,
-      "plus": 0
+      "plus": null
     },
     {
       "observation": "1084-12",
@@ -27808,27 +27520,11 @@
     },
     {
       "observation": "1084-13",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "ca1b220f18cad1ba",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1084-13",
       "element": "A2 skill2.effects[0]",
       "key": "ca1b220f18cad1ba",
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1084-14",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "8951a8783c67006f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1084-14",
@@ -27840,27 +27536,11 @@
     },
     {
       "observation": "1085-09",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "28fcabd82e8137f9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1085-09",
       "element": "A2 skill2.effects[0]",
       "key": "28fcabd82e8137f9",
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1085-10",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "4321e7bccac0a6f9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1085-10",
@@ -27871,12 +27551,12 @@
       "plus": null
     },
     {
-      "observation": "1085-12",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "e6c44dac0a5e3705",
+      "observation": "1085-11",
+      "element": "A2 skill2.effects[0]",
+      "key": "bfccf5d733270b54",
       "effective": false,
       "minus": 0,
-      "plus": 0
+      "plus": null
     },
     {
       "observation": "1085-12",
@@ -27888,27 +27568,11 @@
     },
     {
       "observation": "1085-13",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "2fa82d37a5bc5ec2",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1085-13",
       "element": "A2 skill2.effects[0]",
       "key": "2fa82d37a5bc5ec2",
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1085-14",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "8558c280c42dceb7",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1085-14",
@@ -28947,12 +28611,12 @@
       "plus": null
     },
     {
-      "observation": "1123-10",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "a7e0cacb8e761f9c",
-      "effective": true,
+      "observation": "1122-08",
+      "element": "A2 skill2.effects[0]",
+      "key": "6ec3e1ce519d7fcb",
+      "effective": false,
       "minus": 0,
-      "plus": -25
+      "plus": null
     },
     {
       "observation": "1123-10",
@@ -28964,27 +28628,11 @@
     },
     {
       "observation": "1123-11",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "cb2cea18e44d6cfb",
-      "effective": true,
-      "minus": 0,
-      "plus": 8.333333333333329
-    },
-    {
-      "observation": "1123-11",
       "element": "A2 skill2.effects[0]",
       "key": "cb2cea18e44d6cfb",
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1123-12",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "07ef6d1d99913ba4",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1123-12",
@@ -28996,14 +28644,6 @@
     },
     {
       "observation": "1123-13",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "c0a3084fd9696388",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1123-13",
       "element": "A2 skill2.effects[0]",
       "key": "c0a3084fd9696388",
       "effective": false,
@@ -29012,27 +28652,11 @@
     },
     {
       "observation": "1123-14",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "55934cb202e3ef89",
-      "effective": true,
-      "minus": 0,
-      "plus": -8.333333333333329
-    },
-    {
-      "observation": "1123-14",
       "element": "A2 skill2.effects[0]",
       "key": "55934cb202e3ef89",
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1123-15",
-      "element": "A2 burst.effects[0].contents[2]",
-      "key": "3dbc7c3eb2c54625",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1123-15",
