@@ -20,5 +20,42 @@
     },
     "source": "V-0934",
     "readAt": "2026-12-06"
+  },
+  {
+    "id": "1504-02",
+    "recording": "1504",
+    "use": "compare",
+    "kind": "hit",
+    "value": 1433018,
+    "unit": "ダメージ",
+    "description": "ココアの単騎の通常攻撃の 1 ヒット（コア・会心なし・距離ボーナスなし）。`1504-01` の格子のセル",
+    "method": {
+      "note": "`1504-01` の格子から、このセルの値を取り出した（読み直していない）。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）。各ヒットは四捨五入なので、許容は 0.5"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1129, 2734]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "union-hard-rebuild-spooky",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-09"
   }
 ]

@@ -62,5 +62,42 @@
     },
     "source": "V-0934",
     "readAt": "2026-12-05"
+  },
+  {
+    "id": "1495-03",
+    "recording": "1495",
+    "use": "compare",
+    "kind": "hit",
+    "value": 53551,
+    "unit": "ダメージ",
+    "description": "ソルジャーE.G.の単騎の通常攻撃の 1 ヒット（胴体・会心なし・距離ボーナスなし。S1 の攻撃力▲の付いていない側の格子）。`1495-01` の格子のセル",
+    "method": {
+      "note": "`1495-01` の格子から、このセルの値を取り出した（読み直していない）。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）。各ヒットは四捨五入なので、許容は 0.5"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [972, 3743]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-09"
   }
 ]

@@ -14,7 +14,15 @@
       "slot": 3,
       "rid": 300,
       "name": "ソルジャーE.G.",
-      "controlled": true
+      "controlled": true,
+      "build": {
+        "attack": 359094,
+        "skillLevels": {
+          "skill1": 1,
+          "skill2": 1,
+          "burst": 1
+        }
+      }
     }
   ],
   "target": {
