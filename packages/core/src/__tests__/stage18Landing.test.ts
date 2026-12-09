@@ -717,9 +717,13 @@ describe('編成（自動の条件）', () => {
       const rates = startShotHitRates(parts('far', upOnly(0)), upOnly(0))!;
       expect(rates).toHaveLength(ratios.length + 1);
       rates.forEach((r, k) => expect(r).toBeCloseTo(expected(band('far'))[k]!, 12));
-      // 完全な 1 クリップでは表と同じ数が外れる
-      const clip = rates.slice(0, -1).reduce((a, r) => a + r, 0) + (START_MISS_CLIP_SHOTS - ratios.length);
-      expect(clip / START_MISS_CLIP_SHOTS).toBeCloseTo(band('far'), 12);
+      // 完全な 1 クリップでは表と同じ数が外れる（どの帯も、1 発目の外れが 1 を超えない）
+      for (const b of ['near', 'midNear', 'midFar', 'far']) {
+        const row = startShotHitRates(parts(b, upOnly(0)), upOnly(0))!;
+        expect(Math.min(...row)).toBeGreaterThan(0);
+        const clip = row.slice(0, -1).reduce((a, r) => a + r, 0) + (START_MISS_CLIP_SHOTS - ratios.length);
+        expect(clip / START_MISS_CLIP_SHOTS).toBeCloseTo(band(b), 12);
+      }
       // 帯ごとに量が違う（近は少なく、遠は多い）
       const near = startShotHitRates(parts('near', upOnly(0)), upOnly(0))!;
       expect(near[0]).toBeGreaterThan(rates[0]!);
@@ -735,9 +739,7 @@ describe('編成（自動の条件）', () => {
 
     it('raises each shot with the bullet hit rate form under hit rate up (C-0192)', () => {
       const rates = startShotHitRates(parts('far', upOnly(0.2)), upOnly(0.2))!;
-      rates.forEach((r, k) =>
-        expect(r).toBeCloseTo(bulletHitRateWithHitRateUp(expected(band('far'))[k]!, 0.2), 12),
-      );
+      rates.forEach((r, k) => expect(r).toBeCloseTo(bulletHitRateWithHitRateUp(expected(band('far'))[k]!, 0.2), 12));
     });
 
     it('weights the shots after each start in the shot log, the hits and the normal damage, and notes it', () => {

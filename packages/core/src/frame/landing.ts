@@ -1044,7 +1044,8 @@ export function landingNotes(
   const exponentCore = forms.includes('exponent');
   const startBodyCore = forms.some((f) => typeof f === 'object');
   // 撃ち始めの外れを配る着地点（MG。C-0780）があるか
-  const startMiss = [...parts.values()].flat().some((p) => p.startMiss !== undefined);
+  const startMissLength = Math.max(0, ...[...parts.values()].flat().map((p) => p.startMiss?.ratios.length ?? 0));
+  const startMiss = startMissLength > 0;
   // 和（1/(1 − N)² 倍）で上げる着地点が無い（MG だけの計画）なら、常時の▲の文に倍率を書かない
   const sumCore = forms.includes('sum');
   const ja = [
@@ -1070,7 +1071,7 @@ export function landingNotes(
       : []),
     ...(startMiss
       ? [
-          'MG の弾丸命中率の外れは、表の外れの数（完全な 1 クリップぶん）を撃ち始め（戦闘開始・リロード明け・ジャンプなどで連射が戻った明け）の 1〜11 発目に配り、連射の途中の発は外れないものとした（C-0780。仮説。配り方はエレグの録画で測った形を、ほかの MG と着地点にも当てる）',
+          `MG の弾丸命中率の外れは、表の外れの数（完全な 1 クリップぶん）を撃ち始め（戦闘開始・リロード明け・ジャンプなどで連射が戻った明け）の 1〜${startMissLength} 発目に配り（命中率▼の表の値を使う区間は除く）、連射の途中の発は外れないものとした（C-0780。仮説。配り方はエレグの録画で測った形を、ほかの MG と着地点にも当てる）`,
         ]
       : []),
     bullet.ja,
@@ -1098,7 +1099,7 @@ export function landingNotes(
       : []),
     ...(startMiss
       ? [
-          'for MG, the table bullet misses (one full clip worth) are placed on shots 1–11 after each start of firing (battle start, reload, or resuming after jumps and other stops), and shots in sustained fire do not miss (C-0780; hypothesis; the shape measured on Elegg is applied to other MGs and landings too)',
+          `for MG, the table bullet misses (one full clip worth) are placed on shots 1–${startMissLength} after each start of firing (battle start, reload, or resuming after jumps and other stops; not where the hit-rate-down table value is used), and shots in sustained fire do not miss (C-0780; hypothesis; the shape measured on Elegg is applied to other MGs and landings too)`,
         ]
       : []),
     bullet.en,
