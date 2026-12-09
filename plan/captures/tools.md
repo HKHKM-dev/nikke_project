@@ -7,6 +7,8 @@
 
 **フレーム番号は「デコードされたフレームの通し番号（0 始まり）」とする。** ffmpeg では `-fps_mode vfr` が相当する。`tools/captures/` のツールはすべてこの番号で統一している。
 
+録画の区間を読むツール（`hud.ts`・`gauge.ts`・`ammo.ts`・`reticle-ammo.ts`・`reload.ts`・`banner.ts`・`dups.ts`・`aim.ts`）は、`ffmpeg.ts` の `croppedFrames` で読む（`select` で区間を選び、選んだ順に番号を振る）。
+
 `-fps_mode cfr` で 60fps に引き伸ばすと重複フレームが挿入され、フレーム落ちのある録画（0001・0007）では番号がずれる。凍結の verification.md の較正メモの番号（SR の 551→633→715 など）は別の数え方で、今のツールの出力とは直接比べられない（間隔は一致する）。
 
 ## 解析ツール

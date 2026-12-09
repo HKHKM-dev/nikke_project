@@ -23,7 +23,7 @@
 // 最終弾 → 完了・完了 → 次の増分・遡った 0 の点 − 最終弾と、窓をまたいだ回・最終弾の読み違いの印を足し、
 // 集計を標準エラーに出す。
 import { readFileSync } from 'node:fs';
-import { cropFilter, parseCrop, rawFrames } from './ffmpeg.ts';
+import { croppedFrames, parseCrop } from './ffmpeg.ts';
 import {
   barLength,
   type Chunk,
@@ -73,22 +73,9 @@ const first = Number(values.from);
 const last = values.to === undefined ? undefined : Number(values.to);
 
 async function readLengths(): Promise<number[]> {
-  // select を必ず通す（hud.ts と同じ）。通さないとフレームの番号が tools.md「フレーム番号の約束」とずれる
-  const select = last === undefined ? `gte(n\\,${first})` : `between(n\\,${first}\\,${last})`;
-  const args = [
-    '-v',
-    'error',
-    '-i',
-    video!,
-    '-vf',
-    `select='${select}',${cropFilter(crop)}`,
-    '-fps_mode',
-    'passthrough',
-  ];
-  if (last !== undefined) args.push('-frames:v', String(last - first + 1));
-  args.push('-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1');
   const out: number[] = [];
-  for await (const rgb of rawFrames(args, crop.w * crop.h * 3)) out.push(barLength(rgb, crop.w, crop.h, options));
+  for await (const { data } of croppedFrames(video!, first, last, { crop }))
+    out.push(barLength(data, crop.w, crop.h, options));
   return out;
 }
 

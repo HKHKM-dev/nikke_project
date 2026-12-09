@@ -34,8 +34,7 @@
 //   jumps   値が増えたフレームと増分（単騎で 1 フレームに 1 ヒットなら、増分がそのまま 1 ヒットの値）
 //   series  読めたフレームごとの値（落とした読みには「x」を付ける）
 import { readFileSync, writeFileSync } from 'node:fs';
-import { selectExpr } from './aim-lib.ts';
-import { cropFilter, parseCrop, rawFrames, type Crop } from './ffmpeg.ts';
+import { croppedFrames, parseCrop, type Crop } from './ffmpeg.ts';
 import { glyphs, holes, type Component, type Glyph, type GlyphRules } from './hud-glyph.ts';
 import {
   CROP as INTERCEPTION_CROP,
@@ -261,30 +260,20 @@ function readValue(gs: Glyph[], templates: Templates): number | null {
 }
 
 /** 録画の first〜last（含む。last が無ければ最後まで）のフレームを、crop で切り出して scale 倍に拡大した rgb24 で返す */
-async function* croppedFrames(
+async function* scaledFrames(
   path: string,
   c: Crop,
   scale: number,
   first: number,
   last: number | undefined,
 ): AsyncGenerator<{ n: number; rgb: Buffer }> {
-  const w = c.w * scale;
-  const h = c.h * scale;
-  const resize = scale === 1 ? '' : `,scale=${w}:${h}:flags=bicubic`;
-  const args = ['-v', 'error', '-i', path, '-vf', `select='${selectExpr(first, last, 1)}',${cropFilter(c)}${resize}`];
-  args.push('-fps_mode', 'passthrough');
-  if (last !== undefined) args.push('-frames:v', String(last - first + 1));
-  args.push('-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1');
-  let n = first;
-  for await (const rgb of rawFrames(args, w * h * 3)) {
-    yield { n, rgb };
-    n++;
-  }
+  const resize = scale === 1 ? undefined : { w: c.w * scale, h: c.h * scale, flags: 'bicubic' as const };
+  for await (const { n, data } of croppedFrames(path, first, last, { crop: c, scale: resize })) yield { n, rgb: data };
 }
 
 /** 読む画面の切り出し */
 function frames(first: number, last: number | undefined): AsyncGenerator<{ n: number; rgb: Buffer }> {
-  return croppedFrames(video!, crop, screen.scale, first, last);
+  return scaledFrames(video!, crop, screen.scale, first, last);
 }
 
 /** 迎撃戦: 段階の数値の切り出しを 4 倍に拡大し、せん断した帯にして返す */
@@ -293,7 +282,7 @@ async function* strips(
   first: number,
   last: number | undefined,
 ): AsyncGenerator<{ n: number; strip: Strip }> {
-  for await (const { n, rgb } of croppedFrames(path, INTERCEPTION_CROP, INTERCEPTION_SCALE, first, last)) {
+  for await (const { n, rgb } of scaledFrames(path, INTERCEPTION_CROP, INTERCEPTION_SCALE, first, last)) {
     yield { n, strip: toStrip(rgb) };
   }
 }

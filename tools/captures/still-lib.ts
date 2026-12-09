@@ -2,8 +2,7 @@
 // 使い方は still.ts の冒頭。
 import { existsSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
-import { selectExpr } from './aim-lib.ts';
-import { type Crop, cropFilter } from './ffmpeg.ts';
+import { type Crop, cropFilter, selectExpr } from './ffmpeg.ts';
 
 const nonNegativeInt = (value: string, flag: string): number => {
   if (!/^\d+$/.test(value.trim())) throw new Error(`${flag} は 0 以上の整数で指定する（受け取った値: ${value}）`);

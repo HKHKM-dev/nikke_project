@@ -6,7 +6,7 @@
 //   --mode white: 明るさの代わりに、帯の文字の部分（既定 crop 120,582,80,28）の白っぽい画素（帯の地）の数が 200 を越えたフレームを拾う。
 //   操作キャラが撃つ録画で、マズルフラッシュ（黄色・橙）を帯と取り違えない（V-0325）。帯の立ち上がりより約 4f 遅い
 import { bannerRises, risesBeforeHits, whiteOnsets, whitePixels } from './banner-lib.ts';
-import { cropFilter, parseCrop, rawFrames } from './ffmpeg.ts';
+import { croppedFrames, parseCrop } from './ffmpeg.ts';
 import { cliArgs, fail } from '../../packages/core/scripts/cli.ts';
 
 const { values, positionals } = cliArgs(import.meta.url, {
@@ -29,28 +29,14 @@ const crop = parseCrop(values.crop ?? (white ? '120,582,80,28' : '0,578,100,36')
 
 /** 区間 [a, b] の欄の灰色の平均の明るさ */
 async function brightness(a: number, b: number): Promise<[number, number][]> {
-  const args = ['-v', 'error', '-i', video!, '-vf', `select='between(n\\,${a}\\,${b})',${cropFilter(crop)}`];
-  args.push(
-    '-fps_mode',
-    'passthrough',
-    '-frames:v',
-    String(b - a + 1),
-    '-f',
-    'rawvideo',
-    '-pix_fmt',
-    white ? 'rgb24' : 'gray',
-    'pipe:1',
-  );
   const out: [number, number][] = [];
-  let n = a;
-  for await (const frame of rawFrames(args, crop.w * crop.h * (white ? 3 : 1))) {
-    if (white) out.push([n, whitePixels(frame)]);
+  for await (const { n, data } of croppedFrames(video!, a, b, { crop, pixFmt: white ? 'rgb24' : 'gray' })) {
+    if (white) out.push([n, whitePixels(data)]);
     else {
       let sum = 0;
-      for (let i = 0; i < frame.length; i++) sum += frame[i]!;
-      out.push([n, sum / frame.length]);
+      for (let i = 0; i < data.length; i++) sum += data[i]!;
+      out.push([n, sum / data.length]);
     }
-    n++;
   }
   return out;
 }

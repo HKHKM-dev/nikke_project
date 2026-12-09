@@ -1,7 +1,7 @@
 // 射撃場の録画から照準の中心・コア・的を読む部品（aim.ts が使う。
 // plan/design-stage18.md 11 節、plan/design-bullet-hit-rate-frame-coverage.md 2 節）。読み方の説明は aim.ts の冒頭。
 import { spawnSync } from 'node:child_process';
-import { rawFrames } from './ffmpeg.ts';
+import { croppedFrames } from './ffmpeg.ts';
 
 export const W = 1920;
 export const H = 1080;
@@ -19,11 +19,6 @@ export const TARGET_Y_MAX = 700;
 
 export type Rgb = { data: Buffer; w: number; h: number };
 
-export function selectExpr(first: number, last: number | undefined, every: number): string {
-  const range = last === undefined ? `gte(n\\,${first})` : `between(n\\,${first}\\,${last})`;
-  return every > 1 ? `${range}*not(mod(n-${first}\\,${every}))` : range;
-}
-
 export async function* readFrames(
   video: string,
   first: number,
@@ -31,17 +26,9 @@ export async function* readFrames(
   every: number,
   crop?: { y: number; h: number },
 ): AsyncGenerator<{ frame: number; img: Rgb }> {
-  const h = crop ? crop.h : H;
-  const filters = [`select='${selectExpr(first, last, every)}'`];
-  if (crop) filters.push(`crop=${W}:${crop.h}:0:${crop.y}`);
-  const args = ['-v', 'error', '-i', video, '-vf', filters.join(','), '-fps_mode', 'passthrough'];
-  // 終わりがあれば、選んだ枚数を出したところで止める（録画の終わりまでデコードしない）
-  if (last !== undefined) args.push('-frames:v', String(Math.floor((last - first) / every) + 1));
-  args.push('-f', 'rawvideo', '-pix_fmt', 'rgb24', '-');
-  let n = first;
-  for await (const buf of rawFrames(args, W * h * 3)) {
-    yield { frame: n, img: { data: Buffer.from(buf), w: W, h } };
-    n += every;
+  const area = { x: 0, y: crop?.y ?? 0, w: W, h: crop?.h ?? H };
+  for await (const { n, data } of croppedFrames(video, first, last, { crop: area, every })) {
+    yield { frame: n, img: { data: Buffer.from(data), w: W, h: area.h } };
   }
 }
 

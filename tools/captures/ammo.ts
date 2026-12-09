@@ -34,8 +34,7 @@ import {
   toGray,
   type Gray,
 } from './ammo-lib.ts';
-import { cropFilter, parseCrop, rawFrames, type Crop } from './ffmpeg.ts';
-import { selectExpr } from './aim-lib.ts';
+import { croppedFrames, parseCrop, type Crop } from './ffmpeg.ts';
 import { ammoCrop, CARD_SLOTS } from './card-layout.ts';
 import { cliArgs, fail } from '../../packages/core/scripts/cli.ts';
 
@@ -84,13 +83,9 @@ async function readFrames<T>(
   last: number | undefined,
   each: (img: Gray) => T,
 ): Promise<T[]> {
-  const args = ['-v', 'error', '-i', video!, '-vf', `select='${selectExpr(first, last, 1)}',${cropFilter(crop)}`];
-  args.push('-fps_mode', 'passthrough');
-  // 終わりがあれば、選んだ枚数を出したところで止める（録画の終わりまでデコードしない）
-  if (last !== undefined) args.push('-frames:v', String(last - first + 1));
-  args.push('-f', 'rawvideo', '-pix_fmt', 'rgb24', '-');
   const out: T[] = [];
-  for await (const buf of rawFrames(args, crop.w * crop.h * 3)) out.push(each(toGray(buf, crop.w, crop.h)));
+  for await (const { data } of croppedFrames(video!, first, last, { crop }))
+    out.push(each(toGray(data, crop.w, crop.h)));
   return out;
 }
 
