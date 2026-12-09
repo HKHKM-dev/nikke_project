@@ -658,40 +658,8 @@
       "plus": null
     },
     {
-      "observation": "0020-01",
-      "element": "マナ burst.effects[0]",
-      "key": "7b738756335764d5",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0020-01",
-      "element": "マナ burst.effects[1]",
-      "key": "7b738756335764d5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0020-04",
       "element": "エーテル skill2.effects[1]",
-      "key": "3e4c390d2e81ab84",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0020-04",
-      "element": "マナ burst.effects[0]",
-      "key": "3e4c390d2e81ab84",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0020-04",
-      "element": "マナ burst.effects[1]",
       "key": "3e4c390d2e81ab84",
       "effective": false,
       "minus": 0,
@@ -706,40 +674,8 @@
       "plus": null
     },
     {
-      "observation": "0020-08",
-      "element": "マナ burst.effects[0]",
-      "key": "a3c9159304379232",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0020-08",
-      "element": "マナ burst.effects[1]",
-      "key": "a3c9159304379232",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0020-09",
       "element": "エーテル skill2.effects[1]",
-      "key": "482c0c5a1e00a4ab",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0020-09",
-      "element": "マナ burst.effects[0]",
-      "key": "482c0c5a1e00a4ab",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0020-09",
-      "element": "マナ burst.effects[1]",
       "key": "482c0c5a1e00a4ab",
       "effective": false,
       "minus": 0,
@@ -754,40 +690,8 @@
       "plus": null
     },
     {
-      "observation": "0020-10",
-      "element": "マナ burst.effects[0]",
-      "key": "a8a6df35639d69d0",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0020-10",
-      "element": "マナ burst.effects[1]",
-      "key": "a8a6df35639d69d0",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0020-11",
       "element": "エーテル skill2.effects[1]",
-      "key": "8670e1a474384d69",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0020-11",
-      "element": "マナ burst.effects[0]",
-      "key": "8670e1a474384d69",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0020-11",
-      "element": "マナ burst.effects[1]",
       "key": "8670e1a474384d69",
       "effective": false,
       "minus": 0,
@@ -802,40 +706,8 @@
       "plus": null
     },
     {
-      "observation": "0020-12",
-      "element": "マナ burst.effects[0]",
-      "key": "1c053117be28d1be",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0020-12",
-      "element": "マナ burst.effects[1]",
-      "key": "1c053117be28d1be",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0020-14",
       "element": "エーテル skill2.effects[1]",
-      "key": "99a3bb1769dc8a5c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0020-14",
-      "element": "マナ burst.effects[0]",
-      "key": "99a3bb1769dc8a5c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0020-14",
-      "element": "マナ burst.effects[1]",
       "key": "99a3bb1769dc8a5c",
       "effective": false,
       "minus": 0,
@@ -850,17 +722,41 @@
       "plus": null
     },
     {
-      "observation": "0020-15",
-      "element": "マナ burst.effects[0]",
-      "key": "99a3bb1769dc8a5c",
+      "observation": "0020-17",
+      "element": "エーテル skill2.effects[1]",
+      "key": "3f9bfd5c198bcd17",
       "effective": false,
       "minus": 0,
-      "plus": 0
+      "plus": null
     },
     {
-      "observation": "0020-15",
-      "element": "マナ burst.effects[1]",
-      "key": "99a3bb1769dc8a5c",
+      "observation": "0020-18",
+      "element": "エーテル skill2.effects[1]",
+      "key": "5fe7f6154795fa6e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0020-19",
+      "element": "エーテル skill2.effects[1]",
+      "key": "57f84312b9851cf5",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0020-20",
+      "element": "エーテル skill2.effects[1]",
+      "key": "96adc363250e978c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0020-21",
+      "element": "エーテル skill2.effects[1]",
+      "key": "82f8f1a894611a0b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -5039,137 +4935,6 @@
       "observation": "0211-04",
       "element": "アニス：スター skill1.effects[4]",
       "key": "47deba1cc548ae83",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0212-01",
-      "element": "マナ burst.effects[0]",
-      "key": "a1eb1d27c4a981d2",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0212-01",
-      "element": "マナ burst.effects[1]",
-      "key": "a1eb1d27c4a981d2",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0212-02",
-      "element": "マナ burst.effects[0]",
-      "key": "97f2df5b0a7ad44e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0212-02",
-      "element": "マナ burst.effects[1]",
-      "key": "97f2df5b0a7ad44e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0212-03",
-      "element": "マナ burst.effects[0]",
-      "key": "45822637fb3e6052",
-      "effective": true,
-      "minus": -832373.0553600001,
-      "plus": 0
-    },
-    {
-      "observation": "0212-03",
-      "element": "マナ burst.effects[1]",
-      "key": "45822637fb3e6052",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 4 回目の持続ダメージの tick が無い"
-    },
-    {
-      "observation": "0212-04",
-      "element": "マナ burst.effects[0]",
-      "key": "f63027fea17b1ef1",
-      "effective": true,
-      "minus": -1109830.7404800002,
-      "plus": 0
-    },
-    {
-      "observation": "0212-04",
-      "element": "マナ burst.effects[1]",
-      "key": "f63027fea17b1ef1",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 4 回目の持続ダメージの tick が無い"
-    },
-    {
-      "observation": "0212-05",
-      "element": "マナ burst.effects[0]",
-      "key": "c4f817e84a48ffaf",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0212-05",
-      "element": "マナ burst.effects[1]",
-      "key": "c4f817e84a48ffaf",
-      "effective": true,
-      "minus": -50,
-      "plus": null
-    },
-    {
-      "observation": "0212-06",
-      "element": "マナ burst.effects[0]",
-      "key": "cb5767815b149610",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0212-06",
-      "element": "マナ burst.effects[1]",
-      "key": "cb5767815b149610",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 0 回目の発動の後に持続ダメージの tick が無い"
-    },
-    {
-      "observation": "0212-07",
-      "element": "マナ burst.effects[0]",
-      "key": "96c68d83085aeb52",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0212-07",
-      "element": "マナ burst.effects[1]",
-      "key": "96c68d83085aeb52",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0212-08",
-      "element": "マナ burst.effects[0]",
-      "key": "69fc599523a64168",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0212-08",
-      "element": "マナ burst.effects[1]",
-      "key": "69fc599523a64168",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -9695,326 +9460,6 @@
       "plus": 0
     },
     {
-      "observation": "0465-01",
-      "element": "マナ burst.effects[0]",
-      "key": "6fe6c46bca58c524",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-01",
-      "element": "マナ burst.effects[1]",
-      "key": "6fe6c46bca58c524",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0465-02",
-      "element": "マナ burst.effects[0]",
-      "key": "007048a3ed38f8b6",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-02",
-      "element": "マナ burst.effects[1]",
-      "key": "007048a3ed38f8b6",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0465-03",
-      "element": "マナ burst.effects[0]",
-      "key": "c168c633ad9606dc",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-03",
-      "element": "マナ burst.effects[1]",
-      "key": "c168c633ad9606dc",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0465-04",
-      "element": "マナ burst.effects[0]",
-      "key": "7ce143685a44dd6d",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-04",
-      "element": "マナ burst.effects[1]",
-      "key": "7ce143685a44dd6d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0465-05",
-      "element": "マナ burst.effects[0]",
-      "key": "644da3fa6e36cd51",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-05",
-      "element": "マナ burst.effects[1]",
-      "key": "644da3fa6e36cd51",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0465-06",
-      "element": "マナ burst.effects[0]",
-      "key": "77d76b6b8cfc08be",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-06",
-      "element": "マナ burst.effects[1]",
-      "key": "77d76b6b8cfc08be",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0465-07",
-      "element": "マナ burst.effects[0]",
-      "key": "61f7584bfc809ec4",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-07",
-      "element": "マナ burst.effects[1]",
-      "key": "61f7584bfc809ec4",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0465-08",
-      "element": "マナ burst.effects[0]",
-      "key": "a8baaac8e89bcf89",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-08",
-      "element": "マナ burst.effects[1]",
-      "key": "a8baaac8e89bcf89",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0465-09",
-      "element": "マナ burst.effects[0]",
-      "key": "46142ff6a42e7e15",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-09",
-      "element": "マナ burst.effects[1]",
-      "key": "46142ff6a42e7e15",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0465-10",
-      "element": "マナ burst.effects[0]",
-      "key": "91080951aea793de",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0465-10",
-      "element": "マナ burst.effects[1]",
-      "key": "91080951aea793de",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-01",
-      "element": "マナ burst.effects[0]",
-      "key": "592f471c627475ad",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-01",
-      "element": "マナ burst.effects[1]",
-      "key": "592f471c627475ad",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-02",
-      "element": "マナ burst.effects[0]",
-      "key": "cb18d73e14d42af3",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-02",
-      "element": "マナ burst.effects[1]",
-      "key": "cb18d73e14d42af3",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-03",
-      "element": "マナ burst.effects[0]",
-      "key": "3c153da2d725afa1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-03",
-      "element": "マナ burst.effects[1]",
-      "key": "3c153da2d725afa1",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-04",
-      "element": "マナ burst.effects[0]",
-      "key": "d86f7c89e99f4b80",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-04",
-      "element": "マナ burst.effects[1]",
-      "key": "d86f7c89e99f4b80",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-05",
-      "element": "マナ burst.effects[0]",
-      "key": "a3edde194564aa60",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-05",
-      "element": "マナ burst.effects[1]",
-      "key": "a3edde194564aa60",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-06",
-      "element": "マナ burst.effects[0]",
-      "key": "1670483451d5bb17",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-06",
-      "element": "マナ burst.effects[1]",
-      "key": "1670483451d5bb17",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-07",
-      "element": "マナ burst.effects[0]",
-      "key": "2954028420e66fd5",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-07",
-      "element": "マナ burst.effects[1]",
-      "key": "2954028420e66fd5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-08",
-      "element": "マナ burst.effects[0]",
-      "key": "bdfbe87740f2a390",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-08",
-      "element": "マナ burst.effects[1]",
-      "key": "bdfbe87740f2a390",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-09",
-      "element": "マナ burst.effects[0]",
-      "key": "2402ddb187925d4c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-09",
-      "element": "マナ burst.effects[1]",
-      "key": "2402ddb187925d4c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0466-10",
-      "element": "マナ burst.effects[0]",
-      "key": "06cf9362bcb3e66f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0466-10",
-      "element": "マナ burst.effects[1]",
-      "key": "06cf9362bcb3e66f",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0472-04",
       "element": "アスカ burst.effects[0]",
       "key": "e2c2ea4d89ce96ae",
@@ -10119,22 +9564,6 @@
       "plus": 0
     },
     {
-      "observation": "0474-03",
-      "element": "マナ burst.effects[0]",
-      "key": "6977bc9404a57179",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0474-03",
-      "element": "マナ burst.effects[1]",
-      "key": "6977bc9404a57179",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0474-04",
       "element": "アスカ burst.effects[0]",
       "key": "1f6832e14b5e3cfa",
@@ -10157,22 +9586,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "0474-04",
-      "element": "マナ burst.effects[0]",
-      "key": "1f6832e14b5e3cfa",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0474-04",
-      "element": "マナ burst.effects[1]",
-      "key": "1f6832e14b5e3cfa",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0474-05",
@@ -10199,22 +9612,6 @@
       "plus": 0
     },
     {
-      "observation": "0474-05",
-      "element": "マナ burst.effects[0]",
-      "key": "995824e74fa095f0",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0474-05",
-      "element": "マナ burst.effects[1]",
-      "key": "995824e74fa095f0",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0474-08",
       "element": "アスカ burst.effects[0]",
       "key": "b2bf2d21ef5d1d90",
@@ -10237,22 +9634,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "0474-08",
-      "element": "マナ burst.effects[0]",
-      "key": "b2bf2d21ef5d1d90",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0474-08",
-      "element": "マナ burst.effects[1]",
-      "key": "b2bf2d21ef5d1d90",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0475-03",
@@ -10279,22 +9660,6 @@
       "plus": 0
     },
     {
-      "observation": "0475-03",
-      "element": "マナ burst.effects[0]",
-      "key": "a270c522fc83d5af",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0475-03",
-      "element": "マナ burst.effects[1]",
-      "key": "a270c522fc83d5af",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0475-04",
       "element": "アスカ burst.effects[0]",
       "key": "65d1acff44229964",
@@ -10317,22 +9682,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "0475-04",
-      "element": "マナ burst.effects[0]",
-      "key": "65d1acff44229964",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0475-04",
-      "element": "マナ burst.effects[1]",
-      "key": "65d1acff44229964",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0475-05",
@@ -10359,22 +9708,6 @@
       "plus": 0
     },
     {
-      "observation": "0475-05",
-      "element": "マナ burst.effects[0]",
-      "key": "189ac9a9c53ec25e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0475-05",
-      "element": "マナ burst.effects[1]",
-      "key": "189ac9a9c53ec25e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0475-08",
       "element": "アスカ burst.effects[0]",
       "key": "5da387075372b3d6",
@@ -10397,22 +9730,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "0475-08",
-      "element": "マナ burst.effects[0]",
-      "key": "5da387075372b3d6",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0475-08",
-      "element": "マナ burst.effects[1]",
-      "key": "5da387075372b3d6",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0476-04",
@@ -14830,22 +14147,6 @@
       "plus": 0
     },
     {
-      "observation": "0583-02",
-      "element": "マナ burst.effects[0]",
-      "key": "e148752d67844ad4",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0583-02",
-      "element": "マナ burst.effects[1]",
-      "key": "e148752d67844ad4",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0584-02",
       "element": "アスカ burst.effects[0]",
       "key": "735022134c41bfd8",
@@ -14868,22 +14169,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "0584-02",
-      "element": "マナ burst.effects[0]",
-      "key": "735022134c41bfd8",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0584-02",
-      "element": "マナ burst.effects[1]",
-      "key": "735022134c41bfd8",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0584-03",
@@ -14910,22 +14195,6 @@
       "plus": 0
     },
     {
-      "observation": "0584-03",
-      "element": "マナ burst.effects[0]",
-      "key": "39c5cb3bbfb9b35a",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0584-03",
-      "element": "マナ burst.effects[1]",
-      "key": "39c5cb3bbfb9b35a",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0585-02",
       "element": "アスカ burst.effects[0]",
       "key": "175d1311f4576090",
@@ -14948,22 +14217,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "0585-02",
-      "element": "マナ burst.effects[0]",
-      "key": "175d1311f4576090",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0585-02",
-      "element": "マナ burst.effects[1]",
-      "key": "175d1311f4576090",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0585-03",
@@ -14990,22 +14243,6 @@
       "plus": 0
     },
     {
-      "observation": "0585-03",
-      "element": "マナ burst.effects[0]",
-      "key": "28b47cdd8b9556f2",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0585-03",
-      "element": "マナ burst.effects[1]",
-      "key": "28b47cdd8b9556f2",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0586-02",
       "element": "アスカ burst.effects[0]",
       "key": "e9b529a55a9aced2",
@@ -15030,22 +14267,6 @@
       "plus": 0
     },
     {
-      "observation": "0586-02",
-      "element": "マナ burst.effects[0]",
-      "key": "e9b529a55a9aced2",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0586-02",
-      "element": "マナ burst.effects[1]",
-      "key": "e9b529a55a9aced2",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0586-03",
       "element": "アスカ burst.effects[0]",
       "key": "2b7a561403b1736b",
@@ -15068,22 +14289,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "0586-03",
-      "element": "マナ burst.effects[0]",
-      "key": "2b7a561403b1736b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0586-03",
-      "element": "マナ burst.effects[1]",
-      "key": "2b7a561403b1736b",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0659-03",
@@ -15449,70 +14654,6 @@
       "observation": "0666-07",
       "element": "エレグ skill1.effects[0]",
       "key": "7b82d7289c73cc17",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0667-01",
-      "element": "マナ burst.effects[0]",
-      "key": "b77277b41d6c7ad9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0667-01",
-      "element": "マナ burst.effects[1]",
-      "key": "b77277b41d6c7ad9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0668-01",
-      "element": "マナ burst.effects[0]",
-      "key": "4ef5a3663318388d",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0668-01",
-      "element": "マナ burst.effects[1]",
-      "key": "4ef5a3663318388d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0669-01",
-      "element": "マナ burst.effects[0]",
-      "key": "db67996e4a0890f7",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0669-01",
-      "element": "マナ burst.effects[1]",
-      "key": "db67996e4a0890f7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0670-01",
-      "element": "マナ burst.effects[0]",
-      "key": "f32190099ef454e6",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0670-01",
-      "element": "マナ burst.effects[1]",
-      "key": "f32190099ef454e6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -22043,70 +21184,6 @@
       "observation": "0879-11",
       "element": "エヌ : ミラクルフェアリー skill1.effects[0]",
       "key": "e7dd44698f9b5236",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0880-07",
-      "element": "マナ burst.effects[0]",
-      "key": "7d8251cc787d2d99",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0880-07",
-      "element": "マナ burst.effects[1]",
-      "key": "7d8251cc787d2d99",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0880-08",
-      "element": "マナ burst.effects[0]",
-      "key": "7e78ea253ee16e02",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0880-08",
-      "element": "マナ burst.effects[1]",
-      "key": "7e78ea253ee16e02",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0881-07",
-      "element": "マナ burst.effects[0]",
-      "key": "62b92bca075e3b05",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0881-07",
-      "element": "マナ burst.effects[1]",
-      "key": "62b92bca075e3b05",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0881-08",
-      "element": "マナ burst.effects[0]",
-      "key": "d1cd14038f2edd4e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0881-08",
-      "element": "マナ burst.effects[1]",
-      "key": "d1cd14038f2edd4e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37626,46 +36703,12 @@
       "plus": 0
     },
     {
-      "observation": "1390-09",
-      "element": "マナ burst.effects[0]",
-      "key": "cf3706385f72ec8b",
-      "effective": true,
-      "minus": -832373.0553600001,
-      "plus": 0
-    },
-    {
-      "observation": "1390-09",
-      "element": "マナ burst.effects[1]",
-      "key": "cf3706385f72ec8b",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 4 回目の持続ダメージの tick が無い"
-    },
-    {
       "observation": "1390-10",
       "element": "ジャッカル burst.effects[0]",
       "key": "5dc6003bb03111ec",
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "1390-10",
-      "element": "マナ burst.effects[0]",
-      "key": "5dc6003bb03111ec",
-      "effective": true,
-      "minus": -1109830.7404800002,
-      "plus": 0
-    },
-    {
-      "observation": "1390-10",
-      "element": "マナ burst.effects[1]",
-      "key": "5dc6003bb03111ec",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 4 回目の持続ダメージの tick が無い"
     },
     {
       "observation": "1391-09",
