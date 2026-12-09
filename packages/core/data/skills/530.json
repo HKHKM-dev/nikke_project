@@ -1,0 +1,113 @@
+{
+  "formatVersion": 1,
+  "resourceId": 530,
+  "checkedAt": "2026-12-09",
+  "skills": {
+    "skill1": {
+      "effects": [],
+      "notes": [
+        {
+          "ja": "フルチャージ状態を 1 秒以上維持した時の、味方全体への反骨精神（デバフ効果免疫・5 秒・戦闘中 3 回）は、オートの射撃ではフルチャージを保たないので起きない（要件 4.2 節）",
+          "en": "Rebellious Spirit on all allies (debuff immunity, 5 s, 3 times per battle) after holding full charge for 1 s or more never occurs because auto fire does not hold full charge (requirements 4.2)",
+          "kind": "outOfScope",
+          "effect": {
+            "kind": "state",
+            "target": "allies",
+            "trigger": "unknown"
+          },
+          "claims": ["C-0839"]
+        },
+        {
+          "ja": "同じきっかけの、自分への貫通特化（40 秒）は、きっかけが起きないので付かない（要件 4.2 節）",
+          "en": "Pierce on self (40 s) from the same trigger is never applied because the trigger never occurs (requirements 4.2)",
+          "kind": "outOfScope",
+          "effect": {
+            "kind": "timed",
+            "stat": "pierce",
+            "target": "self",
+            "trigger": "unknown"
+          },
+          "claims": ["C-0839"]
+        },
+        {
+          "ja": "同じきっかけの、自分への貫通ダメージ▲（40 秒）は、きっかけが起きないので付かない（要件 4.2 節）",
+          "en": "The pierce damage up on self (40 s) from the same trigger is never applied because the trigger never occurs (requirements 4.2)",
+          "kind": "outOfScope",
+          "effect": {
+            "kind": "timed",
+            "stat": "pierceDamage",
+            "target": "self",
+            "trigger": "unknown"
+          },
+          "reads": ["pierce"],
+          "claims": ["C-0839"]
+        }
+      ]
+    },
+    "skill2": {
+      "effects": [],
+      "notes": [
+        {
+          "ja": "フルバーストタイムが発動した時の、味方全体へのスキル発動者基準の攻撃力▲（10 秒）は未対応（撮影の機会が無い）",
+          "en": "The ATK up based on the caster's ATK on all allies (10 s) when Full Burst starts is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "attack",
+            "target": "allies",
+            "trigger": "fullBurstStart"
+          }
+        },
+        {
+          "ja": "ハイテンション解除時の、味方全体へのローテンション（スキル発動者基準の攻撃力▼・20 秒）は未対応（撮影の機会が無い）",
+          "en": "Low Tension on all allies (ATK down based on the caster's ATK, 20 s) when High Tension is removed is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "attack",
+            "target": "allies",
+            "trigger": "unknown"
+          }
+        },
+        {
+          "ja": "ローテンション状態の時の、自分への気力低下（気絶・20 秒）は未対応（撮影の機会が無い。気絶の間に撃たないなら与ダメージが変わる）",
+          "en": "Low Spirits on self (stun, 20 s) while in Low Tension is not modeled (there has been no chance to record it; if self does not shoot while stunned, damage changes)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "state",
+            "target": "self",
+            "trigger": "unknown"
+          }
+        }
+      ]
+    },
+    "burst": {
+      "effects": [],
+      "notes": [
+        {
+          "ja": "味方全体へのハイテンション（貫通ダメージ▲・3 スタック・35 秒）は未対応（撮影の機会が無い）",
+          "en": "High Tension on all allies (pierce damage up, 3 stacks, 35 s) is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "pierceDamage",
+            "target": "allies",
+            "trigger": "burstUse"
+          },
+          "reads": ["pierce"]
+        },
+        {
+          "ja": "自分への攻撃力▲（35 秒）は未対応（撮影の機会が無い）",
+          "en": "The ATK up on self (35 s) is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "attack",
+            "target": "self",
+            "trigger": "burstUse"
+          }
+        }
+      ]
+    }
+  }
+}

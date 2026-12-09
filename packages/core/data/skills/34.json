@@ -1,0 +1,150 @@
+{
+  "formatVersion": 1,
+  "resourceId": 34,
+  "checkedAt": "2026-12-09",
+  "skills": {
+    "skill1": {
+      "effects": [],
+      "notes": [
+        {
+          "ja": "戦闘開始時の、自分へのぼやけた視界（クリティカル確率を固定・持続・解除不可）は未対応（撮影の機会が無い）",
+          "en": "Blurred Vision on self at battle start (fixes crit rate, permanent, cannot be removed) is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "critRate",
+            "target": "self",
+            "trigger": "battleStart"
+          }
+        },
+        {
+          "ja": "ターゲットが出現した時の、ぼやけた視界の消去と、自分への鮮明な視界（クリティカル確率を固定・持続・解除不可）は未対応（撮影の機会が無い）",
+          "en": "Removing Blurred Vision and applying Clear Vision on self (fixes crit rate, permanent, cannot be removed) when a target appears is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "critRate",
+            "target": "self",
+            "trigger": "battleStart"
+          }
+        },
+        {
+          "ja": "フルバーストタイム終了時の、ぼやけた視界・超鮮明な視界の消去と、自分への鮮明な視界（クリティカル確率を固定・持続・解除不可）は未対応（撮影の機会が無い）",
+          "en": "Removing Blurred Vision and Super Clear Vision and applying Clear Vision on self (fixes crit rate, permanent, cannot be removed) at the end of Full Burst is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "critRate",
+            "target": "self",
+            "trigger": "fullBurstEnd"
+          }
+        },
+        {
+          "ja": "自分が復活した時の、同じ鮮明な視界の付け直しは、味方が倒れない前提なので起きない（要件 4.2 節）",
+          "en": "Reapplying the same Clear Vision when self is revived never occurs because allies are assumed not to fall (requirements 4.2)",
+          "kind": "outOfScope",
+          "effect": {
+            "kind": "timed",
+            "stat": "critRate",
+            "target": "self",
+            "trigger": "unknown"
+          }
+        },
+        {
+          "ja": "通常攻撃が 100 回命中した時、自分がぼやけた視界状態なら出る、ランダムな敵 1 機へのダメージは未対応（撮影の機会が無い）",
+          "en": "The damage on a random enemy after 100 normal attack hits while self is in Blurred Vision is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "damage",
+            "target": "enemy",
+            "trigger": "normalHit"
+          }
+        },
+        {
+          "ja": "通常攻撃が 100 回命中した時、自分がぼやけた視界状態でなければ出る、照準線に最も近い敵 1 機へのダメージは未対応（撮影の機会が無い）",
+          "en": "The damage on the enemy closest to the crosshair after 100 normal attack hits while self is not in Blurred Vision is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "damage",
+            "target": "enemy",
+            "trigger": "normalHit"
+          }
+        }
+      ]
+    },
+    "skill2": {
+      "effects": [],
+      "notes": [
+        {
+          "ja": "戦闘開始時の、自分への攻撃力▲（持続）は未対応（撮影の機会が無い）",
+          "en": "The ATK up on self (permanent) at battle start is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "attack",
+            "target": "self",
+            "trigger": "battleStart"
+          }
+        },
+        {
+          "ja": "鮮明な視界の適用時の、自分への有利コードの攻撃ダメージ▲（持続）は未対応（撮影の機会が無い）",
+          "en": "The advantageous code attack damage up on self (permanent) when Clear Vision is applied is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "elementDamage",
+            "target": "self",
+            "trigger": "applied"
+          }
+        }
+      ]
+    },
+    "burst": {
+      "effects": [],
+      "notes": [
+        {
+          "ja": "自分への攻撃ダメージ▲（10 秒）は未対応（撮影の機会が無い）",
+          "en": "The attack damage up on self (10 s) is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "attackDamage",
+            "target": "self",
+            "trigger": "burstUse"
+          }
+        },
+        {
+          "ja": "自分が鮮明な視界状態の時の、鮮明な視界の消去と、自分への超鮮明な視界（クリティカル確率を固定・持続・解除不可）は未対応（撮影の機会が無い）",
+          "en": "Removing Clear Vision and applying Super Clear Vision on self (fixes crit rate, permanent, cannot be removed) while self is in Clear Vision is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "timed",
+            "stat": "critRate",
+            "target": "self",
+            "trigger": "burstUse"
+          }
+        },
+        {
+          "ja": "敵全体へのバーストスキルダメージは未対応（撮影の機会が無い）",
+          "en": "The burst skill damage on all enemies is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "burstDamage",
+            "target": "enemy",
+            "trigger": "burstUse"
+          }
+        },
+        {
+          "ja": "自分が超鮮明な視界状態の時の、照準線に最も近い敵 1 機へのダメージ（10 回連続攻撃）は未対応（撮影の機会が無い）",
+          "en": "The damage on the enemy closest to the crosshair (10 consecutive hits) while self is in Super Clear Vision is not modeled (there has been no chance to record it)",
+          "kind": "unimplemented",
+          "effect": {
+            "kind": "damage",
+            "target": "enemy",
+            "trigger": "burstUse"
+          }
+        }
+      ]
+    }
+  }
+}
