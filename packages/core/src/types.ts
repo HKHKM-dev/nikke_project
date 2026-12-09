@@ -316,6 +316,11 @@ export type BuildMasters = {
 /** どのコンテンツの敵か */
 export type EnemyContent = 'range' | 'interception' | 'soloRaid' | 'unionRaid';
 
+/** 未対応の一覧のバッジの種類。outOfScope = 計算に入れない仕掛け、assumed = 手入力の値で合わせるもの */
+export type EnemyPresetNoteLevel = 'outOfScope' | 'assumed';
+/** その敵にあると分かっている仕掛け（画面の未対応の一覧に出す文。計算には入れない。plan/design-union-raid-presets.md 2 節） */
+export type EnemyPresetNote = { level: EnemyPresetNoteLevel; ja: string };
+
 /** 敵 1 体。防御力は 1 ヒットの逆算で確かめた値だけ載せる（measuredAt・source を添える） */
 export type EnemyPreset = {
   id: string;
@@ -324,16 +329,18 @@ export type EnemyPreset = {
   element: Element | null;
   hasCore: boolean;
   defence: number;
-  /** 敵のレベル（迎撃戦・レイド）。射撃場は null */
+  /** 敵のレベル。レベルで値が変わらない敵（射撃場・ユニオンレイドのボス。C-1660）は null */
   level: number | null;
   /** 防御力を確かめた日（YYYY-MM-DD） */
   measuredAt: string;
-  /** 防御力の出どころ（verification.md の節など） */
+  /** 防御力・属性・コアの有無の出どころ（結論・検証記録の ID など） */
   source: string;
   /** 選べる出来事のセット（EnemyPresetMaster.eventSets の id）。無ければ空 */
   eventSets: string[];
   /** 的の条件の表（EnemyPresetMaster.targetProfiles の id）。無ければ「この敵の条件は未測定」 */
   targetProfile?: string;
+  /** その敵にあると分かっている仕掛け。無ければ省く */
+  notes?: EnemyPresetNote[];
 };
 
 /** 周期で書いた敵の出来事（秒）。first から duration 秒、every 秒ごとに繰り返す（every が無ければ 1 回） */

@@ -7,6 +7,8 @@ import {
   TREASURE_PHASE_MAX,
   emptyBuild,
   enemyEventsOf,
+  enemyInputOf,
+  enemyPresetById,
   enemyLandingsOf,
   parseBuildFieldsJson,
   parseSkillLevelsJson,
@@ -31,13 +33,20 @@ import {
 /** 射撃場の敵（防御力 100・コアあり）。画面では属性だけを選ぶ */
 export const SHOOTING_RANGE_ENEMY: EnemyInput = { defence: 100, element: null, hasCore: true };
 /**
- * 敵の選び方（plan/design-union-raid.md 10.3 節）。range = 射撃場の敵（属性だけを選び、的の条件は表から自動）、
+ * 敵の選び方（plan/design-union-raid.md 10.3 節・plan/design-union-raid-presets.md 4 節）。
+ * range = 射撃場の敵（属性だけを選び、的の条件は表から自動）、boss = ボスのプリセット（値は敵のデータ。射撃条件はスロットの手入力）、
  * custom = 手入力の敵（防御力・属性・コアの有無を入れ、射撃条件はスロットの手入力）
  */
-export const ENEMY_KINDS = ['range', 'custom'] as const;
+const ENEMY_KINDS = ['range', 'boss', 'custom'] as const;
 export type EnemyKind = (typeof ENEMY_KINDS)[number];
-/** 敵の選択欄に出す名前 */
-export const ENEMY_KIND_LABEL: Record<EnemyKind, string> = { range: '射撃場BigArms', custom: 'カスタム' };
+/** 敵の名前（選択欄と、編成ごとの敵）。ボスは、敵のデータが読めていればプリセットの名前を出す（resolveEnemy） */
+export const ENEMY_KIND_LABEL: Record<EnemyKind, string> = { range: '射撃場BigArms', boss: 'ボス', custom: 'カスタム' };
+/** 選んだボス: プリセットの id と、選んだ時の値（防御力・属性・コアの有無）の写し。写しを使う場面は resolveEnemy */
+export type EnemyBoss = { id: string; values: EnemyInput };
+/** プリセットを選んだときの EnemyBoss（写しは、そのときのプリセットの値） */
+export function enemyBossOf(preset: EnemyPreset): EnemyBoss {
+  return { id: preset.id, values: enemyInputOf(preset) };
+}
 /** 敵の属性の既定。灼熱（plan/design-ui-rebuild.md 4 節の 1） */
 export const DEFAULT_ENEMY_ELEMENT: Element = 'Fire';
 
@@ -85,7 +94,7 @@ export type SlotState = {
   growth: SlotGrowth;
   /** 条件の決め方。保存はするが、計算には使わない（計算は敵の選び方で決める。calcView.ts） */
   conditionMode: ConditionMode;
-  /** 射撃条件の手入力の値。カスタムの敵でだけ計算に使う（欄はスロットの詳細設定）。射撃場の敵でも残す */
+  /** 射撃条件の手入力の値。ボスとカスタムの敵で計算に使う（欄はスロットの詳細設定）。射撃場の敵でも残す */
   condition: SlotCondition;
   skillLevels: SkillLevels;
   /** 宝物の段階。キャラを選び直すと 0 に戻る。スペック固定でも上書きしない */
@@ -110,9 +119,11 @@ export type TeamState = {
   enemyKind: EnemyKind;
   /**
    * 敵の欄の値（防御力・属性・コアの有無）。カスタムの敵ではそのまま計算に使う。射撃場の敵では属性だけを使い、防御力と
-   * コアの有無は残しておく（カスタムに戻すと元の値）。計算に使う値は enemyValuesOf
+   * コアの有無は残しておく（カスタムに戻すと元の値）。ボスを選んでいる間も変えない。計算に使う値は resolveEnemy
    */
   enemy: EnemyInput;
+  /** 選んだボス（enemyKind が boss のとき。ほかは null） */
+  enemyBoss: EnemyBoss | null;
   durationSeconds: number;
   /** ユニオン射撃場スペック固定（編成共通） */
   fixedSpec: boolean;
@@ -139,8 +150,18 @@ export type TeamState = {
 
 /** 編成のうち、スロットと操作キャラ（編成ごとに持つ。parties.ts） */
 export type TeamSlotsPart = Pick<TeamState, 'slots' | 'controlledSlot'>;
-/** 編成のうち、敵の選び方と欄の値（ユニオンレイドでは編成ごとに持つ。parties.ts） */
-export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy'>;
+/** 編成のうち、敵の選び方・欄の値・選んだボス（ユニオンレイドでは編成ごとに持つ。parties.ts） */
+export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy' | 'enemyBoss'>;
+/** 敵の部分だけを取り出す */
+export function enemyPartOf(team: TeamEnemyPart): TeamEnemyPart {
+  const { enemyKind, enemy, enemyBoss } = team;
+  return { enemyKind, enemy, enemyBoss };
+}
+/** 敵の部分を除く（enemyPartOf の残り） */
+export function withoutEnemyPart<T extends TeamEnemyPart>(team: T): Omit<T, keyof TeamEnemyPart> {
+  const { enemyKind: _kind, enemy: _enemy, enemyBoss: _boss, ...rest } = team;
+  return rest;
+}
 
 /** コンソールの企業研究の企業（data/masters/recycleRoom.json の corporation と同じ） */
 export const CONSOLE_CORPORATIONS = ['ELYSION', 'MISSILIS', 'TETRA', 'PILGRIM', 'ABNORMAL'] as const;
@@ -208,7 +229,11 @@ export type TeamAction =
   | { type: 'setBuild'; index: number; build: SlotBuild }
   | { type: 'setHpRatio'; index: number; hpRatio: number }
   | { type: 'setNoBurst'; index: number; noBurst: boolean }
-  | { type: 'setEnemyKind'; enemyKind: EnemyKind }
+  /** 射撃場かカスタムを選ぶ（ボスは selectBoss） */
+  | { type: 'setEnemyKind'; enemyKind: Exclude<EnemyKind, 'boss'> }
+  /** ボスを選ぶ。values は選んだ時のプリセットの値（写し） */
+  | { type: 'selectBoss'; boss: EnemyBoss }
+  /** 敵の欄の値を書き換える。ボスを選んでいる間に書き換えると、カスタムの敵に切り替わる */
   | { type: 'setEnemy'; enemy: EnemyInput }
   | { type: 'setDuration'; durationSeconds: number }
   | { type: 'setFixedSpec'; fixedSpec: boolean }
@@ -259,6 +284,7 @@ export function initialTeamState(): TeamState {
     slots: Array.from({ length: TEAM_SIZE }, emptySlot),
     enemyKind: 'range',
     enemy: { ...SHOOTING_RANGE_ENEMY, element: DEFAULT_ENEMY_ELEMENT },
+    enemyBoss: null,
     durationSeconds: DEFAULT_DURATION_SECONDS,
     fixedSpec: false,
     enemyEventSets: [],
@@ -272,48 +298,90 @@ export function initialTeamState(): TeamState {
 export const INITIAL_TEAM_STATE: TeamState = initialTeamState();
 
 /**
- * スロットの詳細設定に出す射撃条件の欄（components/SlotOptions.tsx）。カスタムの敵でだけ出し（射撃場の敵は表から自動で決める）、
- * コアの無い敵ではコア命中率の欄を出さない。null は出さない
+ * スロットの詳細設定に出す射撃条件の欄（components/SlotOptions.tsx）。的の条件の表の無い敵（ボス・カスタム）でだけ出し
+ * （射撃場の敵は表から自動で決める）、コアの無い敵ではコア命中率の欄を出さない。null は出さない
  */
 export type ManualConditionFields = { hasCore: boolean } | null;
-export function manualConditionFieldsOf(team: TeamEnemyPart): ManualConditionFields {
-  switch (team.enemyKind) {
-    case 'range':
-      return null;
-    case 'custom':
-      return { hasCore: team.enemy.hasCore };
-  }
+
+/**
+ * 画面と計算が使う敵。編成の敵の部分（選び方・欄の値・選んだボス）を、敵のデータと照らして決めたもの
+ * （plan/design-union-raid-presets.md 3・4 節）
+ */
+export type ResolvedEnemy = {
+  /** 扱い。ボスを選んでいても、敵のデータに無いボスはカスタムの敵として扱う */
+  kind: EnemyKind;
+  /** ボスとして扱うときの、プリセットの id */
+  bossId: string | null;
+  name: string;
+  /** 計算に使う値（防御力・属性・コアの有無） */
+  values: EnemyInput;
+  /** 敵の欄に出す値。欄を書き換えるときは、これに書き換えた欄を入れて送る（setEnemy） */
+  fields: EnemyInput;
+  /** 的の条件の表と出来事のセットを引くプリセット（plan/design-union-raid.md 8.3 節）。射撃場の敵は属性から選ぶ。カスタムの敵と、敵のデータの読み込み前は無い */
+  preset: EnemyPreset | undefined;
+  manualCondition: ManualConditionFields;
+};
+
+/** 敵のデータのうち、選択欄に出すボス（射撃場の敵のほか） */
+export function bossPresets(master: EnemyPresetMaster | null): EnemyPreset[] {
+  return master === null ? [] : master.enemies.filter((p) => p.content !== 'range');
 }
 
-/** 計算に使う敵の値。射撃場の敵は、防御力とコアの有無が決まっていて、欄の値からは属性だけを使う */
-export function enemyValuesOf(team: TeamEnemyPart): EnemyInput {
+/**
+ * 編成の敵を決める。master は、そのモードで使う敵のデータ（parties.ts の enemyMasterForMode。読み込みの前と失敗は null）。
+ * - 射撃場: 防御力とコアの有無は決まっていて、欄の値からは属性だけを使う
+ * - カスタム: 欄の値
+ * - ボス: 敵のデータにあれば、データの値（保存の後にデータを直しても効く）。データの読み込み前は、選んだ時の値の写し。
+ *   データに無い id（そのモードに出さないボスも）は、写しの値のカスタムの敵として扱う
+ */
+export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | null): ResolvedEnemy {
+  const custom = (values: EnemyInput): ResolvedEnemy => ({
+    kind: 'custom',
+    bossId: null,
+    name: ENEMY_KIND_LABEL.custom,
+    values,
+    fields: values,
+    preset: undefined,
+    manualCondition: { hasCore: values.hasCore },
+  });
   switch (team.enemyKind) {
     case 'range':
-      return { ...SHOOTING_RANGE_ENEMY, element: team.enemy.element };
+      return {
+        kind: 'range',
+        bossId: null,
+        name: ENEMY_KIND_LABEL.range,
+        values: { ...SHOOTING_RANGE_ENEMY, element: team.enemy.element },
+        fields: team.enemy,
+        preset: master === null ? undefined : rangeEnemyPreset(master.enemies, team.enemy.element),
+        manualCondition: null,
+      };
     case 'custom':
-      return team.enemy;
+      return custom(team.enemy);
+    case 'boss': {
+      const boss = team.enemyBoss;
+      if (boss === null) return custom(team.enemy);
+      const preset = enemyPresetById(bossPresets(master), boss.id);
+      if (master !== null && preset === undefined) return custom(boss.values);
+      const values = preset === undefined ? boss.values : enemyInputOf(preset);
+      return {
+        kind: 'boss',
+        bossId: boss.id,
+        name: preset?.name.ja ?? ENEMY_KIND_LABEL.boss,
+        values,
+        fields: values,
+        preset,
+        manualCondition: { hasCore: values.hasCore },
+      };
+    }
+    default:
+      return team.enemyKind satisfies never;
   }
 }
 
 /** 画面に出す敵の名前と属性（編成ごとの敵。components/PartyEnemyTag.tsx） */
 export type EnemyLabel = { name: string; element: Element | null };
-export function enemyLabelOf(team: TeamEnemyPart): EnemyLabel {
-  return { name: ENEMY_KIND_LABEL[team.enemyKind], element: enemyValuesOf(team).element };
-}
-
-/**
- * 的の条件の表と出来事のセットを引くプリセット（計算の値とは別に選んで渡す。plan/design-union-raid.md 8.3 節）。
- * 射撃場の敵は属性から選び、カスタムの敵には無い
- */
-export function enemyPresetOf(team: TeamEnemyPart, master: EnemyPresetMaster | null): EnemyPreset | undefined {
-  switch (team.enemyKind) {
-    case 'range':
-      return master === null ? undefined : rangeEnemyPreset(master.enemies, team.enemy.element);
-    case 'custom':
-      return undefined;
-    default:
-      return team.enemyKind satisfies never;
-  }
+export function enemyLabelOf(enemy: ResolvedEnemy): EnemyLabel {
+  return { name: enemy.name, element: enemy.values.element };
 }
 
 function updateSlot(state: TeamState, index: number, patch: (slot: SlotState) => SlotState): TeamState {
@@ -379,9 +447,13 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
     case 'setNoBurst':
       return updateSlot(state, action.index, (s) => ({ ...s, noBurst: action.noBurst }));
     case 'setEnemyKind':
-      return { ...state, enemyKind: action.enemyKind };
+      return { ...state, enemyKind: action.enemyKind, enemyBoss: null };
+    case 'selectBoss':
+      return { ...state, enemyKind: 'boss', enemyBoss: action.boss };
     case 'setEnemy':
-      return { ...state, enemy: action.enemy };
+      return state.enemyKind === 'boss'
+        ? { ...state, enemyKind: 'custom', enemy: action.enemy, enemyBoss: null }
+        : { ...state, enemy: action.enemy };
     case 'setDuration':
       return { ...state, durationSeconds: action.durationSeconds };
     case 'setFixedSpec':
@@ -475,9 +547,10 @@ export function clampInt(value: number, min: number, max: number): number {
  * 編成の保存形式の版。版 3 で、画面から消した項目（バースト・操作キャラ・撃たない・スロットごとの LV・リサイクルルーム・
  * その他攻撃加算）を書かなくした。版 1・2 の保存データのそれらは読み捨てる。版 4 で操作キャラ（controlledSlot）を戻した
  * （版 3 までの保存データは既定のスロット 3）。版 5 で敵の選び方（enemyKind）を足し、敵の防御力とコアの有無を読むようにした
- * （版 4 までの保存データは射撃場の敵で、スロットの射撃条件は既定に戻す）。版のない旧形式は読まない
+ * （版 4 までの保存データは射撃場の敵で、スロットの射撃条件は既定に戻す）。版 6 で、選んだボス（enemyBoss）を足した。
+ * 版のない旧形式は読まない
  */
-export const TEAM_FORMAT_VERSION = 5;
+export const TEAM_FORMAT_VERSION = 6;
 
 export function serializeTeamState(state: TeamState): string {
   return JSON.stringify({ formatVersion: TEAM_FORMAT_VERSION, ...state });
@@ -554,19 +627,43 @@ function parseHpRatio(v: Json): number | null {
   return v;
 }
 
+/** 敵の属性（null は属性なし）。形が合わなければ undefined */
+function parseEnemyElement(v: Json): Element | null | undefined {
+  if (v === null) return null;
+  return (ELEMENTS as readonly Json[]).includes(v) ? (v as Element) : undefined;
+}
+
+/** 敵の値（防御力は 0 以上の整数・属性・コアの有無） */
+function parseEnemyValues(v: Json): EnemyInput | null {
+  if (!isRecord(v)) return null;
+  const element = parseEnemyElement(v.element);
+  if (element === undefined || !isInt(v.defence, 0) || !isBool(v.hasCore)) return null;
+  return { defence: v.defence, element, hasCore: v.hasCore };
+}
+
+/** 選んだボス（id は空でない文字列。敵のデータにあるかは見ない。照らし合わせは resolveEnemy） */
+function parseEnemyBoss(v: Json): EnemyBoss | null {
+  if (!isRecord(v) || typeof v.id !== 'string' || v.id === '') return null;
+  const values = parseEnemyValues(v.values);
+  return values === null ? null : { id: v.id, values };
+}
+
 /**
- * 敵の選び方と欄の値。版 5 から、選び方と防御力（0 以上の整数）・コアの有無を読む。
- * 版 4 までは属性だけを読み、射撃場の敵にする（画面で選べたのは射撃場の敵だけ）
+ * 敵の選び方・欄の値・選んだボス。版 5 から、選び方と防御力・コアの有無を読む。ボスのときは、選んだボスも要る（版 6 から。
+ * 射撃場とカスタムの保存にあるボスは読み捨てる）。版 4 までは属性だけを読み、射撃場の敵にする（画面で選べたのは射撃場の敵だけ）
  */
 export function parseEnemyPart(raw: Record<string, Json>, version: number): TeamEnemyPart | null {
   const { enemyKind: kind, enemy: v } = raw;
-  if (!isRecord(v)) return null;
-  if (v.element !== null && !(ELEMENTS as readonly string[]).includes(String(v.element))) return null;
-  const element = v.element as Element | null;
-  if (version < 5) return { enemyKind: 'range', enemy: { ...SHOOTING_RANGE_ENEMY, element } };
-  if (!(ENEMY_KINDS as readonly Json[]).includes(kind)) return null;
-  if (!isInt(v.defence, 0) || !isBool(v.hasCore)) return null;
-  return { enemyKind: kind as EnemyKind, enemy: { defence: v.defence, element, hasCore: v.hasCore } };
+  if (version < 5) {
+    const element = isRecord(v) ? parseEnemyElement(v.element) : undefined;
+    if (element === undefined) return null;
+    return { enemyKind: 'range', enemy: { ...SHOOTING_RANGE_ENEMY, element }, enemyBoss: null };
+  }
+  const enemy = parseEnemyValues(v);
+  if (enemy === null || !(ENEMY_KINDS as readonly Json[]).includes(kind)) return null;
+  if (kind !== 'boss') return { enemyKind: kind as EnemyKind, enemy, enemyBoss: null };
+  const enemyBoss = parseEnemyBoss(raw.enemyBoss);
+  return enemyBoss === null ? null : { enemyKind: 'boss', enemy, enemyBoss };
 }
 
 export type ReadResult<T> = { ok: true; value: T } | { ok: false; error: string };

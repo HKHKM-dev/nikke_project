@@ -24,7 +24,7 @@ type Props = {
   masters: BuildMasters | null;
   mastersError: string | null;
   usesHpRatio: boolean;
-  /** 射撃条件の欄の出し方（カスタムの敵でだけ出す。team.ts の manualConditionFieldsOf） */
+  /** 射撃条件の欄の出し方（ボスとカスタムの敵で出す。team.ts の ResolvedEnemy.manualCondition） */
   manualCondition: ManualConditionFields;
   /** このニケの押したお気に入りのバッジ */
   favoriteMarks: readonly FavoriteMark[];

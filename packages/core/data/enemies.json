@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "source": "手書き。防御力は 1 ヒットの逆算で確かめた値だけ載せる（plan/design-stage12.md 5.2 節）。迎撃戦・レイドのボスは実戦の撮影（Stage 15）で測ってから足す",
+  "source": "手書き。防御力は 1 ヒットの逆算で確かめた値だけ載せる（plan/design-stage12.md 5.2 節）。ボスは、防御力・属性・コアの有無を測れたものから足す（plan/design-union-raid.md 4 節の 2）。命中の条件を測っていない敵には targetProfile を付けない",
   "eventSets": [
     {
       "id": "range-3min-jump",
@@ -473,6 +473,101 @@
       "source": "ユーザー確認（2026-09-25）: 射撃場の BigArms は属性タブ間で属性だけが違う。防御 100 は風圧（Stage 2-A）・灼熱タブの 1 ヒットの逆算で確かめた値。水冷タブの録画はまだない",
       "eventSets": ["range-3min-jump"],
       "targetProfile": "range-bigarms"
+    },
+    {
+      "id": "union-hard-sinister",
+      "name": {
+        "ja": "シニスター",
+        "en": "P.S.I.D."
+      },
+      "content": "unionRaid",
+      "element": "Water",
+      "hasCore": true,
+      "defence": 11607,
+      "level": null,
+      "measuredAt": "2026-12-05",
+      "source": "ユニオンレイド（2026-12-04〜12-10 の回・ハード）の LORD。防御力は C-1660、属性は C-1662（有利コードの乗る側と乗らない側を見た）、コアの有無は V-0934（コアのセルを読んだ）",
+      "eventSets": [],
+      "notes": [
+        {
+          "level": "assumed",
+          "ja": "単騎の録画では、オートの射撃はコアでない位置を狙い、コアにはほとんど当たらなかった。コア命中率は低めに入れる"
+        },
+        {
+          "level": "outOfScope",
+          "ja": "単騎の録画では、残弾があってもオートの射撃が撃たない区間があった"
+        },
+        {
+          "level": "outOfScope",
+          "ja": "ゲーム内の説明では、迎撃できる特殊弾を撃つ"
+        }
+      ]
+    },
+    {
+      "id": "union-hard-rebuild-spooky",
+      "name": {
+        "ja": "リビルドスプーキー",
+        "en": "D.M.T.R."
+      },
+      "content": "unionRaid",
+      "element": "Iron",
+      "hasCore": true,
+      "defence": 11607,
+      "level": null,
+      "measuredAt": "2026-12-06",
+      "source": "ユニオンレイド（2026-12-04〜12-10 の回・ハード）の LORD。防御力は C-1660、コアの有無は V-0934（コアのセルを読んだ）。属性は、画面の表示に C-1662 の決まりを当てはめた（有利コードの乗らない側だけを見た。風圧のニケに乗る所は見ていない）",
+      "eventSets": [],
+      "notes": [
+        {
+          "level": "outOfScope",
+          "ja": "ゲーム内の説明では、パーツを持つ"
+        },
+        {
+          "level": "outOfScope",
+          "ja": "ゲーム内の説明では、ニケが気絶する攻撃（特殊弾：スタン）と、迎撃できる爆弾がある"
+        },
+        {
+          "level": "outOfScope",
+          "ja": "攻撃の一覧は、終わりまで読めていない。ここに無い仕掛けがありうる"
+        }
+      ]
+    },
+    {
+      "id": "union-hard-modernia",
+      "name": {
+        "ja": "モダニア",
+        "en": "A.N.M.I."
+      },
+      "content": "unionRaid",
+      "element": "Wind",
+      "hasCore": true,
+      "defence": 12181,
+      "level": null,
+      "measuredAt": "2026-12-06",
+      "source": "ユニオンレイド（2026-12-04〜12-10 の回・ハード）の HERETIC。防御力は C-1660、属性は C-1662（有利コードの乗る側と乗らない側を見た）、コアの有無は V-0934（コアのセルを読んだ）",
+      "eventSets": [],
+      "notes": [
+        {
+          "level": "outOfScope",
+          "ja": "パーツ（ミサイルポート・スカート）を持つ。単騎の録画では、ロケットランチャーの 1 発に複数のヒットが乗った"
+        },
+        {
+          "level": "outOfScope",
+          "ja": "ゲーム内の説明では、コードバリアの間は灼熱コードのニケだけがダメージを与えられる"
+        },
+        {
+          "level": "outOfScope",
+          "ja": "ゲーム内の説明では、キャンセルリングと特殊攻撃阻止、迎撃できるミサイルがある"
+        },
+        {
+          "level": "outOfScope",
+          "ja": "ゲーム内の説明では、ニケが気絶する攻撃（高密度重粒子キャノン）がある"
+        },
+        {
+          "level": "outOfScope",
+          "ja": "ゲーム内の説明では、コアは壊せる。壊した後にコアに当たるかは見ていない"
+        }
+      ]
     }
   ]
 }

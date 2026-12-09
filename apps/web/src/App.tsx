@@ -7,12 +7,14 @@ import { BadgeSprite } from './components/modern/BadgeIcon.tsx';
 import { RosterEditModal } from './components/RosterEditModal.tsx';
 import { SettingsMenu } from './components/SettingsMenu.tsx';
 import { UnreadableSavesNotice } from './components/UnreadableSavesNotice.tsx';
-import { INITIAL_TEAM_STATE, enemyLabelOf, teamReducer, type TeamAction } from './team.ts';
+import { INITIAL_TEAM_STATE, enemyLabelOf, resolveEnemy, teamReducer, type TeamAction } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
 import {
   INITIAL_PARTIES,
   exchangePartySlots,
   otherPartyResourceIds,
+  bossGroupOf,
+  enemyMasterForMode,
   partyEnemies,
   partyLabel,
   swapParties,
@@ -45,8 +47,10 @@ export function App() {
   const [team, dispatch] = useReducer(teamReducer, INITIAL_TEAM_STATE);
   // モードと、そのモードの編成の組（parties.ts。ソロレイドは 01〜05、ユニオンレイドは 01〜03）。選んでいる編成の中身は team
   const [parties, setParties] = useState<PartiesState>(INITIAL_PARTIES);
-  // 育成のマスタと敵のプリセット（起動時に 1 回読む）
-  const { masters, mastersError, enemyMaster } = useMasters(BASE_URL);
+  // 育成のマスタと敵のプリセット（起動時に 1 回読む）。敵のプリセットは、選んでいるモードで使うものだけにして下へ渡す
+  const { masters, mastersError, enemyMaster: allEnemies } = useMasters(BASE_URL);
+  const enemyMaster = useMemo(() => enemyMasterForMode(allEnemies, parties.mode), [allEnemies, parties.mode]);
+  const bossGroup = useMemo(() => bossGroupOf(enemyMaster, parties.mode), [enemyMaster, parties.mode]);
   // キャラ一覧の読み込みと、編成の保存の復元・保存（読めなかった保存の退避と知らせも）と、モードの切り替え
   const { index, loadError, unreadableControls, selectRaidMode, otherModeTeams, editOtherModes } = useSavedTeam({
     baseUrl: BASE_URL,
@@ -149,7 +153,10 @@ export function App() {
 
   const otherPartyIds = useMemo(() => otherPartyResourceIds(parties), [parties]);
   // 編成ごとの敵（ユニオンレイド。編成のダメージに添える）
-  const enemies = useMemo(() => partyEnemies(parties, team)?.map(enemyLabelOf) ?? null, [parties, team]);
+  const enemies = useMemo(
+    () => partyEnemies(parties, team)?.map((enemy) => enemyLabelOf(resolveEnemy(enemy, enemyMaster))) ?? null,
+    [parties, team, enemyMaster],
+  );
   // 最適編成計算の覚え（計算の結果と候補ごとの 1 件の時間）。ポップアップを閉じても、クラシックとモダンを切り替えても残す
   const [optimalMemory] = useState(createOptimalPartyMemory);
   // 一覧のニケを、ほかの編成 party のスロット index に置く（育成状況の育成を付ける。選んでいる編成は変えない）。
@@ -181,6 +188,7 @@ export function App() {
         fullySupported: skills.fullySupported,
         masters,
         enemyMaster,
+        bossGroup,
         optimalMemory,
         baseUrl: BASE_URL,
         mastersError,

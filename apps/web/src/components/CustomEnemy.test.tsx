@@ -1,20 +1,35 @@
 // @vitest-environment happy-dom
-// カスタムの敵の欄（敵情報の枠）と、スロットの詳細設定の射撃条件の欄（plan/design-union-raid.md 10.2 節）
+// 敵情報の枠の敵の選び方（射撃場・ボス・カスタム。plan/design-union-raid.md 10.2 節・plan/design-union-raid-presets.md 3 節）と、
+// スロットの詳細設定の射撃条件の欄
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emptySlot, initialTeamState, type ManualConditionFields, type SlotState, type TeamState } from '../team.ts';
+import { loadEnemyMaster, withBoss } from '../__tests__/team.ts';
+import { bossGroupOf, enemyMasterForMode } from '../parties.ts';
+import {
+  emptySlot,
+  initialTeamState,
+  resolveEnemy,
+  type ManualConditionFields,
+  type SlotState,
+  type TeamEnemyPart,
+} from '../team.ts';
 import { SlotOptions } from './SlotOptions.tsx';
 import { TeamSettingsForm } from './TeamSettingsForm.tsx';
 
 afterEach(cleanup);
 
-function form(over: Partial<Pick<TeamState, 'enemyKind' | 'enemy'>> = {}) {
+const master = enemyMasterForMode(loadEnemyMaster(), 'union')!;
+const SINISTER = { defence: 11607, element: 'Water' as const, hasCore: true };
+
+/** ユニオンレイドのモードの敵情報の枠。loaded = false は、敵のデータの読み込み前 */
+function form(over: Partial<TeamEnemyPart> = {}, loaded = true) {
   const team = { ...initialTeamState(), ...over };
   const dispatch = vi.fn();
+  const enemies = loaded ? master : null;
   render(
     <TeamSettingsForm
-      enemyKind={team.enemyKind}
-      enemy={team.enemy}
+      enemy={resolveEnemy(team, enemies)}
+      bossGroup={bossGroupOf(enemies, 'union')}
       fixedSpec={team.fixedSpec}
       consoleInput={team.console}
       synchroLevel={team.synchroLevel}
@@ -50,6 +65,50 @@ describe('敵情報の枠のカスタムの敵', () => {
     fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByLabelText('戦闘時間（秒）')).toBeTruthy();
     expect(screen.queryByLabelText('ジャンプ移動')).toBeNull();
+  });
+});
+
+describe('敵情報の枠のボス', () => {
+  const options = () => [...screen.getByLabelText<HTMLSelectElement>('敵').options].map((o) => o.textContent);
+
+  it('選択欄に、射撃場・ボス（グループ）・カスタムを出し、ボスを選ぶと、その値の写しを送る', () => {
+    const dispatch = form();
+    expect(options()).toEqual(['射撃場BigArms', 'シニスター', 'リビルドスプーキー', 'モダニア', 'カスタム']);
+    expect(screen.getByRole('group', { name: 'ユニオンレイド（ハード）' })).toBeTruthy();
+    expect(screen.queryByText(/射撃条件（コア命中率/)).toBeNull();
+    fireEvent.change(screen.getByLabelText('敵'), { target: { value: 'boss:union-hard-sinister' } });
+    expect(dispatch).toHaveBeenCalledWith({
+      type: 'selectBoss',
+      boss: { id: 'union-hard-sinister', values: SINISTER },
+    });
+  });
+
+  it('ボスでは、敵のデータの値を欄に出し、書き換えるとその値を元に送る（カスタムに切り替わる）。射撃条件の注意を出す', () => {
+    const dispatch = form(withBoss(initialTeamState(), master, 'union-hard-sinister'));
+    expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('boss:union-hard-sinister');
+    expect(screen.getByLabelText<HTMLInputElement>('防御力').value).toBe('11607');
+    expect(screen.getByLabelText<HTMLSelectElement>('属性').value).toBe('Water');
+    expect(screen.getByText(/射撃条件（コア命中率.*各スロットの詳細設定/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('コア'), { target: { value: 'no' } });
+    expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...SINISTER, hasCore: false } });
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
+    expect(screen.queryByLabelText('ジャンプ移動')).toBeNull();
+  });
+
+  it('敵のデータの読み込み前は、選んであるボスだけを選択欄に出し、写しの値を欄に出す', () => {
+    const copy = { defence: 123, element: 'Iron' as const, hasCore: false };
+    form({ enemyKind: 'boss', enemyBoss: { id: 'union-hard-sinister', values: copy } }, false);
+    expect(options()).toEqual(['射撃場BigArms', 'ボス', 'カスタム']);
+    expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('boss:union-hard-sinister');
+    expect(screen.getByLabelText<HTMLInputElement>('防御力').value).toBe('123');
+  });
+
+  it('敵のデータに無いボスは、写しの値のカスタムの敵として出す', () => {
+    const copy = { defence: 123, element: 'Iron' as const, hasCore: false };
+    const dispatch = form({ enemyKind: 'boss', enemyBoss: { id: 'gone', values: copy } });
+    expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('custom');
+    fireEvent.change(screen.getByLabelText('防御力'), { target: { value: '456' } });
+    expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...copy, defence: 456 } });
   });
 });
 

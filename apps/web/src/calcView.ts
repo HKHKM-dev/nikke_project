@@ -45,9 +45,8 @@ import {
   DEFAULT_SLOT_CONDITION,
   clampInt,
   enemyForCalc,
-  enemyPresetOf,
-  enemyValuesOf,
-  manualConditionFieldsOf,
+  resolveEnemy,
+  type ResolvedEnemy,
   recycleRoomFromConsole,
   type SlotState,
   type TeamState,
@@ -79,6 +78,8 @@ export type CalcSlot = {
 
 export type CalcView = {
   slots: CalcSlot[];
+  /** 編成の敵を、敵のデータと照らして決めたもの（team.ts の resolveEnemy）。敵の欄・未対応の一覧・射撃条件の欄が読む */
+  enemy: ResolvedEnemy;
   input: TeamInput;
 };
 
@@ -87,6 +88,7 @@ export type CalcDeps = {
   /** スロットごとのスキル定義の状態（未選択は null） */
   skillsStatuses: readonly (SlotSkillsStatus | null)[];
   masters: BuildMasters | null;
+  /** そのモードで使う敵のデータ（parties.ts の enemyMasterForMode。読み込みの前は null） */
   enemyMaster: EnemyPresetMaster | null;
 };
 
@@ -169,7 +171,8 @@ function fixedSpecOverrides(character: CharacterData): StatOverrides {
   };
 }
 
-function calcSlot(team: TeamState, slot: SlotState, index: number, deps: CalcDeps): CalcSlot {
+/** manualCondition: 射撃条件の欄を出す敵（ボス・カスタム）か。その欄の値で計算する */
+function calcSlot(team: TeamState, slot: SlotState, index: number, deps: CalcDeps, manualCondition: boolean): CalcSlot {
   const character = slot.resourceId === null ? undefined : deps.characters.get(slot.resourceId);
   const skillLevels = team.fixedSpec ? MAX_SKILL_LEVELS : slot.skillLevels;
   const skillsStatus = deps.skillsStatuses[index] ?? null;
@@ -197,8 +200,6 @@ function calcSlot(team: TeamState, slot: SlotState, index: number, deps: CalcDep
       ? { overrides: {}, notes: [] }
       : buildLayer(character, growth, build, treasurePhase, masters);
   const skills = skillsStatus ? toSlotSkills(skillsStatus, skillLevels, treasurePhase) : undefined;
-  // 射撃条件の欄を出す敵（カスタム）では、その欄の値で計算する
-  const manualCondition = manualConditionFieldsOf(team) !== null;
   return {
     character,
     growth,
@@ -235,18 +236,20 @@ function withHpRatios(team: TeamState, slots: CalcSlot[]): CalcSlot[] {
 }
 
 export function buildCalcView(team: TeamState, deps: CalcDeps): CalcView {
+  const enemy = resolveEnemy(team, deps.enemyMaster);
   const slots = withHpRatios(
     team,
-    team.slots.map((slot, i) => calcSlot(team, slot, i, deps)),
+    team.slots.map((slot, i) => calcSlot(team, slot, i, deps, enemy.manualCondition !== null)),
   );
-  const preset = enemyPresetOf(team, deps.enemyMaster);
+  const { preset, values } = enemy;
   const eventSets = team.rangeJump ? (preset?.eventSets ?? []) : [];
   const noBurstSlots = team.slots.flatMap((s, i) => (s.noBurst && s.resourceId !== null ? [i] : []));
   return {
     slots,
+    enemy,
     input: {
       slots: slots.map((s) => s.input),
-      enemy: enemyForCalc(enemyValuesOf(team), deps.enemyMaster, preset, eventSets, team.durationSeconds),
+      enemy: enemyForCalc(values, deps.enemyMaster, preset, eventSets, team.durationSeconds),
       durationSeconds: team.durationSeconds,
       burst: true,
       ...(noBurstSlots.length === 0 ? {} : { noBurstSlots }),

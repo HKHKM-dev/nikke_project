@@ -14,7 +14,8 @@ import {
 } from '@nikke/core';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { withCharacters, withCustomEnemy } from './__tests__/team.ts';
+import { withBoss, withCharacters, withCustomEnemy } from './__tests__/team.ts';
+import { enemyMasterForMode } from './parties.ts';
 import { buildCalcView, slotResultFor, type CalcDeps, type CalcView } from './calcView.ts';
 import type { ScreenResult, Shown } from './compute.ts';
 import {
@@ -224,6 +225,30 @@ describe('buildCalcView: team settings', () => {
     expect(range.enemy.events?.length).toBeGreaterThan(0);
     expect(range.slots[0]).toMatchObject({ conditionMode: 'auto', condition: DEFAULT_SLOT_CONDITION });
     expect(back.slots[0]!.condition).toEqual(condition);
+  });
+
+  it('passes a boss with the values of the enemy data, without a target table or jumps, and with the manual slot conditions', () => {
+    const condition = { coreHitRate: 0.1, distanceBonus: false, hitRate: 1 };
+    let s = withBoss(withCharacters([LAPI]), enemyMaster, 'union-hard-modernia');
+    s = teamReducer(s, { type: 'setSlotCondition', index: 0, condition });
+    const view = buildCalcView(s, deps({ enemyMaster }));
+    expect(view.input.enemy).toEqual({ defence: 12181, element: 'Wind', hasCore: true });
+    expect(view.input.slots[0]).toMatchObject({ conditionMode: 'manual', condition });
+    expect(view.enemy).toMatchObject({ kind: 'boss', name: 'モダニア' });
+
+    // 写しがデータと違っても、データの値で計算する。敵のデータの読み込み前は写し
+    const stale = {
+      ...s,
+      enemyBoss: { id: 'union-hard-modernia', values: { defence: 1, element: null, hasCore: false } },
+    };
+    expect(buildCalcView(stale, deps({ enemyMaster })).input.enemy).toEqual(view.input.enemy);
+    expect(buildCalcView(stale, deps()).input.enemy).toEqual({ defence: 1, element: null, hasCore: false });
+    // そのモードに出さないボスは、写しの値のカスタムの敵
+    const soloMaster = enemyMasterForMode(enemyMaster, 'solo');
+    expect(buildCalcView(stale, deps({ enemyMaster: soloMaster })).enemy).toMatchObject({
+      kind: 'custom',
+      values: { defence: 1, element: null, hasCore: false },
+    });
   });
 
   it('adds the jumps of the shooting-range target only while the 3-minute mode is on', () => {

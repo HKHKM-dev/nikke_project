@@ -18,7 +18,6 @@ import { slotCollectionBadge, slotGrowthEdited, slotGrowthMarks } from '../compo
 import { useSlotDrag } from '../components/modern/useSlotDrag.ts';
 import { useSlotPlacement } from '../components/modern/useSlotPlacement.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
-import { manualConditionFieldsOf } from '../team.ts';
 import { useTrayShape } from '../trayShape.ts';
 import { favoriteMarksOf, FavoritesContext, useFavorites } from '../favorites.ts';
 import { usePartySwitchAnimation } from '../components/modern/usePartySwitch.ts';
@@ -29,6 +28,7 @@ export function ModernView({
   index,
   characterCache,
   masters,
+  bossGroup,
   mastersError,
   calc,
   shown,
@@ -157,9 +157,9 @@ export function ModernView({
             <div className="modern-summary-row">
               <RaidModeSwitch mode={parties.mode} onSelect={selectRaidMode} />
               <TeamSettingsForm
-                enemyKind={team.enemyKind}
+                enemy={calc.enemy}
+                bossGroup={bossGroup}
                 enemyPartyLabel={enemyPartyLabel}
-                enemy={team.enemy}
                 fixedSpec={team.fixedSpec}
                 consoleInput={team.console}
                 synchroLevel={team.synchroLevel}
@@ -246,7 +246,7 @@ export function ModernView({
               masters={masters}
               mastersError={mastersError}
               usesHpRatio={editingCalcSlot.usesHpRatio}
-              manualCondition={manualConditionFieldsOf(team)}
+              manualCondition={calc.enemy.manualCondition}
               favoriteMarks={favoriteMarksOf(favorites, editingResourceId)}
               onToggleFavorite={(mark) => toggleFavorite(editingResourceId, mark)}
               rosterGrowth={rosterGrowthOf(roster, editingResourceId)}
@@ -263,7 +263,7 @@ export function ModernView({
             <NotesSummary
               slots={summarySlots}
               enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []}
-              enemyKind={team.enemyKind}
+              enemy={calc.enemy}
             />
           </ErrorBoundary>
 
