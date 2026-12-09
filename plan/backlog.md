@@ -109,7 +109,7 @@
 1 行の形は「題名（起票日）→ 状態: 設計書（あれば）。残りの行き先（この文書の節か行）」。状態は「進行中」「一部完了」「保留」などの一語に、要るときだけ短い括弧（撮影待ちの部分など）を添える。進み具合は設計書の経過に書く。題名は変えない（開いている課題を記録が題名で指す）。行は状態が変わったときだけ直し、閉じたら消す。
 
 - 戦闘力による一覧の並び替え（2026-11-07 起票）→ 一部完了（残りはデータ待ち）: [design-combat-power-sort.md](design-combat-power-sort.md) 4 節
-- ユニオンレイドの計算（2026-12-05 起票）→ 進行中（測れたボスは載せた。残りの 2 機は撮影待ち）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2
+- ユニオンレイドの計算（2026-12-05 起票）→ 進行中（測れたボスは載せた。残りの 1 機は、コアの有無が未確定）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2
 
 ### 8.2 閉じた課題（2026-10-26 から）
 
