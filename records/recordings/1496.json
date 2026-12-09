@@ -14,7 +14,81 @@
       "slot": 3,
       "rid": 82,
       "name": "リター",
-      "controlled": true
+      "controlled": true,
+      "build": {
+        "attack": 472712,
+        "overload": {
+          "head": [
+            {
+              "option": "elementDamage",
+              "level": 6
+            },
+            {
+              "option": "critDamage",
+              "level": 7
+            },
+            {
+              "option": "maxAmmo",
+              "level": 2
+            }
+          ],
+          "body": [
+            {
+              "option": "defence",
+              "level": 13
+            },
+            {
+              "option": "attack",
+              "level": 12
+            },
+            {
+              "option": "chargeSpeed",
+              "level": 8
+            }
+          ],
+          "arm": [
+            {
+              "option": "critRate",
+              "level": 5
+            },
+            {
+              "option": "hitRate",
+              "level": 2
+            },
+            {
+              "option": "defence",
+              "level": 10
+            }
+          ],
+          "leg": [
+            {
+              "option": "chargeSpeed",
+              "level": 11
+            },
+            {
+              "option": "critDamage",
+              "level": 11
+            },
+            {
+              "option": "defence",
+              "level": 11
+            }
+          ]
+        },
+        "cube": {
+          "id": 1000301,
+          "level": 7
+        },
+        "collection": {
+          "rarity": "SR",
+          "level": 15
+        },
+        "skillLevels": {
+          "skill1": 10,
+          "skill2": 7,
+          "burst": 10
+        }
+      }
     }
   ],
   "target": {

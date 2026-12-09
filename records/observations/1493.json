@@ -51,7 +51,7 @@
     "recording": "1493",
     "kind": "timing",
     "use": "record",
-    "value": [62.1, 64.8, 66.2, 103.3, 104.7, 144.6, 146.0],
+    "value": [62.1, 64.8, 66.2, 103.3, 104.7, 144.6, 146],
     "unit": "秒",
     "description": "距離ボーナスの乗ったヒット（-02 の 874,559 と 1,210,928）の時刻。1 ヒット目（フレーム 953）の 82 フレーム前を 0 とした秒。3 つの固まりは約 41 秒おき。ほかの 88 ヒットには距離ボーナスが乗らない",
     "method": {
@@ -65,5 +65,79 @@
     },
     "source": "V-0934",
     "readAt": "2026-12-05"
+  },
+  {
+    "id": "1493-04",
+    "recording": "1493",
+    "use": "compare",
+    "kind": "hit",
+    "value": 672738,
+    "unit": "ダメージ",
+    "description": "ココアの単騎の通常攻撃の 1 ヒット（胴体・会心なし・距離ボーナスなし）。`1493-02` の格子のセル",
+    "method": {
+      "note": "`1493-02` の格子から、このセルの値を取り出した（読み直していない）。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）。各ヒットは四捨五入なので、許容は 0.5"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [840, 11412]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-09"
+  },
+  {
+    "id": "1493-05",
+    "recording": "1493",
+    "use": "compare",
+    "kind": "hit",
+    "value": 1345476,
+    "unit": "ダメージ",
+    "description": "ココアの単騎の通常攻撃の 1 ヒット（コア・会心なし・距離ボーナスなし）。`1493-02` の格子のセル",
+    "method": {
+      "note": "`1493-02` の格子から、このセルの値を取り出した（読み直していない）。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）。各ヒットは四捨五入なので、許容は 0.5"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [840, 11412]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-09"
   }
 ]
