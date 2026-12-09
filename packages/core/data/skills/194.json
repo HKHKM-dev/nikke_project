@@ -116,7 +116,6 @@
           "ref": 1,
           "durationRef": 2,
           "claims": [
-            "C-0250",
             "C-0252",
             "C-0510"
           ]
@@ -129,7 +128,6 @@
           "ref": 3,
           "durationRef": 4,
           "claims": [
-            "C-0250",
             "C-0252"
           ]
         }
