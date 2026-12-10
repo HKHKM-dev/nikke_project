@@ -1,4 +1,4 @@
-// 1 ヒットの値の計算の形の候補（V-0946「条件」が正。出どころは V-0945 の候補 H。C-1675 は仮説）。
+// 1 ヒットの値の計算の形の候補（V-0946「条件」が正。候補 H は V-0945・C-1675）。
 // 通常攻撃の 1 ヒットの因子を 1e-4 単位の整数で取り出し、候補ごとの整数の値を出す。モデルの計算（damage.ts）は変えない。
 // 録画から読んだ 1 ヒットの整数と候補を比べる道具（scripts/records-hit-form.ts）が使う。
 import { DISTANCE_BONUS, partialChargeTriggerDamage, type TriggerDamage } from '../damage.ts';
@@ -29,12 +29,15 @@ export type HitFactors = {
 };
 
 /** 1 ヒットのパターン（指標 hitDamage の引数と同じ） */
-export type HitPattern = { core: boolean; crit: boolean; distance: boolean | 'model' };
+type HitPattern = { core: boolean; crit: boolean; distance: boolean | 'model' };
 
 const toUnits = (x: number): number => Math.round(x * 10000);
 const onUnits = (x: number): boolean => Math.abs(x * 10000 - Math.round(x * 10000)) < 1e-6;
 
-/** フレーム frame の発の 1 トリガーの値（部分チャージの発はその発の値。指標 hitDamage と同じ引き方） */
+/**
+ * フレーム frame の発の 1 トリガーの値（部分チャージの発はその発の値）。指標 hitDamage の引き方
+ * （observations/metrics/damage.ts の shotTriggerAt）と同じ形
+ */
 export function shotTriggerOf(result: SimResult, slotIndex: number, frame: number): TriggerDamage {
   const segment = result.slots[slotIndex]?.segments.find((s) => s.start <= frame && frame < s.end);
   if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
@@ -44,15 +47,15 @@ export function shotTriggerOf(result: SimResult, slotIndex: number, frame: numbe
 
 /**
  * 1 トリガーの値から、1 ヒットの因子を取り出す。因子が 1e-4 単位の整数に乗らないとき（部分チャージの発など）は undefined
- * （候補は 1e-4 単位の整数から単精度の値を作るので、計算できない）
+ * （候補は 1e-4 単位の整数から単精度の値を作るので、計算できない）。パターンの項（コア・会心・距離）とペレットの数は、指標 hitDamage
+ * （observations/metrics/damage.ts）と同じ式。取り出した因子がモデルと合うことは、使う側が decimalHitValue とモデルの値で確かめる
  */
 export function hitFactorsOf(
-  trigger: TriggerDamage,
+  t: TriggerDamage,
   character: CharacterData,
   enemyHasCore: boolean,
   pattern: HitPattern,
 ): HitFactors | undefined {
-  const t = trigger;
   const shot = t.buffs.weapon?.shot ?? character.shot;
   const core = pattern.core && enemyHasCore ? shot.coreDamageRate - 1 + t.buffs.coreDamage : 0;
   const crit = pattern.crit ? applyCritBuffs(character.crit, t.buffs).damage - 1 : 0;
@@ -109,7 +112,7 @@ export function decimalHitValue(x: HitFactors): number {
 // ---- 候補（V-0946「条件」の R・G・C の軸） ----
 
 /** R: P = 単精度(B × W) の後に、単精度で順に掛ける因子の並び（A・T・E。'' は R0 = H） */
-export const HIT_FORM_RANGES = [
+const HIT_FORM_RANGES = [
   '',
   'A',
   'T',
@@ -128,9 +131,9 @@ export const HIT_FORM_RANGES = [
   'ETA',
 ] as const;
 /** G: 倍率グループの和の作り方 */
-export const HIT_FORM_GROUPS = ['G1', 'G2', 'G3'] as const;
+const HIT_FORM_GROUPS = ['G1', 'G2', 'G3'] as const;
 /** C: チャージダメージ▲の乗ったフルチャージの倍率の作り方 */
-export const HIT_FORM_CHARGES = ['C1', 'C2', 'C3'] as const;
+const HIT_FORM_CHARGES = ['C1', 'C2', 'C3'] as const;
 
 export type HitFormCandidate = {
   range: (typeof HIT_FORM_RANGES)[number];
@@ -146,7 +149,7 @@ export const HIT_FORM_CANDIDATES: readonly HitFormCandidate[] = HIT_FORM_RANGES.
 /** 候補 H（V-0945。C-1675）: R0・G1・C1 */
 export const HIT_FORM_H: HitFormCandidate = { range: '', group: 'G1', charge: 'C1' };
 
-export const rangeName = (range: string): string => (range === '' ? 'R0' : `R-${range}`);
+const rangeName = (range: string): string => (range === '' ? 'R0' : `R-${range}`);
 export const hitFormName = (c: HitFormCandidate): string => `${rangeName(c.range)}/${c.group}/${c.charge}`;
 
 const f = Math.fround;
@@ -172,7 +175,7 @@ function groupValue(x: HitFactors, form: HitFormCandidate['group']): number {
 }
 
 /** 候補の、四捨五入する前の値 */
-export function hitFormValue(x: HitFactors, c: HitFormCandidate): number {
+function hitFormValue(x: HitFactors, c: HitFormCandidate): number {
   const factor: Record<string, number> = {
     A: onePlus(x.attackDamage),
     T: onePlus(x.damageTaken),
@@ -189,33 +192,33 @@ export function hitFormValue(x: HitFactors, c: HitFormCandidate): number {
 /** 候補の 1 ヒットの整数（四捨五入） */
 export const hitFormHit = (x: HitFactors, c: HitFormCandidate): number => Math.round(hitFormValue(x, c));
 
+function groupBy<K, V>(items: Iterable<V>, keyOf: (v: V) => K): Map<K, V[]> {
+  const map = new Map<K, V[]>();
+  for (const v of items) {
+    const key = keyOf(v);
+    const list = map.get(key);
+    if (list === undefined) map.set(key, [v]);
+    else list.push(v);
+  }
+  return map;
+}
+
 /** 値ごとの候補の組を 1 行の文にする（「値 = 範囲 ×（G・C の組）」。V-0946 の予測の指標の note と同じ形） */
 export function hitFormGroupsText(x: HitFactors): string {
-  const byValue = new Map<number, HitFormCandidate[]>();
-  for (const c of HIT_FORM_CANDIDATES) {
-    const v = hitFormHit(x, c);
-    byValue.set(v, [...(byValue.get(v) ?? []), c]);
-  }
-  const values = [...byValue.keys()].sort((a, b) => a - b);
-  if (values.length === 1) return `どの候補も ${values[0]}`;
+  const byValue = [...groupBy(HIT_FORM_CANDIDATES, (c) => hitFormHit(x, c))].sort(([a], [b]) => a - b);
+  if (byValue.length === 1) return `どの候補も ${byValue[0]![0]}`;
   const all = HIT_FORM_GROUPS.length * HIT_FORM_CHARGES.length;
-  return values
-    .map((v) => {
+  return byValue
+    .map(([value, candidates]) => {
       // G・C の組ごとの範囲の集まり → 同じ集まりの組をまとめる
-      const byForm = new Map<string, string[]>();
-      for (const c of byValue.get(v)!) {
-        const key = `${c.group}${c.charge}`;
-        byForm.set(key, [...(byForm.get(key) ?? []), rangeName(c.range)]);
-      }
-      const byRanges = new Map<string, string[]>();
-      for (const [form, ranges] of byForm) {
-        const key = ranges.length === HIT_FORM_RANGES.length ? '範囲はどれでも' : ranges.join(' ');
-        byRanges.set(key, [...(byRanges.get(key) ?? []), form]);
-      }
-      const parts = [...byRanges].map(
-        ([ranges, forms]) => `${ranges}${forms.length === all ? '' : ` ×（${forms.join(' ')}）`}`,
+      const byForm = groupBy(candidates, (c) => `${c.group}${c.charge}`);
+      const byRanges = groupBy(byForm, ([, cs]) =>
+        cs.length === HIT_FORM_RANGES.length ? '範囲はどれでも' : cs.map((c) => rangeName(c.range)).join(' '),
       );
-      return `${v} = ${parts.join('、')}`;
+      const parts = [...byRanges].map(
+        ([ranges, forms]) => `${ranges}${forms.length === all ? '' : ` ×（${forms.map(([form]) => form).join(' ')}）`}`,
+      );
+      return `${value} = ${parts.join('、')}`;
     })
     .join(' ／ ');
 }

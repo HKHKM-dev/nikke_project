@@ -293,7 +293,7 @@ export function asRecording(
 }
 
 /** 予測ファイルの撮る前の入力の値（values）を、観測値の値に足した RecordsData */
-function withPlannedValues(file: PredictionFile, data: RecordsData): RecordsData {
+export function withPlannedValues(file: PredictionFile, data: RecordsData): RecordsData {
   if (file.values === undefined) return data;
   return { ...data, observationValues: new Map([...(data.observationValues ?? []), ...Object.entries(file.values)]) };
 }

@@ -75,11 +75,7 @@ describe('1 ヒットの計算の形の候補（V-0946）', () => {
 
   it('G の軸で分かれるセル（コアダメージ▲で項が半端な値）', () => {
     const x = factors(183311, 6904, [25000, 4000], [14007, 0, 3000, 0], [2045, 0, 1000]);
-    const hits = new Set(
-      (['G1', 'G2', 'G3'] as const).flatMap((group) =>
-        (['C1', 'C2', 'C3'] as const).map((charge) => hitFormHit(x, { range: '', group, charge })),
-      ),
-    );
+    const hits = new Set(HIT_FORM_CANDIDATES.filter((c) => c.range === '').map((c) => hitFormHit(x, c)));
     expect(hits.size).toBeGreaterThan(1);
   });
 });
