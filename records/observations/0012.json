@@ -198,5 +198,39 @@
       "slot": 1,
       "source": "firing"
     }
+  },
+  {
+    "id": "0012-10",
+    "recording": "0012",
+    "kind": "interval",
+    "use": "compare",
+    "value": 100,
+    "unit": "f",
+    "description": "クイーン（真）（SG・リロード 1.5 秒）単騎の、全弾リロードの最終弾（照準の残弾の 1 が消えたフレーム）から込め終わり（RELOADING のバーが消えたフレーム）まで。0012-09 の回ごとの値（2 回）の最頻値",
+    "method": {
+      "tool": "0012-09 の値から",
+      "note": "0012-09 の 2 回のうち 2 回が 100f。ほかの回は最終弾の読みの 1f の揺れか、読みの外れ（C-0983 の根拠と同じ読み）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadFramesAt",
+      "args": {
+        "slot": 1,
+        "frame": 600
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "burst": false
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "source": "V-0947",
+    "readAt": "2026-12-10"
   }
 ]
