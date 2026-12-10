@@ -4,10 +4,10 @@
   "state": "仮説",
   "topic": "スキル・キャラ固有",
   "grade": "厳密一致",
-  "basis": "`1184-06`・`1184-07`・`1185-06`・`1185-07`。V-0776。割合が戻った時に起きることは、撮影 B のバフのアイコンの消える時刻でも見た（`1186-02`。記録）。被弾から最大に戻った時にも起きる（`1185-05`。前提の外。S2 の notes）",
+  "basis": "`1184-06`・`1184-07`・`1185-06`・`1185-07`。V-0776。割合が戻った時に起きることは、撮影 B のバフのアイコンの消える時刻でも見た（`1186-02`。記録）。被弾から最大に戻った時にも起きる（`1185-05`。前提の外。S2 の notes）。2026-12-10: いまの確定の条件（plan/verification-guide.md 2.2 節）で見直し、仮説のままにした。欠けているもの: きっかけの読み（戦闘開始の直後の形）は 1184・1185 から決めた（`decidedOn`）。比べる観測値はどれもこの 2 本で、決めるのに使っていない録画での再現が無い（V-0776「結果」）。`1185-05`・`1186-02` に `scope` が無く、最小構成の警告がある（フローラの宝物版 S2 の notes[0]・宝物版バーストの effects[1]）",
   "model": "`data/skills/411.json` の treasureSkills.skill2 の effects[1]（きっかけ `{ adjacentHpFull }`。`skills/holders/fires.ts` の割合の戻りと、割合 100% のままの `healed`）と、treasureSkills.skill1 の effects[1]（戦闘開始時の持続回復の `healed`）。plan/design-adjacent-allies.md 2.4 節・9 節の論点 7",
   "replaces": [],
-  "updated": "2026-11-14",
+  "updated": "2026-12-10",
   "subject": {
     "places": [
       "data/skills/411.json の treasureSkills.skill2 の effects[1]",

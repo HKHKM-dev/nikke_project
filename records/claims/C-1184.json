@@ -4,10 +4,10 @@
   "state": "仮説",
   "topic": "スキル・キャラ固有",
   "grade": "厳密一致",
-  "basis": "説明文（`data/characters/72.json` の treasure.skills.skill2 の値 05・06・07）。ディーゼル自身のフルスタックの後の残弾は `1133-18` で 300（削りの後に弾丸チャージしても 300 を超えない）。味方の弾丸チャージの量と貫通ダメージ▲は、この編成では読めない（フラワーの残弾は出ず、貫通特化の味方がいない）。V-0763",
+  "basis": "説明文（`data/characters/72.json` の treasure.skills.skill2 の値 05・06・07）。ディーゼル自身のフルスタックの後の残弾は `1133-18` で 300（削りの後に弾丸チャージしても 300 を超えない）。味方の弾丸チャージの量と貫通ダメージ▲は、この編成では読めない（フラワーの残弾は出ず、貫通特化の味方がいない）。V-0763。2026-12-10: いまの確定の条件（plan/verification-guide.md 2.2 節）で見直し、仮説のままにした。欠けているもの: 根拠は説明文と記録の観測値 `1133-18` だけで、モデルと比べた観測値が無い。味方の弾丸チャージの量と貫通ダメージ▲は、どの録画でも見ていない（データ明記でも、モデルの値が変わる結論は録画で 1 度確かめてから確定にする）。V-0763 の比べる観測値（`1133-04`〜`1133-15`）は、ディーゼル自身の最大装弾数とバーストのダメージで、この結論の効果を見ていない",
   "model": "`data/skills/72.json` の treasureSkills.skill2 の effects[1]（ammoRefill・`{ fullStack }`・外した後の最大装弾数で数える。`frame/firstPass/instants.ts`）と effects[2]（timed・pierceDamage・`{ fullStack }`）。基礎版は skills.skill2 の effects[1]",
   "replaces": [],
-  "updated": "2026-11-14",
+  "updated": "2026-12-10",
   "subject": {
     "places": [
       "data/skills/72.json の treasureSkills.skill2 の effects[1]",
