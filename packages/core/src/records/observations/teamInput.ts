@@ -11,6 +11,7 @@ import {
 import { isMaxHpOnlyEffect } from '../../skills/composition.ts';
 import { MAX_SKILL_LEVELS } from '../../skills/resolve.ts';
 import type { TreasurePhase } from '../../skills/treasure.ts';
+import { battleSecondsToFrames } from '../../time.ts';
 import { SKILL_SLOTS, type SkillDefinition, type SkillEntry, statContentsOf } from '../../skills/types.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import type { BuildMasters, CharacterData, EnemyPresetMaster } from '../../types.ts';
@@ -209,7 +210,7 @@ export function buildTeamInput(recording: RecordingEntry, setup: CompareSetup, d
     return {
       character,
       growth: fixedSpecGrowth(character),
-      condition: setup.noFireSlots?.includes(member.slot) === true ? { ...condition, hitRate: 0 } : condition,
+      condition: !auto && setup.noFireSlots?.includes(member.slot) === true ? { ...condition, hitRate: 0 } : condition,
       ...(auto ? { conditionMode: 'auto' as const } : {}),
       attackOverride: build === undefined ? computeFixedSpecAttack(character).attack : build.attack,
       ...(build === undefined
@@ -245,6 +246,10 @@ export function buildTeamInput(recording: RecordingEntry, setup: CompareSetup, d
       throw new Error(`holdFire の観測値 ${h.frames} が無いか、[OFF, ON, …] のフレームの並びでない`);
     return { slotIndex: h.slot - 1, ranges };
   });
+  // 条件が自動の枠は条件を的の表で決めて手入力の弾丸命中率 0 を読まないので、撃たない枠は戦闘の全体を撃たずにハイドする
+  if (auto)
+    for (const s of setup.noFireSlots ?? [])
+      holdFire.push({ slotIndex: s - 1, ranges: [{ start: 0, end: battleSecondsToFrames(durationSeconds) }] });
   const obstacleBreaks = (setup.obstacles ?? []).map((ob) => {
     const count = data.observationValues?.get(ob.count);
     if (typeof count !== 'number') throw new Error(`obstacles の観測値 ${ob.count} が無いか、個数でない`);

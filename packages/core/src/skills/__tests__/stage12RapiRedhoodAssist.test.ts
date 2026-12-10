@@ -10,7 +10,7 @@ import { validateObservations } from '../../records/observations/validate.ts';
 import type { Observation } from '../../records/observations/types.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput } from '../../team.ts';
-import { gameSecondsToFrames } from '../../time.ts';
+import { battleSecondsToFrames, gameSecondsToFrames } from '../../time.ts';
 import { applyComposition, burstStepInTeam, countsAsBurstStep } from '../composition.ts';
 import { MAX_SKILL_LEVELS, resolveInstant } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
@@ -125,7 +125,17 @@ describe('比べる設定の noFireSlots（撃たなかった枠）', () => {
     expect(runSimulation(input).slots[2]!.normalDamage).toBe(0);
   });
 
-  it('rejects a slot outside the team and the auto condition', () => {
+  // 条件が自動の枠は手入力の弾丸命中率 0 を読まないので、戦闘の全体を撃たずにハイドする（residual-gauge-full-jump）
+  it('holds fire of the slot through the battle under the auto condition', () => {
+    const input = buildTeamInput(recordings.get('0731')!, { ...setup, noFireSlots: [3], condition: 'auto' }, data);
+    expect(input.slots[2]!.condition?.hitRate).toBe(1);
+    expect(input.holdFire).toEqual([{ slotIndex: 2, ranges: [{ start: 0, end: battleSecondsToFrames(180) }] }]);
+    const r = runSimulation(input);
+    expect(r.shots[2]!.frames).toHaveLength(0);
+    expect(r.slots[2]!.normalDamage).toBe(0);
+  });
+
+  it('rejects a slot outside the team', () => {
     const observation = (extra: Record<string, unknown>): Observation =>
       ({
         id: '0731-99',
@@ -147,9 +157,7 @@ describe('比べる設定の noFireSlots（撃たなかった枠）', () => {
     const errorsOf = (extra: Record<string, unknown>) =>
       validateObservations([observation(extra)], recordings, data.enemies).filter((e) => e.includes('noFireSlots'));
     expect(errorsOf({ noFireSlots: [4] })).toEqual([expect.stringMatching(/noFireSlots の枠 4 が編成の外/)]);
-    expect(errorsOf({ noFireSlots: [3], condition: 'auto' })).toEqual([
-      expect.stringMatching(/noFireSlots は condition が auto のときには書かない/),
-    ]);
+    expect(errorsOf({ noFireSlots: [3], condition: 'auto' })).toEqual([]);
     expect(errorsOf({ noFireSlots: [3] })).toEqual([]);
   });
 });

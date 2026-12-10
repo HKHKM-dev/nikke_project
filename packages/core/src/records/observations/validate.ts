@@ -195,8 +195,6 @@ function setupErrors(
         errors.push(`${at}: ${key} の枠 ${String(s)} が編成の外`);
   if (setup.noBurstSlots !== undefined && setup.burst !== true)
     errors.push(`${at}: noBurstSlots は burst が true のときだけ書く`);
-  if (setup.noFireSlots !== undefined && setup.condition === 'auto')
-    errors.push(`${at}: noFireSlots は condition が auto のときには書かない`);
   if (setup.manualBursts !== undefined && setup.burst === false)
     errors.push(`${at}: manualBursts は burst が false のときには書かない`);
   if (setup.manualStep3Slots !== undefined && setup.manualBursts === undefined)
