@@ -14,7 +14,15 @@
       "slot": 3,
       "rid": 304,
       "name": "I-DOLL・フラワー",
-      "controlled": true
+      "controlled": true,
+      "build": {
+        "attack": 256341,
+        "skillLevels": {
+          "skill1": 1,
+          "skill2": 1,
+          "burst": 1
+        }
+      }
     }
   ],
   "target": {

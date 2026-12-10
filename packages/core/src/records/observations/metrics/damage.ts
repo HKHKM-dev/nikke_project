@@ -59,6 +59,14 @@ export const damageMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot', 'frame', 'core', 'crit', 'distance'],
     sim: hitWithSkillHits,
   },
+  // 1 発の増分に乗った複数のヒットの和（SG のペレット・1 発に複数のヒットが乗る敵。V-0934）
+  hitSumDamage: {
+    description:
+      '1 発の増分に乗った通常攻撃のヒットの和（bodyHits・bodyCritHits・coreHits・coreCritHits は、その部位と会心の組のヒットの数。各ヒットを四捨五入してから足す）',
+    optional: ['fullBurst', 'source'],
+    args: ['slot', 'frame', 'bodyHits', 'bodyCritHits', 'coreHits', 'coreCritHits', 'distance'],
+    sim: hitSumDamage,
+  },
   // 与えたダメージ量の X% の固定ダメージ（plan/design-emilia.md 2.2 節）: 同じ引数の hitDamage の X% と、その発の 1 ヒットとの和
   // （HUD の 1 つの増分に合わさるとき）
   fixedShareHitDamage: {
@@ -203,6 +211,31 @@ function hitDamage(result: SimResult, ctx: MetricContext): number {
   // V-0119: 1 発のヒット数（的の表の hitsPerShot）は 1 ヒットの値に含めない
   return ((t.normal / t.hitRate / t.hitsPerShot / t.boost.total) * boost) / pelletsPerShot(shot.shotCount, t.buffs);
 }
+
+/**
+ * 1 発の増分（HUD の総ダメージの 1 つの増分）に乗った、通常攻撃の複数のヒットの和。ヒットの組（胴体・胴体会心・コア・コア会心の数）ごとに、
+ * hitDamage を四捨五入した整数に数を掛けて足す。表示は 1 ヒットごとに四捨五入した整数（C-0803）で、増分はその整数の和になる
+ * （足してから丸めた値とは、ヒットの数だけずれうる。V-0934）。値は整数なので、実測とはちょうど同じ値で合う。
+ * 1 ヒットの値が丸めの境（.5）に近い組は、モデルの端数の誤差で数のぶんだけずれうる（V-0945）ので、この指標で比べない
+ */
+function hitSumDamage(result: SimResult, ctx: MetricContext): number {
+  let sum = 0;
+  for (const cell of HIT_SUM_CELLS) {
+    const count = Number(ctx.args[cell.arg]);
+    if (!Number.isInteger(count) || count < 0) throw new Error(`hitSumDamage の ${cell.arg} は 0 以上の整数`);
+    if (count > 0) sum += count * Math.round(hitDamage(result, withArgs(ctx, { core: cell.core, crit: cell.crit })));
+  }
+  if (sum === 0) throw new Error('hitSumDamage のヒットの数がどれも 0');
+  return sum;
+}
+
+/** hitSumDamage のヒットの数の引数と、その組の部位・会心 */
+const HIT_SUM_CELLS = [
+  { arg: 'bodyHits', core: false, crit: false },
+  { arg: 'bodyCritHits', core: false, crit: true },
+  { arg: 'coreHits', core: true, crit: false },
+  { arg: 'coreCritHits', core: true, crit: true },
+] as const;
 
 /** その時点の区間の、固定ダメージの通常攻撃の値に対する比（ΣX。無ければ 0） */
 function fixedShareRatio(result: SimResult, ctx: MetricContext): number {
