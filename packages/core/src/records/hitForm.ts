@@ -46,7 +46,7 @@ export function shotTriggerOf(result: SimResult, slotIndex: number, frame: numbe
 }
 
 /**
- * 1 トリガーの値から、1 ヒットの因子を取り出す。因子が 1e-4 単位の整数に乗らないとき（部分チャージの発など）は undefined
+ * 1 トリガーの値から、1 ヒットの因子を取り出す。因子が 1e-4 単位の整数に乗らないときと、部分チャージの発は undefined
  * （候補は 1e-4 単位の整数から単精度の値を作るので、計算できない）。パターンの項（コア・会心・距離）とペレットの数は、指標 hitDamage
  * （observations/metrics/damage.ts）と同じ式。取り出した因子がモデルと合うことは、使う側が decimalHitValue とモデルの値で確かめる
  */
@@ -74,7 +74,8 @@ export function hitFactorsOf(
   const chargeAdd = t.chargeMultiplier - chargeScaled / 10000;
   const base = t.trueDamage ? Math.max(1, t.attack) : t.baseHit;
   const parts = [weapon, attackDamage, damageTaken, element, core, crit, distance, t.boost.fullBurst, chargeAdd];
-  if (!Number.isInteger(base) || !parts.every(onUnits)) return undefined;
+  // 足し算の▲が負になるのは部分チャージの発（フルチャージの倍率に届かない）。候補の C はフルチャージの倍率の作り方なので、計算しない
+  if (!Number.isInteger(base) || !parts.every(onUnits) || toUnits(chargeAdd) < 0) return undefined;
   return {
     base,
     weapon: toUnits(weapon),

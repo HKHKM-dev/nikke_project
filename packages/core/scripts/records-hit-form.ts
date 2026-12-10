@@ -58,9 +58,9 @@ const MODEL_TOLERANCE = 1e-9;
 type Spec = Pick<CompareSpec, 'metric' | 'args' | 'setup'>;
 type Run = { input: TeamInput; sim: SimResult };
 const runs = new Map<string, Run>();
-/** 録画（か予測の編成）と比べる設定（setup）ごとに、モデルを 1 回だけ回す */
-function runOf(recording: RecordingEntry, setup: Spec['setup'], data: RecordsData): Run {
-  const key = `${recording.id}:${JSON.stringify(setup)}`;
+/** 録画（か予測の編成）を表す鍵 of と、比べる設定（setup）ごとに、モデルを 1 回だけ回す */
+function runOf(of: string, recording: RecordingEntry, setup: Spec['setup'], data: RecordsData): Run {
+  const key = `${of}:${JSON.stringify(setup)}`;
   let run = runs.get(key);
   if (run === undefined) {
     const input = buildTeamInput(recording, setup, data);
@@ -75,7 +75,9 @@ function runOf(recording: RecordingEntry, setup: Spec['setup'], data: RecordsDat
  * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt）と同じ形。因子が 1e-4 単位の整数に乗らなければ factors は undefined
  */
 function hitOf({ sim, input }: Run, c: Spec): { model: number; factors: HitFactors | undefined } {
-  const model = METRICS[c.metric]!.sim(sim, { args: c.args, input });
+  const value = METRICS[c.metric]!.sim(sim, { args: c.args, input });
+  // 文字列の shot は 1 発でも列で返る（eachOrOne）
+  const model = Array.isArray(value) && value.length === 1 ? value[0]! : value;
   if (Array.isArray(model)) throw new Error('発の並びは未対応');
   let ctx: MetricContext = { args: c.args, input };
   if (c.metric === 'hitDamageAtShot') ctx = atShotFrame(sim, ctx, Number(c.args.shot));
@@ -92,8 +94,12 @@ function hitOf({ sim, input }: Run, c: Spec): { model: number; factors: HitFacto
     crit: c.args.crit === true,
     distance,
   });
-  if (factors !== undefined && Math.abs(decimalHitValue(factors) - model) > MODEL_TOLERANCE * Math.abs(model))
-    throw new Error(`因子の D ${decimalHitValue(factors)} がモデルの値 ${model} と合わない`);
+  if (factors !== undefined) {
+    const d = decimalHitValue(factors);
+    // 掛ける順の違いで四捨五入が分かれる（端数が .5 の境）ときも、D がモデルの四捨五入と違ってしまうので除く
+    if (Math.abs(d - model) > MODEL_TOLERANCE * Math.abs(model) || Math.round(d) !== Math.round(model))
+      throw new Error(`因子の D ${d} がモデルの値 ${model} と合わない`);
+  }
   return { model, factors };
 }
 
@@ -101,6 +107,7 @@ const NOT_ON_UNITS = '因子が 1e-4 単位の整数に乗らない';
 const roundD = (x: HitFactors): number => Math.round(decimalHitValue(x));
 
 if (values.prediction !== undefined) {
+  if (values.all || positionals.length > 0) fail('--prediction は --all・ID と一緒に指定できない');
   const id = values.prediction;
   if (!V_ID.test(id)) fail(`--prediction は検証記録の ID（V-NNNN）: ${id}`);
   const path = `${PREDICTIONS_DIR}${id}.json`;
@@ -114,12 +121,12 @@ if (values.prediction !== undefined) {
       continue;
     }
     try {
-      const recording = asRecording(file, t.team ?? file.team, t.fixedSpec ?? file.fixedSpec, `:${t.id}`);
-      const x = hitOf(runOf(recording, t.setup, data), {
-        metric: t.metric,
-        args: t.args ?? {},
-        setup: t.setup,
-      }).factors;
+      // 編成の組み方は records:predict（predictions.ts の predict）と同じ
+      const recording =
+        t.team === undefined ? asRecording(file) : asRecording(file, t.team, t.fixedSpec ?? file.fixedSpec, `:${t.id}`);
+      // 予測の編成は指標ごとに id が違うので、編成とスペック固定で引く
+      const run = runOf(JSON.stringify([recording.team, recording.fixedSpec]), recording, t.setup, data);
+      const x = hitOf(run, { metric: t.metric, args: t.args ?? {}, setup: t.setup }).factors;
       console.log(`${t.id}: ${x === undefined ? NOT_ON_UNITS : `D ${roundD(x)}。${hitFormGroupsText(x)}`}`);
     } catch (e) {
       console.log(`${t.id}: ${(e as Error).message}`);
@@ -131,6 +138,7 @@ if (values.prediction !== undefined) {
 const all = values.all;
 const ids = positionals.flatMap((p) => splitIds(p));
 if (!all && ids.length === 0) fail('検証記録の ID・観測値の ID・--all・--prediction のどれかが要る');
+if (all && ids.length > 0) fail('--all と ID は一緒に指定できない');
 const loaded = loadObservations();
 const { picked, missing } = all ? { picked: loaded, missing: [] } : pickObservations(loaded, ids);
 if (missing.length > 0) fail(`観測値が無い: ${missing.join('・')}`);
@@ -150,18 +158,22 @@ const data = loadRecordsData(recordingsFile);
 type Cell = { x: HitFactors; value: number; ids: string[] };
 const cells = new Map<string, Cell>();
 const skipped: string[] = [];
+let outOfRange = 0;
 for (const o of observations) {
   const c = o.compare!;
   let hit: ReturnType<typeof hitOf>;
   try {
     const recording = recordings.get(o.recording);
     if (recording === undefined) throw new Error(`録画 ${o.recording} が無い`);
-    hit = hitOf(runOf(recording, c.setup, data), c);
+    hit = hitOf(runOf(o.recording, recording, c.setup, data), c);
   } catch (e) {
     skipped.push(`${o.id}（${(e as Error).message}）`);
     continue;
   }
-  if (all && Math.abs(hit.model - o.value) >= ALL_MAX_DIFF) continue;
+  if (all && Math.abs(hit.model - o.value) >= ALL_MAX_DIFF) {
+    outOfRange++;
+    continue;
+  }
   const x = hit.factors;
   if (x === undefined) {
     skipped.push(`${o.id}（${NOT_ON_UNITS}）`);
@@ -205,4 +217,5 @@ else {
       `  ${hitFormName(r.candidate)}: ${list.length - r.misses.length}${r.misses.length <= 8 ? `（外れ: ${r.misses.map((m) => m.ids[0]).join('・')}）` : ''}`,
     );
 }
+if (outOfRange > 0) console.log(`モデルとの差が ${ALL_MAX_DIFF} 以上で比べない観測値 ${outOfRange}`);
 if (skipped.length > 0) console.log(`除いた観測値 ${skipped.length}: ${skipped.join('、')}`);
