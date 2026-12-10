@@ -322,6 +322,8 @@ describe('fullReloadFrames (design-reload-rounding 案 E)', () => {
     expect(fullReloadFrames(down, m, { ...firingParams(down), weapon }, 0)).toBe(119);
     const withStance = { ...firingParams(up), stance: { frames: 14, holdFrames: 1 } as StanceFrames };
     expect(fullReloadFrames(up, m, { ...withStance, weapon }, -1.1)).toBe(fullReloadFrames(up, m, withStance, -1.1));
+    // 射撃姿勢維持型（⌈S⌉ 14・H 1）: 始まりは姿勢の終わりの 1.1f 前、k = 13 で ⌈13 − 1.1 + 117.65 + 11.9⌉ − 13 = 129
+    expect(fullReloadFrames(up, m, withStance, 13 - 1.1)).toBe(129);
   });
 
   it('uses −1.1f for UP charge weapons and 0 for DOWN charge weapons, with k = release − 12 = 11', () => {

@@ -78,7 +78,7 @@
 
 ## 7. 案 A を実装して分かったこと（2026-12-10）
 
-- 実装: `cadence.ts` の `reloadStartOffset`（射撃姿勢維持型は ⌈S⌉ − H + `upChargeReloadStartFrames`）と `fullReloadLeadFrames`（射撃姿勢維持型は `reloadFirstShotFrames` − `firstShotFrames`）を変え、`WeaponModel.stanceReloadExtraFrames` を消した（`firingParams` の `model` の引数も要らなくなった）。ハイド中のリロードの差し引き（`hideReloadExtraFrames`）は、どの武器も 12f。
+- 実装: `cadence.ts` の `reloadStartOffset`（射撃姿勢維持型は ⌈S⌉ − H + `upChargeReloadStartFrames`）と `fullReloadLeadFrames`（射撃姿勢維持型は `reloadFirstShotFrames` − `firstShotFrames`）を変え、`WeaponModel.stanceReloadExtraFrames` を消した（`firingParams` の `model` の引数も要らなくなった）。ハイド中のリロードの 1 回分に足す分（`hideReloadExtraFrames`）は、どの武器も 12f。込め終えた後の 1 発目の待ちから引く分は、射撃姿勢維持型だけ前の値（12 − 11 = 1f。`shooter.ts` の `hideReloadPrimingShorterFrames`）のままにした（見直しの指摘。窓の中で込め終える A2 の回で、次の発が 11f 早くなるのを防ぐ。窓の中で込め終える回は録画で読んでいない）。
 - 残差: 前からある比べる観測値の予測と判定は、どれも変わらない。足した比べる観測値 10 件（V-0950）は、どれも差 0。
 - 記録: V-0950（読み直し）。C-0983 の根拠に V-0950 の比べる観測値を足し、C-0983・C-0984・C-0985・C-0149 の model を案 A の形に書き換えた。2-84 を閉じた。
 

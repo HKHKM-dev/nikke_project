@@ -60,11 +60,11 @@
 
 予測は 2026-11-28（commit fd7c3d1）に出した。
 
-| 指標                                | 実測         | 予測 H1     |
-| ----------------------------------- | ------------ | ----------- |
-| burst-hit（burstHitDamage）         | （実測なし） | 882,314.831 |
-| burst-delays（burstHitDelays）      | （実測なし） | [-6, -6]    |
-| burst-count（burstActivationCount） | （実測なし） | 2           |
+| 指標 | 実測 | 予測 H1 |
+| --- | --- | --- |
+| burst-hit（burstHitDamage） | （実測なし） | 882,314.831 |
+| burst-delays（burstHitDelays） | （実測なし） | [-6, -6] |
+| burst-count（burstActivationCount） | （実測なし） | 2 |
 
 <!-- records:predictions:end -->
 
