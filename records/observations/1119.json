@@ -183,7 +183,7 @@
     "description": "撮り方 B2（ミハラ：ボンディングチェーン単騎（操作））の、戦闘開始から 1 回目にバーストゲージが満タンになる（BURST バーが消える。C-0083）までの動画のフレーム。的のジャンプの窓を録画の値（1119-06）にして比べる（値は 1119-01 と同じ）",
     "method": {
       "tool": "gauge.ts --mode events・timer.ts --mode runs",
-      "note": "1119-01 と同じ値"
+      "note": "1119-01 と同じ値。比べは条件を自動にした（撃ち始めの外れ（C-0780）を持つ枠。前は手入力の条件。手入力の条件は外れを持たず、モデルの発の数え方が録画の外れの分だけ先に進む。plan/design-mg-start-misses.md 7 節。2026-12-10）"
     },
     "compare": {
       "model": "sim",
@@ -198,7 +198,8 @@
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
         "burst": true,
-        "jumpWindows": "1119-06"
+        "jumpWindows": "1119-06",
+        "condition": "auto"
       }
     },
     "source": "V-0805",
