@@ -5,7 +5,7 @@
   "topic": "射撃（間隔・リロード・チャージ）",
   "grade": "厳密一致",
   "basis": "込め終わり → 次のマガジンの 1 発目（照準の残弾が満タンから減ったフレーム）の回ごとの値: `0073-27`・`0098-21`・`0072-21`（12f）、`0077-49`・`0128-10`・`0161-29`・`0120-09`（⌈チャージ⌉ + 12f。ユニの 81f の 1 回は窓に近い回）、`0046-43`（30f）。読みの 1f の揺れを除き、どの録画も 1 つの値に揃う。V-0681。紅蓮：ブラックシャドウの別の 2 本も 30f（`0070-33`・`0071-32`）。モデルと比べた最終弾 → 次の 1 発目（込め終わり → 1 発目を含む合計）: `0098-24`・`0077-51`・`0161-32`・`0046-44`・`0070-34`・`0071-33`（V-0947）",
-  "model": "反映（plan/design-reload-rounding.md 案 E。`cadence.ts` の `fullReloadFrames` の k: リロード明けの待ち（チャージの無い武器は `reloadFirstShotFrames` 24f、チャージ武器はチャージ + 解放 23f）から、込め終わりの後の分 `WeaponModel.reloadCompleteToShotFrames` = 12 を引いた分を、込め終わりより前に置く）。射撃姿勢維持型は、最終弾 → 次の 1 発目の合計は録画と同じだが、モデルの込め終わり → 1 発目は 32f で、録画の 30f より 2f 長い（込め終わりを 2f 早く置く。C-0983 の model。V-0947）",
+  "model": "反映（plan/design-reload-rounding.md 案 E。`cadence.ts` の `fullReloadFrames` の k: リロード明けの待ち（チャージの無い武器は `reloadFirstShotFrames` 24f、チャージ武器はチャージ + 解放 23f）から、込め終わりの後の分 `WeaponModel.reloadCompleteToShotFrames` = 12 を引いた分を、込め終わりより前に置く）。射撃姿勢維持型は、込め終わり → 1 発目をハイドからの 1 発目（`firstShotFrames`。構え 12 + ⌈チャージ⌉ + H − 1。C-0537）にし、k はリロード明けの待ち（発と発の間）との差 ⌈S⌉ − H（`fullReloadLeadFrames`。紅蓮：ブラックシャドウ 30f・レイヴン 86f・A2 94f。plan/design-stance-reload-end.md 案 A。V-0950）",
   "replaces": [],
   "updated": "2026-12-10",
   "subject": {

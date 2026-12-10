@@ -185,7 +185,7 @@ export function reloadFirstShotFrames(
   // チャージ武器のリロードの後は、発と発の間と同じ（構え解除を含む。C-0149 の紅蓮BS 172f・ラム 200f）。
   // ゲームの完了（RELOADING のバーが消える）は構え解除のぶん遅く、完了からは firstShotFrames で撃つ（C-0537）。
   // 最後の発からの長さは同じなので分け方はそのままにし、窓の明けだけ unhideShooter で合わせる（V-0135）
-  // 射撃姿勢維持型も発と発の間と同じ（リロードの側に stanceReloadExtraFrames を足してある。C-0149）
+  // 射撃姿勢維持型も発と発の間と同じ（込め終わりはその ⌈S⌉ − H 後。fullReloadLeadFrames）
   if (params.stance !== null) return chargeShotIntervalFrames(params, model);
   // 押下チャージ型でも、リロードの後は解放を足す（C-0222）
   if (isChargeWeapon(shot)) return params.chargeFrames + model.chargeReleaseFrames;
@@ -200,7 +200,8 @@ export function reloadFirstShotFrames(
  * 射手は込め終わりの k 前に残弾を満たし、k をリロード明けの待ち（reloadFirstShotFrames）に入れてある。k はリロード明けの待ちのうち
  * 込め終わりより前の分で、チャージの無い武器は reloadFirstShotFrames − reloadCompleteToShotFrames、チャージ武器は解放 −
  * reloadCompleteToShotFrames（リロード明けの待ちは チャージ + 解放、込め終わり → 1 発目は チャージ + reloadCompleteToShotFrames）。
- * 射撃姿勢維持型は、x に stanceReloadExtraFrames（C-0149）が入っていて、同じ式で録画の値になる（設計書 10 節）
+ * 射撃姿勢維持型は、始まりが姿勢の終わりからのずれ（reloadStartOffset）、k が ⌈S⌉ − H で、同じ式で録画の値になる
+ * （plan/design-stance-reload-end.md 案 A）
  */
 export function fullReloadFrames(
   shot: ShotParams,
@@ -216,8 +217,13 @@ export function fullReloadFrames(
   );
 }
 
-/** 全弾リロードの k（射手が残弾を満たしてから込め終わりまで。fullReloadFrames） */
+/**
+ * 全弾リロードの k（射手が残弾を満たしてから込め終わりまで。fullReloadFrames）。射撃姿勢維持型は、込め終わりから 1 発目までが
+ * ハイドからの 1 発目（firstShotFrames。C-0985）なので、リロード明けの待ち（発と発の間）との差 ⌈S⌉ − H
+ * （plan/design-stance-reload-end.md 案 A）
+ */
 export function fullReloadLeadFrames(shot: ShotParams, model: WeaponModel, params: FiringParams): number {
+  if (params.stance !== null) return reloadFirstShotFrames(shot, model, params) - firstShotFrames(shot, model, params);
   return reloadWaitOutsideChargeFrames(shot, model, params) - model.reloadCompleteToShotFrames;
 }
 
@@ -233,14 +239,14 @@ export function reloadCompleteToFirstShotFrames(shot: ShotParams, model: WeaponM
 /** リロード明けの待ちのうちチャージの外の長さ（チャージの無い武器は reloadFirstShotFrames、チャージ武器は解放。fullReloadFrames の k） */
 function reloadWaitOutsideChargeFrames(shot: ShotParams, model: WeaponModel, params: FiringParams): number {
   if (!isChargeWeapon(shot)) return model.reloadFirstShotFrames;
-  // 射撃姿勢維持型と押下チャージ型は解放を武器で変えない（射撃姿勢維持型の k が 11 になるのは設計書 10 節の打ち消し合い）
-  if (params.stance !== null || params.downCharge) return model.chargeReleaseFrames;
+  // 押下チャージ型は解放を武器で変えない（射撃姿勢維持型は fullReloadLeadFrames が先に返す）
+  if (params.downCharge) return model.chargeReleaseFrames;
   return params.weapon?.chargeReleaseFrames ?? model.chargeReleaseFrames;
 }
 
 /**
- * 全弾リロードの始まりの、最終弾のフレームからのずれ（負は前。V-0681）。入力が UP のチャージ武器（射撃姿勢維持型を含む）は
- * upChargeReloadStartFrames、押下チャージ型は 0。チャージの無い武器は、最終弾の本当の発の時刻（最終弾のフレームの発射レートの蓄積の
+ * 全弾リロードの始まりの、最終弾のフレームからのずれ（負は前。V-0681）。入力が UP のチャージ武器は upChargeReloadStartFrames、
+ * 射撃姿勢維持型は姿勢の終わり（⌈S⌉ − H）から upChargeReloadStartFrames（plan/design-stance-reload-end.md 案 A）、押下チャージ型は 0。チャージの無い武器は、最終弾の本当の発の時刻（最終弾のフレームの発射レートの蓄積の
  * 余り acc を、そのフレームの 1 フレームぶんの蓄積で割ったぶん前。spunBeforeLast は最終弾の前までのマガジンの立ち上がりの進み（frame/shooter.ts の ShooterState.spunShots。立ち上げ速度が一定なら最終弾がマガジンの何発目か（0 始まり）× (1 + Σ)））。
  * 毎フレーム撃つ速さ（MG）では 0
  */
@@ -251,6 +257,7 @@ export function reloadStartOffset(
   acc: number,
   spunBeforeLast: number,
 ): number {
+  if (params.stance !== null) return params.stance.frames - params.stance.holdFrames + model.upChargeReloadStartFrames;
   if (isChargeWeapon(shot)) return params.downCharge ? 0 : model.upChargeReloadStartFrames;
   const inc = rateAfterShots(shot, spunBeforeLast, params.rateScale) / MAX_RPM;
   return inc >= 1 - ACC_EPSILON || inc <= 0 ? 0 : -acc / inc;

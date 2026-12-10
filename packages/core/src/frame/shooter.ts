@@ -219,7 +219,8 @@ function loadChunks(state: ShooterState, shot: ShotParams, model: WeaponModel, p
     // ハイド中のリロードは込め終わりを遅らせた分だけ 1 発目の待ちを縮める（ふだんのリロードと同じ和。hideReloadExtraFrames）
     const first = Math.max(
       0,
-      reloadFirstShotFrames(shot, model, params) - (state.hideReload ? hideReloadExtraFrames(model, params) : 0),
+      reloadFirstShotFrames(shot, model, params) -
+        (state.hideReload ? hideReloadPrimingShorterFrames(model, params) : 0),
     );
     if (first === 0) return true;
     state.wait = first - 1;
@@ -611,13 +612,21 @@ function fireAndHide(
   hideShooter(state, shot, model, params, startedFramesAgo);
 }
 
-/**
- * ハイド中のリロードの込め終わりを、ふだんのリロードより遅らせるフレーム（WeaponModel.hideReloadExtraFrames。射撃姿勢維持型は
- * reloadChunkFrames に入っている stanceReloadExtraFrames との差。分割リロードは 0）。込め終えた後の 1 発目の待ちからは同じだけ引く
- */
+/** ハイド中のリロードの込め終わりを、ふだんのリロードより遅らせるフレーム（WeaponModel.hideReloadExtraFrames。分割リロードは 0） */
 function hideReloadExtraFrames(model: WeaponModel, params: FiringParams): number {
   if (params.splitReload) return 0;
-  return Math.max(0, model.hideReloadExtraFrames - (params.stance === null ? 0 : model.stanceReloadExtraFrames));
+  return model.hideReloadExtraFrames;
+}
+
+/**
+ * ハイド中のリロードを込め終えた後の 1 発目の待ち（reloadFirstShotFrames）から引くフレーム。ふだんは込め終わりを遅らせた分
+ * （hideReloadExtraFrames）。射撃姿勢維持型は、そこから入力が UP のチャージ武器の k（解放 − reloadCompleteToShotFrames = 11f）を
+ * 引いた分で、込め終えた後の待ちは発と発の間 − 1。窓の中で込め終える回は録画で読んでいない（plan/design-stance-reload-end.md 7 節）
+ */
+function hideReloadPrimingShorterFrames(model: WeaponModel, params: FiringParams): number {
+  const extra = hideReloadExtraFrames(model, params);
+  if (params.stance === null) return extra;
+  return Math.max(0, extra - (model.chargeReleaseFrames - model.reloadCompleteToShotFrames));
 }
 
 /**

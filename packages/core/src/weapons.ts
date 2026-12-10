@@ -83,8 +83,8 @@ export type WeaponModel = {
    */
   reloadCompleteToShotFrames: number;
   /**
-   * 入力が UP のチャージ武器（射撃姿勢維持型を含む）の、リロードの始まりの、最終弾のフレームからのずれ（負は前）。SR・RL、チャージの秒・
-   * リロードの秒によらない（V-0681）。満ちてから撃つまで 1f（chargeFullToShotFrames）に近いが、0.1f の差は分からない。
+   * 入力が UP のチャージ武器の、リロードの始まりの、最終弾のフレームからのずれ（負は前）。射撃姿勢維持型は姿勢の終わり（撃ってから
+   * ⌈S⌉ − H）からのずれ。SR・RL、チャージの秒・リロードの秒によらない（V-0681）。満ちてから撃つまで 1f（chargeFullToShotFrames）に近いが、0.1f の差は分からない。
    * 押下チャージ型は 0、チャージの無い武器は最終弾の発射レートの蓄積の余りから（cadence.ts の reloadStartOffset）
    */
   upChargeReloadStartFrames: number;
@@ -118,11 +118,6 @@ export type WeaponModel = {
    */
   srHideAimShorterFrames: number;
   /**
-   * 射撃姿勢維持型のリロードに足すフレーム（最終弾から次のマガジンの 1 発目までが、リロード + これ + 発と発の間）。
-   * 紅蓮BS 11f（C-0149）。レイヴン・A2 も約 11〜12f（V-0130「条件」）。内訳は分かっていない（plan/design-fire-stance-cadence.md 3.4 節）
-   */
-  stanceReloadExtraFrames: number;
-  /**
    * 入力が UP の RL（飛ぶ弾の武器。fireType が Instant 以外は RL だけ）は、敵のジャンプの明けからの 1 発目の構えが、
    * 戦闘開始より 1f 短い（明け 11f・戦闘開始 12f。レイヴン・A2・I-DOLL・フラワーで、チャージと満ちてから撃つまでは同じ。C-0229。
    * V-0143）。frame/shooter.ts の unhideShooter で firstShotFrames から引く。SR は戦闘開始も明けも 11f で（C-0232）、
@@ -133,9 +128,8 @@ export type WeaponModel = {
    * 敵のジャンプの間（狙えない窓）のハイド中のリロードで、残弾が満ちるまでにリロードの秒（reloadChunkFrames）へ足すフレーム。
    * ゲームで残弾が満ちるのは RELOADING のバーが満ちたとき（最終弾からリロードの秒 + 約 12f。C-0135）で、ふだんのリロードでは
    * その 12f を込め終えた後の 1 発目の待ち（reloadFirstShotFrames）に入れてある。ハイド中のリロードは明けで取り消されるので、
-   * 込め終わりそのものを 12f 遅らせる（込め終えた後の 1 発目の待ちから同じだけ引き、ふだんの和は変えない）。射撃姿勢維持型は
-   * reloadChunkFrames に stanceReloadExtraFrames が入っているので、その差だけ足す。分割リロードには足さない（C-0841。
-   * plan/design-hide-reload.md 案 A）
+   * 込め終わりそのものを 12f 遅らせる（込め終えた後の 1 発目の待ちから同じだけ引き、ふだんの和は変えない）。射撃姿勢維持型も
+   * 同じ。分割リロードには足さない（C-0841。plan/design-hide-reload.md 案 A）
    */
   hideReloadExtraFrames: number;
   /**
@@ -172,7 +166,6 @@ export const DEFAULT_WEAPON_MODEL: WeaponModel = {
   aimInFrames: 12,
   chargeFullToShotFrames: 1,
   srHideAimShorterFrames: 1,
-  stanceReloadExtraFrames: 11,
   rlWindowEndShorterFrames: 1,
   hideReloadExtraFrames: 12,
   hideDetectFrames: 8,

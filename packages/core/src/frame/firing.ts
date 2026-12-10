@@ -8,7 +8,6 @@ import { GAME_SECONDS_PER_FRAME } from '../time.ts';
 import type { ShotParams } from '../types.ts';
 import {
   chargeSecondsToFrames,
-  DEFAULT_WEAPON_MODEL,
   hasSpinUp,
   isChargeWeapon,
   reloadSecondsToFrames,
@@ -55,7 +54,6 @@ export type FiringParams = {
    * 分割リロードの 1 回分（reloadBullet ≥ 1 の武器は 1 回で満タン）のフレーム数。端数つき（reloadSecondsToFrames）。
    * 射手が待つ整数は、全弾リロードは 1 回ごとに丸める（cadence.ts の fullReloadFrames。plan/design-reload-rounding.md 案 E）、
    * 分割リロードは段ごとに切り上げる（C-0154）。
-   * 射撃姿勢維持型は WeaponModel.stanceReloadExtraFrames を足した値（C-0149。plan/design-fire-stance-cadence.md 3.4 節）
    */
   reloadChunkFrames: number;
   /**
@@ -172,18 +170,12 @@ export function effectiveMaxAmmo(baseMaxAmmo: number, buffs: FiringBuffs): numbe
  * バフ込みの実効値。buffs 省略は基礎値。
  * 使用武器の変更が効いていれば、装弾数・リロード・チャージは変更後の武器から取る
  */
-export function firingParams(
-  base: ShotParams,
-  buffs: FiringBuffs = ZERO_FIRING_BUFFS,
-  model: Pick<WeaponModel, 'stanceReloadExtraFrames'> = DEFAULT_WEAPON_MODEL,
-): FiringParams {
+export function firingParams(base: ShotParams, buffs: FiringBuffs = ZERO_FIRING_BUFFS): FiringParams {
   const shot = buffs.weapon?.shot ?? base;
   const stance = stanceFrames(shot, buffs.fireStanceScale);
   return {
     maxAmmo: effectiveMaxAmmo(shot.maxAmmo, buffs),
-    reloadChunkFrames:
-      reloadSecondsToFrames(speedScaledSeconds(shot.reloadTime, buffs.reloadSpeed)) +
-      (stance === null ? 0 : model.stanceReloadExtraFrames),
+    reloadChunkFrames: reloadSecondsToFrames(speedScaledSeconds(shot.reloadTime, buffs.reloadSpeed)),
     splitReload: shot.reloadBullet < 1,
     reloadBullet: shot.reloadBullet < 1 ? shot.reloadBullet * Math.max(0, 1 + buffs.reloadRatio) : shot.reloadBullet,
     // max(0, …) は、0 秒のチャージで切り上げが −0 を出すのを 0 にそろえる
