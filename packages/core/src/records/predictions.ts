@@ -264,7 +264,7 @@ export function indistinguishableTargets(file: PredictionFile): { target: string
 }
 
 /** 予測の編成を、照合ランナーの入力の組み方（buildTeamInput）に渡せる形にする */
-function asRecording(
+export function asRecording(
   file: PredictionFile,
   members: readonly PredictionMember[] = file.team,
   fixedSpec: boolean = file.fixedSpec,
