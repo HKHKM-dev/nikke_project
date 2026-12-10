@@ -98,7 +98,7 @@ describe('ゲージの時刻（1 パス目）', () => {
     const a0 = before.schedule!.activations[0]!.frame;
     const a1 = after.schedule!.activations[0]!.frame;
     const lastBefore = ticksOf(before, a0).at(-1)!.frame;
-    // 最後の刻みは 10 秒に達した最初のフレーム（C-0454）。チェーンの待ちの明け（gameSecondsToFrames(10)。切り捨て）の 1f 後
+    // 最後の刻みは 10 秒に達した最初のフレーム（C-1683）。チェーンの待ちの明け（gameSecondsToFrames(10)。切り捨て）の 1f 後
     // （plan/design-timer-ceil.md 2 節の論点 3）
     expect(lastBefore).toBe(a0 + gameSecondsToFirstFrame(10));
     const lastAfter = ticksOf(after, a1).at(-1)!.frame;

@@ -55,7 +55,7 @@ export const DOT_LATER_TICK_DELAY_SECONDS = 0.5;
 /**
  * 持続ダメージの tick のフレーム（plan/design-nihilister.md 2.1 節・経過）。発火 f ごとに、f と
  * f + ceil((k × 間隔 + DOT_LATER_TICK_DELAY_SECONDS) ÷ 0.017) − 1（k = 1 … floor(維持 ÷ 間隔) − 1）の計 floor(維持 ÷ 間隔) 回。
- * 起点（1 回目の tick の 1f 前）からの時刻に達した最初のフレームで、端数を積み重ねない（C-0454。録画 0081 の 0・88・147・205・264・323・382・441・499・558）。戦闘の終わり（frames）以降も出さない。
+ * 起点（1 回目の tick の 1f 前）からの時刻に達した最初のフレームで、端数を積み重ねない（C-1683。録画 0081 の 0・88・147・205・264・323・382・441・499・558）。戦闘の終わり（frames）以降も出さない。
  * V-0051: 維持の途中（前の発火から維持秒のうち）の再発火は、tick の刻みを変えずに終わりだけを延ばす（C-0129。クルミの
  * ハッキングの録画 0057〜0062）。刻みは最初の発火のまま続き、最後の発火が単独なら出したはずの最後の tick の時刻まで出る。
  * 再発火が無ければ（ニヒリスターの火傷）、発火ごとの 10 回のまま
@@ -219,7 +219,7 @@ function dotTickShape(
   firstTick: DotFirstTick,
 ): { offset: (k: number) => number; lastOffset: number; durationFrames: number } {
   const count = Math.floor(durationSeconds / intervalSeconds + 1e-9);
-  // afterInterval は付いた 1 間隔後から間隔ごと（k + 1 間隔後。C-0130）。どちらも時刻に達した最初のフレーム（C-0454）
+  // afterInterval は付いた 1 間隔後から間隔ごと（k + 1 間隔後。C-0130）。どちらも時刻に達した最初のフレーム（C-1683）
   const offset = (k: number): number =>
     firstTick === 'afterInterval'
       ? gameSecondsToFirstFrame((k + 1) * intervalSeconds)
