@@ -32,5 +32,512 @@
     },
     "source": "V-0934",
     "readAt": "2026-12-05"
+  },
+  {
+    "id": "1498-02",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 491810,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 10。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 10,
+        "bodyCritHits": 0,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-03",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 491811,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 7・胴体会心 2。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 7,
+        "bodyCritHits": 2,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-04",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 516401,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 9・胴体会心 1。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 9,
+        "bodyCritHits": 1,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-05",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 516402,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 6・胴体会心 3。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 6,
+        "bodyCritHits": 3,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-06",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 467220,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 8・胴体会心 1。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 8,
+        "bodyCritHits": 1,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-07",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 467221,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 5・胴体会心 3。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 5,
+        "bodyCritHits": 3,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-08",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 442629,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 9。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 9,
+        "bodyCritHits": 0,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-09",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 442630,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 6・胴体会心 2。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 6,
+        "bodyCritHits": 2,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-10",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 540991,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 9・コア 1。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 9,
+        "bodyCritHits": 0,
+        "coreHits": 1,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-11",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 540992,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 8・胴体会心 2。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 8,
+        "bodyCritHits": 2,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-12",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 565582,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 9・コア会心 1。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 9,
+        "bodyCritHits": 0,
+        "coreHits": 0,
+        "coreCritHits": 1,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-13",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 565583,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 7・胴体会心 3。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 7,
+        "bodyCritHits": 3,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1498-14",
+    "recording": "1498",
+    "use": "compare",
+    "kind": "hit",
+    "value": 565584,
+    "unit": "ダメージ",
+    "description": "ソルジャーF.A.の単騎の通常攻撃の、1 発の増分に乗ったペレットの和（胴体 4・胴体会心 5。距離ボーナスなし）。`1498-01` の格子のセル",
+    "method": {
+      "note": "`1498-01` の格子から、このセルの値を取り出した（読み直していない）。ヒットの組は、この値になる組のうち胴体のヒットがいちばん多いもの（組は一意に決まらない。合うのは「この値になる組がある」こと）。各ヒットを四捨五入してから足した整数と比べるので、許容は 0。モデルの攻撃力は、台帳の育成（build。育成のスナップショットからモデルが出した値で、キャラ画面を読んだ値ではない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1028, 4454]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitSumDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "bodyHits": 4,
+        "bodyCritHits": 5,
+        "coreHits": 0,
+        "coreCritHits": 0,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "union-hard-sinister",
+        "burst": false
+      }
+    },
+    "source": "V-0934",
+    "readAt": "2026-12-10"
   }
 ]

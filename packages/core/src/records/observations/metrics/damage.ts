@@ -59,6 +59,14 @@ export const damageMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot', 'frame', 'core', 'crit', 'distance'],
     sim: hitWithSkillHits,
   },
+  // 1 発の増分に乗った複数のヒットの和（SG のペレット・1 発に複数のヒットが乗る敵。V-0934）
+  hitSumDamage: {
+    description:
+      '1 発の増分に乗った通常攻撃のヒットの和（bodyHits・bodyCritHits・coreHits・coreCritHits は、その部位と会心の組のヒットの数。各ヒットを四捨五入してから足す）',
+    optional: ['fullBurst', 'source'],
+    args: ['slot', 'frame', 'bodyHits', 'bodyCritHits', 'coreHits', 'coreCritHits', 'distance'],
+    sim: hitSumDamage,
+  },
   // 与えたダメージ量の X% の固定ダメージ（plan/design-emilia.md 2.2 節）: 同じ引数の hitDamage の X% と、その発の 1 ヒットとの和
   // （HUD の 1 つの増分に合わさるとき）
   fixedShareHitDamage: {
@@ -202,6 +210,63 @@ function hitDamage(result: SimResult, ctx: MetricContext): number {
   const boost = 1 + core + crit + distance + t.boost.fullBurst;
   // V-0119: 1 発のヒット数（的の表の hitsPerShot）は 1 ヒットの値に含めない
   return ((t.normal / t.hitRate / t.hitsPerShot / t.boost.total) * boost) / pelletsPerShot(shot.shotCount, t.buffs);
+}
+
+/**
+ * 1 発の増分（HUD の総ダメージの 1 つの増分）に乗った、通常攻撃の複数のヒットの和。ヒットの組（胴体・胴体会心・コア・コア会心の数）ごとに、
+ * hitDamage を四捨五入した整数に数を掛けて足す（roundedHitSum）。値は整数なので、実測とはちょうど同じ値で合う。
+ * SG は、ヒットの数の和がその区間の 1 発のペレットの数を超えると誤り。ペレットが 1 つの武器は、1 発に乗るヒットの数の上限をモデルが
+ * 持たないので見ない（パーツを持つ敵。V-0934）。コアの無い敵にコアのヒットは渡せない
+ */
+function hitSumDamage(result: SimResult, ctx: MetricContext): number {
+  const counts = HIT_SUM_CELLS.map((cell) => {
+    const count = ctx.args[cell.arg];
+    if (typeof count !== 'number' || !Number.isInteger(count) || count < 0)
+      throw new Error(`hitSumDamage の ${cell.arg} は 0 以上の整数`);
+    if (cell.core && count > 0 && !ctx.input.enemy.hasCore)
+      throw new Error(`コアの無い敵に hitSumDamage の ${cell.arg}`);
+    return count;
+  });
+  const t = shotTriggerAt(result, ctx, frameArgOf(result, ctx));
+  const shot = t.buffs.weapon?.shot ?? slotOf(ctx.input.slots, ctx).character.shot;
+  const pellets = pelletsPerShot(shot.shotCount, t.buffs);
+  const total = counts.reduce((x, y) => x + y, 0);
+  if (pellets > 1 && total > pellets)
+    throw new Error(`hitSumDamage のヒットの数の和 ${total} が、1 発のペレットの数 ${pellets} を超える`);
+  return roundedHitSum(
+    HIT_SUM_CELLS.map((cell, i) => ({
+      count: counts[i]!,
+      value: counts[i]! === 0 ? 0 : hitDamage(result, withArgs(ctx, { core: cell.core, crit: cell.crit })),
+    })),
+  );
+}
+
+/** hitSumDamage のヒットの数の引数と、その組の部位・会心 */
+const HIT_SUM_CELLS = [
+  { arg: 'bodyHits', core: false, crit: false },
+  { arg: 'bodyCritHits', core: false, crit: true },
+  { arg: 'coreHits', core: true, crit: false },
+  { arg: 'coreCritHits', core: true, crit: true },
+] as const;
+
+/** 丸めの境とみる、1 ヒットの値の端数の .5 からの幅（V-0945 の「境のセル」と同じ） */
+const ROUNDING_BORDER = 0.03;
+
+/**
+ * 1 ヒットの値（端数つき）と数の組の和。表示は 1 ヒットごとに四捨五入した整数（C-0803）で、1 発の増分はその整数の和になる
+ * （足してから丸めた値とは、ヒットの数だけずれうる。V-0934）ので、組ごとに丸めてから数を掛けて足す。
+ * 端数が丸めの境に近い組は、厳密な値の四捨五入と表示が食い違うことがあり（V-0945）、和が数のぶんだけずれうるので誤りにする
+ */
+export function roundedHitSum(hits: readonly { count: number; value: number }[]): number {
+  let sum = 0;
+  for (const { count, value } of hits) {
+    if (count === 0) continue;
+    if (Math.abs(value - Math.floor(value) - 0.5) < ROUNDING_BORDER)
+      throw new Error(`1 ヒットの値 ${value} が丸めの境に近い（和では比べない）`);
+    sum += count * Math.round(value);
+  }
+  if (sum === 0) throw new Error('ヒットの数がどれも 0');
+  return sum;
 }
 
 /** その時点の区間の、固定ダメージの通常攻撃の値に対する比（ΣX。無ければ 0） */
