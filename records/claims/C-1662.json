@@ -11,6 +11,15 @@
   "subject": {
     "mechanism": "target"
   },
-  "decidedOn": [],
+  "decidedOn": [
+    {
+      "recording": "1498",
+      "role": "読み方を合わせた"
+    },
+    {
+      "recording": "1507",
+      "role": "読み方を合わせた"
+    }
+  ],
   "parameterFree": "属性はボスの画面の表示、有利コードの倍率 1.1 は C-0119（合わせる定数を持たない）"
 }

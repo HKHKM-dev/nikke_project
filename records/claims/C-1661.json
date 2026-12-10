@@ -11,6 +11,15 @@
   "subject": {
     "mechanism": "damageFormula"
   },
-  "decidedOn": [],
+  "decidedOn": [
+    {
+      "recording": "1498",
+      "role": "読み方を合わせた"
+    },
+    {
+      "recording": "1507",
+      "role": "読み方を合わせた"
+    }
+  ],
   "parameterFree": "戦闘中の攻撃力（バフ前）は build.ts の computeCombatAttack がいまの育成から出す値のまま（合わせる定数を持たない）。仮説の出どころは、出撃の画面に Lv の固定の表示が無いこと（オーナーが画面で見た）"
 }
