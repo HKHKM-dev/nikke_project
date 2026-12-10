@@ -1,0 +1,298 @@
+[
+  {
+    "id": "1514-01",
+    "recording": "1514",
+    "kind": "hit",
+    "use": "compare",
+    "value": 379055,
+    "unit": "ダメージ",
+    "description": "3 枠目の通常攻撃の 1 ヒット（コアあり・会心なし・距離ボーナスなし。攻撃力 − 防御力 99825、フルチャージの倍率 2.5、フルバーストなし）。同じ値の増分が 39 回（動画の f905・987・1069・1151・1233・1315 ほか）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルの状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通り"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1514-02",
+    "recording": "1514",
+    "kind": "hit",
+    "use": "compare",
+    "value": 435914,
+    "unit": "ダメージ",
+    "description": "3 枠目の通常攻撃の 1 ヒット（コアあり・会心なし・距離ボーナスあり。攻撃力 − 防御力 99825、フルチャージの倍率 2.5、フルバーストなし）。同じ値の増分が 8 回（動画の f5341・5423・5951・6033・6115・6561 ほか）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルの状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通り"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1514-03",
+    "recording": "1514",
+    "kind": "hit",
+    "use": "compare",
+    "value": 473819,
+    "unit": "ダメージ",
+    "description": "3 枠目の通常攻撃の 1 ヒット（コアあり・会心あり・距離ボーナスなし。攻撃力 − 防御力 99825、フルチャージの倍率 2.5、フルバーストなし）。同じ値の増分が 1 回（動画の f1761）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルの状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通り"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1514-04",
+    "recording": "1514",
+    "kind": "hit",
+    "use": "compare",
+    "value": 530678,
+    "unit": "ダメージ",
+    "description": "3 枠目の通常攻撃の 1 ヒット（コアあり・会心あり・距離ボーナスあり。攻撃力 − 防御力 99825、フルチャージの倍率 2.5、フルバーストなし）。同じ値の増分が 1 回（動画の f5505）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルの状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通り"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1514-05",
+    "recording": "1514",
+    "kind": "hit",
+    "use": "compare",
+    "value": 863756,
+    "unit": "ダメージ",
+    "description": "3 枠目の通常攻撃の 1 ヒット（コアあり・会心なし・距離ボーナスなし。攻撃力 − 防御力 161339、フルチャージの倍率 2.5、フルバーストなし）。同じ値の増分が 26 回（動画の f1515・1597・1679・2125・2207・2289 ほか）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルの状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通り"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 590,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1514-06",
+    "recording": "1514",
+    "kind": "hit",
+    "use": "compare",
+    "value": 993320,
+    "unit": "ダメージ",
+    "description": "3 枠目の通常攻撃の 1 ヒット（コアあり・会心なし・距離ボーナスあり。攻撃力 − 防御力 161339、フルチャージの倍率 2.5、フルバーストなし）。同じ値の増分が 9 回（動画の f5059・5669・5751・6197・6279・6361 ほか）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルの状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通り"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 590,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1514-07",
+    "recording": "1514",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1079695,
+    "unit": "ダメージ",
+    "description": "3 枠目の通常攻撃の 1 ヒット（コアあり・会心あり・距離ボーナスなし。攻撃力 − 防御力 161339、フルチャージの倍率 2.5、フルバーストなし）。同じ値の増分が 8 回（動画の f3447・3857・7470・7916・7998・8526 ほか）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルの状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通り"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 590,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "1514-08",
+    "recording": "1514",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1209259,
+    "unit": "ダメージ",
+    "description": "3 枠目の通常攻撃の 1 ヒット（コアあり・会心あり・距離ボーナスあり。攻撃力 − 防御力 161339、フルチャージの倍率 2.5、フルバーストなし）。同じ値の増分が 1 回（動画の f5141）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルの状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通り"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 590,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-10"
+  }
+]
