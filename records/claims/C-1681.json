@@ -1,0 +1,25 @@
+{
+  "id": "C-1681",
+  "text": "射撃場の的（BigArms・3 分モード）で、ラプラス：アルティメットヒーローの S1 の変更後の武器の発は、1〜5 区間目（中近・近・遠・中遠・近）ですべてコアに当たる",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`0121-20`・`0130-15`・`0131-15`。V-0952",
+  "model": "`data/enemies.json` の range-bigarms の coreHitRate.weaponChanges の `103:skill1`（all 1）。`frame/landing.ts` の weaponChangeParts が、即着弾に替えた変更（instantFire）の区間のコア命中率をこの行から引く",
+  "replaces": [],
+  "updated": "2026-12-10",
+  "subject": {
+    "mechanism": "targetTable"
+  },
+  "decidedOn": [
+    {
+      "recording": "0121",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "judgment": {
+    "decided": "2026-12-10",
+    "overrides": ["指標なし"],
+    "reason": "観測量は変更後の武器の発のうちコアに当たった発の割合で、的の表の行の値の結論のため、照合ランナーの指標に結び付かない。仮説の出どころの 0121 のほかに、決めるのに使っていない 0130・0131 でも 1〜5 区間目の変更後の武器の発がすべてコアに当たった（2026-12-10 のオーナーの判断。V-0952）"
+  }
+}
