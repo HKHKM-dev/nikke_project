@@ -4,10 +4,10 @@
   "state": "仮説",
   "topic": "バーストゲージ",
   "grade": "反復実測",
-  "basis": "`0266-06`・`0274-06`・`0275-06`。V-0915",
+  "basis": "`0266-06`・`0274-06`・`0275-06`。V-0915。2026-12-10: いまの確定の条件（plan/verification-guide.md 2.2 節）で見直し、仮説のままにした。欠けているもの: 根拠に最小構成の警告がある（ミサトの S1 の effects[0]。射撃マニュアルのスタックの数え方は C-0184 が仮説）。結論はこの▲を H2 で当てた値と比べるので、効かない理由の印は付けられない",
   "model": "`frame/landing.ts` の着地点ごとの SMG の遠の弾丸命中率（C-0476）と `bulletHitRateWithHitRateUp`（C-0192）。比べの setup の `farLanding` で着地点を固定する。変更なし",
   "replaces": [],
-  "updated": "2026-12-03",
+  "updated": "2026-12-10",
   "subject": {
     "mechanism": "targetTable"
   },
