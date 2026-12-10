@@ -25,6 +25,10 @@
     "method": {
       "tool": "hud.ts --mode jumps（レシピ hud-jumps@1 のキャッシュ）+ 使い捨てのスクリプト（V-0097「読み方」）",
       "note": "どれも 1 発（予測ファイル V-0099.json の胴体 202,605・コア 405,210・コア会心 506,512）と S2 の追加ダメージ 36,059（会心で 54,088）の和に 1 未満で分かれる（コアと会心の差 101,302 は胴体の半分で、予測と合う）。追加ダメージはコアで変わらない（胴体の発でも 36,059）"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "skill"
     }
   },
   {
@@ -265,8 +269,7 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "burst": false,
-        "condition": "auto"
+        "burst": false
       }
     }
   },
@@ -297,8 +300,7 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "burst": false,
-        "condition": "auto"
+        "burst": false
       }
     }
   },
