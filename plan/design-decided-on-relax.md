@@ -3,7 +3,7 @@
 - 何のための文書か: 反復実測の再現に、仮説・値・読み方を決めるのに使った録画（結論の `decidedOn`）を数えない決まり（[verification-guide.md](verification-guide.md) 2.2 節）を、どこまで緩められるかを決める。緩める形の候補（F1〜F5）ごとに、入りうる誤り・抑える手立て・効く数・変える道具を並べる
 - 関連: [verification-guide.md](verification-guide.md) 2.2 節（確定にできる条件）・4 節（撮影の本数の型）、[design-investigation-review.md](design-investigation-review.md) 1.1 節（決定）・1.3 節（`decidedOn`）・1.4.2 節（決めた組と再現を分ける・点検での読み方）・1.4.3 節（合計で決めた値は合計のまま）、[design-grade-runs.md](design-grade-runs.md) 2・3 節（`runs`・`parameterFree`）、[design-capture-count.md](design-capture-count.md)（型 A〜E・2.1 節の撮影の組）、`packages/core/src/records/claims.ts`（`gradeCandidate`・`validateDecidedOn`・`validateParameterFree`）、V-0929（ブランチ `claude/shoot-miranda-sum`。調査中）
 - 作成日: 2026-12-06
-- 状態: 起案のまま置く（9 節）
+- 状態: 凍結（オーナーの判断で作業を止める。main には入れない）
 - 調べ方: origin/main で、使い捨てのスクリプトで数えた（コミットしない）。等級の候補は `records:check` と同じ残差（`runObservationsCached`）と `gradeCandidate` で、`decidedOn` をメモリの上で書き換えて出し直した。V-0929 は `origin/claude/shoot-miranda-sum` の 21678ef の版を読んだ
 
 ## 0. 案の一覧
@@ -162,6 +162,7 @@
 - 2026-12-06: 起案。相互検証（Antigravity）を承認の前に頼む。
 - 2026-12-06: 相互検証の判断を入れた（10 節）。F2 を 1 本抜きから撮影の組で分ける形に替え、道具の変更を外した。
 - 2026-12-07: オーナーの判断で、F1・F2 を入れずに起案のまま置く（撮影の本数を減らす効き目がほぼ無いため）。V-0929 は撮影を見送り、C-0441 は仮説のまま。
+- 2026-12-10: オーナーの指示で凍結した。
 
 ## 10. レビュー（2026-12-06、Antigravity）
 
