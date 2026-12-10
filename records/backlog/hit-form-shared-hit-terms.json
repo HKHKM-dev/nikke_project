@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 60,
+  "text": "`records:hit-form` の因子の取り出し（`packages/core/src/records/hitForm.ts` の `shotTriggerOf`・`hitFactorsOf` と、`packages/core/scripts/records-hit-form.ts` の発の引き方）は、指標 `hitDamage` の発の引き方（`observations/metrics/damage.ts` の `shotTriggerAt`・`frameArgOf`）とパターンの項（コア・会心・距離・ペレットの数）の写し。指標の側から関数を出して、両方が同じものを呼ぶ形にする。いまは、道具が因子の D とモデルの値の照合でずれを見つける"
+}

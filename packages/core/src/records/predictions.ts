@@ -264,7 +264,7 @@ export function indistinguishableTargets(file: PredictionFile): { target: string
 }
 
 /** 予測の編成を、照合ランナーの入力の組み方（buildTeamInput）に渡せる形にする */
-function asRecording(
+export function asRecording(
   file: PredictionFile,
   members: readonly PredictionMember[] = file.team,
   fixedSpec: boolean = file.fixedSpec,
@@ -293,7 +293,7 @@ function asRecording(
 }
 
 /** 予測ファイルの撮る前の入力の値（values）を、観測値の値に足した RecordsData */
-function withPlannedValues(file: PredictionFile, data: RecordsData): RecordsData {
+export function withPlannedValues(file: PredictionFile, data: RecordsData): RecordsData {
   if (file.values === undefined) return data;
   return { ...data, observationValues: new Map([...(data.observationValues ?? []), ...Object.entries(file.values)]) };
 }
