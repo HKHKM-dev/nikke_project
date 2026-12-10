@@ -1,0 +1,46 @@
+{
+  "id": "1515",
+  "date": "2026-12-10",
+  "folder": "range",
+  "file": "20261210-1515_sr_snow-white-heavy-arms.mp4",
+  "original": "2026-12-10_20-08-58.mp4",
+  "durationSec": 203.5,
+  "frames": 12212,
+  "fps": 60,
+  "sizeMB": 246.7,
+  "sha256": "688890912250",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 521,
+      "name": "クラスト",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 471,
+      "name": "スノーホワイト：ヘビーアームズ",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "",
+  "backup": {
+    "at": "2026-12-10T20:28+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
