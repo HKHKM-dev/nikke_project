@@ -87,6 +87,7 @@
 - スタックする dot の `atApplication`（付けるたびに刻みを数え直す。`frame/dot.ts` の `stackingApplicationTicks`）は 2 パス目の tick だけが持ち、付いている区間（`dotActiveSpans`）と 1 パス目のゲージ（`dotTickTracker`）は前の刻みの規則のままなので、名前の付いた状態・ゲージとは組ませていない（`skills/parse/dot.ts`）。使い手が出たら、ゲージの予約を次の付与で取り消せる形にして 3 か所の刻みを揃える（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.4 節）
 - 開いていないモード（ソロレイド / ユニオンレイド）の編成の組は、ブラウザの保存が正で、育成状況の変更だけが保存を直に読んで書き戻す（`apps/web/src/savedTeams.ts` の `editOtherModeSaves`）。画面の状態から保存する経路（`useSavedTeam.ts`）と別になっている。両方のモードの組を状態に持てば、育成状況の変更は全部の組に同じ操作を入れるだけになり、切り替えで保存を読まない。読めない保存の退避と知らせが「開いたとき」から「起動時」に変わる（[design-union-raid.md](design-union-raid.md) 11.3 節と食い違うので、オーナーに確かめてから）。開いていないモードへ書く操作が 2 つ目に増えたら直す
 - 1 発の増分に複数のヒットが乗る録画（SG のペレットの和、1 発に複数のヒットが乗る敵）は、和を比べる指標が無く、1 ヒットの値をモデルと比べていない（V-0934「分かったこと・分からないこと」の「比べていないもの」。録画 1498・1507）。当たったヒットの数ごとの和（1 ヒットの値 × 数。会心・コアの組み合わせを含む）を比べる指標を足し、格子の観測値（`1498-01`・`1507-01`）からセルを取り出して比べる
+- `records:hit-form` の因子の取り出し（`packages/core/src/records/hitForm.ts` の `shotTriggerOf`・`hitFactorsOf` と、`packages/core/scripts/records-hit-form.ts` の発の引き方）は、指標 `hitDamage` の発の引き方（`observations/metrics/damage.ts` の `shotTriggerAt`・`frameArgOf`）とパターンの項（コア・会心・距離・ペレットの数）の写し。指標の側から関数を出して、両方が同じものを呼ぶ形にする。いまは、道具が因子の D とモデルの値の照合でずれを見つける
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
