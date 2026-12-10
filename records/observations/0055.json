@@ -645,5 +645,39 @@
       "slot": 1,
       "source": "firing"
     }
+  },
+  {
+    "id": "0055-37",
+    "recording": "0055",
+    "kind": "interval",
+    "use": "compare",
+    "unit": "f",
+    "value": 142,
+    "description": "紅蓮：ブラックシャドウ（RL・射撃姿勢維持型・リロード 2 秒）単騎の、全弾リロードの最終弾（照準の残弾の 1 が消えたフレーム）から込め終わり（RELOADING のバーが消えたフレーム）まで。0055-36 の回ごとの値（16 回）の最頻値",
+    "method": {
+      "tool": "0055-36 の値から",
+      "note": "0055-36 の 16 回のうち 15 回が 142f。ほかの回は最終弾の読みの 1f の揺れか、読みの外れ（C-0983 の根拠と同じ読み）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadFramesAt",
+      "args": {
+        "slot": 1,
+        "frame": 600
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "source": "V-0950",
+    "readAt": "2026-12-10"
   }
 ]

@@ -3,7 +3,7 @@
 - 何のための文書か: 射撃姿勢維持型（紅蓮：ブラックシャドウ・レイヴン・A2）の全弾リロードで、モデルの込め終わりを録画の RELOADING のバーが消えるフレームに置く形を決める（backlog の 2-84）
 - 関連: C-0983（最終弾 → 込め終わり）・C-0984（リロードの始まりのずれ）・C-0985（込め終わり → 1 発目）・C-0149（紅蓮：ブラックシャドウのリロードに足す 11f）・C-0537（ハイドからの 1 発目）・C-0934（最大装弾数を読む時刻）、V-0681・V-0947、[design-reload-rounding.md](design-reload-rounding.md) 10 節（案 E）、[design-fire-stance-cadence.md](design-fire-stance-cadence.md) 3.2・3.4 節（姿勢の長さ ⌈S⌉ と満ちてから撃つまで H）、[design-hide-reload-detect.md](design-hide-reload-detect.md)（姿勢の終わり ⌈S⌉ − H）
 - 起案: 2026-12-10
-- 状態: 承認待ち（6 節）
+- 状態: 実装した（案 A。7 節）
 
 ## 0. 要約
 
@@ -76,6 +76,13 @@
    - C-0983・C-0985・C-0149 の model を案 A の形に書き換える。C-0985 の文の「⌈チャージ⌉ + H + 11f」は変えず、根拠にレイヴン・A2 を足すかは新しい検証記録の結論で決める（2.2 節の条件）。
    - 2-84 を閉じる。
 
+## 7. 案 A を実装して分かったこと（2026-12-10）
+
+- 実装: `cadence.ts` の `reloadStartOffset`（射撃姿勢維持型は ⌈S⌉ − H + `upChargeReloadStartFrames`）と `fullReloadLeadFrames`（射撃姿勢維持型は `reloadFirstShotFrames` − `firstShotFrames`）を変え、`WeaponModel.stanceReloadExtraFrames` を消した（`firingParams` の `model` の引数も要らなくなった）。ハイド中のリロードの差し引き（`hideReloadExtraFrames`）は、どの武器も 12f。
+- 残差: 前からある比べる観測値の予測と判定は、どれも変わらない。足した比べる観測値 10 件（V-0950）は、どれも差 0。
+- 記録: V-0950（読み直し）。C-0983 の根拠に V-0950 の比べる観測値を足し、C-0983・C-0984・C-0985・C-0149 の model を案 A の形に書き換えた。2-84 を閉じた。
+
 ## 経過
 
 - 2026-12-10: 起案（backlog の 2-84。レイヴン・A2 の既存の観測値を組にして内訳を見た）。
+- 2026-12-10: オーナーが案 A に決めた。案 A を実装した（7 節）。
