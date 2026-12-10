@@ -222,7 +222,6 @@ describe('computeCadence (calibrated against recordings)', () => {
       aimInFrames: 12,
       chargeFullToShotFrames: 1,
       srHideAimShorterFrames: 1,
-      stanceReloadExtraFrames: 11,
       rlWindowEndShorterFrames: 1,
       hideReloadExtraFrames: 12,
       hideDetectFrames: 8,
@@ -321,9 +320,8 @@ describe('fullReloadFrames (design-reload-rounding 案 E)', () => {
     ).toBe(118);
     // 押下チャージ型と射撃姿勢維持型は武器の解放を見ない
     expect(fullReloadFrames(down, m, { ...firingParams(down), weapon }, 0)).toBe(119);
-    const withStance = { ...firingParams(up), stance: {} as StanceFrames };
+    const withStance = { ...firingParams(up), stance: { frames: 14, holdFrames: 1 } as StanceFrames };
     expect(fullReloadFrames(up, m, { ...withStance, weapon }, -1.1)).toBe(fullReloadFrames(up, m, withStance, -1.1));
-    expect(fullReloadFrames(up, m, withStance, -1.1)).toBe(118);
   });
 
   it('uses −1.1f for UP charge weapons and 0 for DOWN charge weapons, with k = release − 12 = 11', () => {

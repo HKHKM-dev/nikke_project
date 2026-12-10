@@ -612,12 +612,11 @@ function fireAndHide(
 }
 
 /**
- * ハイド中のリロードの込め終わりを、ふだんのリロードより遅らせるフレーム（WeaponModel.hideReloadExtraFrames。射撃姿勢維持型は
- * reloadChunkFrames に入っている stanceReloadExtraFrames との差。分割リロードは 0）。込め終えた後の 1 発目の待ちからは同じだけ引く
+ * ハイド中のリロードの込め終わりを、ふだんのリロードより遅らせるフレーム（WeaponModel.hideReloadExtraFrames。分割リロードは 0）。込め終えた後の 1 発目の待ちからは同じだけ引く
  */
 function hideReloadExtraFrames(model: WeaponModel, params: FiringParams): number {
   if (params.splitReload) return 0;
-  return Math.max(0, model.hideReloadExtraFrames - (params.stance === null ? 0 : model.stanceReloadExtraFrames));
+  return model.hideReloadExtraFrames;
 }
 
 /**

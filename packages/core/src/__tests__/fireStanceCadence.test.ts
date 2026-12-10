@@ -1,7 +1,7 @@
 // 射撃姿勢維持型の武器の射撃の刻み（plan/design-fire-stance-cadence.md。V-0130、C-0149・C-0216・C-0217・C-0218）
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { computeCadence } from '../cadence.ts';
+import { computeCadence, fullReloadLeadFrames } from '../cadence.ts';
 import { chargeShotIntervalFrames, firingParams, stanceFrames, ZERO_FIRING_BUFFS } from '../frame/firing.ts';
 import {
   beginHide,
@@ -51,7 +51,8 @@ describe('発と発の間・ハイドからの 1 発目・リロード', () => {
     expect(c.shotFrames).toEqual([0, 119, 238, 357, 476, 595]);
     expect(c.firstShotFrames).toBe(86);
     expect(c.reloadFirstShotFrames).toBe(119);
-    // 全弾リロードは 1 回ごとに丸める（案 E）: ⌈117.65 + 11 − 1.1 + 11.9⌉ − 11 = 129。リロードを挟む間は 129 + 119 = 248f
+    // 全弾リロードは 1 回ごとに丸める（案 E）。始まりは姿勢の終わり（⌈S⌉ − H = 33）の 1.1f 前、k = 33:
+    // ⌈33 − 1.1 + 117.65 + 11.9⌉ − 33 = 129。リロードを挟む間は 129 + 119 = 248f
     expect(c.reloadFrames).toBe(129);
   });
 
@@ -60,7 +61,7 @@ describe('発と発の間・ハイドからの 1 発目・リロード', () => {
     expect(c.shotFrames).toEqual([0, 120, 240, 360, 480, 600]);
     expect(c.firstShotFrames).toBe(94);
     expect(c.reloadFirstShotFrames).toBe(120);
-    // ⌈88.24 + 11 − 1.1 + 11.9⌉ − 11 = 100。リロードを挟む間は 220f（録画の着弾から着弾 220f。V-0681）
+    // ⌈26 − 1.1 + 88.24 + 11.9⌉ − 26 = 100。リロードを挟む間は 220f（録画の着弾から着弾 220f。V-0681）
     expect(c.reloadFrames).toBe(100);
   });
 
@@ -68,11 +69,28 @@ describe('発と発の間・ハイドからの 1 発目・リロード', () => {
     const c = computeCadence(characterOf(225).shot);
     expect(c.shotFrames[1]).toBe(43);
     expect(c.firstShotFrames).toBe(30);
-    // ⌈117.65 + 11 − 1.1 + 11.9⌉ − 11 = 129。リロードを挟む間は 129 + 43 = 172f（0046-21）
+    // ⌈13 − 1.1 + 117.65 + 11.9⌉ − 13 = 129。リロードを挟む間は 129 + 43 = 172f（0046-21）
     expect(c.reloadFrames).toBe(129);
   });
 
-  it('crosses a reload in reload + 11f + the interval (レイヴン 247〜248f)', () => {
+  it('puts the end of a full reload where the bar disappears: 142f・162f・126f after the last shot, then the shot from hiding (plan/design-stance-reload-end.md 案 A)', () => {
+    // 込め終わり = 射手が満たす + k（⌈S⌉ − H）。込め終わり → 1 発目はハイドからの 1 発目（C-0985: 30・86・94f）
+    for (const [id, end, toShot] of [
+      [225, 142, 30],
+      [851, 162, 86],
+      [811, 126, 94],
+    ] as const) {
+      const shot = characterOf(id).shot;
+      const params = firingParams(shot);
+      const c = computeCadence(shot);
+      const k = fullReloadLeadFrames(shot, DEFAULT_WEAPON_MODEL, params);
+      expect(c.reloadFrames + k).toBe(end);
+      expect(c.reloadFirstShotFrames - k).toBe(toShot);
+      expect(c.reloadFirstShotFrames - k).toBe(c.firstShotFrames);
+    }
+  });
+
+  it('crosses a reload in ⌈x + 10.8⌉ + the interval (レイヴン 247〜248f)', () => {
     const frames = planShots([{ character: characterOf(851) }], 1200)[0]!.frames;
     const gaps = frames.slice(1).map((f, i) => f - frames[i]!);
     expect(frames[0]).toBe(86);
