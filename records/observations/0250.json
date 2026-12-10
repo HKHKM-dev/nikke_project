@@ -496,5 +496,39 @@
       "slot": 1,
       "source": "firing"
     }
+  },
+  {
+    "id": "0250-20",
+    "recording": "0250",
+    "kind": "interval",
+    "use": "compare",
+    "value": 110,
+    "unit": "f",
+    "description": "マナ（AR・リロード 1.67 秒）の、ふだんの全弾リロードの最終弾（照準の残弾の 1 が消えたフレーム）から込め終わり（RELOADING のバーが消えたフレーム）まで。0250-19 と同じ回の最頻値",
+    "method": {
+      "tool": "0250-19 の読み（V-0680）から",
+      "note": "0250-19 の回の最終弾 → 込め終わりは 109f が 1 回・110f が 5 回。109f の回は最終弾のフレームの読みが 1f 遅れた形（0 の点 → 込め終わりはほかの回と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadFramesAt",
+      "args": {
+        "slot": 1,
+        "frame": 600
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "burst": false
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "source": "V-0947",
+    "readAt": "2026-12-10"
   }
 ]

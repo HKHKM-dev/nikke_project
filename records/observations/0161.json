@@ -647,5 +647,75 @@
       "slot": "all",
       "source": "target"
     }
+  },
+  {
+    "id": "0161-31",
+    "recording": "0161",
+    "kind": "interval",
+    "use": "compare",
+    "value": 130,
+    "unit": "f",
+    "description": "アニス：スター（RL・押下チャージ型・チャージ 1 秒・リロード 2 秒）単騎の、全弾リロードの最終弾（照準の残弾の 1 が消えたフレーム）から込め終わり（RELOADING のバーが消えたフレーム）までの、回ごとの値（20 回）の最頻値（14 回が 130f）。回ごとに 131・129・129・130・130・130・130・130・130・130・130・130・130・130・129・130・130・130・133・132f（回の順。込め終わり f1973〜f11913）",
+    "method": {
+      "tool": "node tools/captures/reload.ts --mode fit・node tools/captures/reticle-ammo.ts --mode series",
+      "note": "取り消し・窓をまたいだ回を除く。最終弾は照準の残弾の 1 を読んだ最後のフレームの次。0 の点 − 最終弾が約 −0.9f の 129f の回（3 回）は、照準の残弾の 1 が 1f 遅れて読めた回（0161-28 の節）。131f（1 回目。0 の点 − 最終弾 +1.07f）と 132・133f（0 の点 − 最終弾 +2.06・+3.04f）は最終弾の読みの外れ。0 の点 − 最終弾は 0161-28 と同じ値に出た"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadFramesAt",
+      "args": {
+        "slot": 1,
+        "frame": 2400
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "source": "V-0947",
+    "readAt": "2026-12-10"
+  },
+  {
+    "id": "0161-32",
+    "recording": "0161",
+    "kind": "interval",
+    "use": "compare",
+    "value": 201,
+    "unit": "f",
+    "description": "アニス：スター（RL・押下チャージ型・チャージ 1 秒・リロード 2 秒）単騎の、全弾リロードの最終弾（照準の残弾の 1 が消えたフレーム）から次のマガジンの 1 発目（照準の残弾が満タンから減ったフレーム）までの、回ごとの値の最頻値（18 回のうち 15 回が 201f）",
+    "method": {
+      "tool": "node tools/captures/reload.ts --mode fit・node tools/captures/reticle-ammo.ts --mode series",
+      "note": "取り消し・窓をまたいだ回と、1 発目が読めなかった回を除く。201f でない回: 込め終わり f1973 の 222f（込め終わり → 1 発目 91f。最初のリロード）・f3462 の 232f（同 102f。窓に近い回）・f11417 の 204f（最終弾の読みの外れ。0 の点 − 最終弾 +3.04f）。込め終わり → 1 発目は 0161-29 と同じフレームに出た"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadToNextShotAt",
+      "args": {
+        "slot": 1,
+        "frame": 2400
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "source": "V-0947",
+    "readAt": "2026-12-10"
   }
 ]
