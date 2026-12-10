@@ -1,0 +1,1506 @@
+{
+  "verification": "V-0946",
+  "note": "撮る前の予測。指標ごとに編成が違う（targets の team）。どれもスペック固定 ON・射撃場 BigArms・3 分モード。仮説 D はいまのモデル（十進の値を倍精度で掛ける。端数つき）で、計算の形の候補（検証記録の「条件」の R・G・C）はモデルのコードを切り替えられないので、候補ごとの整数の値を指標の note に書く（一時のスクリプトで計算した。frame はモデルでその状態の発がある区間の始まり）",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 832,
+      "controlled": true
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "D",
+      "note": "いまのモデル（十進の値を倍精度で掛けた端数つきの値）"
+    }
+  ],
+  "targets": [
+    {
+      "id": "m01",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      },
+      "team": [
+        {
+          "slot": 3,
+          "rid": 832,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1（マリ単騎）。コアあり・会心なし・距離ボーナスなし・フルバーストなし。攻撃力 − 防御力 99825、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 0%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 51。厳密な値 379055.490、D（いまのモデルの四捨五入）は 379055。候補の値: 379055 = R0 R-A R-T R-AT R-TA ／ 379056 = R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA"
+    },
+    {
+      "id": "m02",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 590,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      },
+      "team": [
+        {
+          "slot": 3,
+          "rid": 832,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1（マリ単騎）。コアあり・会心なし・距離ボーナスあり・フルバーストなし。攻撃力 − 防御力 161339、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 40.99%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 50。厳密な値 993319.552、D（いまのモデルの四捨五入）は 993320。候補の値: 993319 = R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ／ 993320 = R0 R-A R-T R-AT R-TA"
+    },
+    {
+      "id": "s01",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 81,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心あり・距離ボーナスなし・フルバーストなし。攻撃力 − 防御力 177127、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 0%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 41。厳密な値 525626.463、D（いまのモデルの四捨五入）は 525626。候補の値: 525626 = R-E R-AE R-EA R-ET R-AET R-EAT R-ETA ／ 525627 = R0 R-A R-T R-AT R-TA R-TE R-ATE R-TAE R-TEA"
+    },
+    {
+      "id": "s02",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 81,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心あり・距離ボーナスあり・フルバーストなし。攻撃力 − 防御力 177127、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 0%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 41。厳密な値 981169.397、D（いまのモデルの四捨五入）は 981169。候補の値: 981169 = R0 R-A R-T R-E R-AT R-TA R-AE R-EA R-ET R-AET R-EAT R-ETA ／ 981170 = R-TE R-ATE R-TAE R-TEA"
+    },
+    {
+      "id": "s03",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1466,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスなし・フルバーストなし。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 20%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 15。厳密な値 1264606.341、D（いまのモデルの四捨五入）は 1264606。候補の値: 1264606 = R-EAT ／ 1264607 = R0 R-A R-T R-E R-AT R-TA R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-ETA"
+    },
+    {
+      "id": "s04",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1466,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスあり・フルバーストなし。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 20%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 15。厳密な値 1454297.292、D（いまのモデルの四捨五入）は 1454297。候補の値: 1454297 = R0 R-E R-EA R-EAT ／ 1454298 = R-A R-T R-AT R-TA R-AE R-TE R-ET R-ATE R-AET R-TAE R-TEA R-ETA"
+    },
+    {
+      "id": "s05",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 481,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心なし・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 8。厳密な値 5029511.403、D（いまのモデルの四捨五入）は 5029511。候補の値: 5029511 = R0 R-A R-E R-AT R-EA R-TE R-ET R-ATE R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R-E R-AT R-EA R-ATE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 5029512 = R0 R-A R-T R-TA R-AE R-TE R-ET R-AET R-TAE ×（G1C3 G2C3 G3C3）、R-T R-TA R-AE R-AET R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s06",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 481,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心なし・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 8。厳密な値 6035413.684、D（いまのモデルの四捨五入）は 6035414。候補の値: 6035413 = R0 R-E R-AT R-EA R-ATE R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R-EA ×（G1C3 G2C3 G3C3） ／ 6035414 = R0 R-A R-T R-E R-AT R-TA R-AE R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3）、R-A R-T R-TA R-AE R-TE R-ET R-AET R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s07",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 481,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心あり・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 8。厳密な値 6706015.204、D（いまのモデルの四捨五入）は 6706015。候補の値: 6706015 = R0 R-A R-T R-E R-AT R-AE R-EA R-TE R-ET R-ATE R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-A R-E R-AT R-EA R-TE R-ET R-ATE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 6706016 = R-T R-TA R-AE R-AET R-TAE ×（G1C3 G2C3 G3C3）、R-TA R-AET R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s08",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 481,
+        "core": false,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心あり・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 8。厳密な値 7711917.484、D（いまのモデルの四捨五入）は 7711917。候補の値: 7711917 = R0 R-A R-E R-AT R-EA R-TE R-ET R-ATE R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R-E R-AT R-EA R-ATE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 7711918 = R0 R-A R-T R-TA R-AE R-TE R-ET R-AET R-TAE ×（G1C3 G2C3 G3C3）、R-T R-TA R-AE R-AET R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s09",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 481,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 8。厳密な値 8382519.005、D（いまのモデルの四捨五入）は 8382519。候補の値: 8382519 = 範囲はどれでも ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-A R-E R-AT R-AE R-EA R-TE R-ET R-ATE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 8382520 = R-T R-TA R-AET R-TAE ×（G1C3 G2C3 G3C3）"
+    },
+    {
+      "id": "s10",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 481,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 8。厳密な値 9388421.285、D（いまのモデルの四捨五入）は 9388421。候補の値: 9388421 = R0 R-A R-T R-E R-AT R-AE R-EA R-TE R-ET R-ATE R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-E R-AT R-EA R-TE R-ET R-ATE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 9388422 = R-A R-T R-TA R-AE R-AET R-TAE ×（G1C3 G2C3 G3C3）、R-TA R-AET R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s11",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 481,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心あり・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 8。厳密な値 10059022.806、D（いまのモデルの四捨五入）は 10059023。候補の値: 10059022 = R-EA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2） ／ 10059023 = R0 R-A R-T R-E R-AT R-TA R-AE R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-A R-T R-E R-AT R-AE R-EA R-TE R-ET R-ATE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 10059024 = R-TA R-AET R-TAE ×（G1C3 G2C3 G3C3）"
+    },
+    {
+      "id": "s12",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 481,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心あり・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 8。厳密な値 11064925.086、D（いまのモデルの四捨五入）は 11064925。候補の値: 11064924 = R-EA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2） ／ 11064925 = R0 R-A R-T R-E R-AT R-AE R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-A R-E R-AT R-EA R-TE R-ET R-ATE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 11064926 = R-T R-TA R-AE R-AET R-TAE ×（G1C3 G2C3 G3C3）、R-TA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s13",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9222,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスなし・フルバーストなし。攻撃力 − 防御力 187120、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 0%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 6。厳密な値 740374.411、D（いまのモデルの四捨五入）は 740374。候補の値: 740374 = R0 R-A R-T R-E R-AT R-TA R-AE R-EA R-TE R-ATE R-TAE R-TEA ／ 740375 = R-ET R-AET R-EAT R-ETA"
+    },
+    {
+      "id": "s14",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 8634,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスなし・フルバーストなし。攻撃力 − 防御力 276337、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 20%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 6。厳密な値 1312053.293、D（いまのモデルの四捨五入）は 1312053。候補の値: 1312053 = R0 R-A R-T R-E R-AT R-TA R-AE R-EA R-ET R-ATE R-AET R-TAE R-EAT R-ETA ／ 1312054 = R-TE R-TEA"
+    },
+    {
+      "id": "s15",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 8634,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスあり・フルバーストなし。攻撃力 − 防御力 276337、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 20%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 6。厳密な値 1508861.287、D（いまのモデルの四捨五入）は 1508861。候補の値: 1508861 = R0 R-A R-T R-E R-AT R-TA R-AE R-EA R-ET R-ATE R-AET R-TAE R-EAT R-ETA ／ 1508862 = R-TE R-TEA"
+    },
+    {
+      "id": "s16",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 696,
+        "core": false,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心あり・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 2478122.585、D（いまのモデルの四捨五入）は 2478123。候補の値: 2478122 = R-EA ／ 2478123 = R0 R-A R-T R-E R-AT R-TA R-AE R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA"
+    },
+    {
+      "id": "s17",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 696,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 266344、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 2693611.505、D（いまのモデルの四捨五入）は 2693612。候補の値: 2693611 = R-EA ／ 2693612 = R0 R-A R-T R-E R-AT R-TA R-AE R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA"
+    },
+    {
+      "id": "s18",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9980,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心なし・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 296322、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 5595601.470、D（いまのモデルの四捨五入）は 5595601。候補の値: 5595601 = 範囲はどれでも ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-A R-T R-E R-AT R-TA R-AE R-EA R-TE R-ET R-AET R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 5595602 = R-ATE R-TAE ×（G1C3 G2C3 G3C3）"
+    },
+    {
+      "id": "s19",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9980,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心なし・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 296322、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 6714721.764、D（いまのモデルの四捨五入）は 6714722。候補の値: 6714721 = R0 R-A R-T R-E R-AT R-TA R-AE R-EA R-TE R-ET R-AET R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-A R-T R-E R-AE R-EA R-TE R-ET R-AET R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 6714722 = R-AT R-TA R-ATE R-TAE ×（G1C3 G2C3 G3C3）、R-ATE R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s20",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9980,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心あり・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 296322、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 7460801.960、D（いまのモデルの四捨五入）は 7460802。候補の値: 7460801 = R0 R-E R-AE R-EA R-TE R-ET R-AET R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2） ／ 7460802 = 範囲はどれでも ×（G1C3 G2C3 G3C3）、R-A R-T R-AT R-TA R-ATE R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s21",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9980,
+        "core": false,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアなし・会心あり・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 296322、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 8579922.254、D（いまのモデルの四捨五入）は 8579922。候補の値: 8579921 = R0 R-E R-AE R-EA R-TE R-ET R-AET R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2） ／ 8579922 = 範囲はどれでも ×（G1C3 G2C3 G3C3）、R-A R-T R-AT R-TA R-ATE R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s22",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9980,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 296322、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 9326002.450、D（いまのモデルの四捨五入）は 9326002。候補の値: 9326002 = 範囲はどれでも ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-A R-T R-E R-AT R-TA R-AE R-EA R-TE R-ET R-AET R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 9326003 = R-ATE R-TAE ×（G1C3 G2C3 G3C3）"
+    },
+    {
+      "id": "s23",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9980,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心なし・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 296322、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 10445122.744、D（いまのモデルの四捨五入）は 10445123。候補の値: 10445122 = 範囲はどれでも ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-A R-T R-E R-AE R-EA R-TE R-ET R-AET R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 10445123 = R-AT R-TA R-ATE R-TAE ×（G1C3 G2C3 G3C3）"
+    },
+    {
+      "id": "s24",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9980,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心あり・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 296322、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 11191202.940、D（いまのモデルの四捨五入）は 11191203。候補の値: 11191202 = R0 R-A R-T R-E R-AE R-EA R-TE R-ET R-AET R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-AE R-EA ×（G1C3 G2C3 G3C3） ／ 11191203 = R-A R-T R-E R-AT R-TA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3）、R-AT R-TA R-ATE R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s25",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9980,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心あり・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 296322、武器倍率 69.04%、フルチャージの倍率 250% + 528%、攻撃ダメージ▲ 104.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 2。厳密な値 12310323.234、D（いまのモデルの四捨五入）は 12310323。候補の値: 12310322 = R0 R-A R-T R-E R-AE R-EA R-TE R-ET R-AET R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R0 R-AE R-EA ×（G1C3 G2C3 G3C3） ／ 12310323 = R-A R-T R-E R-AT R-TA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3）、R-AT R-TA R-ATE R-TAE ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "s26",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 10398,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 521
+        },
+        {
+          "slot": 3,
+          "rid": 471,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + クラスト + スノーホワイト：ヘビーアームズ）。コアあり・会心あり・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 207105、武器倍率 69.04%、フルチャージの倍率 250%、攻撃ダメージ▲ 84.48%、受けるダメージ▲ 4.2%、属性 +10%。モデルでこの状態の発は 1。厳密な値 2494336.313、D（いまのモデルの四捨五入）は 2494336。候補の値: 2494336 = R-ET R-ETA ／ 2494337 = R0 R-A R-T R-E R-AT R-TA R-AE R-EA R-TE R-ATE R-AET R-TAE R-TEA R-EAT"
+    },
+    {
+      "id": "g01",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 0,
+        "core": false,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアなし・会心あり・距離ボーナスあり・フルバーストなし。攻撃力 − 防御力 143895、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 20.45%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 45。厳密な値 687094.510、D（いまのモデルの四捨五入）は 687095。候補の値: 687094 = 範囲はどれでも ×（G1C1 G2C1 G3C1）、R0 R-A R-T R-AT R-TA R-AE R-EA R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C2 G1C3 G2C2 G2C3 G3C2 G3C3） ／ 687095 = R-E R-TE R-ET ×（G1C2 G1C3 G2C2 G2C3 G3C2 G3C3）"
+    },
+    {
+      "id": "g02",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 175,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアあり・会心あり・距離ボーナスあり・フルバーストなし。攻撃力 − 防御力 143895、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 20.45%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 43。厳密な値 1221768.555、D（いまのモデルの四捨五入）は 1221769。候補の値: 1221768 = 範囲はどれでも ×（G1C1 G1C2）、R0 R-A R-T R-AT R-TA R-AE R-EA R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C3）、R-AE R-EA R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G2C1 G3C1） ／ 1221769 = R0 R-A R-T R-E R-AT R-TA R-TE R-ET ×（G2C1 G3C1）、範囲はどれでも ×（G2C2 G2C3 G3C2 G3C3）、R-E R-TE R-ET ×（G1C3）"
+    },
+    {
+      "id": "g03",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 497,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアなし・会心なし・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 183311、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 97.8%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 25。厳密な値 1197836.489、D（いまのモデルの四捨五入）は 1197836。候補の値: 1197836 = 範囲はどれでも ×（G1C1 G2C1 G3C1）、R0 R-A R-T R-E R-AT R-TA R-EA R-TE R-ET R-TEA R-EAT R-ETA ×（G1C2 G1C3 G2C2 G2C3 G3C2 G3C3） ／ 1197837 = R-AE R-ATE R-AET R-TAE ×（G1C2 G1C3 G2C2 G2C3 G3C2 G3C3）"
+    },
+    {
+      "id": "g04",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 497,
+        "core": false,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアなし・会心あり・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 183311、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 97.8%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 25。厳密な値 1836682.617、D（いまのモデルの四捨五入）は 1836683。候補の値: 1836682 = R0 R-A R-T R-E R-AT R-TA R-EA R-TE R-ET R-TEA R-EAT R-ETA ×（G1C1 G2C1 G3C1）、R-E R-EA R-TE R-ET R-TEA R-EAT R-ETA ×（G1C2 G1C3 G2C2 G2C3 G3C2 G3C3） ／ 1836683 = R0 R-A R-T R-AT R-TA R-AE R-ATE R-AET R-TAE ×（G1C2 G1C3 G2C2 G2C3 G3C2 G3C3）、R-AE R-ATE R-AET R-TAE ×（G1C1 G2C1 G3C1）"
+    },
+    {
+      "id": "g05",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 497,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアあり・会心なし・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 183311、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 97.8%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 25。厳密な値 2555943.501、D（いまのモデルの四捨五入）は 2555944。候補の値: 2555943 = 範囲はどれでも ×（G1C1 G1C2 G1C3 G2C1 G3C1）、R0 R-A R-T R-E R-AT R-TA R-EA R-TE R-ET R-TEA R-EAT R-ETA ×（G2C2 G3C2）、R0 R-T R-E R-EA R-TE R-ET R-TEA R-EAT R-ETA ×（G2C3 G3C3） ／ 2555944 = R-A R-AT R-TA R-AE R-ATE R-AET R-TAE ×（G2C3 G3C3）、R-AE R-ATE R-AET R-TAE ×（G2C2 G3C2）"
+    },
+    {
+      "id": "g06",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1543,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアなし・会心なし・距離ボーナスあり・フルバーストなし。攻撃力 − 防御力 183311、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 20.45%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 19。厳密な値 632164.566、D（いまのモデルの四捨五入）は 632165。候補の値: 632164 = R-A R-E R-AT R-TA R-TE R-ET ×（G1C1 G2C1 G3C1） ／ 632165 = R0 R-T R-AE R-EA R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C1 G2C1 G3C1）、範囲はどれでも ×（G1C2 G1C3 G2C2 G2C3 G3C2 G3C3）"
+    },
+    {
+      "id": "g07",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1543,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアあり・会心なし・距離ボーナスあり・フルバーストなし。攻撃力 − 防御力 183311、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 20.45%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 19。厳密な値 1313297.571、D（いまのモデルの四捨五入）は 1313298。候補の値: 1313297 = 範囲はどれでも ×（G2C1 G2C2 G2C3）、R-A R-E R-AT R-TA R-TE R-ET ×（G1C1 G3C1） ／ 1313298 = R0 R-T R-AE R-EA R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C1 G3C1）、範囲はどれでも ×（G1C2 G1C3 G3C2 G3C3）"
+    },
+    {
+      "id": "g08",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1543,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアあり・会心あり・距離ボーナスなし・フルバーストなし。攻撃力 − 防御力 183311、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 20.45%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 19。厳密な値 1410553.658、D（いまのモデルの四捨五入）は 1410554。候補の値: 1410553 = 範囲はどれでも ×（G1C1） ／ 1410554 = 範囲はどれでも ×（G1C2 G1C3 G2C1 G2C2 G2C3 G3C1 G3C2 G3C3）"
+    },
+    {
+      "id": "g09",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 401,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアなし・会心なし・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 183311、武器倍率 101.3%、フルチャージの倍率 250% + 1440%、攻撃ダメージ▲ 97.8%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 5。厳密な値 12290686.864、D（いまのモデルの四捨五入）は 12290687。候補の値: 12290686 = 範囲はどれでも ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）、R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C3 G2C3 G3C3） ／ 12290687 = R0 R-A R-T R-AT R-TA ×（G1C3 G2C3 G3C3）"
+    },
+    {
+      "id": "g10",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 401,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアなし・会心あり・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 183311、武器倍率 101.3%、フルチャージの倍率 250% + 1440%、攻撃ダメージ▲ 97.8%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 5。厳密な値 13656318.738、D（いまのモデルの四捨五入）は 13656319。候補の値: 13656318 = R0 R-T R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2） ／ 13656319 = 範囲はどれでも ×（G1C3 G2C3 G3C3）、R-A R-AT R-TA ×（G1C1 G1C2 G2C1 G2C2 G3C1 G3C2）"
+    },
+    {
+      "id": "g11",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 401,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアあり・会心なし・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 183311、武器倍率 101.3%、フルチャージの倍率 250% + 1440%、攻撃ダメージ▲ 97.8%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 5。厳密な値 19806441.882、D（いまのモデルの四捨五入）は 19806442。候補の値: 19806440 = R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C1 G1C2） ／ 19806441 = R0 R-A R-T R-AT R-TA ×（G1C1 G1C2）、範囲はどれでも ×（G1C3） ／ 19806442 = 範囲はどれでも ×（G2C1 G2C2 G3C1 G3C2）、R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G2C3 G3C3） ／ 19806443 = R0 R-A R-T R-AT R-TA ×（G2C3 G3C3）"
+    },
+    {
+      "id": "g12",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 401,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアあり・会心なし・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 183311、武器倍率 101.3%、フルチャージの倍率 250% + 1440%、攻撃ダメージ▲ 97.8%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 5。厳密な値 21854889.692、D（いまのモデルの四捨五入）は 21854890。候補の値: 21854888 = 範囲はどれでも ×（G1C1 G1C2）、R0 R-T R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C3） ／ 21854889 = R-A R-AT R-TA ×（G1C3）、R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G2C1 G2C2 G3C1 G3C2） ／ 21854890 = R0 R-A R-T R-AT R-TA ×（G2C1 G2C2 G3C1 G3C2）、範囲はどれでも ×（G2C3 G3C3）"
+    },
+    {
+      "id": "g13",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 401,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアあり・会心あり・距離ボーナスなし・フルバーストあり。攻撃力 − 防御力 183311、武器倍率 101.3%、フルチャージの倍率 250% + 1440%、攻撃ダメージ▲ 97.8%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 5。厳密な値 23220521.566、D（いまのモデルの四捨五入）は 23220522。候補の値: 23220520 = 範囲はどれでも ×（G1C1 G1C2 G2C1 G2C2）、R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C3 G2C3） ／ 23220521 = R0 R-A R-T R-AT R-TA ×（G1C3 G2C3）、R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G3C1 G3C2） ／ 23220522 = R0 R-A R-T R-AT R-TA ×（G3C1 G3C2）、範囲はどれでも ×（G3C3）"
+    },
+    {
+      "id": "g14",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 401,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアあり・会心あり・距離ボーナスあり・フルバーストあり。攻撃力 − 防御力 183311、武器倍率 101.3%、フルチャージの倍率 250% + 1440%、攻撃ダメージ▲ 97.8%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 5。厳密な値 25268969.377、D（いまのモデルの四捨五入）は 25268969。候補の値: 25268967 = R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C1 G1C2） ／ 25268968 = R0 R-A R-T R-AT R-TA ×（G1C1 G1C2）、範囲はどれでも ×（G1C3） ／ 25268969 = 範囲はどれでも ×（G2C1 G2C2 G3C1 G3C2）、R-E R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G2C3 G3C3） ／ 25268970 = R0 R-A R-T R-AT R-TA ×（G2C3 G3C3）"
+    },
+    {
+      "id": "g15",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 4455,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアなし・会心あり・距離ボーナスなし・フルバーストなし。攻撃力 − 防御力 160063、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 20.45%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 3。厳密な値 636913.540、D（いまのモデルの四捨五入）は 636914。候補の値: 636913 = 範囲はどれでも ×（G1C1 G2C1 G3C1）、R-A R-AT R-TA R-AE R-EA R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C2 G1C3 G2C2 G2C3 G3C2 G3C3） ／ 636914 = R0 R-T R-E R-TE R-ET ×（G1C2 G1C3 G2C2 G2C3 G3C2 G3C3）"
+    },
+    {
+      "id": "g16",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 4455,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 302
+        },
+        {
+          "slot": 2,
+          "rid": 450
+        },
+        {
+          "slot": 3,
+          "rid": 404,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 3（プロダクト08 + ナガ + ギルティ：マイティバニー）。コアあり・会心なし・距離ボーナスあり・フルバーストなし。攻撃力 − 防御力 160063、武器倍率 69.04%、フルチャージの倍率 250% + 40%、攻撃ダメージ▲ 20.45%、受けるダメージ▲ 0%、属性 +10%。モデルでこの状態の発は 3。厳密な値 1146741.598、D（いまのモデルの四捨五入）は 1146742。候補の値: 1146741 = 範囲はどれでも ×（G2C1 G2C2 G2C3）、R-A R-E R-AT R-TA R-AE R-EA R-TE R-ET R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C1 G3C1）、R-AE R-EA R-ATE R-AET R-TAE R-TEA R-EAT R-ETA ×（G1C2 G1C3 G3C2 G3C3） ／ 1146742 = R0 R-T ×（G1C1 G3C1）、R0 R-A R-T R-E R-AT R-TA R-TE R-ET ×（G1C2 G1C3 G3C2 G3C3）"
+    }
+  ],
+  "predicted": {
+    "at": "2026-12-10",
+    "commit": "5a1ff0a66159b22596c958ad4db37570cc1e8f99",
+    "values": {
+      "D": {
+        "m01": 379055.49000000005,
+        "m02": 993319.5517803581,
+        "s01": 525626.4625986,
+        "s02": 981169.3968507199,
+        "s03": 1264606.3405747202,
+        "s04": 1454297.2916609282,
+        "s05": 5029511.402927979,
+        "s06": 6035413.683513575,
+        "s07": 6706015.203903972,
+        "s08": 7711917.484489568,
+        "s09": 8382519.004879965,
+        "s10": 9388421.28546556,
+        "s11": 10059022.805855958,
+        "s12": 11064925.086441554,
+        "s13": 740374.4106880001,
+        "s14": 1312053.29324256,
+        "s15": 1508861.2872289438,
+        "s16": 2478122.5849902215,
+        "s17": 2693611.505424154,
+        "s18": 5595601.470047851,
+        "s19": 6714721.764057421,
+        "s20": 7460801.960063801,
+        "s21": 8579922.25407337,
+        "s22": 9326002.450079752,
+        "s23": 10445122.74408932,
+        "s24": 11191202.940095702,
+        "s25": 12310323.23410527,
+        "s26": 2494336.312631212,
+        "g01": 687094.510408812,
+        "g02": 1221768.5552586026,
+        "g03": 1197836.489159112,
+        "g04": 1836682.6167106384,
+        "g05": 2555943.5005677133,
+        "g06": 632164.5657397357,
+        "g07": 1313297.5713025415,
+        "g08": 1410553.658339424,
+        "g09": 12290686.864260947,
+        "g10": 13656318.738067718,
+        "g11": 19806441.881756514,
+        "g12": 21854889.692466673,
+        "g13": 23220521.566273443,
+        "g14": 25268969.3769836,
+        "g15": 636913.5400787941,
+        "g16": 1146741.5984605327
+      }
+    }
+  }
+}
