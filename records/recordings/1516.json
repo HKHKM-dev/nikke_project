@@ -37,7 +37,7 @@
   "fixedSpec": true,
   "autoFire": true,
   "autoBurst": true,
-  "conditionNote": "",
+  "conditionNote": "V-0946 の撮影 3。戦闘履歴のパネルで枠順を確かめた（プロダクト08・ナガ・ギルティ：マイティバニー）。ギルティ：マイティバニーの 1 ヒットがモデルのどの状態の値とも合わない（V-0946）",
   "backup": {
     "at": "2026-12-10T20:29+09:00",
     "via": "cloud-move",
