@@ -15,6 +15,7 @@ import {
   HIT_FORM_H,
   decimalHitValue,
   hitFactorsOf,
+  isPartialChargeShot,
   hitFormGroupsText,
   hitFormHit,
   hitFormName,
@@ -72,7 +73,7 @@ function runOf(of: string, recording: RecordingEntry, setup: Spec['setup'], data
 
 /**
  * 比べる指定の発のモデルの値（指標の値）と因子。発とパターンの引き方は、指標 hitDamage・hitDamageAtShot
- * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt）と同じ形。因子が 1e-4 単位の整数に乗らなければ factors は undefined
+ * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt）と同じ形。因子が 1e-4 単位の整数に乗らないか、部分チャージの発なら factors は undefined
  */
 function hitOf({ sim, input }: Run, c: Spec): { model: number; factors: HitFactors | undefined } {
   const value = METRICS[c.metric]!.sim(sim, { args: c.args, input });
@@ -87,6 +88,8 @@ function hitOf({ sim, input }: Run, c: Spec): { model: number; factors: HitFacto
     if (start === undefined) throw new Error(`${String(ctx.args.fullBurst)} 回目のフルバーストが無い`);
     frame += start;
   }
+  // 部分チャージの発は、候補の C（フルチャージの倍率の作り方）で計算できない
+  if (isPartialChargeShot(sim, slotIndexOf(ctx), frame)) return { model, factors: undefined };
   const trigger = shotTriggerOf(sim, slotIndexOf(ctx), frame);
   const distance = c.args.distance === 'model' ? 'model' : c.args.distance === true;
   const factors = hitFactorsOf(trigger, slotOf(input.slots, ctx).character, input.enemy.hasCore, {
@@ -103,7 +106,7 @@ function hitOf({ sim, input }: Run, c: Spec): { model: number; factors: HitFacto
   return { model, factors };
 }
 
-const NOT_ON_UNITS = '因子が 1e-4 単位の整数に乗らない';
+const NOT_ON_UNITS = '因子が 1e-4 単位の整数に乗らないか、部分チャージの発';
 const roundD = (x: HitFactors): number => Math.round(decimalHitValue(x));
 
 if (values.prediction !== undefined) {
