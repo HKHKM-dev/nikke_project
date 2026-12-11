@@ -402,5 +402,412 @@
       "slot": 1,
       "source": "firing"
     }
+  },
+  {
+    "id": "0842-16",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 167046,
+    "unit": "ダメージ",
+    "description": "2 枠目（I-DOLL・フラワー）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアなし・会心あり・距離ボーナスなし。攻撃力 − 防御力 54216、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 3 回（動画の f5774・6302・7490）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 71,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-17",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 278410,
+    "unit": "ダメージ",
+    "description": "2 枠目（I-DOLL・フラワー）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心あり・距離ボーナスなし。攻撃力 − 防御力 54216、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 4 回（動画の f4300・6138・7653・11285）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 71,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-18",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 182270,
+    "unit": "ダメージ",
+    "description": "2 枠目（I-DOLL・フラワー）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアなし・会心なし・距離ボーナスなし。攻撃力 − 防御力 54216、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 5 回（動画の f5164・5246・5610・6834・7280）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 845,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-19",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 820570,
+    "unit": "ダメージ",
+    "description": "4 枠目（ウンファ：タクティカル・アップ）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心なし・距離ボーナスあり。攻撃力 − 防御力 170440、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 8 回（動画の f5895・5977・6059・6141・6223 ほか）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 70,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-20",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 975801,
+    "unit": "ダメージ",
+    "description": "4 枠目（ウンファ：タクティカル・アップ）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心あり・距離ボーナスなし。攻撃力 − 防御力 170440、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 7 回（動画の f971・1581・3270・3353・7898 ほか）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 70,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-21",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 2460464,
+    "unit": "ダメージ",
+    "description": "4 枠目（ウンファ：タクティカル・アップ）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心なし・距離ボーナスあり。攻撃力 − 防御力 170540、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 2 回（動画の f5285・5367）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 871,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-22",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 3246849,
+    "unit": "ダメージ",
+    "description": "4 枠目（ウンファ：タクティカル・アップ）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心あり・距離ボーナスあり。攻撃力 − 防御力 170540、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 2 回（動画の f6917・6999）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 871,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-23",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1195514,
+    "unit": "ダメージ",
+    "description": "4 枠目（ウンファ：タクティカル・アップ）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心なし・距離ボーナスなし。攻撃力 − 防御力 170440、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 5 回（動画の f2174・2256・10385・10467・10549）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 1117,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-24",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1374841,
+    "unit": "ダメージ",
+    "description": "4 枠目（ウンファ：タクティカル・アップ）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心なし・距離ボーナスあり。攻撃力 − 防御力 170440、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 6 回（動画の f5449・5531・5613・7081・7163 ほか）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 1117,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-25",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 2528309,
+    "unit": "ダメージ",
+    "description": "4 枠目（ウンファ：タクティカル・アップ）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心あり・距離ボーナスなし。攻撃力 − 防御力 170540、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 2 回（動画の f3570・3652）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 2159,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0842-26",
+    "recording": "0842",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1237548,
+    "unit": "ダメージ",
+    "description": "4 枠目（ウンファ：タクティカル・アップ）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心あり・距離ボーナスなし。攻撃力 − 防御力 170440、フルチャージの倍率 2.9181、フルバーストなし）。同じ値の増分が 2 回（動画の f8645・8809）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 2405,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
   }
 ]

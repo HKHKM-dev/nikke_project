@@ -283,5 +283,122 @@
       "slot": 3,
       "source": "normal"
     }
+  },
+  {
+    "id": "1136-15",
+    "recording": "1136",
+    "kind": "hit",
+    "use": "compare",
+    "value": 3902138,
+    "unit": "ダメージ",
+    "description": "4 枠目（アリス）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心なし・距離ボーナスあり。攻撃力 − 防御力 234312、フルチャージの倍率 4.578、フルバーストあり）。同じ値の増分が 7 回（動画の f6095・6126・6157・6189・6282 ほか）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 407,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noBurstSlots": [3]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "1136-16",
+    "recording": "1136",
+    "kind": "hit",
+    "use": "compare",
+    "value": 4180862,
+    "unit": "ダメージ",
+    "description": "4 枠目（アリス）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心あり・距離ボーナスなし。攻撃力 − 防御力 234312、フルチャージの倍率 4.578、フルバーストあり）。同じ値の増分が 4 回（動画の f3746・3808・8496・8713）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 407,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noBurstSlots": [3]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "1136-17",
+    "recording": "1136",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1339207,
+    "unit": "ダメージ",
+    "description": "4 枠目（アリス）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心なし・距離ボーナスなし。攻撃力 − 防御力 144977、フルチャージの倍率 4.508、フルバーストなし）。同じ値の増分が 3 回（動画の f1905・4255・9005）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 4,
+        "frame": 1034,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noBurstSlots": [3]
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
   }
 ]
