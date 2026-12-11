@@ -45,8 +45,14 @@ export function shotTriggerOf(result: SimResult, slotIndex: number, frame: numbe
   return partial === undefined ? segment.trigger : partialChargeTriggerDamage(segment.trigger, partial.progress);
 }
 
+/** フレーム frame の発が部分チャージの発か（フルチャージの倍率に届かない発。進みが 0 の発も含む） */
+export function isPartialChargeShot(result: SimResult, slotIndex: number, frame: number): boolean {
+  return result.shots[slotIndex]?.partialShots?.some((p) => p.frame === frame) === true;
+}
+
 /**
- * 1 トリガーの値から、1 ヒットの因子を取り出す。因子が 1e-4 単位の整数に乗らないときと、部分チャージの発は undefined
+ * 1 トリガーの値から、1 ヒットの因子を取り出す。因子が 1e-4 単位の整数に乗らないときは undefined。部分チャージの発は、足し算の▲が
+ * 負になるものだけ undefined になる（▲の大きい発や進みが 0 の発は通る）ので、使う側が isPartialChargeShot で先に除く
  * （候補は 1e-4 単位の整数から単精度の値を作るので、計算できない）。パターンの項（コア・会心・距離）とペレットの数は、指標 hitDamage
  * （observations/metrics/damage.ts）と同じ式。取り出した因子がモデルと合うことは、使う側が decimalHitValue とモデルの値で確かめる
  */
@@ -187,6 +193,7 @@ function hitFormValue(x: HitFactors, c: HitFormCandidate): number {
   let value = f(x.base * single(x.weapon));
   for (const k of c.range) value = f(value * factor[k]!);
   for (const k of 'CGATE') if (!c.range.includes(k)) value *= factor[k]!;
+  // SG は 1 トリガーの値（武器倍率は全ペレットの合計）を最後にペレットの数で割る。武器倍率を先に割る形とは見分けていない（V-0945）
   return value / x.pellets;
 }
 
