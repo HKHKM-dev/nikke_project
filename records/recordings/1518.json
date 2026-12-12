@@ -1,0 +1,47 @@
+{
+  "id": "1518",
+  "date": "2026-12-12",
+  "folder": "range",
+  "file": "20261212-1518_rupee-ws+rosanna+crown_auto.mp4",
+  "original": "2026-12-13_02-28-41.mp4",
+  "durationSec": 415.8,
+  "frames": 24950,
+  "fps": 60,
+  "sizeMB": 500,
+  "sha256": "3f2eb571d88c",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 203,
+      "name": "ルピー：ウィンターショッパー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 280,
+      "name": "ロザンナ",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 3,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-0956。ルピー：ウィンターショッパー（I）+ ロザンナ（I）+ クラウン（II・3 枠目・操作）。III なし（フルバーストなし）。スペック固定 ON・オート射撃 ON・オートバースト ON・灼熱の BigArms・3 分モード。戦闘の後、結果の画面が約 200 秒続き、最後に戦闘履歴",
+  "backup": {
+    "at": "2026-12-13T02:38+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

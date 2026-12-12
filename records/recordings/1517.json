@@ -1,0 +1,47 @@
+{
+  "id": "1517",
+  "date": "2026-12-12",
+  "folder": "range",
+  "file": "20261212-1517_rupee-ws+crown+rosanna_auto.mp4",
+  "original": "2026-12-13_02-25-10.mp4",
+  "durationSec": 199.9,
+  "frames": 11995,
+  "fps": 60,
+  "sizeMB": 242.3,
+  "sha256": "8b4a657dc9fc",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 203,
+      "name": "ルピー：ウィンターショッパー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 280,
+      "name": "ロザンナ",
+      "controlled": true,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-0956。ルピー：ウィンターショッパー（I）+ クラウン（II）+ ロザンナ（I・3 枠目・操作）。III なし（フルバーストなし）。スペック固定 ON・オート射撃 ON・オートバースト ON・灼熱の BigArms・3 分モード",
+  "backup": {
+    "at": "2026-12-13T02:38+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
