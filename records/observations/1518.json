@@ -1,0 +1,138 @@
+[
+  {
+    "id": "1518-01",
+    "recording": "1518",
+    "kind": "interval",
+    "use": "compare",
+    "value": 78,
+    "unit": "f",
+    "description": "クラウン（MG・操作）の、ルピー：ウィンターショッパーのリロード速度▲の中のリロードの、最終弾から次のマガジンの 1 発目まで。4 回とも 78f（最終弾 f1800・5750・6967・9681）。モデルは 79f",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series --max 300（戦闘の全フレーム）",
+      "note": "照準の横の残弾の列で、最終弾を 0 が出たフレーム（0 は暗くて読めないので、1 の最後のフレームの次）、満タンを 300 が出たフレーム、1 発目を満タンの後に 299 が出たフレーム、11 発目を 289 が出たフレームとした。満タン → 1 発目が 12f でない回（狙えない窓の構え直しを挟む回）は除いた。ルピー：ウィンターショッパーのリロード速度▲の中か外かは、止まりの長さで分けた（▲の中の回だけが短い）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadToNextShotAt",
+      "args": {
+        "slot": 3,
+        "frame": 900
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-0956",
+    "readAt": "2026-12-12"
+  },
+  {
+    "id": "1518-02",
+    "recording": "1518",
+    "kind": "interval",
+    "use": "compare",
+    "value": 81,
+    "unit": "f",
+    "description": "同じ 4 回の、次のマガジンの 1 発目から 11 発目まで（4 回とも 81f。最初からの立ち上がりと同じ）",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series --max 300（戦闘の全フレーム）",
+      "note": "照準の横の残弾の列で、最終弾を 0 が出たフレーム（0 は暗くて読めないので、1 の最後のフレームの次）、満タンを 300 が出たフレーム、1 発目を満タンの後に 299 が出たフレーム、11 発目を 289 が出たフレームとした。満タン → 1 発目が 12f でない回（狙えない窓の構え直しを挟む回）は除いた。ルピー：ウィンターショッパーのリロード速度▲の中か外かは、止まりの長さで分けた（▲の中の回だけが短い）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadSpinUpAt",
+      "args": {
+        "slot": 3,
+        "frame": 900
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-0956",
+    "readAt": "2026-12-12"
+  },
+  {
+    "id": "1518-03",
+    "recording": "1518",
+    "kind": "interval",
+    "use": "compare",
+    "value": 171,
+    "unit": "f",
+    "description": "クラウンの▲の外のリロードの、最終弾から次のマガジンの 1 発目まで。回ごとに 171・170・171・174・171・171・170・172・171（最終弾 f1240・2265・3491・4048・5192・6214・7432・7989・9121）の中央値",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series --max 300（戦闘の全フレーム）",
+      "note": "照準の横の残弾の列で、最終弾を 0 が出たフレーム（0 は暗くて読めないので、1 の最後のフレームの次）、満タンを 300 が出たフレーム、1 発目を満タンの後に 299 が出たフレーム、11 発目を 289 が出たフレームとした。満タン → 1 発目が 12f でない回（狙えない窓の構え直しを挟む回）は除いた。ルピー：ウィンターショッパーのリロード速度▲の中か外かは、止まりの長さで分けた（▲の中の回だけが短い）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadToNextShotAt",
+      "args": {
+        "slot": 3,
+        "frame": 1500
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-0956",
+    "readAt": "2026-12-12"
+  },
+  {
+    "id": "1518-04",
+    "recording": "1518",
+    "kind": "interval",
+    "use": "compare",
+    "value": 81,
+    "unit": "f",
+    "description": "同じ 9 回の、次のマガジンの 1 発目から 11 発目まで。回ごとに 83・81・81・81・82・81・82・81・84 の中央値",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series --max 300（戦闘の全フレーム）",
+      "note": "照準の横の残弾の列で、最終弾を 0 が出たフレーム（0 は暗くて読めないので、1 の最後のフレームの次）、満タンを 300 が出たフレーム、1 発目を満タンの後に 299 が出たフレーム、11 発目を 289 が出たフレームとした。満タン → 1 発目が 12f でない回（狙えない窓の構え直しを挟む回）は除いた。ルピー：ウィンターショッパーのリロード速度▲の中か外かは、止まりの長さで分けた（▲の中の回だけが短い）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadSpinUpAt",
+      "args": {
+        "slot": 3,
+        "frame": 1500
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-0956",
+    "readAt": "2026-12-12"
+  }
+]
