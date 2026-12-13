@@ -85,7 +85,8 @@ export const firingMetrics: Readonly<Record<string, Metric>> = {
     sim: reloadToNextShotAt,
   },
   reloadSpinUpAt: {
-    description: 'そのフレームの区間のリロードの、次のマガジンの 1 発目から shots 発後（既定 10。11 発目）までのフレーム',
+    description:
+      'そのフレームの区間のリロードの、次のマガジンの 1 発目から shots 発後（既定 10。11 発目）までのフレーム',
     optional: ['n', 'shots'],
     args: ['slot', 'frame'],
     sim: reloadSpinUpAt,
@@ -364,7 +365,8 @@ function reloadsAt(result: SimResult, ctx: MetricContext): { segment: SimSlotSeg
     const next = log.frames[lowerBound(log.frames, last + 1)];
     if (next === undefined || result.untargetable.some((w) => w.start <= next && last < w.end)) continue;
     const frames = next - last;
-    if (videoFrameOf(result.schedule, next) - videoFrameOf(result.schedule, last) === frames) reloads.push({ last, next, frames });
+    if (videoFrameOf(result.schedule, next) - videoFrameOf(result.schedule, last) === frames)
+      reloads.push({ last, next, frames });
   }
   return { segment, reloads };
 }
@@ -387,7 +389,8 @@ function perReloadAt(
   });
   const where = `枠 ${String(ctx.args.slot)} のフレーム ${String(ctx.args.frame)} の区間`;
   if (ctx.args.n === undefined) {
-    if (reloads.length === 0) throw new Error(`${where}にリロードが無い`);
+    if (reloads.length === 0)
+      throw new Error(`${where}に${all.length === 0 ? 'リロードが無い' : '読めるリロードの回が無い'}`);
     return { segment, frames: median(reloads) };
   }
   const frames = eachOrOne(ctx.args.n, (n) => {
@@ -428,7 +431,11 @@ function reloadToNextShotAt(result: SimResult, ctx: MetricContext): number | num
 function reloadSpinUpAt(result: SimResult, ctx: MetricContext): number | number[] {
   const log = slotOf(result.shots, ctx);
   const shots = ctx.args.shots === undefined ? 10 : Number(ctx.args.shots);
-  const breaks = [...(log.lastShotFrames ?? []), ...(log.drainReloadShotFrames ?? []), ...(log.weaponChangeShotFrames ?? [])];
+  const breaks = [
+    ...(log.lastShotFrames ?? []),
+    ...(log.drainReloadShotFrames ?? []),
+    ...(log.weaponChangeShotFrames ?? []),
+  ];
   return perReloadAt(result, ctx, ({ next }) => {
     const end = log.frames[lowerBound(log.frames, next) + shots];
     if (end === undefined) return undefined;
