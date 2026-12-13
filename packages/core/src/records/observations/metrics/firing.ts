@@ -422,17 +422,18 @@ function reloadToNextShotAt(result: SimResult, ctx: MetricContext): number | num
 /**
  * V-0956（C-1546）: そのフレームの区間のリロードの回（reloadsAt）の、次のマガジンの 1 発目から shots 発後（既定 10）までのフレーム。
  * MG の発射レートの蓄積がリロードの止まりで下がった分を、立ち上がりの長さで見る。録画では、照準の横の残弾の減りで 1 発目と 11 発目を読む。
- * その間に狙えない窓・バーストの止まり（動画のフレームがゲーム内の時計より進む）・次のリロードが掛かる回は除き、n は除いた後の回で数える
+ * その間に狙えない窓・バーストの止まり（動画のフレームがゲーム内の時計より進む）・次のリロード（残弾数減少で始めたものを含む）・使用武器の
+ * 変更の発が掛かる回は除く。n は除いた後の回で数えるので、同じ n の reloadToNextShotAt と別の回を指すことがある
  */
 function reloadSpinUpAt(result: SimResult, ctx: MetricContext): number | number[] {
   const log = slotOf(result.shots, ctx);
   const shots = ctx.args.shots === undefined ? 10 : Number(ctx.args.shots);
-  const lasts = log.lastShotFrames ?? [];
+  const breaks = [...(log.lastShotFrames ?? []), ...(log.drainReloadShotFrames ?? []), ...(log.weaponChangeShotFrames ?? [])];
   return perReloadAt(result, ctx, ({ next }) => {
     const end = log.frames[lowerBound(log.frames, next) + shots];
     if (end === undefined) return undefined;
     if (result.untargetable.some((w) => w.start <= end && next < w.end)) return undefined;
-    if (lasts.some((f) => next <= f && f < end)) return undefined;
+    if (breaks.some((f) => next <= f && f < end)) return undefined;
     if (videoFrameOf(result.schedule, end) - videoFrameOf(result.schedule, next) !== end - next) return undefined;
     return end - next;
   }).frames;
