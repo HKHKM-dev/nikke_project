@@ -84,6 +84,13 @@ export const firingMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot', 'frame'],
     sim: reloadToNextShotAt,
   },
+  reloadSpinUpAt: {
+    description:
+      'そのフレームの区間のリロードの、次のマガジンの 1 発目から shots 発後（既定 10。11 発目）までのフレーム',
+    optional: ['n', 'shots'],
+    args: ['slot', 'frame'],
+    sim: reloadSpinUpAt,
+  },
   hideReloadToWindowEnd: {
     description: 'window 回目の狙えない窓の中のハイド中のリロードの始まりから、窓の終わりまでのフレーム',
     args: ['slot', 'window'],
@@ -340,13 +347,15 @@ function cycleWindowResidues(result: SimResult, ctx: MetricContext): number[] {
  * ある回の長さ（時刻の順）。録画の読みと同じく、狙えない窓に掛かる回（ハイド中のリロード・明けの構え）と、バーストの止まりに掛かる回（動画の
  * フレームがゲーム内の時計より進む）は除く。使用武器の変更の最後の発は、基礎の武器のマガジンの最終弾でないので除く
  */
-function reloadsAt(result: SimResult, ctx: MetricContext): { segment: SimSlotSegment; reloads: number[] } {
+type Reload = { last: number; next: number; frames: number };
+
+function reloadsAt(result: SimResult, ctx: MetricContext): { segment: SimSlotSegment; reloads: Reload[] } {
   const log = slotOf(result.shots, ctx);
   const frame = Number(ctx.args.frame);
   const segment = slotOf(result.slots, ctx).segments.find((s) => s.start <= frame && frame < s.end);
   if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
   const changed = new Set(log.weaponChangeShotFrames ?? []);
-  const reloads: number[] = [];
+  const reloads: Reload[] = [];
   // 残弾数減少で残弾が 0 になって始めたリロードも、その前の最後の発から数える（装弾数無限の後の 100% 減少。V-0735）
   const lasts = [...new Set([...(log.lastShotFrames ?? []), ...(log.drainReloadShotFrames ?? [])])].sort(
     (x, y) => x - y,
@@ -356,7 +365,8 @@ function reloadsAt(result: SimResult, ctx: MetricContext): { segment: SimSlotSeg
     const next = log.frames[lowerBound(log.frames, last + 1)];
     if (next === undefined || result.untargetable.some((w) => w.start <= next && last < w.end)) continue;
     const frames = next - last;
-    if (videoFrameOf(result.schedule, next) - videoFrameOf(result.schedule, last) === frames) reloads.push(frames);
+    if (videoFrameOf(result.schedule, next) - videoFrameOf(result.schedule, last) === frames)
+      reloads.push({ last, next, frames });
   }
   return { segment, reloads };
 }
@@ -367,11 +377,20 @@ function reloadsAt(result: SimResult, ctx: MetricContext): { segment: SimSlotSeg
  * 中央値（録画の多くは区間の中の回の中央値を読む）。区間に読める回が無ければ、モデルにその回が無いので比べられない（定常のマガジンの
  * 周期で埋めない）
  */
-function perReloadAt(result: SimResult, ctx: MetricContext): { segment: SimSlotSegment; frames: number | number[] } {
-  const { segment, reloads } = reloadsAt(result, ctx);
+function perReloadAt(
+  result: SimResult,
+  ctx: MetricContext,
+  valueOf: (reload: Reload) => number | undefined = (r) => r.frames,
+): { segment: SimSlotSegment; frames: number | number[] } {
+  const { segment, reloads: all } = reloadsAt(result, ctx);
+  const reloads = all.flatMap((r) => {
+    const v = valueOf(r);
+    return v === undefined ? [] : [v];
+  });
   const where = `枠 ${String(ctx.args.slot)} のフレーム ${String(ctx.args.frame)} の区間`;
   if (ctx.args.n === undefined) {
-    if (reloads.length === 0) throw new Error(`${where}にリロードが無い`);
+    if (reloads.length === 0)
+      throw new Error(`${where}に${all.length === 0 ? 'リロードが無い' : '読めるリロードの回が無い'}`);
     return { segment, frames: median(reloads) };
   }
   const frames = eachOrOne(ctx.args.n, (n) => {
@@ -401,6 +420,30 @@ function reloadFramesAt(result: SimResult, ctx: MetricContext): number | number[
  */
 function reloadToNextShotAt(result: SimResult, ctx: MetricContext): number | number[] {
   return perReloadAt(result, ctx).frames;
+}
+
+/**
+ * V-0956（C-1546）: そのフレームの区間のリロードの回（reloadsAt）の、次のマガジンの 1 発目から shots 発後（既定 10）までのフレーム。
+ * MG の発射レートの蓄積がリロードの止まりで下がった分を、立ち上がりの長さで見る。録画では、照準の横の残弾の減りで 1 発目と 11 発目を読む。
+ * その間に狙えない窓・バーストの止まり（動画のフレームがゲーム内の時計より進む）・次のリロード（残弾数減少で始めたものを含む）・使用武器の
+ * 変更の発が掛かる回は除く。n は除いた後の回で数えるので、同じ n の reloadToNextShotAt と別の回を指すことがある
+ */
+function reloadSpinUpAt(result: SimResult, ctx: MetricContext): number | number[] {
+  const log = slotOf(result.shots, ctx);
+  const shots = ctx.args.shots === undefined ? 10 : Number(ctx.args.shots);
+  const breaks = [
+    ...(log.lastShotFrames ?? []),
+    ...(log.drainReloadShotFrames ?? []),
+    ...(log.weaponChangeShotFrames ?? []),
+  ];
+  return perReloadAt(result, ctx, ({ next }) => {
+    const end = log.frames[lowerBound(log.frames, next) + shots];
+    if (end === undefined) return undefined;
+    if (result.untargetable.some((w) => w.start <= end && next < w.end)) return undefined;
+    if (breaks.some((f) => next <= f && f < end)) return undefined;
+    if (videoFrameOf(result.schedule, end) - videoFrameOf(result.schedule, next) !== end - next) return undefined;
+    return end - next;
+  }).frames;
 }
 
 /**

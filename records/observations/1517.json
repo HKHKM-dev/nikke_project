@@ -1,0 +1,138 @@
+[
+  {
+    "id": "1517-01",
+    "recording": "1517",
+    "kind": "interval",
+    "use": "compare",
+    "value": 61,
+    "unit": "f",
+    "description": "ロザンナ（MG・操作）の、ルピー：ウィンターショッパーのリロード速度▲の中のリロードの、最終弾から次のマガジンの 1 発目まで。回ごとに 60・60・61・61・61・61・60・61（最終弾 f1783・2890・3279・5731・7859・8249・10210・10600。60f の 3 回は 1 が 2 フレーム続いた回）の中央値。モデルはどの窓の回も 61f",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series --max 300（戦闘の全フレーム）・tools/captures/gauge.ts",
+      "note": "照準の横の残弾の列で、最終弾を 0 が出たフレーム（0 は暗くて読めないので、1 の最後のフレームの次。1 が 2 フレーム続いた回（動画の重複フレームか、直前のバーストの発動の止まり）は 1f 短く出る）、満タンを 300 が出たフレーム、1 発目を満タンの後に 299 が出たフレーム、11 発目を 289 が出たフレームとした。満タン → 1 発目が 12f でない回（狙えない窓の構え直しを挟む回）と、最終弾から 11 発目までにバーストの発動（tools/captures/gauge.ts のバーが消えたフレームの約 23f 後）を挟んだ回は除いた。ルピー：ウィンターショッパーのリロード速度▲の中か外かは、止まりの長さで分け、バーが消えたフレームから窓（約 600f）の中にあることを確かめた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadToNextShotAt",
+      "args": {
+        "slot": 3,
+        "frame": 900
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-0956",
+    "readAt": "2026-12-12"
+  },
+  {
+    "id": "1517-02",
+    "recording": "1517",
+    "kind": "interval",
+    "use": "compare",
+    "value": 32,
+    "unit": "f",
+    "description": "同じ 8 回の、次のマガジンの 1 発目から 11 発目まで（8 回とも 32f）。6 回は発の間が 5・5・3・4・3・3・2・3・2・2f（f2890 は 5・4・4・4・3・3・2・3・2・2f、f10210 は 5・5・3・4・3・3・2・3・3・1f）。モデル（C-1546）はどの窓の回も 29f（5・3・4・3・3・2・3・2・2・2f）",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series --max 300（戦闘の全フレーム）・tools/captures/gauge.ts",
+      "note": "照準の横の残弾の列で、最終弾を 0 が出たフレーム（0 は暗くて読めないので、1 の最後のフレームの次。1 が 2 フレーム続いた回（動画の重複フレームか、直前のバーストの発動の止まり）は 1f 短く出る）、満タンを 300 が出たフレーム、1 発目を満タンの後に 299 が出たフレーム、11 発目を 289 が出たフレームとした。満タン → 1 発目が 12f でない回（狙えない窓の構え直しを挟む回）と、最終弾から 11 発目までにバーストの発動（tools/captures/gauge.ts のバーが消えたフレームの約 23f 後）を挟んだ回は除いた。ルピー：ウィンターショッパーのリロード速度▲の中か外かは、止まりの長さで分け、バーが消えたフレームから窓（約 600f）の中にあることを確かめた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadSpinUpAt",
+      "args": {
+        "slot": 3,
+        "frame": 900
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-0956",
+    "readAt": "2026-12-12"
+  },
+  {
+    "id": "1517-03",
+    "recording": "1517",
+    "kind": "interval",
+    "use": "compare",
+    "value": 123,
+    "unit": "f",
+    "description": "ロザンナの▲の外のリロードの、最終弾から次のマガジンの 1 発目まで。回ごとに 122・123・123・123・123・123（最終弾 f2173・3669・6121・6632・7348・8639。f2173 は 1 が 2 フレーム続いた回）の中央値。f1269・5221 は 11 発目までにバーストの発動を挟むので除いた",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series --max 300（戦闘の全フレーム）・tools/captures/gauge.ts",
+      "note": "照準の横の残弾の列で、最終弾を 0 が出たフレーム（0 は暗くて読めないので、1 の最後のフレームの次。1 が 2 フレーム続いた回（動画の重複フレームか、直前のバーストの発動の止まり）は 1f 短く出る）、満タンを 300 が出たフレーム、1 発目を満タンの後に 299 が出たフレーム、11 発目を 289 が出たフレームとした。満タン → 1 発目が 12f でない回（狙えない窓の構え直しを挟む回）と、最終弾から 11 発目までにバーストの発動（tools/captures/gauge.ts のバーが消えたフレームの約 23f 後）を挟んだ回は除いた。ルピー：ウィンターショッパーのリロード速度▲の中か外かは、止まりの長さで分け、バーが消えたフレームから窓（約 600f）の中にあることを確かめた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadToNextShotAt",
+      "args": {
+        "slot": 3,
+        "frame": 1300
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-0956",
+    "readAt": "2026-12-12"
+  },
+  {
+    "id": "1517-04",
+    "recording": "1517",
+    "kind": "interval",
+    "use": "compare",
+    "value": 81,
+    "unit": "f",
+    "description": "同じ 6 回の、次のマガジンの 1 発目から 11 発目まで（6 回とも 81f。最初からの立ち上がり）",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series --max 300（戦闘の全フレーム）・tools/captures/gauge.ts",
+      "note": "照準の横の残弾の列で、最終弾を 0 が出たフレーム（0 は暗くて読めないので、1 の最後のフレームの次。1 が 2 フレーム続いた回（動画の重複フレームか、直前のバーストの発動の止まり）は 1f 短く出る）、満タンを 300 が出たフレーム、1 発目を満タンの後に 299 が出たフレーム、11 発目を 289 が出たフレームとした。満タン → 1 発目が 12f でない回（狙えない窓の構え直しを挟む回）と、最終弾から 11 発目までにバーストの発動（tools/captures/gauge.ts のバーが消えたフレームの約 23f 後）を挟んだ回は除いた。ルピー：ウィンターショッパーのリロード速度▲の中か外かは、止まりの長さで分け、バーが消えたフレームから窓（約 600f）の中にあることを確かめた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "reloadSpinUpAt",
+      "args": {
+        "slot": 3,
+        "frame": 1300
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-0956",
+    "readAt": "2026-12-12"
+  }
+]

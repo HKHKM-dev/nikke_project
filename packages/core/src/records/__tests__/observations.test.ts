@@ -815,6 +815,21 @@ describe('照合の部品', () => {
     expect(() => at('reloadToNextShotAt', { n: 99 })).toThrow(/99 回目のリロードが無い/);
   });
 
+  it('reads the spin-up after each reload from the sim shots (reloadSpinUpAt。V-0956・C-1546)', () => {
+    // 録画 1517（ルピー：ウィンターショッパー + クラウン + ロザンナ）: ルピーのリロード速度▲の中のロザンナは、最終弾 → 1 発目 61f で
+    // 蓄積の下がる間が 49f（最初まで下がる 1 ÷ 0.017 = 58.8f より短い）なので、11 発目まで 29f。クラウンは 79f（下がる間 67f）で最初から（81f）
+    const setup = { enemy: 'range-bigarms-fire', events: ['range-3min-jump'] };
+    const input = buildTeamInput(recordings.get('1517')!, setup, data);
+    const result = runSimulation(input);
+    const at = (metric: string, args: Record<string, number>) => METRICS[metric]!.sim(result, { args, input });
+    expect(at('reloadToNextShotAt', { slot: 3, frame: 900 })).toBe(61);
+    expect(at('reloadSpinUpAt', { slot: 3, frame: 900 })).toBe(29);
+    expect(at('reloadToNextShotAt', { slot: 2, frame: 900 })).toBe(79);
+    expect(at('reloadSpinUpAt', { slot: 2, frame: 900 })).toBe(81);
+    // shots は 1 発目から数える発の数（1 発目から 2 発目まで）
+    expect(at('reloadSpinUpAt', { slot: 3, frame: 900, shots: 1 })).toBeLessThan(29);
+  });
+
   it('reads the burst skill cooldown cut at the n-th full burst start (cooldownCutFrames。V-0359)', () => {
     const metric = METRICS.cooldownCutFrames!;
     const schedule = {
