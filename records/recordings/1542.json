@@ -1,0 +1,46 @@
+{
+  "id": "1542",
+  "date": "2026-12-14",
+  "folder": "range",
+  "file": "20261214-1542_sr+ar+sr_cocoa+rosanna-chic-ocean+maxwell.mp4",
+  "original": "2026-12-14_22-53-38.mp4",
+  "durationSec": 206.6,
+  "frames": 12396,
+  "fps": 60,
+  "sizeMB": 250.3,
+  "sha256": "45ef323daa55",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 283,
+      "name": "ロザンナ：シックオーシャン",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 102,
+      "name": "マクスウェル",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Electronic"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-0960 の撮影 2（ココア・ロザンナ：シックオーシャン・マクスウェル（操作）・手動操作なし）。出撃画面で電撃タブとスペック固定 ON、左上のボタンでオート射撃 ON・オートバースト ON、戦闘履歴のパネルで枠順・名前と Lv.400・交戦時間 03:00 を確かめた",
+  "backup": {
+    "at": "2026-12-14T23:00+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
