@@ -453,5 +453,157 @@
       "slot": 3,
       "source": "skill"
     }
+  },
+  {
+    "id": "0900-19",
+    "recording": "0900",
+    "kind": "hit",
+    "use": "compare",
+    "value": 627747,
+    "unit": "ダメージ",
+    "description": "3 枠目（アイン）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心なし・距離ボーナスあり。攻撃力 − 防御力 119796、フルチャージの倍率 3.3、フルバーストなし）。同じ値の増分が 3 回（動画の f6345・6427・6793）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 152,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0900-20",
+    "recording": "0900",
+    "kind": "hit",
+    "use": "compare",
+    "value": 3049000,
+    "unit": "ダメージ",
+    "description": "3 枠目（アイン）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心あり・距離ボーナスなし。攻撃力 − 防御力 300287、フルチャージの倍率 4.7068、フルバーストあり）。同じ値の増分が 2 回（動画の f3592・9984）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2619,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0900-21",
+    "recording": "0900",
+    "kind": "hit",
+    "use": "compare",
+    "value": 985218,
+    "unit": "ダメージ",
+    "description": "3 枠目（アイン）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心なし・距離ボーナスなし。攻撃力 − 防御力 216216、フルチャージの倍率 3.3、フルバーストなし）。同じ値の増分が 4 回（動画の f3487・4649・8792・10795）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 3475,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
+  },
+  {
+    "id": "0900-22",
+    "recording": "0900",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1292902,
+    "unit": "ダメージ",
+    "description": "3 枠目（アイン）のチャージダメージ▲の乗ったフルチャージの 1 ヒット（コアあり・会心あり・距離ボーナスなし。攻撃力 − 防御力 216216、フルチャージの倍率 3.3、フルバーストなし）。同じ値の増分が 2 回（動画の f4449・8710）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "HUD の総ダメージの増分のうち、1 フレームで増えたもの（gap 1）を、モデルのチャージダメージ▲の乗った状態 × コア・会心・距離の値（±3）に当てた。その幅に入る増分の値は 1 通りで、±6 に別の状態の値は無い。ほかの枠のヒットとの重なりは 1 件ずつは確かめていない（同じ値が 2 回以上出たものだけを書いた）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 3475,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0946",
+    "readAt": "2026-12-11"
   }
 ]
