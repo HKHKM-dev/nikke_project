@@ -33306,14 +33306,6 @@
     },
     {
       "observation": "1221-09",
-      "element": "トリナ burst.effects[0]",
-      "key": "abbe3de6e4e9edfb",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-09",
       "element": "トリナ burst.effects[3]",
       "key": "abbe3de6e4e9edfb",
       "effective": false,
@@ -33337,22 +33329,6 @@
       "plus": null
     },
     {
-      "observation": "1221-09",
-      "element": "トリナ skill2.effects[0]",
-      "key": "abbe3de6e4e9edfb",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-10",
-      "element": "トリナ burst.effects[0]",
-      "key": "b4a150aa1f0dc727",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1221-10",
       "element": "トリナ burst.effects[3]",
       "key": "b4a150aa1f0dc727",
@@ -33375,22 +33351,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1221-10",
-      "element": "トリナ skill2.effects[0]",
-      "key": "b4a150aa1f0dc727",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-11",
-      "element": "トリナ burst.effects[0]",
-      "key": "1f5d79f95e27aea4",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1221-11",
@@ -33417,22 +33377,6 @@
       "plus": null
     },
     {
-      "observation": "1221-11",
-      "element": "トリナ skill2.effects[0]",
-      "key": "1f5d79f95e27aea4",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-12",
-      "element": "トリナ burst.effects[0]",
-      "key": "f311f79638642021",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1221-12",
       "element": "トリナ burst.effects[3]",
       "key": "f311f79638642021",
@@ -33455,22 +33399,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1221-12",
-      "element": "トリナ skill2.effects[0]",
-      "key": "f311f79638642021",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-13",
-      "element": "トリナ burst.effects[0]",
-      "key": "41dfbe4b0536360e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1221-13",
@@ -33497,22 +33425,6 @@
       "plus": null
     },
     {
-      "observation": "1221-13",
-      "element": "トリナ skill2.effects[0]",
-      "key": "41dfbe4b0536360e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-14",
-      "element": "トリナ burst.effects[0]",
-      "key": "c91367d5190c026c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1221-14",
       "element": "トリナ burst.effects[3]",
       "key": "c91367d5190c026c",
@@ -33535,22 +33447,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1221-14",
-      "element": "トリナ skill2.effects[0]",
-      "key": "c91367d5190c026c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-15",
-      "element": "トリナ burst.effects[0]",
-      "key": "09f82e9a1a69b0d1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1221-15",
@@ -33577,22 +33473,6 @@
       "plus": null
     },
     {
-      "observation": "1221-15",
-      "element": "トリナ skill2.effects[0]",
-      "key": "09f82e9a1a69b0d1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-16",
-      "element": "トリナ burst.effects[0]",
-      "key": "ba36d4a4dd993549",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1221-16",
       "element": "トリナ burst.effects[3]",
       "key": "ba36d4a4dd993549",
@@ -33615,22 +33495,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1221-16",
-      "element": "トリナ skill2.effects[0]",
-      "key": "ba36d4a4dd993549",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-17",
-      "element": "トリナ burst.effects[0]",
-      "key": "48c8e945eec79ec8",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1221-17",
@@ -33657,22 +33521,6 @@
       "plus": null
     },
     {
-      "observation": "1221-17",
-      "element": "トリナ skill2.effects[0]",
-      "key": "48c8e945eec79ec8",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-18",
-      "element": "トリナ burst.effects[0]",
-      "key": "3cd322df4b653964",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1221-18",
       "element": "トリナ burst.effects[3]",
       "key": "3cd322df4b653964",
@@ -33695,22 +33543,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1221-18",
-      "element": "トリナ skill2.effects[0]",
-      "key": "3cd322df4b653964",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-19",
-      "element": "トリナ burst.effects[0]",
-      "key": "0d8e917c0f5eef0d",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1221-19",
@@ -33737,22 +33569,6 @@
       "plus": null
     },
     {
-      "observation": "1221-19",
-      "element": "トリナ skill2.effects[0]",
-      "key": "0d8e917c0f5eef0d",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-20",
-      "element": "トリナ burst.effects[0]",
-      "key": "98cf030136b23d08",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1221-20",
       "element": "トリナ burst.effects[3]",
       "key": "98cf030136b23d08",
@@ -33775,22 +33591,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1221-20",
-      "element": "トリナ skill2.effects[0]",
-      "key": "98cf030136b23d08",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-26",
-      "element": "トリナ burst.effects[0]",
-      "key": "9d53902e18f6fa27",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1221-26",
@@ -33817,22 +33617,6 @@
       "plus": null
     },
     {
-      "observation": "1221-26",
-      "element": "トリナ skill2.effects[0]",
-      "key": "9d53902e18f6fa27",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1221-27",
-      "element": "トリナ burst.effects[0]",
-      "key": "3cdc164647848cbd",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1221-27",
       "element": "トリナ burst.effects[3]",
       "key": "3cdc164647848cbd",
@@ -33855,22 +33639,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1221-27",
-      "element": "トリナ skill2.effects[0]",
-      "key": "3cdc164647848cbd",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-09",
-      "element": "トリナ burst.effects[0]",
-      "key": "dd69ea003918e8ed",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1222-09",
@@ -33897,22 +33665,6 @@
       "plus": null
     },
     {
-      "observation": "1222-09",
-      "element": "トリナ skill2.effects[0]",
-      "key": "dd69ea003918e8ed",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-10",
-      "element": "トリナ burst.effects[0]",
-      "key": "d1cc85ecc45f71c1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1222-10",
       "element": "トリナ burst.effects[3]",
       "key": "d1cc85ecc45f71c1",
@@ -33935,22 +33687,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1222-10",
-      "element": "トリナ skill2.effects[0]",
-      "key": "d1cc85ecc45f71c1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-11",
-      "element": "トリナ burst.effects[0]",
-      "key": "a81c824771092c42",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1222-11",
@@ -33977,22 +33713,6 @@
       "plus": null
     },
     {
-      "observation": "1222-11",
-      "element": "トリナ skill2.effects[0]",
-      "key": "a81c824771092c42",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-12",
-      "element": "トリナ burst.effects[0]",
-      "key": "2040ddf429e14485",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1222-12",
       "element": "トリナ burst.effects[3]",
       "key": "2040ddf429e14485",
@@ -34015,22 +33735,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1222-12",
-      "element": "トリナ skill2.effects[0]",
-      "key": "2040ddf429e14485",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-13",
-      "element": "トリナ burst.effects[0]",
-      "key": "5d045961906571f4",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1222-13",
@@ -34057,22 +33761,6 @@
       "plus": null
     },
     {
-      "observation": "1222-13",
-      "element": "トリナ skill2.effects[0]",
-      "key": "5d045961906571f4",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-14",
-      "element": "トリナ burst.effects[0]",
-      "key": "64e81e36b0fe23ff",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1222-14",
       "element": "トリナ burst.effects[3]",
       "key": "64e81e36b0fe23ff",
@@ -34095,22 +33783,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1222-14",
-      "element": "トリナ skill2.effects[0]",
-      "key": "64e81e36b0fe23ff",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-15",
-      "element": "トリナ burst.effects[0]",
-      "key": "63fe1c7fb12bd93e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1222-15",
@@ -34137,22 +33809,6 @@
       "plus": null
     },
     {
-      "observation": "1222-15",
-      "element": "トリナ skill2.effects[0]",
-      "key": "63fe1c7fb12bd93e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-16",
-      "element": "トリナ burst.effects[0]",
-      "key": "2f4c0ca947572c9a",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1222-16",
       "element": "トリナ burst.effects[3]",
       "key": "2f4c0ca947572c9a",
@@ -34175,22 +33831,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1222-16",
-      "element": "トリナ skill2.effects[0]",
-      "key": "2f4c0ca947572c9a",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-17",
-      "element": "トリナ burst.effects[0]",
-      "key": "304458879ff2c17e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1222-17",
@@ -34217,22 +33857,6 @@
       "plus": null
     },
     {
-      "observation": "1222-17",
-      "element": "トリナ skill2.effects[0]",
-      "key": "304458879ff2c17e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-23",
-      "element": "トリナ burst.effects[0]",
-      "key": "0dc532ccae314ea1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1222-23",
       "element": "トリナ burst.effects[3]",
       "key": "0dc532ccae314ea1",
@@ -34257,22 +33881,6 @@
       "plus": null
     },
     {
-      "observation": "1222-23",
-      "element": "トリナ skill2.effects[0]",
-      "key": "0dc532ccae314ea1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1222-24",
-      "element": "トリナ burst.effects[0]",
-      "key": "ccbca74cb6e20543",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1222-24",
       "element": "トリナ burst.effects[3]",
       "key": "ccbca74cb6e20543",
@@ -34295,14 +33903,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1222-24",
-      "element": "トリナ skill2.effects[0]",
-      "key": "ccbca74cb6e20543",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1234-01",
