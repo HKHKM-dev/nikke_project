@@ -81,24 +81,48 @@ export function hitFactorsOf(
   const chargeScaled = charge ? scaleBasisPoints(shot.fullChargeDamage * 10000, t.buffs.chargeDamageMultiplier) : 10000;
   const chargeAdd = t.chargeMultiplier - chargeScaled / 10000;
   const base = t.trueDamage ? Math.max(1, t.attack) : t.baseHit;
-  const parts = [weapon, attackDamage, damageTaken, element, core, crit, distance, t.boost.fullBurst, chargeAdd];
   // 足し算の▲が負になるのは部分チャージの発（フルチャージの倍率に届かない）。候補の C はフルチャージの倍率の作り方なので、計算しない
-  if (!Number.isInteger(base) || !parts.every(onUnits) || toUnits(chargeAdd) < 0) return undefined;
+  if (toUnits(chargeAdd) < 0) return undefined;
+  const terms = {
+    weapon,
+    chargeAdd,
+    core,
+    crit,
+    distance,
+    fullBurst: t.boost.fullBurst,
+    attackDamage,
+    damageTaken,
+    element,
+  };
+  return unitFactors(base, pelletsPerShot(shot.shotCount, t.buffs), chargeScaled, terms);
+}
+
+/** 小数の項を 1e-4 単位の整数にした因子。B が整数でないか、項が 1e-4 単位の整数に乗らないときは undefined */
+function unitFactors(
+  base: number,
+  pellets: number,
+  chargeScaled: number,
+  terms: Record<
+    'weapon' | 'chargeAdd' | 'core' | 'crit' | 'distance' | 'fullBurst' | 'attackDamage' | 'damageTaken' | 'element',
+    number
+  >,
+): HitFactors | undefined {
+  if (!Number.isInteger(base) || !Object.values(terms).every(onUnits)) return undefined;
   return {
     base,
-    weapon: toUnits(weapon),
-    pellets: pelletsPerShot(shot.shotCount, t.buffs),
+    weapon: toUnits(terms.weapon),
+    pellets,
     chargeScaled,
-    chargeAdd: toUnits(chargeAdd),
+    chargeAdd: toUnits(terms.chargeAdd),
     group: {
-      core: toUnits(core),
-      crit: toUnits(crit),
-      distance: toUnits(distance),
-      fullBurst: toUnits(t.boost.fullBurst),
+      core: toUnits(terms.core),
+      crit: toUnits(terms.crit),
+      distance: toUnits(terms.distance),
+      fullBurst: toUnits(terms.fullBurst),
     },
-    attackDamage: toUnits(attackDamage),
-    damageTaken: toUnits(damageTaken),
-    element: toUnits(element),
+    attackDamage: toUnits(terms.attackDamage),
+    damageTaken: toUnits(terms.damageTaken),
+    element: toUnits(terms.element),
   };
 }
 
@@ -130,28 +154,18 @@ export function skillHitFactorsOf(
   const crit = pattern.crit ? hit.boost.critDamage - 1 : 0;
   const core = pattern.core ? hit.boost.coreDamage : 0;
   const distance = pattern.distance ? hit.boost.distanceBonus : 0;
-  const damageTaken = hit.damageTakenMultiplier - 1;
-  const element = hit.elementMultiplier - 1;
-  const parts = [hit.multiplier, attackDamage, damageTaken, element, core, crit, distance, hit.boost.fullBurst];
-  if (!Number.isInteger(hit.baseHit) || !parts.every(onUnits)) return { skip: '因子が 1e-4 単位の整数に乗らない' };
-  return {
-    factors: {
-      base: hit.baseHit,
-      weapon: toUnits(hit.multiplier),
-      pellets: 1,
-      chargeScaled: 10000,
-      chargeAdd: 0,
-      group: {
-        core: toUnits(core),
-        crit: toUnits(crit),
-        distance: toUnits(distance),
-        fullBurst: toUnits(hit.boost.fullBurst),
-      },
-      attackDamage: toUnits(attackDamage),
-      damageTaken: toUnits(damageTaken),
-      element: toUnits(element),
-    },
-  };
+  const factors = unitFactors(hit.baseHit, 1, 10000, {
+    weapon: hit.multiplier,
+    chargeAdd: 0,
+    core,
+    crit,
+    distance,
+    fullBurst: hit.boost.fullBurst,
+    attackDamage,
+    damageTaken: hit.damageTakenMultiplier - 1,
+    element: hit.elementMultiplier - 1,
+  });
+  return factors === undefined ? { skip: '因子が 1e-4 単位の整数に乗らない' } : { factors };
 }
 
 const groupSum = (x: HitFactors): number => x.group.core + x.group.crit + x.group.distance + x.group.fullBurst;
@@ -221,7 +235,8 @@ export const HIT_FORM_C1688: HitFormCandidate = { ...HIT_FORM_H, taken: 'sum' };
 export const HIT_FORM_C1688_DECIMAL: HitFormCandidate = { ...HIT_FORM_H, taken: 'decimal' };
 
 const rangeName = (range: string): string => (range === '' ? 'R0' : `R-${range}`);
-export const hitFormName = (c: HitFormCandidate): string => `${rangeName(c.range)}/${c.group}/${c.charge}`;
+export const hitFormName = (c: HitFormCandidate): string =>
+  `${rangeName(c.range)}/${c.group}/${c.charge}${c.taken === undefined ? '' : `/T-${c.taken}`}`;
 
 const f = Math.fround;
 const UNIT = f(0.0001);

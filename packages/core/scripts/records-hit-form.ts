@@ -30,6 +30,7 @@ import {
   shotTriggerOf,
   skillHitFactorsOf,
   type HitFactors,
+  type SkillHitFactors,
 } from '../src/records/hitForm.ts';
 import {
   atShotFrame,
@@ -45,6 +46,8 @@ import type { CompareSpec, Observation } from '../src/records/observations/types
 import { asRecording, predictionRids, withPlannedValues, type PredictionFile } from '../src/records/predictions.ts';
 import type { RecordingEntry } from '../src/records/recordings.ts';
 import { runSimulation, type SimResult } from '../src/sim/engine.ts';
+import type { BurstHitResult } from '../src/skills/burstDamage.ts';
+import type { SkillHitEvent } from '../src/frame/plan.ts';
 import type { TeamInput } from '../src/team.ts';
 import {
   PREDICTIONS_DIR,
@@ -68,8 +71,21 @@ const { values, positionals } = cliArgs(import.meta.url, {
 });
 
 const HIT_METRICS = ['hitDamage', 'hitDamageAtShot'];
-const SKILL_METRICS = ['burstHitDamage', 'skillHitDamage', 'dotHitDamage'];
-const metrics = values.skill ? SKILL_METRICS : HIT_METRICS;
+/**
+ * 倍率ダメージの指標ごとの、ヒットの内訳の引き方（指標と同じ関数で引く）。計算しないヒットは理由を返す: 分かれたヒットのバースト
+ * （実測は何ヒットかの和）と、蓄積して爆発するダメージ（値を式の外で決める）
+ */
+const SKILL_HITS: Record<string, (sim: SimResult, ctx: MetricContext) => BurstHitResult | { skip: string }> = {
+  burstHitDamage: (sim, ctx) =>
+    hitShareOf(nthActivationOf(sim, ctx).activation) === 1
+      ? burstHitOf(sim, ctx)
+      : { skip: '分かれたヒットのバースト' },
+  skillHitDamage: (sim, ctx) => unlessAccumulate(skillHitOf(sim, ctx)),
+  dotHitDamage: (sim, ctx) => unlessAccumulate(dotTickOf(sim, ctx)),
+};
+const unlessAccumulate = (event: SkillHitEvent): BurstHitResult | { skip: string } =>
+  event.accumulate === undefined ? event.hit : { skip: '蓄積して爆発するダメージ' };
+const metrics = values.skill ? Object.keys(SKILL_HITS) : HIT_METRICS;
 /** --all で、計算の形のほかの原因のずれとみて除く差（V-0945「条件」の集まり A は 1.5、集まり B は 3） */
 const ALL_MAX_DIFF = values.skill ? 3 : 1.5;
 /** 因子から組み直した D とモデルの値の差の許す大きさ（相対。掛ける順の違いの分） */
@@ -94,13 +110,20 @@ function runOf(of: string, recording: RecordingEntry, setup: Spec['setup'], data
  * 比べる指定の発のモデルの値（指標の値）と因子。発とパターンの引き方は、指標 hitDamage・hitDamageAtShot
  * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt）と同じ形。因子が 1e-4 単位の整数に乗らないか、部分チャージの発なら factors は undefined
  */
-function hitOf(run: Run, c: Spec): { model: number; factors: HitFactors | undefined; skip?: string } {
+function hitOf(run: Run, c: Spec): { model: number } & SkillHitFactors {
   const { sim, input } = run;
   const value = METRICS[c.metric]!.sim(sim, { args: c.args, input });
   // 文字列の shot は 1 発でも列で返る（eachOrOne）
   const model = Array.isArray(value) && value.length === 1 ? value[0]! : value;
   if (Array.isArray(model)) throw new Error('発の並びは未対応');
-  if (SKILL_METRICS.includes(c.metric)) return checked(model, skillHitOfSpec(run, c));
+  const skillHit = SKILL_HITS[c.metric];
+  if (skillHit !== undefined) {
+    // 倍率ダメージの因子の当てはめは V-0959「条件」
+    const hit = skillHit(sim, { args: c.args, input });
+    if ('skip' in hit) return { model, ...hit };
+    const pattern = { crit: c.args.crit === true, core: c.args.core === true, distance: c.args.distance === true };
+    return checked(model, skillHitFactorsOf(hit, pattern));
+  }
   let ctx: MetricContext = { args: c.args, input };
   if (c.metric === 'hitDamageAtShot') ctx = atShotFrame(sim, ctx, Number(c.args.shot));
   let frame = Number(ctx.args.frame);
@@ -110,7 +133,7 @@ function hitOf(run: Run, c: Spec): { model: number; factors: HitFactors | undefi
     frame += start;
   }
   // 部分チャージの発は、候補の C（フルチャージの倍率の作り方）で計算できない
-  if (isPartialChargeShot(sim, slotIndexOf(ctx), frame)) return { model, factors: undefined };
+  if (isPartialChargeShot(sim, slotIndexOf(ctx), frame)) return { model, skip: NOT_ON_UNITS };
   const trigger = shotTriggerOf(sim, slotIndexOf(ctx), frame);
   const distance = c.args.distance === 'model' ? 'model' : c.args.distance === true;
   const factors = hitFactorsOf(trigger, slotOf(input.slots, ctx).character, input.enemy.hasCore, {
@@ -118,42 +141,18 @@ function hitOf(run: Run, c: Spec): { model: number; factors: HitFactors | undefi
     crit: c.args.crit === true,
     distance,
   });
-  return checked(model, { factors });
+  return checked(model, factors === undefined ? { skip: NOT_ON_UNITS } : { factors });
 }
 
 /** 取り出した因子の D がモデルの値（指標の値）と合うことを確かめる */
-function checked(
-  model: number,
-  hit: { factors: HitFactors | undefined; skip?: string },
-): { model: number; factors: HitFactors | undefined; skip?: string } {
-  if (hit.factors !== undefined) {
+function checked(model: number, hit: SkillHitFactors): { model: number } & SkillHitFactors {
+  if ('factors' in hit) {
     const d = decimalHitValue(hit.factors);
     // 掛ける順の違いで四捨五入が分かれる（端数が .5 の境）ときも、D がモデルの四捨五入と違ってしまうので除く
     if (Math.abs(d - model) > MODEL_TOLERANCE * Math.abs(model) || Math.round(d) !== Math.round(model))
       throw new Error(`因子の D ${d} がモデルの値 ${model} と合わない`);
   }
   return { model, ...hit };
-}
-
-/**
- * 倍率ダメージの指標（burstHitDamage・skillHitDamage・dotHitDamage）の引くヒットの因子（V-0959「条件」）。ヒットは指標と同じ関数で引く。
- * 分かれたヒットのバースト（実測は何ヒットかの和）と、蓄積して爆発するダメージ（値を式の外で決める）は計算しない
- */
-function skillHitOfSpec({ sim, input }: Run, c: Spec): { factors: HitFactors | undefined; skip?: string } {
-  const ctx: MetricContext = { args: c.args, input };
-  const pattern = { crit: c.args.crit === true, core: c.args.core === true, distance: c.args.distance === true };
-  let hit;
-  if (c.metric === 'burstHitDamage') {
-    if (hitShareOf(nthActivationOf(sim, ctx).activation) !== 1)
-      return { factors: undefined, skip: '分かれたヒットのバースト' };
-    hit = burstHitOf(sim, ctx);
-  } else {
-    const event = c.metric === 'dotHitDamage' ? dotTickOf(sim, ctx) : skillHitOf(sim, ctx);
-    if (event.accumulate !== undefined) return { factors: undefined, skip: '蓄積して爆発するダメージ' };
-    hit = event.hit;
-  }
-  const result = skillHitFactorsOf(hit, pattern);
-  return 'skip' in result ? { factors: undefined, skip: result.skip } : result;
 }
 
 const NOT_ON_UNITS = '因子が 1e-4 単位の整数に乗らないか、部分チャージの発';
@@ -179,8 +178,10 @@ if (values.prediction !== undefined) {
         t.team === undefined ? asRecording(file) : asRecording(file, t.team, t.fixedSpec ?? file.fixedSpec, `:${t.id}`);
       // 予測の編成は指標ごとに id が違うので、編成とスペック固定で引く
       const run = runOf(JSON.stringify([recording.team, recording.fixedSpec]), recording, t.setup, data);
-      const x = hitOf(run, { metric: t.metric, args: t.args ?? {}, setup: t.setup }).factors;
-      console.log(`${t.id}: ${x === undefined ? NOT_ON_UNITS : `D ${roundD(x)}。${hitFormGroupsText(x)}`}`);
+      const hit = hitOf(run, { metric: t.metric, args: t.args ?? {}, setup: t.setup });
+      console.log(
+        `${t.id}: ${'skip' in hit ? hit.skip : `D ${roundD(hit.factors)}。${hitFormGroupsText(hit.factors)}`}`,
+      );
     } catch (e) {
       console.log(`${t.id}: ${(e as Error).message}`);
     }
@@ -229,11 +230,11 @@ for (const o of observations) {
     outOfRange++;
     continue;
   }
-  const x = hit.factors;
-  if (x === undefined) {
-    skipped.push(`${o.id}（${hit.skip ?? NOT_ON_UNITS}）`);
+  if ('skip' in hit) {
+    skipped.push(`${o.id}（${hit.skip}）`);
     continue;
   }
+  const x = hit.factors;
   const key = JSON.stringify([x, o.value]);
   const cell = cells.get(key);
   if (cell === undefined) cells.set(key, { x, value: o.value, ids: [o.id] });
@@ -257,17 +258,22 @@ if (!all || values.verbose) {
     );
   }
 }
-const matches = (hitOfCell: (x: HitFactors) => number): number =>
-  list.filter((cell) => hitOfCell(cell.x) === cell.value).length;
-console.log(`セル ${list.length}（観測値 ${list.reduce((n, c) => n + c.ids.length, 0)}）`);
-console.log(`D（いまのモデルの四捨五入）: ${matches(roundD)}`);
-console.log(`H（${hitFormName(HIT_FORM_H)}）: ${matches((x) => hitFormHit(x, HIT_FORM_H))}`);
-console.log(
-  `C-1688 の形（H の受けるダメージ▲の乗数だけ 1 + m(和) の倍精度の和）: ${matches((x) => hitFormHit(x, HIT_FORM_C1688))}`,
-);
-console.log(
-  `C-1688 の形で、受けるダメージ▲の乗数を十進の値に: ${matches((x) => hitFormHit(x, HIT_FORM_C1688_DECIMAL))}`,
-);
+// D・H・C-1688 の形（と、その受けるダメージ▲の乗数を十進の値にした形）のセルごとの整数
+const rows = list.map((cell) => ({
+  cell,
+  d: roundD(cell.x),
+  h: hitFormHit(cell.x, HIT_FORM_H),
+  c: hitFormHit(cell.x, HIT_FORM_C1688),
+  cDecimal: hitFormHit(cell.x, HIT_FORM_C1688_DECIMAL),
+}));
+type Row = (typeof rows)[number];
+type Form = 'd' | 'h' | 'c' | 'cDecimal';
+const matches = (form: Form): number => rows.filter((row) => row[form] === row.cell.value).length;
+console.log(`セル ${list.length}（観測値 ${list.reduce((n, cell) => n + cell.ids.length, 0)}）`);
+console.log(`D（いまのモデルの四捨五入）: ${matches('d')}`);
+console.log(`H（${hitFormName(HIT_FORM_H)}）: ${matches('h')}`);
+console.log(`C-1688 の形（H の受けるダメージ▲の乗数だけ 1 + m(和) の倍精度の和）: ${matches('c')}`);
+console.log(`C-1688 の形で、受けるダメージ▲の乗数を十進の値に: ${matches('cDecimal')}`);
 const survivors = results.filter((r) => r.misses.length === 0);
 if (survivors.length > 0)
   console.log(`全部のセルで合う候補 ${survivors.length}: ${survivors.map((r) => hitFormName(r.candidate)).join(' ')}`);
@@ -282,11 +288,6 @@ if (outOfRange > 0) console.log(`モデルとの差が ${ALL_MAX_DIFF} 以上で
 if (skipped.length > 0) console.log(`除いた観測値 ${skipped.length}: ${skipped.join('、')}`);
 
 // ---- D・H・C-1688 の形の見分け（V-0959） ----
-const FORMS: readonly { name: string; hit: (x: HitFactors) => number }[] = [
-  { name: 'D', hit: roundD },
-  { name: 'H', hit: (x) => hitFormHit(x, HIT_FORM_H) },
-  { name: 'C-1688', hit: (x) => hitFormHit(x, HIT_FORM_C1688) },
-];
 const percent = (units: number): string => `${units / 100}%`;
 const factorsText = (x: HitFactors): string =>
   [
@@ -299,22 +300,20 @@ const factorsText = (x: HitFactors): string =>
     `E ${percent(x.element)}`,
     ...(x.pellets === 1 ? [] : [`÷${x.pellets}`]),
   ].join('・');
-const formHits = list.map((cell) => ({ cell, hits: FORMS.map((form) => form.hit(cell.x)) }));
-const differ = (i: number, j: number): typeof formHits => formHits.filter(({ hits }) => hits[i] !== hits[j]);
-const anyDiffer = formHits.filter(({ hits }) => new Set(hits).size > 1).length;
-const decimalDiffer = list.filter(
-  (cell) => hitFormHit(cell.x, HIT_FORM_C1688) !== hitFormHit(cell.x, HIT_FORM_C1688_DECIMAL),
-).length;
+const differ = (a: Form, b: Form): Row[] => rows.filter((row) => row[a] !== row[b]);
+const dVsC = differ('d', 'c');
+const hVsC = differ('h', 'c');
+const anyDiffer = rows.filter((row) => row.d !== row.h || row.h !== row.c).length;
 console.log(
-  `整数が分かれるセル: 3 つのどれかが違う ${anyDiffer}、D と H ${differ(0, 1).length}、D と C-1688 の形 ${differ(0, 2).length}、` +
-    `H と C-1688 の形 ${differ(1, 2).length}、C-1688 の形の乗数が倍精度の和か十進の値か ${decimalDiffer}`,
+  `整数が分かれるセル: 3 つのどれかが違う ${anyDiffer}、D と H ${differ('d', 'h').length}、D と C-1688 の形 ${dVsC.length}、` +
+    `H と C-1688 の形 ${hVsC.length}、C-1688 の形の乗数が倍精度の和か十進の値か ${differ('c', 'cDecimal').length}`,
 );
 const byTaken = new Map<number, { cells: number; split: number }>();
-for (const { cell, hits } of formHits) {
-  const entry = byTaken.get(cell.x.damageTaken) ?? { cells: 0, split: 0 };
+for (const row of rows) {
+  const entry = byTaken.get(row.cell.x.damageTaken) ?? { cells: 0, split: 0 };
   entry.cells++;
-  if (hits[1] !== hits[2]) entry.split++;
-  byTaken.set(cell.x.damageTaken, entry);
+  if (row.h !== row.c) entry.split++;
+  byTaken.set(row.cell.x.damageTaken, entry);
 }
 console.log(
   `受けるダメージ▲の値ごとのセル（うち H と C-1688 の形で分かれる数）: ${[...byTaken]
@@ -322,18 +321,14 @@ console.log(
     .map(([taken, n]) => `${percent(taken)} ${n.cells}（${n.split}）`)
     .join('、')}`,
 );
-const line = ({ cell, hits }: (typeof formHits)[number]): string =>
-  `  ${cell.ids.join('・')}: 実測 ${cell.value}、${FORMS.map((form, i) => `${form.name} ${hits[i]}`).join('、')}。${factorsText(cell.x)}`;
-if (differ(1, 2).length > 0) {
-  console.log('H と C-1688 の形で分かれるセル:');
-  for (const row of differ(1, 2)) console.log(line(row));
+const line = ({ cell, d, h, c }: Row): string =>
+  `  ${cell.ids.join('・')}: 実測 ${cell.value}、D ${d}、H ${h}、C-1688 ${c}。${factorsText(cell.x)}`;
+function printRows(title: string, picked: readonly Row[]): void {
+  if (picked.length === 0) return;
+  console.log(title);
+  for (const row of picked) console.log(line(row));
 }
-if (values.verbose && differ(0, 2).length > 0) {
-  console.log('D と C-1688 の形で分かれるセル:');
-  for (const row of differ(0, 2)) console.log(line(row));
-}
-const formMisses = formHits.filter(({ cell, hits }) => hits[2] !== cell.value);
-if (formMisses.length > 0 && (values.verbose || formMisses.length <= 40)) {
-  console.log('C-1688 の形で外れるセル:');
-  for (const row of formMisses) console.log(line(row));
-}
+printRows('H と C-1688 の形で分かれるセル:', hVsC);
+if (values.verbose) printRows('D と C-1688 の形で分かれるセル:', dVsC);
+const formMisses = rows.filter((row) => row.c !== row.cell.value);
+if (values.verbose || formMisses.length <= 40) printRows('C-1688 の形で外れるセル:', formMisses);
