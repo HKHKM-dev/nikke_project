@@ -147,7 +147,7 @@ describe('panelEvents の画面が灰色に沈んだ間のチェーン（V-0911�
     expect(ev.fullBurst).toEqual([63, 754]);
   });
 
-  it('沈んだ紫は、III の最後の六角形も沈んでいたときだけ 00.00 にする（ふだんの入りの止まりの後の紫は isMagenta を待つ。録画 1183）', () => {
+  it('沈んだ紫は、III の最後の六角形も沈んでいたときだけ 00.00 にする（ふだんの入りの止まりの後の紫は isMagenta を待つ）', () => {
     const stop = { r: 94, g: 71, b: 31 };
     const ev = panelEvents(
       rows(
@@ -178,14 +178,40 @@ describe('panelEvents の CT 待ちの III の 00.00（V-0951）', () => {
   ];
 
   it('字のある III の最後から 40f 以内に紫が出て、間がどれも字の無いフレームなら、字のある III の最後の次を 00.00 にする', () => {
-    const ev = panelEvents(rows(...chain(24)));
-    expect(ev.fullBurst).toEqual([63]);
+    expect(panelEvents(rows(...chain(24))).fullBurst).toEqual([63]);
+    expect(panelEvents(rows(...chain(37))).fullBurst).toEqual([63]);
     expect(classOf({ frame: 0, magenta: 0, purple: 0, white: 0, dim: 0, ...gone, ...DIMMED })).toBe('3');
   });
 
   it('字のある III の最後から紫まで 40f を超えたら、紫が出たフレームのまま', () => {
-    const ev = panelEvents(rows(...chain(39)));
-    expect(ev.fullBurst).toEqual([104]);
+    expect(panelEvents(rows(...chain(38))).fullBurst).toEqual([103]);
+  });
+
+  it('入りの止まりの間も字が無ければ、止まりの後の紫から III の最後の次へ戻す（録画 1183 の 2・4 回目）', () => {
+    const ev = panelEvents(
+      rows(
+        [GREEN, 5],
+        [ORANGE, 29],
+        [RED, 29],
+        [{ r: 94, g: 71, b: 31 }, 20, DIMMED],
+        [FB_OVERLAY, 1, { ...DIMMED, magenta: 92, purple: 700 }],
+        [FB_OVERLAY, 3, { ...DIMMED, magenta: 488, purple: 700 }],
+      ),
+    );
+    expect(ev.fullBurst).toEqual([63]);
+  });
+
+  it('画面が灰色に沈んだ間の沈んだ紫の 00.00 は戻さない（字のある III の後 40f 以内に気絶が始まった回）', () => {
+    const ev = panelEvents(
+      rows(
+        [GREEN, 5],
+        [ORANGE, 29],
+        [RED, 29],
+        [DIM_RED, 28, DIMMED],
+        [{ r: 58, g: 38, b: 30 }, 3, { ...DIMMED, purple: 600 }],
+      ),
+    );
+    expect(ev.fullBurst).toEqual([91]);
   });
 });
 

@@ -140,8 +140,7 @@ function dimmed(row: PanelRow): boolean {
  * 00.00 の行の添字。字のある III の六角形の最後（lastBrightIII）から MAX_GAP 以内に紫が出て（fullBurst）、その間がどれも六角形に
  * 字の無いフレームなら、字のある III の最後の次にする。CT が律速で III を待った回は、00.00 で六角形が消えても紫は欄の外の短い線
  * だけで、FULL BURST の演出と入りの止まりの後に紫が出る（録画 0414 の 2〜4 回目で 25〜26f 後。V-0951）。六角形が消えた直後の
- * 暗い色は、沈んだ III の色（DIM_HEXAGON_*）に読めることがあるので、字の有無で見る。III の六角形が字の無いまま 00.00 を迎えた
- * 回（画面が灰色に沈んだ間）は、紫が出たフレームのまま
+ * 暗い色は、沈んだ III の色（DIM_HEXAGON_*）に読めることがあるので、字の有無で見る
  */
 function fullBurstStart(rows: readonly PanelRow[], lastBrightIII: number, fullBurst: number): number {
   if (lastBrightIII < 0 || fullBurst - lastBrightIII > MAX_GAP) return fullBurst;
@@ -250,7 +249,9 @@ export function panelEvents(rows: readonly PanelRow[]): PanelEvents {
         relabel('3');
         phase = '3';
       } else if (near && phase === '3' && last === '3' && k === 'F') {
-        const at = fullBurstStart(rows, lastBrightIII, i);
+        // 紫が isMagenta に届かない 00.00（画面が灰色に沈んだ間の沈んだ紫）は戻さない（字の無いフレームが気絶の始まりから続く）
+        const at = rows[i]!.magenta >= MAGENTA_MIN ? fullBurstStart(rows, lastBrightIII, i) : i;
+        for (let j = at; j < i; j++) stage[j] = 'F';
         out.fullBurst.push(rows[at]!.frame);
         fullBurstAt.push(at);
         phase = 'F';
