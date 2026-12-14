@@ -17,6 +17,7 @@ import {
   isDimPurple,
   isMagenta,
   MAGENTA_MIN,
+  MAX_GAP,
   panelEvents,
   parsePanelTsv,
   type PanelRow,
@@ -25,8 +26,8 @@ import {
 import { derived } from './cache.ts';
 import { observation, type Recipe, type RecipeObservation } from './types.ts';
 
-/** 5: 操作枠が気絶して画面が灰色に沈んだ間の六角形の色とフルバーストの紫（特徴のキャッシュは burst-panel@2。V-0911） */
-const VERSION = 5;
+/** 6: CT 待ちの III の 00.00 を、字のある III の六角形の最後の次にする（特徴のキャッシュは burst-panel@2 のまま。V-0951） */
+const VERSION = 6;
 async function measure(video: string, panel: PanelGeometry): Promise<string> {
   const { x: X, y: Y, w: W, h: H } = panel.crop;
   const args = ['-v', 'error', '-i', video, '-vf', cropFilter(panel.crop), '-fps_mode', 'passthrough'];
@@ -132,8 +133,8 @@ export const burstPanel: Recipe = {
           this,
           'timing',
           ev.fullBurst,
-          `${sideName}のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレーム）`,
-          `${how}II → III の替わり目の後、最初にバーの行の紫の画素が ${MAGENTA_MIN} 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ ${DIM_PURPLE_RED_OVER_GREEN}・B − G ≥ ${DIM_PURPLE_BLUE_OVER_GREEN}）の画素が ${DIM_PURPLE_MIN} 以上になったフレームでもよい）`,
+          `${sideName}のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレームか、その前に III の六角形が消えたフレーム）`,
+          `${how}II → III の替わり目の後、最初にバーの行の紫の画素が ${MAGENTA_MIN} 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ ${DIM_PURPLE_RED_OVER_GREEN}・B − G ≥ ${DIM_PURPLE_BLUE_OVER_GREEN}）の画素が ${DIM_PURPLE_MIN} 以上になったフレームでもよい）。字のある III の六角形の最後から ${MAX_GAP}f 以内で、間がどれも六角形の字の無いフレームなら、字のある III の最後の次（CT 待ちの回は、六角形が消えてから入りの止まりの後まで紫が出ない）`,
           { unit: 'f' },
         ),
       );

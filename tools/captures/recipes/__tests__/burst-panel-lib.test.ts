@@ -147,19 +147,71 @@ describe('panelEvents の画面が灰色に沈んだ間のチェーン（V-0911�
     expect(ev.fullBurst).toEqual([63, 754]);
   });
 
-  it('沈んだ紫は、III の最後の六角形も沈んでいたときだけ 00.00 にする（ふだんの入りの止まりの後の紫は isMagenta を待つ。録画 1183）', () => {
+  it('沈んだ紫は、III の最後の六角形も沈んでいたときだけ 00.00 にする（ふだんの入りの止まりの後の紫は isMagenta を待つ）', () => {
     const stop = { r: 94, g: 71, b: 31 };
     const ev = panelEvents(
       rows(
         [GREEN, 5],
         [ORANGE, 29],
         [RED, 29],
+        // 字のあるフレームを挟むと、III の最後の次へは戻らない（下の「CT 待ちの III の 00.00」）
+        [FLASH, 2],
         [stop, 20, DIMMED],
         [FB_OVERLAY, 1, { ...DIMMED, magenta: 92, purple: 700 }],
         [FB_OVERLAY, 3, { ...DIMMED, magenta: 488, purple: 700 }],
       ),
     );
-    expect(ev.fullBurst).toEqual([84]);
+    expect(ev.fullBurst).toEqual([86]);
+  });
+});
+
+describe('panelEvents の CT 待ちの III の 00.00（V-0951）', () => {
+  // 録画 0414 の 2 回目（f4788〜）。00.00 で六角形が消え、暗い色の 2 フレームは沈んだ III の色に読める。紫は入りの止まりの後
+  const gone = { r: 107, g: 66, b: 54 };
+  const chain = (gap: number): [Color, number, Patch?][] => [
+    [GREEN, 5],
+    [ORANGE, 29],
+    [RED, 29],
+    [gone, 2, DIMMED],
+    [NONE, gap, DIMMED],
+    [FB_OVERLAY, 3, { magenta: 600, purple: 700, hexWhite: 0 }],
+  ];
+
+  it('字のある III の最後から 40f 以内に紫が出て、間がどれも字の無いフレームなら、字のある III の最後の次を 00.00 にする', () => {
+    expect(panelEvents(rows(...chain(24))).fullBurst).toEqual([63]);
+    expect(panelEvents(rows(...chain(37))).fullBurst).toEqual([63]);
+    expect(classOf({ frame: 0, magenta: 0, purple: 0, white: 0, dim: 0, ...gone, ...DIMMED })).toBe('3');
+  });
+
+  it('字のある III の最後から紫まで 40f を超えたら、紫が出たフレームのまま', () => {
+    expect(panelEvents(rows(...chain(38))).fullBurst).toEqual([103]);
+  });
+
+  it('入りの止まりの間も字が無ければ、止まりの後の紫から III の最後の次へ戻す（録画 1183 の 2・4 回目）', () => {
+    const ev = panelEvents(
+      rows(
+        [GREEN, 5],
+        [ORANGE, 29],
+        [RED, 29],
+        [{ r: 94, g: 71, b: 31 }, 20, DIMMED],
+        [FB_OVERLAY, 1, { ...DIMMED, magenta: 92, purple: 700 }],
+        [FB_OVERLAY, 3, { ...DIMMED, magenta: 488, purple: 700 }],
+      ),
+    );
+    expect(ev.fullBurst).toEqual([63]);
+  });
+
+  it('画面が灰色に沈んだ間の沈んだ紫の 00.00 は戻さない（字のある III の後 40f 以内に気絶が始まった回）', () => {
+    const ev = panelEvents(
+      rows(
+        [GREEN, 5],
+        [ORANGE, 29],
+        [RED, 29],
+        [DIM_RED, 28, DIMMED],
+        [{ r: 58, g: 38, b: 30 }, 3, { ...DIMMED, purple: 600 }],
+      ),
+    );
+    expect(ev.fullBurst).toEqual([91]);
   });
 });
 
