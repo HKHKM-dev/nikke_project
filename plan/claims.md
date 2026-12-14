@@ -15,7 +15,7 @@
 - 根拠の `0010-01` などは観測値の ID（`records/observations/<録画 id>.json`）。モデル側が「未反映」のものは、結論は確かだがモデルの既定などにまだ入れていない。
 - 関連: [design-stage19.md](design-stage19.md) 2.4 節、[verification.md](verification.md)（2026-09-26 までの根拠の記録）、[residuals.md](residuals.md)（残差の一覧）
 
-件数: 確定 1235・仮説 223・棄却 175・範囲外 2（計 1635）
+件数: 確定 1235・仮説 224・棄却 175・範囲外 2（計 1636）
 
 ## 話題ごとのファイル
 
@@ -28,7 +28,7 @@
 | バーストゲージ                   | [burst-gauge-01](claims/burst-gauge-01.md) | C-0004〜C-1646 | 確定 45・仮説 20・棄却 14・範囲外 1 |
 | バーストゲージ                   | [burst-gauge-02](claims/burst-gauge-02.md) | C-1649〜C-1686 | 確定 1・仮説 2・棄却 0・範囲外 0    |
 | バーストの段階とフルバースト     | [burst-stage-01](claims/burst-stage-01.md) | C-0008〜C-1438 | 確定 25・仮説 6・棄却 11・範囲外 0  |
-| 1 発の式・バフの掛かり方         | [formula-01](claims/formula-01.md)         | C-0010〜C-1688 | 確定 43・仮説 4・棄却 6・範囲外 0   |
+| 1 発の式・バフの掛かり方         | [formula-01](claims/formula-01.md)         | C-0010〜C-1689 | 確定 43・仮説 5・棄却 6・範囲外 0   |
 | 育成・ステータス                 | [growth-01](claims/growth-01.md)           | C-0015〜C-1661 | 確定 11・仮説 2・棄却 5・範囲外 0   |
 | 命中率・距離                     | [hit-rate-01](claims/hit-rate-01.md)       | C-0028〜C-0950 | 確定 39・仮説 17・棄却 24・範囲外 0 |
 | 命中率・距離                     | [hit-rate-02](claims/hit-rate-02.md)       | C-0951〜C-1677 | 確定 8・仮説 27・棄却 2・範囲外 0   |
