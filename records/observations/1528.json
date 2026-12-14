@@ -1,0 +1,82 @@
+[
+  {
+    "id": "1528-01",
+    "recording": "1528",
+    "kind": "total",
+    "use": "record",
+    "value": 1091401,
+    "unit": "ダメージ",
+    "description": "戦闘の終わりのリザルト画面の STAGE DAMAGE（ソルジャーE.G.の単騎の 1 戦の与ダメージ。数え上がりが止まった後の値）",
+    "method": {
+      "tool": "目視",
+      "note": "リザルト画面の数字を、戦闘履歴のパネルの直前のフレームで読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "target",
+      "frames": [545, 1668]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1528-02",
+    "recording": "1528",
+    "kind": "hit",
+    "use": "record",
+    "value": [6511, 9767, 13023, 6726, 10089, 13452, 16816, 8465, 14976],
+    "unit": "ダメージ",
+    "description": "ボスの名前の下の累計ダメージの 1 フレーム差の増分の 1 ヒットの格子。▲なしの胴体 6,511・胴体会心 9,767・コア 13,023、▲ありの胴体 6,726・胴体会心 10,089・コア 13,452・コア会心 16,816、▲なしで距離ボーナスの乗った胴体 8,465・コア 14,976（1,335 フレームから）",
+    "method": {
+      "tool": "hud.ts --screen raid --mode jumps --fallback",
+      "note": "1 フレーム差の増分の値を数えた。防御力 30,925・撮る直前の育成を Lv400 にした攻撃力のモデルの式で、どのセルも整数まで合う"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [556, 1355]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1528-03",
+    "recording": "1528",
+    "kind": "count",
+    "use": "record",
+    "value": [123, 33, 11, 5],
+    "unit": "ヒット",
+    "description": "増分を格子のセルの和（最少のヒット数）に分けた [ヒット数, コア, 会心, 距離ボーナスあり]（累計ダメージの最後の読みまで）",
+    "method": {
+      "tool": "hud.ts --screen raid --mode jumps --fallback",
+      "note": "▲ありのヒットは 105。分けられない増分は無い"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [556, 1355]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1528-04",
+    "recording": "1528",
+    "kind": "count",
+    "use": "record",
+    "value": [128, 123],
+    "unit": "発",
+    "description": "[撃った数, ボスに当たった数]（累計ダメージの最後の増分まで）",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series --max 90（3 つの読みの中央値）と hud.ts --screen raid --mode jumps --fallback",
+      "note": "残弾の減りの合計 126 と、リロード（1→60・1→77）の前の読めない 0 への 2 発"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing",
+      "frames": [545, 1355]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  }
+]

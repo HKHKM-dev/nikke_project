@@ -1,0 +1,82 @@
+[
+  {
+    "id": "1529-01",
+    "recording": "1529",
+    "kind": "total",
+    "use": "record",
+    "value": 2163666,
+    "unit": "ダメージ",
+    "description": "戦闘の終わりのリザルト画面の STAGE DAMAGE（ココアの単騎の 1 戦の与ダメージ。数え上がりが止まった後の値）",
+    "method": {
+      "tool": "目視",
+      "note": "リザルト画面の数字を、戦闘履歴のパネルの直前のフレームで読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "target",
+      "frames": [559, 1981]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1529-02",
+    "recording": "1529",
+    "kind": "hit",
+    "use": "record",
+    "value": [235850, 287121, 205087, 256358],
+    "unit": "ダメージ",
+    "description": "ボスの名前の下の累計ダメージの 1 フレーム差の増分の 1 ヒットの格子。フルチャージの距離ボーナスの乗ったコア 235,850・そのコア会心 287,121、距離ボーナスの乗らないコア 205,087（1,403 フレームから）・そのコア会心 256,358。比は 2.3・2.8・2.0・2.5 で、有利コードの 1.1 は乗らない",
+    "method": {
+      "tool": "hud.ts --screen raid --mode jumps --fallback",
+      "note": "1 フレーム差の増分の値を数えた。防御力 30,925・撮る直前の育成を Lv400 にした攻撃力のモデルの式で、どのセルも整数まで合う"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [629, 1486]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1529-03",
+    "recording": "1529",
+    "kind": "count",
+    "use": "record",
+    "value": [9, 9, 2, 7],
+    "unit": "ヒット",
+    "description": "増分を格子のセルの和（最少のヒット数）に分けた [ヒット数, コア, 会心, 距離ボーナスあり]（累計ダメージの最後の読みまで）",
+    "method": {
+      "tool": "hud.ts --screen raid --mode jumps --fallback",
+      "note": "分けられない増分は無い"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [629, 1486]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1529-04",
+    "recording": "1529",
+    "kind": "count",
+    "use": "record",
+    "value": [10, 9],
+    "unit": "発",
+    "description": "[撃った数, ボスに当たった数]（累計ダメージの最後の増分まで）",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series --max 90（3 つの読みの中央値）と hud.ts --screen raid --mode jumps --fallback",
+      "note": "残弾 6 発のマガジン 1 本と、2 本目の 4 発。2 本目の 2 発目（1,324 フレームごろ）に増分が無い"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing",
+      "frames": [559, 1486]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  }
+]
