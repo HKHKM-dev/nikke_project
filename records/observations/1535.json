@@ -1,0 +1,62 @@
+[
+  {
+    "id": "1535-01",
+    "recording": "1535",
+    "kind": "total",
+    "use": "record",
+    "value": 5000217,
+    "unit": "ダメージ",
+    "description": "戦闘の終わりのリザルト画面の STAGE DAMAGE（リターの単騎の 1 戦の与ダメージ。数え上がりが止まった後の値）",
+    "method": {
+      "tool": "目視",
+      "note": "リザルト画面の数字を、戦闘履歴のパネルの直前のフレームで読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "target",
+      "frames": [525, 2690]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1535-02",
+    "recording": "1535",
+    "kind": "hit",
+    "use": "record",
+    "value": [9751, 17450, 19501, 27200],
+    "unit": "ダメージ",
+    "description": "ボスの名前の下の累計ダメージの 1 フレーム差の増分の 1 ヒットの格子。胴体 9,751・胴体会心 17,450・コア 19,501・コア会心 27,200",
+    "method": {
+      "tool": "hud.ts --screen raid --mode jumps --fallback",
+      "note": "1 フレーム差の増分の値を数えた。防御力 30,925・撮る直前の育成を Lv400 にした攻撃力のモデルの式で、どのセルも整数まで合う"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [536, 2350]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1535-03",
+    "recording": "1535",
+    "kind": "count",
+    "use": "record",
+    "value": [391, 58, 76, 0],
+    "unit": "ヒット",
+    "description": "増分を格子のセルの和（最少のヒット数）に分けた [ヒット数, コア, 会心, 距離ボーナスあり]（累計ダメージの最後の読みまで）",
+    "method": {
+      "tool": "hud.ts --screen raid --mode jumps --fallback",
+      "note": "累計ダメージの読みは 2,350 フレームで終わる（4,963,265。STAGE DAMAGE より 36,952 少ない）。分けられない増分は無い"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [536, 2350]
+    },
+    "source": "V-0957",
+    "readAt": "2026-12-14"
+  }
+]
