@@ -31,7 +31,7 @@
   "fixedSpec": true,
   "autoFire": true,
   "autoBurst": false,
-  "conditionNote": "",
+  "conditionNote": "ダメージの数字と回復の数字が画面に出ていない（敵の上の数字も、操作枠の上の緑の数字も無い。純緑の画素は全フレームで 23 以下）。撮った時のゲームの表示の設定か、ゲームの更新かは確かめていない。回復の量を読む V-0963 には使えない",
   "backup": {
     "at": "2026-12-15T01:41+09:00",
     "via": "cloud-move",
