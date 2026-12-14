@@ -7,6 +7,7 @@ import {
   SKILL_HIT_FULL_BURST_BONUS,
 } from '../../../damage.ts';
 import { perShotDamageOf, type SkillHitEvent } from '../../../frame/plan.ts';
+import type { PartialShot } from '../../../frame/shots.ts';
 import type { SimResult, SimSlotSegment } from '../../../sim/engine.ts';
 import type { TeamSlotInput } from '../../../team.ts';
 import { applyCritBuffs, capCritRate, pelletsPerShot } from '../../../skills/buffs.ts';
@@ -514,8 +515,13 @@ function skillHitsDamage(result: SimResult, ctx: MetricContext): number {
 export function shotTriggerAt(result: SimResult, ctx: MetricContext, frame: number): SimSlotSegment['trigger'] {
   const segment = slotOf(result.slots, ctx).segments.find((s) => s.start <= frame && frame < s.end);
   if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
-  const partial = result.shots[slotIndexOf(ctx)]?.partialShots?.find((p) => p.frame === frame);
+  const partial = partialShotAt(result, slotIndexOf(ctx), frame);
   return partial === undefined ? segment.trigger : partialChargeTriggerDamage(segment.trigger, partial.progress);
+}
+
+/** 枠 slotIndex のフレーム frame の発が部分チャージの発なら、その発（進みが 0 の発も含む）。records:hit-form も同じものを引く */
+export function partialShotAt(result: SimResult, slotIndex: number, frame: number): PartialShot | undefined {
+  return result.shots[slotIndex]?.partialShots?.find((p) => p.frame === frame);
 }
 
 /**

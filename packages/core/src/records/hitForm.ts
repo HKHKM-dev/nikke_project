@@ -7,7 +7,7 @@ import type { SimResult } from '../sim/engine.ts';
 import { scaleBasisPoints } from '../skills/buffs.ts';
 import { oneHitPatternTerms, type BurstHitResult } from '../skills/burstDamage.ts';
 import type { CharacterData } from '../types.ts';
-import { hitPatternTerms, type HitPattern } from './observations/metrics/damage.ts';
+import { hitPatternTerms, partialShotAt, type HitPattern } from './observations/metrics/damage.ts';
 
 /** 1 ヒットの因子（V-0946「条件」）。倍率はどれも 1e-4 単位の整数 */
 export type HitFactors = {
@@ -34,9 +34,9 @@ export type HitFactors = {
 const toUnits = (x: number): number => Math.round(x * 10000);
 const onUnits = (x: number): boolean => Math.abs(x * 10000 - Math.round(x * 10000)) < 1e-6;
 
-/** フレーム frame の発が部分チャージの発か（フルチャージの倍率に届かない発。進みが 0 の発も含む） */
+/** フレーム frame の発が部分チャージの発か（フルチャージの倍率に届かない発。指標と同じ partialShotAt で引く） */
 export function isPartialChargeShot(result: SimResult, slotIndex: number, frame: number): boolean {
-  return result.shots[slotIndex]?.partialShots?.some((p) => p.frame === frame) === true;
+  return partialShotAt(result, slotIndex, frame) !== undefined;
 }
 
 /**
