@@ -14,7 +14,7 @@
 // モデルの値（指標の値）と合わないときも除いて知らせる（因子の取り出しがモデルの式とずれている）。--verbose で、--all でもセルごとの
 // 値の組と、D と C-1688 の形で分かれるセルを出す。--prediction は指標の setup だけでモデルを回す（仮説の override は当てない。録画を指す指標は未対応）。
 import { existsSync, readFileSync } from 'node:fs';
-import { hitShareOf } from '../src/burst/schedule.ts';
+import { hitFramesOf } from '../src/burst/schedule.ts';
 import { V_ID } from '../src/records/ids.ts';
 import {
   HIT_FORM_C1688,
@@ -71,20 +71,27 @@ const { values, positionals } = cliArgs(import.meta.url, {
 });
 
 const HIT_METRICS = ['hitDamage', 'hitDamageAtShot'];
+type SkillHit =
+  { hit: BurstHitResult; pattern: { crit: boolean; core: boolean; distance: boolean } } | { skip: string };
 /**
- * 倍率ダメージの指標ごとの、ヒットの内訳の引き方（指標と同じ関数で引く）。計算しないヒットは理由を返す: 分かれたヒットのバースト
- * （実測は何ヒットかの和）と、蓄積して爆発するダメージ（値を式の外で決める）
+ * 倍率ダメージの指標ごとの、ヒットの内訳の引き方（指標と同じ関数で引く）と、指標が見る引数（会心・コア・距離）。計算しないヒットは理由を返す:
+ * 何ヒットかに分かれるバースト（実測は何ヒットかの和）、蓄積して爆発するダメージ（値を式の外で決める）、倍率にスタックの数・回数を
+ * 掛けたヒット（掛けた後の倍率の作り方が 1 つに決まらない）
  */
-const SKILL_HITS: Record<string, (sim: SimResult, ctx: MetricContext) => BurstHitResult | { skip: string }> = {
+const SKILL_HITS: Record<string, (sim: SimResult, ctx: MetricContext) => SkillHit> = {
   burstHitDamage: (sim, ctx) =>
-    hitShareOf(nthActivationOf(sim, ctx).activation) === 1
-      ? burstHitOf(sim, ctx)
+    hitFramesOf(nthActivationOf(sim, ctx).activation).length === 1
+      ? { hit: burstHitOf(sim, ctx), pattern: { crit: ctx.args.crit === true, core: false, distance: false } }
       : { skip: '分かれたヒットのバースト' },
-  skillHitDamage: (sim, ctx) => unlessAccumulate(skillHitOf(sim, ctx)),
-  dotHitDamage: (sim, ctx) => unlessAccumulate(dotTickOf(sim, ctx)),
+  skillHitDamage: (sim, ctx) => eventHit(skillHitOf(sim, ctx), ctx.args.core === true, ctx.args.distance === true, ctx),
+  dotHitDamage: (sim, ctx) => eventHit(dotTickOf(sim, ctx), ctx.args.core === true, false, ctx),
 };
-const unlessAccumulate = (event: SkillHitEvent): BurstHitResult | { skip: string } =>
-  event.accumulate === undefined ? event.hit : { skip: '蓄積して爆発するダメージ' };
+function eventHit(event: SkillHitEvent, core: boolean, distance: boolean, ctx: MetricContext): SkillHit {
+  if (event.accumulate !== undefined) return { skip: '蓄積して爆発するダメージ' };
+  if (event.stacks !== undefined || Math.abs(event.hit.multiplier - event.effect.multiplier) > 1e-9)
+    return { skip: '倍率にスタックの数か回数を掛けたヒット' };
+  return { hit: event.hit, pattern: { crit: ctx.args.crit === true, core, distance } };
+}
 const metrics = values.skill ? Object.keys(SKILL_HITS) : HIT_METRICS;
 /** --all で、計算の形のほかの原因のずれとみて除く差（V-0945「条件」の集まり A は 1.5、集まり B は 3） */
 const ALL_MAX_DIFF = values.skill ? 3 : 1.5;
@@ -108,7 +115,8 @@ function runOf(of: string, recording: RecordingEntry, setup: Spec['setup'], data
 
 /**
  * 比べる指定の発のモデルの値（指標の値）と因子。発とパターンの引き方は、指標 hitDamage・hitDamageAtShot
- * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt）と同じ形。因子が 1e-4 単位の整数に乗らないか、部分チャージの発なら factors は undefined
+ * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt）と同じ形。倍率ダメージの指標は SKILL_HITS で内訳を引く。候補で計算しない
+ * 観測値（因子が 1e-4 単位の整数に乗らない・部分チャージの発など）は、skip に理由を返す
  */
 function hitOf(run: Run, c: Spec): { model: number } & SkillHitFactors {
   const { sim, input } = run;
@@ -119,10 +127,9 @@ function hitOf(run: Run, c: Spec): { model: number } & SkillHitFactors {
   const skillHit = SKILL_HITS[c.metric];
   if (skillHit !== undefined) {
     // 倍率ダメージの因子の当てはめは V-0959「条件」
-    const hit = skillHit(sim, { args: c.args, input });
-    if ('skip' in hit) return { model, ...hit };
-    const pattern = { crit: c.args.crit === true, core: c.args.core === true, distance: c.args.distance === true };
-    return checked(model, skillHitFactorsOf(hit, pattern));
+    const found = skillHit(sim, { args: c.args, input });
+    if ('skip' in found) return { model, ...found };
+    return checked(model, skillHitFactorsOf(found.hit, found.pattern));
   }
   let ctx: MetricContext = { args: c.args, input };
   if (c.metric === 'hitDamageAtShot') ctx = atShotFrame(sim, ctx, Number(c.args.shot));
@@ -205,7 +212,7 @@ const observations = picked.filter((o): o is Observation & { value: number } => 
 if (observations.length === 0) fail(`比べる観測値（指標 ${metrics.join('・')}、実測が整数）が無い`);
 if (!all && observations.length < picked.length)
   console.log(
-    `${values.skill ? '倍率ダメージ' : '通常攻撃'}の 1 ヒットの整数でない観測値 ${picked.length - observations.length} 件は比べない`,
+    `${values.skill ? `指標 ${metrics.join('・')} の整数` : '通常攻撃の 1 ヒットの整数'}でない観測値 ${picked.length - observations.length} 件は比べない`,
   );
 
 const recordingsFile = loadRecordingsFile();
@@ -226,12 +233,13 @@ for (const o of observations) {
     skipped.push(`${o.id}（${(e as Error).message}）`);
     continue;
   }
-  if (all && Math.abs(hit.model - o.value) >= ALL_MAX_DIFF) {
-    outOfRange++;
-    continue;
-  }
+  // 計算しない観測値は、モデルとの差によらず除く（因子の D が合わない観測値と同じ数え方）
   if ('skip' in hit) {
     skipped.push(`${o.id}（${hit.skip}）`);
+    continue;
+  }
+  if (all && Math.abs(hit.model - o.value) >= ALL_MAX_DIFF) {
+    outOfRange++;
     continue;
   }
   const x = hit.factors;
