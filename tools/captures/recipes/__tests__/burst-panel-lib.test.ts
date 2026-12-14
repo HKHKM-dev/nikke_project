@@ -154,12 +154,38 @@ describe('panelEvents の画面が灰色に沈んだ間のチェーン（V-0911�
         [GREEN, 5],
         [ORANGE, 29],
         [RED, 29],
+        // 字のあるフレームを挟むと、III の最後の次へは戻らない（下の「CT 待ちの III の 00.00」）
+        [FLASH, 2],
         [stop, 20, DIMMED],
         [FB_OVERLAY, 1, { ...DIMMED, magenta: 92, purple: 700 }],
         [FB_OVERLAY, 3, { ...DIMMED, magenta: 488, purple: 700 }],
       ),
     );
-    expect(ev.fullBurst).toEqual([84]);
+    expect(ev.fullBurst).toEqual([86]);
+  });
+});
+
+describe('panelEvents の CT 待ちの III の 00.00（V-0951）', () => {
+  // 録画 0414 の 2 回目（f4788〜）。00.00 で六角形が消え、暗い色の 2 フレームは沈んだ III の色に読める。紫は入りの止まりの後
+  const gone = { r: 107, g: 66, b: 54 };
+  const chain = (gap: number): [Color, number, Patch?][] => [
+    [GREEN, 5],
+    [ORANGE, 29],
+    [RED, 29],
+    [gone, 2, DIMMED],
+    [NONE, gap, DIMMED],
+    [FB_OVERLAY, 3, { magenta: 600, purple: 700, hexWhite: 0 }],
+  ];
+
+  it('字のある III の最後から 40f 以内に紫が出て、間がどれも字の無いフレームなら、字のある III の最後の次を 00.00 にする', () => {
+    const ev = panelEvents(rows(...chain(24)));
+    expect(ev.fullBurst).toEqual([63]);
+    expect(classOf({ frame: 0, magenta: 0, purple: 0, white: 0, dim: 0, ...gone, ...DIMMED })).toBe('3');
+  });
+
+  it('字のある III の最後から紫まで 40f を超えたら、紫が出たフレームのまま', () => {
+    const ev = panelEvents(rows(...chain(39)));
+    expect(ev.fullBurst).toEqual([104]);
   });
 });
 

@@ -136,6 +136,19 @@ function dimmed(row: PanelRow): boolean {
   return row.hexWhite <= DIM_HEXAGON_WHITE_MAX;
 }
 
+/**
+ * 00.00 の行の添字。字のある III の六角形の最後（lastBrightIII）から MAX_GAP 以内に紫が出て（fullBurst）、その間がどれも六角形に
+ * 字の無いフレームなら、字のある III の最後の次にする。CT が律速で III を待った回は、00.00 で六角形が消えても紫は欄の外の短い線
+ * だけで、FULL BURST の演出と入りの止まりの後に紫が出る（録画 0414 の 2〜4 回目で 25〜26f 後。V-0951）。六角形が消えた直後の
+ * 暗い色は、沈んだ III の色（DIM_HEXAGON_*）に読めることがあるので、字の有無で見る。III の六角形が字の無いまま 00.00 を迎えた
+ * 回（画面が灰色に沈んだ間）は、紫が出たフレームのまま
+ */
+function fullBurstStart(rows: readonly PanelRow[], lastBrightIII: number, fullBurst: number): number {
+  if (lastBrightIII < 0 || fullBurst - lastBrightIII > MAX_GAP) return fullBurst;
+  for (let j = lastBrightIII + 1; j < fullBurst; j++) if (!dimmed(rows[j]!)) return fullBurst;
+  return lastBrightIII + 1;
+}
+
 function hueClass(r: number, g: number, b: number): PanelClass {
   const h = hueOf(r, g, b);
   if (h >= 90 && h <= 160) return '1';
@@ -214,6 +227,8 @@ export function panelEvents(rows: readonly PanelRow[]): PanelEvents {
   let phase = '-' as PanelClass;
   let last: PanelClass = '-';
   let lastAt = -1;
+  /** 字のある（沈んでいない）III の六角形を最後に読んだ行（00.00 の起点。fullBurstStart） */
+  let lastBrightIII = -1;
   for (let i = 0; i < cls.length; i++) {
     // 最後に読んだ III の六角形が沈んでいたら、沈んだ紫も 00.00（DIM_PURPLE_MIN）。III の段でなければ F は READS で読まない
     const dimFullBurst: boolean =
@@ -235,10 +250,12 @@ export function panelEvents(rows: readonly PanelRow[]): PanelEvents {
         relabel('3');
         phase = '3';
       } else if (near && phase === '3' && last === '3' && k === 'F') {
-        out.fullBurst.push(rows[i]!.frame);
-        fullBurstAt.push(i);
+        const at = fullBurstStart(rows, lastBrightIII, i);
+        out.fullBurst.push(rows[at]!.frame);
+        fullBurstAt.push(at);
         phase = 'F';
       } else if (k === '1') phase = '1';
+      if (k === '3' && !dimmed(rows[i]!)) lastBrightIII = i;
       last = k;
       lastAt = i;
     }
