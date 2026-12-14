@@ -1,9 +1,11 @@
 // 1 ヒットの値の計算の形の候補（V-0946「条件」が正。候補 H は V-0945・C-1675）。
-// 通常攻撃の 1 ヒットの因子を 1e-4 単位の整数で取り出し、候補ごとの整数の値を出す。モデルの計算（damage.ts）は変えない。
+// 通常攻撃と倍率ダメージの 1 ヒットの因子を 1e-4 単位の整数で取り出し、候補ごとの整数の値を出す。モデルの計算（damage.ts・
+// skills/burstDamage.ts）は変えない。倍率ダメージへの当てはめは V-0959「条件」が正。
 // 録画から読んだ 1 ヒットの整数と候補を比べる道具（scripts/records-hit-form.ts）が使う。
 import { DISTANCE_BONUS, partialChargeTriggerDamage, type TriggerDamage } from '../damage.ts';
 import type { SimResult } from '../sim/engine.ts';
 import { applyCritBuffs, pelletsPerShot, scaleBasisPoints } from '../skills/buffs.ts';
+import type { BurstHitResult } from '../skills/burstDamage.ts';
 import type { CharacterData } from '../types.ts';
 
 /** 1 ヒットの因子（V-0946「条件」）。倍率はどれも 1e-4 単位の整数 */
@@ -79,25 +81,91 @@ export function hitFactorsOf(
   const chargeScaled = charge ? scaleBasisPoints(shot.fullChargeDamage * 10000, t.buffs.chargeDamageMultiplier) : 10000;
   const chargeAdd = t.chargeMultiplier - chargeScaled / 10000;
   const base = t.trueDamage ? Math.max(1, t.attack) : t.baseHit;
-  const parts = [weapon, attackDamage, damageTaken, element, core, crit, distance, t.boost.fullBurst, chargeAdd];
   // 足し算の▲が負になるのは部分チャージの発（フルチャージの倍率に届かない）。候補の C はフルチャージの倍率の作り方なので、計算しない
-  if (!Number.isInteger(base) || !parts.every(onUnits) || toUnits(chargeAdd) < 0) return undefined;
+  if (toUnits(chargeAdd) < 0) return undefined;
+  const terms = {
+    weapon,
+    chargeAdd,
+    core,
+    crit,
+    distance,
+    fullBurst: t.boost.fullBurst,
+    attackDamage,
+    damageTaken,
+    element,
+  };
+  return unitFactors(base, pelletsPerShot(shot.shotCount, t.buffs), chargeScaled, terms);
+}
+
+/** 小数の項を 1e-4 単位の整数にした因子。B が整数でないか、項が 1e-4 単位の整数に乗らないときは undefined */
+function unitFactors(
+  base: number,
+  pellets: number,
+  chargeScaled: number,
+  terms: Record<
+    'weapon' | 'chargeAdd' | 'core' | 'crit' | 'distance' | 'fullBurst' | 'attackDamage' | 'damageTaken' | 'element',
+    number
+  >,
+): HitFactors | undefined {
+  if (!Number.isInteger(base) || !Object.values(terms).every(onUnits)) return undefined;
   return {
     base,
-    weapon: toUnits(weapon),
-    pellets: pelletsPerShot(shot.shotCount, t.buffs),
+    weapon: toUnits(terms.weapon),
+    pellets,
     chargeScaled,
-    chargeAdd: toUnits(chargeAdd),
+    chargeAdd: toUnits(terms.chargeAdd),
     group: {
-      core: toUnits(core),
-      crit: toUnits(crit),
-      distance: toUnits(distance),
-      fullBurst: toUnits(t.boost.fullBurst),
+      core: toUnits(terms.core),
+      crit: toUnits(terms.crit),
+      distance: toUnits(terms.distance),
+      fullBurst: toUnits(terms.fullBurst),
     },
-    attackDamage: toUnits(attackDamage),
-    damageTaken: toUnits(damageTaken),
-    element: toUnits(element),
+    attackDamage: toUnits(terms.attackDamage),
+    damageTaken: toUnits(terms.damageTaken),
+    element: toUnits(terms.element),
   };
+}
+
+/** 倍率ダメージの 1 ヒットの因子か、候補で計算しない理由 */
+export type SkillHitFactors = { factors: HitFactors } | { skip: string };
+
+/**
+ * 倍率ダメージ 1 回の内訳（computeBurstHit の結果）から、1 ヒットの因子を取り出す（V-0959「条件」）。B = 攻撃力 − 防御力、W = 効果の倍率、
+ * G の項 = 会心・コア・距離（パターン）とフルバースト、A = 攻撃ダメージ▲の和（順番攻撃・対象の句ごとのバーストスキルダメージ▲は同じ和）、
+ * T = 受けるダメージ▲の和、E = 属性。フルチャージの倍率は無い（10000）。効果が 1 つの倍率ダメージ・追加ダメージだけを扱い、分配・
+ * 防御力無視・持続ダメージ▲の乗る tick・確率のきっかけは計算しない（V-0945 の集まり B と同じ）。内訳に無い乗数（発射体の▲・スタックの数・
+ * 式の外で決めた値）は因子に入らないので、使う側が decimalHitValue とモデルの値で確かめて除く
+ */
+export function skillHitFactorsOf(
+  hit: BurstHitResult,
+  pattern: { crit: boolean; core: boolean; distance: boolean },
+): SkillHitFactors {
+  const only = hit.perEffect.length === 1 ? hit.perEffect[0]!.effect : undefined;
+  if (only === undefined) return { skip: '効果が 1 つでない' };
+  if (only.damageType === 'distributed' || only.damageType === 'true') return { skip: '分配か防御力無視' };
+  if (only.sustained === true) return { skip: '持続ダメージ▲の乗る tick' };
+  if (hit.chance !== undefined || hit.onSkillCritRate !== undefined) return { skip: '確率のきっかけ' };
+  const attackDamage =
+    hit.attackDamageMultiplier *
+      (only.sequential === true ? hit.sequentialAttackDamageMultiplier : 1) *
+      (only.oneEnemy === true ? hit.oneEnemyBurstDamageMultiplier : 1) *
+      (only.allEnemies === true ? hit.allEnemiesBurstDamageMultiplier : 1) -
+    1;
+  const crit = pattern.crit ? hit.boost.critDamage - 1 : 0;
+  const core = pattern.core ? hit.boost.coreDamage : 0;
+  const distance = pattern.distance ? hit.boost.distanceBonus : 0;
+  const factors = unitFactors(hit.baseHit, 1, 10000, {
+    weapon: hit.multiplier,
+    chargeAdd: 0,
+    core,
+    crit,
+    distance,
+    fullBurst: hit.boost.fullBurst,
+    attackDamage,
+    damageTaken: hit.damageTakenMultiplier - 1,
+    element: hit.elementMultiplier - 1,
+  });
+  return factors === undefined ? { skip: '因子が 1e-4 単位の整数に乗らない' } : { factors };
 }
 
 const groupSum = (x: HitFactors): number => x.group.core + x.group.crit + x.group.distance + x.group.fullBurst;
@@ -146,6 +214,11 @@ export type HitFormCandidate = {
   range: (typeof HIT_FORM_RANGES)[number];
   group: (typeof HIT_FORM_GROUPS)[number];
   charge: (typeof HIT_FORM_CHARGES)[number];
+  /**
+   * 受けるダメージ▲の乗数の作り方（C-1688）。省略は 単精度(1 + m(和))。sum は 1 + m(和) の倍精度の和（単精度に丸めない）、
+   * decimal は十進の値（1 + 和 ÷ 10000）。HIT_FORM_CANDIDATES の候補には無い
+   */
+  taken?: 'sum' | 'decimal';
 };
 
 /** 候補の全部（R × G × C）。D は含めない（decimalHitValue） */
@@ -156,8 +229,14 @@ export const HIT_FORM_CANDIDATES: readonly HitFormCandidate[] = HIT_FORM_RANGES.
 /** 候補 H（V-0945。C-1675）: R0・G1・C1 */
 export const HIT_FORM_H: HitFormCandidate = { range: '', group: 'G1', charge: 'C1' };
 
+/** C-1688 の形（H'）: H から、受けるダメージ▲の乗数だけを 1 + m(和) の倍精度の和にした形 */
+export const HIT_FORM_C1688: HitFormCandidate = { ...HIT_FORM_H, taken: 'sum' };
+/** C-1688 の形の、受けるダメージ▲の乗数を十進の値にした形（C-1688 は sum と見分けていない） */
+export const HIT_FORM_C1688_DECIMAL: HitFormCandidate = { ...HIT_FORM_H, taken: 'decimal' };
+
 const rangeName = (range: string): string => (range === '' ? 'R0' : `R-${range}`);
-export const hitFormName = (c: HitFormCandidate): string => `${rangeName(c.range)}/${c.group}/${c.charge}`;
+export const hitFormName = (c: HitFormCandidate): string =>
+  `${rangeName(c.range)}/${c.group}/${c.charge}${c.taken === undefined ? '' : `/T-${c.taken}`}`;
 
 const f = Math.fround;
 const UNIT = f(0.0001);
@@ -181,11 +260,17 @@ function groupValue(x: HitFactors, form: HitFormCandidate['group']): number {
   return terms.reduce((sum, v) => f(sum + single(v)), 1);
 }
 
+function takenValue(x: HitFactors, form: HitFormCandidate['taken']): number {
+  if (form === 'sum') return 1 + single(x.damageTaken);
+  if (form === 'decimal') return 1 + x.damageTaken / 10000;
+  return onePlus(x.damageTaken);
+}
+
 /** 候補の、四捨五入する前の値 */
 function hitFormValue(x: HitFactors, c: HitFormCandidate): number {
   const factor: Record<string, number> = {
     A: onePlus(x.attackDamage),
-    T: onePlus(x.damageTaken),
+    T: takenValue(x, c.taken),
     E: onePlus(x.element),
     C: chargeValue(x, c.charge),
     G: groupValue(x, c.group),

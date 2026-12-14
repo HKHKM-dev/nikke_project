@@ -6,11 +6,11 @@ import {
   partialChargeTriggerDamage,
   SKILL_HIT_FULL_BURST_BONUS,
 } from '../../../damage.ts';
-import { perShotDamageOf } from '../../../frame/plan.ts';
+import { perShotDamageOf, type SkillHitEvent } from '../../../frame/plan.ts';
 import type { SimResult, SimSlotSegment } from '../../../sim/engine.ts';
 import type { TeamSlotInput } from '../../../team.ts';
 import { applyCritBuffs, capCritRate, pelletsPerShot } from '../../../skills/buffs.ts';
-import { oneHitValue } from '../../../skills/burstDamage.ts';
+import { oneHitValue, type BurstHitResult } from '../../../skills/burstDamage.ts';
 import type { CharacterData } from '../../../types.ts';
 import {
   atShotFrame,
@@ -370,9 +370,14 @@ function perShotHitDamage(result: SimResult, ctx: MetricContext): number {
  * 会心の期待値を外して、会心したか（crit）で組み直す。効果が複数あるときは、その合計（HUD の 1 ヒットと同じとは限らない）
  */
 function burstHitDamage(result: SimResult, ctx: MetricContext): number {
+  return oneHitValue(burstHitOf(result, ctx), ctx.args.crit === true);
+}
+
+/** burstHitDamage の引く 1 発動の内訳（records:hit-form も同じものを引く） */
+export function burstHitOf(result: SimResult, ctx: MetricContext): BurstHitResult {
   const hit = slotOf(result.slots, ctx).burst.hits[Number(ctx.args.n)];
   if (hit === undefined) throw new Error(`${String(ctx.args.n)} 回目のバーストの倍率ダメージが無い`);
-  return oneHitValue(hit, ctx.args.crit === true);
+  return hit;
 }
 
 /**
@@ -394,6 +399,11 @@ function burstHitWithSkillHits(result: SimResult, ctx: MetricContext): number {
  * （boost に コア倍率 − 1 を足す。plan/design-anis-star-core-path.md 3.1 節）。core の効果でないヒットに core: true は拒否する
  */
 function dotHitDamage(result: SimResult, ctx: MetricContext): number {
+  return oneHitValue(dotTickOf(result, ctx).hit, ctx.args.crit === true, ctx.args.core === true);
+}
+
+/** dotHitDamage の引く tick（records:hit-form も同じものを引く） */
+export function dotTickOf(result: SimResult, ctx: MetricContext): SkillHitEvent {
   // hitMatches の省略できる引数 skill で、そのスロットの持続ダメージだけを数える（プリング・チェーン）（V-0547）。
   // 簡素化・第 7 回の案 1: 省略できる引数 frame（と fullBurst。frameArgOf）で、そのフレーム以降の tick だけを数える（skillHitDamage と同じ）
   const from = ctx.args.frame === undefined ? null : frameArgOf(result, ctx);
@@ -407,7 +417,7 @@ function dotHitDamage(result: SimResult, ctx: MetricContext): number {
   const tick = ticks[Number(ctx.args.n)];
   if (tick === undefined) throw new Error(`${String(ctx.args.n)} 回目の持続ダメージの tick が無い`);
   if (ctx.args.core === true && tick.effect.core !== true) throw new Error('コアに当たらない効果の tick に core: true');
-  return oneHitValue(tick.hit, ctx.args.crit === true, ctx.args.core === true);
+  return tick;
 }
 
 /**
@@ -433,6 +443,12 @@ function dotStackTickDamage(result: SimResult, ctx: MetricContext): number {
  * 発動だけを数える。core・distance が true なら、コアに当たった・距離ボーナスの付いたヒットの値（core・distance の効果のヒットだけ。core はコア命中ダメージ（coreHit）にも。V-0538）
  */
 function skillHitDamage(result: SimResult, ctx: MetricContext): number {
+  const { hit } = skillHitOf(result, ctx);
+  return oneHitValue(hit, ctx.args.crit === true, ctx.args.core === true, ctx.args.distance === true);
+}
+
+/** skillHitDamage の引くヒット（records:hit-form も同じものを引く） */
+export function skillHitOf(result: SimResult, ctx: MetricContext): SkillHitEvent {
   const from = ctx.args.frame === undefined ? null : frameArgOf(result, ctx);
   const hits = result.skillHits.filter(
     (h) =>
@@ -447,7 +463,7 @@ function skillHitDamage(result: SimResult, ctx: MetricContext): number {
     throw new Error('コアに当たらない効果のヒットに core: true');
   if (ctx.args.distance === true && hit.effect.distance !== true)
     throw new Error('距離ボーナスの付かない効果のヒットに distance: true');
-  return oneHitValue(hit.hit, ctx.args.crit === true, ctx.args.core === true, ctx.args.distance === true);
+  return hit;
 }
 
 /**
