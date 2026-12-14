@@ -1,0 +1,444 @@
+{
+  "verification": "V-0960",
+  "note": "撮る前の予測。指標ごとに編成が違う（targets の team）。どれもスペック固定 ON・射撃場 BigArms（電撃）・3 分モード。仮説 D はいまのモデル（十進の値を倍精度で掛ける。端数つき）。候補 H（C-1675）と C-1688 の形は、モデルのコードを切り替えられないので、指標ごとの整数を検証記録の「予測」の表に書く（npm run records:hit-form -- --prediction V-0960）。frame は、モデルでその状態の発があるフレーム",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 282
+    },
+    {
+      "slot": 2,
+      "rid": 353
+    },
+    {
+      "slot": 3,
+      "rid": 102,
+      "controlled": true
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "D",
+      "note": "いまのモデル（十進の値を倍精度で掛けた端数つきの値）"
+    }
+  ],
+  "targets": [
+    {
+      "id": "a11",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 282
+        },
+        {
+          "slot": 2,
+          "rid": 353
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1（サクラ + ヘルム：アクアマリン + マクスウェル）。1 回目のフルバーストの、変更後の武器の 1 発（受けるダメージ▲ 11.28% = 2 スタック）。コアあり・会心なし・距離ボーナスなし"
+    },
+    {
+      "id": "a12",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 282
+        },
+        {
+          "slot": 2,
+          "rid": 353
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1（サクラ + ヘルム：アクアマリン + マクスウェル）。1 回目のフルバーストの、変更後の武器の 1 発（受けるダメージ▲ 11.28% = 2 スタック）。コアあり・会心なし・距離ボーナスあり"
+    },
+    {
+      "id": "a13",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 282
+        },
+        {
+          "slot": 2,
+          "rid": 353
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1（サクラ + ヘルム：アクアマリン + マクスウェル）。1 回目のフルバーストの、変更後の武器の 1 発（受けるダメージ▲ 11.28% = 2 スタック）。コアあり・会心あり・距離ボーナスなし"
+    },
+    {
+      "id": "a14",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 282
+        },
+        {
+          "slot": 2,
+          "rid": 353
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1（サクラ + ヘルム：アクアマリン + マクスウェル）。1 回目のフルバーストの、変更後の武器の 1 発（受けるダメージ▲ 11.28% = 2 スタック）。コアあり・会心あり・距離ボーナスあり"
+    },
+    {
+      "id": "a21",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2476,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 282
+        },
+        {
+          "slot": 2,
+          "rid": 353
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1。2 回目から後のフルバーストの、変更後の武器の 1 発（受けるダメージ▲ 28.2% = 5 スタック）。コアあり・会心なし・距離ボーナスなし"
+    },
+    {
+      "id": "a22",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2476,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 282
+        },
+        {
+          "slot": 2,
+          "rid": 353
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1。2 回目から後のフルバーストの、変更後の武器の 1 発（受けるダメージ▲ 28.2% = 5 スタック）。コアあり・会心なし・距離ボーナスあり"
+    },
+    {
+      "id": "a23",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2476,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 282
+        },
+        {
+          "slot": 2,
+          "rid": 353
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1。2 回目から後のフルバーストの、変更後の武器の 1 発（受けるダメージ▲ 28.2% = 5 スタック）。コアあり・会心あり・距離ボーナスなし"
+    },
+    {
+      "id": "a24",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2476,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 282
+        },
+        {
+          "slot": 2,
+          "rid": 353
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 1。2 回目から後のフルバーストの、変更後の武器の 1 発（受けるダメージ▲ 28.2% = 5 スタック）。コアあり・会心あり・距離ボーナスあり"
+    },
+    {
+      "id": "b11",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 283
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + ロザンナ：シックオーシャン + マクスウェル）。フルバーストごとの、変更後の武器の 1 発（受けるダメージ▲ 32.23%）。コアあり・会心なし・距離ボーナスなし"
+    },
+    {
+      "id": "b12",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 283
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + ロザンナ：シックオーシャン + マクスウェル）。フルバーストごとの、変更後の武器の 1 発（受けるダメージ▲ 32.23%）。コアあり・会心なし・距離ボーナスあり"
+    },
+    {
+      "id": "b13",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 283
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + ロザンナ：シックオーシャン + マクスウェル）。フルバーストごとの、変更後の武器の 1 発（受けるダメージ▲ 32.23%）。コアあり・会心あり・距離ボーナスなし"
+    },
+    {
+      "id": "b14",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "team": [
+        {
+          "slot": 1,
+          "rid": 311
+        },
+        {
+          "slot": 2,
+          "rid": 283
+        },
+        {
+          "slot": 3,
+          "rid": 102,
+          "controlled": true
+        }
+      ],
+      "note": "撮影 2（ココア + ロザンナ：シックオーシャン + マクスウェル）。フルバーストごとの、変更後の武器の 1 発（受けるダメージ▲ 32.23%）。コアあり・会心あり・距離ボーナスあり"
+    }
+  ],
+  "predicted": {
+    "at": "2026-12-14",
+    "commit": "f3b1d154a6e31b56623e10dd45b912b1bb8311bc",
+    "values": {
+      "D": {
+        "a11": 14577889.287578762,
+        "a12": 16327236.002088211,
+        "a13": 17493467.145094514,
+        "a14": 19242813.859603964,
+        "a21": 16794441.109521903,
+        "a22": 18809774.04266453,
+        "a23": 20153329.331426285,
+        "a24": 22168662.26456891,
+        "b11": 15215613.694568597,
+        "b12": 17041487.33791683,
+        "b13": 18258736.43348232,
+        "b14": 20084610.076830547
+      }
+    }
+  }
+}
