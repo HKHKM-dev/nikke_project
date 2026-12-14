@@ -2,11 +2,12 @@
 // 通常攻撃と倍率ダメージの 1 ヒットの因子を 1e-4 単位の整数で取り出し、候補ごとの整数の値を出す。モデルの計算（damage.ts・
 // skills/burstDamage.ts）は変えない。倍率ダメージへの当てはめは V-0959「条件」が正。
 // 録画から読んだ 1 ヒットの整数と候補を比べる道具（scripts/records-hit-form.ts）が使う。
-import { DISTANCE_BONUS, partialChargeTriggerDamage, type TriggerDamage } from '../damage.ts';
+import type { TriggerDamage } from '../damage.ts';
 import type { SimResult } from '../sim/engine.ts';
-import { applyCritBuffs, pelletsPerShot, scaleBasisPoints } from '../skills/buffs.ts';
-import type { BurstHitResult } from '../skills/burstDamage.ts';
+import { scaleBasisPoints } from '../skills/buffs.ts';
+import { oneHitPatternTerms, type BurstHitResult } from '../skills/burstDamage.ts';
 import type { CharacterData } from '../types.ts';
+import { hitPatternTerms, type HitPattern } from './observations/metrics/damage.ts';
 
 /** 1 ヒットの因子（V-0946「条件」）。倍率はどれも 1e-4 単位の整数 */
 export type HitFactors = {
@@ -30,22 +31,8 @@ export type HitFactors = {
   element: number;
 };
 
-/** 1 ヒットのパターン（指標 hitDamage の引数と同じ） */
-type HitPattern = { core: boolean; crit: boolean; distance: boolean | 'model' };
-
 const toUnits = (x: number): number => Math.round(x * 10000);
 const onUnits = (x: number): boolean => Math.abs(x * 10000 - Math.round(x * 10000)) < 1e-6;
-
-/**
- * フレーム frame の発の 1 トリガーの値（部分チャージの発はその発の値）。指標 hitDamage の引き方
- * （observations/metrics/damage.ts の shotTriggerAt）と同じ形
- */
-export function shotTriggerOf(result: SimResult, slotIndex: number, frame: number): TriggerDamage {
-  const segment = result.slots[slotIndex]?.segments.find((s) => s.start <= frame && frame < s.end);
-  if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
-  const partial = result.shots[slotIndex]?.partialShots?.find((p) => p.frame === frame);
-  return partial === undefined ? segment.trigger : partialChargeTriggerDamage(segment.trigger, partial.progress);
-}
 
 /** フレーム frame の発が部分チャージの発か（フルチャージの倍率に届かない発。進みが 0 の発も含む） */
 export function isPartialChargeShot(result: SimResult, slotIndex: number, frame: number): boolean {
@@ -56,7 +43,7 @@ export function isPartialChargeShot(result: SimResult, slotIndex: number, frame:
  * 1 トリガーの値から、1 ヒットの因子を取り出す。因子が 1e-4 単位の整数に乗らないときは undefined。部分チャージの発は、足し算の▲が
  * 負になるものだけ undefined になる（▲の大きい発や進みが 0 の発は通る）ので、使う側が isPartialChargeShot で先に除く
  * （候補は 1e-4 単位の整数から単精度の値を作るので、計算できない）。パターンの項（コア・会心・距離）とペレットの数は、指標 hitDamage
- * （observations/metrics/damage.ts）と同じ式。取り出した因子がモデルと合うことは、使う側が decimalHitValue とモデルの値で確かめる
+ * と同じ関数（observations/metrics/damage.ts の hitPatternTerms）で引く。取り出した因子がモデルと合うことは、使う側が decimalHitValue とモデルの値で確かめる
  */
 export function hitFactorsOf(
   t: TriggerDamage,
@@ -65,14 +52,7 @@ export function hitFactorsOf(
   pattern: HitPattern,
 ): HitFactors | undefined {
   const shot = t.buffs.weapon?.shot ?? character.shot;
-  const core = pattern.core && enemyHasCore ? shot.coreDamageRate - 1 + t.buffs.coreDamage : 0;
-  const crit = pattern.crit ? applyCritBuffs(character.crit, t.buffs).damage - 1 : 0;
-  const distance =
-    pattern.distance === 'model'
-      ? t.boost.distance
-      : pattern.distance && character.bonusRange !== null
-        ? DISTANCE_BONUS
-        : 0;
+  const { core, crit, distance, pellets } = hitPatternTerms(t, character, enemyHasCore, pattern);
   const weapon = t.weaponMultiplier * t.normalAttackMultiplier;
   const attackDamage = t.attackDamageMultiplier * t.projectileExplosionMultiplier * t.trueDamageMultiplier - 1;
   const damageTaken = t.damageTakenMultiplier - 1;
@@ -94,7 +74,7 @@ export function hitFactorsOf(
     damageTaken,
     element,
   };
-  return unitFactors(base, pelletsPerShot(shot.shotCount, t.buffs), chargeScaled, terms);
+  return unitFactors(base, pellets, chargeScaled, terms);
 }
 
 /** 小数の項を 1e-4 単位の整数にした因子。B が整数でないか、項が 1e-4 単位の整数に乗らないときは undefined */
@@ -131,7 +111,7 @@ export type SkillHitFactors = { factors: HitFactors } | { skip: string };
 
 /**
  * 倍率ダメージ 1 回の内訳（computeBurstHit の結果）から、1 ヒットの因子を取り出す（V-0959「条件」）。B = 攻撃力 − 防御力、W = 効果の倍率、
- * G の項 = 会心・コア・距離（パターン）とフルバースト、A = 攻撃ダメージ▲の和（順番攻撃・対象の句ごとのバーストスキルダメージ▲は同じ和）、
+ * G の項 = 会心・コア・距離（パターン。指標と同じ oneHitPatternTerms）とフルバースト、A = 攻撃ダメージ▲の和（順番攻撃・対象の句ごとのバーストスキルダメージ▲は同じ和）、
  * T = 受けるダメージ▲の和、E = 属性。フルチャージの倍率は無い（10000）。効果が 1 つの倍率ダメージ・追加ダメージだけを扱い、分配・
  * 防御力無視・持続ダメージ▲の乗る tick・確率のきっかけは計算しない（V-0945 の集まり B と同じ）。内訳に無い乗数（発射体の▲・スタックの数・
  * 式の外で決めた値）は因子に入らないので、使う側が decimalHitValue とモデルの値で確かめて除く
@@ -151,9 +131,7 @@ export function skillHitFactorsOf(
       (only.oneEnemy === true ? hit.oneEnemyBurstDamageMultiplier : 1) *
       (only.allEnemies === true ? hit.allEnemiesBurstDamageMultiplier : 1) -
     1;
-  const crit = pattern.crit ? hit.boost.critDamage - 1 : 0;
-  const core = pattern.core ? hit.boost.coreDamage : 0;
-  const distance = pattern.distance ? hit.boost.distanceBonus : 0;
+  const { crit, core, distance } = oneHitPatternTerms(hit, pattern);
   const factors = unitFactors(hit.baseHit, 1, 10000, {
     weapon: hit.multiplier,
     chargeAdd: 0,

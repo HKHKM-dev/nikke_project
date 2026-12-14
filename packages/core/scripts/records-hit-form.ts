@@ -27,7 +27,6 @@ import {
   hitFormGroupsText,
   hitFormHit,
   hitFormName,
-  shotTriggerOf,
   skillHitFactorsOf,
   type HitFactors,
   type SkillHitFactors,
@@ -39,7 +38,14 @@ import {
   slotOf,
   type MetricContext,
 } from '../src/records/observations/metrics/context.ts';
-import { burstHitOf, dotTickOf, skillHitOf } from '../src/records/observations/metrics/damage.ts';
+import {
+  burstHitOf,
+  dotTickOf,
+  frameArgOf,
+  hitPatternOf,
+  shotTriggerAt,
+  skillHitOf,
+} from '../src/records/observations/metrics/damage.ts';
 import { METRICS } from '../src/records/observations/metrics/index.ts';
 import { buildTeamInput, type RecordsData } from '../src/records/observations/teamInput.ts';
 import type { CompareSpec, Observation } from '../src/records/observations/types.ts';
@@ -114,8 +120,8 @@ function runOf(of: string, recording: RecordingEntry, setup: Spec['setup'], data
 }
 
 /**
- * 比べる指定の発のモデルの値（指標の値）と因子。発とパターンの引き方は、指標 hitDamage・hitDamageAtShot
- * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt）と同じ形。倍率ダメージの指標は SKILL_HITS で内訳を引く。候補で計算しない
+ * 比べる指定の発のモデルの値（指標の値）と因子。発とパターンは、指標 hitDamage・hitDamageAtShot と同じ関数
+ * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt・hitPatternOf）で引く。倍率ダメージの指標は SKILL_HITS で内訳を引く。候補で計算しない
  * 観測値（因子が 1e-4 単位の整数に乗らない・部分チャージの発など）は、skip に理由を返す
  */
 function hitOf(run: Run, c: Spec): { model: number } & SkillHitFactors {
@@ -133,21 +139,16 @@ function hitOf(run: Run, c: Spec): { model: number } & SkillHitFactors {
   }
   let ctx: MetricContext = { args: c.args, input };
   if (c.metric === 'hitDamageAtShot') ctx = atShotFrame(sim, ctx, Number(c.args.shot));
-  let frame = Number(ctx.args.frame);
-  if (ctx.args.fullBurst !== undefined) {
-    const start = sim.schedule?.fullBurstWindows[Number(ctx.args.fullBurst)]?.start;
-    if (start === undefined) throw new Error(`${String(ctx.args.fullBurst)} 回目のフルバーストが無い`);
-    frame += start;
-  }
+  const frame = frameArgOf(sim, ctx);
   // 部分チャージの発は、候補の C（フルチャージの倍率の作り方）で計算できない
   if (isPartialChargeShot(sim, slotIndexOf(ctx), frame)) return { model, skip: NOT_ON_UNITS };
-  const trigger = shotTriggerOf(sim, slotIndexOf(ctx), frame);
-  const distance = c.args.distance === 'model' ? 'model' : c.args.distance === true;
-  const factors = hitFactorsOf(trigger, slotOf(input.slots, ctx).character, input.enemy.hasCore, {
-    core: c.args.core === true,
-    crit: c.args.crit === true,
-    distance,
-  });
+  const trigger = shotTriggerAt(sim, ctx, frame);
+  const factors = hitFactorsOf(
+    trigger,
+    slotOf(input.slots, ctx).character,
+    input.enemy.hasCore,
+    hitPatternOf(ctx.args),
+  );
   return checked(model, factors === undefined ? { skip: NOT_ON_UNITS } : { factors });
 }
 

@@ -1065,16 +1065,28 @@ export function sustainedMultiplier(
 }
 
 /**
+ * oneHitValue のパターンの項（倍率グループに足す会心・コア・距離。1 を含まない）。records:hit-form の因子の取り出しも同じものを呼ぶ
+ */
+export function oneHitPatternTerms(
+  hit: BurstHitResult,
+  pattern: { crit: boolean; core: boolean; distance: boolean },
+): { crit: number; core: number; distance: number } {
+  return {
+    crit: pattern.crit ? hit.boost.critDamage - 1 : 0,
+    core: pattern.core ? hit.boost.coreDamage : 0,
+    distance: pattern.distance ? hit.boost.distanceBonus : 0,
+  };
+}
+
+/**
  * 1 回の結果を、会心の期待値を外して会心したか（crit）で組み直した 1 ヒットの値（観測値と比べる指標が使う）。
  * 持続ダメージ▲が倍率グループにある（boost.sustained > 0）ときは、それも倍率グループに入れて組み直す。
  * core はコアに当たったヒットの値（plan/design-anis-star-core-path.md 3.1 節）。
  * distance は距離ボーナスの付いたヒットの値（distance の効果。コアと同じく期待値を外して組み直す）
  */
 export function oneHitValue(hit: BurstHitResult, crit: boolean, core = false, distance = false): number {
-  const critTerm = crit ? hit.boost.critDamage - 1 : 0;
   // total はコアの期待値を含むので、割ってから、コアに当たったとき（core）だけ coreDamage を足して組み直す
-  const coreTerm = core ? hit.boost.coreDamage : 0;
-  const distanceTerm = distance ? hit.boost.distanceBonus : 0;
+  const { crit: critTerm, core: coreTerm, distance: distanceTerm } = oneHitPatternTerms(hit, { crit, core, distance });
   const expectedGroup = hit.boost.total + hit.boost.sustained;
   // 倍率ダメージの会心をきっかけにするヒットは、出た時の値（会心率を掛けない。会心率 0 なら出ないので 0）
   // 確率のきっかけの持続ダメージの tick も、出た時の値（出る確率を掛けない）

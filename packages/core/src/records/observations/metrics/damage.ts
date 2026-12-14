@@ -192,24 +192,53 @@ function critRateAt(result: SimResult, ctx: MetricContext): number {
 function hitDamage(result: SimResult, ctx: MetricContext): number {
   if ((ctx.args.source ?? 'normal') !== 'normal')
     throw new Error(`hitDamage の source ${String(ctx.args.source)} は未対応`);
-  const input = slotOf(ctx.input.slots, ctx);
   const t = shotTriggerAt(result, ctx, frameArgOf(result, ctx));
   if (t.hitRate === 0 || t.boost.total === 0) throw new Error('命中率か倍率グループが 0');
-  const character: CharacterData = input.character;
+  const { core, crit, distance, pellets } = hitPatternTerms(
+    t,
+    slotOf(ctx.input.slots, ctx).character,
+    ctx.input.enemy.hasCore,
+    hitPatternOf(ctx.args),
+  );
+  const boost = 1 + core + crit + distance + t.boost.fullBurst;
+  // V-0119: 1 発のヒット数（的の表の hitsPerShot）は 1 ヒットの値に含めない
+  return ((t.normal / t.hitRate / t.hitsPerShot / t.boost.total) * boost) / pellets;
+}
+
+/** hitDamage の 1 ヒットのパターン（引数 core・crit・distance） */
+export type HitPattern = { core: boolean; crit: boolean; distance: boolean | 'model' };
+
+/** 指標の引数から hitDamage のパターンを引く（records:hit-form も同じものを引く） */
+export function hitPatternOf(args: MetricContext['args']): HitPattern {
+  return {
+    core: args.core === true,
+    crit: args.crit === true,
+    distance: args.distance === 'model' ? 'model' : args.distance === true,
+  };
+}
+
+/**
+ * hitDamage のパターンの項（倍率グループに足すコア・会心・距離。1 を含まない）と、1 発のペレットの数（skills/buffs.ts の pelletsPerShot）。
+ * records:hit-form の因子の取り出しも同じものを呼ぶ
+ */
+export function hitPatternTerms(
+  t: SimSlotSegment['trigger'],
+  character: CharacterData,
+  enemyHasCore: boolean,
+  pattern: HitPattern,
+): { core: number; crit: number; distance: number; pellets: number } {
   const shot = t.buffs.weapon?.shot ?? character.shot;
-  const core = ctx.args.core === true && ctx.input.enemy.hasCore ? shot.coreDamageRate - 1 + t.buffs.coreDamage : 0;
-  const crit = ctx.args.crit === true ? applyCritBuffs(character.crit, t.buffs).damage - 1 : 0;
+  const core = pattern.core && enemyHasCore ? shot.coreDamageRate - 1 + t.buffs.coreDamage : 0;
+  const crit = pattern.crit ? applyCritBuffs(character.crit, t.buffs).damage - 1 : 0;
   // distance 'model' は、その区間のモデルの距離ボーナス（条件が自動の枠では、
   // 着地点と適正最小射程距離▲ で決まる。配分の区間は重みの平均。plan/design-agent-bunny.md 10 節）。帯の中か外かもモデルと比べる
   const distance =
-    ctx.args.distance === 'model'
+    pattern.distance === 'model'
       ? t.boost.distance
-      : ctx.args.distance === true && character.bonusRange !== null
+      : pattern.distance && character.bonusRange !== null
         ? DISTANCE_BONUS
         : 0;
-  const boost = 1 + core + crit + distance + t.boost.fullBurst;
-  // V-0119: 1 発のヒット数（的の表の hitsPerShot）は 1 ヒットの値に含めない
-  return ((t.normal / t.hitRate / t.hitsPerShot / t.boost.total) * boost) / pelletsPerShot(shot.shotCount, t.buffs);
+  return { core, crit, distance, pellets: pelletsPerShot(shot.shotCount, t.buffs) };
 }
 
 /**
@@ -482,7 +511,7 @@ function skillHitsDamage(result: SimResult, ctx: MetricContext): number {
  * フレーム frame の区間の 1 トリガーの値。frame が枠の部分チャージの発なら、2 パス目（sim/engine.ts の shotParts）と同じく、その発の
  * チャージの進みで出し直し、フルチャージの発にだけ乗る項を外した値（partialChargeTriggerDamage。plan/design-full-charge-fold.md 3.2 節）
  */
-function shotTriggerAt(result: SimResult, ctx: MetricContext, frame: number): SimSlotSegment['trigger'] {
+export function shotTriggerAt(result: SimResult, ctx: MetricContext, frame: number): SimSlotSegment['trigger'] {
   const segment = slotOf(result.slots, ctx).segments.find((s) => s.start <= frame && frame < s.end);
   if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
   const partial = result.shots[slotIndexOf(ctx)]?.partialShots?.find((p) => p.frame === frame);
@@ -493,7 +522,7 @@ function shotTriggerAt(result: SimResult, ctx: MetricContext, frame: number): Si
  * 引数 frame のフレーム（plan/design-cinderella-s1-charge.md 3 節）。省略できる引数 fullBurst（n。0 始まり）があれば、
  * frame は n 回目のフルバーストの開始からの相対。モデルの時刻表が変わっても、録画と同じ場面（何回目のフルバーストの中か）を指す
  */
-function frameArgOf(result: SimResult, ctx: MetricContext): number {
+export function frameArgOf(result: SimResult, ctx: MetricContext): number {
   const frame = Number(ctx.args.frame);
   if (ctx.args.fullBurst === undefined) return frame;
   const start = result.schedule?.fullBurstWindows[Number(ctx.args.fullBurst)]?.start;
