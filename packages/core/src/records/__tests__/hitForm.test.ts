@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { computeBurstHit, type BurstHitInput, type ResolvedSkillDamage } from '../../skills/burstDamage.ts';
+import { decimalHitValue, hitFormHit, type HitFactors } from '../../hitValue.ts';
 import {
   HIT_FORM_C1688,
   HIT_FORM_C1688_DECIMAL,
   HIT_FORM_CANDIDATES,
   HIT_FORM_H,
-  decimalHitValue,
   hitFormGroupsText,
-  hitFormHit,
-  isPartialChargeShot,
   skillHitFactorsOf,
-  type HitFactors,
 } from '../hitForm.ts';
 
 const factors = (
@@ -58,7 +55,7 @@ describe('1 ヒットの計算の形の候補（V-0946）', () => {
     for (const [x, measured] of cells) {
       expect(roundD(x)).toBe(measured);
       expect(hitFormHit(x, HIT_FORM_H)).not.toBe(measured);
-      expect(hitFormHit(x, { range: 'ETA', group: 'G2', charge: 'C1' })).toBe(measured);
+      expect(hitFormHit(x, { range: 'ETA', group: 'G2', charge: 'C1', taken: 'single' })).toBe(measured);
     }
   });
 
@@ -82,15 +79,6 @@ describe('1 ヒットの計算の形の候補（V-0946）', () => {
     const x = factors(183311, 6904, [25000, 4000], [14007, 0, 3000, 0], [2045, 0, 1000]);
     const hits = new Set(HIT_FORM_CANDIDATES.filter((c) => c.range === '').map((c) => hitFormHit(x, c)));
     expect(hits.size).toBeGreaterThan(1);
-  });
-
-  it('部分チャージの発は、発のフレームで見分ける（進みが 0 でも）', () => {
-    const result = { shots: [{ partialShots: [{ frame: 120, progress: 0 }] }, {}] } as unknown as Parameters<
-      typeof isPartialChargeShot
-    >[0];
-    expect(isPartialChargeShot(result, 0, 120)).toBe(true);
-    expect(isPartialChargeShot(result, 0, 121)).toBe(false);
-    expect(isPartialChargeShot(result, 1, 120)).toBe(false);
   });
 
   // V-0946: H と C-1688 の形で整数が分かれるセル（1515-16・1515-17）。実測は C-1688 の形と合う

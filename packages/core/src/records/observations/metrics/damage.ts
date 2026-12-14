@@ -1,18 +1,20 @@
 // 指標: 与ダメージと 1 ヒットの値・命中率（plan/design-stage19.md 2.3.1 節）
 import { hitFrameOf } from '../../../burst/schedule.ts';
-import {
-  DISTANCE_BONUS,
-  PER_SHOT_DAMAGE_CORE,
-  partialChargeTriggerDamage,
-  SKILL_HIT_FULL_BURST_BONUS,
-} from '../../../damage.ts';
+import { PER_SHOT_DAMAGE_CORE, partialChargeTriggerDamage, SKILL_HIT_FULL_BURST_BONUS } from '../../../damage.ts';
 import { perShotDamageOf, type SkillHitEvent } from '../../../frame/plan.ts';
 import type { PartialShot } from '../../../frame/shots.ts';
+import {
+  decimalHitValue,
+  displayedHit,
+  hitFactorsOf,
+  hitPatternTerms,
+  type HitFactors,
+  type HitPattern,
+} from '../../../hitValue.ts';
 import type { SimResult, SimSlotSegment } from '../../../sim/engine.ts';
 import type { TeamSlotInput } from '../../../team.ts';
 import { applyCritBuffs, capCritRate, pelletsPerShot } from '../../../skills/buffs.ts';
 import { oneHitValue, type BurstHitResult } from '../../../skills/burstDamage.ts';
-import type { CharacterData } from '../../../types.ts';
 import {
   atShotFrame,
   eachOrOne,
@@ -185,12 +187,45 @@ function critRateAt(result: SimResult, ctx: MetricContext): number {
 }
 
 /**
- * 1 ヒットの値。モデルは会心・コアを期待値で持っているので、その時点の区間の 1 トリガーの値（部分チャージの発はその発の値。shotTriggerAt）から、
- * 倍率グループ（1 + コア + 会心 + 距離 + フルバースト）だけをパターンに差し替えて組み直す。通常攻撃の 1 ヒット。
- * SG は 1 トリガー（武器倍率 = 全ペレットの合計）を、その区間の 1 発のペレットの数（shotCount。ペレット数の固定（singlePellet）と
- * ペレット数▲を入れた数。skills/buffs.ts の pelletsPerShot）で割った 1 ペレットの値
+ * 通常攻撃の 1 ヒットの値。その時点の区間の 1 トリガーの値（部分チャージの発はその発の値。shotTriggerAt）から因子を取り出し、
+ * 表示の整数（hitValue.ts の displayedHit。C-1688 の形）を返す。形で計算できないヒットは、端数つきの値（decimalHitDamage）のまま返す
+ * （plan/design-hit-value-form.md 3.4 節）: 部分チャージの発、因子が 1e-4 単位の整数に乗らないヒット（距離ボーナスが着地点の配分の
+ * 平均の区間など）、取り出した因子を十進で掛けた値が端数つきの値と合わないヒット
  */
 function hitDamage(result: SimResult, ctx: MetricContext): number {
+  const value = decimalHitDamage(result, ctx);
+  const factors = normalHitFactors(result, ctx);
+  if (factors === undefined) return value;
+  if (Math.abs(decimalHitValue(factors) - value) > FACTORS_TOLERANCE * Math.abs(value)) return value;
+  return displayedHit(factors);
+}
+
+/**
+ * 通常攻撃の 1 ヒットの因子（hitValue.ts の hitFactorsOf）。部分チャージの発と、因子が 1e-4 単位の整数に乗らないヒットは undefined。
+ * records:hit-form も同じものを引く
+ */
+export function normalHitFactors(result: SimResult, ctx: MetricContext): HitFactors | undefined {
+  const frame = frameArgOf(result, ctx);
+  if (partialShotAt(result, slotIndexOf(ctx), frame) !== undefined) return undefined;
+  return hitFactorsOf(
+    shotTriggerAt(result, ctx, frame),
+    slotOf(ctx.input.slots, ctx).character,
+    ctx.input.enemy.hasCore,
+    hitPatternOf(ctx.args),
+  );
+}
+
+/** 取り出した因子を十進で掛けた値と、端数つきの値の差の許す大きさ（相対。掛ける順の違いの分） */
+export const FACTORS_TOLERANCE = 1e-9;
+
+/**
+ * 通常攻撃の 1 ヒットの、十進の値を倍精度で掛けた端数つきの値。モデルは会心・コアを期待値で持っているので、その時点の区間の
+ * 1 トリガーの値（部分チャージの発はその発の値。shotTriggerAt）から、倍率グループ（1 + コア + 会心 + 距離 + フルバースト）だけを
+ * パターンに差し替えて組み直す。SG は 1 トリガー（武器倍率 = 全ペレットの合計）を、その区間の 1 発のペレットの数（shotCount。
+ * ペレット数の固定（singlePellet）とペレット数▲を入れた数。skills/buffs.ts の pelletsPerShot）で割った 1 ペレットの値。
+ * records:hit-form は、因子の取り出しをこの値で確かめる
+ */
+export function decimalHitDamage(result: SimResult, ctx: MetricContext): number {
   if ((ctx.args.source ?? 'normal') !== 'normal')
     throw new Error(`hitDamage の source ${String(ctx.args.source)} は未対応`);
   const t = shotTriggerAt(result, ctx, frameArgOf(result, ctx));
@@ -206,11 +241,8 @@ function hitDamage(result: SimResult, ctx: MetricContext): number {
   return ((t.normal / t.hitRate / t.hitsPerShot / t.boost.total) * boost) / pellets;
 }
 
-/** hitDamage の 1 ヒットのパターン（引数 core・crit・distance） */
-export type HitPattern = { core: boolean; crit: boolean; distance: boolean | 'model' };
-
-/** 指標の引数から hitDamage のパターンを引く（records:hit-form も同じものを引く） */
-export function hitPatternOf(args: MetricContext['args']): HitPattern {
+/** 指標の引数から hitDamage のパターンを引く */
+function hitPatternOf(args: MetricContext['args']): HitPattern {
   return {
     core: args.core === true,
     crit: args.crit === true,
@@ -219,32 +251,8 @@ export function hitPatternOf(args: MetricContext['args']): HitPattern {
 }
 
 /**
- * hitDamage のパターンの項（倍率グループに足すコア・会心・距離。1 を含まない）と、1 発のペレットの数（skills/buffs.ts の pelletsPerShot）。
- * records:hit-form の因子の取り出しも同じものを呼ぶ
- */
-export function hitPatternTerms(
-  t: SimSlotSegment['trigger'],
-  character: CharacterData,
-  enemyHasCore: boolean,
-  pattern: HitPattern,
-): { core: number; crit: number; distance: number; pellets: number } {
-  const shot = t.buffs.weapon?.shot ?? character.shot;
-  const core = pattern.core && enemyHasCore ? shot.coreDamageRate - 1 + t.buffs.coreDamage : 0;
-  const crit = pattern.crit ? applyCritBuffs(character.crit, t.buffs).damage - 1 : 0;
-  // distance 'model' は、その区間のモデルの距離ボーナス（条件が自動の枠では、
-  // 着地点と適正最小射程距離▲ で決まる。配分の区間は重みの平均。plan/design-agent-bunny.md 10 節）。帯の中か外かもモデルと比べる
-  const distance =
-    pattern.distance === 'model'
-      ? t.boost.distance
-      : pattern.distance && character.bonusRange !== null
-        ? DISTANCE_BONUS
-        : 0;
-  return { core, crit, distance, pellets: pelletsPerShot(shot.shotCount, t.buffs) };
-}
-
-/**
  * 1 発の増分（HUD の総ダメージの 1 つの増分）に乗った、通常攻撃の複数のヒットの和。ヒットの組（胴体・胴体会心・コア・コア会心の数）ごとに、
- * hitDamage を四捨五入した整数に数を掛けて足す（roundedHitSum）。値は整数なので、実測とはちょうど同じ値で合う。
+ * hitDamage の表示の整数（形で計算できないヒットは、端数つきの値を四捨五入した整数）に数を掛けて足す（roundedHitSum）。値は整数なので、実測とはちょうど同じ値で合う。
  * SG は、ヒットの数の和がその区間の 1 発のペレットの数を超えると誤り。ペレットが 1 つの武器は、1 発に乗るヒットの数の上限をモデルが
  * 持たないので見ない（パーツを持つ敵。V-0934）。コアの無い敵にコアのヒットは渡せない
  */
@@ -285,7 +293,8 @@ const ROUNDING_BORDER = 0.03;
 /**
  * 1 ヒットの値（端数つき）と数の組の和。表示は 1 ヒットごとに四捨五入した整数（C-0803）で、1 発の増分はその整数の和になる
  * （足してから丸めた値とは、ヒットの数だけずれうる。V-0934）ので、組ごとに丸めてから数を掛けて足す。
- * 端数が丸めの境に近い組は、厳密な値の四捨五入と表示が食い違うことがあり（V-0945）、和が数のぶんだけずれうるので誤りにする
+ * 端数つきの値（形で計算できないヒット）で、端数が丸めの境に近い組は、四捨五入と表示が食い違うことがあり（V-0945）、和が数のぶんだけ
+ * ずれうるので誤りにする。表示の整数（hitDamage が形で出した値）は境に当たらない
  */
 export function roundedHitSum(hits: readonly { count: number; value: number }[]): number {
   let sum = 0;
@@ -519,7 +528,7 @@ export function shotTriggerAt(result: SimResult, ctx: MetricContext, frame: numb
   return partial === undefined ? segment.trigger : partialChargeTriggerDamage(segment.trigger, partial.progress);
 }
 
-/** 枠 slotIndex のフレーム frame の発が部分チャージの発なら、その発（進みが 0 の発も含む）。records:hit-form も同じものを引く */
+/** 枠 slotIndex のフレーム frame の発が部分チャージの発なら、その発（進みが 0 の発も含む） */
 export function partialShotAt(result: SimResult, slotIndex: number, frame: number): PartialShot | undefined {
   return result.shots[slotIndex]?.partialShots?.find((p) => p.frame === frame);
 }
