@@ -156,12 +156,11 @@ describe('きっかけ healedByOthers', () => {
   });
 });
 
-describe('シラツル（620）の誓約解除の書き方（plan/design-heal-trigger-vocab.md 2.4 節。定義は撮るまで入れない）', () => {
-  it('parses the oath shape with existing state ids standing in', () => {
-    // 誓約違反立証 → camouflage、誓約解除 → batonPass で書いた同じ形
+describe('シラツル（620）の誓約解除の書き方（plan/design-heal-trigger-vocab.md 2.4 節。C-1657）', () => {
+  it('parses the oath shape', () => {
     const evidence = {
       kind: 'state',
-      state: 'camouflage',
+      state: 'proofOfViolation',
       trigger: 'healedByOthers',
       target: 'self',
       maxStacks: 3,
@@ -169,9 +168,9 @@ describe('シラツル（620）の誓約解除の書き方（plan/design-heal-tr
     };
     const released = {
       kind: 'state',
-      state: 'batonPass',
-      trigger: { applied: 'camouflage' },
-      condition: { selfState: { state: 'camouflage', stacks: 'full' } },
+      state: 'terminatedContract',
+      trigger: { applied: 'proofOfViolation' },
+      condition: { selfState: { state: 'proofOfViolation', stacks: 'full' } },
       target: 'self',
       durationUntil: 'battleEnd',
     };
@@ -180,7 +179,7 @@ describe('シラツル（620）の誓約解除の書き方（plan/design-heal-tr
       trigger: { count: 'fullChargeShot', every: 3 },
       target: 'allies',
       ref: 1,
-      condition: { selfState: { state: 'batonPass', present: false } },
+      condition: { selfState: { state: 'terminatedContract', present: false } },
     };
     expect(() => defOf(TORB, [evidence, released, heal])).not.toThrow();
   });
