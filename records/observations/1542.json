@@ -1,0 +1,145 @@
+[
+  {
+    "id": "1542-01",
+    "recording": "1542",
+    "kind": "total",
+    "use": "record",
+    "value": 250507660,
+    "description": "ココア・ロザンナ：シックオーシャン・マクスウェル の HUD の総ダメージの最後の値",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "最後の増分は f11601。増分は 1805 個"
+    },
+    "source": "V-0960",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1542-02",
+    "recording": "1542",
+    "kind": "count",
+    "use": "record",
+    "value": 229,
+    "unit": "トリガー",
+    "description": "ココア・ロザンナ：シックオーシャン・マクスウェル のトリガーの数（総ダメージの増分の数）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 1805 個。前の増分から 30f 未満の増分（1764 個）は同じトリガーの読みが割れたものとしてまとめ、まとめた組が跨ぐ長さ（発の間 45.5f）から発の数を決めた（2 発になった組 30 個）"
+    },
+    "source": "V-0960",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1542-03",
+    "recording": "1542",
+    "kind": "hit",
+    "use": "compare",
+    "value": 15215614,
+    "unit": "ダメージ",
+    "description": "マクスウェルの変更後の武器の 1 発（コアあり・会心なし・距離ボーナスなし。受けるダメージ▲ 32.23%。攻撃力 − 防御力 171471、フルバーストあり）。同じ値の単独の増分が 2 回（動画の f3810・f8643）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "マクスウェルが III の回の、変更後の武器の 1 発の増分のうち、1 フレームで増え（gap 1）、ほかの枠のヒットと重ならないものを、予測のセルの値（±3）に当てた。その幅に入るセルは 1 つ。重なった増分（ほかの枠の 1 ヒットとの和）は使わない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0960",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1542-04",
+    "recording": "1542",
+    "kind": "hit",
+    "use": "compare",
+    "value": 17041487,
+    "unit": "ダメージ",
+    "description": "マクスウェルの変更後の武器の 1 発（コアあり・会心なし・距離ボーナスあり。受けるダメージ▲ 32.23%）。単独の増分が 1 回（動画の f6262）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "マクスウェルが III の回の、変更後の武器の 1 発の増分のうち、1 フレームで増え（gap 1）、ほかの枠のヒットと重ならないものを、予測のセルの値（±3）に当てた。その幅に入るセルは 1 つ。重なった増分（ほかの枠の 1 ヒットとの和）は使わない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0960",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1542-05",
+    "recording": "1542",
+    "kind": "hit",
+    "use": "compare",
+    "value": 20084610,
+    "unit": "ダメージ",
+    "description": "マクスウェルの変更後の武器の 1 発（コアあり・会心あり・距離ボーナスあり。受けるダメージ▲ 32.23%）。単独の増分が 1 回（動画の f11023）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "マクスウェルが III の回の、変更後の武器の 1 発の増分のうち、1 フレームで増え（gap 1）、ほかの枠のヒットと重ならないものを、予測のセルの値（±3）に当てた。その幅に入るセルは 1 つ。重なった増分（ほかの枠の 1 ヒットとの和）は使わない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 515,
+        "core": true,
+        "crit": true,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0960",
+    "readAt": "2026-12-14"
+  }
+]

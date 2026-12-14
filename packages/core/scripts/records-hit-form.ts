@@ -3,7 +3,7 @@
 //   npm run records:hit-form -- V-NNNN            その検証記録を source にする観測値を候補と比べ、残る候補を出す
 //   npm run records:hit-form -- <観測値 ID>,...    指定の観測値だけ（録画 id でも引ける）
 //   npm run records:hit-form -- --all             全部の観測値（モデルとの差が 1.5 未満のもの。V-0945 の集まり A）の一致の数
-//   npm run records:hit-form -- --prediction V-NNNN  予測ファイルの hitDamage の指標ごとに、候補の値の組を出す
+//   npm run records:hit-form -- --prediction V-NNNN  予測ファイルの hitDamage の指標ごとに、D・H・C-1688 の形の整数と、候補の値の組を出す
 //   npm run records:hit-form -- --skill --all     倍率ダメージの 1 ヒット（指標 burstHitDamage・skillHitDamage・dotHitDamage。モデルとの差が
 //                                                3 未満のもの。V-0945 の集まり B）で同じ比べをする。--skill は V-NNNN・観測値 ID にも付けられる
 // D・H（C-1675）・C-1688 の形の一致の数と、この 3 つの間で整数が分かれるセルの数（受けるダメージ▲の値ごと）も出す。倍率ダメージの因子の
@@ -188,7 +188,7 @@ if (values.prediction !== undefined) {
       const run = runOf(JSON.stringify([recording.team, recording.fixedSpec]), recording, t.setup, data);
       const hit = hitOf(run, { metric: t.metric, args: t.args ?? {}, setup: t.setup });
       console.log(
-        `${t.id}: ${'skip' in hit ? hit.skip : `D ${roundD(hit.factors)}。${hitFormGroupsText(hit.factors)}`}`,
+        `${t.id}: ${'skip' in hit ? hit.skip : `D ${roundD(hit.factors)}、H ${hitFormHit(hit.factors, HIT_FORM_H)}、C-1688 の形 ${hitFormHit(hit.factors, HIT_FORM_C1688)}。${hitFormGroupsText(hit.factors)}`}`,
       );
     } catch (e) {
       console.log(`${t.id}: ${(e as Error).message}`);

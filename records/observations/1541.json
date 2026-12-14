@@ -1,0 +1,69 @@
+[
+  {
+    "id": "1541-01",
+    "recording": "1541",
+    "kind": "total",
+    "use": "record",
+    "value": 346262982,
+    "description": "サクラ・ヘルム：アクアマリン・マクスウェル の HUD の総ダメージの最後の値",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "最後の増分は f11571。増分は 1790 個"
+    },
+    "source": "V-0960",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1541-02",
+    "recording": "1541",
+    "kind": "count",
+    "use": "record",
+    "value": 270,
+    "unit": "トリガー",
+    "description": "サクラ・ヘルム：アクアマリン・マクスウェル のトリガーの数（総ダメージの増分の数）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 1790 個。前の増分から 30f 未満の増分（1756 個）は同じトリガーの読みが割れたものとしてまとめ、まとめた組が跨ぐ長さ（発の間 37f）から発の数を決めた（2 発になった組 30 個）"
+    },
+    "source": "V-0960",
+    "readAt": "2026-12-14"
+  },
+  {
+    "id": "1541-03",
+    "recording": "1541",
+    "kind": "hit",
+    "use": "compare",
+    "value": 16794442,
+    "unit": "ダメージ",
+    "description": "マクスウェルの変更後の武器の 1 発（コアあり・会心なし・距離ボーナスなし。受けるダメージ▲ 28.2%。攻撃力 − 防御力 195213、フルバーストあり）。同じ値の単独の増分が 2 回（動画の f6932・f8633）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "マクスウェルが III の回の、変更後の武器の 1 発の増分のうち、1 フレームで増え（gap 1）、ほかの枠のヒットと重ならないものを、予測のセルの値（±3）に当てた。その幅に入るセルは 1 つ。重なった増分（ほかの枠の 1 ヒットとの和）は使わない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2476,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-0960",
+    "readAt": "2026-12-14"
+  }
+]
