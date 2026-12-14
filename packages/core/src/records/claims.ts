@@ -552,8 +552,10 @@ export function gatedObservations(claims: readonly Claim[], invalidIds: Readonly
  * runs と parameterFree は plan/design-grade-runs.md
  */
 /**
- * 1 ヒットの値の指標。モデルは端数を持ち、ゲームは四捨五入した整数を出す（C-0803）が、モデルとゲームの中の値にも相対 1e-7 前後の
- * 差が残る（V-0583）ので、差の絶対値が 1 未満を厳密一致とする（plan/design-records-automation.md 3.5 節）
+ * 1 ヒットの値の指標。ゲームは四捨五入した整数を出す（C-0803）。通常攻撃の 1 ヒット（hitDamage）は表示の整数（C-1688 の形。
+ * hitValue.ts）を出し、整数の予測では差が 0 のときだけ厳密一致になる。倍率ダメージの 1 ヒットと、形で計算できない通常攻撃のヒットは
+ * 端数を持ち、ゲームの中の値とも相対 1e-7 前後の差が残る（V-0583）ので、差の絶対値が 1 未満を厳密一致とする
+ * （plan/design-records-automation.md 3.5 節）
  */
 export const HIT_VALUE_METRICS: ReadonlySet<string> = new Set([
   'hitDamage',
