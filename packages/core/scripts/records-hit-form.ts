@@ -17,33 +17,24 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { hitFramesOf } from '../src/burst/schedule.ts';
 import { V_ID } from '../src/records/ids.ts';
-import { decimalHitValue, hitFactorsOf, hitFormHit, type HitFactors } from '../src/hitValue.ts';
+import { decimalHitValue, hitFormHit, type HitFactors } from '../src/hitValue.ts';
 import {
   HIT_FORM_C1688,
   HIT_FORM_C1688_DECIMAL,
   HIT_FORM_CANDIDATES,
   HIT_FORM_H,
-  isPartialChargeShot,
   hitFormGroupsText,
   hitFormName,
   skillHitFactorsOf,
   type SkillHitFactors,
 } from '../src/records/hitForm.ts';
-import {
-  atShotFrame,
-  nthActivationOf,
-  slotIndexOf,
-  slotOf,
-  type MetricContext,
-} from '../src/records/observations/metrics/context.ts';
+import { atShotFrame, nthActivationOf, type MetricContext } from '../src/records/observations/metrics/context.ts';
 import {
   FACTORS_TOLERANCE,
   burstHitOf,
   decimalHitDamage,
   dotTickOf,
-  frameArgOf,
-  hitPatternOf,
-  shotTriggerAt,
+  normalHitFactors,
   skillHitOf,
 } from '../src/records/observations/metrics/damage.ts';
 import { METRICS } from '../src/records/observations/metrics/index.ts';
@@ -118,8 +109,8 @@ function runOf(of: string, recording: RecordingEntry, setup: Spec['setup'], data
 }
 
 /**
- * 比べる指定の発の十進の値（model。通常攻撃は decimalHitDamage、倍率ダメージは指標の値）と因子。発とパターンは、指標 hitDamage・hitDamageAtShot と同じ関数
- * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt・hitPatternOf）で引く。倍率ダメージの指標は SKILL_HITS で内訳を引く。候補で計算しない
+ * 比べる指定の発の十進の値（model。通常攻撃は decimalHitDamage、倍率ダメージは指標の値）と因子。因子は、指標 hitDamage・hitDamageAtShot と同じ関数
+ * （observations/metrics/damage.ts の normalHitFactors）で引く。倍率ダメージの指標は SKILL_HITS で内訳を引く。候補で計算しない
  * 観測値（因子が 1e-4 単位の整数に乗らない・部分チャージの発など）は、skip に理由を返す
  */
 function hitOf(run: Run, c: Spec): { model: number } & SkillHitFactors {
@@ -139,16 +130,8 @@ function hitOf(run: Run, c: Spec): { model: number } & SkillHitFactors {
     ctx = atShotFrame(sim, ctx, Number(c.args.shot));
   }
   const model = decimalHitDamage(sim, ctx);
-  const frame = frameArgOf(sim, ctx);
   // 部分チャージの発は、候補の C（フルチャージの倍率の作り方）で計算できない
-  if (isPartialChargeShot(sim, slotIndexOf(ctx), frame)) return { model, skip: NOT_ON_UNITS };
-  const trigger = shotTriggerAt(sim, ctx, frame);
-  const factors = hitFactorsOf(
-    trigger,
-    slotOf(input.slots, ctx).character,
-    input.enemy.hasCore,
-    hitPatternOf(ctx.args),
-  );
+  const factors = normalHitFactors(sim, ctx);
   return checked(model, factors === undefined ? { skip: NOT_ON_UNITS } : { factors });
 }
 

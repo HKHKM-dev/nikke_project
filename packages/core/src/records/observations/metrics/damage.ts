@@ -3,7 +3,14 @@ import { hitFrameOf } from '../../../burst/schedule.ts';
 import { PER_SHOT_DAMAGE_CORE, partialChargeTriggerDamage, SKILL_HIT_FULL_BURST_BONUS } from '../../../damage.ts';
 import { perShotDamageOf, type SkillHitEvent } from '../../../frame/plan.ts';
 import type { PartialShot } from '../../../frame/shots.ts';
-import { decimalHitValue, displayedHit, hitFactorsOf, hitPatternTerms, type HitPattern } from '../../../hitValue.ts';
+import {
+  decimalHitValue,
+  displayedHit,
+  hitFactorsOf,
+  hitPatternTerms,
+  type HitFactors,
+  type HitPattern,
+} from '../../../hitValue.ts';
 import type { SimResult, SimSlotSegment } from '../../../sim/engine.ts';
 import type { TeamSlotInput } from '../../../team.ts';
 import { applyCritBuffs, capCritRate, pelletsPerShot } from '../../../skills/buffs.ts';
@@ -187,17 +194,25 @@ function critRateAt(result: SimResult, ctx: MetricContext): number {
  */
 function hitDamage(result: SimResult, ctx: MetricContext): number {
   const value = decimalHitDamage(result, ctx);
+  const factors = normalHitFactors(result, ctx);
+  if (factors === undefined) return value;
+  if (Math.abs(decimalHitValue(factors) - value) > FACTORS_TOLERANCE * Math.abs(value)) return value;
+  return displayedHit(factors);
+}
+
+/**
+ * 通常攻撃の 1 ヒットの因子（hitValue.ts の hitFactorsOf）。部分チャージの発と、因子が 1e-4 単位の整数に乗らないヒットは undefined。
+ * records:hit-form も同じものを引く
+ */
+export function normalHitFactors(result: SimResult, ctx: MetricContext): HitFactors | undefined {
   const frame = frameArgOf(result, ctx);
-  if (partialShotAt(result, slotIndexOf(ctx), frame) !== undefined) return value;
-  const factors = hitFactorsOf(
+  if (partialShotAt(result, slotIndexOf(ctx), frame) !== undefined) return undefined;
+  return hitFactorsOf(
     shotTriggerAt(result, ctx, frame),
     slotOf(ctx.input.slots, ctx).character,
     ctx.input.enemy.hasCore,
     hitPatternOf(ctx.args),
   );
-  if (factors === undefined) return value;
-  if (Math.abs(decimalHitValue(factors) - value) > FACTORS_TOLERANCE * Math.abs(value)) return value;
-  return displayedHit(factors);
 }
 
 /** 取り出した因子を十進で掛けた値と、端数つきの値の差の許す大きさ（相対。掛ける順の違いの分） */
@@ -226,8 +241,8 @@ export function decimalHitDamage(result: SimResult, ctx: MetricContext): number 
   return ((t.normal / t.hitRate / t.hitsPerShot / t.boost.total) * boost) / pellets;
 }
 
-/** 指標の引数から hitDamage のパターンを引く（records:hit-form も同じものを引く） */
-export function hitPatternOf(args: MetricContext['args']): HitPattern {
+/** 指標の引数から hitDamage のパターンを引く */
+function hitPatternOf(args: MetricContext['args']): HitPattern {
   return {
     core: args.core === true,
     crit: args.crit === true,
@@ -513,7 +528,7 @@ export function shotTriggerAt(result: SimResult, ctx: MetricContext, frame: numb
   return partial === undefined ? segment.trigger : partialChargeTriggerDamage(segment.trigger, partial.progress);
 }
 
-/** 枠 slotIndex のフレーム frame の発が部分チャージの発なら、その発（進みが 0 の発も含む）。records:hit-form も同じものを引く */
+/** 枠 slotIndex のフレーム frame の発が部分チャージの発なら、その発（進みが 0 の発も含む） */
 export function partialShotAt(result: SimResult, slotIndex: number, frame: number): PartialShot | undefined {
   return result.shots[slotIndex]?.partialShots?.find((p) => p.frame === frame);
 }

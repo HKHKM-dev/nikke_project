@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { computeBurstHit, type BurstHitInput, type ResolvedSkillDamage } from '../../skills/burstDamage.ts';
-import { DISPLAYED_HIT_FORM, decimalHitValue, hitFormHit, type HitFactors } from '../../hitValue.ts';
+import { decimalHitValue, hitFormHit, type HitFactors } from '../../hitValue.ts';
 import {
   HIT_FORM_C1688,
   HIT_FORM_C1688_DECIMAL,
   HIT_FORM_CANDIDATES,
   HIT_FORM_H,
   hitFormGroupsText,
-  isPartialChargeShot,
   skillHitFactorsOf,
 } from '../hitForm.ts';
 
@@ -33,10 +32,6 @@ const roundD = (x: HitFactors) => Math.round(decimalHitValue(x));
 describe('1 ヒットの計算の形の候補（V-0946）', () => {
   it('候補は R 16 × G 3 × C 3', () => {
     expect(HIT_FORM_CANDIDATES).toHaveLength(144);
-  });
-
-  it('C-1688 の形は、モデルが通常攻撃の 1 ヒットに使う形と同じもの', () => {
-    expect(HIT_FORM_C1688).toEqual(DISPLAYED_HIT_FORM);
   });
 
   // V-0945: 丸めの境のセル。実測は観測値の値
@@ -84,15 +79,6 @@ describe('1 ヒットの計算の形の候補（V-0946）', () => {
     const x = factors(183311, 6904, [25000, 4000], [14007, 0, 3000, 0], [2045, 0, 1000]);
     const hits = new Set(HIT_FORM_CANDIDATES.filter((c) => c.range === '').map((c) => hitFormHit(x, c)));
     expect(hits.size).toBeGreaterThan(1);
-  });
-
-  it('部分チャージの発は、発のフレームで見分ける（進みが 0 でも）', () => {
-    const result = { shots: [{ partialShots: [{ frame: 120, progress: 0 }] }, {}] } as unknown as Parameters<
-      typeof isPartialChargeShot
-    >[0];
-    expect(isPartialChargeShot(result, 0, 120)).toBe(true);
-    expect(isPartialChargeShot(result, 0, 121)).toBe(false);
-    expect(isPartialChargeShot(result, 1, 120)).toBe(false);
   });
 
   // V-0946: H と C-1688 の形で整数が分かれるセル（1515-16・1515-17）。実測は C-1688 の形と合う

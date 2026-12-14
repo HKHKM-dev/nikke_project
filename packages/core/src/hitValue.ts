@@ -60,7 +60,7 @@ const onUnits = (x: number): boolean => Math.abs(x * 10000 - Math.round(x * 1000
 /**
  * 通常攻撃の 1 トリガーの値から、1 ヒットの因子を取り出す。因子が 1e-4 単位の整数に乗らないときは undefined（距離ボーナスが
  * 着地点の配分の平均の区間など）。部分チャージの発は、足し算の▲が負になるものだけ undefined になる（▲の大きい発や進みが 0 の発は通る）
- * ので、使う側が発のフレームで先に除く（形は 1e-4 単位の整数から単精度の値を作るので、計算できない）。
+ * ので、使う側が発のフレームで先に除く（形は 1e-4 単位の整数から単精度の値を作るので、計算できない。指標の normalHitFactors）。
  * 取り出した因子が式と合うことは、使う側が decimalHitValue と端数つきの値で確かめる
  */
 export function hitFactorsOf(
@@ -163,7 +163,7 @@ export type HitForm = {
  *   乗数は倍精度の和（sum。十進の値とは見分けられない）。いまの観測値では、G の 3 つと sum・decimal は C1 の下でどのセルでも同じ整数
  *   （plan/design-hit-value-form.md 3.1 節）
  */
-export const DISPLAYED_HIT_FORM: HitForm = { range: '', group: 'G1', charge: 'C1', taken: 'sum' };
+export const DISPLAYED_HIT_FORM = { range: '', group: 'G1', charge: 'C1', taken: 'sum' } as const satisfies HitForm;
 
 const f = Math.fround;
 const UNIT = f(0.0001);
@@ -194,7 +194,7 @@ function takenValue(x: HitFactors, form: HitForm['taken']): number {
 }
 
 /** 形 form の、四捨五入する前の値 */
-export function hitFormValue(x: HitFactors, form: HitForm): number {
+function hitFormValue(x: HitFactors, form: HitForm): number {
   const factor: Record<string, number> = {
     A: onePlus(x.attackDamage),
     T: takenValue(x, form.taken),

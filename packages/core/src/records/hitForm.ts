@@ -3,14 +3,7 @@
 // 1 ヒットの因子の取り出し（V-0959「条件」。モデルは倍率ダメージの 1 ヒットに形を使わない。C-1689 は仮説）を持つ。
 // 録画から読んだ 1 ヒットの整数と候補を比べる道具（scripts/records-hit-form.ts）が使う。
 import { DISPLAYED_HIT_FORM, hitFormHit, unitFactors, type HitFactors, type HitForm } from '../hitValue.ts';
-import type { SimResult } from '../sim/engine.ts';
 import { oneHitPatternTerms, type BurstHitResult } from '../skills/burstDamage.ts';
-import { partialShotAt } from './observations/metrics/damage.ts';
-
-/** フレーム frame の発が部分チャージの発か（フルチャージの倍率に届かない発。指標と同じ partialShotAt で引く） */
-export function isPartialChargeShot(result: SimResult, slotIndex: number, frame: number): boolean {
-  return partialShotAt(result, slotIndex, frame) !== undefined;
-}
 
 /** 倍率ダメージの 1 ヒットの因子か、候補で計算しない理由 */
 export type SkillHitFactors = { factors: HitFactors } | { skip: string };
@@ -92,7 +85,7 @@ export const HIT_FORM_CANDIDATES: readonly HitFormCandidate[] = HIT_FORM_RANGES.
 export const HIT_FORM_H: HitFormCandidate = { range: '', group: 'G1', charge: 'C1', taken: 'single' };
 
 /** C-1688 の形（H'）: H から、受けるダメージ▲の乗数だけを 1 + m(和) の倍精度の和にした形。モデルが使う形と同じもの */
-export const HIT_FORM_C1688: HitFormCandidate = { ...DISPLAYED_HIT_FORM, range: '' };
+export const HIT_FORM_C1688: HitFormCandidate = DISPLAYED_HIT_FORM;
 /** C-1688 の形の、受けるダメージ▲の乗数を十進の値にした形（C-1688 は sum と見分けていない） */
 export const HIT_FORM_C1688_DECIMAL: HitFormCandidate = { ...HIT_FORM_H, taken: 'decimal' };
 
