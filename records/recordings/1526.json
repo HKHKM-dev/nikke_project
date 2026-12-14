@@ -1,0 +1,46 @@
+{
+  "id": "1526",
+  "date": "2026-12-14",
+  "folder": "range",
+  "file": "20261214-1526_sakura+elegg+scarlet-black-shadow_midfar.mp4",
+  "original": "2026-12-14_22-13-53.mp4",
+  "durationSec": 202,
+  "frames": 12122,
+  "fps": 60,
+  "sizeMB": 244.8,
+  "sha256": "a50129d0db73",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 836,
+      "name": "鈴原サクラ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 500,
+      "name": "エレグ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 225,
+      "name": "紅蓮：ブラックシャドウ",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-0954 の撮影の依頼（2026-12-14）。鈴原サクラ・エレグ・紅蓮：ブラックシャドウ（操作）",
+  "backup": {
+    "at": "2026-12-14T22:23+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
