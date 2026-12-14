@@ -12,7 +12,7 @@
 // 観測値は、実測が 1 つの整数で、無効でないものだけを使う。同じ因子・同じ実測の観測値は 1 つのセルにまとめる。因子が 1e-4 単位の
 // 整数に乗らない観測値（部分チャージの発など）と、発の並び（shot "1,7,13"）は計算できないので、除いて知らせる。取り出した因子の D が
 // モデルの値（指標の値）と合わないときも除いて知らせる（因子の取り出しがモデルの式とずれている）。--verbose で、--all でもセルごとの
-// 値の組を出す。--prediction は指標の setup だけでモデルを回す（仮説の override は当てない。録画を指す指標は未対応）。
+// 値の組と、D と C-1688 の形で分かれるセルを出す。--prediction は指標の setup だけでモデルを回す（仮説の override は当てない。録画を指す指標は未対応）。
 import { existsSync, readFileSync } from 'node:fs';
 import { hitShareOf } from '../src/burst/schedule.ts';
 import { V_ID } from '../src/records/ids.ts';
@@ -327,6 +327,10 @@ const line = ({ cell, hits }: (typeof formHits)[number]): string =>
 if (differ(1, 2).length > 0) {
   console.log('H と C-1688 の形で分かれるセル:');
   for (const row of differ(1, 2)) console.log(line(row));
+}
+if (values.verbose && differ(0, 2).length > 0) {
+  console.log('D と C-1688 の形で分かれるセル:');
+  for (const row of differ(0, 2)) console.log(line(row));
 }
 const formMisses = formHits.filter(({ cell, hits }) => hits[2] !== cell.value);
 if (formMisses.length > 0 && (values.verbose || formMisses.length <= 40)) {

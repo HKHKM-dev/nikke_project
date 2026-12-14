@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { computeBurstHit, type BurstHitInput, type ResolvedSkillDamage } from '../../skills/burstDamage.ts';
 import {
+  HIT_FORM_C1688,
+  HIT_FORM_C1688_DECIMAL,
   HIT_FORM_CANDIDATES,
   HIT_FORM_H,
   decimalHitValue,
   hitFormGroupsText,
   hitFormHit,
   isPartialChargeShot,
+  skillHitFactorsOf,
   type HitFactors,
 } from '../hitForm.ts';
 
@@ -87,5 +91,81 @@ describe('1 ヒットの計算の形の候補（V-0946）', () => {
     expect(isPartialChargeShot(result, 0, 120)).toBe(true);
     expect(isPartialChargeShot(result, 0, 121)).toBe(false);
     expect(isPartialChargeShot(result, 1, 120)).toBe(false);
+  });
+
+  // V-0946: H と C-1688 の形で整数が分かれるセル（1515-16・1515-17）。実測は C-1688 の形と合う
+  it('C-1688 の形は、H から受けるダメージ▲の乗数だけを単精度に丸めない', () => {
+    const cells: [HitFactors, number][] = [
+      [factors(266344, 6904, [25000, 52800], [10000, 0, 0, 5000], [10448, 420, 1000]), 8382518],
+      [factors(296322, 6904, [25000, 52800], [10000, 0, 0, 5000], [10448, 420, 1000]), 9326001],
+    ];
+    for (const [x, measured] of cells) {
+      expect(hitFormHit(x, HIT_FORM_H)).toBe(measured + 1);
+      expect(hitFormHit(x, HIT_FORM_C1688)).toBe(measured);
+      expect(hitFormHit(x, HIT_FORM_C1688_DECIMAL)).toBe(measured);
+    }
+    // 受けるダメージ▲が無ければ H と同じ
+    const plain = factors(414553, 6904, [25000, 0], [10000, 0, 3000, 0], [0, 0, 0]);
+    expect(hitFormHit(plain, HIT_FORM_C1688)).toBe(hitFormHit(plain, HIT_FORM_H));
+  });
+
+  // V-0959: 倍率ダメージのセルのうち、H と C-1688 の形で整数が分かれる 2 セル（0740-25・0830-12）
+  it('倍率ダメージのセルで、H と C-1688 の形が分かれる', () => {
+    const cells: [HitFactors, number, number][] = [
+      [factors(215218, 134640, [10000, 0], [0, 0, 0, 0], [7814, 505, 0]), 5422632, 5422633],
+      [factors(96735, 34873, [10000, 0], [0, 5000, 0, 0], [0, 1718, 0]), 592949, 592949],
+    ];
+    for (const [x, measured, d] of cells) {
+      expect(roundD(x)).toBe(d);
+      expect(hitFormHit(x, HIT_FORM_H)).toBe(measured + 1);
+      expect(hitFormHit(x, HIT_FORM_C1688)).toBe(measured);
+    }
+  });
+});
+
+describe('倍率ダメージの 1 ヒットの因子（V-0959）', () => {
+  const effect = (extra: Partial<ResolvedSkillDamage> = {}): ResolvedSkillDamage => ({
+    source: { resourceId: 1, skill: 'burst', name: { ja: 'テスト', en: 'test' } },
+    damageType: 'skill',
+    multiplier: 13.464,
+    ...extra,
+  });
+  const input = (extra: Partial<BurstHitInput> = {}): BurstHitInput => ({
+    attack: 215318,
+    enemy: { defence: 100 } as BurstHitInput['enemy'],
+    crit: { rate: 0.15, damage: 1.5 },
+    attackDamageMultiplier: 1.7814,
+    elementMultiplier: 1,
+    damageTakenMultiplier: 1.0505,
+    effects: [effect()],
+    ...extra,
+  });
+  const none = { crit: false, core: false, distance: false };
+
+  it('内訳から因子を取り出し、D が会心なしの 1 ヒットの値と合う', () => {
+    const result = skillHitFactorsOf(computeBurstHit(input()), none);
+    expect(result).toEqual({ factors: factors(215218, 134640, [10000, 0], [0, 0, 0, 0], [7814, 505, 0]) });
+    if ('factors' in result) expect(decimalHitValue(result.factors)).toBeCloseTo(215218 * 13.464 * 1.7814 * 1.0505, 6);
+  });
+
+  it('会心したヒットは、会心ダメージ倍率 − 1 を倍率グループの項にする', () => {
+    const result = skillHitFactorsOf(computeBurstHit(input()), { ...none, crit: true });
+    expect('factors' in result && result.factors.group).toEqual({ core: 0, crit: 5000, distance: 0, fullBurst: 0 });
+  });
+
+  it('順番攻撃ダメージ▲は、攻撃ダメージ▲と同じ和に入れる', () => {
+    const hit = computeBurstHit(input({ effects: [effect({ sequential: true })], sequentialAttackDamage: 0.2 }));
+    const result = skillHitFactorsOf(hit, none);
+    expect('factors' in result && result.factors.attackDamage).toBe(9814);
+  });
+
+  it('計算しないヒットは理由を返す', () => {
+    const skip = (extra: Partial<BurstHitInput>): unknown => skillHitFactorsOf(computeBurstHit(input(extra)), none);
+    expect(skip({ effects: [effect(), effect()] })).toEqual({ skip: '効果が 1 つでない' });
+    expect(skip({ effects: [effect({ damageType: 'distributed' })] })).toEqual({ skip: '分配か防御力無視' });
+    expect(skip({ effects: [effect({ damageType: 'true' })] })).toEqual({ skip: '分配か防御力無視' });
+    expect(skip({ effects: [effect({ sustained: true })] })).toEqual({ skip: '持続ダメージ▲の乗る tick' });
+    expect(skip({ effects: [effect({ onSkillCrit: true })] })).toEqual({ skip: '確率のきっかけ' });
+    expect(skip({ effects: [effect({ multiplier: 1.23456 })] })).toEqual({ skip: '因子が 1e-4 単位の整数に乗らない' });
   });
 });
