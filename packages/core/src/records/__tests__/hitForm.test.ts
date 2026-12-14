@@ -1,16 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { computeBurstHit, type BurstHitInput, type ResolvedSkillDamage } from '../../skills/burstDamage.ts';
+import { DISPLAYED_HIT_FORM, decimalHitValue, hitFormHit, type HitFactors } from '../../hitValue.ts';
 import {
   HIT_FORM_C1688,
   HIT_FORM_C1688_DECIMAL,
   HIT_FORM_CANDIDATES,
   HIT_FORM_H,
-  decimalHitValue,
   hitFormGroupsText,
-  hitFormHit,
   isPartialChargeShot,
   skillHitFactorsOf,
-  type HitFactors,
 } from '../hitForm.ts';
 
 const factors = (
@@ -37,6 +35,10 @@ describe('1 ヒットの計算の形の候補（V-0946）', () => {
     expect(HIT_FORM_CANDIDATES).toHaveLength(144);
   });
 
+  it('C-1688 の形は、モデルが通常攻撃の 1 ヒットに使う形と同じもの', () => {
+    expect(HIT_FORM_C1688).toEqual(DISPLAYED_HIT_FORM);
+  });
+
   // V-0945: 丸めの境のセル。実測は観測値の値
   it('D で 1 ずれ、H で合うセル（1512-02・0118-09・1271-19）', () => {
     const cells: [HitFactors, number][] = [
@@ -58,7 +60,7 @@ describe('1 ヒットの計算の形の候補（V-0946）', () => {
     for (const [x, measured] of cells) {
       expect(roundD(x)).toBe(measured);
       expect(hitFormHit(x, HIT_FORM_H)).not.toBe(measured);
-      expect(hitFormHit(x, { range: 'ETA', group: 'G2', charge: 'C1' })).toBe(measured);
+      expect(hitFormHit(x, { range: 'ETA', group: 'G2', charge: 'C1', taken: 'single' })).toBe(measured);
     }
   });
 

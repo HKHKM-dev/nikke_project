@@ -1,34 +1,32 @@
-// 1 ヒットの値の計算の形の候補（V-0946「条件」の R・G・C の軸と D。packages/core/src/records/hitForm.ts）を、録画から読んだ
-// 通常攻撃の 1 ヒットの整数（指標 hitDamage・hitDamageAtShot の観測値）と比べる。モデルの計算は変えない。
+// 1 ヒットの値の計算の形の候補（V-0946「条件」の R・G・C の軸と D。packages/core/src/records/hitForm.ts。形の式は src/hitValue.ts）を、
+// 録画から読んだ通常攻撃の 1 ヒットの整数（指標 hitDamage・hitDamageAtShot の観測値）と比べる。D は十進の値を倍精度で掛けた値の四捨五入。
+// モデルは通常攻撃の 1 ヒットに C-1688 の形を使う（倍率ダメージは D のまま。plan/design-hit-value-form.md）。
 //   npm run records:hit-form -- V-NNNN            その検証記録を source にする観測値を候補と比べ、残る候補を出す
 //   npm run records:hit-form -- <観測値 ID>,...    指定の観測値だけ（録画 id でも引ける）
-//   npm run records:hit-form -- --all             全部の観測値（モデルとの差が 1.5 未満のもの。V-0945 の集まり A）の一致の数
+//   npm run records:hit-form -- --all             全部の観測値（十進の値との差が 1.5 未満のもの。V-0945 の集まり A）の一致の数
 //   npm run records:hit-form -- --prediction V-NNNN  予測ファイルの hitDamage の指標ごとに、D・H・C-1688 の形の整数と、候補の値の組を出す
-//   npm run records:hit-form -- --skill --all     倍率ダメージの 1 ヒット（指標 burstHitDamage・skillHitDamage・dotHitDamage。モデルとの差が
+//   npm run records:hit-form -- --skill --all     倍率ダメージの 1 ヒット（指標 burstHitDamage・skillHitDamage・dotHitDamage。十進の値との差が
 //                                                3 未満のもの。V-0945 の集まり B）で同じ比べをする。--skill は V-NNNN・観測値 ID にも付けられる
 // D・H（C-1675）・C-1688 の形の一致の数と、この 3 つの間で整数が分かれるセルの数（受けるダメージ▲の値ごと）も出す。倍率ダメージの因子の
 // 当てはめは V-0959「条件」（効果が 1 つの倍率ダメージ・追加ダメージだけ。分配・防御力無視・持続ダメージ▲の乗る tick・確率のきっかけ・
 // 分かれたヒットのバースト・蓄積して爆発するダメージは除く）。
 // 観測値は、実測が 1 つの整数で、無効でないものだけを使う。同じ因子・同じ実測の観測値は 1 つのセルにまとめる。因子が 1e-4 単位の
 // 整数に乗らない観測値（部分チャージの発など）と、発の並び（shot "1,7,13"）は計算できないので、除いて知らせる。取り出した因子の D が
-// モデルの値（指標の値）と合わないときも除いて知らせる（因子の取り出しがモデルの式とずれている）。--verbose で、--all でもセルごとの
+// 十進の値（通常攻撃は metrics/damage.ts の decimalHitDamage、倍率ダメージは指標の値）と合わないときも除いて知らせる（因子の取り出しが式とずれている）。--verbose で、--all でもセルごとの
 // 値の組と、D と C-1688 の形で分かれるセルを出す。--prediction は指標の setup だけでモデルを回す（仮説の override は当てない。録画を指す指標は未対応）。
 import { existsSync, readFileSync } from 'node:fs';
 import { hitFramesOf } from '../src/burst/schedule.ts';
 import { V_ID } from '../src/records/ids.ts';
+import { decimalHitValue, hitFactorsOf, hitFormHit, type HitFactors } from '../src/hitValue.ts';
 import {
   HIT_FORM_C1688,
   HIT_FORM_C1688_DECIMAL,
   HIT_FORM_CANDIDATES,
   HIT_FORM_H,
-  decimalHitValue,
-  hitFactorsOf,
   isPartialChargeShot,
   hitFormGroupsText,
-  hitFormHit,
   hitFormName,
   skillHitFactorsOf,
-  type HitFactors,
   type SkillHitFactors,
 } from '../src/records/hitForm.ts';
 import {
@@ -39,7 +37,9 @@ import {
   type MetricContext,
 } from '../src/records/observations/metrics/context.ts';
 import {
+  FACTORS_TOLERANCE,
   burstHitOf,
+  decimalHitDamage,
   dotTickOf,
   frameArgOf,
   hitPatternOf,
@@ -101,8 +101,6 @@ function eventHit(event: SkillHitEvent, core: boolean, distance: boolean, ctx: M
 const metrics = values.skill ? Object.keys(SKILL_HITS) : HIT_METRICS;
 /** --all で、計算の形のほかの原因のずれとみて除く差（V-0945「条件」の集まり A は 1.5、集まり B は 3） */
 const ALL_MAX_DIFF = values.skill ? 3 : 1.5;
-/** 因子から組み直した D とモデルの値の差の許す大きさ（相対。掛ける順の違いの分） */
-const MODEL_TOLERANCE = 1e-9;
 
 type Spec = Pick<CompareSpec, 'metric' | 'args' | 'setup'>;
 type Run = { input: TeamInput; sim: SimResult };
@@ -120,25 +118,27 @@ function runOf(of: string, recording: RecordingEntry, setup: Spec['setup'], data
 }
 
 /**
- * 比べる指定の発のモデルの値（指標の値）と因子。発とパターンは、指標 hitDamage・hitDamageAtShot と同じ関数
+ * 比べる指定の発の十進の値（model。通常攻撃は decimalHitDamage、倍率ダメージは指標の値）と因子。発とパターンは、指標 hitDamage・hitDamageAtShot と同じ関数
  * （observations/metrics/damage.ts の frameArgOf・shotTriggerAt・hitPatternOf）で引く。倍率ダメージの指標は SKILL_HITS で内訳を引く。候補で計算しない
  * 観測値（因子が 1e-4 単位の整数に乗らない・部分チャージの発など）は、skip に理由を返す
  */
 function hitOf(run: Run, c: Spec): { model: number } & SkillHitFactors {
   const { sim, input } = run;
-  const value = METRICS[c.metric]!.sim(sim, { args: c.args, input });
-  // 文字列の shot は 1 発でも列で返る（eachOrOne）
-  const model = Array.isArray(value) && value.length === 1 ? value[0]! : value;
-  if (Array.isArray(model)) throw new Error('発の並びは未対応');
   const skillHit = SKILL_HITS[c.metric];
   if (skillHit !== undefined) {
+    const model = METRICS[c.metric]!.sim(sim, { args: c.args, input });
+    if (Array.isArray(model)) throw new Error('値の並びは未対応');
     // 倍率ダメージの因子の当てはめは V-0959「条件」
     const found = skillHit(sim, { args: c.args, input });
     if ('skip' in found) return { model, ...found };
     return checked(model, skillHitFactorsOf(found.hit, found.pattern));
   }
   let ctx: MetricContext = { args: c.args, input };
-  if (c.metric === 'hitDamageAtShot') ctx = atShotFrame(sim, ctx, Number(c.args.shot));
+  if (c.metric === 'hitDamageAtShot') {
+    if (String(c.args.shot).includes(',')) throw new Error('発の並びは未対応');
+    ctx = atShotFrame(sim, ctx, Number(c.args.shot));
+  }
+  const model = decimalHitDamage(sim, ctx);
   const frame = frameArgOf(sim, ctx);
   // 部分チャージの発は、候補の C（フルチャージの倍率の作り方）で計算できない
   if (isPartialChargeShot(sim, slotIndexOf(ctx), frame)) return { model, skip: NOT_ON_UNITS };
@@ -152,13 +152,13 @@ function hitOf(run: Run, c: Spec): { model: number } & SkillHitFactors {
   return checked(model, factors === undefined ? { skip: NOT_ON_UNITS } : { factors });
 }
 
-/** 取り出した因子の D がモデルの値（指標の値）と合うことを確かめる */
+/** 取り出した因子の D が十進の値（model）と合うことを確かめる */
 function checked(model: number, hit: SkillHitFactors): { model: number } & SkillHitFactors {
   if ('factors' in hit) {
     const d = decimalHitValue(hit.factors);
-    // 掛ける順の違いで四捨五入が分かれる（端数が .5 の境）ときも、D がモデルの四捨五入と違ってしまうので除く
-    if (Math.abs(d - model) > MODEL_TOLERANCE * Math.abs(model) || Math.round(d) !== Math.round(model))
-      throw new Error(`因子の D ${d} がモデルの値 ${model} と合わない`);
+    // 掛ける順の違いで四捨五入が分かれる（端数が .5 の境）ときも、D が十進の値の四捨五入と違ってしまうので除く
+    if (Math.abs(d - model) > FACTORS_TOLERANCE * Math.abs(model) || Math.round(d) !== Math.round(model))
+      throw new Error(`因子の D ${d} が十進の値 ${model} と合わない`);
   }
   return { model, ...hit };
 }
@@ -234,7 +234,7 @@ for (const o of observations) {
     skipped.push(`${o.id}（${(e as Error).message}）`);
     continue;
   }
-  // 計算しない観測値は、モデルとの差によらず除く（因子の D が合わない観測値と同じ数え方）
+  // 計算しない観測値は、十進の値との差によらず除く（因子の D が合わない観測値と同じ数え方）
   if ('skip' in hit) {
     skipped.push(`${o.id}（${hit.skip}）`);
     continue;
@@ -279,9 +279,11 @@ type Row = (typeof rows)[number];
 type Form = 'd' | 'h' | 'c' | 'cDecimal';
 const matches = (form: Form): number => rows.filter((row) => row[form] === row.cell.value).length;
 console.log(`セル ${list.length}（観測値 ${list.reduce((n, cell) => n + cell.ids.length, 0)}）`);
-console.log(`D（いまのモデルの四捨五入）: ${matches('d')}`);
+console.log(`D（十進の倍精度の四捨五入）: ${matches('d')}`);
 console.log(`H（${hitFormName(HIT_FORM_H)}）: ${matches('h')}`);
-console.log(`C-1688 の形（H の受けるダメージ▲の乗数だけ 1 + m(和) の倍精度の和）: ${matches('c')}`);
+console.log(
+  `C-1688 の形（H の受けるダメージ▲の乗数だけ 1 + m(和) の倍精度の和。モデルの通常攻撃の 1 ヒット）: ${matches('c')}`,
+);
 console.log(`C-1688 の形で、受けるダメージ▲の乗数を十進の値に: ${matches('cDecimal')}`);
 const survivors = results.filter((r) => r.misses.length === 0);
 if (survivors.length > 0)
@@ -293,7 +295,7 @@ else {
       `  ${hitFormName(r.candidate)}: ${list.length - r.misses.length}${r.misses.length <= 8 ? `（外れ: ${r.misses.map((m) => m.ids[0]).join('・')}）` : ''}`,
     );
 }
-if (outOfRange > 0) console.log(`モデルとの差が ${ALL_MAX_DIFF} 以上で比べない観測値 ${outOfRange}`);
+if (outOfRange > 0) console.log(`十進の値との差が ${ALL_MAX_DIFF} 以上で比べない観測値 ${outOfRange}`);
 if (skipped.length > 0) console.log(`除いた観測値 ${skipped.length}: ${skipped.join('、')}`);
 
 // ---- D・H・C-1688 の形の見分け（V-0959） ----
