@@ -63,5 +63,45 @@
     },
     "source": "V-0958",
     "readAt": "2026-12-14"
+  },
+  {
+    "id": "1540-05",
+    "recording": "1540",
+    "use": "record",
+    "kind": "total",
+    "value": 3198963456,
+    "unit": "ダメージ",
+    "description": "戦闘の終わりのリザルト画面の STAGE DAMAGE（5 人編成・180 秒）。同じ画面の TOTAL DAMAGE は 13,051,033,600 で、STAGE DAMAGE と違う（何の和かは調べていない）",
+    "method": {
+      "tool": "目視",
+      "note": "リザルト画面（フレーム 12120 ごろ）の数字を目で読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [12120, 12120]
+    },
+    "source": "V-0966",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1540-06",
+    "recording": "1540",
+    "use": "record",
+    "kind": "total",
+    "value": [1280680501, 172493184, 1323213245, 236010626, 306012809],
+    "unit": "ダメージ",
+    "description": "戦闘履歴のパネルの与ダメージ（枠 1〜5 の順）。和は 3,318,410,365 で、リザルト画面の STAGE DAMAGE より 119,446,909（約 3.73%）大きい",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴のパネル（フレーム 12378 ごろ）の数字の列を 3 倍に拡大して目で読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [12378, 12378]
+    },
+    "source": "V-0966",
+    "readAt": "2026-12-15"
   }
 ]
