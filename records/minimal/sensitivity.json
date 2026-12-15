@@ -39284,6 +39284,54 @@
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
+    },
+    {
+      "observation": "1545-10",
+      "element": "リバーレリオ skill2.effects[1]",
+      "key": "b5d560ac6bdcd5f9",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1545-10",
+      "element": "紅蓮：ブラックシャドウ burst.effects[1]",
+      "key": "b5d560ac6bdcd5f9",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 4],
+          "end": [0, 4]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1545-12",
+      "element": "リバーレリオ skill2.effects[1]",
+      "key": "83444a6e82f8ed2f",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1545-12",
+      "element": "紅蓮：ブラックシャドウ burst.effects[1]",
+      "key": "83444a6e82f8ed2f",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 4],
+          "end": [0, 4]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
     }
   ]
 }
