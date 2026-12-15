@@ -1,7 +1,7 @@
 # 録画で読んだコアの割合を比べの入力にする設計書（`CompareSetup.coreHitRates`）
 
 - 対象: `packages/core/src/records/observations/`（setup.ts の CompareSetup と mapSetupRefs・teamInput.ts・validate.ts）、`packages/core/src/team.ts`（TeamSlotInput と検査）、`packages/core/src/frame/plan.ts`（slotTriggerDamage・planTeamRun）、観測値 `1387-09` の比べを足す
-- 状態: **起案（承認待ち）**
+- 状態: **実装済み**（6 節は推奨どおり承認）
 - 関連: 課題 2-79、V-0965（クラウンの `1387-09` は窓の中の割合で埋まりうる見積もり）、V-0924（`1387-39`）、C-1652・C-1677（AI の枠の遠・中遠のフルバーストの窓の中のコアの下がり。モデルは未実装）、[design-compare-setup-extension.md](design-compare-setup-extension.md)（観測値の ID を setup で指す前例）、[design-pellet-hit.md](design-pellet-hit.md) 3 節（`pelletHits`）
 - 作成日: 2026-12-15
 - 調べた時点: main の 8a291ce2
@@ -77,3 +77,4 @@ coreHitRates?: {
 ## 8. 経過
 
 - 2026-12-15: 起案。相互検証（Antigravity）の指摘で 2.1・3 節と論点 2・3 を直した。
+- 2026-12-15: 6 節を推奨どおりに決め、実装した。`1387-09` に、録画の割合を渡した比べ `1387-45`（入力 `1387-43`・`1387-44`）を足した。
