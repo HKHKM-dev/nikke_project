@@ -37,7 +37,7 @@ import {
 import { SKILL_SLOTS } from '../skills/types.ts';
 import { muzzleHitsOf } from '../weapons.ts';
 import type { SlotBuffState } from '../skills/timeline.ts';
-import type { SlotCondition, TeamSlotInput } from '../team.ts';
+import type { ObservedCoreHitRate, SlotCondition, TeamSlotInput } from '../team.ts';
 import type {
   CharacterData,
   CoreHitRateTable,
@@ -662,6 +662,29 @@ export function weaponChangeParts(
       },
     };
   });
+}
+
+/**
+ * 録画で読んだコア命中率（TeamSlotInput.observedCoreHitRates。plan/design-observed-core-rates.md 3 節）で、配分の部分のうち着地点の距離帯と
+ * フルバーストの有無が合う部分のコア命中率を置き換える。着地点の無い部分（手入力・未測定）と、合う組の無い部分はそのまま。
+ * 命中率▲▼は掛けない（録画の割合はそれを含んだ結果）
+ */
+export function observedCoreParts(
+  parts: readonly LandingPart[],
+  rates: readonly ObservedCoreHitRate[] | undefined,
+  fullBurst: boolean,
+): readonly LandingPart[] {
+  if (rates === undefined || rates.length === 0) return parts;
+  let changed = false;
+  const out = parts.map((p) => {
+    if (p.landing === null) return p;
+    const band = p.landing.band;
+    const found = rates.find((r) => r.band === band && r.fullBurst === fullBurst);
+    if (found === undefined) return p;
+    changed = true;
+    return { ...p, condition: { ...p.condition, coreHitRate: found.rate } };
+  });
+  return changed ? out : parts;
 }
 
 /**

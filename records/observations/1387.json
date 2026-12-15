@@ -987,5 +987,80 @@
     },
     "source": "V-0968",
     "readAt": "2026-12-15"
+  },
+  {
+    "id": "1387-43",
+    "recording": "1387",
+    "kind": "count",
+    "use": "input",
+    "value": [50, 80],
+    "description": "クラウン（2 枠・AI）の、遠（3・6 区間目）のフルバーストの窓の中の、格子にコアの有無が 1 つに決まって合った増分のうち、コアの値に合ったものの数と全部の数（比べの setup.coreHitRates の入力）",
+    "method": {
+      "tool": "1387-39 の写し",
+      "note": "1387-39（V-0924 の読み方）の 3 つ目の組をそのまま写した。窓の中は III のタイマーの 00.00 の 40f 後から 590f 後まで"
+    },
+    "source": "V-0968",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1387-44",
+    "recording": "1387",
+    "kind": "count",
+    "use": "input",
+    "value": [45, 55],
+    "description": "クラウン（2 枠・AI）の、中遠（4 区間目）のフルバーストの窓の中の、格子にコアの有無が 1 つに決まって合った増分のうち、コアの値に合ったものの数と全部の数（比べの setup.coreHitRates の入力）",
+    "method": {
+      "tool": "1387-39 の写し",
+      "note": "1387-39（V-0924 の読み方）の 5 つ目の組をそのまま写した。窓の中は III のタイマーの 00.00 の 40f 後から 590f 後まで"
+    },
+    "source": "V-0968",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1387-45",
+    "recording": "1387",
+    "kind": "total",
+    "use": "compare",
+    "value": 233633513,
+    "unit": "ダメージ",
+    "description": "クラウン（2 枠）の与ダメージ（戦闘履歴。5 人・スペック固定 ON・AUTO・オートバースト ON・180 秒）を、モデルのクラウンの遠・中遠のフルバーストの窓の中のコア命中率を録画で読んだ割合（1387-43・1387-44）に置き換えて比べたもの（的の表のままの比べは 1387-09）",
+    "method": {
+      "tool": "目視（戦闘履歴の画面 f12150 前後）",
+      "note": "値は 1387-09 と同じ（戦闘履歴）。5 人の和 876,261,954 は HUD の総ダメージの最後の値（1387-06）と 1 の位まで一致"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 2
+      },
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "1387-38",
+        "midFarLanding": "A",
+        "manualBursts": "1387-37",
+        "coreHitRates": [
+          {
+            "slot": 2,
+            "band": "far",
+            "fullBurst": true,
+            "counts": "1387-43"
+          },
+          {
+            "slot": 2,
+            "band": "midFar",
+            "fullBurst": true,
+            "counts": "1387-44"
+          }
+        ]
+      }
+    },
+    "source": "V-0968",
+    "readAt": "2026-12-15"
   }
 ]

@@ -50,6 +50,8 @@ function fmtArgs(args: CompareSpec['args'], setup?: CompareSetup): string {
   if (setup?.noFireSlots !== undefined) entries.push(['noFireSlots', setup.noFireSlots.join('・')]);
   if (setup?.randomTargetSlot !== undefined) entries.push(['randomTarget', setup.randomTargetSlot]);
   for (const h of setup?.holdFire ?? []) entries.push([`holdFire[${h.slot}]`, h.frames]);
+  for (const c of setup?.coreHitRates ?? [])
+    entries.push([`coreHitRates[${c.slot}・${c.band}・${c.fullBurst ? '窓の中' : '窓の外'}]`, c.counts]);
   for (const d of setup?.burstDelays ?? []) {
     const r = d.row;
     const row =
