@@ -1,0 +1,60 @@
+{
+  "id": "1549",
+  "date": "2026-12-15",
+  "folder": "raid",
+  "file": "20261215-1549_solo_nostalgia_pause_no-wind.mp4",
+  "original": "2026-12-15_22-10-39.mp4",
+  "durationSec": 92.5,
+  "frames": 5550,
+  "fps": 60,
+  "sizeMB": 112,
+  "sha256": "72d3183faed3",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 355,
+      "name": "アンカー：イノセントメイド",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 471,
+      "name": "スノーホワイト：ヘビーアームズ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 17,
+      "name": "アニス：スター",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 16,
+      "name": "ラピ：レッドフード",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 354,
+      "name": "マスト：ロマンチックメイド",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "ノスタルジア",
+    "element": null,
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-15",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "同上",
+  "backup": {
+    "at": "2026-12-15T22:16+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

@@ -63,5 +63,85 @@
     },
     "source": "V-0958",
     "readAt": "2026-12-14"
+  },
+  {
+    "id": "1539-05",
+    "recording": "1539",
+    "use": "record",
+    "kind": "total",
+    "value": 9846670280,
+    "unit": "ダメージ",
+    "description": "戦闘の終わりのリザルト画面の STAGE DAMAGE（5 人編成・180 秒）。同じ画面の TOTAL DAMAGE も同じ値",
+    "method": {
+      "tool": "目視",
+      "note": "リザルト画面（フレーム 12060 ごろ）の数字を目で読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [12060, 12060]
+    },
+    "source": "V-0966",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1539-06",
+    "recording": "1539",
+    "use": "record",
+    "kind": "total",
+    "value": [177116652, 3437235144, 1048172744, 5112045327, 221638959],
+    "unit": "ダメージ",
+    "description": "戦闘履歴のパネルの与ダメージ（枠 1〜5 の順）。和は 9,996,208,826 で、リザルト画面の STAGE DAMAGE より 149,538,546（約 1.52%）大きい",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴のパネル（フレーム 12252 ごろ）の数字の列を 3 倍に拡大して目で読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [12252, 12252]
+    },
+    "source": "V-0966",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1539-07",
+    "recording": "1539",
+    "use": "record",
+    "kind": "total",
+    "value": [2800732321, 2847186760],
+    "unit": "ダメージ",
+    "description": "赤い丸の部位の段（V-0958 の 1539-02）の前と後の、ボスの累計ダメージの読み [前, 後]（フレーム 4139・4378）。この間の 1 秒ごとの増えは約 0.1 億に落ちた（直前の 4 秒は 1 秒あたり約 0.5〜1.1 億）",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series --fallback",
+      "note": "出来事の前後で読めた最後と最初のフレームの値。出来事の時刻は 1 秒ごとの画の残り時間で確かめた（±1 秒）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [4139, 4378]
+    },
+    "source": "V-0966",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1539-08",
+    "recording": "1539",
+    "use": "record",
+    "kind": "total",
+    "value": [6190033094, 6229240910],
+    "unit": "ダメージ",
+    "description": "画面が割れた別の段（1539-04）の前と後の、ボスの累計ダメージの読み [前, 後]（フレーム 7754・8158）。段の間は累計ダメージの表示が消える",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series --fallback",
+      "note": "出来事の前後で読めた最後と最初のフレームの値。出来事の時刻は 1 秒ごとの画の残り時間で確かめた（±1 秒）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [7754, 8158]
+    },
+    "source": "V-0966",
+    "readAt": "2026-12-15"
   }
 ]
