@@ -1,0 +1,60 @@
+{
+  "id": "1548",
+  "date": "2026-12-15",
+  "folder": "raid",
+  "file": "20261215-1548_solo_nostalgia_pause_no-wind.mp4",
+  "original": "2026-12-15_22-08-50.mp4",
+  "durationSec": 93,
+  "frames": 5578,
+  "fps": 60,
+  "sizeMB": 112.7,
+  "sha256": "a1f73350bf86",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 355,
+      "name": "アンカー：イノセントメイド",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 471,
+      "name": "スノーホワイト：ヘビーアームズ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 17,
+      "name": "アニス：スター",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 16,
+      "name": "ラピ：レッドフード",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 354,
+      "name": "マスト：ロマンチックメイド",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "ノスタルジア",
+    "element": null,
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-15",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "ソロレイド第 44 シーズン「ノスタルジア」チャレンジモードの模擬戦闘（Lv.400[固定]）。1539 の編成の風圧の 2 人を、スノーホワイト：ヘビーアームズとラピ：レッドフードに替えた。一時停止してパネルを映し、交戦時間 01:03 で全滅（戦闘履歴）。V-0966",
+  "backup": {
+    "at": "2026-12-15T22:15+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "1546",
+  "date": "2026-12-15",
+  "folder": "raid",
+  "file": "20261215-1546_solo_nostalgia_pause_team-a.mp4",
+  "original": "2026-12-15_21-59-54.mp4",
+  "durationSec": 216.8,
+  "frames": 13010,
+  "fps": 60,
+  "sizeMB": 262.6,
+  "sha256": "2635463c552e",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 355,
+      "name": "アンカー：イノセントメイド",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 262,
+      "name": "リバーレリオ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 17,
+      "name": "アニス：スター",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 225,
+      "name": "紅蓮：ブラックシャドウ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 354,
+      "name": "マスト：ロマンチックメイド",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "ノスタルジア",
+    "element": null,
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-15",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "ソロレイド第 44 シーズン「ノスタルジア」チャレンジモードの模擬戦闘（Lv.400[固定]）。1539 と同じ編成。残り 02:12・01:58・01:10・00:56 ごろに一時停止してパネルを映し、180 秒の最後まで（戦闘履歴の合計交戦時間 03:00）。V-0966",
+  "backup": {
+    "at": "2026-12-15T22:14+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
