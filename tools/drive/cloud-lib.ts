@@ -169,6 +169,37 @@ export async function runUntil<T>(
   return { rest: [...rest, ...items.slice(next)], failed };
 }
 
+/**
+ * 並列で put する前に 1 件ずつ送るものを選ぶ。受け口は親フォルダを「探して無ければ作る」ので、まだ無いフォルダの下に並列で送ると、
+ * それぞれが作って同名のフォルダが重なる。known（Drive に置いたと分かっているパス）の下に無いフォルダごとに 1 件を first に入れる
+ * （first を 1 件ずつ送れば、残りを並列で送るときには親フォルダがそろっている）。rest のうち、first のどれかが作るフォルダの下のものは
+ * after にその 1 件を持つ（その 1 件を送れなかったら、並列で送らずに次に回す）
+ */
+export function firstInNewFolders<T>(
+  items: readonly T[],
+  pathOf: (item: T) => string,
+  known: Iterable<string>,
+): { first: T[]; rest: { item: T; after?: T }[] } {
+  const knownDirs = new Set<string>();
+  for (const path of known) for (let d = parentDir(path); d !== ''; d = parentDir(d)) knownDirs.add(d);
+  /** first が作るフォルダ → その 1 件 */
+  const madeBy = new Map<string, T>();
+  const first: T[] = [];
+  const rest: { item: T; after?: T }[] = [];
+  for (const item of items) {
+    const dir = parentDir(pathOf(item));
+    if (dir === '' || knownDirs.has(dir)) rest.push({ item });
+    else if (madeBy.has(dir)) rest.push({ item, after: madeBy.get(dir)! });
+    else {
+      first.push(item);
+      for (let d = dir; d !== '' && !knownDirs.has(d) && !madeBy.has(d); d = parentDir(d)) madeBy.set(d, item);
+    }
+  }
+  return { first, rest };
+}
+
+const parentDir = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf('/')));
+
 /** クラウドの ~/.claude/CLAUDE.md の中身（全体の指示と、自動メモリの代わりの節。設計書 6.1 節） */
 export function cloudClaudeMd(globalMd: string, memoryIndex: string, memoryDir: string): string {
   return [
