@@ -88,7 +88,8 @@ const SEARCH = searchOf(values.search);
 function searchOf(spec: string | undefined): typeof DEFAULT_SEARCH {
   if (spec === undefined) return DEFAULT_SEARCH;
   const [x, y, w, h] = spec.split(',').map(Number);
-  if (![x, y, w, h].every((v) => Number.isInteger(v) && v! >= 0) || !w || !h) throw new Error(`--search は x,y,w,h: ${spec}`);
+  if (![x, y, w, h].every((v) => Number.isInteger(v) && v! >= 0) || !w || !h)
+    throw new Error(`--search は x,y,w,h: ${spec}`);
   return { x: x!, y: y!, w, h };
 }
 
