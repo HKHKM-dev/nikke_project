@@ -186,12 +186,13 @@ function setupErrors(
     else if (filled !== undefined && !filled.has(ph.slot)) errors.push(`${at}: pelletHits の枠 ${ph.slot} が編成の外`);
   }
   errors.push(...burstDelaysErrors(setup, at));
-  errors.push(...coreHitRatesErrors(setup, filled, at));
+  errors.push(...coreHitRatesErrors(setup, at));
   const holdFireSlots = (setup.holdFire ?? []).map((h) => h.slot);
   const slotLists = {
     noBurstSlots: setup.noBurstSlots ?? [],
     noFireSlots: setup.noFireSlots ?? [],
     holdFire: holdFireSlots,
+    coreHitRates: (setup.coreHitRates ?? []).map((c) => c.slot),
     randomTargetSlot: setup.randomTargetSlot === undefined ? [] : [setup.randomTargetSlot],
   };
   for (const [key, list] of Object.entries(slotLists))
@@ -288,15 +289,13 @@ function refErrors(o: Observation, ref: Observation | undefined, id: string, lab
 }
 
 /** 録画で読んだコア命中率（coreHitRates。plan/design-observed-core-rates.md 2.1 節）。観測値の値は REF_RULES で見る */
-function coreHitRatesErrors(setup: CompareSetup, filled: ReadonlySet<number> | undefined, at: string): string[] {
+function coreHitRatesErrors(setup: CompareSetup, at: string): string[] {
   const list = setup.coreHitRates;
   if (list === undefined) return [];
   const errors: string[] = [];
   if (setup.condition !== 'auto') errors.push(`${at}: coreHitRates は condition が auto のときだけ書く`);
   const seen = new Set<string>();
   for (const c of list) {
-    if (!Number.isInteger(c.slot) || c.slot < 1 || (filled !== undefined && !filled.has(c.slot)))
-      errors.push(`${at}: coreHitRates の枠 ${String(c.slot)} が編成の外`);
     if (!(LANDING_BANDS as readonly string[]).includes(c.band))
       errors.push(`${at}: coreHitRates の band は ${LANDING_BANDS.join('・')}`);
     if (typeof c.fullBurst !== 'boolean') errors.push(`${at}: coreHitRates の fullBurst は true か false`);

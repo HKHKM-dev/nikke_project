@@ -675,16 +675,11 @@ export function observedCoreParts(
   fullBurst: boolean,
 ): readonly LandingPart[] {
   if (rates === undefined || rates.length === 0) return parts;
-  let changed = false;
-  const out = parts.map((p) => {
-    if (p.landing === null) return p;
-    const band = p.landing.band;
-    const found = rates.find((r) => r.band === band && r.fullBurst === fullBurst);
-    if (found === undefined) return p;
-    changed = true;
-    return { ...p, condition: { ...p.condition, coreHitRate: found.rate } };
+  return parts.map((p) => {
+    const found =
+      p.landing === null ? undefined : rates.find((r) => r.band === p.landing!.band && r.fullBurst === fullBurst);
+    return found === undefined ? p : { ...p, condition: { ...p.condition, coreHitRate: found.rate } };
   });
-  return changed ? out : parts;
 }
 
 /**

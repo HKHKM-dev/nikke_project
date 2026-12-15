@@ -1,7 +1,10 @@
 // 録画で読んだコア命中率を比べの入力にする（plan/design-observed-core-rates.md）
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../../scripts/records-data.ts';
 import { runSimulation } from '../../sim/engine.ts';
+import { parseSkillDefinition } from '../../skills/parse/definition.ts';
+import { hasCoreHitTrigger } from '../../skills/types.ts';
 import { validateObservedCoreHitRates, type TeamInput, type TeamSlotInput } from '../../team.ts';
 import { METRICS } from '../observations/metrics/index.ts';
 import { buildTeamInput } from '../observations/teamInput.ts';
@@ -73,18 +76,15 @@ describe('coreHitRates（録画で読んだコア命中率）', () => {
     expect(() =>
       validateObservedCoreHitRates([slot({ observedCoreHitRates: [{ band: 'far', fullBurst: false, rate: 1.2 }] })]),
     ).toThrow(/rate/);
+    // 182 の定義には、コアの命中の回数をきっかけにする効果がある
+    const definition = parseSkillDefinition(
+      JSON.parse(readFileSync(new URL('../../../data/skills/182.json', import.meta.url), 'utf8')),
+    );
+    expect(hasCoreHitTrigger(definition)).toBe(true);
+    expect(hasCoreHitTrigger(observed.input.slots[1]!.skills!.definition!)).toBe(false);
     const coreHit = slot({
       observedCoreHitRates: one,
-      skills: {
-        ...observed.input.slots[1]!.skills!,
-        definition: {
-          ...observed.input.slots[1]!.skills!.definition!,
-          skills: {
-            ...observed.input.slots[1]!.skills!.definition!.skills,
-            skill1: { effects: [{ trigger: { count: 'coreHit' } }] },
-          },
-        } as never,
-      },
+      skills: { ...observed.input.slots[1]!.skills!, definition },
     });
     expect(() => validateObservedCoreHitRates([coreHit])).toThrow(/core hits/);
     expect(() => validateObservedCoreHitRates(observed.input.slots)).not.toThrow();

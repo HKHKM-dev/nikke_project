@@ -27,7 +27,13 @@ import type { SlotCycleSummary, SlotEffectSummary, SlotStateSummary } from './sk
 import { MAX_SKILL_LEVELS, type AppliedEffect, type AppliedTimedEffect, type SkillLevels } from './skills/resolve.ts';
 import type { BuffTimeline, FrameRange, TimelineSlot } from './skills/timeline.ts';
 import { treasureSlots, type TreasurePhase } from './skills/treasure.ts';
-import { SKILL_SLOTS, type SkillDefinition, type SkillSlot, type SkillSupport } from './skills/types.ts';
+import {
+  hasCoreHitTrigger,
+  SKILL_SLOTS,
+  type SkillDefinition,
+  type SkillSlot,
+  type SkillSupport,
+} from './skills/types.ts';
 import type { GrowthInput } from './stats.ts';
 import type { CharacterData, LandingBand } from './types.ts';
 import type { WeaponModel } from './weapons.ts';
@@ -85,7 +91,7 @@ export type TeamSlotInput = {
    */
   conditionMode?: ConditionMode;
   /**
-   * 録画で読んだコア命中率（比べの入力 CompareSetup.coreHitRates からだけ入る。plan/design-observed-core-rates.md 3 節）。条件が自動の枠で、
+   * 録画で読んだコア命中率（比べの入力 CompareSetup.coreHitRates からだけ入る。利用者の計算には出さない。plan/design-observed-core-rates.md 3 節）。条件が自動の枠で、
    * 1 発の値（frame/plan.ts の slotTriggerDamage）の配分のうち、着地点の距離帯と区間のフルバーストの有無が合う部分のコア命中率を
    * rate にする（命中率▲▼は掛けない）。1 パス目（ゲージ・ヒットの回数）は的の表のまま。省略は無し
    */
@@ -203,18 +209,6 @@ export function validatePelletHits(
   }
 }
 
-/** コアの命中の回数をきっかけにする trigger の count（1 パス目のコアの命中の期待値を読むので、observedCoreHitRates と併せない） */
-const CORE_HIT_COUNTS: ReadonlySet<string> = new Set(['coreHit', 'nonCoreHit']);
-
-/** 定義のどこかの trigger が、コアの命中の回数をきっかけにするか */
-function readsCoreHits(value: unknown): boolean {
-  if (Array.isArray(value)) return value.some(readsCoreHits);
-  if (value === null || typeof value !== 'object') return false;
-  const o = value as Record<string, unknown>;
-  if (typeof o.count === 'string' && CORE_HIT_COUNTS.has(o.count)) return true;
-  return Object.values(o).some(readsCoreHits);
-}
-
 /**
  * observedCoreHitRates を検証する（plan/design-observed-core-rates.md 3 節）。条件が自動の枠だけ、割合は 0〜1、同じ距離帯・窓の組は
  * 1 つだけ。コアの命中の回数をきっかけにする効果を持つ枠には書けない。宝物版と編成の差し替えの後の定義で見る
@@ -232,7 +226,8 @@ export function validateObservedCoreHitRates(slots: readonly (TeamSlotInput | nu
       if (seen.has(key)) throw new RangeError(`observedCoreHitRates: duplicate ${key} in slot ${i}`);
       seen.add(key);
     }
-    if (readsCoreHits(slot.skills?.definition?.skills ?? null))
+    const definition = slot.skills?.definition;
+    if (definition != null && hasCoreHitTrigger(definition))
       throw new RangeError(`observedCoreHitRates: slot ${i} has an effect triggered by core hits`);
   });
 }
