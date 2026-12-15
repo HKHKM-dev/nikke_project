@@ -217,18 +217,19 @@ export function validateObservedCoreHitRates(slots: readonly (TeamSlotInput | nu
   slots.forEach((slot, i) => {
     const rates = slot?.observedCoreHitRates;
     if (slot === null || rates === undefined || rates.length === 0) return;
-    if (slot.conditionMode !== 'auto') throw new RangeError(`observedCoreHitRates: slot ${i} must use auto conditions`);
+    if (slot.conditionMode !== 'auto')
+      throw new RangeError(`observedCoreHitRates: slotIndex ${i} must use auto conditions`);
     const seen = new Set<string>();
     for (const r of rates) {
       if (!(r.rate >= 0 && r.rate <= 1))
         throw new RangeError(`observedCoreHitRates: rate must be in [0, 1], got ${r.rate}`);
       const key = `${r.band}|${r.fullBurst}`;
-      if (seen.has(key)) throw new RangeError(`observedCoreHitRates: duplicate ${key} in slot ${i}`);
+      if (seen.has(key)) throw new RangeError(`observedCoreHitRates: duplicate ${key} in slotIndex ${i}`);
       seen.add(key);
     }
     const definition = slot.skills?.definition;
     if (definition != null && hasCoreHitTrigger(definition))
-      throw new RangeError(`observedCoreHitRates: slot ${i} has an effect triggered by core hits`);
+      throw new RangeError(`observedCoreHitRates: slotIndex ${i} has an effect triggered by core hits`);
   });
 }
 
