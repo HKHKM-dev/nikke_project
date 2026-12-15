@@ -14,25 +14,247 @@
       "slot": 1,
       "rid": 311,
       "name": "ココア",
-      "controlled": false
+      "controlled": false,
+      "build": {
+        "attack": 427819,
+        "skillLevels": {
+          "skill1": 1,
+          "skill2": 1,
+          "burst": 1
+        }
+      }
     },
     {
       "slot": 2,
       "rid": 330,
       "name": "クラウン",
-      "controlled": false
+      "controlled": false,
+      "build": {
+        "attack": 389532,
+        "overload": {
+          "head": [
+            {
+              "option": "elementDamage",
+              "level": 5
+            },
+            {
+              "option": "maxAmmo",
+              "level": 4
+            }
+          ],
+          "body": [
+            {
+              "option": "critDamage",
+              "level": 5
+            },
+            {
+              "option": "elementDamage",
+              "level": 14
+            },
+            {
+              "option": "attack",
+              "level": 4
+            }
+          ],
+          "arm": [
+            {
+              "option": "maxAmmo",
+              "level": 4
+            },
+            {
+              "option": "critRate",
+              "level": 8
+            },
+            {
+              "option": "elementDamage",
+              "level": 10
+            }
+          ],
+          "leg": [
+            {
+              "option": "maxAmmo",
+              "level": 6
+            },
+            {
+              "option": "elementDamage",
+              "level": 8
+            },
+            {
+              "option": "critDamage",
+              "level": 7
+            }
+          ]
+        },
+        "cube": {
+          "id": 1000304,
+          "level": 10
+        },
+        "collection": {
+          "rarity": "SR",
+          "level": 15
+        },
+        "skillLevels": {
+          "skill1": 10,
+          "skill2": 10,
+          "burst": 10
+        }
+      }
     },
     {
       "slot": 3,
       "rid": 225,
       "name": "紅蓮：ブラックシャドウ",
-      "controlled": true
+      "controlled": true,
+      "build": {
+        "attack": 567339,
+        "overload": {
+          "head": [
+            {
+              "option": "defence",
+              "level": 9
+            },
+            {
+              "option": "elementDamage",
+              "level": 13
+            },
+            {
+              "option": "attack",
+              "level": 14
+            }
+          ],
+          "body": [
+            {
+              "option": "attack",
+              "level": 11
+            },
+            {
+              "option": "elementDamage",
+              "level": 11
+            }
+          ],
+          "arm": [
+            {
+              "option": "chargeSpeed",
+              "level": 5
+            },
+            {
+              "option": "maxAmmo",
+              "level": 7
+            },
+            {
+              "option": "elementDamage",
+              "level": 8
+            }
+          ],
+          "leg": [
+            {
+              "option": "chargeDamage",
+              "level": 9
+            },
+            {
+              "option": "elementDamage",
+              "level": 11
+            },
+            {
+              "option": "maxAmmo",
+              "level": 9
+            }
+          ]
+        },
+        "cube": {
+          "id": 1000303,
+          "level": 15
+        },
+        "collection": {
+          "rarity": "SR",
+          "level": 15
+        },
+        "skillLevels": {
+          "skill1": 10,
+          "skill2": 10,
+          "burst": 10
+        }
+      }
     },
     {
       "slot": 4,
       "rid": 262,
       "name": "リバーレリオ",
-      "controlled": false
+      "controlled": false,
+      "build": {
+        "attack": 536860,
+        "overload": {
+          "head": [
+            {
+              "option": "elementDamage",
+              "level": 12
+            },
+            {
+              "option": "maxAmmo",
+              "level": 10
+            },
+            {
+              "option": "attack",
+              "level": 15
+            }
+          ],
+          "body": [
+            {
+              "option": "attack",
+              "level": 10
+            },
+            {
+              "option": "elementDamage",
+              "level": 13
+            },
+            {
+              "option": "chargeSpeed",
+              "level": 14
+            }
+          ],
+          "arm": [
+            {
+              "option": "attack",
+              "level": 8
+            },
+            {
+              "option": "chargeSpeed",
+              "level": 9
+            },
+            {
+              "option": "elementDamage",
+              "level": 15
+            }
+          ],
+          "leg": [
+            {
+              "option": "attack",
+              "level": 10
+            },
+            {
+              "option": "elementDamage",
+              "level": 11
+            },
+            {
+              "option": "chargeSpeed",
+              "level": 10
+            }
+          ]
+        },
+        "cube": {
+          "id": 1000303,
+          "level": 15
+        },
+        "collection": {
+          "rarity": "SR",
+          "level": 15
+        },
+        "skillLevels": {
+          "skill1": 10,
+          "skill2": 10,
+          "burst": 10
+        }
+      }
     }
   ],
   "target": {
@@ -41,10 +263,10 @@
   },
   "mode": "range-3min",
   "fixedSpec": false,
-  "buildSnapshot": "2026-12-15",
+  "buildSnapshot": "2026-12-15-2",
   "autoFire": true,
   "autoBurst": true,
-  "conditionNote": "戦闘履歴のパネルの戦闘力は、ココア 301,905・クラウン 626,901・紅蓮：ブラックシャドウ 718,282 が育成のスナップショット 2026-12-15 と同じで、リバーレリオだけが 712,711（スナップショットは 690,995）。リバーレリオの育成がスナップショットの後に変わっている。撮った日の育成のスナップショットを取ってから buildSnapshot を差し替える。撮影の前に、一時停止してリトライした 18 秒の録画（2026-12-15_23-14-06.mp4。record に残っている）は取り込んでいない",
+  "conditionNote": "育成は、撮った後（2026-12-15 23:38）に取ったスナップショット 2026-12-15-2 で読む。戦闘履歴のパネルの戦闘力（ココア 301,905・クラウン 626,901・紅蓮：ブラックシャドウ 718,282・リバーレリオ 712,711）は、どれも 2026-12-15-2 と同じ。前のスナップショット 2026-12-15 とはリバーレリオだけが違う（装備の OL+1 → OL+5 と、胴の OL の攻撃力 Lv6 → Lv10）。撮影の前に、一時停止してリトライした 18 秒の録画（2026-12-15_23-14-06.mp4。record に残っている）は取り込んでいない",
   "backup": {
     "at": "2026-12-15T23:19+09:00",
     "via": "cloud-move",
