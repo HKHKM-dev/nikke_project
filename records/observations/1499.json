@@ -95,5 +95,45 @@
     },
     "source": "V-0934",
     "readAt": "2026-12-09"
+  },
+  {
+    "id": "1499-04",
+    "recording": "1499",
+    "use": "record",
+    "kind": "count",
+    "value": [53, 6, 6, 0],
+    "unit": "ヒット",
+    "description": "TOTAL DAMAGE のパネルの増分 53 個（どれも `1499-01` の 3 個のセルの値）の [ヒット数, コア, 会心, 距離ボーナスあり]（RL。シニスター。RL は距離ボーナスを持たない）",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps",
+      "note": "分けられない増分は無い"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1019, 6519]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1499-05",
+    "recording": "1499",
+    "use": "record",
+    "kind": "count",
+    "value": [55, 53],
+    "unit": "発",
+    "description": "[撃った数, ボスに当たった数]。撃った数は照準の横の残弾の減りの合計（リロードの前の読めない 1→0 を 1 発ずつ足す）、当たった数は TOTAL DAMAGE のパネルの増分を格子に分けたヒット数",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series --max 400 --search 400,60,1200,640 と hud.ts --screen union --mode jumps",
+      "note": "増分の無い発は 2 つ: 3 本目のマガジンの 6 発目（フレーム 2651 ごろ。ボスが画面の外へ動いているころ）と、7 本目の 5 発目（4912〜5006 の間）。マガジンの途中で発の間（82 フレーム）が長く空いたのは、7 本目の 4 発目（4881）から 6 発目（5070 ごろ）までの 1 か所。10 回のリロードを含めた発の数は、止まらずに撃ち続けたとき（6 発で約 610 フレーム）とほぼ同じ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing",
+      "frames": [993, 6549]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
   }
 ]

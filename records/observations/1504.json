@@ -57,5 +57,45 @@
     },
     "source": "V-0934",
     "readAt": "2026-12-09"
+  },
+  {
+    "id": "1504-03",
+    "recording": "1504",
+    "use": "record",
+    "kind": "count",
+    "value": [15, 15, 2, 0],
+    "unit": "ヒット",
+    "description": "TOTAL DAMAGE のパネルの増分の [ヒット数, コア, 会心, 距離ボーナスあり]（SR・フルチャージ。リビルドスプーキー・Level 02）",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps",
+      "note": "`1504-01` の 2 個のセル。15 ヒットがどれもコア"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1129, 2734]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1504-04",
+    "recording": "1504",
+    "use": "record",
+    "kind": "count",
+    "value": [18, 15],
+    "unit": "発",
+    "description": "[撃った数, ボスに当たった数]。撃った数は照準の横の残弾の減りの合計（スコープを外した間だけ読める。リロードの前の 1→0 を 1 発ずつ足す）",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series --max 400 --search 400,60,1200,640 と hud.ts --screen union --mode jumps",
+      "note": "増分の無い発は、戦闘の初めの 2 発（フレーム 1129 より前）と、2 本目のマガジンの 5 発目（1903 ごろ）。3 本目のマガジンの 2 発目（2267）と 3 発目（2488）の間が 221 フレーム（ふだんは 82）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing",
+      "frames": [1099, 2746]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
   }
 ]

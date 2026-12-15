@@ -58,5 +58,45 @@
     },
     "source": "V-0934",
     "readAt": "2026-12-09"
+  },
+  {
+    "id": "1501-03",
+    "recording": "1501",
+    "use": "record",
+    "kind": "count",
+    "value": [15, 0, 2, 1],
+    "unit": "ヒット",
+    "description": "TOTAL DAMAGE のパネルの増分の [ヒット数, コア, 会心, 距離ボーナスあり]（SR・フルチャージ。シニスター・Level 01）",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps",
+      "note": "`1501-01` の 3 個のセル"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1003, 2558]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1501-04",
+    "recording": "1501",
+    "use": "record",
+    "kind": "count",
+    "value": [17, 15],
+    "unit": "発",
+    "description": "[撃った数, ボスに当たった数]。撃った数は照準の横の残弾の減りの合計（スコープを外した間だけ読める。リロードの前の 1→0 を 1 発ずつ足す）",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series --max 400 --search 400,60,1200,640 と hud.ts --screen union --mode jumps",
+      "note": "増分の無い発は、1 本目のマガジンの 6 発目（フレーム 1413 ごろ）と、3 本目の 5 発目か 6 発目（2558 より後）。2 本目のマガジンの 1 発目と 2 発目の間が 115 フレーム（ふだんは 82）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing",
+      "frames": [973, 2570]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
   }
 ]

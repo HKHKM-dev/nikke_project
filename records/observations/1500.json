@@ -58,5 +58,45 @@
     },
     "source": "V-0934",
     "readAt": "2026-12-09"
+  },
+  {
+    "id": "1500-03",
+    "recording": "1500",
+    "use": "record",
+    "kind": "count",
+    "value": [17, 0, 2, 1],
+    "unit": "ヒット",
+    "description": "TOTAL DAMAGE のパネルの増分の [ヒット数, コア, 会心, 距離ボーナスあり]（SR・フルチャージ。シニスター・Level 03）",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps",
+      "note": "`1500-01` の 3 個のセル"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [983, 2558]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1500-04",
+    "recording": "1500",
+    "use": "record",
+    "kind": "count",
+    "value": [17, 17],
+    "unit": "発",
+    "description": "[撃った数, ボスに当たった数]。撃った数は照準の横の残弾の減りの合計（スコープを外した間だけ読める。リロードの前の 1→0 を 1 発ずつ足す）",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series --max 400 --search 400,60,1200,640 と hud.ts --screen union --mode jumps",
+      "note": "増分の無い発は無い。3 本目のマガジンの 1 発目が、リロードの明けからふだんより約 27 フレーム遅い"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing",
+      "frames": [953, 2570]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
   }
 ]

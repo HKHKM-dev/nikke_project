@@ -94,5 +94,45 @@
     },
     "source": "V-0938",
     "readAt": "2026-12-09"
+  },
+  {
+    "id": "1502-04",
+    "recording": "1502",
+    "use": "record",
+    "kind": "count",
+    "value": [17, 0, 3, 0],
+    "unit": "ヒット",
+    "description": "TOTAL DAMAGE のパネルの増分の [ヒット数, コア, 会心, 距離ボーナスあり]（SR・フルチャージ。ヘビーメタル・Level 02）",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps",
+      "note": "`1502-01` の 2 個のセル。コアのセルは無い（C-1673）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1039, 2587]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1502-05",
+    "recording": "1502",
+    "use": "record",
+    "kind": "count",
+    "value": [18, 17],
+    "unit": "発",
+    "description": "[撃った数, ボスに当たった数]。撃った数は照準の横の残弾の減りの合計（スコープを外した間だけ読める。リロードの前の 1→0 を 1 発ずつ足す）",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series --max 400 --search 400,60,1200,640 と hud.ts --screen union --mode jumps",
+      "note": "増分の無い発は、戦闘の最初の発（フレーム 957 ごろ）だけ。マガジンの途中で止まる区間は無い"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing",
+      "frames": [1009, 2599]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
   }
 ]
