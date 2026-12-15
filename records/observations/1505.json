@@ -96,5 +96,45 @@
     },
     "source": "V-0934",
     "readAt": "2026-12-09"
+  },
+  {
+    "id": "1505-04",
+    "recording": "1505",
+    "use": "record",
+    "kind": "count",
+    "value": [17, 4, 5, 0],
+    "unit": "ヒット",
+    "description": "TOTAL DAMAGE のパネルの増分の [ヒット数, コア, 会心, 距離ボーナスあり]（SR・フルチャージ。モダニア・Level 02）",
+    "method": {
+      "tool": "hud.ts --screen union --mode jumps",
+      "note": "`1505-01` の 3 個のセルの 17 ヒット。フレーム 1490 の増分 4,402,425 は格子に合わず、分けていない（内訳に入れていない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal",
+      "frames": [1162, 2792]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
+  },
+  {
+    "id": "1505-05",
+    "recording": "1505",
+    "use": "record",
+    "kind": "count",
+    "value": [18, 18],
+    "unit": "発",
+    "description": "[撃った数, ボスに当たった数]。撃った数は照準の横の残弾の減りの合計（スコープを外した間だけ読める。リロードの前の 1→0 を 1 発ずつ足す）",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series --max 400 --search 400,60,1200,640 と hud.ts --screen union --mode jumps",
+      "note": "18 発のどれにも増分がある（フレーム 1490 の格子に合わない増分を 1 発と数えた）。マガジンの途中で止まる区間は無い"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing",
+      "frames": [1132, 2804]
+    },
+    "source": "V-0967",
+    "readAt": "2026-12-15"
   }
 ]
