@@ -1,7 +1,7 @@
 // 操作キャラの照準の左に出る残弾の表示（暗い四角に 3 桁の数字。000 埋め）を全フレーム読み、マガジンごとの発数と弾丸チャージを出す
 // （ルドミラ：ウィンターオーナー編。plan/design-ludmilla-wo.md 3 節、backlog 6 節）。枠アイコンの上の「残弾/最大」は
 // tools/captures/ammo.ts。単騎の操作キャラはそちらの表示が出ないので、こちらを読む。
-//   node tools/captures/reticle-ammo.ts <動画> [--mode mags|series] [--from N] [--to N] [--max 300] [--style box]
+//   node tools/captures/reticle-ammo.ts <動画> [--mode mags|series] [--from N] [--to N] [--max 300] [--style box] [--search x,y,w,h]
 //   node tools/captures/reticle-ammo.ts <動画> --make-templates 1081:169,1082:168,... [--style box]   # 見本を作り直す
 //
 // --style box: 照準の下に「AMMO | 008」の形で出る表示（紅蓮：神殺。射撃 UI が特殊なキャラ。V-0679）。3 桁の組の見つけ方は同じで、
@@ -14,6 +14,9 @@
 // 四角と数字が赤くなる（録画 0099 では 130 から）ので、明るさは max(R,G,B) で見る。各桁は成分の中心を中心にした
 // 一定の幅の枠を NORM_W × NORM_H に縮め、見本（reticle-ammo-templates.json）と正規化相互相関で照合する。
 // ダメージの数字が重なったフレームは組が見つからないか、照合が悪いので読まない（MIN_SCORE）。
+//
+// --search: 探す範囲（1920×1080 の x,y,w,h。既定は画面の中央付近の 400,250,1200,450）。的が画面の上のほうにいて照準が既定の範囲の
+// 外に出る録画（ユニオンレイドのシニスター。V-0967）は、照準の動く範囲を渡す。
 //
 // mode:
 //   series  読めたフレームごとの値と照合のスコア（読めないフレームは出さない）
@@ -38,7 +41,7 @@ const TEMPLATE_FILE = new URL('./reticle-ammo-templates.json', import.meta.url);
 /** --style box（照準の下の「AMMO | 008」の表示）の見本 */
 const BOX_TEMPLATE_FILE = new URL('./reticle-ammo-box-templates.json', import.meta.url);
 /** 探す範囲（1920×1080）。照準は的を追うので広めに取る */
-const SEARCH = { x: 400, y: 250, w: 1200, h: 450 };
+const DEFAULT_SEARCH = { x: 400, y: 250, w: 1200, h: 450 };
 /** 数字とみなす明るさ（max(R,G,B)） */
 const THRESHOLD = 200;
 /** 数字の連結成分の大きさ（録画 0099 で高さ 18〜20px・幅 4〜12px） */
@@ -60,7 +63,7 @@ const NORM_H = 16;
 /** これより照合が悪い桁を含む読みは捨てる */
 const MIN_SCORE = 0.7;
 
-type Templates = { search: typeof SEARCH; digits: Record<string, number[]> };
+type Templates = { search: typeof DEFAULT_SEARCH; digits: Record<string, number[]> };
 type Comp = { x0: number; x1: number; y0: number; y1: number };
 
 const { values, positionals } = cliArgs(import.meta.url, {
@@ -72,12 +75,22 @@ const { values, positionals } = cliArgs(import.meta.url, {
     max: { type: 'string', default: '300' },
     'make-templates': { type: 'string' },
     style: { type: 'string', default: 'default' },
+    search: { type: 'string' },
   },
 });
 if (values.style !== 'default' && values.style !== 'box') throw new Error(`--style は default か box: ${values.style}`);
 const box = values.style === 'box';
 const templateFile = box ? BOX_TEMPLATE_FILE : TEMPLATE_FILE;
 const digitH = box ? BOX_DIGIT_H : DIGIT_H;
+const SEARCH = searchOf(values.search);
+
+/** --search x,y,w,h（無ければ既定の範囲） */
+function searchOf(spec: string | undefined): typeof DEFAULT_SEARCH {
+  if (spec === undefined) return DEFAULT_SEARCH;
+  const [x, y, w, h] = spec.split(',').map(Number);
+  if (![x, y, w, h].every((v) => Number.isInteger(v) && v! >= 0) || !w || !h) throw new Error(`--search は x,y,w,h: ${spec}`);
+  return { x: x!, y: y!, w, h };
+}
 
 const video = positionals[0];
 if (!video) {
