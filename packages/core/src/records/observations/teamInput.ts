@@ -13,12 +13,13 @@ import { MAX_SKILL_LEVELS } from '../../skills/resolve.ts';
 import type { TreasurePhase } from '../../skills/treasure.ts';
 import { battleSecondsToFrames } from '../../time.ts';
 import { SKILL_SLOTS, type SkillDefinition, type SkillEntry, statContentsOf } from '../../skills/types.ts';
-import type { TeamInput, TeamSlotInput } from '../../team.ts';
+import type { ObservedCoreHitRate, TeamInput, TeamSlotInput } from '../../team.ts';
 import type { BuildMasters, CharacterData, EnemyPresetMaster } from '../../types.ts';
 import { type RecordingBuild, type RecordingEntry, teamBySlot } from '../recordings.ts';
 import type { SkillRoot } from '../skills.ts';
 import {
   burstDelayOverrideOf,
+  coreHitRateOf,
   type CompareSetup,
   type DroppedEffect,
   holdFireRangesOf,
@@ -255,6 +256,18 @@ export function buildTeamInput(recording: RecordingEntry, setup: CompareSetup, d
     if (typeof count !== 'number') throw new Error(`obstacles の観測値 ${ob.count} が無いか、個数でない`);
     return { slotIndex: ob.slot - 1, shot: ob.shot, count };
   });
+  // plan/design-observed-core-rates.md: 録画で読んだコア命中率を枠ごとに置く
+  for (const c of setup.coreHitRates ?? []) {
+    const rate = coreHitRateOf(data.observationValues?.get(c.counts));
+    if (rate === undefined) throw new Error(`coreHitRates の観測値 ${c.counts} が無いか、[コアの数, 数えた数] でない`);
+    const slot = slots[c.slot - 1];
+    if (slot === null || slot === undefined) throw new Error(`coreHitRates の枠 ${c.slot} が編成の外`);
+    const rates: ObservedCoreHitRate[] = [
+      ...(slot.observedCoreHitRates ?? []),
+      { band: c.band, fullBurst: c.fullBurst, rate },
+    ];
+    slots[c.slot - 1] = { ...slot, observedCoreHitRates: rates };
+  }
   const pelletHits = (setup.pelletHits ?? []).map((ph) => {
     const counts = data.observationValues?.get(ph.counts);
     if (!Array.isArray(counts)) throw new Error(`pelletHits の観測値 ${ph.counts} が無いか、配列でない`);

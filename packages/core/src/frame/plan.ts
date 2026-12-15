@@ -116,6 +116,7 @@ import {
   toTimelineSlots,
   validateControlledSlot,
   validateObstacleBreaks,
+  validateObservedCoreHitRates,
   validatePelletHits,
   validateTeamSlots,
   type TeamInput,
@@ -134,6 +135,7 @@ import {
   landingPartsWith,
   inEffectiveRangeAt,
   landingTriggerDamage,
+  observedCoreParts,
   planLandings,
   slotAutoAttackCoreRatesOf,
   slotDistanceRatesOf,
@@ -197,6 +199,13 @@ export function slotTriggerDamage(
   shotSkills: ShotSkillDamage,
   attackRounding: AttackRounding | undefined,
 ): TriggerDamage {
+  // C-0170: 持続の命中率▲が効いている区間は、その区間の N でコア命中率を出し直す。即着弾に替えた使用武器の
+  // 変更の区間は、的の表の変更後の武器の行のコア命中率。適正最小射程距離▲ の区間は距離ボーナスも出し直す
+  const parts = weaponChangeParts(
+    enemy,
+    landingPartsWith(landing, slot, index, segmentLanding, hitRateNOf(buffs), rangeUpOf(buffs)),
+    buffs.weapon?.targetRowKey,
+  );
   return landingTriggerDamage(
     {
       character: slot.character,
@@ -208,13 +217,8 @@ export function slotTriggerDamage(
       perShot: shotSkills.perShot,
       fixedShare: shotSkills.fixedShare,
     },
-    // C-0170: 持続の命中率▲が効いている区間は、その区間の N でコア命中率を出し直す。即着弾に替えた使用武器の
-    // 変更の区間は、的の表の変更後の武器の行のコア命中率。適正最小射程距離▲ の区間は距離ボーナスも出し直す
-    weaponChangeParts(
-      enemy,
-      landingPartsWith(landing, slot, index, segmentLanding, hitRateNOf(buffs), rangeUpOf(buffs)),
-      buffs.weapon?.targetRowKey,
-    ),
+    // 録画で読んだコア命中率を比べの入力で渡した枠は、距離帯とフルバーストの有無が合う部分をその値にする（plan/design-observed-core-rates.md）
+    observedCoreParts(parts, slot.observedCoreHitRates, fullBurst),
     fullBurst,
   );
 }
@@ -309,6 +313,7 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
   validateControlledSlot(slots, input.controlledSlot);
   validateObstacleBreaks(slots, input.obstacleBreaks);
   validatePelletHits(slots, input.pelletHits);
+  validateObservedCoreHitRates(slots);
   const frames = battleSecondsToFrames(input.durationSeconds);
   const timelineSlots = toTimelineSlots(slots);
   const untargetable = untargetableRanges(enemy.events, frames);

@@ -7,6 +7,7 @@ import type { AttackRounding } from '../../skills/buffs.ts';
 import type { SustainedDamagePlacement } from '../../skills/burstDamage.ts';
 import { parseSkillDefinition } from '../../skills/parse/definition.ts';
 import { SKILL_SLOTS, type SkillDefinition, type SkillSlot } from '../../skills/types.ts';
+import type { LandingBand } from '../../types.ts';
 
 /** 予測の条件（録画に書かれていない、モデルの側の設定）。省略は既定値 */
 export type CompareSetup = {
@@ -141,14 +142,24 @@ export type CompareSetup = {
    * 撃たずにハイドする。省略は無し
    */
   holdFire?: { slot: number; frames: string }[];
+  /**
+   * 録画で読んだコア命中率（plan/design-observed-core-rates.md 2 節）。slot は枠（1 始まり。条件が自動の枠）、band は着地点の距離帯、
+   * fullBurst は true がフルバーストの窓の中・false が外、counts は [コアの数, 数えた数] を持つ観測値の id（同じ録画・use が input）。
+   * 書いた組だけ、1 発の値のコア命中率をコアの数 ÷ 数えた数にする（TeamSlotInput.observedCoreHitRates）。省略は的の表のまま
+   */
+  coreHitRates?: CoreHitRateSetup[];
 };
+
+/** CompareSetup.coreHitRates の 1 件 */
+export type CoreHitRateSetup = { slot: number; band: LandingBand; fullBurst: boolean; counts: string };
 
 /** setup が観測値の ID で指す欄 */
 export type SetupRefField =
-  'jumpWindows' | 'obstacles' | 'pelletHits' | 'manualBursts' | 'manualStep3Slots' | 'holdFire';
+  'jumpWindows' | 'obstacles' | 'pelletHits' | 'manualBursts' | 'manualStep3Slots' | 'holdFire' | 'coreHitRates';
 
 /**
- * setup が観測値の ID で指す欄（jumpWindows・obstacles の count・pelletHits の counts・manualBursts・manualStep3Slots・holdFire の frames）の ID を、
+ * setup が観測値の ID で指す欄（jumpWindows・obstacles の count・pelletHits の counts・manualBursts・manualStep3Slots・holdFire の frames・
+ * coreHitRates の counts）の ID を、
  * 欄の順に map で置き換えた setup。参照の検査（validate.ts の setupErrors）と、参照の付け替え（records:new observation --invalidate --by）
  * が、この 1 つの一覧で欄を回す
  */
@@ -169,6 +180,9 @@ export function mapSetupRefs(setup: CompareSetup, map: (id: string, field: Setup
     ...(setup.holdFire === undefined
       ? {}
       : { holdFire: setup.holdFire.map((x) => ({ ...x, frames: map(x.frames, 'holdFire') })) }),
+    ...(setup.coreHitRates === undefined
+      ? {}
+      : { coreHitRates: setup.coreHitRates.map((x) => ({ ...x, counts: map(x.counts, 'coreHitRates') })) }),
   };
 }
 
@@ -321,6 +335,14 @@ export function jumpWindowsOf(value: ObservationValue | undefined): { start: num
     out.push({ start, end });
   }
   return out;
+}
+
+/** coreHitRates の観測値の値 [コアの数, 数えた数]（0 以上の整数・コアの数 ≤ 数えた数・数えた数 > 0）の割合。形が違えば undefined */
+export function coreHitRateOf(value: ObservationValue | undefined): number | undefined {
+  if (!Array.isArray(value) || value.length !== 2) return undefined;
+  const [core, total] = value as [number, number];
+  if (!Number.isInteger(core) || !Number.isInteger(total) || core < 0 || total <= 0 || core > total) return undefined;
+  return core / total;
 }
 
 /** CompareSetup.dropEffects の 1 件 */

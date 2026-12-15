@@ -1,11 +1,12 @@
 // 観測値の検査（plan/design-stage19.md 2.3 節）。1 つの観測値を、欄・比べる指定・比べる設定の順に見る
 // （plan/design-observations-split.md 3.3 節）
-import { enemyPresetById } from '../../enemies.ts';
+import { enemyPresetById, LANDING_BANDS } from '../../enemies.ts';
 import type { EnemyPresetMaster } from '../../types.ts';
 import type { RecordingEntry } from '../recordings.ts';
 import { METRICS, missingMetricArgs } from './metrics/index.ts';
 import { isFiniteValue } from './run.ts';
 import {
+  coreHitRateOf,
   FAR_LANDINGS,
   holdFireRangesOf,
   jumpWindowsOf,
@@ -133,6 +134,9 @@ function compareErrors(
   if (c.args.slot !== undefined && filled !== undefined && !filled.has(Number(c.args.slot)))
     errors.push(`${at}: ${c.metric} の引数 slot の枠 ${String(c.args.slot)} が編成の外`);
   errors.push(...setupErrors(o, c.setup, byId, filled));
+  // 置き換えたコア命中率は入力そのもので、指標 coreHitRate も置き換えた値を出す（plan/design-observed-core-rates.md 3 節）
+  if (c.setup.coreHitRates !== undefined && (c.metric === 'coreHitRate' || c.metric === 'coreHitRateDiff'))
+    errors.push(`${at}: ${c.metric} は coreHitRates を書いた setup では比べない`);
   const tol = 'rel' in c.tolerance ? c.tolerance.rel : c.tolerance.abs;
   if (!(tol >= 0)) errors.push(`${at}: 許容幅は 0 以上`);
   return errors;
@@ -182,11 +186,13 @@ function setupErrors(
     else if (filled !== undefined && !filled.has(ph.slot)) errors.push(`${at}: pelletHits の枠 ${ph.slot} が編成の外`);
   }
   errors.push(...burstDelaysErrors(setup, at));
+  errors.push(...coreHitRatesErrors(setup, at));
   const holdFireSlots = (setup.holdFire ?? []).map((h) => h.slot);
   const slotLists = {
     noBurstSlots: setup.noBurstSlots ?? [],
     noFireSlots: setup.noFireSlots ?? [],
     holdFire: holdFireSlots,
+    coreHitRates: (setup.coreHitRates ?? []).map((c) => c.slot),
     randomTargetSlot: setup.randomTargetSlot === undefined ? [] : [setup.randomTargetSlot],
   };
   for (const [key, list] of Object.entries(slotLists))
@@ -254,6 +260,11 @@ const HOLD_FIRE: RefRule = {
   valueOk: (v) => holdFireRangesOf(v) !== undefined,
   shape: 'の値は昇順の 0 以上の整数の、偶数個の配列',
 };
+const CORE_HIT_RATES: RefRule = {
+  input: true,
+  valueOk: (v) => coreHitRateOf(v) !== undefined,
+  shape: 'の値は [コアの数, 数えた数]（0 以上の整数・コアの数 ≤ 数えた数・数えた数 > 0）',
+};
 const REF_RULES: Readonly<Record<SetupRefField, RefRule>> = {
   jumpWindows: JUMP_WINDOWS,
   obstacles: OBSTACLES,
@@ -261,6 +272,7 @@ const REF_RULES: Readonly<Record<SetupRefField, RefRule>> = {
   manualBursts: MANUAL_BURSTS,
   manualStep3Slots: MANUAL_STEP3_SLOTS,
   holdFire: HOLD_FIRE,
+  coreHitRates: CORE_HIT_RATES,
 };
 
 /** 比べる設定が ID で指す観測値の検査: 有るか・同じ録画か・use が input か・失効していないか・値の形 */
@@ -273,6 +285,24 @@ function refErrors(o: Observation, ref: Observation | undefined, id: string, lab
   if (ref.invalid !== undefined) errors.push(`${at}: ${label} の観測値 ${ref.id} は失効している`);
   if (!isObservationValue(ref.value) || !rule.valueOk(ref.value))
     errors.push(`${at}: ${label} の観測値 ${ref.id} ${rule.shape}`);
+  return errors;
+}
+
+/** 録画で読んだコア命中率（coreHitRates。plan/design-observed-core-rates.md 2.1 節）。観測値の値は REF_RULES で見る */
+function coreHitRatesErrors(setup: CompareSetup, at: string): string[] {
+  const list = setup.coreHitRates;
+  if (list === undefined) return [];
+  const errors: string[] = [];
+  if (setup.condition !== 'auto') errors.push(`${at}: coreHitRates は condition が auto のときだけ書く`);
+  const seen = new Set<string>();
+  for (const c of list) {
+    if (!(LANDING_BANDS as readonly string[]).includes(c.band))
+      errors.push(`${at}: coreHitRates の band は ${LANDING_BANDS.join('・')}`);
+    if (typeof c.fullBurst !== 'boolean') errors.push(`${at}: coreHitRates の fullBurst は true か false`);
+    const key = `${c.slot}|${c.band}|${String(c.fullBurst)}`;
+    if (seen.has(key)) errors.push(`${at}: coreHitRates に同じ枠・距離帯・窓の組が 2 つある`);
+    seen.add(key);
+  }
   return errors;
 }
 

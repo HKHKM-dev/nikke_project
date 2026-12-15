@@ -36,7 +36,13 @@ import {
 } from './state.ts';
 import { type BuffTarget, isAttackRanked, isHealOnlyTarget } from './target.ts';
 import type { PassiveEffect, TimedEffect } from './timed.ts';
-import { isChargeFullTrigger, isChargeTickTrigger, isReloadEndTrigger } from './trigger.ts';
+import {
+  isChargeFullTrigger,
+  isChargeTickTrigger,
+  isReloadEndTrigger,
+  isShotCountTrigger,
+  type ShotCountKind,
+} from './trigger.ts';
 import type { WeaponChangeEffect } from './weapon.ts';
 
 export type { SkillSlot };
@@ -90,6 +96,21 @@ export function chargeTriggersOf(definition: SkillDefinition): { tickSeconds: nu
     }
   }
   return { tickSeconds: [...tickSeconds], full };
+}
+
+/** コアの命中の回数をきっかけにする count（1 パス目のコアの命中の期待値を読む） */
+const CORE_HIT_COUNTS: ReadonlySet<ShotCountKind> = new Set<ShotCountKind>(['coreHit', 'nonCoreHit']);
+
+/**
+ * 定義に、コアの命中の回数をきっかけにする効果（{ count: coreHit・nonCoreHit }）があるか（宝物版・編成の条件を当てた後の定義を渡す）。
+ * 録画で読んだコア命中率（TeamSlotInput.observedCoreHitRates）は 1 パス目に効かないので、これのある枠には書けない
+ */
+export function hasCoreHitTrigger(definition: SkillDefinition): boolean {
+  return SKILL_SLOTS.some((slot) =>
+    definition.skills[slot].effects.some(
+      (e) => 'trigger' in e && isShotCountTrigger(e.trigger) && CORE_HIT_COUNTS.has(e.trigger.count),
+    ),
+  );
 }
 
 /**
