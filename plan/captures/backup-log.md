@@ -80,3 +80,5 @@
 2026-12-04 21:07 に、録画 1480 を 1488 に振り直した（`records:renumber`）。E: と Drive の名前を変えた（`range/20261205-1488_rl+sr+smg_i-doll-flower+delta+k_fire.mp4`。ほかにスクショ・証拠フレーム・キャッシュが 1 件。中身は変えていないので sha256 は台帳のまま）。
 
 2026-12-04 21:07 に、録画 1481 を 1489 に振り直した（`records:renumber`）。E: と Drive の名前を変えた（`range/20261205-1489_rl+sr+smg_i-doll-flower+delta+k_fire.mp4`。ほかにスクショ・証拠フレーム・キャッシュが 1 件。中身は変えていないので sha256 は台帳のまま）。
+
+2026-12-15 23:24 に、Drive の `nikke_sync/scratch` の下で同じ名前のフォルダが重なっていた 13 か所（`v-hit-form`・`cross-review-V-0929-2/out`・`cross-review/moran-residual-core-rates` など）を、`rclone dedupe --dedupe-mode skip` で 1 つずつにまとめた。クラウドの応答の終わりの `--push` が、まだ無いフォルダの下に並列で送り、受け口がそれぞれ親フォルダを作っていたため（[../design-cloud-environment.md](../design-cloud-environment.md) 6.2 節で直した）。まとめる前に、重なったフォルダの間で同じパスのファイルが無いことを確かめた。空になったフォルダは Drive のごみ箱に入った。Drive の scratch のファイルは、まとめる前も後も 783 件で、パスと md5 がすべて一致した。デスクトップの bisync は重なったフォルダの 1 つしか見ておらず、ほかの方にだけあった 140 件が手元に無かったので、`npm run drive:sync -- --pair scratch` で取り込み、手元と Drive の一覧がそろったことを確かめた。`nikke_project_captures` には重なりが無かった。

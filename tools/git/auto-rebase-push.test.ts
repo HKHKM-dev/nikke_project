@@ -75,7 +75,8 @@ function setup() {
 const fetchMain = (cwd: string, remote: string) =>
   gitIn(cwd)(['fetch', '-q', '--no-tags', remote, '+refs/heads/main:refs/remotes/origin/main']);
 
-describe('pushBundle', () => {
+// Windows の git は遅く、1 件で既定の 5 秒を超える
+describe('pushBundle', { timeout: 30_000 }, () => {
   it('pushes the rebased branch from a shallow checkout of main', () => {
     const s = setup();
     fetchMain(s.shallow, s.remote);
