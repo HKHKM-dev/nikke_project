@@ -37873,7 +37873,7 @@
     {
       "observation": "1447-07",
       "element": "シラツル burst.effects[0]",
-      "key": "5e599198750b95eb",
+      "key": "f6a0f3ba1ee26edd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37881,7 +37881,7 @@
     {
       "observation": "1447-07",
       "element": "シラツル skill2.effects[0]",
-      "key": "5e599198750b95eb",
+      "key": "f6a0f3ba1ee26edd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37889,7 +37889,7 @@
     {
       "observation": "1447-08",
       "element": "シラツル burst.effects[0]",
-      "key": "8d76c7145f38b6f7",
+      "key": "1df0b90eb9471a51",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37897,7 +37897,7 @@
     {
       "observation": "1447-08",
       "element": "シラツル skill2.effects[0]",
-      "key": "8d76c7145f38b6f7",
+      "key": "1df0b90eb9471a51",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37905,7 +37905,7 @@
     {
       "observation": "1447-09",
       "element": "シラツル burst.effects[0]",
-      "key": "0b667b6706c56304",
+      "key": "8bf4161dbf1e2d92",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37913,7 +37913,7 @@
     {
       "observation": "1447-09",
       "element": "シラツル skill2.effects[0]",
-      "key": "0b667b6706c56304",
+      "key": "8bf4161dbf1e2d92",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37921,7 +37921,7 @@
     {
       "observation": "1447-10",
       "element": "シラツル burst.effects[0]",
-      "key": "1af9375932358990",
+      "key": "28f1421315cea436",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37929,7 +37929,7 @@
     {
       "observation": "1447-10",
       "element": "シラツル skill2.effects[0]",
-      "key": "1af9375932358990",
+      "key": "28f1421315cea436",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38827,7 +38827,7 @@
     {
       "observation": "1484-04",
       "element": "シラツル burst.effects[0]",
-      "key": "3c336aa53bae320c",
+      "key": "8f77b2036bd6dec2",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38835,7 +38835,7 @@
     {
       "observation": "1484-04",
       "element": "シラツル skill2.effects[0]",
-      "key": "3c336aa53bae320c",
+      "key": "8f77b2036bd6dec2",
       "effective": true,
       "minus": -18,
       "plus": null
@@ -38843,7 +38843,7 @@
     {
       "observation": "1485-03",
       "element": "シラツル burst.effects[0]",
-      "key": "e549fb715b8b76e4",
+      "key": "00a41137669a553a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38851,7 +38851,7 @@
     {
       "observation": "1485-03",
       "element": "シラツル skill2.effects[0]",
-      "key": "e549fb715b8b76e4",
+      "key": "00a41137669a553a",
       "effective": true,
       "minus": -21,
       "plus": null
@@ -39380,6 +39380,38 @@
         "widen": 0,
         "narrow": 0
       }
+    },
+    {
+      "observation": "1551-07",
+      "element": "シラツル burst.effects[0]",
+      "key": "14995a44c38026a1",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1551-07",
+      "element": "シラツル skill2.effects[0]",
+      "key": "14995a44c38026a1",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1552-07",
+      "element": "シラツル burst.effects[0]",
+      "key": "95037001240d0974",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1552-07",
+      "element": "シラツル skill2.effects[0]",
+      "key": "95037001240d0974",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     }
   ]
 }
