@@ -1,6 +1,6 @@
 // 画面上部中央の HUD の総ダメージ（例: 79,851,043）を全フレーム読み、値の列・増分・最終値を出す
 // （plan/design-stage19.md 2.7 節）。
-//   node tools/captures/hud.ts <動画> [--mode final|jumps|series] [--from N] [--to N] [--crop 810,34,300,38] [--fallback]
+//   node tools/captures/hud.ts <動画> [--mode final|jumps|series] [--from N] [--to N] [--crop 810,34,300,38] [--fallback] [--gray]
 //   node tools/captures/hud.ts <動画> --make-templates 6000:39174344,11400:79851043,...   # テンプレートを作り直す
 //   node tools/captures/hud.ts <動画> --screen interception [--mode ...]   # 迎撃戦の段階の数値（V-0462）
 //   node tools/captures/hud.ts --screen interception --make-templates 516:1300:896779,514:1090:79191,...  # 録画 id:フレーム:左の値
@@ -28,6 +28,11 @@
 //
 // --fallback: 閾値 150 で読めなかったフレームを、低い閾値（FALLBACK_THRESHOLDS）で読み直す。数字が赤みがかる録画（レッドフードの
 // レッドウルフの窓。V-0639）だけに使う。ほかの録画では、演出が重なったり字が薄れたりして落ちていたフレームを読み違えうる。
+//
+// --gray: 閾値 150（--fallback があればその閾値も）で読めなかったフレームを、さらに低い閾値（GRAY_THRESHOLDS）で読み直す。
+// 操作のキャラが気絶して画面が灰色に沈む間（マスト：ロマンチックメイドの二日酔い。V-0911）は、数字の min(R,G,B) が 70〜100 に
+// 下がる（背景は 40 未満。V-0970）。読み直すのは、切り出しに閾値 150 を超える画素が 1 つも無いフレーム（画面全体が沈んだフレーム）
+// だけで、演出が重なって読めなかったフレームは読み直さない。気絶の間を読むときだけに使う。
 //
 // mode:
 //   final   最後に残った値（単騎なら戦闘履歴の与ダメージと同じになる）
@@ -59,6 +64,11 @@ const THRESHOLD = 150;
  * 赤みがかって min(R,G,B) が 110〜150 に下がり、赤い横線も重なる（背景は 80 未満。V-0639）。THRESHOLD で読めたフレームの読みは変えない
  */
 const FALLBACK_THRESHOLDS = [120, 100];
+/**
+ * --gray のとき、それまでの閾値で読めなかったフレームを読み直す閾値（順に試す）。灰色の間の数字は min(R,G,B) が 70〜100、
+ * 背景は 40 未満で、字の縁が 40〜70 にある（V-0970）
+ */
+const GRAY_THRESHOLDS = [60];
 /** 照合に使う大きさ（正規化した数字の画像） */
 const NORM_W = 10;
 const NORM_H = 16;
@@ -80,6 +90,7 @@ const { values, positionals } = cliArgs(import.meta.url, {
     from: { type: 'string', default: '0' },
     to: { type: 'string' },
     fallback: { type: 'boolean', default: false },
+    gray: { type: 'boolean', default: false },
     'make-templates': { type: 'string' },
   },
 });
@@ -143,8 +154,8 @@ if (!interception && !Object.hasOwn(SCREENS, values.screen)) {
 }
 /** 読む画面。interception では使わない（切り出しは hud-interception.ts の値） */
 const screen = SCREENS[interception ? 'range' : (values.screen as keyof typeof SCREENS)];
-if ((interception || screen === SCREENS.union) && values.fallback) {
-  console.error('--fallback は --screen range・raid だけ');
+if ((interception || screen === SCREENS.union) && (values.fallback || values.gray)) {
+  console.error('--fallback・--gray は --screen range・raid だけ');
   process.exit(1);
 }
 const video = positionals[0];
@@ -396,8 +407,11 @@ async function main(): Promise<void> {
     const thresholds = [screen.threshold, ...(values.fallback ? FALLBACK_THRESHOLDS : [])];
     for await (const { n, rgb } of frames(from, to)) {
       total++;
-      for (const threshold of thresholds) {
-        const bin = binarize(rgb, W, H, threshold);
+      const first = binarize(rgb, W, H, screen.threshold);
+      // --gray の閾値は、閾値 150 の前景が無いフレーム（灰色に沈んだフレーム）だけに足す
+      const dimmed = values.gray && !first.includes(1);
+      for (const threshold of dimmed ? [...thresholds, ...GRAY_THRESHOLDS] : thresholds) {
+        const bin = threshold === screen.threshold ? first : binarize(rgb, W, H, threshold);
         const value = readValue(glyphs(components(bin, W, H), templates.digitHeight, screen, centerWidth), templates);
         if (value === null) continue;
         reads.push({ n, value });

@@ -150,7 +150,7 @@
         "condition": "auto",
         "jumpWindows": "1388-36",
         "midFarLanding": "A",
-        "manualBursts": "1388-35"
+        "manualBursts": "1388-39"
       }
     },
     "source": "V-0864",
@@ -183,7 +183,7 @@
         "condition": "auto",
         "jumpWindows": "1388-36",
         "midFarLanding": "A",
-        "manualBursts": "1388-35"
+        "manualBursts": "1388-39"
       }
     },
     "source": "V-0864",
@@ -592,7 +592,7 @@
         "condition": "auto",
         "jumpWindows": "1388-36",
         "midFarLanding": "A",
-        "manualBursts": "1388-35"
+        "manualBursts": "1388-39"
       }
     },
     "source": "V-0917",
@@ -625,7 +625,7 @@
         "condition": "auto",
         "jumpWindows": "1388-36",
         "midFarLanding": "A",
-        "manualBursts": "1388-35"
+        "manualBursts": "1388-39"
       }
     },
     "source": "V-0917",
@@ -658,7 +658,7 @@
         "condition": "auto",
         "jumpWindows": "1388-36",
         "midFarLanding": "A",
-        "manualBursts": "1388-35"
+        "manualBursts": "1388-39"
       }
     },
     "source": "V-0917",
@@ -691,7 +691,7 @@
         "condition": "auto",
         "jumpWindows": "1388-36",
         "midFarLanding": "A",
-        "manualBursts": "1388-35"
+        "manualBursts": "1388-39"
       }
     },
     "source": "V-0917",
@@ -724,7 +724,7 @@
         "condition": "auto",
         "jumpWindows": "1388-36",
         "midFarLanding": "A",
-        "manualBursts": "1388-35"
+        "manualBursts": "1388-39"
       }
     },
     "source": "V-0917",
@@ -850,7 +850,11 @@
       "source": "burst"
     },
     "source": "V-0924",
-    "readAt": "2026-12-03"
+    "readAt": "2026-12-03",
+    "invalid": {
+      "reason": "4・7・10 回目の仮置きを、灰色の間のバースト欄で読み直した（7 回目が 107f、4 回目が 1f 早い。V-0970）",
+      "date": "2026-12-16"
+    }
   },
   {
     "id": "1388-36",
@@ -916,5 +920,59 @@
     },
     "source": "V-0968",
     "readAt": "2026-12-15"
+  },
+  {
+    "id": "1388-39",
+    "recording": "1388",
+    "kind": "timing",
+    "use": "input",
+    "unit": "f",
+    "value": [276, 1215, 2110, 3118, 4183, 5090, 6111, 7120, 8016, 9042, 9964],
+    "spread": {
+      "kind": "range",
+      "low": -2,
+      "high": 2
+    },
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び（11 回とも II・III まで進んだチェーン）。1388-35 の 4・7・10 回目の仮置きを、灰色の間のバースト欄で読み直したもの",
+    "method": {
+      "tool": "recipe:burst-panel@4 と tools/captures/timer.ts の戦闘開始、灰色の間は目視（バースト欄 1740,400 から 180×180 の 1f おきの並べ画）",
+      "note": "数え方は 1388-35 と同じ（戦闘開始 f861、替わり目までの 5f と発動の止まり 1f、それより前のフルバーストの入りの止まり 22f と I・II の発動の止まり 1f ずつを引く）。灰色の間の I → II の六角形の替わり目（II の色が出た最初のフレーム。レシピ burst-panel の替わり目と同じ所を目で選んだ）は、4 回目 f4057・7 回目 f7122・10 回目 f10125（III のタイマーの 00.00 の 59・165・58f 前）。10 回目は 1388-35 の仮置きと同じ、4 回目は 1f 早く、7 回目は 107f 早い（チェーンが III で約 130f 待った）。幅は戦闘開始の読みの揺れと替わり目の 1f"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "burst"
+    },
+    "source": "V-0970",
+    "readAt": "2026-12-16"
+  },
+  {
+    "id": "1388-40",
+    "recording": "1388",
+    "kind": "total",
+    "use": "record",
+    "unit": "ダメージ",
+    "value": [2169552, 17304492],
+    "description": "10 回目のフルバーストの窓の頭（III のタイマーの 00.00 の f10183 から 30f 後〜195f 後）の HUD の総ダメージの増分を、クラウンの 1 ヒットの格子だけに合った増分の和と、それ以外の増分の和に分けたもの（操作のマストが気絶して画面が灰色の間を含む）",
+    "method": {
+      "tool": "recipe:buff-edge@9 の --opt grid と --opt hud-gray=1（増分は hud-jumps@3-gray のキャッシュ）",
+      "note": "格子は setup 1388-08 のモデルの f9150・f9300 の 5 人。クラウンだけに合った増分は 52 個、それ以外は 96 個。1387 の同じ間は 1387-47"
+    },
+    "source": "V-0970",
+    "readAt": "2026-12-16"
+  },
+  {
+    "id": "1388-41",
+    "recording": "1388",
+    "kind": "timing",
+    "use": "record",
+    "unit": "f",
+    "value": [10383, 10386],
+    "description": "10 回目のフルバーストの窓で、クラウンの単独の増分が回復の攻撃ダメージ▲なしの格子に乗った最後のフレームと、▲ありの格子に乗った最初のフレーム（00.00 は f10183）",
+    "method": {
+      "tool": "recipe:buff-edge@9 の --opt grid と --opt hud-gray=1",
+      "note": "格子は 1388-40 と同じ。窓の頭の 28f 後から▲なしに乗る。モデルの▲は窓の入り（モデルの f9107）から 143f 後（f9250）から"
+    },
+    "source": "V-0970",
+    "readAt": "2026-12-16"
   }
 ]
