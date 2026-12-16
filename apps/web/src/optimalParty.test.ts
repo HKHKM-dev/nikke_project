@@ -1,11 +1,5 @@
 import { readFileSync } from 'node:fs';
-import {
-  parseSkillDefinition,
-  type BuildSnapshot,
-  type BurstStep,
-  type CharacterData,
-  type CharacterIndexEntry,
-} from '@nikke/core';
+import { parseSkillDefinition, type BurstStep, type CharacterData, type CharacterIndexEntry } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
 import {
   candidateEntries,
@@ -13,13 +7,13 @@ import {
   DEFAULT_MIN_SKILL_TOTAL,
   fullBurstCandidates,
   MIN_SKILL_TOTAL_RANGE,
-  rosterSkillTotal,
   swappedTeam,
   topRows,
   type BurstMember,
   optimalOrder,
 } from './optimalParty.ts';
 import { INITIAL_TEAM_STATE, teamReducer } from './team.ts';
+import { rosterOf } from './__tests__/team.ts';
 
 const entry = (resourceId: number, burstStep: BurstStep = 'Step1') =>
   ({ resourceId, burstStep }) as CharacterIndexEntry;
@@ -41,7 +35,7 @@ describe('candidateEntries', () => {
     const { entries, untrained } = candidateEntries(index, team, others, null, DEFAULT_MIN_SKILL_TOTAL);
     expect(entries.map((r) => r.resourceId)).toEqual([4, 5]);
     // 育成状況が無いときは、スキルレベルでは絞らない
-    expect(untrained).toBe(0);
+    expect(untrained).toBeNull();
   });
 
   describe('with a roster', () => {
@@ -76,28 +70,12 @@ describe('candidateEntries', () => {
   });
 });
 
-describe('rosterSkillTotal', () => {
-  it('adds up the three skill levels, and is null for a character not in the roster', () => {
-    const roster = rosterOf({ 3: [1, 7, 7] });
-    expect(rosterSkillTotal(roster, 3)).toBe(15);
-    expect(rosterSkillTotal(roster, 4)).toBeNull();
-  });
-});
-
 describe('MIN_SKILL_TOTAL_RANGE', () => {
   it('lets the minimum go from every skill at 1 to every skill at 10, starting at 15', () => {
     expect(MIN_SKILL_TOTAL_RANGE).toEqual({ min: 3, max: 30 });
     expect(DEFAULT_MIN_SKILL_TOTAL).toBe(15);
   });
 });
-
-/** 育成状況（resourceId → スキル 1・スキル 2・バーストのレベル。候補の絞り込みはスキルレベルしか見ない） */
-function rosterOf(levels: Record<number, readonly [number, number, number]>): BuildSnapshot {
-  const characters = Object.fromEntries(
-    Object.entries(levels).map(([id, [skill1, skill2, burst]]) => [id, { skillLevels: { skill1, skill2, burst } }]),
-  );
-  return { characters } as unknown as BuildSnapshot;
-}
 
 const dataJson = <T>(path: string) =>
   JSON.parse(readFileSync(new URL(`../../../packages/core/data/${path}`, import.meta.url), 'utf8')) as T;

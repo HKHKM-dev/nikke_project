@@ -12,6 +12,7 @@ import {
   type CharacterData,
   type CharacterIndexEntry,
   type SkillDefinition,
+  type SkillLevels,
 } from '@nikke/core';
 import { ComputeCache } from './compute.ts';
 import { withRosterFields } from './roster.ts';
@@ -60,16 +61,15 @@ export const MIN_SKILL_TOTAL_RANGE = {
 } as const;
 export const DEFAULT_MIN_SKILL_TOTAL = 15;
 
-/** 育成状況のそのニケの、3 つのスキルのレベルの合計。育成状況にいないニケは null */
-export function rosterSkillTotal(roster: BuildSnapshot, resourceId: number): number | null {
-  const entry = roster.characters[String(resourceId)];
-  return entry === undefined ? null : SKILL_SLOTS.reduce((sum, slot) => sum + entry.skillLevels[slot], 0);
+/** 3 つのスキルのレベルの合計 */
+function skillTotal(levels: SkillLevels): number {
+  return SKILL_SLOTS.reduce((sum, slot) => sum + levels[slot], 0);
 }
 
 /**
  * 入れ替え先のニケ（一覧の順のまま）。いまの編成のニケと、ほかの編成のニケは入れない。育成状況があれば、そこにいて、
  * 3 つのスキルのレベルの合計が minSkillTotal 以上のニケだけにする（育成していないニケは計算しない）。untrained はそのために
- * 除いた人数（育成状況にいないニケを含む）。育成状況が無いときは、育成したかが分からないので絞らない（untrained は 0）。
+ * 除いた人数（育成状況にいないニケを含む）。育成状況が無いときは、育成したかが分からないので絞らない（untrained は null）。
  * フルバーストが起きなくなるニケを省く判定（fullBurstCandidates）は、スキル定義を読んだ後に呼ぶ側がする
  */
 export function candidateEntries(
@@ -78,11 +78,14 @@ export function candidateEntries(
   otherPartyIds: ReadonlyMap<number, unknown>,
   roster: BuildSnapshot | null,
   minSkillTotal: number,
-): { entries: CharacterIndexEntry[]; untrained: number } {
+): { entries: CharacterIndexEntry[]; untrained: number | null } {
   const used = new Set(team.slots.flatMap((s) => (s.resourceId === null ? [] : [s.resourceId])));
   const free = index.filter((c) => !used.has(c.resourceId) && !otherPartyIds.has(c.resourceId));
-  if (roster === null) return { entries: free, untrained: 0 };
-  const entries = free.filter((c) => (rosterSkillTotal(roster, c.resourceId) ?? 0) >= minSkillTotal);
+  if (roster === null) return { entries: free, untrained: null };
+  const entries = free.filter((c) => {
+    const entry = roster.characters[String(c.resourceId)];
+    return entry !== undefined && skillTotal(entry.skillLevels) >= minSkillTotal;
+  });
   return { entries, untrained: free.length - entries.length };
 }
 

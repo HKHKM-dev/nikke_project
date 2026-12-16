@@ -1,7 +1,7 @@
 // 最適編成計算の設定（右上の設定の「最適編成計算」の欄の「バックグラウンドで計算」と「候補のスキルレベルの合計」）と、
 // 裏で先に進めておく計算の進み具合。設定はブラウザに保存する。候補のスキルレベルの合計は、ポップアップと裏の計算が候補を絞るのに使う
 // （optimalParty.ts の candidateEntries）。裏の計算（OptimalPartyBackground.tsx）は、最適編成計算のポップアップを開いている間は止まり
-// （ポップアップの計算と Worker を取り合わない）、閉じると続きから進める。ページが隠れている間は止めない。進み具合は設定の欄に出す。
+// （ポップアップの計算と Worker を取り合わない）、閉じると続きから進める。ページが隠れている間は止めない。進み具合は設定の欄（OptimalPartySettings.tsx）に出す。
 // 画面全体で 1 つに持つ（App を描き直さずに、設定の欄・裏の計算の部品・ポップアップだけが読む）
 import { useEffect, useSyncExternalStore } from 'react';
 import { DEFAULT_MIN_SKILL_TOTAL, MIN_SKILL_TOTAL_RANGE } from './optimalParty.ts';
@@ -73,13 +73,6 @@ export function setOptimalBackgroundEnabled(on: boolean) {
   if (on) writeStorage(STORAGE_KEY, '1');
   else removeStorage(STORAGE_KEY);
   setState({ enabled: on, progress: { kind: 'idle' } });
-}
-
-const getSkillTotal = () => state.minSkillTotal;
-
-/** 候補のスキルレベルの合計（変わったときだけ描き直す。進み具合が変わっても描き直さない） */
-export function useOptimalSkillTotal(): number {
-  return useSyncExternalStore(subscribe, getSkillTotal);
 }
 
 /** 候補のスキルレベルの合計を選ぶ。範囲の外の値は無視する */

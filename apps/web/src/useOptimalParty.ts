@@ -20,8 +20,8 @@ import { slotSkillsStatus, useSkillDefinitions, type SkillDefinitionCache } from
 export type OptimalPartyData = {
   /** 入れ替え先のニケ（いまの編成とほかの編成にいるニケと、育成していないニケを除く。スロットに依らない） */
   candidates: readonly CharacterIndexEntry[];
-  /** 育成状況にいない・スキルレベルの合計が足りないため、候補から除いた人数（育成状況が無いときは 0） */
-  untrained: number;
+  /** 育成状況にいない・スキルレベルの合計が足りないため、候補から除いた人数。育成状況が無いとき（絞らない）は null */
+  untrained: number | null;
   /** いまの編成のニケ（空のスロットは null） */
   teamIds: readonly (number | null)[];
   characters: ReadonlyMap<number, CharacterData>;
@@ -70,15 +70,13 @@ export function useOptimalPartyData(
     [index, team, otherPartyIds, roster, minSkillTotal],
   );
   const teamIds = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
-  const wantedIds = useMemo(
-    () => [...new Set([...teamIds.filter((id) => id !== null), ...candidates.map((c) => c.resourceId)])],
-    [teamIds, candidates],
-  );
+  // 読むニケ（いまの編成と候補。候補はいまの編成のニケを含まないので重ならない。空のスロットの null は読む側が除く）
+  const ids = useMemo(() => [...teamIds, ...candidates.map((c) => c.resourceId)], [teamIds, candidates]);
   // useCharacterCache の返す箱は描くたびに作り直される。表の Map（中身が変わるまで同じ）だけを以降の依存にする
   // （箱を依存にすると、描くたびに候補の入力を作り直して、鍵（JSON）を作り直す）
-  const loaded = useCharacterCache(wantedIds, baseUrl);
-  const loadedSkills = useSkillDefinitions(wantedIds, baseUrl);
-  const dataKey = [...teamIds, ...candidates.map((c) => c.resourceId)]
+  const loaded = useCharacterCache(ids, baseUrl);
+  const loadedSkills = useSkillDefinitions(ids, baseUrl);
+  const dataKey = ids
     .map((id) =>
       id === null
         ? '-'
