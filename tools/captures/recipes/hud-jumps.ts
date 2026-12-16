@@ -91,7 +91,7 @@ export const hudJumps: Recipe = {
       '1 なら読めなかったフレームを、さらに低い閾値で読み直す（hud.ts --gray。操作のキャラが気絶して画面が灰色の間。V-0970）',
   },
   async run(ctx) {
-    const { rows, groups, shotInterval, final, cacheKey } = await loadHudJumps(ctx);
+    const { rows, groups, shotInterval, final } = await loadHudJumps(ctx);
     const { args } = hudReading(ctx.options);
     const via = args.length === 0 ? '' : `（hud.ts ${args.join(' ')} で読んだ）`;
     const triggers = groups.reduce((s, g) => s + g.shots, 0);
