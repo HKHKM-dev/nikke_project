@@ -25,12 +25,22 @@ export const HUD_JUMPS_CACHE_KEY = 'hud-jumps@3';
  */
 export const HUD_FALLBACK_OPTION = 'hud-fallback';
 
-/** hud.ts に足す引数と、増分のキャッシュの名前（--fallback の読みは違うので、別の名前に置く） */
+/**
+ * --opt の名前。0 以外なら hud.ts --gray で読む（操作のキャラが気絶して画面が灰色に沈む間。V-0970）。気絶の間を読むときだけに使う。
+ * hud-jumps のキャッシュを読むレシピ（loadHudJumps）はどれも受ける
+ */
+export const HUD_GRAY_OPTION = 'hud-gray';
+
+/** hud.ts に足す引数と、増分のキャッシュの名前（--fallback・--gray の読みは違うので、それぞれ別の名前に置く） */
 export function hudReading(options: Readonly<Record<string, string>>): { args: string[]; cacheKey: string } {
-  const v = options[HUD_FALLBACK_OPTION];
-  return v === undefined || v === '0'
-    ? { args: [], cacheKey: HUD_JUMPS_CACHE_KEY }
-    : { args: ['--fallback'], cacheKey: `${HUD_JUMPS_CACHE_KEY}-fallback` };
+  const on = (name: string): boolean => options[name] !== undefined && options[name] !== '0';
+  const flags = [on(HUD_FALLBACK_OPTION) ? 'fallback' : null, on(HUD_GRAY_OPTION) ? 'gray' : null].filter(
+    (f) => f !== null,
+  );
+  return {
+    args: flags.map((f) => `--${f}`),
+    cacheKey: [HUD_JUMPS_CACHE_KEY, ...flags].join('-'),
+  };
 }
 
 function runHud(video: string, args: readonly string[]): Promise<string> {
@@ -77,10 +87,13 @@ export const hudJumps: Recipe = {
   options: {
     [HUD_FALLBACK_OPTION]:
       '1 なら閾値 150 で読めなかったフレームを低い閾値で読み直す（hud.ts --fallback。レッドウルフの窓。V-0639）',
+    [HUD_GRAY_OPTION]:
+      '1 なら読めなかったフレームを、さらに低い閾値で読み直す（hud.ts --gray。操作のキャラが気絶して画面が灰色の間。V-0970）',
   },
   async run(ctx) {
     const { rows, groups, shotInterval, final, cacheKey } = await loadHudJumps(ctx);
-    const via = cacheKey === HUD_JUMPS_CACHE_KEY ? '' : '（hud.ts --fallback で読んだ）';
+    const { args } = hudReading(ctx.options);
+    const via = args.length === 0 ? '' : `（hud.ts ${args.join(' ')} で読んだ）`;
     const triggers = groups.reduce((s, g) => s + g.shots, 0);
     const merged = rows.length - groups.length;
     const who = ctx.recording.team.map((m) => m.name).join('・');
