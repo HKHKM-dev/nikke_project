@@ -7,8 +7,10 @@
 // ファイルごとに隔離しないので、前後でモジュールを読み直す（OptimalPartyPanel.test.tsx と同じ）
 import {
   loadBuildMasters,
+  loadCharacter,
   loadCharacterIndex,
   loadEnemyPresets,
+  loadSkillDefinition,
   type BuildMasters,
   type BuildSnapshot,
   type CharacterIndex,
@@ -262,6 +264,61 @@ describe('この編成を組み直す（PartySearchPanel）', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(sentCount()).toBeGreaterThan(before), { timeout: 5000 });
     expect(FakeWorker.instances).toEqual(made);
+  });
+
+  it('keeps the chosen slot of the one-slot section over a search', async () => {
+    renderScreen({ team: withCharacters([I, II, III, III2]) });
+    const dialog = openDialog();
+    const swap = within(dialog).getByRole('group', { name: '1 スロットを入れ替える' });
+    fireEvent.change(within(swap).getByLabelText('入れ替えるスロット'), { target: { value: '3' } });
+    await startSearch(dialog);
+    await finishSearch();
+    expect((within(swap).getByLabelText('入れ替えるスロット') as HTMLSelectElement).value).toBe('3');
+  });
+
+  it('does not use the remembered totals once a skill definition of the team becomes readable', async () => {
+    const team = withCharacters([I, II, III, III2, III3]);
+    const ids = [I, II, III, III2, III3];
+    const characters = new Map(
+      await Promise.all(ids.map(async (id) => [id, await loadCharacter(id, { baseUrl: BASE_URL })] as const)),
+    );
+    const definitions = new Map(
+      await Promise.all(ids.map(async (id) => [id, await loadSkillDefinition(id, { baseUrl: BASE_URL })] as const)),
+    );
+    const skillsOf = (errors: ReadonlyMap<number, string>) => ({
+      index: new Set(ids),
+      indexError: null,
+      fullySupported: null,
+      definitions,
+      errors,
+    });
+    const notes = { excluded: 0, skillFilter: { kind: 'noRoster' } as const, minSkillTotal: 0, slotGrowth: true };
+    const start = (errors: ReadonlyMap<number, string>) =>
+      act(() =>
+        search.startPartySearch({
+          team,
+          roster: null,
+          masters,
+          enemyMaster,
+          characters,
+          skills: skillsOf(errors),
+          candidates: [],
+          notes,
+        }),
+      );
+    const unreadable = new Map([[III, '読めない']]);
+    start(unreadable);
+    await finishSearch();
+    const sent = sentCount();
+    expect(sent).toBeGreaterThan(0);
+    // 同じ読み込みの状況では、覚えから返す
+    start(unreadable);
+    await finishSearch();
+    expect(sentCount()).toBe(sent);
+    // 定義を読めたら、そのニケのいる並びの値は変わるので、計算し直す
+    start(new Map());
+    await finishSearch();
+    expect(sentCount()).toBeGreaterThan(sent);
   });
 
   it('does not start while the data is loading, or when there is no one to place', async () => {

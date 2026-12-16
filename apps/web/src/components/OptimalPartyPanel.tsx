@@ -23,6 +23,7 @@ import { usePartySearch, usePartySearchRunning } from '../partySearch/store.ts';
 import type { TeamState } from '../team.ts';
 import { useBatchComputation } from '../useBatchComputation.ts';
 import {
+  loadingText,
   optimalSlotInputs,
   optimalSlotSettled,
   optimalSlotStatus,
@@ -55,6 +56,9 @@ export function OptimalPartyPanel(props: Props) {
   // いまの編成と候補のニケのキャラとスキル定義（2 つの欄が同じものを使う）
   const data = useOptimalPartyData(team, index, otherPartyIds, baseUrl, roster, minSkillTotal);
   const searching = usePartySearchRunning();
+  // 入れ替えるスロット（選んだだけでは計算しない）と、計算を始めたスロット（null: まだ始めていない）。編成を組み直している間も残す
+  const [chosen, setChosen] = useState(0);
+  const [target, setTarget] = useState<number | null>(null);
   return (
     <>
       <fieldset className="popover-group optimal-party">
@@ -64,7 +68,18 @@ export function OptimalPartyPanel(props: Props) {
             編成を組み直している間は使えません。
           </p>
         ) : (
-          <SlotSwap {...props} data={data} minSkillTotal={minSkillTotal} />
+          <SlotSwap
+            {...props}
+            data={data}
+            minSkillTotal={minSkillTotal}
+            chosen={chosen}
+            target={target}
+            onChoose={(slot) => {
+              setChosen(slot);
+              setTarget(null);
+            }}
+            onStart={() => setTarget(chosen)}
+          />
         )}
       </fieldset>
       <PartySearchPanel
@@ -92,10 +107,19 @@ function SlotSwap({
   onAdopt,
   data,
   minSkillTotal,
-}: Omit<Props, 'otherPartyIds' | 'baseUrl' | 'onAdoptMembers'> & { data: OptimalPartyData; minSkillTotal: number }) {
-  // 入れ替えるスロット（選んだだけでは計算しない）と、計算を始めたスロット（null: まだ始めていない）
-  const [chosen, setChosen] = useState(0);
-  const [target, setTarget] = useState<number | null>(null);
+  chosen,
+  target,
+  onChoose,
+  onStart,
+}: Omit<Props, 'otherPartyIds' | 'baseUrl' | 'onAdoptMembers'> & {
+  data: OptimalPartyData;
+  minSkillTotal: number;
+  /** 入れ替えるスロットと、計算を始めたスロット（null: まだ始めていない） */
+  chosen: number;
+  target: number | null;
+  onChoose: (slot: number) => void;
+  onStart: () => void;
+}) {
   // 候補は数百通りなので、Worker を複数にして並列で回す。組は裏の計算と同じものを借りる
   const workers = optimalPartyWorkers();
 
@@ -142,13 +166,7 @@ function SlotSwap({
       <div className="optimal-party-controls">
         <label className="field">
           入れ替えるスロット
-          <select
-            value={chosen}
-            onChange={(e) => {
-              setChosen(Number(e.target.value));
-              setTarget(null);
-            }}
-          >
+          <select value={chosen} onChange={(e) => onChoose(Number(e.target.value))}>
             {team.slots.map((_, i) => (
               <option key={i} value={i}>
                 {slotLabel(i)}
@@ -156,7 +174,7 @@ function SlotSwap({
             ))}
           </select>
         </label>
-        <InertButton className="party-optimize-run" enabled onPress={() => setTarget(chosen)}>
+        <InertButton className="party-optimize-run" enabled onPress={onStart}>
           計算
         </InertButton>
       </div>
@@ -165,7 +183,7 @@ function SlotSwap({
           {masters === null
             ? '育成のデータを読み込み中…'
             : !settled
-              ? `ニケのデータを読み込み中…（あと ${status.loading} 人）`
+              ? loadingText(status)
               : `計算中…（あと ${batch.remaining} / ${inputs.length} 通り）`}
         </p>
       )}

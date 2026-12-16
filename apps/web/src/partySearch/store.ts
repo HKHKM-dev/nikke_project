@@ -80,6 +80,8 @@ let state: PartySearchState = { kind: 'idle' };
 /** 走っている探索の評価器（無ければ null）。終わりの処理が、自分の探索がまだ走っているかを見る印を兼ねる */
 let running: PartyEvaluator | null = null;
 let memo: PartyMemo | null = null;
+/** 覚えの値を求めたときの、スキル定義を読めていない編成のニケ（定義を読めたかで、そのニケのいる並びの値が変わる） */
+let memoUnready = '';
 let conditions: PartySearchConditions | null = null;
 let progressAt = 0;
 const listeners = new Set<() => void>();
@@ -185,13 +187,23 @@ export function startPartySearch(start: PartySearchStart) {
   };
   const fullBurst = (members: Members) => canFullBurst(members.map((id) => burstMemberOf(start, id)));
 
+  // スキル定義を読めていない編成のニケは、定義なしで計算する。読めたニケが前と違えば、覚えの値は使えない
+  const unready = current.filter((id) => id !== null && !teamCandidates.includes(id)).join(',');
+  if (memo === null || unready !== memoUnready) memo = new PartyMemo();
+  memoUnready = unready;
+
   progressAt = performance.now();
   setState({
     kind: 'running',
     progress: { phase: { kind: 'start' }, evaluated: 0, bestTotal: UNCOMPUTABLE, currentTotal: UNCOMPUTABLE },
   });
-  memo ??= new PartyMemo();
-  const run = createPartyEvaluator(optimalPartyWorkers(), memo, inputOf);
+  let run: PartyEvaluator;
+  try {
+    run = createPartyEvaluator(optimalPartyWorkers(), memo, inputOf);
+  } catch (error) {
+    setState({ kind: 'failed', message: `探索を始められませんでした: ${String(error)}` });
+    return;
+  }
   running = run;
   /** 組を返してから、結果を出す。条件が変わって捨てた探索（discard）なら何もしない */
   const finish = (next: PartySearchState) => {

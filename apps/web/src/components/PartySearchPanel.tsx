@@ -16,7 +16,7 @@ import {
   type PartySearchNotes,
 } from '../partySearch/store.ts';
 import type { TeamState } from '../team.ts';
-import { optimalSlotSettled, optimalSlotStatus, type OptimalPartyData } from '../useOptimalParty.ts';
+import { loadingText, optimalSlotSettled, optimalSlotStatus, type OptimalPartyData } from '../useOptimalParty.ts';
 
 type Props = {
   team: TeamState;
@@ -87,7 +87,7 @@ export function PartySearchPanel({
     masters === null
       ? '育成のデータを読み込み中…'
       : !settled
-        ? `ニケのデータを読み込み中…（あと ${status.loading} 人）`
+        ? loadingText(status)
         : empty
           ? '組み直せるニケがいません。'
           : null;

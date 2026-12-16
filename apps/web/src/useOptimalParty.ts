@@ -51,6 +51,11 @@ export type OptimalSlotStatus = {
   noneFullBurst: boolean;
 };
 
+/** 読み込みを待っている間の文（候補が済んでいて、いまの編成のニケだけを待っているときは、人数を出さない） */
+export function loadingText(status: OptimalSlotStatus): string {
+  return status.loading > 0 ? `ニケのデータを読み込み中…（あと ${status.loading} 人）` : 'ニケのデータを読み込み中…';
+}
+
 /** 計算の入力: 先頭が「いまの編成」、続いて ready の順に 1 人ずつ入れ替えた編成。order は Worker に渡す順、candidateOf は入力から候補を引く表 */
 export type OptimalSlotInputs = {
   inputs: TeamInput[];
