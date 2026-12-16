@@ -1,0 +1,59 @@
+{
+  "id": "1553",
+  "date": "2026-12-17",
+  "folder": "raid",
+  "file": "20261217-1553_solo_nostalgia_live.mp4",
+  "original": "2026-12-17_01-20-45.mp4",
+  "durationSec": 1478.5,
+  "frames": 88708,
+  "fps": 60,
+  "sizeMB": 1791.2,
+  "sha256": "8a7afa3388e7",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 514,
+      "name": "グレイブ",
+      "controlled": null
+    },
+    {
+      "slot": 2,
+      "rid": 34,
+      "name": "キリ：ブラインドルドルフ",
+      "controlled": null
+    },
+    {
+      "slot": 3,
+      "rid": 522,
+      "name": "ブレッディ：サンタシュトーレン",
+      "controlled": null
+    },
+    {
+      "slot": 4,
+      "rid": 472,
+      "name": "紅蓮：神殺",
+      "controlled": null
+    },
+    {
+      "slot": 5,
+      "rid": 82,
+      "name": "リター",
+      "controlled": null
+    }
+  ],
+  "target": {
+    "name": "ノスタルジア",
+    "element": null
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-17",
+  "autoFire": true,
+  "autoBurst": null,
+  "conditionNote": "本番のラン。リトライ・一時停止が多い。カットイン ON",
+  "backup": {
+    "at": "2026-12-17T03:09+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

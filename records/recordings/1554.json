@@ -1,0 +1,59 @@
+{
+  "id": "1554",
+  "date": "2026-12-17",
+  "folder": "raid",
+  "file": "20261217-1554_solo_nostalgia_live.mp4",
+  "original": "2026-12-17_01-46-04.mp4",
+  "durationSec": 290.7,
+  "frames": 17439,
+  "fps": 60,
+  "sizeMB": 352,
+  "sha256": "a1af47b0147e",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 600,
+      "name": "ミント",
+      "controlled": null
+    },
+    {
+      "slot": 2,
+      "rid": 431,
+      "name": "ボリューム",
+      "controlled": null
+    },
+    {
+      "slot": 3,
+      "rid": 471,
+      "name": "スノーホワイト：ヘビーアームズ",
+      "controlled": null
+    },
+    {
+      "slot": 4,
+      "rid": 511,
+      "name": "シンデレラ",
+      "controlled": null
+    },
+    {
+      "slot": 5,
+      "rid": 601,
+      "name": "プリカ",
+      "controlled": null
+    }
+  ],
+  "target": {
+    "name": "ノスタルジア",
+    "element": null
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-17",
+  "autoFire": true,
+  "autoBurst": null,
+  "conditionNote": "本番のラン。リトライ・一時停止が多い。カットイン ON",
+  "backup": {
+    "at": "2026-12-17T03:10+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
