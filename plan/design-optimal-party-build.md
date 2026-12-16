@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算で、複数の編成を 1 から組む
 
-- 状態: 承認済み（8 節の決定）。段 0 の測りが済み（9 節）、探索の形を決めた（4.5 節）。次は段 1
+- 状態: 承認済み（8 節の決定）。段 0 の測りが済み（9 節）、探索の形を決めた（4.5 節）。段 1 の設計は [design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md)
 - 関連: [design-optimal-party-search.md](design-optimal-party-search.md)（1 編成の全スロットの入れ替えと並べ方の測り。いまは入れない、と決めた）、[design-optimal-party-trained-candidates.md](design-optimal-party-trained-candidates.md)（候補を育成したニケに絞る）、[design-optimal-party-workers.md](design-optimal-party-workers.md)（Worker の組と、1 スロットの計算の時間）、[design-union-raid.md](design-union-raid.md) 11 節（モードと編成の数）、[design-optimal-party-build-survey.md](design-optimal-party-build-survey.md)（ほかのサイトと公開の道具の調べ）、[references.md](references.md)（ほかのサイトの目録）
 - 作成日: 2026-12-16
 - 調べた時点: main の c49fbf1a0
@@ -321,3 +321,4 @@ K 編成がそろった状態から、合計が増える入れ替えを繰り返
 - 2026-12-16: オーナーが 8 節の 1〜6 を承認した。段 0（測り）に入った
 - 2026-12-16: 段 0 の測りを 3 つの条件で回した（9 節）。探索の形の見直しを諮った
 - 2026-12-16: オーナーが、探索の形の見直し（8 節の 2 つ目の決定）を承認した
+- 2026-12-16: 段 1 の設計を起こした（design-optimal-party-build-stage1.md）
