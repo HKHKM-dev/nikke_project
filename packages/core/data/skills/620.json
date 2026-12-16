@@ -20,8 +20,8 @@
             }
           ],
           "assumes": {
-            "ja": "ほかの味方の回復を受けるたびに 1 スタック足し、3 スタックで止まる。自分の回復（S2・バースト）では付かない。中身の与えるHP回復量▼はスタックごとに足し、S2 の回復の量を下げる（V-0931）。誓約解除の後のスタックの扱い（外れるか）は定義していない（効くのはシラツルのバーストの回復の量だけ）",
-            "en": "One stack each time a heal from another ally is applied, stopping at 3 stacks; this unit's own heals (S2, Burst) do not add one. The Outgoing Healing down adds per stack and lowers the S2 heal (V-0931). What happens to the stacks after Terminated Contract is not defined (it would only change the amount of this unit's Burst heal)"
+            "ja": "ほかの味方の回復を受けるたびに 1 スタック足し、3 スタックで止まる。自分の回復（S2・バースト）では付かない。中身の与えるHP回復量▼はスタックごとに足し、S2 の回復の量を下げる（V-0931）。誓約解除になると S2 の解除（skill2 の effects[2]）で外れ、その後は付き直さない（V-0963）",
+            "en": "One stack each time a heal from another ally is applied, stopping at 3 stacks; this unit's own heals (S2, Burst) do not add one. The Outgoing Healing down adds per stack and lowers the S2 heal (V-0931). On Terminated Contract the S2 removal (skill2 effects[2]) removes it, and it is not applied again (V-0963)"
           },
           "claims": [
             "C-1657"
@@ -89,6 +89,27 @@
           },
           "claims": [
             "C-1657"
+          ]
+        },
+        {
+          "kind": "removeState",
+          "state": "proofOfViolation",
+          "trigger": {
+            "applied": "proofOfViolation"
+          },
+          "condition": {
+            "selfState": {
+              "state": "terminatedContract",
+              "present": true
+            }
+          },
+          "target": "self",
+          "assumes": {
+            "ja": "誓約違反立証が付いた時、自分が誓約解除なら、誓約違反立証のスタックを全部外す（付いた次のフレームに閉じる。同じフレームに付いた件は解除より付与が勝つため）。誓約解除になった時の 3 つ目のスタックと、その後ほかの味方の回復で付き直したスタック（誓約違反立証免疫）が外れる。誓約解除になった時の最初の持続回復にはまだ▼が掛かり、その後の回復には掛からない（V-0963）",
+            "en": "When Proof of Violation is applied while this unit is in Terminated Contract, removes all its stacks (closed on the next frame, since a grant on the same frame wins over a removal). This removes the stacks on release and any stack re-applied by another ally's heal afterwards (immunity). The first continuous heal on release still has the down; later heals do not (V-0963)"
+          },
+          "claims": [
+            "C-1709"
           ]
         }
       ],

@@ -1,0 +1,40 @@
+{
+  "id": "1544",
+  "date": "2026-12-15",
+  "folder": "range",
+  "file": "20261215-1544_shiratsuru-proof-clear.mp4",
+  "original": "2026-12-15_01-36-47.mp4",
+  "durationSec": 199.8,
+  "frames": 11989,
+  "fps": 60,
+  "sizeMB": 242.5,
+  "sha256": "cfe3e3fbe51c",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 74,
+      "name": "ソリン：フロストチケット",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 620,
+      "name": "シラツル",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "ダメージの数字と回復の数字が画面に出ていない（敵の上の数字も、操作枠の上の緑の数字も無い。純緑の画素は全フレームで 23 以下）。撮った時のゲームの表示の設定か、ゲームの更新かは確かめていない。回復の量を読む V-0963 には使えない",
+  "backup": {
+    "at": "2026-12-15T01:42+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

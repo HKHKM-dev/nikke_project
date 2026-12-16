@@ -1,0 +1,40 @@
+{
+  "id": "1551",
+  "date": "2026-12-17",
+  "folder": "range",
+  "file": "20261217-1551_shiratsuru-proof-clear.mp4",
+  "original": "2026-12-17_02-12-37.mp4",
+  "durationSec": 201.4,
+  "frames": 12082,
+  "fps": 60,
+  "sizeMB": 244,
+  "sha256": "863d32283c4f",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 74,
+      "name": "ソリン：フロストチケット",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 620,
+      "name": "シラツル",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "",
+  "backup": {
+    "at": "2026-12-17T02:22+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

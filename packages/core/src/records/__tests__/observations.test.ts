@@ -815,6 +815,28 @@ describe('照合の部品', () => {
     expect(() => at('reloadToNextShotAt', { n: 99 })).toThrow(/99 回目のリロードが無い/);
   });
 
+  it('reads the heal dealt multiplier, which drops per Proof of Violation and comes back on Terminated Contract (healDealtAt。V-0963・C-1709)', () => {
+    // 録画 1551（ソリン：フロストチケット + シラツル）: ソリン：フロストチケットのバースト（1153・3538・5911・8267）の回復ごとに
+    // シラツルの誓約違反立証が 1 スタック（与えるHP回復量 10%▼）付き、3 回目で誓約解除になって外れる。4 回目の回復でも付き直さない
+    const setup = {
+      enemy: 'range-bigarms-fire',
+      events: ['range-3min-jump'],
+      burst: true,
+      manualBursts: '1551-05',
+      noBurstSlots: [3],
+    };
+    const input = buildTeamInput(recordings.get('1551')!, setup, data);
+    const result = runSimulation(input);
+    const at = (frame: number) => METRICS.healDealtAt!.sim(result, { args: { slot: 3, frame }, input });
+    expect(at(1000)).toBe(1);
+    expect(at(2000)).toBeCloseTo(0.9, 10);
+    expect(at(5000)).toBeCloseTo(0.8, 10);
+    expect(at(5912)).toBeCloseTo(0.7, 10);
+    expect(at(5913)).toBe(1);
+    expect(at(8268)).toBeCloseTo(0.9, 10);
+    expect(at(8296)).toBe(1);
+  });
+
   it('reads the spin-up after each reload from the sim shots (reloadSpinUpAt。V-0956・C-1546)', () => {
     // 録画 1517（ルピー：ウィンターショッパー + クラウン + ロザンナ）: ルピーのリロード速度▲の中のロザンナは、最終弾 → 1 発目 61f で
     // 蓄積の下がる間が 49f（最初まで下がる 1 ÷ 0.017 = 58.8f より短い）なので、11 発目まで 29f。クラウンは 79f（下がる間 67f）で最初から（81f）
