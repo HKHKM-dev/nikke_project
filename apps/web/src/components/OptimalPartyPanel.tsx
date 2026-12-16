@@ -1,6 +1,6 @@
 // 最適編成計算（クラシック）。入れ替えるスロットを 1 つ選んで「計算」を押すと、そのスロットを、いまの編成にもほかの編成にもいない
 // ニケに 1 人ずつ入れ替えて編成のダメージを計算し、いちばん大きい上位 10 人を出す（optimalParty.ts）。候補は、育成状況があれば、
-// スキルレベルの合計が設定（optimalBackground.ts）の値以上のニケだけ（optimalParty.ts の candidateEntries）。
+// スキルレベルの合計が設定（optimalBackground.ts）の値以上のニケだけ（スペック固定では絞らない。optimalParty.ts の candidateEntries）。
 // いまの編成と候補のニケのキャラとスキル定義を、ポップアップを開いたときに読み始める（候補はスロットに依らない）。計算は専用の Worker（useBatchComputation）で回し、画面の計算とは別。
 // 「最適編成計算」のボタンで開くポップアップ（OptimalPartyPopover。クラシックの ClassicView が置く）の中身。
 // ポップアップを閉じるとパネルが外れ、表示中の結果を捨てる。Worker の組は、裏の計算と同じ 1 つを借りる（batchWorkers.ts の
@@ -156,12 +156,15 @@ export function OptimalPartyPanel({
               スキル定義が無い・読めない・計算できないため除いたニケ: {status.excluded + view.failed} 人
             </p>
           )}
-          {data.untrained === null && (
+          {data.skillFilter.kind === 'fixedSpec' && (
+            <p className="optimal-party-note">スペック固定なので、スキルレベルでは絞っていません。</p>
+          )}
+          {data.skillFilter.kind === 'noRoster' && (
             <p className="optimal-party-note">育成状況が無いので、スキルレベルでは絞っていません。</p>
           )}
-          {data.untrained !== null && data.untrained > 0 && (
+          {data.skillFilter.kind === 'filtered' && data.skillFilter.untrained > 0 && (
             <p className="optimal-party-note">
-              スキルレベルの合計が {minSkillTotal} に届かないため除いたニケ: {data.untrained}{' '}
+              スキルレベルの合計が {minSkillTotal} に届かないため除いたニケ: {data.skillFilter.untrained}{' '}
               人（育成状況にいないニケを含む）
             </p>
           )}

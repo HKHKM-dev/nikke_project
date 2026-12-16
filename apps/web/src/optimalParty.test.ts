@@ -32,10 +32,10 @@ describe('candidateEntries', () => {
       entry(5, 'Step1'),
       entry(6, 'Step3'),
     ];
-    const { entries, untrained } = candidateEntries(index, team, others, null, DEFAULT_MIN_SKILL_TOTAL);
+    const { entries, skillFilter } = candidateEntries(index, team, others, null, DEFAULT_MIN_SKILL_TOTAL);
     expect(entries.map((r) => r.resourceId)).toEqual([4, 5]);
     // 育成状況が無いときは、スキルレベルでは絞らない
-    expect(untrained).toBeNull();
+    expect(skillFilter).toEqual({ kind: 'noRoster' });
   });
 
   describe('with a roster', () => {
@@ -52,20 +52,28 @@ describe('candidateEntries', () => {
       6: [10, 10, 10],
       7: [5, 5, 4],
     });
-    const run = (min: number) => {
-      const { entries, untrained } = candidateEntries(index, team, others, roster, min);
-      return { ids: entries.map((c) => c.resourceId), untrained };
+    const run = (min: number, t = team) => {
+      const { entries, skillFilter } = candidateEntries(index, t, others, roster, min);
+      return { ids: entries.map((c) => c.resourceId), skillFilter };
     };
+    const filtered = (untrained: number) => ({ kind: 'filtered', untrained });
 
     it('keeps the characters whose three skill levels add up to the minimum, and counts the others', () => {
       // 合計がちょうど 15 のニケ（5/5/5・1/7/7）は残る。12・14 と、育成状況にいない 8 を除く
       // （いまの編成とほかの編成のニケは、除いた人数に数えない）
-      expect(run(15)).toEqual({ ids: [3, 5, 6], untrained: 3 });
-      expect(run(16)).toEqual({ ids: [6], untrained: 5 });
+      expect(run(15)).toEqual({ ids: [3, 5, 6], skillFilter: filtered(3) });
+      expect(run(16)).toEqual({ ids: [6], skillFilter: filtered(5) });
     });
 
     it('keeps everyone in the roster at the lowest minimum', () => {
-      expect(run(MIN_SKILL_TOTAL_RANGE.min)).toEqual({ ids: [3, 4, 5, 6, 7], untrained: 1 });
+      expect(run(MIN_SKILL_TOTAL_RANGE.min)).toEqual({ ids: [3, 4, 5, 6, 7], skillFilter: filtered(1) });
+    });
+
+    it('does not narrow with fixed spec, where every character is computed at skill levels 10/10/10', () => {
+      const fixed = teamReducer(team, { type: 'setFixedSpec', fixedSpec: true });
+      expect(run(15, fixed)).toEqual({ ids: [3, 4, 5, 6, 7, 8], skillFilter: { kind: 'fixedSpec' } });
+      // 育成状況が無くても、スペック固定と出す
+      expect(candidateEntries(index, fixed, others, null, 15).skillFilter).toEqual({ kind: 'fixedSpec' });
     });
   });
 });

@@ -1,6 +1,7 @@
 // 最適編成計算（クラシックの「最適編成計算」）: 選んだ 1 つのスロットのニケを、ほかのニケに入れ替えて、
 // 編成のダメージがいちばん大きくなるニケの上位を出す。入れ替え先は、いまの編成にも、ほかの編成にもいないニケ
-// （ソロレイドでは同じニケを 2 つの編成に入れられない）のうち、育成状況があれば、育成したニケ（スキルレベルの合計が設定の値以上）だけ。
+// （ソロレイドでは同じニケを 2 つの編成に入れられない）のうち、育成状況があれば、育成したニケ（スキルレベルの合計が設定の値以上）だけ
+// （スペック固定のときは絞らない）。
 // 育成は、育成状況にいるニケはその育成、いなければ既定（別のニケに変えたときと同じ）
 import {
   assignBurstSteps,
@@ -67,9 +68,15 @@ function skillTotal(levels: SkillLevels): number {
 }
 
 /**
+ * スキルレベルで候補を絞ったか。絞ったときは、そのために除いた人数（育成状況にいないニケを含む）。
+ * 絞らないのは、スペック固定のとき（どのニケもスキルレベル 10/10/10 で計算するので、育成状況のスキルレベルは計算に効かない。
+ * plan/design-optimal-party-trained-candidates.md 7 節）と、育成状況が無いとき（育成したかが分からない）
+ */
+export type SkillFilter = { kind: 'filtered'; untrained: number } | { kind: 'fixedSpec' } | { kind: 'noRoster' };
+
+/**
  * 入れ替え先のニケ（一覧の順のまま）。いまの編成のニケと、ほかの編成のニケは入れない。育成状況があれば、そこにいて、
- * 3 つのスキルのレベルの合計が minSkillTotal 以上のニケだけにする（育成していないニケは計算しない）。untrained はそのために
- * 除いた人数（育成状況にいないニケを含む）。育成状況が無いときは、育成したかが分からないので絞らない（untrained は null）。
+ * 3 つのスキルのレベルの合計が minSkillTotal 以上のニケだけにする（育成していないニケは計算しない。絞らないときは SkillFilter）。
  * フルバーストが起きなくなるニケを省く判定（fullBurstCandidates）は、スキル定義を読んだ後に呼ぶ側がする
  */
 export function candidateEntries(
@@ -78,15 +85,16 @@ export function candidateEntries(
   otherPartyIds: ReadonlyMap<number, unknown>,
   roster: BuildSnapshot | null,
   minSkillTotal: number,
-): { entries: CharacterIndexEntry[]; untrained: number | null } {
+): { entries: CharacterIndexEntry[]; skillFilter: SkillFilter } {
   const used = new Set(team.slots.flatMap((s) => (s.resourceId === null ? [] : [s.resourceId])));
   const free = index.filter((c) => !used.has(c.resourceId) && !otherPartyIds.has(c.resourceId));
-  if (roster === null) return { entries: free, untrained: null };
+  if (team.fixedSpec) return { entries: free, skillFilter: { kind: 'fixedSpec' } };
+  if (roster === null) return { entries: free, skillFilter: { kind: 'noRoster' } };
   const entries = free.filter((c) => {
     const entry = roster.characters[String(c.resourceId)];
     return entry !== undefined && skillTotal(entry.skillLevels) >= minSkillTotal;
   });
-  return { entries, untrained: free.length - entries.length };
+  return { entries, skillFilter: { kind: 'filtered', untrained: free.length - entries.length } };
 }
 
 /** スロット slotIndex のニケを resourceId に入れ替えた編成（別のニケに変えたときと同じ。育成状況のニケはその育成を写す） */

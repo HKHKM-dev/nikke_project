@@ -4,7 +4,7 @@
 // 開き直しても覚え（App が持つ memory）で計算し直さないこと、前に測った時間の長い候補から Worker に渡すこと。
 // 設定の「バックグラウンドで計算」を入れると、閉じている間に先に計算した結果を「計算」ですぐ出し、開いている間は裏の計算を止めること
 // （同じ Worker の組を使う）。裏の計算の働く割合。育成状況があれば、ポップアップも裏の計算も、設定の「候補のスキルレベルの合計」に
-// 届くニケだけを読んで計算すること。
+// 届くニケだけを読んで計算すること（スペック固定では絞らない）。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える。
 // ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
 // 前後でモジュールを読み直す。最適編成計算の Worker の組はページに 1 つなので、テストごとに作り直す
@@ -25,7 +25,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
-import type { TeamState } from '../team.ts';
+import { teamReducer, type TeamState } from '../team.ts';
 import type { OptimalPartyMemory, createOptimalPartyMemory as CreateMemory } from '../optimalParty.ts';
 import type { OptimalPartyPopover as Popover } from './OptimalPartyPanel.tsx';
 import type * as BackgroundModule from './OptimalPartyBackground.tsx';
@@ -230,6 +230,17 @@ describe('OptimalPartyPopover', () => {
     answerAll();
     await waitFor(() => expect(rowNames(dialog)).toEqual(['D', 'ネオン']));
     expect(within(dialog).queryByText(/届かないため除いたニケ/)).toBeNull();
+  });
+
+  it('does not narrow by the skill levels with fixed spec', async () => {
+    // D はスキルレベルの合計が 12 だが、スペック固定ではどのニケも 10/10/10 で計算するので、候補に入れる
+    const team = teamReducer(withCharacters([II, III]), { type: 'setFixedSpec', fixedSpec: true });
+    const { dialog } = renderPopover(team, { roster: rosterOf({ [I]: [10, 10, 10], [III2]: [4, 4, 4] }) });
+    await run(dialog, 1, 3);
+    answerAll();
+    expect(rowNames(await waitForRows(dialog))).toEqual(['D', 'ネオン']);
+    within(dialog).getByText('スペック固定なので、スキルレベルでは絞っていません。');
+    expect(within(dialog).queryByText(/届かないため除いたニケ|育成状況が無いので/)).toBeNull();
   });
 
   it('leaves out the candidates that stop the full burst, in a team with empty slots', async () => {

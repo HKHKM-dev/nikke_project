@@ -11,7 +11,14 @@ import type {
 } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import { buildCalcView, type CalcDeps } from './calcView.ts';
-import { candidateEntries, fullBurstCandidates, optimalOrder, swappedTeam, type BurstMember } from './optimalParty.ts';
+import {
+  candidateEntries,
+  fullBurstCandidates,
+  optimalOrder,
+  swappedTeam,
+  type BurstMember,
+  type SkillFilter,
+} from './optimalParty.ts';
 import type { TeamState } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
 import { slotSkillsStatus, useSkillDefinitions, type SkillDefinitionCache } from './useSkillDefinitions.ts';
@@ -20,8 +27,8 @@ import { slotSkillsStatus, useSkillDefinitions, type SkillDefinitionCache } from
 export type OptimalPartyData = {
   /** 入れ替え先のニケ（いまの編成とほかの編成にいるニケと、育成していないニケを除く。スロットに依らない） */
   candidates: readonly CharacterIndexEntry[];
-  /** 育成状況にいない・スキルレベルの合計が足りないため、候補から除いた人数。育成状況が無いとき（絞らない）は null */
-  untrained: number | null;
+  /** スキルレベルで候補を絞ったか（絞ったときは除いた人数） */
+  skillFilter: SkillFilter;
   /** いまの編成のニケ（空のスロットは null） */
   teamIds: readonly (number | null)[];
   characters: ReadonlyMap<number, CharacterData>;
@@ -52,7 +59,7 @@ export type OptimalSlotInputs = {
 
 /**
  * いまの編成と候補のニケのキャラとスキル定義を読み（候補はスロットに依らない。育成状況があれば、スキルレベルの合計が
- * minSkillTotal 以上のニケだけ。optimalParty.ts の candidateEntries）、計算に使う表を返す。
+ * minSkillTotal 以上のニケだけ。スペック固定では絞らない。optimalParty.ts の candidateEntries）、計算に使う表を返す。
  * 計算に使う表は、いまの編成と候補のニケの読み込みの状況が変わったときだけ替える。候補でないニケ（ほかの編成のニケなど。
  * 画面のほかの所が読む）の読み込みが計算の途中で済んでも、計算の入力を作り直さない（作り直すと、計算を始めからやり直す）。
  * 表は読んだものを足していくだけなので、状況が変わったときの表に、いまの編成と候補のニケのデータは全部入っている
@@ -65,7 +72,7 @@ export function useOptimalPartyData(
   roster: BuildSnapshot | null,
   minSkillTotal: number,
 ): OptimalPartyData {
-  const { entries: candidates, untrained } = useMemo(
+  const { entries: candidates, skillFilter } = useMemo(
     () => candidateEntries(index, team, otherPartyIds, roster, minSkillTotal),
     [index, team, otherPartyIds, roster, minSkillTotal],
   );
@@ -93,8 +100,8 @@ export function useOptimalPartyData(
     setData({ key: dataKey, characters: loaded.characters, errors: loaded.errors, skills: loadedSkills });
   }
   return useMemo(
-    () => ({ candidates, untrained, teamIds, characters: data.characters, errors: data.errors, skills: data.skills }),
-    [candidates, untrained, teamIds, data],
+    () => ({ candidates, skillFilter, teamIds, characters: data.characters, errors: data.errors, skills: data.skills }),
+    [candidates, skillFilter, teamIds, data],
   );
 }
 
