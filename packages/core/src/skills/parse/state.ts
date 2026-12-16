@@ -752,9 +752,9 @@ function parseAllStackableChange(v: Record<string, Json>, path: string): AllStac
 }
 
 /**
- * 解除（plan/design-skill-stage1.md 1.2 節）。対象は自分・味方全体（plan/design-k.md 2.1 節）・敵（plan/design-phantom.md 2.3 節）。トリガーの確率のきっかけ・{ applied }・時間の周期の
- * きっかけは書けない（使い手の時に足す）。条件は、自分がその状態なら（selfState）のように、外す状態を見てもよい（閉じるのは f + 1 で、
- * f の判定には付いている）
+ * 解除（plan/design-skill-stage1.md 1.2 節）。対象は自分・味方全体（plan/design-k.md 2.1 節）・敵（plan/design-phantom.md 2.3 節）。トリガーの確率のきっかけ・時間の周期の
+ * きっかけは書けない（使い手の時に足す）。{ applied } は対象が自分の時だけで、条件は selfState だけ（plan/design-shiratsuru-proof-clear.md 2.1 節）。
+ * 条件は、自分がその状態なら（selfState）のように、外す状態を見てもよい（閉じるのは f + 1 で、f の判定には付いている）
  */
 export function parseRemoveStateEffect(v: Record<string, Json>, path: string): RemoveStateEffect {
   rejectUnknownKeys(v, ['kind', 'state', 'trigger', 'target', 'condition', 'assumes', 'claims'], path);
@@ -763,9 +763,16 @@ export function parseRemoveStateEffect(v: Record<string, Json>, path: string): R
   const state = parseNamedStateId(v.state, `${path}.state`, target === 'enemy' ? 'enemy' : 'ally');
   // 自分の状態の窓で数える回数も（憑依のキャプチャーで憑依を外す。plan/design-elegg-bs.md 2.2 節）。フルスタックの消費も
   // （予告状の解除。plan/design-phantom.md 2.3 節）
-  const trigger = parseTrigger(v.trigger, `${path}.trigger`, { reloadEnd: true, during: 'stateOnly', fullStack: true });
+  const applied = parseAppliedTrigger(v.trigger, `${path}.trigger`);
+  if (applied !== undefined && target !== 'self')
+    fail(`${path}.target`, 'a removal on an applied trigger ({ applied }) can only target "self"');
+  const trigger =
+    applied ?? parseTrigger(v.trigger, `${path}.trigger`, { reloadEnd: true, during: 'stateOnly', fullStack: true });
   const effect: RemoveStateEffect = { kind: 'removeState', state, trigger, target };
-  if (v.condition !== undefined) {
+  if (v.condition !== undefined && applied !== undefined) {
+    // { applied } の発火は付いた記録から読むので、条件は自分の状態だけ（付与の { applied } と同じ。holders/fire.ts の dispatchApplied）
+    effect.condition = parseCondition(v.condition, `${path}.condition`, CONDITION_KEYS_OF.selfStateOnly);
+  } else if (v.condition !== undefined) {
     // 「フルバースト状態でなければ」（inFullBurst: false）も書ける
     // （「通常攻撃をした時、フルバースト状態でなければ、フルアクティブ解除」。plan/design-skill-stage14.md 2.7 節）
     const condition = parseCondition(v.condition, `${path}.condition`, CONDITION_KEYS_OF.removeState, true);

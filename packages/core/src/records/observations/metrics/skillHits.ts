@@ -117,6 +117,14 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot', 'target'],
     sim: healReceivedFrameCount,
   },
+  // 枠のフレーム frame（戦闘開始からのゲーム内のフレーム）の、与えるHP回復量の倍率（1 + 与えるHP回復量。その区間の値）
+  // （plan/design-shiratsuru-proof-clear.md 2.3 節）。録画では、操作枠の上の回復の数字（名目の量。V-0456）を、同じ最終最大HP の
+  // ▼の無い回復の量から出した量で割って比べる。モデルでその枠の回復が起きなくても出す（チェーンの一部でだけ手で撃ったバーストなど）
+  healDealtAt: {
+    description: '枠のフレーム frame の与えるHP回復量の倍率（1 + 与えるHP回復量）',
+    args: ['slot', 'frame'],
+    sim: healDealtAt,
+  },
   // 枠 windowSlot の HP の割合が下がった窓（最大HP のみ▲ の間など）ごとに、枠が出した回復のうち窓の中で最初に当たったものの対象の枠
   // （1 始まり）の並び。回復の来ない窓は飛ばし、skip・count で切る（V-0752）。録画では、窓の中で最初に HP のバーが伸びた枠。窓は
   // 時刻で録画と対応させない（モデルと録画で窓の数・時刻がずれる）ので、どの窓でも同じ枠になる問いに使う
@@ -250,6 +258,14 @@ function healReceivedFrameCount(result: SimResult, ctx: MetricContext): number {
     .filter((h) => h.sourceSlotIndex === slotIndex && h.slotIndex === targetIndex)
     .map((h) => h.frame);
   return new Set(frames).size;
+}
+
+/** 枠のフレーム frame の、与えるHP回復量の倍率（区間の trigger.buffs の healDealt。hpViews.ts の restoreAmountOf が回復に掛ける値） */
+function healDealtAt(result: SimResult, ctx: MetricContext): number {
+  const frame = Number(ctx.args.frame);
+  const segment = slotOf(result.slots, ctx).segments.find((s) => s.start <= frame && frame < s.end);
+  if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
+  return 1 + segment.trigger.buffs.healDealt;
 }
 
 /**
