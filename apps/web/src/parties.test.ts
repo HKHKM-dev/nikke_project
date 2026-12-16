@@ -12,6 +12,7 @@ import {
   sharedSettingsOf,
   otherPartyResourceIds,
   partyOf,
+  placesOtherPartyNikke,
   readParties,
   type PartiesState,
   serializeParties,
@@ -165,6 +166,15 @@ describe('parties', () => {
     // 選んでいる編成（0）のニケ 10 は数えない
     expect([...otherPartyResourceIds(parties)]).toEqual([[11, [2]]]);
     expect(otherPartyResourceIds(INITIAL_PARTIES).size).toBe(0);
+  });
+
+  it('tells the actions that would place a character of another party in the active one', () => {
+    const others = new Map([[10, [1]]]);
+    expect(placesOtherPartyNikke({ type: 'selectCharacter', index: 0, resourceId: 10 }, others)).toBe(true);
+    expect(placesOtherPartyNikke({ type: 'selectCharacter', index: 0, resourceId: 11 }, others)).toBe(false);
+    expect(placesOtherPartyNikke({ type: 'setMembers', members: [11, null, 10, null, null] }, others)).toBe(true);
+    expect(placesOtherPartyNikke({ type: 'setMembers', members: [11, null, 12, null, null] }, others)).toBe(false);
+    expect(placesOtherPartyNikke({ type: 'clearSlot', index: 0 }, others)).toBe(false);
   });
 
   it('keeps a character only in the lowest-numbered party', () => {

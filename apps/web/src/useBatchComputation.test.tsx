@@ -442,6 +442,28 @@ describe('useBatchComputation with a borrowed set of workers (batchWorkers.ts)',
     act(() => liveWorkers()[0]!.reply());
     expect(c.result.current.results!.map(totalOf)).toEqual([3]);
   });
+
+  it('tells the earlier user when another user borrows the workers or the workers are disposed, but not when it gives them back itself', () => {
+    const pool = new BatchWorkers(1);
+    const client = () => ({ answer: vi.fn(), stopped: vi.fn(), revoked: vi.fn() });
+    const [a, b, c] = [client(), client(), client()];
+    const first = pool.borrow(a);
+    first.post(0, { input: inputsOf(1)[0]! }, null);
+    pool.borrow(b);
+    expect(a.revoked).toHaveBeenCalledTimes(1);
+    expect(b.revoked).not.toHaveBeenCalled();
+    // 取られた後は、答えも知らせも来ない
+    FakeWorker.instances[0]!.reply();
+    expect(a.answer).not.toHaveBeenCalled();
+    expect(first.active).toBe(false);
+    pool.dispose();
+    expect(b.revoked).toHaveBeenCalledTimes(1);
+    expect(a.revoked).toHaveBeenCalledTimes(1);
+    const mine = pool.borrow(c);
+    mine.release();
+    pool.dispose();
+    expect(c.revoked).not.toHaveBeenCalled();
+  });
 });
 
 describe('batchWorkerCount (batchWorkers.ts)', () => {

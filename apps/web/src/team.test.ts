@@ -26,7 +26,11 @@ import {
   teamReducer,
   DEFAULT_CONTROLLED_SLOT,
   bossPresets,
+  clearedSlot,
+  DEFAULT_SLOT_CONDITION,
+  emptySlotBuild,
   enemyLabelOf,
+  type SlotState,
   type TeamState,
 } from './team.ts';
 
@@ -658,6 +662,93 @@ describe('no burst (slot advanced settings, 2026-10-31)', () => {
     expect(parseTeamState(JSON.stringify(old), index)?.slots[0]?.noBurst).toBe(false);
     old.slots[0]!.noBurst = 'yes';
     expect(parseTeamState(JSON.stringify(old), index)).toBeNull();
+  });
+});
+
+describe('setMembers（5 つの枠のニケをまとめて置く。plan/design-optimal-party-build-stage1.md 2.1 節）', () => {
+  /** 枠ごとに違う値を入れた編成（10・20・30 と、空きが 2 つ） */
+  const edited = (): TeamState => {
+    let s = withCharacters([10, 20, 30]);
+    s.slots.forEach((_, i) => {
+      s = teamReducer(s, { type: 'setGrowth', index: i, growth: { grade: i, core: i } });
+      s = teamReducer(s, { type: 'setSkillLevels', index: i, skillLevels: { skill1: i + 1, skill2: 1, burst: 1 } });
+      s = teamReducer(s, { type: 'setBuild', index: i, build: { ...emptySlotBuild(), affectionRank: i + 1 } });
+      s = teamReducer(s, {
+        type: 'setSlotCondition',
+        index: i,
+        condition: { ...DEFAULT_SLOT_CONDITION, coreHitRate: i / 10 },
+      });
+    });
+    s = teamReducer(s, { type: 'setTreasurePhase', index: 0, treasurePhase: 3 });
+    s = teamReducer(s, { type: 'setHpRatio', index: 1, hpRatio: 0.5 });
+    s = teamReducer(s, { type: 'setNoBurst', index: 2, noBurst: true });
+    return teamReducer(s, { type: 'setControlledSlot', index: 4 });
+  };
+  const nikkeValues = ({ growth, skillLevels, build, treasurePhase, hpRatio }: SlotState) => ({
+    growth,
+    skillLevels,
+    build,
+    treasurePhase,
+    hpRatio,
+  });
+  const slotValues = ({ condition, noBurst }: SlotState) => ({ condition, noBurst });
+
+  it('moves the values of a nikke with it, and leaves the values of the slot and the controlled slot where they are', () => {
+    const s = edited();
+    const next = teamReducer(s, { type: 'setMembers', members: [20, 10, null, 30, null] });
+    expect(next.slots.map((x) => x.resourceId)).toEqual([20, 10, null, 30, null]);
+    // 2 人の位置の入れ替え（10 と 20）と、空きへの移動（30）
+    expect(nikkeValues(next.slots[0]!)).toEqual(nikkeValues(s.slots[1]!));
+    expect(nikkeValues(next.slots[1]!)).toEqual(nikkeValues(s.slots[0]!));
+    expect(nikkeValues(next.slots[3]!)).toEqual(nikkeValues(s.slots[2]!));
+    expect(next.slots.map(slotValues)).toEqual(s.slots.map(slotValues));
+    expect(next.controlledSlot).toBe(4);
+    // 空きにした枠は、ニケを外したときと同じ
+    expect(next.slots[2]).toEqual(clearedSlot(s.slots[2]!));
+    // 動かない枠は、同じスロットのまま
+    expect(next.slots[4]).toBe(s.slots[4]);
+  });
+
+  it('places a nikke that is not in the team as when it is chosen in that slot', () => {
+    const s = edited();
+    const fields = {
+      growth: { grade: 2, core: 7 },
+      skillLevels: { skill1: 4, skill2: 4, burst: 4 },
+      build: { ...emptySlotBuild(), affectionRank: 9 },
+      treasurePhase: 2,
+    } as const;
+    const next = teamReducer(s, {
+      type: 'setMembers',
+      members: [40, 50, 30, null, null],
+      fields: new Map([
+        [40, fields],
+        // いまの編成にいるニケには写さない
+        [30, fields],
+      ]),
+    });
+    expect(next.slots[0]).toEqual(
+      teamReducer(s, { type: 'selectCharacter', index: 0, resourceId: 40, fields }).slots[0],
+    );
+    // 育成状況にいないニケは、その枠に残っている育成の値のまま（宝物の段階と HP の割合の想定は既定）
+    expect(next.slots[1]).toEqual(teamReducer(s, { type: 'selectCharacter', index: 1, resourceId: 50 }).slots[1]);
+    expect(next.slots[1]!.hpRatio).toBe(1);
+    expect(next.slots[2]).toBe(s.slots[2]);
+  });
+
+  it('gives the same team whatever was placed before (built from the current team in one step)', () => {
+    const s = edited();
+    const direct = teamReducer(s, { type: 'setMembers', members: [30, 40, 10, null, 20] });
+    expect(direct.slots.map(nikkeValues)[0]).toEqual(nikkeValues(s.slots[2]!));
+    expect(direct.slots.map(nikkeValues)[4]).toEqual(nikkeValues(s.slots[1]!));
+    // 同じ並びをもう一度置いても変わらない
+    expect(teamReducer(direct, { type: 'setMembers', members: [30, 40, 10, null, 20] })).toBe(direct);
+  });
+
+  it('does nothing for a wrong length or the same nikke twice', () => {
+    const s = edited();
+    expect(teamReducer(s, { type: 'setMembers', members: [10, 20, 30] })).toBe(s);
+    expect(teamReducer(s, { type: 'setMembers', members: [10, 20, 30, 10, null] })).toBe(s);
+    expect(teamReducer(s, { type: 'setMembers', members: [10, 20, 30, null, null] })).toBe(s);
   });
 });
 

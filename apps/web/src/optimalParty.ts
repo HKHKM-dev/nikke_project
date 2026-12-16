@@ -107,6 +107,18 @@ export function swappedTeam(
   return teamReducer(team, withRosterFields({ type: 'selectCharacter', index: slotIndex, resourceId }, roster));
 }
 
+/**
+ * 5 つの枠に members（枠の順のニケ。空きは null）を置いた編成（「この編成を組み直す」の探索の入力。「入れる」と同じ操作。
+ * team.ts の setMembers）。いまの編成のニケは自分の値を持って移り、いないニケは、育成状況にいればその育成を写す
+ */
+export function placedTeam(
+  team: TeamState,
+  roster: BuildSnapshot | null,
+  members: readonly (number | null)[],
+): TeamState {
+  return teamReducer(team, withRosterFields({ type: 'setMembers', members }, roster));
+}
+
 export type OptimalRow = { resourceId: number; total: number };
 
 /** ダメージの大きい順の上位（同じ値は元の並びのまま）。total が数でないものは除く */
