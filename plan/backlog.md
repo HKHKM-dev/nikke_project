@@ -87,6 +87,7 @@
 - 2 パス目の倍率ダメージ（`frame/plan.ts` の `damageEffectHits`）と持続ダメージ（`dotHits`）は、発火のフレームをきっかけの種類ごとに別々に選び、持続ダメージは〈状態〉の終わり・フルスタックの消費・自分の状態の数える窓・回数の間隔の変更を受けない。4 つとも持続ダメージの読み込みで止めている。持続ダメージの付くフレームは名前の付いた状態の件と 1 パス目のゲージも別に選ぶので、使い手が出たら、選ぶ関数を 1 つにして 3 か所から呼び、読み込みの制限を外す（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.3 節）
 - スタックする dot の `atApplication`（付けるたびに刻みを数え直す。`frame/dot.ts` の `stackingApplicationTicks`）は 2 パス目の tick だけが持ち、付いている区間（`dotActiveSpans`）と 1 パス目のゲージ（`dotTickTracker`）は前の刻みの規則のままなので、名前の付いた状態・ゲージとは組ませていない（`skills/parse/dot.ts`）。使い手が出たら、ゲージの予約を次の付与で取り消せる形にして 3 か所の刻みを揃える（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.4 節）
 - 開いていないモード（ソロレイド / ユニオンレイド）の編成の組は、ブラウザの保存が正で、育成状況の変更だけが保存を直に読んで書き戻す（`apps/web/src/savedTeams.ts` の `editOtherModeSaves`）。画面の状態から保存する経路（`useSavedTeam.ts`）と別になっている。両方のモードの組を状態に持てば、育成状況の変更は全部の組に同じ操作を入れるだけになり、切り替えで保存を読まない。読めない保存の退避と知らせが「開いたとき」から「起動時」に変わる（[design-union-raid.md](design-union-raid.md) 11.3 節と食い違うので、オーナーに確かめてから）。開いていないモードへ書く操作が 2 つ目に増えたら直す
+- Worker の組（`apps/web/src/batchWorkers.ts`）を借りて件を配る処理が 2 か所にある（`apps/web/src/useBatchComputation.ts` の `pump`・`reclaim` と、`apps/web/src/partySearch/evaluator.ts` の `pump`）。止まった件のやり直しと上限・送れなかった件の戻し・構造化複製できない入力・全部の Worker があきらめたときの扱いが重なる。配る処理を React を知らない部品に出して両方から呼べば、Worker の失敗の扱いを 1 か所で直せる。既存のフックとそのテストに及ぶので、Worker の失敗の扱いを次に変えるときか、借り手が 3 つ目に増えたら直す（[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md) 3.2 節）
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
@@ -112,6 +113,7 @@
 
 - 戦闘力による一覧の並び替え（2026-11-07 起票）→ 一部完了（残りはデータ待ち）: [design-combat-power-sort.md](design-combat-power-sort.md) 4 節
 - ユニオンレイドの計算（2026-12-05 起票）→ 進行中（今の回の 5 機は載せた）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2・10
+- 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 進行中（段 1 まで）: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
 
 ### 8.2 閉じた課題（2026-10-26 から）
 
