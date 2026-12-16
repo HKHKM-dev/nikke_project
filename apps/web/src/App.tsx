@@ -4,6 +4,7 @@ import { createOptimalPartyMemory } from './optimalParty.ts';
 import { buildCalcView, notesSummarySlots, slotResultFor } from './calcView.ts';
 import { AccountMenu } from './components/AccountMenu.tsx';
 import { BadgeSprite } from './components/modern/BadgeIcon.tsx';
+import { PartySearchWatch } from './components/PartySearchWatch.tsx';
 import { RosterEditModal } from './components/RosterEditModal.tsx';
 import { SettingsMenu } from './components/SettingsMenu.tsx';
 import { UnreadableSavesNotice } from './components/UnreadableSavesNotice.tsx';
@@ -17,6 +18,7 @@ import {
   enemyMasterForMode,
   partyEnemies,
   partyLabel,
+  placesOtherPartyNikke,
   swapParties,
   switchParty,
   updateOtherParty,
@@ -173,7 +175,7 @@ export function App() {
   // 一覧と選択肢でも選べなくしてあるが、編成を変える操作はすべてここを通るので、ここで止める
   const dispatchToTeam = useCallback(
     (action: TeamAction) => {
-      if (action.type === 'selectCharacter' && otherPartyIds.has(action.resourceId)) return;
+      if (placesOtherPartyNikke(action, otherPartyIds)) return;
       dispatchWithRoster(action);
     },
     [otherPartyIds, dispatchWithRoster],
@@ -228,6 +230,20 @@ export function App() {
         <UnreadableSavesNotice {...unreadableControls} />
         {loadError && <p className="error">データの読み込みに失敗しました: {loadError}</p>}
         {index === null && !loadError && <p>キャラ一覧を読み込み中…</p>}
+        {/* 編成を組み直す探索（最適編成計算）の条件の見張り。画面を切り替えても外れない所に置く */}
+        {index !== null && (
+          <PartySearchWatch
+            team={team}
+            mode={parties.mode}
+            activeParty={parties.active}
+            roster={rosterControls.roster}
+            masters={masters}
+            enemyMaster={enemyMaster}
+            index={index}
+            otherPartyIds={otherPartyIds}
+            uiMode={uiMode}
+          />
+        )}
         {viewProps && (
           <ListOrderContext value={listOrder}>
             {uiMode === 'modern' ? <ModernView {...viewProps} /> : <ClassicView {...viewProps} />}

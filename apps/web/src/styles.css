@@ -792,6 +792,29 @@ svg.roster-revert-icon {
   margin: 8px 0 0;
   font-size: 0.85rem;
 }
+/* 「この編成を組み直す」の欄（PartySearchPanel.tsx）。1 スロットの欄の下に置く */
+.party-search {
+  margin-top: 12px;
+}
+.party-search-lead {
+  margin: 0 0 8px;
+}
+.party-search-list {
+  margin: 8px 0 0;
+  padding-left: 2em;
+}
+.party-search-row {
+  padding: 2px 0;
+}
+/* いまの編成と違う枠の印と、「最適編成計算」のボタンに添える印（計算中・提案あり） */
+.party-search-changed,
+.party-search-mark {
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
 /* 狭い画面（ほかの狭い画面向けの区切りと同じ 699px 以下）では、名前を 1 行目に出し、ダメージ・差・採用を 2 行目の右に寄せる（1 行に並べると名前の列が細くなり、何行にも折り返す） */
 @media (max-width: 699px) {
   .optimal-party-list {

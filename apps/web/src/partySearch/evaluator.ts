@@ -1,0 +1,183 @@
+// 探索（search.ts）の評価器: ニケの並びの一覧を受けて、編成の総ダメージの一覧を返す（plan/design-optimal-party-build-stage1.md 3.2・3.3 節）。
+// Worker の組（batchWorkers.ts）を借り、手の空いた Worker に 1 件ずつ渡す（総ダメージだけの計算）。覚え（PartyMemo）にある並びは計算しない。
+// Worker が止まったときに送っていた件は 1 回やり直し、それでも止まったら、その編成は計算できない（UNCOMPUTABLE）にする。
+// 計算がエラーになった編成・入力を作れない編成・構造化複製できない入力も、計算できない編成にする（覚えには入れない）。
+// 全部の Worker があきらめたら、待っている evaluate を失敗（PartySearchFailure）で終える。
+// 止める（stop）か、組を取られる（別の使い手が借りた・組を捨てた）と、待っている evaluate は null で終わり、以後の evaluate も null を返す
+import type { TeamInput } from '@nikke/core';
+import type { BatchWorkers } from '../batchWorkers.ts';
+import { membersKey, membersOfKey, UNCOMPUTABLE, type Evaluate, type Members } from './search.ts';
+
+/** 覚えの件数の上限（1 件は短い鍵と数 1 つ） */
+export const PARTY_MEMO_LIMIT = 20_000;
+
+/** 1 つの編成で Worker が止まったときに、やり直す回数の上限 */
+export const EVALUATE_MAX_RETRIES = 1;
+
+/** ニケの並び → 総ダメージの覚え。編成の値を変える条件（store.ts の値の鍵）が同じ間だけ使う。上限を超えたら、古いものから捨てる */
+export class PartyMemo {
+  readonly limit: number;
+  readonly #totals = new Map<string, number>();
+
+  constructor(limit = PARTY_MEMO_LIMIT) {
+    this.limit = limit;
+  }
+
+  get size(): number {
+    return this.#totals.size;
+  }
+
+  get(members: Members): number | undefined {
+    return this.#totals.get(membersKey(members));
+  }
+
+  set(members: Members, total: number): void {
+    const key = membersKey(members);
+    this.#totals.delete(key);
+    this.#totals.set(key, total);
+    if (this.#totals.size > this.limit) this.#totals.delete(this.#totals.keys().next().value!);
+  }
+
+  /** 覚えている編成の一覧（入れた順） */
+  entries(): { members: Members; total: number }[] {
+    return [...this.#totals].map(([key, total]) => ({ members: membersOfKey(key), total }));
+  }
+}
+
+/** 全部の Worker があきらめて、計算を続けられない */
+export class PartySearchFailure extends Error {}
+
+export type PartyEvaluator = {
+  evaluate: Evaluate;
+  /** 止めて、組を返す。待っている evaluate は null で終わる */
+  stop(): void;
+};
+
+type Job = { members: Members; index: number; input: TeamInput; stops: number };
+type Run = {
+  totals: number[];
+  /** まだ値の決まっていない件の数 */
+  left: number;
+  /** Worker に渡すのを待っている件 */
+  queue: Job[];
+  settled: () => void;
+  resolve: (totals: readonly number[] | null) => void;
+  reject: (error: Error) => void;
+};
+
+/** inputOf: 並びから計算の入力を作る（空の編成など、計算しないものは null） */
+export function createPartyEvaluator(
+  workers: BatchWorkers,
+  memo: PartyMemo,
+  inputOf: (members: Members) => TeamInput | null,
+): PartyEvaluator {
+  let run: Run | null = null;
+  let closed = false;
+  let giveUpReason = '計算の Worker が止まりました';
+  const slots = Array.from({ length: workers.size }, (_, i) => i);
+
+  /** 件の値を決める。全部決まったら evaluate を終える */
+  const settle = (job: Job, total: number) => {
+    const r = run;
+    if (r === null) return;
+    r.totals[job.index] = total;
+    r.left--;
+    r.settled();
+    if (r.left > 0) return;
+    run = null;
+    r.resolve(r.totals);
+  };
+
+  /** 閉じて、待っていた evaluate を返す */
+  const close = (): Run | null => {
+    const r = run;
+    run = null;
+    closed = true;
+    return r;
+  };
+
+  const lease = workers.borrow<Job>({
+    answer: (_slot, job, computed) => {
+      const total = computed.ok && Number.isFinite(computed.result.totalDamage) ? computed.result.totalDamage : null;
+      if (total !== null) memo.set(job.members, total);
+      settle(job, total ?? UNCOMPUTABLE);
+      pump();
+    },
+    stopped: (_slot, job, reason, gaveUp) => {
+      if (gaveUp) giveUpReason = reason;
+      if (job !== null && run !== null) {
+        job.stops++;
+        if (job.stops > EVALUATE_MAX_RETRIES) settle(job, UNCOMPUTABLE);
+        else run.queue.unshift(job);
+      }
+      pump();
+    },
+    revoked: () => close()?.resolve(null),
+  });
+  lease.remakeDead();
+
+  /** 手の空いた Worker に、待っている件を渡す */
+  function pump() {
+    if (run === null) return;
+    if (slots.every((slot) => lease.dead(slot))) {
+      lease.release();
+      close()?.reject(new PartySearchFailure(giveUpReason));
+      return;
+    }
+    for (const slot of slots) {
+      if (lease.dead(slot)) continue;
+      while (run !== null && !lease.busy(slot)) {
+        const job = run.queue.shift();
+        if (job === undefined) return;
+        let sent: boolean;
+        try {
+          sent = lease.post(slot, { input: job.input, totalOnly: true }, job);
+        } catch {
+          // 構造化複製できない入力
+          settle(job, UNCOMPUTABLE);
+          continue;
+        }
+        if (!sent) {
+          // この Worker は作り直しを待っている（作り直したら stopped が来る）。その件はほかの Worker に回す
+          run.queue.unshift(job);
+          break;
+        }
+      }
+    }
+  }
+
+  return {
+    evaluate: (batch, settled) => {
+      if (closed) return Promise.resolve(null);
+      if (run !== null) return Promise.reject(new Error('前の evaluate がまだ終わっていません'));
+      const totals: number[] = new Array<number>(batch.length).fill(UNCOMPUTABLE);
+      const queue: Job[] = [];
+      batch.forEach((members, index) => {
+        const hit = memo.get(members);
+        let input: TeamInput | null = null;
+        if (hit === undefined) {
+          try {
+            input = inputOf(members);
+          } catch {
+            input = null;
+          }
+        }
+        if (input !== null) {
+          queue.push({ members, index, input, stops: 0 });
+          return;
+        }
+        if (hit !== undefined) totals[index] = hit;
+        settled();
+      });
+      if (queue.length === 0) return Promise.resolve(totals);
+      return new Promise((resolve, reject) => {
+        run = { totals, left: queue.length, queue, settled, resolve, reject };
+        pump();
+      });
+    },
+    stop: () => {
+      lease.release();
+      close()?.resolve(null);
+    },
+  };
+}

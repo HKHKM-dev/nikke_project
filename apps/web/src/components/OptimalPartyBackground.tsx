@@ -1,7 +1,7 @@
 // 最適編成計算を裏で先に進めておく（右上の設定の「最適編成計算」の「バックグラウンドで計算」を入れたとき。optimalBackground.ts）。
 // いまの編成の全スロット（空のスロットも）について、ポップアップ（OptimalPartyPanel.tsx）と同じ候補と入力を組み、スロット 1 から順に計算して
 // App の覚え（memory）に入れておく。ポップアップで「計算」を押すと、覚えから引くので、済んだスロットはすぐに結果が出る。
-// ポップアップを開いている間は止め（計算の部品を外す。Worker の組は、ポップアップと同じ 1 つを借りる。batchWorkers.ts の
+// ポップアップを開いている間と、編成を組み直している間（partySearch/store.ts）は止め（計算の部品を外す。Worker の組は、ポップアップと同じ 1 つを借りる。batchWorkers.ts の
 // optimalPartyWorkers）、閉じると、覚えに無い件から続ける。編成や育成・敵、候補のスキルレベルの合計を変えたら、入力が変わるので
 // 新しい入力で始め直す（それまでに済んだ件は覚えに残る）。どの Worker も backgroundDuty の割合でだけ働かせる（1 件ごとに休ませ、
 // 1 つのコアの負荷の上限を下げる。設計書 plan/design-optimal-party-speed.md の経過。全部の Worker で 2 コア分まで。plan/design-optimal-party-workers.md 3.2 節）。
@@ -17,6 +17,7 @@ import {
   type OptimalBackgroundProgress,
 } from '../optimalBackground.ts';
 import type { OptimalPartyMemory } from '../optimalParty.ts';
+import { usePartySearch } from '../partySearch/store.ts';
 import type { TeamState } from '../team.ts';
 import { useBatchComputation } from '../useBatchComputation.ts';
 import { optimalSlotInputs, optimalSlotSettled, optimalSlotStatus, useOptimalPartyData } from '../useOptimalParty.ts';
@@ -54,13 +55,15 @@ type Props = {
 export function OptimalPartyBackground(props: Props) {
   // ページが隠れている間（別のタブ・アプリに移ったとき）も止めない（オーナーの指示）
   const { enabled, panelOpen } = useOptimalBackground();
+  const searching = usePartySearch().kind === 'running';
   if (!enabled) return null;
-  return panelOpen ? <BackgroundPaused /> : <BackgroundRunner {...props} />;
+  if (searching) return <BackgroundPaused kind="searching" />;
+  return panelOpen ? <BackgroundPaused kind="paused" /> : <BackgroundRunner {...props} />;
 }
 
-/** ポップアップを開いている間。進み具合に止めていることを出す（計算の部品を外した後に動く） */
-function BackgroundPaused() {
-  useEffect(() => setOptimalBackgroundProgress({ kind: 'paused' }), []);
+/** 編成を組み直している間と、ポップアップを開いている間。進み具合に止めていることを出す（計算の部品を外した後に動く） */
+function BackgroundPaused({ kind }: { kind: 'paused' | 'searching' }) {
+  useEffect(() => setOptimalBackgroundProgress({ kind }), [kind]);
   return null;
 }
 

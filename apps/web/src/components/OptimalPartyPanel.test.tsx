@@ -105,6 +105,7 @@ function renderPopover(
   }: PopoverOptions = {},
 ) {
   const onAdopt = vi.fn();
+  const onAdoptMembers = vi.fn();
   render(
     <OptimalPartyPopover
       team={team}
@@ -116,10 +117,11 @@ function renderPopover(
       baseUrl={baseUrl}
       memory={memory}
       onAdopt={onAdopt}
+      onAdoptMembers={onAdoptMembers}
     />,
   );
   fireEvent.click(screen.getByRole('button', { name: '最適編成計算' }));
-  return { dialog: screen.getByRole('dialog', { name: '最適編成計算' }), onAdopt, memory };
+  return { dialog: screen.getByRole('dialog', { name: '最適編成計算' }), onAdopt, onAdoptMembers, memory };
 }
 
 /** fetch を、baseUrl から packages/core/data を読むものに替える。返す関数は、それまでに読んだ URL */

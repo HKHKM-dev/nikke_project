@@ -119,6 +119,28 @@ describe('withRosterFields とスロットへの写し', () => {
     expect(withRosterFields(clear, ROSTER)).toBe(clear);
   });
 
+  it('まとめて置く操作（setMembers）には、育成状況にいるニケの育成を付ける。いまの編成にいないニケにだけ写す', () => {
+    const set = { type: 'setMembers', members: [82, 30, null, null, 10] } as const;
+    const action = withRosterFields(set, ROSTER);
+    expect(action).toEqual({
+      ...set,
+      fields: new Map([
+        [82, rosterFields(ROSTER.characters['82']!)],
+        [10, rosterFields(ROSTER.characters['10']!)],
+      ]),
+    });
+    expect(withRosterFields(set, null)).toBe(set);
+    expect(withRosterFields({ ...set, members: [30, null, null, null, null] }, ROSTER).type).toBe('setMembers');
+    // 10 はいまの編成にいて、スロットで育成を変えてある: その値を持って移る。82 は育成状況の育成を写す
+    const current = teamReducer(
+      teamReducer(initialTeamState(), { type: 'selectCharacter', index: 0, resourceId: 10 }),
+      { type: 'setSkillLevels', index: 0, skillLevels: { skill1: 1, skill2: 1, burst: 1 } },
+    );
+    const placed = teamReducer(current, action);
+    expect(placed.slots[4]!.skillLevels).toEqual({ skill1: 1, skill2: 1, burst: 1 });
+    expect(placed.slots[0]).toEqual({ ...emptySlot(), resourceId: 82, ...rosterFields(ROSTER.characters['82']!) });
+  });
+
   it('別のニケに変えたときだけ写す（同じニケを選び直しても、スロットで変えた育成は残る）', () => {
     const action = withRosterFields({ type: 'selectCharacter', index: 1, resourceId: 82 }, ROSTER);
     const placed = teamReducer(initialTeamState(), action);

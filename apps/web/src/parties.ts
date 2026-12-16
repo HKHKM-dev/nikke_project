@@ -144,6 +144,13 @@ export function otherPartyResourceIds(state: PartiesState): OtherParties {
   return ids;
 }
 
+/** いまの編成にニケを入れる操作が、ほかの編成で選んでいるニケを入れようとしているか（App の dispatch が、そういう操作を止める） */
+export function placesOtherPartyNikke(action: TeamAction, otherPartyIds: ReadonlyMap<number, unknown>): boolean {
+  if (action.type === 'selectCharacter') return otherPartyIds.has(action.resourceId);
+  if (action.type === 'setMembers') return action.members.some((id) => id !== null && otherPartyIds.has(id));
+  return false;
+}
+
 /**
  * 同じニケを 2 つ以上の編成に入れていたら、番号の小さい編成にだけ残し、後の編成のスロットからは外す（読み込んだ保存に使う。
  * 同じニケは、同じモードの 2 つの編成に入れられない）。選んでいる編成（state.active）の中身は team。

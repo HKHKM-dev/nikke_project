@@ -1,4 +1,5 @@
 // 最適編成計算の入力を組む部品。ポップアップ（OptimalPartyPanel.tsx）と、裏で先に計算しておく部品（OptimalPartyBackground.tsx）が使う。
+// 候補と読み込みの状況（useOptimalPartyData・optimalSlotStatus）は、「この編成を組み直す」の欄（PartySearchPanel.tsx）も使う。
 // 両方が同じ組み方で入力を作るので、裏で計算した結果（App が持つ覚え。optimalParty.ts の OptimalPartyMemory）を、ポップアップが
 // 「計算」を押したときにそのまま引ける（覚えは入力の中身で引く。compute.ts の ComputeCache）
 import type {
