@@ -1,0 +1,61 @@
+{
+  "id": "1555",
+  "date": "2026-12-17",
+  "folder": "raid",
+  "file": "20261217-1555_solo_nostalgia_live.mp4",
+  "original": "2026-12-17_01-51-27.mp4",
+  "durationSec": 268.2,
+  "frames": 16090,
+  "fps": 60,
+  "sizeMB": 324.8,
+  "sha256": "25887184f711",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 223,
+      "name": "ナユタ",
+      "controlled": null
+    },
+    {
+      "slot": 2,
+      "rid": 16,
+      "name": "ラピ：レッドフード",
+      "controlled": null
+    },
+    {
+      "slot": 3,
+      "rid": 352,
+      "name": "ヘルム",
+      "controlled": null,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 4,
+      "rid": 835,
+      "name": "アスカ：WILLE",
+      "controlled": null
+    },
+    {
+      "slot": 5,
+      "rid": 170,
+      "name": "プリバティ",
+      "controlled": null,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "ノスタルジア",
+    "element": null
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-17",
+  "autoFire": true,
+  "autoBurst": null,
+  "conditionNote": "ソロレイド第 44 シーズンの本番のラン（模擬戦闘ではない）。リトライ・一時停止が多い。バーストのカットイン ON（カットインの間は時計が止まる）。オートバーストと手で操作したキャラは未確認。ラン 1 本（残り 00:00 まで）。一時停止なし。キャラの枠の SPC の印が枠 4 から枠 1・2・3 に移る（手で操作するキャラを切り替えたとみられる）",
+  "backup": {
+    "at": "2026-12-17T03:10+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
