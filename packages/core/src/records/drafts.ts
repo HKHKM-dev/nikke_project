@@ -5,6 +5,7 @@ import {
   CLAIM_TOPICS,
   CONFIRMABLE_GRADES,
   JUDGMENT_OVERRIDES,
+  autoUngatedMetric,
   gradeAboveCandidate,
   validateJudgment,
   type ClaimFile,
@@ -158,7 +159,7 @@ export const MINIMAL_REASON = '最小構成の警告がある';
 
 /**
  * 結論の下書き（3.6 節）。状態は、等級の候補が厳密一致か反復実測で、疑問の印（結論の対象が無い・反復実測なのに decidedOn が無い・
- * 最小構成の警告・scope の無い観測値・予測と合う仮説が 2 つ以上・失効した観測値・許容外）が無いときだけ確定。1 つでも欠ければ仮説にし、
+ * 最小構成の警告・scope の無い観測値・予測と合う仮説が 2 つ以上・失効した観測値・自動の条件の総ダメージなど・許容外）が無いときだけ確定。1 つでも欠ければ仮説にし、
  * 欠けた条件を reasons に返す。撮る前の予測と読みの順は見ない（plan/design-investigation-review.md 1 節）。
  * 最小構成の警告は plan/design-minimal-relevance.md の組の判定（records/relevance.ts）。judgment で上書きした条件（指標なし・最小構成の警告・
  * 許容外・合う仮説が 2 つ以上）は理由にしない。等級（grade か候補）が確定にできるもの（厳密一致・反復実測・データ明記）でなければ仮説
@@ -194,6 +195,12 @@ export function claimDraft(input: ClaimDraftInput): ClaimDraft {
   const noScope = valid.filter((o) => o.compare === undefined && o.scope === undefined).map((o) => o.id);
   if (noScope.length > 0) reasons.push(`scope の無い観測値がある（${noScope.join('・')}）`);
   if (invalid.length > 0) reasons.push(`失効した観測値がある（${invalid.map((o) => o.id).join('・')}）`);
+  // 自動の条件の総ダメージ・発の数などは確定の根拠にしない（Stage 18-C。records:check の claimTieErrors と同じ判定）
+  const ungated = valid.flatMap((o) => {
+    const metric = autoUngatedMetric(o);
+    return metric === undefined ? [] : [`${o.id}（${metric}）`];
+  });
+  if (ungated.length > 0) reasons.push(`自動の条件で比べる観測値を根拠にしている（${ungated.join('・')}。Stage 18-C）`);
   const outside = [...input.compared.entries()].filter(([, ok]) => !ok).map(([id]) => id);
   if (outside.length > 0 && !judged('許容外')) reasons.push(`許容外の観測値がある（${outside.join('・')}）`);
   // 予測は任意の道具（plan/design-investigation-review.md 1.3 節）。仮説が 2 つ以上あって 2 つ以上と合うときだけ、見分けられていないと出す

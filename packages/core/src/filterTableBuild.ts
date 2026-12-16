@@ -1,5 +1,5 @@
 // 絞り込みの表（filterTable.ts）を、キャラのデータから作る。説明文の効果の分類（skills/catalog.ts）を使うので、画面と Worker が
-// 読み込む index.ts からは出さない。使うのは fetch-data（キャラのデータと一緒に書く）と scripts/filter-table.ts（手元のデータから作り直す）
+// 読み込む index.ts からは出さない。使うのは fetch-data（キャラのデータと一緒に書く）と scripts/data-tables.ts（手元のデータから作り直す）
 import {
   FILTER_EFFECTS,
   normalizeSearchText,

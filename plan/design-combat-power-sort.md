@@ -174,7 +174,7 @@
 
 ### 6.6 実装（2026-11-07）
 
-- 戦闘力の表: `packages/core/src/combatTable.ts` と `packages/core/data/characters/combat.json`。`npm run fetch-data` がキャラのデータと一緒に書き、`npm run combat-table` が手元のキャラのデータから作り直す。基礎ステータスの曲線は前の Lv との差で持ち、37 通りを 1 回ずつ置く。表から出す戦闘力がキャラのデータから出すものと全キャラで同じことを、テストで確かめる。
+- 戦闘力の表: `packages/core/src/combatTable.ts` と `packages/core/data/characters/combat.json`。`npm run fetch-data` がキャラのデータと一緒に書き、`npm run data:tables` が手元のキャラのデータから作り直す。基礎ステータスの曲線は前の Lv との差で持ち、37 通りを 1 回ずつ置く。表から出す戦闘力がキャラのデータから出すものと全キャラで同じことを、テストで確かめる。
 - 育成状況の全キャラの戦闘力は core の `snapshotCombatPowers`（出せないキャラは理由つきで分ける）。画面と `build:combat-power` が使う。
 - 画面: 並べる処理は `apps/web/src/listOrder.ts`、状態は `useListOrder.ts`（並びはブラウザに覚える。表は要るときだけ読む）、切り替えは `components/ListOrderSettings.tsx`。App が並べた一覧を画面に渡す。戦闘力の添え書きと未対応の一覧の 1 行は、React の context（`ListOrderContext`）で渡す（モダン UI のブランチが直している `ModernView.tsx` を通さないため。そのブランチのマージの後に props にしてよい）。
 

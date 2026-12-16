@@ -15,6 +15,12 @@
 
 推奨: 1・2 を採る。どちらもコードの数十行の直しなので、1 本の PR にする（`packages/core/src/records/` と `packages/core/scripts/` だけなので、見直しは `/code-review medium`）。
 
+決定: 1・2 を行う（オーナーが承認）。推奨と違うのは次の 3 点。
+
+- 1 は、`AUTO_GATEABLE_METRICS` をそのまま export せず、観測値 1 件を判定する関数 `autoUngatedMetric` を claims.ts に置き、`claimTieErrors` と `claimDraft` の両方がそれを呼ぶ（判定の式を 1 か所にするため）。
+- 2 の `records:table` の入口は残す。取り込みの道具（`tools/captures/intake.ts`）が `npm run records:table` を呼んでいる。起案のときは文書（.md）だけを探していて、道具からの呼び出しを見落とした（第 4 回・第 10 回も同じ理由で残している）。
+- 2 の論点の `fetch-data.ts` の書き出しは寄せない。`fetch-data.ts` は自分の書き出しの関数（`writeData`）で、取ったデータとほかのファイルを一緒に書いており、寄せても減る行がほとんど無い。
+
 ## 1. 結論の下書きと Stage 18-C
 
 **いま**
@@ -71,3 +77,4 @@
 ## 4. 経過
 
 - 2026-12-11: 起案した。
+- 2026-12-16: オーナーが 1・2 を承認した。1 本の PR で行った（2 の `records:table` の入口は残した）。

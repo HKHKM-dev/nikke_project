@@ -2,7 +2,14 @@
 import { format, resolveConfig } from 'prettier';
 import { describe, expect, it } from 'vitest';
 import { loadClaims, loadRecordingsFile, loadRecordsData, recordingMap } from '../../../scripts/records-data.ts';
-import { toClaims, validateClaims, type ClaimFile, type ClaimState, type Judgment } from '../claims.ts';
+import {
+  autoUngatedMetric,
+  toClaims,
+  validateClaims,
+  type ClaimFile,
+  type ClaimState,
+  type Judgment,
+} from '../claims.ts';
 import {
   appendBasis,
   claimBasisObservations,
@@ -184,6 +191,30 @@ describe('claimDraft（結論の下書きの状態）', () => {
       claimDraft({ ...base, observations: [obs('0101-01'), obs('0102-01', '2026-10-02', true)] }).reasons[0],
     ).toContain('失効');
     expect(claimDraft({ ...base, compared: new Map([['0101-01', false]]) }).reasons[0]).toContain('許容外');
+  });
+
+  it('自動の条件で比べる観測値は、1 ヒットの値・命中率の指標のほかなら仮説の理由にする（Stage 18-C。records:check と同じ判定）', () => {
+    const compared = (id: string, metric: string, condition?: 'auto'): Observation => ({
+      ...obs(id),
+      compare: {
+        model: 'sim',
+        metric,
+        args: {},
+        tolerance: { abs: 0 },
+        setup: { enemy: 'range-bigarms-fire', ...(condition === undefined ? {} : { condition }) },
+      },
+    });
+    const shots = compared('0101-01', 'shotCount', 'auto');
+    expect(autoUngatedMetric(shots)).toBe('shotCount');
+    expect(claimDraft({ ...base, observations: [shots, obs('0102-01')] })).toMatchObject({
+      file: { state: '仮説' },
+      reasons: ['自動の条件で比べる観測値を根拠にしている（0101-01（shotCount）。Stage 18-C）'],
+    });
+    // 命中率・1 ヒットの値の指標と、手入力の条件は理由にしない
+    for (const o of [compared('0101-01', 'coreHitRate', 'auto'), compared('0101-01', 'shotCount')]) {
+      expect(autoUngatedMetric(o)).toBeUndefined();
+      expect(claimDraft({ ...base, observations: [o, obs('0102-01')] }).reasons).toEqual([]);
+    }
   });
 
   it('予測は任意: 順と日付は見ず、仮説が 2 つ以上あって 2 つ以上と合うときだけ理由にする（同 1.3 節）', () => {
