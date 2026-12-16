@@ -76,6 +76,11 @@ export function installFakeWorker(): void {
   vi.stubGlobal('Worker', FakeWorker);
 }
 
+/** Worker に送られた件の数（作った Worker の全部） */
+export function sentCount(): number {
+  return FakeWorker.instances.flatMap((w) => w.posted).length;
+}
+
 /** 動いている（止めていない）Worker */
 export function liveWorkers(): FakeWorker[] {
   return FakeWorker.instances.filter((w) => !w.terminated);

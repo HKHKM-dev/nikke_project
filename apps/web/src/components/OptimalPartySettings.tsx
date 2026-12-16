@@ -18,6 +18,8 @@ function progressText(progress: OptimalBackgroundProgress): string | null {
       return 'ニケのデータを読み込み中…';
     case 'paused':
       return '最適編成計算を開いている間は止めています';
+    case 'searching':
+      return '編成を組み直している間は止めています';
     case 'waiting':
       return '編成などの変更を待っています…';
     case 'computing':

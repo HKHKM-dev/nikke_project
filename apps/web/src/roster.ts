@@ -79,6 +79,14 @@ export function rosterGrowthOf(roster: BuildSnapshot | null, resourceId: number 
 
 /** キャラをスロットに入れる操作に、育成状況のそのキャラの育成を付ける（いなければそのまま） */
 export function withRosterFields(action: TeamAction, roster: BuildSnapshot | null): TeamAction {
+  if (action.type === 'setMembers') {
+    const fields = new Map<number, SlotGrowthFields>();
+    for (const id of action.members) {
+      const growth = rosterGrowthOf(roster, id);
+      if (id !== null && growth !== null) fields.set(id, growth);
+    }
+    return fields.size === 0 ? action : { ...action, fields };
+  }
   if (action.type !== 'selectCharacter') return action;
   const fields = rosterGrowthOf(roster, action.resourceId);
   return fields === null ? action : { ...action, fields };

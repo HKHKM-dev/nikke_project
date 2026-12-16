@@ -504,6 +504,17 @@ const AUTO_GATEABLE_METRICS: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * 確定の結論の根拠にできない、自動の条件で比べる観測値か（Stage 18-C。design-stage18.md 12.4 節）。そうならその指標を返す。
+ * records:check（claimTieErrors）と結論の下書き（drafts.ts の claimDraft）が同じ判定を使う
+ */
+export function autoUngatedMetric(o: Observation): string | undefined {
+  const c = o.compare;
+  return o.use === 'compare' && c?.setup.condition === 'auto' && !AUTO_GATEABLE_METRICS.has(c.metric)
+    ? c.metric
+    : undefined;
+}
+
+/**
  * 結論と観測値の結び付きの決まり（records:check と observations.test.ts）:
  * - 手入力の条件で比べる観測値は、確定か仮説の結論に結び付ける（Stage 20-A。許容幅で落とすのは確定の結論の根拠だけ。design-stage19.md 2.5 節）
  * - 自動の条件の総ダメージ（AUTO_GATEABLE_METRICS の外）は、確定の結論の根拠にしない（Stage 18-C。design-stage18.md 12.4 節）
@@ -521,9 +532,10 @@ export function claimTieErrors(
     if (o.use !== 'compare' || c === undefined) continue;
     if (c.setup.condition !== 'auto' && !supported.has(o.id))
       errors.push(`${o.id}: 手入力の条件で比べる観測値が、確定か仮説の結論の根拠に無い（Stage 20-A）`);
-    if (c.setup.condition === 'auto' && !AUTO_GATEABLE_METRICS.has(c.metric) && gated.has(o.id))
+    const ungated = autoUngatedMetric(o);
+    if (ungated !== undefined && gated.has(o.id))
       errors.push(
-        `${o.id}: 自動の条件の ${c.metric} を確定の結論の根拠にしている（Stage 18-C。結論を仮説にするか根拠から外す）`,
+        `${o.id}: 自動の条件の ${ungated} を確定の結論の根拠にしている（Stage 18-C。結論を仮説にするか根拠から外す）`,
       );
   }
   return errors;

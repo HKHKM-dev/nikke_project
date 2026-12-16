@@ -67,7 +67,7 @@ export function ClassicView({
       />
       {/* 全編成の合計は、編成のタブの上（どの編成を開いていても見える） */}
       <DamageTotalPanel title="合計ダメージ" value={totals.total} computing={totalsPending} />
-      {/* 最適編成計算は、ボタンで開くポップアップ（画面の上寄りの中央）に出す。閉じると、計算の途中でも表示中の結果を捨てる（計算の結果の覚えは App の optimalMemory に残る） */}
+      {/* 最適編成計算は、ボタンで開くポップアップ（画面の上寄りの中央）に出す。閉じると、1 スロットの計算は途中でも表示中の結果を捨てる（計算の結果の覚えは App の optimalMemory に残る）。編成を組み直す探索は、閉じても続く（partySearch/store.ts） */}
       <div className="party-optimize">
         <OptimalPartyPopover
           team={team}
@@ -79,6 +79,7 @@ export function ClassicView({
           baseUrl={baseUrl}
           memory={optimalMemory}
           onAdopt={(index, resourceId) => dispatch({ type: 'selectCharacter', index, resourceId })}
+          onAdoptMembers={(members) => dispatch({ type: 'setMembers', members })}
         />
         {/* 設定で「バックグラウンドで計算」を入れたときだけ、閉じている間に同じ覚えへ先に計算しておく（画面には何も描かない） */}
         <OptimalPartyBackground

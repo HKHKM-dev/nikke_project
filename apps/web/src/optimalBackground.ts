@@ -1,7 +1,7 @@
 // 最適編成計算の設定（右上の設定の「最適編成計算」の欄の「バックグラウンドで計算」と「候補のスキルレベルの合計」）と、
 // 裏で先に進めておく計算の進み具合。設定はブラウザに保存する。候補のスキルレベルの合計は、ポップアップと裏の計算が候補を絞るのに使う
 // （optimalParty.ts の candidateEntries）。裏の計算（OptimalPartyBackground.tsx）は、最適編成計算のポップアップを開いている間は止まり
-// （ポップアップの計算と Worker を取り合わない）、閉じると続きから進める。ページが隠れている間は止めない。進み具合は設定の欄（OptimalPartySettings.tsx）に出す。
+// （ポップアップの計算と Worker を取り合わない）、閉じると続きから進める。編成を組み直している間（partySearch/store.ts）も止まる。ページが隠れている間は止めない。進み具合は設定の欄（OptimalPartySettings.tsx）に出す。
 // 画面全体で 1 つに持つ（App を描き直さずに、設定の欄・裏の計算の部品・ポップアップだけが読む）
 import { useEffect, useSyncExternalStore } from 'react';
 import { DEFAULT_MIN_SKILL_TOTAL, MIN_SKILL_TOTAL_RANGE } from './optimalParty.ts';
@@ -16,6 +16,8 @@ export type OptimalBackgroundProgress =
   | { kind: 'empty' }
   | { kind: 'loading' }
   | { kind: 'paused' }
+  /** 編成を組み直している間（partySearch/store.ts）は止める */
+  | { kind: 'searching' }
   | { kind: 'waiting' }
   | { kind: 'computing'; remaining: number; total: number }
   | { kind: 'done'; total: number };

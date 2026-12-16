@@ -3,6 +3,7 @@
 // ポップアップを開いた描画では、ポップアップが借りた後に裏の計算が返す。開発中の StrictMode の「借りる → 返す → 借りる」も同じ形で受ける）。
 // 使い手が替わる・返すときは、答えを待っていた Worker に取り消しを送る（Worker の中で休んでいる件を捨てる。計算を始めた件は回し切り、
 // 答えは捨てる）。次の使い手は、その Worker にすぐ送ってよい（Worker は、計算中の件を回し切ってから次の件を受ける）。
+// 別の使い手が借りて使い手でなくなったときと、組を捨てたとき（dispose）は、前の使い手に知らせる（revoked。自分で返したときは知らせない）。
 // 答えと、Worker が止まって答えが来なくなった件は、いまの使い手に知らせる。借り手がいない間に答え・止まり・あきらめが来ても、
 // Worker の状態だけを直す。作り直してもだめだった Worker（dead）は、使い手が remakeDead を呼んだときに作り直す。
 // 1 件の時間は、Worker の 1 件目（立ち上げを含む。Worker を作るたびに数え直す）と、取り消した件をまだ計算しているかもしれない Worker に
@@ -24,6 +25,11 @@ export type BatchClient<T> = {
    * その件の答えはもう来ない
    */
   stopped(slot: number, payload: T | null, reason: string, gaveUp: boolean): void;
+  /**
+   * 使い手でなくなった（別の使い手が借りたか、組を捨てた）。待っていた答えはもう来ない。札はもう効かない。
+   * 答えを待って進む使い手（partySearch/evaluator.ts）が、待つのをやめるのに使う
+   */
+  revoked?(): void;
 };
 
 /** 借りた札。後から別の使い手が借りた後は、どれも何もしない（busy・waiting・post は false を返す） */
@@ -89,7 +95,9 @@ export class BatchWorkers {
 
   borrow<T>(client: BatchClient<T>): BatchLease<T> {
     const holder: Holder = { client };
+    const previous = this.#holder;
     this.#handOver(holder);
+    previous?.client.revoked?.();
     if (this.#slots.length === 0) this.#slots = Array.from({ length: this.size }, (_, i) => this.#spawn(i));
     const mine = () => this.#holder === holder;
     return {
@@ -114,8 +122,10 @@ export class BatchWorkers {
 
   /** Worker を全部捨てる（この組を使い終えたとき。札はどれも効かなくなる） */
   dispose(): void {
+    const previous = this.#holder;
     this.#holder = null;
     this.#disposeWorkers();
+    previous?.client.revoked?.();
   }
 
   /** 使い手を替える（答えを待っている件を取り消し、捨てるのを待つタイマーを止める） */

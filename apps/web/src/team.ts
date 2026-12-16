@@ -210,6 +210,11 @@ export type SlotGrowthFields = Pick<SlotState, 'growth' | 'build' | 'skillLevels
 export type TeamAction =
   /** fields: 育成状況（roster.ts）にいるキャラの育成。別のニケに変えたときだけ写す */
   | { type: 'selectCharacter'; index: number; resourceId: number; fields?: SlotGrowthFields }
+  /**
+   * 5 つの枠のニケをまとめて置く（最適編成計算の「入れる」と、探索の入力。plan/design-optimal-party-build-stage1.md 2.1 節）。
+   * members: 枠の順のニケ（空きは null）。fields: 育成状況にいるニケの育成（いまの編成にいないニケにだけ写す）
+   */
+  | { type: 'setMembers'; members: readonly (number | null)[]; fields?: ReadonlyMap<number, SlotGrowthFields> }
   | { type: 'swapSlots'; fromIndex: number; toIndex: number }
   | { type: 'setControlledSlot'; index: number }
   | { type: 'clearSlot'; index: number }
@@ -251,6 +256,37 @@ export function growthFieldsActions(index: number, fields: Partial<SlotGrowthFie
 /** ニケを外したスロット（育成・スキル・条件は残し、キャラごとの宝物の段階と HP の割合の想定は既定に戻す） */
 export function clearedSlot(s: SlotState): SlotState {
   return { ...s, resourceId: null, treasurePhase: DEFAULT_TREASURE_PHASE, hpRatio: DEFAULT_HP_RATIO };
+}
+
+/** 別のニケを選んだスロット（宝物の段階と HP の割合の想定はキャラごとのものなので既定に戻し、育成状況の育成があれば写す） */
+function reselectedSlot(s: SlotState, resourceId: number, fields: SlotGrowthFields | undefined): SlotState {
+  return { ...s, resourceId, treasurePhase: DEFAULT_TREASURE_PHASE, hpRatio: DEFAULT_HP_RATIO, ...fields };
+}
+
+/**
+ * 5 つの枠に members を置いた編成（setMembers）。ニケに付く値（育成・スキルレベル・育成入力・宝物の段階・HP の割合の想定）は、
+ * いまの編成にいるニケがどの枠に置かれても持って移る。枠に付く値（射撃条件の手入力・バーストしない）は枠に残る。
+ * いまの編成にいないニケは、その枠で別のニケを選んだときと同じ（reselectedSlot）。空きにする枠は clearedSlot と同じ。
+ * 長さが合わない・同じニケが 2 つあるときは、何もしない
+ */
+function withMembers(
+  state: TeamState,
+  members: readonly (number | null)[],
+  fields: ReadonlyMap<number, SlotGrowthFields> | undefined,
+): TeamState {
+  if (members.length !== state.slots.length) return state;
+  const ids = members.filter((id) => id !== null);
+  if (new Set(ids).size !== ids.length) return state;
+  const slots = state.slots.map((s, i): SlotState => {
+    const id = members[i]!;
+    if (id === s.resourceId) return s;
+    if (id === null) return clearedSlot(s);
+    const from = state.slots.find((o) => o.resourceId === id);
+    if (from === undefined) return reselectedSlot(s, id, fields?.get(id));
+    const { growth, skillLevels, build, treasurePhase, hpRatio } = from;
+    return { ...s, resourceId: id, growth, skillLevels, build, treasurePhase, hpRatio };
+  });
+  return slots.every((s, i) => s === state.slots[i]) ? state : { ...state, slots };
 }
 
 export function emptySlot(): SlotState {
@@ -389,17 +425,11 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
       if (state.slots.some((s, i) => i !== action.index && s.resourceId === action.resourceId)) return state;
       // 宝物の段階と HP の割合の想定はキャラごとのものなので、別のニケに変えたら既定に戻す
       return updateSlot(state, action.index, (s) =>
-        s.resourceId === action.resourceId
-          ? s
-          : {
-              ...s,
-              resourceId: action.resourceId,
-              treasurePhase: DEFAULT_TREASURE_PHASE,
-              hpRatio: DEFAULT_HP_RATIO,
-              ...action.fields,
-            },
+        s.resourceId === action.resourceId ? s : reselectedSlot(s, action.resourceId, action.fields),
       );
     }
+    case 'setMembers':
+      return withMembers(state, action.members, action.fields);
     case 'clearSlot':
       return updateSlot(state, action.index, clearedSlot);
     case 'swapSlots': {
