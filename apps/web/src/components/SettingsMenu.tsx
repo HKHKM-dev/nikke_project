@@ -8,7 +8,7 @@ import { UI_MODE_LABEL, type UiMode } from '../uiMode.ts';
 import { BadgeIcon } from './modern/BadgeIcon.tsx';
 import { SETTING_BADGE, THEME_BADGES, UI_MODE_BADGES } from './modern/badges.ts';
 import { DebugSettings } from './DebugSettings.tsx';
-import { OptimalBackgroundSettings } from './OptimalPartyBackground.tsx';
+import { OptimalPartySettings } from './OptimalPartyBackground.tsx';
 import { Popover } from './Popover.tsx';
 
 const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
@@ -49,7 +49,7 @@ export function SettingsMenu({ uiMode, onSelectUiMode }: Props) {
         ))}
       </fieldset>
       {/* 最適編成計算はクラシックにだけあるので、その設定もクラシックのときだけ出す */}
-      {uiMode === 'classic' && <OptimalBackgroundSettings />}
+      {uiMode === 'classic' && <OptimalPartySettings />}
       <DebugSettings />
     </Popover>
   );

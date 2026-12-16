@@ -1,9 +1,13 @@
 // 最適編成計算（クラシックの「最適編成計算」）: 選んだ 1 つのスロットのニケを、ほかのニケに入れ替えて、
 // 編成のダメージがいちばん大きくなるニケの上位を出す。入れ替え先は、いまの編成にも、ほかの編成にもいないニケ
-// （ソロレイドでは同じニケを 2 つの編成に入れられない）。育成は、育成状況にいるニケはその育成、いなければ既定（別のニケに変えたときと同じ）
+// （ソロレイドでは同じニケを 2 つの編成に入れられない）のうち、育成状況があれば、育成したニケ（スキルレベルの合計が設定の値以上）だけ。
+// 育成は、育成状況にいるニケはその育成、いなければ既定（別のニケに変えたときと同じ）
 import {
   assignBurstSteps,
   burstStepInTeam,
+  SKILL_LEVEL_MAX,
+  SKILL_LEVEL_MIN,
+  SKILL_SLOTS,
   type BuildSnapshot,
   type CharacterData,
   type CharacterIndexEntry,
@@ -47,16 +51,39 @@ export function fullBurstCandidates<T>(
 }
 
 /**
- * 入れ替え先のニケ（一覧の順のまま）。いまの編成のニケと、ほかの編成のニケは入れない。
+ * 候補にするニケの、3 つのスキル（スキル 1・スキル 2・バースト）のレベルの合計の下限（設定の「候補のスキルレベルの合計」）の、
+ * 選べる範囲と既定。範囲の下端（どれも 1）は、育成状況にいるニケは全員（plan/design-optimal-party-trained-candidates.md 6 節）
+ */
+export const MIN_SKILL_TOTAL_RANGE = {
+  min: SKILL_SLOTS.length * SKILL_LEVEL_MIN,
+  max: SKILL_SLOTS.length * SKILL_LEVEL_MAX,
+} as const;
+export const DEFAULT_MIN_SKILL_TOTAL = 15;
+
+/** 育成状況のそのニケの、3 つのスキルのレベルの合計。育成状況にいないニケは null */
+export function rosterSkillTotal(roster: BuildSnapshot, resourceId: number): number | null {
+  const entry = roster.characters[String(resourceId)];
+  return entry === undefined ? null : SKILL_SLOTS.reduce((sum, slot) => sum + entry.skillLevels[slot], 0);
+}
+
+/**
+ * 入れ替え先のニケ（一覧の順のまま）。いまの編成のニケと、ほかの編成のニケは入れない。育成状況があれば、そこにいて、
+ * 3 つのスキルのレベルの合計が minSkillTotal 以上のニケだけにする（育成していないニケは計算しない）。untrained はそのために
+ * 除いた人数（育成状況にいないニケを含む）。育成状況が無いときは、育成したかが分からないので絞らない（untrained は 0）。
  * フルバーストが起きなくなるニケを省く判定（fullBurstCandidates）は、スキル定義を読んだ後に呼ぶ側がする
  */
 export function candidateEntries(
   index: readonly CharacterIndexEntry[],
   team: TeamState,
   otherPartyIds: ReadonlyMap<number, unknown>,
-): CharacterIndexEntry[] {
+  roster: BuildSnapshot | null,
+  minSkillTotal: number,
+): { entries: CharacterIndexEntry[]; untrained: number } {
   const used = new Set(team.slots.flatMap((s) => (s.resourceId === null ? [] : [s.resourceId])));
-  return index.filter((c) => !used.has(c.resourceId) && !otherPartyIds.has(c.resourceId));
+  const free = index.filter((c) => !used.has(c.resourceId) && !otherPartyIds.has(c.resourceId));
+  if (roster === null) return { entries: free, untrained: 0 };
+  const entries = free.filter((c) => (rosterSkillTotal(roster, c.resourceId) ?? 0) >= minSkillTotal);
+  return { entries, untrained: free.length - entries.length };
 }
 
 /** スロット slotIndex のニケを resourceId に入れ替えた編成（別のニケに変えたときと同じ。育成状況のニケはその育成を写す） */

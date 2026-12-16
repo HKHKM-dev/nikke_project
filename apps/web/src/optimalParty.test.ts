@@ -1,10 +1,19 @@
 import { readFileSync } from 'node:fs';
-import { parseSkillDefinition, type BurstStep, type CharacterData, type CharacterIndexEntry } from '@nikke/core';
+import {
+  parseSkillDefinition,
+  type BuildSnapshot,
+  type BurstStep,
+  type CharacterData,
+  type CharacterIndexEntry,
+} from '@nikke/core';
 import { describe, expect, it } from 'vitest';
 import {
   candidateEntries,
   canFullBurst,
+  DEFAULT_MIN_SKILL_TOTAL,
   fullBurstCandidates,
+  MIN_SKILL_TOTAL_RANGE,
+  rosterSkillTotal,
   swappedTeam,
   topRows,
   type BurstMember,
@@ -29,10 +38,66 @@ describe('candidateEntries', () => {
       entry(5, 'Step1'),
       entry(6, 'Step3'),
     ];
-    const rows = candidateEntries(index, team, others);
-    expect(rows.map((r) => r.resourceId)).toEqual([4, 5]);
+    const { entries, untrained } = candidateEntries(index, team, others, null, DEFAULT_MIN_SKILL_TOTAL);
+    expect(entries.map((r) => r.resourceId)).toEqual([4, 5]);
+    // 育成状況が無いときは、スキルレベルでは絞らない
+    expect(untrained).toBe(0);
+  });
+
+  describe('with a roster', () => {
+    // いまの編成に 1、ほかの編成に 2。3〜7 は育成状況にいて、8 はいない
+    const team = teamReducer(INITIAL_TEAM_STATE, { type: 'selectCharacter', index: 0, resourceId: 1 });
+    const others = new Map([[2, [1]]]);
+    const index = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => entry(id));
+    const roster = rosterOf({
+      1: [1, 1, 1],
+      2: [1, 1, 1],
+      3: [5, 5, 5],
+      4: [4, 4, 4],
+      5: [1, 7, 7],
+      6: [10, 10, 10],
+      7: [5, 5, 4],
+    });
+    const run = (min: number) => {
+      const { entries, untrained } = candidateEntries(index, team, others, roster, min);
+      return { ids: entries.map((c) => c.resourceId), untrained };
+    };
+
+    it('keeps the characters whose three skill levels add up to the minimum, and counts the others', () => {
+      // 合計がちょうど 15 のニケ（5/5/5・1/7/7）は残る。12・14 と、育成状況にいない 8 を除く
+      // （いまの編成とほかの編成のニケは、除いた人数に数えない）
+      expect(run(15)).toEqual({ ids: [3, 5, 6], untrained: 3 });
+      expect(run(16)).toEqual({ ids: [6], untrained: 5 });
+    });
+
+    it('keeps everyone in the roster at the lowest minimum', () => {
+      expect(run(MIN_SKILL_TOTAL_RANGE.min)).toEqual({ ids: [3, 4, 5, 6, 7], untrained: 1 });
+    });
   });
 });
+
+describe('rosterSkillTotal', () => {
+  it('adds up the three skill levels, and is null for a character not in the roster', () => {
+    const roster = rosterOf({ 3: [1, 7, 7] });
+    expect(rosterSkillTotal(roster, 3)).toBe(15);
+    expect(rosterSkillTotal(roster, 4)).toBeNull();
+  });
+});
+
+describe('MIN_SKILL_TOTAL_RANGE', () => {
+  it('lets the minimum go from every skill at 1 to every skill at 10, starting at 15', () => {
+    expect(MIN_SKILL_TOTAL_RANGE).toEqual({ min: 3, max: 30 });
+    expect(DEFAULT_MIN_SKILL_TOTAL).toBe(15);
+  });
+});
+
+/** 育成状況（resourceId → スキル 1・スキル 2・バーストのレベル。候補の絞り込みはスキルレベルしか見ない） */
+function rosterOf(levels: Record<number, readonly [number, number, number]>): BuildSnapshot {
+  const characters = Object.fromEntries(
+    Object.entries(levels).map(([id, [skill1, skill2, burst]]) => [id, { skillLevels: { skill1, skill2, burst } }]),
+  );
+  return { characters } as unknown as BuildSnapshot;
+}
 
 const dataJson = <T>(path: string) =>
   JSON.parse(readFileSync(new URL(`../../../packages/core/data/${path}`, import.meta.url), 'utf8')) as T;
