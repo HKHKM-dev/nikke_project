@@ -1,11 +1,14 @@
-// 最適編成計算を裏で先に進めておく設定（右上の設定の「最適編成計算」の「バックグラウンドで計算」）と、その進み具合。
-// 入り切りはブラウザに保存する。裏の計算（OptimalPartyBackground.tsx）は、最適編成計算のポップアップを開いている間は止まり
-// （ポップアップの計算と Worker を取り合わない）、閉じると続きから進める。ページが隠れている間は止めない。進み具合は設定の欄に出す。
-// 画面全体で 1 つに持つ（App を描き直さずに、設定の欄と裏の計算の部品だけが読む）
+// 最適編成計算の設定（右上の設定の「最適編成計算」の欄の「バックグラウンドで計算」と「候補のスキルレベルの合計」）と、
+// 裏で先に進めておく計算の進み具合。設定はブラウザに保存する。候補のスキルレベルの合計は、ポップアップと裏の計算が候補を絞るのに使う
+// （optimalParty.ts の candidateEntries）。裏の計算（OptimalPartyBackground.tsx）は、最適編成計算のポップアップを開いている間は止まり
+// （ポップアップの計算と Worker を取り合わない）、閉じると続きから進める。ページが隠れている間は止めない。進み具合は設定の欄（OptimalPartySettings.tsx）に出す。
+// 画面全体で 1 つに持つ（App を描き直さずに、設定の欄・裏の計算の部品・ポップアップだけが読む）
 import { useEffect, useSyncExternalStore } from 'react';
+import { DEFAULT_MIN_SKILL_TOTAL, MIN_SKILL_TOTAL_RANGE } from './optimalParty.ts';
 import { readStorage, removeStorage, writeStorage } from './storage.ts';
 
 const STORAGE_KEY = 'nikke-calc.optimalParty.background';
+const SKILL_TOTAL_KEY = 'nikke-calc.optimalParty.minSkillTotal';
 
 /** 裏の計算の進み具合 */
 export type OptimalBackgroundProgress =
@@ -23,12 +26,26 @@ export type OptimalBackgroundState = {
   /** 最適編成計算のポップアップを開いているか（開いている間は裏の計算を止める） */
   panelOpen: boolean;
   progress: OptimalBackgroundProgress;
+  /** 候補にするニケの、3 つのスキルのレベルの合計の下限（育成状況があるとき） */
+  minSkillTotal: number;
 };
+
+/** 選べる範囲の整数か */
+function isSkillTotal(value: number): boolean {
+  return Number.isInteger(value) && value >= MIN_SKILL_TOTAL_RANGE.min && value <= MIN_SKILL_TOTAL_RANGE.max;
+}
+
+/** 保存した候補のスキルレベルの合計。無い・範囲の外なら既定 */
+function storedSkillTotal(): number {
+  const value = Number(readStorage(SKILL_TOTAL_KEY) ?? NaN);
+  return isSkillTotal(value) ? value : DEFAULT_MIN_SKILL_TOTAL;
+}
 
 let state: OptimalBackgroundState = {
   enabled: readStorage(STORAGE_KEY) === '1',
   panelOpen: false,
   progress: { kind: 'idle' },
+  minSkillTotal: storedSkillTotal(),
 };
 /** 開いているポップアップの数（StrictMode では開いた印の effect が 2 回動くので、数で持つ） */
 let openPanels = 0;
@@ -56,6 +73,14 @@ export function setOptimalBackgroundEnabled(on: boolean) {
   if (on) writeStorage(STORAGE_KEY, '1');
   else removeStorage(STORAGE_KEY);
   setState({ enabled: on, progress: { kind: 'idle' } });
+}
+
+/** 候補のスキルレベルの合計を選ぶ。範囲の外の値は無視する */
+export function setOptimalSkillTotal(value: number) {
+  if (!isSkillTotal(value)) return;
+  if (value === DEFAULT_MIN_SKILL_TOTAL) removeStorage(SKILL_TOTAL_KEY);
+  else writeStorage(SKILL_TOTAL_KEY, String(value));
+  if (value !== state.minSkillTotal) setState({ minSkillTotal: value });
 }
 
 function sameProgress(a: OptimalBackgroundProgress, b: OptimalBackgroundProgress) {

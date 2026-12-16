@@ -1,5 +1,13 @@
-// テストの編成を作る道具
-import { enemyPresetById, parseEnemyPresets, type EnemyInput, type EnemyPresetMaster } from '@nikke/core';
+// テストの編成と育成状況を作る道具
+import {
+  BUILD_SNAPSHOT_FORMAT_VERSION,
+  emptyBuild,
+  enemyPresetById,
+  parseEnemyPresets,
+  type BuildSnapshot,
+  type EnemyInput,
+  type EnemyPresetMaster,
+} from '@nikke/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { enemyBossOf, initialTeamState, teamReducer, type TeamState } from '../team.ts';
@@ -29,4 +37,27 @@ export function withBoss(team: TeamState, master: EnemyPresetMaster, id: string)
 /** 敵をカスタムにして、値を入れた編成 */
 export function withCustomEnemy(team: TeamState, enemy: EnemyInput): TeamState {
   return teamReducer(teamReducer(team, { type: 'setEnemyKind', enemyKind: 'custom' }), { type: 'setEnemy', enemy });
+}
+
+/** 育成状況（resourceId → スキル 1・スキル 2・バーストのレベル。ほかの育成は既定） */
+export function rosterOf(levels: Record<number, readonly [number, number, number]>): BuildSnapshot {
+  const characters = Object.fromEntries(
+    Object.entries(levels).map(([id, [skill1, skill2, burst]]) => [
+      id,
+      {
+        ...emptyBuild(),
+        growth: { level: 1, grade: 0, core: 0 },
+        skillLevels: { skill1, skill2, burst },
+        treasure: null,
+      },
+    ]),
+  );
+  return {
+    formatVersion: BUILD_SNAPSHOT_FORMAT_VERSION,
+    fetchedAt: '2026-12-16T00:00:00.000Z',
+    synchroLevel: 1,
+    recycleRoom: {},
+    characters,
+    unmapped: [],
+  };
 }

@@ -4,13 +4,16 @@ import { describe, expect, it } from 'vitest';
 import {
   candidateEntries,
   canFullBurst,
+  DEFAULT_MIN_SKILL_TOTAL,
   fullBurstCandidates,
+  MIN_SKILL_TOTAL_RANGE,
   swappedTeam,
   topRows,
   type BurstMember,
   optimalOrder,
 } from './optimalParty.ts';
 import { INITIAL_TEAM_STATE, teamReducer } from './team.ts';
+import { rosterOf } from './__tests__/team.ts';
 
 const entry = (resourceId: number, burstStep: BurstStep = 'Step1') =>
   ({ resourceId, burstStep }) as CharacterIndexEntry;
@@ -29,8 +32,48 @@ describe('candidateEntries', () => {
       entry(5, 'Step1'),
       entry(6, 'Step3'),
     ];
-    const rows = candidateEntries(index, team, others);
-    expect(rows.map((r) => r.resourceId)).toEqual([4, 5]);
+    const { entries, untrained } = candidateEntries(index, team, others, null, DEFAULT_MIN_SKILL_TOTAL);
+    expect(entries.map((r) => r.resourceId)).toEqual([4, 5]);
+    // 育成状況が無いときは、スキルレベルでは絞らない
+    expect(untrained).toBeNull();
+  });
+
+  describe('with a roster', () => {
+    // いまの編成に 1、ほかの編成に 2。3〜7 は育成状況にいて、8 はいない
+    const team = teamReducer(INITIAL_TEAM_STATE, { type: 'selectCharacter', index: 0, resourceId: 1 });
+    const others = new Map([[2, [1]]]);
+    const index = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => entry(id));
+    const roster = rosterOf({
+      1: [1, 1, 1],
+      2: [1, 1, 1],
+      3: [5, 5, 5],
+      4: [4, 4, 4],
+      5: [1, 7, 7],
+      6: [10, 10, 10],
+      7: [5, 5, 4],
+    });
+    const run = (min: number) => {
+      const { entries, untrained } = candidateEntries(index, team, others, roster, min);
+      return { ids: entries.map((c) => c.resourceId), untrained };
+    };
+
+    it('keeps the characters whose three skill levels add up to the minimum, and counts the others', () => {
+      // 合計がちょうど 15 のニケ（5/5/5・1/7/7）は残る。12・14 と、育成状況にいない 8 を除く
+      // （いまの編成とほかの編成のニケは、除いた人数に数えない）
+      expect(run(15)).toEqual({ ids: [3, 5, 6], untrained: 3 });
+      expect(run(16)).toEqual({ ids: [6], untrained: 5 });
+    });
+
+    it('keeps everyone in the roster at the lowest minimum', () => {
+      expect(run(MIN_SKILL_TOTAL_RANGE.min)).toEqual({ ids: [3, 4, 5, 6, 7], untrained: 1 });
+    });
+  });
+});
+
+describe('MIN_SKILL_TOTAL_RANGE', () => {
+  it('lets the minimum go from every skill at 1 to every skill at 10, starting at 15', () => {
+    expect(MIN_SKILL_TOTAL_RANGE).toEqual({ min: 3, max: 30 });
+    expect(DEFAULT_MIN_SKILL_TOTAL).toBe(15);
   });
 });
 

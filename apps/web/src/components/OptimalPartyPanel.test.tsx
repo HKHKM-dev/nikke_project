@@ -3,28 +3,33 @@
 // フルバーストでの候補の絞り込みと、ポップアップを閉じても計算の Worker を捨てずに使い回すこと、「採用」で閉じないこと、
 // 開き直しても覚え（App が持つ memory）で計算し直さないこと、前に測った時間の長い候補から Worker に渡すこと。
 // 設定の「バックグラウンドで計算」を入れると、閉じている間に先に計算した結果を「計算」ですぐ出し、開いている間は裏の計算を止めること
-// （同じ Worker の組を使う）。裏の計算の働く割合。
+// （同じ Worker の組を使う）。裏の計算の働く割合。育成状況があれば、ポップアップも裏の計算も、設定の「候補のスキルレベルの合計」に
+// 届くニケだけを読んで計算すること。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える。
 // ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
 // 前後でモジュールを読み直す。最適編成計算の Worker の組はページに 1 つなので、テストごとに作り直す
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  characterDataPath,
   loadBuildMasters,
   loadCharacterIndex,
   loadEnemyPresets,
   type BuildMasters,
+  type BuildSnapshot,
   type CharacterIndex,
   type EnemyPresetMaster,
+  skillDefinitionPath,
 } from '@nikke/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
-import { withCharacters } from '../__tests__/team.ts';
+import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import type { TeamState } from '../team.ts';
 import type { OptimalPartyMemory, createOptimalPartyMemory as CreateMemory } from '../optimalParty.ts';
 import type { OptimalPartyPopover as Popover } from './OptimalPartyPanel.tsx';
 import type * as BackgroundModule from './OptimalPartyBackground.tsx';
+import type { OptimalPartySettings as Settings } from './OptimalPartySettings.tsx';
 import type * as BackgroundStore from '../optimalBackground.ts';
 import type { resetOptimalPartyWorkers as ResetWorkers } from '../batchWorkers.ts';
 
@@ -48,15 +53,18 @@ let enemyMaster: EnemyPresetMaster;
 let index: CharacterIndex['characters'];
 let OptimalPartyPopover: typeof Popover;
 let createOptimalPartyMemory: typeof CreateMemory;
+let defaultMinSkillTotal: number;
 let background: typeof BackgroundModule;
+let OptimalPartySettings: typeof Settings;
 let store: typeof BackgroundStore;
 let resetOptimalPartyWorkers: typeof ResetWorkers;
 
 beforeAll(async () => {
   vi.resetModules();
   ({ OptimalPartyPopover } = await import('./OptimalPartyPanel.tsx'));
-  ({ createOptimalPartyMemory } = await import('../optimalParty.ts'));
+  ({ createOptimalPartyMemory, DEFAULT_MIN_SKILL_TOTAL: defaultMinSkillTotal } = await import('../optimalParty.ts'));
   background = await import('./OptimalPartyBackground.tsx');
+  ({ OptimalPartySettings } = await import('./OptimalPartySettings.tsx'));
   store = await import('../optimalBackground.ts');
   ({ resetOptimalPartyWorkers } = await import('../batchWorkers.ts'));
   masters = await loadBuildMasters({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
@@ -75,21 +83,32 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   store.setOptimalBackgroundEnabled(false);
+  store.setOptimalSkillTotal(defaultMinSkillTotal);
   resetOptimalPartyWorkers();
   vi.unstubAllGlobals();
 });
 
+type PopoverOptions = {
+  memory?: OptimalPartyMemory;
+  baseUrl?: string;
+  otherPartyIds?: ReadonlyMap<number, readonly number[]>;
+  roster?: BuildSnapshot | null;
+};
+
 function renderPopover(
   team: TeamState,
-  onAdopt = vi.fn(),
-  memory: OptimalPartyMemory = createOptimalPartyMemory(),
-  baseUrl = BASE_URL,
-  otherPartyIds: ReadonlyMap<number, readonly number[]> = new Map(),
+  {
+    memory = createOptimalPartyMemory(),
+    baseUrl = BASE_URL,
+    otherPartyIds = new Map(),
+    roster = null,
+  }: PopoverOptions = {},
 ) {
+  const onAdopt = vi.fn();
   render(
     <OptimalPartyPopover
       team={team}
-      roster={null}
+      roster={roster}
       index={index}
       otherPartyIds={otherPartyIds}
       masters={masters}
@@ -101,6 +120,13 @@ function renderPopover(
   );
   fireEvent.click(screen.getByRole('button', { name: '最適編成計算' }));
   return { dialog: screen.getByRole('dialog', { name: '最適編成計算' }), onAdopt, memory };
+}
+
+/** fetch を、baseUrl から packages/core/data を読むものに替える。返す関数は、それまでに読んだ URL */
+function trackFetch(baseUrl: string): () => string[] {
+  const fetched = vi.fn((url: string | URL | Request) => dataFetch(String(url).replace(baseUrl, BASE_URL)));
+  vi.stubGlobal('fetch', fetched);
+  return () => fetched.mock.calls.map(([url]) => String(url));
 }
 
 /** Worker に送られた件の数 */
@@ -135,27 +161,14 @@ describe('OptimalPartyPopover', () => {
     expect(dialog.querySelector(':scope > fieldset.optimal-party > .optimal-party-controls')).not.toBeNull();
   });
 
-  it('starts loading every character when opened, before 計算 is pressed, and computes only the candidates', async () => {
+  it('starts loading the candidates when opened, before 計算 is pressed, and computes only them', async () => {
     // 読み込みの覚えは baseUrl ごとなので、ほかのテストが読んだものと混ざらない置き場所から読む
     const baseUrl = '/optimal-party-preload-test/';
-    const fetched = vi.fn((url: string | URL | Request) => dataFetch(String(url).replace(baseUrl, BASE_URL)));
-    vi.stubGlobal('fetch', fetched);
-    const { dialog } = renderPopover(
-      withCharacters([II, III]),
-      vi.fn(),
-      createOptimalPartyMemory(),
-      baseUrl,
-      new Map([[I, [2]]]),
-    );
-    const urls = () => fetched.mock.calls.map(([url]) => String(url));
-    // ほかの編成にいるネオンも、候補の D も、キャラデータとスキル定義を読む
-    await waitFor(() =>
-      expect(urls()).toEqual(
-        expect.arrayContaining(
-          [I, III2].flatMap((id) => [`${baseUrl}characters/${id}.json`, `${baseUrl}skills/${id}.json`]),
-        ),
-      ),
-    );
+    const urls = trackFetch(baseUrl);
+    const { dialog } = renderPopover(withCharacters([II, III]), { baseUrl, otherPartyIds: new Map([[I, [2]]]) });
+    // 候補の D のキャラデータとスキル定義を読む。ほかの編成にいるネオンは候補でないので読まない
+    await waitFor(() => expect(urls()).toEqual(expect.arrayContaining(dataUrls(baseUrl, III2))));
+    expect(urls().filter((url) => dataUrls(baseUrl, I).includes(url))).toEqual([]);
     expect(sentCount()).toBe(0);
     // 計算するのは、いまの編成と、ネオンを除いた D だけ（どの候補でもフルバーストが起きない編成なので、絞らない）
     await run(dialog, 1, 2);
@@ -163,21 +176,29 @@ describe('OptimalPartyPopover', () => {
     expect(rowNames(await waitForRows(dialog))).toEqual(['D']);
   });
 
-  it('does not make the inputs again when a character that is not a candidate finishes loading', async () => {
+  it('does not make the inputs again when a character that stopped being a candidate finishes loading', async () => {
     const baseUrl = '/optimal-party-late-load-test/';
-    // ほかの編成にいるネオンのキャラデータだけ、計算が始まった後まで待たせる
+    // ネオンのキャラデータだけ、計算が始まった後まで待たせる
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
+    let requested = false;
     let heldDone = false;
     vi.stubGlobal('fetch', async (url: string | URL | Request) => {
       const path = String(url).replace(baseUrl, BASE_URL);
       if (!path.endsWith(`characters/${I}.json`)) return dataFetch(path);
+      requested = true;
       await held;
       heldDone = true;
       return dataFetch(path);
     });
+    // スキルレベルの合計が 12 のネオンは、下限が 12 なら候補で、15 なら候補でない
+    act(() => store.setOptimalSkillTotal(12));
+    const roster = rosterOf({ [I]: [4, 4, 4], [III2]: [10, 10, 10] });
     const memory = createOptimalPartyMemory();
-    const { dialog } = renderPopover(withCharacters([II, III]), vi.fn(), memory, baseUrl, new Map([[I, [2]]]));
+    const { dialog } = renderPopover(withCharacters([II, III]), { memory, baseUrl, roster });
+    await waitFor(() => expect(requested).toBe(true));
+    // 読んでいる間に下限を上げると、候補は D だけになり、計算を始められる
+    act(() => store.setOptimalSkillTotal(15));
     await run(dialog, 1, 2);
     // 入力を作り直すと、計算を始めるときに覚えた結果を全部の入力で引く。その回数で作り直したかを見る
     const lookups = vi.spyOn(memory.results, 'get');
@@ -187,6 +208,28 @@ describe('OptimalPartyPopover', () => {
     expect(lookups).not.toHaveBeenCalled();
     answerAll();
     expect(rowNames(await waitForRows(dialog))).toEqual(['D']);
+  });
+
+  it('loads and computes only the trained candidates, notes how many it left out, and adds them when the minimum is lowered', async () => {
+    const baseUrl = '/optimal-party-trained-test/';
+    const urls = trackFetch(baseUrl);
+    // スキルレベルの合計は、ネオンが 30、D が 12（既定の下限 15 に届かない）
+    const roster = rosterOf({ [I]: [10, 10, 10], [III2]: [4, 4, 4] });
+    const { dialog } = renderPopover(withCharacters([II, III]), { baseUrl, roster });
+    await run(dialog, 1, 2);
+    expect(urls()).toEqual(expect.arrayContaining(dataUrls(baseUrl, I)));
+    expect(urls().filter((url) => dataUrls(baseUrl, III2).includes(url))).toEqual([]);
+    answerAll();
+    expect(rowNames(await waitForRows(dialog))).toEqual(['ネオン']);
+    within(dialog).getByText('スキルレベルの合計が 15 に届かないため除いたニケ: 1 人（育成状況にいないニケを含む）');
+    expect(within(dialog).queryByText(/育成状況が無いので/)).toBeNull();
+    // 下限を下げると、D を読み、D だけを計算する（「現在」とネオンは覚えから引く）
+    act(() => store.setOptimalSkillTotal(12));
+    await waitFor(() => expect(sentCount()).toBe(3), { timeout: 5000 });
+    expect(urls()).toEqual(expect.arrayContaining(dataUrls(baseUrl, III2)));
+    answerAll();
+    await waitFor(() => expect(rowNames(dialog)).toEqual(['D', 'ネオン']));
+    expect(within(dialog).queryByText(/届かないため除いたニケ/)).toBeNull();
   });
 
   it('leaves out the candidates that stop the full burst, in a team with empty slots', async () => {
@@ -204,6 +247,8 @@ describe('OptimalPartyPopover', () => {
     answerAll();
     await within(dialog).findByText(/フルバーストが起きるかでは絞っていません/);
     expect(rowNames(dialog)).toEqual(['D', 'デルタ', 'ネオン']);
+    // 育成状況が無いので、スキルレベルでも絞らない
+    within(dialog).getByText('育成状況が無いので、スキルレベルでは絞っていません。');
     expect(within(dialog).queryByText(/入れ替えられるニケがいません/)).toBeNull();
   });
 
@@ -231,7 +276,7 @@ describe('OptimalPartyPopover', () => {
     expect(sentCount()).toBe(2);
     // 開き直して計算すると、同じ Worker に送る
     cleanup();
-    const again = renderPopover(team, vi.fn(), memory);
+    const again = renderPopover(team, { memory });
     await run(again.dialog, 2, 4);
     expect(FakeWorker.instances).toEqual(workers);
     answerAll();
@@ -247,7 +292,7 @@ describe('OptimalPartyPopover', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     cleanup();
     const before = sentCount();
-    const again = renderPopover(team, vi.fn(), memory);
+    const again = renderPopover(team, { memory });
     fireEvent.change(within(again.dialog).getByRole('combobox'), { target: { value: '2' } });
     fireEvent.click(within(again.dialog).getByRole('button', { name: '計算' }));
     expect(rowNames(await waitForRows(again.dialog))).toEqual(['ネオン']);
@@ -257,7 +302,7 @@ describe('OptimalPartyPopover', () => {
   it('hands the candidates that took longer last time to the workers first', async () => {
     const memory = createOptimalPartyMemory();
     memory.durations.set(III2, 100).set(II, 50);
-    const { dialog } = renderPopover(withCharacters([III]), vi.fn(), memory);
+    const { dialog } = renderPopover(withCharacters([III]), { memory });
     await run(dialog, 1, 4);
     const sent = FakeWorker.instances
       .flatMap((w) => w.posted)
@@ -278,7 +323,7 @@ describe('OptimalPartyPopover', () => {
     const team = withCharacters([II, III]);
     const memory = createOptimalPartyMemory();
     act(() => store.setOptimalBackgroundEnabled(true));
-    const { OptimalPartyBackground, OptimalBackgroundSettings } = background;
+    const { OptimalPartyBackground } = background;
     const view = render(
       <>
         <OptimalPartyBackground
@@ -291,7 +336,7 @@ describe('OptimalPartyPopover', () => {
           baseUrl={BASE_URL}
           memory={memory}
         />
-        <OptimalBackgroundSettings />
+        <OptimalPartySettings />
       </>,
     );
     // 「計算」を押す前から、全スロットの分を計算する（答えるたびに次の件が送られる）
@@ -309,7 +354,7 @@ describe('OptimalPartyPopover', () => {
     view.unmount();
     // 開いて「計算」を押すと、覚えから引くので Worker に送らずに結果を出す
     const before = sentCount();
-    const { dialog } = renderPopover(team, vi.fn(), memory);
+    const { dialog } = renderPopover(team, { memory });
     fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: '2' } });
     fireEvent.click(within(dialog).getByRole('button', { name: '計算' }));
     expect(rowNames(await waitForRows(dialog))).toEqual(['ネオン']);
@@ -320,10 +365,10 @@ describe('OptimalPartyPopover', () => {
     act(() => store.setOptimalBackgroundEnabled(true));
     const team = withCharacters([II, III]);
     const memory = createOptimalPartyMemory();
-    render(backgroundOf(team, memory));
+    render(backgroundOf(team, { memory }));
     await waitFor(() => expect(sentCount()).toBeGreaterThan(0), { timeout: 5000 });
     const workers = [...FakeWorker.instances];
-    renderPopover(team, vi.fn(), memory);
+    renderPopover(team, { memory });
     await waitFor(() => expect(store.getOptimalBackground().progress.kind).toBe('paused'), { timeout: 5000 });
     // ポップアップは裏の計算と同じ組を借りる。裏の計算の送った件は取り消し、その答えが来ても次の件は送らない
     expect(FakeWorker.instances).toEqual(workers);
@@ -351,6 +396,29 @@ describe('OptimalPartyPopover', () => {
     setVisibility('visible');
   });
 
+  it('computes the same trained candidates as the popover, for every slot', async () => {
+    act(() => store.setOptimalBackgroundEnabled(true));
+    const team = withCharacters([II, III]);
+    // D はスキルレベルの合計が 12 なので、どのスロットの候補もネオンだけ（「現在」と、スロットごとに 1 件）
+    render(backgroundOf(team, { roster: rosterOf({ [I]: [10, 10, 10], [III2]: [4, 4, 4] }) }));
+    await waitFor(
+      () =>
+        expect(store.getOptimalBackground().progress).toMatchObject({
+          kind: 'computing',
+          total: 1 + team.slots.length,
+        }),
+      { timeout: 5000 },
+    );
+  });
+
+  it('chooses the minimum skill total in the settings', () => {
+    const view = render(<OptimalPartySettings />);
+    const select = view.getByRole('combobox', { name: /候補のスキルレベルの合計/ });
+    expect(select).toHaveProperty('value', String(defaultMinSkillTotal));
+    fireEvent.change(select, { target: { value: '20' } });
+    expect(store.getOptimalBackground().minSkillTotal).toBe(20);
+  });
+
   it('waits a while after the team changes before starting again', async () => {
     act(() => store.setOptimalBackgroundEnabled(true));
     const view = render(backgroundOf(withCharacters([II, III])));
@@ -376,11 +444,17 @@ describe('backgroundDuty', () => {
 });
 
 /** 裏の計算の部品（覚えはテストごとに新しくする） */
-function backgroundOf(team: TeamState, memory: OptimalPartyMemory = createOptimalPartyMemory()) {
+function backgroundOf(
+  team: TeamState,
+  {
+    memory = createOptimalPartyMemory(),
+    roster = null,
+  }: { memory?: OptimalPartyMemory; roster?: BuildSnapshot | null } = {},
+) {
   return (
     <background.OptimalPartyBackground
       team={team}
-      roster={null}
+      roster={roster}
       index={index}
       otherPartyIds={new Map()}
       masters={masters}
@@ -398,6 +472,9 @@ function setVisibility(value: DocumentVisibilityState) {
     document.dispatchEvent(new Event('visibilitychange'));
   });
 }
+
+/** そのニケのキャラデータとスキル定義の URL */
+const dataUrls = (baseUrl: string, id: number) => [baseUrl + characterDataPath(id), baseUrl + skillDefinitionPath(id)];
 
 /** 上位の行が出るまで待つ */
 async function waitForRows(dialog: HTMLElement) {
