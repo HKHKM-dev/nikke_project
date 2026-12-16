@@ -26,7 +26,7 @@
 ## 3. 絞り込みの表（filter.json）
 
 - 説明文は 1 体あたり数 KB あり、キャラのデータ（1 体 40KB 前後）を全員分読むのは重い。戦闘力の表（`combat.json`）と同じく、絞り込みに要る値だけを全キャラ分 1 つにまとめた表を作り、窓を初めて開いたときに 1 回だけ読む。
-- 表は `packages/core/src/filterTable.ts` の `buildFilterTable(characters)` が作る。書くのは `fetch-data`（キャラのデータと一緒に）と `npm run filter-table`（手元のキャラのデータから作り直す）。テストが、手元のデータから作ったものと一致するかを見る（`combat.json` と同じ）。
+- 表は `packages/core/src/filterTable.ts` の `buildFilterTable(characters)` が作る。書くのは `fetch-data`（キャラのデータと一緒に）と `npm run data:tables`（手元のキャラのデータから作り直す）。テストが、手元のデータから作ったものと一致するかを見る（`combat.json` と同じ）。
 - 1 体の値（第 1 段）:
   - `burstCooldown`: バースト CT（秒。`burstSkill.cooldownSeconds`）
   - `skillText`: スキル名と説明文（スキル 1・2・バーストと、宝物版）。説明文は色・用語の印を除き、値の差し込み（`{description_value_NN}`）を最大 Lv の値にする。検索用に正規化（4.2 節）した文字列

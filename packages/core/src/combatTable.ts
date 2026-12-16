@@ -2,7 +2,7 @@
 // （plan/design-combat-power-sort.md 6 節の論点 3）。画面の一覧の並び替えが 1 回で読む。
 // 基礎ステータスの曲線（levelCurve）は多くのキャラで同じなので、表の中に 1 回ずつ置き、キャラは番号で指す。曲線は前の Lv との差で
 // 持つ（ほぼ等差なので gzip がよく効く。今のデータで 400KB → 50KB 前後）。
-// 書くのは fetch-data（キャラのデータと一緒に）と scripts/combat-table.ts（手元のキャラのデータから作り直す）。
+// 書くのは fetch-data（キャラのデータと一緒に）と scripts/data-tables.ts（手元のキャラのデータから作り直す）。
 import { fixedSpecBuild } from './build.ts';
 import type { SnapshotCombatPowers } from './buildSnapshot.ts';
 import { computeCombatPower } from './combatPower.ts';

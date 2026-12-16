@@ -19,7 +19,7 @@ const characters = index.map((c) => readData<CharacterData>(`characters/${c.reso
 const table = readData<FilterTable>('characters/filter.json');
 
 describe('絞り込みの表', () => {
-  it('置いてある表は、キャラのデータから作ったものと同じ（違えば npm run filter-table で作り直す）', () => {
+  it('置いてある表は、キャラのデータから作ったものと同じ（違えば npm run data:tables で作り直す）', () => {
     expect(table).toEqual(buildFilterTable(characters));
   });
 
