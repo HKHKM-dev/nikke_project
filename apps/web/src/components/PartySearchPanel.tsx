@@ -137,14 +137,15 @@ export function PartySearchPanel({
       {search.kind === 'running' && (
         <p className="optimal-party-status" role="status">
           {phaseText(search.progress.phase)}（計算した編成: {search.progress.evaluated} 通り）
-          {search.progress.bestTotal !== null && Number.isFinite(search.progress.bestTotal) && (
+          {Number.isFinite(search.progress.bestTotal) && (
             <>
               <br />
               いまのところ、いちばん良い編成のダメージ <strong>{formatCompact(search.progress.bestTotal)}</strong>
               （いまとの差{' '}
-              {search.progress.currentTotal !== null && Number.isFinite(search.progress.currentTotal)
-                ? percentDiff(search.progress.bestTotal, search.progress.currentTotal)
-                : '—'}
+              {percentDiff(
+                search.progress.bestTotal,
+                Number.isFinite(search.progress.currentTotal) ? search.progress.currentTotal : null,
+              )}
               ）
             </>
           )}

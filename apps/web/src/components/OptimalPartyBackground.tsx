@@ -17,7 +17,8 @@ import {
   type OptimalBackgroundProgress,
 } from '../optimalBackground.ts';
 import type { OptimalPartyMemory } from '../optimalParty.ts';
-import { usePartySearch } from '../partySearch/store.ts';
+import { usePartySearchRunning } from '../partySearch/store.ts';
+import { sameValues } from '../sameValues.ts';
 import type { TeamState } from '../team.ts';
 import { useBatchComputation } from '../useBatchComputation.ts';
 import { optimalSlotInputs, optimalSlotSettled, optimalSlotStatus, useOptimalPartyData } from '../useOptimalParty.ts';
@@ -55,7 +56,7 @@ type Props = {
 export function OptimalPartyBackground(props: Props) {
   // ページが隠れている間（別のタブ・アプリに移ったとき）も止めない（オーナーの指示）
   const { enabled, panelOpen } = useOptimalBackground();
-  const searching = usePartySearch().kind === 'running';
+  const searching = usePartySearchRunning();
   if (!enabled) return null;
   if (searching) return <BackgroundPaused kind="searching" />;
   return panelOpen ? <BackgroundPaused kind="paused" /> : <BackgroundRunner {...props} />;
@@ -65,10 +66,6 @@ export function OptimalPartyBackground(props: Props) {
 function BackgroundPaused({ kind }: { kind: 'paused' | 'searching' }) {
   useEffect(() => setOptimalBackgroundProgress({ kind }), [kind]);
   return null;
-}
-
-function sameValues(a: readonly unknown[], b: readonly unknown[]) {
-  return a.length === b.length && a.every((v, i) => v === b[i]);
 }
 
 /**

@@ -5,7 +5,7 @@
 // 起きないときは絞らない）。
 // 値を求めるのは評価器（evaluate）で、ここは React も Worker も知らない。同じ並びは 1 回だけ求め、求めた並びの数が上限に届いたら、
 // そこまでのいちばん良い編成を返す（数は評価器の覚えの有無に依らない）
-import type { BurstStep } from '@nikke/core';
+import { BURST_STEP_KEYS, type BurstStep } from '@nikke/core';
 
 /** 枠の順のニケ（空きは null） */
 export type Members = readonly (number | null)[];
@@ -19,8 +19,6 @@ export const SEARCH_LIMIT = 8000;
 export const DESCENT_MAX_ROUNDS = 8;
 /** 席の並びから座標降下に戻る回数の上限 */
 export const SEAT_MAX_RETURNS = 3;
-
-const STEPS = ['Step1', 'Step2', 'Step3'] as const satisfies readonly BurstStep[];
 
 export function membersKey(members: Members): string {
   return members.map((id) => id ?? '').join(',');
@@ -42,13 +40,14 @@ export type SearchPhase =
   { kind: 'start' } | { kind: 'descent'; pass: number; round: number; slot: number } | { kind: 'seats'; pass: number };
 
 export type SearchProgress = {
+  /** 段が変わるまでは、同じもの（===）を渡す */
   phase: SearchPhase;
   /** 値を求めた編成の数 */
   evaluated: number;
-  /** その時点のいちばん良い編成の値（出発点の値を求める前は null） */
-  bestTotal: number | null;
-  /** いまの編成の値（求める前は null） */
-  currentTotal: number | null;
+  /** その時点のいちばん良い編成の値（出発点の値を求める前と、計算できないときは UNCOMPUTABLE） */
+  bestTotal: number;
+  /** いまの編成の値（求める前と、計算できないときは UNCOMPUTABLE） */
+  currentTotal: number;
 };
 
 /** settled: 良くなる入れ替えも並べ方も無くなった。limit: 値を求めた編成の数が上限に届いた。stopped: 止められた */
@@ -105,7 +104,7 @@ export function filledMembers(
     out[slot] = ranked.splice(at, 1)[0]!;
     return true;
   };
-  for (const step of STEPS) {
+  for (const step of BURST_STEP_KEYS) {
     if (!out.some((id) => id !== null && stepOf(id) === step)) place((id) => stepOf(id) === step);
   }
   while (place((id) => stepOf(id) === 'Step3'));
@@ -127,7 +126,7 @@ export function compensatedMembers(
 ): Members {
   if (members.includes(null) || canFullBurst(members)) return members;
   let result = members.filter((id) => id !== null);
-  for (const step of STEPS) {
+  for (const step of BURST_STEP_KEYS) {
     if (result.some((id) => stepOf(id) === step)) continue;
     const add = pool.filter((id) => !result.includes(id) && stepOf(id) === step).sort(byValueDesc(solo))[0];
     if (add === undefined) continue;
@@ -140,21 +139,16 @@ export function compensatedMembers(
   return result;
 }
 
-/** members の並べ方の全部（同じ並びは 1 つ。members 自身を含む） */
+/** members の並べ方の全部（同じ並びは 1 つ。members 自身を含む）。members のニケは重ならない */
 export function seatings(members: Members): Members[] {
-  const seen = new Set<string>();
   const out: Members[] = [];
   const walk = (placed: (number | null)[], rest: (number | null)[]) => {
     if (rest.length === 0) {
-      const key = membersKey(placed);
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push(placed.slice());
-      }
+      out.push(placed);
       return;
     }
     rest.forEach((id, i) => {
-      // 空きどうしは入れ替えても同じ並びなので、先頭の空きだけを置く
+      // 空きどうしは入れ替えても同じ並びなので、先頭の空きだけを置く（同じ並びを 2 回作らない）
       if (id === null && rest.indexOf(null) !== i) return;
       walk([...placed, id], [...rest.slice(0, i), ...rest.slice(i + 1)]);
     });
@@ -175,9 +169,10 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
   let settling = 0;
   let phase: SearchPhase = { kind: 'start' };
   let best: Members = current;
-  let bestTotal: number | null = null;
-  let currentTotal: number | null = null;
+  let bestTotal = UNCOMPUTABLE;
+  let currentTotal = UNCOMPUTABLE;
   let end: SearchEnd | null = null;
+  const valueOf = (members: Members) => values.get(membersKey(members)) ?? UNCOMPUTABLE;
 
   const report = () => setup.onProgress?.({ phase, evaluated: values.size + settling, bestTotal, currentTotal });
 
@@ -224,7 +219,7 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
   const improve = async (batch: readonly Members[]): Promise<boolean> => {
     let top: { members: Members; total: number } | null = null;
     for (const m of await measure(batch)) {
-      if (m.total > (bestTotal ?? UNCOMPUTABLE) && (top === null || m.total > top.total)) top = m;
+      if (m.total > bestTotal && (top === null || m.total > top.total)) top = m;
     }
     if (top !== null) {
       best = top.members;
@@ -251,22 +246,21 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
     if (!needed) return current;
     const ids = [...inTeam, ...outside];
     const soloOf = (id: number): Members => current.map((_, i) => (i === controlledSlot ? id : null));
-    const measured = await measure(ids.map(soloOf));
+    await measure(ids.map(soloOf));
     haltIfEnded();
-    const totals = new Map(measured.map((m) => [m.members[controlledSlot]!, m.total]));
-    const solo = (id: number) => totals.get(id) ?? UNCOMPUTABLE;
+    const solo = (id: number) => valueOf(soloOf(id));
     return compensatedMembers(filledMembers(current, pool, stepOf, solo), pool, stepOf, solo, canFullBurst);
   };
 
   try {
     report();
     const start = await startingMembers();
-    const firsts = await measure([current, start]);
-    currentTotal = firsts.find((m) => m.members === current)?.total ?? null;
-    const startTotal = values.get(membersKey(start));
-    if (startTotal !== undefined) {
+    await measure([current, start]);
+    currentTotal = valueOf(current);
+    // 止められて出発点の値が無いときは、いまの編成のまま終える
+    if (values.has(membersKey(start))) {
       best = start;
-      bestTotal = startTotal;
+      bestTotal = valueOf(start);
     }
     haltIfEnded();
 
@@ -295,8 +289,8 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
   }
   return {
     members: best,
-    total: bestTotal ?? UNCOMPUTABLE,
-    currentTotal: currentTotal ?? UNCOMPUTABLE,
+    total: bestTotal,
+    currentTotal,
     evaluated: values.size,
     end: end ?? 'settled',
   };

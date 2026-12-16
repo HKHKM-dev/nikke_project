@@ -5,8 +5,6 @@
 // 変わると探索を止めて結果を消し、一覧の並べ替えでは止めないこと。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える（編成のニケごとの値の合計）。
 // ファイルごとに隔離しないので、前後でモジュールを読み直す（OptimalPartyPanel.test.tsx と同じ）
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
   loadBuildMasters,
   loadCharacterIndex,
@@ -18,7 +16,8 @@ import {
 } from '@nikke/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeWorker, installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
+import { coreDataFetch } from '../__tests__/coreData.ts';
+import { FakeWorker, installFakeWorker, liveWorkers, sentCount } from '../__tests__/fakeWorker.ts';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import type { RaidMode } from '../parties.ts';
 import type { TeamState } from '../team.ts';
@@ -32,15 +31,7 @@ import type * as PanelModule from './OptimalPartyPanel.tsx';
 import type * as WatchModule from './PartySearchWatch.tsx';
 
 const BASE_URL = '/party-search-test/';
-const dataFetch = (url: string | URL | Request) => {
-  const path = String(url).replace(BASE_URL, '');
-  try {
-    const text = readFileSync(join(import.meta.dirname, '../../../../packages/core/data', path), 'utf8');
-    return Promise.resolve(new Response(text, { status: 200 }));
-  } catch {
-    return Promise.resolve(new Response('', { status: 404 }));
-  }
-};
+const dataFetch = coreDataFetch(BASE_URL);
 
 // ネオン（I）、デルタ（II）、ポリ（II）、ラピ（III）、D（III）、ブリッド（III）
 const [I, II, II2, III, III2, III3] = [11, 20, 30, 10, 40, 70];
@@ -169,8 +160,6 @@ const finishSearch = () =>
     },
     { timeout: 10_000, interval: 2 },
   );
-
-const sentCount = () => FakeWorker.instances.flatMap((w) => w.posted).length;
 
 describe('この編成を組み直す（PartySearchPanel）', () => {
   it('searches from the current team, shows the progress, proposes the team, and places it on 入れる', async () => {

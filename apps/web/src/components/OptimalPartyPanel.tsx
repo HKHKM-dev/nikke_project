@@ -19,7 +19,7 @@ import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { useOptimalBackground, useOptimalPanelOpenMark } from '../optimalBackground.ts';
 import { topRows, type OptimalPartyMemory } from '../optimalParty.ts';
 import type { Members } from '../partySearch/search.ts';
-import { usePartySearch } from '../partySearch/store.ts';
+import { usePartySearch, usePartySearchRunning } from '../partySearch/store.ts';
 import type { TeamState } from '../team.ts';
 import { useBatchComputation } from '../useBatchComputation.ts';
 import {
@@ -54,7 +54,7 @@ export function OptimalPartyPanel(props: Props) {
   const { minSkillTotal } = useOptimalBackground();
   // いまの編成と候補のニケのキャラとスキル定義（2 つの欄が同じものを使う）
   const data = useOptimalPartyData(team, index, otherPartyIds, baseUrl, roster, minSkillTotal);
-  const searching = usePartySearch().kind === 'running';
+  const searching = usePartySearchRunning();
   return (
     <>
       <fieldset className="popover-group optimal-party">
@@ -92,7 +92,7 @@ function SlotSwap({
   onAdopt,
   data,
   minSkillTotal,
-}: Props & { data: OptimalPartyData; minSkillTotal: number }) {
+}: Omit<Props, 'otherPartyIds' | 'baseUrl' | 'onAdoptMembers'> & { data: OptimalPartyData; minSkillTotal: number }) {
   // 入れ替えるスロット（選んだだけでは計算しない）と、計算を始めたスロット（null: まだ始めていない）
   const [chosen, setChosen] = useState(0);
   const [target, setTarget] = useState<number | null>(null);

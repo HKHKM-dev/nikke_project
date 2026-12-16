@@ -8,8 +8,6 @@
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える。
 // ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
 // 前後でモジュールを読み直す。最適編成計算の Worker の組はページに 1 つなので、テストごとに作り直す
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
   characterDataPath,
   loadBuildMasters,
@@ -23,7 +21,8 @@ import {
 } from '@nikke/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FakeWorker, installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
+import { coreDataFetch } from '../__tests__/coreData.ts';
+import { FakeWorker, installFakeWorker, liveWorkers, sentCount } from '../__tests__/fakeWorker.ts';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import { teamReducer, type TeamState } from '../team.ts';
 import type { OptimalPartyMemory, createOptimalPartyMemory as CreateMemory } from '../optimalParty.ts';
@@ -35,15 +34,7 @@ import type { resetOptimalPartyWorkers as ResetWorkers } from '../batchWorkers.t
 
 // ほかのテストの読み込みの覚え（useCharacterCache・useSkillDefinitions）と混ざらない置き場所
 const BASE_URL = '/optimal-party-test/';
-const dataFetch = (url: string | URL | Request) => {
-  const path = String(url).replace(BASE_URL, '');
-  try {
-    const text = readFileSync(join(import.meta.dirname, '../../../../packages/core/data', path), 'utf8');
-    return Promise.resolve(new Response(text, { status: 200 }));
-  } catch {
-    return Promise.resolve(new Response('', { status: 404 }));
-  }
-};
+const dataFetch = coreDataFetch(BASE_URL);
 
 // 基本の段のまま変わらないニケ: ネオン（I）、デルタ（II）、ラピ（III）、D（III）
 const [I, II, III, III2] = [11, 20, 10, 40];
@@ -130,9 +121,6 @@ function trackFetch(baseUrl: string): () => string[] {
   vi.stubGlobal('fetch', fetched);
   return () => fetched.mock.calls.map(([url]) => String(url));
 }
-
-/** Worker に送られた件の数 */
-const sentCount = () => FakeWorker.instances.flatMap((w) => w.posted).length;
 
 /** ms だけ待つ（その間の描き直しも済ませる） */
 const pause = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));

@@ -76,6 +76,15 @@ export function createPartyEvaluator(
   let giveUpReason = '計算の Worker が止まりました';
   const slots = Array.from({ length: workers.size }, (_, i) => i);
 
+  /** 並びの計算の入力。作れない（inputOf が投げた）ときも null */
+  const inputOrNull = (members: Members): TeamInput | null => {
+    try {
+      return inputOf(members);
+    } catch {
+      return null;
+    }
+  };
+
   /** 件の値を決める。全部決まったら evaluate を終える */
   const settle = (job: Job, total: number) => {
     const r = run;
@@ -154,20 +163,14 @@ export function createPartyEvaluator(
       const queue: Job[] = [];
       batch.forEach((members, index) => {
         const hit = memo.get(members);
-        let input: TeamInput | null = null;
-        if (hit === undefined) {
-          try {
-            input = inputOf(members);
-          } catch {
-            input = null;
-          }
-        }
-        if (input !== null) {
-          queue.push({ members, index, input, stops: 0 });
+        if (hit !== undefined) {
+          totals[index] = hit;
+          settled();
           return;
         }
-        if (hit !== undefined) totals[index] = hit;
-        settled();
+        const input = inputOrNull(members);
+        if (input === null) settled();
+        else queue.push({ members, index, input, stops: 0 });
       });
       if (queue.length === 0) return Promise.resolve(totals);
       return new Promise((resolve, reject) => {

@@ -268,7 +268,12 @@ describe('searchParty', () => {
       onProgress: (p) => reports.push(p),
     });
     const result = await searchParty(setup);
-    expect(reports[0]).toEqual({ phase: { kind: 'start' }, evaluated: 0, bestTotal: null, currentTotal: null });
+    expect(reports[0]).toEqual({
+      phase: { kind: 'start' },
+      evaluated: 0,
+      bestTotal: UNCOMPUTABLE,
+      currentTotal: UNCOMPUTABLE,
+    });
     expect(reports.at(-1)).toMatchObject({ evaluated: asked.length, bestTotal: result.total, currentTotal: 8 });
     // 数は減らない
     expect(reports.every((r, i) => i === 0 || r.evaluated >= reports[i - 1]!.evaluated)).toBe(true);

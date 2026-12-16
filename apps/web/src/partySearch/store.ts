@@ -10,12 +10,20 @@ import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPreset
 import { useSyncExternalStore } from 'react';
 import { optimalPartyWorkers } from '../batchWorkers.ts';
 import { buildCalcView } from '../calcView.ts';
-import { canFullBurst, type BurstMember, type SkillFilter } from '../optimalParty.ts';
-import { withRosterFields } from '../roster.ts';
-import { teamReducer, type TeamState } from '../team.ts';
-import { slotSkillsStatus, type SkillDefinitionCache } from '../useSkillDefinitions.ts';
+import { canFullBurst, placedTeam, type SkillFilter } from '../optimalParty.ts';
+import { sameValues } from '../sameValues.ts';
+import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
+import type { TeamState } from '../team.ts';
+import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
 import { createPartyEvaluator, PartyMemo, PartySearchFailure, type PartyEvaluator } from './evaluator.ts';
-import { searchParty, type Members, type SearchEnd, type SearchProgress, type SearchResult } from './search.ts';
+import {
+  searchParty,
+  UNCOMPUTABLE,
+  type Members,
+  type SearchEnd,
+  type SearchProgress,
+  type SearchResult,
+} from './search.ts';
 
 /** 結果に添える文の材料（画面が、始めた時のものを出す） */
 export type PartySearchNotes = {
@@ -69,8 +77,8 @@ export type PartySearchConditions = { value: readonly unknown[]; extra: readonly
 const PROGRESS_INTERVAL_MS = 100;
 
 let state: PartySearchState = { kind: 'idle' };
-/** 走っている探索（無ければ null）。終わりの処理が、自分の探索がまだ走っているかを見る印を兼ねる */
-let running: { evaluator: PartyEvaluator } | null = null;
+/** 走っている探索の評価器（無ければ null）。終わりの処理が、自分の探索がまだ走っているかを見る印を兼ねる */
+let running: PartyEvaluator | null = null;
 let memo: PartyMemo | null = null;
 let conditions: PartySearchConditions | null = null;
 let progressAt = 0;
@@ -94,15 +102,16 @@ export function usePartySearch(): PartySearchState {
   return useSyncExternalStore(subscribe, getPartySearch);
 }
 
-function sameValues(a: readonly unknown[], b: readonly unknown[]) {
-  return a.length === b.length && a.every((v, i) => v === b[i]);
+/** 探索が走っているか（進み具合が変わっても描き直さない。Worker の組を空けるために計算の部品を外す所が読む） */
+export function usePartySearchRunning(): boolean {
+  return useSyncExternalStore(subscribe, () => state.kind === 'running');
 }
 
 /** 探索を止めて、結果を消す */
 function discard() {
   const run = running;
   running = null;
-  run?.evaluator.stop();
+  run?.stop();
   if (state.kind !== 'idle') setState({ kind: 'idle' });
 }
 
@@ -128,7 +137,7 @@ function progressed(progress: SearchProgress) {
   const before = state.progress;
   const now = performance.now();
   const countOnly =
-    JSON.stringify(before.phase) === JSON.stringify(progress.phase) &&
+    before.phase === progress.phase &&
     before.bestTotal === progress.bestTotal &&
     before.currentTotal === progress.currentTotal;
   if (countOnly && now - progressAt < PROGRESS_INTERVAL_MS) return;
@@ -160,47 +169,34 @@ function proposalOf(
 /** 探索を始める。走っている間は何もしない。前の結果は消す */
 export function startPartySearch(start: PartySearchStart) {
   if (running !== null) return;
-  const { team, roster, masters, enemyMaster, characters, skills } = start;
+  const { team, roster, masters, enemyMaster, characters } = start;
   const current = team.slots.map((s) => s.resourceId);
-  const definitionOf = (id: number) => {
-    const status = slotSkillsStatus(skills, id);
-    return status.kind === 'ready' ? status.definition : null;
-  };
-  const memberOf = (id: number | null): BurstMember | null => {
-    const character = id === null ? undefined : characters.get(id);
-    return character === undefined ? null : { character, definition: definitionOf(id!) };
-  };
   // いまの編成のニケも候補にする（スキル定義を読めたものだけ）。候補は ID の順にして、一覧の並べ替えで結果が変わらないようにする
   const teamCandidates = current.flatMap((id) =>
-    id !== null && characters.has(id) && definitionOf(id) !== null ? [id] : [],
+    id !== null && burstMemberOf(start, id)?.definition != null ? [id] : [],
   );
   const pool = [...new Set([...teamCandidates, ...start.candidates])].sort((a, b) => a - b);
   const stepOf = (id: number): BurstStep => characters.get(id)?.burstStep ?? 'AllStep';
   /** 並びを置いた編成の計算の入力（「入れる」と同じ処理で編成を作る）。空の編成は計算しない */
   const inputOf = (members: Members): TeamInput | null => {
     if (members.every((id) => id === null)) return null;
-    const placed = teamReducer(team, withRosterFields({ type: 'setMembers', members }, roster));
-    return buildCalcView(placed, {
-      characters,
-      skillsStatuses: placed.slots.map((s) => (s.resourceId === null ? null : slotSkillsStatus(skills, s.resourceId))),
-      masters,
-      enemyMaster,
-    }).input;
+    const placed = placedTeam(team, roster, members);
+    return buildCalcView(placed, calcDepsOf(start, placed, masters, enemyMaster)).input;
   };
-  const fullBurst = (members: Members) => canFullBurst(members.map(memberOf));
+  const fullBurst = (members: Members) => canFullBurst(members.map((id) => burstMemberOf(start, id)));
 
   progressAt = performance.now();
   setState({
     kind: 'running',
-    progress: { phase: { kind: 'start' }, evaluated: 0, bestTotal: null, currentTotal: null },
+    progress: { phase: { kind: 'start' }, evaluated: 0, bestTotal: UNCOMPUTABLE, currentTotal: UNCOMPUTABLE },
   });
   memo ??= new PartyMemo();
-  const run = { evaluator: createPartyEvaluator(optimalPartyWorkers(), memo, inputOf) };
+  const run = createPartyEvaluator(optimalPartyWorkers(), memo, inputOf);
   running = run;
   /** 組を返してから、結果を出す。条件が変わって捨てた探索（discard）なら何もしない */
   const finish = (next: PartySearchState) => {
     if (running !== run) return;
-    run.evaluator.stop();
+    run.stop();
     running = null;
     setState(next);
   };
@@ -210,7 +206,7 @@ export function startPartySearch(start: PartySearchStart) {
     controlledSlot: team.controlledSlot,
     stepOf,
     canFullBurst: fullBurst,
-    evaluate: run.evaluator.evaluate,
+    evaluate: run.evaluate,
     onProgress: (progress) => {
       if (running === run) progressed(progress);
     },
@@ -226,7 +222,7 @@ export function startPartySearch(start: PartySearchStart) {
 
 /** 探索を止める（そこまでのいちばん良い編成が結果になる） */
 export function stopPartySearch() {
-  running?.evaluator.stop();
+  running?.stop();
 }
 
 /** 結果を消す（「入れる」の後など） */
