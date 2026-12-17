@@ -32,7 +32,7 @@ export function endSearch(kind: SearchKind) {
   if (running === kind) set(null);
 }
 
-export function runningSearch(): SearchKind | null {
+function runningSearch(): SearchKind | null {
   return running;
 }
 

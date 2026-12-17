@@ -367,3 +367,34 @@ describe('improveTeam', () => {
     expect(result.members).toEqual([103, 201, 301, 302, 303]);
   });
 });
+
+describe('Measurer', () => {
+  const teams = [[101], [102], [103]];
+
+  it('goes on past the limit after lift, and still ends as limit', async () => {
+    const fake = fakeEvaluator(sumOf());
+    const measurer = new Measurer(fake.evaluate, 2, () => {});
+    expect((await measurer.measure(teams)).map((t) => t.total)).toEqual([1, 2]);
+    expect([measurer.end, measurer.outcome]).toEqual(['limit', 'limit']);
+    measurer.lift();
+    expect(measurer.end).toBeNull();
+    expect((await measurer.measure(teams)).map((t) => t.total)).toEqual([1, 2, 3]);
+    expect([measurer.end, measurer.outcome, measurer.evaluated]).toEqual([null, 'limit', 3]);
+  });
+
+  it('ends as settled when the limit was not reached, and as stopped when the evaluator stops', async () => {
+    const settled = new Measurer(fakeEvaluator(sumOf()).evaluate, 3, () => {});
+    await settled.measure(teams);
+    settled.lift();
+    expect([settled.end, settled.outcome]).toEqual([null, 'settled']);
+
+    const stopped = new Measurer(
+      () => Promise.resolve(null),
+      3,
+      () => {},
+    );
+    expect(await stopped.measure(teams)).toEqual([]);
+    stopped.lift();
+    expect([stopped.end, stopped.outcome]).toEqual(['stopped', 'stopped']);
+  });
+});

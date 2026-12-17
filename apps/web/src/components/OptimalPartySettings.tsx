@@ -10,7 +10,7 @@ import {
   useOptimalBackground,
   type OptimalBackgroundProgress,
 } from '../optimalBackground.ts';
-import { MIN_SKILL_TOTAL_RANGE } from '../optimalParty.ts';
+import { MIN_SKILL_TOTAL_RANGE, nikkeName } from '../optimalParty.ts';
 
 /** 進み具合の文 */
 function progressText(progress: OptimalBackgroundProgress): string | null {
@@ -48,7 +48,7 @@ type Props = {
 export function OptimalPartySettings({ index }: Props) {
   const { enabled, progress, minSkillTotal, excluded } = useOptimalBackground();
   const text = enabled ? progressText(progress) : null;
-  const nameOf = (id: number) => index?.find((c) => c.resourceId === id)?.name.ja ?? `ID ${id}`;
+  const nameOf = (id: number) => nikkeName(index ?? [], id) || `ID ${id}`;
   return (
     <fieldset className="popover-group">
       <legend>最適編成計算</legend>

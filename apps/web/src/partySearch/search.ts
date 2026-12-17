@@ -85,8 +85,23 @@ export type SearchSetup = {
   onProgress?: (progress: SearchProgress) => void;
 };
 
+/** 空の編成か */
+export function isEmptyTeam(members: Members): boolean {
+  return members.every((id) => id === null);
+}
+
+/** ニケ 1 人だけの編成（size 枠の、枠 slot に置く） */
+export function soloMembers(size: number, slot: number, id: number): Members {
+  return Array.from({ length: size }, (_, i) => (i === slot ? id : null));
+}
+
+/** 画面に出す値（空・計算できない編成は null） */
+export function finiteTotal(total: number): number | null {
+  return Number.isFinite(total) ? total : null;
+}
+
 /** a が b より前に来るか（値の大きい順。同じ値は元の順のまま） */
-function byValueDesc(value: (id: number) => number): (a: number, b: number) => number {
+export function byValueDesc(value: (id: number) => number): (a: number, b: number) => number {
   return (a, b) => (value(b) > value(a) ? 1 : value(b) < value(a) ? -1 : 0);
 }
 
@@ -167,14 +182,15 @@ export function seatings(members: Members): Members[] {
 export type Scored = { members: Members; total: number };
 
 /**
- * 値を求める口。同じ並びは 1 回だけ求め、求めた並びの数が上限（limit）に届いたら、その先は求めずに end を limit にする。
- * 止められたら end を stopped にする。end が付いた後は、呼ぶ側が探索を終える
+ * 値を求める口。同じ並びは 1 回だけ求め、求めた並びの数が上限に届いたら、その先は求めずに end を limit にする。
+ * 止められたら end を stopped にする。end が付いた後は、呼ぶ側が探索を終える（上限の後にも求めるものがあるときは、lift で続ける）
  */
 export class Measurer {
-  /** 値を求める並びの数の上限（選んだ編成の席の並びのように、上限の後にも求めるものがあるときは、呼ぶ側が上げる） */
-  limit: number;
-  /** limit: 上限に届いた。stopped: 止められた。どちらでもなければ null */
-  end: Exclude<SearchEnd, 'settled'> | null = null;
+  /** 値を求める並びの数の上限 */
+  #limit: number;
+  #end: Exclude<SearchEnd, 'settled'> | null = null;
+  /** lift の前に、上限に届いていた */
+  #limited = false;
   readonly #evaluate: Evaluate;
   readonly #onSettled: () => void;
   /** 求めた値（並びの鍵 → 値） */
@@ -185,8 +201,27 @@ export class Measurer {
   /** onSettled: 1 件の値が決まるたびに呼ぶ */
   constructor(evaluate: Evaluate, limit: number, onSettled: () => void) {
     this.#evaluate = evaluate;
-    this.limit = limit;
+    this.#limit = limit;
     this.#onSettled = onSettled;
+  }
+
+  /** limit: 上限に届いた。stopped: 止められた。どちらでもなければ null */
+  get end(): Exclude<SearchEnd, 'settled'> | null {
+    return this.#end;
+  }
+
+  /** 探索の終わり方（lift の前に上限に届いていたら、その後に全部求められても limit） */
+  get outcome(): SearchEnd {
+    return this.#end === 'stopped' ? 'stopped' : this.#limited || this.#end === 'limit' ? 'limit' : 'settled';
+  }
+
+  /** 上限を外して続ける（止められた後は続けない） */
+  lift() {
+    if (this.#end === 'limit') {
+      this.#limited = true;
+      this.#end = null;
+    }
+    this.#limit = Infinity;
   }
 
   /** 値を求めた並びの数（求めている途中の分を含む） */
@@ -210,7 +245,7 @@ export class Measurer {
       const key = membersKey(members);
       if (!this.#values.has(key) && !fresh.has(key)) fresh.set(key, members);
     }
-    const asked = [...fresh].slice(0, Math.max(0, this.limit - this.#values.size));
+    const asked = [...fresh].slice(0, Math.max(0, this.#limit - this.#values.size));
     if (asked.length > 0) {
       const totals = await this.#evaluate(
         asked.map(([, members]) => members),
@@ -221,12 +256,12 @@ export class Measurer {
       );
       this.#settling = 0;
       if (totals === null) {
-        this.end = 'stopped';
+        this.#end = 'stopped';
         return [];
       }
       asked.forEach(([key], i) => this.#values.set(key, totals[i]!));
     }
-    if (asked.length < fresh.size) this.end = 'limit';
+    if (asked.length < fresh.size) this.#end = 'limit';
     return batch.flatMap((members) => {
       const total = this.#values.get(membersKey(members));
       return total === undefined ? [] : [{ members, total }];
@@ -310,6 +345,8 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
 export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
   const { current, pool, controlledSlot, stepOf, canFullBurst } = setup;
   const base = setup.base ?? current;
+  /** いまの編成の枠を空きにして始める（いまの編成に、候補でないニケがいる） */
+  const vacated = base.some((id, i) => id !== current[i]);
   let phase: SearchPhase = { kind: 'start' };
   /** その時点のいちばん良い編成（進み具合に出す。走りごとの「いまの位置」は improveTeam が持つ） */
   let best: Scored = { members: current, total: UNCOMPUTABLE };
@@ -319,7 +356,7 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
   const measurer = new Measurer(setup.evaluate, setup.limit ?? SEARCH_LIMIT, report);
 
   /** from から良くなる所まで進める。second: いまの編成からの 2 回目の探索 */
-  const improveFrom = async (from: Scored, second: boolean): Promise<Scored> => {
+  const improveFrom = async (from: Scored, second: boolean): Promise<void> => {
     const result = await improveTeam(from, {
       measurer,
       pool,
@@ -332,7 +369,6 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
     });
     if (result.total > best.total) best = result;
     report();
-    return result;
   };
 
   /** 出発点（設計書 2.3 節）。空きがあるか、フルバーストが起きないときだけ、1 人だけの編成の値を求める */
@@ -341,7 +377,7 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
     const outside = pool.filter((id) => !inTeam.includes(id));
     const needed = outside.length > 0 && (base.includes(null) || !canFullBurst(base));
     if (!needed) return base;
-    const soloOf = (id: number): Members => base.map((_, i) => (i === controlledSlot ? id : null));
+    const soloOf = (id: number) => soloMembers(base.length, controlledSlot, id);
     await measurer.measure([...inTeam, ...outside].map(soloOf));
     if (measurer.end !== null) return base;
     const solo = (id: number) => measurer.valueOf(soloOf(id));
@@ -359,8 +395,8 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
     const startTotal = best.total;
     await improveFrom(best, false);
     // 出発点の値がいまの編成より小さいときは、いまの編成からも探す（plan/design-optimal-party-build-stage2.md 2.7 節）。
-    // いまの編成に候補でないニケがいて、その枠を空きにして始めたとき（base が current と違う）は、探さない
-    if (measurer.end === null && base === current && startTotal < currentTotal) {
+    // いまの編成に候補でないニケがいて、その枠を空きにして始めたときは、探さない
+    if (measurer.end === null && !vacated && startTotal < currentTotal) {
       await improveFrom({ members: current, total: currentTotal }, true);
     }
   }
@@ -369,6 +405,6 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
     total: best.total,
     currentTotal,
     evaluated: measurer.evaluated,
-    end: measurer.end ?? 'settled',
+    end: measurer.outcome,
   };
 }

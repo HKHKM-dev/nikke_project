@@ -77,9 +77,6 @@ export type SkillFilter = { kind: 'filtered'; untrained: number } | { kind: 'fix
 /** 候補のニケ（一覧の順のまま）と、絞り方と、設定の「候補から除くニケ」のために除いた人数 */
 export type CandidatePool = { entries: CharacterIndexEntry[]; skillFilter: SkillFilter; excludedByUser: number };
 
-/** 候補から除くニケが無いとき */
-const NO_EXCLUDED: ReadonlySet<number> = new Set();
-
 /**
  * 候補にできるニケ（一覧の順のまま）。taken（入れ替え先にできないニケ）と excluded（設定の「候補から除くニケ」）を除き、
  * 育成状況があれば、そこにいて、3 つのスキルのレベルの合計が minSkillTotal 以上のニケだけにする（育成していないニケは計算しない。
@@ -88,9 +85,9 @@ const NO_EXCLUDED: ReadonlySet<number> = new Set();
 export function candidatePool(
   index: readonly CharacterIndexEntry[],
   o: {
-    taken: { has(id: number | null): boolean };
+    taken: ReadonlySet<number | null>;
     excluded: ReadonlySet<number>;
-    kept?: { has(id: number | null): boolean };
+    kept?: ReadonlySet<number | null>;
     fixedSpec: boolean;
     roster: BuildSnapshot | null;
     minSkillTotal: number;
@@ -120,16 +117,20 @@ export function candidateEntries(
   otherPartyIds: ReadonlyMap<number, unknown>,
   roster: BuildSnapshot | null,
   minSkillTotal: number,
-  excluded: ReadonlySet<number> = NO_EXCLUDED,
+  excluded: ReadonlySet<number>,
 ): CandidatePool {
-  const used = new Set(team.slots.map((s) => s.resourceId));
   return candidatePool(index, {
-    taken: { has: (id) => used.has(id) || (id !== null && otherPartyIds.has(id)) },
+    taken: new Set<number | null>([...team.slots.map((s) => s.resourceId), ...otherPartyIds.keys()]),
     excluded,
     fixedSpec: team.fixedSpec,
     roster,
     minSkillTotal,
   });
+}
+
+/** ニケの名前（一覧に無いニケと、空きは ''） */
+export function nikkeName(index: readonly CharacterIndexEntry[], id: number | null): string {
+  return index.find((c) => c.resourceId === id)?.name.ja ?? '';
 }
 
 /** スロット slotIndex のニケを resourceId に入れ替えた編成（別のニケに変えたときと同じ。育成状況のニケはその育成を写す） */

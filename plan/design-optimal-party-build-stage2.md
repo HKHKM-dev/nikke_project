@@ -222,8 +222,10 @@
 | `partySearch/search.ts` | 1 つの編成の探索の中身（座標降下と席の並び）を、全部の編成の探索からも呼べる形に分ける（足切りの人数は引数。「この編成を組み直す」は絞らない）。2.7 節の直し |
 | `partySearch/buildSearch.ts`（新規） | 全部の編成の探索（2.3・2.4 節）。評価器・フルバーストの判定・選び直しの口だけに頼る（React も Worker も知らない） |
 | `partySearch/select.ts`・`selectWorker.ts`（新規） | 選び直し（2.5 節）。本体は、編成のニケと値の配列を受ける純関数。Worker は、その入口 |
+| `partySearch/session.ts`（新規） | 探索を走らせる所の土台（状態と購読・条件の見張り・覚え・評価器の貸し借り）。2 つの探索が、1 つずつ持つ |
 | `partySearch/buildStore.ts`（新規） | 全部の編成の探索を走らせる所。提案・覚え・条件の見張りを、「この編成を組み直す」（`store.ts`）と別に持つ（4.3 節）。「組み直す」のチェックも、ここに持つ |
 | `partySearch/running.ts`（新規） | 走っている探索の種類（この編成・全部の編成）。同時に走るのは 1 つ |
+| `slotNotes.ts`（新規） | 未対応の一覧の、スロットごとの行（`components/NotesSummary.tsx` から分けた）。提案の印（2.6 節）も、同じ行で数える |
 | `useOptimalParty.ts` | 全部の編成のニケと、全部の編成の探索の候補を読む口（いまの `useOptimalPartyData` は、ほかの編成のニケを候補から外し、読まない） |
 | `parties.ts` | 基準の編成を作る処理（2.1 節）と、全部の編成にまとめて置く操作。探索の入力と「全部を入れる」の両方が通す |
 | `optimalBackground.ts`・`optimalParty.ts` | 候補から除くニケ（設定の保存と、`candidateEntries` で引く所） |

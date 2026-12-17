@@ -186,7 +186,7 @@ async function start(group: HTMLElement) {
 
 /** 選び直しの Worker への依頼か */
 function selectRequestOf(request: ComputeRequest | undefined): SelectRequest | null {
-  return request !== undefined && 'select' in request ? (request as unknown as SelectRequest) : null;
+  return request !== undefined && 'nodeLimit' in request ? (request as unknown as SelectRequest) : null;
 }
 
 /**

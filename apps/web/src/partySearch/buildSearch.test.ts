@@ -220,6 +220,20 @@ describe('buildParties', () => {
     }
   });
 
+  it('remembers which teams of the material make a full burst, and does not judge them again', async () => {
+    const fullBurstKnown = new Map<string, boolean>();
+    const first = setupOf([EMPTY, EMPTY], POOL, valueOf(), { fullBurstKnown });
+    await buildParties(first.setup);
+    expect(first.requests.length).toBeGreaterThan(0);
+    expect(fullBurstKnown.size).toBeGreaterThan(0);
+    expect([...fullBurstKnown.values()].every((known) => known)).toBe(true);
+    // 覚えた判定を使う: 同じ探索をもう一度回すと、材料は同じ並び。覚えを「起きない」に変えておくと、材料が無くなって選び直さない
+    for (const key of fullBurstKnown.keys()) fullBurstKnown.set(key, false);
+    const second = setupOf([EMPTY, EMPTY], POOL, valueOf(), { fullBurstKnown });
+    await buildParties(second.setup);
+    expect(second.requests).toEqual([]);
+  });
+
   it('keeps its own teams when the selection fails or finds nothing better', async () => {
     const { setup } = setupOf([EMPTY, EMPTY], POOL, valueOf(), { select: () => Promise.resolve(null) });
     expect(sumOf((await buildParties(setup)).teams)).toBe(27);

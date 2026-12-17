@@ -42,22 +42,26 @@ export type OptimalPartyData = {
   skills: SkillDefinitionCache;
 };
 
-/** 1 つのスロットを入れ替えるときの読み込みの状況と、計算する候補 */
-export type OptimalSlotStatus = {
-  /** 計算する候補（読み込みが済み、入れてもフルバーストが起きる） */
+/** 読み込みの状況と、読み込みの済んだ候補 */
+export type CandidateLoadStatus = {
+  /** 読み込みの済んだ候補 */
   ready: readonly CharacterIndexEntry[];
   /** 読み込み中の候補の数 */
   loading: number;
   /** スキル定義が無い・読めないため除いた候補の数 */
   excluded: number;
-  /** いまの編成のニケに、読み込み中のものがある */
+  /** 編成のニケ（teamIds）に、読み込み中のものがある */
   teamLoading: boolean;
+};
+
+/** 1 つのスロットを入れ替えるときの読み込みの状況と、計算する候補（ready は、入れてもフルバーストが起きるものだけ） */
+export type OptimalSlotStatus = CandidateLoadStatus & {
   /** どの候補を入れてもフルバーストが起きない編成なので、フルバーストでは絞っていない */
   noneFullBurst: boolean;
 };
 
-/** 読み込みを待っている間の文（候補が済んでいて、いまの編成のニケだけを待っているときは、人数を出さない） */
-export function loadingText(status: OptimalSlotStatus): string {
+/** 読み込みを待っている間の文（候補が済んでいて、編成のニケだけを待っているときは、人数を出さない） */
+export function loadingText(status: CandidateLoadStatus): string {
   return status.loading > 0 ? `ニケのデータを読み込み中…（あと ${status.loading} 人）` : 'ニケのデータを読み込み中…';
 }
 
@@ -186,17 +190,14 @@ export function calcDepsOf(
 }
 
 /**
- * スロット active を入れ替えるときの状況。キャラかスキル定義が読み込み中のものがあるうちは計算しない（スキル定義が無い・読めないニケは
- * 候補から除く）。読み込みが済んだら、入れるとフルバーストが起きなくなるニケも候補から省く（計算と同じ編成での段で見る。
- * どの候補でも起きない編成では省かない。optimalParty.ts の fullBurstCandidates）
+ * 読み込みの状況（2 つの探索の欄は、これだけを見る）。キャラかスキル定義が読み込み中のものがあるうちは計算しない
+ * （スキル定義が無い・読めないニケは候補から除く）
  */
-export function optimalSlotStatus(data: OptimalPartyData, active: number | null): OptimalSlotStatus {
+export function candidateLoadStatus(data: OptimalPartyData): CandidateLoadStatus {
   const { candidates, teamIds, characters, errors, skills } = data;
-  const memberOf = (id: number | null) => burstMemberOf(data, id);
   const teamLoading = teamIds.some(
     (id) => id !== null && (!characters.has(id) || slotSkillsStatus(skills, id).kind === 'loading'),
   );
-  const teamMembers = teamIds.map(memberOf);
   const ready: CharacterIndexEntry[] = [];
   let loading = 0;
   let excluded = 0;
@@ -207,15 +208,26 @@ export function optimalSlotStatus(data: OptimalPartyData, active: number | null)
     else if (!characters.has(id) || skill.kind === 'loading') loading++;
     else ready.push(c);
   }
-  const { kept, noneFullBurst } =
-    teamLoading || active === null
-      ? { kept: ready, noneFullBurst: false }
-      : fullBurstCandidates(ready, (c) => teamMembers.map((m, i) => (i === active ? memberOf(c.resourceId) : m)));
-  return { ready: kept, loading, excluded, teamLoading, noneFullBurst };
+  return { ready, loading, excluded, teamLoading };
 }
 
-/** 計算を始められるか（候補といまの編成の読み込みが済み、育成のデータがある） */
-export function optimalSlotSettled(status: OptimalSlotStatus, masters: BuildMasters | null): boolean {
+/**
+ * スロット active を入れ替えるときの状況（active が無ければ、読み込みの状況だけ）。読み込みが済んだら、入れるとフルバーストが
+ * 起きなくなるニケを候補から省く（計算と同じ編成での段で見る。どの候補でも起きない編成では省かない。optimalParty.ts の fullBurstCandidates）
+ */
+export function optimalSlotStatus(data: OptimalPartyData, active: number | null): OptimalSlotStatus {
+  const status = candidateLoadStatus(data);
+  if (status.teamLoading || active === null) return { ...status, noneFullBurst: false };
+  const memberOf = (id: number | null) => burstMemberOf(data, id);
+  const teamMembers = data.teamIds.map(memberOf);
+  const { kept, noneFullBurst } = fullBurstCandidates(status.ready, (c) =>
+    teamMembers.map((m, i) => (i === active ? memberOf(c.resourceId) : m)),
+  );
+  return { ...status, ready: kept, noneFullBurst };
+}
+
+/** 計算を始められるか（候補と編成のニケの読み込みが済み、育成のデータがある） */
+export function optimalSlotSettled(status: CandidateLoadStatus, masters: BuildMasters | null): boolean {
   return status.loading === 0 && !status.teamLoading && masters !== null;
 }
 

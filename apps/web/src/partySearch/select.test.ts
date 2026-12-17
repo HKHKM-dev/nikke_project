@@ -8,7 +8,6 @@ type Team = { ids: number[]; total: number };
 function requestOf(teams: readonly Team[], k: number, extra: Partial<SelectRequest> = {}): SelectRequest {
   const sorted = [...teams].sort((a, b) => b.total - a.total);
   return {
-    select: true,
     ids: Int32Array.from(sorted.flatMap((t) => t.ids)),
     totals: Float64Array.from(sorted.map((t) => t.total)),
     size: sorted[0]?.ids.length ?? 0,

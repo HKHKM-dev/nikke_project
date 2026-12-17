@@ -20,11 +20,11 @@ import { Popover } from './Popover.tsx';
 import { optimalPartyWorkers } from '../batchWorkers.ts';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { useOptimalBackground, useOptimalPanelOpenMark } from '../optimalBackground.ts';
-import { topRows, type OptimalPartyMemory } from '../optimalParty.ts';
+import { nikkeName, topRows, type OptimalPartyMemory } from '../optimalParty.ts';
 import type { PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { usePartyBuild } from '../partySearch/buildStore.ts';
-import { excludedByUserText } from '../partySearch/notes.ts';
+import { filterNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
 import type { Members } from '../partySearch/search.ts';
 import { usePartySearch } from '../partySearch/store.ts';
@@ -153,7 +153,7 @@ function SlotSwap({
   // 候補は数百通りなので、Worker を複数にして並列で回す。組は裏の計算と同じものを借りる
   const workers = optimalPartyWorkers();
 
-  const nameOf = (id: number | null) => index.find((c) => c.resourceId === id)?.name.ja ?? '';
+  const nameOf = (id: number | null) => nikkeName(index, id);
   // 空のスロットにも、ニケを入れて計算できる（そのときの「現在」は、空のまま）
   const active = target !== null && target < team.slots.length ? target : null;
   const slotLabel = (i: number) => `スロット ${i + 1}（${nameOf(team.slots[i]!.resourceId) || '空'}）`;
@@ -240,19 +240,11 @@ function SlotSwap({
               スキル定義が無い・読めない・計算できないため除いたニケ: {status.excluded + view.failed} 人
             </p>
           )}
-          {data.excludedByUser > 0 && <p className="optimal-party-note">{excludedByUserText(data.excludedByUser)}</p>}
-          {data.skillFilter.kind === 'fixedSpec' && (
-            <p className="optimal-party-note">スペック固定なので、スキルレベルでは絞っていません。</p>
-          )}
-          {data.skillFilter.kind === 'noRoster' && (
-            <p className="optimal-party-note">育成状況が無いので、スキルレベルでは絞っていません。</p>
-          )}
-          {data.skillFilter.kind === 'filtered' && data.skillFilter.untrained > 0 && (
-            <p className="optimal-party-note">
-              スキルレベルの合計が {minSkillTotal} に届かないため除いたニケ: {data.skillFilter.untrained}{' '}
-              人（育成状況にいないニケを含む）
+          {filterNoteTexts({ ...data, minSkillTotal }).map((text) => (
+            <p key={text} className="optimal-party-note">
+              {text}
             </p>
-          )}
+          ))}
           {status.noneFullBurst && (
             <p className="optimal-party-note">
               どのニケを入れてもフルバーストが起きない編成なので、フルバーストが起きるかでは絞っていません。
@@ -269,7 +261,7 @@ function PopoverButton() {
   const search = usePartySearch();
   const build = usePartyBuild();
   const proposed =
-    (search.kind === 'done' && search.proposal.better) || (build.kind === 'done' && build.proposal.adoptable);
+    (search.kind === 'done' && search.proposal.adoptable) || (build.kind === 'done' && build.proposal.adoptable);
   const mark = useRunningSearch() !== null ? '計算中' : proposed ? '提案あり' : null;
   return (
     <>

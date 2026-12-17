@@ -6,8 +6,9 @@
 // 「この編成を組み直す」（PartySearchPanel.tsx）が走っている間は始められない
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo } from 'react';
-import { InertButton } from './InertButton.tsx';
+import { SearchControls, SearchNotes } from './PartySearchParts.tsx';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
+import { nikkeName } from '../optimalParty.ts';
 import { allPartyTeams, partyLabel, type PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT, type BuildPhase } from '../partySearch/buildSearch.ts';
@@ -21,13 +22,12 @@ import {
   type BuildProposal,
   type BuildRow,
   type BuildView,
-  type PartyBuildNotes,
 } from '../partySearch/buildStore.ts';
-import { candidateNoteTexts } from '../partySearch/notes.ts';
+import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
 import type { Members } from '../partySearch/search.ts';
 import { DEFAULT_CONTROLLED_SLOT, DEFAULT_SLOT_CONDITION, type TeamState } from '../team.ts';
-import { loadingText, optimalSlotSettled, optimalSlotStatus, usePartyBuildData } from '../useOptimalParty.ts';
+import { candidateLoadStatus, loadingText, optimalSlotSettled, usePartyBuildData } from '../useOptimalParty.ts';
 
 type Props = {
   /** 編成の組と、選んでいる編成の中身 */
@@ -90,12 +90,9 @@ function noteTexts(proposal: BuildProposal): string[] {
   const built = view.rows.filter((row) => !row.fixed);
   const fullBurst = built.filter((row) => row.fullBurst).length;
   return [
-    ...(end === 'stopped' ? ['途中で止めたので、そこまでのいちばん良い組です。'] : []),
-    ...(end === 'limit'
-      ? [`計算した編成の数が上限（${BUILD_LIMIT} 通り）に届いたので、そこまでのいちばん良い組です。`]
-      : []),
+    ...endNoteTexts(end, BUILD_LIMIT, '組'),
     ...(fullBurst < built.length ? [`フルバーストが起きる編成: ${fullBurst} / ${built.length} 編成`] : []),
-    ...(proposal.forced && proposal.adoptable && !proposal.better
+    ...(proposal.adoptable && !proposal.better
       ? ['候補から除くニケを外した組なので、いまの合計よりダメージが下がります。']
       : []),
     ...(built.some((row) => row.unsupported)
@@ -150,11 +147,11 @@ function SoloBuild({
   const other = useRunningSearch() === 'party';
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const data = usePartyBuildData(teams, fixed, index, baseUrl, roster, minSkillTotal, excluded);
-  const status = useMemo(() => optimalSlotStatus(data, null), [data]);
+  const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
   const rebuilt = teams.flatMap((t, i) => (fixed.has(i) ? [] : [t]));
   const resets = rebuilt.some(hasResetValues);
-  const nameOf = (id: number | null) => index.find((c) => c.resourceId === id)?.name.ja ?? '';
+  const nameOf = (id: number | null) => nikkeName(index, id);
   /** 始められない訳（始められるなら null） */
   const blocked = other
     ? '「この編成を組み直す」の計算が終わるまで使えません。'
@@ -172,15 +169,6 @@ function SoloBuild({
 
   const start = () => {
     if (masters === null) return;
-    const notes: PartyBuildNotes = {
-      excluded: status.excluded,
-      excludedByUser: data.excludedByUser,
-      skillFilter: data.skillFilter,
-      minSkillTotal,
-      defaultGrowth: roster === null && !team.fixedSpec,
-      resets,
-      customEnemy: team.enemyKind === 'custom',
-    };
     startPartyBuild({
       parties,
       team,
@@ -192,7 +180,15 @@ function SoloBuild({
       candidates: status.ready.map((c) => c.resourceId),
       excluded,
       currentTotals: teams.map((_, i) => totals[i]?.total ?? null),
-      notes,
+      notes: {
+        excluded: status.excluded,
+        excludedByUser: data.excludedByUser,
+        skillFilter: data.skillFilter,
+        minSkillTotal,
+        defaultGrowth: roster === null && !team.fixedSpec,
+        resets,
+        customEnemy: team.enemyKind === 'custom',
+      },
     });
   };
 
@@ -217,22 +213,7 @@ function SoloBuild({
         ))}
       </div>
       {!running && resets && <p className="optimal-party-note">{RESET_TEXT}</p>}
-      <div className="optimal-party-controls">
-        {running ? (
-          <button type="button" className="party-optimize-run" onClick={stopPartyBuild}>
-            止める
-          </button>
-        ) : (
-          <InertButton className="party-optimize-run" enabled={blocked === null} onPress={start}>
-            組む
-          </InertButton>
-        )}
-        {!running && blocked !== null && (
-          <span className="optimal-party-status" role="status">
-            {blocked}
-          </span>
-        )}
-      </div>
+      <SearchControls running={running} label="組む" blocked={blocked} onStart={start} onStop={stopPartyBuild} />
       {build.kind === 'running' && (
         <>
           <p className="optimal-party-status" role="status">
@@ -262,12 +243,7 @@ function SoloBuild({
           ) : (
             <p className="optimal-party-base">いまの編成より良い組は見つかりませんでした。</p>
           )}
-          <p className="optimal-party-note">計算した編成: {build.proposal.evaluated} 通り</p>
-          {noteTexts(build.proposal).map((text) => (
-            <p key={text} className="optimal-party-note">
-              {text}
-            </p>
-          ))}
+          <SearchNotes evaluated={build.proposal.evaluated} texts={noteTexts(build.proposal)} />
         </>
       )}
     </>
@@ -287,9 +263,7 @@ function ProposalRows({ view, nameOf }: { view: BuildView; nameOf: (id: number |
         合計 <strong>{formatCompact(view.total)}</strong>（いまの合計 {formatDamage(view.currentTotal)}・差{' '}
         {percentDiff(view.total, view.currentTotal)}）
       </p>
-      {view.rows.some((row) => !row.fixed && row.members.some((id, i) => id !== row.current[i])) && (
-        <p className="optimal-party-note">下線の名前は、いまと違う枠です。</p>
-      )}
+      {view.moved && <p className="optimal-party-note">下線の名前は、いまと違う枠です。</p>}
     </>
   );
 }

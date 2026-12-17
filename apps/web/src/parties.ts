@@ -16,11 +16,13 @@ import {
   emptySlot,
   enemyPartOf,
   isRecord,
+  nikkeFieldsOfSlot,
   parseEnemyPart,
   parseSlotsPart,
   readVersionedJson,
   teamReducer,
   withoutEnemyPart,
+  type NikkeFields,
   type SlotState,
   type TeamAction,
   type TeamEnemyPart,
@@ -119,7 +121,7 @@ function emptyParty(mode: RaidMode): Party {
  */
 export function partyEnemies(state: PartiesState, team: TeamState): TeamEnemyPart[] | null {
   if (!RAID_MODE_DEFS[state.mode].partyOwnsEnemy) return null;
-  return state.parties.map((p, i) => enemyPartOf(i === state.active ? team : withParty(team, p, state.mode)));
+  return state.parties.map((_, i) => enemyPartOf(teamOfParty(state, team, i)));
 }
 
 /** ニケを 1 人でも選んでいる編成か */
@@ -226,7 +228,7 @@ export function switchParty(state: PartiesState, team: TeamState, to: number): P
  */
 export function updateOtherParty(state: PartiesState, team: TeamState, to: number, action: TeamAction): PartiesState {
   if (to === state.active || !inRange(state, to)) return state;
-  const before = withParty(team, state.parties[to] ?? null, state.mode);
+  const before = teamOfParty(state, team, to);
   const after = teamReducer(before, action);
   if (after === before) return state;
   const parties = state.parties.slice();
@@ -293,7 +295,7 @@ export function swapParties(state: PartiesState, team: TeamState, a: number, b: 
 }
 
 /** 編成 i の中身（選んでいる編成は、画面の編成 team） */
-export function teamOfParty(state: PartiesState, team: TeamState, i: number): TeamState {
+function teamOfParty(state: PartiesState, team: TeamState, i: number): TeamState {
   return i === state.active ? team : withParty(team, state.parties[i] ?? null, state.mode);
 }
 
@@ -302,17 +304,13 @@ export function allPartyTeams(state: PartiesState, team: TeamState): TeamState[]
   return state.parties.map((_, i) => teamOfParty(state, team, i));
 }
 
-/** ニケに付く値（どの編成のどの枠に移っても、ニケが持って移る。team.ts の setMembers と同じ 5 つ） */
-export type NikkeFields = Pick<SlotState, 'growth' | 'skillLevels' | 'build' | 'treasurePhase' | 'hpRatio'>;
-
 /** 全部の編成のニケの、ニケに付く値（同じニケは 2 つの編成に入れられないので、1 つに決まる） */
 export function nikkeFieldsOf(state: PartiesState, team: TeamState): Map<number, NikkeFields> {
   const fields = new Map<number, NikkeFields>();
   for (const party of allPartyTeams(state, team)) {
     for (const s of party.slots) {
       if (s.resourceId === null || fields.has(s.resourceId)) continue;
-      const { growth, skillLevels, build, treasurePhase, hpRatio } = s;
-      fields.set(s.resourceId, { growth, skillLevels, build, treasurePhase, hpRatio });
+      fields.set(s.resourceId, nikkeFieldsOfSlot(s));
     }
   }
   return fields;

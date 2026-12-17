@@ -8,7 +8,6 @@
  * floor: 探索が持っている組の合計（これより大きい組だけを答えにする）
  */
 export type SelectRequest = {
-  select: true;
   ids: Int32Array;
   totals: Float64Array;
   size: number;

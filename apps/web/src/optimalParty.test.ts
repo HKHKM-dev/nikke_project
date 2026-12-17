@@ -33,7 +33,7 @@ describe('candidateEntries', () => {
       entry(5, 'Step1'),
       entry(6, 'Step3'),
     ];
-    const { entries, skillFilter } = candidateEntries(index, team, others, null, DEFAULT_MIN_SKILL_TOTAL);
+    const { entries, skillFilter } = candidateEntries(index, team, others, null, DEFAULT_MIN_SKILL_TOTAL, new Set());
     expect(entries.map((r) => r.resourceId)).toEqual([4, 5]);
     // 育成状況が無いときは、スキルレベルでは絞らない
     expect(skillFilter).toEqual({ kind: 'noRoster' });
@@ -54,7 +54,7 @@ describe('candidateEntries', () => {
       7: [5, 5, 4],
     });
     const run = (min: number, t = team) => {
-      const { entries, skillFilter } = candidateEntries(index, t, others, roster, min);
+      const { entries, skillFilter } = candidateEntries(index, t, others, roster, min, new Set());
       return { ids: entries.map((c) => c.resourceId), skillFilter };
     };
     const filtered = (untrained: number) => ({ kind: 'filtered', untrained });
@@ -74,7 +74,7 @@ describe('candidateEntries', () => {
       const fixed = teamReducer(team, { type: 'setFixedSpec', fixedSpec: true });
       expect(run(15, fixed)).toEqual({ ids: [3, 4, 5, 6, 7, 8], skillFilter: { kind: 'fixedSpec' } });
       // 育成状況が無くても、スペック固定と出す
-      expect(candidateEntries(index, fixed, others, null, 15).skillFilter).toEqual({ kind: 'fixedSpec' });
+      expect(candidateEntries(index, fixed, others, null, 15, new Set()).skillFilter).toEqual({ kind: 'fixedSpec' });
     });
   });
 });
@@ -201,7 +201,7 @@ describe('候補から除くニケ（plan/design-optimal-party-build-stage2.md 2
     expect(ids(filtered)).toEqual([3]);
     expect(filtered).toMatchObject({ skillFilter: { kind: 'filtered', untrained: 2 }, excludedByUser: 1 });
     // 除くニケが無ければ、数は 0
-    expect(candidateEntries(index, team, others, roster, 15).excludedByUser).toBe(0);
+    expect(candidateEntries(index, team, others, roster, 15, new Set()).excludedByUser).toBe(0);
   });
 
   describe('buildCandidatePool（全部の編成を組む探索の候補）', () => {
