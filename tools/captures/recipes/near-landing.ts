@@ -93,7 +93,7 @@ async function measure(
 }
 
 function who(ctx: RecipeContext): string {
-  return ctx.recording.team.map((m) => `${m.name}（SG）`).join('・');
+  return ctx.recording.team.map((m) => m.name).join('・');
 }
 
 function conditions(ctx: RecipeContext): string {
