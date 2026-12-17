@@ -904,6 +904,40 @@ svg.roster-revert-icon {
   font-weight: bold;
   text-decoration: underline;
 }
+/* 別解の一覧（PartyBuildAlternatives.tsx）。1 行目に順位・合計・1 位との差・見るボタン、2 行目に 1 位との違い */
+.party-build-alternatives {
+  margin-top: 8px;
+}
+.party-build-alternatives > summary {
+  cursor: pointer;
+}
+.party-build-alternative-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.party-build-alternative {
+  display: grid;
+  grid-template-columns: 3em 6em 5em minmax(0, 1fr);
+  grid-template-areas:
+    'rank total diff pick'
+    'swap swap swap swap';
+  gap: 0 8px;
+  align-items: center;
+  max-width: 40em;
+  padding: 4px 0;
+}
+.party-build-alternative[aria-current='true'] .party-build-alternative-rank {
+  font-weight: bold;
+}
+.party-build-alternative-pick {
+  grid-area: pick;
+  justify-self: start;
+}
+.party-build-alternative-swap {
+  grid-area: swap;
+  font-size: 0.9rem;
+}
 /* 残した提案（SavedProposals.tsx）。1 件が 1 行の見出し（時刻・合計・指定の要約）で、開くと提案の一覧が出る */
 .party-build-saved {
   margin-top: 12px;

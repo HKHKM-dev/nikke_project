@@ -30,7 +30,7 @@ import {
   type Scored,
   type SearchEnd,
 } from './search.ts';
-import type { SelectAnswer, SelectRequest } from './select.ts';
+import type { SelectAnswer, SelectRequest, SelectTopAnswer, SelectTopRequest } from './select.ts';
 
 /** 値を求める編成の数の上限（設計書 3.3 節） */
 export const BUILD_LIMIT = 60_000;
@@ -44,14 +44,16 @@ export const SELECT_NODE_LIMIT = 3_000_000;
 /**
  * どこまで進んだか。solo: 1 人だけの編成の値。exchange: 合計で入れ替える（from: 並べた出発点からか、いまの編成からか、提案の組からか。
  * pass: 何周目か。reorder: 並び順を試す入れ替え）。
- * single: 1 編成ずつ組む（index: 何編成目か。0 から）。select: 選び直し。seats: 選んだ編成の席の並び
+ * single: 1 編成ずつ組む（index: 何編成目か。0 から）。select: 選び直し。seats: 選んだ編成の席の並び。
+ * alternatives: 別解を調べる（done / total: 席の並びを試した編成の数。上位の組を集めている間は、どちらも 0）
  */
 export type BuildPhase =
   | { kind: 'solo' }
   | { kind: 'exchange'; from: ExchangeFrom; pass: number; reorder?: true }
   | { kind: 'single'; index: number }
   | { kind: 'select' }
-  | { kind: 'seats' };
+  | { kind: 'seats' }
+  | { kind: 'alternatives'; done: number; total: number };
 
 export type ExchangeFrom = 'seeds' | 'current' | 'proposal';
 
@@ -92,6 +94,8 @@ export type BuildSetup = {
   fullBurstKnown?: Map<string, boolean>;
   /** 選び直し（select.ts の selectBest。できなかった・止められたときは null） */
   select: (request: SelectRequest) => Promise<SelectAnswer | null>;
+  /** 上位の組を集める走り（select.ts の selectTop。無ければ、別解を調べない。できなかった・止められたときは null） */
+  selectTop?: (request: SelectTopRequest) => Promise<SelectTopAnswer | null>;
   /** 「さらに探す」の走り（無ければ、初めの探索） */
   extend?: BuildExtend;
   /** 止めるよう言われたか（選び直しの間に止められると、値を求める口には伝わらないので、選び直しの後に見る） */
@@ -103,9 +107,21 @@ export type BuildSetup = {
 export type BuildResult = {
   /** 組み直す編成ごとの並びと値（current の順。空の編成の値は UNCOMPUTABLE） */
   teams: Scored[];
+  /** 値を求めた編成の数（別解を調べる段の分は入れない） */
   evaluated: number;
+  /** 探索の終わり方（別解を調べる段を止めても、stopped にしない） */
   end: SearchEnd;
+  /**
+   * 別解（plan/design-optimal-party-build-stage3.md 2 節）: 提案の次に合計の大きい組（合計の大きい順。ALTERNATIVE_COUNT 個まで。
+   * 組み直す編成に割り当ててある）。途中で止めた探索・選び直しをしない組・別解を調べる段を止めたときは、空
+   */
+  alternatives: Scored[][];
+  /** 上位の組を集める走りが、たどる数の上限に届かずに終わったか */
+  alternativesComplete: boolean;
 };
+
+/** 提案のほかに出す別解の数 */
+export const ALTERNATIVE_COUNT = 9;
 
 /** 合計に入れる値（空の編成・計算できない編成は 0） */
 function worth(total: number): number {
@@ -427,9 +443,10 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
    * 材料は、覚えにある、5 人そろっていてフルバーストが起きる、候補のニケ（と、固定するニケ）だけの編成（同じ顔ぶれは、値の
    * いちばん大きい並び。固定するニケのいる編成は、keepsLocked のものだけ）。選ぶ組は、固定するニケと必ず入れるニケの全員を含む
    */
-  const reselect = async () => {
-    if (best.length !== k || !best.every((t) => isFull(t.members) && canFullBurst(t.members))) return;
-    enter({ kind: 'select' });
+  /** 選び直せる組か（どの編成も 5 人そろっていて、フルバーストが起きる） */
+  const selectable = () => best.length === k && best.every((t) => isFull(t.members) && canFullBurst(t.members));
+  /** 選び直しの材料（値の大きい順）と、選び直しの入力（floor は、いちばん良い組の合計）。材料が k 個に足りなければ null */
+  const materialOf = (): { material: Scored[]; request: SelectRequest } | null => {
     const crews = new Map<string, Scored>();
     const add = (team: Scored) => {
       if (!Number.isFinite(team.total)) return;
@@ -442,20 +459,103 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     for (const team of setup.known()) add(team);
     for (const team of best) add(team);
     const material = [...crews.values()].filter((t) => knownFullBurst(t.members)).sort((a, b) => b.total - a.total);
-    if (material.length < k) return;
-    const answer = await setup.select({
-      ids: Int32Array.from(material.flatMap((t) => t.members as number[])),
-      totals: Float64Array.from(material.map((t) => t.total)),
-      size,
-      k,
-      floor: bestSum,
-      nodeLimit: SELECT_NODE_LIMIT,
-      required: Int32Array.from(pinned),
-    });
+    if (material.length < k) return null;
+    return {
+      material,
+      request: {
+        ids: Int32Array.from(material.flatMap((t) => t.members as number[])),
+        totals: Float64Array.from(material.map((t) => t.total)),
+        size,
+        k,
+        floor: bestSum,
+        nodeLimit: SELECT_NODE_LIMIT,
+        required: Int32Array.from(pinned),
+      },
+    };
+  };
+  const reselect = async () => {
+    if (!selectable()) return;
+    enter({ kind: 'select' });
+    const input = materialOf();
+    if (input === null) return;
+    const answer = await setup.select(input.request);
     if (setup.stopped?.()) measurer.stop();
     else if (answer !== null && answer.chosen !== null) {
-      consider(answer.chosen.map((i) => material[i]!));
+      consider(answer.chosen.map((i) => input.material[i]!));
     }
+  };
+
+  /** 編成の顔ぶれの集まり（組の中身。編成の順に依らない）と、組に入るニケの全員（組の顔ぶれ） */
+  const groupKey = (teams: readonly Scored[]) =>
+    teams
+      .map((t) => crewKey(t.members))
+      .sort()
+      .join('|');
+  const rosterKey = (teams: readonly Scored[]) => crewKey(teams.flatMap((t) => t.members));
+  /**
+   * 別解を調べる（plan/design-optimal-party-build-stage3.md 2.2・2.3 節）: 選び直しの材料から、顔ぶれの違う上位の組を集める
+   * （足りなければ、同じ顔ぶれで分け方の違う組を足す）。いちばん良い組は、初めから入れておく。集めた組の編成に、席の並びを試して、
+   * 並べ直す（いちばん良い組より大きい組があれば、それをいちばん良い組にする）。できなかった・止められたときは null
+   */
+  const alternativesOf = async (
+    selectTop: NonNullable<BuildSetup['selectTop']>,
+  ): Promise<{ groups: Scored[][]; complete: boolean } | null> => {
+    enter({ kind: 'alternatives', done: 0, total: 0 });
+    const input = materialOf();
+    if (input === null) return null;
+    const { material, request } = input;
+    const wanted = ALTERNATIVE_COUNT + 1;
+    const ask = async (byCrew: boolean) => {
+      const answer = await selectTop({ ...request, top: { count: wanted, byCrew } });
+      if (setup.stopped?.()) measurer.stop();
+      return measurer.end !== null || answer === null
+        ? null
+        : { complete: answer.complete, groups: answer.found.map((chosen) => chosen.map((i) => material[i]!)) };
+    };
+    const distinct = await ask(true);
+    if (distinct === null) return null;
+    let { complete } = distinct;
+    // 顔ぶれごとに、合計のいちばん大きい組（いちばん良い組は、先に入れる。同じ合計なら、先のものを残す）
+    const byRoster = new Map<string, Scored[]>();
+    for (const group of [[...best], ...distinct.groups]) {
+      const key = rosterKey(group);
+      const seen = byRoster.get(key);
+      if (seen === undefined || sumOf(group) > sumOf(seen)) byRoster.set(key, group);
+    }
+    let groups = [...byRoster.values()];
+    if (groups.length < wanted) {
+      // 顔ぶれの違う組が足りない: 分け方の違う組を、合計の順に足す
+      const plain = await ask(false);
+      if (plain === null) return null;
+      complete &&= plain.complete;
+      const seen = new Set(groups.map(groupKey));
+      for (const group of plain.groups) {
+        if (groups.length >= wanted) break;
+        const key = groupKey(group);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        groups.push(group);
+      }
+    }
+    // 席の並びを試す（同じ編成は 1 度だけ。いちばん良い組の編成は、試してある）
+    const seated = new Map(best.map((t) => [crewKey(t.members), t]));
+    const pending = new Map<string, Scored>();
+    for (const team of groups.flat()) {
+      const key = crewKey(team.members);
+      if (!seated.has(key)) pending.set(key, team);
+    }
+    let done = 0;
+    for (const [key, team] of pending) {
+      enter({ kind: 'alternatives', done, total: pending.size });
+      const options = seatings(team.members).filter((m) => keepsFullBurst(team.members, m));
+      const top = (await measurer.measure(options)).reduce((a, b) => (b.total > a.total ? b : a), team);
+      if (measurer.end !== null) return null;
+      seated.set(key, top);
+      done++;
+    }
+    groups = groups.map((group) => group.map((t) => seated.get(crewKey(t.members))!));
+    groups.sort((a, b) => sumOf(b) - sumOf(a));
+    return { groups, complete };
   };
 
   /** いちばん良い組の編成ごとに、席の並びを試す（1 つの編成の探索が試した並びは、求めてあるので計算しない） */
@@ -571,9 +671,28 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     if (measurer.outcome === 'limit') await reselect();
     if (best.length === k && measurer.end === null) await seat();
   }
+  // 別解を調べる段の前に、探索の終わり方と件数を決める（この段を止めても、探索は止めた扱いにしない）
+  const { evaluated, outcome: end } = measurer;
+  let alternatives: Scored[][] = [];
+  let alternativesComplete = true;
+  if (setup.selectTop !== undefined && measurer.end === null && selectable()) {
+    const found = await alternativesOf(setup.selectTop);
+    if (found !== null) {
+      // 席の並びの後に、いちばん良い組より大きくなった組があれば、それを提案にする
+      consider(found.groups[0]!);
+      const top = groupKey(best);
+      alternatives = found.groups
+        .filter((group) => groupKey(group) !== top)
+        .slice(0, ALTERNATIVE_COUNT)
+        .map((group) => assignedTeams(group, current, locked));
+      alternativesComplete = found.complete;
+    }
+  }
   return {
     teams: best.length === k ? [...best] : current.map(() => empty),
-    evaluated: measurer.evaluated,
-    end: measurer.outcome,
+    evaluated,
+    end,
+    alternatives,
+    alternativesComplete,
   };
 }

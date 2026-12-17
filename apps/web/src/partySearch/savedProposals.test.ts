@@ -38,6 +38,8 @@ const proposalOf = (total = 100): BuildProposal => ({
   },
   adoptable: true,
   better: true,
+  alternatives: [],
+  alternativesComplete: true,
   placed: true,
   extended: 1,
   evaluated: 10,

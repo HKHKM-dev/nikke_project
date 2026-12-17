@@ -3,13 +3,15 @@
 // 始める。探索はページに 1 つで、ポップアップを閉じても続き、開き直すと進み具合か提案が見える。途中でも、その時点のいちばん良い組を出す。
 // 提案は、「全部を入れる」（行のチェックを外すと「選んだ編成を入れる」）を押したときだけ、チェックのある編成にまとめて置く
 // （いまの編成は上書きしない。plan/design-optimal-party-build-stage2b.md 3.1 節）。終わった提案には「さらに探す」を置く（同 3.3 節）。
+// 別解（PartyBuildAlternatives.tsx）の行を選ぶと、提案の表示・入れるボタン・「この提案を残す」・添える文が、その組のものに替わる。
 // 候補は、1 スロットの欄と同じ絞りから、固定する編成のニケと、設定の「候補から除くニケ」を引いたもの（useOptimalParty.ts の usePartyBuildData）。
 // 指定（partySearch/directives.ts。plan/design-optimal-party-build-stage2b.md 2 節）: 編成ごとの「組み直す」のチェック・枠のニケのボタン
 // （押すと、その編成に固定する）・「必ず入れるニケ」の一覧。探索の間は変えられない（固定するニケは、どちらの探索の間も）。
 // 「この編成を組み直す」（PartySearchPanel.tsx）が走っている間は始められない
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { InertButton } from './InertButton.tsx';
+import { AlternativeList } from './PartyBuildAlternatives.tsx';
 import { NikkePickList } from './NikkePickList.tsx';
 import { ProposalRows, VacancyNote } from './PartyBuildRows.tsx';
 import { SavedProposals, useProposalStamp } from './SavedProposals.tsx';
@@ -70,6 +72,8 @@ function phaseText(phase: BuildPhase | { kind: 'notes' }): string {
       return '計算した編成から選び直しています';
     case 'seats':
       return '並べ方を試しています';
+    case 'alternatives':
+      return phase.total === 0 ? '別解を調べています' : `別解を調べています（${phase.done} / ${phase.total} 編成）`;
     case 'notes':
       return '未対応の効果を調べています';
   }
@@ -309,15 +313,7 @@ function leavingOf(picked: readonly BuildRow[]): number[] {
   return picked.flatMap((row) => row.current.filter((id): id is number => id !== null && !staying.has(id)));
 }
 
-/** 終わった提案: 行のチェック・入れるボタン・「さらに探す」・添える文 */
-function DoneProposal({
-  proposal,
-  nameOf,
-  extendBlocked,
-  onExtend,
-  stamp,
-  onAdoptParties,
-}: {
+type DoneProps = {
   proposal: BuildProposal;
   nameOf: (id: number | null) => string;
   /** 「さらに探す」を始められない訳（始められるなら null） */
@@ -326,7 +322,40 @@ function DoneProposal({
   /** いまの値の条件の要約（「この提案を残す」で、一緒に残す） */
   stamp: string;
   onAdoptParties: Props['onAdoptParties'];
-}) {
+};
+
+/** 終わった提案と、別解の一覧。別解を選ぶと、その組を提案の形で出す */
+function DoneProposal(props: DoneProps) {
+  const { proposal } = props;
+  // 見ている組（0: 提案。1 から: 別解）。提案が替わったら、提案に戻す
+  const [seen, setSeen] = useState<{ of: BuildProposal; at: number }>({ of: proposal, at: 0 });
+  const at = seen.of === proposal ? seen.at : 0;
+  const shown = useMemo(
+    (): BuildProposal => (at === 0 ? proposal : { ...proposal, ...proposal.alternatives[at - 1]! }),
+    [proposal, at],
+  );
+  return (
+    <ShownProposal {...props} proposal={shown}>
+      <AlternativeList
+        proposal={proposal}
+        at={at}
+        onPick={(next) => setSeen({ of: proposal, at: next })}
+        nameOf={props.nameOf}
+      />
+    </ShownProposal>
+  );
+}
+
+/** 1 つの組（提案か、選んだ別解）: 行のチェック・入れるボタン・「さらに探す」・添える文。children: 一覧と合計の下に置くもの */
+function ShownProposal({
+  proposal,
+  nameOf,
+  extendBlocked,
+  onExtend,
+  stamp,
+  onAdoptParties,
+  children,
+}: DoneProps & { children: ReactNode }) {
   // チェックを外した編成（提案が替わったら、全部にチェックのある形に戻す）
   const [choice, setChoice] = useState<{ of: BuildProposal; off: ReadonlySet<number> }>({
     of: proposal,
@@ -360,6 +389,7 @@ function DoneProposal({
   return (
     <>
       <ProposalRows view={view} nameOf={nameOf} picked={proposal.placed ? { off, toggle } : undefined} />
+      {children}
       <VacancyNote vacancies={vacancies} />
       {leaving.length > 0 && (
         <p className="optimal-party-note" role="status">

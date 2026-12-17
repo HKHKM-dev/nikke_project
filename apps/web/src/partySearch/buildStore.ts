@@ -6,6 +6,8 @@
 // 選び直し（select.ts）は、専用の Worker で回す（選び直しのたびに作って捨てる。作れない・落ちたときは、選び直しを飛ばす）。
 // 探索が終わったら（止めた・打ち切ったときも）、提案の編成を内訳のある計算でもう一度計算し、未対応の効果を持つニケがいる編成と、
 // 読む側のいる間接の notes がある編成に印を付ける。
+// 別解（plan/design-optimal-party-build-stage3.md 2 節）: 探索の終わりに、提案の次に合計の大きい組を集めて、提案と一緒に持つ
+// （途中で止めた探索には無い）。印は、別解の編成にも付ける。
 // 「さらに探す」（extendPartyBuild。plan/design-optimal-party-build-stage2b.md 3.3 節）: 終わった提案を初めの答えにして、並び順を試す
 // 入れ替えの走りを 1 つ足す（1 回目は提案の組から、2 回目は出発点から）。
 // 条件（partyBuildConditions の値を、App の PartySearchWatch が知らせる）: 値の鍵が変わったら覚えを捨て、探索の鍵が変わったら、
@@ -24,8 +26,16 @@ import { buildParties, type BuildExtend, type BuildPhase, type BuildProgress } f
 import { subscribeDirectives, type BuildDirectives } from './directives.ts';
 import type { PartyMemo } from './evaluator.ts';
 import type { CandidateNotes } from './notes.ts';
-import { finiteTotal, isEmptyTeam, UNCOMPUTABLE, type Members, type Scored, type SearchEnd } from './search.ts';
-import type { SelectAnswer, SelectRequest } from './select.ts';
+import {
+  finiteTotal,
+  isEmptyTeam,
+  membersKey,
+  UNCOMPUTABLE,
+  type Members,
+  type Scored,
+  type SearchEnd,
+} from './search.ts';
+import type { SelectRequest, SelectTopRequest } from './select.ts';
 import { createSearchSession, type SearchConditions } from './session.ts';
 
 /** 覚えの件数の上限（設計書 3.3 節） */
@@ -81,15 +91,24 @@ const UNKNOWN_MARKS: RowMarks = { unsupported: null, indirect: null };
  */
 export type BuildView = { rows: BuildRow[]; total: number; currentTotal: number | null; moved: boolean };
 
-export type BuildProposal = {
+/** 1 つの組（提案か別解）と、入れられるか */
+export type BuildChoice = {
   view: BuildView;
   /**
    * 「全部を入れる」を出すか（いまの合計より大きい。いまの編成が指定を守っていないとき（組み直す編成に、固定していない、候補から
    * 除くニケがいる・必ず入れるニケがどの編成にもいない）は、小さくても出す）
    */
   adoptable: boolean;
-  /** 提案の合計が、いまの合計より大きいか */
+  /** 組の合計が、いまの合計より大きいか */
   better: boolean;
+};
+
+/** 提案（合計のいちばん大きい組）と、別解 */
+export type BuildProposal = BuildChoice & {
+  /** 別解（提案の次に合計の大きい組。合計の大きい順。途中で止めた探索・空の提案には無い） */
+  alternatives: BuildChoice[];
+  /** 別解を集める走りが、たどる数の上限に届かずに終わったか */
+  alternativesComplete: boolean;
   /** 組み直す編成に、ニケを置いた提案か（出発点を置く前に止めた探索は、空の編成を返す。入れられず、「さらに探す」も無い） */
   placed: boolean;
   /** 「さらに探す」で足した走りの数（途中で止めた走りは数えない） */
@@ -184,8 +203,8 @@ export function partyBuildConditions(c: {
   };
 }
 
-/** 選び直しを、専用の Worker で回す。作れない・落ちた・止められたときは null */
-function selectWith(request: SelectRequest): Promise<SelectAnswer | null> {
+/** 選び直し（top のある入力は、上位の組を集める走り）を、専用の Worker で回す。作れない・落ちた・止められたときは null */
+function selectWith<Answer>(request: SelectRequest | SelectTopRequest): Promise<Answer | null> {
   return new Promise((resolve) => {
     let worker: Worker;
     try {
@@ -194,14 +213,14 @@ function selectWith(request: SelectRequest): Promise<SelectAnswer | null> {
       resolve(null);
       return;
     }
-    const done = (answer: SelectAnswer | null) => {
+    const done = (answer: Answer | null) => {
       worker.terminate();
       if (cancelSelect === cancel) cancelSelect = null;
       resolve(answer);
     };
     const cancel = () => done(null);
     cancelSelect = cancel;
-    worker.addEventListener('message', (e: MessageEvent<SelectAnswer>) => done(e.data));
+    worker.addEventListener('message', (e: MessageEvent<Answer>) => done(e.data));
     worker.addEventListener('error', () => done(null));
     worker.addEventListener('messageerror', () => done(null));
     try {
@@ -319,23 +338,29 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     });
   };
 
-  /** 提案の編成の、未対応と間接の印（設計書 2.6 節）。空の編成には付けない。調べられなかったら null */
-  const marksOf = async (built: readonly Scored[]): Promise<RowMarks[] | null> => {
+  /**
+   * 組（提案と別解）ごとの、編成の未対応と間接の印（設計書 2.6 節）。空の編成には付けない。同じ並びの編成は、1 度だけ調べる。
+   * 調べられなかったら、どの組も null
+   */
+  const marksOf = async (groups: readonly (readonly Scored[])[]): Promise<(RowMarks[] | null)[]> => {
     // 止めた探索の評価器は、もう組を返している。印を調べるために、借り直す
     if (run.stopped()) run.reborrow();
-    const details = await run.evaluator.inspect(built.map((t) => t.members));
-    if (details === null) return null;
-    return built.map((t, i) => {
-      if (isEmptyTeam(t.members)) return NO_MARKS;
-      const view = viewOf(t.members);
+    const unique = new Map(groups.flat().map((t) => [membersKey(t.members), t.members]));
+    const details = await run.evaluator.inspect([...unique.values()]);
+    if (details === null) return groups.map(() => null);
+    const marks = new Map<string, RowMarks>();
+    [...unique].forEach(([key, members], i) => {
+      if (isEmptyTeam(members)) return marks.set(key, NO_MARKS);
+      const view = viewOf(members);
       const result = details[i] ?? null;
       const shownResult = result === null ? null : { computed: { ok: true as const, result }, source: view };
       const slotResults = view.slots.map((_, slot) => slotResultFor(shownResult, view, slot));
       const slots = notesSummarySlots(view, slotResults);
       const reads = teamReadsOf(slots, view.enemy.values.element);
-      const marks = slots.map((slot) => (slot === null ? NO_MARKS : slotMarks(slot, reads)));
-      return { unsupported: marks.some((m) => m.unsupported), indirect: marks.some((m) => m.indirect) };
+      const each = slots.map((slot) => (slot === null ? NO_MARKS : slotMarks(slot, reads)));
+      return marks.set(key, { unsupported: each.some((m) => m.unsupported), indirect: each.some((m) => m.indirect) });
     });
+    return groups.map((group) => group.map((t) => marks.get(membersKey(t.members))!));
   };
 
   buildParties({
@@ -350,6 +375,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     known: () => run.memo.entries(),
     fullBurstKnown: fullBurstCache,
     select: (request) => (run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null)),
+    selectTop: (request) => (run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null)),
     stopped: run.stopped,
     onProgress: progressed,
     ...(extend === null ? {} : { extend }),
@@ -366,17 +392,21 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
         evaluated,
         view: buildView(result.teams, null),
       }));
-      const marks = await marksOf(result.teams).catch(() => null);
-      const view = buildView(result.teams, marks);
-      const better = view.moved && view.total > (view.currentTotal ?? 0);
+      const groups = [result.teams, ...result.alternatives];
+      const marks = await marksOf(groups).catch(() => groups.map(() => null));
       // 出発点を置く前に止めた探索は、空の編成を返す。組み直す編成を全部空にする提案は、入れられるようにしない
       const placed = result.teams.some((t) => !isEmptyTeam(t.members));
+      const [top, ...alternatives] = groups.map((group, i): BuildChoice => {
+        const view = buildView(group, marks[i]!);
+        const better = view.moved && view.total > (view.currentTotal ?? 0);
+        return { view, adoptable: better || (forced && view.moved && placed), better };
+      });
       run.finish({
         kind: 'done',
         proposal: {
-          view,
-          adoptable: better || (forced && view.moved && placed),
-          better,
+          ...top!,
+          alternatives,
+          alternativesComplete: result.alternativesComplete,
           placed,
           extended: previous === null ? 0 : previous.extended + (counted ? 1 : 0),
           evaluated,
