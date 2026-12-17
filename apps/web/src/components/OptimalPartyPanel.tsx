@@ -59,7 +59,7 @@ type Props = {
   onAdopt: (slotIndex: number, resourceId: number) => void;
   /** 5 つの枠に、この並びのニケをまとめて置く（組み直した編成を入れる） */
   onAdoptMembers: (members: Members) => void;
-  /** 組み直した編成（編成の番号 → 枠の順のニケ）を、まとめて置く（全部を入れる） */
+  /** 組み直した編成（編成の番号 → 枠の順のニケ）を、まとめて置く（全部を入れる・選んだ編成を入れる） */
   onAdoptParties: (built: ReadonlyMap<number, Members>) => void;
 };
 

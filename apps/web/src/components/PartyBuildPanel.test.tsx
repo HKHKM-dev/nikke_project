@@ -294,6 +294,13 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     expect(group.textContent).toContain('+75.0%');
     // 未対応の印は、未対応の注記のあるニケ（ポリ）がいる編成 02 に付く
     expect(rows[1]).toContain('未対応あり');
+    // 間接の印は、HP を動かす notes（デルタ）と、HP を読む効果（ブリッド）が同じ編成にいる編成 01 に付く。
+    // ポリの間接の notes（防御力・バリア）は、読む側がいないので数えない
+    expect(rows[0]).toContain('間接あり');
+    expect(rows[1]).not.toContain('間接あり');
+    expect(group.textContent).toContain(
+      '「間接あり」の編成には、計算に入っていない値（HP・防御力など）を読む効果があります。',
+    );
     expect(group.textContent).toContain('フルバーストが起きる編成: 1 / 2 編成');
     expect(group.textContent).toContain('生存・ギミックへの対応・操作の難しさは測っていません。');
     expect(group.textContent).toContain('育成状況が無いので、どの編成にもいないニケは、既定の育成で計算しています。');
@@ -511,6 +518,114 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     // その編成を固定すれば、出さない
     toggle(group, 0);
     expect(group.textContent).not.toContain('既定に戻ります。');
+  });
+});
+
+describe('結果の扱い（plan/design-optimal-party-build-stage2b.md 3 節）', () => {
+  const pick = (group: HTMLElement, i: number) =>
+    within(group).getByRole<HTMLInputElement>('checkbox', { name: `${partyLabel(i)}を入れる` });
+
+  it('places only the checked parties, and tells which party gets empty seats', async () => {
+    const { group, onAdoptParties } = await buildOnce(BASE());
+    // 行のチェックは、組み直す編成にだけ出る。既定は、全部にチェック
+    expect(pick(group, 0).checked).toBe(true);
+    expect(pick(group, 1).checked).toBe(true);
+    expect(within(group).queryByRole('checkbox', { name: `${partyLabel(2)}を入れる` })).toBeNull();
+    fireEvent.click(pick(group, 1));
+    // 編成 01 だけを入れると、編成 02 の D が編成 01 へ移る
+    expect(within(group).queryByRole('button', { name: '全部を入れる' })).toBeNull();
+    expect(group.textContent).toContain(`入れると、${partyLabel(1)}に空きが 1 つできます。`);
+    expect(group.textContent).toContain('一部の編成だけを入れた後の合計は、計算していません。');
+    fireEvent.click(within(group).getByRole('button', { name: '選んだ編成を入れる' }));
+    expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([[0, [I, II, III3, III2, III]]]);
+    expect(build.getPartyBuild().kind).toBe('idle');
+  });
+
+  it('lets a checked party be placed though the sum is not larger, and nothing when no party is checked', async () => {
+    // 編成 02 の提案（ポリだけ）は、いまより小さい。編成 02 だけでも、いまと違う枠があれば入れられる
+    const { group, onAdoptParties } = await buildOnce(BASE());
+    fireEvent.click(pick(group, 0));
+    expect(group.textContent).not.toContain('に空きが');
+    // 編成 02 から外れる D は、編成 01 を入れないので、どの編成にもいなくなる
+    expect(group.textContent).toContain('入れると、どの編成からも外れるニケ: D');
+    fireEvent.click(within(group).getByRole('button', { name: '選んだ編成を入れる' }));
+    expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([[1, [II2, null, null, null, null]]]);
+  });
+
+  it('asks to check a party when none is checked, and checks every party again for the next proposal', async () => {
+    const { group } = await buildOnce(BASE());
+    fireEvent.click(pick(group, 0));
+    fireEvent.click(pick(group, 1));
+    expect(within(group).queryByRole('button', { name: '選んだ編成を入れる' })).toBeNull();
+    expect(group.textContent).toContain('入れる編成を、1 つ以上選んでください。');
+    await buildOnceMore(group);
+    expect(pick(group, 0).checked).toBe(true);
+    expect(within(group).getByRole('button', { name: '全部を入れる' })).toBeDefined();
+  });
+
+  it('keeps what it computed after the proposal is placed, and when members that have the roster values move', async () => {
+    const c = BASE();
+    const { group, rerender } = await buildOnce(c);
+    const asked = () => FakeWorker.instances.reduce((sum, w) => sum + w.posted.length, 0);
+    const first = asked();
+    // 提案を入れた後の編成（どのニケも既定の育成）: 提案は消えるが、覚えは残る
+    rerender(setOf([I, II, III3, III2, III], [II2]));
+    expect(build.getPartyBuild().kind).toBe('idle');
+    await buildOnceMore(group);
+    const second = asked() - first;
+    expect(second).toBeLessThan(first / 4);
+    // 既定と違う育成のニケが編成に入ると、覚えを捨てる
+    const grown = setOf([I, II, III3, III2, III], [II2]);
+    rerender({
+      ...grown,
+      team: teamReducer(grown.team, { type: 'setGrowth', index: 0, growth: { grade: 10, core: 7 } }),
+    });
+    await buildOnceMore(group);
+    expect(asked() - first - second).toBeGreaterThan(second * 2);
+  });
+
+  it('goes on with さらに探す twice, counting only the runs that were not stopped', async () => {
+    const { group } = await buildOnce(BASE());
+    const before = rowMembers(group);
+    const extend = () => within(group).getByRole('button', { name: 'さらに探す' });
+    await waitFor(() => expect(extend().getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
+    fireEvent.click(extend());
+    const running = build.getPartyBuild();
+    expect(running.kind).toBe('running');
+    // 走りの間も、前の提案を出す
+    expect(rowMembers(group)).toEqual(before);
+    // 途中で止めた走りは、数えない
+    fireEvent.click(within(group).getByRole('button', { name: '止める' }));
+    await finish();
+    expect(group.textContent).not.toContain('「さらに探す」で足した探索');
+    expect(rowMembers(group)).toEqual(before);
+    for (const count of [1, 2]) {
+      fireEvent.click(extend());
+      await waitFor(
+        () => {
+          act(() => answerAll());
+          expect(within(group).getByRole('status').textContent).toContain('並び順を試す入れ替え');
+        },
+        { timeout: 20_000, interval: 2 },
+      );
+      await finish();
+      expect(build.getPartyBuild().kind).toBe('done');
+      expect(group.textContent).toContain(`「さらに探す」で足した探索: ${count} 回`);
+    }
+    expect(within(group).queryByRole('button', { name: 'さらに探す' })).toBeNull();
+    expect(group.textContent).toContain('これ以上の探索はありません。');
+    // 提案より小さくはならない
+    expect(rowMembers(group)[0]!.slice().sort()).toEqual(before[0]!.slice().sort());
+  });
+
+  it('does not offer さらに探す or the checks for a proposal with no teams', async () => {
+    const { group } = renderScreen(BASE());
+    fixEmptyParties(group);
+    await start(group);
+    fireEvent.click(within(group).getByRole('button', { name: '止める' }));
+    await finish();
+    expect(within(group).queryByRole('button', { name: 'さらに探す' })).toBeNull();
+    expect(within(group).queryByRole('checkbox', { name: `${partyLabel(0)}を入れる` })).toBeNull();
   });
 });
 

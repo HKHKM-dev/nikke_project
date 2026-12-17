@@ -9,7 +9,7 @@ import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaste
 import { useEffect, useMemo } from 'react';
 import { useOptimalBackground } from '../optimalBackground.ts';
 import { buildCandidatePool, candidateEntries, requirableEntries, type CandidatePool } from '../optimalParty.ts';
-import { allPartyTeams, type PartiesState } from '../parties.ts';
+import { allPartyTeams, customNikkeFieldsKey, type PartiesState } from '../parties.ts';
 import { partyBuildConditions, watchPartyBuildConditions } from '../partySearch/buildStore.ts';
 import { fixedNikkesOf, pruneDirectives, useDirectives } from '../partySearch/directives.ts';
 import { partySearchConditions, watchPartySearchConditions } from '../partySearch/store.ts';
@@ -71,8 +71,9 @@ export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, 
       (id) => requirable.has(id),
     );
   }, [solo, teams, requirable]);
+  const custom = useMemo(() => customNikkeFieldsKey(teams, roster), [teams, roster]);
   useEffect(() => {
-    watchPartyBuildConditions(partyBuildConditions({ ...conditions, teams, candidates: buildCandidates }));
+    watchPartyBuildConditions(partyBuildConditions({ ...conditions, teams, custom, candidates: buildCandidates }));
   });
   return null;
 }

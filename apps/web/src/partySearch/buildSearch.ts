@@ -9,7 +9,9 @@
 // （呼ぶ側が、基準の編成で値を付ける。設計書 2.1 節）。ここは React も Worker も知らない。
 // 指定（plan/design-optimal-party-build-stage2b.md 2.4 節）: 固定するニケ（locked）は、自分の編成から出さない。必ず入れるニケ（required）は、
 // どれかの編成にいつもいる（編成の間は動ける）。探索が持つ組は、出発点から終わりまで、指定を守る。組は、いつも current の順に持つ
-// （固定するニケのいる編成は、その番号に結び付く）
+// （固定するニケのいる編成は、その番号に結び付く）。
+// 「さらに探す」（同 3.3 節。setup.extend）: 提案の組を初めの答えにして、並び順を試す入れ替え（ニケを枠に置くときに、同じ段のニケの
+// 中での位置を変えた並びも計算する）を 1 本回し、選び直しと席の並びをする
 import { assignBurstSteps, BURST_STEP_KEYS, type BurstStep } from '@nikke/core';
 import {
   NO_NIKKES,
@@ -19,6 +21,7 @@ import {
   isEmptyTeam,
   Measurer,
   membersKey,
+  reorderedMembers,
   seatings,
   soloMembers,
   UNCOMPUTABLE,
@@ -39,15 +42,21 @@ export const EXCHANGE_MAX_PASSES = 30;
 export const SELECT_NODE_LIMIT = 3_000_000;
 
 /**
- * どこまで進んだか。solo: 1 人だけの編成の値。exchange: 合計で入れ替える（from: 並べた出発点からか、いまの編成からか。pass: 何周目か）。
+ * どこまで進んだか。solo: 1 人だけの編成の値。exchange: 合計で入れ替える（from: 並べた出発点からか、いまの編成からか、提案の組からか。
+ * pass: 何周目か。reorder: 並び順を試す入れ替え）。
  * single: 1 編成ずつ組む（index: 何編成目か。0 から）。select: 選び直し。seats: 選んだ編成の席の並び
  */
 export type BuildPhase =
   | { kind: 'solo' }
-  | { kind: 'exchange'; from: 'seeds' | 'current'; pass: number }
+  | { kind: 'exchange'; from: ExchangeFrom; pass: number; reorder?: true }
   | { kind: 'single'; index: number }
   | { kind: 'select' }
   | { kind: 'seats' };
+
+export type ExchangeFrom = 'seeds' | 'current' | 'proposal';
+
+/** 「さらに探す」の 1 本の走り。proposal: 提案の組と値（current の順）。from: 提案の組からか、出発点（seeds）からか */
+export type BuildExtend = { proposal: readonly Scored[]; from: 'proposal' | 'seeds' };
 
 export type BuildProgress = {
   /** 段が変わるまでは、同じもの（===）を渡す */
@@ -83,6 +92,8 @@ export type BuildSetup = {
   fullBurstKnown?: Map<string, boolean>;
   /** 選び直し（select.ts の selectBest。できなかった・止められたときは null） */
   select: (request: SelectRequest) => Promise<SelectAnswer | null>;
+  /** 「さらに探す」の走り（無ければ、初めの探索） */
+  extend?: BuildExtend;
   /** 止めるよう言われたか（選び直しの間に止められると、値を求める口には伝わらないので、選び直しの後に見る） */
   stopped?: () => boolean;
   limit?: number;
@@ -312,17 +323,27 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     await measurer.measure(teams);
     return teams.map((members) => ({ members, total: measurer.valueOf(members) }));
   };
-  const improve = (team: Scored, candidates: readonly number[]) =>
-    improveTeam(team, { measurer, pool: candidates, locked: pinned, canFullBurst, prune: BUILD_PRUNE });
+  const improve = (team: Scored, candidates: readonly number[], reorder = false) =>
+    improveTeam(team, {
+      measurer,
+      pool: candidates,
+      locked: pinned,
+      canFullBurst,
+      prune: BUILD_PRUNE,
+      ...(reorder ? { reorder: stepOf } : {}),
+    });
   /** フルバーストが起きている編成を、起きない編成に替えない（1 つの編成の探索と同じ決まり） */
   const keepsFullBurst = (before: Members, after: Members) => !canFullBurst(before) || canFullBurst(after);
 
-  /** start から、合計で入れ替える（設計書 2.4 節の 3）。良くなった組は、そのつど consider に渡す。end が付いたら、そこで終える */
-  const exchange = async (start: readonly Scored[], from: 'seeds' | 'current'): Promise<void> => {
+  /**
+   * start から、合計で入れ替える（設計書 2.4 節の 3）。良くなった組は、そのつど consider に渡す。end が付いたら、そこで終える。
+   * reorder: 並び順を試す（ニケを置く編成で、同じ段の中の位置を変えた並びも計算し、値のいちばん大きい並びを採る）
+   */
+  const exchange = async (start: readonly Scored[], from: ExchangeFrom, reorder = false): Promise<void> => {
     const teams = [...start];
     let dirty = new Set(teams.keys());
     for (let pass = 1; pass <= EXCHANGE_MAX_PASSES; pass++) {
-      enter({ kind: 'exchange', from, pass });
+      enter({ kind: 'exchange', from, pass, ...(reorder ? { reorder } : {}) });
       let improved = false;
       // 控えとの入れ替え: 前の周で動いた編成ごとに、ほかの編成にいないニケで、1 つの編成の探索を回す
       for (const i of dirty) {
@@ -330,6 +351,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         const next = await improve(
           teams[i]!,
           free.filter((id) => !elsewhere.has(id)),
+          reorder,
         );
         if (next.total > teams[i]!.total) {
           teams[i] = next;
@@ -341,29 +363,37 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       dirty = new Set();
       // 編成の間の交換: 2 つの編成の枠を 1 つずつ選んで、ニケを交換した編成（片方が空きなら、1 人を移す）。固定するニケは交換しない
       const stays = (id: number | null | undefined) => id != null && homeOf.has(id);
-      const swaps: { i: number; j: number; a: Members; b: Members }[] = [];
+      /** to の枠 at に、id を置いた並び（空きにする側は、並びを変えない） */
+      const placedIn = (to: Members, at: number, id: number | null): Members[] =>
+        reorderedMembers(to, at, id, reorder ? stepOf : undefined).filter((members) => keepsFullBurst(to, members));
+      const swaps: { i: number; j: number; a: Members[]; b: Members[] }[] = [];
       for (let i = 0; i < k; i++) {
         for (let j = i + 1; j < k; j++) {
           const [ti, tj] = [teams[i]!.members, teams[j]!.members];
           for (let x = 0; x < size; x++) {
             for (let y = 0; y < size; y++) {
               if ((ti[x] === null && tj[y] === null) || stays(ti[x]) || stays(tj[y])) continue;
-              const a = ti.map((id, at) => (at === x ? tj[y]! : id));
-              const b = tj.map((id, at) => (at === y ? ti[x]! : id));
-              if (keepsFullBurst(ti, a) && keepsFullBurst(tj, b)) swaps.push({ i, j, a, b });
+              const a = placedIn(ti, x, tj[y]!);
+              const b = placedIn(tj, y, ti[x]!);
+              if (a.length > 0 && b.length > 0) swaps.push({ i, j, a, b });
             }
           }
         }
       }
-      await measurer.measure(swaps.flatMap((s) => [s.a, s.b]));
+      await measurer.measure(swaps.flatMap((s) => [...s.a, ...s.b]));
       if (measurer.end !== null) return;
+      /** 値のいちばん大きい並び（同じ値なら、先のもの） */
+      const top = (options: readonly Members[]): Scored =>
+        options
+          .map((members) => ({ members, total: measurer.valueOf(members) }))
+          .reduce((high, option) => (worth(option.total) > worth(high.total) ? option : high));
       // 合計の伸びの大きい順に、その周でまだ動かしていない編成どうしの交換を採る
       const gains = swaps
         .map((s) => {
-          const [a, b] = [measurer.valueOf(s.a), measurer.valueOf(s.b)];
+          const [a, b] = [top(s.a), top(s.b)];
           // 2 つの和の差で見る（交換を戻したときの伸びが、ちょうど符号の逆になる）
-          const gain = worth(a) + worth(b) - (worth(teams[s.i]!.total) + worth(teams[s.j]!.total));
-          return { ...s, a: { members: s.a, total: a }, b: { members: s.b, total: b }, gain };
+          const gain = worth(a.total) + worth(b.total) - (worth(teams[s.i]!.total) + worth(teams[s.j]!.total));
+          return { ...s, a, b, gain };
         })
         .filter((s) => s.gain > 0)
         .sort((p, q) => q.gain - p.gain);
@@ -442,17 +472,33 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     consider(teams);
   };
 
-  const run = async () => {
-    report();
-    // 1. 1 人だけの編成の値と、出発点
-    const soloOf = (id: number) => soloMembers(size, controlledSlot, id);
+  const soloOf = (id: number) => soloMembers(size, controlledSlot, id);
+  const solo = (id: number) => measurer.valueOf(soloOf(id));
+  /** 1 人だけの編成の値を求めて、出発点を並べる（end が付いたら null） */
+  const seedsOf = async (): Promise<Scored[] | null> => {
     await measurer.measure(free.map(soloOf));
-    if (measurer.end !== null) return;
-    const solo = (id: number) => measurer.valueOf(soloOf(id));
+    if (measurer.end !== null) return null;
     const placed = lockedOnly.map((team) => [...team]);
     placeRequired(placed, required, stepOf, solo, pinned);
     const seeds = await scored(seedTeams(free, stepOf, solo, k, size, placed));
+    return measurer.end !== null ? null : seeds;
+  };
+
+  /** 「さらに探す」の走り: 提案の組を初めの答えにして、並び順を試す入れ替えを回し、選び直す */
+  const extend = async ({ proposal, from }: BuildExtend) => {
+    consider(proposal);
+    const start = from === 'proposal' ? proposal : await seedsOf();
+    if (start === null) return;
+    await exchange(start, from, true);
     if (measurer.end !== null) return;
+    await reselect();
+  };
+
+  const run = async () => {
+    report();
+    // 1. 1 人だけの編成の値と、出発点
+    const seeds = await seedsOf();
+    if (seeds === null) return;
     consider(seeds);
     // 2. 合計で入れ替える
     await exchange(seeds, 'seeds');
@@ -518,7 +564,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     await reselect();
   };
 
-  await run();
+  await (setup.extend === undefined ? run() : extend(setup.extend));
   // 上限に届いた後も、選び直しと、選んだ編成の席の並びは回す（止めたときは回さない）。席の並びは、上限の数に入れない
   if (measurer.end !== 'stopped') {
     measurer.lift();

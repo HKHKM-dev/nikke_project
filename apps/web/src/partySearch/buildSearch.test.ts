@@ -500,6 +500,68 @@ describe('buildParties', () => {
     });
   });
 
+  describe('さらに探す（plan/design-optimal-party-build-stage2b.md 3.3 節）', () => {
+    // 303 がいて、305 が 3 番目の席にいると +100。1 人を置き換えるだけでは届かない（305 は、出発点で 4 番目の席にいる）
+    const value = (members: Members) => valueOf()(members) + (members.includes(303) && members[2] === 305 ? 100 : 0);
+
+    async function proposalOf() {
+      const first = setupOf([EMPTY, EMPTY], POOL, value);
+      const result = await buildParties(first.setup);
+      expect(sumOf(result.teams)).toBe(27);
+      return { ...first, proposal: result.teams };
+    }
+
+    it.each(['proposal', 'seeds'] as const)(
+      'goes on from the %s with the orders among the same step, and finds a larger sum',
+      async (from) => {
+        const { setup, proposal } = await proposalOf();
+        const phases: BuildProgress['phase'][] = [];
+        const sums: number[] = [];
+        const result = await buildParties({
+          ...setup,
+          extend: { proposal, from },
+          onProgress: (progress) => {
+            if (phases.at(-1) !== progress.phase) phases.push(progress.phase);
+            if (progress.teams.length > 0) sums.push(sumOf(progress.teams));
+          },
+        });
+        expect(result.end).toBe('settled');
+        expect(sumOf(result.teams)).toBe(127);
+        expect(result.teams.flatMap((t) => t.members).sort()).toEqual(POOL);
+        // 初めの答えは、提案の組。走りは、並び順を試す入れ替えだけ（いまの編成から・1 編成ずつは回さない）
+        expect(sums[0]).toBe(27);
+        expect(sums.every((sum, i) => i === 0 || sum >= sums[i - 1]!)).toBe(true);
+        const kinds = phases.map((p) => (p.kind === 'exchange' ? `${p.from}:${p.reorder === true}` : p.kind));
+        expect(new Set(kinds.filter((kind) => kind !== 'solo'))).toEqual(new Set([`${from}:true`, 'select', 'seats']));
+      },
+    );
+
+    it('keeps the proposal when nothing better is found, and when stopped at once', async () => {
+      const first = setupOf([EMPTY, EMPTY], POOL, valueOf());
+      const proposal = (await buildParties(first.setup)).teams;
+      const again = await buildParties({ ...first.setup, extend: { proposal, from: 'proposal' } });
+      expect(again.teams).toEqual(proposal);
+      const stopped = await buildParties({
+        ...first.setup,
+        evaluate: () => Promise.resolve(null),
+        extend: { proposal, from: 'proposal' },
+      });
+      expect(stopped.end).toBe('stopped');
+      expect(stopped.teams).toEqual(proposal);
+    });
+
+    it('keeps the directives', async () => {
+      // 303 は編成 02 に固定。+100 は、303 と 305 が同じ編成にいるときだけなので、305 のほうが動く
+      const locked = [new Set<number>(), new Set([303])];
+      const current = [EMPTY, [303, null, null, null, null]];
+      const first = setupOf(current, POOL, value, { locked });
+      const proposal = (await buildParties(first.setup)).teams;
+      const result = await buildParties({ ...first.setup, extend: { proposal, from: 'proposal' } });
+      expect(result.teams[1]!.members).toContain(303);
+      expect(sumOf(result.teams)).toBe(127);
+    });
+  });
+
   it('lets an error of the evaluator through', async () => {
     const { setup } = setupOf([EMPTY, EMPTY], POOL, valueOf());
     await expect(buildParties({ ...setup, evaluate: () => Promise.reject(new Error('止まった')) })).rejects.toThrow(
