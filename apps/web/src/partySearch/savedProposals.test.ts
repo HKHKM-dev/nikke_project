@@ -1,0 +1,149 @@
+// @vitest-environment happy-dom
+// 残した提案（savedProposals.ts）: 残す・消す・件数の上限・保存した文字列の読み込み（壊れた値）・値の条件の要約
+import { afterEach, describe, expect, it } from 'vitest';
+import type { BuildProposal, BuildRow } from './buildStore.ts';
+import {
+  SAVED_LIMIT,
+  getSavedProposals,
+  isProposalSaved,
+  parseSavedProposals,
+  proposalStamp,
+  removeSavedProposal,
+  resetSavedProposals,
+  saveProposal,
+  stableJson,
+} from './savedProposals.ts';
+
+const KEY = 'nikke-calc.optimalParty.savedProposals';
+
+const row = (party: number, some: (number | null)[], total: number | null, fixed = false): BuildRow => ({
+  party,
+  fixed,
+  members: [...some, null, null, null, null, null].slice(0, 5),
+  current: [],
+  total,
+  currentTotal: total,
+  fullBurst: true,
+  unsupported: party === 0 ? null : false,
+  indirect: party === 1,
+});
+
+/** 編成 01 を組み直し、編成 02 を固定した提案 */
+const proposalOf = (total = 100): BuildProposal => ({
+  view: {
+    rows: [row(0, [1, 2, null], total), row(1, [3], 40, true)],
+    total: total + 40,
+    currentTotal: 90,
+    moved: true,
+  },
+  adoptable: true,
+  better: true,
+  placed: true,
+  extended: 1,
+  evaluated: 10,
+  end: 'stopped',
+  notes: {
+    excluded: 0,
+    excludedByUser: 2,
+    skillFilter: { kind: 'filtered', untrained: 3 },
+    minSkillTotal: 20,
+    defaultGrowth: false,
+    resets: false,
+    customEnemy: false,
+    lockedCount: 1,
+    requiredCount: 0,
+  },
+});
+
+afterEach(() => {
+  resetSavedProposals();
+  localStorage.clear();
+});
+
+describe('savedProposals', () => {
+  it('keeps a proposal once, writes it to the storage, and reads the same thing back', () => {
+    const proposal = proposalOf();
+    saveProposal(proposal, 'stamp', 1000);
+    saveProposal(proposal, 'stamp', 2000);
+    const saved = getSavedProposals();
+    expect(saved).toHaveLength(1);
+    expect(saved[0]).toEqual({
+      id: 1000,
+      mode: 'solo',
+      savedAt: 1000,
+      rows: [
+        { fixed: false, members: [1, 2, null, null, null], total: 100, unsupported: null, indirect: false },
+        { fixed: true, members: [3, null, null, null, null], total: 40, unsupported: false, indirect: true },
+      ],
+      total: 140,
+      directives: { locked: 1, required: 0, excluded: 2, minSkillTotal: 20 },
+      end: 'stopped',
+      extended: 1,
+      stamp: 'stamp',
+    });
+    expect(parseSavedProposals(localStorage.getItem(KEY))).toEqual(saved);
+    // 一覧から消したら、また残せる
+    expect(isProposalSaved(proposal, 'stamp', saved)).toBe(true);
+    // 中身が同じなら、作り直した提案も、残っているとみなす。値の条件が違えば、別の提案
+    expect(isProposalSaved(proposalOf(), 'stamp', saved)).toBe(true);
+    expect(isProposalSaved(proposal, 'other', saved)).toBe(false);
+    removeSavedProposal(1000);
+    expect(isProposalSaved(proposal, 'stamp', getSavedProposals())).toBe(false);
+    saveProposal(proposal, 'stamp', 3000);
+    expect(getSavedProposals().map((p) => p.id)).toEqual([3000]);
+  });
+
+  it('drops the oldest one over the limit, and names the ones of the same time apart', () => {
+    for (let i = 0; i <= SAVED_LIMIT; i++) saveProposal(proposalOf(i), 's', i < 2 ? 500 : 500 + i);
+    const saved = getSavedProposals();
+    expect(saved).toHaveLength(SAVED_LIMIT);
+    // 新しい順。初めの 1 件（合計 40）が消えている
+    expect(saved.map((p) => p.total)).toEqual([45, 44, 43, 42, 41]);
+    expect(new Set(saved.map((p) => p.id)).size).toBe(SAVED_LIMIT);
+  });
+
+  it('reads nothing from a broken text or another version, and skips a broken proposal', () => {
+    saveProposal(proposalOf(), 's', 1);
+    const good = getSavedProposals()[0]!;
+    expect(parseSavedProposals(null)).toEqual([]);
+    expect(parseSavedProposals('{')).toEqual([]);
+    expect(parseSavedProposals(JSON.stringify({ version: 2, proposals: [good] }))).toEqual([]);
+    const broken = [
+      { ...good, id: 2, mode: 'union' },
+      { ...good, id: 3, rows: [{ ...good.rows[0], members: ['x'] }] },
+      { ...good, id: 4, total: null },
+      // 枠の数が違う・置く編成の間で、同じニケが 2 度出る
+      { ...good, id: 7, rows: [{ ...good.rows[0], members: [1, 2] }] },
+      { ...good, id: 8, rows: [good.rows[0], { ...good.rows[0] }] },
+      { ...good, id: 5, end: 'unknown' },
+      { ...good, id: 6, directives: null },
+      null,
+      // 同じ名前の 2 件目
+      good,
+    ];
+    expect(parseSavedProposals(JSON.stringify({ version: 1, proposals: [good, ...broken] }))).toEqual([good]);
+  });
+
+  it('reads the list again when another tab wrote it, and tells when it cannot write', () => {
+    saveProposal(proposalOf(1), 's', 1);
+    // ほかのタブが、別の提案を書いた
+    const other = { ...getSavedProposals()[0]!, id: 99, total: 999 };
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, proposals: [other] }));
+    saveProposal(proposalOf(2), 's', 2);
+    expect(getSavedProposals().map((p) => p.total)).toEqual([42, 999]);
+    removeSavedProposal(99);
+    expect(getSavedProposals().map((p) => p.total)).toEqual([42]);
+  });
+
+  it('makes another stamp when the base or what the fixed parties hold changes', () => {
+    const base = 'base';
+    const stamp = proposalStamp(base, [[1, [{ resourceId: 3 }], 0]]);
+    expect(proposalStamp(base, [[1, [{ resourceId: 3 }], 0]])).toBe(stamp);
+    expect(proposalStamp(base, [[1, [{ resourceId: 4 }], 0]])).not.toBe(stamp);
+    expect(proposalStamp(base, [])).not.toBe(stamp);
+    expect(proposalStamp('base2', [[1, [{ resourceId: 3 }], 0]])).not.toBe(stamp);
+    // 鍵の順が違っても、同じ要約
+    expect(stableJson({ b: [{ d: 1, c: 2 }], a: null })).toBe(stableJson({ a: null, b: [{ c: 2, d: 1 }] }));
+    expect(proposalStamp(base, [{ x: 1, y: 2 }])).toBe(proposalStamp(base, [{ y: 2, x: 1 }]));
+  });
+});

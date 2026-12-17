@@ -11,10 +11,11 @@ import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaste
 import { useMemo, useState } from 'react';
 import { InertButton } from './InertButton.tsx';
 import { NikkePickList } from './NikkePickList.tsx';
+import { ProposalRows, VacancyNote } from './PartyBuildRows.tsx';
+import { SavedProposals, useProposalStamp } from './SavedProposals.tsx';
 import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
-import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { nikkeName, requirableEntries } from '../optimalParty.ts';
-import { allPartyTeams, membersMovingIn, partyLabel, type PartiesState } from '../parties.ts';
+import { allPartyTeams, membersMovingIn, partyLabel, vacanciesOf, type PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT, type BuildPhase } from '../partySearch/buildSearch.ts';
 import {
@@ -26,11 +27,11 @@ import {
   usePartyBuild,
   type BuildProposal,
   type BuildRow,
-  type BuildView,
 } from '../partySearch/buildStore.ts';
 import { buildDirectivesOf, setNikkeRequired, setPartyFixed, useDirectives } from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
+import { isProposalSaved, saveProposal, useSavedProposals } from '../partySearch/savedProposals.ts';
 import type { Members } from '../partySearch/search.ts';
 import { DEFAULT_CONTROLLED_SLOT, DEFAULT_SLOT_CONDITION, type TeamState } from '../team.ts';
 import { candidateLoadStatus, loadingText, optimalSlotSettled, usePartyBuildData } from '../useOptimalParty.ts';
@@ -219,6 +220,7 @@ function SoloBuild({
     });
   };
 
+  const stampOf = useProposalStamp(teams, parties.mode, team, roster, masters !== null, enemyMaster !== null);
   const running = build.kind === 'running';
   return (
     <>
@@ -282,24 +284,24 @@ function SoloBuild({
           nameOf={nameOf}
           extendBlocked={blocked}
           onExtend={() => launch(extendPartyBuild)}
+          stamp={stampOf(build.proposal.view.rows)}
           onAdoptParties={onAdoptParties}
         />
       )}
+      <SavedProposals
+        teams={teams}
+        currents={currents}
+        index={index}
+        totals={totals}
+        totalsPending={totalsPending}
+        stampOf={stampOf}
+        onAdoptParties={onAdoptParties}
+      />
     </>
   );
 }
 
 const NO_PARTIES: ReadonlySet<number> = new Set();
-
-/** 選んだ編成だけを入れると、空きができる編成と、その数（選ばなかった編成にいるニケのうち、選んだ編成へ移るもの） */
-function vacanciesOf(view: BuildView, picked: readonly BuildRow[]): { party: number; count: number }[] {
-  const moving = membersMovingIn(picked.map((row) => row.members));
-  return view.rows.flatMap((row) => {
-    if (picked.includes(row)) return [];
-    const count = row.current.filter((id) => moving.has(id)).length;
-    return count === 0 ? [] : [{ party: row.party, count }];
-  });
-}
 
 /** 選んだ編成だけを入れると、どの編成からもいなくなるニケ（選んだ編成のいまのニケのうち、選んだ編成の提案にいないもの） */
 function leavingOf(picked: readonly BuildRow[]): number[] {
@@ -313,6 +315,7 @@ function DoneProposal({
   nameOf,
   extendBlocked,
   onExtend,
+  stamp,
   onAdoptParties,
 }: {
   proposal: BuildProposal;
@@ -320,6 +323,8 @@ function DoneProposal({
   /** 「さらに探す」を始められない訳（始められるなら null） */
   extendBlocked: string | null;
   onExtend: () => void;
+  /** いまの値の条件の要約（「この提案を残す」で、一緒に残す） */
+  stamp: string;
   onAdoptParties: Props['onAdoptParties'];
 }) {
   // チェックを外した編成（提案が替わったら、全部にチェックのある形に戻す）
@@ -342,16 +347,20 @@ function DoneProposal({
   const adoptable = all
     ? proposal.adoptable
     : proposal.placed && picked.some((row) => row.members.some((id, i) => id !== row.current[i]));
-  const vacancies = all ? [] : vacanciesOf(view, picked);
+  const placing = new Map(picked.map((row) => [row.party, row.members]));
+  const vacancies = all
+    ? []
+    : vacanciesOf(
+        view.rows.map((row) => row.current),
+        placing,
+      );
+  const savedList = useSavedProposals();
+  const isSaved = useMemo(() => isProposalSaved(proposal, stamp, savedList), [proposal, stamp, savedList]);
   const leaving = all ? [] : leavingOf(picked);
   return (
     <>
       <ProposalRows view={view} nameOf={nameOf} picked={proposal.placed ? { off, toggle } : undefined} />
-      {vacancies.length > 0 && (
-        <p className="optimal-party-note" role="status">
-          入れると、{vacancies.map((v) => `${partyLabel(v.party)}に空きが ${v.count} つ`).join('・')}できます。
-        </p>
-      )}
+      <VacancyNote vacancies={vacancies} />
       {leaving.length > 0 && (
         <p className="optimal-party-note" role="status">
           入れると、どの編成からも外れるニケ: {leaving.map(nameOf).join('・')}
@@ -366,7 +375,7 @@ function DoneProposal({
             type="button"
             className="optimal-party-adopt"
             onClick={() => {
-              onAdoptParties(new Map(picked.map((row) => [row.party, row.members])));
+              onAdoptParties(placing);
               clearPartyBuild();
             }}
           >
@@ -395,86 +404,22 @@ function DoneProposal({
         ) : (
           <p className="optimal-party-note">これ以上の探索はありません。</p>
         ))}
+      {proposal.placed && (
+        <div className="optimal-party-controls">
+          <InertButton className="party-build-save" enabled={!isSaved} onPress={() => saveProposal(proposal, stamp)}>
+            この提案を残す
+          </InertButton>
+          <span className="optimal-party-note">
+            {isSaved
+              ? '下の「残した提案」に残しました。'
+              : '指定や候補を変えて組み直しても消えない一覧に残します（見比べるため）。'}
+          </span>
+        </div>
+      )}
       {proposal.extendError !== undefined && (
         <p className="error">「さらに探す」が止まりました（提案は、その前のままです）: {proposal.extendError}</p>
       )}
       <SearchNotes evaluated={proposal.evaluated} texts={noteTexts(proposal)} />
     </>
-  );
-}
-
-/** 行のチェック（入れる編成を選ぶ）。off: チェックを外した編成 */
-type Picked = { off: ReadonlySet<number>; toggle: (party: number, on: boolean) => void };
-
-/** 提案の一覧（編成ごとのニケ・ダメージ・いまとの差）と、合計。picked: 行のチェックを出すとき */
-function ProposalRows({
-  view,
-  nameOf,
-  picked,
-}: {
-  view: BuildView;
-  nameOf: (id: number | null) => string;
-  picked?: Picked | undefined;
-}) {
-  return (
-    <>
-      <ol className="party-build-list">
-        {view.rows.map((row) => (
-          <ProposalRow key={row.party} row={row} nameOf={nameOf} picked={picked} />
-        ))}
-      </ol>
-      <p className="optimal-party-base">
-        合計 <strong>{formatCompact(view.total)}</strong>（いまの合計 {formatDamage(view.currentTotal)}・差{' '}
-        {percentDiff(view.total, view.currentTotal)}）
-      </p>
-      {view.moved && <p className="optimal-party-note">下線の名前は、いまと違う枠です。</p>}
-    </>
-  );
-}
-
-function ProposalRow({
-  row,
-  nameOf,
-  picked,
-}: {
-  row: BuildRow;
-  nameOf: (id: number | null) => string;
-  picked?: Picked | undefined;
-}) {
-  return (
-    <li className="party-build-row">
-      <span className="party-build-label">
-        {picked !== undefined && !row.fixed ? (
-          <label className="party-build-pick">
-            <input
-              type="checkbox"
-              aria-label={`${partyLabel(row.party)}を入れる`}
-              checked={!picked.off.has(row.party)}
-              onChange={(e) => picked.toggle(row.party, e.currentTarget.checked)}
-            />
-            {partyLabel(row.party)}
-          </label>
-        ) : (
-          partyLabel(row.party)
-        )}
-        {row.fixed && <span className="party-search-changed">固定</span>}
-        {row.unsupported && <span className="party-search-changed">未対応あり</span>}
-        {row.indirect && <span className="party-search-changed">間接あり</span>}
-      </span>
-      <span className="party-build-members">
-        {row.members.map((id, i) => (
-          <span
-            key={i}
-            className={id !== row.current[i] ? 'party-build-member party-build-moved' : 'party-build-member'}
-          >
-            {nameOf(id) || '空'}
-          </span>
-        ))}
-      </span>
-      <span className="optimal-party-total">{row.total === null ? '—' : formatCompact(row.total)}</span>
-      <span className="optimal-party-diff">
-        {row.fixed || row.total === null ? '—' : percentDiff(row.total, row.currentTotal)}
-      </span>
-    </li>
   );
 }
