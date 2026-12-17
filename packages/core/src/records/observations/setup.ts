@@ -37,7 +37,7 @@ export type CompareSetup = {
   midFarLanding?: MidFarLanding;
   /** 近の着地点を、並びの 1 回目・2 回目の順に固定する（録画で読んだ着地点。C-0155）。省略は配分 */
   nearLanding?: NearLanding[];
-  /** 遠の着地点を、並びの 1 回目・2 回目の順に固定する（録画で読んだ着地点。C-0477・V-0328）。省略は配分 */
+  /** 遠の着地点を、並びの 1 回目・2 回目の順に固定する（録画で読んだ着地点。C-1715・V-0328）。省略は配分 */
   farLanding?: FarLanding[];
   /**
    * V-0086: 録画で読んだ的のジャンプの窓を持つ観測値の id（同じ録画。値は [始まり, 終わり, 始まり, 終わり, …] のゲーム内の秒）。
@@ -283,7 +283,7 @@ export const NEAR_LANDINGS = ['A', 'B'] as const;
 
 export type NearLanding = (typeof NEAR_LANDINGS)[number];
 
-/** 遠の 2 か所（足元 542・534 前後。C-0477） */
+/** 遠の 2 か所（足元 542・534 前後。C-1715） */
 export const FAR_LANDINGS = ['A', 'B'] as const;
 
 export type FarLanding = (typeof FAR_LANDINGS)[number];

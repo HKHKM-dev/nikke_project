@@ -99,7 +99,7 @@ describe('データ（data/enemies.json の的の条件の表）', () => {
       ['nearA', 0.4],
       ['nearB', 0.6],
     ]);
-    // 遠も 2 か所の配分（C-0477。単騎の 129 本の内訳 遠 A 67・遠 B 62。plan/design-far-landings.md）
+    // 遠も 2 か所の配分（C-1716。単騎の 129 本の内訳 遠 A 67・遠 B 62。plan/design-far-landings.md）
     expect(profile.mixes.far).toEqual([
       ['farA', 0.52],
       ['farB', 0.48],
@@ -314,7 +314,7 @@ describe('着地点の時間割り（enemyLandingsOf）', () => {
     expect(() => spans({ midFar: 'near' })).toThrow(/not part of mix/);
   });
 
-  it('fixes the far landing per span in order, like the near one (C-0477: 1 回目・2 回目)', () => {
+  it('fixes the far landing per span in order, like the near one (C-1715: 1 回目・2 回目)', () => {
     expect(spans({ far: ['farA', 'farB'] }).map(([, , landing]) => landing)).toEqual([
       'midNear',
       'near',
@@ -835,7 +835,7 @@ describe('編成（自動の条件）', () => {
     expect(midFarShare(2)).toBeCloseTo(0.7, 12);
   });
 
-  it('weights the far span 0.52 : 0.48 over the two fixed landings (C-0477), and only SMG differs between them', () => {
+  it('weights the far span 0.52 : 0.48 over the two fixed landings (C-1716), and only SMG differs between them', () => {
     const run = (fixed?: Record<string, string[]>) => runSimulation(input(team(true), enemy({ fixed }))).slots;
     const mix = run();
     const [a, b] = ['farA', 'farB'].map((id) => run({ far: [id, id] }));

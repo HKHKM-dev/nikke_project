@@ -73,6 +73,10 @@
     "method": {
       "tool": "tools/captures/aim.ts --from 4300 --to 7800 --step 35 --bg-step 240 + 使い捨てのスクリプト（V-0228「読み方」の 3 の規則）",
       "note": "使えたコマ 46 / 101。四分位: 足元 532〜534・高さ 136〜150。足元の y は半分の解像度で測るので 2px 刻み"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
     }
   },
   {

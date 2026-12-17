@@ -980,7 +980,7 @@ describe('照合の部品', () => {
       'nearB',
       'far',
     ]);
-    // C-0477: 遠の着地点も 1 回目・2 回目の順に固定できる
+    // C-1715: 遠の着地点も 1 回目・2 回目の順に固定できる
     const fixedFar = buildTeamInput(
       rec54,
       { enemy: 'range-bigarms-fire', events: ['range-3min-jump'], condition: 'auto', farLanding: ['B'] },
