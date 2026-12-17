@@ -301,6 +301,12 @@ function vacanciesOf(view: BuildView, picked: readonly BuildRow[]): { party: num
   });
 }
 
+/** 選んだ編成だけを入れると、どの編成からもいなくなるニケ（選んだ編成のいまのニケのうち、選んだ編成の提案にいないもの） */
+function leavingOf(picked: readonly BuildRow[]): number[] {
+  const staying = membersMovingIn(picked.map((row) => row.members));
+  return picked.flatMap((row) => row.current.filter((id): id is number => id !== null && !staying.has(id)));
+}
+
 /** 終わった提案: 行のチェック・入れるボタン・「さらに探す」・添える文 */
 function DoneProposal({
   proposal,
@@ -337,12 +343,18 @@ function DoneProposal({
     ? proposal.adoptable
     : proposal.placed && picked.some((row) => row.members.some((id, i) => id !== row.current[i]));
   const vacancies = all ? [] : vacanciesOf(view, picked);
+  const leaving = all ? [] : leavingOf(picked);
   return (
     <>
       <ProposalRows view={view} nameOf={nameOf} picked={proposal.placed ? { off, toggle } : undefined} />
       {vacancies.length > 0 && (
         <p className="optimal-party-note" role="status">
           入れると、{vacancies.map((v) => `${partyLabel(v.party)}に空きが ${v.count} つ`).join('・')}できます。
+        </p>
+      )}
+      {leaving.length > 0 && (
+        <p className="optimal-party-note" role="status">
+          入れると、どの編成からも外れるニケ: {leaving.map(nameOf).join('・')}
         </p>
       )}
       {!all && picked.length > 0 && (
@@ -383,6 +395,9 @@ function DoneProposal({
         ) : (
           <p className="optimal-party-note">これ以上の探索はありません。</p>
         ))}
+      {proposal.extendError !== undefined && (
+        <p className="error">「さらに探す」が止まりました（提案は、その前のままです）: {proposal.extendError}</p>
+      )}
       <SearchNotes evaluated={proposal.evaluated} texts={noteTexts(proposal)} />
     </>
   );

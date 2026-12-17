@@ -546,6 +546,8 @@ describe('結果の扱い（plan/design-optimal-party-build-stage2b.md 3 節）'
     const { group, onAdoptParties } = await buildOnce(BASE());
     fireEvent.click(pick(group, 0));
     expect(group.textContent).not.toContain('に空きが');
+    // 編成 02 から外れる D は、編成 01 を入れないので、どの編成にもいなくなる
+    expect(group.textContent).toContain('入れると、どの編成からも外れるニケ: D');
     fireEvent.click(within(group).getByRole('button', { name: '選んだ編成を入れる' }));
     expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([[1, [II2, null, null, null, null]]]);
   });

@@ -26,8 +26,9 @@ export function teamReadsOf(
   return teamReadPaths(
     slots.map((slot) => {
       if (slot === null) return null;
-      const definition = slot.skills.kind === 'ready' ? slot.skills.definition : null;
-      const treated = applyTreasure(slot.character, definition, slot.treasurePhase);
+      // スキル定義を読めていない枠は、読む側に数えない
+      if (slot.skills.kind !== 'ready') return { character: slot.character, definition: null };
+      const treated = applyTreasure(slot.character, slot.skills.definition, slot.treasurePhase);
       return { character: treated.character, definition: treated.definition ?? null };
     }),
     enemyElement,

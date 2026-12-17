@@ -11,6 +11,7 @@
 // 条件（partyBuildConditions の値を、App の PartySearchWatch が知らせる）: 値の鍵が変わったら覚えを捨て、探索の鍵が変わったら、
 // 探索を止めて提案を消す
 import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPresetMaster, TeamInput } from '@nikke/core';
+import { errorMessage } from '../compute.ts';
 import { buildCalcView, notesSummarySlots, slotResultFor } from '../calcView.ts';
 import { canFullBurst } from '../optimalParty.ts';
 import { allPartyTeams, nikkeFieldsOf, referenceTeam, sharedSettingsOf, type PartiesState } from '../parties.ts';
@@ -93,8 +94,10 @@ export type BuildProposal = {
   placed: boolean;
   /** 「さらに探す」で足した走りの数（途中で止めた走りは数えない） */
   extended: number;
-  /** 値を求めた編成の数（「さらに探す」の走りの分を足したもの） */
+  /** 値を求めた編成の数（「さらに探す」の走りの分を足したもの。途中で止めた走りの分は足さない） */
   evaluated: number;
+  /** 「さらに探す」の走りが失敗した訳（提案は、その前のまま） */
+  extendError?: string;
   end: SearchEnd;
   notes: PartyBuildNotes;
 };
@@ -353,7 +356,9 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
   })
     .then(async (result) => {
       if (!run.alive()) return;
-      const evaluated = before + result.evaluated;
+      // 途中で止めた「さらに探す」は、数えない（もう一度押すと、同じ走りをやり直す）
+      const counted = previous === null || result.end !== 'stopped';
+      const evaluated = counted ? before + result.evaluated : before;
       // 印を調べている間も、進み具合として出す（間隔を空けずに出す）
       run.progress(true, () => ({
         kind: 'running',
@@ -373,10 +378,10 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
           adoptable: better || (forced && view.moved && placed),
           better,
           placed,
-          // 途中で止めた走りは、数えない（もう一度押すと、同じ走りをやり直す）
-          extended: previous === null ? 0 : previous.extended + (result.end === 'stopped' ? 0 : 1),
+          extended: previous === null ? 0 : previous.extended + (counted ? 1 : 0),
           evaluated,
-          end: result.end,
+          // 初めの探索を止めた・打ち切ったことは、走りを足しても残す
+          end: previous !== null && result.end === 'settled' ? previous.end : result.end,
           notes: {
             ...start.notes,
             lockedCount: locked.reduce((sum, ids) => sum + ids.size, 0),
@@ -385,7 +390,11 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
         },
       });
     })
-    .catch(run.fail);
+    .catch((error: unknown) => {
+      // 「さらに探す」の失敗では、前の提案を残す
+      if (previous === null) run.fail(error);
+      else run.finish({ kind: 'done', proposal: { ...previous, extendError: errorMessage(error) } });
+    });
 }
 
 import.meta.hot?.dispose(() => {
