@@ -271,5 +271,41 @@
     },
     "source": "V-0982",
     "readAt": "2026-12-17"
+  },
+  {
+    "id": "1280-13",
+    "recording": "1280",
+    "use": "compare",
+    "kind": "rate",
+    "value": 0.2798,
+    "description": "クロウ（二丁持ちの SMG）単騎・AUTO の近 B の 2 区間（近 1 回目・近 2 回目。着地点は `1280-11`）を合わせたコア命中率（コアのヒット / 当たったヒット。`1280-06` の近。2,082 ヒット）",
+    "method": {
+      "tool": "recipe:dual-smg-cores@1",
+      "note": "区間ごとの値は 0.2878・0.2714（`1280-08`）。σ は 2 項分布で 0.0098。許容は、表の値の σ 0.0122 と合わせた σ 0.0157 の 2 倍。比べるフレームは近 1 回目の区間（f2254〜4392）の中。V-0982「読み方」2・5"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 1,
+        "frame": 3300
+      },
+      "tolerance": {
+        "abs": 0.031
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "nearLanding": ["B", "B"]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [2254, 10814]
+    },
+    "source": "V-0982",
+    "readAt": "2026-12-17"
   }
 ]

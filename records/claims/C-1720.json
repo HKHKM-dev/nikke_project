@@ -6,7 +6,7 @@
   "grade": "反復実測",
   "basis": "`1280-13`・`1011-15`・`1280-12`。V-0982",
   "model": "反映。`data/enemies.json` の射撃場の的のコア命中率の `dualWield.SMG` の `nearB`。plan/design-smg-near-core.md 2 節の案 1A",
-  "replaces": [],
+  "replaces": ["C-1137"],
   "updated": "2026-12-17",
   "subject": {
     "mechanism": "targetTable"
