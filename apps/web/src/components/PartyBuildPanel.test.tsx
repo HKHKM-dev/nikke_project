@@ -19,7 +19,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { coreDataFetch } from '../__tests__/coreData.ts';
 import { FakeWorker, installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
-import { withCharacters } from '../__tests__/team.ts';
+import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import type { ComputeRequest } from '../compute.ts';
 import {
   allPartyTeams,
@@ -37,6 +37,7 @@ import type * as BatchWorkersModule from '../batchWorkers.ts';
 import type * as BackgroundStore from '../optimalBackground.ts';
 import type * as OptimalPartyModule from '../optimalParty.ts';
 import type * as BuildStore from '../partySearch/buildStore.ts';
+import type * as DirectivesModule from '../partySearch/directives.ts';
 import type * as SearchStore from '../partySearch/store.ts';
 import type * as PanelModule from './OptimalPartyPanel.tsx';
 import type * as SettingsModule from './OptimalPartySettings.tsx';
@@ -58,6 +59,7 @@ let settings: typeof SettingsModule;
 let watch: typeof WatchModule;
 let backgroundStore: typeof BackgroundStore;
 let build: typeof BuildStore;
+let directives: typeof DirectivesModule;
 let search: typeof SearchStore;
 let workers: typeof BatchWorkersModule;
 let optimalParty: typeof OptimalPartyModule;
@@ -69,6 +71,7 @@ beforeAll(async () => {
   watch = await import('./PartySearchWatch.tsx');
   backgroundStore = await import('../optimalBackground.ts');
   build = await import('../partySearch/buildStore.ts');
+  directives = await import('../partySearch/directives.ts');
   search = await import('../partySearch/store.ts');
   workers = await import('../batchWorkers.ts');
   optimalParty = await import('../optimalParty.ts');
@@ -244,6 +247,13 @@ async function buildOnce(c: Conditions) {
   await finish();
   expect(build.getPartyBuild().kind).toBe('done');
   return rendered;
+}
+
+/** もう一度組む（「組み直す」のチェックはそのまま） */
+async function buildOnceMore(group: HTMLElement) {
+  await start(group);
+  await finish();
+  expect(build.getPartyBuild().kind).toBe('done');
 }
 
 /** 編成 01: ネオン・デルタ・ラピ（60）、編成 02: D（40） */
@@ -505,7 +515,7 @@ describe('候補から除くニケ', () => {
       ['ネオン', 'デルタ', 'ラピ', 'ポリ', '空'],
       ['空', '空', '空', '空', '空'],
     ]);
-    expect(group.textContent).toContain('候補から除くニケを外した組なので、いまの合計よりダメージが下がります。');
+    expect(group.textContent).toContain('指定を守った組なので、いまの合計よりダメージが下がります。');
     expect(group.textContent).toContain('設定の「候補から除くニケ」のため除いたニケ: 2 人');
     fireEvent.click(within(group).getByRole('button', { name: '全部を入れる' }));
     expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([
@@ -549,5 +559,199 @@ describe('候補から除くニケ', () => {
     fireEvent.click(within(list).getByRole('button', { name: /ブリッドを、候補から除くニケから外す/ }));
     expect(backgroundStore.getOptimalBackground().excluded.size).toBe(0);
     expect(view.queryByRole('list', { name: '候補から除くニケ' })).toBeNull();
+  });
+});
+
+describe('指定（固定するニケ・必ず入れるニケ。plan/design-optimal-party-build-stage2b.md 2 節）', () => {
+  /** 編成 i の、名前が name のニケの「固定する」ボタン */
+  const fixButton = (group: HTMLElement, i: number, name: string) =>
+    within(within(group).getByRole('group', { name: `${partyLabel(i)}の固定するニケ` })).getByRole('button', { name });
+  const requireNikke = (group: HTMLElement, id: number) =>
+    fireEvent.change(within(group).getByRole('combobox', { name: /必ず入れるニケ/ }), {
+      target: { value: String(id) },
+    });
+
+  it('keeps a fixed member in its party, and drops the proposal when the directive changes', async () => {
+    // 編成 02 の D を固定する（固定しなければ、D は編成 01 に入る）
+    const { group, onAdoptParties } = renderScreen(BASE());
+    fixEmptyParties(group);
+    const button = fixButton(group, 1, 'D');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    await start(group);
+    // 探索の間は、指定を変えられない
+    expect(button).toHaveProperty('disabled', true);
+    await finish();
+    const rows = rowMembers(group);
+    expect(rows[1]).toContain('D');
+    expect(rows[0]).not.toContain('D');
+    expect(
+      rows
+        .slice(0, 2)
+        .flat()
+        .filter((name) => name !== '空'),
+    ).toHaveLength(6);
+    expect(rowTexts(group)[1]).not.toContain('固定');
+    expect(group.textContent).toContain('指定: 固定するニケ 1 人・必ず入れるニケ 0 人');
+    fireEvent.click(within(group).getByRole('button', { name: '全部を入れる' }));
+    expect(onAdoptParties.mock.calls[0]![0].get(1)).toContain(III2);
+    // 指定を変えると、提案は消える
+    await buildOnceMore(group);
+    fireEvent.click(fixButton(group, 1, 'D'));
+    expect(build.getPartyBuild().kind).toBe('idle');
+  });
+
+  it('puts a required member in the proposal, though it is not a candidate by the skill levels', async () => {
+    // ブリッドは、スキルレベルの合計が届かない（候補にならない）
+    const high = [10, 10, 10] as const;
+    const roster = rosterOf({ [I]: high, [II]: high, [II2]: high, [III]: high, [III2]: high, [III3]: [1, 1, 1] });
+    const first = await buildOnce({ ...BASE(), roster });
+    expect(rowMembers(first.group).flat()).not.toContain('ブリッド');
+    requireNikke(first.group, III3);
+    expect(build.getPartyBuild().kind).toBe('idle');
+    const list = within(first.group).getByRole('list', { name: '必ず入れるニケ' });
+    expect(list.textContent).toContain('ブリッド');
+    await buildOnceMore(first.group);
+    expect(rowMembers(first.group).flat()).toContain('ブリッド');
+    expect(first.group.textContent).toContain('指定: 固定するニケ 0 人・必ず入れるニケ 1 人');
+    // 外すと、提案は消える
+    fireEvent.click(within(list).getByRole('button', { name: 'ブリッドを、必ず入れるニケから外す' }));
+    expect(build.getPartyBuild().kind).toBe('idle');
+    expect(directives.getDirectives().required.size).toBe(0);
+  });
+
+  it('lets a smaller proposal be placed when a required member is in no party', async () => {
+    // 編成 01 だけを組み直す。値の大きい 5 人がいて、必ず入れるポリ（5）は、だれかと替わる
+    const { group, onAdoptParties } = renderScreen(setOf([I, II, III, III2, III3], []));
+    for (const i of [1, 2, 3, 4]) toggle(group, i);
+    requireNikke(group, II2);
+    await start(group);
+    await finish();
+    // 偽の Worker の値はニケの値の合計なので、いちばん弱いネオンと替わる
+    expect(rowMembers(group)[0]).toEqual(expect.arrayContaining(['ポリ', 'デルタ', 'ラピ', 'D', 'ブリッド']));
+    expect(group.textContent).toContain('指定を守った組なので、いまの合計よりダメージが下がります。');
+    fireEvent.click(within(group).getByRole('button', { name: '全部を入れる' }));
+    expect(onAdoptParties.mock.calls[0]![0].get(0)).toContain(II2);
+  });
+
+  it('does not let a smaller proposal be placed for a fixed member that is excluded', async () => {
+    // 6 人ともいる（合計はもう増えない）。編成 01 のブリッドは、候補から除くニケ
+    const full = () => setOf([I, II, III, III2, III3], [II2]);
+    act(() => backgroundStore.setOptimalExcluded([III3]));
+    const { group } = renderScreen(full());
+    fixEmptyParties(group);
+    // ブリッドを固定すると、除かない（合計が下がる提案を入れられる扱いにしない）
+    fireEvent.click(fixButton(group, 0, 'ブリッド'));
+    await start(group);
+    await finish();
+    expect(rowMembers(group)[0]).toContain('ブリッド');
+    expect(group.textContent).toContain('いまの編成より良い組は見つかりませんでした。');
+    expect(within(group).queryByRole('button', { name: '全部を入れる' })).toBeNull();
+    // 固定を外すと、ブリッドを除いた組（合計が下がる）を入れられる
+    fireEvent.click(fixButton(group, 0, 'ブリッド'));
+    await buildOnceMore(group);
+    expect(rowMembers(group).flat()).not.toContain('ブリッド');
+    expect(group.textContent).toContain('指定を守った組なので、いまの合計よりダメージが下がります。');
+    expect(within(group).getByRole('button', { name: '全部を入れる' })).toBeDefined();
+  });
+
+  it('does not start with more required members than the seats that are not fixed', async () => {
+    // 編成 01 の 5 人を固定し、編成 01 だけを組み直す（空いている枠は無い）
+    const { group } = renderScreen(setOf([I, II, III, III2, II2], []));
+    for (const i of [1, 2, 3, 4]) toggle(group, i);
+    for (const name of ['ネオン', 'デルタ', 'ラピ', 'D', 'ポリ']) fireEvent.click(fixButton(group, 0, name));
+    const button = within(group).getByRole('button', { name: '組む' });
+    await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
+    requireNikke(group, III3);
+    expect(group.textContent).toContain('必ず入れるニケが、組み直す編成の、固定していない枠より多いです。');
+    fireEvent.click(button);
+    expect(build.getPartyBuild().kind).toBe('idle');
+    // 固定を 1 人外すと、始められる
+    fireEvent.click(fixButton(group, 0, 'ポリ'));
+    await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
+    // 固定する編成にいるニケ・固定したニケは、もう満たしている（枠を使わない）
+    fireEvent.click(fixButton(group, 0, 'ポリ'));
+    fireEvent.click(within(group).getByRole('button', { name: 'ブリッドを、必ず入れるニケから外す' }));
+    requireNikke(group, I);
+    expect(group.textContent).not.toContain('固定していない枠より多いです。');
+  });
+
+  it('does not start with a required member whose skill definition cannot be read', async () => {
+    const baseUrl = '/party-build-unreadable-test/';
+    const brokenFetch = coreDataFetch(baseUrl);
+    vi.stubGlobal('fetch', (url: string | URL | Request) =>
+      String(url).includes(`skills/${III3}.json`)
+        ? Promise.resolve(new Response('', { status: 404 }))
+        : brokenFetch(url),
+    );
+    const { group } = renderScreen({ ...BASE(), baseUrl });
+    fixEmptyParties(group);
+    requireNikke(group, III3);
+    await waitFor(
+      () => expect(group.textContent).toContain('スキル定義を読めないニケは、必ず入れるニケにできません: ブリッド'),
+      { timeout: 5000 },
+    );
+    fireEvent.click(within(group).getByRole('button', { name: '組む' }));
+    expect(build.getPartyBuild().kind).toBe('idle');
+  });
+
+  it('drops the directives that stop fitting, and keeps those of the solo raid while the union raid is shown', async () => {
+    const base = setOf([I, II, III], [III2]);
+    const { group, rerender } = renderScreen(base);
+    fireEvent.click(fixButton(group, 0, 'ラピ'));
+    fireEvent.click(fixButton(group, 1, 'D'));
+    requireNikke(group, III3);
+    // ユニオンレイドに切り替えている間は、消さない
+    rerender({ ...base, parties: initialParties('union') });
+    expect([...directives.getDirectives().fixedNikkes.keys()]).toEqual([0, 1]);
+    expect(directives.getDirectives().required.size).toBe(1);
+    rerender(base);
+    expect(fixButton(group, 0, 'ラピ').getAttribute('aria-pressed')).toBe('true');
+    // ラピが編成 01 からいなくなると、その指定は消える
+    rerender({ ...base, team: teamReducer(base.team, { type: 'clearSlot', index: 2 }) });
+    await waitFor(() => expect([...directives.getDirectives().fixedNikkes.keys()]).toEqual([1]));
+    // 候補から除くニケにすると、必ず入れるニケから外れる
+    act(() => backgroundStore.setOptimalExcluded([III3]));
+    await waitFor(() => expect(directives.getDirectives().required.size).toBe(0));
+  });
+
+  it('keeps a fixed member in この編成を組み直す, and drops its result when the fixed members change', async () => {
+    // ブリッド（70）が控えにいる。いちばん弱いポリ（5）を固定すると、次に得な入れ替え（デルタ → ブリッド）になる
+    const { dialog, group } = renderScreen(setOf([I, II, III, III2, II2], []));
+    const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
+    fireEvent.click(fixButton(searchGroup, 0, 'ポリ'));
+    // 同じ指定が、「全部の編成を組む」の欄にも出る
+    expect(fixButton(group, 0, 'ポリ').getAttribute('aria-pressed')).toBe('true');
+    const run = async () => {
+      const button = within(searchGroup).getByRole('button', { name: '組み直す' });
+      await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
+      fireEvent.click(button);
+      await waitFor(
+        () => {
+          act(() => answerAll());
+          expect(search.getPartySearch().kind).toBe('done');
+        },
+        { timeout: 20_000, interval: 2 },
+      );
+      const state = search.getPartySearch();
+      return state.kind === 'done' ? [...state.proposal.members].sort((a, b) => a! - b!) : null;
+    };
+    expect(await run()).toEqual([II2, III, I, III2, III3].sort((a, b) => a - b));
+    // 必ず入れるニケ・組み直す編成のチェックを変えても、この結果は消えない
+    requireNikke(group, III3);
+    toggle(group, 4);
+    expect(search.getPartySearch().kind).toBe('done');
+    fireEvent.click(fixButton(searchGroup, 0, 'ポリ'));
+    expect(search.getPartySearch().kind).toBe('idle');
+    // 固定しなければ、ポリが替わる
+    expect(await run()).toEqual([I, II, III, III2, III3].sort((a, b) => a - b));
+  });
+
+  it('does not offer to fix members in この編成を組み直す in the union raid', () => {
+    const base = BASE();
+    const { dialog } = renderScreen({ ...base, parties: initialParties('union') });
+    const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
+    expect(within(searchGroup).queryByRole('group', { name: /固定するニケ/ })).toBeNull();
   });
 });

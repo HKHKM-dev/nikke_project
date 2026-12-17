@@ -101,6 +101,7 @@ export function useOptimalPartyData(
 export function usePartyBuildData(
   teams: readonly TeamState[],
   fixed: ReadonlySet<number>,
+  required: ReadonlySet<number>,
   index: readonly CharacterIndexEntry[],
   baseUrl: string,
   roster: BuildSnapshot | null,
@@ -108,8 +109,8 @@ export function usePartyBuildData(
   excluded: ReadonlySet<number>,
 ): OptimalPartyData {
   const pool = useMemo(
-    () => buildCandidatePool(index, teams, fixed, roster, minSkillTotal, excluded),
-    [index, teams, fixed, roster, minSkillTotal, excluded],
+    () => buildCandidatePool(index, teams, fixed, required, roster, minSkillTotal, excluded),
+    [index, teams, fixed, required, roster, minSkillTotal, excluded],
   );
   const teamIds = useMemo(() => teams.flatMap((t) => t.slots.map((s) => s.resourceId)), [teams]);
   return useLoadedPartyData(teamIds, pool, baseUrl);

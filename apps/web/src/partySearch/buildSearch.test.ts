@@ -1,17 +1,9 @@
 // 全部の編成を組む探索（buildSearch.ts）: 表から値を返す偽の評価器で、組める編成の数・出発点の並べ方・編成の間の交換・
 // いまの編成からの入れ替え・候補でないニケを使わないこと・空きの残る組・選び直し（材料と、するとき）・編成への割り当て・
-// 打ち切り・止めたとき・途中の結果が悪くならないことを見る
+// 打ち切り・止めたとき・途中の結果が悪くならないこと・指定（固定するニケ・必ず入れるニケ）を守ることを見る
 import { describe, expect, it, vi } from 'vitest';
 import { canFullBurst, fakeEvaluator, stepOf, sumOf as valueOf } from '../__tests__/partySearch.ts';
-import {
-  assignedTeams,
-  buildParties,
-  fullBurstTeamCount,
-  seedTeams,
-  sumOf,
-  type BuildProgress,
-  type BuildSetup,
-} from './buildSearch.ts';
+import { assignedTeams, buildParties, seedTeams, sumOf, type BuildProgress, type BuildSetup } from './buildSearch.ts';
 import { membersKey, UNCOMPUTABLE, type Members, type Scored } from './search.ts';
 import { selectBest, type SelectRequest } from './select.ts';
 
@@ -45,23 +37,6 @@ function setupOf(
 }
 
 const crews = (teams: readonly Scored[]) => teams.map((t) => [...t.members].sort());
-
-describe('fullBurstTeamCount', () => {
-  const steps = (ids: readonly number[]) => ids.map(stepOf);
-
-  it('counts the teams that have a member of each burst step', () => {
-    expect(fullBurstTeamCount(steps(POOL), 5)).toBe(2);
-    expect(fullBurstTeamCount(steps(POOL), 1)).toBe(1);
-    expect(fullBurstTeamCount(steps([101, 201]), 5)).toBe(0);
-    expect(fullBurstTeamCount([], 5)).toBe(0);
-  });
-
-  it('puts the members of every step in the steps that are short', () => {
-    // I が 1 人で II が 3 人: 全段階の 2 人を I に充てて 3 編成
-    expect(fullBurstTeamCount(steps([101, 201, 202, 203, 301, 302, 303, 901, 902]), 5)).toBe(3);
-    expect(fullBurstTeamCount(steps([901, 902, 903]), 5)).toBe(1);
-  });
-});
 
 describe('seedTeams', () => {
   const solo = (id: number) => id % 100;
@@ -99,7 +74,56 @@ describe('seedTeams', () => {
   });
 });
 
+describe('seedTeams with members placed first (plan/design-optimal-party-build-stage2b.md 2.4 節)', () => {
+  const solo = (id: number) => id % 100;
+
+  it('fills the steps a team is short of, counting the members placed first', () => {
+    // 編成 01 に III（399）、編成 02 に I（199）が置いてある
+    const placed = [
+      [null, null, 399, null, null],
+      [199, null, null, null, null],
+    ];
+    expect(seedTeams(POOL, stepOf, solo, 2, 5, placed)).toEqual([
+      [102, 202, 399, 306, 305],
+      [199, 201, 304, 303, 302],
+    ]);
+  });
+
+  it('skips a team that is full, and spends no burst I or II on a team that cannot make a full burst', () => {
+    // 編成 01 は 5 人とも置いてある。編成 02 は III が 4 人で、空きが 1 つ（I と II の両方は入らない）
+    const placed = [
+      [391, 392, 393, 394, 395],
+      [396, 397, 398, 399, null],
+      [null, null, null, null, null],
+    ];
+    const teams = seedTeams(POOL, stepOf, solo, 3, 5, placed);
+    expect(teams[0]).toEqual(placed[0]);
+    // 編成 02 の空きは、残ったニケ（値の大きい順）。I・II は編成 03 が先に取る
+    expect(teams[2]).toEqual([102, 202, 306, 305, 304]);
+    expect(teams[1]).toEqual([396, 397, 398, 399, 303]);
+  });
+
+  it('counts a member of every step placed first as a step the team is short of', () => {
+    const placed = [[901, null, null, null, null]];
+    // 全段階のニケを I に充てる: II と III を取る
+    expect(seedTeams(POOL, stepOf, solo, 1, 5, placed)).toEqual([[901, 202, 306, 305, 304]]);
+  });
+});
+
 describe('assignedTeams', () => {
+  it('puts a team with a locked member on the party of that member first', () => {
+    const [a, b, c] = [
+      { members: [5, 4, 3, 2, 1], total: 3 },
+      { members: [10, 9, 8, 7, 6], total: 5 },
+      { members: [11, 12, 13, 14, 15], total: 9 },
+    ];
+    // 編成 01 は a と顔ぶれが同じだが、7 を固定してある（7 のいる b を置く）。a は、残りの編成に値の順で置く
+    const current = [[1, 2, 3, 4, 7], EMPTY, EMPTY];
+    const locked = [new Set([7]), new Set<number>(), new Set<number>()];
+    expect(assignedTeams([a, b, c], current, locked)).toEqual([b, c, a]);
+    expect(assignedTeams([a, b, c], current)).toEqual([c, b, a]);
+  });
+
   it('puts a team on the party that has the same members, and the rest by value from the first party', () => {
     const [a, b, c] = [
       { members: [5, 4, 3, 2, 1], total: 3 },
@@ -316,6 +340,164 @@ describe('buildParties', () => {
     // 同じ並びは 1 回だけ計算する
     expect(new Set(asked).size).toBe(asked.length);
     expect(asked).toContain(membersKey([null, null, 306, null, null]));
+  });
+
+  describe('with directives (plan/design-optimal-party-build-stage2b.md 2.4 節)', () => {
+    const NONE = new Set<number>();
+    /** 進み具合に出た組の全部（k 個そろったもの）と、終わりの組 */
+    async function teamsAlong(setup: BuildSetup) {
+      const along: (readonly Scored[])[] = [];
+      const result = await buildParties({
+        ...setup,
+        onProgress: (p) => {
+          if (p.teams.length === setup.current.length) along.push(p.teams);
+        },
+      });
+      return { result, all: [...along, result.teams] };
+    }
+
+    it('keeps a locked member in its party from the first teams to the last', async () => {
+      // 301 は III でいちばん弱い。編成 02 に固定する
+      const current = [EMPTY, [null, null, 301, null, null]];
+      const { setup } = setupOf(current, POOL, valueOf(), { locked: [NONE, new Set([301])] });
+      const { result, all } = await teamsAlong(setup);
+      expect(all.length).toBeGreaterThan(1);
+      for (const teams of all) {
+        expect(teams[1]!.members).toContain(301);
+        expect(teams[0]!.members).not.toContain(301);
+      }
+      expect(result.teams.flatMap((t) => t.members).sort()).toEqual(POOL);
+      expect(sumOf(result.teams)).toBe(27);
+    });
+
+    it('does not exchange a locked member, even when the sum would get larger', async () => {
+      // 306 と 303 が同じ編成にいると +100。306 を編成 01、303 を編成 02 に固定すると、起きない
+      const value = (members: Members) =>
+        valueOf()(members) + (members.includes(306) && members.includes(303) ? 100 : 0);
+      const current = [
+        [306, null, null, null, null],
+        [303, null, null, null, null],
+      ];
+      const { setup } = setupOf(current, POOL, value, { locked: [new Set([306]), new Set([303])] });
+      const { result, all } = await teamsAlong(setup);
+      for (const teams of all) {
+        expect(teams[0]!.members).toContain(306);
+        expect(teams[1]!.members).toContain(303);
+      }
+      expect(sumOf(result.teams)).toBe(27);
+    });
+
+    it('keeps a locked member that is not a candidate, in the material to select again and in the start from the current teams', async () => {
+      // 777 は候補でない（候補から除くニケ・スキル定義が無い）。編成 01 に固定する
+      const current = [[101, 201, 301, 302, 777], EMPTY];
+      const { setup, requests } = setupOf(current, POOL, valueOf(), { locked: [new Set([777]), NONE] });
+      const { result, all } = await teamsAlong(setup);
+      for (const teams of all) expect(teams[0]!.members).toContain(777);
+      expect(result.teams[1]!.members).not.toContain(777);
+      // 選び直しの材料に、777 のいる編成が入る。組には、777 が必ずいる
+      expect(requests.length).toBeGreaterThan(0);
+      for (const request of requests) {
+        expect([...request.ids]).toContain(777);
+        expect([...request.required!]).toEqual([777]);
+      }
+    });
+
+    it('selects again only from the teams that keep the locked members of one party together', async () => {
+      const current = [
+        [101, 201, 301, null, null],
+        [102, 202, null, null, null],
+      ];
+      const locked = [new Set([101, 301]), new Set([202])];
+      const { setup, requests, known } = setupOf(current, POOL, valueOf(), { locked });
+      // 値は大きいが、指定を守らない編成: 101 だけ（301 がいない）・101 と 202（2 つの編成の固定するニケ）
+      known.push(
+        { members: [101, 201, 302, 303, 304], total: 5000 },
+        { members: [101, 202, 301, 303, 304], total: 5000 },
+      );
+      const result = await buildParties(setup);
+      expect(result.teams[0]!.members).toEqual(expect.arrayContaining([101, 301]));
+      expect(result.teams[1]!.members).toContain(202);
+      expect(sumOf(result.teams)).toBe(27);
+      for (const request of requests) {
+        const teams = Array.from({ length: request.totals.length }, (_, i) => [...request.ids.slice(i * 5, i * 5 + 5)]);
+        for (const ids of teams) {
+          expect(ids.includes(101)).toBe(ids.includes(301));
+          expect(ids.includes(101) && ids.includes(202)).toBe(false);
+        }
+        expect(Math.max(...request.totals)).toBeLessThan(5000);
+      }
+    });
+
+    it('has a required member in the teams from the first to the last, in any party', async () => {
+      // 151 は I で、値が飛び抜けて小さい（入れると合計が下がる）
+      const pool = [...POOL, 151];
+      const value = valueOf({ 151: -500 });
+      const free = await buildParties(setupOf([EMPTY, EMPTY], pool, value).setup);
+      expect(free.teams.flatMap((t) => t.members)).not.toContain(151);
+      const { setup, requests } = setupOf([EMPTY, EMPTY], pool, value, { required: [151] });
+      const { result, all } = await teamsAlong(setup);
+      for (const teams of all) expect(teams.flatMap((t) => t.members)).toContain(151);
+      expect(sumOf(result.teams)).toBe(27 - 1 - 500);
+      expect(requests.every((request) => [...request.required!].includes(151))).toBe(true);
+    });
+
+    it('puts a required member in the start from the current teams: in an empty seat, or for the weakest member', async () => {
+      const pool = [...POOL, 151];
+      // 1 人だけの値は、301 がいちばん小さく、次が 302
+      const value = valueOf({ 151: -500, 301: -3, 302: -2 });
+      // いまの編成に空きが無い: いちばん弱い 301 と替える
+      const full = [
+        [101, 201, 302, 303, 304],
+        [102, 202, 301, 305, 306],
+      ];
+      const swapped = setupOf(full, pool, value, { required: [151] });
+      await buildParties(swapped.setup);
+      expect(swapped.asked).toContain(membersKey([102, 202, 151, 305, 306]));
+      // 301 を固定してあれば、次に弱い 302 と替える
+      const locked = setupOf(full, pool, value, { required: [151], locked: [NONE, new Set([301])] });
+      await buildParties(locked.setup);
+      expect(locked.asked).toContain(membersKey([101, 201, 151, 303, 304]));
+      // 空きがあれば、空きに置く（I が足りない編成 02 へ）
+      const open = [
+        [101, 201, 302, 303, 304],
+        [null, 202, 301, 305, null],
+      ];
+      const placed = setupOf(open, pool, value, { required: [151] });
+      await buildParties(placed.setup);
+      expect(placed.asked.some((key) => key.startsWith('151,202,301,305,'))).toBe(true);
+    });
+
+    it('keeps the directives when stopped or cut at the limit', async () => {
+      const pool = [...POOL, 151];
+      const value = valueOf({ 151: -500 });
+      const current = [EMPTY, [null, null, 301, null, null]];
+      const extra = { required: [151], locked: [NONE, new Set([301])] };
+      // 1 人だけの編成（10 件。固定した 301 は求めない）と出発点（2 件）で、上限に届く
+      const limited = await buildParties(setupOf(current, pool, value, { ...extra, limit: 12 }).setup);
+      expect(limited.end).toBe('limit');
+      expect(limited.teams[1]!.members).toContain(301);
+      expect(limited.teams.flatMap((t) => t.members)).toContain(151);
+      const { setup, evaluate } = setupOf(current, pool, value, extra);
+      let calls = 0;
+      const stopped = await buildParties({
+        ...setup,
+        evaluate: (batch, settled) => (++calls === 3 ? Promise.resolve(null) : evaluate(batch, settled)),
+      });
+      expect(stopped.end).toBe('stopped');
+      expect(stopped.teams[1]!.members).toContain(301);
+      expect(stopped.teams.flatMap((t) => t.members)).toContain(151);
+    });
+
+    it('builds the teams one by one with the members of the directives placed first', async () => {
+      // I の 2 人が同じ編成にいると +100（1 編成ずつ組むと、1 つの編成に入る）。102 を編成 02 に固定すると、101 は編成 02 に入る
+      const value = (members: Members) =>
+        valueOf()(members) + (members.includes(101) && members.includes(102) ? 100 : 0);
+      const current = [EMPTY, [102, null, null, null, null]];
+      const { setup } = setupOf(current, POOL, value, { locked: [NONE, new Set([102])] });
+      const result = await buildParties(setup);
+      expect(result.teams[1]!.members).toEqual(expect.arrayContaining([101, 102]));
+      expect(sumOf(result.teams)).toBe(127);
+    });
   });
 
   it('lets an error of the evaluator through', async () => {

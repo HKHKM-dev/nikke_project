@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 60,
-  "text": "画面の描画の外に持つ状態の、購読の定型（`listeners` の Set・`subscribe`・知らせるループ・`useSyncExternalStore`）が 4 か所にある（`apps/web/src/operationLog.ts`・`apps/web/src/optimalBackground.ts`・`apps/web/src/partySearch/running.ts`・`apps/web/src/partySearch/session.ts`）。値を持つ小さい store を作る関数を 1 つ置いて、4 か所から呼ぶ。前からある 2 つとそのテストに及ぶので、同じ形の状態を次に足すときに直す"
-}

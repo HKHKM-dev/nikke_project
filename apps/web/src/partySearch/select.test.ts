@@ -1,5 +1,5 @@
 // 選び直し（select.ts）: 小さい例で総当たりと同じ答えになること・初めの答え（floor）より大きい組だけを返すこと・
-// たどる数の上限に届いたとき・k 個そろわない材料
+// たどる数の上限に届いたとき・k 個そろわない材料・必ず入れるニケ（required）のある組
 import { describe, expect, it } from 'vitest';
 import { selectBest, type SelectRequest } from './select.ts';
 
@@ -22,6 +22,21 @@ function requestOf(teams: readonly Team[], k: number, extra: Partial<SelectReque
 function bruteForce(teams: readonly Team[], k: number): number {
   const walk = (from: number, left: number, used: ReadonlySet<number>): number => {
     if (left === 0) return 0;
+    let best = -Infinity;
+    for (let i = from; i < teams.length; i++) {
+      const team = teams[i]!;
+      if (team.ids.some((id) => used.has(id))) continue;
+      best = Math.max(best, team.total + walk(i + 1, left - 1, new Set([...used, ...team.ids])));
+    }
+    return best;
+  };
+  return walk(0, k, new Set());
+}
+
+/** required の全員を含む、重ならない k 個の合計の最大（総当たり。組めなければ -Infinity） */
+function bruteForceRequired(teams: readonly Team[], k: number, required: readonly number[]): number {
+  const walk = (from: number, left: number, used: ReadonlySet<number>): number => {
+    if (left === 0) return required.every((id) => used.has(id)) ? 0 : -Infinity;
     let best = -Infinity;
     for (let i = from; i < teams.length; i++) {
       const team = teams[i]!;
@@ -102,6 +117,72 @@ describe('selectBest', () => {
     if (cut.chosen !== null) expect(totalOf(request, cut.chosen)).toBeLessThanOrEqual(totalOf(request, full.chosen!));
     // 初めの答えより大きい組が見つかる前に上限に届いたら、何も返さない（呼ぶ側は、初めの答えを使う）
     expect(selectBest(requestOf(teams, 4, { nodeLimit: 1 })).chosen).toBeNull();
+  });
+
+  describe('with required members (plan/design-optimal-party-build-stage2b.md 2.4 節)', () => {
+    it('picks the best set that has every required member (the same as trying every set)', () => {
+      const random = randomOf(11);
+      for (let round = 0; round < 80; round++) {
+        const k = 2 + (round % 3);
+        const people = 12 + (round % 5);
+        const teams = randomTeams(random, people, 3, 14);
+        const required = Array.from({ length: 1 + (round % 3) }, () => Math.floor(random() * people));
+        const request = requestOf(teams, k, { required: Int32Array.from(required) });
+        const answer = selectBest(request);
+        const expected = bruteForceRequired(teams, k, required);
+        expect(answer.complete).toBe(true);
+        if (expected === -Infinity) {
+          expect(answer.chosen).toBeNull();
+          continue;
+        }
+        const chosen = answer.chosen!;
+        expect(chosen).toHaveLength(k);
+        expect(totalOf(request, chosen)).toBe(expected);
+        const ids = chosen.flatMap((i) => [...request.ids.slice(i * request.size, (i + 1) * request.size)]);
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(required.every((id) => ids.includes(id))).toBe(true);
+      }
+    });
+
+    it('takes a team that comes before the team of the required member in the order of the totals', () => {
+      // 9 を含む編成は値がいちばん小さい。残りの 1 つは、それより前の編成から選ぶ
+      const teams = [
+        { ids: [1, 2], total: 100 },
+        { ids: [3, 4], total: 90 },
+        { ids: [9, 5], total: 10 },
+      ];
+      const answer = selectBest(requestOf(teams, 2, { required: Int32Array.from([9]) }));
+      expect([...answer.chosen!].sort()).toEqual([0, 2]);
+      // 必ず入れるニケが無ければ、値の大きい 2 つ
+      expect(selectBest(requestOf(teams, 2)).chosen).toEqual([0, 1]);
+    });
+
+    it('answers nothing when no set has every required member', () => {
+      const teams = [
+        { ids: [1, 2], total: 10 },
+        { ids: [3, 4], total: 9 },
+        { ids: [1, 5], total: 8 },
+        { ids: [2, 6], total: 7 },
+      ];
+      // 7 は、どの編成にもいない
+      expect(selectBest(requestOf(teams, 2, { required: Int32Array.from([7]) }))).toMatchObject({ chosen: null });
+      // 5 と 6 の編成は 2 つで組めるが、3 つ目の枠が無い（k = 2 で、3 も要る）
+      expect(selectBest(requestOf(teams, 2, { required: Int32Array.from([5, 6, 3]) })).chosen).toBeNull();
+      expect([...selectBest(requestOf(teams, 2, { required: Int32Array.from([5, 6]) })).chosen!].sort()).toEqual([
+        2, 3,
+      ]);
+      // 初めの答えより大きい組だけを返す
+      expect(selectBest(requestOf(teams, 2, { required: Int32Array.from([5, 6]), floor: 15 })).chosen).toBeNull();
+    });
+
+    it('stops at the limit of the nodes', () => {
+      const teams = randomTeams(randomOf(5), 40, 5, 200);
+      const required = Int32Array.from([teams[150]!.ids[0]!]);
+      const full = selectBest(requestOf(teams, 4, { required }));
+      expect(full.complete).toBe(true);
+      const cut = selectBest(requestOf(teams, 4, { required, nodeLimit: 1 }));
+      expect(cut).toMatchObject({ chosen: null, complete: false });
+    });
   });
 
   it('answers nothing when the teams cannot make k disjoint ones', () => {

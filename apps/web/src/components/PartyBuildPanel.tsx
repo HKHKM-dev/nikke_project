@@ -3,26 +3,28 @@
 // 始める。探索はページに 1 つで、ポップアップを閉じても続き、開き直すと進み具合か提案が見える。途中でも、その時点のいちばん良い組を出す。
 // 提案は、「全部を入れる」を押したときだけ、組み直す編成の全部にまとめて置く（いまの編成は上書きしない）。
 // 候補は、1 スロットの欄と同じ絞りから、固定する編成のニケと、設定の「候補から除くニケ」を引いたもの（useOptimalParty.ts の usePartyBuildData）。
+// 指定（partySearch/directives.ts。plan/design-optimal-party-build-stage2b.md 2 節）: 編成ごとの「組み直す」のチェック・枠のニケのボタン
+// （押すと、その編成に固定する）・「必ず入れるニケ」の一覧。探索の間は変えられない。
 // 「この編成を組み直す」（PartySearchPanel.tsx）が走っている間は始められない
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo } from 'react';
-import { SearchControls, SearchNotes } from './PartySearchParts.tsx';
+import { NikkePickList } from './NikkePickList.tsx';
+import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
-import { nikkeName } from '../optimalParty.ts';
+import { nikkeName, requirableEntries } from '../optimalParty.ts';
 import { allPartyTeams, partyLabel, type PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT, type BuildPhase } from '../partySearch/buildSearch.ts';
 import {
   clearPartyBuild,
-  setPartyBuildFixed,
   startPartyBuild,
   stopPartyBuild,
   usePartyBuild,
-  usePartyBuildFixed,
   type BuildProposal,
   type BuildRow,
   type BuildView,
 } from '../partySearch/buildStore.ts';
+import { buildDirectivesOf, setNikkeRequired, setPartyFixed, useDirectives } from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
 import type { Members } from '../partySearch/search.ts';
@@ -92,8 +94,9 @@ function noteTexts(proposal: BuildProposal): string[] {
   return [
     ...endNoteTexts(end, BUILD_LIMIT, '組'),
     ...(fullBurst < built.length ? [`フルバーストが起きる編成: ${fullBurst} / ${built.length} 編成`] : []),
-    ...(proposal.adoptable && !proposal.better
-      ? ['候補から除くニケを外した組なので、いまの合計よりダメージが下がります。']
+    ...(proposal.adoptable && !proposal.better ? ['指定を守った組なので、いまの合計よりダメージが下がります。'] : []),
+    ...(notes.lockedCount + notes.requiredCount > 0
+      ? [`指定: 固定するニケ ${notes.lockedCount} 人・必ず入れるニケ ${notes.requiredCount} 人`]
       : []),
     ...(built.some((row) => row.unsupported)
       ? [
@@ -143,15 +146,26 @@ function SoloBuild({
   onAdoptParties,
 }: Props) {
   const build = usePartyBuild();
-  const fixed = usePartyBuildFixed();
+  const directives = useDirectives();
+  const { fixedParties: fixed, required } = directives;
   const other = useRunningSearch() === 'party';
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
-  const data = usePartyBuildData(teams, fixed, index, baseUrl, roster, minSkillTotal, excluded);
+  const currents = useMemo(() => teams.map((t): Members => t.slots.map((s) => s.resourceId)), [teams]);
+  const data = usePartyBuildData(teams, fixed, required, index, baseUrl, roster, minSkillTotal, excluded);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
   const rebuilt = teams.flatMap((t, i) => (fixed.has(i) ? [] : [t]));
   const resets = rebuilt.some(hasResetValues);
   const nameOf = (id: number | null) => nikkeName(index, id);
+  // いまの編成に当てた指定と、必ず入れるニケに選べるニケ
+  const applied = useMemo(() => buildDirectivesOf(directives, currents), [directives, currents]);
+  const fixedSpec = teams.some((t) => t.fixedSpec);
+  const requirable = useMemo(
+    () => requirableEntries(index, fixedSpec, roster, excluded),
+    [index, fixedSpec, roster, excluded],
+  );
+  /** 必ず入れるニケのうち、スキル定義が無い・読めないもの（読み込みが済んでから見る） */
+  const unreadable = applied.required.filter((id) => !status.ready.some((c) => c.resourceId === id));
   /** 始められない訳（始められるなら null） */
   const blocked = other
     ? '「この編成を組み直す」の計算が終わるまで使えません。'
@@ -163,9 +177,13 @@ function SoloBuild({
           ? '組み直す編成を、1 つ以上選んでください。'
           : status.ready.length === 0
             ? '組めるニケがいません。'
-            : totalsPending
-              ? '編成のダメージを計算中…'
-              : null;
+            : applied.required.length > applied.openSlots
+              ? '必ず入れるニケが、組み直す編成の、固定していない枠より多いです。'
+              : unreadable.length > 0
+                ? `スキル定義を読めないニケは、必ず入れるニケにできません: ${unreadable.map(nameOf).join('・')}`
+                : totalsPending
+                  ? '編成のダメージを計算中…'
+                  : null;
 
   const start = () => {
     if (masters === null) return;
@@ -188,6 +206,8 @@ function SoloBuild({
         defaultGrowth: roster === null && !team.fixedSpec,
         resets,
         customEnemy: team.enemyKind === 'custom',
+        lockedCount: applied.locked.reduce((sum, ids) => sum + ids.size, 0),
+        requiredCount: applied.required.length,
       },
     });
   };
@@ -201,17 +221,32 @@ function SoloBuild({
       <div className="party-build-targets" role="group" aria-label="組み直す編成">
         <span>組み直す編成</span>
         {teams.map((_, i) => (
-          <label key={i} className="party-build-target">
-            <input
-              type="checkbox"
-              checked={!fixed.has(i)}
-              disabled={running}
-              onChange={(e) => setPartyBuildFixed(i, !e.currentTarget.checked)}
-            />
-            {partyLabel(i)}
-          </label>
+          <div key={i} className="party-build-target-row">
+            <label className="party-build-target">
+              <input
+                type="checkbox"
+                checked={!fixed.has(i)}
+                disabled={running}
+                onChange={(e) => setPartyFixed(i, !e.currentTarget.checked)}
+              />
+              {partyLabel(i)}
+            </label>
+            <FixedNikkeButtons party={i} members={currents[i]!} nameOf={nameOf} disabled={running || fixed.has(i)} />
+          </div>
         ))}
       </div>
+      <p className="optimal-party-note party-search-lead">
+        ニケの名前を押すと、その編成に固定します（編成から出しません。並べ方は、計算が決めます）。
+      </p>
+      <NikkePickList
+        label="必ず入れるニケ"
+        ids={[...required]}
+        choices={requirable}
+        nameOf={(id) => nameOf(id) || `ID ${id}`}
+        onAdd={(id) => setNikkeRequired(id, true)}
+        onRemove={(id) => setNikkeRequired(id, false)}
+        disabled={running}
+      />
       {!running && resets && <p className="optimal-party-note">{RESET_TEXT}</p>}
       <SearchControls running={running} label="組む" blocked={blocked} onStart={start} onStop={stopPartyBuild} />
       {build.kind === 'running' && (

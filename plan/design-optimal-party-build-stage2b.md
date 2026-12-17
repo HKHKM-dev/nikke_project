@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算に、ニケの指定を足し、提案を使いやすくする（段 2b）
 
-- 状態: 起案（判断待ち。7 節）
+- 状態: 承認済み（7 節）。実装は、経過
 - 関連: [design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計。以下「全体の設計」）、[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md)（以下「段 1 の設計」）、[design-optimal-party-build-stage2.md](design-optimal-party-build-stage2.md)（全部の編成を組む探索。以下「段 2 の設計」）
 - 作成日: 2026-12-17
 - 調べた時点: main の fffbc77e4
@@ -348,3 +348,5 @@
 
 - 2026-12-17: 起案した。判断待ち
 - 2026-12-17: 相互検証（Antigravity）の指摘を確かめて直した（レビューの節）
+- 2026-12-17: オーナーが 7 節の 1〜10 を承認した（選択肢のある 4・8・9 は、どれも案 イ）
+- 2026-12-17: 段 2b-1（指定: 固定するニケ・必ず入れるニケ）を実装した

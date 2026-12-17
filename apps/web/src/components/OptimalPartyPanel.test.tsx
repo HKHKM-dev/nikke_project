@@ -132,7 +132,9 @@ const pause = (ms: number) => act(() => new Promise((resolve) => setTimeout(reso
 
 /** スロットを選んで「計算」を押し、Worker に送られた件が count 件になるまで待つ */
 async function run(dialog: HTMLElement, slot: number, count: number) {
-  fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: String(slot) } });
+  fireEvent.change(within(dialog).getByRole('combobox', { name: /入れ替えるスロット/ }), {
+    target: { value: String(slot) },
+  });
   fireEvent.click(within(dialog).getByRole('button', { name: '計算' }));
   await waitFor(() => expect(sentCount()).toBe(count), { timeout: 5000 });
 }
@@ -299,7 +301,9 @@ describe('OptimalPartyPopover', () => {
     cleanup();
     const before = sentCount();
     const again = renderPopover(team, { memory });
-    fireEvent.change(within(again.dialog).getByRole('combobox'), { target: { value: '2' } });
+    fireEvent.change(within(again.dialog).getByRole('combobox', { name: /入れ替えるスロット/ }), {
+      target: { value: '2' },
+    });
     fireEvent.click(within(again.dialog).getByRole('button', { name: '計算' }));
     expect(rowNames(await waitForRows(again.dialog))).toEqual(['ネオン']);
     expect(sentCount()).toBe(before);
@@ -361,7 +365,7 @@ describe('OptimalPartyPopover', () => {
     // 開いて「計算」を押すと、覚えから引くので Worker に送らずに結果を出す
     const before = sentCount();
     const { dialog } = renderPopover(team, { memory });
-    fireEvent.change(within(dialog).getByRole('combobox'), { target: { value: '2' } });
+    fireEvent.change(within(dialog).getByRole('combobox', { name: /入れ替えるスロット/ }), { target: { value: '2' } });
     fireEvent.click(within(dialog).getByRole('button', { name: '計算' }));
     expect(rowNames(await waitForRows(dialog))).toEqual(['ネオン']);
     expect(sentCount()).toBe(before);

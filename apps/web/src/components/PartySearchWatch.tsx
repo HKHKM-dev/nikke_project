@@ -3,13 +3,15 @@
 // 探索を止めて結果を消すかを決める（plan/design-optimal-party-build-stage1.md 3.3 節・plan/design-optimal-party-build-stage2.md 4.3 節）。
 // 画面には何も描かない。条件の中身は、探索ごとに store の関数（partySearchConditions・partyBuildConditions）が作る。
 // ここは、その材料（編成・設定と、候補のニケの集合）を集める。
-// 候補のニケは集合で比べる（ID の順に並べた文字列）。一覧の並べ替えで替わる一覧そのものは見ない
+// 候補のニケは集合で比べる（ID の順に並べた文字列）。一覧の並べ替えで替わる一覧そのものは見ない。
+// 探索への指定（partySearch/directives.ts）のうち、いまの編成に合わなくなったものも、ここで消す（ソロレイドの間だけ）
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useEffect, useMemo } from 'react';
 import { useOptimalBackground } from '../optimalBackground.ts';
-import { buildCandidatePool, candidateEntries, type CandidatePool } from '../optimalParty.ts';
+import { buildCandidatePool, candidateEntries, requirableEntries, type CandidatePool } from '../optimalParty.ts';
 import { allPartyTeams, type PartiesState } from '../parties.ts';
-import { partyBuildConditions, usePartyBuildFixed, watchPartyBuildConditions } from '../partySearch/buildStore.ts';
+import { partyBuildConditions, watchPartyBuildConditions } from '../partySearch/buildStore.ts';
+import { pruneDirectives, useDirectives } from '../partySearch/directives.ts';
 import { partySearchConditions, watchPartySearchConditions } from '../partySearch/store.ts';
 import type { TeamState } from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
@@ -36,7 +38,7 @@ function poolKey(pool: CandidatePool): string {
 
 export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index, otherPartyIds, uiMode }: Props) {
   const { minSkillTotal, excluded } = useOptimalBackground();
-  const fixed = usePartyBuildFixed();
+  const { fixedParties, required } = useDirectives();
   const conditions = { team, parties, roster, masters, enemyMaster, excluded, uiMode };
 
   // この編成を組み直す（選んでいる編成）
@@ -51,9 +53,23 @@ export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, 
   // 全部の編成を組む（全部の編成）
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const buildCandidates = useMemo(
-    () => poolKey(buildCandidatePool(index, teams, fixed, roster, minSkillTotal, excluded)),
-    [index, teams, fixed, roster, minSkillTotal, excluded],
+    () => poolKey(buildCandidatePool(index, teams, fixedParties, required, roster, minSkillTotal, excluded)),
+    [index, teams, fixedParties, required, roster, minSkillTotal, excluded],
   );
+  // 指定の掃除（固定するニケが編成からいなくなった・必ず入れるニケを選べなくなった）
+  const fixedSpec = teams.some((t) => t.fixedSpec);
+  const requirable = useMemo(
+    () => new Set(requirableEntries(index, fixedSpec, roster, excluded).map((c) => c.resourceId)),
+    [index, fixedSpec, roster, excluded],
+  );
+  const solo = parties.mode === 'solo';
+  useEffect(() => {
+    if (!solo) return;
+    pruneDirectives(
+      teams.map((t) => t.slots.map((s) => s.resourceId)),
+      (id) => requirable.has(id),
+    );
+  }, [solo, teams, requirable]);
   useEffect(() => {
     watchPartyBuildConditions(partyBuildConditions({ ...conditions, teams, candidates: buildCandidates }));
   });

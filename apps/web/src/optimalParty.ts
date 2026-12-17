@@ -157,12 +157,14 @@ export function placedTeam(
 
 /**
  * 全部の編成を組む探索の候補（plan/design-optimal-party-build-stage2.md 2.2 節）。teams: 全部の編成（番号の順）。fixed: 固定する編成の番号。
- * 固定する編成のニケは入れず、組み直す編成のニケは、スキルレベルが届かなくても入れる（候補から除くニケは、どちらにいても入れない）
+ * required: 必ず入れるニケ。固定する編成のニケは入れず、組み直す編成のニケと、必ず入れるニケは、スキルレベルが届かなくても入れる
+ * （候補から除くニケは、どこにいても入れない）
  */
 export function buildCandidatePool(
   index: readonly CharacterIndexEntry[],
   teams: readonly TeamState[],
   fixed: ReadonlySet<number>,
+  required: ReadonlySet<number>,
   roster: BuildSnapshot | null,
   minSkillTotal: number,
   excluded: ReadonlySet<number>,
@@ -172,11 +174,24 @@ export function buildCandidatePool(
   return candidatePool(index, {
     taken: idsOf(true),
     excluded,
-    kept: idsOf(false),
+    kept: new Set([...idsOf(false), ...required]),
     fixedSpec: teams.some((t) => t.fixedSpec),
     roster,
     minSkillTotal,
   });
+}
+
+/**
+ * 必ず入れるニケに選べるニケ（plan/design-optimal-party-build-stage2b.md 2.2 節）。候補の決まりから、スキルレベルの合計の絞りを
+ * 外した範囲（スペック固定か、育成状況が無ければ、一覧の全部。育成状況があれば、育成状況にいるニケ。候補から除くニケは入れない）
+ */
+export function requirableEntries(
+  index: readonly CharacterIndexEntry[],
+  fixedSpec: boolean,
+  roster: BuildSnapshot | null,
+  excluded: ReadonlySet<number>,
+): CharacterIndexEntry[] {
+  return candidatePool(index, { taken: new Set(), excluded, fixedSpec, roster, minSkillTotal: 0 }).entries;
 }
 
 export type OptimalRow = { resourceId: number; total: number };

@@ -74,6 +74,8 @@ export type SearchSetup = {
   base?: Members;
   /** 候補のニケ（いまの編成のニケを含む。この順に試し、同じ値なら先のものを採る） */
   pool: readonly number[];
+  /** 固定するニケ（いまの編成にいる。編成から出さない。席の並びには入る。候補に無くてもよい） */
+  locked?: ReadonlySet<number>;
   /** 操作キャラの枠（1 人だけの編成で、ニケを置く枠） */
   controlledSlot: number;
   /** キャラの基本の段 */
@@ -99,6 +101,8 @@ export function soloMembers(size: number, slot: number, id: number): Members {
 export function finiteTotal(total: number): number | null {
   return Number.isFinite(total) ? total : null;
 }
+
+const NO_LOCKED: ReadonlySet<number> = new Set();
 
 /** a が b より前に来るか（値の大きい順。同じ値は元の順のまま） */
 export function byValueDesc(value: (id: number) => number): (a: number, b: number) => number {
@@ -135,8 +139,8 @@ export function filledMembers(
 
 /**
  * 足りない段を補った編成（設計書 2.3 節の 3）。5 人そろっていてフルバーストが起きないとき、編成に無い段ごとに、その段で 1 人だけの値が
- * いちばん大きい候補を入れる。入れる枠は、同じ段のニケが 2 人以上いる段の中で、1 人だけの値がいちばん小さいニケの枠。
- * 補う候補がいない・補っても起きないときは、そこまでの編成を返す
+ * いちばん大きい候補を入れる。入れる枠は、同じ段のニケが 2 人以上いる段の中で、1 人だけの値がいちばん小さいニケの枠
+ * （locked のニケの枠には入れない）。補う候補がいない・補っても起きないときは、そこまでの編成を返す
  */
 export function compensatedMembers(
   members: Members,
@@ -144,6 +148,7 @@ export function compensatedMembers(
   stepOf: (id: number) => BurstStep,
   solo: (id: number) => number,
   canFullBurst: (members: Members) => boolean,
+  locked: ReadonlySet<number> = NO_LOCKED,
 ): Members {
   if (members.includes(null) || canFullBurst(members)) return members;
   let result = members.filter((id) => id !== null);
@@ -151,7 +156,9 @@ export function compensatedMembers(
     if (result.some((id) => stepOf(id) === step)) continue;
     const add = pool.filter((id) => !result.includes(id) && stepOf(id) === step).sort(byValueDesc(solo))[0];
     if (add === undefined) continue;
-    const crowded = result.filter((id) => result.filter((o) => stepOf(o) === stepOf(id)).length >= 2);
+    const crowded = result.filter(
+      (id) => !locked.has(id) && result.filter((o) => stepOf(o) === stepOf(id)).length >= 2,
+    );
     if (crowded.length === 0) continue;
     const weakest = crowded.reduce((low, id) => (solo(id) < solo(low) ? id : low));
     result = result.map((id) => (id === weakest ? add : id));
@@ -278,6 +285,11 @@ export type ImproveSetup = {
   measurer: Measurer;
   /** 候補のニケ（この順に試し、同じ値なら先のものを採る。編成にいるニケは飛ばす） */
   pool: readonly number[];
+  /**
+   * 入れ替えないニケ（その枠は候補に替えない。席の並びには入る）。席の並びで枠が動くので、枠の番号でなく、ニケで持つ
+   * （plan/design-optimal-party-build-stage2b.md 2.4 節）
+   */
+  locked?: ReadonlySet<number>;
   canFullBurst: (members: Members) => boolean;
   /**
    * 足切り: 2 周目からは、1 周目の枠ごとの上位 prune 人を合わせた候補だけを試す（席の並びの後の周も同じ候補。
@@ -295,6 +307,7 @@ export type ImproveSetup = {
  */
 export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<Scored> {
   const { measurer, pool, canFullBurst, prune } = setup;
+  const locked = setup.locked ?? NO_LOCKED;
   let best = start;
   /** 足切りで残した候補（1 周目が済むまでは null） */
   let kept: ReadonlySet<number> | null = null;
@@ -324,8 +337,10 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
     for (let round = 1; round <= DESCENT_MAX_ROUNDS; round++) {
       let changed = false;
       for (let slot = 0; slot < best.members.length; slot++) {
-        setup.onStep?.({ kind: 'descent', pass, round, slot }, best);
         const base = best.members;
+        const seated = base[slot] ?? null;
+        if (seated !== null && locked.has(seated)) continue;
+        setup.onStep?.({ kind: 'descent', pass, round, slot }, best);
         const allowed = kept;
         const batch = pool
           .filter((id) => !base.includes(id) && (allowed === null || allowed.has(id)))
@@ -348,7 +363,7 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
 }
 
 export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
-  const { current, pool, controlledSlot, stepOf, canFullBurst } = setup;
+  const { current, pool, controlledSlot, stepOf, canFullBurst, locked } = setup;
   const base = setup.base ?? current;
   /** いまの編成の枠を空きにして始める（いまの編成に、候補でないニケがいる） */
   const vacated = base.some((id, i) => id !== current[i]);
@@ -365,6 +380,7 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
     const result = await improveTeam(from, {
       measurer,
       pool,
+      locked,
       canFullBurst,
       onStep: (step, at) => {
         phase = second ? { ...step, second } : step;
@@ -386,7 +402,7 @@ export async function searchParty(setup: SearchSetup): Promise<SearchResult> {
     await measurer.measure([...inTeam, ...outside].map(soloOf));
     if (measurer.end !== null) return base;
     const solo = (id: number) => measurer.valueOf(soloOf(id));
-    return compensatedMembers(filledMembers(base, pool, stepOf, solo), pool, stepOf, solo, canFullBurst);
+    return compensatedMembers(filledMembers(base, pool, stepOf, solo), pool, stepOf, solo, canFullBurst, locked);
   };
 
   report();
