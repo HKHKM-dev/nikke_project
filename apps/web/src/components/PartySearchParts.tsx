@@ -1,5 +1,53 @@
 // 最適編成計算の 2 つの探索の欄（PartySearchPanel.tsx・PartyBuildPanel.tsx）で同じ部品
+import type { CharacterIndexEntry } from '@nikke/core';
+import { memo } from 'react';
 import { InertButton } from './InertButton.tsx';
+import { nikkeLabel } from '../optimalParty.ts';
+import { partyLabel } from '../parties.ts';
+import { fixedNikkesOf, setNikkeFixed, useDirectives } from '../partySearch/directives.ts';
+import type { Members } from '../partySearch/search.ts';
+
+/**
+ * 編成 party の 5 つの枠のニケのボタン。押すと、そのニケをその編成に固定する（押した形で出す。もう一度押すと外す。
+ * partySearch/directives.ts）。空きの枠は押せない。引数が同じ間は、描き直さない
+ */
+export const FixedNikkeButtons = memo(function FixedNikkeButtons({
+  party,
+  members,
+  index,
+  disabled,
+}: {
+  /** 編成の番号（0 から） */
+  party: number;
+  members: Members;
+  index: readonly CharacterIndexEntry[];
+  /** 変えられない間（探索の間・組み直さない編成） */
+  disabled: boolean;
+}) {
+  const fixed = fixedNikkesOf(useDirectives(), party);
+  return (
+    <span className="party-fixed-nikkes" role="group" aria-label={`${partyLabel(party)}の固定するニケ`}>
+      {members.map((id, i) =>
+        id === null ? (
+          <span key={i} className="party-fixed-empty">
+            空
+          </span>
+        ) : (
+          <button
+            key={i}
+            type="button"
+            className="party-fixed-nikke"
+            aria-pressed={fixed.has(id)}
+            disabled={disabled}
+            onClick={() => setNikkeFixed(party, id, !fixed.has(id))}
+          >
+            {nikkeLabel(index, id)}
+          </button>
+        ),
+      )}
+    </span>
+  );
+});
 
 /** 「止める」（探索の間）か、始めるボタン。始められないときは、その訳（blocked）を添える */
 export function SearchControls({

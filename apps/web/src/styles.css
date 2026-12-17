@@ -815,7 +815,9 @@ svg.roster-revert-icon {
   border-radius: 999px;
   font-size: 0.75rem;
 }
-/* 「全部の編成を組む」の欄（PartyBuildPanel.tsx）。組み直す編成のチェックを 1 行に並べる（狭い画面では折り返す） */
+/* 「全部の編成を組む」の欄（PartyBuildPanel.tsx）の、組み直す編成。編成ごとに 1 行で、「組み直す」のチェックと、枠のニケのボタン
+   （押すと、その編成に固定する。PartySearchParts.tsx の FixedNikkeButtons）を並べる。狭い画面では折り返す。
+   「この編成を組み直す」の欄の「固定するニケ」も、同じ並べ方 */
 .party-build-targets {
   display: flex;
   flex-wrap: wrap;
@@ -823,10 +825,46 @@ svg.roster-revert-icon {
   gap: 4px 12px;
   margin-bottom: 8px;
 }
+.party-build-target-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+}
 .party-build-target {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+.party-fixed-nikkes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+.party-fixed-nikke {
+  padding: 1px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.party-fixed-nikke[aria-pressed='true'] {
+  border-color: Highlight;
+  background: Highlight;
+  color: HighlightText;
+}
+.party-fixed-nikke:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.party-fixed-empty {
+  padding: 1px 8px;
+  opacity: 0.6;
 }
 /* 提案の一覧。1 行目に編成の名前とダメージといまとの差、2 行目に枠の順のニケ */
 .party-build-list {

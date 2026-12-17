@@ -2,15 +2,18 @@
 // 「組み直す」で、いまの編成を候補のニケで組み直す探索（partySearch/store.ts）を始める。探索はページに 1 つで、ポップアップを閉じても続き、
 // 開き直すと進み具合か結果が見える。結果は提案として出し、「入れる」を押したときだけ 5 つの枠にまとめて置く（いまの編成は上書きしない）。
 // 候補は 1 スロットの欄と同じ（useOptimalParty.ts の useOptimalPartyData）で、これに、いまの編成のニケを足す
-// （設定の「候補から除くニケ」は足さず、その枠を空きにして探す）。全部の編成を組む探索（PartyBuildPanel.tsx）が走っている間は始められない
+// （設定の「候補から除くニケ」は足さず、その枠を空きにして探す）。全部の編成を組む探索（PartyBuildPanel.tsx）が走っている間は始められない。
+// ソロレイドでは、枠のニケのボタンで、そのニケを編成に固定できる（partySearch/directives.ts。「全部の編成を組む」の欄と同じ指定）
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo } from 'react';
-import { SearchControls, SearchNotes } from './PartySearchParts.tsx';
+import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
+import type { PartiesState } from '../parties.ts';
+import { lockedIn, useDirectives } from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
-import { SEARCH_LIMIT, type Members, type SearchPhase } from '../partySearch/search.ts';
+import { NO_NIKKES, SEARCH_LIMIT, type Members, type SearchPhase } from '../partySearch/search.ts';
 import {
   clearPartySearch,
   startPartySearch,
@@ -22,6 +25,8 @@ import type { TeamState } from '../team.ts';
 import { candidateLoadStatus, loadingText, optimalSlotSettled, type OptimalPartyData } from '../useOptimalParty.ts';
 
 type Props = {
+  /** 編成の組（モードと、選んでいる編成の番号を読む） */
+  parties: PartiesState;
   team: TeamState;
   roster: BuildSnapshot | null;
   index: readonly CharacterIndexEntry[];
@@ -66,6 +71,7 @@ function noteTexts(proposal: PartyProposal): string[] {
 }
 
 export function PartySearchPanel({
+  parties,
   team,
   roster,
   index,
@@ -78,6 +84,14 @@ export function PartySearchPanel({
 }: Props) {
   const search = usePartySearch();
   const building = useRunningSearch() === 'build';
+  // 固定するニケ（ソロレイドの、選んでいる編成のもの。いまいるニケだけ）
+  const solo = parties.mode === 'solo';
+  const directives = useDirectives();
+  const members = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
+  const locked = useMemo(
+    () => (solo ? lockedIn(directives, parties.active, members) : NO_NIKKES),
+    [solo, directives, parties.active, members],
+  );
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
   const empty = status.ready.length === 0 && team.slots.every((s) => s.resourceId === null);
@@ -103,6 +117,7 @@ export function PartySearchPanel({
       skills: data.skills,
       candidates: status.ready.map((c) => c.resourceId),
       excluded,
+      locked,
       notes: {
         excluded: status.excluded,
         excludedByUser: data.excludedByUser,
@@ -119,6 +134,17 @@ export function PartySearchPanel({
       <p className="optimal-party-note party-search-lead">
         いまの編成から始めて、枠を順に入れ替え、最後に並べ方を試します。数十秒かかります。
       </p>
+      {solo && members.some((id) => id !== null) && (
+        <div className="party-build-targets">
+          <span>固定するニケ</span>
+          <FixedNikkeButtons
+            party={parties.active}
+            members={members}
+            index={index}
+            disabled={search.kind === 'running' || building}
+          />
+        </div>
+      )}
       <SearchControls
         running={search.kind === 'running'}
         label="組み直す"

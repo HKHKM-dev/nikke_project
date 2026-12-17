@@ -1,6 +1,6 @@
 // 1 つの編成を組み直す探索（search.ts）: 表から値を返す偽の評価器で、出発点（空きの埋め方・足りない段の補い）・座標降下・席の並び・
 // フルバーストでの絞りと絞らない場合・同じ値では替えないこと・計算できない編成・打ち切り・止めたとき・いまの編成からの 2 回目の探索・
-// 候補から除くニケの枠を空きにした出発点・足切り（improveTeam）を見る
+// 候補から除くニケの枠を空きにした出発点・足切り（improveTeam）・固定するニケ（locked）を見る
 import { describe, expect, it } from 'vitest';
 import { canFullBurst, fakeEvaluator, stepOf, sumOf } from '../__tests__/partySearch.ts';
 import {
@@ -105,6 +105,18 @@ describe('compensatedMembers', () => {
     expect(compensatedMembers([950, 301, 302, 303, 304], [101, 201], stepOf, solo, canFullBurst)).toEqual([
       950, 101, 302, 303, 304,
     ]);
+  });
+
+  it('does not put a member in the seat of a locked member', () => {
+    // 301 は、同じ段の中でいちばん弱いが、固定してある。次に弱い 302 の枠に入れる
+    const solo = (id: number) => id % 100;
+    const team = [301, 302, 303, 304, 201];
+    expect(compensatedMembers(team, [101], stepOf, solo, canFullBurst)).toEqual([101, 302, 303, 304, 201]);
+    expect(compensatedMembers(team, [101], stepOf, solo, canFullBurst, new Set([301]))).toEqual([
+      301, 101, 303, 304, 201,
+    ]);
+    // 同じ段のニケが、固定したニケだけなら、補わない
+    expect(compensatedMembers(team, [101], stepOf, solo, canFullBurst, new Set([301, 302, 303, 304]))).toEqual(team);
   });
 
   it('leaves the team as it is when it has an empty seat, already makes a full burst, or no candidate fills the step', () => {
@@ -308,6 +320,30 @@ describe('searchParty', () => {
     });
   });
 
+  it('keeps the locked members in the team, and still tries their seatings', async () => {
+    // 301 はいちばん弱いが、固定してある。先頭の席にいると +50
+    const value = (members: Members) => sumOf()(members) + (members[0] === 301 ? 50 : 0);
+    const current = [101, 201, 301, 302, 303];
+    const pool = [...current, 397, 398, 399];
+    const free = await searchParty(setupOf(current, pool, value).setup);
+    expect(free.members).not.toContain(301);
+    const result = await searchParty(setupOf(current, pool, value, { locked: new Set([301]) }).setup);
+    expect([...result.members].sort()).toEqual([101, 201, 301, 398, 399]);
+    expect(result.members[0]).toBe(301);
+    expect(result.total).toBe(1 + 1 + 1 + 98 + 99 + 50);
+  });
+
+  it('keeps a locked member that is not a candidate, and one that fills a crowded step', async () => {
+    // 777 は候補でない（スキル定義が無い・候補から除くニケ）。III ばかりの編成で、固定した 301 と 777 は出さない。
+    // フルバーストが起きる編成は +1000
+    const value = (members: Members) => sumOf()(members) + (canFullBurst(members) ? 1000 : 0);
+    const current = [301, 302, 303, 304, 777];
+    const pool = [301, 302, 303, 304, 101, 201];
+    const result = await searchParty(setupOf(current, pool, value, { locked: new Set([301, 777]) }).setup);
+    expect(result.members).toEqual(expect.arrayContaining([301, 777, 101, 201]));
+    expect(canFullBurst(result.members)).toBe(true);
+  });
+
   it('starts from the base when a member is left out, and does not go back to the current team', async () => {
     // 303 は候補から除くニケ: その枠を空きにして、値の小さい 300 で埋める
     const current = [101, 201, 301, 302, 303];
@@ -354,6 +390,21 @@ describe('improveTeam', () => {
     expect(pruned.asked.length).toBeLessThan(all.asked.length);
     const second = all.asked.filter((key) => !pruned.asked.includes(key));
     expect(second.length).toBeGreaterThan(0);
+  });
+
+  it('does not swap a locked member, even after the seatings moved it to another seat', async () => {
+    // 301 は、先頭の席にいると +50。席の並びで先頭に動いた後の周でも、候補（397）に替えない
+    const value = (members: Members) => sumOf()(members) + (members[0] === 301 ? 50 : 0);
+    const start = [101, 201, 301, 302, 303];
+    const measurer = new Measurer(fakeEvaluator(value).evaluate, Infinity, () => {});
+    await measurer.measure([start]);
+    const from = { members: start, total: measurer.valueOf(start) };
+    const setup = { measurer, pool: [397, 398, 399], canFullBurst };
+    const result = await improveTeam(from, { ...setup, locked: new Set([301]) });
+    expect([...result.members].sort()).toEqual([101, 201, 301, 398, 399]);
+    expect(result.members[0]).toBe(301);
+    // 固定しなければ、301 は替わる
+    expect((await improveTeam(from, setup)).members).not.toContain(301);
   });
 
   it('stops where the measurer ends', async () => {

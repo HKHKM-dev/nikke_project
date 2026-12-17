@@ -98,6 +98,7 @@ export function OptimalPartyPanel(props: Props) {
         )}
       </fieldset>
       <PartySearchPanel
+        parties={props.parties}
         team={team}
         roster={roster}
         index={index}

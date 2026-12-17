@@ -4,10 +4,10 @@
 // 走っている探索の印（running.ts）を付けてから借り、組を返してから印を外す。
 // 条件（watch）: 値の鍵が変わったら覚えを捨て、探索の鍵（値の鍵と extra）が変わったら、探索を止めて結果を消す
 import type { TeamInput } from '@nikke/core';
-import { useSyncExternalStore } from 'react';
 import { optimalPartyWorkers } from '../batchWorkers.ts';
 import { errorMessage } from '../compute.ts';
 import { sameValues } from '../sameValues.ts';
+import { createValueStore } from '../valueStore.ts';
 import { createPartyEvaluator, PartyMemo, PartySearchFailure, type PartyEvaluator } from './evaluator.ts';
 import { beginSearch, endSearch, type SearchKind } from './running.ts';
 import type { Members } from './search.ts';
@@ -50,26 +50,14 @@ export type SearchSessionOptions<State> = {
 export function createSearchSession<State extends { kind: string }>(options: SearchSessionOptions<State>) {
   const { kind, idle, failed } = options;
   type Live = { evaluator: PartyEvaluator; stopped: boolean };
-  let state = idle;
+  const state = createValueStore(idle);
   let running: Live | null = null;
   let memo: PartyMemo | null = null;
   /** 覚えの値を求めたときの、スキル定義を読めていない編成のニケ（定義を読めたかで、そのニケのいる並びの値が変わる） */
   let memoUnready = '';
   let conditions: SearchConditions | null = null;
-  const listeners = new Set<() => void>();
-
-  const notify = () => {
-    for (const listener of listeners) listener();
-  };
-  const setState = (next: State) => {
-    state = next;
-    notify();
-  };
-  const subscribe = (listener: () => void): (() => void) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  };
-  const get = () => state;
+  const setState = state.set;
+  const get = state.get;
 
   /** 探索を止めて、結果を消す */
   const discard = () => {
@@ -78,7 +66,7 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
     options.onStop?.();
     live?.evaluator.stop();
     endSearch(kind);
-    if (state !== idle) setState(idle);
+    if (get() !== idle) setState(idle);
   };
 
   /** いまの条件を知らせる */
@@ -108,7 +96,7 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
 
   /** 結果を消す（走っている間は何もしない） */
   const clear = () => {
-    if (running === null && state !== idle) setState(idle);
+    if (running === null && get() !== idle) setState(idle);
   };
 
   /**
@@ -175,9 +163,7 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
 
   return {
     get,
-    use: (): State => useSyncExternalStore(subscribe, get),
-    subscribe,
-    notify,
+    use: state.use,
     discard,
     watch,
     reset,

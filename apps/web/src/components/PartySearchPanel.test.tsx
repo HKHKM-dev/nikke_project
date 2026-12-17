@@ -315,6 +315,7 @@ describe('この編成を組み直す（PartySearchPanel）', () => {
           skills: skillsOf(errors),
           candidates: [],
           excluded: new Set(),
+          locked: new Set(),
           notes,
         }),
       );

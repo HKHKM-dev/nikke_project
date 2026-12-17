@@ -4,7 +4,8 @@
 // 条件（partySearchConditions の値を、App の PartySearchWatch が知らせる）: 値の鍵が変わったら覚えを捨て、探索の鍵が変わったら、
 // 探索を止めて結果を消す。
 // いまの編成に、設定の「候補から除くニケ」がいるときは、その枠を空きにして探し、値が下がっても入れられるようにする
-// （plan/design-optimal-party-build-stage2.md 2.7 節）
+// （plan/design-optimal-party-build-stage2.md 2.7 節）。固定するニケ（directives.ts）は、編成から出さない（候補から除くニケでも、
+// 空きにしない。plan/design-optimal-party-build-stage2b.md 2.5 節）。選んでいる編成の固定するニケは、探索の鍵に入る
 import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { buildCalcView } from '../calcView.ts';
 import { canFullBurst, placedTeam } from '../optimalParty.ts';
@@ -67,6 +68,8 @@ export type PartySearchStart = {
   candidates: readonly number[];
   /** 設定の「候補から除くニケ」（いまの編成にいても、候補に足さない） */
   excluded: ReadonlySet<number>;
+  /** 固定するニケ（いまの編成にいるもの） */
+  locked: ReadonlySet<number>;
   notes: PartySearchNotes;
 };
 
@@ -90,7 +93,7 @@ export const clearPartySearch = session.clear;
 /**
  * 探索の条件。値の鍵は、計算の入力（startPartySearch の inputOf）が読むもの: 選んでいる編成の中身（共通の設定を含む）・
  * 育成状況・育成のデータ・敵のプリセット。空の編成どうしの切り替えは、編成の中身を比べても分からないので、モードと番号も見る。
- * candidates: 候補のニケの集合の鍵
+ * candidates: 候補のニケの集合の鍵。fixed: 選んでいる編成の、固定するニケ（directives.ts の fixedNikkesOf。ソロレイドでなければ null）
  */
 export function partySearchConditions(c: {
   team: TeamState;
@@ -100,11 +103,12 @@ export function partySearchConditions(c: {
   enemyMaster: EnemyPresetMaster | null;
   candidates: string;
   excluded: ReadonlySet<number>;
+  fixed: ReadonlySet<number> | null;
   uiMode: UiMode;
 }): SearchConditions {
   return {
     value: [c.team, c.parties.mode, c.parties.active, c.roster, c.masters, c.enemyMaster],
-    extra: [c.candidates, c.excluded, c.uiMode],
+    extra: [c.candidates, c.excluded, c.fixed, c.uiMode],
   };
 }
 
@@ -136,8 +140,8 @@ function proposalOf(
 export function startPartySearch(start: PartySearchStart) {
   const { team, roster, masters, enemyMaster, characters } = start;
   const current = team.slots.map((s) => s.resourceId);
-  // 候補から除くニケの枠は、空きにして探す
-  const base = current.map((id) => (id !== null && start.excluded.has(id) ? null : id));
+  // 候補から除くニケの枠は、空きにして探す（固定するニケは残す）
+  const base = current.map((id) => (id !== null && start.excluded.has(id) && !start.locked.has(id) ? null : id));
   const forced = base.some((id, i) => id !== current[i]);
   // いまの編成のニケも候補にする（スキル定義を読めたものだけ）。候補は ID の順にして、一覧の並べ替えで結果が変わらないようにする
   const teamCandidates = base.flatMap((id) =>
@@ -168,6 +172,7 @@ export function startPartySearch(start: PartySearchStart) {
     current,
     base,
     pool,
+    locked: start.locked,
     controlledSlot: team.controlledSlot,
     stepOf,
     canFullBurst: fullBurst,

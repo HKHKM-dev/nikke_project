@@ -3,40 +3,23 @@
 // （OptimalPartyPanel.tsx）と裏の計算（OptimalPartyBackground.tsx）が計算の部品を外して、Worker の組を空ける。
 // 始めるときは、beginSearch の後に同じ処理の中で組を借り、終わるときは、組を返してから endSearch を呼ぶ（先に呼ぶと、描き直した
 // 1 スロットの欄や裏の計算が先に借りる）
-import { useSyncExternalStore } from 'react';
+import { createValueStore } from '../valueStore.ts';
 
 export type SearchKind = 'party' | 'build';
 
-let running: SearchKind | null = null;
-const listeners = new Set<() => void>();
-
-function set(next: SearchKind | null) {
-  running = next;
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const running = createValueStore<SearchKind | null>(null);
 
 /** 探索を始める印を付ける。ほかの探索が走っていれば false（始めない） */
 export function beginSearch(kind: SearchKind): boolean {
-  if (running !== null) return false;
-  set(kind);
+  if (running.get() !== null) return false;
+  running.set(kind);
   return true;
 }
 
 /** 探索が終わった印（その種類が走っているときだけ） */
 export function endSearch(kind: SearchKind) {
-  if (running === kind) set(null);
-}
-
-function runningSearch(): SearchKind | null {
-  return running;
+  if (running.get() === kind) running.set(null);
 }
 
 /** 走っている探索の種類（無ければ null） */
-export function useRunningSearch(): SearchKind | null {
-  return useSyncExternalStore(subscribe, runningSearch);
-}
+export const useRunningSearch = running.use;
