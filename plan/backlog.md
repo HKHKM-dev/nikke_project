@@ -88,6 +88,7 @@
 - スタックする dot の `atApplication`（付けるたびに刻みを数え直す。`frame/dot.ts` の `stackingApplicationTicks`）は 2 パス目の tick だけが持ち、付いている区間（`dotActiveSpans`）と 1 パス目のゲージ（`dotTickTracker`）は前の刻みの規則のままなので、名前の付いた状態・ゲージとは組ませていない（`skills/parse/dot.ts`）。使い手が出たら、ゲージの予約を次の付与で取り消せる形にして 3 か所の刻みを揃える（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.4 節）
 - 開いていないモード（ソロレイド / ユニオンレイド）の編成の組は、ブラウザの保存が正で、育成状況の変更だけが保存を直に読んで書き戻す（`apps/web/src/savedTeams.ts` の `editOtherModeSaves`）。画面の状態から保存する経路（`useSavedTeam.ts`）と別になっている。両方のモードの組を状態に持てば、育成状況の変更は全部の組に同じ操作を入れるだけになり、切り替えで保存を読まない。読めない保存の退避と知らせが「開いたとき」から「起動時」に変わる（[design-union-raid.md](design-union-raid.md) 11.3 節と食い違うので、オーナーに確かめてから）。開いていないモードへ書く操作が 2 つ目に増えたら直す
 - Worker の組（`apps/web/src/batchWorkers.ts`）を借りて件を配る処理が 2 か所にある（`apps/web/src/useBatchComputation.ts` の `pump`・`reclaim` と、`apps/web/src/partySearch/evaluator.ts` の `pump`）。止まった件のやり直しと上限・送れなかった件の戻し・構造化複製できない入力・全部の Worker があきらめたときの扱いが重なる。配る処理を React を知らない部品に出して両方から呼べば、Worker の失敗の扱いを 1 か所で直せる。既存のフックとそのテストに及ぶので、Worker の失敗の扱いを次に変えるときか、借り手が 3 つ目に増えたら直す（[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md) 3.2 節）
+- 画面の描画の外に持つ状態の、購読の定型（`listeners` の Set・`subscribe`・知らせるループ・`useSyncExternalStore`）が 4 か所にある（`apps/web/src/operationLog.ts`・`apps/web/src/optimalBackground.ts`・`apps/web/src/partySearch/running.ts`・`apps/web/src/partySearch/session.ts`）。値を持つ小さい store を作る関数を 1 つ置いて、4 か所から呼ぶ。前からある 2 つとそのテストに及ぶので、同じ形の状態を次に足すときに直す
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
@@ -113,7 +114,7 @@
 
 - 戦闘力による一覧の並び替え（2026-11-07 起票）→ 一部完了（残りはデータ待ち）: [design-combat-power-sort.md](design-combat-power-sort.md) 4 節
 - ユニオンレイドの計算（2026-12-05 起票）→ 進行中（今の回の 5 機は載せた）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2・10
-- 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 進行中（段 1 まで）: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
+- 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 進行中（段 2a まで）: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
 
 ### 8.2 閉じた課題（2026-10-26 から）
 
