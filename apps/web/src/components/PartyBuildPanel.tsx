@@ -4,7 +4,7 @@
 // 提案は、「全部を入れる」を押したときだけ、組み直す編成の全部にまとめて置く（いまの編成は上書きしない）。
 // 候補は、1 スロットの欄と同じ絞りから、固定する編成のニケと、設定の「候補から除くニケ」を引いたもの（useOptimalParty.ts の usePartyBuildData）。
 // 指定（partySearch/directives.ts。plan/design-optimal-party-build-stage2b.md 2 節）: 編成ごとの「組み直す」のチェック・枠のニケのボタン
-// （押すと、その編成に固定する）・「必ず入れるニケ」の一覧。探索の間は変えられない。
+// （押すと、その編成に固定する）・「必ず入れるニケ」の一覧。探索の間は変えられない（固定するニケは、どちらの探索の間も）。
 // 「この編成を組み直す」（PartySearchPanel.tsx）が走っている間は始められない
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo } from 'react';
@@ -228,7 +228,12 @@ function SoloBuild({
               />
               {partyLabel(i)}
             </label>
-            <FixedNikkeButtons party={i} members={currents[i]!} index={index} disabled={running || fixed.has(i)} />
+            <FixedNikkeButtons
+              party={i}
+              members={currents[i]!}
+              index={index}
+              disabled={running || other || fixed.has(i)}
+            />
           </div>
         ))}
       </div>

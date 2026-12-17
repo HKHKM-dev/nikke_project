@@ -132,7 +132,7 @@ export const stopPartyBuild = session.stop;
 export const clearPartyBuild = session.clear;
 
 // 指定が変わったら、探索を止めて、提案を消す
-subscribeDirectives(session.discard);
+const unsubscribeDirectives = subscribeDirectives(session.discard);
 
 /** 探索を止め、提案・覚え・条件を捨てる（テストの間に残さない） */
 export const resetPartyBuild = session.reset;
@@ -335,4 +335,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     .catch(run.fail);
 }
 
-import.meta.hot?.dispose(() => resetPartyBuild());
+import.meta.hot?.dispose(() => {
+  unsubscribeDirectives();
+  resetPartyBuild();
+});

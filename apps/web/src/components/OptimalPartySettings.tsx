@@ -3,8 +3,10 @@
 // （plan/design-optimal-party-build-stage2.md 2.2 節）と、バックグラウンドで計算するか。
 // 入れているときは、裏の計算（OptimalPartyBackground.tsx）の進み具合を出す。設定と進み具合は optimalBackground.ts が持つ
 import type { CharacterIndexEntry } from '@nikke/core';
+import { useMemo } from 'react';
 import { NikkePickList } from './NikkePickList.tsx';
 import {
+  getOptimalBackground,
   setOptimalBackgroundEnabled,
   setOptimalExcluded,
   setOptimalSkillTotal,
@@ -46,8 +48,14 @@ type Props = {
   index: readonly CharacterIndexEntry[] | null;
 };
 
+const NO_ENTRIES: readonly CharacterIndexEntry[] = [];
+const addExcluded = (id: number) => setOptimalExcluded([...getOptimalBackground().excluded, id]);
+const removeExcluded = (id: number) =>
+  setOptimalExcluded([...getOptimalBackground().excluded].filter((other) => other !== id));
+
 export function OptimalPartySettings({ index }: Props) {
   const { enabled, progress, minSkillTotal, excluded } = useOptimalBackground();
+  const excludedIds = useMemo(() => [...excluded], [excluded]);
   const text = enabled ? progressText(progress) : null;
   return (
     <fieldset className="popover-group">
@@ -64,11 +72,11 @@ export function OptimalPartySettings({ index }: Props) {
       </label>
       <NikkePickList
         label="候補から除くニケ"
-        ids={[...excluded]}
-        choices={index ?? []}
-        index={index ?? []}
-        onAdd={(id) => setOptimalExcluded([...excluded, id])}
-        onRemove={(id) => setOptimalExcluded([...excluded].filter((other) => other !== id))}
+        ids={excludedIds}
+        choices={index ?? NO_ENTRIES}
+        index={index ?? NO_ENTRIES}
+        onAdd={addExcluded}
+        onRemove={removeExcluded}
       />
       <label className="popover-option">
         <input

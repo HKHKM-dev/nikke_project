@@ -456,6 +456,11 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     );
     const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
     expect(searchGroup.textContent).toContain('全部の編成を組んでいる間は使えません。');
+    // 固定するニケは、どちらの欄でも変えられない（変えると、走っている探索が消える）
+    const fixButtons = (in_: HTMLElement) =>
+      within(within(in_).getByRole('group', { name: `${partyLabel(0)}の固定するニケ` })).getAllByRole('button');
+    expect(fixButtons(searchGroup).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
+    expect(fixButtons(group).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
     fireEvent.click(within(searchGroup).getByRole('button', { name: '組み直す' }));
     expect(search.getPartySearch().kind).toBe('idle');
     expect(screen.getByRole('button', { name: /最適編成計算/ }).textContent).toContain('計算中');
@@ -465,6 +470,8 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     fireEvent.click(within(searchGroup).getByRole('button', { name: '組み直す' }));
     expect(search.getPartySearch().kind).toBe('running');
     expect(group.textContent).toContain('「この編成を組み直す」の計算が終わるまで使えません。');
+    expect(fixButtons(searchGroup).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
+    expect(fixButtons(group).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
     fireEvent.click(within(group).getByRole('button', { name: '組む' }));
     expect(build.getPartyBuild().kind).toBe('done');
   });

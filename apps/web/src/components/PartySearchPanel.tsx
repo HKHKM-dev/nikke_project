@@ -141,7 +141,7 @@ export function PartySearchPanel({
             party={parties.active}
             members={members}
             index={index}
-            disabled={search.kind === 'running'}
+            disabled={search.kind === 'running' || building}
           />
         </div>
       )}
