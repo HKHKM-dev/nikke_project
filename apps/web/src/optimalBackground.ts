@@ -50,7 +50,9 @@ function storedSkillTotal(): number {
 function storedExcluded(): ReadonlySet<number> {
   try {
     const value: unknown = JSON.parse(readStorage(EXCLUDED_KEY) ?? '[]');
-    return new Set(Array.isArray(value) ? value.filter((id): id is number => Number.isInteger(id)) : []);
+    const ids = Array.isArray(value) ? value.filter((id): id is number => Number.isInteger(id)) : [];
+    // setOptimalExcluded と同じ ID の順にする（同じ集合を、順の違いで「変わった」としない）
+    return new Set(ids.sort((a, b) => a - b));
   } catch {
     return new Set();
   }

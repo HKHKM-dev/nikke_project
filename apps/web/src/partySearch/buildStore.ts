@@ -198,7 +198,12 @@ function selectWith(request: SelectRequest): Promise<SelectAnswer | null> {
     cancelSelect = cancel;
     worker.addEventListener('message', (e: MessageEvent<SelectAnswer>) => done(e.data));
     worker.addEventListener('error', () => done(null));
-    worker.postMessage(request);
+    worker.addEventListener('messageerror', () => done(null));
+    try {
+      worker.postMessage(request);
+    } catch {
+      done(null);
+    }
   });
 }
 
@@ -304,6 +309,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     known: () => run.memo.entries(),
     fullBurstKnown: fullBurstCache,
     select: (request) => (run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null)),
+    stopped: run.stopped,
     onProgress: progressed,
   })
     .then(async (result) => {
@@ -318,11 +324,13 @@ export function startPartyBuild(start: PartyBuildStart) {
       const marks = await marksOf(result.teams).catch(() => null);
       const view = buildView(result.teams, marks);
       const better = view.moved && view.total > (view.currentTotal ?? 0);
+      // 出発点を置く前に止めた探索は、空の編成を返す。組み直す編成を全部空にする提案は、入れられるようにしない
+      const placed = result.teams.some((t) => !isEmptyTeam(t.members));
       run.finish({
         kind: 'done',
         proposal: {
           view,
-          adoptable: better || (forced && view.moved && view.total > 0),
+          adoptable: better || (forced && view.moved && placed),
           better,
           evaluated: result.evaluated,
           end: result.end,

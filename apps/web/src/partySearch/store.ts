@@ -153,7 +153,7 @@ export function startPartySearch(start: PartySearchStart) {
   };
   const fullBurst = (members: Members) => canFullBurst(members.map((id) => burstMemberOf(start, id)));
   // スキル定義を読めていない編成のニケは、定義なしで計算する
-  const unready = current.filter((id) => id !== null && !teamCandidates.includes(id)).join(',');
+  const unready = current.filter((id) => id !== null && burstMemberOf(start, id)?.definition == null).join(',');
 
   /** 画面に出している進み具合 */
   let shown: SearchProgress = {

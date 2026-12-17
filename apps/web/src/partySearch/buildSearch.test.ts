@@ -234,6 +234,24 @@ describe('buildParties', () => {
     expect(second.requests).toEqual([]);
   });
 
+  it('ends as stopped when it is stopped while it selects again, and goes no further', async () => {
+    let stopped = false;
+    const { setup, requests, asked } = setupOf([EMPTY, EMPTY], POOL, valueOf(), { stopped: () => stopped });
+    let askedAtStop = -1;
+    const select = setup.select;
+    setup.select = (request) => {
+      stopped = true;
+      askedAtStop = asked.length;
+      return select(request).then(() => null);
+    };
+    const result = await buildParties(setup);
+    // 止められた後は、選び直さず、値も求めない（選び直しの間は、値を求める口が止められたことを知らない）
+    expect(requests.length).toBe(1);
+    expect(asked.length).toBe(askedAtStop);
+    expect(result.end).toBe('stopped');
+    expect(sumOf(result.teams)).toBe(27);
+  });
+
   it('keeps its own teams when the selection fails or finds nothing better', async () => {
     const { setup } = setupOf([EMPTY, EMPTY], POOL, valueOf(), { select: () => Promise.resolve(null) });
     expect(sumOf((await buildParties(setup)).teams)).toBe(27);

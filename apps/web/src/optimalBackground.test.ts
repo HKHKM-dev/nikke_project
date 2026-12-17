@@ -82,4 +82,13 @@ describe('setOptimalExcluded', () => {
     localStorage.setItem(EXCLUDED_KEY, '[10,"x",2.5,null,30]');
     expect([...(await freshStore()).getOptimalBackground().excluded]).toEqual([10, 30]);
   });
+
+  it('reads the saved IDs in the order of the IDs, so that the same set is not taken as changed', async () => {
+    localStorage.setItem(EXCLUDED_KEY, '[30,10]');
+    const store = await freshStore();
+    const before = store.getOptimalBackground().excluded;
+    expect([...before]).toEqual([10, 30]);
+    store.setOptimalExcluded([10, 30]);
+    expect(store.getOptimalBackground().excluded).toBe(before);
+  });
 });

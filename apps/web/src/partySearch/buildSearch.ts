@@ -73,8 +73,10 @@ export type BuildSetup = {
    * 前の探索の分の判定をやり直さない。無ければ、この探索の間だけ覚える
    */
   fullBurstKnown?: Map<string, boolean>;
-  /** 選び直し（select.ts の selectBest。できなかったときは null） */
+  /** 選び直し（select.ts の selectBest。できなかった・止められたときは null） */
   select: (request: SelectRequest) => Promise<SelectAnswer | null>;
+  /** 止めるよう言われたか（選び直しの間に止められると、値を求める口には伝わらないので、選び直しの後に見る） */
+  stopped?: () => boolean;
   limit?: number;
   onProgress?: (progress: BuildProgress) => void;
 };
@@ -315,7 +317,8 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       floor: bestSum,
       nodeLimit: SELECT_NODE_LIMIT,
     });
-    if (answer !== null && answer.chosen !== null) consider(answer.chosen.map((i) => material[i]!));
+    if (setup.stopped?.()) measurer.stop();
+    else if (answer !== null && answer.chosen !== null) consider(answer.chosen.map((i) => material[i]!));
   };
 
   /** いちばん良い組の編成ごとに、席の並びを試す（1 つの編成の探索が試した並びは、求めてあるので計算しない） */
@@ -346,6 +349,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     await exchange(seeds, 'seeds');
     if (measurer.end !== null) return;
     await reselect();
+    if (measurer.end !== null) return;
     // 3. いまの編成からも入れ替える（候補でないニケの枠は空きにして、1 人だけの値で埋める）
     const kept = current.map((team) => team.map((id) => (id !== null && inPool.has(id) ? id : null)));
     if (kept.some((team) => team.some((id) => id !== null))) {
@@ -366,6 +370,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       await exchange(from, 'current');
       if (measurer.end !== null) return;
       await reselect();
+      if (measurer.end !== null) return;
     }
     // 4. 1 編成ずつ組む（k 編成がそろってから、いちばん良い組と比べる）
     const taken = new Set<number>();
@@ -389,7 +394,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   if (measurer.end !== 'stopped') {
     measurer.lift();
     if (measurer.outcome === 'limit') await reselect();
-    if (best.length === k) await seat();
+    if (best.length === k && measurer.end === null) await seat();
   }
   return {
     teams: assignedTeams(best.length === k ? best : current.map(() => empty), current),

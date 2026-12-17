@@ -215,6 +215,11 @@ export class Measurer {
     return this.#end === 'stopped' ? 'stopped' : this.#limited || this.#end === 'limit' ? 'limit' : 'settled';
   }
 
+  /** 止められたことにする（値を求めない所で止められたとき。選び直しの間など） */
+  stop() {
+    this.#end = 'stopped';
+  }
+
   /** 上限を外して続ける（止められた後は続けない） */
   lift() {
     if (this.#end === 'limit') {

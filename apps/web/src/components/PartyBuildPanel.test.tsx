@@ -351,6 +351,21 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     expect(rowTexts(group)[1]).toContain('未対応あり');
   });
 
+  it('does not offer to place empty parties when stopped before the first teams', async () => {
+    // 編成 01 に候補から除くニケがいる（合計が下がっても入れられる）。固定した編成 02 に値があるので、提案の合計は 0 でない
+    act(() => backgroundStore.setOptimalExcluded([III3]));
+    const { group } = renderScreen(setOf([I, II, III3], [III2]));
+    fixEmptyParties(group);
+    toggle(group, 1);
+    await start(group);
+    fireEvent.click(within(group).getByRole('button', { name: '止める' }));
+    await finish();
+    const state = build.getPartyBuild();
+    expect(state.kind === 'done' && state.proposal.end).toBe('stopped');
+    expect(rowMembers(group)[0]).toEqual(['空', '空', '空', '空', '空']);
+    expect(within(group).queryByRole('button', { name: '全部を入れる' })).toBeNull();
+  });
+
   it('says so when no better set is found, and offers nothing to place', async () => {
     const { group } = await buildOnce(setOf([I, II, III3, III2, III], [II2]));
     expect(group.textContent).toContain('いまの編成より良い組は見つかりませんでした。');
