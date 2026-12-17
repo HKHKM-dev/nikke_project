@@ -11,15 +11,16 @@ import {
   removeSavedProposal,
   resetSavedProposals,
   saveProposal,
+  stableJson,
 } from './savedProposals.ts';
 
 const KEY = 'nikke-calc.optimalParty.savedProposals';
 
-const row = (party: number, members: (number | null)[], total: number | null, fixed = false): BuildRow => ({
+const row = (party: number, some: (number | null)[], total: number | null, fixed = false): BuildRow => ({
   party,
   fixed,
-  members,
-  current: members,
+  members: [...some, null, null, null, null, null].slice(0, 5),
+  current: [],
   total,
   currentTotal: total,
   fullBurst: true,
@@ -71,8 +72,8 @@ describe('savedProposals', () => {
       mode: 'solo',
       savedAt: 1000,
       rows: [
-        { fixed: false, members: [1, 2, null], total: 100, unsupported: false, indirect: false },
-        { fixed: true, members: [3], total: 40, unsupported: false, indirect: true },
+        { fixed: false, members: [1, 2, null, null, null], total: 100, unsupported: null, indirect: false },
+        { fixed: true, members: [3, null, null, null, null], total: 40, unsupported: false, indirect: true },
       ],
       total: 140,
       directives: { locked: 1, required: 0, excluded: 2, minSkillTotal: 20 },
@@ -111,6 +112,9 @@ describe('savedProposals', () => {
       { ...good, id: 2, mode: 'union' },
       { ...good, id: 3, rows: [{ ...good.rows[0], members: ['x'] }] },
       { ...good, id: 4, total: null },
+      // 枠の数が違う・置く編成の間で、同じニケが 2 度出る
+      { ...good, id: 7, rows: [{ ...good.rows[0], members: [1, 2] }] },
+      { ...good, id: 8, rows: [good.rows[0], { ...good.rows[0] }] },
       { ...good, id: 5, end: 'unknown' },
       { ...good, id: 6, directives: null },
       null,
@@ -120,6 +124,17 @@ describe('savedProposals', () => {
     expect(parseSavedProposals(JSON.stringify({ version: 1, proposals: [good, ...broken] }))).toEqual([good]);
   });
 
+  it('reads the list again when another tab wrote it, and tells when it cannot write', () => {
+    saveProposal(proposalOf(1), 's', 1);
+    // ほかのタブが、別の提案を書いた
+    const other = { ...getSavedProposals()[0]!, id: 99, total: 999 };
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, proposals: [other] }));
+    saveProposal(proposalOf(2), 's', 2);
+    expect(getSavedProposals().map((p) => p.total)).toEqual([42, 999]);
+    removeSavedProposal(99);
+    expect(getSavedProposals().map((p) => p.total)).toEqual([42]);
+  });
+
   it('makes another stamp when the base or what the fixed parties hold changes', () => {
     const base = 'base';
     const stamp = proposalStamp(base, [[1, [{ resourceId: 3 }], 0]]);
@@ -127,5 +142,8 @@ describe('savedProposals', () => {
     expect(proposalStamp(base, [[1, [{ resourceId: 4 }], 0]])).not.toBe(stamp);
     expect(proposalStamp(base, [])).not.toBe(stamp);
     expect(proposalStamp('base2', [[1, [{ resourceId: 3 }], 0]])).not.toBe(stamp);
+    // 鍵の順が違っても、同じ要約
+    expect(stableJson({ b: [{ d: 1, c: 2 }], a: null })).toBe(stableJson({ a: null, b: [{ c: 2, d: 1 }] }));
+    expect(proposalStamp(base, [{ x: 1, y: 2 }])).toBe(proposalStamp(base, [{ y: 2, x: 1 }]));
   });
 });

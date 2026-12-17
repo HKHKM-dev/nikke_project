@@ -17,6 +17,8 @@ import { useRunningSearch } from '../partySearch/running.ts';
 import {
   digest,
   proposalStamp,
+  stableJson,
+  useSavedProposalsUnsaved,
   removeSavedProposal,
   useSavedProposals,
   type SavedProposal,
@@ -38,9 +40,9 @@ export function useProposalStamp(
   mastersLoaded: boolean,
   enemyMasterLoaded: boolean,
 ): StampOf {
-  const shared = useMemo(() => JSON.stringify(sharedSettingsOf(team, mode)), [team, mode]);
+  const shared = useMemo(() => stableJson(sharedSettingsOf(team, mode)), [team, mode]);
   // 育成状況は大きいので、変わったときだけ要約にする。ビルドの印: ツールが新しくなったら、残した値は古いとみなす
-  const rosterText = useMemo(() => digest(JSON.stringify(roster)), [roster]);
+  const rosterText = useMemo(() => digest(stableJson(roster)), [roster]);
   const base = useMemo(
     () =>
       JSON.stringify([
@@ -97,10 +99,12 @@ type Props = {
 /** 探索の進み具合では、描き直さない（props は、編成・合計・一覧が変わったときだけ替わる） */
 export const SavedProposals = memo(function SavedProposals(props: Props) {
   const saved = useSavedProposals();
+  const unsaved = useSavedProposalsUnsaved();
   if (saved.length === 0) return null;
   return (
     <div className="party-build-saved" role="group" aria-label="残した提案">
       <span>残した提案</span>
+      {unsaved && <p className="error">ブラウザに保存できませんでした。この一覧は、再読み込みすると消えます。</p>}
       <ul className="party-build-saved-list">
         {saved.map((proposal) => (
           <SavedItem key={proposal.id} saved={proposal} {...props} />
@@ -134,7 +138,8 @@ function SavedItem({
     ),
   );
   const hasMissing = [...built].some(([party, members]) => members.some((id, i) => id !== rows[party]!.members[i]));
-  const compare = !stale && !totalsPending;
+  // 空きにして置く提案の値は、そのニケがいた時のもの。いまの合計とは比べない
+  const compare = !stale && !hasMissing && !totalsPending;
   const currentTotal = compare
     ? totals.reduce<number | null>((sum, t) => (t.total === null ? sum : (sum ?? 0) + t.total), null)
     : null;
@@ -142,7 +147,8 @@ function SavedItem({
     rows: rows.map((row, party) => ({
       party,
       fixed: row.fixed,
-      members: built.get(party) ?? row.members,
+      // 固定していた編成は置かないので、いまの並びを出す
+      members: built.get(party) ?? currents[party]!,
       current: currents[party]!,
       total: row.total,
       currentTotal: compare ? (totals[party]?.total ?? null) : null,
@@ -156,6 +162,7 @@ function SavedItem({
   };
   const notes = [
     ...endNoteTexts(saved.end, BUILD_LIMIT, '組'),
+    ...(rows.some((row) => !row.fixed && row.unsupported === null) ? ['未対応の効果があるかは、調べていません。'] : []),
     ...(saved.extended > 0 ? [`「さらに探す」で足した探索: ${saved.extended} 回`] : []),
   ];
   return (
@@ -179,7 +186,11 @@ function SavedItem({
             {text}
           </p>
         ))}
-        {hasMissing && <p className="optimal-party-note">いまの一覧に無いニケの枠は、空きにして入れます。</p>}
+        {hasMissing && (
+          <p className="optimal-party-note">
+            いまの一覧に無いニケの枠は、空きにして入れます。値は、そのニケがいた時のものです。
+          </p>
+        )}
         <VacancyNote vacancies={vacanciesOf(currents, built)} />
         {!view.moved && <p className="optimal-party-base">いまの編成と同じです。</p>}
         <div className="optimal-party-controls">

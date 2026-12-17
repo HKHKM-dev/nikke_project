@@ -3,6 +3,7 @@
 // （超えると、いちばん古いものが消える）。ソロレイドの提案だけ。
 // 残した値は、残した時の条件の値。値の条件の要約（stamp）を一緒に残し、いまの要約と違う提案は、画面が「値は、残した時のもの」と出す
 import { readStorage, writeStorage } from '../storage.ts';
+import { TEAM_SIZE } from '@nikke/core';
 import { isRecord } from '../team.ts';
 import { createValueStore } from '../valueStore.ts';
 import type { BuildProposal } from './buildStore.ts';
@@ -21,8 +22,9 @@ type SavedRow = {
   members: Members;
   /** 残した時の値（空・計算できなかった編成は null） */
   total: number | null;
-  unsupported: boolean;
-  indirect: boolean;
+  /** 未対応の効果を持つニケがいるか・読む側のいる間接の notes があるか（調べられなかった提案は null） */
+  unsupported: boolean | null;
+  indirect: boolean | null;
 };
 
 /** 指定の要約 */
@@ -54,6 +56,13 @@ export type SavedProposal = {
   stamp: string;
 };
 
+/** 値を、オブジェクトの鍵の順に依らない文字列にする（保存から読み直した値と、操作で作った値で、同じ文字列になる） */
+export function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    isRecord(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : v,
+  );
+}
+
 /** 文字列の短い要約（53 ビット。値の条件が同じかを比べるためのもの） */
 export function digest(text: string): string {
   let a = 0xdeadbeef;
@@ -74,7 +83,7 @@ export function digest(text: string): string {
  * JSON にできる値）
  */
 export function proposalStamp(base: string, fixed: readonly unknown[]): string {
-  return digest(`${base}|${JSON.stringify(fixed)}`);
+  return digest(`${base}|${stableJson(fixed)}`);
 }
 
 /** 終わった提案から、残す形を作る */
@@ -87,8 +96,8 @@ export function savedProposalOf(proposal: BuildProposal, stamp: string, now: num
       fixed: row.fixed,
       members: [...row.members],
       total: row.total,
-      unsupported: row.unsupported === true,
-      indirect: row.indirect === true,
+      unsupported: row.unsupported,
+      indirect: row.indirect,
     })),
     total: proposal.view.total,
     directives: {
@@ -110,14 +119,16 @@ const ENDS: readonly unknown[] = ['settled', 'stopped', 'limit'] satisfies Searc
 function rowOf(value: unknown): SavedRow | null {
   if (!isRecord(value)) return null;
   const { fixed, members, total, unsupported, indirect } = value;
-  if (!Array.isArray(members) || !members.every((id) => id === null || isCount(id))) return null;
+  if (!Array.isArray(members) || members.length !== TEAM_SIZE) return null;
+  if (!members.every((id) => id === null || isCount(id))) return null;
   if (total !== null && !isTotal(total)) return null;
+  const mark = (value: unknown) => (typeof value === 'boolean' ? value : null);
   return {
     fixed: fixed === true,
     members: members as Members,
     total,
-    unsupported: unsupported === true,
-    indirect: indirect === true,
+    unsupported: mark(unsupported),
+    indirect: mark(indirect),
   };
 }
 
@@ -132,6 +143,9 @@ function proposalOf(value: unknown): SavedProposal | null {
   if (minSkillTotal !== null && !isCount(minSkillTotal)) return null;
   const rows = value.rows.map(rowOf);
   if (rows.length === 0 || rows.some((row) => row === null)) return null;
+  // 置く編成（固定していなかった編成）の間で、同じニケが 2 度出る提案は、読まない
+  const placed = (rows as SavedRow[]).flatMap((row) => (row.fixed ? [] : row.members.filter((m) => m !== null)));
+  if (new Set(placed).size !== placed.length) return null;
   return {
     id,
     mode,
@@ -161,16 +175,32 @@ export function parseSavedProposals(text: string | null): SavedProposal[] {
   }
 }
 
-const store = createValueStore<readonly SavedProposal[]>(parseSavedProposals(readStorage(STORAGE_KEY)));
+/** 保存にある文字列（最後に読んだ・書いたもの。ほかのタブが書いたかを見分ける） */
+let storedText = readStorage(STORAGE_KEY);
+const store = createValueStore<readonly SavedProposal[]>(parseSavedProposals(storedText));
+/** 最後の書き込みに失敗したか（保存が使えない・満杯。一覧は、再読み込みで消える） */
+const unsaved = createValueStore(false);
+export const useSavedProposalsUnsaved = unsaved.use;
 
 /** 残した提案（新しい順） */
 export const useSavedProposals = store.use;
 /** いまの一覧（テストが読む） */
 export const getSavedProposals = store.get;
 
+/** いまの一覧。ほかのタブが保存を書き換えていたら、それを読み直す */
+function latest(): readonly SavedProposal[] {
+  const text = readStorage(STORAGE_KEY);
+  if (text === null || text === storedText) return store.get();
+  storedText = text;
+  return parseSavedProposals(text);
+}
+
 function setProposals(next: readonly SavedProposal[]) {
+  const text = JSON.stringify({ version: VERSION, proposals: next });
+  const written = writeStorage(STORAGE_KEY, text);
+  if (written) storedText = text;
   store.set(next);
-  writeStorage(STORAGE_KEY, JSON.stringify({ version: VERSION, proposals: next }));
+  if (unsaved.get() === written) unsaved.set(!written);
 }
 
 /** 残した時刻と名前のほかの中身 */
@@ -186,7 +216,7 @@ export function isProposalSaved(proposal: BuildProposal, stamp: string, saved: r
 
 /** 提案を一覧の先頭に足す（SAVED_LIMIT 件を超えた古いものは消える）。もう残っていれば何もしない */
 export function saveProposal(proposal: BuildProposal, stamp: string, now: number = Date.now()) {
-  const saved = store.get();
+  const saved = latest();
   if (isProposalSaved(proposal, stamp, saved)) return;
   // 名前は、残した時刻（同じ時刻のものがあれば、その次）
   const id = saved.reduce((next, p) => Math.max(next, p.id + 1), Math.floor(now));
@@ -194,7 +224,7 @@ export function saveProposal(proposal: BuildProposal, stamp: string, now: number
 }
 
 export function removeSavedProposal(id: number) {
-  setProposals(store.get().filter((p) => p.id !== id));
+  setProposals(latest().filter((p) => p.id !== id));
 }
 
 /** 残した提案を全部消す（テストの間に残さない） */
