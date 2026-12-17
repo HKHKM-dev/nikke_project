@@ -5,7 +5,7 @@
 // 探索を止めて結果を消す。
 // いまの編成に、設定の「候補から除くニケ」がいるときは、その枠を空きにして探し、値が下がっても入れられるようにする
 // （plan/design-optimal-party-build-stage2.md 2.7 節）。固定するニケ（directives.ts）は、編成から出さない（候補から除くニケでも、
-// 空きにしない。plan/design-optimal-party-build-stage2b.md 2.5 節）。固定するニケが変わったら、探索を止めて結果を消す
+// 空きにしない。plan/design-optimal-party-build-stage2b.md 2.5 節）。選んでいる編成の固定するニケは、探索の鍵に入る
 import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { buildCalcView } from '../calcView.ts';
 import { canFullBurst, placedTeam } from '../optimalParty.ts';
@@ -14,7 +14,6 @@ import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { TeamState } from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
-import { getDirectives, subscribeDirectives } from './directives.ts';
 import type { CandidateNotes } from './notes.ts';
 import {
   finiteTotal,
@@ -90,19 +89,11 @@ export const resetPartySearch = session.reset;
 export const stopPartySearch = session.stop;
 /** 結果を消す（「入れる」の後など） */
 export const clearPartySearch = session.clear;
-// 固定するニケが変わったら、探索を止めて、結果を消す（ほかの指定は、この探索に効かない）
-let watchedFixed = getDirectives().fixedNikkes;
-subscribeDirectives(() => {
-  const { fixedNikkes } = getDirectives();
-  if (fixedNikkes === watchedFixed) return;
-  watchedFixed = fixedNikkes;
-  session.discard();
-});
 
 /**
  * 探索の条件。値の鍵は、計算の入力（startPartySearch の inputOf）が読むもの: 選んでいる編成の中身（共通の設定を含む）・
  * 育成状況・育成のデータ・敵のプリセット。空の編成どうしの切り替えは、編成の中身を比べても分からないので、モードと番号も見る。
- * candidates: 候補のニケの集合の鍵
+ * candidates: 候補のニケの集合の鍵。fixed: 選んでいる編成の、固定するニケ（directives.ts の fixedNikkesOf。ソロレイドでなければ null）
  */
 export function partySearchConditions(c: {
   team: TeamState;
@@ -112,11 +103,12 @@ export function partySearchConditions(c: {
   enemyMaster: EnemyPresetMaster | null;
   candidates: string;
   excluded: ReadonlySet<number>;
+  fixed: ReadonlySet<number> | null;
   uiMode: UiMode;
 }): SearchConditions {
   return {
     value: [c.team, c.parties.mode, c.parties.active, c.roster, c.masters, c.enemyMaster],
-    extra: [c.candidates, c.excluded, c.uiMode],
+    extra: [c.candidates, c.excluded, c.fixed, c.uiMode],
   };
 }
 

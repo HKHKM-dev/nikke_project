@@ -270,7 +270,7 @@
 <!-- prettier-ignore -->
 | ファイル | 段 | 中身 |
 | --- | --- | --- |
-| `partySearch/directives.ts`（新規） | 2b-1 | 指定（固定する編成・固定するニケ・必ず入れるニケ）を持つ所。固定する編成は、`buildStore.ts` から移す。変えたら、2 つの探索を止めて、提案を消す |
+| `partySearch/directives.ts`（新規） | 2b-1 | 指定（固定する編成・固定するニケ・必ず入れるニケ）を持つ所。固定する編成は、`buildStore.ts` から移す。変えたら、その指定の効く探索を止めて、結果を消す（「全部の編成を組む」は、どの指定でも。「この編成を組み直す」は、固定するニケが変わったときだけ。段 2a と同じく、「組み直す」のチェックでは、この結果は消えない） |
 | `valueStore.ts`（新規。`apps/web/src/`） | 2b-1 | 値を持つ小さい store を作る関数（購読の定型）。`directives.ts`・`running.ts`・`session.ts`・`optimalBackground.ts`・`operationLog.ts` が使う（課題 `web-store-subscribe` を閉じる） |
 | `partySearch/search.ts` | 2b-1・2b-2 | `improveTeam` に、入れ替えないニケ（ID の集合）を渡す口。`searchParty`・`compensatedMembers` に、固定したニケ。`improveTeam` に、並び順を試す設定と、足切りの順位の直し（3.3 節） |
 | `partySearch/buildSearch.ts` | 2b-1・2b-2 | 2.4 節（出発点・交換・いまの編成から・1 編成ずつ・選び直しの材料・割り当て）。並び順を試す入れ替えと、提案から続ける入口（3.3 節） |

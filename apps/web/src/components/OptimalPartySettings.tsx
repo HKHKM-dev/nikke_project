@@ -11,7 +11,7 @@ import {
   useOptimalBackground,
   type OptimalBackgroundProgress,
 } from '../optimalBackground.ts';
-import { MIN_SKILL_TOTAL_RANGE, nikkeName } from '../optimalParty.ts';
+import { MIN_SKILL_TOTAL_RANGE } from '../optimalParty.ts';
 
 /** 進み具合の文 */
 function progressText(progress: OptimalBackgroundProgress): string | null {
@@ -49,7 +49,6 @@ type Props = {
 export function OptimalPartySettings({ index }: Props) {
   const { enabled, progress, minSkillTotal, excluded } = useOptimalBackground();
   const text = enabled ? progressText(progress) : null;
-  const nameOf = (id: number) => nikkeName(index ?? [], id) || `ID ${id}`;
   return (
     <fieldset className="popover-group">
       <legend>最適編成計算</legend>
@@ -67,7 +66,7 @@ export function OptimalPartySettings({ index }: Props) {
         label="候補から除くニケ"
         ids={[...excluded]}
         choices={index ?? []}
-        nameOf={nameOf}
+        index={index ?? []}
         onAdd={(id) => setOptimalExcluded([...excluded, id])}
         onRemove={(id) => setOptimalExcluded([...excluded].filter((other) => other !== id))}
       />

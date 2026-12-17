@@ -91,6 +91,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   build.resetPartyBuild();
+  directives.resetDirectives();
   search.resetPartySearch();
   backgroundStore.setOptimalExcluded([]);
   workers.resetOptimalPartyWorkers();
@@ -746,6 +747,11 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     expect(search.getPartySearch().kind).toBe('idle');
     // 固定しなければ、ポリが替わる
     expect(await run()).toEqual([I, II, III, III2, III3].sort((a, b) => a - b));
+    // ほかの編成の固定するニケを変えても、この結果は消えない
+    act(() => directives.setNikkeFixed(1, III3, true));
+    expect(search.getPartySearch().kind).toBe('done');
+    act(() => directives.setNikkeFixed(0, I, true));
+    expect(search.getPartySearch().kind).toBe('idle');
   });
 
   it('does not offer to fix members in この編成を組み直す in the union raid', () => {

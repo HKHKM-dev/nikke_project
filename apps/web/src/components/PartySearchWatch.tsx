@@ -11,7 +11,7 @@ import { useOptimalBackground } from '../optimalBackground.ts';
 import { buildCandidatePool, candidateEntries, requirableEntries, type CandidatePool } from '../optimalParty.ts';
 import { allPartyTeams, type PartiesState } from '../parties.ts';
 import { partyBuildConditions, watchPartyBuildConditions } from '../partySearch/buildStore.ts';
-import { pruneDirectives, useDirectives } from '../partySearch/directives.ts';
+import { fixedNikkesOf, pruneDirectives, useDirectives } from '../partySearch/directives.ts';
 import { partySearchConditions, watchPartySearchConditions } from '../partySearch/store.ts';
 import type { TeamState } from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
@@ -38,16 +38,19 @@ function poolKey(pool: CandidatePool): string {
 
 export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index, otherPartyIds, uiMode }: Props) {
   const { minSkillTotal, excluded } = useOptimalBackground();
-  const { fixedParties, required } = useDirectives();
+  const directives = useDirectives();
+  const { fixedParties, required } = directives;
   const conditions = { team, parties, roster, masters, enemyMaster, excluded, uiMode };
+  const solo = parties.mode === 'solo';
 
   // この編成を組み直す（選んでいる編成）
   const candidates = useMemo(
     () => poolKey(candidateEntries(index, team, otherPartyIds, roster, minSkillTotal, excluded)),
     [index, team, otherPartyIds, roster, minSkillTotal, excluded],
   );
+  const fixed = solo ? fixedNikkesOf(directives, parties.active) : null;
   useEffect(() => {
-    watchPartySearchConditions(partySearchConditions({ ...conditions, candidates }));
+    watchPartySearchConditions(partySearchConditions({ ...conditions, candidates, fixed }));
   });
 
   // 全部の編成を組む（全部の編成）
@@ -57,12 +60,10 @@ export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, 
     [index, teams, fixedParties, required, roster, minSkillTotal, excluded],
   );
   // 指定の掃除（固定するニケが編成からいなくなった・必ず入れるニケを選べなくなった）
-  const fixedSpec = teams.some((t) => t.fixedSpec);
   const requirable = useMemo(
-    () => new Set(requirableEntries(index, fixedSpec, roster, excluded).map((c) => c.resourceId)),
-    [index, fixedSpec, roster, excluded],
+    () => new Set(requirableEntries(index, teams, roster, excluded).map((c) => c.resourceId)),
+    [index, teams, roster, excluded],
   );
-  const solo = parties.mode === 'solo';
   useEffect(() => {
     if (!solo) return;
     pruneDirectives(

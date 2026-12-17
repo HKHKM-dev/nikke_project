@@ -133,6 +133,11 @@ export function nikkeName(index: readonly CharacterIndexEntry[], id: number | nu
   return index.find((c) => c.resourceId === id)?.name.ja ?? '';
 }
 
+/** ニケの名前（一覧に無いニケは、ID） */
+export function nikkeLabel(index: readonly CharacterIndexEntry[], id: number): string {
+  return nikkeName(index, id) || `ID ${id}`;
+}
+
 /** スロット slotIndex のニケを resourceId に入れ替えた編成（別のニケに変えたときと同じ。育成状況のニケはその育成を写す） */
 export function swappedTeam(
   team: TeamState,
@@ -187,10 +192,11 @@ export function buildCandidatePool(
  */
 export function requirableEntries(
   index: readonly CharacterIndexEntry[],
-  fixedSpec: boolean,
+  teams: readonly TeamState[],
   roster: BuildSnapshot | null,
   excluded: ReadonlySet<number>,
 ): CharacterIndexEntry[] {
+  const fixedSpec = teams.some((t) => t.fixedSpec);
   return candidatePool(index, { taken: new Set(), excluded, fixedSpec, roster, minSkillTotal: 0 }).entries;
 }
 

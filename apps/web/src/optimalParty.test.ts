@@ -238,9 +238,11 @@ describe('候補から除くニケ（plan/design-optimal-party-build-stage2.md 2
 
     it('lists the members that can be required: everyone in the roster but the excluded, or everyone without a roster', () => {
       const idsOf = (entries: readonly { resourceId: number }[]) => entries.map((c) => c.resourceId);
-      expect(idsOf(requirableEntries(index, false, roster, new Set([4])))).toEqual([1, 3, 5]);
-      expect(idsOf(requirableEntries(index, false, null, new Set([4])))).toEqual([1, 2, 3, 5, 6]);
-      expect(idsOf(requirableEntries(index, true, roster, new Set()))).toEqual([1, 2, 3, 4, 5, 6]);
+      expect(idsOf(requirableEntries(index, teams, roster, new Set([4])))).toEqual([1, 3, 5]);
+      expect(idsOf(requirableEntries(index, teams, null, new Set([4])))).toEqual([1, 2, 3, 5, 6]);
+      // どれかの編成がスペック固定なら、一覧の全部
+      const fixedSpec = teams.map((t, i) => (i === 1 ? teamReducer(t, { type: 'setFixedSpec', fixedSpec: true }) : t));
+      expect(idsOf(requirableEntries(index, fixedSpec, roster, new Set()))).toEqual([1, 2, 3, 4, 5, 6]);
     });
 
     it('does not filter by the skill levels in the fixed spec', () => {

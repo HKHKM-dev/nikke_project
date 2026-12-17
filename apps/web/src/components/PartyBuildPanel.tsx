@@ -116,6 +116,9 @@ function noteTexts(proposal: BuildProposal): string[] {
   ];
 }
 
+const addRequired = (id: number) => setNikkeRequired(id, true);
+const removeRequired = (id: number) => setNikkeRequired(id, false);
+
 export function PartyBuildPanel(props: Props) {
   return (
     <fieldset className="popover-group optimal-party party-search party-build">
@@ -154,36 +157,31 @@ function SoloBuild({
   const data = usePartyBuildData(teams, fixed, required, index, baseUrl, roster, minSkillTotal, excluded);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
-  const rebuilt = teams.flatMap((t, i) => (fixed.has(i) ? [] : [t]));
-  const resets = rebuilt.some(hasResetValues);
   const nameOf = (id: number | null) => nikkeName(index, id);
   // いまの編成に当てた指定と、必ず入れるニケに選べるニケ
   const applied = useMemo(() => buildDirectivesOf(directives, currents), [directives, currents]);
-  const fixedSpec = teams.some((t) => t.fixedSpec);
-  const requirable = useMemo(
-    () => requirableEntries(index, fixedSpec, roster, excluded),
-    [index, fixedSpec, roster, excluded],
-  );
+  const rebuilt = applied.rebuild.map((i) => teams[i]!);
+  const resets = rebuilt.some(hasResetValues);
+  const requirable = useMemo(() => requirableEntries(index, teams, roster, excluded), [index, teams, roster, excluded]);
+  const requiredIds = useMemo(() => [...required], [required]);
   /** 必ず入れるニケのうち、スキル定義が無い・読めないもの（読み込みが済んでから見る） */
   const unreadable = applied.required.filter((id) => !status.ready.some((c) => c.resourceId === id));
   /** 始められない訳（始められるなら null） */
-  const blocked = other
-    ? '「この編成を組み直す」の計算が終わるまで使えません。'
-    : masters === null
-      ? '育成のデータを読み込み中…'
-      : !settled
-        ? loadingText(status)
-        : rebuilt.length === 0
-          ? '組み直す編成を、1 つ以上選んでください。'
-          : status.ready.length === 0
-            ? '組めるニケがいません。'
-            : applied.required.length > applied.openSlots
-              ? '必ず入れるニケが、組み直す編成の、固定していない枠より多いです。'
-              : unreadable.length > 0
-                ? `スキル定義を読めないニケは、必ず入れるニケにできません: ${unreadable.map(nameOf).join('・')}`
-                : totalsPending
-                  ? '編成のダメージを計算中…'
-                  : null;
+  const blockedReason = (): string | null => {
+    if (other) return '「この編成を組み直す」の計算が終わるまで使えません。';
+    if (masters === null) return '育成のデータを読み込み中…';
+    if (!settled) return loadingText(status);
+    if (rebuilt.length === 0) return '組み直す編成を、1 つ以上選んでください。';
+    if (status.ready.length === 0) return '組めるニケがいません。';
+    if (applied.required.length > applied.openSlots) {
+      return '必ず入れるニケが、組み直す編成の、固定していない枠より多いです。';
+    }
+    if (unreadable.length > 0) {
+      return `スキル定義を読めないニケは、必ず入れるニケにできません: ${unreadable.map(nameOf).join('・')}`;
+    }
+    return totalsPending ? '編成のダメージを計算中…' : null;
+  };
+  const blocked = blockedReason();
 
   const start = () => {
     if (masters === null) return;
@@ -197,6 +195,7 @@ function SoloBuild({
       skills: data.skills,
       candidates: status.ready.map((c) => c.resourceId),
       excluded,
+      directives: applied,
       currentTotals: teams.map((_, i) => totals[i]?.total ?? null),
       notes: {
         excluded: status.excluded,
@@ -206,8 +205,6 @@ function SoloBuild({
         defaultGrowth: roster === null && !team.fixedSpec,
         resets,
         customEnemy: team.enemyKind === 'custom',
-        lockedCount: applied.locked.reduce((sum, ids) => sum + ids.size, 0),
-        requiredCount: applied.required.length,
       },
     });
   };
@@ -231,7 +228,7 @@ function SoloBuild({
               />
               {partyLabel(i)}
             </label>
-            <FixedNikkeButtons party={i} members={currents[i]!} nameOf={nameOf} disabled={running || fixed.has(i)} />
+            <FixedNikkeButtons party={i} members={currents[i]!} index={index} disabled={running || fixed.has(i)} />
           </div>
         ))}
       </div>
@@ -240,11 +237,11 @@ function SoloBuild({
       </p>
       <NikkePickList
         label="必ず入れるニケ"
-        ids={[...required]}
+        ids={requiredIds}
         choices={requirable}
-        nameOf={(id) => nameOf(id) || `ID ${id}`}
-        onAdd={(id) => setNikkeRequired(id, true)}
-        onRemove={(id) => setNikkeRequired(id, false)}
+        index={index}
+        onAdd={addRequired}
+        onRemove={removeRequired}
         disabled={running}
       />
       {!running && resets && <p className="optimal-party-note">{RESET_TEXT}</p>}

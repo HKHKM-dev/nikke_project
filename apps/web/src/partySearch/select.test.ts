@@ -122,11 +122,12 @@ describe('selectBest', () => {
   describe('with required members (plan/design-optimal-party-build-stage2b.md 2.4 節)', () => {
     it('picks the best set that has every required member (the same as trying every set)', () => {
       const random = randomOf(11);
-      for (let round = 0; round < 80; round++) {
+      for (let round = 0; round < 400; round++) {
         const k = 2 + (round % 3);
         const people = 12 + (round % 5);
         const teams = randomTeams(random, people, 3, 14);
-        const required = Array.from({ length: 1 + (round % 3) }, () => Math.floor(random() * people));
+        // 1〜4 人（同じ編成にいることも、どの編成にもいないこともある）
+        const required = Array.from({ length: 1 + (round % 4) }, () => Math.floor(random() * people));
         const request = requestOf(teams, k, { required: Int32Array.from(required) });
         const answer = selectBest(request);
         const expected = bruteForceRequired(teams, k, required);
@@ -144,7 +145,7 @@ describe('selectBest', () => {
       }
     });
 
-    it('takes a team that comes before the team of the required member in the order of the totals', () => {
+    it('takes the team of a required member though its total is small', () => {
       // 9 を含む編成は値がいちばん小さい。残りの 1 つは、それより前の編成から選ぶ
       const teams = [
         { ids: [1, 2], total: 100 },
@@ -182,6 +183,20 @@ describe('selectBest', () => {
       expect(full.complete).toBe(true);
       const cut = selectBest(requestOf(teams, 4, { required, nodeLimit: 1 }));
       expect(cut).toMatchObject({ chosen: null, complete: false });
+    });
+
+    it('does not walk the sets that cannot have the required members', () => {
+      // 値の大きい編成はどれも重ならないが、必ず入れる 2 人（別の編成にいる）は、値の小さい編成にしかいない
+      const teams = [
+        ...Array.from({ length: 40 }, (_, i) => ({ ids: [100 + 2 * i, 101 + 2 * i], total: 1000 - i })),
+        { ids: [1, 2], total: 10 },
+        { ids: [3, 4], total: 9 },
+      ];
+      const answer = selectBest(requestOf(teams, 4, { required: Int32Array.from([1, 3]) }));
+      expect(answer.complete).toBe(true);
+      expect(answer.chosen).toEqual([0, 1, 40, 41]);
+      // 指定を見ない選び方では、値の大きい 4 つの組み合わせ（9 万通りほど）をたどる
+      expect(answer.nodes).toBeLessThan(100);
     });
   });
 

@@ -22,6 +22,4 @@ export function endSearch(kind: SearchKind) {
 }
 
 /** 走っている探索の種類（無ければ null） */
-export function useRunningSearch(): SearchKind | null {
-  return running.use();
-}
+export const useRunningSearch = running.use;

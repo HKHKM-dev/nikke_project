@@ -1,6 +1,8 @@
 // ニケを選んで足す選択欄と、選んだニケの一覧（外すボタンつき）。設定の「候補から除くニケ」（OptimalPartySettings.tsx）と、
 // 「全部の編成を組む」の「必ず入れるニケ」（PartyBuildPanel.tsx）が使う
 import type { CharacterIndexEntry } from '@nikke/core';
+import { memo } from 'react';
+import { nikkeLabel } from '../optimalParty.ts';
 
 type Props = {
   /** 欄の名前（選択欄と一覧の名前にする） */
@@ -9,14 +11,24 @@ type Props = {
   ids: readonly number[];
   /** 足せるニケ（選んだニケは、出さない） */
   choices: readonly CharacterIndexEntry[];
-  nameOf: (id: number) => string;
+  /** ニケの一覧（選んだニケの名前を引く） */
+  index: readonly CharacterIndexEntry[];
   onAdd: (id: number) => void;
   onRemove: (id: number) => void;
   /** 変えられない間（足す・外すを止める） */
   disabled?: boolean;
 };
 
-export function NikkePickList({ label, ids, choices, nameOf, onAdd, onRemove, disabled = false }: Props) {
+/** 引数が同じ間は、描き直さない（探索の進み具合のたびに、選択欄の全部を作り直さない） */
+export const NikkePickList = memo(function NikkePickList({
+  label,
+  ids,
+  choices,
+  index,
+  onAdd,
+  onRemove,
+  disabled = false,
+}: Props) {
   return (
     <div className="optimal-excluded">
       <label className="popover-option">
@@ -42,11 +54,11 @@ export function NikkePickList({ label, ids, choices, nameOf, onAdd, onRemove, di
         <ul className="optimal-excluded-list" aria-label={label}>
           {ids.map((id) => (
             <li key={id} className="optimal-excluded-item">
-              <span>{nameOf(id)}</span>
+              <span>{nikkeLabel(index, id)}</span>
               <button
                 type="button"
                 className="optimal-excluded-remove"
-                aria-label={`${nameOf(id)}を、${label}から外す`}
+                aria-label={`${nikkeLabel(index, id)}を、${label}から外す`}
                 disabled={disabled}
                 onClick={() => onRemove(id)}
               >
@@ -58,4 +70,4 @@ export function NikkePickList({ label, ids, choices, nameOf, onAdd, onRemove, di
       )}
     </div>
   );
-}
+});

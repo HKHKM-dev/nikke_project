@@ -3,9 +3,10 @@
 // - 固定するニケ: 組み直す編成の、その編成から動かさないニケ（席は探索が決める）。「全部の編成を組む」と「この編成を組み直す」に効く
 // - 必ず入れるニケ: 組み直す編成のどれかに、必ず入れるニケ。「全部の編成を組む」に効く
 // どれも、ソロレイドの編成のもの（ユニオンレイドに切り替えている間は、使わずに持つ）。
-// 変えると、その指定の効く探索（store.ts・buildStore.ts）が、探索を止めて結果を消す（それぞれが、ここを購読する）
+// 変えると、その指定の効く探索が、探索を止めて結果を消す（「全部の編成を組む」buildStore.ts は、ここを購読する。「この編成を組み直す」
+// store.ts は、選んでいる編成の固定するニケを、探索の鍵で見る）
 import { createValueStore } from '../valueStore.ts';
-import type { Members } from './search.ts';
+import { NO_NIKKES, type Members } from './search.ts';
 
 export type Directives = {
   /** 固定する編成の番号（0 から） */
@@ -17,7 +18,6 @@ export type Directives = {
 };
 
 const NONE: Directives = { fixedParties: new Set(), fixedNikkes: new Map(), required: new Set() };
-const NO_NIKKES: ReadonlySet<number> = new Set();
 
 const store = createValueStore<Directives>(NONE);
 
@@ -75,13 +75,16 @@ export type BuildDirectives = {
   openSlots: number;
 };
 
+/** 編成 party の固定するニケのうち、その編成（members）にいまいるもの */
+export function lockedIn(directives: Directives, party: number, members: Members): ReadonlySet<number> {
+  const ids = fixedNikkesOf(directives, party);
+  return new Set(members.filter((id): id is number => id !== null && ids.has(id)));
+}
+
 /** teams: ソロレイドの全部の編成の並び（番号の順） */
 export function buildDirectivesOf(directives: Directives, teams: readonly Members[]): BuildDirectives {
   const rebuild = teams.flatMap((_, i) => (directives.fixedParties.has(i) ? [] : [i]));
-  const locked = rebuild.map((i) => {
-    const ids = fixedNikkesOf(directives, i);
-    return ids.size === 0 ? NO_NIKKES : new Set(teams[i]!.filter((id) => id !== null && ids.has(id)) as number[]);
-  });
+  const locked = rebuild.map((i) => lockedIn(directives, i, teams[i]!));
   const settled = new Set<number | null>([
     ...teams.flatMap((team, i) => (directives.fixedParties.has(i) ? team : [])),
     ...locked.flatMap((ids) => [...ids]),

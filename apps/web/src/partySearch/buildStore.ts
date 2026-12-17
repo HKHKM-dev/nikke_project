@@ -16,8 +16,8 @@ import { DEFAULT_CONTROLLED_SLOT, type TeamState } from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
-import { assignedTeams, buildParties, type BuildPhase, type BuildProgress } from './buildSearch.ts';
-import { buildDirectivesOf, getDirectives, resetDirectives, subscribeDirectives } from './directives.ts';
+import { buildParties, type BuildPhase, type BuildProgress } from './buildSearch.ts';
+import { subscribeDirectives, type BuildDirectives } from './directives.ts';
 import type { PartyMemo } from './evaluator.ts';
 import type { CandidateNotes } from './notes.ts';
 import { finiteTotal, isEmptyTeam, type Members, type Scored, type SearchEnd } from './search.ts';
@@ -101,9 +101,12 @@ export type PartyBuildStart = {
   candidates: readonly number[];
   /** 設定の「候補から除くニケ」 */
   excluded: ReadonlySet<number>;
+  /** いまの編成に当てた指定（directives.ts の buildDirectivesOf） */
+  directives: BuildDirectives;
   /** 全部の編成の、いまの値（画面の合計。空・計算できない編成は null） */
   currentTotals: readonly (number | null)[];
-  notes: PartyBuildNotes;
+  /** 添える文の材料（指定の数は、directives から数える） */
+  notes: Omit<PartyBuildNotes, 'lockedCount' | 'requiredCount'>;
 };
 
 /** 回っている選び直しを止める（無ければ null） */
@@ -131,11 +134,8 @@ export const clearPartyBuild = session.clear;
 // 指定が変わったら、探索を止めて、提案を消す
 subscribeDirectives(session.discard);
 
-/** 探索を止め、提案・覚え・条件・指定を捨てる（テストの間に残さない） */
-export function resetPartyBuild() {
-  session.reset();
-  resetDirectives();
-}
+/** 探索を止め、提案・覚え・条件を捨てる（テストの間に残さない） */
+export const resetPartyBuild = session.reset;
 
 /**
  * 探索の条件。値の鍵は、計算の入力（startPartyBuild の inputOf）が読むもの: 全部の編成の中身（番号の順。ニケに付く値を引く）・
@@ -200,7 +200,7 @@ export function startPartyBuild(start: PartyBuildStart) {
   const { parties, team, roster, masters, enemyMaster, characters, currentTotals } = start;
   const teams = allPartyTeams(parties, team);
   const currents = teams.map((t): Members => t.slots.map((s) => s.resourceId));
-  const { rebuild, locked, required } = buildDirectivesOf(getDirectives(), currents);
+  const { rebuild, locked, required } = start.directives;
   const rebuildCurrents = rebuild.map((i) => currents[i]!);
   // いまの編成が指定を守っていない（固定していない、候補から除くニケがいる・必ず入れるニケが、どの編成にもいない）
   const forced =
@@ -265,11 +265,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     const sameTeams = shown?.teams === progress.teams;
     run.progress(shown?.phase !== progress.phase || !sameTeams, () => {
       const view =
-        shown !== null && sameTeams
-          ? shown.view
-          : progress.teams.length === 0
-            ? null
-            : buildView(assignedTeams(progress.teams, rebuildCurrents, locked), null);
+        shown !== null && sameTeams ? shown.view : progress.teams.length === 0 ? null : buildView(progress.teams, null);
       shown = { phase: progress.phase, teams: progress.teams, view };
       return { kind: 'running', phase: progress.phase, evaluated: progress.evaluated, view };
     });
@@ -328,7 +324,11 @@ export function startPartyBuild(start: PartyBuildStart) {
           better,
           evaluated: result.evaluated,
           end: result.end,
-          notes: start.notes,
+          notes: {
+            ...start.notes,
+            lockedCount: locked.reduce((sum, ids) => sum + ids.size, 0),
+            requiredCount: required.length,
+          },
         },
       });
     })

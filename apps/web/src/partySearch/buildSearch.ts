@@ -10,8 +10,9 @@
 // 指定（plan/design-optimal-party-build-stage2b.md 2.4 節）: 固定するニケ（locked）は、自分の編成から出さない。必ず入れるニケ（required）は、
 // どれかの編成にいつもいる（編成の間は動ける）。探索が持つ組は、出発点から終わりまで、指定を守る。組は、いつも current の順に持つ
 // （固定するニケのいる編成は、その番号に結び付く）
-import { BURST_STEP_KEYS, type BurstStep } from '@nikke/core';
+import { assignBurstSteps, BURST_STEP_KEYS, type BurstStep } from '@nikke/core';
 import {
+  NO_NIKKES,
   byValueDesc,
   filledMembers,
   improveTeam,
@@ -104,8 +105,6 @@ export function sumOf(teams: readonly Scored[]): number {
   return teams.reduce((sum, t) => sum + worth(t.total), 0);
 }
 
-const NO_NIKKES: ReadonlySet<number> = new Set();
-
 function isFull(members: Members): boolean {
   return members.every((id) => id !== null);
 }
@@ -121,12 +120,12 @@ function crewKey(members: Members): string {
 type Step123 = (typeof BURST_STEP_KEYS)[number];
 
 /**
- * 編成に足りない段（段はキャラの基本の段で見る。設計書 2.3 節）。編成にいる全段階のニケは、足りない段の先のもの（I・II・III の順）に
- * 充てる
+ * 編成に足りない段（段はキャラの基本の段で見る。設計書 2.3 節）。編成にいる全段階のニケは、計算と同じ決まり（assignBurstSteps）で、
+ * 足りない段に充てる
  */
 function missingSteps(team: Members, stepOf: (id: number) => BurstStep): Step123[] {
-  const steps = team.flatMap((id) => (id === null ? [] : [stepOf(id)]));
-  return BURST_STEP_KEYS.filter((step) => !steps.includes(step)).slice(steps.filter((s) => s === 'AllStep').length);
+  const assigned = assignBurstSteps(team.map((id) => (id === null ? null : { burstStep: stepOf(id) })));
+  return BURST_STEP_KEYS.filter((step) => assigned[step] === null);
 }
 
 /** 先頭の空きに置く（空きが無ければ置かない） */
@@ -170,20 +169,22 @@ export function seedTeams(
   // フルバーストが起きる編成を、番号の順に決める（足りない段のニケを、取る前に数える）
   const supply = { Step1: lists.Step1.length, Step2: lists.Step2.length, Step3: third.length };
   let spare = any.length;
-  const fullBurst = teams.map((team) => {
+  /** 編成ごとの、埋める段（フルバーストが起きる編成に数えない編成は null） */
+  const fills = teams.map((team) => {
     const missing = missingSteps(team, stepOf);
-    if (missing.length > team.filter((id) => id === null).length) return false;
-    if (missing.filter((step) => supply[step] === 0).length > spare) return false;
+    if (missing.length > team.filter((id) => id === null).length) return null;
+    if (missing.filter((step) => supply[step] === 0).length > spare) return null;
     for (const step of missing) {
       if (supply[step] > 0) supply[step]--;
       else spare--;
     }
-    return true;
+    return missing;
   });
   teams.forEach((team, t) => {
-    if (!fullBurst[t]) return;
-    for (const step of missingSteps(team, stepOf)) put(team, take(lists[step], any));
-    const later = teams.filter((o, at) => at > t && fullBurst[at] && missingSteps(o, stepOf).includes('Step3')).length;
+    const missing = fills[t];
+    if (missing == null) return;
+    for (const step of missing) put(team, take(lists[step], any));
+    const later = fills.filter((o, at) => at > t && o?.includes('Step3')).length;
     while (team.includes(null) && third.length > later) put(team, take(third));
   });
   const rest = ranked.filter((id) => !used.has(id));
@@ -224,15 +225,13 @@ function placeRequired(
     }
     let low: { team: (number | null)[]; at: number; value: number } | null = null;
     for (const team of teams) {
-      team.forEach((other, at) => {
-        if (other === null || pinned.has(other)) return;
+      for (const [at, other] of team.entries()) {
+        if (other === null || pinned.has(other)) continue;
         const value = solo(other);
         if (low === null || value < low.value) low = { team, at, value };
-      });
+      }
     }
-    // 型の絞り込みが、forEach の中の代入を追わない
-    const weakest = low as { team: (number | null)[]; at: number } | null;
-    if (weakest !== null) weakest.team[weakest.at] = id;
+    if (low !== null) low.team[low.at] = id;
   }
 }
 
@@ -301,11 +300,11 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     phase = next;
     report();
   };
-  /** teams の合計が、いちばん良い組より大きければ、替える */
+  /** teams の合計が、いちばん良い組より大きければ、替える（組み直す編成に割り当てて持つ） */
   const consider = (teams: readonly Scored[]) => {
     const sum = sumOf(teams);
     if (sum <= bestSum) return;
-    best = [...teams];
+    best = assignedTeams(teams, current, locked);
     bestSum = sum;
     report();
   };
@@ -405,7 +404,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     const add = (team: Scored) => {
       if (!Number.isFinite(team.total)) return;
       if (!team.members.every((id) => id !== null && (inPool.has(id) || homeOf.has(id)))) return;
-      if (homeOf.size > 0 && !keepsLocked(team.members)) return;
+      if (!keepsLocked(team.members)) return;
       const key = crewKey(team.members);
       const seen = crews.get(key);
       if (seen === undefined || team.total > seen.total) crews.set(key, team);
@@ -421,17 +420,11 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       k,
       floor: bestSum,
       nodeLimit: SELECT_NODE_LIMIT,
-      ...(pinned.size > 0 ? { required: Int32Array.from(pinned) } : {}),
+      required: Int32Array.from(pinned),
     });
     if (setup.stopped?.()) measurer.stop();
     else if (answer !== null && answer.chosen !== null) {
-      consider(
-        assignedTeams(
-          answer.chosen.map((i) => material[i]!),
-          current,
-          locked,
-        ),
-      );
+      consider(answer.chosen.map((i) => material[i]!));
     }
   };
 
@@ -533,7 +526,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     if (best.length === k && measurer.end === null) await seat();
   }
   return {
-    teams: assignedTeams(best.length === k ? best : current.map(() => empty), current, locked),
+    teams: best.length === k ? [...best] : current.map(() => empty),
     evaluated: measurer.evaluated,
     end: measurer.outcome,
   };

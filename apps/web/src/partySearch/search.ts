@@ -102,7 +102,8 @@ export function finiteTotal(total: number): number | null {
   return Number.isFinite(total) ? total : null;
 }
 
-const NO_LOCKED: ReadonlySet<number> = new Set();
+/** ニケのいない集合 */
+export const NO_NIKKES: ReadonlySet<number> = new Set();
 
 /** a が b より前に来るか（値の大きい順。同じ値は元の順のまま） */
 export function byValueDesc(value: (id: number) => number): (a: number, b: number) => number {
@@ -148,7 +149,7 @@ export function compensatedMembers(
   stepOf: (id: number) => BurstStep,
   solo: (id: number) => number,
   canFullBurst: (members: Members) => boolean,
-  locked: ReadonlySet<number> = NO_LOCKED,
+  locked: ReadonlySet<number> = NO_NIKKES,
 ): Members {
   if (members.includes(null) || canFullBurst(members)) return members;
   let result = members.filter((id) => id !== null);
@@ -307,7 +308,7 @@ export type ImproveSetup = {
  */
 export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<Scored> {
   const { measurer, pool, canFullBurst, prune } = setup;
-  const locked = setup.locked ?? NO_LOCKED;
+  const locked = setup.locked ?? NO_NIKKES;
   let best = start;
   /** 足切りで残した候補（1 周目が済むまでは null） */
   let kept: ReadonlySet<number> | null = null;

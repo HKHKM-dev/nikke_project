@@ -10,10 +10,10 @@ import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchPar
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
 import type { PartiesState } from '../parties.ts';
-import { fixedNikkesOf, useDirectives } from '../partySearch/directives.ts';
+import { lockedIn, useDirectives } from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
-import { SEARCH_LIMIT, type Members, type SearchPhase } from '../partySearch/search.ts';
+import { NO_NIKKES, SEARCH_LIMIT, type Members, type SearchPhase } from '../partySearch/search.ts';
 import {
   clearPartySearch,
   startPartySearch,
@@ -86,13 +86,12 @@ export function PartySearchPanel({
   const building = useRunningSearch() === 'build';
   // 固定するニケ（ソロレイドの、選んでいる編成のもの。いまいるニケだけ）
   const solo = parties.mode === 'solo';
-  const fixed = fixedNikkesOf(useDirectives(), parties.active);
+  const directives = useDirectives();
   const members = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
   const locked = useMemo(
-    () => new Set(solo ? members.filter((id): id is number => id !== null && fixed.has(id)) : []),
-    [solo, members, fixed],
+    () => (solo ? lockedIn(directives, parties.active, members) : NO_NIKKES),
+    [solo, directives, parties.active, members],
   );
-  const nameOf = (id: number | null) => nikkeName(index, id);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
   const empty = status.ready.length === 0 && team.slots.every((s) => s.resourceId === null);
@@ -141,7 +140,7 @@ export function PartySearchPanel({
           <FixedNikkeButtons
             party={parties.active}
             members={members}
-            nameOf={nameOf}
+            index={index}
             disabled={search.kind === 'running'}
           />
         </div>
