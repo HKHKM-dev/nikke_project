@@ -114,7 +114,7 @@
 
 - 戦闘力による一覧の並び替え（2026-11-07 起票）→ 一部完了（残りはデータ待ち）: [design-combat-power-sort.md](design-combat-power-sort.md) 4 節
 - ユニオンレイドの計算（2026-12-05 起票）→ 進行中（今の回の 5 機は載せた）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2・10
-- 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 進行中（段 2b-1 まで）: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
+- 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 進行中（段 2b-2 まで）: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
 
 ### 8.2 閉じた課題（2026-10-26 から）
 
