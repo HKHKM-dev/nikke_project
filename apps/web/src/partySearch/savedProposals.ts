@@ -3,6 +3,7 @@
 // （超えると、いちばん古いものが消える）。ソロレイドの提案だけ。
 // 残した値は、残した時の条件の値。値の条件の要約（stamp）を一緒に残し、いまの要約と違う提案は、画面が「値は、残した時のもの」と出す
 import { readStorage, writeStorage } from '../storage.ts';
+import { isRecord } from '../team.ts';
 import { createValueStore } from '../valueStore.ts';
 import type { BuildProposal } from './buildStore.ts';
 import type { Members, SearchEnd } from './search.ts';
@@ -14,7 +15,7 @@ const STORAGE_KEY = 'nikke-calc.optimalParty.savedProposals';
 const VERSION = 1;
 
 /** 残した提案の 1 編成 */
-export type SavedRow = {
+type SavedRow = {
   /** 残した時に固定していた編成（入れるときに、置かない） */
   fixed: boolean;
   members: Members;
@@ -25,7 +26,7 @@ export type SavedRow = {
 };
 
 /** 指定の要約 */
-export type SavedDirectives = {
+type SavedDirectives = {
   /** 固定したニケ・必ず入れるニケ・設定の「候補から除くニケ」のために除いたニケの数 */
   locked: number;
   required: number;
@@ -54,7 +55,7 @@ export type SavedProposal = {
 };
 
 /** 文字列の短い要約（53 ビット。値の条件が同じかを比べるためのもの） */
-function digest(text: string): string {
+export function digest(text: string): string {
   let a = 0xdeadbeef;
   let b = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) {
@@ -68,14 +69,10 @@ function digest(text: string): string {
 }
 
 /**
- * 値の条件のうち、固定した編成に依らないものの要約。parts: 共通の設定・レイドのモード・育成状況の中身・育成状況と違う値を持つ編成の
- * ニケ・育成のデータと敵のプリセットを読めているか・ビルドの印（JSON にできる値）
+ * 値の条件の要約。base: 固定した編成に依らない条件（共通の設定・レイドのモード・育成状況の中身・育成状況と違う値を持つ編成のニケ・
+ * 育成のデータと敵のプリセットを読めているか・ビルドの印）を、文字列にしたもの。fixed: 固定した編成の中身（枠と操作キャラ。番号の順。
+ * JSON にできる値）
  */
-export function stampBase(parts: readonly unknown[]): string {
-  return digest(JSON.stringify(parts));
-}
-
-/** 値の条件の要約。base: stampBase。fixed: 固定した編成の中身（枠と操作キャラ。番号の順。JSON にできる値） */
 export function proposalStamp(base: string, fixed: readonly unknown[]): string {
   return digest(`${base}|${JSON.stringify(fixed)}`);
 }
@@ -106,8 +103,6 @@ export function savedProposalOf(proposal: BuildProposal, stamp: string, now: num
   };
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 const isCount = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
 const isTotal = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const ENDS: readonly unknown[] = ['settled', 'stopped', 'limit'] satisfies SearchEnd[];
@@ -167,11 +162,10 @@ export function parseSavedProposals(text: string | null): SavedProposal[] {
 }
 
 const store = createValueStore<readonly SavedProposal[]>(parseSavedProposals(readStorage(STORAGE_KEY)));
-/** 残した提案と、その一覧での名前（同じ提案を、2 度残さない。一覧から消したら、また残せる） */
-const savedIds = new WeakMap<BuildProposal, number>();
 
 /** 残した提案（新しい順） */
 export const useSavedProposals = store.use;
+/** いまの一覧（テストが読む） */
 export const getSavedProposals = store.get;
 
 function setProposals(next: readonly SavedProposal[]) {
@@ -179,19 +173,23 @@ function setProposals(next: readonly SavedProposal[]) {
   writeStorage(STORAGE_KEY, JSON.stringify({ version: VERSION, proposals: next }));
 }
 
-/** 提案 proposal が、いまの一覧に残っているか */
-export function isProposalSaved(proposal: BuildProposal, saved: readonly SavedProposal[]): boolean {
-  const id = savedIds.get(proposal);
-  return id !== undefined && saved.some((p) => p.id === id);
+/** 残した時刻と名前のほかの中身 */
+const contentOf = ({ rows, total, directives, end, extended, stamp }: Omit<SavedProposal, 'id'>) =>
+  JSON.stringify([rows, total, directives, end, extended, stamp]);
+
+/** 提案 proposal と同じ中身（並び・値・指定・値の条件）のものが、いまの一覧に残っているか */
+export function isProposalSaved(proposal: BuildProposal, stamp: string, saved: readonly SavedProposal[]): boolean {
+  if (saved.length === 0) return false;
+  const content = contentOf(savedProposalOf(proposal, stamp, 0));
+  return saved.some((p) => contentOf(p) === content);
 }
 
 /** 提案を一覧の先頭に足す（SAVED_LIMIT 件を超えた古いものは消える）。もう残っていれば何もしない */
 export function saveProposal(proposal: BuildProposal, stamp: string, now: number = Date.now()) {
   const saved = store.get();
-  if (isProposalSaved(proposal, saved)) return;
+  if (isProposalSaved(proposal, stamp, saved)) return;
   // 名前は、残した時刻（同じ時刻のものがあれば、その次）
   const id = saved.reduce((next, p) => Math.max(next, p.id + 1), Math.floor(now));
-  savedIds.set(proposal, id);
   setProposals([{ id, ...savedProposalOf(proposal, stamp, now) }, ...saved].slice(0, SAVED_LIMIT));
 }
 

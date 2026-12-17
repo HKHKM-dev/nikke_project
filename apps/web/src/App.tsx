@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useReducer, useState } from 'react';
+import { BUILD_LABEL } from './buildLabel.ts';
 import { ComputeCache } from './compute.ts';
 import { createOptimalPartyMemory } from './optimalParty.ts';
 import { buildCalcView, notesSummarySlots, slotResultFor } from './calcView.ts';
@@ -42,8 +43,6 @@ import { ModernView } from './views/ModernView.tsx';
 import type { ViewProps } from './views/ViewProps.ts';
 
 const BASE_URL = import.meta.env.BASE_URL;
-/** 版の表記（ビルドのときに埋め込む。テストなど埋め込まないときは空で、出さない） */
-const BUILD_LABEL: string = import.meta.env.VITE_BUILD_LABEL ?? '';
 
 export function App() {
   const [uiMode, setUiMode] = useUiMode();

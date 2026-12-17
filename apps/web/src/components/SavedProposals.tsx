@@ -3,9 +3,10 @@
 // 「入れる」は、残した時に組み直した編成の全部を置く（行ごとのチェックは置かない）。いまの一覧に無いニケの枠は、空きにして置く。
 // 値の条件（useProposalStamp）が残した時と違う提案は、「値は、残した時のもの」と出し、いまの合計との差は出さない。
 // どちらかの探索が走っている間は、入れられない
-import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
-import { useCallback, useMemo } from 'react';
+import { jstDateTime, type BuildSnapshot, type CharacterIndexEntry } from '@nikke/core';
+import { memo, useCallback, useMemo } from 'react';
 import { ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.tsx';
+import { BUILD_LABEL } from '../buildLabel.ts';
 import { formatCompact, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
 import { customNikkeFieldsKey, partyLabel, sharedSettingsOf, vacanciesOf, type RaidMode } from '../parties.ts';
@@ -14,22 +15,21 @@ import { BUILD_LIMIT } from '../partySearch/buildSearch.ts';
 import { endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
 import {
+  digest,
   proposalStamp,
   removeSavedProposal,
-  stampBase,
   useSavedProposals,
   type SavedProposal,
 } from '../partySearch/savedProposals.ts';
 import type { Members } from '../partySearch/search.ts';
 import type { TeamState } from '../team.ts';
 
-/** ビルドの印（ツールが新しくなったら、残した値は古いとみなす） */
-const BUILD_LABEL: string = import.meta.env.VITE_BUILD_LABEL ?? '';
-
 /**
- * いまの値の条件の要約を、固定した編成の番号から作る関数。値の条件: 共通の設定・レイドのモード・育成状況の中身・育成状況と違う値を持つ
+ * いまの値の条件の要約を、提案の行（固定した編成の印）から作る関数。値の条件: 共通の設定・レイドのモード・育成状況の中身・育成状況と違う値を持つ
  * 編成のニケ・固定した編成の中身（枠と操作キャラ）・育成のデータと敵のプリセットを読めているか・ビルドの印
  */
+export type StampOf = (rows: readonly { fixed: boolean }[]) => string;
+
 export function useProposalStamp(
   teams: readonly TeamState[],
   mode: RaidMode,
@@ -37,37 +37,35 @@ export function useProposalStamp(
   roster: BuildSnapshot | null,
   mastersLoaded: boolean,
   enemyMasterLoaded: boolean,
-): (fixed: readonly number[]) => string {
-  const shared = JSON.stringify(sharedSettingsOf(team, mode));
+): StampOf {
+  const shared = useMemo(() => JSON.stringify(sharedSettingsOf(team, mode)), [team, mode]);
+  // 育成状況は大きいので、変わったときだけ要約にする。ビルドの印: ツールが新しくなったら、残した値は古いとみなす
+  const rosterText = useMemo(() => digest(JSON.stringify(roster)), [roster]);
   const base = useMemo(
     () =>
-      stampBase([
+      JSON.stringify([
         BUILD_LABEL,
         mode,
         shared,
-        roster,
+        rosterText,
         customNikkeFieldsKey(teams, roster),
         mastersLoaded,
         enemyMasterLoaded,
       ]),
-    [mode, shared, roster, teams, mastersLoaded, enemyMasterLoaded],
+    [mode, shared, rosterText, roster, teams, mastersLoaded, enemyMasterLoaded],
   );
   return useCallback(
-    (fixed) =>
+    (rows) =>
       proposalStamp(
         base,
-        fixed.map((party) => [party, teams[party]?.slots ?? null, teams[party]?.controlledSlot ?? null]),
+        rows.flatMap((row, party) => {
+          const team = row.fixed ? teams[party] : undefined;
+          return team === undefined ? [] : [[party, team.slots, team.controlledSlot]];
+        }),
       ),
     [base, teams],
   );
 }
-
-const TIME_FORMAT = new Intl.DateTimeFormat('ja-JP', {
-  month: 'numeric',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
 
 /** 指定の要約（1 行） */
 function directivesText(saved: SavedProposal): string {
@@ -92,11 +90,12 @@ type Props = {
   totals: readonly PartyTotal[];
   totalsPending: boolean;
   /** いまの値の条件の要約（useProposalStamp） */
-  stampOf: (fixed: readonly number[]) => string;
+  stampOf: StampOf;
   onAdoptParties: (built: ReadonlyMap<number, Members>) => void;
 };
 
-export function SavedProposals(props: Props) {
+/** 探索の進み具合では、描き直さない（props は、編成・合計・一覧が変わったときだけ替わる） */
+export const SavedProposals = memo(function SavedProposals(props: Props) {
   const saved = useSavedProposals();
   if (saved.length === 0) return null;
   return (
@@ -109,7 +108,7 @@ export function SavedProposals(props: Props) {
       </ul>
     </div>
   );
-}
+});
 
 function SavedItem({
   saved,
@@ -126,8 +125,7 @@ function SavedItem({
   const nameOf = (id: number | null) => nikkeName(index, id);
   // 編成の数が残した時と違う提案（いまは起きない）は、いまある編成の分だけを見る
   const rows = saved.rows.slice(0, teams.length);
-  const fixed = rows.flatMap((row, party) => (row.fixed ? [party] : []));
-  const stale = stampOf(fixed) !== saved.stamp;
+  const stale = stampOf(rows) !== saved.stamp;
   /** いまの一覧に無いニケ（置くときに、空きにする） */
   const missing = (id: number | null) => id !== null && known.size > 0 && !known.has(id);
   const built = new Map(
@@ -135,7 +133,7 @@ function SavedItem({
       row.fixed ? [] : [[party, row.members.map((id) => (missing(id) ? null : id))] as const],
     ),
   );
-  const hasMissing = rows.some((row) => !row.fixed && row.members.some(missing));
+  const hasMissing = [...built].some(([party, members]) => members.some((id, i) => id !== rows[party]!.members[i]));
   const compare = !stale && !totalsPending;
   const currentTotal = compare
     ? totals.reduce<number | null>((sum, t) => (t.total === null ? sum : (sum ?? 0) + t.total), null)
@@ -164,7 +162,7 @@ function SavedItem({
     <li>
       <details className="party-build-saved-item">
         <summary>
-          <span>{TIME_FORMAT.format(saved.savedAt)}</span>
+          <span>{jstDateTime(saved.savedAt)}</span>
           <strong>合計 {formatCompact(saved.total)}</strong>
           {compare && <span>（いまとの差 {percentDiff(saved.total, currentTotal)}）</span>}
           {stale && <span className="party-search-changed">値は残した時のもの</span>}

@@ -11,7 +11,6 @@ import {
   removeSavedProposal,
   resetSavedProposals,
   saveProposal,
-  stampBase,
 } from './savedProposals.ts';
 
 const KEY = 'nikke-calc.optimalParty.savedProposals';
@@ -83,9 +82,12 @@ describe('savedProposals', () => {
     });
     expect(parseSavedProposals(localStorage.getItem(KEY))).toEqual(saved);
     // 一覧から消したら、また残せる
-    expect(isProposalSaved(proposal, saved)).toBe(true);
+    expect(isProposalSaved(proposal, 'stamp', saved)).toBe(true);
+    // 中身が同じなら、作り直した提案も、残っているとみなす。値の条件が違えば、別の提案
+    expect(isProposalSaved(proposalOf(), 'stamp', saved)).toBe(true);
+    expect(isProposalSaved(proposal, 'other', saved)).toBe(false);
     removeSavedProposal(1000);
-    expect(isProposalSaved(proposal, getSavedProposals())).toBe(false);
+    expect(isProposalSaved(proposal, 'stamp', getSavedProposals())).toBe(false);
     saveProposal(proposal, 'stamp', 3000);
     expect(getSavedProposals().map((p) => p.id)).toEqual([3000]);
   });
@@ -119,12 +121,11 @@ describe('savedProposals', () => {
   });
 
   it('makes another stamp when the base or what the fixed parties hold changes', () => {
-    const base = stampBase(['label', 'solo', '{}', null, '', true, true]);
-    expect(stampBase(['label', 'solo', '{}', null, '', true, true])).toBe(base);
-    expect(stampBase(['label2', 'solo', '{}', null, '', true, true])).not.toBe(base);
+    const base = 'base';
     const stamp = proposalStamp(base, [[1, [{ resourceId: 3 }], 0]]);
     expect(proposalStamp(base, [[1, [{ resourceId: 3 }], 0]])).toBe(stamp);
     expect(proposalStamp(base, [[1, [{ resourceId: 4 }], 0]])).not.toBe(stamp);
     expect(proposalStamp(base, [])).not.toBe(stamp);
+    expect(proposalStamp('base2', [[1, [{ resourceId: 3 }], 0]])).not.toBe(stamp);
   });
 });

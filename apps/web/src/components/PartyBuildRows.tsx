@@ -5,7 +5,7 @@ import { partyLabel } from '../parties.ts';
 import type { BuildRow, BuildView } from '../partySearch/buildStore.ts';
 
 /** 一覧に出す 1 編成（BuildRow のうち、一覧が読むもの） */
-export type ProposalRowView = Omit<BuildRow, 'fullBurst'>;
+type ProposalRowView = Omit<BuildRow, 'fullBurst'>;
 export type ProposalView = Omit<BuildView, 'rows'> & { rows: readonly ProposalRowView[] };
 
 /** 入れると空きができる編成と、その数（parties.ts の vacanciesOf）。無ければ出さない */
@@ -19,7 +19,7 @@ export function VacancyNote({ vacancies }: { vacancies: readonly { party: number
 }
 
 /** 行のチェック（入れる編成を選ぶ）。off: チェックを外した編成 */
-export type Picked = { off: ReadonlySet<number>; toggle: (party: number, on: boolean) => void };
+type Picked = { off: ReadonlySet<number>; toggle: (party: number, on: boolean) => void };
 
 /**
  * 提案の一覧（編成ごとのニケ・ダメージ・いまとの差）と、合計。picked: 行のチェックを出すとき。

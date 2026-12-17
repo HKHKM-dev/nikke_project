@@ -284,12 +284,7 @@ function SoloBuild({
           nameOf={nameOf}
           extendBlocked={blocked}
           onExtend={() => launch(extendPartyBuild)}
-          onSave={() =>
-            saveProposal(
-              build.proposal,
-              stampOf(build.proposal.view.rows.flatMap((row) => (row.fixed ? [row.party] : []))),
-            )
-          }
+          stamp={stampOf(build.proposal.view.rows)}
           onAdoptParties={onAdoptParties}
         />
       )}
@@ -320,7 +315,7 @@ function DoneProposal({
   nameOf,
   extendBlocked,
   onExtend,
-  onSave,
+  stamp,
   onAdoptParties,
 }: {
   proposal: BuildProposal;
@@ -328,8 +323,8 @@ function DoneProposal({
   /** 「さらに探す」を始められない訳（始められるなら null） */
   extendBlocked: string | null;
   onExtend: () => void;
-  /** 「この提案を残す」 */
-  onSave: () => void;
+  /** いまの値の条件の要約（「この提案を残す」で、一緒に残す） */
+  stamp: string;
   onAdoptParties: Props['onAdoptParties'];
 }) {
   // チェックを外した編成（提案が替わったら、全部にチェックのある形に戻す）
@@ -359,7 +354,8 @@ function DoneProposal({
         view.rows.map((row) => row.current),
         placing,
       );
-  const isSaved = isProposalSaved(proposal, useSavedProposals());
+  const savedList = useSavedProposals();
+  const isSaved = useMemo(() => isProposalSaved(proposal, stamp, savedList), [proposal, stamp, savedList]);
   const leaving = all ? [] : leavingOf(picked);
   return (
     <>
@@ -410,7 +406,7 @@ function DoneProposal({
         ))}
       {proposal.placed && (
         <div className="optimal-party-controls">
-          <InertButton className="party-build-save" enabled={!isSaved} onPress={onSave}>
+          <InertButton className="party-build-save" enabled={!isSaved} onPress={() => saveProposal(proposal, stamp)}>
             この提案を残す
           </InertButton>
           <span className="optimal-party-note">
