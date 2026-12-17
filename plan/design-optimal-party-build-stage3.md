@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算に、別解の一覧と「いまの編成のニケだけで組む」を足す（段 3）
 
-- 状態: 判断待ち（7 節）
+- 状態: 承認済み（7 節）。実装は、経過
 - 関連: [design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計。以下「全体の設計」）、[design-optimal-party-build-stage2.md](design-optimal-party-build-stage2.md)（以下「段 2 の設計」）、[design-optimal-party-build-stage2b.md](design-optimal-party-build-stage2b.md)（以下「段 2b の設計」）、[design-optimal-party-build-survey.md](design-optimal-party-build-survey.md)（ほかのサイトの調べ）
 - 作成日: 2026-12-18
 - 調べた時点: main の 927516cf1
@@ -211,3 +211,4 @@
 
 - 2026-12-18: 起案した。判断待ち
 - 2026-12-18: 相互検証（Antigravity）の指摘を確かめて直した（レビューの節）
+- 2026-12-18: オーナーが 7 節の 1〜9 を承認した（選択肢のある 2・3・4・8 は、案 イ・案 ア・案 イ・案 ア）
