@@ -1,0 +1,20 @@
+{
+  "id": "C-1718",
+  "text": "射撃場 3 分モードの敵のジャンプの始まりに撃つ A2 の部分チャージの発は、中遠 C から跳ぶ窓でコアに当たる（1 本だけ）",
+  "state": "仮説",
+  "topic": "敵・的・場面",
+  "grade": "単独実測",
+  "basis": "`0940-01`・`0940-02`。V-0978",
+  "model": "入れない（2026-11-03 のオーナーの判断。plan/design-partial-charge-core.md。モデルは部分チャージの発も、的の表のふだんのコア命中率で数える）",
+  "replaces": [],
+  "updated": "2026-12-17",
+  "subject": {
+    "mechanism": "targetTable"
+  },
+  "decidedOn": [
+    {
+      "recording": "0940",
+      "role": "仮説の出どころ"
+    }
+  ]
+}
