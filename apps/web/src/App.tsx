@@ -22,6 +22,7 @@ import {
   swapParties,
   switchParty,
   updateOtherParty,
+  withBuiltParties,
   type PartiesChange,
   type PartiesState,
   type PartySlotRef,
@@ -102,6 +103,9 @@ export function App() {
     applyPartiesChange(exchangePartySlots(parties, team, a, b));
   // 編成 a と b の中身を入れ替える（選んでいる編成の番号は変えない）
   const swapPartyContents = (a: number, b: number) => applyPartiesChange(swapParties(parties, team, a, b));
+  // 最適編成計算の「全部を入れる」: 組み直した編成を、まとめて置く
+  const adoptBuiltParties = (built: ReadonlyMap<number, readonly (number | null)[]>) =>
+    applyPartiesChange(withBuiltParties(parties, team, built, rosterControls.roster));
 
   // ほかの編成のキャラも読む（全編成の合計ダメージ）
   const resourceIds = useMemo(
@@ -207,6 +211,7 @@ export function App() {
         clearPartySlot,
         exchangeSlots,
         swapPartyContents,
+        adoptBuiltParties,
         totals,
         totalsPending,
         summarySlots,
@@ -224,18 +229,17 @@ export function App() {
           <h1>NIKKE ダメージ計算</h1>
           <div className="app-header-actions">
             <AccountMenu uiMode={uiMode} roster={rosterControls} onEditRoster={() => setRosterEditing(true)} />
-            <SettingsMenu uiMode={uiMode} onSelectUiMode={setUiMode} />
+            <SettingsMenu uiMode={uiMode} onSelectUiMode={setUiMode} index={orderedIndex} />
           </div>
         </header>
         <UnreadableSavesNotice {...unreadableControls} />
         {loadError && <p className="error">データの読み込みに失敗しました: {loadError}</p>}
         {index === null && !loadError && <p>キャラ一覧を読み込み中…</p>}
-        {/* 編成を組み直す探索（最適編成計算）の条件の見張り。画面を切り替えても外れない所に置く */}
+        {/* 最適編成計算の探索（この編成を組み直す・全部の編成を組む）の条件の見張り。画面を切り替えても外れない所に置く */}
         {index !== null && (
           <PartySearchWatch
             team={team}
-            mode={parties.mode}
-            activeParty={parties.active}
+            parties={parties}
             roster={rosterControls.roster}
             masters={masters}
             enemyMaster={enemyMaster}

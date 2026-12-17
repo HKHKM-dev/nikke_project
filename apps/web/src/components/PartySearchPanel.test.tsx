@@ -21,7 +21,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { coreDataFetch } from '../__tests__/coreData.ts';
 import { FakeWorker, installFakeWorker, liveWorkers, sentCount } from '../__tests__/fakeWorker.ts';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
-import type { RaidMode } from '../parties.ts';
+import { initialParties, type RaidMode } from '../parties.ts';
 import type { TeamState } from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
@@ -96,18 +96,23 @@ function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | nu
   const { team, mode = 'solo', activeParty = 0, roster = null, uiMode = 'classic', list = index } = c;
   const shared = { team, roster, otherPartyIds: new Map<number, unknown>(), masters, enemyMaster };
   const memory = memoryOf(team);
+  const parties = { ...initialParties(mode), active: activeParty };
   return (
     <>
-      <watch.PartySearchWatch {...shared} index={index} mode={mode} activeParty={activeParty} uiMode={uiMode} />
+      <watch.PartySearchWatch {...shared} index={index} parties={parties} uiMode={uiMode} />
       {uiMode === 'classic' && (
         <>
           <panel.OptimalPartyPopover
             {...shared}
+            parties={parties}
+            totals={[]}
+            totalsPending={false}
             index={list}
             baseUrl={BASE_URL}
             memory={memory}
             onAdopt={() => {}}
             onAdoptMembers={onAdoptMembers}
+            onAdoptParties={() => {}}
           />
           <background.OptimalPartyBackground {...shared} index={list} baseUrl={BASE_URL} memory={memory} />
         </>
@@ -292,7 +297,13 @@ describe('この編成を組み直す（PartySearchPanel）', () => {
       definitions,
       errors,
     });
-    const notes = { excluded: 0, skillFilter: { kind: 'noRoster' } as const, minSkillTotal: 0, slotGrowth: true };
+    const notes = {
+      excluded: 0,
+      excludedByUser: 0,
+      skillFilter: { kind: 'noRoster' } as const,
+      minSkillTotal: 0,
+      slotGrowth: true,
+    };
     const start = (errors: ReadonlyMap<number, string>) =>
       act(() =>
         search.startPartySearch({
@@ -303,6 +314,7 @@ describe('この編成を組み直す（PartySearchPanel）', () => {
           characters,
           skills: skillsOf(errors),
           candidates: [],
+          excluded: new Set(),
           notes,
         }),
       );

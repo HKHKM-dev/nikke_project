@@ -207,6 +207,14 @@ export function sameConsole(a: ConsoleInput, b: ConsoleInput): boolean {
 /** スロットの育成（育成の欄が出す値。育成状況（roster.ts）からスロットへ写す育成もこの形） */
 export type SlotGrowthFields = Pick<SlotState, 'growth' | 'build' | 'skillLevels' | 'treasurePhase'>;
 
+/** ニケに付く値（どの編成のどの枠に移っても、ニケが持って移る） */
+export type NikkeFields = SlotGrowthFields & Pick<SlotState, 'hpRatio'>;
+
+export function nikkeFieldsOfSlot(s: SlotState): NikkeFields {
+  const { growth, skillLevels, build, treasurePhase, hpRatio } = s;
+  return { growth, skillLevels, build, treasurePhase, hpRatio };
+}
+
 export type TeamAction =
   /** fields: 育成状況（roster.ts）にいるキャラの育成。別のニケに変えたときだけ写す */
   | { type: 'selectCharacter'; index: number; resourceId: number; fields?: SlotGrowthFields }
@@ -283,8 +291,7 @@ function withMembers(
     if (id === null) return clearedSlot(s);
     const from = state.slots.find((o) => o.resourceId === id);
     if (from === undefined) return reselectedSlot(s, id, fields?.get(id));
-    const { growth, skillLevels, build, treasurePhase, hpRatio } = from;
-    return { ...s, resourceId: id, growth, skillLevels, build, treasurePhase, hpRatio };
+    return { ...s, resourceId: id, ...nikkeFieldsOfSlot(from) };
   });
   return slots.every((s, i) => s === state.slots[i]) ? state : { ...state, slots };
 }

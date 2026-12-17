@@ -1,8 +1,10 @@
-// 最適編成計算（クラシック）のポップアップ。欄は 2 つ: 「1 スロットを入れ替える」（このファイル）と「この編成を組み直す」
-// （PartySearchPanel.tsx）。編成を組み直している間（partySearch/store.ts）は、1 スロットの欄の計算の部品を外す（Worker の組の借り手は 1 つだけ）。
+// 最適編成計算（クラシック）のポップアップ。欄は 3 つ: 「1 スロットを入れ替える」（このファイル）・「この編成を組み直す」
+// （PartySearchPanel.tsx）・「全部の編成を組む」（PartyBuildPanel.tsx）。どちらかの探索が走っている間（partySearch/running.ts）は、
+// 1 スロットの欄の計算の部品を外す（Worker の組の借り手は 1 つだけ）。
 // 1 スロットの欄: 入れ替えるスロットを 1 つ選んで「計算」を押すと、そのスロットを、いまの編成にもほかの編成にもいない
 // ニケに 1 人ずつ入れ替えて編成のダメージを計算し、いちばん大きい上位 10 人を出す（optimalParty.ts）。候補は、育成状況があれば、
-// スキルレベルの合計が設定（optimalBackground.ts）の値以上のニケだけ（スペック固定では絞らない。optimalParty.ts の candidateEntries）。
+// スキルレベルの合計が設定（optimalBackground.ts）の値以上のニケだけ（スペック固定では絞らない。設定の「候補から除くニケ」は入れない。
+// optimalParty.ts の candidateEntries）。
 // いまの編成と候補のニケのキャラとスキル定義を、ポップアップを開いたときに読み始める（候補はスロットに依らない）。計算は専用の Worker（useBatchComputation）で回し、画面の計算とは別。
 // 「最適編成計算」のボタンで開くポップアップ（OptimalPartyPopover。クラシックの ClassicView が置く）の中身。
 // ポップアップを閉じるとパネルが外れ、表示中の結果を捨てる。Worker の組は、裏の計算と同じ 1 つを借りる（batchWorkers.ts の
@@ -12,14 +14,20 @@
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import { InertButton } from './InertButton.tsx';
+import { PartyBuildPanel } from './PartyBuildPanel.tsx';
 import { PartySearchPanel } from './PartySearchPanel.tsx';
 import { Popover } from './Popover.tsx';
 import { optimalPartyWorkers } from '../batchWorkers.ts';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { useOptimalBackground, useOptimalPanelOpenMark } from '../optimalBackground.ts';
-import { topRows, type OptimalPartyMemory } from '../optimalParty.ts';
+import { nikkeName, topRows, type OptimalPartyMemory } from '../optimalParty.ts';
+import type { PartiesState } from '../parties.ts';
+import type { PartyTotal } from '../partyTotals.ts';
+import { usePartyBuild } from '../partySearch/buildStore.ts';
+import { filterNoteTexts } from '../partySearch/notes.ts';
+import { useRunningSearch } from '../partySearch/running.ts';
 import type { Members } from '../partySearch/search.ts';
-import { usePartySearch, usePartySearchRunning } from '../partySearch/store.ts';
+import { usePartySearch } from '../partySearch/store.ts';
 import type { TeamState } from '../team.ts';
 import { useBatchComputation } from '../useBatchComputation.ts';
 import {
@@ -33,6 +41,11 @@ import {
 
 type Props = {
   team: TeamState;
+  /** 編成の組（全部の編成を組む欄が、ほかの編成の中身を読む） */
+  parties: PartiesState;
+  /** 編成ごとの、いまのダメージ（画面の合計と同じもの）と、それを計算している途中か */
+  totals: readonly PartyTotal[];
+  totalsPending: boolean;
   roster: BuildSnapshot | null;
   index: readonly CharacterIndexEntry[];
   /** ほかの編成で選んでいるニケ（入れ替え先に入れない） */
@@ -46,16 +59,18 @@ type Props = {
   onAdopt: (slotIndex: number, resourceId: number) => void;
   /** 5 つの枠に、この並びのニケをまとめて置く（組み直した編成を入れる） */
   onAdoptMembers: (members: Members) => void;
+  /** 組み直した編成（編成の番号 → 枠の順のニケ）を、まとめて置く（全部を入れる） */
+  onAdoptParties: (built: ReadonlyMap<number, Members>) => void;
 };
 
 export function OptimalPartyPanel(props: Props) {
   const { team, roster, index, otherPartyIds, masters, enemyMaster, baseUrl, onAdoptMembers } = props;
   // 開いている間は、裏の計算（OptimalPartyBackground）を止める（Worker を取り合わない）
   useOptimalPanelOpenMark();
-  const { minSkillTotal } = useOptimalBackground();
-  // いまの編成と候補のニケのキャラとスキル定義（2 つの欄が同じものを使う）
-  const data = useOptimalPartyData(team, index, otherPartyIds, baseUrl, roster, minSkillTotal);
-  const searching = usePartySearchRunning();
+  const { minSkillTotal, excluded } = useOptimalBackground();
+  // いまの編成と候補のニケのキャラとスキル定義（1 スロットの欄と「この編成を組み直す」の欄が、同じものを使う）
+  const data = useOptimalPartyData(team, index, otherPartyIds, baseUrl, roster, minSkillTotal, excluded);
+  const searching = useRunningSearch();
   // 入れ替えるスロット（選んだだけでは計算しない）と、計算を始めたスロット（null: まだ始めていない）。編成を組み直している間も残す
   const [chosen, setChosen] = useState(0);
   const [target, setTarget] = useState<number | null>(null);
@@ -63,9 +78,9 @@ export function OptimalPartyPanel(props: Props) {
     <>
       <fieldset className="popover-group optimal-party">
         <legend>1 スロットを入れ替える</legend>
-        {searching ? (
+        {searching !== null ? (
           <p className="optimal-party-status" role="status">
-            編成を組み直している間は使えません。
+            {searching === 'build' ? '全部の編成を組んでいる間は使えません。' : '編成を組み直している間は使えません。'}
           </p>
         ) : (
           <SlotSwap
@@ -90,7 +105,22 @@ export function OptimalPartyPanel(props: Props) {
         enemyMaster={enemyMaster}
         data={data}
         minSkillTotal={minSkillTotal}
+        excluded={excluded}
         onAdoptMembers={onAdoptMembers}
+      />
+      <PartyBuildPanel
+        parties={props.parties}
+        team={team}
+        roster={roster}
+        index={index}
+        masters={masters}
+        enemyMaster={enemyMaster}
+        baseUrl={baseUrl}
+        totals={props.totals}
+        totalsPending={props.totalsPending}
+        minSkillTotal={minSkillTotal}
+        excluded={excluded}
+        onAdoptParties={props.onAdoptParties}
       />
     </>
   );
@@ -111,7 +141,7 @@ function SlotSwap({
   target,
   onChoose,
   onStart,
-}: Omit<Props, 'otherPartyIds' | 'baseUrl' | 'onAdoptMembers'> & {
+}: Pick<Props, 'team' | 'roster' | 'index' | 'masters' | 'enemyMaster' | 'memory' | 'onAdopt'> & {
   data: OptimalPartyData;
   minSkillTotal: number;
   /** 入れ替えるスロットと、計算を始めたスロット（null: まだ始めていない） */
@@ -123,7 +153,7 @@ function SlotSwap({
   // 候補は数百通りなので、Worker を複数にして並列で回す。組は裏の計算と同じものを借りる
   const workers = optimalPartyWorkers();
 
-  const nameOf = (id: number | null) => index.find((c) => c.resourceId === id)?.name.ja ?? '';
+  const nameOf = (id: number | null) => nikkeName(index, id);
   // 空のスロットにも、ニケを入れて計算できる（そのときの「現在」は、空のまま）
   const active = target !== null && target < team.slots.length ? target : null;
   const slotLabel = (i: number) => `スロット ${i + 1}（${nameOf(team.slots[i]!.resourceId) || '空'}）`;
@@ -210,18 +240,11 @@ function SlotSwap({
               スキル定義が無い・読めない・計算できないため除いたニケ: {status.excluded + view.failed} 人
             </p>
           )}
-          {data.skillFilter.kind === 'fixedSpec' && (
-            <p className="optimal-party-note">スペック固定なので、スキルレベルでは絞っていません。</p>
-          )}
-          {data.skillFilter.kind === 'noRoster' && (
-            <p className="optimal-party-note">育成状況が無いので、スキルレベルでは絞っていません。</p>
-          )}
-          {data.skillFilter.kind === 'filtered' && data.skillFilter.untrained > 0 && (
-            <p className="optimal-party-note">
-              スキルレベルの合計が {minSkillTotal} に届かないため除いたニケ: {data.skillFilter.untrained}{' '}
-              人（育成状況にいないニケを含む）
+          {filterNoteTexts({ ...data, minSkillTotal }).map((text) => (
+            <p key={text} className="optimal-party-note">
+              {text}
             </p>
-          )}
+          ))}
           {status.noneFullBurst && (
             <p className="optimal-party-note">
               どのニケを入れてもフルバーストが起きない編成なので、フルバーストが起きるかでは絞っていません。
@@ -233,11 +256,13 @@ function SlotSwap({
   );
 }
 
-/** ボタンの中身。編成を組み直している間と、入れられる提案がある間は、印を添える（ポップアップを閉じていても分かる） */
+/** ボタンの中身。探索が走っている間と、入れられる提案がある間は、印を添える（ポップアップを閉じていても分かる） */
 function PopoverButton() {
   const search = usePartySearch();
-  const mark =
-    search.kind === 'running' ? '計算中' : search.kind === 'done' && search.proposal.better ? '提案あり' : null;
+  const build = usePartyBuild();
+  const proposed =
+    (search.kind === 'done' && search.proposal.adoptable) || (build.kind === 'done' && build.proposal.adoptable);
+  const mark = useRunningSearch() !== null ? '計算中' : proposed ? '提案あり' : null;
   return (
     <>
       最適編成計算

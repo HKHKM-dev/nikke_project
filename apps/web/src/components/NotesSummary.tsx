@@ -1,16 +1,13 @@
 // 未対応・近似・仮定の一覧を 1 画面にまとめる（plan/design-stage12.md 4.2 節。「未対応は明示」の原則）。
 // スキル・育成・計算の注記を出すのはここだけ。敵の選び方ごとの注意と、画面に欄の無い入力の既定もここに出す（plan/design-ui-rebuild.md 5.2 節）。
-import { SKILL_SLOTS, applyTreasure, type EnemyContent, type ModelNote } from '@nikke/core';
+import type { EnemyContent, ModelNote } from '@nikke/core';
 import { useContext } from 'react';
-import { SKILL_SLOT_LABEL, formatBuildEffectSource } from '../skillLabels.ts';
 import { ListOrderContext } from '../useListOrder.ts';
 import type { NotesSummarySlot } from '../calcView.ts';
+import { slotNoteItems, type NoteItem } from '../slotNotes.ts';
 import type { EnemyKind, ResolvedEnemy } from '../team.ts';
 
-type Item = {
-  level: 'unsupported' | 'outOfScope' | 'approx' | 'assumed' | 'noDamage' | 'modeling' | 'default';
-  text: string;
-};
+type Item = NoteItem;
 
 const LEVEL_LABEL: Record<Item['level'], string> = {
   unsupported: '未対応',
@@ -129,45 +126,6 @@ const MODEL_WIDE: Item[] = [
   },
 ];
 
-function slotItems(slot: NotesSummarySlot): Item[] {
-  const items: Item[] = [];
-  const { skills } = slot;
-  if (skills.kind === 'undefined') {
-    items.push({ level: 'unsupported', text: 'スキル定義なし（通常攻撃のみで計算。味方からのバフは受ける）' });
-  } else if (skills.kind === 'error') {
-    items.push({ level: 'unsupported', text: `スキル定義を読み込めませんでした: ${skills.message}` });
-  } else if (skills.kind === 'ready') {
-    // 計算と同じく宝物版に差し替えてから見る
-    const { character, definition } = applyTreasure(slot.character, skills.definition, slot.treasurePhase);
-    for (const s of SKILL_SLOTS) {
-      const entry = definition?.skills[s];
-      if (!entry) continue;
-      const name = `${SKILL_SLOT_LABEL[s]}「${character.skills[s].name.ja}」`;
-      // notes の種類で分ける（plan/design-skill-note-kinds.md 2.3 節）。計算に無関係・補足も、スキル欄が無いのでここに出す
-      // （間接は、読む側のいる編成で最小構成の検査が見るもので、ここには出さない）
-      const notes = entry.notes ?? [];
-      if (entry.support === 'partial' || entry.support === 'unsupported') {
-        const what = entry.support === 'partial' ? '一部対応' : '未対応';
-        const text = notes
-          .filter((n) => n.kind === 'unimplemented')
-          .map((n) => n.ja)
-          .join('、');
-        items.push({ level: 'unsupported', text: `${name}は${what}: ${text}` });
-      }
-      for (const n of notes) {
-        if (n.kind === 'outOfScope' || n.kind === 'noDamage' || n.kind === 'modeling')
-          items.push({ level: n.kind, text: `${name}: ${n.ja}` });
-      }
-      for (const e of entry.effects) if (e.assumes) items.push({ level: 'assumed', text: `${name}: ${e.assumes.ja}` });
-    }
-  }
-  for (const note of slot.modelNotes) items.push({ level: note.level, text: note.message.ja });
-  for (const note of slot.buildNotes) {
-    items.push({ level: 'unsupported', text: `育成 ${formatBuildEffectSource(note.source)}: ${note.message.ja}` });
-  }
-  return items;
-}
-
 /** 画面のレベルの表記は「LV」にそろえる（スキル定義などの文の「Lv10」も出すときに直す） */
 function levelNotation(text: string): string {
   return text.replace(/\bLv(?=\.?\s?\d)/g, 'LV');
@@ -220,7 +178,7 @@ export function NotesSummary({
         </>
       )}
       {filled.map((slot) => {
-        const items = slotItems(slot);
+        const items = slotNoteItems(slot);
         return (
           <section key={slot.index}>
             <h3>

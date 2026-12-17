@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { loadEnemyMaster, withBoss, withCustomEnemy as withEnemy } from './__tests__/team.ts';
+import { loadEnemyMaster, rosterOf, withBoss, withCharacters, withCustomEnemy as withEnemy } from './__tests__/team.ts';
 import type { CharacterIndexEntry } from '@nikke/core';
 import {
   INITIAL_PARTIES,
+  allPartyTeams,
   bossGroupOf,
   enemyMasterForMode,
   enterRaidMode,
   exchangePartySlots,
   initialParties,
+  nikkeFieldsOf,
   partyEnemies,
+  referenceTeam,
   sharedSettingsOf,
   otherPartyResourceIds,
   partyOf,
@@ -19,9 +22,13 @@ import {
   switchParty,
   swapParties,
   updateOtherParty,
+  withBuiltParties,
   withoutCrossPartyDuplicates,
 } from './parties.ts';
 import {
+  DEFAULT_CONTROLLED_SLOT,
+  DEFAULT_SLOT_CONDITION,
+  DEFAULT_SLOT_GROWTH,
   INITIAL_TEAM_STATE,
   TEAM_FORMAT_VERSION,
   TEAM_SHAPE_ERROR,
@@ -430,5 +437,98 @@ describe('ボスのプリセット（plan/design-union-raid-presets.md 4 節）'
     ]);
     // 敵のデータの読み込み前は、見出しだけ
     expect(bossGroupOf(null, 'union')).toEqual({ label: 'ユニオンレイド（ハード）', bosses: [] });
+  });
+});
+
+describe('基準の編成と「全部を入れる」（plan/design-optimal-party-build-stage2.md 2.1・2.6 節）', () => {
+  // 編成 01: 10・11（10 は育成を変え、枠の射撃条件・バーストしない・操作キャラも変えてある）。編成 02: 20（スキルレベルを変えてある）
+  const grown = { grade: 10, core: 7 };
+  let first = withCharacters([10, 11]);
+  first = teamReducer(first, { type: 'setGrowth', index: 0, growth: grown });
+  first = teamReducer(first, { type: 'setHpRatio', index: 0, hpRatio: 0.5 });
+  first = teamReducer(first, {
+    type: 'setSlotCondition',
+    index: 0,
+    condition: { ...DEFAULT_SLOT_CONDITION, hitRate: 0.3 },
+  });
+  first = teamReducer(first, { type: 'setNoBurst', index: 1, noBurst: true });
+  first = teamReducer(first, { type: 'setControlledSlot', index: 0 });
+  first = teamReducer(first, { type: 'setDuration', durationSeconds: 60 });
+  const levels = { skill1: 4, skill2: 5, burst: 6 };
+  const second = teamReducer(withCharacters([null, 20]), { type: 'setSkillLevels', index: 1, skillLevels: levels });
+  /** 編成 01 を選んでいる組 */
+  const parties: PartiesState = {
+    ...INITIAL_PARTIES,
+    parties: INITIAL_PARTIES.parties.map((_, i) => (i === 1 ? soloParty(second) : null)),
+  };
+  const roster = rosterOf({ 30: [7, 8, 9], 20: [1, 1, 1] });
+
+  it('lists the teams of every party, the active one from the team on the screen', () => {
+    const teams = allPartyTeams(parties, first);
+    expect(teams).toHaveLength(5);
+    expect(teams[0]).toBe(first);
+    expect(teams[1]!.slots).toBe(second.slots);
+    // 共通の設定は、画面の編成のもの
+    expect(teams[1]!.durationSeconds).toBe(60);
+    expect(teams[2]!.slots.every((slot) => slot.resourceId === null)).toBe(true);
+  });
+
+  it('collects what belongs to each nikke from every party', () => {
+    const fields = nikkeFieldsOf(parties, first);
+    expect([...fields.keys()].sort()).toEqual([10, 11, 20]);
+    expect(fields.get(10)).toMatchObject({ growth: grown, hpRatio: 0.5 });
+    expect(fields.get(20)!.skillLevels).toEqual(levels);
+  });
+
+  it('places the members with their own values, the roster values or the defaults, and resets the seats', () => {
+    const fields = nikkeFieldsOf(parties, first);
+    // 20 はほかの編成から、10 は別の枠へ移る。30 は育成状況から、40 は既定
+    const team = referenceTeam(first, [20, 30, 10, 40, null], fields, roster);
+    expect(team.slots.map((slot) => slot.resourceId)).toEqual([20, 30, 10, 40, null]);
+    expect(team.slots[0]!.skillLevels).toEqual(levels);
+    expect(team.slots[1]!.skillLevels).toEqual({ skill1: 7, skill2: 8, burst: 9 });
+    expect(team.slots[2]).toMatchObject({ growth: grown, hpRatio: 0.5 });
+    expect(team.slots[3]!.growth).toEqual(DEFAULT_SLOT_GROWTH);
+    // 枠に付く値と操作キャラは既定。共通の設定はそのまま
+    expect(team.slots.every((slot) => !slot.noBurst)).toBe(true);
+    expect(team.slots.map((slot) => slot.condition)).toEqual(team.slots.map(() => DEFAULT_SLOT_CONDITION));
+    expect(team.controlledSlot).toBe(DEFAULT_CONTROLLED_SLOT);
+    expect(team.durationSeconds).toBe(60);
+    // 編成の値は、並びだけで決まる（どの編成を土台にしても同じ）
+    const other = allPartyTeams(parties, first)[1]!;
+    expect(referenceTeam(other, [20, 30, 10, 40, null], fields, roster)).toEqual(team);
+  });
+
+  it('puts the built parties in at once, whichever party is active, and leaves the others as they are', () => {
+    const built = new Map([
+      [0, [20, null, null, null, null]],
+      [2, [10, 11, 30, null, null]],
+    ]);
+    const after = withBuiltParties(parties, first, built, roster);
+    const teams = allPartyTeams(after.parties, after.team);
+    expect(teams.map((t) => t.slots.map((slot) => slot.resourceId))).toEqual([
+      [20, null, null, null, null],
+      [null, 20, null, null, null],
+      [10, 11, 30, null, null],
+      [null, null, null, null, null],
+      [null, null, null, null, null],
+    ]);
+    // ニケに付く値は、置き換える前の編成から引く（20 は編成 02 から、10 は編成 01 から）
+    expect(teams[0]!.slots[0]!.skillLevels).toEqual(levels);
+    expect(teams[2]!.slots[0]).toMatchObject({ growth: grown, hpRatio: 0.5 });
+    expect(teams[2]!.slots[2]!.skillLevels).toEqual({ skill1: 7, skill2: 8, burst: 9 });
+    expect(teams[0]!.controlledSlot).toBe(DEFAULT_CONTROLLED_SLOT);
+    // 組み直していない編成は、そのまま
+    expect(after.parties.parties[1]).toBe(parties.parties[1]);
+    expect(after.parties.active).toBe(0);
+
+    // 編成 03 を選んでいても、同じ結果になる
+    const switched = switchParty(parties, first, 2);
+    const fromThird = withBuiltParties(switched.parties, switched.team, built, roster);
+    expect(fromThird.parties.active).toBe(2);
+    const thirdTeams = allPartyTeams(fromThird.parties, fromThird.team);
+    expect(thirdTeams.map((t) => [t.slots, t.controlledSlot])).toEqual(teams.map((t) => [t.slots, t.controlledSlot]));
+    // 範囲の外の番号は無視する
+    expect(withBuiltParties(parties, first, new Map([[9, [10]]]), roster).team).toBe(first);
   });
 });
