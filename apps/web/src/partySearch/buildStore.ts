@@ -58,8 +58,6 @@ export type PartyBuildNotes = CandidateNotes & {
   /** 効いている指定の数（固定するニケ・必ず入れるニケ） */
   lockedCount: number;
   requiredCount: number;
-  /** いまの編成のニケだけで組んだ */
-  ownOnly: boolean;
 };
 
 /** 提案の 1 編成 */

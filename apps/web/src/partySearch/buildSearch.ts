@@ -605,13 +605,9 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     if (seeds === null) return;
     consider(seeds);
     // 材料に足す編成の値を求める（覚えに入り、選び直しの材料になる。同じニケが 2 度いる並びは、編成にならない）
-    const added = new Map(
-      (setup.material ?? [])
-        .filter((members) => members.length === size && usable(members) && new Set(members).size === size)
-        .map((members) => [membersKey(members), members]),
-    );
-    if (added.size > 0) {
-      await measurer.measure([...added.values()]);
+    const added = (setup.material ?? []).filter((members) => new Set(members).size === size && usable(members));
+    if (added.length > 0) {
+      await measurer.measure(added);
       if (measurer.end !== null) return;
     }
     // 2. 合計で入れ替える

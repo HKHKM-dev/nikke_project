@@ -107,7 +107,7 @@ export function savedProposalOf(proposal: ShownBuild, stamp: string, now: number
       required: notes.requiredCount,
       excluded: notes.excludedByUser,
       minSkillTotal: notes.skillFilter.kind === 'filtered' ? notes.minSkillTotal : null,
-      ownOnly: notes.ownOnly,
+      ownOnly: notes.skillFilter.kind === 'ownOnly',
     },
     end: proposal.end,
     extended: proposal.extended,

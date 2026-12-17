@@ -41,7 +41,7 @@ import {
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
 import { isProposalSaved, saveProposal, useSavedProposals } from '../partySearch/savedProposals.ts';
-import type { Members } from '../partySearch/search.ts';
+import { isEmptyTeam, type Members } from '../partySearch/search.ts';
 import { DEFAULT_CONTROLLED_SLOT, DEFAULT_SLOT_CONDITION, type TeamState } from '../team.ts';
 import { candidateLoadStatus, loadingText, optimalSlotSettled, usePartyBuildData } from '../useOptimalParty.ts';
 
@@ -113,7 +113,9 @@ function noteTexts(proposal: ShownBuild): string[] {
     ...endNoteTexts(end, BUILD_LIMIT, '組'),
     ...(fullBurst < built.length ? [`フルバーストが起きる編成: ${fullBurst} / ${built.length} 編成`] : []),
     ...(proposal.adoptable && !proposal.better ? ['指定を守った組なので、いまの合計よりダメージが下がります。'] : []),
-    ...(notes.ownOnly ? ['指定: いまの編成のニケだけで組む（必ず入れるニケは、候補に入ります）'] : []),
+    ...(notes.skillFilter.kind === 'ownOnly'
+      ? ['指定: いまの編成のニケだけで組む（必ず入れるニケは、候補に入ります）']
+      : []),
     ...(notes.lockedCount + notes.requiredCount > 0
       ? [`指定: 固定するニケ ${notes.lockedCount} 人・必ず入れるニケ ${notes.requiredCount} 人`]
       : []),
@@ -195,10 +197,10 @@ function SoloBuild({
     if (masters === null) return '育成のデータを読み込み中…';
     if (!settled) return loadingText(status);
     if (rebuilt.length === 0) return '組み直す編成を、1 つ以上選んでください。';
-    if (ownOnly && required.size === 0 && rebuilt.every((t) => t.slots.every((s) => s.resourceId === null))) {
-      return '組み直す編成に、ニケがいません。';
+    if (status.ready.length === 0) {
+      const none = ownOnly && required.size === 0 && applied.rebuild.every((i) => isEmptyTeam(currents[i]!));
+      return none ? '組み直す編成に、ニケがいません。' : '組めるニケがいません。';
     }
-    if (status.ready.length === 0) return '組めるニケがいません。';
     if (applied.required.length > applied.openSlots) {
       return '必ず入れるニケが、組み直す編成の、固定していない枠より多いです。';
     }
@@ -231,7 +233,6 @@ function SoloBuild({
         defaultGrowth: roster === null && !team.fixedSpec,
         resets,
         customEnemy: team.enemyKind === 'custom',
-        ownOnly,
       },
     });
   };

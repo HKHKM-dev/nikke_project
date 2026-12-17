@@ -54,7 +54,6 @@ const proposalOf = (total = 100): BuildProposal => ({
     customEnemy: false,
     lockedCount: 1,
     requiredCount: 0,
-    ownOnly: false,
   },
 });
 
@@ -129,7 +128,7 @@ describe('savedProposals', () => {
 
   it('keeps whether it was built with ownOnly, and reads a proposal saved without the field as not', () => {
     const proposal = proposalOf();
-    const own = { ...proposal, notes: { ...proposal.notes, ownOnly: true } };
+    const own = { ...proposal, notes: { ...proposal.notes, skillFilter: { kind: 'ownOnly' as const } } };
     saveProposal(own, 's', 1);
     const [good] = getSavedProposals();
     expect(good!.directives.ownOnly).toBe(true);
