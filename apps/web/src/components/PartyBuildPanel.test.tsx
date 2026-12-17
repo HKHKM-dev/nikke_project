@@ -996,6 +996,61 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
   });
 });
 
+describe('いまの編成のニケだけで組む・残した提案を材料に足す（plan/design-optimal-party-build-stage3.md 3・4 節）', () => {
+  const ownOnlyCheck = (group: HTMLElement) =>
+    within(group).getByRole('checkbox', { name: 'いまの編成のニケだけで組む' });
+
+  it('builds with only the members of the parties to rebuild, and drops the proposal when the check changes', async () => {
+    const { group } = renderScreen(BASE());
+    fixEmptyParties(group);
+    fireEvent.click(ownOnlyCheck(group));
+    await start(group);
+    // 探索の間は、変えられない
+    expect(ownOnlyCheck(group)).toHaveProperty('disabled', true);
+    await finish();
+    expect(build.getPartyBuild().kind).toBe('done');
+    const names = rowMembers(group).flat();
+    expect(names).not.toContain('ブリッド');
+    expect(names).not.toContain('ポリ');
+    expect(names.filter((name) => name !== '空').sort()).toEqual(['D', 'デルタ', 'ネオン', 'ラピ'].sort());
+    expect(group.textContent).toContain('指定: いまの編成のニケだけで組む');
+    // 残した提案の指定の要約にも出る
+    fireEvent.click(within(group).getByRole('button', { name: 'この提案を残す' }));
+    expect(saved.getSavedProposals()[0]!.directives.ownOnly).toBe(true);
+    expect(within(group).getByRole('group', { name: '残した提案' }).textContent).toContain('いまの編成のニケだけ');
+    fireEvent.click(ownOnlyCheck(group));
+    expect(build.getPartyBuild().kind).toBe('idle');
+  });
+
+  it('does not start with ownOnly when the parties to rebuild are empty and no member is required', async () => {
+    const { group } = renderScreen(setOf([], [III2]));
+    fixEmptyParties(group);
+    toggle(group, 1);
+    fireEvent.click(ownOnlyCheck(group));
+    await waitFor(() => expect(group.textContent).toContain('組み直す編成に、ニケがいません。'), { timeout: 5000 });
+    expect(within(group).getByRole('button', { name: '組む' }).getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('computes the teams of the saved proposals when it starts, as material to select again from', async () => {
+    // 探索が通らない並び（ポリのいる 5 人の、逆の順）
+    const kept = [III3, III2, III, II2, I];
+    const posted = () =>
+      FakeWorker.instances
+        .flatMap((w) => w.posted)
+        .filter((request) => selectRequestOf(request) === null)
+        .map((request) => request.input.slots.map((s) => (s === null ? null : s.character.resourceId)).join(','));
+    const { group } = await buildOnce(BASE());
+    expect(posted()).not.toContain(kept.join(','));
+    const shown = (build.getPartyBuild() as { proposal: BuildStore.BuildProposal }).proposal;
+    const rows = shown.view.rows.map((row, party) => (party === 0 ? { ...row, members: kept } : row));
+    saved.saveProposal({ ...shown, view: { ...shown.view, rows } }, 'stamp');
+    // 残しても、いまの提案は消えない。もう一度組むと、残した提案の編成を計算する
+    expect(build.getPartyBuild().kind).toBe('done');
+    await buildOnceMore(group);
+    expect(posted()).toContain(kept.join(','));
+  });
+});
+
 describe('別解（plan/design-optimal-party-build-stage3.md 2 節）', () => {
   /** 編成 01 だけを組み直す。いまは、ネオン・ポリ・ラピ・D・ブリッド（155）。デルタがポリと替わると 170 */
   async function buildOne() {

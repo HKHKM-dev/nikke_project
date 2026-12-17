@@ -11,7 +11,9 @@
 // どれかの編成にいつもいる（編成の間は動ける）。探索が持つ組は、出発点から終わりまで、指定を守る。組は、いつも current の順に持つ
 // （固定するニケのいる編成は、その番号に結び付く）。
 // 「さらに探す」（同 3.3 節。setup.extend）: 提案の組を初めの答えにして、並び順を試す入れ替え（ニケを枠に置くときに、同じ段のニケの
-// 中での位置を変えた並びも計算する）を 1 本回し、選び直しと席の並びをする
+// 中での位置を変えた並びも計算する）を 1 本回し、選び直しと席の並びをする。
+// 材料に足す組（plan/design-optimal-party-build-stage3.md 4 節。setup.material）: 出発点を並べた後に、その編成の値を求めて、選び直しの
+// 材料にする。組み直す編成の分が、そのまま指定を守る組になっていれば、いちばん良い組とも比べる
 import { assignBurstSteps, BURST_STEP_KEYS, type BurstStep } from '@nikke/core';
 import {
   NO_NIKKES,
@@ -97,6 +99,12 @@ export type BuildSetup = {
   select: (request: SelectRequest) => Promise<SelectAnswer | null>;
   /** 上位の組を集める走り（select.ts の selectTop。無ければ、別解を調べない。できなかった・止められたときは null） */
   selectTop?: (request: SelectTopRequest) => Promise<SelectTopAnswer | null>;
+  /**
+   * 選び直しの材料に足す組（残した提案）。teams: その組の編成の全部。材料の条件（5 人そろっていて、候補のニケと、その編成に固定する
+   * ニケだけ）に合うものの値を求める（上限の数に入る）。set: そのうち、組み直す編成の分（current の順）。どれも材料の条件に合い、
+   * ニケが重ならず、固定するニケと必ず入れるニケの全員がいれば、いちばん良い組と比べる。「さらに探す」の走りでは、求めない
+   */
+  material?: readonly { teams: readonly Members[]; set: readonly Members[] }[];
   /** 「さらに探す」の走り（無ければ、初めの探索） */
   extend?: BuildExtend;
   /** 止めるよう言われたか（選び直しの間に止められると、値を求める口には伝わらないので、選び直しの後に見る） */
@@ -440,13 +448,14 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
    */
   /** 選び直せる組か（どの編成も 5 人そろっていて、フルバーストが起きる） */
   const selectable = () => best.length === k && best.every((t) => isFull(t.members) && canFullBurst(t.members));
+  /** 選び直しの材料にできる顔ぶれか（5 人そろっていて、候補のニケと、その編成に固定するニケだけ） */
+  const usable = (members: Members) =>
+    members.every((id) => id !== null && (inPool.has(id) || homeOf.has(id))) && keepsLocked(members);
   /** 選び直しの材料（値の大きい順）と、選び直しの入力（floor は、いちばん良い組の合計）。材料が k 個に足りなければ null */
   const materialOf = (): { material: Scored[]; request: SelectRequest } | null => {
     const crews = new Map<string, Scored>();
     const add = (team: Scored) => {
-      if (!Number.isFinite(team.total)) return;
-      if (!team.members.every((id) => id !== null && (inPool.has(id) || homeOf.has(id)))) return;
-      if (!keepsLocked(team.members)) return;
+      if (!Number.isFinite(team.total) || !usable(team.members)) return;
       const key = crewKey(team.members);
       const seen = crews.get(key);
       if (seen === undefined || team.total > seen.total) crews.set(key, team);
@@ -597,6 +606,22 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     const seeds = await seedsOf();
     if (seeds === null) return;
     consider(seeds);
+    // 材料に足す編成の値を求める（覚えに入り、選び直しの材料になる。同じニケが 2 度いる並びは、編成にならない）
+    const fits = (members: Members) => new Set(members).size === size && usable(members);
+    const added = (setup.material ?? []).flatMap((group) => group.teams.filter(fits));
+    if (added.length > 0) {
+      await measurer.measure(added);
+      if (measurer.end !== null) return;
+      for (const { set } of setup.material ?? []) {
+        const ids = set.flat();
+        if (set.length !== k || !set.every(fits) || new Set(ids).size !== ids.length) continue;
+        if (![...pinned].every((id) => ids.includes(id))) continue;
+        // 固定するニケは、自分の編成にいる（assignedTeams が、その編成に置く）
+        if (!set.every((members, i) => members.every((id) => (homeOf.get(id!) ?? i) === i))) continue;
+        const teams = set.map((members) => ({ members, total: measurer.valueOf(members) }));
+        if (teams.every((t) => Number.isFinite(t.total))) consider(teams);
+      }
+    }
     // 2. 合計で入れ替える
     await exchange(seeds, 'seeds');
     if (measurer.end !== null) return;
