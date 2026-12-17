@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 60,
+  "text": "「全部の編成を組む」の選び直し（`apps/web/src/partySearch/select.ts`）は、固定するニケが無く、値の小さいニケを必ず入れる指定で、たどる数の上限に届く（そこまでのいちばん良い組を使うので、提案は指定を守る。固定するニケのある形は、上限に届かずに終わる）。必ず入れるニケを含む編成の値の上限が緩い（そのニケが、値の大きい編成でも計算されている）。上限を締める形を探す（[design-optimal-party-build-stage2b.md](design-optimal-party-build-stage2b.md) 2.4 節）"
+}
