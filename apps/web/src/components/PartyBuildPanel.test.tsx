@@ -3,7 +3,7 @@
 // 始める → 進み具合と途中の提案 → 提案 → 全部を入れる。固定した編成を動かさないこと・選び直しの Worker・未対応の印。
 // 条件の見張り（PartySearchWatch.tsx）: 選んでいる編成を切り替えても提案が残り（「この編成を組み直す」の結果は消える）、編成の編集・
 // 候補から除くニケ・「組み直す」のチェック・モードの切り替えで消えること。探索の間は、ほかの計算が動かないこと。
-// 候補から除くニケ（設定の欄と、「この編成を組み直す」での扱い）も、ここで見る。
+// 候補から除くニケ（設定の欄と、「この編成を組み直す」での扱い）と、残した提案（SavedProposals.tsx）も、ここで見る。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える（編成のニケごとの値の合計）。
 // ファイルごとに隔離しないので、前後でモジュールを読み直す（PartySearchPanel.test.tsx と同じ）
 import {
@@ -38,6 +38,7 @@ import type * as BackgroundStore from '../optimalBackground.ts';
 import type * as OptimalPartyModule from '../optimalParty.ts';
 import type * as BuildStore from '../partySearch/buildStore.ts';
 import type * as DirectivesModule from '../partySearch/directives.ts';
+import type * as SavedModule from '../partySearch/savedProposals.ts';
 import type * as SearchStore from '../partySearch/store.ts';
 import type * as PanelModule from './OptimalPartyPanel.tsx';
 import type * as SettingsModule from './OptimalPartySettings.tsx';
@@ -60,6 +61,7 @@ let watch: typeof WatchModule;
 let backgroundStore: typeof BackgroundStore;
 let build: typeof BuildStore;
 let directives: typeof DirectivesModule;
+let saved: typeof SavedModule;
 let search: typeof SearchStore;
 let workers: typeof BatchWorkersModule;
 let optimalParty: typeof OptimalPartyModule;
@@ -72,6 +74,7 @@ beforeAll(async () => {
   backgroundStore = await import('../optimalBackground.ts');
   build = await import('../partySearch/buildStore.ts');
   directives = await import('../partySearch/directives.ts');
+  saved = await import('../partySearch/savedProposals.ts');
   search = await import('../partySearch/store.ts');
   workers = await import('../batchWorkers.ts');
   optimalParty = await import('../optimalParty.ts');
@@ -92,6 +95,7 @@ afterEach(() => {
   cleanup();
   build.resetPartyBuild();
   directives.resetDirectives();
+  saved.resetSavedProposals();
   search.resetPartySearch();
   backgroundStore.setOptimalExcluded([]);
   workers.resetOptimalPartyWorkers();
@@ -626,6 +630,111 @@ describe('結果の扱い（plan/design-optimal-party-build-stage2b.md 3 節）'
     await finish();
     expect(within(group).queryByRole('button', { name: 'さらに探す' })).toBeNull();
     expect(within(group).queryByRole('checkbox', { name: `${partyLabel(0)}を入れる` })).toBeNull();
+  });
+});
+
+describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）', () => {
+  const saveButton = (group: HTMLElement) => within(group).getByRole('button', { name: 'この提案を残す' });
+  /** 「残した提案」の一覧の、開いた行 */
+  const savedItems = (group: HTMLElement) => {
+    const list = within(group).queryByRole('group', { name: '残した提案' });
+    const items = list === null ? [] : [...list.querySelectorAll<HTMLDetailsElement>('details')];
+    for (const item of items) item.open = true;
+    return items;
+  };
+
+  it('keeps the proposal in the list when it is dropped, and places its parties on 入れる', async () => {
+    const base = BASE();
+    const { group, onAdoptParties, rerender } = await buildOnce(base);
+    expect(savedItems(group)).toHaveLength(0);
+    fireEvent.click(saveButton(group));
+    // 同じ提案は、2 度残せない
+    expect(saveButton(group).getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(saveButton(group));
+    expect(savedItems(group)).toHaveLength(1);
+    // 編成を変えると、提案は消えるが、残した提案は消えない。値の条件は同じなので、いまの合計との差が出る
+    const edited = { ...base, team: teamReducer(base.team, { type: 'clearSlot', index: 0 }) };
+    rerender(edited);
+    expect(build.getPartyBuild().kind).toBe('idle');
+    const [item] = savedItems(group);
+    expect(item!.textContent).toContain('合計 175');
+    expect(item!.textContent).toContain('いまとの差 +94.4%');
+    expect(item!.textContent).toContain(`固定した編成: ${partyLabel(2)}・${partyLabel(3)}・${partyLabel(4)}`);
+    expect(item!.textContent).not.toContain('値は、残した時のものです');
+    fireEvent.click(within(item!).getByRole('button', { name: '入れる' }));
+    expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([
+      [0, [I, II, III3, III2, III]],
+      [1, [II2, null, null, null, null]],
+    ]);
+    // 入れても、一覧に残る。「消す」で消える
+    expect(savedItems(group)).toHaveLength(1);
+    fireEvent.click(within(item!).getByRole('button', { name: '消す' }));
+    expect(savedItems(group)).toHaveLength(0);
+    expect(localStorage.getItem('nikke-calc.optimalParty.savedProposals')).toContain('"proposals":[]');
+  });
+
+  it('says that the values are old when a setting changes, and does not compare them with the current sum', async () => {
+    const base = BASE();
+    const { group, rerender } = await buildOnce(base);
+    fireEvent.click(saveButton(group));
+    rerender({ ...base, team: teamReducer(base.team, { type: 'setDuration', durationSeconds: 60 }) });
+    const [item] = savedItems(group);
+    expect(item!.textContent).toContain('残した後に、育成・敵・設定のどれかが変わりました。値は、残した時のものです。');
+    expect(item!.textContent).not.toContain('いまとの差');
+    expect(item!.textContent).not.toContain('いまの合計');
+    // 古い提案も、入れられる
+    expect(within(item!).getByRole('button', { name: '入れる' })).toHaveProperty('disabled', false);
+  });
+
+  it('says that the values are old when a party that was fixed changes, and tells the seats that get empty', async () => {
+    // 編成 02（D）を固定して組む。残した後に、編成 02 をブリッドに変える（残した提案の編成 01 に、ブリッドがいる）
+    const base = BASE();
+    const { group, onAdoptParties, rerender } = renderScreen(base);
+    fixEmptyParties(group);
+    toggle(group, 1);
+    await start(group);
+    await finish();
+    fireEvent.click(saveButton(group));
+    rerender(setOf([I, II, III], [III3]));
+    const [item] = savedItems(group);
+    expect(item!.textContent).toContain('値は、残した時のものです');
+    expect(item!.textContent).toContain(`入れると、${partyLabel(1)}に空きが 1 つできます。`);
+    fireEvent.click(within(item!).getByRole('button', { name: '入れる' }));
+    const built = onAdoptParties.mock.calls[0]![0];
+    expect([...built.keys()]).toEqual([0]);
+    expect(built.get(0)).toContain(III3);
+  });
+
+  it('places an empty seat for a character that is not in the list any more, and not while a search runs', async () => {
+    const base = BASE();
+    const { group, onAdoptParties, rerender } = await buildOnce(base);
+    fireEvent.click(saveButton(group));
+    const all = index;
+    try {
+      index = all.filter((c) => c.resourceId !== III3);
+      rerender(base);
+      const [item] = savedItems(group);
+      expect(item!.textContent).toContain('いまの一覧に無いニケの枠は、空きにして入れます。');
+      fireEvent.click(within(item!).getByRole('button', { name: '入れる' }));
+      expect(onAdoptParties.mock.calls[0]![0].get(0)).toEqual([I, II, null, III2, III]);
+    } finally {
+      index = all;
+    }
+    rerender(base);
+    await start(group);
+    const [item] = savedItems(group);
+    expect(within(item!).getByRole('button', { name: '入れる' })).toHaveProperty('disabled', true);
+    fireEvent.click(within(group).getByRole('button', { name: '止める' }));
+    await finish();
+  });
+
+  it('does not offer to keep a proposal with no teams', async () => {
+    const { group } = renderScreen(BASE());
+    fixEmptyParties(group);
+    await start(group);
+    fireEvent.click(within(group).getByRole('button', { name: '止める' }));
+    await finish();
+    expect(within(group).queryByRole('button', { name: 'この提案を残す' })).toBeNull();
   });
 });
 

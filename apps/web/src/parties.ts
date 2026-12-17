@@ -366,6 +366,21 @@ export function membersMovingIn(built: Iterable<readonly (number | null)[]>): Se
 }
 
 /**
+ * built を置くと空きができる編成と、その数（置かない編成にいるニケのうち、置く編成へ移るもの）。currents: 全部の編成の、いまのニケ
+ */
+export function vacanciesOf(
+  currents: readonly (readonly (number | null)[])[],
+  built: ReadonlyMap<number, readonly (number | null)[]>,
+): { party: number; count: number }[] {
+  const moving = membersMovingIn(built.values());
+  return currents.flatMap((current, party) => {
+    if (built.has(party)) return [];
+    const count = current.filter((id) => moving.has(id)).length;
+    return count === 0 ? [] : [{ party, count }];
+  });
+}
+
+/**
  * 組み直した編成（built: 編成の番号 → 枠の順のニケ）を、基準の編成（referenceTeam）にして置く（最適編成計算の「全部を入れる」と
  * 「選んだ編成を入れる」）。ニケに付く値は、置き換える前の全部の編成から先にまとめて引く（選んでいる編成が何番でも、同じ結果になる）。
  * built に無い編成は、built の編成へ移るニケの枠だけを空きにする（ほかのニケと、枠に付く値は変えない）
