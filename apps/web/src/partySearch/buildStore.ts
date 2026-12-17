@@ -8,6 +8,7 @@
 // 読む側のいる間接の notes がある編成に印を付ける。
 // 別解（plan/design-optimal-party-build-stage3.md 2 節）: 探索の終わりに、提案の次に合計の大きい組を集めて、提案と一緒に持つ
 // （途中で止めた探索には無い）。印は、別解の編成にも付ける。
+// 残した提案（savedProposals.ts）: 探索を始めた時の一覧の編成を、選び直しの材料に足す（同 4 節。「さらに探す」では足さない）。
 // 「さらに探す」（extendPartyBuild。plan/design-optimal-party-build-stage2b.md 3.3 節）: 終わった提案を初めの答えにして、並び順を試す
 // 入れ替えの走りを 1 つ足す（1 回目は提案の組から、2 回目は出発点から）。
 // 条件（partyBuildConditions の値を、App の PartySearchWatch が知らせる）: 値の鍵が変わったら覚えを捨て、探索の鍵が変わったら、
@@ -36,6 +37,7 @@ import {
   type SearchEnd,
 } from './search.ts';
 import type { SelectRequest, SelectTopRequest } from './select.ts';
+import { getSavedProposals } from './savedProposals.ts';
 import { createSearchSession, type SearchConditions } from './session.ts';
 
 /** 覚えの件数の上限（設計書 3.3 節） */
@@ -56,6 +58,8 @@ export type PartyBuildNotes = CandidateNotes & {
   /** 効いている指定の数（固定するニケ・必ず入れるニケ） */
   lockedCount: number;
   requiredCount: number;
+  /** いまの編成のニケだけで組んだ */
+  ownOnly: boolean;
 };
 
 /** 提案の 1 編成 */
@@ -387,6 +391,13 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     fullBurstKnown: fullBurstCache,
     select: selecting,
     selectTop: selecting,
+    ...(previous === null
+      ? {
+          material: getSavedProposals()
+            .filter((saved) => saved.mode === parties.mode)
+            .flatMap((saved) => saved.rows.map((row) => row.members)),
+        }
+      : {}),
     stopped: run.stopped,
     onProgress: progressed,
     ...(extend === null ? {} : { extend }),

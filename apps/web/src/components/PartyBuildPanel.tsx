@@ -6,7 +6,7 @@
 // 別解（PartyBuildAlternatives.tsx）の行を選ぶと、提案の表示・入れるボタン・「この提案を残す」・添える文が、その組のものに替わる。
 // 候補は、1 スロットの欄と同じ絞りから、固定する編成のニケと、設定の「候補から除くニケ」を引いたもの（useOptimalParty.ts の usePartyBuildData）。
 // 指定（partySearch/directives.ts。plan/design-optimal-party-build-stage2b.md 2 節）: 編成ごとの「組み直す」のチェック・枠のニケのボタン
-// （押すと、その編成に固定する）・「必ず入れるニケ」の一覧。探索の間は変えられない（固定するニケは、どちらの探索の間も）。
+// （押すと、その編成に固定する）・「必ず入れるニケ」の一覧・「いまの編成のニケだけで組む」のチェック（plan/design-optimal-party-build-stage3.md 3 節）。探索の間は変えられない（固定するニケは、どちらの探索の間も）。
 // 「この編成を組み直す」（PartySearchPanel.tsx）が走っている間は始められない
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -31,7 +31,13 @@ import {
   type BuildRow,
   type ShownBuild,
 } from '../partySearch/buildStore.ts';
-import { buildDirectivesOf, setNikkeRequired, setPartyFixed, useDirectives } from '../partySearch/directives.ts';
+import {
+  buildDirectivesOf,
+  setNikkeRequired,
+  setOwnOnly,
+  setPartyFixed,
+  useDirectives,
+} from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
 import { isProposalSaved, saveProposal, useSavedProposals } from '../partySearch/savedProposals.ts';
@@ -107,6 +113,7 @@ function noteTexts(proposal: ShownBuild): string[] {
     ...endNoteTexts(end, BUILD_LIMIT, '組'),
     ...(fullBurst < built.length ? [`フルバーストが起きる編成: ${fullBurst} / ${built.length} 編成`] : []),
     ...(proposal.adoptable && !proposal.better ? ['指定を守った組なので、いまの合計よりダメージが下がります。'] : []),
+    ...(notes.ownOnly ? ['指定: いまの編成のニケだけで組む（必ず入れるニケは、候補に入ります）'] : []),
     ...(notes.lockedCount + notes.requiredCount > 0
       ? [`指定: 固定するニケ ${notes.lockedCount} 人・必ず入れるニケ ${notes.requiredCount} 人`]
       : []),
@@ -166,11 +173,11 @@ function SoloBuild({
 }: Props) {
   const build = usePartyBuild();
   const directives = useDirectives();
-  const { fixedParties: fixed, required } = directives;
+  const { fixedParties: fixed, required, ownOnly } = directives;
   const other = useRunningSearch() === 'party';
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const currents = useMemo(() => teams.map((t): Members => t.slots.map((s) => s.resourceId)), [teams]);
-  const data = usePartyBuildData(teams, fixed, required, index, baseUrl, roster, minSkillTotal, excluded);
+  const data = usePartyBuildData(teams, fixed, required, index, baseUrl, roster, minSkillTotal, excluded, ownOnly);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
   const nameOf = (id: number | null) => nikkeName(index, id);
@@ -188,6 +195,9 @@ function SoloBuild({
     if (masters === null) return '育成のデータを読み込み中…';
     if (!settled) return loadingText(status);
     if (rebuilt.length === 0) return '組み直す編成を、1 つ以上選んでください。';
+    if (ownOnly && required.size === 0 && rebuilt.every((t) => t.slots.every((s) => s.resourceId === null))) {
+      return '組み直す編成に、ニケがいません。';
+    }
     if (status.ready.length === 0) return '組めるニケがいません。';
     if (applied.required.length > applied.openSlots) {
       return '必ず入れるニケが、組み直す編成の、固定していない枠より多いです。';
@@ -221,6 +231,7 @@ function SoloBuild({
         defaultGrowth: roster === null && !team.fixedSpec,
         resets,
         customEnemy: team.enemyKind === 'custom',
+        ownOnly,
       },
     });
   };
@@ -266,6 +277,18 @@ function SoloBuild({
         onRemove={removeRequired}
         disabled={running}
       />
+      <div className="optimal-party-controls">
+        <label className="party-build-target">
+          <input
+            type="checkbox"
+            checked={ownOnly}
+            disabled={running}
+            onChange={(e) => setOwnOnly(e.currentTarget.checked)}
+          />
+          いまの編成のニケだけで組む
+        </label>
+        <span className="optimal-party-note">必ず入れるニケも、候補に入ります。</span>
+      </div>
       {!running && resets && <p className="optimal-party-note">{RESET_TEXT}</p>}
       <SearchControls
         running={running}

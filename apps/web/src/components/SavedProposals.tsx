@@ -71,10 +71,11 @@ export function useProposalStamp(
 
 /** 指定の要約（1 行） */
 function directivesText(saved: SavedProposal): string {
-  const { locked, required, excluded, minSkillTotal } = saved.directives;
+  const { locked, required, excluded, minSkillTotal, ownOnly } = saved.directives;
   const fixed = saved.rows.flatMap((row, party) => (row.fixed ? [partyLabel(party)] : []));
   const parts = [
     ...(fixed.length > 0 ? [`固定した編成: ${fixed.join('・')}`] : []),
+    ...(ownOnly ? ['いまの編成のニケだけ'] : []),
     ...(locked > 0 ? [`固定するニケ ${locked} 人`] : []),
     ...(required > 0 ? [`必ず入れるニケ ${required} 人`] : []),
     ...(excluded > 0 ? [`候補から除くニケ ${excluded} 人`] : []),

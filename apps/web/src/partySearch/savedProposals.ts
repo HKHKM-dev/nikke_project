@@ -35,6 +35,8 @@ type SavedDirectives = {
   excluded: number;
   /** スキルレベルの合計の下限（絞らなかった探索は null） */
   minSkillTotal: number | null;
+  /** いまの編成のニケだけで組んだ（この欄の無い保存は、false と読む） */
+  ownOnly: boolean;
 };
 
 export type SavedProposal = {
@@ -105,6 +107,7 @@ export function savedProposalOf(proposal: ShownBuild, stamp: string, now: number
       required: notes.requiredCount,
       excluded: notes.excludedByUser,
       minSkillTotal: notes.skillFilter.kind === 'filtered' ? notes.minSkillTotal : null,
+      ownOnly: notes.ownOnly,
     },
     end: proposal.end,
     extended: proposal.extended,
@@ -152,7 +155,7 @@ function proposalOf(value: unknown): SavedProposal | null {
     savedAt,
     rows: rows as SavedRow[],
     total,
-    directives: { locked, required, excluded, minSkillTotal },
+    directives: { locked, required, excluded, minSkillTotal, ownOnly: directives.ownOnly === true },
     end: end as SearchEnd,
     extended,
     stamp,
@@ -184,7 +187,7 @@ export const useSavedProposalsUnsaved = unsaved.use;
 
 /** 残した提案（新しい順） */
 export const useSavedProposals = store.use;
-/** いまの一覧（テストが読む） */
+/** いまの一覧（探索が、始める時に読む） */
 export const getSavedProposals = store.get;
 
 /** いまの一覧。ほかのタブが保存を書き換えていたら、それを読み直す */

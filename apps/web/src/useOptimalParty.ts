@@ -95,7 +95,8 @@ export function useOptimalPartyData(
 }
 
 /**
- * 全部の編成（teams。番号の順）のニケと、全部の編成を組む探索の候補（optimalParty.ts の buildCandidatePool。fixed: 固定する編成の番号）の
+ * 全部の編成（teams。番号の順）のニケと、全部の編成を組む探索の候補（optimalParty.ts の buildCandidatePool。fixed: 固定する編成の番号。
+ * ownOnly: いまの編成のニケだけで組む）の
  * キャラとスキル定義を読み、計算に使う表を返す。teamIds は、全部の編成のニケ
  */
 export function usePartyBuildData(
@@ -107,10 +108,11 @@ export function usePartyBuildData(
   roster: BuildSnapshot | null,
   minSkillTotal: number,
   excluded: ReadonlySet<number>,
+  ownOnly: boolean,
 ): OptimalPartyData {
   const pool = useMemo(
-    () => buildCandidatePool(index, teams, fixed, required, roster, minSkillTotal, excluded),
-    [index, teams, fixed, required, roster, minSkillTotal, excluded],
+    () => buildCandidatePool(index, teams, fixed, required, roster, minSkillTotal, excluded, ownOnly),
+    [index, teams, fixed, required, roster, minSkillTotal, excluded, ownOnly],
   );
   const teamIds = useMemo(() => teams.flatMap((t) => t.slots.map((s) => s.resourceId)), [teams]);
   return useLoadedPartyData(teamIds, pool, baseUrl);

@@ -212,10 +212,14 @@ describe('候補から除くニケ（plan/design-optimal-party-build-stage2.md 2
     const NONE: ReadonlySet<number> = new Set();
 
     it('takes everyone but the members of the fixed parties and the excluded', () => {
-      expect(ids(buildCandidatePool(index, teams, new Set(), NONE, null, 15, new Set()))).toEqual([1, 2, 3, 4, 5, 6]);
+      expect(ids(buildCandidatePool(index, teams, new Set(), NONE, null, 15, new Set(), false))).toEqual([
+        1, 2, 3, 4, 5, 6,
+      ]);
       // 編成 02 を固定: 3 は候補にしない
-      expect(ids(buildCandidatePool(index, teams, new Set([1]), NONE, null, 15, new Set()))).toEqual([1, 2, 4, 5, 6]);
-      const pool = buildCandidatePool(index, teams, new Set([1]), NONE, null, 15, new Set([2, 3, 6]));
+      expect(ids(buildCandidatePool(index, teams, new Set([1]), NONE, null, 15, new Set(), false))).toEqual([
+        1, 2, 4, 5, 6,
+      ]);
+      const pool = buildCandidatePool(index, teams, new Set([1]), NONE, null, 15, new Set([2, 3, 6]), false);
       expect(ids(pool)).toEqual([1, 4, 5]);
       // 固定する編成のニケ（3）は、除いた数に入れない
       expect(pool.excludedByUser).toBe(2);
@@ -223,16 +227,18 @@ describe('候補から除くニケ（plan/design-optimal-party-build-stage2.md 2
 
     it('keeps the members of the parties to rebuild even when their skill levels are short', () => {
       // 1・2（育成状況にいない）は組み直す編成にいるので残す。3 は固定する編成、5・6 は届かない
-      const pool = buildCandidatePool(index, teams, new Set([1]), NONE, roster, 15, new Set());
+      const pool = buildCandidatePool(index, teams, new Set([1]), NONE, roster, 15, new Set(), false);
       expect(ids(pool)).toEqual([1, 2, 4]);
       expect(pool.skillFilter).toEqual({ kind: 'filtered', untrained: 2 });
       // 除くニケは、組み直す編成にいても残さない
-      expect(ids(buildCandidatePool(index, teams, new Set([1]), NONE, roster, 15, new Set([1])))).toEqual([2, 4]);
+      expect(ids(buildCandidatePool(index, teams, new Set([1]), NONE, roster, 15, new Set([1]), false))).toEqual([
+        2, 4,
+      ]);
     });
 
     it('keeps the required members even when their skill levels are short, unless they are excluded or in a fixed party', () => {
       // 5 は届かないが、必ず入れるニケなので残す。3（固定する編成）と 6（除くニケ）は残さない
-      const pool = buildCandidatePool(index, teams, new Set([1]), new Set([5, 3, 6]), roster, 15, new Set([6]));
+      const pool = buildCandidatePool(index, teams, new Set([1]), new Set([5, 3, 6]), roster, 15, new Set([6]), false);
       expect(ids(pool)).toEqual([1, 2, 4, 5]);
     });
 
@@ -245,9 +251,22 @@ describe('候補から除くニケ（plan/design-optimal-party-build-stage2.md 2
       expect(idsOf(requirableEntries(index, fixedSpec, roster, new Set()))).toEqual([1, 2, 3, 4, 5, 6]);
     });
 
+    it('takes only the members of the parties to rebuild and the required ones with ownOnly, without the skill filter', () => {
+      // 編成 02 を固定: 候補は、編成 01 の 1・2 と、必ず入れる 5（スキルレベルが届かなくても入る）。育成済みの 4 は入らない
+      const pool = buildCandidatePool(index, teams, new Set([1]), new Set([5, 3]), roster, 15, new Set(), true);
+      expect(ids(pool)).toEqual([1, 2, 5]);
+      expect(pool).toMatchObject({ skillFilter: { kind: 'ownOnly' }, excludedByUser: 0 });
+      // 候補から除くニケは、いまの編成にいても、必ず入れるニケでも入らない（除いた数に数える）
+      const excluded = buildCandidatePool(index, teams, new Set(), new Set([5]), null, 15, new Set([2, 5, 6]), true);
+      expect(ids(excluded)).toEqual([1, 3]);
+      expect(excluded.excludedByUser).toBe(2);
+      // 組み直す編成が空で、必ず入れるニケも無ければ、候補は無い
+      expect(ids(buildCandidatePool(index, teams, new Set([0, 1]), NONE, null, 15, new Set(), true))).toEqual([]);
+    });
+
     it('does not filter by the skill levels in the fixed spec', () => {
       const fixedSpec = teams.map((t) => teamReducer(t, { type: 'setFixedSpec', fixedSpec: true }));
-      const pool = buildCandidatePool(index, fixedSpec, new Set(), NONE, roster, 15, new Set());
+      const pool = buildCandidatePool(index, fixedSpec, new Set(), NONE, roster, 15, new Set(), false);
       expect(ids(pool)).toEqual([1, 2, 3, 4, 5, 6]);
       expect(pool.skillFilter).toEqual({ kind: 'fixedSpec' });
     });

@@ -39,7 +39,7 @@ function poolKey(pool: CandidatePool): string {
 export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index, otherPartyIds, uiMode }: Props) {
   const { minSkillTotal, excluded } = useOptimalBackground();
   const directives = useDirectives();
-  const { fixedParties, required } = directives;
+  const { fixedParties, required, ownOnly } = directives;
   const conditions = { team, parties, roster, masters, enemyMaster, excluded, uiMode };
   const solo = parties.mode === 'solo';
 
@@ -56,8 +56,8 @@ export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, 
   // 全部の編成を組む（全部の編成）
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const buildCandidates = useMemo(
-    () => poolKey(buildCandidatePool(index, teams, fixedParties, required, roster, minSkillTotal, excluded)),
-    [index, teams, fixedParties, required, roster, minSkillTotal, excluded],
+    () => poolKey(buildCandidatePool(index, teams, fixedParties, required, roster, minSkillTotal, excluded, ownOnly)),
+    [index, teams, fixedParties, required, roster, minSkillTotal, excluded, ownOnly],
   );
   // 指定の掃除（固定するニケが編成からいなくなった・必ず入れるニケを選べなくなった）
   const requirable = useMemo(

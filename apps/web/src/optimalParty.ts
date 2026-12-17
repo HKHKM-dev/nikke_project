@@ -72,7 +72,12 @@ function skillTotal(levels: SkillLevels): number {
  * 絞らないのは、スペック固定のとき（どのニケもスキルレベル 10/10/10 で計算するので、育成状況のスキルレベルは計算に効かない。
  * plan/design-optimal-party-trained-candidates.md 7 節）と、育成状況が無いとき（育成したかが分からない）
  */
-export type SkillFilter = { kind: 'filtered'; untrained: number } | { kind: 'fixedSpec' } | { kind: 'noRoster' };
+export type SkillFilter =
+  | { kind: 'filtered'; untrained: number }
+  | { kind: 'fixedSpec' }
+  | { kind: 'noRoster' }
+  /** いまの編成のニケだけで組む探索（スキルレベルでは絞らない。buildCandidatePool） */
+  | { kind: 'ownOnly' };
 
 /** 候補のニケ（一覧の順のまま）と、絞り方と、設定の「候補から除くニケ」のために除いた人数 */
 export type CandidatePool = { entries: CharacterIndexEntry[]; skillFilter: SkillFilter; excludedByUser: number };
@@ -163,7 +168,8 @@ export function placedTeam(
 /**
  * 全部の編成を組む探索の候補（plan/design-optimal-party-build-stage2.md 2.2 節）。teams: 全部の編成（番号の順）。fixed: 固定する編成の番号。
  * required: 必ず入れるニケ。固定する編成のニケは入れず、組み直す編成のニケと、必ず入れるニケは、スキルレベルが届かなくても入れる
- * （候補から除くニケは、どこにいても入れない）
+ * （候補から除くニケは、どこにいても入れない）。ownOnly（いまの編成のニケだけで組む。plan/design-optimal-party-build-stage3.md 3 節）:
+ * 候補は、組み直す編成のニケと、必ず入れるニケだけ（固定する編成のニケと、候補から除くニケは入れない。スキルレベルでは絞らない）
  */
 export function buildCandidatePool(
   index: readonly CharacterIndexEntry[],
@@ -173,13 +179,21 @@ export function buildCandidatePool(
   roster: BuildSnapshot | null,
   minSkillTotal: number,
   excluded: ReadonlySet<number>,
+  ownOnly: boolean,
 ): CandidatePool {
   const idsOf = (isFixed: boolean) =>
     new Set(teams.flatMap((t, i) => (fixed.has(i) === isFixed ? t.slots.map((s) => s.resourceId) : [])));
+  const taken = idsOf(true);
+  const kept = new Set([...idsOf(false), ...required]);
+  if (ownOnly) {
+    const open = index.filter((c) => kept.has(c.resourceId) && !taken.has(c.resourceId));
+    const entries = open.filter((c) => !excluded.has(c.resourceId));
+    return { entries, skillFilter: { kind: 'ownOnly' }, excludedByUser: open.length - entries.length };
+  }
   return candidatePool(index, {
-    taken: idsOf(true),
+    taken,
     excluded,
-    kept: new Set([...idsOf(false), ...required]),
+    kept,
     fixedSpec: teams.some((t) => t.fixedSpec),
     roster,
     minSkillTotal,

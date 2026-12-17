@@ -244,6 +244,38 @@ describe('buildParties', () => {
     }
   });
 
+  it('computes the teams given as material after the first teams, and selects again from them', async () => {
+    // 値は、決まった顔ぶれの 2 編成だけが大きい（1 人の入れ替えでは届かない）
+    const [first, second] = [
+      [305, 101, 303, 202, 301],
+      [102, 302, 201, 306, 304],
+    ];
+    const bonus = new Set([first, second].map((members) => [...members].sort().join(',')));
+    const value = (members: Members) => (bonus.has([...members].sort().join(',')) ? 1000 : valueOf()(members));
+    const plain = setupOf([EMPTY, EMPTY], POOL, value);
+    expect(sumOf((await buildParties(plain.setup)).teams)).toBeLessThan(2000);
+    // 材料にしない編成: 候補でないニケがいる・空きがある・同じニケが 2 度いる
+    const unusable = [
+      [101, 201, 301, 302, 399],
+      [101, 201, 301, 302, null],
+      [101, 201, 301, 301, 302],
+    ];
+    const material = [first, second, first, ...unusable];
+    const { setup, asked } = setupOf([EMPTY, EMPTY], POOL, value, { material });
+    const result = await buildParties(setup);
+    expect(sumOf(result.teams)).toBe(2000);
+    expect(crews(result.teams)).toEqual([first, second].map((members) => [...members].sort()));
+    for (const members of unusable) expect(asked).not.toContain(membersKey(members));
+    expect(asked.filter((key) => key === membersKey(first))).toHaveLength(1);
+    // 「さらに探す」の走りでは、求めない
+    const extended = setupOf([EMPTY, EMPTY], POOL, value, {
+      material,
+      extend: { proposal: (await buildParties(plain.setup)).teams, from: 'proposal' },
+    });
+    await buildParties(extended.setup);
+    expect(extended.asked).not.toContain(membersKey(first));
+  });
+
   it('remembers which teams of the material make a full burst, and does not judge them again', async () => {
     const fullBurstKnown = new Map<string, boolean>();
     const first = setupOf([EMPTY, EMPTY], POOL, valueOf(), { fullBurstKnown });

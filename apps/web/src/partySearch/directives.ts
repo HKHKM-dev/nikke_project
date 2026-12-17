@@ -2,6 +2,8 @@
 // - 固定する編成: 「全部の編成を組む」で、組み直さない編成（「組み直す」のチェックを外した編成）
 // - 固定するニケ: 組み直す編成の、その編成から動かさないニケ（席は探索が決める）。「全部の編成を組む」と「この編成を組み直す」に効く
 // - 必ず入れるニケ: 組み直す編成のどれかに、必ず入れるニケ。「全部の編成を組む」に効く
+// - いまの編成のニケだけで組む: 候補を、組み直す編成にいまいるニケと、必ず入れるニケだけにする。「全部の編成を組む」に効く
+//   （plan/design-optimal-party-build-stage3.md 3 節）
 // どれも、ソロレイドの編成のもの（ユニオンレイドに切り替えている間は、使わずに持つ）。
 // 変えると、その指定の効く探索が、探索を止めて結果を消す（「全部の編成を組む」buildStore.ts は、ここを購読する。「この編成を組み直す」
 // store.ts は、選んでいる編成の固定するニケを、探索の鍵で見る）
@@ -15,9 +17,11 @@ export type Directives = {
   fixedNikkes: ReadonlyMap<number, ReadonlySet<number>>;
   /** 必ず入れるニケ（足した順） */
   required: ReadonlySet<number>;
+  /** いまの編成のニケだけで組むか */
+  ownOnly: boolean;
 };
 
-const NONE: Directives = { fixedParties: new Set(), fixedNikkes: new Map(), required: new Set() };
+const NONE: Directives = { fixedParties: new Set(), fixedNikkes: new Map(), required: new Set(), ownOnly: false };
 
 const store = createValueStore<Directives>(NONE);
 
@@ -56,6 +60,11 @@ export function setNikkeFixed(party: number, id: number, isFixed: boolean) {
 export function setNikkeRequired(id: number, isRequired: boolean) {
   const required = toggled(store.get().required, id, isRequired);
   if (required !== null) store.set({ ...store.get(), required });
+}
+
+/** いまの編成のニケだけで組むかを変える */
+export function setOwnOnly(ownOnly: boolean) {
+  if (store.get().ownOnly !== ownOnly) store.set({ ...store.get(), ownOnly });
 }
 
 /** 編成 party の固定するニケ（無ければ、空の同じ Set） */
@@ -114,7 +123,7 @@ export function pruneDirectives(teams: readonly Members[], requirable: (id: numb
   const requiredChanged = required.length !== current.required.size;
   if (!changed && !requiredChanged) return;
   store.set({
-    fixedParties: current.fixedParties,
+    ...current,
     fixedNikkes: changed ? fixedNikkes : current.fixedNikkes,
     required: requiredChanged ? new Set(required) : current.required,
   });

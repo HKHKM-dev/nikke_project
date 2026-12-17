@@ -9,6 +9,7 @@ import {
   resetDirectives,
   setNikkeFixed,
   setNikkeRequired,
+  setOwnOnly,
   setPartyFixed,
   subscribeDirectives,
 } from './directives.ts';
@@ -50,6 +51,23 @@ describe('directives', () => {
     setNikkeFixed(0, 2, false);
     setNikkeFixed(0, 3, false);
     expect(getDirectives().fixedNikkes.size).toBe(0);
+    unsubscribe();
+  });
+
+  it('turns いまの編成のニケだけで組む on and off, and keeps it when the other directives are pruned', () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeDirectives(listener);
+    expect(getDirectives().ownOnly).toBe(false);
+    setOwnOnly(true);
+    setOwnOnly(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(getDirectives().ownOnly).toBe(true);
+    setNikkeRequired(8, true);
+    pruneDirectives(TEAMS, () => false);
+    expect(getDirectives().required.size).toBe(0);
+    expect(getDirectives().ownOnly).toBe(true);
+    setOwnOnly(false);
+    expect(getDirectives().ownOnly).toBe(false);
     unsubscribe();
   });
 

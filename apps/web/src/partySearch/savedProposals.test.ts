@@ -54,6 +54,7 @@ const proposalOf = (total = 100): BuildProposal => ({
     customEnemy: false,
     lockedCount: 1,
     requiredCount: 0,
+    ownOnly: false,
   },
 });
 
@@ -78,7 +79,7 @@ describe('savedProposals', () => {
         { fixed: true, members: [3, null, null, null, null], total: 40, unsupported: false, indirect: true },
       ],
       total: 140,
-      directives: { locked: 1, required: 0, excluded: 2, minSkillTotal: 20 },
+      directives: { locked: 1, required: 0, excluded: 2, minSkillTotal: 20, ownOnly: false },
       end: 'stopped',
       extended: 1,
       stamp: 'stamp',
@@ -124,6 +125,19 @@ describe('savedProposals', () => {
       good,
     ];
     expect(parseSavedProposals(JSON.stringify({ version: 1, proposals: [good, ...broken] }))).toEqual([good]);
+  });
+
+  it('keeps whether it was built with ownOnly, and reads a proposal saved without the field as not', () => {
+    const proposal = proposalOf();
+    const own = { ...proposal, notes: { ...proposal.notes, ownOnly: true } };
+    saveProposal(own, 's', 1);
+    const [good] = getSavedProposals();
+    expect(good!.directives.ownOnly).toBe(true);
+    // 指定が違えば、別の提案
+    expect(isProposalSaved(proposal, 's', getSavedProposals())).toBe(false);
+    const { ownOnly: _, ...old } = good!.directives;
+    const read = parseSavedProposals(JSON.stringify({ version: 1, proposals: [{ ...good, directives: old }] }));
+    expect(read[0]!.directives).toEqual({ ...old, ownOnly: false });
   });
 
   it('reads the list again when another tab wrote it, and tells when it cannot write', () => {
