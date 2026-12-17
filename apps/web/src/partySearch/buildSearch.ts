@@ -55,8 +55,8 @@ export type BuildPhase =
 
 export type ExchangeFrom = 'seeds' | 'current' | 'proposal';
 
-/** 「さらに探す」の 1 本の走り。proposal: 提案の組（current の順）。from: 提案の組からか、出発点（seeds）からか */
-export type BuildExtend = { proposal: readonly Members[]; from: 'proposal' | 'seeds' };
+/** 「さらに探す」の 1 本の走り。proposal: 提案の組と値（current の順）。from: 提案の組からか、出発点（seeds）からか */
+export type BuildExtend = { proposal: readonly Scored[]; from: 'proposal' | 'seeds' };
 
 export type BuildProgress = {
   /** 段が変わるまでは、同じもの（===）を渡す */
@@ -364,13 +364,8 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       // 編成の間の交換: 2 つの編成の枠を 1 つずつ選んで、ニケを交換した編成（片方が空きなら、1 人を移す）。固定するニケは交換しない
       const stays = (id: number | null | undefined) => id != null && homeOf.has(id);
       /** to の枠 at に、id を置いた並び（空きにする側は、並びを変えない） */
-      const placedIn = (to: Members, at: number, id: number | null): Members[] => {
-        const options =
-          reorder && id !== null
-            ? reorderedMembers(to, at, id, stepOf)
-            : [to.map((member, n) => (n === at ? id : member))];
-        return options.filter((members) => keepsFullBurst(to, members));
-      };
+      const placedIn = (to: Members, at: number, id: number | null): Members[] =>
+        reorderedMembers(to, at, id, reorder ? stepOf : undefined).filter((members) => keepsFullBurst(to, members));
       const swaps: { i: number; j: number; a: Members[]; b: Members[] }[] = [];
       for (let i = 0; i < k; i++) {
         for (let j = i + 1; j < k; j++) {
@@ -491,11 +486,8 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
 
   /** 「さらに探す」の走り: 提案の組を初めの答えにして、並び順を試す入れ替えを回し、選び直す */
   const extend = async ({ proposal, from }: BuildExtend) => {
-    report();
-    const first = await scored(proposal);
-    if (measurer.end !== null) return;
-    consider(first);
-    const start = from === 'proposal' ? first : await seedsOf();
+    consider(proposal);
+    const start = from === 'proposal' ? proposal : await seedsOf();
     if (start === null) return;
     await exchange(start, from, true);
     if (measurer.end !== null) return;

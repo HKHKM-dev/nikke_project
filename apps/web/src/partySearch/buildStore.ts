@@ -23,7 +23,7 @@ import { buildParties, type BuildExtend, type BuildPhase, type BuildProgress } f
 import { subscribeDirectives, type BuildDirectives } from './directives.ts';
 import type { PartyMemo } from './evaluator.ts';
 import type { CandidateNotes } from './notes.ts';
-import { finiteTotal, isEmptyTeam, type Members, type Scored, type SearchEnd } from './search.ts';
+import { finiteTotal, isEmptyTeam, UNCOMPUTABLE, type Members, type Scored, type SearchEnd } from './search.ts';
 import type { SelectAnswer, SelectRequest } from './select.ts';
 import { createSearchSession, type SearchConditions } from './session.ts';
 
@@ -286,8 +286,17 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     inputOf,
   );
   if (run === null) return;
-  /** 「さらに探す」で続ける、提案の組（組み直す編成の順） */
-  const proposed = previous === null ? null : rebuild.map((party) => previous.view.rows[party]!);
+  /** 「さらに探す」の走り（提案の組は、組み直す編成の順） */
+  const extend: BuildExtend | null =
+    previous === null
+      ? null
+      : {
+          proposal: rebuild.map((party) => {
+            const { members, total } = previous.view.rows[party]!;
+            return { members, total: total ?? UNCOMPUTABLE };
+          }),
+          from: EXTEND_RUNS[previous.extended]!,
+        };
   const before = previous?.evaluated ?? 0;
   let fullBurstCache = fullBurstKnown.get(run.memo);
   if (fullBurstCache === undefined) {
@@ -301,11 +310,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     const sameTeams = shown?.teams === progress.teams;
     run.progress(shown?.phase !== progress.phase || !sameTeams, () => {
       const view =
-        shown !== null && sameTeams
-          ? shown.view
-          : progress.teams.length === 0
-            ? (previous?.view ?? null)
-            : buildView(progress.teams, null);
+        shown !== null && sameTeams ? shown.view : progress.teams.length === 0 ? null : buildView(progress.teams, null);
       shown = { phase: progress.phase, teams: progress.teams, view };
       return { kind: 'running', phase: progress.phase, evaluated: before + progress.evaluated, view };
     });
@@ -344,18 +349,11 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     select: (request) => (run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null)),
     stopped: run.stopped,
     onProgress: progressed,
-    ...(proposed === null
-      ? {}
-      : { extend: { proposal: proposed.map((row) => row.members), from: EXTEND_RUNS[previous!.extended]! } }),
+    ...(extend === null ? {} : { extend }),
   })
     .then(async (result) => {
       if (!run.alive()) return;
       const evaluated = before + result.evaluated;
-      // 「さらに探す」を、提案の組の値を求める前に止めた: 前の提案のまま終える
-      if (previous !== null && result.teams.every((t) => isEmptyTeam(t.members))) {
-        run.finish({ kind: 'done', proposal: { ...previous, evaluated, end: result.end } });
-        return;
-      }
       // 印を調べている間も、進み具合として出す（間隔を空けずに出す）
       run.progress(true, () => ({
         kind: 'running',

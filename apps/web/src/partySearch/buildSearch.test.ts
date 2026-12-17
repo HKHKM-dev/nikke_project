@@ -508,7 +508,7 @@ describe('buildParties', () => {
       const first = setupOf([EMPTY, EMPTY], POOL, value);
       const result = await buildParties(first.setup);
       expect(sumOf(result.teams)).toBe(27);
-      return { ...first, proposal: result.teams.map((t) => t.members) };
+      return { ...first, proposal: result.teams };
     }
 
     it.each(['proposal', 'seeds'] as const)(
@@ -532,22 +532,22 @@ describe('buildParties', () => {
         expect(sums[0]).toBe(27);
         expect(sums.every((sum, i) => i === 0 || sum >= sums[i - 1]!)).toBe(true);
         const kinds = phases.map((p) => (p.kind === 'exchange' ? `${p.from}:${p.reorder === true}` : p.kind));
-        expect(new Set(kinds)).toEqual(new Set(['solo', `${from}:true`, 'select', 'seats']));
+        expect(new Set(kinds.filter((kind) => kind !== 'solo'))).toEqual(new Set([`${from}:true`, 'select', 'seats']));
       },
     );
 
-    it('keeps the proposal when nothing better is found, and returns empty teams when stopped before it is measured', async () => {
+    it('keeps the proposal when nothing better is found, and when stopped at once', async () => {
       const first = setupOf([EMPTY, EMPTY], POOL, valueOf());
-      const proposal = (await buildParties(first.setup)).teams.map((t) => t.members);
+      const proposal = (await buildParties(first.setup)).teams;
       const again = await buildParties({ ...first.setup, extend: { proposal, from: 'proposal' } });
-      expect(again.teams.map((t) => t.members)).toEqual(proposal);
+      expect(again.teams).toEqual(proposal);
       const stopped = await buildParties({
         ...first.setup,
         evaluate: () => Promise.resolve(null),
         extend: { proposal, from: 'proposal' },
       });
       expect(stopped.end).toBe('stopped');
-      expect(stopped.teams.every((t) => t.members.every((id) => id === null))).toBe(true);
+      expect(stopped.teams).toEqual(proposal);
     });
 
     it('keeps the directives', async () => {
@@ -555,7 +555,7 @@ describe('buildParties', () => {
       const locked = [new Set<number>(), new Set([303])];
       const current = [EMPTY, [303, null, null, null, null]];
       const first = setupOf(current, POOL, value, { locked });
-      const proposal = (await buildParties(first.setup)).teams.map((t) => t.members);
+      const proposal = (await buildParties(first.setup)).teams;
       const result = await buildParties({ ...first.setup, extend: { proposal, from: 'proposal' } });
       expect(result.teams[1]!.members).toContain(303);
       expect(sumOf(result.teams)).toBe(127);

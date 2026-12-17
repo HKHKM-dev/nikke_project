@@ -188,15 +188,17 @@ export function seatings(members: Members): Members[] {
 
 /**
  * 枠 slot に id を置いた並びと、同じ段（stepOf）のニケの中で id の位置を変えた並び（並び順を試す入れ替え。
- * plan/design-optimal-party-build-stage2b.md 3.3 節）。先頭は、そのまま置いた並び以外のこともある
+ * plan/design-optimal-party-build-stage2b.md 3.3 節）。先頭は、そのまま置いた並び以外のこともある。
+ * stepOf が無い・id が空きなら、そのまま置いた並びだけ
  */
 export function reorderedMembers(
   base: Members,
   slot: number,
-  id: number,
-  stepOf: (id: number) => BurstStep,
+  id: number | null,
+  stepOf?: (id: number) => BurstStep,
 ): Members[] {
   const placed = base.map((member, i) => (i === slot ? id : member));
+  if (id === null || stepOf === undefined) return [placed];
   const step = stepOf(id);
   const same = placed.flatMap((member, i) => (member !== null && stepOf(member) === step ? [i] : []));
   if (same.length <= 1) return [placed];
@@ -371,26 +373,17 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
         if (seated !== null && locked.has(seated)) continue;
         setup.onStep?.({ kind: 'descent', pass, round, slot }, best);
         const allowed = kept;
-        /** 試す並び → 置いた候補 */
-        const placedIn = new Map<string, number>();
         const batch = pool
           .filter((id) => !base.includes(id) && (allowed === null || allowed.has(id)))
-          .flatMap((id) => {
-            const options =
-              reorder === undefined
-                ? [base.map((member, i) => (i === slot ? id : member))]
-                : reorderedMembers(base, slot, id, reorder);
-            for (const option of options) placedIn.set(membersKey(option), id);
-            return options;
-          });
+          .flatMap((id) => reorderedMembers(base, slot, id, reorder));
         const { measured, improved } = await improve(batch);
         if (improved) changed = true;
         if (measurer.end !== null) return best;
         if (prune !== undefined && kept === null) {
-          // 候補ごとの、試した並びのいちばん大きい値で、順位を付ける
+          // 候補ごとの、試した並びのいちばん大きい値で、順位を付ける（置いた候補は、並びのうち、元の編成にいないニケ）
           const top = new Map<number, number>();
           for (const m of measured) {
-            const id = placedIn.get(membersKey(m.members))!;
+            const id = m.members.find((member) => member !== null && !base.includes(member))!;
             if (m.total > (top.get(id) ?? -Infinity)) top.set(id, m.total);
           }
           const ranked = [...top].sort((a, b) => b[1] - a[1]).slice(0, prune);

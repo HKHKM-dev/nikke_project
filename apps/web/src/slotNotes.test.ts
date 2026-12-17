@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { parseSkillDefinition, type CharacterData } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
 import type { NotesSummarySlot } from './calcView.ts';
-import { NO_READS, slotMarks, slotNoteItems, teamReadsOf } from './slotNotes.ts';
+import { slotMarks, slotNoteItems, teamReadsOf } from './slotNotes.ts';
 
 const DATA = join(import.meta.dirname, '../../../packages/core/data');
 const read = (path: string): unknown => JSON.parse(readFileSync(join(DATA, path), 'utf8'));
@@ -22,6 +22,7 @@ function slotOf(index: number, id: number): NotesSummarySlot {
 }
 
 // デルタ（20）: HP とデコイを動かす間接の notes。ブリッド（70）: HP を読む効果。ポリ（30）: 防御力とバリアを動かす間接の notes
+const NO_READS = new Set<never>();
 const [delta, brid, poli] = [slotOf(0, 20), slotOf(1, 70), slotOf(2, 30)];
 
 describe('間接の行', () => {

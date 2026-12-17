@@ -9,11 +9,12 @@
 // 「この編成を組み直す」（PartySearchPanel.tsx）が走っている間は始められない
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState } from 'react';
+import { InertButton } from './InertButton.tsx';
 import { NikkePickList } from './NikkePickList.tsx';
 import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { nikkeName, requirableEntries } from '../optimalParty.ts';
-import { allPartyTeams, partyLabel, type PartiesState } from '../parties.ts';
+import { allPartyTeams, membersMovingIn, partyLabel, type PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT, type BuildPhase } from '../partySearch/buildSearch.ts';
 import {
@@ -292,10 +293,10 @@ const NO_PARTIES: ReadonlySet<number> = new Set();
 
 /** 選んだ編成だけを入れると、空きができる編成と、その数（選ばなかった編成にいるニケのうち、選んだ編成へ移るもの） */
 function vacanciesOf(view: BuildView, picked: readonly BuildRow[]): { party: number; count: number }[] {
-  const moving = new Set(picked.flatMap((row) => row.members));
+  const moving = membersMovingIn(picked.map((row) => row.members));
   return view.rows.flatMap((row) => {
     if (picked.includes(row)) return [];
-    const count = row.current.filter((id) => id !== null && moving.has(id)).length;
+    const count = row.current.filter((id) => moving.has(id)).length;
     return count === 0 ? [] : [{ party: row.party, count }];
   });
 }
@@ -339,7 +340,7 @@ function DoneProposal({
   return (
     <>
       <ProposalRows view={view} nameOf={nameOf} picked={proposal.placed ? { off, toggle } : undefined} />
-      {!all && vacancies.length > 0 && (
+      {vacancies.length > 0 && (
         <p className="optimal-party-note" role="status">
           入れると、{vacancies.map((v) => `${partyLabel(v.party)}に空きが ${v.count} つ`).join('・')}できます。
         </p>
@@ -372,14 +373,9 @@ function DoneProposal({
       {proposal.placed &&
         (proposal.extended < EXTEND_LIMIT ? (
           <div className="optimal-party-controls">
-            <button
-              type="button"
-              className="party-build-extend"
-              aria-disabled={extendBlocked !== null}
-              onClick={() => extendBlocked === null && onExtend()}
-            >
+            <InertButton className="party-build-extend" enabled={extendBlocked === null} onPress={onExtend}>
               さらに探す
-            </button>
+            </InertButton>
             <span className="optimal-party-note">
               {extendBlocked ?? '同じ段のニケの並び順も試して、探索を続けます。数分かかります。'}
             </span>

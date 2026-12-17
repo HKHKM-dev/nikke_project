@@ -316,6 +316,11 @@ export function nikkeFieldsOf(state: PartiesState, team: TeamState): Map<number,
   return fields;
 }
 
+/** どの編成にもいないニケ id の枠（育成状況にいれば、その育成。いなければ既定。想定の HP は既定） */
+function outsideSlot(roster: BuildSnapshot | null, id: number): SlotState {
+  return { ...emptySlot(), resourceId: id, ...(rosterGrowthOf(roster, id) ?? {}) };
+}
+
 /**
  * 基準の編成（全部の編成を組む探索が値を付ける編成。plan/design-optimal-party-build-stage2.md 2.1 節）。team の 5 つの枠に members を置く。
  * ニケに付く値は、どれかの編成にいるニケは自分の値（fields）、いないニケは、育成状況にいればその育成、いなければ既定。
@@ -327,11 +332,11 @@ export function referenceTeam(
   fields: ReadonlyMap<number, NikkeFields>,
   roster: BuildSnapshot | null,
 ): TeamState {
-  const slots = members.map((id): SlotState =>
-    id === null
-      ? emptySlot()
-      : { ...emptySlot(), resourceId: id, ...(fields.get(id) ?? rosterGrowthOf(roster, id) ?? {}) },
-  );
+  const slots = members.map((id): SlotState => {
+    if (id === null) return emptySlot();
+    const own = fields.get(id);
+    return own === undefined ? outsideSlot(roster, id) : { ...emptySlot(), resourceId: id, ...own };
+  });
   return { ...team, slots, controlledSlot: DEFAULT_CONTROLLED_SLOT };
 }
 
@@ -346,11 +351,18 @@ export function customNikkeFieldsKey(teams: readonly TeamState[], roster: BuildS
     for (const s of team.slots) {
       if (s.resourceId === null) continue;
       const own = JSON.stringify(nikkeFieldsOfSlot(s));
-      const outside = nikkeFieldsOfSlot({ ...emptySlot(), ...(rosterGrowthOf(roster, s.resourceId) ?? {}) });
-      if (own !== JSON.stringify(outside)) custom.push([s.resourceId, own]);
+      const outside = JSON.stringify(nikkeFieldsOfSlot(outsideSlot(roster, s.resourceId)));
+      if (own !== outside) custom.push([s.resourceId, own]);
     }
   }
   return JSON.stringify(custom.sort((a, b) => a[0] - b[0]));
+}
+
+/** 置く編成（built）へ移るニケ。置かない編成にいれば、その枠が空きになる（withBuiltParties） */
+export function membersMovingIn(built: Iterable<readonly (number | null)[]>): Set<number | null> {
+  const moving = new Set<number | null>();
+  for (const members of built) for (const id of members) if (id !== null) moving.add(id);
+  return moving;
 }
 
 /**
@@ -371,12 +383,9 @@ export function withBuiltParties(
     if (i === state.active) nextTeam = next;
     else parties[i] = partyOf(next, state.mode);
   };
-  const moved = new Set<number | null>();
-  for (const [i, members] of built) {
-    if (!inRange(state, i)) continue;
-    for (const id of members) if (id !== null) moved.add(id);
-    put(i, referenceTeam(teamOfParty(state, team, i), members, fields, roster));
-  }
+  const placed = [...built].filter(([i]) => inRange(state, i));
+  const moved = membersMovingIn(placed.map(([, members]) => members));
+  for (const [i, members] of placed) put(i, referenceTeam(teamOfParty(state, team, i), members, fields, roster));
   state.parties.forEach((_, i) => {
     if (built.has(i)) return;
     const before = teamOfParty(state, team, i);

@@ -18,9 +18,6 @@ export type NoteItem = {
   text: string;
 };
 
-/** 経路を読む効果が、編成に無い */
-export const NO_READS: ReadonlySet<IndirectPath> = new Set();
-
 /** 編成（一覧の枠）の誰かの効果か notes が読む経路（宝物版に差し替えた後のスキル定義で見る。core の teamReadPaths） */
 export function teamReadsOf(
   slots: readonly (NotesSummarySlot | null)[],
