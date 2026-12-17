@@ -260,7 +260,7 @@ describe('buildParties', () => {
       [101, 201, 301, 302, null],
       [101, 201, 301, 301, 302],
     ];
-    const material = [first, second, first, ...unusable];
+    const material = [{ teams: [first, second, first, ...unusable], set: [] }];
     const { setup, asked } = setupOf([EMPTY, EMPTY], POOL, value, { material });
     const result = await buildParties(setup);
     expect(sumOf(result.teams)).toBe(2000);
@@ -274,6 +274,32 @@ describe('buildParties', () => {
     });
     await buildParties(extended.setup);
     expect(extended.asked).not.toContain(membersKey(first));
+  });
+
+  it('takes a set of the material as it is when it keeps the directives, though the best teams cannot be selected again', async () => {
+    // 候補が 9 人: 探索の組は、2 編成目に空きが残るので、選び直せない。材料の組（固定するニケは自分の編成に、必ず入れるニケもいる）は、そのまま比べる
+    const pool = POOL.slice(0, 9);
+    const set = [
+      [101, 201, 301, 302, 777],
+      [102, 202, 303, 304, 305],
+    ];
+    const bonus = new Set(set.map((members) => membersKey(members)));
+    const value = (members: Members) => (bonus.has(membersKey(members)) ? 1000 : valueOf()(members));
+    const directives = { locked: [new Set([777]), new Set<number>()], required: [305] };
+    const current = [[777, null, null, null, null], EMPTY];
+    // 選び直しは、答えない（材料の組は、選び直しを通らずに比べる）
+    const select = () => Promise.resolve(null);
+    const kept = setupOf(current, pool, value, { ...directives, select, material: [{ teams: set, set }] });
+    const result = await buildParties(kept.setup);
+    expect(result.teams.map((t) => t.members)).toEqual(set);
+    // 固定するニケが別の編成にいる組・必ず入れるニケのいない組・ニケの重なる組は、比べない
+    const swapped = [set[1]!, set[0]!];
+    const without = [set[0]!, [102, 202, 303, 304, 306]];
+    const twice = [set[0]!, [102, 202, 301, 304, 305]];
+    for (const bad of [swapped, without, twice]) {
+      const other = setupOf(current, POOL, value, { ...directives, select, material: [{ teams: bad, set: bad }] });
+      expect(sumOf((await buildParties(other.setup)).teams)).toBeLessThan(2000);
+    }
   });
 
   it('remembers which teams of the material make a full burst, and does not judge them again', async () => {

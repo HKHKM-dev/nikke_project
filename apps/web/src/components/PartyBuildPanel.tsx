@@ -198,7 +198,7 @@ function SoloBuild({
     if (!settled) return loadingText(status);
     if (rebuilt.length === 0) return '組み直す編成を、1 つ以上選んでください。';
     if (status.ready.length === 0) {
-      const none = ownOnly && required.size === 0 && applied.rebuild.every((i) => isEmptyTeam(currents[i]!));
+      const none = ownOnly && applied.required.length === 0 && applied.rebuild.every((i) => isEmptyTeam(currents[i]!));
       return none ? '組み直す編成に、ニケがいません。' : '組めるニケがいません。';
     }
     if (applied.required.length > applied.openSlots) {
@@ -269,15 +269,6 @@ function SoloBuild({
       <p className="optimal-party-note party-search-lead">
         ニケの名前を押すと、その編成に固定します（編成から出しません。並べ方は、計算が決めます）。
       </p>
-      <NikkePickList
-        label="必ず入れるニケ"
-        ids={requiredIds}
-        choices={requirable}
-        index={index}
-        onAdd={addRequired}
-        onRemove={removeRequired}
-        disabled={running}
-      />
       <div className="optimal-party-controls">
         <label className="party-build-target">
           <input
@@ -290,6 +281,15 @@ function SoloBuild({
         </label>
         <span className="optimal-party-note">必ず入れるニケも、候補に入ります。</span>
       </div>
+      <NikkePickList
+        label="必ず入れるニケ"
+        ids={requiredIds}
+        choices={requirable}
+        index={index}
+        onAdd={addRequired}
+        onRemove={removeRequired}
+        disabled={running}
+      />
       {!running && resets && <p className="optimal-party-note">{RESET_TEXT}</p>}
       <SearchControls
         running={running}

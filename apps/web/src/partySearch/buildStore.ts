@@ -37,7 +37,7 @@ import {
   type SearchEnd,
 } from './search.ts';
 import type { SelectRequest, SelectTopRequest } from './select.ts';
-import { getSavedProposals } from './savedProposals.ts';
+import { readSavedProposals } from './savedProposals.ts';
 import { createSearchSession, type SearchConditions } from './session.ts';
 
 /** 覚えの件数の上限（設計書 3.3 節） */
@@ -391,9 +391,15 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     selectTop: selecting,
     ...(previous === null
       ? {
-          material: getSavedProposals()
+          material: readSavedProposals()
             .filter((saved) => saved.mode === parties.mode)
-            .flatMap((saved) => saved.rows.map((row) => row.members)),
+            .map((saved) => ({
+              teams: saved.rows.map((row) => row.members),
+              set: rebuild.flatMap((party) => {
+                const row = saved.rows[party];
+                return row === undefined ? [] : [row.members];
+              }),
+            })),
         }
       : {}),
     stopped: run.stopped,

@@ -187,10 +187,12 @@ export const useSavedProposalsUnsaved = unsaved.use;
 
 /** 残した提案（新しい順） */
 export const useSavedProposals = store.use;
-/** いまの一覧（探索が、始める時に読む） */
+/** いまの一覧（テストが読む） */
 export const getSavedProposals = store.get;
 
-/** いまの一覧。ほかのタブが保存を書き換えていたら、それを読み直す */
+/** いまの一覧。ほかのタブが保存を書き換えていたら、それを読み直す（探索が、始める時に読む） */
+export const readSavedProposals = (): readonly SavedProposal[] => latest();
+
 function latest(): readonly SavedProposal[] {
   const text = readStorage(STORAGE_KEY);
   if (text === null || text === storedText) return store.get();
