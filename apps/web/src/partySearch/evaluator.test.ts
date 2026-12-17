@@ -191,7 +191,7 @@ describe('createPartyEvaluator', () => {
     expect(postedTotals()).toEqual([[1]]);
     expect(FakeWorker.instances[0]!.last?.totalOnly).toBe(false);
     FakeWorker.instances[0]!.reply();
-    FakeWorker.instances[0]!.reply({ ok: false, message: '計算できない' });
+    FakeWorker.instances[0]!.reply({ ok: false, error: '計算できない' });
     // 入力を作れない編成と、計算が失敗した編成は null
     expect(await result).toEqual([{ totalDamage: 1, slots: [], enemyNotes: [] }, null, null]);
     expect(memo.get(team(1))).toBe(100);
