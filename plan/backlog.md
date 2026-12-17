@@ -89,6 +89,7 @@
 - 開いていないモード（ソロレイド / ユニオンレイド）の編成の組は、ブラウザの保存が正で、育成状況の変更だけが保存を直に読んで書き戻す（`apps/web/src/savedTeams.ts` の `editOtherModeSaves`）。画面の状態から保存する経路（`useSavedTeam.ts`）と別になっている。両方のモードの組を状態に持てば、育成状況の変更は全部の組に同じ操作を入れるだけになり、切り替えで保存を読まない。読めない保存の退避と知らせが「開いたとき」から「起動時」に変わる（[design-union-raid.md](design-union-raid.md) 11.3 節と食い違うので、オーナーに確かめてから）。開いていないモードへ書く操作が 2 つ目に増えたら直す
 - Worker の組（`apps/web/src/batchWorkers.ts`）を借りて件を配る処理が 2 か所にある（`apps/web/src/useBatchComputation.ts` の `pump`・`reclaim` と、`apps/web/src/partySearch/evaluator.ts` の `pump`）。止まった件のやり直しと上限・送れなかった件の戻し・構造化複製できない入力・全部の Worker があきらめたときの扱いが重なる。配る処理を React を知らない部品に出して両方から呼べば、Worker の失敗の扱いを 1 か所で直せる。既存のフックとそのテストに及ぶので、Worker の失敗の扱いを次に変えるときか、借り手が 3 つ目に増えたら直す（[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md) 3.2 節）
 - 「全部の編成を組む」の選び直し（`apps/web/src/partySearch/select.ts`）は、固定するニケが無く、値の小さいニケを必ず入れる指定で、たどる数の上限に届く（そこまでのいちばん良い組を使うので、提案は指定を守る。固定するニケのある形は、上限に届かずに終わる）。必ず入れるニケを含む編成の値の上限が緩い（そのニケが、値の大きい編成でも計算されている）。上限を締める形を探す（[design-optimal-party-build-stage2b.md](design-optimal-party-build-stage2b.md) 2.4 節）
+- 最適編成計算の選び直しの材料（buildSearch.ts の materialOf）は、顔ぶれごとに値のいちばん大きい並びを選んでから、フルバーストの判定で落とす。フルバーストが起きない並びの値がいちばん大きい顔ぶれは、起きる並びが覚えにあっても、材料から消える（選び直しにも別解にも出ない）。フルバーストの判定が並びに依る場面があるかを確かめ、あるなら、判定で絞ってから顔ぶれごとの最大を取る（判定の回数が増えるので、覚えの効き方も見る）
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
