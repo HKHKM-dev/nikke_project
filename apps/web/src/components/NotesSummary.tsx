@@ -1,16 +1,17 @@
 // 未対応・近似・仮定の一覧を 1 画面にまとめる（plan/design-stage12.md 4.2 節。「未対応は明示」の原則）。
 // スキル・育成・計算の注記を出すのはここだけ。敵の選び方ごとの注意と、画面に欄の無い入力の既定もここに出す（plan/design-ui-rebuild.md 5.2 節）。
 import type { EnemyContent, ModelNote } from '@nikke/core';
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 import { ListOrderContext } from '../useListOrder.ts';
 import type { NotesSummarySlot } from '../calcView.ts';
-import { slotNoteItems, type NoteItem } from '../slotNotes.ts';
+import { slotNoteItems, teamReadsOf, type NoteItem } from '../slotNotes.ts';
 import type { EnemyKind, ResolvedEnemy } from '../team.ts';
 
 type Item = NoteItem;
 
 const LEVEL_LABEL: Record<Item['level'], string> = {
   unsupported: '未対応',
+  indirect: '間接',
   outOfScope: '前提の外',
   approx: '近似',
   assumed: '仮定',
@@ -20,6 +21,7 @@ const LEVEL_LABEL: Record<Item['level'], string> = {
 };
 const LEVEL_CLASS: Record<Item['level'], string> = {
   unsupported: 'unsupported',
+  indirect: 'approx',
   outOfScope: 'out-of-scope',
   approx: 'approx',
   assumed: 'approx',
@@ -155,6 +157,8 @@ export function NotesSummary({
   enemy: ResolvedEnemy;
 }) {
   const filled = slots.filter((s): s is NotesSummarySlot => s !== null);
+  const { element } = enemy.values;
+  const reads = useMemo(() => teamReadsOf(slots, element), [slots, element]);
   const { order } = useContext(ListOrderContext);
   return (
     <details className="panel notes-summary">
@@ -178,7 +182,7 @@ export function NotesSummary({
         </>
       )}
       {filled.map((slot) => {
-        const items = slotNoteItems(slot);
+        const items = slotNoteItems(slot, reads);
         return (
           <section key={slot.index}>
             <h3>

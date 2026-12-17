@@ -832,7 +832,8 @@ svg.roster-revert-icon {
   gap: 4px 12px;
   width: 100%;
 }
-.party-build-target {
+.party-build-target,
+.party-build-pick {
   display: inline-flex;
   align-items: center;
   gap: 4px;

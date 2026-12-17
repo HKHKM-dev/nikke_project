@@ -38,6 +38,7 @@ export * from './skills/treasure.ts';
 export * from './skills/support.ts';
 export * from './skills/summaries.ts';
 export * from './skills/composition.ts';
+export * from './skills/indirect.ts';
 export * from './burst/schedule.ts';
 export * from './burst/fixedCycle.ts';
 export * from './burst/controller.ts';

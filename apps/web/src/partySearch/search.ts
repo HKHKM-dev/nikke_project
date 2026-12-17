@@ -186,6 +186,29 @@ export function seatings(members: Members): Members[] {
   return out;
 }
 
+/**
+ * 枠 slot に id を置いた並びと、同じ段（stepOf）のニケの中で id の位置を変えた並び（並び順を試す入れ替え。
+ * plan/design-optimal-party-build-stage2b.md 3.3 節）。先頭は、そのまま置いた並び以外のこともある
+ */
+export function reorderedMembers(
+  base: Members,
+  slot: number,
+  id: number,
+  stepOf: (id: number) => BurstStep,
+): Members[] {
+  const placed = base.map((member, i) => (i === slot ? id : member));
+  const step = stepOf(id);
+  const same = placed.flatMap((member, i) => (member !== null && stepOf(member) === step ? [i] : []));
+  if (same.length <= 1) return [placed];
+  const others = same.filter((i) => i !== slot).map((i) => placed[i]!);
+  return same.map((_, at) => {
+    const order = [...others.slice(0, at), id, ...others.slice(at)];
+    const out = [...placed];
+    same.forEach((i, n) => (out[i] = order[n]!));
+    return out;
+  });
+}
+
 /** 並びと、その値 */
 export type Scored = { members: Members; total: number };
 
@@ -297,6 +320,11 @@ export type ImproveSetup = {
    * plan/design-optimal-party-build-stage2.md 2.4 節）。無ければ絞らない
    */
   prune?: number;
+  /**
+   * 並び順を試す: 候補を枠に置くときに、同じ段（この関数が返す段）のニケの中での位置を変えた並びも計算し、値のいちばん大きい並びを採る
+   * （reorderedMembers）。無ければ試さない
+   */
+  reorder?: (id: number) => BurstStep;
   /** 段が変わるたびに呼ぶ（その時点の編成を添える） */
   onStep?: (phase: Exclude<SearchPhase, { kind: 'start' }>, best: Scored) => void;
 };
@@ -307,7 +335,7 @@ export type ImproveSetup = {
  * （その時点の編成でも、試す編成のどれでも起きないときは絞らない）。measurer に end が付いたら、そこまでの編成を返す
  */
 export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<Scored> {
-  const { measurer, pool, canFullBurst, prune } = setup;
+  const { measurer, pool, canFullBurst, prune, reorder } = setup;
   const locked = setup.locked ?? NO_NIKKES;
   let best = start;
   /** 足切りで残した候補（1 周目が済むまでは null） */
@@ -343,15 +371,30 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
         if (seated !== null && locked.has(seated)) continue;
         setup.onStep?.({ kind: 'descent', pass, round, slot }, best);
         const allowed = kept;
+        /** 試す並び → 置いた候補 */
+        const placedIn = new Map<string, number>();
         const batch = pool
           .filter((id) => !base.includes(id) && (allowed === null || allowed.has(id)))
-          .map((id) => base.map((member, i) => (i === slot ? id : member)));
+          .flatMap((id) => {
+            const options =
+              reorder === undefined
+                ? [base.map((member, i) => (i === slot ? id : member))]
+                : reorderedMembers(base, slot, id, reorder);
+            for (const option of options) placedIn.set(membersKey(option), id);
+            return options;
+          });
         const { measured, improved } = await improve(batch);
         if (improved) changed = true;
         if (measurer.end !== null) return best;
         if (prune !== undefined && kept === null) {
-          const ranked = [...measured].sort((a, b) => b.total - a.total).slice(0, prune);
-          for (const m of ranked) tops.push(m.members[slot]!);
+          // 候補ごとの、試した並びのいちばん大きい値で、順位を付ける
+          const top = new Map<number, number>();
+          for (const m of measured) {
+            const id = placedIn.get(membersKey(m.members))!;
+            if (m.total > (top.get(id) ?? -Infinity)) top.set(id, m.total);
+          }
+          const ranked = [...top].sort((a, b) => b[1] - a[1]).slice(0, prune);
+          for (const [id] of ranked) tops.push(id);
         }
       }
       if (prune !== undefined && kept === null) kept = new Set(tops);

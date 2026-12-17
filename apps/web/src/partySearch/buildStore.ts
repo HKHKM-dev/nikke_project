@@ -4,19 +4,22 @@
 // 編成の値は、基準の編成（parties.ts の referenceTeam）で付ける。「この編成を組み直す」（store.ts）とは値の土台が違うので、
 // 状態・覚え・条件は別に持つ（土台は同じ session.ts）。片方が走っている間、もう片方は始められない。
 // 選び直し（select.ts）は、専用の Worker で回す（選び直しのたびに作って捨てる。作れない・落ちたときは、選び直しを飛ばす）。
-// 探索が終わったら（止めた・打ち切ったときも）、提案の編成を内訳のある計算でもう一度計算し、未対応の効果を持つニケがいる編成に印を付ける。
+// 探索が終わったら（止めた・打ち切ったときも）、提案の編成を内訳のある計算でもう一度計算し、未対応の効果を持つニケがいる編成と、
+// 読む側のいる間接の notes がある編成に印を付ける。
+// 「さらに探す」（extendPartyBuild。plan/design-optimal-party-build-stage2b.md 3.3 節）: 終わった提案を初めの答えにして、並び順を試す
+// 入れ替えの走りを 1 つ足す（1 回目は提案の組から、2 回目は出発点から）。
 // 条件（partyBuildConditions の値を、App の PartySearchWatch が知らせる）: 値の鍵が変わったら覚えを捨て、探索の鍵が変わったら、
 // 探索を止めて提案を消す
 import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { buildCalcView, notesSummarySlots, slotResultFor } from '../calcView.ts';
 import { canFullBurst } from '../optimalParty.ts';
 import { allPartyTeams, nikkeFieldsOf, referenceTeam, sharedSettingsOf, type PartiesState } from '../parties.ts';
-import { slotHasUnsupported } from '../slotNotes.ts';
+import { slotMarks, teamReadsOf } from '../slotNotes.ts';
 import { DEFAULT_CONTROLLED_SLOT, type TeamState } from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
-import { buildParties, type BuildPhase, type BuildProgress } from './buildSearch.ts';
+import { buildParties, type BuildExtend, type BuildPhase, type BuildProgress } from './buildSearch.ts';
 import { subscribeDirectives, type BuildDirectives } from './directives.ts';
 import type { PartyMemo } from './evaluator.ts';
 import type { CandidateNotes } from './notes.ts';
@@ -26,6 +29,10 @@ import { createSearchSession, type SearchConditions } from './session.ts';
 
 /** 覚えの件数の上限（設計書 3.3 節） */
 export const BUILD_MEMO_LIMIT = 100_000;
+/** 「さらに探す」の走り（足した回数の順） */
+const EXTEND_RUNS: readonly BuildExtend['from'][] = ['proposal', 'seeds'];
+/** 「さらに探す」で足せる走りの数 */
+export const EXTEND_LIMIT = EXTEND_RUNS.length;
 
 /** 提案に添える文の材料（画面が、始めた時のものを出す） */
 export type PartyBuildNotes = CandidateNotes & {
@@ -58,7 +65,14 @@ export type BuildRow = {
   fullBurst: boolean;
   /** 未対応の効果を持つニケがいるか（調べる前・調べられなかったときは null） */
   unsupported: boolean | null;
+  /** 読む側が編成にいる、間接の notes があるか（plan/design-optimal-party-build-stage2b.md 3.2 節。調べる前などは null） */
+  indirect: boolean | null;
 };
+
+/** 提案の 1 編成の印 */
+type RowMarks = Pick<BuildRow, 'unsupported' | 'indirect'>;
+const NO_MARKS: RowMarks = { unsupported: false, indirect: false };
+const UNKNOWN_MARKS: RowMarks = { unsupported: null, indirect: null };
 
 /**
  * 提案（全部の編成。番号の順）と、その合計（固定した編成のいまの値を含む）と、いまの合計（どの編成にも値が無ければ null）。
@@ -75,6 +89,11 @@ export type BuildProposal = {
   adoptable: boolean;
   /** 提案の合計が、いまの合計より大きいか */
   better: boolean;
+  /** 組み直す編成に、ニケを置いた提案か（出発点を置く前に止めた探索は、空の編成を返す。入れられず、「さらに探す」も無い） */
+  placed: boolean;
+  /** 「さらに探す」で足した走りの数（途中で止めた走りは数えない） */
+  extended: number;
+  /** 値を求めた編成の数（「さらに探す」の走りの分を足したもの） */
   evaluated: number;
   end: SearchEnd;
   notes: PartyBuildNotes;
@@ -138,12 +157,14 @@ const unsubscribeDirectives = subscribeDirectives(session.discard);
 export const resetPartyBuild = session.reset;
 
 /**
- * 探索の条件。値の鍵は、計算の入力（startPartyBuild の inputOf）が読むもの: 全部の編成の中身（番号の順。ニケに付く値を引く）・
- * 共通の設定（文字列にして比べる）・育成状況・育成のデータ・敵のプリセット。選んでいる編成の番号は見ない（切り替えても変わらない）。
+ * 探索の条件。値の鍵は、計算の入力（startPartyBuild の inputOf）が読むもの: 育成状況と違う値を持つ編成のニケ（custom。parties.ts の
+ * customNikkeFieldsKey）・共通の設定（文字列にして比べる）・育成状況・育成のデータ・敵のプリセット。全部の編成の中身は、探索の鍵にだけ
+ * 入れる（入れた後・手で入れ替えた後も、覚えは残る。plan/design-optimal-party-build-stage2b.md 3.1 節）。選んでいる編成の番号は見ない。
  * teams: 全部の編成の中身。candidates: 候補のニケの集合の鍵
  */
 export function partyBuildConditions(c: {
   teams: readonly TeamState[];
+  custom: string;
   team: TeamState;
   parties: PartiesState;
   roster: BuildSnapshot | null;
@@ -155,15 +176,8 @@ export function partyBuildConditions(c: {
 }): SearchConditions {
   const { mode } = c.parties;
   return {
-    value: [
-      ...c.teams.flatMap((t) => [t.slots, t.controlledSlot]),
-      JSON.stringify(sharedSettingsOf(c.team, mode)),
-      mode,
-      c.roster,
-      c.masters,
-      c.enemyMaster,
-    ],
-    extra: [c.candidates, c.excluded, c.uiMode],
+    value: [c.custom, JSON.stringify(sharedSettingsOf(c.team, mode)), mode, c.roster, c.masters, c.enemyMaster],
+    extra: [...c.teams.flatMap((t) => [t.slots, t.controlledSlot]), c.candidates, c.excluded, c.uiMode],
   };
 }
 
@@ -197,6 +211,21 @@ function selectWith(request: SelectRequest): Promise<SelectAnswer | null> {
 
 /** 探索を始める。どちらかの探索が走っている間は何もしない。前の提案は消す */
 export function startPartyBuild(start: PartyBuildStart) {
+  launch(start, null);
+}
+
+/**
+ * いまの提案に、「さらに探す」の走りを 1 つ足す。提案が無い・空の提案・もう足せない・どちらかの探索が走っている間は、何もしない。
+ * start は、提案を作ったときと同じ条件のもの（条件か指定が変わると、提案は消えている）
+ */
+export function extendPartyBuild(start: PartyBuildStart) {
+  const state = session.get();
+  if (state.kind !== 'done' || !state.proposal.placed || state.proposal.extended >= EXTEND_LIMIT) return;
+  launch(start, state.proposal);
+}
+
+/** previous: 「さらに探す」で続ける提案（初めの探索は null） */
+function launch(start: PartyBuildStart, previous: BuildProposal | null) {
   const { parties, team, roster, masters, enemyMaster, characters, currentTotals } = start;
   const teams = allPartyTeams(parties, team);
   const currents = teams.map((t): Members => t.slots.map((s) => s.resourceId));
@@ -220,8 +249,8 @@ export function startPartyBuild(start: PartyBuildStart) {
   const fullBurst = (members: Members) => canFullBurst(members.map((id) => burstMemberOf(start, id)));
   const currentSum = currentTotals.reduce<number | null>((sum, t) => (t === null ? sum : (sum ?? 0) + t), null);
 
-  /** 組（組み直す編成の順）から、全部の編成の提案を作る。marks: 組み直す編成ごとの、未対応の印 */
-  const buildView = (built: readonly Scored[], marks: readonly (boolean | null)[] | null): BuildView => {
+  /** 組（組み直す編成の順）から、全部の編成の提案を作る。marks: 組み直す編成ごとの印 */
+  const buildView = (built: readonly Scored[], marks: readonly RowMarks[] | null): BuildView => {
     const rows = currents.map((current, party): BuildRow => {
       const at = rebuild.indexOf(party);
       const next = at < 0 ? null : built[at]!;
@@ -235,7 +264,7 @@ export function startPartyBuild(start: PartyBuildStart) {
         total: next === null ? currentTotal : finiteTotal(next.total),
         currentTotal,
         fullBurst: fullBurst(members),
-        unsupported: marks?.[at] ?? null,
+        ...(marks?.[at] ?? UNKNOWN_MARKS),
       };
     });
     return {
@@ -251,8 +280,15 @@ export function startPartyBuild(start: PartyBuildStart) {
     .flat()
     .filter((id) => id !== null && burstMemberOf(start, id)?.definition == null)
     .join(',');
-  const run = session.begin({ kind: 'running', phase: { kind: 'solo' }, evaluated: 0, view: null }, unready, inputOf);
+  const run = session.begin(
+    { kind: 'running', phase: { kind: 'solo' }, evaluated: 0, view: previous?.view ?? null },
+    unready,
+    inputOf,
+  );
   if (run === null) return;
+  /** 「さらに探す」で続ける、提案の組（組み直す編成の順） */
+  const proposed = previous === null ? null : rebuild.map((party) => previous.view.rows[party]!);
+  const before = previous?.evaluated ?? 0;
   let fullBurstCache = fullBurstKnown.get(run.memo);
   if (fullBurstCache === undefined) {
     fullBurstCache = new Map();
@@ -265,25 +301,32 @@ export function startPartyBuild(start: PartyBuildStart) {
     const sameTeams = shown?.teams === progress.teams;
     run.progress(shown?.phase !== progress.phase || !sameTeams, () => {
       const view =
-        shown !== null && sameTeams ? shown.view : progress.teams.length === 0 ? null : buildView(progress.teams, null);
+        shown !== null && sameTeams
+          ? shown.view
+          : progress.teams.length === 0
+            ? (previous?.view ?? null)
+            : buildView(progress.teams, null);
       shown = { phase: progress.phase, teams: progress.teams, view };
-      return { kind: 'running', phase: progress.phase, evaluated: progress.evaluated, view };
+      return { kind: 'running', phase: progress.phase, evaluated: before + progress.evaluated, view };
     });
   };
 
-  /** 提案の編成の、未対応の印（設計書 2.6 節）。空の編成は false。調べられなかったら null */
-  const marksOf = async (built: readonly Scored[]): Promise<(boolean | null)[] | null> => {
+  /** 提案の編成の、未対応と間接の印（設計書 2.6 節）。空の編成には付けない。調べられなかったら null */
+  const marksOf = async (built: readonly Scored[]): Promise<RowMarks[] | null> => {
     // 止めた探索の評価器は、もう組を返している。印を調べるために、借り直す
     if (run.stopped()) run.reborrow();
     const details = await run.evaluator.inspect(built.map((t) => t.members));
     if (details === null) return null;
     return built.map((t, i) => {
-      if (isEmptyTeam(t.members)) return false;
+      if (isEmptyTeam(t.members)) return NO_MARKS;
       const view = viewOf(t.members);
       const result = details[i] ?? null;
       const shownResult = result === null ? null : { computed: { ok: true as const, result }, source: view };
       const slotResults = view.slots.map((_, slot) => slotResultFor(shownResult, view, slot));
-      return notesSummarySlots(view, slotResults).some((slot) => slot !== null && slotHasUnsupported(slot));
+      const slots = notesSummarySlots(view, slotResults);
+      const reads = teamReadsOf(slots, view.enemy.values.element);
+      const marks = slots.map((slot) => (slot === null ? NO_MARKS : slotMarks(slot, reads)));
+      return { unsupported: marks.some((m) => m.unsupported), indirect: marks.some((m) => m.indirect) };
     });
   };
 
@@ -301,14 +344,23 @@ export function startPartyBuild(start: PartyBuildStart) {
     select: (request) => (run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null)),
     stopped: run.stopped,
     onProgress: progressed,
+    ...(proposed === null
+      ? {}
+      : { extend: { proposal: proposed.map((row) => row.members), from: EXTEND_RUNS[previous!.extended]! } }),
   })
     .then(async (result) => {
       if (!run.alive()) return;
+      const evaluated = before + result.evaluated;
+      // 「さらに探す」を、提案の組の値を求める前に止めた: 前の提案のまま終える
+      if (previous !== null && result.teams.every((t) => isEmptyTeam(t.members))) {
+        run.finish({ kind: 'done', proposal: { ...previous, evaluated, end: result.end } });
+        return;
+      }
       // 印を調べている間も、進み具合として出す（間隔を空けずに出す）
       run.progress(true, () => ({
         kind: 'running',
         phase: { kind: 'notes' },
-        evaluated: result.evaluated,
+        evaluated,
         view: buildView(result.teams, null),
       }));
       const marks = await marksOf(result.teams).catch(() => null);
@@ -322,7 +374,10 @@ export function startPartyBuild(start: PartyBuildStart) {
           view,
           adoptable: better || (forced && view.moved && placed),
           better,
-          evaluated: result.evaluated,
+          placed,
+          // 途中で止めた走りは、数えない（もう一度押すと、同じ走りをやり直す）
+          extended: previous === null ? 0 : previous.extended + (result.end === 'stopped' ? 0 : 1),
+          evaluated,
           end: result.end,
           notes: {
             ...start.notes,
