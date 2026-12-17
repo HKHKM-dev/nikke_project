@@ -3,7 +3,7 @@
 // 始める → 進み具合と途中の提案 → 提案 → 全部を入れる。固定した編成を動かさないこと・選び直しの Worker・未対応の印。
 // 条件の見張り（PartySearchWatch.tsx）: 選んでいる編成を切り替えても提案が残り（「この編成を組み直す」の結果は消える）、編成の編集・
 // 候補から除くニケ・「組み直す」のチェック・モードの切り替えで消えること。探索の間は、ほかの計算が動かないこと。
-// 候補から除くニケ（設定の欄と、「この編成を組み直す」での扱い）と、残した提案（SavedProposals.tsx）も、ここで見る。
+// 候補から除くニケ（設定の欄と、「この編成を組み直す」での扱い）・残した提案（SavedProposals.tsx）・別解の一覧（PartyBuildAlternatives.tsx）も、ここで見る。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える（編成のニケごとの値の合計）。
 // ファイルごとに隔離しないので、前後でモジュールを読み直す（PartySearchPanel.test.tsx と同じ）
 import {
@@ -31,7 +31,7 @@ import {
   type PartiesState,
 } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
-import { selectBest, type SelectRequest } from '../partySearch/select.ts';
+import { selectBest, selectTop, type SelectRequest, type SelectTopRequest } from '../partySearch/select.ts';
 import { teamReducer, type TeamState } from '../team.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
 import type * as BackgroundStore from '../optimalBackground.ts';
@@ -199,7 +199,7 @@ function selectRequestOf(request: ComputeRequest | undefined): SelectRequest | n
 
 /**
  * 送られた件に答える。計算は、編成のニケごとの値の合計。内訳のある計算では、ポリに未対応の注記を付ける。
- * 選び直しは、select.ts の答え（crashSelect なら、選び直しの Worker を落とす）
+ * 選び直しと、上位の組を集める走りは、select.ts の答え（crashSelect なら、その Worker を落とす）
  */
 function answerAll(crashSelect = false) {
   for (const w of liveWorkers()) {
@@ -208,7 +208,10 @@ function answerAll(crashSelect = false) {
     const select = selectRequestOf(request);
     if (select !== null) {
       if (crashSelect) w.crash();
-      else w.dispatchEvent(new MessageEvent('message', { data: selectBest(select) }));
+      else {
+        const data = 'top' in select ? selectTop(select as SelectTopRequest) : selectBest(select);
+        w.dispatchEvent(new MessageEvent('message', { data }));
+      }
       continue;
     }
     const ids = request.input.slots.map((s) => (s === null ? null : s.character.resourceId));
@@ -990,5 +993,88 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     const { dialog } = renderScreen({ ...base, parties: initialParties('union') });
     const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
     expect(within(searchGroup).queryByRole('group', { name: /固定するニケ/ })).toBeNull();
+  });
+});
+
+describe('別解（plan/design-optimal-party-build-stage3.md 2 節）', () => {
+  /** 編成 01 だけを組み直す。いまは、ネオン・ポリ・ラピ・D・ブリッド（155）。デルタがポリと替わると 170 */
+  async function buildOne() {
+    const rendered = renderScreen(setOf([I, II2, III, III2, III3], []));
+    for (const i of [1, 2, 3, 4]) toggle(rendered.group, i);
+    await start(rendered.group);
+    await finish();
+    expect(build.getPartyBuild().kind).toBe('done');
+    return rendered;
+  }
+  const lookButtons = (group: HTMLElement) => [
+    ...group.querySelectorAll<HTMLButtonElement>('.party-build-alternative-pick'),
+  ];
+
+  it('lists the next sets under the proposal, and shows the one that is picked in place of the proposal', async () => {
+    const { group, onAdoptParties } = await buildOne();
+    const state = build.getPartyBuild();
+    if (state.kind !== 'done') throw new Error('not done');
+    const { proposal } = state;
+    expect(proposal.view.total).toBe(170);
+    expect(proposal.alternatives.length).toBeGreaterThan(0);
+    // 顔ぶれごとに 1 つで、合計の大きい順
+    const totals = proposal.alternatives.map((a) => a.view.total);
+    expect(totals).toEqual([...totals].sort((a, b) => b - a));
+    expect(totals[0]).toBeLessThan(170);
+    expect(group.querySelector('.party-build-alternatives > summary')!.textContent).toMatch(
+      new RegExp(`^別解: ${proposal.alternatives.length} 組（1 位との差 `),
+    );
+    const rows = [...group.querySelectorAll('.party-build-alternative')];
+    expect(rows).toHaveLength(proposal.alternatives.length + 1);
+    expect(rows[0]!.getAttribute('aria-current')).toBe('true');
+    expect(lookButtons(group)[0]!.disabled).toBe(true);
+    expect(within(group).getByRole('button', { name: '全部を入れる' })).toBeDefined();
+
+    // 2 位は、いまの編成と同じ顔ぶれ（155。デルタが外れて、ポリが入る）: 表示が替わり、「全部を入れる」は出ない
+    expect(totals[0]).toBe(155);
+    expect(rows[1]!.textContent).toContain('入る: ポリ');
+    expect(rows[1]!.textContent).toContain('外れる: デルタ');
+    fireEvent.click(lookButtons(group)[1]!);
+    expect(within(group).getByText('別解 2 位を表示中です。')).toBeDefined();
+    expect(rowMembers(group)[0]!.slice().sort()).toEqual(['D', 'ネオン', 'ブリッド', 'ポリ', 'ラピ'].sort());
+    expect(within(group).queryByRole('button', { name: '全部を入れる' })).toBeNull();
+    expect(group.querySelectorAll('.party-build-alternative')[1]!.getAttribute('aria-current')).toBe('true');
+
+    // 1 位に戻すと、入れられる
+    fireEvent.click(lookButtons(group)[0]!);
+    expect(within(group).queryByText(/別解 \d+ 位を表示中です。/)).toBeNull();
+    fireEvent.click(within(group).getByRole('button', { name: '全部を入れる' }));
+    const placed = [...onAdoptParties.mock.calls[0]![0]];
+    expect(placed).toHaveLength(1);
+    expect(placed[0]![1]).toContain(II);
+  });
+
+  it('saves the set that is shown, apart from the proposal', async () => {
+    const { group } = await buildOne();
+    const save = () => within(group).getByRole('button', { name: 'この提案を残す' });
+    fireEvent.click(save());
+    expect(save().getAttribute('aria-disabled')).toBe('true');
+    expect(saved.getSavedProposals()).toHaveLength(1);
+    fireEvent.click(lookButtons(group)[1]!);
+    expect(save().getAttribute('aria-disabled')).toBe('false');
+    fireEvent.click(save());
+    expect(saved.getSavedProposals().map((p) => p.total)).toEqual([155, 170]);
+  });
+
+  it('has no list for a proposal that was stopped', async () => {
+    const { group } = renderScreen(setOf([I, II2, III, III2, III3], []));
+    for (const i of [1, 2, 3, 4]) toggle(group, i);
+    await start(group);
+    await waitFor(
+      () => {
+        act(() => answerAll());
+        expect(group.querySelectorAll('.party-build-row').length).toBe(5);
+      },
+      { timeout: 20_000, interval: 2 },
+    );
+    fireEvent.click(within(group).getByRole('button', { name: '止める' }));
+    await finish();
+    expect(build.getPartyBuild().kind).toBe('done');
+    expect(group.querySelector('.party-build-alternatives')).toBeNull();
   });
 });

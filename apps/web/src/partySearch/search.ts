@@ -23,6 +23,14 @@ export function membersKey(members: Members): string {
   return members.map((id) => id ?? '').join(',');
 }
 
+/** 並びに依らない、顔ぶれの鍵（空きは数えない） */
+export function crewKey(members: Members): string {
+  return members
+    .filter((id) => id !== null)
+    .sort((a, b) => a - b)
+    .join(',');
+}
+
 /** membersKey の逆 */
 export function membersOfKey(key: string): Members {
   return key.split(',').map((id) => (id === '' ? null : Number(id)));
