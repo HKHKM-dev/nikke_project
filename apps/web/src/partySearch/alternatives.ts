@@ -1,13 +1,6 @@
 // 別解の一覧の 1 行に出す、1 位との違い（plan/design-optimal-party-build-stage3.md 2.1 節）。React を知らない
 import type { BuildView } from './buildStore.ts';
-
-/** 並びに依らない、編成の顔ぶれの鍵 */
-function crewKey(members: readonly (number | null)[]): string {
-  return members
-    .filter((id) => id !== null)
-    .sort((a, b) => a - b)
-    .join(',');
-}
+import { crewKey } from './search.ts';
 
 export type AlternativeDiff = {
   /** 1 位の合計との差（1 位の合計に対する割合。0 以上） */

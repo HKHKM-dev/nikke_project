@@ -6,7 +6,7 @@ import { readStorage, writeStorage } from '../storage.ts';
 import { TEAM_SIZE } from '@nikke/core';
 import { isRecord } from '../team.ts';
 import { createValueStore } from '../valueStore.ts';
-import type { BuildProposal } from './buildStore.ts';
+import type { ShownBuild } from './buildStore.ts';
 import type { Members, SearchEnd } from './search.ts';
 
 /** 残せる提案の数 */
@@ -86,8 +86,8 @@ export function proposalStamp(base: string, fixed: readonly unknown[]): string {
   return digest(`${base}|${stableJson(fixed)}`);
 }
 
-/** 終わった提案から、残す形を作る */
-export function savedProposalOf(proposal: BuildProposal, stamp: string, now: number): Omit<SavedProposal, 'id'> {
+/** 終わった提案（か、選んだ別解）から、残す形を作る */
+export function savedProposalOf(proposal: ShownBuild, stamp: string, now: number): Omit<SavedProposal, 'id'> {
   const { notes } = proposal;
   return {
     mode: 'solo',
@@ -208,14 +208,14 @@ const contentOf = ({ rows, total, directives, end, extended, stamp }: Omit<Saved
   JSON.stringify([rows, total, directives, end, extended, stamp]);
 
 /** 提案 proposal と同じ中身（並び・値・指定・値の条件）のものが、いまの一覧に残っているか */
-export function isProposalSaved(proposal: BuildProposal, stamp: string, saved: readonly SavedProposal[]): boolean {
+export function isProposalSaved(proposal: ShownBuild, stamp: string, saved: readonly SavedProposal[]): boolean {
   if (saved.length === 0) return false;
   const content = contentOf(savedProposalOf(proposal, stamp, 0));
   return saved.some((p) => contentOf(p) === content);
 }
 
 /** 提案を一覧の先頭に足す（SAVED_LIMIT 件を超えた古いものは消える）。もう残っていれば何もしない */
-export function saveProposal(proposal: BuildProposal, stamp: string, now: number = Date.now()) {
+export function saveProposal(proposal: ShownBuild, stamp: string, now: number = Date.now()) {
   const saved = latest();
   if (isProposalSaved(proposal, stamp, saved)) return;
   // 名前は、残した時刻（同じ時刻のものがあれば、その次）

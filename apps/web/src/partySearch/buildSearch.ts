@@ -17,6 +17,7 @@ import {
   NO_NIKKES,
   byValueDesc,
   filledMembers,
+  crewKey,
   improveTeam,
   isEmptyTeam,
   Measurer,
@@ -134,14 +135,6 @@ export function sumOf(teams: readonly Scored[]): number {
 
 function isFull(members: Members): boolean {
   return members.every((id) => id !== null);
-}
-
-/** 並びに依らない、顔ぶれの鍵 */
-function crewKey(members: Members): string {
-  return members
-    .filter((id) => id !== null)
-    .sort((a, b) => a - b)
-    .join(',');
 }
 
 type Step123 = (typeof BURST_STEP_KEYS)[number];

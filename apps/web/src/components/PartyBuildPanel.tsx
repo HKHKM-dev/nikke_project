@@ -29,6 +29,7 @@ import {
   usePartyBuild,
   type BuildProposal,
   type BuildRow,
+  type ShownBuild,
 } from '../partySearch/buildStore.ts';
 import { buildDirectivesOf, setNikkeRequired, setPartyFixed, useDirectives } from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
@@ -98,7 +99,7 @@ function hasResetValues(team: TeamState): boolean {
 const RESET_TEXT = '組み直す編成の、射撃条件の手入力・バーストしない・操作キャラは既定に戻ります。';
 
 /** 提案に添える文 */
-function noteTexts(proposal: BuildProposal): string[] {
+function noteTexts(proposal: ShownBuild): string[] {
   const { notes, end, view } = proposal;
   const built = view.rows.filter((row) => !row.fixed);
   const fullBurst = built.filter((row) => row.fullBurst).length;
@@ -331,7 +332,7 @@ function DoneProposal(props: DoneProps) {
   const [seen, setSeen] = useState<{ of: BuildProposal; at: number }>({ of: proposal, at: 0 });
   const at = seen.of === proposal ? seen.at : 0;
   const shown = useMemo(
-    (): BuildProposal => (at === 0 ? proposal : { ...proposal, ...proposal.alternatives[at - 1]! }),
+    (): ShownBuild => (at === 0 ? proposal : { ...proposal, ...proposal.alternatives[at - 1]! }),
     [proposal, at],
   );
   return (
@@ -355,9 +356,9 @@ function ShownProposal({
   stamp,
   onAdoptParties,
   children,
-}: DoneProps & { children: ReactNode }) {
+}: Omit<DoneProps, 'proposal'> & { proposal: ShownBuild; children: ReactNode }) {
   // チェックを外した編成（提案が替わったら、全部にチェックのある形に戻す）
-  const [choice, setChoice] = useState<{ of: BuildProposal; off: ReadonlySet<number> }>({
+  const [choice, setChoice] = useState<{ of: ShownBuild; off: ReadonlySet<number> }>({
     of: proposal,
     off: NO_PARTIES,
   });

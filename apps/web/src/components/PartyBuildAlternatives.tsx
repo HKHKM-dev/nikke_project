@@ -1,7 +1,7 @@
 // 「全部の編成を組む」の別解の一覧（plan/design-optimal-party-build-stage3.md 2 節・6 節）。提案（1 位）の次に合計の大きい組を、
 // 閉じた形で並べる。行の「この組を見る」で、提案の表示（PartyBuildPanel.tsx）が、その組に替わる
 import { useMemo } from 'react';
-import { formatCompact } from '../format.ts';
+import { formatCompact, percentDiff } from '../format.ts';
 import { alternativeDiff, type AlternativeDiff } from '../partySearch/alternatives.ts';
 import type { BuildProposal } from '../partySearch/buildStore.ts';
 
@@ -69,7 +69,7 @@ export function AlternativeList({
             <li key={i} className="party-build-alternative" aria-current={at === i + 1 ? 'true' : undefined}>
               <span className="party-build-alternative-rank">{i + 2} 位</span>
               <span className="optimal-party-total">{formatCompact(alternative.view.total)}</span>
-              <span className="optimal-party-diff">-{percent(diffs[i]!.gap)}</span>
+              <span className="optimal-party-diff">{percentDiff(alternative.view.total, proposal.view.total)}</span>
               {look(i + 1)}
               <span className="party-build-alternative-swap">
                 違う編成: {diffs[i]!.teams}・{swapText(diffs[i]!, nameOf)}

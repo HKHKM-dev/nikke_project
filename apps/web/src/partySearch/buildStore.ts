@@ -103,12 +103,8 @@ export type BuildChoice = {
   better: boolean;
 };
 
-/** 提案（合計のいちばん大きい組）と、別解 */
-export type BuildProposal = BuildChoice & {
-  /** 別解（提案の次に合計の大きい組。合計の大きい順。途中で止めた探索・空の提案には無い） */
-  alternatives: BuildChoice[];
-  /** 別解を集める走りが、たどる数の上限に届かずに終わったか */
-  alternativesComplete: boolean;
+/** 提案を作った探索のこと（提案にも、別解にも同じ） */
+export type BuildRun = {
   /** 組み直す編成に、ニケを置いた提案か（出発点を置く前に止めた探索は、空の編成を返す。入れられず、「さらに探す」も無い） */
   placed: boolean;
   /** 「さらに探す」で足した走りの数（途中で止めた走りは数えない） */
@@ -119,6 +115,17 @@ export type BuildProposal = BuildChoice & {
   extendError?: string;
   end: SearchEnd;
   notes: PartyBuildNotes;
+};
+
+/** 画面に出す 1 つの組（提案か、選んだ別解）と、それを作った探索のこと */
+export type ShownBuild = BuildChoice & BuildRun;
+
+/** 提案（合計のいちばん大きい組）と、別解 */
+export type BuildProposal = ShownBuild & {
+  /** 別解（提案の次に合計の大きい組。合計の大きい順。途中で止めた探索・空の提案には無い） */
+  alternatives: BuildChoice[];
+  /** 別解を集める走りが、たどる数の上限に届かずに終わったか */
+  alternativesComplete: boolean;
 };
 
 export type PartyBuildState =
@@ -363,6 +370,10 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     return groups.map((group) => group.map((t) => marks.get(membersKey(t.members))!));
   };
 
+  /** 選び直しの Worker に頼む（探索が替わった・止められた後は、頼まない） */
+  const selecting = <Answer>(request: SelectRequest | SelectTopRequest): Promise<Answer | null> =>
+    run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null);
+
   buildParties({
     current: rebuildCurrents,
     pool,
@@ -374,8 +385,8 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     evaluate: run.evaluator.evaluate,
     known: () => run.memo.entries(),
     fullBurstKnown: fullBurstCache,
-    select: (request) => (run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null)),
-    selectTop: (request) => (run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null)),
+    select: selecting,
+    selectTop: selecting,
     stopped: run.stopped,
     onProgress: progressed,
     ...(extend === null ? {} : { extend }),

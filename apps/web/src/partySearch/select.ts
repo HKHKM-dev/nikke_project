@@ -56,13 +56,23 @@ export function selectTop(request: SelectTopRequest): SelectTopAnswer {
     const seen = found.get(key);
     if (seen !== undefined && seen.sum >= sum) return threshold;
     found.set(key, { sum, chosen: [...chosen] });
-    if (found.size > count) {
-      // いちばん小さい組を外す
-      let last: string | null = null;
-      for (const [k, entry] of found) if (last === null || entry.sum < found.get(last)!.sum) last = k;
-      found.delete(last!);
+    if (found.size < count) return threshold;
+    // count 個を超えたら、いちばん小さい組を外す。足切りは、残った組のいちばん小さい合計
+    let last: string | null = null;
+    let low = Infinity;
+    let next = Infinity;
+    for (const [k, entry] of found) {
+      if (entry.sum < low) {
+        next = low;
+        low = entry.sum;
+        last = k;
+      } else if (entry.sum < next) next = entry.sum;
     }
-    if (found.size === count) threshold = Math.min(...[...found.values()].map((entry) => entry.sum));
+    if (found.size > count) {
+      found.delete(last!);
+      low = next;
+    }
+    threshold = low;
     return threshold;
   });
   return { found: [...found.values()].sort((a, b) => b.sum - a.sum).map((entry) => entry.chosen), nodes, complete };
