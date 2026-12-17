@@ -131,7 +131,7 @@ describe('データ（data/enemies.json の的の条件の表）', () => {
     expect(targetRateOf(profile.bulletHitRate, SG, at('nearA'))).toBe(0.845);
     expect(targetRateOf(profile.bulletHitRate, SG, at('nearB'))).toBe(0.951);
     expect(targetRateOf(profile.bulletHitRate, AR, at('nearB'))).toBe(0.9975);
-    // C-1108・C-1720・C-1721・C-1147: SMG のコア命中率は近の着地点ごと（銃口 1 つと二丁持ち）。AR は近の帯の値を共通に使う
+    // C-1108・C-1137・C-1147: SMG のコア命中率は近の着地点ごと（銃口 1 つと二丁持ち）。AR は近の帯の値を共通に使う
     // （plan/design-smg-near-core.md 5.1 節）
     expect(targetRateOf(profile.coreHitRate, SMG, at('nearA'))).toBe(0.2113);
     expect(targetRateOf(profile.coreHitRate, SMG, at('nearB'))).toBe(0.2709);
