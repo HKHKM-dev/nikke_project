@@ -2192,14 +2192,6 @@
       }
     },
     {
-      "observation": "0150-03",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "fe6b1804079aee1f",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0150-04",
       "element": "アニス：スター burst.effects[0]",
       "key": "c01ce635bd14f264",
@@ -2222,14 +2214,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0150-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "c01ce635bd14f264",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0150-06",
@@ -2256,15 +2240,6 @@
       }
     },
     {
-      "observation": "0150-06",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "d3f5c9250d1635c8",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 命中率か射撃ごとの倍率ダメージが 0"
-    },
-    {
       "observation": "0150-07",
       "element": "アニス：スター burst.effects[0]",
       "key": "5c17ffb0d5f34f93",
@@ -2287,15 +2262,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0150-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "5c17ffb0d5f34f93",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 命中率か射撃ごとの倍率ダメージが 0"
     },
     {
       "observation": "0154-04",
@@ -2322,64 +2288,6 @@
       "plus": 0
     },
     {
-      "observation": "0161-03",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "0f3d2516410ccd81",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0161-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f9d42e1761fb016a",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0161-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "bff2b2a3f64cae96",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 命中率か射撃ごとの倍率ダメージが 0"
-    },
-    {
-      "observation": "0161-06",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "bdca074ef3b72b45",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 命中率か射撃ごとの倍率ダメージが 0"
-    },
-    {
-      "observation": "0161-13",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "11c557bd4bc60e60",
-      "effective": true,
-      "minus": 4,
-      "plus": null
-    },
-    {
-      "observation": "0161-31",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "4588fa3badfd7992",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0161-32",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "24e28025481ed428",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0162-02",
       "element": "アニス：スター burst.effects[0]",
       "key": "aa32b9da73ec00a1",
@@ -2418,14 +2326,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0162-02",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "aa32b9da73ec00a1",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0162-02",
@@ -2477,14 +2377,6 @@
     },
     {
       "observation": "0162-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "5f3d91c6659b2cdf",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0162-04",
       "element": "イサベル skill2.effects[1]",
       "key": "5f3d91c6659b2cdf",
       "effective": false,
@@ -2533,14 +2425,6 @@
     },
     {
       "observation": "0162-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "657f8584783fd42b",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0162-05",
       "element": "イサベル skill2.effects[1]",
       "key": "657f8584783fd42b",
       "effective": false,
@@ -2589,14 +2473,6 @@
     },
     {
       "observation": "0162-06",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "4965ff28675730a5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0162-06",
       "element": "イサベル skill2.effects[1]",
       "key": "4965ff28675730a5",
       "effective": false,
@@ -2642,15 +2518,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0162-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f6a00215e81c3fa6",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 命中率か射撃ごとの倍率ダメージが 0"
     },
     {
       "observation": "0162-07",
@@ -2699,14 +2566,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0162-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "9b527941e63b51fe",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0162-08",
@@ -2755,14 +2614,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0162-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "b6d564bfed60de12",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0162-09",
@@ -2815,14 +2666,6 @@
     },
     {
       "observation": "0162-10",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "2e358e849f6874d7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0162-10",
       "element": "イサベル skill2.effects[1]",
       "key": "2e358e849f6874d7",
       "effective": false,
@@ -2869,14 +2712,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0162-11",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "3a2640cc0f9bce0b",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0162-11",
@@ -2929,14 +2764,6 @@
     },
     {
       "observation": "0162-12",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "ee4290a7bceb9adc",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0162-12",
       "element": "イサベル skill2.effects[1]",
       "key": "ee4290a7bceb9adc",
       "effective": false,
@@ -2982,14 +2809,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0162-16",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "fb6a4cc9a4567b90",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0162-16",
@@ -3041,14 +2860,6 @@
     },
     {
       "observation": "0162-17",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "62e18a6af1888e71",
-      "effective": false,
-      "minus": 13,
-      "plus": null
-    },
-    {
-      "observation": "0162-17",
       "element": "イサベル skill2.effects[1]",
       "key": "62e18a6af1888e71",
       "effective": false,
@@ -3094,14 +2905,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0162-18",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "1074ae6d6f7a0778",
-      "effective": false,
-      "minus": -2.9700000000000006,
-      "plus": null
     },
     {
       "observation": "0162-18",
@@ -3154,14 +2957,6 @@
     },
     {
       "observation": "0162-25",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "308b5ee04a43a5ff",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0162-25",
       "element": "イサベル skill2.effects[1]",
       "key": "308b5ee04a43a5ff",
       "effective": false,
@@ -3211,14 +3006,6 @@
     },
     {
       "observation": "0162-26",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "6c35ec4b12127228",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0162-26",
       "element": "イサベル skill2.effects[1]",
       "key": "6c35ec4b12127228",
       "effective": false,
@@ -3265,14 +3052,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0162-27",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "1b1c4f8cf48bfc55",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0162-27",
@@ -3325,14 +3104,6 @@
     },
     {
       "observation": "0162-28",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f5ba76afd7d876da",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0162-28",
       "element": "イサベル skill2.effects[1]",
       "key": "f5ba76afd7d876da",
       "effective": false,
@@ -3378,14 +3149,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0162-33",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "8604f8141ebad379",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0162-33",
@@ -3437,14 +3200,6 @@
     },
     {
       "observation": "0162-34",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "2003d156722bbfd7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0162-34",
       "element": "イサベル skill2.effects[1]",
       "key": "2003d156722bbfd7",
       "effective": false,
@@ -3477,14 +3232,6 @@
     },
     {
       "observation": "0163-01",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "39141a1e68a737bd",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0163-01",
       "element": "イサベル skill2.effects[1]",
       "key": "39141a1e68a737bd",
       "effective": false,
@@ -3517,14 +3264,6 @@
     },
     {
       "observation": "0163-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "47154857e59ac2dc",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0163-04",
       "element": "イサベル skill2.effects[1]",
       "key": "47154857e59ac2dc",
       "effective": false,
@@ -3557,14 +3296,6 @@
     },
     {
       "observation": "0163-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "eb4564ed4b4bd0ae",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0163-05",
       "element": "イサベル skill2.effects[1]",
       "key": "eb4564ed4b4bd0ae",
       "effective": false,
@@ -3594,14 +3325,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0163-06",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "ac0fadae095f6b05",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0163-06",
@@ -3637,14 +3360,6 @@
     },
     {
       "observation": "0163-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "e4dc19dec1691a9f",
-      "effective": false,
-      "minus": 2,
-      "plus": null
-    },
-    {
-      "observation": "0163-09",
       "element": "イサベル skill2.effects[1]",
       "key": "e4dc19dec1691a9f",
       "effective": false,
@@ -3652,38 +3367,6 @@
       "plus": null
     },
     {
-      "observation": "0164-01",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "a083d104ac00b1cf",
-      "effective": true,
-      "minus": -60733.93128000005,
-      "plus": null
-    },
-    {
-      "observation": "0164-02",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "9b5dabad9aa2fccc",
-      "effective": true,
-      "minus": -91100.89692000009,
-      "plus": null
-    },
-    {
-      "observation": "0164-03",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "971b8cf2348270f5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0164-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "71c024e5cb67d0d2",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0165-01",
       "element": "アニス：スター burst.effects[0]",
       "key": "96b637e1da9521de",
@@ -3722,14 +3405,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0165-01",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "96b637e1da9521de",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0165-01",
@@ -3781,14 +3456,6 @@
     },
     {
       "observation": "0165-02",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "cf5f12113d62c396",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0165-02",
       "element": "イサベル skill2.effects[1]",
       "key": "cf5f12113d62c396",
       "effective": false,
@@ -3837,14 +3504,6 @@
     },
     {
       "observation": "0165-03",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "568b16bfde7d27b4",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0165-03",
       "element": "イサベル skill2.effects[1]",
       "key": "568b16bfde7d27b4",
       "effective": false,
@@ -3893,15 +3552,6 @@
     },
     {
       "observation": "0165-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "902af25ed3793fb7",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 命中率か射撃ごとの倍率ダメージが 0"
-    },
-    {
-      "observation": "0165-04",
       "element": "イサベル skill2.effects[1]",
       "key": "902af25ed3793fb7",
       "effective": false,
@@ -3947,14 +3597,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0165-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "ae816c6754b78626",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0165-05",
@@ -4007,14 +3649,6 @@
     },
     {
       "observation": "0165-06",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "93e2378f0d4d058a",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0165-06",
       "element": "イサベル skill2.effects[1]",
       "key": "93e2378f0d4d058a",
       "effective": false,
@@ -4061,14 +3695,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0165-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "c8937ccafa5bd8d1",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0165-07",
@@ -4121,14 +3747,6 @@
     },
     {
       "observation": "0165-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "5d594c6df7cc6712",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0165-08",
       "element": "イサベル skill2.effects[1]",
       "key": "5d594c6df7cc6712",
       "effective": false,
@@ -4174,14 +3792,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0165-11",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "668e3d65fce736c0",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0165-11",
@@ -4233,16 +3843,56 @@
     },
     {
       "observation": "0165-12",
-      "element": "アニス：スター skill1.effects[4]",
+      "element": "イサベル skill2.effects[1]",
       "key": "3b50d43a15a62649",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
-      "observation": "0165-12",
+      "observation": "0165-13",
+      "element": "アニス：スター burst.effects[0]",
+      "key": "3296a0f1e72c29e4",
+      "effective": true,
+      "minus": 167,
+      "plus": null
+    },
+    {
+      "observation": "0165-13",
+      "element": "アニス：スター burst.effects[1]",
+      "key": "3296a0f1e72c29e4",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "0165-13",
+      "element": "アニス：スター burst.effects[2]",
+      "key": "3296a0f1e72c29e4",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "0165-13",
       "element": "イサベル skill2.effects[1]",
-      "key": "3b50d43a15a62649",
+      "key": "3296a0f1e72c29e4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -4289,14 +3939,6 @@
     },
     {
       "observation": "0165-15",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "5abff8b34bdeec94",
-      "effective": false,
-      "minus": -2.9700000000000006,
-      "plus": null
-    },
-    {
-      "observation": "0165-15",
       "element": "イサベル skill2.effects[1]",
       "key": "5abff8b34bdeec94",
       "effective": false,
@@ -4342,14 +3984,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0165-16",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "5abff8b34bdeec94",
-      "effective": false,
-      "minus": -2.9700000000000006,
-      "plus": null
     },
     {
       "observation": "0165-16",
@@ -4402,14 +4036,6 @@
     },
     {
       "observation": "0165-25",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f94a781587a9185a",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0165-25",
       "element": "イサベル skill2.effects[1]",
       "key": "f94a781587a9185a",
       "effective": false,
@@ -4459,14 +4085,6 @@
     },
     {
       "observation": "0165-26",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "cb913908b43cc319",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0165-26",
       "element": "イサベル skill2.effects[1]",
       "key": "cb913908b43cc319",
       "effective": false,
@@ -4513,14 +4131,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0165-27",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "564a864570fa6c80",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0165-27",
@@ -4573,14 +4183,6 @@
     },
     {
       "observation": "0165-28",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "73fd07d8c53c12fb",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0165-28",
       "element": "イサベル skill2.effects[1]",
       "key": "73fd07d8c53c12fb",
       "effective": false,
@@ -4626,14 +4228,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0165-35",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "969f72e6a4b15fb5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0165-35",
@@ -4685,48 +4279,8 @@
     },
     {
       "observation": "0165-36",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "337c566e1f532fc7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0165-36",
       "element": "イサベル skill2.effects[1]",
       "key": "337c566e1f532fc7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0181-03",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "28b8270279af7b75",
-      "effective": true,
-      "minus": 4,
-      "plus": null
-    },
-    {
-      "observation": "0211-01",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "1dbd8d75d4061d18",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0211-03",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "bf6cec286be89e23",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0211-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "4284dbd9153ed810",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -7612,38 +7166,6 @@
       "plus": null
     },
     {
-      "observation": "0288-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "a046028c6678960d",
-      "effective": true,
-      "minus": null,
-      "plus": null
-    },
-    {
-      "observation": "0288-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "9a98a9466bc3c4a5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0289-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "824fb9fab08e60b3",
-      "effective": true,
-      "minus": null,
-      "plus": null
-    },
-    {
-      "observation": "0289-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "4490a8885ddd7ea3",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0301-01",
       "element": "クイーン（真） skill2.effects[2]",
       "key": "c5986f55bd184c40",
@@ -9076,14 +8598,6 @@
       }
     },
     {
-      "observation": "0460-01",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "7504099545b16a7e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0461-01",
       "element": "アスカ burst.effects[0]",
       "key": "310c3a05fb4c9176",
@@ -10300,14 +9814,6 @@
       }
     },
     {
-      "observation": "0478-03",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "4881c5c8822498ff",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0478-04",
       "element": "アスカ burst.effects[0]",
       "key": "92099565174f53ec",
@@ -10354,14 +9860,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0478-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "92099565174f53ec",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0478-05",
@@ -10412,14 +9910,6 @@
       }
     },
     {
-      "observation": "0478-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "76cb604b6aa278ae",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0479-03",
       "element": "アスカ burst.effects[0]",
       "key": "f57071bf4e870a08",
@@ -10466,14 +9956,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0479-03",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f57071bf4e870a08",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0479-04",
@@ -10524,14 +10006,6 @@
       }
     },
     {
-      "observation": "0479-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "7cbf1d4ce642f3bf",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0479-05",
       "element": "アスカ burst.effects[0]",
       "key": "17cb315ec56bf0cd",
@@ -10578,14 +10052,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0479-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "17cb315ec56bf0cd",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0480-05",
@@ -10853,14 +10319,6 @@
     },
     {
       "observation": "0482-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "de68ec68b2f88183",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0482-09",
       "element": "シンデレラ skill1.effects[1]",
       "key": "de68ec68b2f88183",
       "effective": true,
@@ -10890,14 +10348,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0482-10",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "bae6207e9631980b",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0482-10",
@@ -10933,14 +10383,6 @@
     },
     {
       "observation": "0483-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "08b826596618b492",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0483-09",
       "element": "シンデレラ skill1.effects[1]",
       "key": "08b826596618b492",
       "effective": true,
@@ -10970,14 +10412,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0483-10",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "745fa967de8c31fa",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0483-10",
@@ -11029,14 +10463,6 @@
     },
     {
       "observation": "0484-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "62a64b9aea6f162d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0484-07",
       "element": "シンデレラ skill1.effects[1]",
       "key": "62a64b9aea6f162d",
       "effective": true,
@@ -11082,14 +10508,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0484-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "96ccba86ac362dd1",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0484-08",
@@ -11141,14 +10559,6 @@
     },
     {
       "observation": "0485-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "14d73d6b85c4cfb4",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0485-07",
       "element": "シンデレラ skill1.effects[1]",
       "key": "14d73d6b85c4cfb4",
       "effective": true,
@@ -11197,14 +10607,6 @@
     },
     {
       "observation": "0485-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "a99d3ab7e7b0b8c8",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0485-08",
       "element": "シンデレラ skill1.effects[1]",
       "key": "a99d3ab7e7b0b8c8",
       "effective": true,
@@ -11237,14 +10639,6 @@
     },
     {
       "observation": "0486-04",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "9b421ab1694e26dc",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0486-04",
       "element": "シンデレラ skill1.effects[1]",
       "key": "9b421ab1694e26dc",
       "effective": false,
@@ -11277,14 +10671,6 @@
     },
     {
       "observation": "0486-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "13530b9acc2e03a7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0486-05",
       "element": "シンデレラ skill1.effects[1]",
       "key": "13530b9acc2e03a7",
       "effective": false,
@@ -11317,14 +10703,6 @@
     },
     {
       "observation": "0486-06",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "e3e5001722a7234e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0486-06",
       "element": "シンデレラ skill1.effects[1]",
       "key": "e3e5001722a7234e",
       "effective": false,
@@ -11357,14 +10735,6 @@
     },
     {
       "observation": "0486-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "5ec0ff08afe21359",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0486-07",
       "element": "シンデレラ skill1.effects[1]",
       "key": "5ec0ff08afe21359",
       "effective": false,
@@ -11394,14 +10764,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0486-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "21bd490b0670fc3c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0486-08",
@@ -11450,14 +10812,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0487-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "71cf2b9e6a79ccf9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0487-09",
@@ -11509,14 +10863,6 @@
     },
     {
       "observation": "0487-10",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "0414059a503bcf1d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0487-10",
       "element": "シンデレラ skill1.effects[1]",
       "key": "0414059a503bcf1d",
       "effective": true,
@@ -11562,14 +10908,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0488-06",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "d098492f4b5e1b9c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0488-06",
@@ -11621,14 +10959,6 @@
     },
     {
       "observation": "0488-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "08a34cebfbd82808",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0488-07",
       "element": "シンデレラ skill1.effects[1]",
       "key": "08a34cebfbd82808",
       "effective": true,
@@ -11677,14 +11007,6 @@
     },
     {
       "observation": "0488-11",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "976e92e1ee0a0a2c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0488-11",
       "element": "シンデレラ skill1.effects[1]",
       "key": "976e92e1ee0a0a2c",
       "effective": false,
@@ -11733,14 +11055,6 @@
     },
     {
       "observation": "0488-12",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "c3e0c05e073b1b31",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0488-12",
       "element": "シンデレラ skill1.effects[1]",
       "key": "c3e0c05e073b1b31",
       "effective": false,
@@ -11789,14 +11103,6 @@
     },
     {
       "observation": "0488-13",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "8f00117b10f12126",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0488-13",
       "element": "シンデレラ skill1.effects[1]",
       "key": "8f00117b10f12126",
       "effective": false,
@@ -11842,14 +11148,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0488-14",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "7e3248767d799613",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0488-14",
@@ -12793,14 +12091,6 @@
       }
     },
     {
-      "observation": "0507-01",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "0cd5cb1da03b09cc",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0507-02",
       "element": "アニス：スター burst.effects[0]",
       "key": "d9791f5a057a4453",
@@ -12842,14 +12132,6 @@
       }
     },
     {
-      "observation": "0507-02",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "d9791f5a057a4453",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0507-03",
       "element": "アニス：スター burst.effects[0]",
       "key": "b266743984f5a9b4",
@@ -12889,14 +12171,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0507-03",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "b266743984f5a9b4",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0508-05",
@@ -13044,14 +12318,6 @@
     },
     {
       "observation": "0513-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "8ec6867872a932a9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0513-05",
       "element": "シンデレラ skill1.effects[1]",
       "key": "8ec6867872a932a9",
       "effective": false,
@@ -13084,14 +12350,6 @@
     },
     {
       "observation": "0513-06",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "308becfbdb4cd1b2",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0513-06",
       "element": "シンデレラ skill1.effects[1]",
       "key": "308becfbdb4cd1b2",
       "effective": false,
@@ -13124,14 +12382,6 @@
     },
     {
       "observation": "0513-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "407381de4daa28eb",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0513-07",
       "element": "シンデレラ skill1.effects[1]",
       "key": "407381de4daa28eb",
       "effective": false,
@@ -13164,14 +12414,6 @@
     },
     {
       "observation": "0513-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "d568ac1187b5c02c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0513-08",
       "element": "シンデレラ skill1.effects[1]",
       "key": "d568ac1187b5c02c",
       "effective": false,
@@ -13201,14 +12443,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0513-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "c2dc3a8c8dc39e65",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0513-09",
@@ -13259,14 +12493,6 @@
       }
     },
     {
-      "observation": "0543-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "203ef588184fb3a9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0543-08",
       "element": "アニス：スター burst.effects[0]",
       "key": "0b72f0a2adf30be7",
@@ -13305,14 +12531,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0543-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "0b72f0a2adf30be7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0543-09",
@@ -13355,14 +12573,6 @@
       }
     },
     {
-      "observation": "0543-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "eeaa4545ee5eabda",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0543-10",
       "element": "アニス：スター burst.effects[0]",
       "key": "06d73b40c69545dd",
@@ -13401,14 +12611,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0543-10",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "06d73b40c69545dd",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0543-11",
@@ -13451,14 +12653,6 @@
       }
     },
     {
-      "observation": "0543-11",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "97e41723c9c14dd0",
-      "effective": false,
-      "minus": -1.1641532182693481e-10,
-      "plus": null
-    },
-    {
       "observation": "0543-12",
       "element": "アニス：スター burst.effects[0]",
       "key": "0646369eab086643",
@@ -13497,14 +12691,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0543-12",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "0646369eab086643",
-      "effective": false,
-      "minus": 1.1641532182693481e-10,
-      "plus": null
     },
     {
       "observation": "0543-14",
@@ -13547,14 +12733,6 @@
       }
     },
     {
-      "observation": "0543-14",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "de408cc49daa48fd",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0544-07",
       "element": "アニス：スター burst.effects[0]",
       "key": "44049cfd45176584",
@@ -13593,14 +12771,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0544-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "44049cfd45176584",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0544-08",
@@ -13643,14 +12813,6 @@
       }
     },
     {
-      "observation": "0544-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "d4c2df792f5734ee",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0544-09",
       "element": "アニス：スター burst.effects[0]",
       "key": "c90927369d19d7eb",
@@ -13689,14 +12851,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0544-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "c90927369d19d7eb",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0544-10",
@@ -13739,14 +12893,6 @@
       }
     },
     {
-      "observation": "0544-10",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f45da6971197d144",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0544-11",
       "element": "アニス：スター burst.effects[0]",
       "key": "02e202c4d2ee7b81",
@@ -13785,14 +12931,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0544-11",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "02e202c4d2ee7b81",
-      "effective": false,
-      "minus": -1.1641532182693481e-10,
-      "plus": null
     },
     {
       "observation": "0544-12",
@@ -13835,14 +12973,6 @@
       }
     },
     {
-      "observation": "0544-12",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "06a7c7fd585b14e2",
-      "effective": false,
-      "minus": 1.1641532182693481e-10,
-      "plus": null
-    },
-    {
       "observation": "0544-14",
       "element": "アニス：スター burst.effects[0]",
       "key": "278c7967a4d4c904",
@@ -13881,14 +13011,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0544-14",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "278c7967a4d4c904",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0547-05",
@@ -13931,14 +13053,6 @@
       }
     },
     {
-      "observation": "0547-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "5ae09d1e404bdfc9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0548-05",
       "element": "アニス：スター burst.effects[0]",
       "key": "aa0e3806f4ff80b9",
@@ -13979,14 +13093,6 @@
       }
     },
     {
-      "observation": "0548-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "aa0e3806f4ff80b9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0549-05",
       "element": "アニス：スター burst.effects[0]",
       "key": "6d01e9bfbaa7a2bc",
@@ -14025,14 +13131,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0549-05",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "6d01e9bfbaa7a2bc",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0581-01",
@@ -15690,14 +14788,6 @@
       }
     },
     {
-      "observation": "0727-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "13f385e9ce4bca20",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0727-08",
       "element": "アニス：スター burst.effects[0]",
       "key": "f79711e7608244c2",
@@ -15736,14 +14826,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0727-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f79711e7608244c2",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0727-09",
@@ -15786,14 +14868,6 @@
       }
     },
     {
-      "observation": "0727-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "bc19fd1bbc3fb97e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0727-10",
       "element": "アニス：スター burst.effects[0]",
       "key": "5cbe7f02a0ce4997",
@@ -15834,14 +14908,6 @@
       }
     },
     {
-      "observation": "0727-10",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "5cbe7f02a0ce4997",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0727-11",
       "element": "アニス：スター burst.effects[0]",
       "key": "d5d11141c0bd3228",
@@ -15880,14 +14946,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0727-11",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "d5d11141c0bd3228",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0727-12",
@@ -15931,14 +14989,6 @@
       }
     },
     {
-      "observation": "0727-12",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "9b55824d1ad7861c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0727-15",
       "element": "アニス：スター burst.effects[0]",
       "key": "9435bcd6873b648b",
@@ -15977,14 +15027,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0727-15",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "9435bcd6873b648b",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0727-16",
@@ -16027,14 +15069,6 @@
       }
     },
     {
-      "observation": "0727-16",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "ff0e5a06051551ef",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0727-17",
       "element": "アニス：スター burst.effects[0]",
       "key": "f1b7d08bc098d332",
@@ -16073,14 +15107,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0727-17",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f1b7d08bc098d332",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0727-24",
@@ -16123,14 +15149,6 @@
       }
     },
     {
-      "observation": "0727-24",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f6b9841f8435c3a2",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0728-07",
       "element": "アニス：スター burst.effects[0]",
       "key": "3a92e13c86dbd985",
@@ -16169,14 +15187,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0728-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "3a92e13c86dbd985",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0728-08",
@@ -16219,14 +15229,6 @@
       }
     },
     {
-      "observation": "0728-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "3c80442f43273252",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0728-09",
       "element": "アニス：スター burst.effects[0]",
       "key": "bb877ae48d41480d",
@@ -16265,14 +15267,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0728-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "bb877ae48d41480d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0728-10",
@@ -16316,14 +15310,6 @@
       }
     },
     {
-      "observation": "0728-10",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "286c772dbda65414",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0728-11",
       "element": "アニス：スター burst.effects[0]",
       "key": "fb680a4bd4f77e4c",
@@ -16363,14 +15349,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0728-11",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "fb680a4bd4f77e4c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0728-12",
@@ -16414,14 +15392,6 @@
       }
     },
     {
-      "observation": "0728-12",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f83f99f2595d8a05",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0728-13",
       "element": "アニス：スター burst.effects[0]",
       "key": "c8ba252f5a463458",
@@ -16460,14 +15430,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0728-13",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "c8ba252f5a463458",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0728-16",
@@ -16510,14 +15472,6 @@
       }
     },
     {
-      "observation": "0728-16",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "41e6a9a82b9d5103",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0728-17",
       "element": "アニス：スター burst.effects[0]",
       "key": "4cb29f3d3cff3ed6",
@@ -16556,14 +15510,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0728-17",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "4cb29f3d3cff3ed6",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0728-18",
@@ -16606,14 +15552,6 @@
       }
     },
     {
-      "observation": "0728-18",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "2bb7fc58b4c6c08b",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "0728-25",
       "element": "アニス：スター burst.effects[0]",
       "key": "3cb572ac3baef95b",
@@ -16652,14 +15590,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0728-25",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "3cb572ac3baef95b",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "0744-03",
@@ -30379,14 +29309,6 @@
       }
     },
     {
-      "observation": "1153-06",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "cfa1b29c6e478635",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "1153-07",
       "element": "アニス：スター burst.effects[0]",
       "key": "b2476861e0d86e6c",
@@ -30409,14 +29331,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "1153-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "b2476861e0d86e6c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "1153-08",
@@ -30443,14 +29357,6 @@
       }
     },
     {
-      "observation": "1153-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "7f459602cc533927",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "1153-09",
       "element": "アニス：スター burst.effects[0]",
       "key": "86f79077a1435e3e",
@@ -30473,14 +29379,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "1153-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "86f79077a1435e3e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "1164-01",
@@ -37255,14 +36153,6 @@
       }
     },
     {
-      "observation": "1425-07",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "44b0e80c261fc5f5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "1425-08",
       "element": "アニス：スター burst.effects[0]",
       "key": "03af8fde2d9feafb",
@@ -37301,14 +36191,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "1425-08",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "03af8fde2d9feafb",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "1425-09",
@@ -37351,14 +36233,6 @@
       }
     },
     {
-      "observation": "1425-09",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "9e1a4b8ac7635e91",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "1425-10",
       "element": "アニス：スター burst.effects[0]",
       "key": "6b39ca58c4d6552d",
@@ -37397,14 +36271,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "1425-10",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "6b39ca58c4d6552d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "1425-11",
@@ -37447,14 +36313,6 @@
       }
     },
     {
-      "observation": "1425-11",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "4a05d9febaee4ac9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "1425-12",
       "element": "アニス：スター burst.effects[0]",
       "key": "6a4932c3ca76f1b0",
@@ -37493,14 +36351,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "1425-12",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "6a4932c3ca76f1b0",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "1425-13",
@@ -37543,14 +36393,6 @@
       }
     },
     {
-      "observation": "1425-13",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "71c447cc746545f5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "1425-14",
       "element": "アニス：スター burst.effects[0]",
       "key": "3aab75871396c530",
@@ -37591,14 +36433,6 @@
       }
     },
     {
-      "observation": "1425-14",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "3aab75871396c530",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "1425-15",
       "element": "アニス：スター burst.effects[0]",
       "key": "f53965d364590f98",
@@ -37637,14 +36471,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "1425-15",
-      "element": "アニス：スター skill1.effects[4]",
-      "key": "f53965d364590f98",
-      "effective": false,
-      "minus": 0,
-      "plus": null
     },
     {
       "observation": "1439-25",
