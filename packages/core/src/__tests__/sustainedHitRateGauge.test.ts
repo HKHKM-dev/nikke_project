@@ -54,7 +54,7 @@ describe('1 パス目で持続の命中率▲の窓を追う', () => {
         const candidates = [1, 2, 3].map((k) => ratioWith(frame, k));
         expect(candidates.some((c) => Math.abs(c - r) < 1e-9)).toBe(true);
       }
-      // 遠は 2 か所の配分（0.52 : 0.48。C-0477）で、SMG は着地点ごとの値（遠 A 0.8068・遠 B 0.7608）に H2 を当ててから混ぜる
+      // 遠は 2 か所の配分（0.52 : 0.48。C-1716）で、SMG は着地点ごとの値（遠 A 0.8068・遠 B 0.7608）に H2 を当ててから混ぜる
       const farMix = (k: number) =>
         0.52 * bulletHitRateWithHitRateUp(0.8068, k * MISATO_S1) +
         0.48 * bulletHitRateWithHitRateUp(0.7608, k * MISATO_S1);

@@ -1,5 +1,5 @@
 // レシピ far-landing: 射撃場の 3 分モードの録画で、遠の区間（3 区間目か 6 区間目。範囲は --opt from・to で与える）の的の足元の y・
-// 上端の y・高さ・幅（外接矩形。的だけが取れたコマの中央値）と、遠の着地点（C-0477 の遠 A・遠 B）を出す（V-0491）。
+// 上端の y・高さ・幅（外接矩形。的だけが取れたコマの中央値）と、遠の着地点（C-1715 の遠 A・遠 B）を出す（V-0491）。
 // V-0228「読み方」の 3 と V-0423 の `0423-10` で、aim.ts と使い捨てのスクリプトにしていた読み方をレシピにしたもの。
 //
 // 測る範囲を step ごとに midfar-landing の測り（measureTargetRows。aim.ts と同じ部品）で測り、derived/<録画 id>/ にキャッシュする。
@@ -78,7 +78,7 @@ export const farLanding: Recipe = {
   name: 'far-landing',
   version: 1,
   describe:
-    '射撃場の 3 分モードの遠の区間（--opt from・to）の的の、足元の y・上端の y・高さ・幅（外接矩形。的だけが取れたコマの中央値。position）。説明に遠の着地点（C-0477 の遠 A・遠 B）',
+    '射撃場の 3 分モードの遠の区間（--opt from・to）の的の、足元の y・上端の y・高さ・幅（外接矩形。的だけが取れたコマの中央値。position）。説明に遠の着地点（C-1715 の遠 A・遠 B）',
   options: {
     from: '測る範囲の始め（遠の区間の始まり。要る）',
     to: '測る範囲の終わり（遠の区間の終わり。要る）',
@@ -111,7 +111,7 @@ export const farLanding: Recipe = {
           this,
           'position',
           [s.foot, s.top!, s.height!, s.width!],
-          `遠（${label}）の的の、足元の y・上端の y・高さ・幅（1920×1080。外接矩形。的だけが取れたコマの中央値）。足元で分けると${landingText}（C-0477。${FAR_A_MIN} 以上が遠 A、${FAR_B_MAX} 以下が遠 B）`,
+          `遠（${label}）の的の、足元の y・上端の y・高さ・幅（1920×1080。外接矩形。的だけが取れたコマの中央値）。足元で分けると${landingText}（C-1715。${FAR_A_MIN} 以上が遠 A、${FAR_B_MAX} 以下が遠 B）`,
           `aim.ts の部品で f${from}〜${to} を ${step}f ごとに測った（背景は録画の全体の ${BG_STEP}f ごとの、戦闘中のフレームの中央値）。` +
             `コマの選び方は V-0228「読み方」の 3（探す範囲の端に接していない・fx ${F.fxMax} 未満・高さ ${F.height.min}〜${F.height.max}px・` +
             `幅 ${F.width.min}〜${F.width.max}px・足元の y ${F.foot.min}〜${F.foot.max}）。使えたコマ ${s.used} / ${s.measured}。` +
