@@ -815,6 +815,69 @@ svg.roster-revert-icon {
   border-radius: 999px;
   font-size: 0.75rem;
 }
+/* 「全部の編成を組む」の欄（PartyBuildPanel.tsx）。組み直す編成のチェックを 1 行に並べる（狭い画面では折り返す） */
+.party-build-targets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.party-build-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* 提案の一覧。1 行目に編成の名前とダメージといまとの差、2 行目に枠の順のニケ */
+.party-build-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.party-build-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6em 5em;
+  grid-template-areas:
+    'label total diff'
+    'members members members';
+  gap: 0 8px;
+  max-width: 40em;
+  padding: 4px 0;
+}
+.party-build-label {
+  grid-area: label;
+}
+.party-build-members {
+  grid-area: members;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  font-size: 0.9rem;
+}
+.party-build-row .optimal-party-total {
+  grid-area: total;
+}
+.party-build-row .optimal-party-diff {
+  grid-area: diff;
+}
+/* いまと違う枠のニケ */
+.party-build-moved {
+  font-weight: bold;
+  text-decoration: underline;
+}
+/* 設定の「候補から除くニケ」（OptimalPartySettings.tsx）の一覧 */
+.optimal-excluded-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.optimal-excluded-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
 /* 狭い画面（ほかの狭い画面向けの区切りと同じ 699px 以下）では、名前を 1 行目に出し、ダメージ・差・採用を 2 行目の右に寄せる（1 行に並べると名前の列が細くなり、何行にも折り返す） */
 @media (max-width: 699px) {
   .optimal-party-list {

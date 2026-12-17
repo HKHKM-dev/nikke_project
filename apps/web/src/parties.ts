@@ -5,12 +5,15 @@
 // - ユニオンレイド: 編成 01〜03。編成ごとに、敵（選び方と値）も持つ（編成ごとにボスを選ぶ）
 // どちらも、共通育成・チームの詳細設定（3 分モード・戦闘時間）・スペック固定は全編成で共通。
 // 選んでいる編成は、編成の保存（team.ts の TeamState）そのもの。ほかの編成を別のキーに保存する（切り替えたときだけ書く。キーは savedTeams.ts）
-import type { CharacterIndexEntry, EnemyContent, EnemyPreset, EnemyPresetMaster } from '@nikke/core';
+import type { BuildSnapshot, CharacterIndexEntry, EnemyContent, EnemyPreset, EnemyPresetMaster } from '@nikke/core';
+import { rosterGrowthOf } from './roster.ts';
 import {
+  DEFAULT_CONTROLLED_SLOT,
   INITIAL_TEAM_STATE,
   TEAM_FORMAT_VERSION,
   TEAM_SHAPE_ERROR,
   clearedSlot,
+  emptySlot,
   enemyPartOf,
   isRecord,
   parseEnemyPart,
@@ -286,6 +289,73 @@ export function swapParties(state: PartiesState, team: TeamState, a: number, b: 
   const active = parties[state.active] ?? null;
   const nextTeam = a === state.active || b === state.active ? withParty(team, active, state.mode) : team;
   parties[state.active] = null;
+  return { parties: { ...state, parties }, team: nextTeam };
+}
+
+/** 編成 i の中身（選んでいる編成は、画面の編成 team） */
+export function teamOfParty(state: PartiesState, team: TeamState, i: number): TeamState {
+  return i === state.active ? team : withParty(team, state.parties[i] ?? null, state.mode);
+}
+
+/** 全部の編成の中身（番号の順） */
+export function allPartyTeams(state: PartiesState, team: TeamState): TeamState[] {
+  return state.parties.map((_, i) => teamOfParty(state, team, i));
+}
+
+/** ニケに付く値（どの編成のどの枠に移っても、ニケが持って移る。team.ts の setMembers と同じ 5 つ） */
+export type NikkeFields = Pick<SlotState, 'growth' | 'skillLevels' | 'build' | 'treasurePhase' | 'hpRatio'>;
+
+/** 全部の編成のニケの、ニケに付く値（同じニケは 2 つの編成に入れられないので、1 つに決まる） */
+export function nikkeFieldsOf(state: PartiesState, team: TeamState): Map<number, NikkeFields> {
+  const fields = new Map<number, NikkeFields>();
+  for (const party of allPartyTeams(state, team)) {
+    for (const s of party.slots) {
+      if (s.resourceId === null || fields.has(s.resourceId)) continue;
+      const { growth, skillLevels, build, treasurePhase, hpRatio } = s;
+      fields.set(s.resourceId, { growth, skillLevels, build, treasurePhase, hpRatio });
+    }
+  }
+  return fields;
+}
+
+/**
+ * 基準の編成（全部の編成を組む探索が値を付ける編成。plan/design-optimal-party-build-stage2.md 2.1 節）。team の 5 つの枠に members を置く。
+ * ニケに付く値は、どれかの編成にいるニケは自分の値（fields）、いないニケは、育成状況にいればその育成、いなければ既定。
+ * 枠に付く値（射撃条件の手入力・バーストしない）と操作キャラは既定にする。編成の値は、members だけで決まる
+ */
+export function referenceTeam(
+  team: TeamState,
+  members: readonly (number | null)[],
+  fields: ReadonlyMap<number, NikkeFields>,
+  roster: BuildSnapshot | null,
+): TeamState {
+  const slots = members.map((id): SlotState =>
+    id === null
+      ? emptySlot()
+      : { ...emptySlot(), resourceId: id, ...(fields.get(id) ?? rosterGrowthOf(roster, id) ?? {}) },
+  );
+  return { ...team, slots, controlledSlot: DEFAULT_CONTROLLED_SLOT };
+}
+
+/**
+ * 組み直した編成（built: 編成の番号 → 枠の順のニケ）を、基準の編成（referenceTeam）にして置く（最適編成計算の「全部を入れる」）。
+ * ニケに付く値は、置き換える前の全部の編成から先にまとめて引く（選んでいる編成が何番でも、同じ結果になる）。ほかの編成は変えない
+ */
+export function withBuiltParties(
+  state: PartiesState,
+  team: TeamState,
+  built: ReadonlyMap<number, readonly (number | null)[]>,
+  roster: BuildSnapshot | null,
+): PartiesChange {
+  const fields = nikkeFieldsOf(state, team);
+  const parties = state.parties.slice();
+  let nextTeam = team;
+  for (const [i, members] of built) {
+    if (!inRange(state, i)) continue;
+    const next = referenceTeam(teamOfParty(state, team, i), members, fields, roster);
+    if (i === state.active) nextTeam = next;
+    else parties[i] = partyOf(next, state.mode);
+  }
   return { parties: { ...state, parties }, team: nextTeam };
 }
 

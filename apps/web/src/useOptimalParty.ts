@@ -1,5 +1,6 @@
 // 最適編成計算の入力を組む部品。ポップアップ（OptimalPartyPanel.tsx）と、裏で先に計算しておく部品（OptimalPartyBackground.tsx）が使う。
 // 候補と読み込みの状況（useOptimalPartyData・optimalSlotStatus）は、「この編成を組み直す」の欄（PartySearchPanel.tsx）も使う。
+// 「全部の編成を組む」の欄（PartyBuildPanel.tsx）は、全部の編成のニケと、その探索の候補を読む（usePartyBuildData）。
 // 両方が同じ組み方で入力を作るので、裏で計算した結果（App が持つ覚え。optimalParty.ts の OptimalPartyMemory）を、ポップアップが
 // 「計算」を押したときにそのまま引ける（覚えは入力の中身で引く。compute.ts の ComputeCache）
 import type {
@@ -13,11 +14,13 @@ import type {
 import { useMemo, useState } from 'react';
 import { buildCalcView, type CalcDeps } from './calcView.ts';
 import {
+  buildCandidatePool,
   candidateEntries,
   fullBurstCandidates,
   optimalOrder,
   swappedTeam,
   type BurstMember,
+  type CandidatePool,
   type SkillFilter,
 } from './optimalParty.ts';
 import type { TeamState } from './team.ts';
@@ -30,7 +33,9 @@ export type OptimalPartyData = {
   candidates: readonly CharacterIndexEntry[];
   /** スキルレベルで候補を絞ったか（絞ったときは除いた人数） */
   skillFilter: SkillFilter;
-  /** いまの編成のニケ（空のスロットは null） */
+  /** 設定の「候補から除くニケ」のために除いた人数 */
+  excludedByUser: number;
+  /** いまの編成のニケ（空のスロットは null。全部の編成を組む探索では、全部の編成のニケ） */
   teamIds: readonly (number | null)[];
   characters: ReadonlyMap<number, CharacterData>;
   errors: ReadonlyMap<number, unknown>;
@@ -65,10 +70,8 @@ export type OptimalSlotInputs = {
 
 /**
  * いまの編成と候補のニケのキャラとスキル定義を読み（候補はスロットに依らない。育成状況があれば、スキルレベルの合計が
- * minSkillTotal 以上のニケだけ。スペック固定では絞らない。optimalParty.ts の candidateEntries）、計算に使う表を返す。
- * 計算に使う表は、いまの編成と候補のニケの読み込みの状況が変わったときだけ替える。候補でないニケ（ほかの編成のニケなど。
- * 画面のほかの所が読む）の読み込みが計算の途中で済んでも、計算の入力を作り直さない（作り直すと、計算を始めからやり直す）。
- * 表は読んだものを足していくだけなので、状況が変わったときの表に、いまの編成と候補のニケのデータは全部入っている
+ * minSkillTotal 以上のニケだけ。スペック固定では絞らない。設定の「候補から除くニケ」excluded は入れない。
+ * optimalParty.ts の candidateEntries）、計算に使う表を返す
  */
 export function useOptimalPartyData(
   team: TeamState,
@@ -77,14 +80,51 @@ export function useOptimalPartyData(
   baseUrl: string,
   roster: BuildSnapshot | null,
   minSkillTotal: number,
+  excluded: ReadonlySet<number>,
 ): OptimalPartyData {
-  const { entries: candidates, skillFilter } = useMemo(
-    () => candidateEntries(index, team, otherPartyIds, roster, minSkillTotal),
-    [index, team, otherPartyIds, roster, minSkillTotal],
+  const pool = useMemo(
+    () => candidateEntries(index, team, otherPartyIds, roster, minSkillTotal, excluded),
+    [index, team, otherPartyIds, roster, minSkillTotal, excluded],
   );
   const teamIds = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
-  // 読むニケ（いまの編成と候補。候補はいまの編成のニケを含まないので重ならない。空のスロットの null は読む側が除く）
-  const ids = useMemo(() => [...teamIds, ...candidates.map((c) => c.resourceId)], [teamIds, candidates]);
+  return useLoadedPartyData(teamIds, pool, baseUrl);
+}
+
+/**
+ * 全部の編成（teams。番号の順）のニケと、全部の編成を組む探索の候補（optimalParty.ts の buildCandidatePool。fixed: 固定する編成の番号）の
+ * キャラとスキル定義を読み、計算に使う表を返す。teamIds は、全部の編成のニケ
+ */
+export function usePartyBuildData(
+  teams: readonly TeamState[],
+  fixed: ReadonlySet<number>,
+  index: readonly CharacterIndexEntry[],
+  baseUrl: string,
+  roster: BuildSnapshot | null,
+  minSkillTotal: number,
+  excluded: ReadonlySet<number>,
+): OptimalPartyData {
+  const pool = useMemo(
+    () => buildCandidatePool(index, teams, fixed, roster, minSkillTotal, excluded),
+    [index, teams, fixed, roster, minSkillTotal, excluded],
+  );
+  const teamIds = useMemo(() => teams.flatMap((t) => t.slots.map((s) => s.resourceId)), [teams]);
+  return useLoadedPartyData(teamIds, pool, baseUrl);
+}
+
+/**
+ * 編成のニケ（teamIds）と候補（pool）のキャラとスキル定義を読み、計算に使う表を返す。
+ * 計算に使う表は、編成と候補のニケの読み込みの状況が変わったときだけ替える。候補でないニケ（画面のほかの所が読む）の
+ * 読み込みが計算の途中で済んでも、計算の入力を作り直さない（作り直すと、計算を始めからやり直す）。
+ * 表は読んだものを足していくだけなので、状況が変わったときの表に、編成と候補のニケのデータは全部入っている
+ */
+function useLoadedPartyData(
+  teamIds: readonly (number | null)[],
+  pool: CandidatePool,
+  baseUrl: string,
+): OptimalPartyData {
+  const { entries: candidates, skillFilter, excludedByUser } = pool;
+  // 読むニケ（編成と候補。空のスロットの null は読む側が除く）
+  const ids = useMemo(() => [...new Set([...teamIds, ...candidates.map((c) => c.resourceId)])], [teamIds, candidates]);
   // useCharacterCache の返す箱は描くたびに作り直される。表の Map（中身が変わるまで同じ）だけを以降の依存にする
   // （箱を依存にすると、描くたびに候補の入力を作り直して、鍵（JSON）を作り直す）
   const loaded = useCharacterCache(ids, baseUrl);
@@ -106,8 +146,16 @@ export function useOptimalPartyData(
     setData({ key: dataKey, characters: loaded.characters, errors: loaded.errors, skills: loadedSkills });
   }
   return useMemo(
-    () => ({ candidates, skillFilter, teamIds, characters: data.characters, errors: data.errors, skills: data.skills }),
-    [candidates, skillFilter, teamIds, data],
+    () => ({
+      candidates,
+      skillFilter,
+      excludedByUser,
+      teamIds,
+      characters: data.characters,
+      errors: data.errors,
+      skills: data.skills,
+    }),
+    [candidates, skillFilter, excludedByUser, teamIds, data],
   );
 }
 

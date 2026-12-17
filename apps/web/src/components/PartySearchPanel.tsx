@@ -2,10 +2,13 @@
 // 「組み直す」で、いまの編成を候補のニケで組み直す探索（partySearch/store.ts）を始める。探索はページに 1 つで、ポップアップを閉じても続き、
 // 開き直すと進み具合か結果が見える。結果は提案として出し、「入れる」を押したときだけ 5 つの枠にまとめて置く（いまの編成は上書きしない）。
 // 候補は 1 スロットの欄と同じ（useOptimalParty.ts の useOptimalPartyData）で、これに、いまの編成のニケを足す
+// （設定の「候補から除くニケ」は足さず、その枠を空きにして探す）。全部の編成を組む探索（PartyBuildPanel.tsx）が走っている間は始められない
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo } from 'react';
 import { InertButton } from './InertButton.tsx';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
+import { candidateNoteTexts } from '../partySearch/notes.ts';
+import { useRunningSearch } from '../partySearch/running.ts';
 import { SEARCH_LIMIT, type Members, type SearchPhase } from '../partySearch/search.ts';
 import {
   clearPartySearch,
@@ -28,6 +31,8 @@ type Props = {
   data: OptimalPartyData;
   /** 候補を絞るスキルレベルの合計の下限（設定の値） */
   minSkillTotal: number;
+  /** 設定の「候補から除くニケ」 */
+  excluded: ReadonlySet<number>;
   /** 5 つの枠に、この並びのニケをまとめて置く（入れる） */
   onAdoptMembers: (members: Members) => void;
 };
@@ -38,10 +43,15 @@ function phaseText(phase: SearchPhase): string {
     case 'start':
       return '出発点を作っています';
     case 'descent':
-      return `${phase.pass > 1 ? `並べ直しの後（${phase.pass} 回目）の ` : ''}${phase.round} 周目: スロット ${phase.slot + 1} を入れ替えています`;
+      return `${phase.second ? 'いまの編成からも探しています。' : ''}${phase.pass > 1 ? `並べ直しの後（${phase.pass} 回目）の ` : ''}${phase.round} 周目: スロット ${phase.slot + 1} を入れ替えています`;
     case 'seats':
-      return '並べ方を試しています';
+      return `${phase.second ? 'いまの編成からも探しています。' : ''}並べ方を試しています`;
   }
+}
+
+/** 提案の値が、いまの編成の値より大きいか（いまの値が無ければ、大きいとみなす） */
+function higher(proposal: PartyProposal): boolean {
+  return proposal.total !== null && (proposal.currentTotal === null || proposal.total > proposal.currentTotal);
 }
 
 /** 結果に添える文 */
@@ -53,14 +63,10 @@ function noteTexts(proposal: PartyProposal): string[] {
       ? [`計算した編成の数が上限（${SEARCH_LIMIT} 通り）に届いたので、そこまでのいちばん良い編成です。`]
       : []),
     ...(proposal.total !== null && !proposal.fullBurst ? ['フルバーストが起きる編成は見つかりませんでした。'] : []),
-    ...(notes.excluded > 0 ? [`スキル定義が無い・読めないため除いたニケ: ${notes.excluded} 人`] : []),
-    ...(notes.skillFilter.kind === 'fixedSpec' ? ['スペック固定なので、スキルレベルでは絞っていません。'] : []),
-    ...(notes.skillFilter.kind === 'noRoster' ? ['育成状況が無いので、スキルレベルでは絞っていません。'] : []),
-    ...(notes.skillFilter.kind === 'filtered' && notes.skillFilter.untrained > 0
-      ? [
-          `スキルレベルの合計が ${notes.minSkillTotal} に届かないため除いたニケ: ${notes.skillFilter.untrained} 人（育成状況にいないニケを含む）`,
-        ]
+    ...(proposal.forced && proposal.better && !higher(proposal)
+      ? ['候補から除くニケを外した編成なので、いまの編成よりダメージが下がります。']
       : []),
+    ...candidateNoteTexts(notes),
     ...(notes.slotGrowth
       ? ['育成状況が無いので、入れ替えたニケは、入れた枠に残っている育成の値で計算しています。']
       : []),
@@ -75,16 +81,19 @@ export function PartySearchPanel({
   enemyMaster,
   data,
   minSkillTotal,
+  excluded,
   onAdoptMembers,
 }: Props) {
   const search = usePartySearch();
+  const building = useRunningSearch() === 'build';
   const status = useMemo(() => optimalSlotStatus(data, null), [data]);
   const settled = optimalSlotSettled(status, masters);
   const nameOf = (id: number | null) => index.find((c) => c.resourceId === id)?.name.ja ?? '';
   const empty = status.ready.length === 0 && team.slots.every((s) => s.resourceId === null);
   /** 始められない訳（始められるなら null） */
-  const blocked =
-    masters === null
+  const blocked = building
+    ? '全部の編成を組んでいる間は使えません。'
+    : masters === null
       ? '育成のデータを読み込み中…'
       : !settled
         ? loadingText(status)
@@ -96,6 +105,7 @@ export function PartySearchPanel({
     if (masters === null) return;
     const notes: PartySearchNotes = {
       excluded: status.excluded,
+      excludedByUser: data.excludedByUser,
       skillFilter: data.skillFilter,
       minSkillTotal,
       slotGrowth: roster === null && !team.fixedSpec,
@@ -108,6 +118,7 @@ export function PartySearchPanel({
       characters: data.characters,
       skills: data.skills,
       candidates: status.ready.map((c) => c.resourceId),
+      excluded,
       notes,
     });
   };

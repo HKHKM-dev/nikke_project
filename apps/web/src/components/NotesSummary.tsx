@@ -168,6 +168,11 @@ function slotItems(slot: NotesSummarySlot): Item[] {
   return items;
 }
 
+/** その枠に、「未対応」に数えるものがあるか（最適編成計算の提案の、編成ごとの印。partySearch/buildStore.ts） */
+export function slotHasUnsupported(slot: NotesSummarySlot): boolean {
+  return slotItems(slot).some((item) => item.level === 'unsupported');
+}
+
 /** 画面のレベルの表記は「LV」にそろえる（スキル定義などの文の「Lv10」も出すときに直す） */
 function levelNotation(text: string): string {
   return text.replace(/\bLv(?=\.?\s?\d)/g, 'LV');

@@ -17,7 +17,7 @@ import {
   type OptimalBackgroundProgress,
 } from '../optimalBackground.ts';
 import type { OptimalPartyMemory } from '../optimalParty.ts';
-import { usePartySearchRunning } from '../partySearch/store.ts';
+import { useRunningSearch } from '../partySearch/running.ts';
 import { sameValues } from '../sameValues.ts';
 import type { TeamState } from '../team.ts';
 import { useBatchComputation } from '../useBatchComputation.ts';
@@ -56,7 +56,7 @@ type Props = {
 export function OptimalPartyBackground(props: Props) {
   // ページが隠れている間（別のタブ・アプリに移ったとき）も止めない（オーナーの指示）
   const { enabled, panelOpen } = useOptimalBackground();
-  const searching = usePartySearchRunning();
+  const searching = useRunningSearch() !== null;
   if (!enabled) return null;
   if (searching) return <BackgroundPaused kind="searching" />;
   return panelOpen ? <BackgroundPaused kind="paused" /> : <BackgroundRunner {...props} />;
@@ -89,13 +89,22 @@ function useQuietValues<T extends readonly unknown[]>(values: T, ms: number): { 
 function BackgroundRunner(props: Props) {
   const { baseUrl, memory } = props;
   const workers = optimalPartyWorkers();
-  const { minSkillTotal: skillTotal } = useOptimalBackground();
+  const { minSkillTotal: skillTotal, excluded: excludedIds } = useOptimalBackground();
   const quiet = useQuietValues(
-    [props.team, props.roster, props.index, props.otherPartyIds, props.masters, props.enemyMaster, skillTotal] as const,
+    [
+      props.team,
+      props.roster,
+      props.index,
+      props.otherPartyIds,
+      props.masters,
+      props.enemyMaster,
+      skillTotal,
+      excludedIds,
+    ] as const,
     CHANGE_QUIET_MS,
   );
-  const [team, roster, index, otherPartyIds, masters, enemyMaster, minSkillTotal] = quiet.values;
-  const data = useOptimalPartyData(team, index, otherPartyIds, baseUrl, roster, minSkillTotal);
+  const [team, roster, index, otherPartyIds, masters, enemyMaster, minSkillTotal, excluded] = quiet.values;
+  const data = useOptimalPartyData(team, index, otherPartyIds, baseUrl, roster, minSkillTotal, excluded);
   const empty = data.teamIds.every((id) => id === null);
   const statuses = useMemo(() => data.teamIds.map((_, slot) => optimalSlotStatus(data, slot)), [data]);
   // ニケの一覧（index）が届くまでは、候補が無いので「済んだ」ことにせず、読み込み中とする

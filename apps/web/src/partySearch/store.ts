@@ -1,21 +1,23 @@
 // 「この編成を組み直す」の探索を走らせる所（plan/design-optimal-party-build-stage1.md 3 節）。ページに 1 つで、画面の描画と別に持つ
 // （最適編成計算のポップアップを閉じても続く）。始める（startPartySearch）・止める（stopPartySearch）・いまの状態を読む（usePartySearch）。
 // Worker の組は、1 スロットの計算・裏の計算と同じ 1 つを借りる（batchWorkers.ts の optimalPartyWorkers）。借り手は 1 つだけなので、
-// 探索の間（kind が running）は、1 スロットの計算の欄（OptimalPartyPanel.tsx）と裏の計算（OptimalPartyBackground.tsx）が計算の部品を外す。
-// 始めるときは、running にしてから同じ処理の中で組を借り、終わるときは、組を返してから running をやめる（先にやめると、描き直した
-// 1 スロットの欄や裏の計算が先に借りる）。
+// 探索の間は、ほかの計算と、もう 1 つの探索（buildStore.ts）を動かさない（running.ts）。
 // 条件（watchPartySearchConditions。App の PartySearchWatch が知らせる）: 値の鍵が変わったら覚え（evaluator.ts の PartyMemo）を捨て、
-// 探索の鍵（値の鍵と、候補のニケの集合・画面の種類）が変わったら、探索を止めて結果を消す
+// 探索の鍵（値の鍵と、候補のニケの集合・画面の種類）が変わったら、探索を止めて結果を消す。
+// いまの編成に、設定の「候補から除くニケ」がいるときは、その枠を空きにして探し、値が下がっても入れられるようにする
+// （plan/design-optimal-party-build-stage2.md 2.7 節）
 import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { useSyncExternalStore } from 'react';
 import { optimalPartyWorkers } from '../batchWorkers.ts';
 import { buildCalcView } from '../calcView.ts';
-import { canFullBurst, placedTeam, type SkillFilter } from '../optimalParty.ts';
+import { canFullBurst, placedTeam } from '../optimalParty.ts';
 import { sameValues } from '../sameValues.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { TeamState } from '../team.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
 import { createPartyEvaluator, PartyMemo, PartySearchFailure, type PartyEvaluator } from './evaluator.ts';
+import type { CandidateNotes } from './notes.ts';
+import { beginSearch, endSearch } from './running.ts';
 import {
   searchParty,
   UNCOMPUTABLE,
@@ -26,12 +28,7 @@ import {
 } from './search.ts';
 
 /** 結果に添える文の材料（画面が、始めた時のものを出す） */
-export type PartySearchNotes = {
-  /** スキル定義が無い・読めないため除いた候補の数 */
-  excluded: number;
-  skillFilter: SkillFilter;
-  /** 絞ったときのスキルレベルの合計の下限 */
-  minSkillTotal: number;
+export type PartySearchNotes = CandidateNotes & {
   /** 育成状況にいないニケを、入れた枠に残っている育成の値で計算した（育成状況が無く、スペック固定でもない） */
   slotGrowth: boolean;
 };
@@ -42,8 +39,10 @@ export type PartyProposal = {
   total: number | null;
   /** いまの編成の値（空・計算できないときは null） */
   currentTotal: number | null;
-  /** いまの編成より良いか（良くなければ「入れる」を出さない） */
+  /** 入れられるか（いまの編成より良い。forced のときは、値が下がっても入れられる） */
   better: boolean;
+  /** いまの編成に、候補から除くニケがいた（その枠を空きにして探した） */
+  forced: boolean;
   /** 着いた編成でフルバーストが起きるか */
   fullBurst: boolean;
   evaluated: number;
@@ -67,6 +66,8 @@ export type PartySearchStart = {
   skills: SkillDefinitionCache;
   /** 候補のニケ（スキル定義を読めたもの。いまの編成のニケは、ここに無くても候補に足す） */
   candidates: readonly number[];
+  /** 設定の「候補から除くニケ」（いまの編成にいても、候補に足さない） */
+  excluded: ReadonlySet<number>;
   notes: PartySearchNotes;
 };
 
@@ -104,16 +105,12 @@ export function usePartySearch(): PartySearchState {
   return useSyncExternalStore(subscribe, getPartySearch);
 }
 
-/** 探索が走っているか（進み具合が変わっても描き直さない。Worker の組を空けるために計算の部品を外す所が読む） */
-export function usePartySearchRunning(): boolean {
-  return useSyncExternalStore(subscribe, () => state.kind === 'running');
-}
-
 /** 探索を止めて、結果を消す */
 function discard() {
   const run = running;
   running = null;
   run?.stop();
+  endSearch('party');
   if (state.kind !== 'idle') setState({ kind: 'idle' });
 }
 
@@ -150,6 +147,7 @@ function progressed(progress: SearchProgress) {
 function proposalOf(
   result: SearchResult,
   current: Members,
+  forced: boolean,
   fullBurst: boolean,
   notes: PartySearchNotes,
 ): PartyProposal {
@@ -160,7 +158,8 @@ function proposalOf(
     members: result.members,
     total,
     currentTotal,
-    better: moved && total !== null && (currentTotal === null || total > currentTotal),
+    better: moved && total !== null && (forced || currentTotal === null || total > currentTotal),
+    forced,
     fullBurst,
     evaluated: result.evaluated,
     end: result.end,
@@ -168,13 +167,16 @@ function proposalOf(
   };
 }
 
-/** 探索を始める。走っている間は何もしない。前の結果は消す */
+/** 探索を始める。どちらかの探索が走っている間は何もしない。前の結果は消す */
 export function startPartySearch(start: PartySearchStart) {
-  if (running !== null) return;
+  if (!beginSearch('party')) return;
   const { team, roster, masters, enemyMaster, characters } = start;
   const current = team.slots.map((s) => s.resourceId);
+  // 候補から除くニケの枠は、空きにして探す
+  const forced = current.some((id) => id !== null && start.excluded.has(id));
+  const base = forced ? current.map((id) => (id !== null && start.excluded.has(id) ? null : id)) : current;
   // いまの編成のニケも候補にする（スキル定義を読めたものだけ）。候補は ID の順にして、一覧の並べ替えで結果が変わらないようにする
-  const teamCandidates = current.flatMap((id) =>
+  const teamCandidates = base.flatMap((id) =>
     id !== null && burstMemberOf(start, id)?.definition != null ? [id] : [],
   );
   const pool = [...new Set([...teamCandidates, ...start.candidates])].sort((a, b) => a - b);
@@ -201,6 +203,7 @@ export function startPartySearch(start: PartySearchStart) {
   try {
     run = createPartyEvaluator(optimalPartyWorkers(), memo, inputOf);
   } catch (error) {
+    endSearch('party');
     setState({ kind: 'failed', message: `探索を始められませんでした: ${String(error)}` });
     return;
   }
@@ -210,10 +213,12 @@ export function startPartySearch(start: PartySearchStart) {
     if (running !== run) return;
     run.stop();
     running = null;
+    endSearch('party');
     setState(next);
   };
   searchParty({
     current,
+    base,
     pool,
     controlledSlot: team.controlledSlot,
     stepOf,
@@ -223,7 +228,11 @@ export function startPartySearch(start: PartySearchStart) {
       if (running === run) progressed(progress);
     },
   }).then(
-    (result) => finish({ kind: 'done', proposal: proposalOf(result, current, fullBurst(result.members), start.notes) }),
+    (result) =>
+      finish({
+        kind: 'done',
+        proposal: proposalOf(result, current, forced, fullBurst(result.members), start.notes),
+      }),
     (error: unknown) =>
       finish({
         kind: 'failed',

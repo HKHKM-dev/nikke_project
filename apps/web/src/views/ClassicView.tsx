@@ -42,6 +42,7 @@ export function ClassicView({
   otherPartyIds,
   optimalMemory,
   selectParty,
+  adoptBuiltParties,
   totals,
   totalsPending,
   summarySlots,
@@ -71,6 +72,9 @@ export function ClassicView({
       <div className="party-optimize">
         <OptimalPartyPopover
           team={team}
+          parties={parties}
+          totals={totals.parties}
+          totalsPending={totalsPending}
           roster={roster}
           index={index}
           otherPartyIds={otherPartyIds}
@@ -80,6 +84,7 @@ export function ClassicView({
           memory={optimalMemory}
           onAdopt={(index, resourceId) => dispatch({ type: 'selectCharacter', index, resourceId })}
           onAdoptMembers={(members) => dispatch({ type: 'setMembers', members })}
+          onAdoptParties={adoptBuiltParties}
         />
         {/* 設定で「バックグラウンドで計算」を入れたときだけ、閉じている間に同じ覚えへ先に計算しておく（画面には何も描かない） */}
         <OptimalPartyBackground
