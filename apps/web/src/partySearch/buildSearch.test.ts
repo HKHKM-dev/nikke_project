@@ -708,3 +708,43 @@ describe('別解（plan/design-optimal-party-build-stage3.md 2 節）', () => {
     expect(result.alternatives).toEqual([]);
   });
 });
+
+describe('別解の段の扱い（plan/design-optimal-party-build-stage3.md 2.2・2.3 節）', () => {
+  const selectingTop = (request: Parameters<typeof selectTop>[0]) => Promise.resolve(selectTop(request));
+
+  it('keeps the proposal, with no sets, when the step fails', async () => {
+    const { setup } = setupOf([EMPTY, EMPTY], POOL, valueOf(), {
+      selectTop: () => Promise.reject(new Error('落ちた')),
+    });
+    const result = await buildParties(setup);
+    expect(sumOf(result.teams)).toBe(27);
+    expect(result.end).toBe('settled');
+    expect(result.alternatives).toEqual([]);
+  });
+
+  it('does not run for each roster when the material has just the members of one set', async () => {
+    const tops: boolean[] = [];
+    const { setup } = setupOf([EMPTY, EMPTY], POOL, valueOf(), {
+      selectTop: (request) => {
+        tops.push(request.top.byCrew);
+        return selectingTop(request);
+      },
+    });
+    const result = await buildParties(setup);
+    expect(tops).toEqual([false]);
+    expect(result.alternativesComplete).toBe(true);
+  });
+
+  it('does not count the teams of the step in the progress', async () => {
+    const seen: BuildProgress[] = [];
+    const { setup, asked } = setupOf([EMPTY, EMPTY], POOL, valueOf(), {
+      selectTop: selectingTop,
+      onProgress: (p) => seen.push(p),
+    });
+    const result = await buildParties(setup);
+    const during = seen.filter((p) => p.phase.kind === 'alternatives');
+    expect(during.length).toBeGreaterThan(0);
+    expect(during.every((p) => p.evaluated === result.evaluated)).toBe(true);
+    expect(asked.length).toBeGreaterThan(result.evaluated);
+  });
+});

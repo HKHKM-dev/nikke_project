@@ -314,7 +314,9 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   /** その時点のいちばん良い組と、その合計（出発点を置くまでは無い） */
   let best: readonly Scored[] = [];
   let bestSum = -Infinity;
-  const report = () => setup.onProgress?.({ phase, evaluated: measurer.evaluated, teams: best });
+  /** 別解を調べる段に入る前の件数（この段で求めた値は、件数に入れない。段に入るまでは null） */
+  let settledCount: number | null = null;
+  const report = () => setup.onProgress?.({ phase, evaluated: settledCount ?? measurer.evaluated, teams: best });
   const measurer = new Measurer(setup.evaluate, setup.limit ?? BUILD_LIMIT, report);
   const enter = (next: BuildPhase) => {
     phase = next;
@@ -505,7 +507,9 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         ? null
         : { complete: answer.complete, groups: answer.found.map((chosen) => chosen.map((i) => material[i]!)) };
     };
-    const distinct = await ask(true);
+    // 材料のニケが、組にちょうど入る数しかいなければ、顔ぶれは 1 通り（顔ぶれごとの走りは、足切りが効かないので回さない）
+    const single = new Set(request.ids).size <= k * size;
+    const distinct = single ? { complete: true, groups: [] } : await ask(true);
     if (distinct === null) return null;
     let { complete } = distinct;
     // 顔ぶれごとに、合計のいちばん大きい組（いちばん良い組は、先に入れる。同じ合計なら、先のものを残す）
@@ -666,10 +670,12 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   }
   // 別解を調べる段の前に、探索の終わり方と件数を決める（この段を止めても、探索は止めた扱いにしない）
   const { evaluated, outcome: end } = measurer;
+  settledCount = evaluated;
   let alternatives: Scored[][] = [];
   let alternativesComplete = true;
   if (setup.selectTop !== undefined && measurer.end === null && selectable()) {
-    const found = await alternativesOf(setup.selectTop);
+    // この段が失敗しても、提案は出す（別解なし）
+    const found = await alternativesOf(setup.selectTop).catch(() => null);
     if (found !== null) {
       // 席の並びの後に、いちばん良い組より大きくなった組があれば、それを提案にする
       consider(found.groups[0]!);

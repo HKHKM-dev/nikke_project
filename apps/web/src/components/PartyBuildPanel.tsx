@@ -336,7 +336,7 @@ function DoneProposal(props: DoneProps) {
     [proposal, at],
   );
   return (
-    <ShownProposal {...props} proposal={shown}>
+    <ShownProposal {...props} proposal={shown} alternative={at > 0}>
       <AlternativeList
         proposal={proposal}
         at={at}
@@ -355,8 +355,14 @@ function ShownProposal({
   onExtend,
   stamp,
   onAdoptParties,
+  alternative,
   children,
-}: Omit<DoneProps, 'proposal'> & { proposal: ShownBuild; children: ReactNode }) {
+}: Omit<DoneProps, 'proposal'> & {
+  proposal: ShownBuild;
+  /** 別解を出しているか */
+  alternative: boolean;
+  children: ReactNode;
+}) {
   // チェックを外した編成（提案が替わったら、全部にチェックのある形に戻す）
   const [choice, setChoice] = useState<{ of: ShownBuild; off: ReadonlySet<number> }>({
     of: proposal,
@@ -419,7 +425,9 @@ function ShownProposal({
             ? picked.length === 0
               ? '入れる編成を、1 つ以上選んでください。'
               : '選んだ編成は、いまの編成と同じです。'
-            : 'いまの編成より良い組は見つかりませんでした。'}
+            : alternative
+              ? 'この組の合計は、いまの合計より大きくないので、全部は入れられません（行のチェックを外すと、選んだ編成を入れられます）。'
+              : 'いまの編成より良い組は見つかりませんでした。'}
         </p>
       )}
       {proposal.placed &&
