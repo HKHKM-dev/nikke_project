@@ -19,7 +19,7 @@ export const EVALUATE_MAX_RETRIES = 1;
 /** ニケの並び → 総ダメージの覚え。編成の値を変える条件（store.ts の値の鍵）が同じ間だけ使う。上限を超えたら、古いものから捨てる */
 export class PartyMemo {
   readonly limit: number;
-  /** 区分 → 並びの鍵 → 値。区分は、値を入れた順に新しい（いちばん前が、いちばん長く値を入れていない区分） */
+  /** 区分 → 並びの鍵 → 値。区分は、使った順に新しい（いちばん前が、いちばん長く値を入れず、評価器も読んでいない区分） */
   readonly #scopes = new Map<string, Map<string, number>>();
   #size = 0;
 
@@ -45,11 +45,19 @@ export class PartyMemo {
     totals.set(key, total);
     this.#size++;
     if (this.#size <= this.limit) return;
-    // いちばん長く値を入れていない区分の、いちばん古いものを消す
+    // いちばん長く使っていない区分の、いちばん古いものを消す
     const [oldest, old] = this.#scopes.entries().next().value!;
     old.delete(old.keys().next().value!);
     this.#size--;
     if (old.size === 0) this.#scopes.delete(oldest);
+  }
+
+  /** 区分 scope を、いちばん新しい区分にする（読むだけの探索の区分を、先に消さない） */
+  touch(scope: string): void {
+    const totals = this.#scopes.get(scope);
+    if (totals === undefined) return;
+    this.#scopes.delete(scope);
+    this.#scopes.set(scope, totals);
   }
 
   /** 区分 scope の、覚えている編成の一覧（入れた順） */
@@ -188,6 +196,7 @@ export function createPartyEvaluator(
     const target = targets[at];
     if (target === undefined) return Promise.reject(new RangeError(`相手 ${at} がありません`));
     const { scope } = target;
+    memo.touch(scope);
     if (run !== null) return Promise.reject(new Error('前の evaluate がまだ終わっていません'));
     const totals: number[] = new Array<number>(batch.length).fill(UNCOMPUTABLE);
     const queue: Job[] = [];

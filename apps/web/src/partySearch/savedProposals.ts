@@ -81,8 +81,8 @@ export function digest(text: string): string {
 }
 
 /**
- * 値の条件の要約。base: 固定した編成に依らない条件（共通の設定・レイドのモード・育成状況の中身・育成状況と違う値を持つ編成のニケ・
- * 育成のデータと敵のプリセットを読めているか・ビルドの印）を、文字列にしたもの。fixed: 固定した編成の中身（枠と操作キャラ。番号の順。
+ * 値の条件の要約。base: 固定した編成に依らない条件（共通の設定（敵のほか）・レイドのモード・育成状況の中身・育成状況と違う値を持つ
+ * 編成のニケ・全部の編成の敵（team.ts の enemyKeyOf）・育成のデータと敵のプリセットを読めているか・ビルドの印）を、文字列にしたもの。fixed: 固定した編成の中身（枠と操作キャラ。番号の順。
  * JSON にできる値）
  */
 export function proposalStamp(base: string, fixed: readonly unknown[]): string {

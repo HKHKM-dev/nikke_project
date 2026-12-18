@@ -9,7 +9,7 @@ import { ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.t
 import { BUILD_LABEL } from '../buildLabel.ts';
 import { formatCompact, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
-import { customNikkeFieldsKey, partyLabel, sharedSettingsOf, vacanciesOf, type RaidMode } from '../parties.ts';
+import { customNikkeFieldsKey, partyLabel, settingsWithoutEnemyOf, vacanciesOf, type RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT } from '../partySearch/buildSearch.ts';
 import { endNoteTexts } from '../partySearch/notes.ts';
@@ -27,7 +27,7 @@ import type { Members } from '../partySearch/search.ts';
 import { enemyKeyOf, type TeamState } from '../team.ts';
 
 /**
- * いまの値の条件の要約を、提案の行（固定した編成の印）から作る関数。値の条件: 共通の設定・レイドのモード・育成状況の中身・育成状況と違う値を持つ
+ * いまの値の条件の要約を、提案の行（固定した編成の印）から作る関数。値の条件: 共通の設定（敵のほか）・レイドのモード・育成状況の中身・育成状況と違う値を持つ
  * 編成のニケ・全部の編成の敵・固定した編成の中身（枠と操作キャラ）・育成のデータと敵のプリセットを読めているか・ビルドの印
  */
 export type StampOf = (rows: readonly { fixed: boolean }[]) => string;
@@ -40,7 +40,8 @@ export function useProposalStamp(
   mastersLoaded: boolean,
   enemyMaster: EnemyPresetMaster | null,
 ): StampOf {
-  const shared = useMemo(() => stableJson(sharedSettingsOf(team, mode)), [team, mode]);
+  // 敵は、計算に使う敵の鍵で比べる（画面の入力は、選んでいない種類の欄の値を持ったまま）
+  const shared = useMemo(() => stableJson(settingsWithoutEnemyOf(team)), [team]);
   // 育成状況は大きいので、変わったときだけ要約にする。ビルドの印: ツールが新しくなったら、残した値は古いとみなす
   const rosterText = useMemo(() => digest(stableJson(roster)), [roster]);
   const base = useMemo(
@@ -53,7 +54,6 @@ export function useProposalStamp(
         customNikkeFieldsKey(teams, roster),
         mastersLoaded,
         enemyMaster !== null,
-        // 編成が敵を持つモードでは、共通の設定に敵が入っていない
         teams.map((t) => enemyKeyOf(t, enemyMaster)),
       ]),
     [mode, shared, rosterText, roster, teams, mastersLoaded, enemyMaster],

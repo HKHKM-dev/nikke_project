@@ -79,6 +79,12 @@ describe('PartyMemo の区分', () => {
     memo.set(team(4), 11, 'a');
     expect(memo.entries('b').map((t) => t.total)).toEqual([21, 22]);
     expect(memo.entries('a').map((t) => t.total)).toEqual([11]);
+    // 読んだ区分（touch）は、新しい扱いになる
+    memo.touch('b');
+    memo.set(team(5), 30, 'c');
+    expect(memo.entries('b').map((t) => t.total)).toEqual([21, 22]);
+    expect(memo.entries('a')).toEqual([]);
+    expect(memo.entries('c').map((t) => t.total)).toEqual([30]);
   });
 
   it('reads and fills the scope of the target in the evaluator', async () => {
