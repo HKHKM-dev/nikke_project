@@ -121,5 +121,49 @@
         "events": ["range-3min-jump"]
       }
     }
+  },
+  {
+    "id": "0365-05",
+    "recording": "0365",
+    "kind": "interval",
+    "use": "compare",
+    "value": 317,
+    "unit": "f",
+    "description": "残り時間の表示が 02:59 になったフレーム（戦闘開始。f830）から、1 回目に BURST バーが消えて I の段に替わる（本当の満タン。f1147）までのフレーム数。満タンのフレームの総ダメージの増分はココアとデルタの 4 回目（553,222）",
+    "method": {
+      "tool": "tools/captures/timer.ts --mode changes・tools/captures/gauge.ts --mode series・tools/captures/hud.ts --mode jumps",
+      "note": "戦闘開始は +320f・+89f と続いた変わり目の後の方。満タンは、バーが 113px か 112px 前後から「-」に替わったフレーム（gauge.ts --mode events は II の段のバーを満タンと拾うことがあるので、series で見た。V-0077）。照合の許容は ±40f（モデルで満タンを決める発が SG のトリガーなので、SG の 1 トリガーぶん。V-0077 の照合の条件の案 3）。モデルはドレイクの 9 トリガー目（326f）。gauge.ts --mode events の満タン f1176・消失 f1179 は II の段の表示"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullFrame",
+      "args": {
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 40
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0994",
+    "readAt": "2026-12-18"
+  },
+  {
+    "id": "0365-06",
+    "recording": "0365",
+    "kind": "hit",
+    "use": "record",
+    "value": [13, 26, 18, 22, 22, 18, 10, 20],
+    "unit": "単位（胴体の半分）",
+    "description": "1 回目の満タンまでのドレイク（操作・SG・宝物あり）のトリガーごとの総ダメージの増分を、1 ペレットの胴体 25,672 の半分（12,836）で割った数（f842・f882・f921・f960・f999・f1039・f1078・f1117 の順。合計 149）",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "どの増分も単位の整数倍。ココアとデルタは同じフレームに 4 回撃った（f901・983・1065・1147）。f1005 の 241,509 は宝物版 S2 の倍率ダメージ（f999 の発の 6f 後。C-0660）で、数に入れていない。コンテナは満タンの直前まで両脇とも残っていた"
+    },
+    "source": "V-0994",
+    "readAt": "2026-12-18"
   }
 ]
