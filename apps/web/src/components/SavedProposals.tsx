@@ -24,7 +24,7 @@ import {
   type SavedProposal,
 } from '../partySearch/savedProposals.ts';
 import type { Members } from '../partySearch/search.ts';
-import { enemyKeyOf, type TeamState } from '../team.ts';
+import { enemyKeyOf, type EnemyLabel, type TeamState } from '../team.ts';
 
 /**
  * いまの値の条件の要約を、提案の行（固定した編成の印）から作る関数。値の条件: 共通の設定（敵のほか）・レイドのモード・育成状況の中身・育成状況と違う値を持つ
@@ -98,8 +98,10 @@ type Props = {
   stampOf: StampOf;
   /** レイドのモード（そのモードの提案だけを出す） */
   mode: RaidMode;
-  /** 編成ごとの、いまの、計算に使う敵の鍵（番号の順） */
-  enemyKeys: readonly string[];
+  /** 編成ごとの、いまの、計算に使う敵の鍵（番号の順）。敵のデータを読み込む前は null（鍵が定まらないので、敵を比べない） */
+  enemyKeys: readonly string[] | null;
+  /** 編成ごとの、いまの敵（編成が敵を持つモードだけ） */
+  enemies: readonly EnemyLabel[] | null;
   onAdoptParties: (built: ReadonlyMap<number, Members>) => void;
 };
 
@@ -132,6 +134,7 @@ function SavedItem({
   totalsPending,
   stampOf,
   enemyKeys,
+  enemies,
   onAdoptParties,
 }: Props & { saved: SavedProposal }) {
   const running = useRunningSearch() !== null;
@@ -156,9 +159,9 @@ function SavedItem({
   const view: ProposalView = {
     rows: rows.map((row, party) => ({
       party,
-      // 敵は、残した時のもの（入れても、いまの敵は変えない）
-      enemy: row.enemy ?? null,
-      enemyChanged: row.enemy !== undefined && !row.fixed && row.enemy.key !== enemyKeys[party],
+      // 敵は、残した時のもの（入れても、いまの敵は変えない）。固定していた編成は置かないので、並びと同じく、いまの敵を出す
+      enemy: row.fixed ? (enemies?.[party] ?? null) : (row.enemy ?? null),
+      enemyChanged: row.enemy !== undefined && !row.fixed && enemyKeys !== null && row.enemy.key !== enemyKeys[party],
       fixed: row.fixed,
       // 固定していた編成は置かないので、いまの並びを出す
       members: built.get(party) ?? currents[party]!,

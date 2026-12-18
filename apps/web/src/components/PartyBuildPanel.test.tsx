@@ -109,6 +109,8 @@ type Conditions = {
   parties: PartiesState;
   roster?: BuildSnapshot | null;
   baseUrl?: string;
+  /** 敵のデータを読み込む前の画面にするとき */
+  enemyUnloaded?: boolean;
 };
 
 /** 編成 01 に first、編成 02 に second を置いた組（編成 01 を選んでいる） */
@@ -137,7 +139,13 @@ function totalsOf(c: Conditions): PartyTotal[] {
 /** App と同じ置き方: 条件の見張りを画面の外に、ポップアップをクラシックの画面に置く */
 function screenOf(c: Conditions, onAdoptParties: (built: ReadonlyMap<number, readonly (number | null)[]>) => void) {
   const { team, parties, roster = null, baseUrl = BASE_URL } = c;
-  const shared = { team, roster, otherPartyIds: otherPartyResourceIds(parties), masters, enemyMaster };
+  const shared = {
+    team,
+    roster,
+    otherPartyIds: otherPartyResourceIds(parties),
+    masters,
+    enemyMaster: c.enemyUnloaded ? null : enemyMaster,
+  };
   return (
     <>
       <watch.PartySearchWatch {...shared} index={index} parties={parties} uiMode="classic" />
@@ -1179,6 +1187,9 @@ describe('ユニオンレイド（plan/design-optimal-party-build-stage4.md 2・
       false,
       false,
     ]);
+    // 敵のデータを読み込む前は、敵の鍵が定まらないので、比べない
+    rerender({ ...base, team: withElement(base.team, 'Wind'), enemyUnloaded: true });
+    expect(list.textContent).not.toContain('敵が違う');
   });
 
   it('adds a row of a saved proposal to the material of the group of its enemy only', async () => {

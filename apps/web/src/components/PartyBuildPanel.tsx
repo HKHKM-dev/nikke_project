@@ -350,7 +350,8 @@ export function PartyBuildPanel({
         totalsPending={totalsPending}
         stampOf={stampOf}
         mode={parties.mode}
-        enemyKeys={enemyKeys}
+        enemyKeys={enemyMaster === null ? null : enemyKeys}
+        enemies={enemies}
         onAdoptParties={onAdoptParties}
       />
     </fieldset>
