@@ -12,6 +12,7 @@ import {
   resetSavedProposals,
   saveProposal,
   stableJson,
+  storageKeyOf,
 } from './savedProposals.ts';
 
 const KEY = 'nikke-calc.optimalParty.savedProposals';
@@ -163,7 +164,7 @@ describe('savedProposals', () => {
     }));
     const proposal = { ...base, notes: { ...base.notes, mode: 'union' as const }, view: { ...base.view, rows } };
     saveProposal(proposal, 'stamp', 1000);
-    const text = localStorage.getItem(KEY);
+    const text = localStorage.getItem(storageKeyOf('union'));
     const [read] = parseSavedProposals(text);
     expect(read!.rows.map((r) => r.enemy)).toEqual([
       { key: 'key0', name: 'ボス', element: 'Fire' },
@@ -200,6 +201,43 @@ describe('savedProposals', () => {
     expect(getSavedProposals().map((p) => p.total)).toEqual([42, 999]);
     removeSavedProposal(99);
     expect(getSavedProposals().map((p) => p.total)).toEqual([42]);
+  });
+
+  it('keeps the proposals of each raid mode under its own key, so a build that only knows solo cannot drop the others', () => {
+    const base = proposalOf();
+    const union = { ...base, notes: { ...base.notes, mode: 'union' as const } };
+    saveProposal(base, 's', 1);
+    saveProposal(union, 's', 2);
+    expect(storageKeyOf('solo')).toBe(KEY);
+    const stored = (mode: 'solo' | 'union') => parseSavedProposals(localStorage.getItem(storageKeyOf(mode)));
+    expect(stored('solo').map((p) => p.mode)).toEqual(['solo']);
+    expect(stored('union').map((p) => p.mode)).toEqual(['union']);
+    // ソロレイドの提案だけを読み書きするビルドのタブが、ソロレイドの鍵を上書きした
+    const solo = stored('solo')[0]!;
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, proposals: [{ ...solo, id: 50, total: 7 }] }));
+    saveProposal(proposalOf(3), 's', 60);
+    expect(getSavedProposals().map((p) => [p.mode, p.id])).toEqual([
+      ['solo', 60],
+      ['solo', 50],
+      ['union', 2],
+    ]);
+    expect(stored('union').map((p) => p.id)).toEqual([2]);
+  });
+
+  it('reads the proposals of another mode that were written under the solo key, and moves them on the next write', () => {
+    const base = proposalOf();
+    saveProposal({ ...base, notes: { ...base.notes, mode: 'union' as const } }, 's', 5);
+    const [union] = getSavedProposals();
+    resetSavedProposals();
+    // 鍵を分ける前の保存: ソロレイドの鍵に、ユニオンレイドの提案もある
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, proposals: [{ ...union, id: 9 }] }));
+    saveProposal(base, 's', 20);
+    expect(getSavedProposals().map((p) => [p.mode, p.id])).toEqual([
+      ['solo', 20],
+      ['union', 9],
+    ]);
+    expect(parseSavedProposals(localStorage.getItem(KEY)).map((p) => p.id)).toEqual([20]);
+    expect(parseSavedProposals(localStorage.getItem(storageKeyOf('union'))).map((p) => p.id)).toEqual([9]);
   });
 
   it('makes another stamp when the base or what the fixed parties hold changes', () => {

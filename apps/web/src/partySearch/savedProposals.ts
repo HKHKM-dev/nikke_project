@@ -1,6 +1,8 @@
 // 残した提案（plan/design-optimal-party-build-stage2b.md 4 節）。「全部の編成を組む」の終わった提案を、探索の鍵が変わっても消えない
 // 一覧に残し、条件を変えた案を並べて見比べる。ページに 1 つで、ブラウザに保存する（再読み込みの後も残る）。SAVED_LIMIT 件まで
 // （レイドのモードごとに数える。超えると、そのモードのいちばん古いものが消える）。
+// 保存の鍵は、モードごとに分ける（storageKeyOf）。ソロレイドの鍵は、ソロレイドの提案だけを読み書きするビルド（ほかのモードの提案を
+// 読み飛ばして、上書きする）と共有するので、ほかのモードの提案を置かない。
 // 残した値は、残した時の条件の値。値の条件の要約（stamp）を一緒に残し、いまの要約と違う提案は、画面が「値は、残した時のもの」と出す
 import { readStorage, writeStorage } from '../storage.ts';
 import { TEAM_SIZE, type Element } from '@nikke/core';
@@ -13,6 +15,8 @@ import type { Members, SearchEnd } from './search.ts';
 /** 残せる提案の数（レイドのモードごと） */
 export const SAVED_LIMIT = 5;
 const STORAGE_KEY = 'nikke-calc.optimalParty.savedProposals';
+/** モード mode の提案を置く保存の鍵 */
+export const storageKeyOf = (mode: RaidMode): string => (mode === 'solo' ? STORAGE_KEY : `${STORAGE_KEY}.${mode}`);
 /** 保存する形の版 */
 const VERSION = 1;
 
@@ -210,9 +214,24 @@ export function parseSavedProposals(text: string | null): SavedProposal[] {
   }
 }
 
-/** 保存にある文字列（最後に読んだ・書いたもの。ほかのタブが書いたかを見分ける） */
-let storedText = readStorage(STORAGE_KEY);
-const store = createValueStore<readonly SavedProposal[]>(parseSavedProposals(storedText));
+/** 保存にある文字列（モードの鍵ごと。最後に読んだ・書いたもの。ほかのタブが書いたかを見分ける） */
+const storedTexts = new Map<RaidMode, string | null>(RAID_MODES.map((mode) => [mode, readStorage(storageKeyOf(mode))]));
+
+/**
+ * モードの鍵ごとの文字列から、一覧（新しい順）を作る。texts に無い鍵は、kept（いまの一覧）のそのモードの分を使う。
+ * ソロレイドの鍵にある、ほかのモードの提案（鍵を分ける前に書いたもの）も読む（次に書くときに、そのモードの鍵へ移る）
+ */
+function listOf(texts: ReadonlyMap<RaidMode, string | null>, kept: readonly SavedProposal[]): SavedProposal[] {
+  const seen = new Set<number>();
+  const all = RAID_MODES.flatMap((mode) => {
+    const text = texts.get(mode) ?? null;
+    return text === null ? kept.filter((p) => p.mode === mode) : parseSavedProposals(text);
+  }).filter((p) => !seen.has(p.id) && seen.add(p.id) !== null);
+  // 名前は残した時刻から作るので、大きいほうが新しい
+  return capped(all.sort((a, b) => b.id - a.id));
+}
+
+const store = createValueStore<readonly SavedProposal[]>(listOf(storedTexts, []));
 /** 最後の書き込みに失敗したか（保存が使えない・満杯。一覧は、再読み込みで消える） */
 const unsaved = createValueStore(false);
 export const useSavedProposalsUnsaved = unsaved.use;
@@ -226,16 +245,25 @@ export const getSavedProposals = store.get;
 export const readSavedProposals = (): readonly SavedProposal[] => latest();
 
 function latest(): readonly SavedProposal[] {
-  const text = readStorage(STORAGE_KEY);
-  if (text === null || text === storedText) return store.get();
-  storedText = text;
-  return parseSavedProposals(text);
+  // 読めない鍵（保存が使えない）と、変わっていない鍵は、いまの一覧のまま
+  const changed = new Map<RaidMode, string>();
+  for (const mode of RAID_MODES) {
+    const text = readStorage(storageKeyOf(mode));
+    if (text !== null && text !== storedTexts.get(mode)) changed.set(mode, text);
+  }
+  if (changed.size === 0) return store.get();
+  for (const [mode, text] of changed) storedTexts.set(mode, text);
+  return listOf(storedTexts, store.get());
 }
 
 function setProposals(next: readonly SavedProposal[]) {
-  const text = JSON.stringify({ version: VERSION, proposals: next });
-  const written = writeStorage(STORAGE_KEY, text);
-  if (written) storedText = text;
+  let written = true;
+  for (const mode of RAID_MODES) {
+    const text = JSON.stringify({ version: VERSION, proposals: next.filter((p) => p.mode === mode) });
+    if (text === storedTexts.get(mode)) continue;
+    if (writeStorage(storageKeyOf(mode), text)) storedTexts.set(mode, text);
+    else written = false;
+  }
   store.set(next);
   if (unsaved.get() === written) unsaved.set(!written);
 }
