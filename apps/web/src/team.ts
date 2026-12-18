@@ -158,7 +158,7 @@ export function enemyKeyOf(team: TeamEnemyPart, master: EnemyPresetMaster | null
   return JSON.stringify([kind, values.defence, values.element, values.hasCore, preset?.id ?? null]);
 }
 /** 敵の部分を除く（enemyPartOf の残り） */
-export function withoutEnemyPart<T extends Partial<TeamEnemyPart>>(team: T): Omit<T, keyof TeamEnemyPart> {
+export function withoutEnemyPart<T extends TeamEnemyPart>(team: T): Omit<T, keyof TeamEnemyPart> {
   const { enemyKind: _kind, enemy: _enemy, enemyBoss: _boss, ...rest } = team;
   return rest;
 }

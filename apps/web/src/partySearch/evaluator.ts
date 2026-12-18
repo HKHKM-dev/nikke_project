@@ -61,15 +61,19 @@ export class PartyMemo {
 /** 全部の Worker があきらめて、計算を続けられない */
 export class PartySearchFailure extends Error {}
 
+/** 値を求める相手（敵）。scope: 覚えの区分（値を読み書きする所）。inputOf: 並びから計算の入力を作る（空の編成など、計算しないものは null） */
+export type EvaluateTarget = { scope: string; inputOf: (members: Members) => TeamInput | null };
+
 export type PartyEvaluator = {
-  evaluate: Evaluate;
+  /** target: 相手の番号（createPartyEvaluator の targets の順。無ければ 0） */
+  evaluate: (...args: [...Parameters<Evaluate>, target?: number]) => ReturnType<Evaluate>;
   /** batch の編成の、内訳のある計算の結果（batch の順。計算できない編成は null）。止められたら null */
-  inspect(batch: readonly Members[]): Promise<readonly (ScreenResult | null)[] | null>;
+  inspect(batch: readonly Members[], target?: number): Promise<readonly (ScreenResult | null)[] | null>;
   /** 止めて、組を返す。待っている evaluate は null で終わる */
   stop(): void;
 };
 
-type Job = { members: Members; index: number; input: TeamInput; stops: number };
+type Job = { members: Members; index: number; input: TeamInput; stops: number; scope: string };
 type Run = {
   totals: number[];
   /** 内訳のある計算のときの、結果の置き場（総ダメージだけの計算では null） */
@@ -83,12 +87,10 @@ type Run = {
   reject: (error: Error) => void;
 };
 
-/** inputOf: 並びから計算の入力を作る（空の編成など、計算しないものは null）。scope: 覚えの区分（値を読み書きする所） */
 export function createPartyEvaluator(
   workers: BatchWorkers,
   memo: PartyMemo,
-  inputOf: (members: Members) => TeamInput | null,
-  scope = '',
+  targets: readonly EvaluateTarget[],
 ): PartyEvaluator {
   let run: Run | null = null;
   let closed = false;
@@ -96,9 +98,9 @@ export function createPartyEvaluator(
   const slots = Array.from({ length: workers.size }, (_, i) => i);
 
   /** 並びの計算の入力。作れない（inputOf が投げた）ときも null */
-  const inputOrNull = (members: Members): TeamInput | null => {
+  const inputOrNull = (members: Members, target: EvaluateTarget): TeamInput | null => {
     try {
-      return inputOf(members);
+      return target.inputOf(members);
     } catch {
       return null;
     }
@@ -128,7 +130,7 @@ export function createPartyEvaluator(
     answer: (_slot, job, computed) => {
       const total = computed.ok && Number.isFinite(computed.result.totalDamage) ? computed.result.totalDamage : null;
       if (run !== null && run.details !== null) run.details[job.index] = computed.ok ? computed.result : null;
-      else if (total !== null) memo.set(job.members, total, scope);
+      else if (total !== null) memo.set(job.members, total, job.scope);
       settle(job, total ?? UNCOMPUTABLE);
       pump();
     },
@@ -180,8 +182,12 @@ export function createPartyEvaluator(
     batch: readonly Members[],
     settled: () => void,
     details: (ScreenResult | null)[] | null,
+    at: number,
   ): Promise<readonly number[] | null> => {
     if (closed) return Promise.resolve(null);
+    const target = targets[at];
+    if (target === undefined) return Promise.reject(new RangeError(`相手 ${at} がありません`));
+    const { scope } = target;
     if (run !== null) return Promise.reject(new Error('前の evaluate がまだ終わっていません'));
     const totals: number[] = new Array<number>(batch.length).fill(UNCOMPUTABLE);
     const queue: Job[] = [];
@@ -192,9 +198,9 @@ export function createPartyEvaluator(
         settled();
         return;
       }
-      const input = inputOrNull(members);
+      const input = inputOrNull(members, target);
       if (input === null) settled();
-      else queue.push({ members, index, input, stops: 0 });
+      else queue.push({ members, index, input, stops: 0, scope });
     });
     if (queue.length === 0) return Promise.resolve(totals);
     return new Promise((resolve, reject) => {
@@ -204,10 +210,10 @@ export function createPartyEvaluator(
   };
 
   return {
-    evaluate: (batch, settled) => start(batch, settled, null),
-    inspect: async (batch) => {
+    evaluate: (batch, settled, target = 0) => start(batch, settled, null, target),
+    inspect: async (batch, target = 0) => {
       const details = new Array<ScreenResult | null>(batch.length).fill(null);
-      return (await start(batch, () => {}, details)) === null ? null : details;
+      return (await start(batch, () => {}, details, target)) === null ? null : details;
     },
     stop: () => {
       lease.release();

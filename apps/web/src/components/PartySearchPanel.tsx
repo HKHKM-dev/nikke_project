@@ -85,7 +85,7 @@ export function PartySearchPanel({
   const search = usePartySearch();
   const building = useRunningSearch() === 'build';
   // 固定するニケ（選んでいる編成のもの。いまいるニケだけ）
-  const directives = useDirectives();
+  const directives = useDirectives(parties.mode);
   const members = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
   const locked = useMemo(() => lockedIn(directives, parties.active, members), [directives, parties.active, members]);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
@@ -134,6 +134,7 @@ export function PartySearchPanel({
         <div className="party-build-targets">
           <span>固定するニケ</span>
           <FixedNikkeButtons
+            mode={parties.mode}
             party={parties.active}
             members={members}
             index={index}

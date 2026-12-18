@@ -872,7 +872,7 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     // 外すと、提案は消える
     fireEvent.click(within(list).getByRole('button', { name: 'ブリッドを、必ず入れるニケから外す' }));
     expect(build.getPartyBuild().kind).toBe('idle');
-    expect(directives.getDirectives().required.size).toBe(0);
+    expect(directives.getDirectives('solo').required.size).toBe(0);
   });
 
   it('lets a smaller proposal be placed when a required member is in no party', async () => {
@@ -956,20 +956,20 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     fireEvent.click(fixButton(group, 0, 'ラピ'));
     fireEvent.click(fixButton(group, 1, 'D'));
     requireNikke(group, III3);
-    // ユニオンレイドに切り替えると、指定は、ユニオンレイドのもの（まだ無い）に替わる。戻すと、ソロレイドの指定が戻る
+    // ユニオンレイドに切り替えても、ソロレイドの指定は消えず、ユニオンレイドの指定にもならない
     rerender({ ...base, parties: initialParties('union') });
-    await waitFor(() => expect(directives.getDirectives().fixedNikkes.size).toBe(0));
-    expect(directives.getDirectives().required.size).toBe(0);
+    expect([...directives.getDirectives('solo').fixedNikkes.keys()]).toEqual([0, 1]);
+    expect(directives.getDirectives('solo').required.size).toBe(1);
+    expect(directives.getDirectives('union').fixedNikkes.size).toBe(0);
+    expect(directives.getDirectives('union').required.size).toBe(0);
     rerender(base);
-    await waitFor(() => expect([...directives.getDirectives().fixedNikkes.keys()]).toEqual([0, 1]));
-    expect(directives.getDirectives().required.size).toBe(1);
     expect(fixButton(group, 0, 'ラピ').getAttribute('aria-pressed')).toBe('true');
     // ラピが編成 01 からいなくなると、その指定は消える
     rerender({ ...base, team: teamReducer(base.team, { type: 'clearSlot', index: 2 }) });
-    await waitFor(() => expect([...directives.getDirectives().fixedNikkes.keys()]).toEqual([1]));
+    await waitFor(() => expect([...directives.getDirectives('solo').fixedNikkes.keys()]).toEqual([1]));
     // 候補から除くニケにすると、必ず入れるニケから外れる
     act(() => backgroundStore.setOptimalExcluded([III3]));
-    await waitFor(() => expect(directives.getDirectives().required.size).toBe(0));
+    await waitFor(() => expect(directives.getDirectives('solo').required.size).toBe(0));
   });
 
   it('keeps a fixed member in この編成を組み直す, and drops its result when the fixed members change', async () => {
@@ -1003,9 +1003,9 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     // 固定しなければ、ポリが替わる
     expect(await run()).toEqual([I, II, III, III2, III3].sort((a, b) => a - b));
     // ほかの編成の固定するニケを変えても、この結果は消えない
-    act(() => directives.setNikkeFixed(1, III3, true));
+    act(() => directives.setNikkeFixed('solo', 1, III3, true));
     expect(search.getPartySearch().kind).toBe('done');
-    act(() => directives.setNikkeFixed(0, I, true));
+    act(() => directives.setNikkeFixed('solo', 0, I, true));
     expect(search.getPartySearch().kind).toBe('idle');
   });
 
@@ -1013,13 +1013,15 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     const base = BASE();
     const { dialog, rerender } = renderScreen({ ...base, parties: initialParties('union') });
     const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
-    await waitFor(() => expect(directives.getDirectives()).toBeDefined());
-    const fixed = within(searchGroup).getByRole('group', { name: /固定するニケ/ });
-    fireEvent.click(within(fixed).getAllByRole('button')[0]!);
-    expect(directives.getDirectives().fixedNikkes.get(0)?.size).toBe(1);
+    const fixButtons = () =>
+      within(within(searchGroup).getByRole('group', { name: /固定するニケ/ })).getAllByRole('button');
+    fireEvent.click(fixButtons()[0]!);
+    expect(fixButtons()[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(directives.getDirectives('union').fixedNikkes.get(0)?.size).toBe(1);
     // ソロレイドの指定には、入らない
+    expect(directives.getDirectives('solo').fixedNikkes.size).toBe(0);
     rerender(base);
-    await waitFor(() => expect(directives.getDirectives().fixedNikkes.size).toBe(0));
+    expect(fixButtons()[0]!.getAttribute('aria-pressed')).toBe('false');
   });
 });
 

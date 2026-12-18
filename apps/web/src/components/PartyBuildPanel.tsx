@@ -17,7 +17,15 @@ import { ProposalRows, VacancyNote } from './PartyBuildRows.tsx';
 import { SavedProposals, useProposalStamp } from './SavedProposals.tsx';
 import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
 import { nikkeName, requirableEntries } from '../optimalParty.ts';
-import { allPartyTeams, membersMovingIn, partyLabel, vacanciesOf, type PartiesState } from '../parties.ts';
+import {
+  allPartyTeams,
+  membersMovingIn,
+  partyLabel,
+  RAID_MODES,
+  vacanciesOf,
+  type PartiesState,
+  type RaidMode,
+} from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT, type BuildPhase } from '../partySearch/buildSearch.ts';
 import {
@@ -141,8 +149,16 @@ function noteTexts(proposal: ShownBuild): string[] {
   ];
 }
 
-const addRequired = (id: number) => setNikkeRequired(id, true);
-const removeRequired = (id: number) => setNikkeRequired(id, false);
+/** 必ず入れるニケを足す・外す（モードごとに、同じ関数） */
+const requiredHandlers = Object.fromEntries(
+  RAID_MODES.map((mode) => [
+    mode,
+    {
+      add: (id: number) => setNikkeRequired(mode, id, true),
+      remove: (id: number) => setNikkeRequired(mode, id, false),
+    },
+  ]),
+) as Record<RaidMode, { add: (id: number) => void; remove: (id: number) => void }>;
 
 export function PartyBuildPanel(props: Props) {
   return (
@@ -174,7 +190,8 @@ function SoloBuild({
   onAdoptParties,
 }: Props) {
   const build = usePartyBuild();
-  const directives = useDirectives();
+  const { mode } = parties;
+  const directives = useDirectives(mode);
   const { fixedParties: fixed, required, ownOnly } = directives;
   const other = useRunningSearch() === 'party';
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
@@ -233,7 +250,6 @@ function SoloBuild({
         defaultGrowth: roster === null && !team.fixedSpec,
         resets,
         customEnemy: team.enemyKind === 'custom',
-        mode: parties.mode,
       },
     });
   };
@@ -254,11 +270,12 @@ function SoloBuild({
                 type="checkbox"
                 checked={!fixed.has(i)}
                 disabled={running}
-                onChange={(e) => setPartyFixed(i, !e.currentTarget.checked)}
+                onChange={(e) => setPartyFixed(mode, i, !e.currentTarget.checked)}
               />
               {partyLabel(i)}
             </label>
             <FixedNikkeButtons
+              mode={mode}
               party={i}
               members={currents[i]!}
               index={index}
@@ -276,7 +293,7 @@ function SoloBuild({
             type="checkbox"
             checked={ownOnly}
             disabled={running}
-            onChange={(e) => setOwnOnly(e.currentTarget.checked)}
+            onChange={(e) => setOwnOnly(mode, e.currentTarget.checked)}
           />
           いまの編成のニケだけで組む
         </label>
@@ -287,8 +304,8 @@ function SoloBuild({
         ids={requiredIds}
         choices={requirable}
         index={index}
-        onAdd={addRequired}
-        onRemove={removeRequired}
+        onAdd={requiredHandlers[mode].add}
+        onRemove={requiredHandlers[mode].remove}
         disabled={running}
       />
       {!running && resets && <p className="optimal-party-note">{RESET_TEXT}</p>}

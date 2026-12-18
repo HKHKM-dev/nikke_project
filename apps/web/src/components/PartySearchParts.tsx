@@ -3,7 +3,7 @@ import type { CharacterIndexEntry } from '@nikke/core';
 import { memo } from 'react';
 import { InertButton } from './InertButton.tsx';
 import { nikkeLabel } from '../optimalParty.ts';
-import { partyLabel } from '../parties.ts';
+import { partyLabel, type RaidMode } from '../parties.ts';
 import { fixedNikkesOf, setNikkeFixed, useDirectives } from '../partySearch/directives.ts';
 import type { Members } from '../partySearch/search.ts';
 
@@ -12,11 +12,13 @@ import type { Members } from '../partySearch/search.ts';
  * partySearch/directives.ts）。空きの枠は押せない。引数が同じ間は、描き直さない
  */
 export const FixedNikkeButtons = memo(function FixedNikkeButtons({
+  mode,
   party,
   members,
   index,
   disabled,
 }: {
+  mode: RaidMode;
   /** 編成の番号（0 から） */
   party: number;
   members: Members;
@@ -24,7 +26,7 @@ export const FixedNikkeButtons = memo(function FixedNikkeButtons({
   /** 変えられない間（探索の間・組み直さない編成） */
   disabled: boolean;
 }) {
-  const fixed = fixedNikkesOf(useDirectives(), party);
+  const fixed = fixedNikkesOf(useDirectives(mode), party);
   return (
     <span className="party-fixed-nikkes" role="group" aria-label={`${partyLabel(party)}の固定するニケ`}>
       {members.map((id, i) =>
@@ -39,7 +41,7 @@ export const FixedNikkeButtons = memo(function FixedNikkeButtons({
             className="party-fixed-nikke"
             aria-pressed={fixed.has(id)}
             disabled={disabled}
-            onClick={() => setNikkeFixed(party, id, !fixed.has(id))}
+            onClick={() => setNikkeFixed(mode, party, id, !fixed.has(id))}
           >
             {nikkeLabel(index, id)}
           </button>

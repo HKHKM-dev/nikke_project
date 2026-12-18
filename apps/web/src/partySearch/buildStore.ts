@@ -21,12 +21,12 @@ import {
   allPartyTeams,
   nikkeFieldsOf,
   referenceTeam,
-  sharedSettingsOf,
+  settingsWithoutEnemyOf,
   type PartiesState,
   type RaidMode,
 } from '../parties.ts';
 import { slotMarks, teamReadsOf } from '../slotNotes.ts';
-import { DEFAULT_CONTROLLED_SLOT, enemyKeyOf, withoutEnemyPart, type TeamState } from '../team.ts';
+import { DEFAULT_CONTROLLED_SLOT, enemyKeyOf, type TeamState } from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
@@ -164,8 +164,8 @@ export type PartyBuildStart = {
   directives: BuildDirectives;
   /** 全部の編成の、いまの値（画面の合計。空・計算できない編成は null） */
   currentTotals: readonly (number | null)[];
-  /** 添える文の材料（指定の数は、directives から数える） */
-  notes: Omit<PartyBuildNotes, 'lockedCount' | 'requiredCount'>;
+  /** 添える文の材料（指定の数は directives から数え、モードは parties から入れる） */
+  notes: Omit<PartyBuildNotes, 'lockedCount' | 'requiredCount' | 'mode'>;
 };
 
 /** 回っている選び直しを止める（無ければ null） */
@@ -218,14 +218,7 @@ export function partyBuildConditions(c: {
 }): SearchConditions {
   const { mode } = c.parties;
   return {
-    value: [
-      c.custom,
-      JSON.stringify(withoutEnemyPart(sharedSettingsOf(c.team, mode))),
-      mode,
-      c.roster,
-      c.masters,
-      c.enemyMaster,
-    ],
+    value: [c.custom, JSON.stringify(settingsWithoutEnemyOf(c.team)), mode, c.roster, c.masters, c.enemyMaster],
     extra: [
       ...c.teams.flatMap((t) => [t.slots, t.controlledSlot, enemyKeyOf(t, c.enemyMaster)]),
       c.candidates,
@@ -329,7 +322,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     };
   };
 
-  /** 覚えの区分: 計算に使う敵（敵を替えても、前の敵の覚えは残る） */
+  /** 覚えの区分: 計算に使う敵（inputOf が読む敵。敵を替えても、前の敵の覚えは残る） */
   const scope = enemyKeyOf(team, enemyMaster);
   // スキル定義を読めていない編成のニケは、定義なしで計算する
   const unready = currents
@@ -339,8 +332,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
   const run = session.begin(
     { kind: 'running', phase: { kind: 'solo' }, evaluated: 0, view: previous?.view ?? null },
     unready,
-    inputOf,
-    scope,
+    [{ scope, inputOf }],
   );
   if (run === null) return;
   /** 「さらに探す」の走り（提案の組は、組み直す編成の順） */
@@ -466,6 +458,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
           end: previous !== null && result.end === 'settled' ? previous.end : result.end,
           notes: {
             ...start.notes,
+            mode: parties.mode,
             lockedCount: locked.reduce((sum, ids) => sum + ids.size, 0),
             requiredCount: required.length,
           },

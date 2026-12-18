@@ -93,7 +93,7 @@ export const clearPartySearch = session.clear;
 /**
  * 探索の条件。値の鍵は、計算の入力（startPartySearch の inputOf）が読むもの: 選んでいる編成の中身（共通の設定を含む）・
  * 育成状況・育成のデータ・敵のプリセット。空の編成どうしの切り替えは、編成の中身を比べても分からないので、モードと番号も見る。
- * candidates: 候補のニケの集合の鍵。fixed: 選んでいる編成の、固定するニケ（directives.ts の fixedNikkesOf。ソロレイドでなければ null）
+ * candidates: 候補のニケの集合の鍵。fixed: 選んでいる編成の、固定するニケ（directives.ts の fixedNikkesOf）
  */
 export function partySearchConditions(c: {
   team: TeamState;
@@ -103,7 +103,7 @@ export function partySearchConditions(c: {
   enemyMaster: EnemyPresetMaster | null;
   candidates: string;
   excluded: ReadonlySet<number>;
-  fixed: ReadonlySet<number> | null;
+  fixed: ReadonlySet<number>;
   uiMode: UiMode;
 }): SearchConditions {
   return {
@@ -166,7 +166,7 @@ export function startPartySearch(start: PartySearchStart) {
     bestTotal: UNCOMPUTABLE,
     currentTotal: UNCOMPUTABLE,
   };
-  const run = session.begin({ kind: 'running', progress: shown }, unready, inputOf);
+  const run = session.begin({ kind: 'running', progress: shown }, unready, [{ scope: '', inputOf }]);
   if (run === null) return;
   searchParty({
     current,

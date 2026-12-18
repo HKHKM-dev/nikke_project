@@ -4,14 +4,14 @@
 // 画面には何も描かない。条件の中身は、探索ごとに store の関数（partySearchConditions・partyBuildConditions）が作る。
 // ここは、その材料（編成・設定と、候補のニケの集合）を集める。
 // 候補のニケは集合で比べる（ID の順に並べた文字列）。一覧の並べ替えで替わる一覧そのものは見ない。
-// 探索への指定（partySearch/directives.ts）に、いまのモードを知らせ、いまの編成に合わなくなった指定を消す
+// 探索への指定（partySearch/directives.ts）のうち、いまの編成に合わなくなったものも、ここで消す
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useEffect, useMemo } from 'react';
 import { useOptimalBackground } from '../optimalBackground.ts';
 import { buildCandidatePool, candidateEntries, requirableEntries, type CandidatePool } from '../optimalParty.ts';
 import { allPartyTeams, customNikkeFieldsKey, type PartiesState } from '../parties.ts';
 import { partyBuildConditions, watchPartyBuildConditions } from '../partySearch/buildStore.ts';
-import { fixedNikkesOf, pruneDirectives, setDirectivesMode, useDirectives } from '../partySearch/directives.ts';
+import { fixedNikkesOf, pruneDirectives, useDirectives } from '../partySearch/directives.ts';
 import { partySearchConditions, watchPartySearchConditions } from '../partySearch/store.ts';
 import type { TeamState } from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
@@ -38,12 +38,10 @@ function poolKey(pool: CandidatePool): string {
 
 export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index, otherPartyIds, uiMode }: Props) {
   const { minSkillTotal, excluded } = useOptimalBackground();
-  const directives = useDirectives();
+  const { mode } = parties;
+  const directives = useDirectives(mode);
   const { fixedParties, required, ownOnly } = directives;
   const conditions = { team, parties, roster, masters, enemyMaster, excluded, uiMode };
-  const { mode } = parties;
-  // 指定は、モードごと。ほかの effect（条件の知らせ・指定の掃除）より先に替える
-  useEffect(() => setDirectivesMode(mode), [mode]);
 
   // この編成を組み直す（選んでいる編成）
   const candidates = useMemo(
@@ -68,6 +66,7 @@ export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, 
   );
   useEffect(() => {
     pruneDirectives(
+      mode,
       teams.map((t) => t.slots.map((s) => s.resourceId)),
       (id) => requirable.has(id),
     );
