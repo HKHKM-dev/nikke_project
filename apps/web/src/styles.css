@@ -1208,6 +1208,11 @@ svg.roster-revert-icon {
   .modern-top-row > .modern-slots-area .modern-party-row > * {
     pointer-events: auto;
   }
+  /* 提案のプレビューの帯は、左の枠の列に重ならない所に置く（行の番号の左の端から右） */
+  .modern-top-row > .modern-slots-area > .proposal-preview-bar {
+    margin-left: calc(420px + 16px);
+    pointer-events: auto;
+  }
 }
 /* 敵情報・共通育成・合計ダメージの枠は縦に 1 列に並べる（オーナーのコメント）。敵情報と共通育成の枠（TeamSettingsForm の .settings-row）はほどいて、この並びの中に置く */
 .modern-summary-row {
@@ -1380,6 +1385,49 @@ svg.roster-revert-icon {
   text-align: inherit;
   cursor: pointer;
 }
+/* 提案のプレビュー（ModernView・ProposalPreview.tsx。plan/design-optimal-party-build-preview.md 3.2 節）。編成の行の上の帯と、
+   見るだけの行。行と番号は押せないので、カーソルは変えない。いまと違う枠は、絵を囲む線で示す（提案の顔の絵と同じ色） */
+.proposal-preview-bar {
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border: 2px solid var(--m-accent, Highlight);
+  border-radius: 6px;
+  background: var(--m-panel, Canvas);
+}
+.proposal-preview-bar > p {
+  margin: 0 0 4px;
+}
+.proposal-preview-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.proposal-preview-bar .optimal-party-controls {
+  margin-top: 6px;
+}
+.modern-slots-grid.proposal-preview-row {
+  cursor: default;
+}
+.proposal-preview-number {
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+.proposal-preview-number-active {
+  border-color: Highlight;
+  background: Highlight;
+  color: HighlightText;
+}
+.proposal-preview-moved .modern-slot-char-area {
+  outline: 2px solid var(--m-accent, Highlight);
+  outline-offset: -2px;
+}
+/* プレビューの間は、ニケ一覧から置けない（絞り込みは使える） */
+.modern-view-previewing .char-tray-item {
+  cursor: default;
+}
 /* 狭い画面では、編成の番号（--party-count 個。ModernView が付ける）を上に横に並べ、その下にスロットの行を並べる（オーナーの指示）。行の箱はほどき（display: contents）、
    番号を 1 段目の真ん中の列に、スロットの並びを 2 段目から 1 段ずつ横いっぱいに置く。番号もスロットも中央に寄せる（オーナーの指示）。
    番号は 4em の正方形で、幅が足りなければ縮める */
@@ -1400,20 +1448,17 @@ svg.roster-revert-icon {
   .modern-party-row > .modern-party-row-label {
     justify-self: stretch;
   }
-  .modern-party-row:nth-child(1) > .modern-party-row-label {
-    grid-column: 2;
+  /* 番号の列は、行が持つ（--party-col。ModernView が付ける。入れ物の中の順番に頼らない） */
+  .modern-party-row > .modern-party-row-label {
+    grid-column: var(--party-col);
   }
-  .modern-party-row:nth-child(2) > .modern-party-row-label {
-    grid-column: 3;
+  /* 提案のプレビューの帯は 1 段目の横いっぱいに置き、番号は 2 段目に下げる */
+  .modern-slots-area > .proposal-preview-bar {
+    grid-row: 1;
+    grid-column: 1 / -1;
   }
-  .modern-party-row:nth-child(3) > .modern-party-row-label {
-    grid-column: 4;
-  }
-  .modern-party-row:nth-child(4) > .modern-party-row-label {
-    grid-column: 5;
-  }
-  .modern-party-row:nth-child(5) > .modern-party-row-label {
-    grid-column: 6;
+  .modern-slots-area-previewing .modern-party-row-label {
+    grid-row: 2;
   }
   .modern-party-row > .modern-slots-grid {
     grid-column: 1 / -1;

@@ -7,10 +7,10 @@
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useContext, useMemo } from 'react';
 import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
-import { ProposalFacesContext } from './proposalFaces.ts';
+import { ProposalFacesContext, ProposalPreviewButton } from './proposalFaces.ts';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
-import type { PartiesState } from '../parties.ts';
+import { partyLabel, type PartiesState } from '../parties.ts';
 import { lockedIn, useDirectives } from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
@@ -206,6 +206,21 @@ export function PartySearchPanel({
                 >
                   入れる
                 </button>
+                <ProposalPreviewButton
+                  preview={() => ({
+                    source: 'search',
+                    built: new Map([[parties.active, search.proposal.members]]),
+                    rows: new Map([
+                      [parties.active, { total: search.proposal.total, currentTotal: search.proposal.currentTotal }],
+                    ]),
+                    total: {
+                      label: `${partyLabel(parties.active)}のダメージ`,
+                      value: search.proposal.total ?? 0,
+                      currentTotal: search.proposal.currentTotal,
+                    },
+                    notes: [],
+                  })}
+                />
               </div>
             </>
           ) : (

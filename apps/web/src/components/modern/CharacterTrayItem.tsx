@@ -27,7 +27,8 @@ type Props = {
   collectionBadge: Badge | null;
   /** 立ち絵の形（四角・縦長） */
   shape: TrayShape;
-  onClick: () => void;
+  /** null: 一覧から置けない間（クリックもドラッグも受けない） */
+  onClick: (() => void) | null;
 };
 
 /**
@@ -107,7 +108,7 @@ export function CharacterTrayItem({
       character,
     } satisfies ActiveDragData,
     // いまの編成にいるニケと、ほかの編成で使っているニケは持ち上げられない
-    disabled: isTaken || inOtherParty,
+    disabled: isTaken || inOtherParty || onClick === null,
   });
   // いまの編成にいるニケは、実機の部隊編成と同じく水色の枠と ✓ を重ねて示す（右上にいまの編成の P○ のバッジも出す）
   return (
@@ -120,9 +121,9 @@ export function CharacterTrayItem({
       // 何もしない（ModernView）ので aria-disabled を付ける
       // スロットとの間を動くアニメーションが、このニケの絵を探す（ModernView の trayVisualAt）
       data-resource-id={character.resourceId}
-      onClick={onClick}
+      onClick={onClick ?? undefined}
       {...attributes}
-      aria-disabled={inOtherParty || undefined}
+      aria-disabled={inOtherParty || onClick === null || undefined}
       {...listeners}
     >
       <TrayItemContent

@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算で、複数の編成を 1 から組む
 
-- 状態: 承認済み（8 節）。段 1〜4 は実装済み（段ごとの設計書: [stage1](design-optimal-party-build-stage1.md)・[stage2](design-optimal-party-build-stage2.md)・[stage2b](design-optimal-party-build-stage2b.md)・[stage3](design-optimal-party-build-stage3.md)・[stage4](design-optimal-party-build-stage4.md)）。モダン UI の入口（[design-optimal-party-build-modern.md](design-optimal-party-build-modern.md)）と、提案の顔の絵（[design-optimal-party-build-faces.md](design-optimal-party-build-faces.md)）も実装済み
+- 状態: 承認済み（8 節）。段 1〜4 は実装済み（段ごとの設計書: [stage1](design-optimal-party-build-stage1.md)・[stage2](design-optimal-party-build-stage2.md)・[stage2b](design-optimal-party-build-stage2b.md)・[stage3](design-optimal-party-build-stage3.md)・[stage4](design-optimal-party-build-stage4.md)）。モダン UI の入口（[design-optimal-party-build-modern.md](design-optimal-party-build-modern.md)）・提案の顔の絵（[design-optimal-party-build-faces.md](design-optimal-party-build-faces.md)）・提案を編成の行で見るプレビュー（[design-optimal-party-build-preview.md](design-optimal-party-build-preview.md)）も実装済み
 - 関連: [design-optimal-party-search.md](design-optimal-party-search.md)（1 編成の全スロットの入れ替えと並べ方の測り。いまは入れない、と決めた）、[design-optimal-party-trained-candidates.md](design-optimal-party-trained-candidates.md)（候補を育成したニケに絞る）、[design-optimal-party-workers.md](design-optimal-party-workers.md)（Worker の組と、1 スロットの計算の時間）、[design-union-raid.md](design-union-raid.md) 11 節（モードと編成の数）、[design-optimal-party-build-survey.md](design-optimal-party-build-survey.md)（ほかのサイトと公開の道具の調べ）、[references.md](references.md)（ほかのサイトの目録）
 - 作成日: 2026-12-16
 - 調べた時点: main の c49fbf1a0
@@ -326,3 +326,4 @@ K 編成がそろった状態から、合計が増える入れ替えを繰り返
 - 2026-12-18: 段 4 の設計を起こし（design-optimal-party-build-stage4.md）、段 4a・4b を実装した（ユニオンレイドで「全部の編成を組む」）
 - 2026-12-18: モダン UI に入口を置いた（design-optimal-party-build-modern.md）
 - 2026-12-18: モダン UI の提案の並びを、顔の絵で出す（design-optimal-party-build-faces.md）
+- 2026-12-18: モダン UI で、提案を編成の行で見る（design-optimal-party-build-preview.md）

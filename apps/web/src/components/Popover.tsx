@@ -27,10 +27,24 @@ type Props = {
   panelClassName?: string;
   /** 中身。関数なら、ポップアップを閉じる関数を受ける（中のボタンを押したら閉じるとき） */
   children: ReactNode | ((close: () => void) => ReactNode);
+  /** 外から開け閉めするとき（開いているかと、変えるときに呼ぶ関数。両方渡す）。渡さなければ、ここで持つ */
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
 };
 
-export function Popover({ button, buttonClassName, label, align, panelClassName, children }: Props) {
-  const [open, setOpen] = useState(false);
+export function Popover({
+  button,
+  buttonClassName,
+  label,
+  align,
+  panelClassName,
+  children,
+  open: openProp,
+  onOpenChange,
+}: Props) {
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = openProp ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   const panelRef = useRef<HTMLDivElement>(null);
 
   // 幅が狭いと、ボタンが画面の端に寄ってポップアップがはみ出すので、開いたときと画面の幅が変わったときに位置を直す
@@ -50,7 +64,7 @@ export function Popover({ button, buttonClassName, label, align, panelClassName,
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, setOpen]);
 
   return (
     <div className="popover">
@@ -60,7 +74,7 @@ export function Popover({ button, buttonClassName, label, align, panelClassName,
         aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(!open)}
       >
         {button}
       </button>

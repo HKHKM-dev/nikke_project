@@ -9,6 +9,7 @@ import { InertButton } from './InertButton.tsx';
 import { ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.tsx';
 import { BUILD_LABEL } from '../buildLabel.ts';
 import { formatCompact, percentDiff } from '../format.ts';
+import { ProposalPreviewButton } from './proposalFaces.ts';
 import { customNikkeFieldsKey, partyLabel, settingsWithoutEnemyOf, vacanciesOf, type RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT } from '../partySearch/buildSearch.ts';
@@ -219,6 +220,25 @@ function SavedItem({
             <InertButton className="optimal-party-adopt" enabled={!running} onPress={() => onAdoptParties(built)}>
               入れる
             </InertButton>
+          )}
+          {view.moved && (
+            <ProposalPreviewButton
+              preview={() => ({
+                source: 'saved',
+                built,
+                rows: new Map(
+                  view.rows.map((row) => [row.party, { total: row.total, currentTotal: row.currentTotal }]),
+                ),
+                total: { label: '残した提案の合計', value: saved.total, currentTotal },
+                notes: [
+                  ...(stale ? ['残した後に、育成・敵・設定のどれかが変わりました。値は、残した時のものです。'] : []),
+                  ...(hasMissing
+                    ? ['いまの一覧に無いニケの枠は、空きにしています。値は、そのニケがいた時のものです。']
+                    : []),
+                  ...(enemyChanged ? ['残した時と敵が違う編成があります。入れても、いまの敵は変わりません。'] : []),
+                ],
+              })}
+            />
           )}
           <button type="button" className="party-build-saved-remove" onClick={() => removeSavedProposal(saved.id)}>
             消す

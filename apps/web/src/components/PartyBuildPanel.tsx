@@ -17,6 +17,7 @@ import { AlternativeList } from './PartyBuildAlternatives.tsx';
 import { NikkePickList } from './NikkePickList.tsx';
 import { PartyEnemyTag } from './PartyEnemyTag.tsx';
 import { ProposalRows, VacancyNote } from './PartyBuildRows.tsx';
+import { ProposalPreviewButton } from './proposalFaces.ts';
 import { SavedProposals, useProposalStamp } from './SavedProposals.tsx';
 import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
 import { nikkeName, requirableEntries } from '../optimalParty.ts';
@@ -471,6 +472,15 @@ function ShownProposal({
           >
             {all ? '全部を入れる' : '選んだ編成を入れる'}
           </button>
+          <ProposalPreviewButton
+            preview={() => ({
+              source: 'build',
+              built: placing,
+              rows: new Map(picked.map((row) => [row.party, { total: row.total, currentTotal: row.currentTotal }])),
+              total: all ? { label: '提案の合計', value: view.total, currentTotal: view.currentTotal } : null,
+              notes: [],
+            })}
+          />
         </div>
       ) : (
         <p className="optimal-party-base">
