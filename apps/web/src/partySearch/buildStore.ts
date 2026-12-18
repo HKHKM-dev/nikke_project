@@ -17,9 +17,16 @@ import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPreset
 import { errorMessage } from '../compute.ts';
 import { buildCalcView, notesSummarySlots, slotResultFor } from '../calcView.ts';
 import { canFullBurst } from '../optimalParty.ts';
-import { allPartyTeams, nikkeFieldsOf, referenceTeam, sharedSettingsOf, type PartiesState } from '../parties.ts';
+import {
+  allPartyTeams,
+  nikkeFieldsOf,
+  referenceTeam,
+  sharedSettingsOf,
+  type PartiesState,
+  type RaidMode,
+} from '../parties.ts';
 import { slotMarks, teamReadsOf } from '../slotNotes.ts';
-import { DEFAULT_CONTROLLED_SLOT, type TeamState } from '../team.ts';
+import { DEFAULT_CONTROLLED_SLOT, enemyKeyOf, withoutEnemyPart, type TeamState } from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
@@ -55,6 +62,8 @@ export type PartyBuildNotes = CandidateNotes & {
   resets: boolean;
   /** カスタムの敵（射撃条件が既定になる） */
   customEnemy: boolean;
+  /** レイドのモード */
+  mode: RaidMode;
   /** 効いている指定の数（固定するニケ・必ず入れるニケ） */
   lockedCount: number;
   requiredCount: number;
@@ -189,8 +198,10 @@ export const resetPartyBuild = session.reset;
 
 /**
  * 探索の条件。値の鍵は、計算の入力（startPartyBuild の inputOf）が読むもの: 育成状況と違う値を持つ編成のニケ（custom。parties.ts の
- * customNikkeFieldsKey）・共通の設定（文字列にして比べる）・育成状況・育成のデータ・敵のプリセット。全部の編成の中身は、探索の鍵にだけ
+ * customNikkeFieldsKey）・共通の設定のうち敵のほか（文字列にして比べる）・育成状況・育成のデータ・敵のプリセット。全部の編成の中身は、探索の鍵にだけ
  * 入れる（入れた後・手で入れ替えた後も、覚えは残る。plan/design-optimal-party-build-stage2b.md 3.1 節）。選んでいる編成の番号は見ない。
+ * 敵は、値の鍵に入れず、覚えの区分にする（敵を替えても、前の敵の覚えは残る。plan/design-optimal-party-build-stage4.md 2.5 節）。
+ * 編成ごとの敵（team.ts の enemyKeyOf）は、探索の鍵に入れる。
  * teams: 全部の編成の中身。candidates: 候補のニケの集合の鍵
  */
 export function partyBuildConditions(c: {
@@ -207,8 +218,20 @@ export function partyBuildConditions(c: {
 }): SearchConditions {
   const { mode } = c.parties;
   return {
-    value: [c.custom, JSON.stringify(sharedSettingsOf(c.team, mode)), mode, c.roster, c.masters, c.enemyMaster],
-    extra: [...c.teams.flatMap((t) => [t.slots, t.controlledSlot]), c.candidates, c.excluded, c.uiMode],
+    value: [
+      c.custom,
+      JSON.stringify(withoutEnemyPart(sharedSettingsOf(c.team, mode))),
+      mode,
+      c.roster,
+      c.masters,
+      c.enemyMaster,
+    ],
+    extra: [
+      ...c.teams.flatMap((t) => [t.slots, t.controlledSlot, enemyKeyOf(t, c.enemyMaster)]),
+      c.candidates,
+      c.excluded,
+      c.uiMode,
+    ],
   };
 }
 
@@ -306,6 +329,8 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     };
   };
 
+  /** 覚えの区分: 計算に使う敵（敵を替えても、前の敵の覚えは残る） */
+  const scope = enemyKeyOf(team, enemyMaster);
   // スキル定義を読めていない編成のニケは、定義なしで計算する
   const unready = currents
     .flat()
@@ -315,6 +340,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     { kind: 'running', phase: { kind: 'solo' }, evaluated: 0, view: previous?.view ?? null },
     unready,
     inputOf,
+    scope,
   );
   if (run === null) return;
   /** 「さらに探す」の走り（提案の組は、組み直す編成の順） */
@@ -385,7 +411,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     stepOf,
     canFullBurst: fullBurst,
     evaluate: run.evaluator.evaluate,
-    known: () => run.memo.entries(),
+    known: () => run.memo.entries(scope),
     fullBurstKnown: fullBurstCache,
     select: selecting,
     selectTop: selecting,

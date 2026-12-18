@@ -233,11 +233,12 @@ function SoloBuild({
         defaultGrowth: roster === null && !team.fixedSpec,
         resets,
         customEnemy: team.enemyKind === 'custom',
+        mode: parties.mode,
       },
     });
   };
 
-  const stampOf = useProposalStamp(teams, parties.mode, team, roster, masters !== null, enemyMaster !== null);
+  const stampOf = useProposalStamp(teams, parties.mode, team, roster, masters !== null, enemyMaster);
   const running = build.kind === 'running';
   return (
     <>
@@ -324,6 +325,7 @@ function SoloBuild({
         totals={totals}
         totalsPending={totalsPending}
         stampOf={stampOf}
+        mode={parties.mode}
         onAdoptParties={onAdoptParties}
       />
     </>

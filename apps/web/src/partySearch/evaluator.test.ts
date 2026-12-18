@@ -57,6 +57,38 @@ describe('PartyMemo', () => {
   });
 });
 
+describe('PartyMemo の区分', () => {
+  it('keeps the totals of each scope apart, and counts the limit over all the scopes', () => {
+    const memo = new PartyMemo(3);
+    memo.set(team(1), 10, 'a');
+    memo.set(team(1), 20, 'b');
+    expect(memo.get(team(1), 'a')).toBe(10);
+    expect(memo.get(team(1), 'b')).toBe(20);
+    expect(memo.get(team(1))).toBeUndefined();
+    memo.set(team(2), 21, 'b');
+    expect(memo.size).toBe(3);
+    // 上限を超えたら、いちばん長く値を入れていない区分の、いちばん古いものを消す
+    memo.set(team(3), 22, 'b');
+    expect(memo.size).toBe(3);
+    expect(memo.entries('a')).toEqual([]);
+    expect(memo.entries('b').map((t) => t.total)).toEqual([20, 21, 22]);
+    memo.set(team(4), 11, 'a');
+    expect(memo.entries('b').map((t) => t.total)).toEqual([21, 22]);
+    expect(memo.entries('a').map((t) => t.total)).toEqual([11]);
+  });
+
+  it('reads and fills only its scope in the evaluator', async () => {
+    const memo = new PartyMemo();
+    memo.set(team(1), 100, 'a');
+    const evaluator = createPartyEvaluator(new BatchWorkers(1), memo, inputOf, 'b');
+    const result = evaluator.evaluate([team(1)], () => {});
+    FakeWorker.instances[0]!.reply();
+    expect(await result).toEqual([1]);
+    expect(memo.get(team(1), 'a')).toBe(100);
+    expect(memo.get(team(1), 'b')).toBe(1);
+  });
+});
+
 describe('createPartyEvaluator', () => {
   it('hands one team at a time to a free worker, for the total only, and returns the totals in the order asked', async () => {
     const { evaluator } = evaluatorOf(2);

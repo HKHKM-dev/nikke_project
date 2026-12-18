@@ -13,7 +13,7 @@ import type { PartiesState } from '../parties.ts';
 import { lockedIn, useDirectives } from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
-import { NO_NIKKES, SEARCH_LIMIT, type Members, type SearchPhase } from '../partySearch/search.ts';
+import { SEARCH_LIMIT, type Members, type SearchPhase } from '../partySearch/search.ts';
 import {
   clearPartySearch,
   startPartySearch,
@@ -84,14 +84,10 @@ export function PartySearchPanel({
 }: Props) {
   const search = usePartySearch();
   const building = useRunningSearch() === 'build';
-  // 固定するニケ（ソロレイドの、選んでいる編成のもの。いまいるニケだけ）
-  const solo = parties.mode === 'solo';
+  // 固定するニケ（選んでいる編成のもの。いまいるニケだけ）
   const directives = useDirectives();
   const members = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
-  const locked = useMemo(
-    () => (solo ? lockedIn(directives, parties.active, members) : NO_NIKKES),
-    [solo, directives, parties.active, members],
-  );
+  const locked = useMemo(() => lockedIn(directives, parties.active, members), [directives, parties.active, members]);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
   const empty = status.ready.length === 0 && team.slots.every((s) => s.resourceId === null);
@@ -134,7 +130,7 @@ export function PartySearchPanel({
       <p className="optimal-party-note party-search-lead">
         いまの編成から始めて、枠を順に入れ替え、最後に並べ方を試します。数十秒かかります。
       </p>
-      {solo && members.some((id) => id !== null) && (
+      {members.some((id) => id !== null) && (
         <div className="party-build-targets">
           <span>固定するニケ</span>
           <FixedNikkeButtons

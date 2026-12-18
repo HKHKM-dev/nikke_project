@@ -102,18 +102,19 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
   /**
    * 探索を始める。どちらかの探索が走っている間・評価器を借りられなかったときは null（後のほうは、失敗の状態にする）。
    * initial: 始めの状態。unready: スキル定義を読めていない編成のニケ（前と違えば、覚えを作り直す）。
-   * inputOf: 並びから計算の入力を作る（計算しない並びは null）
+   * inputOf: 並びから計算の入力を作る（計算しない並びは null）。scope: 覚えの区分（この探索が値を読み書きする所）
    */
   const begin = (
     initial: State,
     unready: string,
     inputOf: (members: Members) => TeamInput | null,
+    scope = '',
   ): SearchRun<State> | null => {
     if (!beginSearch(kind)) return null;
     if (memo === null || unready !== memoUnready) memo = new PartyMemo(options.memoLimit);
     memoUnready = unready;
     const known = memo;
-    const borrow = () => createPartyEvaluator(optimalPartyWorkers(), known, inputOf);
+    const borrow = () => createPartyEvaluator(optimalPartyWorkers(), known, inputOf, scope);
     setState(initial);
     let live: Live;
     try {

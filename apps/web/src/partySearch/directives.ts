@@ -1,13 +1,14 @@
-// 最適編成計算の探索への指定（plan/design-optimal-party-build-stage2b.md 2 節）。ページに 1 つで、ページを開いている間だけ覚える。
+// 最適編成計算の探索への指定（plan/design-optimal-party-build-stage2b.md 2 節）。レイドのモードごとに 1 つで、ページを開いている間だけ覚える
+// （編成の番号と数がモードで違う。plan/design-optimal-party-build-stage4.md 2.6 節）。読み書きするのは、いまのモード（setDirectivesMode）の指定。
 // - 固定する編成: 「全部の編成を組む」で、組み直さない編成（「組み直す」のチェックを外した編成）
 // - 固定するニケ: 組み直す編成の、その編成から動かさないニケ（席は探索が決める）。「全部の編成を組む」と「この編成を組み直す」に効く
 // - 必ず入れるニケ: 組み直す編成のどれかに、必ず入れるニケ。「全部の編成を組む」に効く
 // - いまの編成のニケだけで組む: 候補を、組み直す編成にいまいるニケと、必ず入れるニケだけにする。「全部の編成を組む」に効く
 //   （plan/design-optimal-party-build-stage3.md 3 節）
-// どれも、ソロレイドの編成のもの（ユニオンレイドに切り替えている間は、使わずに持つ）。
 // 変えると、その指定の効く探索が、探索を止めて結果を消す（「全部の編成を組む」buildStore.ts は、ここを購読する。「この編成を組み直す」
 // store.ts は、選んでいる編成の固定するニケを、探索の鍵で見る）
 import { createValueStore } from '../valueStore.ts';
+import type { RaidMode } from '../parties.ts';
 import { NO_NIKKES, type Members } from './search.ts';
 
 export type Directives = {
@@ -24,6 +25,17 @@ export type Directives = {
 const NONE: Directives = { fixedParties: new Set(), fixedNikkes: new Map(), required: new Set(), ownOnly: false };
 
 const store = createValueStore<Directives>(NONE);
+/** いまのモードと、ほかのモードの指定（いまのモードの分は store が持つ） */
+let mode: RaidMode = 'solo';
+const others = new Map<RaidMode, Directives>();
+
+/** いまのモードを知らせる。変わったら、指定を、そのモードのものに替える */
+export function setDirectivesMode(next: RaidMode) {
+  if (next === mode) return;
+  others.set(mode, store.get());
+  mode = next;
+  store.set(others.get(next) ?? NONE);
+}
 
 export const getDirectives = store.get;
 /** いまの指定（変えるまで、同じもの。中の Set・Map も、変えたものだけが替わる） */
@@ -90,7 +102,7 @@ export function lockedIn(directives: Directives, party: number, members: Members
   return new Set(members.filter((id): id is number => id !== null && ids.has(id)));
 }
 
-/** teams: ソロレイドの全部の編成の並び（番号の順） */
+/** teams: いまのモードの、全部の編成の並び（番号の順） */
 export function buildDirectivesOf(directives: Directives, teams: readonly Members[]): BuildDirectives {
   const rebuild = teams.flatMap((_, i) => (directives.fixedParties.has(i) ? [] : [i]));
   const locked = rebuild.map((i) => lockedIn(directives, i, teams[i]!));
@@ -108,7 +120,7 @@ export function buildDirectivesOf(directives: Directives, teams: readonly Member
 
 /**
  * いまの編成に合わなくなった指定を消す: 固定するニケのうち、その編成にいなくなったものと、必ず入れるニケのうち、
- * 選べなくなったもの（requirable が false）。teams: ソロレイドの全部の編成の並び（番号の順）。消すものが無ければ何もしない
+ * 選べなくなったもの（requirable が false）。teams: いまのモードの、全部の編成の並び（番号の順）。消すものが無ければ何もしない
  */
 export function pruneDirectives(teams: readonly Members[], requirable: (id: number) => boolean) {
   const current = store.get();
@@ -131,6 +143,8 @@ export function pruneDirectives(teams: readonly Members[], requirable: (id: numb
 
 /** 指定を全部消す（テストの間に残さない） */
 export function resetDirectives() {
+  others.clear();
+  mode = 'solo';
   if (store.get() !== NONE) store.set(NONE);
 }
 

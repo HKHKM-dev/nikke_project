@@ -19,30 +19,42 @@ export const EVALUATE_MAX_RETRIES = 1;
 /** ニケの並び → 総ダメージの覚え。編成の値を変える条件（store.ts の値の鍵）が同じ間だけ使う。上限を超えたら、古いものから捨てる */
 export class PartyMemo {
   readonly limit: number;
-  readonly #totals = new Map<string, number>();
+  /** 区分 → 並びの鍵 → 値。区分は、値を入れた順に新しい（いちばん前が、いちばん長く値を入れていない区分） */
+  readonly #scopes = new Map<string, Map<string, number>>();
+  #size = 0;
 
   constructor(limit = PARTY_MEMO_LIMIT) {
     this.limit = limit;
   }
 
+  /** 全部の区分を合わせた件数 */
   get size(): number {
-    return this.#totals.size;
+    return this.#size;
   }
 
-  get(members: Members): number | undefined {
-    return this.#totals.get(membersKey(members));
+  get(members: Members, scope = ''): number | undefined {
+    return this.#scopes.get(scope)?.get(membersKey(members));
   }
 
-  set(members: Members, total: number): void {
+  set(members: Members, total: number, scope = ''): void {
     const key = membersKey(members);
-    this.#totals.delete(key);
-    this.#totals.set(key, total);
-    if (this.#totals.size > this.limit) this.#totals.delete(this.#totals.keys().next().value!);
+    const totals = this.#scopes.get(scope) ?? new Map<string, number>();
+    this.#scopes.delete(scope);
+    this.#scopes.set(scope, totals);
+    if (totals.delete(key)) this.#size--;
+    totals.set(key, total);
+    this.#size++;
+    if (this.#size <= this.limit) return;
+    // いちばん長く値を入れていない区分の、いちばん古いものを消す
+    const [oldest, old] = this.#scopes.entries().next().value!;
+    old.delete(old.keys().next().value!);
+    this.#size--;
+    if (old.size === 0) this.#scopes.delete(oldest);
   }
 
-  /** 覚えている編成の一覧（入れた順） */
-  entries(): { members: Members; total: number }[] {
-    return [...this.#totals].map(([key, total]) => ({ members: membersOfKey(key), total }));
+  /** 区分 scope の、覚えている編成の一覧（入れた順） */
+  entries(scope = ''): { members: Members; total: number }[] {
+    return [...(this.#scopes.get(scope) ?? [])].map(([key, total]) => ({ members: membersOfKey(key), total }));
   }
 }
 
@@ -71,11 +83,12 @@ type Run = {
   reject: (error: Error) => void;
 };
 
-/** inputOf: 並びから計算の入力を作る（空の編成など、計算しないものは null） */
+/** inputOf: 並びから計算の入力を作る（空の編成など、計算しないものは null）。scope: 覚えの区分（値を読み書きする所） */
 export function createPartyEvaluator(
   workers: BatchWorkers,
   memo: PartyMemo,
   inputOf: (members: Members) => TeamInput | null,
+  scope = '',
 ): PartyEvaluator {
   let run: Run | null = null;
   let closed = false;
@@ -115,7 +128,7 @@ export function createPartyEvaluator(
     answer: (_slot, job, computed) => {
       const total = computed.ok && Number.isFinite(computed.result.totalDamage) ? computed.result.totalDamage : null;
       if (run !== null && run.details !== null) run.details[job.index] = computed.ok ? computed.result : null;
-      else if (total !== null) memo.set(job.members, total);
+      else if (total !== null) memo.set(job.members, total, scope);
       settle(job, total ?? UNCOMPUTABLE);
       pump();
     },
@@ -173,7 +186,7 @@ export function createPartyEvaluator(
     const totals: number[] = new Array<number>(batch.length).fill(UNCOMPUTABLE);
     const queue: Job[] = [];
     batch.forEach((members, index) => {
-      const hit = details === null ? memo.get(members) : undefined;
+      const hit = details === null ? memo.get(members, scope) : undefined;
       if (hit !== undefined) {
         totals[index] = hit;
         settled();

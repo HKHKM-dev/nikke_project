@@ -591,6 +591,25 @@ describe('結果の扱い（plan/design-optimal-party-build-stage2b.md 3 節）'
     expect(asked() - first - second).toBeGreaterThan(second * 2);
   });
 
+  it('keeps what it computed for an enemy while another enemy is set (plan/design-optimal-party-build-stage4.md 2.5)', async () => {
+    const c = BASE();
+    const { group, rerender } = await buildOnce(c);
+    const asked = () => FakeWorker.instances.reduce((sum, w) => sum + w.posted.length, 0);
+    const first = asked();
+    // 敵を替えると、提案は消え、その敵の分を計算する
+    const wind = { ...c, team: teamReducer(c.team, { type: 'setEnemy', enemy: { ...c.team.enemy, element: 'Wind' } }) };
+    rerender(wind);
+    expect(build.getPartyBuild().kind).toBe('idle');
+    await buildOnceMore(group);
+    const second = asked() - first;
+    expect(second).toBeGreaterThan(first / 2);
+    // 前の敵に戻すと、前の覚えを使う
+    rerender(c);
+    expect(build.getPartyBuild().kind).toBe('idle');
+    await buildOnceMore(group);
+    expect(asked() - first - second).toBeLessThan(first / 4);
+  });
+
   it('goes on with さらに探す twice, counting only the runs that were not stopped', async () => {
     const { group } = await buildOnce(BASE());
     const before = rowMembers(group);
@@ -931,17 +950,19 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     expect(build.getPartyBuild().kind).toBe('idle');
   });
 
-  it('drops the directives that stop fitting, and keeps those of the solo raid while the union raid is shown', async () => {
+  it('drops the directives that stop fitting, and keeps the directives of each raid mode apart', async () => {
     const base = setOf([I, II, III], [III2]);
     const { group, rerender } = renderScreen(base);
     fireEvent.click(fixButton(group, 0, 'ラピ'));
     fireEvent.click(fixButton(group, 1, 'D'));
     requireNikke(group, III3);
-    // ユニオンレイドに切り替えている間は、消さない
+    // ユニオンレイドに切り替えると、指定は、ユニオンレイドのもの（まだ無い）に替わる。戻すと、ソロレイドの指定が戻る
     rerender({ ...base, parties: initialParties('union') });
-    expect([...directives.getDirectives().fixedNikkes.keys()]).toEqual([0, 1]);
-    expect(directives.getDirectives().required.size).toBe(1);
+    await waitFor(() => expect(directives.getDirectives().fixedNikkes.size).toBe(0));
+    expect(directives.getDirectives().required.size).toBe(0);
     rerender(base);
+    await waitFor(() => expect([...directives.getDirectives().fixedNikkes.keys()]).toEqual([0, 1]));
+    expect(directives.getDirectives().required.size).toBe(1);
     expect(fixButton(group, 0, 'ラピ').getAttribute('aria-pressed')).toBe('true');
     // ラピが編成 01 からいなくなると、その指定は消える
     rerender({ ...base, team: teamReducer(base.team, { type: 'clearSlot', index: 2 }) });
@@ -988,11 +1009,17 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     expect(search.getPartySearch().kind).toBe('idle');
   });
 
-  it('does not offer to fix members in この編成を組み直す in the union raid', () => {
+  it('offers to fix members in この編成を組み直す in the union raid, apart from the solo raid', async () => {
     const base = BASE();
-    const { dialog } = renderScreen({ ...base, parties: initialParties('union') });
+    const { dialog, rerender } = renderScreen({ ...base, parties: initialParties('union') });
     const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
-    expect(within(searchGroup).queryByRole('group', { name: /固定するニケ/ })).toBeNull();
+    await waitFor(() => expect(directives.getDirectives()).toBeDefined());
+    const fixed = within(searchGroup).getByRole('group', { name: /固定するニケ/ });
+    fireEvent.click(within(fixed).getAllByRole('button')[0]!);
+    expect(directives.getDirectives().fixedNikkes.get(0)?.size).toBe(1);
+    // ソロレイドの指定には、入らない
+    rerender(base);
+    await waitFor(() => expect(directives.getDirectives().fixedNikkes.size).toBe(0));
   });
 });
 

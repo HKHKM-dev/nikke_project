@@ -15,6 +15,7 @@ import {
   recycleRoomFromConsole,
   enemyForCalc,
   enemyWithEvents,
+  enemyKeyOf,
   resolveEnemy,
   SHOOTING_RANGE_ENEMY,
   TEAM_FORMAT_VERSION,
@@ -206,6 +207,23 @@ describe('parseTeamState', () => {
     expect(bad({ enemy: { ...custom.enemy, defence: 1.5 } })).toBeNull();
     expect(bad({ enemy: { ...custom.enemy, hasCore: 'yes' } })).toBeNull();
     expect(bad({ enemy: { defence: 100, element: 'Fire' } })).toBeNull();
+  });
+});
+
+describe('enemyKeyOf (plan/design-optimal-party-build-stage4.md 2.3)', () => {
+  it('is the same for the enemies that compute the same, whatever stays in the unused fields', () => {
+    const range = initialTeamState();
+    // カスタムの値を入れてから、射撃場の敵に戻す（欄の値は残る）
+    let back = teamReducer(range, { type: 'setEnemyKind', enemyKind: 'custom' });
+    back = teamReducer(back, { type: 'setEnemy', enemy: { defence: 5, element: 'Fire', hasCore: false } });
+    const custom = back;
+    back = teamReducer(back, { type: 'setEnemyKind', enemyKind: 'range' });
+    expect(back.enemy).not.toEqual(range.enemy);
+    expect(enemyKeyOf(back, null)).toBe(enemyKeyOf(range, null));
+    // 種類・値が違えば、違う
+    expect(enemyKeyOf(custom, null)).not.toBe(enemyKeyOf(range, null));
+    const wind = teamReducer(range, { type: 'setEnemy', enemy: { ...range.enemy, element: 'Wind' } });
+    expect(enemyKeyOf(wind, null)).not.toBe(enemyKeyOf(range, null));
   });
 });
 
