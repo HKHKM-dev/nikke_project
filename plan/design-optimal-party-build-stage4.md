@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算の「全部の編成を組む」を、ユニオンレイドで使えるようにする（段 4）
 
-- 状態: 起案（判断待ち。7 節）
+- 状態: 進行中（決定は 7 節。段取りは 7 節の 11）
 - 関連: [design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計。以下「全体の設計」）、[design-optimal-party-build-stage2.md](design-optimal-party-build-stage2.md)（以下「段 2 の設計」）、[design-optimal-party-build-stage2b.md](design-optimal-party-build-stage2b.md)（以下「段 2b の設計」）、[design-optimal-party-build-stage3.md](design-optimal-party-build-stage3.md)（以下「段 3 の設計」）、[design-union-raid.md](design-union-raid.md)（ユニオンレイドの計算。以下「ユニオンレイドの設計」）
 - 作成日: 2026-12-18
 - 調べた時点: main の d39132a1a
@@ -241,6 +241,8 @@
     - 段 4a（土台）: 敵の鍵と、敵の鍵つきの覚え（ソロレイドにも効く）・指定と残した提案をモードごとに・「この編成を組み直す」の固定するニケをユニオンレイドでも（2.3・2.5・2.6・2.7 節）。
     - 段 4b（探索と画面）: 探索と選び直しと別解を敵の組に広げる・ユニオンレイドの欄を出す・ユニオンレイドの設計への決定の追記（2.4 節・6 節）。
 
+**決定（2026-12-18、オーナー）**: 1〜11 を、推奨のとおりに承認した（選択肢のある 2・4・10 は、どれも案 ア）。
+
 ---
 
 ## レビュー（2026-12-18、Antigravity）
@@ -257,3 +259,4 @@
 
 - 2026-12-18: 起案した。判断待ち
 - 2026-12-18: 相互検証（Antigravity）の指摘を確かめて直した（レビューの節）
+- 2026-12-18: オーナーが 7 節の 1〜11 を承認した
