@@ -22,6 +22,7 @@ import { coreDataFetch } from '../__tests__/coreData.ts';
 import { FakeWorker, installFakeWorker, liveWorkers, sentCount } from '../__tests__/fakeWorker.ts';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import { initialParties, type RaidMode } from '../parties.ts';
+import type { ProposalPreview } from '../proposalPreview.ts';
 import type { TeamState } from '../team.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
 import type * as BackgroundStore from '../optimalBackground.ts';
@@ -96,6 +97,7 @@ type Conditions = {
   noPanel?: boolean;
   /** 提案の並びを顔の絵で出す（モダン UI の置き方） */
   faces?: boolean;
+  onPreview?: (preview: ProposalPreview) => void;
   list?: CharacterIndex['characters'];
 };
 
@@ -110,7 +112,15 @@ function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | nu
       <watch.PartySearchWatch {...shared} index={index} parties={parties} />
       <background.OptimalPartyBackground {...shared} index={index} baseUrl={BASE_URL} memory={memory} />
       {!noPanel && (
-        <faces.ProposalFacesContext value={c.faces ? faceMembers.PROPOSAL_FACES : null}>
+        <faces.ProposalFacesContext
+          value={
+            c.faces
+              ? c.onPreview
+                ? { ...faceMembers.PROPOSAL_FACES, onPreview: c.onPreview }
+                : faceMembers.PROPOSAL_FACES
+              : null
+          }
+        >
           <panel.OptimalPartyPopover
             {...shared}
             parties={parties}
@@ -403,7 +413,8 @@ describe('探索の条件の見張り（PartySearchWatch）', () => {
   });
 
   it('shows the proposal with faces when the screen gives them (plan/design-optimal-party-build-faces.md)', async () => {
-    renderScreen({ team: withCharacters([I, II, III, III2]), faces: true });
+    const onPreview = vi.fn<(preview: ProposalPreview) => void>();
+    renderScreen({ team: withCharacters([I, II, III, III2]), faces: true, onPreview });
     const dialog = openDialog();
     await startSearch(dialog);
     await finishSearch();
@@ -424,6 +435,19 @@ describe('探索の条件の見張り（PartySearchWatch）', () => {
     ).toBe(true);
     expect(shown.every((face) => face.querySelector('.char-visual') !== null)).toBe(true);
     expect(group.textContent).toContain('枠で囲んだ絵は、いまと違う枠です。');
+    // 「編成の行で見る」は、選んでいる編成の並びと値を渡す（plan/design-optimal-party-build-preview.md 3.1 節）
+    fireEvent.click(within(group).getByRole('button', { name: '編成の行で見る' }));
+    const done = search.getPartySearch();
+    if (done.kind !== 'done') throw new Error('not done');
+    const preview = onPreview.mock.lastCall![0];
+    expect(preview.source).toBe('search');
+    expect([...preview.built]).toEqual([[0, done.proposal.members]]);
+    expect(preview.total).toEqual({
+      label: '編成01のダメージ',
+      value: done.proposal.total,
+      currentTotal: done.proposal.currentTotal,
+    });
+    expect(search.getPartySearch().kind).toBe('done');
   });
 
   it('goes on, and keeps the proposal, when the screen changes (the entry is taken off and put back)', async () => {

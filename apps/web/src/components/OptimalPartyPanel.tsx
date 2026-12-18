@@ -273,9 +273,19 @@ function PopoverButton() {
 }
 
 /** 「最適編成計算」のボタンと、それで開くポップアップ（画面の上寄りの中央） */
-export function OptimalPartyPopover(props: Props) {
+export function OptimalPartyPopover({
+  open,
+  onOpenChange,
+  ...props
+}: Props & {
+  /** 外から開け閉めするとき（Popover.tsx） */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   return (
     <Popover
+      open={open}
+      onOpenChange={onOpenChange}
       button={<PopoverButton />}
       buttonClassName="party-optimize-button"
       label="最適編成計算"

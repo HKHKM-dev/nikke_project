@@ -126,3 +126,4 @@
 - 2026-12-18: 相互検証の指摘を反映（2 節・3.2 節・3.3 節・4 節・5 節）。
 - 2026-12-18: 承認を受けて、実装した。
 - 2026-12-18: 5 節の「提案の行を顔の絵で出す」は、[design-optimal-party-build-faces.md](design-optimal-party-build-faces.md) で入れた。
+- 2026-12-18: 5 節の残り（閉じたまま見比べる出し方・入口のボタンの詳しい進み具合）は、[design-optimal-party-build-preview.md](design-optimal-party-build-preview.md) で決めた。

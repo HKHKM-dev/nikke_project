@@ -5,6 +5,7 @@
 import type { CharacterIndexEntry } from '@nikke/core';
 import { createContext, type ComponentType } from 'react';
 import type { Members } from '../partySearch/search.ts';
+import type { ProposalPreview } from '../proposalPreview.ts';
 
 export type ProposalMembersProps = {
   /** 提案の並び（枠の順） */
@@ -20,6 +21,8 @@ export type ProposalFaces = {
   Members: ComponentType<ProposalMembersProps>;
   /** いまと違う枠があるときに添える文 */
   legend: string;
+  /** 提案を、編成の行で見る（提案の欄が「編成の行で見る」を出す。無ければ出さない。plan/design-optimal-party-build-preview.md） */
+  onPreview?: (preview: ProposalPreview) => void;
 };
 
 export const ProposalFacesContext = createContext<ProposalFaces | null>(null);

@@ -16,7 +16,7 @@ import { inertControlProps } from './inertControl.ts';
 import { AlternativeList } from './PartyBuildAlternatives.tsx';
 import { NikkePickList } from './NikkePickList.tsx';
 import { PartyEnemyTag } from './PartyEnemyTag.tsx';
-import { ProposalRows, VacancyNote } from './PartyBuildRows.tsx';
+import { ProposalPreviewButton, ProposalRows, VacancyNote } from './PartyBuildRows.tsx';
 import { SavedProposals, useProposalStamp } from './SavedProposals.tsx';
 import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
 import { nikkeName, requirableEntries } from '../optimalParty.ts';
@@ -446,14 +446,22 @@ function ShownProposal({
   const savedList = useSavedProposals();
   const isSaved = useMemo(() => isProposalSaved(proposal, stamp, savedList), [proposal, stamp, savedList]);
   const leaving = all ? [] : leavingOf(picked);
+  const adopt = () => {
+    onAdoptParties(placing);
+    clearPartyBuild();
+  };
+  const leavingNote =
+    leaving.length === 0
+      ? null
+      : `入れると、どの編成からも外れるニケ: ${leaving.map((id) => nikkeName(index, id)).join('・')}`;
   return (
     <>
       <ProposalRows view={view} index={index} picked={proposal.placed ? { off, toggle } : undefined} />
       {children}
       <VacancyNote vacancies={vacancies} />
-      {leaving.length > 0 && (
+      {leavingNote !== null && (
         <p className="optimal-party-note" role="status">
-          入れると、どの編成からも外れるニケ: {leaving.map((id) => nikkeName(index, id)).join('・')}
+          {leavingNote}
         </p>
       )}
       {!all && picked.length > 0 && (
@@ -461,16 +469,19 @@ function ShownProposal({
       )}
       {adoptable ? (
         <div className="optimal-party-controls">
-          <button
-            type="button"
-            className="optimal-party-adopt"
-            onClick={() => {
-              onAdoptParties(placing);
-              clearPartyBuild();
-            }}
-          >
+          <button type="button" className="optimal-party-adopt" onClick={adopt}>
             {all ? '全部を入れる' : '選んだ編成を入れる'}
           </button>
+          <ProposalPreviewButton
+            preview={() => ({
+              source: 'build',
+              adopt,
+              built: placing,
+              rows: new Map(picked.map((row) => [row.party, row])),
+              total: all ? { label: '提案の合計', value: view.total, currentTotal: view.currentTotal } : null,
+              notes: leavingNote === null ? [] : [leavingNote],
+            })}
+          />
         </div>
       ) : (
         <p className="optimal-party-base">

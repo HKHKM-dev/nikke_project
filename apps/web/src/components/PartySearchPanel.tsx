@@ -7,10 +7,11 @@
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useContext, useMemo } from 'react';
 import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
+import { ProposalPreviewButton } from './PartyBuildRows.tsx';
 import { ProposalFacesContext } from './proposalFaces.ts';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
-import type { PartiesState } from '../parties.ts';
+import { partyLabel, type PartiesState } from '../parties.ts';
 import { lockedIn, useDirectives } from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
@@ -89,6 +90,12 @@ export function PartySearchPanel({
   const directives = useDirectives(parties.mode);
   const members = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
   const faces = useContext(ProposalFacesContext);
+  /** 提案の「入れる」（提案の欄と、プレビューの帯が使う） */
+  const adoptProposal = () => {
+    if (search.kind !== 'done') return;
+    onAdoptMembers(search.proposal.members);
+    clearPartySearch();
+  };
   const locked = useMemo(() => lockedIn(directives, parties.active, members), [directives, parties.active, members]);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
@@ -196,16 +203,25 @@ export function PartySearchPanel({
                 {percentDiff(search.proposal.total, search.proposal.currentTotal)}）
               </p>
               <div className="optimal-party-controls">
-                <button
-                  type="button"
-                  className="optimal-party-adopt"
-                  onClick={() => {
-                    onAdoptMembers(search.proposal.members);
-                    clearPartySearch();
-                  }}
-                >
+                <button type="button" className="optimal-party-adopt" onClick={adoptProposal}>
                   入れる
                 </button>
+                <ProposalPreviewButton
+                  preview={() => ({
+                    source: 'search',
+                    adopt: adoptProposal,
+                    built: new Map([[parties.active, search.proposal.members]]),
+                    rows: new Map([
+                      [parties.active, { total: search.proposal.total, currentTotal: search.proposal.currentTotal }],
+                    ]),
+                    total: {
+                      label: `${partyLabel(parties.active)}のダメージ`,
+                      value: search.proposal.total,
+                      currentTotal: search.proposal.currentTotal,
+                    },
+                    notes: [],
+                  })}
+                />
               </div>
             </>
           ) : (

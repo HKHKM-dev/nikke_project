@@ -32,6 +32,7 @@ import {
   type PartiesState,
 } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
+import type { ProposalPreview } from '../proposalPreview.ts';
 import { selectBest, selectTop, type SelectRequest, type SelectTopRequest } from '../partySearch/select.ts';
 import { teamReducer, type TeamState } from '../team.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
@@ -119,6 +120,8 @@ type Conditions = {
   enemyUnloaded?: boolean;
   /** 提案の並びを顔の絵で出す（モダン UI の置き方） */
   faces?: boolean;
+  /** 提案を編成の行で見る（モダン UI の置き方。faces と一緒に使う） */
+  onPreview?: (preview: ProposalPreview) => void;
 };
 
 /** 編成 01 に first、編成 02 に second を置いた組（編成 01 を選んでいる） */
@@ -155,7 +158,15 @@ function screenOf(c: Conditions, onAdoptParties: (built: ReadonlyMap<number, rea
     enemyMaster: c.enemyUnloaded ? null : enemyMaster,
   };
   return (
-    <faces.ProposalFacesContext value={c.faces ? faceMembers.PROPOSAL_FACES : null}>
+    <faces.ProposalFacesContext
+      value={
+        c.faces
+          ? c.onPreview
+            ? { ...faceMembers.PROPOSAL_FACES, onPreview: c.onPreview }
+            : faceMembers.PROPOSAL_FACES
+          : null
+      }
+    >
       <watch.PartySearchWatch {...shared} index={index} parties={parties} />
       <panel.OptimalPartyPopover
         {...shared}
@@ -323,6 +334,55 @@ describe('提案の並びを顔の絵で出す（plan/design-optimal-party-build
     fireEvent.click(within(group).getByRole('button', { name: 'この提案を残す' }));
     const list = within(group).getByRole('group', { name: '残した提案' });
     expect(list.querySelectorAll('.proposal-face').length).toBe(rows.length * 5);
+    // プレビューに入る関数を渡さない画面では、「編成の行で見る」は出ない
+    expect(within(group).queryByRole('button', { name: '編成の行で見る' })).toBeNull();
+  });
+});
+
+describe('提案を編成の行で見る（plan/design-optimal-party-build-preview.md 3.1 節）', () => {
+  it('hands the screen what 全部を入れる・選んだ編成を入れる・a saved proposal would place', async () => {
+    const onPreview = vi.fn<(preview: ProposalPreview) => void>();
+    const { group, onAdoptParties } = await buildOnce({ ...BASE(), faces: true, onPreview });
+    const proposal = build.getPartyBuild();
+    if (proposal.kind !== 'done') throw new Error('not done');
+    const rows = proposal.proposal.view.rows;
+    fireEvent.click(within(group).getByRole('button', { name: '編成の行で見る' }));
+    const whole = onPreview.mock.lastCall![0];
+    expect(whole.source).toBe('build');
+    const placed = rows.filter((row) => !row.fixed);
+    expect([...whole.built]).toEqual(placed.map((row) => [row.party, row.members]));
+    expect(whole.total).toEqual({
+      label: '提案の合計',
+      value: proposal.proposal.view.total,
+      currentTotal: proposal.proposal.view.currentTotal,
+    });
+    expect(whole.rows.get(0)).toMatchObject({ total: rows[0]!.total, currentTotal: rows[0]!.currentTotal });
+    // 見るだけでは、置かない・提案も消さない
+    expect(onAdoptParties).not.toHaveBeenCalled();
+    expect(build.getPartyBuild().kind).toBe('done');
+    // 一部の編成だけ: 選んだ編成だけを渡し、合計は渡さない
+    fireEvent.click(within(group).getByRole('checkbox', { name: '編成02を入れる' }));
+    fireEvent.click(within(group).getByRole('button', { name: '編成の行で見る' }));
+    const part = onPreview.mock.lastCall![0];
+    expect([...part.built.keys()]).toEqual(placed.filter((row) => row.party !== 1).map((row) => row.party));
+    expect(part.total).toBeNull();
+    // 残した提案
+    fireEvent.click(within(group).getByRole('checkbox', { name: '編成02を入れる' }));
+    fireEvent.click(within(group).getByRole('button', { name: 'この提案を残す' }));
+    const list = within(group).getByRole('group', { name: '残した提案' });
+    fireEvent.click(within(list).getByRole('button', { name: '編成の行で見る' }));
+    const kept = onPreview.mock.lastCall![0];
+    expect(kept.source).toBe('saved');
+    expect([...kept.built]).toEqual(placed.map((row) => [row.party, row.members]));
+    expect(kept.total).toMatchObject({ label: '残した提案の合計', value: proposal.proposal.view.total });
+    expect(kept.notes).toEqual([]);
+    // 渡した「入れる」は、欄の「入れる」と同じ動き（残した提案は置くだけ。探索の提案は、置いた後に消す）
+    kept.adopt();
+    expect(onAdoptParties).toHaveBeenLastCalledWith(kept.built);
+    expect(build.getPartyBuild().kind).toBe('done');
+    part.adopt();
+    expect(onAdoptParties).toHaveBeenLastCalledWith(part.built);
+    expect(build.getPartyBuild().kind).toBe('idle');
   });
 });
 

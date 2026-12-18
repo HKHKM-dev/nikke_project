@@ -6,7 +6,7 @@
 import { jstDateTime, type BuildSnapshot, type CharacterIndexEntry, type EnemyPresetMaster } from '@nikke/core';
 import { memo, useCallback, useMemo } from 'react';
 import { InertButton } from './InertButton.tsx';
-import { ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.tsx';
+import { ProposalPreviewButton, ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.tsx';
 import { BUILD_LABEL } from '../buildLabel.ts';
 import { formatCompact, percentDiff } from '../format.ts';
 import { customNikkeFieldsKey, partyLabel, settingsWithoutEnemyOf, vacanciesOf, type RaidMode } from '../parties.ts';
@@ -125,6 +125,8 @@ export const SavedProposals = memo(function SavedProposals(props: Props) {
   );
 });
 
+const STALE_NOTE = '残した後に、育成・敵・設定のどれかが変わりました。値は、残した時のものです。';
+
 function SavedItem({
   saved,
   teams,
@@ -193,7 +195,7 @@ function SavedItem({
         </summary>
         {stale && (
           <p className="optimal-party-note" role="status">
-            残した後に、育成・敵・設定のどれかが変わりました。値は、残した時のものです。
+            {STALE_NOTE}
           </p>
         )}
         {enemyChanged && (
@@ -219,6 +221,25 @@ function SavedItem({
             <InertButton className="optimal-party-adopt" enabled={!running} onPress={() => onAdoptParties(built)}>
               入れる
             </InertButton>
+          )}
+          {/* いまの合計を計算している間は出さない（プレビューは、押した時の値の写しなので、差が出ないままになる） */}
+          {view.moved && !totalsPending && (
+            <ProposalPreviewButton
+              preview={() => ({
+                source: 'saved',
+                adopt: () => onAdoptParties(built),
+                built,
+                rows: new Map(view.rows.map((row) => [row.party, row])),
+                total: { label: '残した提案の合計', value: saved.total, currentTotal },
+                notes: [
+                  ...(stale ? [STALE_NOTE] : []),
+                  ...(hasMissing
+                    ? ['いまの一覧に無いニケの枠は、空きにしています。値は、そのニケがいた時のものです。']
+                    : []),
+                  ...(enemyChanged ? ['残した時と敵が違う編成があります。入れても、いまの敵は変わりません。'] : []),
+                ],
+              })}
+            />
           )}
           <button type="button" className="party-build-saved-remove" onClick={() => removeSavedProposal(saved.id)}>
             消す
