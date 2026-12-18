@@ -222,7 +222,8 @@ function SavedItem({
               入れる
             </InertButton>
           )}
-          {view.moved && (
+          {/* いまの合計を計算している間は出さない（プレビューは、押した時の値の写しなので、差が出ないままになる） */}
+          {view.moved && !totalsPending && (
             <ProposalPreviewButton
               preview={() => ({
                 source: 'saved',

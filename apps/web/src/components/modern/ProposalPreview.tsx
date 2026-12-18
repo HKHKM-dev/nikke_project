@@ -1,7 +1,7 @@
 // 最適編成計算の提案を、編成の行で見る間の部品（モダン UI。plan/design-optimal-party-build-preview.md 3.2 節）。
 // 行は見るだけ（押せない入れ物。ドラッグも受けない）で、入れた後の並びを四角の絵で出す。帯は、提案の値と「入れる」「提案に戻る」「やめる」
 import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
-import { useEffect, type Ref } from 'react';
+import { useEffect, useRef, type Ref } from 'react';
 import { formatCompact, percentDiff } from '../../format.ts';
 import { partyLabel, partyNumber, vacanciesOf } from '../../parties.ts';
 import { usePartyBuild } from '../../partySearch/buildStore.ts';
@@ -45,8 +45,11 @@ export function ProposalPreviewBar({
   // 残した提案は、探索が走っている間は置けない（残した提案の欄の「入れる」と同じ）
   const blocked = preview.source === 'saved' && running;
   const { total } = preview;
+  // 入ったら、帯へフォーカスを移す（押した「編成の行で見る」は、ポップアップと一緒に消える）
+  const barRef = useRef<HTMLElement>(null);
+  useEffect(() => barRef.current?.focus({ preventScroll: true }), []);
   return (
-    <section className="proposal-preview-bar" aria-label="提案のプレビュー">
+    <section ref={barRef} tabIndex={-1} className="proposal-preview-bar" aria-label="提案のプレビュー">
       <p className="proposal-preview-title" role="status">
         <strong>提案を表示中</strong>
         {total === null ? (
@@ -153,7 +156,8 @@ export function ProposalPreviewRow({
             <div className="modern-slot-body">
               <div className="modern-slot-char-area">
                 <PreviewFace entry={entry} roster={roster} fixedSpec={fixedSpec} />
-                {!entry && <span className="visually-hidden">空</span>}
+                {/* 一覧に無いニケの枠は、空きと同じ枠で出す（読み上げは分ける） */}
+                {!entry && <span className="visually-hidden">{id === null ? '空' : '一覧に無いニケ'}</span>}
                 {moved && <span className="visually-hidden">（変更）</span>}
               </div>
             </div>

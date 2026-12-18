@@ -1,5 +1,5 @@
 // ボタンで開くポップアップ（右上の設定・チームとスロットの詳細設定）。開いている間は画面を暗くする幕を出し、幕を押すか Esc で閉じる
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 /** ポップアップと画面の端の間をあける幅（px。body の左右の余白と同じ） */
 const VIEWPORT_MARGIN = 16;
@@ -44,7 +44,14 @@ export function Popover({
 }: Props) {
   const [ownOpen, setOwnOpen] = useState(false);
   const open = openProp ?? ownOpen;
-  const setOpen = onOpenChange ?? setOwnOpen;
+  // 外へ知らせ、ここの値も変える（片方だけ渡されても、開け閉めできる）
+  const setOpen = useCallback(
+    (next: boolean) => {
+      setOwnOpen(next);
+      onOpenChange?.(next);
+    },
+    [onOpenChange],
+  );
   const panelRef = useRef<HTMLDivElement>(null);
 
   // 幅が狭いと、ボタンが画面の端に寄ってポップアップがはみ出すので、開いたときと画面の幅が変わったときに位置を直す

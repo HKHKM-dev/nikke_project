@@ -81,26 +81,24 @@ export function ModernView({
   useAwaitingPlacement(pendingId !== null, cancelPending);
 
   // 最適編成計算の提案を、編成の行で見る（プレビュー。plan/design-optimal-party-build-preview.md 3 節）。入った時の編成・編成の一覧・
-  // 育成状況を覚え、どれかが変わったら出る（提案の値が、その時点のものでなくなる）
-  const [previewAt, setPreviewAt] = useState<{
-    preview: ProposalPreview;
-    team: typeof team;
-    parties: typeof parties;
-    roster: typeof roster;
-  } | null>(null);
+  // 育成状況・読み込んだデータを覚え、どれかが変わったら出る（提案の値が、その時点のものでなくなる）
+  // 提案の値を決めるもの（どれかが変わったら、プレビューを出る）
+  const previewInputs = useMemo(
+    () => [team, parties, roster, masters, enemyMaster, index] as const,
+    [team, parties, roster, masters, enemyMaster, index],
+  );
+  const [previewAt, setPreviewAt] = useState<{ preview: ProposalPreview; inputs: readonly unknown[] } | null>(null);
   const preview =
-    previewAt !== null && previewAt.team === team && previewAt.parties === parties && previewAt.roster === roster
-      ? previewAt.preview
-      : null;
+    previewAt !== null && previewAt.inputs.every((input, i) => input === previewInputs[i]) ? previewAt.preview : null;
   // 最適編成計算のポップアップの開け閉め（「編成の行で見る」で閉じ、「提案に戻る」で開く）
   const [optimalOpen, setOptimalOpen] = useState(false);
   const showPreview = useCallback(
     (next: ProposalPreview) => {
-      setPreviewAt({ preview: next, team, parties, roster });
+      setPreviewAt({ preview: next, inputs: previewInputs });
       setOptimalOpen(false);
       setPendingId(null);
     },
-    [team, parties, roster],
+    [previewInputs],
   );
   const exitPreview = useCallback(() => setPreviewAt(null), []);
   const proposalFaces = useMemo((): ProposalFaces => ({ ...PROPOSAL_FACES, onPreview: showPreview }), [showPreview]);
@@ -235,7 +233,11 @@ export function ModernView({
                 <ProposalFacesContext value={proposalFaces}>
                   <OptimalPartyPopover
                     open={optimalOpen}
-                    onOpenChange={setOptimalOpen}
+                    // ポップアップを開いたら、プレビューを出る（中で提案を変えられるので、行の写しを残さない）
+                    onOpenChange={(open) => {
+                      setOptimalOpen(open);
+                      if (open) setPreviewAt(null);
+                    }}
                     team={team}
                     parties={parties}
                     totals={totals.parties}
