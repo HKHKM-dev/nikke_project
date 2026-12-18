@@ -18,6 +18,8 @@ const KEY = 'nikke-calc.optimalParty.savedProposals';
 
 const row = (party: number, some: (number | null)[], total: number | null, fixed = false): BuildRow => ({
   party,
+  enemyKey: 'e',
+  enemy: null,
   fixed,
   members: [...some, null, null, null, null, null].slice(0, 5),
   current: [],
@@ -52,7 +54,8 @@ const proposalOf = (total = 100): BuildProposal => ({
     mode: 'solo',
     defaultGrowth: false,
     resets: false,
-    customEnemy: false,
+    manualCondition: false,
+    bossEnemy: false,
     lockedCount: 1,
     requiredCount: 0,
   },
@@ -149,6 +152,30 @@ describe('savedProposals', () => {
       good,
     ];
     expect(parseSavedProposals(JSON.stringify({ version: 1, proposals: [good, ...broken] }))).toEqual([good]);
+  });
+
+  it('keeps the enemy of each row when the rows have one, and skips a proposal whose enemy is broken', () => {
+    const base = proposalOf();
+    const rows = base.view.rows.map((r, i) => ({
+      ...r,
+      enemyKey: `key${i}`,
+      enemy: { name: i === 0 ? 'ボス' : '射撃場', element: i === 0 ? ('Fire' as const) : null },
+    }));
+    const proposal = { ...base, notes: { ...base.notes, mode: 'union' as const }, view: { ...base.view, rows } };
+    saveProposal(proposal, 'stamp', 1000);
+    const text = localStorage.getItem(KEY);
+    const [read] = parseSavedProposals(text);
+    expect(read!.rows.map((r) => r.enemy)).toEqual([
+      { key: 'key0', name: 'ボス', element: 'Fire' },
+      { key: 'key1', name: '射撃場', element: null },
+    ]);
+    // 行の敵が違えば、別の提案（もう一度残せる）
+    expect(isProposalSaved(proposal, 'stamp', getSavedProposals())).toBe(true);
+    const other = { ...proposal, view: { ...proposal.view, rows: rows.map((r) => ({ ...r, enemyKey: 'other' })) } };
+    expect(isProposalSaved(other, 'stamp', getSavedProposals())).toBe(false);
+    // 読めない敵
+    expect(parseSavedProposals(text!.replace('"Fire"', '"Stone"'))).toEqual([]);
+    expect(parseSavedProposals(text!.replace('"key0"', '0'))).toEqual([]);
   });
 
   it('keeps whether it was built with ownOnly, and reads a proposal saved without the field as not', () => {

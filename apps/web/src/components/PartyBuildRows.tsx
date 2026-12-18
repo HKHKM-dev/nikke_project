@@ -3,9 +3,10 @@
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { partyLabel } from '../parties.ts';
 import type { BuildRow, BuildView } from '../partySearch/buildStore.ts';
+import { PartyEnemyTag } from './PartyEnemyTag.tsx';
 
-/** 一覧に出す 1 編成（BuildRow のうち、一覧が読むもの） */
-type ProposalRowView = Omit<BuildRow, 'fullBurst'>;
+/** 一覧に出す 1 編成（BuildRow のうち、一覧が読むもの）。enemyChanged: 敵が、残した時と違う（残した提案） */
+type ProposalRowView = Omit<BuildRow, 'fullBurst' | 'enemyKey'> & { enemyChanged?: boolean };
 export type ProposalView = Omit<BuildView, 'rows'> & { rows: readonly ProposalRowView[] };
 
 /** 入れると空きができる編成と、その数（parties.ts の vacanciesOf）。無ければ出さない */
@@ -81,6 +82,8 @@ function ProposalRow({
         ) : (
           partyLabel(row.party)
         )}
+        {row.enemy !== null && <PartyEnemyTag enemy={row.enemy} />}
+        {row.enemyChanged && <span className="party-search-changed">敵が違う</span>}
         {row.fixed && <span className="party-search-changed">固定</span>}
         {row.unsupported && <span className="party-search-changed">未対応あり</span>}
         {row.indirect && <span className="party-search-changed">間接あり</span>}

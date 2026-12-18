@@ -269,3 +269,101 @@ describe('selectTop（plan/design-optimal-party-build-stage3.md 2.2 節）', () 
     expect(answer.found.length).toBeLessThanOrEqual(5);
   });
 });
+
+describe('with enemy groups (plan/design-optimal-party-build-stage4.md 2.4 節)', () => {
+  type GroupTeam = Team & { group: number };
+
+  /** 敵の組の順・値の大きい順に並べた入力 */
+  function groupRequestOf(teams: readonly GroupTeam[], counts: readonly number[], extra: Partial<SelectRequest> = {}) {
+    const sorted = [...teams].sort((a, b) => a.group - b.group || b.total - a.total);
+    const request = requestOf([], 0, {
+      ids: Int32Array.from(sorted.flatMap((t) => t.ids)),
+      totals: Float64Array.from(sorted.map((t) => t.total)),
+      size: sorted[0]?.ids.length ?? 0,
+      k: counts.reduce((sum, n) => sum + n, 0),
+      groups: {
+        sizes: Int32Array.from(counts.map((_, g) => sorted.filter((t) => t.group === g).length)),
+        counts: Int32Array.from(counts),
+      },
+      ...extra,
+    });
+    return { request, sorted };
+  }
+
+  /** 敵の組ごとに counts 個ずつ、required の全員を含む、重ならない組の合計の最大（総当たり） */
+  function bruteForceGroups(
+    teams: readonly GroupTeam[],
+    counts: readonly number[],
+    required: readonly number[],
+  ): number {
+    const walk = (from: number, left: readonly number[], used: ReadonlySet<number>): number => {
+      if (left.every((n) => n === 0)) return required.every((id) => used.has(id)) ? 0 : -Infinity;
+      let best = -Infinity;
+      for (let i = from; i < teams.length; i++) {
+        const team = teams[i]!;
+        if (left[team.group]! === 0 || team.ids.some((id) => used.has(id))) continue;
+        const next = left.map((n, g) => (g === team.group ? n - 1 : n));
+        best = Math.max(best, team.total + walk(i + 1, next, new Set([...used, ...team.ids])));
+      }
+      return best;
+    };
+    return walk(0, counts, new Set());
+  }
+
+  const COUNTS = [
+    [1, 1],
+    [1, 1, 1],
+    [2, 1],
+    [1, 2],
+    [1, 0, 2],
+  ];
+
+  it('picks the given number of teams of each group with the largest sum (the same as trying every set)', () => {
+    const random = randomOf(23);
+    for (let round = 0; round < 400; round++) {
+      const counts = COUNTS[round % COUNTS.length]!;
+      const people = 10 + (round % 5);
+      const teams = randomTeams(random, people, 3, 15).map((t) => ({
+        ...t,
+        group: Math.floor(random() * counts.length),
+      }));
+      // 半分の回は、必ず入れるニケを 1〜3 人
+      const required =
+        round % 2 === 0 ? [] : Array.from({ length: 1 + (round % 3) }, () => Math.floor(random() * people));
+      const { request, sorted } = groupRequestOf(teams, counts, { required: Int32Array.from(required) });
+      const answer = selectBest(request);
+      const expected = bruteForceGroups(teams, counts, required);
+      expect(answer.complete).toBe(true);
+      if (expected === -Infinity) {
+        expect(answer.chosen).toBeNull();
+        continue;
+      }
+      const chosen = answer.chosen!.map((i) => sorted[i]!);
+      expect(chosen.reduce((sum, t) => sum + t.total, 0)).toBe(expected);
+      expect(counts.map((_, g) => chosen.filter((t) => t.group === g).length)).toEqual(counts);
+      const ids = chosen.flatMap((t) => t.ids);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of new Set(required)) expect(ids).toContain(id);
+    }
+  });
+
+  it('answers nothing when a group has fewer teams than it needs', () => {
+    const teams = [
+      { ids: [1, 2], total: 10, group: 0 },
+      { ids: [3, 4], total: 8, group: 0 },
+    ];
+    expect(selectBest(groupRequestOf(teams, [1, 1]).request).chosen).toBeNull();
+  });
+
+  it('collects the top sets of the groups in the order of the sum', () => {
+    const random = randomOf(5);
+    const teams = randomTeams(random, 12, 3, 16).map((t, i) => ({ ...t, group: i % 2 }));
+    const { request, sorted } = groupRequestOf(teams, [1, 1]);
+    const { found, complete } = selectTop({ ...request, top: { count: 5, byCrew: false } });
+    expect(complete).toBe(true);
+    const sums = found.map((chosen) => chosen.reduce((sum, i) => sum + sorted[i]!.total, 0));
+    expect(sums[0]).toBe(bruteForceGroups(teams, [1, 1], []));
+    expect(sums).toEqual([...sums].sort((a, b) => b - a));
+    for (const chosen of found) expect(chosen.map((i) => sorted[i]!.group).sort()).toEqual([0, 1]);
+  });
+});

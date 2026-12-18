@@ -98,6 +98,8 @@ type Props = {
   stampOf: StampOf;
   /** レイドのモード（そのモードの提案だけを出す） */
   mode: RaidMode;
+  /** 編成ごとの、いまの、計算に使う敵の鍵（番号の順） */
+  enemyKeys: readonly string[];
   onAdoptParties: (built: ReadonlyMap<number, Members>) => void;
 };
 
@@ -129,6 +131,7 @@ function SavedItem({
   totals,
   totalsPending,
   stampOf,
+  enemyKeys,
   onAdoptParties,
 }: Props & { saved: SavedProposal }) {
   const running = useRunningSearch() !== null;
@@ -137,6 +140,9 @@ function SavedItem({
   // 編成の数が残した時と違う提案（いまは起きない）は、いまある編成の分だけを見る
   const rows = saved.rows.slice(0, teams.length);
   const stale = stampOf(rows) !== saved.stamp;
+  const enemyChanged = rows.some(
+    (row, party) => row.enemy !== undefined && !row.fixed && row.enemy.key !== enemyKeys[party],
+  );
   /** いまの一覧に無いニケ（置くときに、空きにする） */
   const missing = (id: number | null) => id !== null && known.size > 0 && !known.has(id);
   const built = new Map(
@@ -153,6 +159,9 @@ function SavedItem({
   const view: ProposalView = {
     rows: rows.map((row, party) => ({
       party,
+      // 敵は、残した時のもの（入れても、いまの敵は変えない）
+      enemy: row.enemy === undefined ? null : { name: row.enemy.name, element: row.enemy.element },
+      enemyChanged: row.enemy !== undefined && !row.fixed && row.enemy.key !== enemyKeys[party],
       fixed: row.fixed,
       // 固定していた編成は置かないので、いまの並びを出す
       members: built.get(party) ?? currents[party]!,
@@ -185,6 +194,11 @@ function SavedItem({
         {stale && (
           <p className="optimal-party-note" role="status">
             残した後に、育成・敵・設定のどれかが変わりました。値は、残した時のものです。
+          </p>
+        )}
+        {enemyChanged && (
+          <p className="optimal-party-note" role="status">
+            「敵が違う」の編成は、残した時と敵が違います。入れても、いまの敵は変わりません。
           </p>
         )}
         <ProposalRows view={view} nameOf={nameOf} compare={compare} />

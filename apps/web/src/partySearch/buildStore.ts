@@ -3,12 +3,15 @@
 // 指定（固定する編成・固定するニケ・必ず入れるニケ）は、directives.ts が持つ。変わったら、探索を止めて提案を消す。
 // 編成の値は、基準の編成（parties.ts の referenceTeam）で付ける。「この編成を組み直す」（store.ts）とは値の土台が違うので、
 // 状態・覚え・条件は別に持つ（土台は同じ session.ts）。片方が走っている間、もう片方は始められない。
+// 敵の組（plan/design-optimal-party-build-stage4.md 2.3 節）: 組み直す編成を、計算に使う敵（team.ts の enemyKeyOf）が同じものどうしで
+// まとめる。値は、敵の組ごとに求めて、敵の鍵で区分した覚えに持つ。どのボスに当てるかは、探さない（編成ごとに設定した敵のまま）。
 // 選び直し（select.ts）は、専用の Worker で回す（選び直しのたびに作って捨てる。作れない・落ちたときは、選び直しを飛ばす）。
 // 探索が終わったら（止めた・打ち切ったときも）、提案の編成を内訳のある計算でもう一度計算し、未対応の効果を持つニケがいる編成と、
 // 読む側のいる間接の notes がある編成に印を付ける。
 // 別解（plan/design-optimal-party-build-stage3.md 2 節）: 探索の終わりに、提案の次に合計の大きい組を集めて、提案と一緒に持つ
 // （途中で止めた探索には無い）。印は、別解の編成にも付ける。
 // 残した提案（savedProposals.ts）: 探索を始めた時の一覧の編成を、選び直しの材料に足す（同 4 節。「さらに探す」では足さない）。
+// 行が敵を持つ提案（編成が敵を持つモード）は、行の敵が、組み直す編成のどれかの敵と同じ行だけを、その敵の組の材料にする。
 // 「さらに探す」（extendPartyBuild。plan/design-optimal-party-build-stage2b.md 3.3 節）: 終わった提案を初めの答えにして、並び順を試す
 // 入れ替えの走りを 1 つ足す（1 回目は提案の組から、2 回目は出発点から）。
 // 条件（partyBuildConditions の値を、App の PartySearchWatch が知らせる）: 値の鍵が変わったら覚えを捨て、探索の鍵が変わったら、
@@ -20,13 +23,22 @@ import { canFullBurst } from '../optimalParty.ts';
 import {
   allPartyTeams,
   nikkeFieldsOf,
+  RAID_MODE_DEFS,
   referenceTeam,
   settingsWithoutEnemyOf,
   type PartiesState,
   type RaidMode,
 } from '../parties.ts';
 import { slotMarks, teamReadsOf } from '../slotNotes.ts';
-import { DEFAULT_CONTROLLED_SLOT, enemyKeyOf, type TeamState } from '../team.ts';
+import {
+  DEFAULT_CONTROLLED_SLOT,
+  enemyKeyOf,
+  enemyLabelOf,
+  enemyPartOf,
+  resolveEnemy,
+  type EnemyLabel,
+  type TeamState,
+} from '../team.ts';
 import type { UiMode } from '../uiMode.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
@@ -60,8 +72,10 @@ export type PartyBuildNotes = CandidateNotes & {
   defaultGrowth: boolean;
   /** 組み直す編成に、既定に戻る値（射撃条件の手入力・バーストしない・操作キャラ）がある */
   resets: boolean;
-  /** カスタムの敵（射撃条件が既定になる） */
-  customEnemy: boolean;
+  /** 組み直す編成に、手入力の射撃条件を使う敵（カスタムの敵か、ボスのプリセット）がある（射撃条件が既定になる） */
+  manualCondition: boolean;
+  /** 組み直す編成に、ボスのプリセットの敵がある（ボスの仕掛けは、計算に入っていない） */
+  bossEnemy: boolean;
   /** レイドのモード */
   mode: RaidMode;
   /** 効いている指定の数（固定するニケ・必ず入れるニケ） */
@@ -73,6 +87,10 @@ export type PartyBuildNotes = CandidateNotes & {
 export type BuildRow = {
   /** 編成の番号（0 から） */
   party: number;
+  /** その編成の、計算に使う敵の鍵（team.ts の enemyKeyOf） */
+  enemyKey: string;
+  /** その編成の敵（編成が敵を持つモードだけ。画面に添える） */
+  enemy: EnemyLabel | null;
   /** 固定した編成（動かさない。members と total は、いまのもの） */
   fixed: boolean;
   /** 提案の並び */
@@ -165,7 +183,7 @@ export type PartyBuildStart = {
   /** 全部の編成の、いまの値（画面の合計。空・計算できない編成は null） */
   currentTotals: readonly (number | null)[];
   /** 添える文の材料（指定の数は directives から数え、モードは parties から入れる） */
-  notes: Omit<PartyBuildNotes, 'lockedCount' | 'requiredCount' | 'mode'>;
+  notes: Omit<PartyBuildNotes, 'lockedCount' | 'requiredCount' | 'mode' | 'manualCondition' | 'bossEnemy'>;
 };
 
 /** 回っている選び直しを止める（無ければ null） */
@@ -287,12 +305,29 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
   const pool = [...new Set(start.candidates)].sort((a, b) => a - b);
   const stepOf = (id: number): BurstStep => characters.get(id)?.burstStep ?? 'AllStep';
   const fields = nikkeFieldsOf(parties, team);
-  const viewOf = (members: Members) => {
-    const placed = referenceTeam(team, members, fields, roster);
+  // 編成ごとの敵と、敵の組（組み直す編成を、計算に使う敵の鍵でまとめる。番号は、出てきた順）
+  const enemies = teams.map((t) => resolveEnemy(t, enemyMaster));
+  const enemyKeys = teams.map((t) => enemyKeyOf(t, enemyMaster));
+  const labels = RAID_MODE_DEFS[parties.mode].partyOwnsEnemy ? enemies.map(enemyLabelOf) : null;
+  // 組み直す編成が無いとき（画面が始めさせない）も、相手を 1 つは持つ
+  const groupKeys = [...new Set((rebuild.length > 0 ? rebuild : [parties.active]).map((i) => enemyKeys[i]!))];
+  /** 組み直す編成ごとの、敵の組の番号（rebuild の順） */
+  const groups = rebuild.map((i) => groupKeys.indexOf(enemyKeys[i]!));
+  /** 敵の組ごとの、その敵を持つ編成（敵のほかの設定は、どの編成も同じ） */
+  const groupTeams = groupKeys.map((key) => ({ ...team, ...enemyPartOf(teams[enemyKeys.indexOf(key)]!) }));
+  /** 並びを置いた基準の編成（敵は、敵の組 group のもの）の、計算の材料 */
+  const viewOf = (members: Members, group: number) => {
+    const placed = referenceTeam(groupTeams[group]!, members, fields, roster);
     return buildCalcView(placed, calcDepsOf(start, placed, masters, enemyMaster));
   };
-  /** 並びを置いた基準の編成の、計算の入力（「全部を入れる」と同じ処理で編成を作る）。空の編成は計算しない */
-  const inputOf = (members: Members): TeamInput | null => (isEmptyTeam(members) ? null : viewOf(members).input);
+  /**
+   * 値を求める相手（敵の組ごと）。覚えの区分は、敵の鍵（敵を替えても、前の敵の覚えは残る）。計算の入力は、並びを置いた基準の編成の
+   * もの（「全部を入れる」と同じ処理で編成を作る）。空の編成は計算しない
+   */
+  const targets = groupKeys.map((scope, group) => ({
+    scope,
+    inputOf: (members: Members): TeamInput | null => (isEmptyTeam(members) ? null : viewOf(members, group).input),
+  }));
   const fullBurst = (members: Members) => canFullBurst(members.map((id) => burstMemberOf(start, id)));
   const currentSum = currentTotals.reduce<number | null>((sum, t) => (t === null ? sum : (sum ?? 0) + t), null);
 
@@ -305,6 +340,8 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
       const currentTotal = currentTotals[party] ?? null;
       return {
         party,
+        enemyKey: enemyKeys[party]!,
+        enemy: labels?.[party] ?? null,
         fixed: next === null,
         members,
         current,
@@ -322,8 +359,6 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     };
   };
 
-  /** 覚えの区分: 計算に使う敵（inputOf が読む敵。敵を替えても、前の敵の覚えは残る） */
-  const scope = enemyKeyOf(team, enemyMaster);
   // スキル定義を読めていない編成のニケは、定義なしで計算する
   const unready = currents
     .flat()
@@ -332,7 +367,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
   const run = session.begin(
     { kind: 'running', phase: { kind: 'solo' }, evaluated: 0, view: previous?.view ?? null },
     unready,
-    [{ scope, inputOf }],
+    targets,
   );
   if (run === null) return;
   /** 「さらに探す」の走り（提案の組は、組み直す編成の順） */
@@ -366,28 +401,36 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
   };
 
   /**
-   * 組（提案と別解）ごとの、編成の未対応と間接の印（設計書 2.6 節）。空の編成には付けない。同じ並びの編成は、1 度だけ調べる。
-   * 調べられなかったら、どの組も null
+   * 組（提案と別解。どれも、組み直す編成の順）ごとの、編成の未対応と間接の印（設計書 2.6 節）。空の編成には付けない。
+   * 同じ並びと敵の組の編成は、1 度だけ調べる。調べられなかったら、どの組も null
    */
-  const marksOf = async (groups: readonly (readonly Scored[])[]): Promise<(RowMarks[] | null)[]> => {
+  const marksOf = async (sets: readonly (readonly Scored[])[]): Promise<(RowMarks[] | null)[]> => {
     // 止めた探索の評価器は、もう組を返している。印を調べるために、借り直す
     if (run.stopped()) run.reborrow();
-    const unique = new Map(groups.flat().map((t) => [membersKey(t.members), t.members]));
-    const details = await run.evaluator.inspect([...unique.values()]);
-    if (details === null) return groups.map(() => null);
+    const keyOf = (members: Members, group: number) => `${group}|${membersKey(members)}`;
     const marks = new Map<string, RowMarks>();
-    [...unique].forEach(([key, members], i) => {
-      if (isEmptyTeam(members)) return marks.set(key, NO_MARKS);
-      const view = viewOf(members);
-      const result = details[i] ?? null;
-      const shownResult = result === null ? null : { computed: { ok: true as const, result }, source: view };
-      const slotResults = view.slots.map((_, slot) => slotResultFor(shownResult, view, slot));
-      const slots = notesSummarySlots(view, slotResults);
-      const reads = teamReadsOf(slots, view.enemy.values.element);
-      const each = slots.map((slot) => (slot === null ? NO_MARKS : slotMarks(slot, reads)));
-      return marks.set(key, { unsupported: each.some((m) => m.unsupported), indirect: each.some((m) => m.indirect) });
-    });
-    return groups.map((group) => group.map((t) => marks.get(membersKey(t.members))!));
+    for (const group of groupKeys.keys()) {
+      const unique = new Map(
+        sets.flatMap((set) =>
+          set.flatMap((t, at) => (groups[at] === group ? [[membersKey(t.members), t.members]] : [])),
+        ),
+      );
+      const details = await run.evaluator.inspect([...unique.values()], group);
+      if (details === null) return sets.map(() => null);
+      [...unique.values()].forEach((members, i) => {
+        const key = keyOf(members, group);
+        if (isEmptyTeam(members)) return marks.set(key, NO_MARKS);
+        const view = viewOf(members, group);
+        const result = details[i] ?? null;
+        const shownResult = result === null ? null : { computed: { ok: true as const, result }, source: view };
+        const slotResults = view.slots.map((_, slot) => slotResultFor(shownResult, view, slot));
+        const slots = notesSummarySlots(view, slotResults);
+        const reads = teamReadsOf(slots, view.enemy.values.element);
+        const each = slots.map((slot) => (slot === null ? NO_MARKS : slotMarks(slot, reads)));
+        return marks.set(key, { unsupported: each.some((m) => m.unsupported), indirect: each.some((m) => m.indirect) });
+      });
+    }
+    return sets.map((set) => set.map((t, at) => marks.get(keyOf(t.members, groups[at]!))!));
   };
 
   /** 選び直しの Worker に頼む（探索が替わった・止められた後は、頼まない） */
@@ -396,6 +439,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
 
   buildParties({
     current: rebuildCurrents,
+    groups,
     pool,
     locked,
     required,
@@ -403,7 +447,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     stepOf,
     canFullBurst: fullBurst,
     evaluate: run.evaluator.evaluate,
-    known: () => run.memo.entries(scope),
+    known: (group) => run.memo.entries(groupKeys[group]),
     fullBurstKnown: fullBurstCache,
     select: selecting,
     selectTop: selecting,
@@ -411,13 +455,24 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
       ? {
           material: readSavedProposals()
             .filter((saved) => saved.mode === parties.mode)
-            .map((saved) => ({
-              teams: saved.rows.map((row) => row.members),
-              set: rebuild.flatMap((party) => {
+            .map((saved) => {
+              // 行の敵の組（敵を持たない行は、敵の組が 1 つのときだけ、その組。どの敵の組でもない行は、材料にしない）
+              const groupOfRow = (row: (typeof saved.rows)[number]) =>
+                row.enemy === undefined ? (groupKeys.length === 1 ? 0 : -1) : groupKeys.indexOf(row.enemy.key);
+              const rows = saved.rows.filter((row) => groupOfRow(row) >= 0);
+              // 組をそのまま比べるのは、組み直す編成のどの行の敵も、いまのその編成の敵と同じときだけ
+              const own = rebuild.flatMap((party) => {
                 const row = saved.rows[party];
-                return row === undefined ? [] : [row.members];
-              }),
-            })),
+                return row !== undefined && (row.enemy === undefined || row.enemy.key === enemyKeys[party])
+                  ? [row]
+                  : [];
+              });
+              return {
+                teams: rows.map((row) => row.members),
+                groups: rows.map(groupOfRow),
+                set: own.length === rebuild.length ? own.map((row) => row.members) : [],
+              };
+            }),
         }
       : {}),
     stopped: run.stopped,
@@ -459,6 +514,8 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
           notes: {
             ...start.notes,
             mode: parties.mode,
+            manualCondition: rebuild.some((i) => enemies[i]!.manualCondition !== null),
+            bossEnemy: rebuild.some((i) => enemies[i]!.kind === 'boss'),
             lockedCount: locked.reduce((sum, ids) => sum + ids.size, 0),
             requiredCount: required.length,
           },

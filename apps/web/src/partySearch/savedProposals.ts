@@ -3,7 +3,7 @@
 // （レイドのモードごとに数える。超えると、そのモードのいちばん古いものが消える）。
 // 残した値は、残した時の条件の値。値の条件の要約（stamp）を一緒に残し、いまの要約と違う提案は、画面が「値は、残した時のもの」と出す
 import { readStorage, writeStorage } from '../storage.ts';
-import { TEAM_SIZE } from '@nikke/core';
+import { ELEMENTS, TEAM_SIZE, type Element } from '@nikke/core';
 import { RAID_MODES, type RaidMode } from '../parties.ts';
 import { isRecord } from '../team.ts';
 import { createValueStore } from '../valueStore.ts';
@@ -26,6 +26,11 @@ type SavedRow = {
   /** 未対応の効果を持つニケがいるか・読む側のいる間接の notes があるか（調べられなかった提案は null） */
   unsupported: boolean | null;
   indirect: boolean | null;
+  /**
+   * 残した時の、その編成の敵（編成が敵を持つモードの提案だけ。plan/design-optimal-party-build-stage4.md 2.6 節）。
+   * key: 計算に使う敵の鍵（team.ts の enemyKeyOf）。name・element: 画面に出す名前と属性
+   */
+  enemy?: { key: string; name: string; element: Element | null };
 };
 
 /** 指定の要約 */
@@ -101,6 +106,7 @@ export function savedProposalOf(proposal: ShownBuild, stamp: string, now: number
       total: row.total,
       unsupported: row.unsupported,
       indirect: row.indirect,
+      ...(row.enemy === null ? {} : { enemy: { key: row.enemyKey, ...row.enemy } }),
     })),
     total: proposal.view.total,
     directives: {
@@ -120,9 +126,21 @@ const isCount = (value: unknown): value is number => Number.isInteger(value) && 
 const isTotal = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const ENDS: readonly unknown[] = ['settled', 'stopped', 'limit'] satisfies SearchEnd[];
 
+/** 行の敵（無い行は undefined。読めないなら null） */
+function enemyOf(value: unknown): SavedRow['enemy'] | null {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) return null;
+  const { key, name, element } = value;
+  if (typeof key !== 'string' || typeof name !== 'string') return null;
+  const known = element === null ? null : ELEMENTS.find((e) => e === element);
+  return known === undefined ? null : { key, name, element: known };
+}
+
 function rowOf(value: unknown): SavedRow | null {
   if (!isRecord(value)) return null;
   const { fixed, members, total, unsupported, indirect } = value;
+  const enemy = enemyOf(value.enemy);
+  if (enemy === null) return null;
   if (!Array.isArray(members) || members.length !== TEAM_SIZE) return null;
   if (!members.every((id) => id === null || isCount(id))) return null;
   if (total !== null && !isTotal(total)) return null;
@@ -133,6 +151,7 @@ function rowOf(value: unknown): SavedRow | null {
     total,
     unsupported: mark(unsupported),
     indirect: mark(indirect),
+    ...(enemy === undefined ? {} : { enemy }),
   };
 }
 

@@ -3,7 +3,15 @@
 // 打ち切り・止めたとき・途中の結果が悪くならないこと・指定（固定するニケ・必ず入れるニケ）を守ること・別解（集め方・席の並び・止めたとき）を見る
 import { describe, expect, it, vi } from 'vitest';
 import { canFullBurst, fakeEvaluator, stepOf, sumOf as valueOf } from '../__tests__/partySearch.ts';
-import { assignedTeams, buildParties, seedTeams, sumOf, type BuildProgress, type BuildSetup } from './buildSearch.ts';
+import {
+  assignedTeams,
+  buildParties,
+  groupOrders,
+  seedTeams,
+  sumOf,
+  type BuildProgress,
+  type BuildSetup,
+} from './buildSearch.ts';
 import { membersKey, UNCOMPUTABLE, type Members, type Scored } from './search.ts';
 import { selectBest, selectTop, type SelectRequest } from './select.ts';
 
@@ -14,7 +22,7 @@ const POOL = [101, 102, 201, 202, 301, 302, 303, 304, 305, 306];
 function setupOf(
   current: readonly Members[],
   pool: readonly number[],
-  value: (members: Members) => number,
+  value: (members: Members, group: number) => number,
   extra: Partial<BuildSetup> = {},
 ) {
   const fake = fakeEvaluator(value);
@@ -26,7 +34,7 @@ function setupOf(
     stepOf,
     canFullBurst,
     evaluate: fake.evaluate,
-    known: () => fake.known,
+    known: fake.knownOf,
     select: (request) => {
       requests.push(request);
       return Promise.resolve(selectBest(request));
@@ -135,6 +143,128 @@ describe('assignedTeams', () => {
     // 空の編成どうしは、顔ぶれが同じとは見ない
     const empty = { members: EMPTY, total: UNCOMPUTABLE };
     expect(assignedTeams([empty, b], [EMPTY, EMPTY])).toEqual([b, empty]);
+  });
+});
+
+describe('with enemy groups (plan/design-optimal-party-build-stage4.md 2.4 節)', () => {
+  /** 敵の組 0 では 30x の下 1 桁が小さいほど、敵の組 1 では大きいほど、値が大きい III のニケ（ほかのニケは、ID の下 2 桁） */
+  const value = (members: Members, group: number) =>
+    members.reduce<number>((sum, id) => {
+      if (id === null) return sum;
+      return sum + (stepOf(id) === 'Step3' ? (group === 0 ? 10 - (id % 100) : id % 100) * 10 : id % 100);
+    }, 0);
+  /** 敵の組ごとに、その値で比べた、重ならない 2 編成の合計の最大 */
+  const BEST = 60 + 50 + 40 + 90 + 80 + 70 + 6;
+
+  it('takes the members by the value against the enemy of each team when it seeds the teams', () => {
+    const solo = (id: number, team: number) => (team === 0 ? 400 - id : id);
+    expect(seedTeams(POOL, stepOf, solo, 2, 5)).toEqual([
+      [101, 201, 301, 302, 303],
+      [102, 202, 306, 305, 304],
+    ]);
+  });
+
+  it('puts a team only on a party of its group', () => {
+    const [a, b, c] = [
+      { members: [5, 4, 3, 2, 1], total: 3, group: 1 },
+      { members: [10, 9, 8, 7, 6], total: 5, group: 0 },
+      { members: [11, 12, 13, 14, 15], total: 9, group: 1 },
+    ];
+    // 値の順なら c が先頭だが、編成 01 は敵の組 0。顔ぶれが同じ編成（編成 01 と a）も、敵の組が違えば置かない
+    expect(assignedTeams([a, b, c], [[1, 2, 3, 4, 5], EMPTY, EMPTY], undefined, [0, 1, 1])).toEqual([b, c, a]);
+  });
+
+  it('lists every order of the groups once, the given order first', () => {
+    expect(groupOrders([0, 0, 0])).toEqual([[0, 0, 0]]);
+    expect(groupOrders([1, 0])).toEqual([
+      [1, 0],
+      [0, 1],
+    ]);
+    expect(groupOrders([0, 0, 1])).toEqual([
+      [0, 0, 1],
+      [0, 1, 0],
+      [1, 0, 0],
+    ]);
+    expect(groupOrders([0, 1, 2])).toHaveLength(6);
+  });
+
+  it('builds each team against its own enemy, and puts it on a party of that enemy', async () => {
+    const phases: BuildProgress['phase'][] = [];
+    const fake = setupOf([EMPTY, EMPTY], POOL, value, {
+      groups: [0, 1],
+      onProgress: (p) => phases.push(p.phase),
+    });
+    const result = await buildParties(fake.setup);
+    expect(result.end).toBe('settled');
+    expect(result.teams.flatMap((t) => t.members).sort()).toEqual(POOL);
+    // 編成 01（敵の組 0）に 301〜303、編成 02（敵の組 1）に 304〜306
+    expect(result.teams[0]!.members.filter((id) => stepOf(id!) === 'Step3').sort()).toEqual([301, 302, 303]);
+    expect(result.teams[1]!.members.filter((id) => stepOf(id!) === 'Step3').sort()).toEqual([304, 305, 306]);
+    expect(result.teams.map((t, group) => t.total === value(t.members, group))).toEqual([true, true]);
+    expect(sumOf(result.teams)).toBe(BEST);
+    // 1 人だけの値は、敵の組ごとに求める
+    const soloKey = (id: number) => membersKey([null, null, id, null, null]);
+    expect(fake.askedIn.map((keys) => keys.includes(soloKey(301)))).toEqual([true, true]);
+    // 1 編成ずつ組む段は、敵の組の順の全部（2 通り）で回す
+    const orders = phases.flatMap((p) => (p.kind === 'single' && p.order !== undefined ? [p.order] : []));
+    expect(new Set(orders.map((o) => o.at))).toEqual(new Set([0, 1]));
+    expect(orders.every((o) => o.total === 2)).toBe(true);
+    // 選び直しは、敵の組ごとに 1 編成ずつ
+    expect(fake.requests.length).toBeGreaterThan(0);
+    expect(fake.requests.every((r) => [...r.groups!.counts].join() === '1,1')).toBe(true);
+  });
+
+  it('runs one order when every team has the same enemy, as without groups', async () => {
+    const phases: BuildProgress['phase'][] = [];
+    const fake = setupOf([EMPTY, EMPTY], POOL, valueOf(), { groups: [0, 0], onProgress: (p) => phases.push(p.phase) });
+    const plain = setupOf([EMPTY, EMPTY], POOL, valueOf());
+    const result = await buildParties(fake.setup);
+    expect(result).toEqual(await buildParties(plain.setup));
+    expect(fake.asked).toEqual(plain.asked);
+    expect(phases.some((p) => p.kind === 'single' && p.order !== undefined)).toBe(false);
+    expect(fake.requests.every((r) => r.groups === undefined)).toBe(true);
+  });
+
+  it('keeps a locked member on its party, and does not move its team to another enemy', async () => {
+    // 306 は、敵の組 1 でいちばん値が大きいが、編成 01（敵の組 0）に固定してある
+    const current = [[306, null, null, null, null], EMPTY];
+    const locked = [new Set([306]), new Set<number>()];
+    const fake = setupOf(current, POOL, value, { groups: [0, 1], locked });
+    const result = await buildParties(fake.setup);
+    expect(result.teams[0]!.members).toContain(306);
+    expect(result.teams.map((t, group) => t.total === value(t.members, group))).toEqual([true, true]);
+    for (const alternative of result.alternatives) expect(alternative[0]!.members).toContain(306);
+  });
+
+  it('computes a team of the material against the enemy of its group only', async () => {
+    const extra: Members = [101, 201, 304, 305, 306];
+    const fake = setupOf([EMPTY, EMPTY], POOL, value, {
+      groups: [0, 1],
+      // 敵の組に無い番号の編成は、材料にしない
+      material: [{ teams: [extra, extra], groups: [1, 5], set: [] }],
+    });
+    await buildParties(fake.setup);
+    expect(fake.askedIn[1]).toContain(membersKey(extra));
+    expect(fake.askedIn[0]).not.toContain(membersKey(extra));
+  });
+
+  it('tells apart the sets that swap two teams between the enemies, in the alternatives', async () => {
+    const fake = setupOf([EMPTY, EMPTY], POOL, value, {
+      groups: [0, 1],
+      selectTop: (request) => Promise.resolve(selectTop(request)),
+    });
+    const result = await buildParties(fake.setup);
+    expect(result.alternatives.length).toBeGreaterThan(0);
+    // 別解の編成も、置いた編成の敵の組の値
+    for (const alternative of result.alternatives) {
+      expect(alternative.map((t, group) => t.total === value(t.members, group))).toEqual([true, true]);
+      expect(sumOf(alternative)).toBeLessThanOrEqual(BEST);
+    }
+    // 提案の 2 編成を、敵の間で入れ替えた組は、別の組（値が違う）
+    const swapped = [...result.teams].reverse().map((t) => crews([t])[0]!.join());
+    const sets = result.alternatives.map((a) => a.map((t) => crews([t])[0]!.join()));
+    const same = sets.filter((set) => set.join('|') === swapped.join('|'));
+    for (const set of same) expect(set).not.toEqual(result.teams.map((t) => crews([t])[0]!.join()));
   });
 });
 

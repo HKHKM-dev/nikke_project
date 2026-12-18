@@ -1,6 +1,7 @@
 // 最適編成計算のポップアップ（OptimalPartyPanel.tsx）の「全部の編成を組む」の欄（plan/design-optimal-party-build-stage2.md 5 節）。
-// 「組む」で、ソロレイドの編成 01〜05 のうち「組み直す」にチェックのある編成を、候補のニケでまとめて組む探索（partySearch/buildStore.ts）を
-// 始める。探索はページに 1 つで、ポップアップを閉じても続き、開き直すと進み具合か提案が見える。途中でも、その時点のいちばん良い組を出す。
+// 「組む」で、いまのモードの編成のうち「組み直す」にチェックのある編成を、候補のニケでまとめて組む探索（partySearch/buildStore.ts）を
+// 始める。編成が敵を持つモード（ユニオンレイド）では、編成ごとに設定した敵に対して組み、行に敵を添える
+// （plan/design-optimal-party-build-stage4.md 6 節）。探索はページに 1 つで、ポップアップを閉じても続き、開き直すと進み具合か提案が見える。途中でも、その時点のいちばん良い組を出す。
 // 提案は、「全部を入れる」（行のチェックを外すと「選んだ編成を入れる」）を押したときだけ、チェックのある編成にまとめて置く
 // （いまの編成は上書きしない。plan/design-optimal-party-build-stage2b.md 3.1 節）。終わった提案には「さらに探す」を置く（同 3.3 節）。
 // 別解（PartyBuildAlternatives.tsx）の行を選ぶと、提案の表示・入れるボタン・「この提案を残す」・添える文が、その組のものに替わる。
@@ -13,6 +14,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { InertButton } from './InertButton.tsx';
 import { AlternativeList } from './PartyBuildAlternatives.tsx';
 import { NikkePickList } from './NikkePickList.tsx';
+import { PartyEnemyTag } from './PartyEnemyTag.tsx';
 import { ProposalRows, VacancyNote } from './PartyBuildRows.tsx';
 import { SavedProposals, useProposalStamp } from './SavedProposals.tsx';
 import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
@@ -21,6 +23,7 @@ import {
   allPartyTeams,
   membersMovingIn,
   partyLabel,
+  RAID_MODE_DEFS,
   RAID_MODES,
   vacanciesOf,
   type PartiesState,
@@ -50,7 +53,14 @@ import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
 import { isProposalSaved, saveProposal, useSavedProposals } from '../partySearch/savedProposals.ts';
 import { isEmptyTeam, type Members } from '../partySearch/search.ts';
-import { DEFAULT_CONTROLLED_SLOT, DEFAULT_SLOT_CONDITION, type TeamState } from '../team.ts';
+import {
+  DEFAULT_CONTROLLED_SLOT,
+  DEFAULT_SLOT_CONDITION,
+  enemyKeyOf,
+  enemyLabelOf,
+  resolveEnemy,
+  type TeamState,
+} from '../team.ts';
 import { candidateLoadStatus, loadingText, optimalSlotSettled, usePartyBuildData } from '../useOptimalParty.ts';
 
 type Props = {
@@ -81,8 +91,10 @@ function phaseText(phase: BuildPhase | { kind: 'notes' }): string {
       const from = { seeds: '', current: 'いまの編成からの', proposal: '提案の組からの' }[phase.from];
       return `${from}${phase.reorder ? '並び順を試す入れ替え' : '入れ替え'}の ${phase.pass} 周目`;
     }
-    case 'single':
-      return `1 編成ずつ組んでいます（${phase.index + 1} 編成目）`;
+    case 'single': {
+      const order = phase.order === undefined ? '' : `敵の順 ${phase.order.at + 1} / ${phase.order.total} 通り目の `;
+      return `1 編成ずつ組んでいます（${order}${phase.index + 1} 編成目）`;
+    }
     case 'select':
       return '計算した編成から選び直しています';
     case 'seats':
@@ -140,9 +152,20 @@ function noteTexts(proposal: ShownBuild): string[] {
     ...candidateNoteTexts(notes),
     ...(notes.defaultGrowth ? ['育成状況が無いので、どの編成にもいないニケは、既定の育成で計算しています。'] : []),
     ...(notes.resets ? [RESET_TEXT] : []),
-    ...(notes.customEnemy
+    ...(RAID_MODE_DEFS[notes.mode].partyOwnsEnemy
       ? [
-          'カスタムの敵では、射撃条件を既定（コア命中率 100%・距離ボーナスあり・弾丸命中率 100%）で計算します。コアや距離に頼る編成は、実際より大きく出ることがあります。',
+          '編成ごとに設定した敵に対して組んでいます。どのボスに当てるかは、探していません。',
+          'ボスの残り HP を超える分は、考えていません。',
+        ]
+      : []),
+    ...(notes.manualCondition
+      ? [
+          'ボスとカスタムの敵では、射撃条件を既定（コア命中率 100%・距離ボーナスあり・弾丸命中率 100%）で計算します。コアや距離に頼る編成は、実際より大きく出ることがあります。',
+        ]
+      : []),
+    ...(notes.bossEnemy
+      ? [
+          'ボスの行動・パーツ・バリア・気絶・撃てない間は、計算に入っていません。入れた後に、未対応の一覧で確かめられます。',
         ]
       : []),
     '生存・ギミックへの対応・操作の難しさは測っていません。',
@@ -164,18 +187,12 @@ export function PartyBuildPanel(props: Props) {
   return (
     <fieldset className="popover-group optimal-party party-search party-build">
       <legend>全部の編成を組む</legend>
-      {props.parties.mode === 'solo' ? (
-        <SoloBuild {...props} />
-      ) : (
-        <p className="optimal-party-status" role="status">
-          ユニオンレイドでは、まだ使えません。
-        </p>
-      )}
+      <PartyBuild {...props} />
     </fieldset>
   );
 }
 
-function SoloBuild({
+function PartyBuild({
   parties,
   team,
   roster,
@@ -206,6 +223,12 @@ function SoloBuild({
   const resets = rebuilt.some(hasResetValues);
   const requirable = useMemo(() => requirableEntries(index, teams, roster, excluded), [index, teams, roster, excluded]);
   const requiredIds = useMemo(() => [...required], [required]);
+  // 編成ごとの、計算に使う敵の鍵と、行に添える敵（編成が敵を持つモードだけ）
+  const enemyKeys = useMemo(() => teams.map((t) => enemyKeyOf(t, enemyMaster)), [teams, enemyMaster]);
+  const enemies = useMemo(
+    () => (RAID_MODE_DEFS[mode].partyOwnsEnemy ? teams.map((t) => enemyLabelOf(resolveEnemy(t, enemyMaster))) : null),
+    [mode, teams, enemyMaster],
+  );
   /** 必ず入れるニケのうち、スキル定義が無い・読めないもの（読み込みが済んでから見る） */
   const unreadable = applied.required.filter((id) => !status.ready.some((c) => c.resourceId === id));
   /** 始められない訳（始められるなら null） */
@@ -249,7 +272,6 @@ function SoloBuild({
         minSkillTotal,
         defaultGrowth: roster === null && !team.fixedSpec,
         resets,
-        customEnemy: team.enemyKind === 'custom',
       },
     });
   };
@@ -260,6 +282,7 @@ function SoloBuild({
     <>
       <p className="optimal-party-note party-search-lead">
         候補のニケで、編成をまとめて組みます。数分かかります。途中で止めても、そこまでの結果を使えます。
+        {enemies !== null && ' 編成ごとに設定した敵に対して組みます（どのボスに当てるかは、探しません）。'}
       </p>
       <div className="party-build-targets" role="group" aria-label="組み直す編成">
         <span>組み直す編成</span>
@@ -274,6 +297,7 @@ function SoloBuild({
               />
               {partyLabel(i)}
             </label>
+            {enemies !== null && <PartyEnemyTag enemy={enemies[i]!} />}
             <FixedNikkeButtons
               mode={mode}
               party={i}
@@ -343,6 +367,7 @@ function SoloBuild({
         totalsPending={totalsPending}
         stampOf={stampOf}
         mode={parties.mode}
+        enemyKeys={enemyKeys}
         onAdoptParties={onAdoptParties}
       />
     </>
