@@ -185,15 +185,18 @@ export function distribution(hits: readonly number[]): [number, number, number, 
  * 近以外のコアの 1 ペレットが胴体 2 個ちょうどに出る録画か（V-0987）。solutions は近以外の区間の、分けられた発の解。
  * コアの 1 ペレットが胴体 2 個ちょうどなら、近以外のコアは胴体 2 個とも読め、当たった数が最大の候補（コア無し）が取られるので、
  * コアに読めるのは、胴体 2 個に読むと当たった数が発のペレットの数を超える発だけになる（近は胴体だけに距離ボーナスが乗るので分かれる）。
- * 'twoBodies': コアに読めた発のコアが、どれも胴体 2 個ちょうど。'below': 胴体 2 個より少ないコアがある（コアは数えられる）。
- * 'none': コアに読めた発が無い
+ * kind は 'twoBodies'（コアに読めた発のコアが、どれも胴体 2 個ちょうど）・'below'（胴体 2 個より少ないコアがある。コアはおもに
+ * 数えられるが、胴体 2 個ちょうどのコアが混ざれば、その分は落ちる）・'none'（コアに読めた発が無いか、slack が胴体 2 個ちょうどに届かず
+ * 見分けられない）。cores はコアに読めたコアの数、twoBodyCores はそのうち胴体 2 個ちょうどの数
  */
 export function farCoreKind(
   solutions: readonly { k: number; residual: number }[],
   values: ExactValues,
-): 'twoBodies' | 'below' | 'none' {
-  const withCore = solutions.filter((s) => s.k > 0);
-  if (withCore.length === 0) return 'none';
+): { kind: 'twoBodies' | 'below' | 'none'; cores: number; twoBodyCores: number } {
   const twoBodies = values.body - values.coreAdd;
-  return withCore.every((s) => s.residual === s.k * twoBodies) ? 'twoBodies' : 'below';
+  const withCore = solutions.filter((s) => s.k > 0);
+  const cores = withCore.reduce((a, s) => a + s.k, 0);
+  const twoBodyCores = withCore.filter((s) => s.residual === s.k * twoBodies).reduce((a, s) => a + s.k, 0);
+  if (withCore.length === 0 || values.slack < twoBodies) return { kind: 'none', cores, twoBodyCores };
+  return { kind: twoBodyCores === cores ? 'twoBodies' : 'below', cores, twoBodyCores };
 }

@@ -352,25 +352,28 @@ function rateObservations(
       recipe,
       'rate',
       used.map(ratio),
-      `${who(ctx)}${conditions(ctx)} の、的のジャンプで分けた区間（${labels}）ごとの当たったペレットの割合（当たった数 ÷（トリガー数 × 10））。どの区間も増分から数えた値（見積もりではない）`,
+      `${who(ctx)}${conditions(ctx)} の、的のジャンプで分けた区間（${labels}）ごとの当たったペレットの割合（当たった数 ÷（トリガー数 × 10））。` +
+        (farCore?.kind === 'below'
+          ? 'どの区間も増分から数えた値（見積もりではない）'
+          : '近は増分から数えた値。近以外は、胴体 2 個に読んだコアを 2 個と数えた上限（注記）'),
       common +
-        `スペック固定 OFF では会心の上乗せが胴体の半分でなく、コアが胴体 2 個と 1〜2 違うので、近以外の区間でも当たった数・会心・コアが増分から決まる（${exactNote}。候補が複数の発は当たった数が最大で、次にコアが少ないものを取った）。` +
+        `スペック固定 OFF では会心の上乗せが胴体の半分でなく、コアが胴体 2 個と 0〜2 違うので、胴体 2 個ちょうどのコアのほかは、近以外の区間でも当たった数・会心・コアが増分から決まる（${exactNote}。候補が複数の発は当たった数が最大で、次にコアが少ないものを取った）。` +
         farCoreNote(farCore),
       { unit: '割合' },
     ),
   );
   // 近以外のコアが胴体 2 個ちょうどに出る（か、確かめられない）録画は、近以外のコアを数えられないので、近の区間だけ出す（V-0987）
-  const coreUsed = farCore === 'below' ? used : used.filter((s) => s.interval.label === '近');
+  const coreUsed = farCore?.kind === 'below' ? used : used.filter((s) => s.interval.label === '近');
   const coreLabels = coreUsed.map((s) => intervalName(s.interval)).join('・');
   out.push(
     observation(
       recipe,
       'rate',
       coreUsed.map((s) => roundTo(s.core / s.hits, 3)),
-      farCore === 'below'
+      farCore?.kind === 'below'
         ? `${who(ctx)}${conditions(ctx)} の、区間（${labels}）ごとのコア命中率（コアに当たったペレット ÷ 当たったペレット）`
         : `${who(ctx)}${conditions(ctx)} の、近の区間（${coreLabels}）のコア命中率（コアに当たったペレット ÷ 当たったペレット）`,
-      (farCore === 'below' ? '' : '近以外の区間は、コアを数えられないので出さない（割合の観測値の注記）。') +
+      (farCore?.kind === 'below' ? '' : '近以外の区間は、コアを数えられないので出さない（割合の観測値の注記）。') +
         `コアは ${coreUsed.map((s) => s.core).join('・')} 個。会心は ${coreUsed.map((s) => s.crit).join('・')} 個（会心率は計 ${roundTo(
           coreUsed.reduce((a, s) => a + s.crit, 0) / coreUsed.reduce((a, s) => a + s.hits, 0),
           3,
@@ -443,8 +446,12 @@ function nearObservations(
 
 /** 割合の観測値の注記に足す、近以外のコアの出方（V-0987） */
 function farCoreNote(farCore: ReturnType<typeof farCoreKind> | undefined): string {
-  if (farCore === 'below') return '';
-  return farCore === 'twoBodies'
+  if (farCore === undefined) return '';
+  if (farCore.kind === 'below')
+    return farCore.twoBodyCores === 0
+      ? ''
+      : `近以外でコアに読めた ${farCore.cores} 個のうち ${farCore.twoBodyCores} 個は胴体 2 個ちょうどだった。胴体 2 個ちょうどのコアは、胴体に読むと当たった数がペレットの数を超える発でしか読めないので、近以外のコアはその分少なく、当たった数は多く出うる（V-0987）。`;
+  return farCore.kind === 'twoBodies'
     ? '近以外の区間では、コアに読めた発のコアがどれも胴体 2 個ちょうどだった。この録画のコアは近以外で胴体 2 個と同じ値に出て、胴体 2 個に読まれる（当たった数はコア 1 個につき 1 多い。コアに読めるのは、胴体に読むと当たった数がペレットの数を超える発だけ。V-0987）。'
-    : '近以外の区間で、コアに読めた発が無かった。コアが胴体 2 個と同じ値に出る録画かを確かめられない（V-0987）。';
+    : '近以外の区間で、胴体 2 個ちょうどのコアを見分けられない（コアに読めた発が無いか、slack が胴体 2 個ちょうどに届かない）。近以外のコアを数えられる録画かを確かめられない（V-0987）。';
 }

@@ -124,8 +124,14 @@ describe('farCoreKind（スペック固定 OFF の近以外のコア）', () => 
     // 8 個 + コア 1 個（2B）= 10B は、10 個に読まれる（コアを落とす）
     expect(solveExact(10 * B, FAR, 10)).toMatchObject({ kind: 'ok', h: 10, k: 0 });
     const ok = (s: ReturnType<typeof solveExact>) => (s.kind === 'ok' ? [s] : []);
-    expect(farCoreKind(ok(forced), FAR)).toBe('twoBodies');
-    expect(farCoreKind([...ok(forced), ...ok(solveExact(9 * B - 1, FAR, 10))], FAR)).toBe('below');
-    expect(farCoreKind(ok(solveExact(9 * B, FAR, 10)), FAR)).toBe('none');
+    expect(farCoreKind(ok(forced), FAR)).toEqual({ kind: 'twoBodies', cores: 1, twoBodyCores: 1 });
+    expect(farCoreKind([...ok(forced), ...ok(solveExact(9 * B - 1, FAR, 10))], FAR)).toEqual({
+      kind: 'below',
+      cores: 2,
+      twoBodyCores: 1,
+    });
+    expect(farCoreKind(ok(solveExact(9 * B, FAR, 10)), FAR).kind).toBe('none');
+    // slack が 2 に届かなければ、胴体 2 個ちょうどのコアはコアに読めないので見分けられない
+    expect(farCoreKind(ok(solveExact(9 * B - 1, FAR, 10)), { ...FAR, slack: 1 }).kind).toBe('none');
   });
 });
