@@ -329,14 +329,14 @@ export function PartyBuildPanel({
           <p className="optimal-party-status" role="status">
             {phaseText(build.phase)}（計算した編成: {build.evaluated} 通り）
           </p>
-          {build.view !== null && <ProposalRows view={build.view} nameOf={nameOf} />}
+          {build.view !== null && <ProposalRows view={build.view} index={index} />}
         </>
       )}
       {build.kind === 'failed' && <p className="error">{build.message}</p>}
       {build.kind === 'done' && (
         <DoneProposal
           proposal={build.proposal}
-          nameOf={nameOf}
+          index={index}
           extendBlocked={blocked}
           onExtend={() => launch(extendPartyBuild)}
           stamp={stampOf(build.proposal.view.rows)}
@@ -369,7 +369,7 @@ function leavingOf(picked: readonly BuildRow[]): number[] {
 
 type DoneProps = {
   proposal: BuildProposal;
-  nameOf: (id: number | null) => string;
+  index: readonly CharacterIndexEntry[];
   /** 「さらに探す」を始められない訳（始められるなら null） */
   extendBlocked: string | null;
   onExtend: () => void;
@@ -394,7 +394,7 @@ function DoneProposal(props: DoneProps) {
         proposal={proposal}
         at={at}
         onPick={(next) => setSeen({ of: proposal, at: next })}
-        nameOf={props.nameOf}
+        nameOf={(id) => nikkeName(props.index, id)}
       />
     </ShownProposal>
   );
@@ -403,7 +403,7 @@ function DoneProposal(props: DoneProps) {
 /** 1 つの組（提案か、選んだ別解）: 行のチェック・入れるボタン・「さらに探す」・添える文。children: 一覧と合計の下に置くもの */
 function ShownProposal({
   proposal,
-  nameOf,
+  index,
   extendBlocked,
   onExtend,
   stamp,
@@ -448,12 +448,12 @@ function ShownProposal({
   const leaving = all ? [] : leavingOf(picked);
   return (
     <>
-      <ProposalRows view={view} nameOf={nameOf} picked={proposal.placed ? { off, toggle } : undefined} />
+      <ProposalRows view={view} index={index} picked={proposal.placed ? { off, toggle } : undefined} />
       {children}
       <VacancyNote vacancies={vacancies} />
       {leaving.length > 0 && (
         <p className="optimal-party-note" role="status">
-          入れると、どの編成からも外れるニケ: {leaving.map(nameOf).join('・')}
+          入れると、どの編成からも外れるニケ: {leaving.map((id) => nikkeName(index, id)).join('・')}
         </p>
       )}
       {!all && picked.length > 0 && (

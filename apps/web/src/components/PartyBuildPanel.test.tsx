@@ -44,6 +44,8 @@ import type * as SearchStore from '../partySearch/store.ts';
 import type * as PanelModule from './OptimalPartyPanel.tsx';
 import type * as SettingsModule from './OptimalPartySettings.tsx';
 import type * as WatchModule from './PartySearchWatch.tsx';
+import type * as FacesModule from './proposalFaces.ts';
+import type * as FaceMembersModule from './modern/ProposalFaceMembers.tsx';
 
 const BASE_URL = '/party-build-test/';
 const dataFetch = coreDataFetch(BASE_URL);
@@ -59,6 +61,8 @@ let index: CharacterIndex['characters'];
 let panel: typeof PanelModule;
 let settings: typeof SettingsModule;
 let watch: typeof WatchModule;
+let faces: typeof FacesModule;
+let faceMembers: typeof FaceMembersModule;
 let backgroundStore: typeof BackgroundStore;
 let build: typeof BuildStore;
 let directives: typeof DirectivesModule;
@@ -72,6 +76,8 @@ beforeAll(async () => {
   panel = await import('./OptimalPartyPanel.tsx');
   settings = await import('./OptimalPartySettings.tsx');
   watch = await import('./PartySearchWatch.tsx');
+  faces = await import('./proposalFaces.ts');
+  faceMembers = await import('./modern/ProposalFaceMembers.tsx');
   backgroundStore = await import('../optimalBackground.ts');
   build = await import('../partySearch/buildStore.ts');
   directives = await import('../partySearch/directives.ts');
@@ -111,6 +117,8 @@ type Conditions = {
   baseUrl?: string;
   /** 敵のデータを読み込む前の画面にするとき */
   enemyUnloaded?: boolean;
+  /** 提案の並びを顔の絵で出す（モダン UI の置き方） */
+  faces?: boolean;
 };
 
 /** 編成 01 に first、編成 02 に second を置いた組（編成 01 を選んでいる） */
@@ -147,7 +155,7 @@ function screenOf(c: Conditions, onAdoptParties: (built: ReadonlyMap<number, rea
     enemyMaster: c.enemyUnloaded ? null : enemyMaster,
   };
   return (
-    <>
+    <faces.ProposalFacesContext value={c.faces ? faceMembers.PROPOSAL_FACES : null}>
       <watch.PartySearchWatch {...shared} index={index} parties={parties} />
       <panel.OptimalPartyPopover
         {...shared}
@@ -161,7 +169,7 @@ function screenOf(c: Conditions, onAdoptParties: (built: ReadonlyMap<number, rea
         onAdoptMembers={() => {}}
         onAdoptParties={onAdoptParties}
       />
-    </>
+    </faces.ProposalFacesContext>
   );
 }
 
@@ -282,6 +290,41 @@ async function buildOnceMore(group: HTMLElement) {
 
 /** 編成 01: ネオン・デルタ・ラピ（60）、編成 02: D（40） */
 const BASE = () => setOf([I, II, III], [III2]);
+
+describe('提案の並びを顔の絵で出す（plan/design-optimal-party-build-faces.md）', () => {
+  it('shows the rows of the proposal and of a saved proposal with faces, and marks the slots that differ', async () => {
+    const { group } = await buildOnce({ ...BASE(), faces: true });
+    expect(group.querySelector('.party-build-member')).toBeNull();
+    const rows = [...group.querySelectorAll('.party-build-list')][0]!.querySelectorAll<HTMLElement>('.party-build-row');
+    const facesOf = (row: HTMLElement) => [...row.querySelectorAll('.proposal-face')];
+    // 編成 01: いまは ネオン・デルタ・ラピ・空・空。提案は 5 人で、3 枠目から後が違う
+    expect(facesOf(rows[0]!).map((face) => face.querySelector('.proposal-face-name')!.textContent)).toEqual([
+      'ネオン',
+      'デルタ',
+      'ブリッド',
+      'D',
+      'ラピ',
+    ]);
+    expect(facesOf(rows[0]!).map((face) => face.classList.contains('proposal-face-moved'))).toEqual([
+      false,
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect(facesOf(rows[0]!)[2]!.textContent).toBe('ブリッド（変更）');
+    // 空きの枠は、絵の代わりに枠だけを出し、名前の所に「空」
+    const empty = facesOf(rows[2]!)[0]!;
+    expect(empty.textContent).toBe('空');
+    expect(empty.querySelector('.proposal-face-empty')).not.toBeNull();
+    expect(empty.querySelector('.char-visual')).toBeNull();
+    expect(group.textContent).toContain('枠で囲んだ絵は、いまと違う枠です。');
+    expect(group.textContent).not.toContain('下線の名前は');
+    fireEvent.click(within(group).getByRole('button', { name: 'この提案を残す' }));
+    const list = within(group).getByRole('group', { name: '残した提案' });
+    expect(list.querySelectorAll('.proposal-face').length).toBe(rows.length * 5);
+  });
+});
 
 describe('全部の編成を組む（PartyBuildPanel）', () => {
   it('builds the parties, shows the progress and the teams so far, proposes them, and places them on 全部を入れる', async () => {

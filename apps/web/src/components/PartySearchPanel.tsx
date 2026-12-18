@@ -5,8 +5,9 @@
 // （設定の「候補から除くニケ」は足さず、その枠を空きにして探す）。全部の編成を組む探索（PartyBuildPanel.tsx）が走っている間は始められない。
 // ソロレイドでは、枠のニケのボタンで、そのニケを編成に固定できる（partySearch/directives.ts。「全部の編成を組む」の欄と同じ指定）
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
-import { useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
+import { ProposalFacesContext } from './proposalFaces.ts';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
 import type { PartiesState } from '../parties.ts';
@@ -87,6 +88,7 @@ export function PartySearchPanel({
   // 固定するニケ（選んでいる編成のもの。いまいるニケだけ）
   const directives = useDirectives(parties.mode);
   const members = useMemo(() => team.slots.map((s) => s.resourceId), [team.slots]);
+  const faces = useContext(ProposalFacesContext);
   const locked = useMemo(() => lockedIn(directives, parties.active, members), [directives, parties.active, members]);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
@@ -171,14 +173,23 @@ export function PartySearchPanel({
         <>
           {search.proposal.adoptable && search.proposal.total !== null ? (
             <>
-              <ol className="party-search-list">
-                {search.proposal.members.map((id, i) => (
-                  <li key={i} className="party-search-row">
-                    <span className="optimal-party-name">{nikkeName(index, id) || '空'}</span>
-                    {id !== team.slots[i]?.resourceId && <span className="party-search-changed">変更</span>}
-                  </li>
-                ))}
-              </ol>
+              {faces !== null ? (
+                <>
+                  <faces.Members members={search.proposal.members} current={members} index={index} />
+                  {search.proposal.members.some((id, i) => id !== members[i]) && (
+                    <p className="optimal-party-note">{faces.legend}</p>
+                  )}
+                </>
+              ) : (
+                <ol className="party-search-list">
+                  {search.proposal.members.map((id, i) => (
+                    <li key={i} className="party-search-row">
+                      <span className="optimal-party-name">{nikkeName(index, id) || '空'}</span>
+                      {id !== members[i] && <span className="party-search-changed">変更</span>}
+                    </li>
+                  ))}
+                </ol>
+              )}
               <p className="optimal-party-base">
                 編成のダメージ <strong>{formatCompact(search.proposal.total)}</strong>（いまの編成{' '}
                 {formatDamage(search.proposal.currentTotal)}・差{' '}

@@ -30,6 +30,8 @@ import type * as SearchStore from '../partySearch/store.ts';
 import type * as BackgroundModule from './OptimalPartyBackground.tsx';
 import type * as PanelModule from './OptimalPartyPanel.tsx';
 import type * as WatchModule from './PartySearchWatch.tsx';
+import type * as FacesModule from './proposalFaces.ts';
+import type * as FaceMembersModule from './modern/ProposalFaceMembers.tsx';
 
 const BASE_URL = '/party-search-test/';
 const dataFetch = coreDataFetch(BASE_URL);
@@ -44,6 +46,8 @@ let enemyMaster: EnemyPresetMaster;
 let index: CharacterIndex['characters'];
 let panel: typeof PanelModule;
 let watch: typeof WatchModule;
+let faces: typeof FacesModule;
+let faceMembers: typeof FaceMembersModule;
 let background: typeof BackgroundModule;
 let backgroundStore: typeof BackgroundStore;
 let search: typeof SearchStore;
@@ -54,6 +58,8 @@ beforeAll(async () => {
   vi.resetModules();
   panel = await import('./OptimalPartyPanel.tsx');
   watch = await import('./PartySearchWatch.tsx');
+  faces = await import('./proposalFaces.ts');
+  faceMembers = await import('./modern/ProposalFaceMembers.tsx');
   background = await import('./OptimalPartyBackground.tsx');
   backgroundStore = await import('../optimalBackground.ts');
   search = await import('../partySearch/store.ts');
@@ -88,6 +94,8 @@ type Conditions = {
   roster?: BuildSnapshot | null;
   /** ポップアップを置かない（入口を外した画面） */
   noPanel?: boolean;
+  /** 提案の並びを顔の絵で出す（モダン UI の置き方） */
+  faces?: boolean;
   list?: CharacterIndex['characters'];
 };
 
@@ -102,7 +110,7 @@ function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | nu
       <watch.PartySearchWatch {...shared} index={index} parties={parties} />
       <background.OptimalPartyBackground {...shared} index={index} baseUrl={BASE_URL} memory={memory} />
       {!noPanel && (
-        <>
+        <faces.ProposalFacesContext value={c.faces ? faceMembers.PROPOSAL_FACES : null}>
           <panel.OptimalPartyPopover
             {...shared}
             parties={parties}
@@ -115,7 +123,7 @@ function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | nu
             onAdoptMembers={onAdoptMembers}
             onAdoptParties={() => {}}
           />
-        </>
+        </faces.ProposalFacesContext>
       )}
     </>
   );
@@ -189,6 +197,7 @@ describe('この編成を組み直す（PartySearchPanel）', () => {
     expect(group.textContent).toContain(
       '育成状況が無いので、入れ替えたニケは、入れた枠に残っている育成の値で計算しています。',
     );
+    expect(group.querySelector('.proposal-face')).toBeNull();
     expect(onAdoptMembers).not.toHaveBeenCalled();
     fireEvent.click(within(group).getByRole('button', { name: '入れる' }));
     expect(onAdoptMembers).toHaveBeenCalledWith([I, II, III, III2, III3]);
@@ -391,6 +400,30 @@ describe('探索の条件の見張り（PartySearchWatch）', () => {
     expect(search.getPartySearch().kind).toBe('running');
     await finishSearch();
     expect(search.getPartySearch().kind).toBe('done');
+  });
+
+  it('shows the proposal with faces when the screen gives them (plan/design-optimal-party-build-faces.md)', async () => {
+    renderScreen({ team: withCharacters([I, II, III, III2]), faces: true });
+    const dialog = openDialog();
+    await startSearch(dialog);
+    await finishSearch();
+    const group = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
+    expect(group.querySelector('.party-search-row')).toBeNull();
+    const shown = [...group.querySelectorAll('.proposal-face')];
+    // 名前と、いまと違う枠の「変更」を読む。絵とバッジは読み上げない
+    expect(shown.map((face) => face.textContent)).toEqual(['ネオン', 'デルタ', 'ラピ', 'D', 'ブリッド（変更）']);
+    expect(shown.map((face) => face.classList.contains('proposal-face-moved'))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+    ]);
+    expect(
+      shown.every((face) => face.querySelector('.proposal-face-visual')!.getAttribute('aria-hidden') === 'true'),
+    ).toBe(true);
+    expect(shown.every((face) => face.querySelector('.char-visual') !== null)).toBe(true);
+    expect(group.textContent).toContain('枠で囲んだ絵は、いまと違う枠です。');
   });
 
   it('goes on, and keeps the proposal, when the screen changes (the entry is taken off and put back)', async () => {

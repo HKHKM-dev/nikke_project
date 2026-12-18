@@ -13,6 +13,8 @@ import { useAwaitingPlacement } from '../components/modern/useAwaitingPlacement.
 import { useSlotFit } from '../components/modern/useSlotFit.ts';
 import { ModernSlotCard } from '../components/modern/ModernSlotCard.tsx';
 import { PartyPreviewRow, PartyRowLabel } from '../components/modern/PartyPreviewRow.tsx';
+import { PROPOSAL_FACES } from '../components/modern/ProposalFaceMembers.tsx';
+import { ProposalFacesContext } from '../components/proposalFaces.ts';
 import { SlotBuildModal } from '../components/modern/SlotBuildModal.tsx';
 import { SlotDragOverlay } from '../components/modern/SlotDragOverlay.tsx';
 import { slotCollectionBadge, slotGrowthEdited, slotGrowthMarks } from '../components/modern/slotBadges.ts';
@@ -179,22 +181,25 @@ export function ModernView({
               <DamageTotalPanel title="合計ダメージ" value={totals.total} computing={totalsPending} />
               {/* 最適編成計算は、クラシックと同じポップアップ（plan/design-optimal-party-build-modern.md 2 節）。「入れる」は、絵を飛ばさずに置く */}
               <div className="party-optimize">
-                <OptimalPartyPopover
-                  team={team}
-                  parties={parties}
-                  totals={totals.parties}
-                  totalsPending={totalsPending}
-                  roster={roster}
-                  index={index}
-                  otherPartyIds={otherPartyIds}
-                  masters={masters}
-                  enemyMaster={enemyMaster}
-                  baseUrl={baseUrl}
-                  memory={optimalMemory}
-                  onAdopt={(index, resourceId) => dispatch({ type: 'selectCharacter', index, resourceId })}
-                  onAdoptMembers={(members) => dispatch({ type: 'setMembers', members })}
-                  onAdoptParties={adoptBuiltParties}
-                />
+                {/* 提案の 5 人の並びは、顔の絵で出す（plan/design-optimal-party-build-faces.md） */}
+                <ProposalFacesContext value={PROPOSAL_FACES}>
+                  <OptimalPartyPopover
+                    team={team}
+                    parties={parties}
+                    totals={totals.parties}
+                    totalsPending={totalsPending}
+                    roster={roster}
+                    index={index}
+                    otherPartyIds={otherPartyIds}
+                    masters={masters}
+                    enemyMaster={enemyMaster}
+                    baseUrl={baseUrl}
+                    memory={optimalMemory}
+                    onAdopt={(index, resourceId) => dispatch({ type: 'selectCharacter', index, resourceId })}
+                    onAdoptMembers={(members) => dispatch({ type: 'setMembers', members })}
+                    onAdoptParties={adoptBuiltParties}
+                  />
+                </ProposalFacesContext>
               </div>
             </div>
             {/* 編成（ソロレイドは 5 つ、ユニオンレイドは 3 つ）のスロットを 1 行ずつ並べる（オーナーの指示）。行の左に編成の番号。選んでいる編成の行だけ操作でき、
