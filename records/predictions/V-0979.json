@@ -1,0 +1,55 @@
+{
+  "verification": "V-0979",
+  "note": "撮った後に書いた。録画 1470 の格子（レシピ buff-edge の --opt grid）を作る setup の置き場所として使う（数字が生まれた位置の道具の確かめ。plan/design-damage-popup-position.md）",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311
+    },
+    {
+      "slot": 2,
+      "rid": 301,
+      "controlled": true
+    },
+    {
+      "slot": 3,
+      "rid": 303
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "D",
+      "note": "いまのモデル"
+    }
+  ],
+  "targets": [
+    {
+      "id": "p12-body",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 3000,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      },
+      "note": "プロダクト12（AI）の胴体の 1 ヒット（窓の外）"
+    }
+  ],
+  "predicted": {
+    "at": "2026-12-18",
+    "commit": "7ddce76a3da1bc4ff879fb68f3eabafed403ba63",
+    "values": {
+      "D": {
+        "p12-body": 4996
+      }
+    }
+  }
+}
