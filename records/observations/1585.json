@@ -1,0 +1,236 @@
+[
+  {
+    "id": "1585-01",
+    "recording": "1585",
+    "kind": "hit",
+    "use": "compare",
+    "value": 13886,
+    "unit": "ダメージ",
+    "description": "クラウン（AI）の 1 ヒット（コアあり・会心なし・距離ボーナスなし）。リラックスの満タンの間の区間 1（動画の f1089〜f2279）で、最も多く出た値（389 回）。ナユタの記憶吸収（3 秒ごと）の後も、攻撃ダメージ▲の乗った値（格子 CU）にならない",
+    "method": {
+      "tool": "recipe:buff-edge@9 の --opt grid",
+      "note": "HUD の増分を、クラウンの▲なし（モデルの f1300）・▲あり（f1600）とナユタの格子に ±1.5 で当て（derived/1585/buff-edge-grid.tsv）、区間の中でクラウンの格子に合った増分の値を数えた。区間はリラックスの満タンの後の▲ありの塊（CU が多く出る所）を除いて切った"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 1300,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [1089, 2279]
+    },
+    "source": "V-0995",
+    "readAt": "2026-12-18"
+  },
+  {
+    "id": "1585-02",
+    "recording": "1585",
+    "kind": "hit",
+    "use": "compare",
+    "value": 13886,
+    "unit": "ダメージ",
+    "description": "クラウン（AI）の 1 ヒット（コアあり・会心なし・距離ボーナスなし）。リラックスの満タンの間の区間 2（動画の f2640〜f4079）で、最も多く出た値（431 回）。ナユタの記憶吸収（3 秒ごと）の後も、攻撃ダメージ▲の乗った値（格子 CU）にならない",
+    "method": {
+      "tool": "recipe:buff-edge@9 の --opt grid",
+      "note": "HUD の増分を、クラウンの▲なし（モデルの f1300）・▲あり（f1600）とナユタの格子に ±1.5 で当て（derived/1585/buff-edge-grid.tsv）、区間の中でクラウンの格子に合った増分の値を数えた。区間はリラックスの満タンの後の▲ありの塊（CU が多く出る所）を除いて切った"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 2600,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [2640, 4079]
+    },
+    "source": "V-0995",
+    "readAt": "2026-12-18"
+  },
+  {
+    "id": "1585-03",
+    "recording": "1585",
+    "kind": "hit",
+    "use": "compare",
+    "value": 15736,
+    "unit": "ダメージ",
+    "description": "クラウン（AI）の 1 ヒット（コアあり・会心なし・距離ボーナスあり）。リラックスの満タンの間の区間 3（動画の f4560〜f5879）で、最も多く出た値（185 回）。ナユタの記憶吸収（3 秒ごと）の後も、攻撃ダメージ▲の乗った値（格子 CU）にならない",
+    "method": {
+      "tool": "recipe:buff-edge@9 の --opt grid",
+      "note": "HUD の増分を、クラウンの▲なし（モデルの f1300）・▲あり（f1600）とナユタの格子に ±1.5 で当て（derived/1585/buff-edge-grid.tsv）、区間の中でクラウンの格子に合った増分の値を数えた。区間はリラックスの満タンの後の▲ありの塊（CU が多く出る所）を除いて切った"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 4400,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [4560, 5879]
+    },
+    "source": "V-0995",
+    "readAt": "2026-12-18"
+  },
+  {
+    "id": "1585-04",
+    "recording": "1585",
+    "kind": "hit",
+    "use": "compare",
+    "value": 15736,
+    "unit": "ダメージ",
+    "description": "クラウン（AI）の 1 ヒット（コアあり・会心なし・距離ボーナスあり）。リラックスの満タンの間の区間 4（動画の f6360〜f7679）で、最も多く出た値（344 回）。ナユタの記憶吸収（3 秒ごと）の後も、攻撃ダメージ▲の乗った値（格子 CU）にならない",
+    "method": {
+      "tool": "recipe:buff-edge@9 の --opt grid",
+      "note": "HUD の増分を、クラウンの▲なし（モデルの f1300）・▲あり（f1600）とナユタの格子に ±1.5 で当て（derived/1585/buff-edge-grid.tsv）、区間の中でクラウンの格子に合った増分の値を数えた。区間はリラックスの満タンの後の▲ありの塊（CU が多く出る所）を除いて切った"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 6000,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [6360, 7679]
+    },
+    "source": "V-0995",
+    "readAt": "2026-12-18"
+  },
+  {
+    "id": "1585-05",
+    "recording": "1585",
+    "kind": "hit",
+    "use": "compare",
+    "value": 15736,
+    "unit": "ダメージ",
+    "description": "クラウン（AI）の 1 ヒット（コアあり・会心なし・距離ボーナスあり）。リラックスの満タンの間の区間 5（動画の f7920〜f9479）で、最も多く出た値（178 回）。ナユタの記憶吸収（3 秒ごと）の後も、攻撃ダメージ▲の乗った値（格子 CU）にならない",
+    "method": {
+      "tool": "recipe:buff-edge@9 の --opt grid",
+      "note": "HUD の増分を、クラウンの▲なし（モデルの f1300）・▲あり（f1600）とナユタの格子に ±1.5 で当て（derived/1585/buff-edge-grid.tsv）、区間の中でクラウンの格子に合った増分の値を数えた。区間はリラックスの満タンの後の▲ありの塊（CU が多く出る所）を除いて切った"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 7700,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [7920, 9479]
+    },
+    "source": "V-0995",
+    "readAt": "2026-12-18"
+  },
+  {
+    "id": "1585-06",
+    "recording": "1585",
+    "kind": "hit",
+    "use": "compare",
+    "value": 13886,
+    "unit": "ダメージ",
+    "description": "クラウン（AI）の 1 ヒット（コアあり・会心なし・距離ボーナスなし）。リラックスの満タンの間の区間 6（動画の f9960〜f11159）で、最も多く出た値（293 回）。ナユタの記憶吸収（3 秒ごと）の後も、攻撃ダメージ▲の乗った値（格子 CU）にならない",
+    "method": {
+      "tool": "recipe:buff-edge@9 の --opt grid",
+      "note": "HUD の増分を、クラウンの▲なし（モデルの f1300）・▲あり（f1600）とナユタの格子に ±1.5 で当て（derived/1585/buff-edge-grid.tsv）、区間の中でクラウンの格子に合った増分の値を数えた。区間はリラックスの満タンの後の▲ありの塊（CU が多く出る所）を除いて切った"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 9500,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [9960, 11159]
+    },
+    "source": "V-0995",
+    "readAt": "2026-12-18"
+  }
+]
