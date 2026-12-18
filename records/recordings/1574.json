@@ -1,0 +1,46 @@
+{
+  "id": "1574",
+  "date": "2026-12-18",
+  "folder": "range",
+  "file": "20261218-1574_smg+ar+sr_liter+sun+takina_burst.mp4",
+  "original": "2026-12-18_13-50-22.mp4",
+  "durationSec": 200.9,
+  "frames": 12054,
+  "fps": 60,
+  "sizeMB": 243.5,
+  "sha256": "56b5ae2b02f8",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 82,
+      "name": "リター",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 308,
+      "name": "I-DOLL・サン",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 861,
+      "name": "たきな",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-0992 の 2 本目。リター・I-DOLL・サン・たきな（操作）・AUTO 射撃 ON・オートバースト ON",
+  "backup": {
+    "at": "2026-12-18T13:55+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
