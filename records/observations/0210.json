@@ -256,5 +256,94 @@
       "slot": 1,
       "source": "normal"
     }
+  },
+  {
+    "id": "0210-12",
+    "recording": "0210",
+    "kind": "size",
+    "use": "record",
+    "value": [431, 354],
+    "unit": "px",
+    "description": "クイーン（真）単騎・AUTO の近の 2 区間（近 1 回目・近 2 回目）の、照準の高さ ±30px での的の幅（的のふだんの姿勢のフレームの中央値）。近の着地点（C-0155）を見分ける値",
+    "method": {
+      "tool": "recipe:near-landing@1",
+      "note": "区間は f2791〜4770・f9387〜11209（トリガーの最初と最後。--opt near で与えた）。aim.ts の部品で 20f ごとに測った（背景は録画の全体の 120f ごとの、戦闘中のフレームの中央値）。ふだんの姿勢は的の上端の y が 250 以上のフレーム（腕を上げると 170 前後になる）で、爆発などで隠れたフレーム（fx 0.45 以上）は除いた。使ったフレームは 74 / 99・59 / 92。的の上端の y の中央値は 282・306、照準の中心の y は 482.75・480。着地点は B・決まらない（近 A は幅 356〜372px、近 B は 409px 以上。V-0069・V-0070 の 14 本の範囲で、外は決めない。近 B は的の足元が aim.ts の探す範囲の下端 702 に掛かり、足元の y は読めない）"
+    },
+    "source": "V-0985",
+    "readAt": "2026-12-18"
+  },
+  {
+    "id": "0210-13",
+    "recording": "0210",
+    "kind": "rate",
+    "use": "compare",
+    "unit": "割合",
+    "value": 0.95,
+    "description": "クイーン（真）（SG）単騎・AUTO・スペック固定 ON の近 1 回目（着地点 B）の、当たったペレットの割合（当たった数 ÷（トリガー数 × 10））。C-0156 の再現（決めるのに使っていない録画）",
+    "method": {
+      "tool": "recipe:sg-pellets@4 の観測値の注記と recipe:near-landing@1",
+      "note": "当たったペレット 418・トリガー 44（0210-08 の注記。近の区間は距離ボーナスの端数からトリガーごとに当たった数が一意に決まる）。着地点は 0210-12 の幅 431px（V-0985「読み方」: 376 以下を A、410 以上を B）。許容は、区間の 2 項分布の σ と区間の散らばり（V-0493 の近 A 0.0210・近 B 0.0131）の大きいほうの 2 倍"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "bulletHitRate",
+      "args": {
+        "slot": 1,
+        "frame": 4000
+      },
+      "tolerance": {
+        "abs": 0.026
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": false,
+        "nearLanding": ["B", "A"]
+      }
+    },
+    "source": "V-0985",
+    "readAt": "2026-12-18"
+  },
+  {
+    "id": "0210-14",
+    "recording": "0210",
+    "kind": "rate",
+    "use": "compare",
+    "unit": "割合",
+    "value": 0.8725,
+    "description": "クイーン（真）（SG）単騎・AUTO・スペック固定 ON の近 2 回目（着地点 A）の、当たったペレットの割合（当たった数 ÷（トリガー数 × 10））。C-0156 の再現（決めるのに使っていない録画）",
+    "method": {
+      "tool": "recipe:sg-pellets@4 の観測値の注記と recipe:near-landing@1",
+      "note": "当たったペレット 349・トリガー 40（0210-08 の注記。近の区間は距離ボーナスの端数からトリガーごとに当たった数が一意に決まる）。着地点は 0210-12 の幅 354px（V-0985「読み方」: 376 以下を A、410 以上を B）。許容は、区間の 2 項分布の σ と区間の散らばり（V-0493 の近 A 0.0210・近 B 0.0131）の大きいほうの 2 倍"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "bulletHitRate",
+      "args": {
+        "slot": 1,
+        "frame": 10000
+      },
+      "tolerance": {
+        "abs": 0.042
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": false,
+        "nearLanding": ["B", "A"]
+      }
+    },
+    "source": "V-0985",
+    "readAt": "2026-12-18"
   }
 ]
