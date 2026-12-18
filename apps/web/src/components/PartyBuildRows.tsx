@@ -1,7 +1,7 @@
 // 「全部の編成を組む」の提案の一覧（編成ごとのニケ・ダメージ・いまとの差と、合計）。いまの提案（PartyBuildPanel.tsx）と、残した提案
 // （SavedProposals.tsx）が使う。5 人の並びは、文脈に部品があればそれ（モダン UI の顔の絵。proposalFaces.ts）、無ければ名前の文字で出す
 import type { CharacterIndexEntry } from '@nikke/core';
-import { useContext } from 'react';
+import { memo, useContext } from 'react';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
 import { partyLabel } from '../parties.ts';
@@ -28,9 +28,10 @@ type Picked = { off: ReadonlySet<number>; toggle: (party: number, on: boolean) =
 
 /**
  * 提案の一覧（編成ごとのニケ・ダメージ・いまとの差）と、合計。picked: 行のチェックを出すとき。
- * compare: いまの合計との差を出すか（残した提案の値が古いときは、出さない）
+ * compare: いまの合計との差を出すか（残した提案の値が古いときは、出さない）。
+ * 引数が同じ間は、描き直さない（探索の進み具合のたびに、途中の組の顔の絵を描き直さない）
  */
-export function ProposalRows({
+export const ProposalRows = memo(function ProposalRows({
   view,
   index,
   picked,
@@ -60,7 +61,7 @@ export function ProposalRows({
       {view.moved && <p className="optimal-party-note">{faces?.legend ?? '下線の名前は、いまと違う枠です。'}</p>}
     </>
   );
-}
+});
 
 function ProposalRow({
   row,
@@ -95,7 +96,7 @@ function ProposalRow({
         {row.indirect && <span className="party-search-changed">間接あり</span>}
       </span>
       {faces !== null ? (
-        <faces.Members members={row.members} current={row.current} index={index} className="party-build-members" />
+        <faces.Members members={row.members} current={row.current} index={index} />
       ) : (
         <span className="party-build-members">
           {row.members.map((id, i) => (

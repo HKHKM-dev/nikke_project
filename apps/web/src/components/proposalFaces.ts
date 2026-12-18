@@ -13,8 +13,6 @@ export type ProposalMembersProps = {
   current: Members;
   /** ニケの一覧（名前と絵を引く） */
   index: readonly CharacterIndexEntry[];
-  /** 並びの入れ物に足すクラス（行の中の置き場所） */
-  className?: string;
 };
 
 export type ProposalFaces = {

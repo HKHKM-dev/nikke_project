@@ -337,7 +337,6 @@ export function PartyBuildPanel({
         <DoneProposal
           proposal={build.proposal}
           index={index}
-          nameOf={nameOf}
           extendBlocked={blocked}
           onExtend={() => launch(extendPartyBuild)}
           stamp={stampOf(build.proposal.view.rows)}
@@ -371,7 +370,6 @@ function leavingOf(picked: readonly BuildRow[]): number[] {
 type DoneProps = {
   proposal: BuildProposal;
   index: readonly CharacterIndexEntry[];
-  nameOf: (id: number | null) => string;
   /** 「さらに探す」を始められない訳（始められるなら null） */
   extendBlocked: string | null;
   onExtend: () => void;
@@ -396,7 +394,7 @@ function DoneProposal(props: DoneProps) {
         proposal={proposal}
         at={at}
         onPick={(next) => setSeen({ of: proposal, at: next })}
-        nameOf={props.nameOf}
+        nameOf={(id) => nikkeName(props.index, id)}
       />
     </ShownProposal>
   );
@@ -406,7 +404,6 @@ function DoneProposal(props: DoneProps) {
 function ShownProposal({
   proposal,
   index,
-  nameOf,
   extendBlocked,
   onExtend,
   stamp,
@@ -456,7 +453,7 @@ function ShownProposal({
       <VacancyNote vacancies={vacancies} />
       {leaving.length > 0 && (
         <p className="optimal-party-note" role="status">
-          入れると、どの編成からも外れるニケ: {leaving.map(nameOf).join('・')}
+          入れると、どの編成からも外れるニケ: {leaving.map((id) => nikkeName(index, id)).join('・')}
         </p>
       )}
       {!all && picked.length > 0 && (

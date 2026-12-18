@@ -185,7 +185,7 @@ export function PartySearchPanel({
                   {search.proposal.members.map((id, i) => (
                     <li key={i} className="party-search-row">
                       <span className="optimal-party-name">{nikkeName(index, id) || '空'}</span>
-                      {id !== team.slots[i]?.resourceId && <span className="party-search-changed">変更</span>}
+                      {id !== members[i] && <span className="party-search-changed">変更</span>}
                     </li>
                   ))}
                 </ol>
