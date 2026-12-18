@@ -1,0 +1,20 @@
+{
+  "id": "C-1720",
+  "text": "命中率▲の無い二丁持ちの SMG の射撃場（BigArms・3 分モード）の近 B（C-0155）のコア命中率は 0.2885（クエンシー・ソリン単騎・AUTO の 4 区間。C-1137 から分けた部分）で、値を決めるのに使っていないクロウ単騎・AUTO（1280）の近 B の 2 区間を合わせた 0.280 とも合う（差 −0.009、−0.6σ）",
+  "state": "確定",
+  "topic": "命中率・距離",
+  "grade": "反復実測",
+  "basis": "`1280-13`・`1011-15`・`1280-12`。V-0982",
+  "model": "反映。`data/enemies.json` の射撃場の的のコア命中率の `dualWield.SMG` の `nearB`。plan/design-smg-near-core.md 2 節の案 1A",
+  "replaces": ["C-1137"],
+  "updated": "2026-12-17",
+  "subject": {
+    "mechanism": "targetTable"
+  },
+  "decidedOn": [
+    {
+      "recording": "1011",
+      "role": "値を合わせた"
+    }
+  ]
+}
