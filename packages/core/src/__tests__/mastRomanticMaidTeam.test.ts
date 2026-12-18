@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { enemyEventsOf, enemyLandingsOf } from '../enemies.ts';
 import { effectFrameOf } from '../burst/schedule.ts';
+import { landingMix } from '../frame/landing.ts';
 import { planTeamRun } from '../frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { BuildEffect } from '../buildEffects.ts';
@@ -123,7 +124,7 @@ describe('condition の無い timed の perCount', () => {
   });
 });
 
-// plan/design-maids.md 8 節（C-0974・C-0975）: 条件が自動の枠で射撃場の的なら、ほろ酔いの区間のコア命中率・弾丸命中率は的の▼の表の値
+// plan/design-maids.md 8 節（C-1728・C-0975）: 条件が自動の枠で射撃場の的なら、ほろ酔いの区間のコア命中率・弾丸命中率は的の▼の表の値
 describe('ほろ酔いの命中率▼（的の▼の表）', () => {
   const base = team([304, MAST]);
   const input: TeamInput = {
@@ -144,12 +145,19 @@ describe('ほろ酔いの命中率▼（的の▼の表）', () => {
     const seen = new Set<number>();
     for (const s of slot.segments) {
       const n = s.buffs.hitRate;
-      const band = result.landings.find((l) => l.start <= s.start && s.start < l.end)?.band;
-      if (n >= 0 || s.trigger.hitRate === 0 || band == null) continue;
+      const span = result.landings.find((l) => l.start <= s.start && s.start < l.end);
+      const band = span?.band;
+      if (n >= 0 || s.trigger.hitRate === 0 || band == null || span?.landing == null) continue;
+      // 配分の区間（近の A・B）は、着地点ごとの値（id → 帯の順）を重みで平均した値（C-1728）
+      const baseRow = table.core!.base!;
+      const coreBase = landingMix(RANGE_BIGARMS, span.landing).reduce(
+        (sum, { landing, weight }) => sum + weight * (baseRow[landing.id] ?? baseRow[landing.band])!,
+        0,
+      );
       const key = Object.keys(table.core!.ratio).find((k) => close(Number(k), n))!;
       seen.add(Math.round(-n / 0.2));
       const core = s.trigger.boost.core / (slot.character.shot.coreDamageRate - 1 + s.buffs.coreDamage);
-      expect(core).toBeCloseTo(table.core!.base![band]! * table.core!.ratio[key]!, 9);
+      expect(core).toBeCloseTo(coreBase * table.core!.ratio[key]!, 9);
       const bullet = table.bullet![key]?.[band];
       if (bullet !== undefined) expect(s.trigger.hitRate).toBeCloseTo(bullet, 9);
     }
