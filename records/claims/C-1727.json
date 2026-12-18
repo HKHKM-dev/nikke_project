@@ -4,9 +4,9 @@
   "state": "仮説",
   "topic": "命中率・距離",
   "grade": "単独実測",
-  "basis": "`1521-03`・`1521-04`・`1519-03`・`1519-04`・`0798-14`・`0798-15`。V-0985",
+  "basis": "`0798-14`・`0798-15`（3f 以下。V-0571）、`1521-03`・`1521-04`（3f 以上）、`1519-03`・`1519-04`（2f 以上）。V-0985",
   "model": "反映。`data/skills/500.json` の skill1 の effects[0] の `valueDelayFrames: 3`（届いた発の 3f 後のフレームのバフで値を決める。値を決めるフレームは `frame/plan.ts` の `planSkillHits`）",
-  "replaces": [],
+  "replaces": ["C-0779"],
   "updated": "2026-12-18",
   "subject": {
     "places": ["data/skills/500.json の skill1 の effects[0]"]
