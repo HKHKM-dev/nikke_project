@@ -1,9 +1,13 @@
 // 「全部の編成を組む」の提案の一覧（編成ごとのニケ・ダメージ・いまとの差と、合計）。いまの提案（PartyBuildPanel.tsx）と、残した提案
-// （SavedProposals.tsx）が使う
+// （SavedProposals.tsx）が使う。5 人の並びは、文脈に部品があればそれ（モダン UI の顔の絵。proposalFaces.ts）、無ければ名前の文字で出す
+import type { CharacterIndexEntry } from '@nikke/core';
+import { useContext } from 'react';
 import { formatCompact, formatDamage, percentDiff } from '../format.ts';
+import { nikkeName } from '../optimalParty.ts';
 import { partyLabel } from '../parties.ts';
 import type { BuildRow, BuildView } from '../partySearch/buildStore.ts';
 import { PartyEnemyTag } from './PartyEnemyTag.tsx';
+import { ProposalFacesContext } from './proposalFaces.ts';
 
 /** 一覧に出す 1 編成（BuildRow のうち、一覧が読むもの）。enemyChanged: 敵が、残した時と違う（残した提案） */
 type ProposalRowView = Omit<BuildRow, 'fullBurst' | 'enemyKey'> & { enemyChanged?: boolean };
@@ -28,20 +32,21 @@ type Picked = { off: ReadonlySet<number>; toggle: (party: number, on: boolean) =
  */
 export function ProposalRows({
   view,
-  nameOf,
+  index,
   picked,
   compare = true,
 }: {
   view: ProposalView;
-  nameOf: (id: number | null) => string;
+  index: readonly CharacterIndexEntry[];
   picked?: Picked | undefined;
   compare?: boolean;
 }) {
+  const faces = useContext(ProposalFacesContext);
   return (
     <>
       <ol className="party-build-list">
         {view.rows.map((row) => (
-          <ProposalRow key={row.party} row={row} nameOf={nameOf} picked={picked} />
+          <ProposalRow key={row.party} row={row} index={index} picked={picked} />
         ))}
       </ol>
       <p className="optimal-party-base">
@@ -52,20 +57,21 @@ export function ProposalRows({
           </>
         )}
       </p>
-      {view.moved && <p className="optimal-party-note">下線の名前は、いまと違う枠です。</p>}
+      {view.moved && <p className="optimal-party-note">{faces?.legend ?? '下線の名前は、いまと違う枠です。'}</p>}
     </>
   );
 }
 
 function ProposalRow({
   row,
-  nameOf,
+  index,
   picked,
 }: {
   row: ProposalRowView;
-  nameOf: (id: number | null) => string;
+  index: readonly CharacterIndexEntry[];
   picked?: Picked | undefined;
 }) {
+  const faces = useContext(ProposalFacesContext);
   return (
     <li className="party-build-row">
       <span className="party-build-label">
@@ -88,16 +94,20 @@ function ProposalRow({
         {row.unsupported && <span className="party-search-changed">未対応あり</span>}
         {row.indirect && <span className="party-search-changed">間接あり</span>}
       </span>
-      <span className="party-build-members">
-        {row.members.map((id, i) => (
-          <span
-            key={i}
-            className={id !== row.current[i] ? 'party-build-member party-build-moved' : 'party-build-member'}
-          >
-            {nameOf(id) || '空'}
-          </span>
-        ))}
-      </span>
+      {faces !== null ? (
+        <faces.Members members={row.members} current={row.current} index={index} className="party-build-members" />
+      ) : (
+        <span className="party-build-members">
+          {row.members.map((id, i) => (
+            <span
+              key={i}
+              className={id !== row.current[i] ? 'party-build-member party-build-moved' : 'party-build-member'}
+            >
+              {nikkeName(index, id) || '空'}
+            </span>
+          ))}
+        </span>
+      )}
       <span className="optimal-party-total">{row.total === null ? '—' : formatCompact(row.total)}</span>
       <span className="optimal-party-diff">
         {row.fixed || row.total === null ? '—' : percentDiff(row.total, row.currentTotal)}

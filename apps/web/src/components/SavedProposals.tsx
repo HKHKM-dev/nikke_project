@@ -9,7 +9,6 @@ import { InertButton } from './InertButton.tsx';
 import { ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.tsx';
 import { BUILD_LABEL } from '../buildLabel.ts';
 import { formatCompact, percentDiff } from '../format.ts';
-import { nikkeName } from '../optimalParty.ts';
 import { customNikkeFieldsKey, partyLabel, settingsWithoutEnemyOf, vacanciesOf, type RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT } from '../partySearch/buildSearch.ts';
@@ -140,7 +139,6 @@ function SavedItem({
 }: Props & { saved: SavedProposal }) {
   const running = useRunningSearch() !== null;
   const known = useMemo(() => new Set(index.map((entry) => entry.resourceId)), [index]);
-  const nameOf = (id: number | null) => nikkeName(index, id);
   // 編成の数が残した時と違う提案（いまは起きない）は、いまある編成の分だけを見る
   const rows = saved.rows.slice(0, teams.length);
   const stale = stampOf(rows) !== saved.stamp;
@@ -203,7 +201,7 @@ function SavedItem({
             「敵が違う」の編成は、残した時と敵が違います。入れても、いまの敵は変わりません。
           </p>
         )}
-        <ProposalRows view={view} nameOf={nameOf} compare={compare} />
+        <ProposalRows view={view} index={index} compare={compare} />
         {notes.map((text) => (
           <p key={text} className="optimal-party-note">
             {text}

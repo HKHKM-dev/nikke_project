@@ -910,6 +910,59 @@ svg.roster-revert-icon {
   font-weight: bold;
   text-decoration: underline;
 }
+/* 提案の 5 人の並びを、顔の絵で出す（モダン UI。components/modern/ProposalFaceMembers.tsx）。5 列の格子で 1 行に固定し、
+   狭い画面では列の幅に合わせて絵を縮める。バッジの幅は、絵の幅に合わせる（決まった幅のままだと、小さい絵で 3 つ目が切れる） */
+.proposal-faces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 68px));
+  gap: 6px;
+  margin: 6px 0 2px;
+}
+.proposal-face {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.proposal-face-visual {
+  display: block;
+}
+.proposal-face-visual .char-visual {
+  --badge-w: 23cqw;
+}
+/* 空きの枠と、一覧に無いニケ（絵と同じ大きさの枠だけ） */
+.proposal-face-empty {
+  display: block;
+  box-sizing: border-box;
+  aspect-ratio: 1 / 1;
+  border: 1px dashed var(--app-border);
+  opacity: 0.6;
+}
+.proposal-face-name {
+  overflow: hidden;
+  font-size: 0.7rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* いまと違う枠。四角の絵は枠の線を上へ透明にしている（border-image）ので、外側の線で囲む。名前にも下線と太字を付ける（色だけで示さない） */
+.proposal-face-moved .proposal-face-visual {
+  outline: 2px solid var(--m-accent, Highlight);
+  outline-offset: 1px;
+}
+.proposal-face-moved .proposal-face-name {
+  font-weight: bold;
+  text-decoration: underline;
+}
+/* 画面には出さず、読み上げにだけ渡す文字 */
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 /* 別解の一覧（PartyBuildAlternatives.tsx）。1 行目に順位・合計・1 位との差・見るボタン、2 行目に 1 位との違い */
 .party-build-alternatives {
   margin-top: 8px;

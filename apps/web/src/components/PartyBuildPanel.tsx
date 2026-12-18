@@ -329,13 +329,14 @@ export function PartyBuildPanel({
           <p className="optimal-party-status" role="status">
             {phaseText(build.phase)}（計算した編成: {build.evaluated} 通り）
           </p>
-          {build.view !== null && <ProposalRows view={build.view} nameOf={nameOf} />}
+          {build.view !== null && <ProposalRows view={build.view} index={index} />}
         </>
       )}
       {build.kind === 'failed' && <p className="error">{build.message}</p>}
       {build.kind === 'done' && (
         <DoneProposal
           proposal={build.proposal}
+          index={index}
           nameOf={nameOf}
           extendBlocked={blocked}
           onExtend={() => launch(extendPartyBuild)}
@@ -369,6 +370,7 @@ function leavingOf(picked: readonly BuildRow[]): number[] {
 
 type DoneProps = {
   proposal: BuildProposal;
+  index: readonly CharacterIndexEntry[];
   nameOf: (id: number | null) => string;
   /** 「さらに探す」を始められない訳（始められるなら null） */
   extendBlocked: string | null;
@@ -403,6 +405,7 @@ function DoneProposal(props: DoneProps) {
 /** 1 つの組（提案か、選んだ別解）: 行のチェック・入れるボタン・「さらに探す」・添える文。children: 一覧と合計の下に置くもの */
 function ShownProposal({
   proposal,
+  index,
   nameOf,
   extendBlocked,
   onExtend,
@@ -448,7 +451,7 @@ function ShownProposal({
   const leaving = all ? [] : leavingOf(picked);
   return (
     <>
-      <ProposalRows view={view} nameOf={nameOf} picked={proposal.placed ? { off, toggle } : undefined} />
+      <ProposalRows view={view} index={index} picked={proposal.placed ? { off, toggle } : undefined} />
       {children}
       <VacancyNote vacancies={vacancies} />
       {leaving.length > 0 && (
