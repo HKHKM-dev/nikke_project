@@ -2,6 +2,7 @@
 import { arCores } from './ar-cores.ts';
 import { buffEdge } from './buff-edge.ts';
 import { burstPanel } from './burst-panel.ts';
+import { dualRlCores } from './dual-rl-cores.ts';
 import { dualSmgCores } from './dual-smg-cores.ts';
 import { dualSmgStages } from './dual-smg-stages.ts';
 import { farLanding } from './far-landing.ts';
@@ -28,6 +29,7 @@ export const RECIPES: readonly Recipe[] = [
   smgCores,
   dualSmgCores,
   dualSmgStages,
+  dualRlCores,
   arCores,
   buffEdge,
   burstPanel,
