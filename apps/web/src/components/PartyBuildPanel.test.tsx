@@ -148,7 +148,7 @@ function screenOf(c: Conditions, onAdoptParties: (built: ReadonlyMap<number, rea
   };
   return (
     <>
-      <watch.PartySearchWatch {...shared} index={index} parties={parties} uiMode="classic" />
+      <watch.PartySearchWatch {...shared} index={index} parties={parties} />
       <panel.OptimalPartyPopover
         {...shared}
         parties={parties}
@@ -489,8 +489,8 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     // 固定するニケは、どちらの欄でも変えられない（変えると、走っている探索が消える）
     const fixButtons = (in_: HTMLElement) =>
       within(within(in_).getByRole('group', { name: `${partyLabel(0)}の固定するニケ` })).getAllByRole('button');
-    expect(fixButtons(searchGroup).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
-    expect(fixButtons(group).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
+    expect(fixButtons(searchGroup).every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
+    expect(fixButtons(group).every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
     fireEvent.click(within(searchGroup).getByRole('button', { name: '組み直す' }));
     expect(search.getPartySearch().kind).toBe('idle');
     expect(screen.getByRole('button', { name: /最適編成計算/ }).textContent).toContain('計算中');
@@ -500,8 +500,8 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     fireEvent.click(within(searchGroup).getByRole('button', { name: '組み直す' }));
     expect(search.getPartySearch().kind).toBe('running');
     expect(group.textContent).toContain('「この編成を組み直す」の計算が終わるまで使えません。');
-    expect(fixButtons(searchGroup).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
-    expect(fixButtons(group).every((b) => (b as HTMLButtonElement).disabled)).toBe(true);
+    expect(fixButtons(searchGroup).every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
+    expect(fixButtons(group).every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
     fireEvent.click(within(group).getByRole('button', { name: '組む' }));
     expect(build.getPartyBuild().kind).toBe('done');
   });
@@ -721,7 +721,7 @@ describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）'
     expect(item!.textContent).not.toContain('いまとの差');
     expect(item!.textContent).not.toContain('いまの合計');
     // 古い提案も、入れられる
-    expect(within(item!).getByRole('button', { name: '入れる' })).toHaveProperty('disabled', false);
+    expect(within(item!).getByRole('button', { name: '入れる' }).getAttribute('aria-disabled')).toBe('false');
   });
 
   it('says that the values are old when a party that was fixed changes, and tells the seats that get empty', async () => {
@@ -761,7 +761,7 @@ describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）'
     rerender(base);
     await start(group);
     const [item] = savedItems(group);
-    expect(within(item!).getByRole('button', { name: '入れる' })).toHaveProperty('disabled', true);
+    expect(within(item!).getByRole('button', { name: '入れる' }).getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(within(group).getByRole('button', { name: '止める' }));
     await finish();
   });
@@ -851,7 +851,9 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     expect(button.getAttribute('aria-pressed')).toBe('true');
     await start(group);
     // 探索の間は、指定を変えられない
-    expect(button).toHaveProperty('disabled', true);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
     await finish();
     const rows = rowMembers(group);
     expect(rows[1]).toContain('D');
@@ -1051,7 +1053,7 @@ describe('いまの編成のニケだけで組む・残した提案を材料に�
     fireEvent.click(ownOnlyCheck(group));
     await start(group);
     // 探索の間は、変えられない
-    expect(ownOnlyCheck(group)).toHaveProperty('disabled', true);
+    expect(ownOnlyCheck(group).getAttribute('aria-disabled')).toBe('true');
     await finish();
     expect(build.getPartyBuild().kind).toBe('done');
     const names = rowMembers(group).flat();
@@ -1254,7 +1256,7 @@ describe('別解（plan/design-optimal-party-build-stage3.md 2 節）', () => {
     const rows = [...group.querySelectorAll('.party-build-alternative')];
     expect(rows).toHaveLength(proposal.alternatives.length + 1);
     expect(rows[0]!.getAttribute('aria-current')).toBe('true');
-    expect(lookButtons(group)[0]!.disabled).toBe(true);
+    expect(lookButtons(group)[0]!.getAttribute('aria-disabled')).toBe('true');
     expect(within(group).getByRole('button', { name: '全部を入れる' })).toBeDefined();
 
     // 2 位は、いまの編成と同じ顔ぶれ（155。デルタが外れて、ポリが入る）: 表示が替わり、「全部を入れる」は出ない

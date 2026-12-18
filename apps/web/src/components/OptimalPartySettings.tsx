@@ -1,4 +1,4 @@
-// 右上の設定の「最適編成計算」の欄（SettingsMenu.tsx。最適編成計算のあるクラシックのときだけ出す）: 候補にするニケの
+// 右上の設定の「最適編成計算」の欄（SettingsMenu.tsx）: 候補にするニケの
 // スキルレベルの合計（育成状況があるとき。plan/design-optimal-party-trained-candidates.md 6 節）と、候補から除くニケ
 // （plan/design-optimal-party-build-stage2.md 2.2 節）と、バックグラウンドで計算するか。
 // 入れているときは、裏の計算（OptimalPartyBackground.tsx）の進み具合を出す。設定と進み具合は optimalBackground.ts が持つ

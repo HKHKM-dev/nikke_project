@@ -35,16 +35,15 @@ export const FixedNikkeButtons = memo(function FixedNikkeButtons({
             空
           </span>
         ) : (
-          <button
+          <InertButton
             key={i}
-            type="button"
             className="party-fixed-nikke"
-            aria-pressed={fixed.has(id)}
-            disabled={disabled}
-            onClick={() => setNikkeFixed(mode, party, id, !fixed.has(id))}
+            pressed={fixed.has(id)}
+            enabled={!disabled}
+            onPress={() => setNikkeFixed(mode, party, id, !fixed.has(id))}
           >
             {nikkeLabel(index, id)}
-          </button>
+          </InertButton>
         ),
       )}
     </span>

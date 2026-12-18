@@ -7,7 +7,7 @@
 // 1 つのコアの負荷の上限を下げる。設計書 plan/design-optimal-party-speed.md の経過。全部の Worker で 2 コア分まで。plan/design-optimal-party-workers.md 3.2 節）。
 // むだな計算をしないように、変えてから CHANGE_QUIET_MS 待って、その間に続けて変えなければ始め直す（続けて変えている間は、入力
 // （全スロットで数百件）を組み直さない）。
-// 画面には何も描かない。クラシックの ClassicView が置く
+// 画面には何も描かない。App が、クラシックとモダンの画面の外に置く（ニケの一覧は、並べ替える前のものを受ける。並べ替えでは始め直さない）
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useState } from 'react';
 import { optimalPartyWorkers } from '../batchWorkers.ts';

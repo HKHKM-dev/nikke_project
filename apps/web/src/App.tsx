@@ -5,6 +5,7 @@ import { createOptimalPartyMemory } from './optimalParty.ts';
 import { buildCalcView, notesSummarySlots, slotResultFor } from './calcView.ts';
 import { AccountMenu } from './components/AccountMenu.tsx';
 import { BadgeSprite } from './components/modern/BadgeIcon.tsx';
+import { OptimalPartyBackground } from './components/OptimalPartyBackground.tsx';
 import { PartySearchWatch } from './components/PartySearchWatch.tsx';
 import { RosterEditModal } from './components/RosterEditModal.tsx';
 import { SettingsMenu } from './components/SettingsMenu.tsx';
@@ -241,7 +242,19 @@ export function App() {
             enemyMaster={enemyMaster}
             index={index}
             otherPartyIds={otherPartyIds}
-            uiMode={uiMode}
+          />
+        )}
+        {/* 設定で「バックグラウンドで計算」を入れたときだけ、最適編成計算を閉じている間に、1 スロットの入れ替えを同じ覚えへ先に計算しておく（画面には何も描かない） */}
+        {index !== null && (
+          <OptimalPartyBackground
+            team={team}
+            roster={rosterControls.roster}
+            index={index}
+            otherPartyIds={otherPartyIds}
+            masters={masters}
+            enemyMaster={enemyMaster}
+            baseUrl={BASE_URL}
+            memory={optimalMemory}
           />
         )}
         {viewProps && (

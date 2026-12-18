@@ -5,6 +5,7 @@
 // どちらかの探索が走っている間は、入れられない
 import { jstDateTime, type BuildSnapshot, type CharacterIndexEntry, type EnemyPresetMaster } from '@nikke/core';
 import { memo, useCallback, useMemo } from 'react';
+import { InertButton } from './InertButton.tsx';
 import { ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.tsx';
 import { BUILD_LABEL } from '../buildLabel.ts';
 import { formatCompact, percentDiff } from '../format.ts';
@@ -217,14 +218,9 @@ function SavedItem({
         {!view.moved && <p className="optimal-party-base">いまの編成と同じです。</p>}
         <div className="optimal-party-controls">
           {view.moved && (
-            <button
-              type="button"
-              className="optimal-party-adopt"
-              disabled={running}
-              onClick={() => onAdoptParties(built)}
-            >
+            <InertButton className="optimal-party-adopt" enabled={!running} onPress={() => onAdoptParties(built)}>
               入れる
-            </button>
+            </InertButton>
           )}
           <button type="button" className="party-build-saved-remove" onClick={() => removeSavedProposal(saved.id)}>
             消す

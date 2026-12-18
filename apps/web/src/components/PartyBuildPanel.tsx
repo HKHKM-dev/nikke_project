@@ -12,6 +12,7 @@
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState, type ReactNode } from 'react';
 import { InertButton } from './InertButton.tsx';
+import { inertControlProps } from './inertControl.ts';
 import { AlternativeList } from './PartyBuildAlternatives.tsx';
 import { NikkePickList } from './NikkePickList.tsx';
 import { PartyEnemyTag } from './PartyEnemyTag.tsx';
@@ -275,8 +276,8 @@ export function PartyBuildPanel({
               <input
                 type="checkbox"
                 checked={!fixed.has(i)}
-                disabled={running}
-                onChange={(e) => setPartyFixed(mode, i, !e.currentTarget.checked)}
+                {...inertControlProps(running)}
+                onChange={(e) => !running && setPartyFixed(mode, i, !e.currentTarget.checked)}
               />
               {partyLabel(i)}
             </label>
@@ -299,8 +300,8 @@ export function PartyBuildPanel({
           <input
             type="checkbox"
             checked={ownOnly}
-            disabled={running}
-            onChange={(e) => setOwnOnly(mode, e.currentTarget.checked)}
+            {...inertControlProps(running)}
+            onChange={(e) => !running && setOwnOnly(mode, e.currentTarget.checked)}
           />
           いまの編成のニケだけで組む
         </label>

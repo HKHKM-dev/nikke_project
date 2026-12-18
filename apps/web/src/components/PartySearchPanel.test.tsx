@@ -23,7 +23,6 @@ import { FakeWorker, installFakeWorker, liveWorkers, sentCount } from '../__test
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import { initialParties, type RaidMode } from '../parties.ts';
 import type { TeamState } from '../team.ts';
-import type { UiMode } from '../uiMode.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
 import type * as BackgroundStore from '../optimalBackground.ts';
 import type * as OptimalPartyModule from '../optimalParty.ts';
@@ -87,20 +86,22 @@ type Conditions = {
   mode?: RaidMode;
   activeParty?: number;
   roster?: BuildSnapshot | null;
-  uiMode?: UiMode;
+  /** ポップアップを置かない（入口を外した画面） */
+  noPanel?: boolean;
   list?: CharacterIndex['characters'];
 };
 
-/** App と同じ置き方: 条件の見張りを画面の外に、ポップアップと裏の計算をクラシックの画面に置く */
+/** App と同じ置き方: 条件の見張りと裏の計算を画面の外に、ポップアップを画面（クラシック・モダン）に置く */
 function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | null)[]) => void) {
-  const { team, mode = 'solo', activeParty = 0, roster = null, uiMode = 'classic', list = index } = c;
+  const { team, mode = 'solo', activeParty = 0, roster = null, noPanel = false, list = index } = c;
   const shared = { team, roster, otherPartyIds: new Map<number, unknown>(), masters, enemyMaster };
   const memory = memoryOf(team);
   const parties = { ...initialParties(mode), active: activeParty };
   return (
     <>
-      <watch.PartySearchWatch {...shared} index={index} parties={parties} uiMode={uiMode} />
-      {uiMode === 'classic' && (
+      <watch.PartySearchWatch {...shared} index={index} parties={parties} />
+      <background.OptimalPartyBackground {...shared} index={index} baseUrl={BASE_URL} memory={memory} />
+      {!noPanel && (
         <>
           <panel.OptimalPartyPopover
             {...shared}
@@ -114,7 +115,6 @@ function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | nu
             onAdoptMembers={onAdoptMembers}
             onAdoptParties={() => {}}
           />
-          <background.OptimalPartyBackground {...shared} index={list} baseUrl={BASE_URL} memory={memory} />
         </>
       )}
     </>
@@ -358,7 +358,6 @@ describe('探索の条件の見張り（PartySearchWatch）', () => {
     ['the selected party', { team }, { team, activeParty: 1 }],
     ['the raid mode', { team }, { team, mode: 'union' }],
     ['the roster', { team }, { team, roster }],
-    ['the screen (classic to modern)', { team }, { team, uiMode: 'modern' }],
   ])('stops the search when %s changes', async (_name, before, after) => {
     const view = renderScreen(before);
     await startSearch(openDialog());
@@ -391,6 +390,18 @@ describe('探索の条件の見張り（PartySearchWatch）', () => {
     view.rerender({ team, list: [...index].reverse() });
     expect(search.getPartySearch().kind).toBe('running');
     await finishSearch();
+    expect(search.getPartySearch().kind).toBe('done');
+  });
+
+  it('goes on, and keeps the proposal, when the screen changes (the entry is taken off and put back)', async () => {
+    const view = renderScreen({ team });
+    await startSearch(openDialog());
+    view.rerender({ team, noPanel: true });
+    expect(search.getPartySearch().kind).toBe('running');
+    view.rerender({ team });
+    await finishSearch();
+    expect(search.getPartySearch().kind).toBe('done');
+    view.rerender({ team, noPanel: true });
     expect(search.getPartySearch().kind).toBe('done');
   });
 });

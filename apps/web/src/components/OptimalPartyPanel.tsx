@@ -1,4 +1,4 @@
-// 最適編成計算（クラシック）のポップアップ。欄は 3 つ: 「1 スロットを入れ替える」（このファイル）・「この編成を組み直す」
+// 最適編成計算のポップアップ（クラシックとモダン UI で同じ。plan/design-optimal-party-build-modern.md）。欄は 3 つ: 「1 スロットを入れ替える」（このファイル）・「この編成を組み直す」
 // （PartySearchPanel.tsx）・「全部の編成を組む」（PartyBuildPanel.tsx）。どちらかの探索が走っている間（partySearch/running.ts）は、
 // 1 スロットの欄の計算の部品を外す（Worker の組の借り手は 1 つだけ）。
 // 1 スロットの欄: 入れ替えるスロットを 1 つ選んで「計算」を押すと、そのスロットを、いまの編成にもほかの編成にもいない
@@ -6,7 +6,7 @@
 // スキルレベルの合計が設定（optimalBackground.ts）の値以上のニケだけ（スペック固定では絞らない。設定の「候補から除くニケ」は入れない。
 // optimalParty.ts の candidateEntries）。
 // いまの編成と候補のニケのキャラとスキル定義を、ポップアップを開いたときに読み始める（候補はスロットに依らない）。計算は専用の Worker（useBatchComputation）で回し、画面の計算とは別。
-// 「最適編成計算」のボタンで開くポップアップ（OptimalPartyPopover。クラシックの ClassicView が置く）の中身。
+// 「最適編成計算」のボタンで開くポップアップ（OptimalPartyPopover。ClassicView と ModernView が置く）の中身。
 // ポップアップを閉じるとパネルが外れ、表示中の結果を捨てる。Worker の組は、裏の計算と同じ 1 つを借りる（batchWorkers.ts の
 // optimalPartyWorkers）。計算の結果の覚えと 1 件の時間は App が持ち（memory）、開き直した後やスロットを行き来したときに、同じ編成なら
 // 計算し直さない。設定で「バックグラウンドで計算」を入れると、閉じている間に OptimalPartyBackground.tsx が同じ覚えに先に計算しておく。

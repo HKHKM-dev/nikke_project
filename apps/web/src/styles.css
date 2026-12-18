@@ -336,7 +336,13 @@ svg.roster-revert-icon {
 .advanced-settings-button[aria-disabled='true']:hover,
 .slot-button[aria-disabled='true'],
 .classic-filter-button[aria-disabled='true'],
-.classic-filter-clear[aria-disabled='true'] {
+.classic-filter-clear[aria-disabled='true'],
+.party-optimize-run[aria-disabled='true'],
+.party-build-extend[aria-disabled='true'],
+.party-build-save[aria-disabled='true'],
+.party-build-alternative-pick[aria-disabled='true'],
+.optimal-party-adopt[aria-disabled='true'],
+.optimal-excluded-remove[aria-disabled='true'] {
   color: color-mix(in srgb, var(--app-fg) 35%, transparent);
   background: color-mix(in srgb, var(--app-fg) 6%, var(--app-bg));
   border-color: color-mix(in srgb, var(--app-fg) 12%, transparent);
@@ -744,13 +750,13 @@ svg.roster-revert-icon {
   font-size: 0.85rem;
   cursor: pointer;
 }
-/* 編成の切り替えの上の「最適編成計算」のボタン（クラシック） */
+/* 「最適編成計算」のボタン（クラシックは編成の切り替えの上、モダン UI は左の列の「合計ダメージ」の下） */
 .party-optimize {
   display: flex;
   justify-content: center;
   margin-top: 12px;
 }
-/* 最適編成計算のポップアップ（ClassicView）。計算の前後で、スロットの選択欄と「計算」のボタンが動かないようにする。
+/* 最適編成計算のポップアップ（ClassicView・ModernView）。計算の前後で、スロットの選択欄と「計算」のボタンが動かないようにする。
    上下: 中央にそろえると結果が出て背が伸びたときに上へずれるので、上端を決めて下へ伸ばす。
    左右: 中身の幅を一覧の幅（.optimal-party-list の左の余白 2em ＋ 行の最大 40em）に先に決める */
 .popover-panel-center.optimal-party-popover {
@@ -859,7 +865,7 @@ svg.roster-revert-icon {
   background: Highlight;
   color: HighlightText;
 }
-.party-fixed-nikke:disabled {
+.party-fixed-nikke[aria-disabled='true'] {
   cursor: default;
   opacity: 0.6;
 }
@@ -1164,7 +1170,8 @@ svg.roster-revert-icon {
   grid-template-columns: auto auto;
 }
 /* 合計ダメージの帯は、ほかの枠の入力欄の行と同じくらいの高さにする */
-.modern-summary-row > .damage-total {
+.modern-summary-row > .damage-total,
+.modern-summary-row > .party-optimize {
   margin-top: 0;
 }
 .modern-summary-row .team-total-bar {
