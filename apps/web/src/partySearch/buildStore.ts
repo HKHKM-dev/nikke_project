@@ -211,6 +211,8 @@ let watched: { mode: RaidMode; directives: Directives } | null = null;
 
 // 探索のモードの指定が変わったら、探索を止めて、提案を消す（ほかのモードの指定は、この探索に効かない）
 const unsubscribeDirectives = subscribeDirectives(() => {
+  // 探索も提案も無ければ、消すものが無い
+  if (session.get().kind === 'idle') return;
   if (watched !== null && getDirectives(watched.mode) === watched.directives) return;
   session.discard();
 });
@@ -298,7 +300,6 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
   const currents = teams.map((t): Members => t.slots.map((s) => s.resourceId));
   const { rebuild, locked, required } = start.directives;
   const rebuildCurrents = rebuild.map((i) => currents[i]!);
-  watched = { mode: parties.mode, directives: getDirectives(parties.mode) };
   // いまの編成が指定を守っていない（固定していない、候補から除くニケがいる・必ず入れるニケが、どの編成にもいない）
   const forced =
     rebuildCurrents.some((members, at) =>
@@ -373,6 +374,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     targets,
   );
   if (run === null) return;
+  watched = { mode: parties.mode, directives: getDirectives(parties.mode) };
   /** 「さらに探す」の走り（提案の組は、組み直す編成の順） */
   const extend: BuildExtend | null =
     previous === null

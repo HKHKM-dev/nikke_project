@@ -218,15 +218,17 @@ export function parseSavedProposals(text: string | null): SavedProposal[] {
 const storedTexts = new Map<RaidMode, string | null>(RAID_MODES.map((mode) => [mode, readStorage(storageKeyOf(mode))]));
 
 /**
- * モードの鍵ごとの文字列から、一覧（新しい順）を作る。texts に無い鍵は、kept（いまの一覧）のそのモードの分を使う。
- * ソロレイドの鍵にある、ほかのモードの提案（鍵を分ける前に書いたもの）も読む（次に書くときに、そのモードの鍵へ移る）
+ * モードの鍵ごとの文字列から、一覧（新しい順）を作る。texts に無い鍵（と、読めなかった鍵）は、kept（いまの一覧）のそのモードの分を使う。
+ * ソロレイドの鍵にほかのモードの提案があれば、それも読む（書くときは、そのモードの鍵に置く）。
+ * 名前は、モードごとに付く（別のモードの同じ名前は、別の提案）
  */
 function listOf(texts: ReadonlyMap<RaidMode, string | null>, kept: readonly SavedProposal[]): SavedProposal[] {
-  const seen = new Set<number>();
+  const seen = new Set<string>();
+  const nameOf = (p: SavedProposal) => `${p.mode}:${p.id}`;
   const all = RAID_MODES.flatMap((mode) => {
     const text = texts.get(mode) ?? null;
     return text === null ? kept.filter((p) => p.mode === mode) : parseSavedProposals(text);
-  }).filter((p) => !seen.has(p.id) && seen.add(p.id) !== null);
+  }).filter((p) => !seen.has(nameOf(p)) && seen.add(nameOf(p)) !== null);
   // 名前は残した時刻から作るので、大きいほうが新しい
   return capped(all.sort((a, b) => b.id - a.id));
 }
@@ -244,8 +246,9 @@ export const getSavedProposals = store.get;
 /** いまの一覧。ほかのタブが保存を書き換えていたら、それを読み直す（探索が、始める時に読む） */
 export const readSavedProposals = (): readonly SavedProposal[] => latest();
 
+/** ほかのタブが書き換えた鍵を読み直して、一覧に入れる */
 function latest(): readonly SavedProposal[] {
-  // 読めない鍵（保存が使えない）と、変わっていない鍵は、いまの一覧のまま
+  // 読めない鍵（保存が使えない）と、変わっていない鍵は、いまの一覧のまま（書けなかった変更も、一覧に残る）
   const changed = new Map<RaidMode, string>();
   for (const mode of RAID_MODES) {
     const text = readStorage(storageKeyOf(mode));
@@ -253,15 +256,20 @@ function latest(): readonly SavedProposal[] {
   }
   if (changed.size === 0) return store.get();
   for (const [mode, text] of changed) storedTexts.set(mode, text);
-  return listOf(storedTexts, store.get());
+  const next = listOf(changed, store.get());
+  store.set(next);
+  return next;
 }
+
+/** ソロレイドの鍵は最後に書く。ほかの鍵を書けなかったら、書かない（ソロレイドの鍵にあるほかのモードの提案を、置き先の無いまま消さない） */
+const WRITE_ORDER = [...RAID_MODES].sort((a, b) => Number(a === 'solo') - Number(b === 'solo'));
 
 function setProposals(next: readonly SavedProposal[]) {
   let written = true;
-  for (const mode of RAID_MODES) {
+  for (const mode of WRITE_ORDER) {
     const text = JSON.stringify({ version: VERSION, proposals: next.filter((p) => p.mode === mode) });
     if (text === storedTexts.get(mode)) continue;
-    if (writeStorage(storageKeyOf(mode), text)) storedTexts.set(mode, text);
+    if ((mode !== 'solo' || written) && writeStorage(storageKeyOf(mode), text)) storedTexts.set(mode, text);
     else written = false;
   }
   store.set(next);
@@ -288,8 +296,8 @@ export function saveProposal(proposal: ShownBuild, stamp: string, now: number = 
   setProposals(capped([{ id, ...savedProposalOf(proposal, stamp, now) }, ...saved]));
 }
 
-export function removeSavedProposal(id: number) {
-  setProposals(latest().filter((p) => p.id !== id));
+export function removeSavedProposal({ mode, id }: Pick<SavedProposal, 'mode' | 'id'>) {
+  setProposals(latest().filter((p) => p.mode !== mode || p.id !== id));
 }
 
 /** 残した提案を全部消す（テストの間に残さない） */

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // 残した提案（savedProposals.ts）: 残す・消す・件数の上限・保存した文字列の読み込み（壊れた値）・値の条件の要約
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BuildProposal, BuildRow } from './buildStore.ts';
 import {
   SAVED_LIMIT,
@@ -94,7 +94,7 @@ describe('savedProposals', () => {
     // 中身が同じなら、作り直した提案も、残っているとみなす。値の条件が違えば、別の提案
     expect(isProposalSaved(proposalOf(), 'stamp', saved)).toBe(true);
     expect(isProposalSaved(proposal, 'other', saved)).toBe(false);
-    removeSavedProposal(1000);
+    removeSavedProposal({ mode: 'solo', id: 1000 });
     expect(isProposalSaved(proposal, 'stamp', getSavedProposals())).toBe(false);
     saveProposal(proposal, 'stamp', 3000);
     expect(getSavedProposals().map((p) => p.id)).toEqual([3000]);
@@ -199,7 +199,7 @@ describe('savedProposals', () => {
     localStorage.setItem(KEY, JSON.stringify({ version: 1, proposals: [other] }));
     saveProposal(proposalOf(2), 's', 2);
     expect(getSavedProposals().map((p) => p.total)).toEqual([42, 999]);
-    removeSavedProposal(99);
+    removeSavedProposal({ mode: 'solo', id: 99 });
     expect(getSavedProposals().map((p) => p.total)).toEqual([42]);
   });
 
@@ -222,6 +222,53 @@ describe('savedProposals', () => {
       ['union', 2],
     ]);
     expect(stored('union').map((p) => p.id)).toEqual([2]);
+  });
+
+  it('keeps a proposal of each mode when they have the same name, and what could not be written when another key changes', () => {
+    const base = proposalOf();
+    const union = { ...base, notes: { ...base.notes, mode: 'union' as const } };
+    saveProposal(union, 's', 30);
+    // ソロレイドの鍵だけを読むタブが、同じ名前でソロレイドの提案を残した
+    const solo = { ...getSavedProposals()[0]!, mode: 'solo' as const, id: 30 };
+    localStorage.setItem(KEY, JSON.stringify({ version: 1, proposals: [solo] }));
+    saveProposal(proposalOf(5), 's', 40);
+    expect(getSavedProposals().map((p) => [p.mode, p.id])).toEqual([
+      ['solo', 40],
+      ['solo', 30],
+      ['union', 30],
+    ]);
+    removeSavedProposal({ mode: 'solo', id: 30 });
+    expect(getSavedProposals().map((p) => [p.mode, p.id])).toEqual([
+      ['solo', 40],
+      ['union', 30],
+    ]);
+    // ユニオンレイドの鍵に書けない間に残した提案は、ソロレイドの鍵がほかのタブで変わっても、一覧に残る
+    const real = localStorage;
+    const failing = new Proxy(real, {
+      get: (target, name) =>
+        name === 'setItem'
+          ? (key: string, value: string) => {
+              if (key === storageKeyOf('union')) throw new Error('full');
+              target.setItem(key, value);
+            }
+          : (key: string) => target.getItem(key),
+    });
+    vi.stubGlobal('localStorage', failing);
+    try {
+      saveProposal({ ...union, extended: 0 }, 's', 50);
+      expect(parseSavedProposals(localStorage.getItem(storageKeyOf('union'))).map((p) => p.id)).toEqual([30]);
+      // ほかの鍵に書けなかったので、ソロレイドの鍵も書いていない
+      localStorage.setItem(KEY, JSON.stringify({ version: 1, proposals: [{ ...solo, id: 45 }] }));
+      saveProposal(proposalOf(6), 's', 60);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(getSavedProposals().map((p) => [p.mode, p.id])).toEqual([
+      ['solo', 60],
+      ['union', 50],
+      ['solo', 45],
+      ['union', 30],
+    ]);
   });
 
   it('reads the proposals of another mode that were written under the solo key, and moves them on the next write', () => {
