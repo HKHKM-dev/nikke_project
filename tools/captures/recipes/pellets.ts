@@ -4,9 +4,11 @@
 //   近（距離ボーナス ×1.3）: N = 13h + 5u（u = 会心 + 2 × コア。会心は +5 単位、コアは +10 単位で、距離ボーナスは乗らない）。
 //     h は一意に決まる（13h ≡ N (mod 5) から h は 5 おきの 2 候補になり、小さい方は u が 13 以上要るので大きい方を取る）。
 //   近以外: N = 10h + 5u。h と u は分けられない（会心 2 個 = コア 1 個 = 胴体 1 個）。h は会心率・コア命中率を置いた見積もり。
-// スペック固定 OFF（exact）: 会心の上乗せが胴体の半分でなく、コアが胴体 2 個より 1〜2 少ない（丸めで揺れる）ので、どの区間でも
+// スペック固定 OFF（exact）: 会心の上乗せが胴体の半分でなく、コアが胴体 2 個より 0〜2 少ない（丸めで揺れる）ので、多くの録画では
 //   h・会心・コアが増分から決まる。胴体と会心の上乗せは厳密、コアは ±slack の幅を持たせる。候補が複数のときは
 //   h が最大（会心・コアが少ない）のものを取る（「余りが 1〜2 のトリガーをコア 1 個」の規則と同じ）。
+//   ただし、近以外でコアが胴体 2 個ちょうどに出る録画（コアの値の揺れが +2）では、コアは胴体 2 個と見分けられず、胴体 2 個に読まれる
+//   （近は胴体だけ ×1.3 なので分かれる）。farCoreKind で見分ける（V-0987）。
 
 export type UnitsSolution =
   | { kind: 'near'; h: number; u: number; N: number; alternatives: number }
@@ -177,4 +179,21 @@ export function distribution(hits: readonly number[]): [number, number, number, 
     else out[3]++;
   }
   return out;
+}
+
+/**
+ * 近以外のコアの 1 ペレットが胴体 2 個ちょうどに出る録画か（V-0987）。solutions は近以外の区間の、分けられた発の解。
+ * コアの 1 ペレットが胴体 2 個ちょうどなら、近以外のコアは胴体 2 個とも読め、当たった数が最大の候補（コア無し）が取られるので、
+ * コアに読めるのは、胴体 2 個に読むと当たった数が発のペレットの数を超える発だけになる（近は胴体だけに距離ボーナスが乗るので分かれる）。
+ * 'twoBodies': コアに読めた発のコアが、どれも胴体 2 個ちょうど。'below': 胴体 2 個より少ないコアがある（コアは数えられる）。
+ * 'none': コアに読めた発が無い
+ */
+export function farCoreKind(
+  solutions: readonly { k: number; residual: number }[],
+  values: ExactValues,
+): 'twoBodies' | 'below' | 'none' {
+  const withCore = solutions.filter((s) => s.k > 0);
+  if (withCore.length === 0) return 'none';
+  const twoBodies = values.body - values.coreAdd;
+  return withCore.every((s) => s.residual === s.k * twoBodies) ? 'twoBodies' : 'below';
 }

@@ -7,6 +7,7 @@ import {
   solveExact,
   solveUnits,
   splitGroupHits,
+  farCoreKind,
   type ExactValues,
 } from '../pellets.ts';
 
@@ -112,5 +113,19 @@ describe('splitGroupHits（2 発以上にまとめた組を発ごとに分ける
     expect(splitGroupHits([140 * UNIT, 140 * UNIT], 2, 19, near)).toBeUndefined();
     expect(splitGroupHits([140 * UNIT], 2, 10, near)).toBeUndefined();
     expect(splitGroupHits([104.4 * UNIT, 140 * UNIT], 2, 20, near)).toBeUndefined();
+  });
+});
+
+describe('farCoreKind（スペック固定 OFF の近以外のコア）', () => {
+  it('コアに読めた発のコアがどれも胴体 2 個ちょうどなら twoBodies、少ないコアがあれば below、無ければ none', () => {
+    // 10 個 + コア 1 個（2B）: 11B は 11 個に読めないので、コア 1 個・残り 2 に解ける
+    const forced = solveExact(11 * B, FAR, 10);
+    expect(forced).toMatchObject({ kind: 'ok', h: 10, k: 1, residual: 2 });
+    // 8 個 + コア 1 個（2B）= 10B は、10 個に読まれる（コアを落とす）
+    expect(solveExact(10 * B, FAR, 10)).toMatchObject({ kind: 'ok', h: 10, k: 0 });
+    const ok = (s: ReturnType<typeof solveExact>) => (s.kind === 'ok' ? [s] : []);
+    expect(farCoreKind(ok(forced), FAR)).toBe('twoBodies');
+    expect(farCoreKind([...ok(forced), ...ok(solveExact(9 * B - 1, FAR, 10))], FAR)).toBe('below');
+    expect(farCoreKind(ok(solveExact(9 * B, FAR, 10)), FAR)).toBe('none');
   });
 });
