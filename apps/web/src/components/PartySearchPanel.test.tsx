@@ -91,7 +91,7 @@ type Conditions = {
   list?: CharacterIndex['characters'];
 };
 
-/** App と同じ置き方: 条件の見張りを画面の外に、ポップアップと裏の計算をクラシックの画面に置く */
+/** App と同じ置き方: 条件の見張りと裏の計算を画面の外に、ポップアップを画面（クラシック・モダン）に置く */
 function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | null)[]) => void) {
   const { team, mode = 'solo', activeParty = 0, roster = null, noPanel = false, list = index } = c;
   const shared = { team, roster, otherPartyIds: new Map<number, unknown>(), masters, enemyMaster };
@@ -100,6 +100,7 @@ function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | nu
   return (
     <>
       <watch.PartySearchWatch {...shared} index={index} parties={parties} />
+      <background.OptimalPartyBackground {...shared} index={index} baseUrl={BASE_URL} memory={memory} />
       {!noPanel && (
         <>
           <panel.OptimalPartyPopover
@@ -114,7 +115,6 @@ function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | nu
             onAdoptMembers={onAdoptMembers}
             onAdoptParties={() => {}}
           />
-          <background.OptimalPartyBackground {...shared} index={list} baseUrl={BASE_URL} memory={memory} />
         </>
       )}
     </>

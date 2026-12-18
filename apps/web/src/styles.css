@@ -750,13 +750,13 @@ svg.roster-revert-icon {
   font-size: 0.85rem;
   cursor: pointer;
 }
-/* 編成の切り替えの上の「最適編成計算」のボタン（クラシック） */
+/* 「最適編成計算」のボタン（クラシックは編成の切り替えの上、モダン UI は左の列の「合計ダメージ」の下） */
 .party-optimize {
   display: flex;
   justify-content: center;
   margin-top: 12px;
 }
-/* 最適編成計算のポップアップ（ClassicView）。計算の前後で、スロットの選択欄と「計算」のボタンが動かないようにする。
+/* 最適編成計算のポップアップ（ClassicView・ModernView）。計算の前後で、スロットの選択欄と「計算」のボタンが動かないようにする。
    上下: 中央にそろえると結果が出て背が伸びたときに上へずれるので、上端を決めて下へ伸ばす。
    左右: 中身の幅を一覧の幅（.optimal-party-list の左の余白 2em ＋ 行の最大 40em）に先に決める */
 .popover-panel-center.optimal-party-popover {
