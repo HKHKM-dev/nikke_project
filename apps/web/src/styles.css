@@ -932,7 +932,8 @@ svg.roster-revert-icon {
 }
 .proposal-face {
   display: grid;
-  gap: 2px;
+  /* いまと違う枠の外側の線（絵の外へ 3px）が、名前に掛からない間 */
+  gap: 4px;
   min-width: 0;
   container-type: inline-size;
 }
@@ -940,8 +941,13 @@ svg.roster-revert-icon {
   display: block;
 }
 .proposal-face-visual .char-visual {
-  /* スロットの四角の絵（.char-visual-portrait）と同じ比 */
-  --badge-w: calc(100cqw * 60 / 256);
+  --badge-w: 13px;
+}
+/* スロットの四角の絵（.char-visual-portrait）と同じ比。入れ物の幅の単位を知らないブラウザでは、上の決まった幅 */
+@supports (width: 1cqw) {
+  .proposal-face-visual .char-visual {
+    --badge-w: calc(100cqw * 60 / 256);
+  }
 }
 /* 空きの枠と、一覧に無いニケ（絵と同じ大きさの枠だけ） */
 .proposal-face-empty {

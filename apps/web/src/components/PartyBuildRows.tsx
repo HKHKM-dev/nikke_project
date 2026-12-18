@@ -29,7 +29,7 @@ type Picked = { off: ReadonlySet<number>; toggle: (party: number, on: boolean) =
 /**
  * 提案の一覧（編成ごとのニケ・ダメージ・いまとの差）と、合計。picked: 行のチェックを出すとき。
  * compare: いまの合計との差を出すか（残した提案の値が古いときは、出さない）。
- * 引数が同じ間は、描き直さない（探索の進み具合のたびに、途中の組の顔の絵を描き直さない）
+ * 引数が同じ間は、描き直さない（探索の間の、途中の組の行。進み具合のたびに、顔の絵を描き直さない）
  */
 export const ProposalRows = memo(function ProposalRows({
   view,
