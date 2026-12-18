@@ -3,9 +3,9 @@
 // （レイドのモードごとに数える。超えると、そのモードのいちばん古いものが消える）。
 // 残した値は、残した時の条件の値。値の条件の要約（stamp）を一緒に残し、いまの要約と違う提案は、画面が「値は、残した時のもの」と出す
 import { readStorage, writeStorage } from '../storage.ts';
-import { ELEMENTS, TEAM_SIZE, type Element } from '@nikke/core';
+import { TEAM_SIZE, type Element } from '@nikke/core';
 import { RAID_MODES, type RaidMode } from '../parties.ts';
-import { isRecord } from '../team.ts';
+import { isRecord, parseEnemyElement } from '../team.ts';
 import { createValueStore } from '../valueStore.ts';
 import type { ShownBuild } from './buildStore.ts';
 import type { Members, SearchEnd } from './search.ts';
@@ -132,7 +132,7 @@ function enemyOf(value: unknown): SavedRow['enemy'] | null {
   if (!isRecord(value)) return null;
   const { key, name, element } = value;
   if (typeof key !== 'string' || typeof name !== 'string') return null;
-  const known = element === null ? null : ELEMENTS.find((e) => e === element);
+  const known = parseEnemyElement(element);
   return known === undefined ? null : { key, name, element: known };
 }
 

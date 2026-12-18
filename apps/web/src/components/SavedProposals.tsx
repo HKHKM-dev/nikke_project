@@ -140,9 +140,6 @@ function SavedItem({
   // 編成の数が残した時と違う提案（いまは起きない）は、いまある編成の分だけを見る
   const rows = saved.rows.slice(0, teams.length);
   const stale = stampOf(rows) !== saved.stamp;
-  const enemyChanged = rows.some(
-    (row, party) => row.enemy !== undefined && !row.fixed && row.enemy.key !== enemyKeys[party],
-  );
   /** いまの一覧に無いニケ（置くときに、空きにする） */
   const missing = (id: number | null) => id !== null && known.size > 0 && !known.has(id);
   const built = new Map(
@@ -160,7 +157,7 @@ function SavedItem({
     rows: rows.map((row, party) => ({
       party,
       // 敵は、残した時のもの（入れても、いまの敵は変えない）
-      enemy: row.enemy === undefined ? null : { name: row.enemy.name, element: row.enemy.element },
+      enemy: row.enemy ?? null,
       enemyChanged: row.enemy !== undefined && !row.fixed && row.enemy.key !== enemyKeys[party],
       fixed: row.fixed,
       // 固定していた編成は置かないので、いまの並びを出す
@@ -176,6 +173,7 @@ function SavedItem({
     // 固定していた編成は置かないので、いまと違っても数えない
     moved: [...built].some(([party, members]) => members.some((id, i) => id !== currents[party]![i])),
   };
+  const enemyChanged = view.rows.some((row) => row.enemyChanged);
   const notes = [
     ...endNoteTexts(saved.end, BUILD_LIMIT, '組'),
     ...(rows.some((row) => !row.fixed && row.unsupported === null) ? ['未対応の効果があるかは、調べていません。'] : []),

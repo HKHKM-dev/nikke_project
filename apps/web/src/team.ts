@@ -647,7 +647,7 @@ function parseHpRatio(v: Json): number | null {
 }
 
 /** 敵の属性（null は属性なし）。形が合わなければ undefined */
-function parseEnemyElement(v: Json): Element | null | undefined {
+export function parseEnemyElement(v: Json): Element | null | undefined {
   if (v === null) return null;
   return (ELEMENTS as readonly Json[]).includes(v) ? (v as Element) : undefined;
 }

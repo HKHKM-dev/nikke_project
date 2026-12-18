@@ -23,7 +23,7 @@ import { canFullBurst } from '../optimalParty.ts';
 import {
   allPartyTeams,
   nikkeFieldsOf,
-  RAID_MODE_DEFS,
+  partyEnemyLabels,
   referenceTeam,
   settingsWithoutEnemyOf,
   type PartiesState,
@@ -33,7 +33,6 @@ import { slotMarks, teamReadsOf } from '../slotNotes.ts';
 import {
   DEFAULT_CONTROLLED_SLOT,
   enemyKeyOf,
-  enemyLabelOf,
   enemyPartOf,
   resolveEnemy,
   type EnemyLabel,
@@ -308,7 +307,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
   // 編成ごとの敵と、敵の組（組み直す編成を、計算に使う敵の鍵でまとめる。番号は、出てきた順）
   const enemies = teams.map((t) => resolveEnemy(t, enemyMaster));
   const enemyKeys = teams.map((t) => enemyKeyOf(t, enemyMaster));
-  const labels = RAID_MODE_DEFS[parties.mode].partyOwnsEnemy ? enemies.map(enemyLabelOf) : null;
+  const labels = partyEnemyLabels(parties, team, enemyMaster);
   // 組み直す編成が無いとき（画面が始めさせない）も、相手を 1 つは持つ
   const groupKeys = [...new Set((rebuild.length > 0 ? rebuild : [parties.active]).map((i) => enemyKeys[i]!))];
   /** 組み直す編成ごとの、敵の組の番号（rebuild の順） */
@@ -459,7 +458,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
               // 行の敵の組（敵を持たない行は、敵の組が 1 つのときだけ、その組。どの敵の組でもない行は、材料にしない）
               const groupOfRow = (row: (typeof saved.rows)[number]) =>
                 row.enemy === undefined ? (groupKeys.length === 1 ? 0 : -1) : groupKeys.indexOf(row.enemy.key);
-              const rows = saved.rows.filter((row) => groupOfRow(row) >= 0);
+
               // 組をそのまま比べるのは、組み直す編成のどの行の敵も、いまのその編成の敵と同じときだけ
               const own = rebuild.flatMap((party) => {
                 const row = saved.rows[party];
@@ -468,8 +467,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
                   : [];
               });
               return {
-                teams: rows.map((row) => row.members),
-                groups: rows.map(groupOfRow),
+                teams: saved.rows.map((row) => ({ members: row.members, group: groupOfRow(row) })),
                 set: own.length === rebuild.length ? own.map((row) => row.members) : [],
               };
             }),

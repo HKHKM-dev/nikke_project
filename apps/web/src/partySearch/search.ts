@@ -180,22 +180,27 @@ export function compensatedMembers(
   return result;
 }
 
-/** members の並べ方の全部（同じ並びは 1 つ。members 自身を含む）。members のニケは重ならない */
-export function seatings(members: Members): Members[] {
-  const out: Members[] = [];
-  const walk = (placed: (number | null)[], rest: (number | null)[]) => {
+/** items の並べ方の全部（同じ並びは 1 つ。初めは、items のまま） */
+export function distinctOrders<T>(items: readonly T[]): T[][] {
+  const out: T[][] = [];
+  const walk = (placed: T[], rest: T[]) => {
     if (rest.length === 0) {
       out.push(placed);
       return;
     }
-    rest.forEach((id, i) => {
-      // 空きどうしは入れ替えても同じ並びなので、先頭の空きだけを置く（同じ並びを 2 回作らない）
-      if (id === null && rest.indexOf(null) !== i) return;
-      walk([...placed, id], [...rest.slice(0, i), ...rest.slice(i + 1)]);
+    rest.forEach((item, i) => {
+      // 同じものどうしは入れ替えても同じ並びなので、先頭のものだけを置く（同じ並びを 2 回作らない）
+      if (rest.indexOf(item) !== i) return;
+      walk([...placed, item], [...rest.slice(0, i), ...rest.slice(i + 1)]);
     });
   };
-  walk([], [...members]);
+  walk([], [...items]);
   return out;
+}
+
+/** members の並べ方の全部（同じ並びは 1 つ。members 自身を含む）。members のニケは重ならない */
+export function seatings(members: Members): Members[] {
+  return distinctOrders(members);
 }
 
 /**
@@ -281,7 +286,7 @@ export class Measurer {
   }
 
   static #key(members: Members, group: number): string {
-    return group === 0 ? membersKey(members) : `${group}|${membersKey(members)}`;
+    return `${group}|${membersKey(members)}`;
   }
 
   has(members: Members, group = 0): boolean {

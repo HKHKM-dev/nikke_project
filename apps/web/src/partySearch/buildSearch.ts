@@ -23,6 +23,7 @@ import {
   byValueDesc,
   filledMembers,
   crewKey,
+  distinctOrders,
   improveTeam,
   isEmptyTeam,
   Measurer,
@@ -107,12 +108,12 @@ export type BuildSetup = {
   /** 上位の組を集める走り（select.ts の selectTop。無ければ、別解を調べない。できなかった・止められたときは null） */
   selectTop?: (request: SelectTopRequest) => Promise<SelectTopAnswer | null>;
   /**
-   * 選び直しの材料に足す組（残した提案）。teams: その組の編成のうち、材料にするもの。groups: その敵の組の番号（teams の順。無ければ 0）。
-   * 材料の条件（5 人そろっていて、候補のニケと、その編成に固定するニケだけ）に合うものの値を求める（上限の数に入る）。
+   * 選び直しの材料に足す組（残した提案）。teams: その組の編成のうち、材料にするものと、その敵の組の番号（敵の組に無い番号の編成は、
+   * 材料にしない）。材料の条件（5 人そろっていて、候補のニケと、その編成に固定するニケだけ）に合うものの値を求める（上限の数に入る）。
    * set: 組み直す編成の分（current の順。その編成の敵の組の値で比べる。比べない組は、空）。どれも材料の条件に合い、
    * ニケが重ならず、固定するニケと必ず入れるニケの全員がいれば、いちばん良い組と比べる。「さらに探す」の走りでは、求めない
    */
-  material?: readonly { teams: readonly Members[]; groups?: readonly number[]; set: readonly Members[] }[];
+  material?: readonly { teams: readonly { members: Members; group: number }[]; set: readonly Members[] }[];
   /** 「さらに探す」の走り（無ければ、初めの探索） */
   extend?: BuildExtend;
   /** 止めるよう言われたか（選び直しの間に止められると、値を求める口には伝わらないので、選び直しの後に見る） */
@@ -320,22 +321,7 @@ export function assignedTeams<T extends Scored & { group?: number }>(
 }
 
 /** 敵の組の並べ方の全部（groups の並べ替えのうち、違うもの。初めは、groups のまま） */
-export function groupOrders(groups: readonly number[]): number[][] {
-  const out: number[][] = [];
-  const walk = (placed: number[], rest: number[]) => {
-    if (rest.length === 0) {
-      out.push(placed);
-      return;
-    }
-    for (const [i, group] of rest.entries()) {
-      // 同じ敵の組は、先頭のものだけを置く（同じ並べ方を 2 回作らない）
-      if (rest.indexOf(group) !== i) continue;
-      walk([...placed, group], [...rest.slice(0, i), ...rest.slice(i + 1)]);
-    }
-  };
-  walk([], [...groups]);
-  return out;
-}
+export const groupOrders: (groups: readonly number[]) => number[][] = distinctOrders;
 
 export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   const { current, pool, controlledSlot, stepOf, canFullBurst } = setup;
@@ -463,11 +449,11 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         }
       }
       // 交換した編成は、それぞれの敵の組の値で比べる
-      for (let g = 0; g < groupCount; g++) {
-        const batch = swaps.flatMap((s) => [...(groupOf[s.i] === g ? s.a : []), ...(groupOf[s.j] === g ? s.b : [])]);
-        if (batch.length > 0) await measurer.measure(batch, g);
-        if (measurer.end !== null) return;
-      }
+      await scored(
+        swaps.flatMap((s) => [...s.a, ...s.b]),
+        swaps.flatMap((s) => [...s.a.map(() => groupOf[s.i]!), ...s.b.map(() => groupOf[s.j]!)]),
+      );
+      if (measurer.end !== null) return;
       /** 編成 i に置く並びのうち、値のいちばん大きいもの（同じ値なら、先のもの） */
       const top = (options: readonly Members[], i: number): Grouped => {
         const group = groupOf[i]!;
@@ -531,22 +517,27 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
    * 材料が、どれかの敵の組で、編成の数に足りなければ null
    */
   const materialOf = (): { material: Grouped[]; request: SelectRequest } | null => {
-    const crews = new Map<string, Grouped>();
-    const add = (team: Grouped) => {
-      if (!Number.isFinite(team.total) || !usable(team.members, team.group)) return;
-      const key = teamKey(team);
-      const seen = crews.get(key);
-      if (seen === undefined || team.total > seen.total) crews.set(key, team);
+    // 敵の組ごとの、顔ぶれ → 値のいちばん大きい並び
+    const crews = groupSizes.map(() => new Map<string, Scored>());
+    const add = (team: Scored, group: number) => {
+      if (!Number.isFinite(team.total) || !usable(team.members, group)) return;
+      const key = crewKey(team.members);
+      const seen = crews[group]!.get(key);
+      if (seen === undefined || team.total > seen.total) crews[group]!.set(key, team);
     };
     for (let group = 0; group < groupCount; group++) {
-      for (const team of setup.known(group)) add({ ...team, group });
+      for (const team of setup.known(group)) add(team, group);
     }
-    for (const team of best) add(team);
-    const material = [...crews.values()]
-      .filter((t) => knownFullBurst(t.members))
-      .sort((a, b) => a.group - b.group || b.total - a.total);
-    const sizes = groupSizes.map((_, g) => material.filter((t) => t.group === g).length);
+    for (const team of best) add(team, team.group);
+    const byGroup = crews.map((teams, group) =>
+      [...teams.values()]
+        .filter((t) => knownFullBurst(t.members))
+        .sort((a, b) => b.total - a.total)
+        .map((t): Grouped => ({ members: t.members, total: t.total, group })),
+    );
+    const sizes = byGroup.map((teams) => teams.length);
     if (sizes.some((n, g) => n < groupSizes[g]!)) return null;
+    const material = byGroup.flat();
     return {
       material,
       request: {
@@ -571,6 +562,16 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     else if (answer !== null && answer.chosen !== null) {
       consider(answer.chosen.map((i) => input.material[i]!));
     }
+  };
+
+  /** team の席の並びのうち、値（その敵の組での値）のいちばん大きいもの（同じ値なら team。フルバーストが起きる編成は、起きる並びだけ） */
+  const seatedOf = async (team: Grouped): Promise<Grouped> => {
+    const options = seatings(team.members).filter((m) => keepsFullBurst(team.members, m));
+    const top = (await measurer.measure(options, team.group)).reduce<Scored>(
+      (a, b) => (b.total > a.total ? b : a),
+      team,
+    );
+    return { ...top, group: team.group };
   };
 
   /** 編成の顔ぶれと敵の組の集まり（組の中身。編成の順に依らない）と、組に入るニケの全員（組の顔ぶれ） */
@@ -633,13 +634,9 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     let done = 0;
     for (const [key, team] of pending) {
       enter({ kind: 'alternatives', done, total: pending.size });
-      const options = seatings(team.members).filter((m) => keepsFullBurst(team.members, m));
-      const top = (await measurer.measure(options, team.group)).reduce<Scored>(
-        (a, b) => (b.total > a.total ? b : a),
-        team,
-      );
+      const top = await seatedOf(team);
       if (measurer.end !== null) return null;
-      seated.set(key, { ...top, group: team.group });
+      seated.set(key, top);
       done++;
     }
     groups = groups.map((group) => group.map((t) => seated.get(teamKey(t))!));
@@ -653,13 +650,9 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     const teams = [...best];
     for (const [i, team] of teams.entries()) {
       if (isEmptyTeam(team.members)) continue;
-      const options = seatings(team.members).filter((m) => keepsFullBurst(team.members, m));
-      const top = (await measurer.measure(options, team.group)).reduce<Scored>(
-        (a, b) => (b.total > a.total ? b : a),
-        team,
-      );
+      const top = await seatedOf(team);
       if (measurer.end !== null) return;
-      teams[i] = { ...top, group: team.group };
+      teams[i] = top;
     }
     consider(teams);
   };
@@ -699,10 +692,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     // 材料に足す編成の値を求める（覚えに入り、選び直しの材料になる。同じニケが 2 度いる並びは、編成にならない）
     const fits = (members: Members, group: number) => new Set(members).size === size && usable(members, group);
     const added = (setup.material ?? []).flatMap((m) =>
-      m.teams.flatMap((members, i) => {
-        const group = m.groups?.[i] ?? 0;
-        return group < groupCount && fits(members, group) ? [{ members, group }] : [];
-      }),
+      m.teams.filter((t) => t.group >= 0 && t.group < groupCount && fits(t.members, t.group)),
     );
     if (added.length > 0) {
       await scored(

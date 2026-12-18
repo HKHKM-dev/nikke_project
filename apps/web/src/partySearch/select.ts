@@ -213,14 +213,13 @@ function branch(
     const pinned = single ? Math.ceil(unmet / maxPerTeam) : 0;
     if (pinned > 0 && unmet > 1) caps.subarray(0, unmet).sort();
     const stage = stageOf[chosen.length]!;
-    // その敵の組で、まだ選ぶ数（last は、後の敵の組にそのニケのいる編成があれば、この組の終わりより後ろ）
-    const inGroup = stage.left;
-    for (let i = from; i + inGroup <= stage.end && i <= last; i++) {
+    // last は、後の敵の組にそのニケのいる編成があれば、この組の終わりより後ろ
+    for (let i = from; i + stage.left <= stage.end && i <= last; i++) {
       if (!complete) return;
       // i を選んだときの上限: i と、その後ろの先頭の残り（その敵の組の分）と、後の敵の組の先頭（重なりを見ない）。そのうち pinned 個は、まだ組にいないニケを含む編成で、
       // 値は caps の小さい順の 0・maxPerTeam・2 × maxPerTeam … 番目を超えない（値の小さい編成から当てると、いちばん緩い）。
       // 値は大きい順なので、ここで届かなければ後ろも届かない
-      let bound = sum + prefix[i + inGroup]! - prefix[i]! + stage.tail;
+      let bound = sum + prefix[i + stage.left]! - prefix[i]! + stage.tail;
       for (let t = 0; t < pinned; t++) {
         const over = totals[i + left - 1 - t]! - caps[t * maxPerTeam]!;
         if (over > 0) bound -= over;
@@ -229,7 +228,7 @@ function branch(
       if (!free(i)) continue;
       mark(i, 1);
       chosen.push(i);
-      visit(inGroup > 1 ? i + 1 : (stageOf[chosen.length]?.start ?? n), sum + totals[i]!);
+      visit(stage.left > 1 ? i + 1 : (stageOf[chosen.length]?.start ?? n), sum + totals[i]!);
       chosen.pop();
       mark(i, 0);
     }

@@ -22,6 +22,7 @@ import { nikkeName, requirableEntries } from '../optimalParty.ts';
 import {
   allPartyTeams,
   membersMovingIn,
+  partyEnemyLabels,
   partyLabel,
   RAID_MODE_DEFS,
   RAID_MODES,
@@ -53,14 +54,7 @@ import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
 import { useRunningSearch } from '../partySearch/running.ts';
 import { isProposalSaved, saveProposal, useSavedProposals } from '../partySearch/savedProposals.ts';
 import { isEmptyTeam, type Members } from '../partySearch/search.ts';
-import {
-  DEFAULT_CONTROLLED_SLOT,
-  DEFAULT_SLOT_CONDITION,
-  enemyKeyOf,
-  enemyLabelOf,
-  resolveEnemy,
-  type TeamState,
-} from '../team.ts';
+import { DEFAULT_CONTROLLED_SLOT, DEFAULT_SLOT_CONDITION, enemyKeyOf, type TeamState } from '../team.ts';
 import { candidateLoadStatus, loadingText, optimalSlotSettled, usePartyBuildData } from '../useOptimalParty.ts';
 
 type Props = {
@@ -183,16 +177,7 @@ const requiredHandlers = Object.fromEntries(
   ]),
 ) as Record<RaidMode, { add: (id: number) => void; remove: (id: number) => void }>;
 
-export function PartyBuildPanel(props: Props) {
-  return (
-    <fieldset className="popover-group optimal-party party-search party-build">
-      <legend>全部の編成を組む</legend>
-      <PartyBuild {...props} />
-    </fieldset>
-  );
-}
-
-function PartyBuild({
+export function PartyBuildPanel({
   parties,
   team,
   roster,
@@ -225,10 +210,7 @@ function PartyBuild({
   const requiredIds = useMemo(() => [...required], [required]);
   // 編成ごとの、計算に使う敵の鍵と、行に添える敵（編成が敵を持つモードだけ）
   const enemyKeys = useMemo(() => teams.map((t) => enemyKeyOf(t, enemyMaster)), [teams, enemyMaster]);
-  const enemies = useMemo(
-    () => (RAID_MODE_DEFS[mode].partyOwnsEnemy ? teams.map((t) => enemyLabelOf(resolveEnemy(t, enemyMaster))) : null),
-    [mode, teams, enemyMaster],
-  );
+  const enemies = useMemo(() => partyEnemyLabels(parties, team, enemyMaster), [parties, team, enemyMaster]);
   /** 必ず入れるニケのうち、スキル定義が無い・読めないもの（読み込みが済んでから見る） */
   const unreadable = applied.required.filter((id) => !status.ready.some((c) => c.resourceId === id));
   /** 始められない訳（始められるなら null） */
@@ -279,7 +261,8 @@ function PartyBuild({
   const stampOf = useProposalStamp(teams, parties.mode, team, roster, masters !== null, enemyMaster);
   const running = build.kind === 'running';
   return (
-    <>
+    <fieldset className="popover-group optimal-party party-search party-build">
+      <legend>全部の編成を組む</legend>
       <p className="optimal-party-note party-search-lead">
         候補のニケで、編成をまとめて組みます。数分かかります。途中で止めても、そこまでの結果を使えます。
         {enemies !== null && ' 編成ごとに設定した敵に対して組みます（どのボスに当てるかは、探しません）。'}
@@ -370,7 +353,7 @@ function PartyBuild({
         enemyKeys={enemyKeys}
         onAdoptParties={onAdoptParties}
       />
-    </>
+    </fieldset>
   );
 }
 

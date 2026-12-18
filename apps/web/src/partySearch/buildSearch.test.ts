@@ -241,7 +241,7 @@ describe('with enemy groups (plan/design-optimal-party-build-stage4.md 2.4 節)'
     const fake = setupOf([EMPTY, EMPTY], POOL, value, {
       groups: [0, 1],
       // 敵の組に無い番号の編成は、材料にしない
-      material: [{ teams: [extra, extra], groups: [1, 5], set: [] }],
+      material: [{ teams: [1, 5].map((group) => ({ members: extra, group })), set: [] }],
     });
     await buildParties(fake.setup);
     expect(fake.askedIn[1]).toContain(membersKey(extra));
@@ -390,7 +390,9 @@ describe('buildParties', () => {
       [101, 201, 301, 302, null],
       [101, 201, 301, 301, 302],
     ];
-    const material = [{ teams: [first, second, first, ...unusable], set: [] }];
+    const material = [
+      { teams: [first, second, first, ...unusable].map((members) => ({ members, group: 0 })), set: [] },
+    ];
     const { setup, asked } = setupOf([EMPTY, EMPTY], POOL, value, { material });
     const result = await buildParties(setup);
     expect(sumOf(result.teams)).toBe(2000);
@@ -419,7 +421,11 @@ describe('buildParties', () => {
     const current = [[777, null, null, null, null], EMPTY];
     // 選び直しは、答えない（材料の組は、選び直しを通らずに比べる）
     const select = () => Promise.resolve(null);
-    const kept = setupOf(current, pool, value, { ...directives, select, material: [{ teams: set, set }] });
+    const kept = setupOf(current, pool, value, {
+      ...directives,
+      select,
+      material: [{ teams: set.map((members) => ({ members, group: 0 })), set }],
+    });
     const result = await buildParties(kept.setup);
     expect(result.teams.map((t) => t.members)).toEqual(set);
     // 固定するニケが別の編成にいる組・必ず入れるニケのいない組・ニケの重なる組は、比べない
@@ -427,7 +433,11 @@ describe('buildParties', () => {
     const without = [set[0]!, [102, 202, 303, 304, 306]];
     const twice = [set[0]!, [102, 202, 301, 304, 305]];
     for (const bad of [swapped, without, twice]) {
-      const other = setupOf(current, POOL, value, { ...directives, select, material: [{ teams: bad, set: bad }] });
+      const other = setupOf(current, POOL, value, {
+        ...directives,
+        select,
+        material: [{ teams: bad.map((members) => ({ members, group: 0 })), set: bad }],
+      });
       expect(sumOf((await buildParties(other.setup)).teams)).toBeLessThan(2000);
     }
   });
