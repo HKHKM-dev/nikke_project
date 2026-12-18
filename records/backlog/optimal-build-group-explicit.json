@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 80,
+  "text": "「全部の編成を組む」の探索（`apps/web/src/partySearch/buildSearch.ts`・`search.ts`）で、値を求める敵の組が、省くと 0 になる引数（`Measurer` の `group`・`improveTeam` の `group`・`Evaluate` の `target`・`assignedTeams` の `groups`）で渡り、編成の敵の組が「一覧の中の位置」と「編成に付けた番号」の 2 通りで持たれている。渡し忘れが型で見つからず、別の敵の値が黙って使われる。相手を固定した口（敵の組ごとの `Measurer` の口）にし、結果の編成に敵の組を付けたまま出す形を検討する（[design-optimal-party-build-stage4.md](design-optimal-party-build-stage4.md) 2.3・2.4 節）"
+}
