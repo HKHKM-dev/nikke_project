@@ -13,9 +13,8 @@ import type { EnemyLabel } from '../../team.ts';
 import { InertButton } from '../InertButton.tsx';
 import { VacancyNote } from '../PartyBuildRows.tsx';
 import { PartyEnemyTag } from '../PartyEnemyTag.tsx';
-import { CharacterVisual } from './CharacterVisual.tsx';
-import { trayGrowthMarks } from './GrowthMarks.tsx';
-import { EmptySlotFace, SlotCharName } from './ModernSlotCard.tsx';
+import { PreviewFace } from './PartyPreviewRow.tsx';
+import { PROPOSAL_FACES } from './ProposalFaceMembers.tsx';
 
 /** 編成の行の上の帯 */
 export function ProposalPreviewBar({
@@ -54,8 +53,10 @@ export function ProposalPreviewBar({
           <span>一部の編成だけを表示中（入れた後の合計は、計算していません）</span>
         ) : (
           <span>
-            {total.label} <strong>{formatCompact(total.value)}</strong>
-            {total.currentTotal !== null && <>（いまとの差 {percentDiff(total.value, total.currentTotal)}）</>}
+            {total.label} <strong>{total.value === null ? '—' : formatCompact(total.value)}</strong>
+            {total.value !== null && total.currentTotal !== null && (
+              <>（いまとの差 {percentDiff(total.value, total.currentTotal)}）</>
+            )}
           </span>
         )}
       </p>
@@ -66,16 +67,16 @@ export function ProposalPreviewBar({
         </p>
       ))}
       <p className="optimal-party-note">
-        枠で囲んだ絵は、いまと違う枠です。編成の行とニケ一覧は、表示中は動かせません。ニケ一覧の印は、いまの編成です。
+        {PROPOSAL_FACES.legend}編成の行とニケ一覧は、表示中は動かせません。ニケ一覧の印は、いまの編成です。
       </p>
       <div className="optimal-party-controls">
         <InertButton className="optimal-party-adopt" enabled={!blocked} onPress={onAdopt}>
           入れる
         </InertButton>
-        <button type="button" className="proposal-preview-button" onClick={onBack}>
+        <button type="button" onClick={onBack}>
           提案に戻る
         </button>
-        <button type="button" className="proposal-preview-button" onClick={onExit}>
+        <button type="button" onClick={onExit}>
           やめる
         </button>
         {blocked && <span className="optimal-party-note">計算が終わるまで、入れられません。</span>}
@@ -151,17 +152,8 @@ export function ProposalPreviewRow({
           >
             <div className="modern-slot-body">
               <div className="modern-slot-char-area">
-                {entry ? (
-                  <>
-                    <CharacterVisual character={entry} size="portrait" />
-                    <SlotCharName name={entry.name.ja} marks={trayGrowthMarks(entry, roster, fixedSpec)} />
-                  </>
-                ) : (
-                  <>
-                    <EmptySlotFace />
-                    <span className="visually-hidden">空</span>
-                  </>
-                )}
+                <PreviewFace entry={entry} roster={roster} fixedSpec={fixedSpec} />
+                {!entry && <span className="visually-hidden">空</span>}
                 {moved && <span className="visually-hidden">（変更）</span>}
               </div>
             </div>

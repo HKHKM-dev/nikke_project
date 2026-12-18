@@ -6,10 +6,9 @@
 import { jstDateTime, type BuildSnapshot, type CharacterIndexEntry, type EnemyPresetMaster } from '@nikke/core';
 import { memo, useCallback, useMemo } from 'react';
 import { InertButton } from './InertButton.tsx';
-import { ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.tsx';
+import { ProposalPreviewButton, ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.tsx';
 import { BUILD_LABEL } from '../buildLabel.ts';
 import { formatCompact, percentDiff } from '../format.ts';
-import { ProposalPreviewButton } from './proposalFaces.ts';
 import { customNikkeFieldsKey, partyLabel, settingsWithoutEnemyOf, vacanciesOf, type RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT } from '../partySearch/buildSearch.ts';
@@ -126,6 +125,8 @@ export const SavedProposals = memo(function SavedProposals(props: Props) {
   );
 });
 
+const STALE_NOTE = '残した後に、育成・敵・設定のどれかが変わりました。値は、残した時のものです。';
+
 function SavedItem({
   saved,
   teams,
@@ -194,7 +195,7 @@ function SavedItem({
         </summary>
         {stale && (
           <p className="optimal-party-note" role="status">
-            残した後に、育成・敵・設定のどれかが変わりました。値は、残した時のものです。
+            {STALE_NOTE}
           </p>
         )}
         {enemyChanged && (
@@ -225,13 +226,12 @@ function SavedItem({
             <ProposalPreviewButton
               preview={() => ({
                 source: 'saved',
+                adopt: () => onAdoptParties(built),
                 built,
-                rows: new Map(
-                  view.rows.map((row) => [row.party, { total: row.total, currentTotal: row.currentTotal }]),
-                ),
+                rows: new Map(view.rows.map((row) => [row.party, row])),
                 total: { label: '残した提案の合計', value: saved.total, currentTotal },
                 notes: [
-                  ...(stale ? ['残した後に、育成・敵・設定のどれかが変わりました。値は、残した時のものです。'] : []),
+                  ...(stale ? [STALE_NOTE] : []),
                   ...(hasMissing
                     ? ['いまの一覧に無いニケの枠は、空きにしています。値は、そのニケがいた時のものです。']
                     : []),

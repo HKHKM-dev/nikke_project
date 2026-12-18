@@ -1415,6 +1415,10 @@ svg.roster-revert-icon {
   border-radius: 4px;
   font-size: 0.85rem;
 }
+/* 番号の下の、いまとの差（ダメージの下の段に、同じ小ささで出す） */
+.proposal-preview-diff {
+  color: var(--m-accent, inherit);
+}
 .proposal-preview-number-active {
   border-color: Highlight;
   background: Highlight;

@@ -6,6 +6,7 @@ import { formatCompact, formatDamage, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
 import { partyLabel } from '../parties.ts';
 import type { BuildRow, BuildView } from '../partySearch/buildStore.ts';
+import type { ProposalPreview } from '../proposalPreview.ts';
 import { PartyEnemyTag } from './PartyEnemyTag.tsx';
 import { ProposalFacesContext } from './proposalFaces.ts';
 
@@ -20,6 +21,17 @@ export function VacancyNote({ vacancies }: { vacancies: readonly { party: number
     <p className="optimal-party-note" role="status">
       入れると、{vacancies.map((v) => `${partyLabel(v.party)}に空きが ${v.count} つ`).join('・')}できます。
     </p>
+  );
+}
+
+/** 「編成の行で見る」のボタン（文脈に onPreview がある画面でだけ出る。proposalFaces.ts）。preview は、押したときに作る */
+export function ProposalPreviewButton({ preview }: { preview: () => ProposalPreview }) {
+  const onPreview = useContext(ProposalFacesContext)?.onPreview;
+  if (onPreview === undefined) return null;
+  return (
+    <button type="button" onClick={() => onPreview(preview())}>
+      編成の行で見る
+    </button>
   );
 }
 

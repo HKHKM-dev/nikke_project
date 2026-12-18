@@ -3,6 +3,7 @@ import { previewRowsOf, type ProposalPreview } from './proposalPreview.ts';
 
 const preview = (over: Partial<ProposalPreview>): ProposalPreview => ({
   source: 'build',
+  adopt: () => {},
   built: new Map(),
   rows: new Map(),
   total: null,

@@ -356,7 +356,7 @@ describe('提案を編成の行で見る（plan/design-optimal-party-build-previ
       value: proposal.proposal.view.total,
       currentTotal: proposal.proposal.view.currentTotal,
     });
-    expect(whole.rows.get(0)).toEqual({ total: rows[0]!.total, currentTotal: rows[0]!.currentTotal });
+    expect(whole.rows.get(0)).toMatchObject({ total: rows[0]!.total, currentTotal: rows[0]!.currentTotal });
     // 見るだけでは、置かない・提案も消さない
     expect(onAdoptParties).not.toHaveBeenCalled();
     expect(build.getPartyBuild().kind).toBe('done');
@@ -376,6 +376,13 @@ describe('提案を編成の行で見る（plan/design-optimal-party-build-previ
     expect([...kept.built]).toEqual(placed.map((row) => [row.party, row.members]));
     expect(kept.total).toMatchObject({ label: '残した提案の合計', value: proposal.proposal.view.total });
     expect(kept.notes).toEqual([]);
+    // 渡した「入れる」は、欄の「入れる」と同じ動き（残した提案は置くだけ。探索の提案は、置いた後に消す）
+    kept.adopt();
+    expect(onAdoptParties).toHaveBeenLastCalledWith(kept.built);
+    expect(build.getPartyBuild().kind).toBe('done');
+    part.adopt();
+    expect(onAdoptParties).toHaveBeenLastCalledWith(part.built);
+    expect(build.getPartyBuild().kind).toBe('idle');
   });
 });
 

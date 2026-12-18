@@ -8,6 +8,7 @@ afterEach(cleanup);
 
 const preview = (over: Partial<ProposalPreview>): ProposalPreview => ({
   source: 'saved',
+  adopt: () => {},
   built: new Map([[0, [1, 2, null, null, null]]]),
   rows: new Map(),
   total: { label: '残した提案の合計', value: 120, currentTotal: 100 },

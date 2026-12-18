@@ -16,9 +16,8 @@ import { PartyPreviewRow, PartyRowLabel } from '../components/modern/PartyPrevie
 import { PROPOSAL_FACES } from '../components/modern/ProposalFaceMembers.tsx';
 import { ProposalPreviewBar, ProposalPreviewLabel, ProposalPreviewRow } from '../components/modern/ProposalPreview.tsx';
 import { ProposalFacesContext, type ProposalFaces } from '../components/proposalFaces.ts';
-import { clearPartyBuild } from '../partySearch/buildStore.ts';
+import { allPartyTeams } from '../parties.ts';
 import type { Members } from '../partySearch/search.ts';
-import { clearPartySearch } from '../partySearch/store.ts';
 import { previewRowsOf, type ProposalPreview } from '../proposalPreview.ts';
 import { SlotBuildModal } from '../components/modern/SlotBuildModal.tsx';
 import { SlotDragOverlay } from '../components/modern/SlotDragOverlay.tsx';
@@ -107,12 +106,8 @@ export function ModernView({
   const proposalFaces = useMemo((): ProposalFaces => ({ ...PROPOSAL_FACES, onPreview: showPreview }), [showPreview]);
   /** 全部の編成の、いまのニケ */
   const currents = useMemo(
-    () =>
-      parties.parties.map((party, p): Members => {
-        const slots = p === parties.active ? team.slots : (party?.slots ?? []);
-        return team.slots.map((_, i) => slots[i]?.resourceId ?? null);
-      }),
-    [parties, team.slots],
+    () => allPartyTeams(parties, team).map((t): Members => t.slots.map((s) => s.resourceId)),
+    [parties, team],
   );
   const previewRows = useMemo(
     () =>
@@ -125,19 +120,6 @@ export function ModernView({
           ),
     [preview, currents, totals.parties],
   );
-  /** 帯の「入れる」: 元の欄の「入れる」と同じ動き（探索の提案は、置いた後に消す。残した提案は、置くだけ） */
-  const adoptPreview = () => {
-    if (preview === null) return;
-    setPreviewAt(null);
-    if (preview.source === 'search') {
-      const members = preview.built.get(parties.active);
-      if (members !== undefined) dispatch({ type: 'setMembers', members });
-      clearPartySearch();
-      return;
-    }
-    adoptBuiltParties(preview.built);
-    if (preview.source === 'build') clearPartyBuild();
-  };
 
   // スロット 5 枚を画面の幅に収める（足りなければ立ち絵を縮める）。プレビューの間は、選んでいる編成の行の、見るだけの並びを見張る
   const slotsGridRef = useRef<HTMLElement>(null);
@@ -282,7 +264,11 @@ export function ModernView({
                 <ProposalPreviewBar
                   preview={preview}
                   currents={currents}
-                  onAdopt={adoptPreview}
+                  // 帯の「入れる」は、元の欄の「入れる」と同じ関数
+                  onAdopt={() => {
+                    setPreviewAt(null);
+                    preview.adopt();
+                  }}
                   onBack={() => {
                     setPreviewAt(null);
                     setOptimalOpen(true);
@@ -290,76 +276,80 @@ export function ModernView({
                   onExit={exitPreview}
                 />
               )}
-              {previewRows?.map((row, p) => (
-                <div
-                  key={p}
-                  className={`modern-party-row ${p === parties.active ? 'modern-party-row-active' : ''}`}
-                  style={{ '--party-col': p + 2 } as CSSProperties}
-                >
-                  <ProposalPreviewLabel
-                    partyIndex={p}
-                    active={p === parties.active}
-                    row={row}
-                    enemy={partyEnemies?.[p]}
-                  />
-                  <ProposalPreviewRow
-                    partyIndex={p}
-                    row={row}
-                    indexMap={indexMap}
-                    roster={roster}
-                    fixedSpec={team.fixedSpec}
-                    gridRef={p === parties.active ? previewGridRef : undefined}
-                  />
-                </div>
-              ))}
-              {previewRows === null &&
-                parties.parties.map((party, p) => (
+              {parties.parties.map((party, p) => {
+                const row = previewRows?.[p];
+                return (
                   <div
                     key={p}
                     className={`modern-party-row ${p === parties.active ? 'modern-party-row-active' : ''}`}
                     style={{ '--party-col': p + 2 } as CSSProperties}
                   >
-                    <PartyRowLabel
-                      partyIndex={p}
-                      active={p === parties.active}
-                      total={totals.parties[p]}
-                      enemy={partyEnemies?.[p]}
-                      onSelect={() => switchParty(p)}
-                    />
-                    {p === parties.active ? (
-                      <section ref={slotsGridRef} className="modern-slots-grid" aria-label="編成スロット一覧">
-                        {team.slots.map((slot, i) => {
-                          const characterEntry = slot.resourceId !== null ? indexMap.get(slot.resourceId) : undefined;
-
-                          return (
-                            <ModernSlotCard
-                              key={i}
-                              slotIndex={i}
-                              characterEntry={characterEntry}
-                              error={slot.resourceId === null ? undefined : characterCache.errors.get(slot.resourceId)}
-                              growthMarks={slotGrowthMarks(calc, team, roster, i)}
-                              collectionBadge={slotCollectionBadge(calc, i)}
-                              growthEdited={slotGrowthEdited(team, roster, i)}
-                              controlled={team.controlledSlot === i}
-                              onPlacePending={pendingId !== null ? () => handlePlacePending(i) : undefined}
-                              onOpenBuildModal={() => setEditingSlotIndex(i)}
-                              onClear={() => clearSlot(i)}
-                            />
-                          );
-                        })}
-                      </section>
+                    {row !== undefined ? (
+                      <>
+                        <ProposalPreviewLabel
+                          partyIndex={p}
+                          active={p === parties.active}
+                          row={row}
+                          enemy={partyEnemies?.[p]}
+                        />
+                        <ProposalPreviewRow
+                          partyIndex={p}
+                          row={row}
+                          indexMap={indexMap}
+                          roster={roster}
+                          fixedSpec={team.fixedSpec}
+                          gridRef={p === parties.active ? previewGridRef : undefined}
+                        />
+                      </>
                     ) : (
-                      <PartyPreviewRow
-                        partyIndex={p}
-                        party={party}
-                        indexMap={indexMap}
-                        roster={roster}
-                        fixedSpec={team.fixedSpec}
-                        onSelect={() => switchParty(p)}
-                      />
+                      <>
+                        <PartyRowLabel
+                          partyIndex={p}
+                          active={p === parties.active}
+                          total={totals.parties[p]}
+                          enemy={partyEnemies?.[p]}
+                          onSelect={() => switchParty(p)}
+                        />
+                        {p === parties.active ? (
+                          <section ref={slotsGridRef} className="modern-slots-grid" aria-label="編成スロット一覧">
+                            {team.slots.map((slot, i) => {
+                              const characterEntry =
+                                slot.resourceId !== null ? indexMap.get(slot.resourceId) : undefined;
+
+                              return (
+                                <ModernSlotCard
+                                  key={i}
+                                  slotIndex={i}
+                                  characterEntry={characterEntry}
+                                  error={
+                                    slot.resourceId === null ? undefined : characterCache.errors.get(slot.resourceId)
+                                  }
+                                  growthMarks={slotGrowthMarks(calc, team, roster, i)}
+                                  collectionBadge={slotCollectionBadge(calc, i)}
+                                  growthEdited={slotGrowthEdited(team, roster, i)}
+                                  controlled={team.controlledSlot === i}
+                                  onPlacePending={pendingId !== null ? () => handlePlacePending(i) : undefined}
+                                  onOpenBuildModal={() => setEditingSlotIndex(i)}
+                                  onClear={() => clearSlot(i)}
+                                />
+                              );
+                            })}
+                          </section>
+                        ) : (
+                          <PartyPreviewRow
+                            partyIndex={p}
+                            party={party}
+                            indexMap={indexMap}
+                            roster={roster}
+                            fixedSpec={team.fixedSpec}
+                            onSelect={() => switchParty(p)}
+                          />
+                        )}
+                      </>
                     )}
                   </div>
-                ))}
+                );
+              })}
             </div>
           </div>
 

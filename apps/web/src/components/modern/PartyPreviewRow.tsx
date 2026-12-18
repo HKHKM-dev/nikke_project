@@ -51,7 +51,7 @@ export function PartyPreviewRow({ partyIndex, party, indexMap, roster, fixedSpec
  * スロットの中身（絵と名前、空の枠）。持ち上げている間は、ドラッグの状態（useDroppable・useDraggable）が動くたびに PreviewCard が
  * 描き直されるので、memo で中身まで描き直さないようにする（持ち上がるまでの時間を縮める）
  */
-const PreviewFace = memo(function PreviewFace({
+export const PreviewFace = memo(function PreviewFace({
   entry,
   roster,
   fixedSpec,

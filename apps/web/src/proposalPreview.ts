@@ -6,14 +6,16 @@ import type { Members } from './partySearch/search.ts';
 
 /** 提案の欄（PartyBuildPanel・PartySearchPanel・SavedProposals）が渡す、プレビューの中身 */
 export type ProposalPreview = {
-  /** 元の欄。「入れる」の動きを決める（build・search は、置いた後に提案を消す。saved は、探索の間は置けない） */
+  /** 元の欄（build・search は、その探索の提案が消えたらプレビューを出る。saved は、探索の間は置けない） */
   source: 'build' | 'search' | 'saved';
+  /** 「入れる」（元の欄の「入れる」と同じ関数） */
+  adopt: () => void;
   /** 置く編成（編成の番号 → 枠の順のニケ）。「入れる」が置くものと同じ */
   built: ReadonlyMap<number, Members>;
   /** 置く編成ごとの、提案の値と、比べるいまの値（比べないときは null） */
   rows: ReadonlyMap<number, { total: number | null; currentTotal: number | null }>;
   /** 帯に出す値と、比べるいまの値。null: 出さない（一部の編成だけを置くとき。入れた後の合計は計算していない） */
-  total: { label: string; value: number; currentTotal: number | null } | null;
+  total: { label: string; value: number | null; currentTotal: number | null } | null;
   /** 帯に添える文（値が古い、など） */
   notes: readonly string[];
 };
