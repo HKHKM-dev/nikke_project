@@ -1,0 +1,56 @@
+{
+  "id": "C-1724",
+  "text": "SG 単騎・AUTO の射撃場（BigArms・3 分モード）の近の当たったペレットの割合は、近の着地点（C-0155）で分かれ、近 A で約 0.845、近 B で約 0.951。同じ着地点では、ノワールとクイーン（真）で差が無い。スペック固定 OFF（キューブなし）でも同じ。C-0156 から、値の再現を見た部分を分けた",
+  "state": "確定",
+  "topic": "命中率・距離",
+  "grade": "反復実測",
+  "basis": "`0166-08`・`0166-09`・`0210-13`・`0210-14`・`0228-10`・`0228-11`。V-0985",
+  "model": "`data/enemies.json` の `range-bigarms` の SG の弾丸命中率の近の `nearA` 0.845・`nearB` 0.951（C-0156 の 10 本の合計。plan/design-sg-hit-rate.md 9 節）",
+  "replaces": [],
+  "updated": "2026-12-18",
+  "subject": {
+    "mechanism": "targetTable"
+  },
+  "decidedOn": [
+    {
+      "recording": "0074",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "L-S",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "L-SB",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "L-SC",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "L-SD",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "L-SE",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "0101",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "0102",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "0103",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "0104",
+      "role": "値を合わせた"
+    }
+  ]
+}
