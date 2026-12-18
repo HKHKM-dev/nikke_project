@@ -146,7 +146,8 @@
           "kind": "modeling",
           "refers": "effects[0]",
           "claims": [
-            "C-0713"
+            "C-1730",
+            "C-1731"
           ]
         },
         {
