@@ -1130,6 +1130,15 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     expect(search.getPartySearch().kind).toBe('idle');
   });
 
+  it('keeps the proposal when the directives of another raid mode change, and drops it when its own change', async () => {
+    await buildOnce(BASE());
+    act(() => directives.setOwnOnly('union', true));
+    act(() => directives.setNikkeRequired('union', III3, true));
+    expect(build.getPartyBuild().kind).toBe('done');
+    act(() => directives.setNikkeRequired('solo', III3, true));
+    expect(build.getPartyBuild().kind).toBe('idle');
+  });
+
   it('offers to fix members in この編成を組み直す in the union raid, apart from the solo raid', async () => {
     const base = BASE();
     const { dialog, rerender } = renderScreen({ ...base, parties: initialParties('union') });

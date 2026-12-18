@@ -241,7 +241,7 @@ function SavedItem({
               })}
             />
           )}
-          <button type="button" className="party-build-saved-remove" onClick={() => removeSavedProposal(saved.id)}>
+          <button type="button" className="party-build-saved-remove" onClick={() => removeSavedProposal(saved)}>
             消す
           </button>
           {running && view.moved && <span className="optimal-party-note">計算が終わるまで、入れられません。</span>}

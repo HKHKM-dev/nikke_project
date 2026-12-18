@@ -41,7 +41,7 @@ import {
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
 import { buildParties, type BuildExtend, type BuildPhase, type BuildProgress } from './buildSearch.ts';
-import { subscribeDirectives, type BuildDirectives } from './directives.ts';
+import { getDirectives, subscribeDirectives, type BuildDirectives, type Directives } from './directives.ts';
 import type { PartyMemo } from './evaluator.ts';
 import type { CandidateNotes } from './notes.ts';
 import {
@@ -206,8 +206,16 @@ export const stopPartyBuild = session.stop;
 /** 提案を消す（「全部を入れる」の後など） */
 export const clearPartyBuild = session.clear;
 
-// 指定が変わったら、探索を止めて、提案を消す
-const unsubscribeDirectives = subscribeDirectives(session.discard);
+/** いまの探索（か提案）を始めた時の、モードと、そのモードの指定 */
+let watched: { mode: RaidMode; directives: Directives } | null = null;
+
+// 探索のモードの指定が変わったら、探索を止めて、提案を消す（ほかのモードの指定は、この探索に効かない）
+const unsubscribeDirectives = subscribeDirectives(() => {
+  // 探索も提案も無ければ、消すものが無い
+  if (session.get().kind === 'idle') return;
+  if (watched !== null && getDirectives(watched.mode) === watched.directives) return;
+  session.discard();
+});
 
 /** 探索を止め、提案・覚え・条件を捨てる（テストの間に残さない） */
 export const resetPartyBuild = session.reset;
@@ -366,6 +374,7 @@ function launch(start: PartyBuildStart, previous: BuildProposal | null) {
     targets,
   );
   if (run === null) return;
+  watched = { mode: parties.mode, directives: getDirectives(parties.mode) };
   /** 「さらに探す」の走り（提案の組は、組み直す編成の順） */
   const extend: BuildExtend | null =
     previous === null
