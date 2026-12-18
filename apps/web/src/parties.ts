@@ -14,14 +14,17 @@ import {
   TEAM_SHAPE_ERROR,
   clearedSlot,
   emptySlot,
+  enemyLabelOf,
   enemyPartOf,
   isRecord,
   nikkeFieldsOfSlot,
   parseEnemyPart,
   parseSlotsPart,
   readVersionedJson,
+  resolveEnemy,
   teamReducer,
   withoutEnemyPart,
+  type EnemyLabel,
   type NikkeFields,
   type SlotState,
   type TeamAction,
@@ -122,6 +125,15 @@ function emptyParty(mode: RaidMode): Party {
 export function partyEnemies(state: PartiesState, team: TeamState): TeamEnemyPart[] | null {
   if (!RAID_MODE_DEFS[state.mode].partyOwnsEnemy) return null;
   return state.parties.map((_, i) => enemyPartOf(teamOfParty(state, team, i)));
+}
+
+/** 編成ごとの、画面に出す敵（編成が敵を持つモードだけ。編成のダメージと、最適編成計算の行に添える） */
+export function partyEnemyLabels(
+  state: PartiesState,
+  team: TeamState,
+  master: EnemyPresetMaster | null,
+): EnemyLabel[] | null {
+  return partyEnemies(state, team)?.map((enemy) => enemyLabelOf(resolveEnemy(enemy, master))) ?? null;
 }
 
 /** ニケを 1 人でも選んでいる編成か */

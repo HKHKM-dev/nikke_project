@@ -1,5 +1,5 @@
 {
   "section": "8",
   "order": 160,
-  "text": "最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 進行中（段 3 まで）: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節"
+  "text": "最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 段 4 まで実装済み（モダン UI の入口は、別の設計）: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節"
 }

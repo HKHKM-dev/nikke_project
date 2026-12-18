@@ -9,7 +9,7 @@ import { PartySearchWatch } from './components/PartySearchWatch.tsx';
 import { RosterEditModal } from './components/RosterEditModal.tsx';
 import { SettingsMenu } from './components/SettingsMenu.tsx';
 import { UnreadableSavesNotice } from './components/UnreadableSavesNotice.tsx';
-import { INITIAL_TEAM_STATE, enemyLabelOf, resolveEnemy, teamReducer, type TeamAction } from './team.ts';
+import { INITIAL_TEAM_STATE, teamReducer, type TeamAction } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
 import {
   INITIAL_PARTIES,
@@ -17,7 +17,7 @@ import {
   otherPartyResourceIds,
   bossGroupOf,
   enemyMasterForMode,
-  partyEnemies,
+  partyEnemyLabels,
   partyLabel,
   placesOtherPartyNikke,
   swapParties,
@@ -158,10 +158,7 @@ export function App() {
 
   const otherPartyIds = useMemo(() => otherPartyResourceIds(parties), [parties]);
   // 編成ごとの敵（ユニオンレイド。編成のダメージに添える）
-  const enemies = useMemo(
-    () => partyEnemies(parties, team)?.map((enemy) => enemyLabelOf(resolveEnemy(enemy, enemyMaster))) ?? null,
-    [parties, team, enemyMaster],
-  );
+  const enemies = useMemo(() => partyEnemyLabels(parties, team, enemyMaster), [parties, team, enemyMaster]);
   // 最適編成計算の覚え（計算の結果と候補ごとの 1 件の時間）。ポップアップを閉じても、クラシックとモダンを切り替えても残す
   const [optimalMemory] = useState(createOptimalPartyMemory);
   // 一覧のニケを、ほかの編成 party のスロット index に置く（育成状況の育成を付ける。選んでいる編成は変えない）。

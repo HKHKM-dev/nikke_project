@@ -20,20 +20,23 @@ export const sumOf =
     members.reduce<number>((sum, id) => sum + (id === null ? 0 : (weights[id] ?? id % 100)), 0);
 
 /**
- * 値の関数から作る、偽の評価器。asked: 渡った並び（渡った順）。known: 値を返した並びと値（空の編成は計算できない）
+ * 値の関数（2 つ目の引数は、敵の組の番号）から作る、偽の評価器。asked: 渡った並び（渡った順）。askedIn: 敵の組ごとの、渡った並び。
+ * known: 値を返した並びと値（空の編成は計算できない）。knownOf: そのうち、敵の組 group のもの
  */
-export function fakeEvaluator(value: (members: Members) => number) {
+export function fakeEvaluator(value: (members: Members, group: number) => number) {
   const asked: string[] = [];
-  const known: Scored[] = [];
-  const evaluate: Evaluate = (batch, settled) => {
+  const askedIn: string[][] = [];
+  const known: (Scored & { group?: number })[] = [];
+  const evaluate: Evaluate = (batch, settled, group = 0) => {
     const totals = batch.map((members) => {
       asked.push(membersKey(members));
+      (askedIn[group] ??= []).push(membersKey(members));
       settled();
-      const total = members.every((id) => id === null) ? UNCOMPUTABLE : value(members);
-      if (Number.isFinite(total)) known.push({ members, total });
+      const total = members.every((id) => id === null) ? UNCOMPUTABLE : value(members, group);
+      if (Number.isFinite(total)) known.push({ members, total, group });
       return total;
     });
     return Promise.resolve(totals);
   };
-  return { evaluate, asked, known };
+  return { evaluate, asked, askedIn, known, knownOf: (group: number) => known.filter((t) => (t.group ?? 0) === group) };
 }

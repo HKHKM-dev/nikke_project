@@ -74,7 +74,7 @@ export type EvaluateTarget = { scope: string; inputOf: (members: Members) => Tea
 
 export type PartyEvaluator = {
   /** target: 相手の番号（createPartyEvaluator の targets の順。無ければ 0） */
-  evaluate: (...args: [...Parameters<Evaluate>, target?: number]) => ReturnType<Evaluate>;
+  evaluate: Evaluate;
   /** batch の編成の、内訳のある計算の結果（batch の順。計算できない編成は null）。止められたら null */
   inspect(batch: readonly Members[], target?: number): Promise<readonly (ScreenResult | null)[] | null>;
   /** 止めて、組を返す。待っている evaluate は null で終わる */

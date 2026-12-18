@@ -13,13 +13,14 @@ import {
   type BuildMasters,
   type BuildSnapshot,
   type CharacterIndex,
+  type Element,
   type EnemyPresetMaster,
 } from '@nikke/core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { coreDataFetch } from '../__tests__/coreData.ts';
 import { FakeWorker, installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
-import { rosterOf, withCharacters } from '../__tests__/team.ts';
+import { rosterOf, withBoss, withCharacters } from '../__tests__/team.ts';
 import type { ComputeRequest } from '../compute.ts';
 import {
   allPartyTeams,
@@ -108,6 +109,8 @@ type Conditions = {
   parties: PartiesState;
   roster?: BuildSnapshot | null;
   baseUrl?: string;
+  /** 敵のデータを読み込む前の画面にするとき */
+  enemyUnloaded?: boolean;
 };
 
 /** 編成 01 に first、編成 02 に second を置いた組（編成 01 を選んでいる） */
@@ -136,7 +139,13 @@ function totalsOf(c: Conditions): PartyTotal[] {
 /** App と同じ置き方: 条件の見張りを画面の外に、ポップアップをクラシックの画面に置く */
 function screenOf(c: Conditions, onAdoptParties: (built: ReadonlyMap<number, readonly (number | null)[]>) => void) {
   const { team, parties, roster = null, baseUrl = BASE_URL } = c;
-  const shared = { team, roster, otherPartyIds: otherPartyResourceIds(parties), masters, enemyMaster };
+  const shared = {
+    team,
+    roster,
+    otherPartyIds: otherPartyResourceIds(parties),
+    masters,
+    enemyMaster: c.enemyUnloaded ? null : enemyMaster,
+  };
   return (
     <>
       <watch.PartySearchWatch {...shared} index={index} parties={parties} uiMode="classic" />
@@ -197,8 +206,14 @@ function selectRequestOf(request: ComputeRequest | undefined): SelectRequest | n
   return request !== undefined && 'nodeLimit' in request ? (request as unknown as SelectRequest) : null;
 }
 
+/** 偽の Worker が、敵の属性で足す値（無ければ足さない。テストごとに戻す） */
+let enemyBonus: ((ids: readonly (number | null)[], element: Element | null) => number) | null = null;
+afterEach(() => {
+  enemyBonus = null;
+});
+
 /**
- * 送られた件に答える。計算は、編成のニケごとの値の合計。内訳のある計算では、ポリに未対応の注記を付ける。
+ * 送られた件に答える。計算は、編成のニケごとの値の合計（と、enemyBonus）。内訳のある計算では、ポリに未対応の注記を付ける。
  * 選び直しと、上位の組を集める走りは、select.ts の答え（crashSelect なら、その Worker を落とす）
  */
 function answerAll(crashSelect = false) {
@@ -227,7 +242,8 @@ function answerAll(crashSelect = false) {
                 : [],
           },
     );
-    w.reply({ ok: true, result: { totalDamage: weightOf(ids), slots, enemyNotes: [] } }, request);
+    const totalDamage = weightOf(ids) + (enemyBonus?.(ids, request.input.enemy.element) ?? 0);
+    w.reply({ ok: true, result: { totalDamage, slots, enemyNotes: [] } }, request);
   }
 }
 
@@ -452,13 +468,13 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     expect(build.getPartyBuild().kind).toBe('idle');
   });
 
-  it('is not available in the union raid, and drops the proposal when the mode changes', async () => {
+  it('drops the proposal when the mode changes, and offers to build in the union raid too', async () => {
     const base = BASE();
     const { group, rerender } = await buildOnce(base);
     rerender({ ...base, parties: initialParties('union') });
     expect(build.getPartyBuild().kind).toBe('idle');
-    expect(group.textContent).toContain('ユニオンレイドでは、まだ使えません。');
-    expect(within(group).queryByRole('button', { name: '組む' })).toBeNull();
+    expect(within(group).getByRole('button', { name: '組む' })).toBeTruthy();
+    expect(within(group).getAllByRole('checkbox', { name: /^編成/ })).toHaveLength(3);
   });
 
   it('stops the other computations while it runs, and does not start while この編成を組み直す runs', async () => {
@@ -1077,6 +1093,133 @@ describe('いまの編成のニケだけで組む・残した提案を材料に�
     expect(build.getPartyBuild().kind).toBe('done');
     await buildOnceMore(group);
     expect(posted()).toContain(kept.join(','));
+  });
+});
+
+describe('ユニオンレイド（plan/design-optimal-party-build-stage4.md 2・6 節）', () => {
+  const withElement = (team: TeamState, element: Element) =>
+    teamReducer(team, { type: 'setEnemy', enemy: { ...team.enemy, element } });
+  /** 編成 01（選んでいる編成）に first、編成 02 に second を置いた、ユニオンレイドの組 */
+  function unionOf(first: TeamState, second: TeamState): Conditions {
+    const parties = initialParties('union');
+    return {
+      team: first,
+      parties: { ...parties, parties: parties.parties.map((_, i) => (i === 1 ? partyOf(second, 'union') : null)) },
+    };
+  }
+  /** 編成 01 は灼熱の敵にネオン・デルタ・ラピ・D・ブリッド、編成 02 は水冷の敵にポリ */
+  const BASE_UNION = () =>
+    unionOf(withElement(withCharacters([I, II, III, III2, III3]), 'Fire'), withElement(withCharacters([II2]), 'Water'));
+  const proposalOf = () => {
+    const state = build.getPartyBuild();
+    if (state.kind !== 'done') throw new Error('not done');
+    return state.proposal;
+  };
+  /** 編成 01・02 を組み直す（編成 03 は空なので、固定する） */
+  async function buildUnion(c: Conditions) {
+    const rendered = renderScreen(c);
+    toggle(rendered.group, 2);
+    await start(rendered.group);
+    await finish();
+    return rendered;
+  }
+
+  it('builds each party against its own enemy, and shows the enemy on the rows', async () => {
+    // 水冷の敵には、ブリッドが +200
+    enemyBonus = (ids, element) => (element === 'Water' && ids.includes(III3) ? 200 : 0);
+    const { group } = await buildUnion(BASE_UNION());
+    const proposal = proposalOf();
+    // ブリッドは、水冷の敵の編成 02 へ
+    expect(proposal.view.rows[0]!.members).not.toContain(III3);
+    expect(proposal.view.rows[1]!.members).toContain(III3);
+    expect(proposal.view.total).toBe(weightOf([I, II, II2, III, III2, III3]) + 200);
+    expect(proposal.view.rows.map((row) => row.enemy?.element)).toEqual(['Fire', 'Water', expect.anything()]);
+    expect(group.querySelectorAll('.party-build-row .party-enemy-tag')).toHaveLength(3);
+    expect(group.querySelectorAll('.party-build-target-row .party-enemy-tag')).toHaveLength(3);
+    expect(group.textContent).toContain(
+      '編成ごとに設定した敵に対して組んでいます。どのボスに当てるかは、探していません。',
+    );
+    expect(group.textContent).toContain('ボスの残り HP を超える分は、考えていません。');
+    // 射撃場の敵だけなら、射撃条件とボスの仕掛けの文は出さない
+    expect(group.textContent).not.toContain('射撃条件を既定');
+    expect(group.textContent).not.toContain('ボスの行動');
+  });
+
+  it('keeps the totals of each enemy apart, and uses them again when two parties swap their enemies', async () => {
+    enemyBonus = (ids, element) => (element === 'Water' && ids.includes(III3) ? 200 : 0);
+    const base = BASE_UNION();
+    const { group, rerender } = await buildUnion(base);
+    const count = () => FakeWorker.instances.flatMap((w) => w.posted).filter((r) => selectRequestOf(r) === null).length;
+    const first = count();
+    // 2 つの編成の敵を入れ替える: 提案は消えるが、どちらの敵の覚えも残る（新しく計算するのは、前より少ない）
+    const second = allPartyTeams(base.parties, base.team)[1]!;
+    rerender(unionOf(withElement(base.team, 'Water'), withElement(second, 'Fire')));
+    expect(build.getPartyBuild().kind).toBe('idle');
+    await buildOnceMore(group);
+    expect(count() - first).toBeLessThan(first / 2);
+    expect(proposalOf().view.rows[0]!.members).toContain(III3);
+  });
+
+  it('adds the notes of the bosses when a party to build has a boss', async () => {
+    const boss = enemyMaster.enemies.find((e) => e.content === 'unionRaid')!;
+    const base = BASE_UNION();
+    const { group } = await buildUnion({ ...base, team: withBoss(base.team, enemyMaster, boss.id) });
+    expect(proposalOf().notes).toMatchObject({ manualCondition: true, bossEnemy: true, mode: 'union' });
+    expect(group.textContent).toContain('ボスとカスタムの敵では、射撃条件を既定');
+    expect(group.textContent).toContain('ボスの行動・パーツ・バリア・気絶・撃てない間は、計算に入っていません。');
+  });
+
+  it('keeps the enemy of each row in a saved proposal, and tells when the enemy is not the same any more', async () => {
+    const base = BASE_UNION();
+    const { group, rerender } = await buildUnion(base);
+    fireEvent.click(within(group).getByRole('button', { name: 'この提案を残す' }));
+    const [kept] = saved.getSavedProposals();
+    expect(kept!.mode).toBe('union');
+    expect(kept!.rows.map((row) => row.enemy?.element)).toEqual(['Fire', 'Water', expect.anything()]);
+    const list = within(group).getByRole('group', { name: '残した提案' });
+    expect(list.querySelectorAll('.party-enemy-tag')).toHaveLength(3);
+    expect(list.textContent).not.toContain('敵が違う');
+    // 編成 01 の敵を替える
+    rerender({ ...base, team: withElement(base.team, 'Wind') });
+    expect(list.textContent).toContain('値は残した時のもの');
+    expect([...list.querySelectorAll('.party-build-row')].map((row) => row.textContent!.includes('敵が違う'))).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    // 敵のデータを読み込む前は、敵の鍵が定まらないので、比べない
+    rerender({ ...base, team: withElement(base.team, 'Wind'), enemyUnloaded: true });
+    expect(list.textContent).not.toContain('敵が違う');
+  });
+
+  it('adds a row of a saved proposal to the material of the group of its enemy only', async () => {
+    const base = BASE_UNION();
+    const { group } = await buildUnion(base);
+    // 探索が通らない並び（ポリのいる 5 人）を、行の敵が灼熱（編成 01 の敵）・水冷（編成 02 の敵）・どの編成の敵でもない提案
+    const [fire, water, none] = [
+      [III3, III2, III, II2, I],
+      [III2, III3, III, II2, I],
+      [III, III3, III2, II2, I],
+    ];
+    const shown = proposalOf();
+    const keep = (members: number[], enemyKey: string) => {
+      const rows = shown.view.rows.map((row, party) => (party === 0 ? { ...row, members, enemyKey } : row));
+      saved.saveProposal({ ...shown, view: { ...shown.view, rows } }, 'stamp');
+    };
+    keep(fire, shown.view.rows[0]!.enemyKey);
+    keep(water, shown.view.rows[1]!.enemyKey);
+    keep(none, 'another enemy');
+    const posted = () =>
+      FakeWorker.instances
+        .flatMap((w) => w.posted)
+        .filter((request) => selectRequestOf(request) === null)
+        .map((r) => [r.input.enemy.element, ...r.input.slots.map((s) => s?.character.resourceId ?? null)].join(','));
+    await buildOnceMore(group);
+    const askedWith = (members: number[]) =>
+      posted().flatMap((text) => (text.endsWith(`,${members.join(',')}`) ? [text.split(',')[0]] : []));
+    expect(askedWith(fire)).toEqual(['Fire']);
+    expect(askedWith(water)).toEqual(['Water']);
+    expect(askedWith(none)).toEqual([]);
   });
 });
 

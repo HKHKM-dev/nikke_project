@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { alternativeDiff } from './alternatives.ts';
 import type { BuildRow, BuildView } from './buildStore.ts';
 
-const row = (party: number, members: (number | null)[], total: number, fixed = false): BuildRow => ({
+const row = (party: number, members: (number | null)[], total: number, fixed = false, enemyKey = 'e'): BuildRow => ({
   party,
+  enemyKey,
+  enemy: null,
   fixed,
   members,
   current: members,
@@ -35,6 +37,12 @@ describe('alternativeDiff', () => {
   it('has no entering or leaving members when the same members are split differently', () => {
     const view = viewOf([row(0, [1, 3], 50), row(1, [2, 4], 48), row(2, [9, 8], 100, true)]);
     expect(alternativeDiff(top, view)).toMatchObject({ teams: 2, entering: [], leaving: [] });
+  });
+
+  it('counts the teams that swap their enemies as different teams', () => {
+    const first = viewOf([row(0, [1, 2], 60, false, 'a'), row(1, [3, 4], 40, false, 'b')]);
+    const swapped = viewOf([row(0, [3, 4], 45, false, 'a'), row(1, [1, 2], 50, false, 'b')]);
+    expect(alternativeDiff(first, swapped)).toMatchObject({ teams: 2, entering: [], leaving: [] });
   });
 
   it('is zero for the top set itself', () => {
