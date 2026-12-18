@@ -92,6 +92,7 @@
 - 「全部の編成を組む」の選び直し（`apps/web/src/partySearch/select.ts`）は、固定するニケが無く、値の小さいニケを必ず入れる指定で、たどる数の上限に届く（そこまでのいちばん良い組を使うので、提案は指定を守る。固定するニケのある形は、上限に届かずに終わる）。必ず入れるニケを含む編成の値の上限が緩い（そのニケが、値の大きい編成でも計算されている）。上限を締める形を探す（[design-optimal-party-build-stage2b.md](design-optimal-party-build-stage2b.md) 2.4 節）
 - 最適編成計算の選び直しの材料（buildSearch.ts の materialOf）は、顔ぶれごとに値のいちばん大きい並びを選んでから、フルバーストの判定で落とす。フルバーストが起きない並びの値がいちばん大きい顔ぶれは、起きる並びが覚えにあっても、材料から消える（選び直しにも別解にも出ない）。フルバーストの判定が並びに依る場面があるかを確かめ、あるなら、判定で絞ってから顔ぶれごとの最大を取る（判定の回数が増えるので、覚えの効き方も見る）
 - 「全部の編成を組む」の探索（`apps/web/src/partySearch/buildSearch.ts`・`search.ts`）で、値を求める敵の組が、省くと 0 になる引数（`Measurer` の `group`・`improveTeam` の `group`・`Evaluate` の `target`・`assignedTeams` の `groups`）で渡り、編成の敵の組が「一覧の中の位置」と「編成に付けた番号」の 2 通りで持たれている。渡し忘れが型で見つからず、別の敵の値が黙って使われる。相手を固定した口（敵の組ごとの `Measurer` の口）にし、結果の編成に敵の組を付けたまま出す形を検討する（[design-optimal-party-build-stage4.md](design-optimal-party-build-stage4.md) 2.3・2.4 節）
+- 読み取りのレシピ（`tools/captures/recipes/`）の数の --opt を読む関数が、レシピごとに写しになっている（`dual-rl-cores.ts`・`dual-smg-cores.ts`・`dual-smg-stages.ts`・`smg-cores.ts`・`ar-cores.ts`・`buff-edge.ts`・`fb-window-cores.ts` の局所の `num` と、`midfar-landing.ts` の `intOption`）。`types.ts` に小数と整数の --opt を読む関数を置いて、各レシピから呼べば、引数の検査と誤りの文を 1 か所で直せる。7 つのレシピに及ぶので、次にレシピの引数の読み方を変えるときに直す（V-0990 の見直しで起票）
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
