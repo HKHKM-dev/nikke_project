@@ -4,9 +4,9 @@
   "state": "仮説",
   "topic": "スキル・キャラ固有",
   "grade": "単独実測",
-  "basis": "`0721-13`・`0722-13`・`1573-11`・`1574-11`。V-0992",
+  "basis": "`0721-13`・`0722-13`・`1573-11`・`1574-11`（帯ごとのコアの数と決められた発の数の 4 本の合計。0721・0722 の合計と 1573・1574 の合計の差は、帯ごとに 2 項分布の 0.8〜1.5σ）。V-0531・V-0992",
   "model": "`data/enemies.json` の range-bigarms の coreHitRate.weaponChanges の `861:burst`（帯ごとの値）。`frame/landing.ts` の weaponChangeParts が、即着弾に替えた変更（instantFire）の区間のコア命中率をこの行から引く",
-  "replaces": [],
+  "replaces": ["C-0713"],
   "updated": "2026-12-18",
   "subject": {
     "mechanism": "targetTable"
@@ -28,5 +28,6 @@
       "recording": "1574",
       "role": "値を合わせた"
     }
-  ]
+  ],
+  "gradeReason": "的の表の行の値の結論で、比べる指定（自動の条件）を結論に結び付けないので機械の候補は出ない。行の値は 4 本の合計で決め、決めるのに使っていない録画での再現を見ていないので仮説"
 }

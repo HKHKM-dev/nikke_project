@@ -1,6 +1,6 @@
 // 即着弾の使用武器の変更の発の、コアの命中の回数のきっかけ（count: coreHit）。変更後の武器の発は、的の表の変更後の武器の行
 // （coreHitRate.weaponChanges）のコア命中率で数える（frame/landing.ts の weaponChangeHitRateWith。plan/design-k.md 2.5 節）。
-// たきな（861）のバーストは、チャージしない即着弾の連射で、行（861:burst）が帯ごとにある（C-0708・C-0713）
+// たきな（861）のバーストは、チャージしない即着弾の連射で、行（861:burst）が帯ごとにある（C-0708・C-1730・C-1731）
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../damage.ts';
 import { planTeamRun } from '../frame/plan.ts';

@@ -1,12 +1,12 @@
 {
   "id": "C-1730",
   "text": "射撃場の的（BigArms・3 分モード）で、たきなのバーストの変更後の武器の発は、基礎の SR の発（すべてコア）と違い、胴体にも当たる。コアに当たる割合は距離帯で違い、近・中近・中遠・遠の順に小さい。距離ボーナスは遠の発だけに乗る",
-  "state": "仮説",
+  "state": "確定",
   "topic": "スキル・キャラ固有",
-  "grade": "単独実測",
-  "basis": "`1573-11`・`1574-11`。V-0992",
-  "model": "`data/enemies.json` の range-bigarms の coreHitRate.weaponChanges の `861:burst`（帯ごとの値。値は C-NNNN）。`frame/landing.ts` の weaponChangeParts が、即着弾に替えた変更（instantFire）の区間のコア命中率をこの行から引く",
-  "replaces": [],
+  "grade": "反復実測",
+  "basis": "`1573-11`・`1574-11`（値を決めていない 2 本。胴体の発・帯の順・距離ボーナスの帯が、仮説の出どころの `0721-13`・`0722-13` と同じ）。V-0992",
+  "model": "`data/enemies.json` の range-bigarms の coreHitRate.weaponChanges の `861:burst`（帯ごとの値。値は C-1731）。`frame/landing.ts` の weaponChangeParts が、即着弾に替えた変更（instantFire）の区間のコア命中率をこの行から引く",
+  "replaces": ["C-0713"],
   "updated": "2026-12-18",
   "subject": {
     "mechanism": "targetTable"
@@ -25,5 +25,6 @@
     "decided": "2026-12-18",
     "overrides": ["指標なし", "最小構成の警告"],
     "reason": "観測量は帯ごとのコアの発の割合の並びと、距離ボーナスの乗る帯で、比べる指定（自動の条件）を結論に結び付けない的の表の行の結論。値を決めていない 1573・1574 で、胴体の発・帯の順・距離ボーナスの帯が 0721・0722 と同じに出た（V-0992）。最小構成の警告の たきな burst.effects[0] は、この結論が扱う変更後の武器の行そのもの（notes[0]）。2026-12-18 のオーナーの判断（案 A）"
-  }
+  },
+  "gradeReason": "比べる指定を結論に結び付けないので機械の候補は出ない。仮説を立てた 0721・0722 のほかの 1573・1574 で、同じ並びと距離ボーナスの帯を見たので反復実測（人の判断。judgment）"
 }
