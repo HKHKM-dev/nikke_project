@@ -91,6 +91,7 @@
 - Worker の組（`apps/web/src/batchWorkers.ts`）を借りて件を配る処理が 2 か所にある（`apps/web/src/useBatchComputation.ts` の `pump`・`reclaim` と、`apps/web/src/partySearch/evaluator.ts` の `pump`）。止まった件のやり直しと上限・送れなかった件の戻し・構造化複製できない入力・全部の Worker があきらめたときの扱いが重なる。配る処理を React を知らない部品に出して両方から呼べば、Worker の失敗の扱いを 1 か所で直せる。既存のフックとそのテストに及ぶので、Worker の失敗の扱いを次に変えるときか、借り手が 3 つ目に増えたら直す（[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md) 3.2 節）
 - 「全部の編成を組む」の選び直し（`apps/web/src/partySearch/select.ts`）は、固定するニケが無く、値の小さいニケを必ず入れる指定で、たどる数の上限に届く（そこまでのいちばん良い組を使うので、提案は指定を守る。固定するニケのある形は、上限に届かずに終わる）。必ず入れるニケを含む編成の値の上限が緩い（そのニケが、値の大きい編成でも計算されている）。上限を締める形を探す（[design-optimal-party-build-stage2b.md](design-optimal-party-build-stage2b.md) 2.4 節）
 - 最適編成計算の選び直しの材料（buildSearch.ts の materialOf）は、顔ぶれごとに値のいちばん大きい並びを選んでから、フルバーストの判定で落とす。フルバーストが起きない並びの値がいちばん大きい顔ぶれは、起きる並びが覚えにあっても、材料から消える（選び直しにも別解にも出ない）。フルバーストの判定が並びに依る場面があるかを確かめ、あるなら、判定で絞ってから顔ぶれごとの最大を取る（判定の回数が増えるので、覚えの効き方も見る）
+- 「全部の編成を組む」の探索（`apps/web/src/partySearch/buildSearch.ts`・`search.ts`）で、値を求める敵の組が、省くと 0 になる引数（`Measurer` の `group`・`improveTeam` の `group`・`Evaluate` の `target`・`assignedTeams` の `groups`）で渡り、編成の敵の組が「一覧の中の位置」と「編成に付けた番号」の 2 通りで持たれている。渡し忘れが型で見つからず、別の敵の値が黙って使われる。相手を固定した口（敵の組ごとの `Measurer` の口）にし、結果の編成に敵の組を付けたまま出す形を検討する（[design-optimal-party-build-stage4.md](design-optimal-party-build-stage4.md) 2.3・2.4 節）
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
@@ -116,7 +117,7 @@
 
 - 戦闘力による一覧の並び替え（2026-11-07 起票）→ 一部完了（残りはデータ待ち）: [design-combat-power-sort.md](design-combat-power-sort.md) 4 節
 - ユニオンレイドの計算（2026-12-05 起票）→ 進行中（今の回の 5 機は載せた）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2・10
-- 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 進行中（段 3 まで）: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
+- 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 段 4 まで実装済み（モダン UI の入口は、別の設計）: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
 
 ### 8.2 閉じた課題（2026-10-26 から）
 
