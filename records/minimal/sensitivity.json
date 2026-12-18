@@ -36849,6 +36849,150 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1585-01",
+      "element": "ナユタ burst.effects[2]",
+      "key": "c0cbd08d4ea12198",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1585-01",
+      "element": "ナユタ burst.effects[4]",
+      "key": "c0cbd08d4ea12198",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1585-01",
+      "element": "ナユタ skill2.effects[0]",
+      "key": "c0cbd08d4ea12198",
+      "effective": true,
+      "minus": -4931,
+      "plus": -4931
+    },
+    {
+      "observation": "1585-02",
+      "element": "ナユタ burst.effects[2]",
+      "key": "33a21c858680cb02",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1585-02",
+      "element": "ナユタ burst.effects[4]",
+      "key": "33a21c858680cb02",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1585-02",
+      "element": "ナユタ skill2.effects[0]",
+      "key": "33a21c858680cb02",
+      "effective": true,
+      "minus": -4931,
+      "plus": -4931
+    },
+    {
+      "observation": "1585-03",
+      "element": "ナユタ burst.effects[2]",
+      "key": "bbb2ae80d21e68bd",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1585-03",
+      "element": "ナユタ burst.effects[4]",
+      "key": "bbb2ae80d21e68bd",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1585-03",
+      "element": "ナユタ skill2.effects[0]",
+      "key": "bbb2ae80d21e68bd",
+      "effective": true,
+      "minus": -5438,
+      "plus": -5438
+    },
+    {
+      "observation": "1585-04",
+      "element": "ナユタ burst.effects[2]",
+      "key": "b6ac0b822a9369b3",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1585-04",
+      "element": "ナユタ burst.effects[4]",
+      "key": "b6ac0b822a9369b3",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1585-04",
+      "element": "ナユタ skill2.effects[0]",
+      "key": "b6ac0b822a9369b3",
+      "effective": true,
+      "minus": -5438,
+      "plus": -5438
+    },
+    {
+      "observation": "1585-05",
+      "element": "ナユタ burst.effects[2]",
+      "key": "e1c31ffef8c1ac51",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1585-05",
+      "element": "ナユタ burst.effects[4]",
+      "key": "e1c31ffef8c1ac51",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1585-05",
+      "element": "ナユタ skill2.effects[0]",
+      "key": "e1c31ffef8c1ac51",
+      "effective": true,
+      "minus": -5438,
+      "plus": -5438
+    },
+    {
+      "observation": "1585-06",
+      "element": "ナユタ burst.effects[2]",
+      "key": "11854587ddcee43e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1585-06",
+      "element": "ナユタ burst.effects[4]",
+      "key": "11854587ddcee43e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1585-06",
+      "element": "ナユタ skill2.effects[0]",
+      "key": "11854587ddcee43e",
+      "effective": true,
+      "minus": -4931,
+      "plus": -4931
     }
   ]
 }
