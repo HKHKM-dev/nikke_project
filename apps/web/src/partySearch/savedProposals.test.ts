@@ -49,6 +49,7 @@ const proposalOf = (total = 100): BuildProposal => ({
     excludedByUser: 2,
     skillFilter: { kind: 'filtered', untrained: 3 },
     minSkillTotal: 20,
+    mode: 'solo',
     defaultGrowth: false,
     resets: false,
     customEnemy: false,
@@ -104,6 +105,30 @@ describe('savedProposals', () => {
     expect(new Set(saved.map((p) => p.id)).size).toBe(SAVED_LIMIT);
   });
 
+  it('counts the limit for each raid mode', () => {
+    const of = (i: number, mode: 'solo' | 'union') => {
+      const proposal = proposalOf(i);
+      return { ...proposal, notes: { ...proposal.notes, mode } };
+    };
+    for (let i = 0; i <= SAVED_LIMIT; i++) saveProposal(of(i, 'union'), 's', 100 + i);
+    for (let i = 0; i <= SAVED_LIMIT; i++) saveProposal(of(i, 'solo'), 's', 200 + i);
+    const saved = getSavedProposals();
+    expect(saved.filter((p) => p.mode === 'union')).toHaveLength(SAVED_LIMIT);
+    expect(saved.filter((p) => p.mode === 'solo')).toHaveLength(SAVED_LIMIT);
+    // 読み直しても、どちらのモードの分も残る
+    const text = JSON.stringify({ version: 1, proposals: saved });
+    expect(parseSavedProposals(text)).toEqual(saved);
+    // 同じ中身でも、モードが違えば、残っていない
+    expect(isProposalSaved(of(1, 'solo'), 's', saved)).toBe(true);
+    expect(
+      isProposalSaved(
+        of(1, 'union'),
+        's',
+        saved.filter((p) => p.mode === 'solo'),
+      ),
+    ).toBe(false);
+  });
+
   it('reads nothing from a broken text or another version, and skips a broken proposal', () => {
     saveProposal(proposalOf(), 's', 1);
     const good = getSavedProposals()[0]!;
@@ -111,7 +136,7 @@ describe('savedProposals', () => {
     expect(parseSavedProposals('{')).toEqual([]);
     expect(parseSavedProposals(JSON.stringify({ version: 2, proposals: [good] }))).toEqual([]);
     const broken = [
-      { ...good, id: 2, mode: 'union' },
+      { ...good, id: 2, mode: 'other' },
       { ...good, id: 3, rows: [{ ...good.rows[0], members: ['x'] }] },
       { ...good, id: 4, total: null },
       // 枠の数が違う・置く編成の間で、同じニケが 2 度出る

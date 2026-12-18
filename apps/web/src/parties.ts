@@ -193,10 +193,20 @@ export function withoutCrossPartyDuplicates(state: PartiesState, team: TeamState
   return { parties: changed ? { ...state, parties } : state, team: nextTeam };
 }
 
+/** 編成ごとに持つ部分（スロットと操作キャラ）を除く */
+function withoutSlotsPart(team: TeamState): Omit<TeamState, keyof TeamSlotsPart> {
+  const { slots: _slots, controlledSlot: _controlled, ...rest } = team;
+  return rest;
+}
+
 /** 全編成で共通の設定だけを取り出す（編成ごとに持つ部分を除く。編成が敵を持つモードでは敵も除く） */
 export function sharedSettingsOf(team: TeamState, mode: RaidMode): SharedSettings {
-  const { slots: _slots, controlledSlot: _controlled, ...shared } = team;
-  return RAID_MODE_DEFS[mode].partyOwnsEnemy ? withoutEnemyPart(shared) : shared;
+  return RAID_MODE_DEFS[mode].partyOwnsEnemy ? settingsWithoutEnemyOf(team) : withoutSlotsPart(team);
+}
+
+/** 編成ごとに持つ部分と、敵のほかの設定（どのモードでも、敵を除く） */
+export function settingsWithoutEnemyOf(team: TeamState): Omit<TeamState, keyof TeamSlotsPart | keyof TeamEnemyPart> {
+  return withoutEnemyPart(withoutSlotsPart(team));
 }
 
 /** 全編成で共通の設定（編成ごとに持つ部分のほか）。敵は、ソロレイドではここに、ユニオンレイドでは編成にある */

@@ -3,14 +3,18 @@
 // Worker の組は、1 スロットの計算・裏の計算と同じ 1 つを借りる（batchWorkers.ts の optimalPartyWorkers）。借り手は 1 つだけなので、
 // 走っている探索の印（running.ts）を付けてから借り、組を返してから印を外す。
 // 条件（watch）: 値の鍵が変わったら覚えを捨て、探索の鍵（値の鍵と extra）が変わったら、探索を止めて結果を消す
-import type { TeamInput } from '@nikke/core';
 import { optimalPartyWorkers } from '../batchWorkers.ts';
 import { errorMessage } from '../compute.ts';
 import { sameValues } from '../sameValues.ts';
 import { createValueStore } from '../valueStore.ts';
-import { createPartyEvaluator, PartyMemo, PartySearchFailure, type PartyEvaluator } from './evaluator.ts';
+import {
+  createPartyEvaluator,
+  PartyMemo,
+  PartySearchFailure,
+  type EvaluateTarget,
+  type PartyEvaluator,
+} from './evaluator.ts';
 import { beginSearch, endSearch, type SearchKind } from './running.ts';
-import type { Members } from './search.ts';
 
 /** 探索の条件。value: 編成の値を変えるもの（値の鍵）。extra: 探索の鍵に足すもの。どちらも、中身を === で比べる */
 export type SearchConditions = { value: readonly unknown[]; extra: readonly unknown[] };
@@ -102,18 +106,14 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
   /**
    * 探索を始める。どちらかの探索が走っている間・評価器を借りられなかったときは null（後のほうは、失敗の状態にする）。
    * initial: 始めの状態。unready: スキル定義を読めていない編成のニケ（前と違えば、覚えを作り直す）。
-   * inputOf: 並びから計算の入力を作る（計算しない並びは null）
+   * targets: 値を求める相手（evaluator.ts の EvaluateTarget。評価器の evaluate・inspect が、番号で選ぶ）
    */
-  const begin = (
-    initial: State,
-    unready: string,
-    inputOf: (members: Members) => TeamInput | null,
-  ): SearchRun<State> | null => {
+  const begin = (initial: State, unready: string, targets: readonly EvaluateTarget[]): SearchRun<State> | null => {
     if (!beginSearch(kind)) return null;
     if (memo === null || unready !== memoUnready) memo = new PartyMemo(options.memoLimit);
     memoUnready = unready;
     const known = memo;
-    const borrow = () => createPartyEvaluator(optimalPartyWorkers(), known, inputOf);
+    const borrow = () => createPartyEvaluator(optimalPartyWorkers(), known, targets);
     setState(initial);
     let live: Live;
     try {

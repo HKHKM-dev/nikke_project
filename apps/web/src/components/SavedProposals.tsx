@@ -3,13 +3,13 @@
 // 「入れる」は、残した時に組み直した編成の全部を置く（行ごとのチェックは置かない）。いまの一覧に無いニケの枠は、空きにして置く。
 // 値の条件（useProposalStamp）が残した時と違う提案は、「値は、残した時のもの」と出し、いまの合計との差は出さない。
 // どちらかの探索が走っている間は、入れられない
-import { jstDateTime, type BuildSnapshot, type CharacterIndexEntry } from '@nikke/core';
+import { jstDateTime, type BuildSnapshot, type CharacterIndexEntry, type EnemyPresetMaster } from '@nikke/core';
 import { memo, useCallback, useMemo } from 'react';
 import { ProposalRows, VacancyNote, type ProposalView } from './PartyBuildRows.tsx';
 import { BUILD_LABEL } from '../buildLabel.ts';
 import { formatCompact, percentDiff } from '../format.ts';
 import { nikkeName } from '../optimalParty.ts';
-import { customNikkeFieldsKey, partyLabel, sharedSettingsOf, vacanciesOf, type RaidMode } from '../parties.ts';
+import { customNikkeFieldsKey, partyLabel, settingsWithoutEnemyOf, vacanciesOf, type RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT } from '../partySearch/buildSearch.ts';
 import { endNoteTexts } from '../partySearch/notes.ts';
@@ -24,11 +24,11 @@ import {
   type SavedProposal,
 } from '../partySearch/savedProposals.ts';
 import type { Members } from '../partySearch/search.ts';
-import type { TeamState } from '../team.ts';
+import { enemyKeyOf, type TeamState } from '../team.ts';
 
 /**
- * いまの値の条件の要約を、提案の行（固定した編成の印）から作る関数。値の条件: 共通の設定・レイドのモード・育成状況の中身・育成状況と違う値を持つ
- * 編成のニケ・固定した編成の中身（枠と操作キャラ）・育成のデータと敵のプリセットを読めているか・ビルドの印
+ * いまの値の条件の要約を、提案の行（固定した編成の印）から作る関数。値の条件: 共通の設定（敵のほか）・レイドのモード・育成状況の中身・育成状況と違う値を持つ
+ * 編成のニケ・全部の編成の敵・固定した編成の中身（枠と操作キャラ）・育成のデータと敵のプリセットを読めているか・ビルドの印
  */
 export type StampOf = (rows: readonly { fixed: boolean }[]) => string;
 
@@ -38,9 +38,10 @@ export function useProposalStamp(
   team: TeamState,
   roster: BuildSnapshot | null,
   mastersLoaded: boolean,
-  enemyMasterLoaded: boolean,
+  enemyMaster: EnemyPresetMaster | null,
 ): StampOf {
-  const shared = useMemo(() => stableJson(sharedSettingsOf(team, mode)), [team, mode]);
+  // 敵は、計算に使う敵の鍵で比べる（画面の入力は、選んでいない種類の欄の値を持ったまま）
+  const shared = useMemo(() => stableJson(settingsWithoutEnemyOf(team)), [team]);
   // 育成状況は大きいので、変わったときだけ要約にする。ビルドの印: ツールが新しくなったら、残した値は古いとみなす
   const rosterText = useMemo(() => digest(stableJson(roster)), [roster]);
   const base = useMemo(
@@ -52,9 +53,10 @@ export function useProposalStamp(
         rosterText,
         customNikkeFieldsKey(teams, roster),
         mastersLoaded,
-        enemyMasterLoaded,
+        enemyMaster !== null,
+        teams.map((t) => enemyKeyOf(t, enemyMaster)),
       ]),
-    [mode, shared, rosterText, roster, teams, mastersLoaded, enemyMasterLoaded],
+    [mode, shared, rosterText, roster, teams, mastersLoaded, enemyMaster],
   );
   return useCallback(
     (rows) =>
@@ -94,12 +96,16 @@ type Props = {
   totalsPending: boolean;
   /** いまの値の条件の要約（useProposalStamp） */
   stampOf: StampOf;
+  /** レイドのモード（そのモードの提案だけを出す） */
+  mode: RaidMode;
   onAdoptParties: (built: ReadonlyMap<number, Members>) => void;
 };
 
 /** 探索の進み具合では、描き直さない（props は、編成・合計・一覧が変わったときだけ替わる） */
 export const SavedProposals = memo(function SavedProposals(props: Props) {
-  const saved = useSavedProposals();
+  const all = useSavedProposals();
+  const { mode } = props;
+  const saved = useMemo(() => all.filter((p) => p.mode === mode), [all, mode]);
   const unsaved = useSavedProposalsUnsaved();
   if (saved.length === 0) return null;
   return (

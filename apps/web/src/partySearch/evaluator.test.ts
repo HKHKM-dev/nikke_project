@@ -27,7 +27,11 @@ function evaluatorOf(
 ) {
   const pool = options.pool ?? new BatchWorkers(size);
   const memo = options.memo ?? new PartyMemo();
-  return { pool, memo, evaluator: createPartyEvaluator(pool, memo, options.input ?? inputOf) };
+  return {
+    pool,
+    memo,
+    evaluator: createPartyEvaluator(pool, memo, [{ scope: '', inputOf: options.input ?? inputOf }]),
+  };
 }
 
 beforeEach(() => {
@@ -54,6 +58,51 @@ describe('PartyMemo', () => {
       { members: team(1), total: 11 },
       { members: team(3), total: 30 },
     ]);
+  });
+});
+
+describe('PartyMemo の区分', () => {
+  it('keeps the totals of each scope apart, and counts the limit over all the scopes', () => {
+    const memo = new PartyMemo(3);
+    memo.set(team(1), 10, 'a');
+    memo.set(team(1), 20, 'b');
+    expect(memo.get(team(1), 'a')).toBe(10);
+    expect(memo.get(team(1), 'b')).toBe(20);
+    expect(memo.get(team(1))).toBeUndefined();
+    memo.set(team(2), 21, 'b');
+    expect(memo.size).toBe(3);
+    // 上限を超えたら、いちばん長く値を入れていない区分の、いちばん古いものを消す
+    memo.set(team(3), 22, 'b');
+    expect(memo.size).toBe(3);
+    expect(memo.entries('a')).toEqual([]);
+    expect(memo.entries('b').map((t) => t.total)).toEqual([20, 21, 22]);
+    memo.set(team(4), 11, 'a');
+    expect(memo.entries('b').map((t) => t.total)).toEqual([21, 22]);
+    expect(memo.entries('a').map((t) => t.total)).toEqual([11]);
+    // 読んだ区分（touch）は、新しい扱いになる
+    memo.touch('b');
+    memo.set(team(5), 30, 'c');
+    expect(memo.entries('b').map((t) => t.total)).toEqual([21, 22]);
+    expect(memo.entries('a')).toEqual([]);
+    expect(memo.entries('c').map((t) => t.total)).toEqual([30]);
+  });
+
+  it('reads and fills the scope of the target in the evaluator', async () => {
+    const memo = new PartyMemo();
+    memo.set(team(1), 100, 'a');
+    const targets = [
+      { scope: 'a', inputOf },
+      { scope: 'b', inputOf },
+    ];
+    const evaluator = createPartyEvaluator(new BatchWorkers(1), memo, targets);
+    // 相手 a は、覚えから答える。相手 b は、計算して、b の区分に覚える
+    expect(await evaluator.evaluate([team(1)], () => {})).toEqual([100]);
+    const result = evaluator.evaluate([team(1)], () => {}, 1);
+    FakeWorker.instances[0]!.reply();
+    expect(await result).toEqual([1]);
+    expect(memo.get(team(1), 'a')).toBe(100);
+    expect(memo.get(team(1), 'b')).toBe(1);
+    await expect(evaluator.evaluate([team(1)], () => {}, 2)).rejects.toThrow(RangeError);
   });
 });
 
@@ -176,7 +225,7 @@ describe('createPartyEvaluator', () => {
     expect(FakeWorker.instances[0]!.cancels).toBe(1);
     expect(await evaluator.evaluate([team(3)], () => {})).toBeNull();
     // 返した組は、次の使い手がそのまま使える（止めた評価器の答えは来ない）
-    const next = createPartyEvaluator(pool, new PartyMemo(), inputOf);
+    const next = createPartyEvaluator(pool, new PartyMemo(), [{ scope: '', inputOf }]);
     const again = next.evaluate([team(4)], () => {});
     FakeWorker.instances[0]!.reply();
     expect(await again).toEqual([4]);

@@ -1,15 +1,16 @@
 // 残した提案（plan/design-optimal-party-build-stage2b.md 4 節）。「全部の編成を組む」の終わった提案を、探索の鍵が変わっても消えない
 // 一覧に残し、条件を変えた案を並べて見比べる。ページに 1 つで、ブラウザに保存する（再読み込みの後も残る）。SAVED_LIMIT 件まで
-// （超えると、いちばん古いものが消える）。ソロレイドの提案だけ。
+// （レイドのモードごとに数える。超えると、そのモードのいちばん古いものが消える）。
 // 残した値は、残した時の条件の値。値の条件の要約（stamp）を一緒に残し、いまの要約と違う提案は、画面が「値は、残した時のもの」と出す
 import { readStorage, writeStorage } from '../storage.ts';
 import { TEAM_SIZE } from '@nikke/core';
+import { RAID_MODES, type RaidMode } from '../parties.ts';
 import { isRecord } from '../team.ts';
 import { createValueStore } from '../valueStore.ts';
 import type { ShownBuild } from './buildStore.ts';
 import type { Members, SearchEnd } from './search.ts';
 
-/** 残せる提案の数 */
+/** 残せる提案の数（レイドのモードごと） */
 export const SAVED_LIMIT = 5;
 const STORAGE_KEY = 'nikke-calc.optimalParty.savedProposals';
 /** 保存する形の版 */
@@ -42,8 +43,8 @@ type SavedDirectives = {
 export type SavedProposal = {
   /** 一覧の中での名前（残した時刻から作る） */
   id: number;
-  /** レイドのモード（いまは、ソロレイドだけ） */
-  mode: 'solo';
+  /** レイドのモード（一覧には、いまのモードのものだけを出す） */
+  mode: RaidMode;
   /** 残した時刻（ms） */
   savedAt: number;
   /** 全部の編成（番号の順） */
@@ -80,8 +81,8 @@ export function digest(text: string): string {
 }
 
 /**
- * 値の条件の要約。base: 固定した編成に依らない条件（共通の設定・レイドのモード・育成状況の中身・育成状況と違う値を持つ編成のニケ・
- * 育成のデータと敵のプリセットを読めているか・ビルドの印）を、文字列にしたもの。fixed: 固定した編成の中身（枠と操作キャラ。番号の順。
+ * 値の条件の要約。base: 固定した編成に依らない条件（共通の設定（敵のほか）・レイドのモード・育成状況の中身・育成状況と違う値を持つ
+ * 編成のニケ・全部の編成の敵（team.ts の enemyKeyOf）・育成のデータと敵のプリセットを読めているか・ビルドの印）を、文字列にしたもの。fixed: 固定した編成の中身（枠と操作キャラ。番号の順。
  * JSON にできる値）
  */
 export function proposalStamp(base: string, fixed: readonly unknown[]): string {
@@ -92,7 +93,7 @@ export function proposalStamp(base: string, fixed: readonly unknown[]): string {
 export function savedProposalOf(proposal: ShownBuild, stamp: string, now: number): Omit<SavedProposal, 'id'> {
   const { notes } = proposal;
   return {
-    mode: 'solo',
+    mode: notes.mode,
     savedAt: now,
     rows: proposal.view.rows.map((row) => ({
       fixed: row.fixed,
@@ -138,7 +139,8 @@ function rowOf(value: unknown): SavedRow | null {
 function proposalOf(value: unknown): SavedProposal | null {
   if (!isRecord(value)) return null;
   const { id, mode, savedAt, total, directives, end, extended, stamp } = value;
-  if (mode !== 'solo' || !isCount(id) || !isTotal(savedAt) || !isTotal(total)) return null;
+  const raidMode = RAID_MODES.find((m) => m === mode);
+  if (raidMode === undefined || !isCount(id) || !isTotal(savedAt) || !isTotal(total)) return null;
   if (!ENDS.includes(end) || !isCount(extended) || typeof stamp !== 'string') return null;
   if (!isRecord(directives) || !Array.isArray(value.rows)) return null;
   const { locked, required, excluded, minSkillTotal } = directives;
@@ -151,7 +153,7 @@ function proposalOf(value: unknown): SavedProposal | null {
   if (new Set(placed).size !== placed.length) return null;
   return {
     id,
-    mode,
+    mode: raidMode,
     savedAt,
     rows: rows as SavedRow[],
     total,
@@ -162,6 +164,16 @@ function proposalOf(value: unknown): SavedProposal | null {
   };
 }
 
+/** 一覧（新しい順）を、レイドのモードごとに SAVED_LIMIT 件までにする（順は変えない） */
+function capped(proposals: readonly SavedProposal[]): SavedProposal[] {
+  const counts = new Map<RaidMode, number>();
+  return proposals.filter((p) => {
+    const count = (counts.get(p.mode) ?? 0) + 1;
+    counts.set(p.mode, count);
+    return count <= SAVED_LIMIT;
+  });
+}
+
 /** 保存した文字列から、残した提案を読む（新しい順）。読めない・版が違うなら空。読めない提案は飛ばす */
 export function parseSavedProposals(text: string | null): SavedProposal[] {
   if (text === null) return [];
@@ -169,10 +181,11 @@ export function parseSavedProposals(text: string | null): SavedProposal[] {
     const value: unknown = JSON.parse(text);
     if (!isRecord(value) || value.version !== VERSION || !Array.isArray(value.proposals)) return [];
     const seen = new Set<number>();
-    return value.proposals
-      .map(proposalOf)
-      .filter((p): p is SavedProposal => p !== null && !seen.has(p.id) && seen.add(p.id) !== null)
-      .slice(0, SAVED_LIMIT);
+    return capped(
+      value.proposals
+        .map(proposalOf)
+        .filter((p): p is SavedProposal => p !== null && !seen.has(p.id) && seen.add(p.id) !== null),
+    );
   } catch {
     return [];
   }
@@ -209,8 +222,8 @@ function setProposals(next: readonly SavedProposal[]) {
 }
 
 /** 残した時刻と名前のほかの中身 */
-const contentOf = ({ rows, total, directives, end, extended, stamp }: Omit<SavedProposal, 'id'>) =>
-  JSON.stringify([rows, total, directives, end, extended, stamp]);
+const contentOf = ({ mode, rows, total, directives, end, extended, stamp }: Omit<SavedProposal, 'id'>) =>
+  JSON.stringify([mode, rows, total, directives, end, extended, stamp]);
 
 /** 提案 proposal と同じ中身（並び・値・指定・値の条件）のものが、いまの一覧に残っているか */
 export function isProposalSaved(proposal: ShownBuild, stamp: string, saved: readonly SavedProposal[]): boolean {
@@ -219,13 +232,13 @@ export function isProposalSaved(proposal: ShownBuild, stamp: string, saved: read
   return saved.some((p) => contentOf(p) === content);
 }
 
-/** 提案を一覧の先頭に足す（SAVED_LIMIT 件を超えた古いものは消える）。もう残っていれば何もしない */
+/** 提案を一覧の先頭に足す（そのモードの SAVED_LIMIT 件を超えた古いものは消える）。もう残っていれば何もしない */
 export function saveProposal(proposal: ShownBuild, stamp: string, now: number = Date.now()) {
   const saved = latest();
   if (isProposalSaved(proposal, stamp, saved)) return;
   // 名前は、残した時刻（同じ時刻のものがあれば、その次）
   const id = saved.reduce((next, p) => Math.max(next, p.id + 1), Math.floor(now));
-  setProposals([{ id, ...savedProposalOf(proposal, stamp, now) }, ...saved].slice(0, SAVED_LIMIT));
+  setProposals(capped([{ id, ...savedProposalOf(proposal, stamp, now) }, ...saved]));
 }
 
 export function removeSavedProposal(id: number) {
