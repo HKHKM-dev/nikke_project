@@ -601,5 +601,34 @@
       "slot": 3,
       "source": "skill"
     }
+  },
+  {
+    "id": "0542-23",
+    "recording": "0542",
+    "kind": "interval",
+    "use": "compare",
+    "value": 325,
+    "unit": "f",
+    "description": "残り時間の表示が 02:59 になったフレーム（戦闘開始。f849）から、1 回目に BURST バーが消えて I の段に替わる（本当の満タン。f1174）までのフレーム数。満タンのフレームの総ダメージの増分はソーダ：トゥインクルバニーのトリガー（226,399）",
+    "method": {
+      "tool": "tools/captures/timer.ts --mode changes・tools/captures/gauge.ts --mode series・tools/captures/hud.ts --mode jumps",
+      "note": "戦闘開始は +320f・+89f と続いた変わり目の後の方。満タンは、バーが 113px か 112px 前後から「-」に替わったフレーム（gauge.ts --mode events は II の段のバーを満タンと拾うことがあるので、series で見た。V-0077）。照合の許容は ±40f（モデルで満タンを決める発が SG のトリガーなので、SG の 1 トリガーぶん。V-0077 の照合の条件の案 3）。gauge.ts --mode events の満タン f1204・消失 f1207 は II の段の表示"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullFrame",
+      "args": {
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 40
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0994",
+    "readAt": "2026-12-18"
   }
 ]
