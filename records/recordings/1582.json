@@ -25,7 +25,7 @@
   "fixedSpec": true,
   "autoFire": true,
   "autoBurst": false,
-  "conditionNote": "V-0993。単騎（操作）",
+  "conditionNote": "V-0993。単騎（操作）。戦闘履歴のパネルでキャラ名（ソリン）と交戦時間 03:00 を確かめた",
   "backup": {
     "at": "2026-12-18T16:27+09:00",
     "via": "cloud-move",
