@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算の入口を、モダン UI に置く
 
-- 状態: 承認待ち（判断を求めることは 6 節）
+- 状態: 実装済み（決定は 6 節）
 - 関連: [design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計）、[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md)（以下「段 1 の設計」）、[design-optimal-party-build-stage4.md](design-optimal-party-build-stage4.md)（以下「段 4 の設計」）、[design-modern-ui.md](design-modern-ui.md)（以下「モダン UI の設計」）、[design-optimal-party-trained-candidates.md](design-optimal-party-trained-candidates.md)（候補の絞り）
 
 ## Context
@@ -101,6 +101,8 @@
 6. **提案の行の顔の絵・閉じたまま見比べる出し方・ボタンの詳しい進み具合は、この設計に入れない、でよいか**（5 節）。推奨: よい。顔の絵は、入口を入れた後に、次の設計で諮る。
 7. **1 つの PR で入れる、でよいか。** 推奨: よい。探索は変えず、画面の置き場所と部品の差し替えだけである。
 
+決定（2026-12-18、オーナー）: 1〜7 を、推奨のとおり承認（1 は案 A）。
+
 ## レビュー（2026-12-18、Antigravity）
 
 指摘は 8 件。どれもコードと照らして確かめ、全部を採った。方向（案 A・同じポップアップ・画面の種類を外す・裏の計算を移す・1 つの PR）への異論は無かった。
@@ -121,3 +123,4 @@
 
 - 2026-12-18: 起案。
 - 2026-12-18: 相互検証の指摘を反映（2 節・3.2 節・3.3 節・4 節・5 節）。
+- 2026-12-18: 承認を受けて、実装した。

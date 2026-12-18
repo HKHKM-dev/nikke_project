@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { DamageTotalPanel } from '../components/DamageTotalPanel.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
+import { OptimalPartyPopover } from '../components/OptimalPartyPanel.tsx';
 import { RaidModeSwitch } from '../components/RaidModeSwitch.tsx';
 import { TeamSettingsForm } from '../components/TeamSettingsForm.tsx';
 import type { ViewProps } from './ViewProps.ts';
@@ -28,7 +29,9 @@ export function ModernView({
   index,
   characterCache,
   masters,
+  enemyMaster,
   bossGroup,
+  baseUrl,
   mastersError,
   calc,
   shown,
@@ -37,7 +40,9 @@ export function ModernView({
   partyEnemies,
   enemyPartyLabel,
   otherPartyIds,
+  optimalMemory,
   selectParty,
+  adoptBuiltParties,
   placeInParty,
   clearPartySlot,
   exchangeSlots,
@@ -172,6 +177,25 @@ export function ModernView({
               />
 
               <DamageTotalPanel title="合計ダメージ" value={totals.total} computing={totalsPending} />
+              {/* 最適編成計算は、クラシックと同じポップアップ（plan/design-optimal-party-build-modern.md 2 節）。「入れる」は、絵を飛ばさずに置く */}
+              <div className="party-optimize">
+                <OptimalPartyPopover
+                  team={team}
+                  parties={parties}
+                  totals={totals.parties}
+                  totalsPending={totalsPending}
+                  roster={roster}
+                  index={index}
+                  otherPartyIds={otherPartyIds}
+                  masters={masters}
+                  enemyMaster={enemyMaster}
+                  baseUrl={baseUrl}
+                  memory={optimalMemory}
+                  onAdopt={(index, resourceId) => dispatch({ type: 'selectCharacter', index, resourceId })}
+                  onAdoptMembers={(members) => dispatch({ type: 'setMembers', members })}
+                  onAdoptParties={adoptBuiltParties}
+                />
+              </div>
             </div>
             {/* 編成（ソロレイドは 5 つ、ユニオンレイドは 3 つ）のスロットを 1 行ずつ並べる（オーナーの指示）。行の左に編成の番号。選んでいる編成の行だけ操作でき、
               ほかの行は押すとその編成を選ぶ。ドラッグで、一覧のニケを置き、選んでいる編成のニケを移せる（PartyPreviewRow） */}

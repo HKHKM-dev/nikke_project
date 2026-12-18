@@ -38,7 +38,6 @@ import {
   type EnemyLabel,
   type TeamState,
 } from '../team.ts';
-import type { UiMode } from '../uiMode.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
 import { buildParties, type BuildExtend, type BuildPhase, type BuildProgress } from './buildSearch.ts';
@@ -231,7 +230,6 @@ export function partyBuildConditions(c: {
   enemyMaster: EnemyPresetMaster | null;
   candidates: string;
   excluded: ReadonlySet<number>;
-  uiMode: UiMode;
 }): SearchConditions {
   const { mode } = c.parties;
   return {
@@ -240,7 +238,6 @@ export function partyBuildConditions(c: {
       ...c.teams.flatMap((t) => [t.slots, t.controlledSlot, enemyKeyOf(t, c.enemyMaster)]),
       c.candidates,
       c.excluded,
-      c.uiMode,
     ],
   };
 }

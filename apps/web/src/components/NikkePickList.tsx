@@ -2,6 +2,8 @@
 // 「全部の編成を組む」の「必ず入れるニケ」（PartyBuildPanel.tsx）が使う
 import type { CharacterIndexEntry } from '@nikke/core';
 import { memo } from 'react';
+import { InertButton } from './InertButton.tsx';
+import { inertControlProps } from './inertControl.ts';
 import { nikkeLabel } from '../optimalParty.ts';
 
 type Props = {
@@ -35,9 +37,9 @@ export const NikkePickList = memo(function NikkePickList({
         <span>{label}</span>
         <select
           value=""
-          disabled={disabled}
+          {...inertControlProps(disabled)}
           onChange={(e) => {
-            if (e.currentTarget.value !== '') onAdd(Number(e.currentTarget.value));
+            if (!disabled && e.currentTarget.value !== '') onAdd(Number(e.currentTarget.value));
           }}
         >
           <option value="">ニケを足す…</option>
@@ -55,15 +57,14 @@ export const NikkePickList = memo(function NikkePickList({
           {ids.map((id) => (
             <li key={id} className="optimal-excluded-item">
               <span>{nikkeLabel(index, id)}</span>
-              <button
-                type="button"
+              <InertButton
                 className="optimal-excluded-remove"
-                aria-label={`${nikkeLabel(index, id)}を、${label}から外す`}
-                disabled={disabled}
-                onClick={() => onRemove(id)}
+                label={`${nikkeLabel(index, id)}を、${label}から外す`}
+                enabled={!disabled}
+                onPress={() => onRemove(id)}
               >
                 外す
-              </button>
+              </InertButton>
             </li>
           ))}
         </ul>

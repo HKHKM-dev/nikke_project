@@ -12,7 +12,6 @@ import { canFullBurst, placedTeam } from '../optimalParty.ts';
 import type { PartiesState } from '../parties.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { TeamState } from '../team.ts';
-import type { UiMode } from '../uiMode.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
 import type { CandidateNotes } from './notes.ts';
 import {
@@ -104,11 +103,10 @@ export function partySearchConditions(c: {
   candidates: string;
   excluded: ReadonlySet<number>;
   fixed: ReadonlySet<number>;
-  uiMode: UiMode;
 }): SearchConditions {
   return {
     value: [c.team, c.parties.mode, c.parties.active, c.roster, c.masters, c.enemyMaster],
-    extra: [c.candidates, c.excluded, c.fixed, c.uiMode],
+    extra: [c.candidates, c.excluded, c.fixed],
   };
 }
 

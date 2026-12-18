@@ -1,6 +1,7 @@
 // 「全部の編成を組む」の別解の一覧（plan/design-optimal-party-build-stage3.md 2 節・6 節）。提案（1 位）の次に合計の大きい組を、
 // 閉じた形で並べる。行の「この組を見る」で、提案の表示（PartyBuildPanel.tsx）が、その組に替わる
 import { useMemo } from 'react';
+import { InertButton } from './InertButton.tsx';
 import { formatCompact, percentDiff } from '../format.ts';
 import { alternativeDiff, type AlternativeDiff } from '../partySearch/alternatives.ts';
 import type { BuildProposal } from '../partySearch/buildStore.ts';
@@ -37,14 +38,9 @@ export function AlternativeList({
   if (alternatives.length === 0) return null;
   const gaps = diffs.map((diff) => diff.gap);
   const look = (index: number) => (
-    <button
-      type="button"
-      className="party-build-alternative-pick"
-      disabled={at === index}
-      onClick={() => onPick(index)}
-    >
+    <InertButton className="party-build-alternative-pick" enabled={at !== index} onPress={() => onPick(index)}>
       {at === index ? '表示中' : 'この組を見る'}
-    </button>
+    </InertButton>
   );
   return (
     <>

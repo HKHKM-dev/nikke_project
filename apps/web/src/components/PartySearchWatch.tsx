@@ -14,7 +14,6 @@ import { partyBuildConditions, watchPartyBuildConditions } from '../partySearch/
 import { fixedNikkesOf, pruneDirectives, useDirectives } from '../partySearch/directives.ts';
 import { partySearchConditions, watchPartySearchConditions } from '../partySearch/store.ts';
 import type { TeamState } from '../team.ts';
-import type { UiMode } from '../uiMode.ts';
 
 type Props = {
   team: TeamState;
@@ -25,7 +24,6 @@ type Props = {
   enemyMaster: EnemyPresetMaster | null;
   index: readonly CharacterIndexEntry[];
   otherPartyIds: ReadonlyMap<number, unknown>;
-  uiMode: UiMode;
 };
 
 /** 候補のニケの集合の鍵 */
@@ -36,12 +34,12 @@ function poolKey(pool: CandidatePool): string {
     .join(',');
 }
 
-export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index, otherPartyIds, uiMode }: Props) {
+export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index, otherPartyIds }: Props) {
   const { minSkillTotal, excluded } = useOptimalBackground();
   const { mode } = parties;
   const directives = useDirectives(mode);
   const { fixedParties, required, ownOnly } = directives;
-  const conditions = { team, parties, roster, masters, enemyMaster, excluded, uiMode };
+  const conditions = { team, parties, roster, masters, enemyMaster, excluded };
 
   // この編成を組み直す（選んでいる編成）
   const candidates = useMemo(
