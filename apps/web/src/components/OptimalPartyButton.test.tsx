@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // 「最適編成計算」のボタン（OptimalPartyPanel.tsx の OptimalPartyButton）と、探索を走らせる所（partySearch/buildStore.ts）:
-// 押す → 「準備中」（候補を読む間）→ 「計算中」→ 終わったら、いまより良い組を全部の編成に置く（onAdoptParties）。ポップアップは出さない。
-// 固定した編成を動かさないこと・探索の間に押すと止めて、そこまでのいちばん良い組を置くこと。
+// 押す → 候補を読む → 探索 → 終わったら、いまより良い組を全部の編成に置く（onAdoptParties）。ポップアップも、ボタンの印も出さない。
+// 固定した編成を動かさないこと・準備と探索の間に押しても何もしないこと。
 // 条件の見張り（PartySearchWatch.tsx）: 探索の間に編成の編集・共通の設定・候補から除くニケが変わると、探索を消す（何も置かない）こと。
 // 始められない訳と探索の失敗を、ボタンの下に出すこと。
 // 指定のうち、組み直さない編成は、画面に置き場所が無いので、partySearch/directives.ts の関数を直に呼んで決める。
@@ -145,7 +145,8 @@ function renderScreen(c: Conditions) {
 
 const button = () => screen.getByRole('button', { name: /^最適編成計算/ });
 /** ボタンの文字（印が付けば、その文字も入る） */
-const mark = () => button().textContent;
+/** ボタンの文字（準備と探索の間も変えない） */
+const label = () => button().textContent;
 const press = () => fireEvent.click(button());
 
 /** 編成 i を、組み直す編成から外す・組み直す編成に戻す（固定する編成の指定を切り替える） */
@@ -162,9 +163,9 @@ function fixEmptyParties() {
 /** 押して、候補を読み終えて探索が始まるのを待つ */
 async function start() {
   press();
-  expect(mark()).toContain('準備中');
+  expect(button().getAttribute('aria-busy')).toBe('true');
   await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
-  expect(mark()).toContain('計算中');
+  expect(label()).toBe('最適編成計算');
 }
 
 /** 選び直しの Worker への依頼か */
@@ -209,13 +210,13 @@ const pause = (ms: number) => act(() => new Promise((resolve) => setTimeout(reso
 const BASE = () => setOf([I, II, III], [III2]);
 
 describe('OptimalPartyButton', () => {
-  it('marks the button while it prepares and runs, and places the parties it built when it is done', async () => {
+  it('places the parties it built when it is done, with no mark on the button', async () => {
     const { onAdoptParties } = renderScreen(BASE());
-    expect(mark()).toBe('最適編成計算');
-    expect(button().getAttribute('aria-pressed')).toBe('false');
+    expect(label()).toBe('最適編成計算');
+    expect(button().getAttribute('aria-busy')).toBe('false');
     fixEmptyParties();
     await start();
-    expect(button().getAttribute('aria-pressed')).toBe('true');
+    expect(button().getAttribute('aria-busy')).toBe('true');
     // ポップアップは出さない
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(onAdoptParties).not.toHaveBeenCalled();
@@ -226,8 +227,8 @@ describe('OptimalPartyButton', () => {
       [0, [I, II, III3, III2, III]],
       [1, [II2, null, null, null, null]],
     ]);
-    expect(mark()).toBe('最適編成計算');
-    expect(button().getAttribute('aria-pressed')).toBe('false');
+    expect(label()).toBe('最適編成計算');
+    expect(button().getAttribute('aria-busy')).toBe('false');
     expect(screen.queryByRole('status')).toBeNull();
   });
 
@@ -250,7 +251,7 @@ describe('OptimalPartyButton', () => {
     await start();
     await finish();
     expect(onAdoptParties).not.toHaveBeenCalled();
-    expect(mark()).toBe('最適編成計算');
+    expect(label()).toBe('最適編成計算');
     expect(screen.queryByRole('status')).toBeNull();
   });
 
@@ -267,63 +268,23 @@ describe('OptimalPartyButton', () => {
     ]);
   });
 
-  it('stops when pressed while it runs, and places the best teams so far', async () => {
+  it('ignores presses while it prepares and while it runs', async () => {
     const { onAdoptParties } = renderScreen(BASE());
-    // 置くときの提案が、止めた探索のものか
-    const ends: unknown[] = [];
-    onAdoptParties.mockImplementation(() => {
-      const state = build.getPartyBuild();
-      ends.push(state.kind === 'done' ? state.proposal.end : state.kind);
-    });
     fixEmptyParties();
-    await start();
-    // いまより良い組が途中の組に出るまで、1 回ずつ答える
-    let best: [number, readonly (number | null)[]][] = [];
-    await waitFor(
-      () => {
-        const state = build.getPartyBuild();
-        if (state.kind === 'running' && state.view !== null && state.view.total > (state.view.currentTotal ?? 0)) {
-          best = state.view.rows.filter((row) => !row.fixed).map((row) => [row.party, row.members]);
-          return;
-        }
-        act(() => answerAll());
-        throw new Error('まだ良い組が無い');
-      },
-      { timeout: 20_000, interval: 2 },
-    );
-    expect(best.length).toBe(2);
     press();
-    // 止めた後に、提案の編成の印を調べる（計算の Worker を借り直す）ので、それにも答える
+    // 準備の間に押しても、やめない
+    press();
+    expect(label()).toBe('最適編成計算');
+    await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
+    // 探索の間に押しても、止めない
+    act(() => answerAll());
+    press();
+    expect(build.getPartyBuild().kind).toBe('running');
+    expect(label()).toBe('最適編成計算');
     await finish();
     expect(onAdoptParties).toHaveBeenCalledTimes(1);
-    expect([...onAdoptParties.mock.calls[0]![0]]).toEqual(best);
-    expect(ends).toEqual(['stopped']);
-    expect(mark()).toBe('最適編成計算');
-  });
-
-  it('places nothing when stopped before the first teams', async () => {
-    // 編成 01 に候補から除くニケがいる（合計が下がっても入れられる）。固定した編成 02 に値があるので、提案の合計は 0 でない
-    act(() => settingsStore.setOptimalExcluded([III3]));
-    const { onAdoptParties } = renderScreen(setOf([I, II, III3], [III2]));
-    fixEmptyParties();
-    toggle(1);
-    await start();
-    press();
-    await finish();
-    expect(onAdoptParties).not.toHaveBeenCalled();
-    expect(mark()).toBe('最適編成計算');
-  });
-
-  it('cancels when pressed again while it prepares', async () => {
-    renderScreen(BASE());
-    fixEmptyParties();
-    press();
-    expect(mark()).toContain('準備中');
-    press();
-    expect(mark()).toBe('最適編成計算');
-    await pause(50);
-    expect(build.getPartyBuild().kind).toBe('idle');
-    expect(sentCount()).toBe(0);
+    const state = build.getPartyBuild();
+    expect(state.kind).toBe('idle');
   });
 
   it('drops the search when a party is edited while it runs', async () => {
@@ -334,7 +295,7 @@ describe('OptimalPartyButton', () => {
     act(() => answerAll());
     rerender({ ...base, team: teamReducer(base.team, { type: 'clearSlot', index: 0 }) });
     expect(build.getPartyBuild().kind).toBe('idle');
-    expect(mark()).toBe('最適編成計算');
+    expect(label()).toBe('最適編成計算');
     act(() => answerAll());
     await pause(20);
     expect(onAdoptParties).not.toHaveBeenCalled();
@@ -349,7 +310,7 @@ describe('OptimalPartyButton', () => {
     expect(build.getPartyBuild().kind).toBe('running');
     rerender({ ...base, team: teamReducer(base.team, { type: 'setDuration', durationSeconds: 60 }) });
     expect(build.getPartyBuild().kind).toBe('idle');
-    expect(mark()).toBe('最適編成計算');
+    expect(label()).toBe('最適編成計算');
     act(() => answerAll());
     await pause(20);
     expect(onAdoptParties).not.toHaveBeenCalled();
@@ -361,7 +322,7 @@ describe('OptimalPartyButton', () => {
     await start();
     act(() => settingsStore.setOptimalExcluded([III3]));
     expect(build.getPartyBuild().kind).toBe('idle');
-    expect(mark()).toBe('最適編成計算');
+    expect(label()).toBe('最適編成計算');
     act(() => answerAll());
     await pause(20);
     expect(onAdoptParties).not.toHaveBeenCalled();
@@ -383,12 +344,12 @@ describe('OptimalPartyButton', () => {
     toggle(1);
     press();
     await pause(50);
-    expect(mark()).toContain('準備中');
+    expect(button().getAttribute('aria-busy')).toBe('true');
     expect(build.getPartyBuild().kind).toBe('idle');
     expect(sentCount()).toBe(0);
     release();
     await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
-    expect(mark()).toContain('計算中');
+    expect(label()).toBe('最適編成計算');
   });
 
   it('says why it cannot start when there is no party to rebuild', async () => {
@@ -398,8 +359,8 @@ describe('OptimalPartyButton', () => {
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('組み直す編成がありません。'), {
       timeout: 5000,
     });
-    expect(mark()).toBe('最適編成計算');
-    expect(button().getAttribute('aria-pressed')).toBe('false');
+    expect(label()).toBe('最適編成計算');
+    expect(button().getAttribute('aria-busy')).toBe('false');
     expect(build.getPartyBuild().kind).toBe('idle');
     expect(sentCount()).toBe(0);
     // もう一度押すと、文を消す
@@ -419,7 +380,7 @@ describe('OptimalPartyButton', () => {
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('編成に、ニケがいません。'), {
       timeout: 5000,
     });
-    expect(mark()).toBe('最適編成計算');
+    expect(label()).toBe('最適編成計算');
     expect(build.getPartyBuild().kind).toBe('idle');
     expect(sentCount()).toBe(0);
   });
@@ -434,8 +395,8 @@ describe('OptimalPartyButton', () => {
       timeout: 10_000,
     });
     expect(build.getPartyBuild().kind).toBe('idle');
-    expect(mark()).toBe('最適編成計算');
-    expect(button().getAttribute('aria-pressed')).toBe('false');
+    expect(label()).toBe('最適編成計算');
+    expect(button().getAttribute('aria-busy')).toBe('false');
     expect(onAdoptParties).not.toHaveBeenCalled();
   });
 });

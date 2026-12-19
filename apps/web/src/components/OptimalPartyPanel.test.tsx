@@ -81,7 +81,7 @@ afterEach(() => {
 type ButtonOptions = {
   baseUrl?: string;
   roster?: BuildSnapshot | null;
-  /** 編成のダメージを計算している途中にする（読み込みが済んでも探索を始めず、「準備中」のまま候補を読み続ける） */
+  /** 編成のダメージを計算している途中にする（読み込みが済んでも探索を始めず、押した状態のまま候補を読み続ける） */
   totalsPending?: boolean;
 };
 
@@ -160,11 +160,9 @@ describe('OptimalPartyButton', () => {
     // 下限を下げると、D を読む
     act(() => store.setOptimalSkillTotal(12));
     await waitFor(() => expect(loadedOf(urls(), baseUrl, III2).sort()).toEqual(dataUrls(baseUrl, III2).sort()));
-    expect(button().textContent).toContain('準備中');
-    expect(sentCount()).toBe(0);
-    // 押したままテストを終えない
-    press();
+    expect(button().getAttribute('aria-busy')).toBe('true');
     expect(button().textContent).toBe('最適編成計算');
+    expect(sentCount()).toBe(0);
   });
 
   it('does not narrow by the skill levels with fixed spec', async () => {

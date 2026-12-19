@@ -1,10 +1,10 @@
 // 「最適編成計算」のボタン（クラシックとモダン UI で同じ。ClassicView と ModernView が置く。plan/design-optimal-party-build-modern.md）。
 // ポップアップは出さない。押すと、いまのモードの全部の編成を、候補のニケでまとめて組む探索（partySearch/buildStore.ts）を始め、
 // 終わったら、いまの合計より大きい組なら、その組を全部の編成に置く（大きくなければ、何も変えない）。
-// 探索の間にもう一度押すと止め、そこまでのいちばん良い組を、同じように置く。
+// 押した後、探索が終わるまでは、押しても何もしない（止める・やめる手段は無い。ボタンに印も出さない）。
 // 候補は、スキルレベルの合計の絞り（optimalParty.ts の candidatePool）から、設定の「候補から除くニケ」を引いたもの
 // （useOptimalParty.ts の usePartyBuildData）。探索への指定（partySearch/directives.ts）は、画面で変えないので、いつも無し。
-// 押してから、候補のスキル定義と編成のダメージを読み終えるまで待ち（その間は「準備中」。もう一度押すとやめる）、
+// 押してから、候補のスキル定義と編成のダメージを読み終えるまで待って、探索を始める。
 // 始められない訳と探索の失敗は、ボタンの下に出す。押した状態と出す文はページに 1 つで、UI を切り替えても続く。
 // 探索はページに 1 つで、条件（編成・設定・育成状況）が変わると、止めて結果を消す（PartySearchWatch.tsx）
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
@@ -12,7 +12,7 @@ import { useEffect, useMemo } from 'react';
 import { useOptimalSettings } from '../optimalSettings.ts';
 import { allPartyTeams, type PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
-import { clearPartyBuild, startPartyBuild, stopPartyBuild, usePartyBuild } from '../partySearch/buildStore.ts';
+import { clearPartyBuild, startPartyBuild, usePartyBuild } from '../partySearch/buildStore.ts';
 import { buildDirectivesOf, useDirectives } from '../partySearch/directives.ts';
 import { isEmptyTeam, type Members } from '../partySearch/search.ts';
 import { DEFAULT_CONTROLLED_SLOT, DEFAULT_SLOT_CONDITION, type TeamState } from '../team.ts';
@@ -155,22 +155,20 @@ export function OptimalPartyButton(props: Props) {
   }, [build, onAdoptParties]);
 
   const running = build.kind === 'running';
+  const busy = running || requested;
   const onClick = () => {
-    if (running) stopPartyBuild();
-    else request.set({ requested: !requested, message: null });
+    if (!busy) request.set({ requested: true, message: null });
   };
-  const mark = running ? '計算中' : requested ? '準備中' : null;
   return (
     <>
       <button
         type="button"
         className="party-optimize-button"
-        aria-pressed={running || requested}
-        title={running ? 'もう一度押すと止めて、そこまでのいちばん良い編成にします' : undefined}
+        // 見た目は変えず、支援技術にだけ、計算している間と伝える
+        aria-busy={busy}
         onClick={onClick}
       >
         最適編成計算
-        {mark !== null && <span className="party-search-mark">{mark}</span>}
       </button>
       {requested && !running && <BuildLauncher {...props} />}
       {message !== null && (

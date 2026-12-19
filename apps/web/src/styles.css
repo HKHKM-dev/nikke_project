@@ -755,14 +755,6 @@ svg.roster-revert-icon {
   margin: 8px 0 0;
   font-size: 0.85rem;
 }
-/* 「最適編成計算」のボタンに添える印（準備中・計算中） */
-.party-search-mark {
-  margin-left: 8px;
-  padding: 0 6px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font-size: 0.75rem;
-}
 /* 設定の「候補から除くニケ」（OptimalPartySettings.tsx）の一覧 */
 .optimal-excluded-list {
   margin: 4px 0 0;
