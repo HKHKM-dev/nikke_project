@@ -225,7 +225,7 @@ export function topRows(rows: readonly OptimalRow[], count = OPTIMAL_TOP_COUNT):
 
 /**
  * 最適編成計算の覚えの件数。1 編成は 5 スロットぶんの候補（1 スロット約 200 件）で約 1,100 件、それを 5 編成ぶん持つ
- * （バックグラウンドで計算するとき、編成を切り替えて戻っても計算し直さない。OptimalPartyBackground.tsx）。
+ * （編成を切り替えて戻っても、計算し直さない）。
  * 1 件は鍵（約 2KB）と総ダメージだけの結果なので、全部で十数 MB
  */
 export const OPTIMAL_CACHE_LIMIT = 5500;

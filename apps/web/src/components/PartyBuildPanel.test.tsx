@@ -36,7 +36,7 @@ import type { ProposalPreview } from '../proposalPreview.ts';
 import { selectBest, selectTop, type SelectRequest, type SelectTopRequest } from '../partySearch/select.ts';
 import { teamReducer, type TeamState } from '../team.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
-import type * as BackgroundStore from '../optimalBackground.ts';
+import type * as SettingsStore from '../optimalSettings.ts';
 import type * as OptimalPartyModule from '../optimalParty.ts';
 import type * as BuildStore from '../partySearch/buildStore.ts';
 import type * as DirectivesModule from '../partySearch/directives.ts';
@@ -64,7 +64,7 @@ let settings: typeof SettingsModule;
 let watch: typeof WatchModule;
 let faces: typeof FacesModule;
 let faceMembers: typeof FaceMembersModule;
-let backgroundStore: typeof BackgroundStore;
+let settingsStore: typeof SettingsStore;
 let build: typeof BuildStore;
 let directives: typeof DirectivesModule;
 let saved: typeof SavedModule;
@@ -79,7 +79,7 @@ beforeAll(async () => {
   watch = await import('./PartySearchWatch.tsx');
   faces = await import('./proposalFaces.ts');
   faceMembers = await import('./modern/ProposalFaceMembers.tsx');
-  backgroundStore = await import('../optimalBackground.ts');
+  settingsStore = await import('../optimalSettings.ts');
   build = await import('../partySearch/buildStore.ts');
   directives = await import('../partySearch/directives.ts');
   saved = await import('../partySearch/savedProposals.ts');
@@ -105,7 +105,7 @@ afterEach(() => {
   directives.resetDirectives();
   saved.resetSavedProposals();
   search.resetPartySearch();
-  backgroundStore.setOptimalExcluded([]);
+  settingsStore.setOptimalExcluded([]);
   workers.resetOptimalPartyWorkers();
   vi.unstubAllGlobals();
   localStorage.clear();
@@ -497,7 +497,7 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
 
   it('does not offer to place empty parties when stopped before the first teams', async () => {
     // 編成 01 に候補から除くニケがいる（合計が下がっても入れられる）。固定した編成 02 に値があるので、提案の合計は 0 でない
-    act(() => backgroundStore.setOptimalExcluded([III3]));
+    act(() => settingsStore.setOptimalExcluded([III3]));
     const { group } = renderScreen(setOf([I, II, III3], [III2]));
     fixEmptyParties(group);
     toggle(group, 1);
@@ -567,7 +567,7 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
 
   it('drops the proposal when the excluded characters change', async () => {
     await buildOnce(BASE());
-    act(() => backgroundStore.setOptimalExcluded([III3]));
+    act(() => settingsStore.setOptimalExcluded([III3]));
     expect(build.getPartyBuild().kind).toBe('idle');
   });
 
@@ -881,7 +881,7 @@ describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）'
 
 describe('候補から除くニケ', () => {
   it('builds without the excluded characters, and lets the smaller proposal be placed when a party had one', async () => {
-    act(() => backgroundStore.setOptimalExcluded([III2, III3]));
+    act(() => settingsStore.setOptimalExcluded([III2, III3]));
     // 編成 01: ネオン・デルタ・ブリッド（100）、編成 02: D（40）。ブリッドと D は除く
     const { group, onAdoptParties } = await buildOnce(setOf([I, II, III3], [III2]));
     expect(rowMembers(group).slice(0, 2)).toEqual([
@@ -898,7 +898,7 @@ describe('候補から除くニケ', () => {
   });
 
   it('takes the excluded member out in この編成を組み直す, and lets the smaller team be placed', async () => {
-    act(() => backgroundStore.setOptimalExcluded([III3]));
+    act(() => settingsStore.setOptimalExcluded([III3]));
     const { dialog } = renderScreen(setOf([I, II, III, III2, III3], []));
     const group = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
     const button = within(group).getByRole('button', { name: '組み直す' });
@@ -916,7 +916,7 @@ describe('候補から除くニケ', () => {
     expect(group.textContent).toContain('候補から除くニケを外した編成なので、いまの編成よりダメージが下がります。');
     expect(within(group).getByRole('button', { name: '入れる' })).toBeDefined();
     // 除くニケを変えると、結果は消える（いまの編成のニケでも）
-    act(() => backgroundStore.setOptimalExcluded([]));
+    act(() => settingsStore.setOptimalExcluded([]));
     expect(search.getPartySearch().kind).toBe('idle');
   });
 
@@ -924,13 +924,13 @@ describe('候補から除くニケ', () => {
     const view = render(<settings.OptimalPartySettings index={index} />);
     const select = view.getByRole('combobox', { name: /候補から除くニケ/ });
     fireEvent.change(select, { target: { value: String(III3) } });
-    expect([...backgroundStore.getOptimalBackground().excluded]).toEqual([III3]);
+    expect([...settingsStore.getOptimalSettings().excluded]).toEqual([III3]);
     const list = view.getByRole('list', { name: '候補から除くニケ' });
     expect(list.textContent).toContain('ブリッド');
     // 除いたニケは、足す選択欄に出さない
     expect(within(select).queryByRole('option', { name: 'ブリッド' })).toBeNull();
     fireEvent.click(within(list).getByRole('button', { name: /ブリッドを、候補から除くニケから外す/ }));
-    expect(backgroundStore.getOptimalBackground().excluded.size).toBe(0);
+    expect(settingsStore.getOptimalSettings().excluded.size).toBe(0);
     expect(view.queryByRole('list', { name: '候補から除くニケ' })).toBeNull();
   });
 });
@@ -1013,7 +1013,7 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
   it('does not let a smaller proposal be placed for a fixed member that is excluded', async () => {
     // 6 人ともいる（合計はもう増えない）。編成 01 のブリッドは、候補から除くニケ
     const full = () => setOf([I, II, III, III2, III3], [II2]);
-    act(() => backgroundStore.setOptimalExcluded([III3]));
+    act(() => settingsStore.setOptimalExcluded([III3]));
     const { group } = renderScreen(full());
     fixEmptyParties(group);
     // ブリッドを固定すると、除かない（合計が下がる提案を入れられる扱いにしない）
@@ -1089,7 +1089,7 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     rerender({ ...base, team: teamReducer(base.team, { type: 'clearSlot', index: 2 }) });
     await waitFor(() => expect([...directives.getDirectives('solo').fixedNikkes.keys()]).toEqual([1]));
     // 候補から除くニケにすると、必ず入れるニケから外れる
-    act(() => backgroundStore.setOptimalExcluded([III3]));
+    act(() => settingsStore.setOptimalExcluded([III3]));
     await waitFor(() => expect(directives.getDirectives('solo').required.size).toBe(0));
   });
 

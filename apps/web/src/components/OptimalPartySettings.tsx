@@ -1,41 +1,16 @@
 // 右上の設定の「最適編成計算」の欄（SettingsMenu.tsx）: 候補にするニケの
 // スキルレベルの合計（育成状況があるとき。plan/design-optimal-party-trained-candidates.md 6 節）と、候補から除くニケ
-// （plan/design-optimal-party-build-stage2.md 2.2 節）と、バックグラウンドで計算するか。
-// 入れているときは、裏の計算（OptimalPartyBackground.tsx）の進み具合を出す。設定と進み具合は optimalBackground.ts が持つ
+// （plan/design-optimal-party-build-stage2.md 2.2 節）。設定は optimalSettings.ts が持つ
 import type { CharacterIndexEntry } from '@nikke/core';
 import { useMemo } from 'react';
 import { NikkePickList } from './NikkePickList.tsx';
 import {
-  getOptimalBackground,
-  setOptimalBackgroundEnabled,
+  getOptimalSettings,
   setOptimalExcluded,
   setOptimalSkillTotal,
-  useOptimalBackground,
-  type OptimalBackgroundProgress,
-} from '../optimalBackground.ts';
+  useOptimalSettings,
+} from '../optimalSettings.ts';
 import { MIN_SKILL_TOTAL_RANGE } from '../optimalParty.ts';
-
-/** 進み具合の文 */
-function progressText(progress: OptimalBackgroundProgress): string | null {
-  switch (progress.kind) {
-    case 'empty':
-      return '編成にニケがいません';
-    case 'loading':
-      return 'ニケのデータを読み込み中…';
-    case 'paused':
-      return '最適編成計算を開いている間は止めています';
-    case 'searching':
-      return '編成を組み直している間は止めています';
-    case 'waiting':
-      return '編成などの変更を待っています…';
-    case 'computing':
-      return `計算中… 残り ${progress.remaining} / ${progress.total} 通り`;
-    case 'done':
-      return `計算済み（${progress.total} 通り）`;
-    case 'idle':
-      return null;
-  }
-}
 
 /** 候補のスキルレベルの合計の選択肢（範囲の全部） */
 const SKILL_TOTAL_CHOICES = Array.from(
@@ -49,14 +24,13 @@ type Props = {
 };
 
 const NO_ENTRIES: readonly CharacterIndexEntry[] = [];
-const addExcluded = (id: number) => setOptimalExcluded([...getOptimalBackground().excluded, id]);
+const addExcluded = (id: number) => setOptimalExcluded([...getOptimalSettings().excluded, id]);
 const removeExcluded = (id: number) =>
-  setOptimalExcluded([...getOptimalBackground().excluded].filter((other) => other !== id));
+  setOptimalExcluded([...getOptimalSettings().excluded].filter((other) => other !== id));
 
 export function OptimalPartySettings({ index }: Props) {
-  const { enabled, progress, minSkillTotal, excluded } = useOptimalBackground();
+  const { minSkillTotal, excluded } = useOptimalSettings();
   const excludedIds = useMemo(() => [...excluded], [excluded]);
-  const text = enabled ? progressText(progress) : null;
   return (
     <fieldset className="popover-group">
       <legend>最適編成計算</legend>
@@ -78,19 +52,6 @@ export function OptimalPartySettings({ index }: Props) {
         onAdd={addExcluded}
         onRemove={removeExcluded}
       />
-      <label className="popover-option">
-        <input
-          type="checkbox"
-          checked={enabled}
-          onChange={(e) => setOptimalBackgroundEnabled(e.currentTarget.checked)}
-        />
-        <span>バックグラウンドで計算</span>
-      </label>
-      {text !== null && (
-        <p className="optimal-background-status" role="status">
-          {text}
-        </p>
-      )}
     </fieldset>
   );
 }
