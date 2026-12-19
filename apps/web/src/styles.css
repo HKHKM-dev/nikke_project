@@ -1064,7 +1064,7 @@ svg.roster-revert-icon {
     grid-area: adopt;
   }
 }
-/* モードの切り替え（RaidModeSwitch）。敵情報の枠の上に、2 つのボタンをくっつけて置く */
+/* モードの切り替え（RaidModeSwitch）。敵情報の枠の上に、2 つのボタンを編成のタブと同じ 4px 離して置く */
 .raid-mode-switch {
   display: flex;
   gap: 4px;
