@@ -1,5 +1,5 @@
-// 最適編成計算の「全部の編成を組む」の欄（PartyBuildPanel.tsx）と探索（partySearch/buildStore.ts）が使う部品。
-// 全部の編成のニケと、その探索の候補のキャラとスキル定義を読み（usePartyBuildData）、読み込みの状況を出す（candidateLoadStatus）
+// 「最適編成計算」のボタン（components/OptimalPartyPanel.tsx）と探索（partySearch/buildStore.ts）が使う部品。
+// 全部の編成のニケと、その探索の候補のキャラとスキル定義を読み（usePartyBuildData）、読み込みの状況をまとめる（candidateLoadStatus）
 import type { BuildMasters, BuildSnapshot, CharacterData, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import type { CalcDeps } from './calcView.ts';
@@ -34,11 +34,6 @@ export type CandidateLoadStatus = {
   /** 編成のニケ（teamIds）に、読み込み中のものがある */
   teamLoading: boolean;
 };
-
-/** 読み込みを待っている間の文（候補が済んでいて、編成のニケだけを待っているときは、人数を出さない） */
-export function loadingText(status: CandidateLoadStatus): string {
-  return status.loading > 0 ? `ニケのデータを読み込み中…（あと ${status.loading} 人）` : 'ニケのデータを読み込み中…';
-}
 
 /**
  * 全部の編成（teams。番号の順）のニケと、全部の編成を組む探索の候補（optimalParty.ts の buildCandidatePool。fixed: 固定する編成の番号。

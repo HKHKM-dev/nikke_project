@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
-// 最適編成計算のポップアップ（OptimalPartyPanel.tsx の OptimalPartyPopover。クラシックの ClassicView が置く）: styles.css の
-// 配置の規則が当たるクラスと、開いたときに「全部の編成を組む」の候補のニケを読み始めること（何も計算しない）。
+// 最適編成計算のボタン（OptimalPartyPanel.tsx の OptimalPartyButton。クラシックとモダンの画面が置く）: 押すまでは何も読まず、
+// 押すと「全部の編成を組む」の候補のニケを読み始めること（ポップアップは出さない）。
 // 育成状況があれば、設定の「候補のスキルレベルの合計」に届くニケだけを読むこと（組み直す編成のニケと、スペック固定では絞らない）。
+// 探索を始めてからのこと（印・結果を置くこと・止めること・始められない訳）は、OptimalPartyButton.test.tsx で見る。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、Worker は偽のものに替える。
 // ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
-// 前後でモジュールを読み直す。最適編成計算の Worker の組はページに 1 つなので、テストごとに作り直す
+// モジュールを読み直す。押した状態（OptimalPartyPanel.tsx の request）・探索・最適編成計算の Worker の組はページに 1 つなので、
+// テストごとに読み直す
 import {
   characterDataPath,
   loadBuildMasters,
@@ -23,10 +25,11 @@ import { installFakeWorker, sentCount } from '../__tests__/fakeWorker.ts';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import { INITIAL_PARTIES } from '../parties.ts';
 import { teamReducer, type TeamState } from '../team.ts';
-import type { OptimalPartyPopover as Popover } from './OptimalPartyPanel.tsx';
-import type { OptimalPartySettings as Settings } from './OptimalPartySettings.tsx';
+import type * as PanelModule from './OptimalPartyPanel.tsx';
+import type * as SettingsModule from './OptimalPartySettings.tsx';
 import type * as SettingsStore from '../optimalSettings.ts';
-import type { resetOptimalPartyWorkers as ResetWorkers } from '../batchWorkers.ts';
+import type * as BuildStore from '../partySearch/buildStore.ts';
+import type * as BatchWorkersModule from '../batchWorkers.ts';
 
 // ほかのテストの読み込みの覚え（useCharacterCache・useSkillDefinitions）と混ざらない置き場所
 const BASE_URL = '/optimal-party-test/';
@@ -38,19 +41,14 @@ const [I, II, III, III2] = [11, 20, 10, 40];
 let masters: BuildMasters;
 let enemyMaster: EnemyPresetMaster;
 let index: CharacterIndex['characters'];
-let OptimalPartyPopover: typeof Popover;
+let panel: typeof PanelModule;
 let defaultMinSkillTotal: number;
-let OptimalPartySettings: typeof Settings;
+let settings: typeof SettingsModule;
 let store: typeof SettingsStore;
-let resetOptimalPartyWorkers: typeof ResetWorkers;
+let build: typeof BuildStore;
+let workers: typeof BatchWorkersModule;
 
 beforeAll(async () => {
-  vi.resetModules();
-  ({ OptimalPartyPopover } = await import('./OptimalPartyPanel.tsx'));
-  ({ DEFAULT_MIN_SKILL_TOTAL: defaultMinSkillTotal } = await import('../optimalParty.ts'));
-  ({ OptimalPartySettings } = await import('./OptimalPartySettings.tsx'));
-  store = await import('../optimalSettings.ts');
-  ({ resetOptimalPartyWorkers } = await import('../batchWorkers.ts'));
   masters = await loadBuildMasters({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   enemyMaster = await loadEnemyPresets({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   const all = await loadCharacterIndex({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
@@ -59,7 +57,15 @@ beforeAll(async () => {
 
 afterAll(() => vi.resetModules());
 
-beforeEach(() => {
+// 押した状態・探索・設定・キャラの読み込みの覚えを、テストごとに新しくする
+beforeEach(async () => {
+  vi.resetModules();
+  panel = await import('./OptimalPartyPanel.tsx');
+  ({ DEFAULT_MIN_SKILL_TOTAL: defaultMinSkillTotal } = await import('../optimalParty.ts'));
+  settings = await import('./OptimalPartySettings.tsx');
+  store = await import('../optimalSettings.ts');
+  build = await import('../partySearch/buildStore.ts');
+  workers = await import('../batchWorkers.ts');
   installFakeWorker();
   vi.stubGlobal('fetch', dataFetch);
 });
@@ -67,22 +73,28 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   store.setOptimalSkillTotal(defaultMinSkillTotal);
-  resetOptimalPartyWorkers();
+  build.resetPartyBuild();
+  workers.resetOptimalPartyWorkers();
   vi.unstubAllGlobals();
 });
 
-type PopoverOptions = {
+type ButtonOptions = {
   baseUrl?: string;
   roster?: BuildSnapshot | null;
+  /** 編成のダメージを計算している途中にする（読み込みが済んでも探索を始めず、「準備中」のまま候補を読み続ける） */
+  totalsPending?: boolean;
 };
 
-function renderPopover(team: TeamState, { baseUrl = BASE_URL, roster = null }: PopoverOptions = {}) {
+function renderButton(
+  team: TeamState,
+  { baseUrl = BASE_URL, roster = null, totalsPending = false }: ButtonOptions = {},
+) {
   render(
-    <OptimalPartyPopover
+    <panel.OptimalPartyButton
       team={team}
       parties={INITIAL_PARTIES}
       totals={[]}
-      totalsPending={false}
+      totalsPending={totalsPending}
       onAdoptParties={() => {}}
       roster={roster}
       index={index}
@@ -91,9 +103,10 @@ function renderPopover(team: TeamState, { baseUrl = BASE_URL, roster = null }: P
       baseUrl={baseUrl}
     />,
   );
-  fireEvent.click(screen.getByRole('button', { name: '最適編成計算' }));
-  return { dialog: screen.getByRole('dialog', { name: '最適編成計算' }) };
 }
+
+const button = () => screen.getByRole('button', { name: /^最適編成計算/ });
+const press = () => fireEvent.click(button());
 
 /** fetch を、baseUrl から packages/core/data を読むものに替える。返す関数は、それまでに読んだ URL */
 function trackFetch(baseUrl: string): () => string[] {
@@ -112,32 +125,32 @@ const loadedOf = (urls: readonly string[], baseUrl: string, id: number) =>
 /** 育成状況: スキルレベルの合計は、ネオンが 30、D が 12（既定の下限 15 に届かない）。デルタとラピはいない */
 const ROSTER = () => rosterOf({ [I]: [10, 10, 10], [III2]: [4, 4, 4] });
 
-describe('OptimalPartyPopover', () => {
-  // 結果が出ても枠が縦にずれず、中身の幅が結果の一覧に押し広げられないことは、この枠と中身のクラスに当たる styles.css の規則で決まる
-  // （styles.test.ts）
-  it('puts the classes the fixed-position rules in styles.css select on', () => {
-    const { dialog } = renderPopover(withCharacters([II, III]));
-    expect([...dialog.classList]).toEqual(expect.arrayContaining(['popover-panel-center', 'optimal-party-popover']));
-    expect(dialog.querySelector(':scope > fieldset.optimal-party > .optimal-party-controls')).not.toBeNull();
-  });
-
-  it('starts loading the candidates of 全部の編成を組む when opened, and computes nothing', async () => {
+describe('OptimalPartyButton', () => {
+  it('loads nothing until pressed, then loads the candidates of 全部の編成を組む without a popup', async () => {
     // 読み込みの覚えは baseUrl ごとなので、ほかのテストが読んだものと混ざらない置き場所から読む
     const baseUrl = '/optimal-party-preload-test/';
     const urls = trackFetch(baseUrl);
-    renderPopover(withCharacters([II, III]), { baseUrl });
+    renderButton(withCharacters([II, III]), { baseUrl });
+    await pause(20);
+    expect(urls()).toEqual([]);
+    expect(sentCount()).toBe(0);
+    press();
+    expect(screen.queryByRole('dialog')).toBeNull();
     // 育成状況が無いので、どの編成にもいないネオンと D も候補（キャラデータとスキル定義を読む）
     await waitFor(() =>
       expect(urls()).toEqual(expect.arrayContaining([I, II, III, III2].flatMap((id) => dataUrls(baseUrl, id)))),
     );
-    await pause(20);
-    expect(sentCount()).toBe(0);
+    // 読み終えたら、探索を始める
+    await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('loads only the trained candidates, and loads the others when the minimum is lowered', async () => {
     const baseUrl = '/optimal-party-trained-test/';
     const urls = trackFetch(baseUrl);
-    renderPopover(withCharacters([II, III]), { baseUrl, roster: ROSTER() });
+    // 編成のダメージを計算している途中なので、探索を始めずに待つ（その間に設定を変える）
+    renderButton(withCharacters([II, III]), { baseUrl, roster: ROSTER(), totalsPending: true });
+    press();
     // 組み直す編成にいるデルタとラピは、育成状況にいなくても読む
     await waitFor(() =>
       expect(urls()).toEqual(expect.arrayContaining([I, II, III].flatMap((id) => dataUrls(baseUrl, id)))),
@@ -147,6 +160,11 @@ describe('OptimalPartyPopover', () => {
     // 下限を下げると、D を読む
     act(() => store.setOptimalSkillTotal(12));
     await waitFor(() => expect(loadedOf(urls(), baseUrl, III2).sort()).toEqual(dataUrls(baseUrl, III2).sort()));
+    expect(button().textContent).toContain('準備中');
+    expect(sentCount()).toBe(0);
+    // 押したままテストを終えない
+    press();
+    expect(button().textContent).toBe('最適編成計算');
   });
 
   it('does not narrow by the skill levels with fixed spec', async () => {
@@ -154,12 +172,13 @@ describe('OptimalPartyPopover', () => {
     const baseUrl = '/optimal-party-fixed-spec-test/';
     const urls = trackFetch(baseUrl);
     const team = teamReducer(withCharacters([II, III]), { type: 'setFixedSpec', fixedSpec: true });
-    renderPopover(team, { baseUrl, roster: ROSTER() });
+    renderButton(team, { baseUrl, roster: ROSTER() });
+    press();
     await waitFor(() => expect(loadedOf(urls(), baseUrl, III2).sort()).toEqual(dataUrls(baseUrl, III2).sort()));
   });
 
   it('chooses the minimum skill total in the settings', () => {
-    const view = render(<OptimalPartySettings index={index} />);
+    const view = render(<settings.OptimalPartySettings index={index} />);
     const select = view.getByRole('combobox', { name: /候補のスキルレベルの合計/ });
     expect(select).toHaveProperty('value', String(defaultMinSkillTotal));
     fireEvent.change(select, { target: { value: '20' } });

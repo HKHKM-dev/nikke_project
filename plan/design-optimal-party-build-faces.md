@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算の提案を、ニケの顔の絵で出す
 
-- 状態: 実装済み（決定は 6 節）
+- 状態: 撤去（経過）
 - 関連: [design-optimal-party-build-modern.md](design-optimal-party-build-modern.md)（モダン UI の入口。以下「入口の設計」）、[design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計）、[design-modern-ui.md](design-modern-ui.md)（以下「モダン UI の設計」）
 
 ## Context
@@ -124,3 +124,4 @@
 - 2026-12-18: 起案。
 - 2026-12-18: 相互検証の指摘を反映（2 節・3 節・4 節・5 節・6 節）。
 - 2026-12-18: 承認を受けて、実装した。
+- 2026-12-19: ポップアップと一緒に、提案の顔の絵を外した（[design-optimal-party-build-modern.md](design-optimal-party-build-modern.md) の経過）。
