@@ -441,9 +441,7 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     // ポリの間接の notes（防御力・バリア）は、読む側がいないので数えない
     expect(rows[0]).toContain('間接あり');
     expect(rows[1]).not.toContain('間接あり');
-    expect(group.textContent).toContain(
-      '「間接あり」の編成には、計算に入っていない値（HP・防御力など）を読む効果があります。',
-    );
+    expect(group.textContent).not.toContain('「間接あり」の編成には');
     expect(group.textContent).toContain('フルバーストが起きる編成: 1 / 2 編成');
     expect(group.textContent).toContain('育成状況が無いので、どの編成にもいないニケは、既定の育成で計算しています。');
     // 終わった提案には、計算した編成の数と、「未対応あり」の説明は添えない
@@ -510,7 +508,7 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     await finish();
     const state = build.getPartyBuild();
     expect(state.kind === 'done' && state.proposal.end).toBe('stopped');
-    expect(group.textContent).toContain('途中で止めたので、そこまでのいちばん良い組です。');
+    expect(group.textContent).not.toContain('途中で止めたので');
     expect(rowTexts(group)[1]).toContain('未対応あり');
   });
 
@@ -529,9 +527,9 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     expect(within(group).queryByRole('button', { name: '全部を入れる' })).toBeNull();
   });
 
-  it('says so when no better set is found, and offers nothing to place', async () => {
+  it('offers nothing to place when no better set is found, and says nothing about it', async () => {
     const { group } = await buildOnce(setOf([I, II, III3, III2, III], [II2]));
-    expect(group.textContent).toContain('いまの編成より良い組は見つかりませんでした。');
+    expect(group.textContent).not.toContain('いまの編成より良い組は見つかりませんでした。');
     expect(within(group).queryByRole('button', { name: '全部を入れる' })).toBeNull();
   });
 
@@ -926,7 +924,6 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     await start(group);
     await finish();
     expect(rowMembers(group)[0]).toContain('ブリッド');
-    expect(group.textContent).toContain('いまの編成より良い組は見つかりませんでした。');
     expect(within(group).queryByRole('button', { name: '全部を入れる' })).toBeNull();
     // 固定を外すと、ブリッドを除いた組（合計が下がる）を入れられる
     fixNikke(0, III3, false);

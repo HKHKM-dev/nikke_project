@@ -117,9 +117,6 @@ function noteTexts(proposal: ShownBuild): string[] {
     ...(notes.lockedCount + notes.requiredCount > 0
       ? [`指定: 固定するニケ ${notes.lockedCount} 人・必ず入れるニケ ${notes.requiredCount} 人`]
       : []),
-    ...(built.some((row) => row.indirect)
-      ? ['「間接あり」の編成には、計算に入っていない値（HP・防御力など）を読む効果があります。']
-      : []),
     ...(built.some((row) => row.unsupported === null) ? ['未対応の効果があるかは、調べていません。'] : []),
     ...candidateNoteTexts(notes),
     ...(notes.defaultGrowth ? ['育成状況が無いので、どの編成にもいないニケは、既定の育成で計算しています。'] : []),
@@ -410,15 +407,15 @@ function ShownProposal({
           />
         </div>
       ) : (
-        <p className="optimal-party-base">
-          {!all
-            ? picked.length === 0
-              ? '入れる編成を、1 つ以上選んでください。'
-              : '選んだ編成は、いまの編成と同じです。'
-            : alternative
-              ? 'この組の合計は、いまの合計より大きくないので、全部は入れられません（行のチェックを外すと、選んだ編成を入れられます）。'
-              : 'いまの編成より良い組は見つかりませんでした。'}
-        </p>
+        (!all || alternative) && (
+          <p className="optimal-party-base">
+            {!all
+              ? picked.length === 0
+                ? '入れる編成を、1 つ以上選んでください。'
+                : '選んだ編成は、いまの編成と同じです。'
+              : 'この組の合計は、いまの合計より大きくないので、全部は入れられません（行のチェックを外すと、選んだ編成を入れられます）。'}
+          </p>
+        )
       )}
       <SearchNotes texts={noteTexts(proposal)} />
     </>
