@@ -7,7 +7,6 @@ import { partyLabel, partyNumber, vacanciesOf } from '../../parties.ts';
 import { usePartyBuild } from '../../partySearch/buildStore.ts';
 import type { Members } from '../../partySearch/search.ts';
 import { useRunningSearch } from '../../partySearch/running.ts';
-import { usePartySearch } from '../../partySearch/store.ts';
 import type { PreviewRow, ProposalPreview } from '../../proposalPreview.ts';
 import type { EnemyLabel } from '../../team.ts';
 import { InertButton } from '../InertButton.tsx';
@@ -35,10 +34,8 @@ export function ProposalPreviewBar({
 }) {
   const running = useRunningSearch() !== null;
   const build = usePartyBuild();
-  const search = usePartySearch();
   // 元の提案が消えたら（探索の条件が変わった・探し直した）、出る
-  const gone =
-    (preview.source === 'build' && build.kind !== 'done') || (preview.source === 'search' && search.kind !== 'done');
+  const gone = preview.source === 'build' && build.kind !== 'done';
   useEffect(() => {
     if (gone) onExit();
   }, [gone, onExit]);

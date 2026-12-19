@@ -1,30 +1,26 @@
 // 最適編成計算のポップアップ（OptimalPartyPanel.tsx）の「全部の編成を組む」の欄（plan/design-optimal-party-build-stage2.md 5 節）。
-// 「組む」で、いまのモードの編成のうち「組み直す」にチェックのある編成を、候補のニケでまとめて組む探索（partySearch/buildStore.ts）を
+// 「組む」で、いまのモードの編成のうち組み直す編成（directives.ts の固定する編成でないもの）を、候補のニケでまとめて組む探索（partySearch/buildStore.ts）を
 // 始める。編成が敵を持つモード（ユニオンレイド）では、編成ごとに設定した敵に対して組み、行に敵を添える
 // （plan/design-optimal-party-build-stage4.md 6 節）。探索はページに 1 つで、ポップアップを閉じても続き、開き直すと進み具合か提案が見える。途中でも、その時点のいちばん良い組を出す。
 // 提案は、「全部を入れる」（行のチェックを外すと「選んだ編成を入れる」）を押したときだけ、チェックのある編成にまとめて置く
-// （いまの編成は上書きしない。plan/design-optimal-party-build-stage2b.md 3.1 節）。終わった提案には「さらに探す」を置く（同 3.3 節）。
-// 別解（PartyBuildAlternatives.tsx）の行を選ぶと、提案の表示・入れるボタン・「この提案を残す」・添える文が、その組のものに替わる。
-// 候補は、1 スロットの欄と同じ絞りから、固定する編成のニケと、設定の「候補から除くニケ」を引いたもの（useOptimalParty.ts の usePartyBuildData）。
-// 指定（partySearch/directives.ts。plan/design-optimal-party-build-stage2b.md 2 節）: 編成ごとの「組み直す」のチェック・枠のニケのボタン
-// （押すと、その編成に固定する）・「必ず入れるニケ」の一覧・「いまの編成のニケだけで組む」のチェック（plan/design-optimal-party-build-stage3.md 3 節）。探索の間は変えられない（固定するニケは、どちらの探索の間も）。
-// 「この編成を組み直す」（PartySearchPanel.tsx）が走っている間は始められない
+// （いまの編成は上書きしない。plan/design-optimal-party-build-stage2b.md 3.1 節）。
+// 別解（PartyBuildAlternatives.tsx）の行を選ぶと、提案の表示・入れるボタン・添える文が、その組のものに替わる。
+// 候補は、スキルレベルの合計の絞り（optimalParty.ts の candidatePool）から、固定する編成のニケと、設定の「候補から除くニケ」を引いたもの（useOptimalParty.ts の usePartyBuildData）。
+// 指定（partySearch/directives.ts。plan/design-optimal-party-build-stage2b.md 2 節）のうち、画面で変えられるのは「必ず入れるニケ」の一覧と
+// 「いまの編成のニケだけで組む」のチェック（plan/design-optimal-party-build-stage3.md 3 節）。探索の間は変えられない。
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState, type ReactNode } from 'react';
-import { InertButton } from './InertButton.tsx';
 import { inertControlProps } from './inertControl.ts';
 import { AlternativeList } from './PartyBuildAlternatives.tsx';
 import { NikkePickList } from './NikkePickList.tsx';
-import { PartyEnemyTag } from './PartyEnemyTag.tsx';
 import { ProposalPreviewButton, ProposalRows, VacancyNote } from './PartyBuildRows.tsx';
 import { SavedProposals, useProposalStamp } from './SavedProposals.tsx';
-import { FixedNikkeButtons, SearchControls, SearchNotes } from './PartySearchParts.tsx';
+import { SearchControls, SearchNotes } from './PartySearchParts.tsx';
 import { nikkeName, requirableEntries } from '../optimalParty.ts';
 import {
   allPartyTeams,
   membersMovingIn,
   partyEnemyLabels,
-  partyLabel,
   RAID_MODE_DEFS,
   RAID_MODES,
   vacanciesOf,
@@ -34,9 +30,7 @@ import {
 import type { PartyTotal } from '../partyTotals.ts';
 import { BUILD_LIMIT, type BuildPhase } from '../partySearch/buildSearch.ts';
 import {
-  EXTEND_LIMIT,
   clearPartyBuild,
-  extendPartyBuild,
   startPartyBuild,
   stopPartyBuild,
   usePartyBuild,
@@ -44,16 +38,8 @@ import {
   type BuildRow,
   type ShownBuild,
 } from '../partySearch/buildStore.ts';
-import {
-  buildDirectivesOf,
-  setNikkeRequired,
-  setOwnOnly,
-  setPartyFixed,
-  useDirectives,
-} from '../partySearch/directives.ts';
+import { buildDirectivesOf, setNikkeRequired, setOwnOnly, useDirectives } from '../partySearch/directives.ts';
 import { candidateNoteTexts, endNoteTexts } from '../partySearch/notes.ts';
-import { useRunningSearch } from '../partySearch/running.ts';
-import { isProposalSaved, saveProposal, useSavedProposals } from '../partySearch/savedProposals.ts';
 import { isEmptyTeam, type Members } from '../partySearch/search.ts';
 import { DEFAULT_CONTROLLED_SLOT, DEFAULT_SLOT_CONDITION, enemyKeyOf, type TeamState } from '../team.ts';
 import { candidateLoadStatus, loadingText, optimalSlotSettled, usePartyBuildData } from '../useOptimalParty.ts';
@@ -128,22 +114,13 @@ function noteTexts(proposal: ShownBuild): string[] {
     ...endNoteTexts(end, BUILD_LIMIT, '組'),
     ...(fullBurst < built.length ? [`フルバーストが起きる編成: ${fullBurst} / ${built.length} 編成`] : []),
     ...(proposal.adoptable && !proposal.better ? ['指定を守った組なので、いまの合計よりダメージが下がります。'] : []),
-    ...(notes.skillFilter.kind === 'ownOnly'
-      ? ['指定: いまの編成のニケだけで組む（必ず入れるニケは、候補に入ります）']
-      : []),
     ...(notes.lockedCount + notes.requiredCount > 0
       ? [`指定: 固定するニケ ${notes.lockedCount} 人・必ず入れるニケ ${notes.requiredCount} 人`]
-      : []),
-    ...(built.some((row) => row.unsupported)
-      ? [
-          '「未対応あり」の編成には、計算に入っていない効果を持つニケがいます。入れた後に、未対応の一覧で確かめられます。',
-        ]
       : []),
     ...(built.some((row) => row.indirect)
       ? ['「間接あり」の編成には、計算に入っていない値（HP・防御力など）を読む効果があります。']
       : []),
     ...(built.some((row) => row.unsupported === null) ? ['未対応の効果があるかは、調べていません。'] : []),
-    ...(proposal.extended > 0 ? [`「さらに探す」で足した探索: ${proposal.extended} 回`] : []),
     ...candidateNoteTexts(notes),
     ...(notes.defaultGrowth ? ['育成状況が無いので、どの編成にもいないニケは、既定の育成で計算しています。'] : []),
     ...(notes.resets ? [RESET_TEXT] : []),
@@ -163,7 +140,6 @@ function noteTexts(proposal: ShownBuild): string[] {
           'ボスの行動・パーツ・バリア・気絶・撃てない間は、計算に入っていません。入れた後に、未対応の一覧で確かめられます。',
         ]
       : []),
-    '生存・ギミックへの対応・操作の難しさは測っていません。',
   ];
 }
 
@@ -196,7 +172,6 @@ export function PartyBuildPanel({
   const { mode } = parties;
   const directives = useDirectives(mode);
   const { fixedParties: fixed, required, ownOnly } = directives;
-  const other = useRunningSearch() === 'party';
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const currents = useMemo(() => teams.map((t): Members => t.slots.map((s) => s.resourceId)), [teams]);
   const data = usePartyBuildData(teams, fixed, required, index, baseUrl, roster, minSkillTotal, excluded, ownOnly);
@@ -216,7 +191,6 @@ export function PartyBuildPanel({
   const unreadable = applied.required.filter((id) => !status.ready.some((c) => c.resourceId === id));
   /** 始められない訳（始められるなら null） */
   const blockedReason = (): string | null => {
-    if (other) return '「この編成を組み直す」の計算が終わるまで使えません。';
     if (masters === null) return '育成のデータを読み込み中…';
     if (!settled) return loadingText(status);
     if (rebuilt.length === 0) return '組み直す編成を、1 つ以上選んでください。';
@@ -264,37 +238,6 @@ export function PartyBuildPanel({
   return (
     <fieldset className="popover-group optimal-party party-search party-build">
       <legend>全部の編成を組む</legend>
-      <p className="optimal-party-note party-search-lead">
-        候補のニケで、編成をまとめて組みます。数分かかります。途中で止めても、そこまでの結果を使えます。
-        {enemies !== null && ' 編成ごとに設定した敵に対して組みます（どのボスに当てるかは、探しません）。'}
-      </p>
-      <div className="party-build-targets" role="group" aria-label="組み直す編成">
-        <span>組み直す編成</span>
-        {teams.map((_, i) => (
-          <div key={i} className="party-build-target-row">
-            <label className="party-build-target">
-              <input
-                type="checkbox"
-                checked={!fixed.has(i)}
-                {...inertControlProps(running)}
-                onChange={(e) => !running && setPartyFixed(mode, i, !e.currentTarget.checked)}
-              />
-              {partyLabel(i)}
-            </label>
-            {enemies !== null && <PartyEnemyTag enemy={enemies[i]!} />}
-            <FixedNikkeButtons
-              mode={mode}
-              party={i}
-              members={currents[i]!}
-              index={index}
-              disabled={running || other || fixed.has(i)}
-            />
-          </div>
-        ))}
-      </div>
-      <p className="optimal-party-note party-search-lead">
-        ニケの名前を押すと、その編成に固定します（編成から出しません。並べ方は、計算が決めます）。
-      </p>
       <div className="optimal-party-controls">
         <label className="party-build-target">
           <input
@@ -334,14 +277,7 @@ export function PartyBuildPanel({
       )}
       {build.kind === 'failed' && <p className="error">{build.message}</p>}
       {build.kind === 'done' && (
-        <DoneProposal
-          proposal={build.proposal}
-          index={index}
-          extendBlocked={blocked}
-          onExtend={() => launch(extendPartyBuild)}
-          stamp={stampOf(build.proposal.view.rows)}
-          onAdoptParties={onAdoptParties}
-        />
+        <DoneProposal proposal={build.proposal} index={index} onAdoptParties={onAdoptParties} />
       )}
       <SavedProposals
         teams={teams}
@@ -370,11 +306,6 @@ function leavingOf(picked: readonly BuildRow[]): number[] {
 type DoneProps = {
   proposal: BuildProposal;
   index: readonly CharacterIndexEntry[];
-  /** 「さらに探す」を始められない訳（始められるなら null） */
-  extendBlocked: string | null;
-  onExtend: () => void;
-  /** いまの値の条件の要約（「この提案を残す」で、一緒に残す） */
-  stamp: string;
   onAdoptParties: Props['onAdoptParties'];
 };
 
@@ -400,13 +331,10 @@ function DoneProposal(props: DoneProps) {
   );
 }
 
-/** 1 つの組（提案か、選んだ別解）: 行のチェック・入れるボタン・「さらに探す」・添える文。children: 一覧と合計の下に置くもの */
+/** 1 つの組（提案か、選んだ別解）: 行のチェック・入れるボタン・添える文。children: 一覧と合計の下に置くもの */
 function ShownProposal({
   proposal,
   index,
-  extendBlocked,
-  onExtend,
-  stamp,
   onAdoptParties,
   alternative,
   children,
@@ -443,8 +371,6 @@ function ShownProposal({
         view.rows.map((row) => row.current),
         placing,
       );
-  const savedList = useSavedProposals();
-  const isSaved = useMemo(() => isProposalSaved(proposal, stamp, savedList), [proposal, stamp, savedList]);
   const leaving = all ? [] : leavingOf(picked);
   const adopt = () => {
     onAdoptParties(placing);
@@ -494,35 +420,7 @@ function ShownProposal({
               : 'いまの編成より良い組は見つかりませんでした。'}
         </p>
       )}
-      {proposal.placed &&
-        (proposal.extended < EXTEND_LIMIT ? (
-          <div className="optimal-party-controls">
-            <InertButton className="party-build-extend" enabled={extendBlocked === null} onPress={onExtend}>
-              さらに探す
-            </InertButton>
-            <span className="optimal-party-note">
-              {extendBlocked ?? '同じ段のニケの並び順も試して、探索を続けます。数分かかります。'}
-            </span>
-          </div>
-        ) : (
-          <p className="optimal-party-note">これ以上の探索はありません。</p>
-        ))}
-      {proposal.placed && (
-        <div className="optimal-party-controls">
-          <InertButton className="party-build-save" enabled={!isSaved} onPress={() => saveProposal(proposal, stamp)}>
-            この提案を残す
-          </InertButton>
-          <span className="optimal-party-note">
-            {isSaved
-              ? '下の「残した提案」に残しました。'
-              : '指定や候補を変えて組み直しても消えない一覧に残します（見比べるため）。'}
-          </span>
-        </div>
-      )}
-      {proposal.extendError !== undefined && (
-        <p className="error">「さらに探す」が止まりました（提案は、その前のままです）: {proposal.extendError}</p>
-      )}
-      <SearchNotes evaluated={proposal.evaluated} texts={noteTexts(proposal)} />
+      <SearchNotes texts={noteTexts(proposal)} />
     </>
   );
 }

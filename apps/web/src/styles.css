@@ -337,8 +337,6 @@ svg.roster-revert-icon {
 .classic-filter-button[aria-disabled='true'],
 .classic-filter-clear[aria-disabled='true'],
 .party-optimize-run[aria-disabled='true'],
-.party-build-extend[aria-disabled='true'],
-.party-build-save[aria-disabled='true'],
 .party-build-alternative-pick[aria-disabled='true'],
 .optimal-party-adopt[aria-disabled='true'],
 .optimal-excluded-remove[aria-disabled='true'] {
@@ -755,9 +753,9 @@ svg.roster-revert-icon {
   justify-content: center;
   margin-top: 12px;
 }
-/* 最適編成計算のポップアップ（ClassicView・ModernView）。計算の前後で、スロットの選択欄と「計算」のボタンが動かないようにする。
+/* 最適編成計算のポップアップ（ClassicView・ModernView）。計算の前後で、ボタンが動かないようにする。
    上下: 中央にそろえると結果が出て背が伸びたときに上へずれるので、上端を決めて下へ伸ばす。
-   左右: 中身の幅を一覧の幅（.optimal-party-list の左の余白 2em ＋ 行の最大 40em）に先に決める */
+   左右: 中身の幅を先に決める */
 .popover-panel-center.optimal-party-popover {
   top: min(10vh, 80px);
   translate: -50% 0;
@@ -775,19 +773,6 @@ svg.roster-revert-icon {
   align-items: center;
   gap: 8px;
 }
-.optimal-party-list {
-  margin: 8px 0 0;
-  padding-left: 2em;
-}
-/* 名前の列は残りの幅（狭い画面では折り返す）。数値の列は幅を決めて、行どうしでそろえる */
-.optimal-party-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 6em 5em auto;
-  align-items: center;
-  gap: 8px;
-  max-width: 40em;
-  padding: 2px 0;
-}
 .optimal-party-total,
 .optimal-party-diff {
   text-align: right;
@@ -796,20 +781,6 @@ svg.roster-revert-icon {
 .optimal-party-note {
   margin: 8px 0 0;
   font-size: 0.85rem;
-}
-/* 「この編成を組み直す」の欄（PartySearchPanel.tsx）。1 スロットの欄の下に置く */
-.party-search {
-  margin-top: 12px;
-}
-.party-search-lead {
-  margin: 0 0 8px;
-}
-.party-search-list {
-  margin: 8px 0 0;
-  padding-left: 2em;
-}
-.party-search-row {
-  padding: 2px 0;
 }
 /* いまの編成と違う枠の印と、「最適編成計算」のボタンに添える印（計算中・提案あり） */
 .party-search-changed,
@@ -820,57 +791,11 @@ svg.roster-revert-icon {
   border-radius: 999px;
   font-size: 0.75rem;
 }
-/* 「全部の編成を組む」の欄（PartyBuildPanel.tsx）の、組み直す編成。編成ごとに 1 行で、「組み直す」のチェックと、枠のニケのボタン
-   （押すと、その編成に固定する。PartySearchParts.tsx の FixedNikkeButtons）を並べる。狭い画面では折り返す。
-   「この編成を組み直す」の欄の「固定するニケ」も、同じ並べ方 */
-.party-build-targets {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin-bottom: 8px;
-}
-.party-build-target-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  width: 100%;
-}
 .party-build-target,
 .party-build-pick {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.party-fixed-nikkes {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.85rem;
-}
-.party-fixed-nikke {
-  padding: 1px 8px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.party-fixed-nikke[aria-pressed='true'] {
-  border-color: Highlight;
-  background: Highlight;
-  color: HighlightText;
-}
-.party-fixed-nikke[aria-disabled='true'] {
-  cursor: default;
-  opacity: 0.6;
-}
-.party-fixed-empty {
-  padding: 1px 8px;
-  opacity: 0.6;
 }
 /* 提案の一覧。1 行目に編成の名前とダメージといまとの差、2 行目に枠の順のニケ */
 .party-build-list {
@@ -1027,32 +952,6 @@ svg.roster-revert-icon {
   align-items: center;
   gap: 8px;
   padding: 2px 0;
-}
-/* 狭い画面（ほかの狭い画面向けの区切りと同じ 699px 以下）では、名前を 1 行目に出し、ダメージ・差・採用を 2 行目の右に寄せる（1 行に並べると名前の列が細くなり、何行にも折り返す） */
-@media (max-width: 699px) {
-  .optimal-party-list {
-    padding-left: 1.5em;
-  }
-  .optimal-party-row {
-    grid-template-columns: minmax(0, 1fr) 6em 5em auto;
-    grid-template-areas:
-      'name name name name'
-      '. total diff adopt';
-    row-gap: 0;
-    padding: 4px 0;
-  }
-  .optimal-party-name {
-    grid-area: name;
-  }
-  .optimal-party-total {
-    grid-area: total;
-  }
-  .optimal-party-diff {
-    grid-area: diff;
-  }
-  .optimal-party-adopt {
-    grid-area: adopt;
-  }
 }
 /* モードの切り替え（RaidModeSwitch）。敵情報の枠の上に、2 つのボタンを編成のタブと同じ 4px 離して置く */
 .raid-mode-switch {

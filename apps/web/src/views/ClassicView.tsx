@@ -39,7 +39,6 @@ export function ClassicView({
   partyEnemies,
   enemyPartyLabel,
   otherPartyIds,
-  optimalMemory,
   selectParty,
   adoptBuiltParties,
   totals,
@@ -67,7 +66,7 @@ export function ClassicView({
       />
       {/* 全編成の合計は、編成のタブの上（どの編成を開いていても見える） */}
       <DamageTotalPanel title="合計ダメージ" value={totals.total} computing={totalsPending} />
-      {/* 最適編成計算は、ボタンで開くポップアップ（画面の上寄りの中央）に出す。閉じると、1 スロットの計算は途中でも表示中の結果を捨てる（計算の結果の覚えは App の optimalMemory に残る）。編成を組み直す探索は、閉じても続く（partySearch/store.ts） */}
+      {/* 最適編成計算は、ボタンで開くポップアップ（画面の上寄りの中央）に出す。全部の編成を組む探索は、閉じても続く（partySearch/buildStore.ts） */}
       <div className="party-optimize">
         <OptimalPartyPopover
           team={team}
@@ -76,13 +75,9 @@ export function ClassicView({
           totalsPending={totalsPending}
           roster={roster}
           index={index}
-          otherPartyIds={otherPartyIds}
           masters={masters}
           enemyMaster={enemyMaster}
           baseUrl={baseUrl}
-          memory={optimalMemory}
-          onAdopt={(index, resourceId) => dispatch({ type: 'selectCharacter', index, resourceId })}
-          onAdoptMembers={(members) => dispatch({ type: 'setMembers', members })}
           onAdoptParties={adoptBuiltParties}
         />
       </div>

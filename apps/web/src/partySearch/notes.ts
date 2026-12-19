@@ -13,7 +13,7 @@ export type CandidateNotes = {
   minSkillTotal: number;
 };
 
-/** 設定の「候補から除くニケ」と、スキルレベルの絞りの文（1 スロットの欄も、同じ文を出す） */
+/** 設定の「候補から除くニケ」と、スキルレベルの絞りの文 */
 export function filterNoteTexts(notes: Omit<CandidateNotes, 'excluded'>): string[] {
   return [
     ...(notes.excludedByUser > 0 ? [`設定の「候補から除くニケ」のため除いたニケ: ${notes.excludedByUser} 人`] : []),

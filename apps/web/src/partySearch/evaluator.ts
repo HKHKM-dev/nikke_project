@@ -16,7 +16,7 @@ export const PARTY_MEMO_LIMIT = 20_000;
 /** 1 つの編成で Worker が止まったときに、やり直す回数の上限 */
 export const EVALUATE_MAX_RETRIES = 1;
 
-/** ニケの並び → 総ダメージの覚え。編成の値を変える条件（store.ts の値の鍵）が同じ間だけ使う。上限を超えたら、古いものから捨てる */
+/** ニケの並び → 総ダメージの覚え。編成の値を変える条件（buildStore.ts の値の鍵）が同じ間だけ使う。上限を超えたら、古いものから捨てる */
 export class PartyMemo {
   readonly limit: number;
   /** 区分 → 並びの鍵 → 値。区分は、使った順に新しい（いちばん前が、いちばん長く値を入れず、評価器も読んでいない区分） */

@@ -1,5 +1,5 @@
 // 最適編成計算の設定（右上の設定の「最適編成計算」の欄の「候補のスキルレベルの合計」・「候補から除くニケ」）。設定はブラウザに保存する。
-// どちらも、候補を絞るのに使う（optimalParty.ts の candidatePool。1 スロットの入れ替え・この編成を組み直す・全部の編成を組むの、どれにも効く）。
+// どちらも、候補を絞るのに使う（optimalParty.ts の candidatePool。全部の編成を組む探索に効く）。
 // 画面全体で 1 つに持つ（App を描き直さずに、設定の欄・条件の見張り・ポップアップだけが読む）
 import { DEFAULT_MIN_SKILL_TOTAL, MIN_SKILL_TOTAL_RANGE } from './optimalParty.ts';
 import { readStorage, removeStorage, writeStorage } from './storage.ts';

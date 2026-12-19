@@ -1,12 +1,11 @@
 // 最適編成計算の探索への指定（plan/design-optimal-party-build-stage2b.md 2 節）。レイドのモードごとに 1 つで、ページを開いている間だけ覚える
 // （編成の番号と数がモードで違う。plan/design-optimal-party-build-stage4.md 2.6 節）。読み書きする側が、モードを渡す。
 // - 固定する編成: 「全部の編成を組む」で、組み直さない編成（「組み直す」のチェックを外した編成）
-// - 固定するニケ: 組み直す編成の、その編成から動かさないニケ（席は探索が決める）。「全部の編成を組む」と「この編成を組み直す」に効く
+// - 固定するニケ: 組み直す編成の、その編成から動かさないニケ（席は探索が決める）。「全部の編成を組む」に効く
 // - 必ず入れるニケ: 組み直す編成のどれかに、必ず入れるニケ。「全部の編成を組む」に効く
 // - いまの編成のニケだけで組む: 候補を、組み直す編成にいまいるニケと、必ず入れるニケだけにする。「全部の編成を組む」に効く
 //   （plan/design-optimal-party-build-stage3.md 3 節）
-// 変えると、その指定の効く探索が、探索を止めて結果を消す（「全部の編成を組む」buildStore.ts は、ここを購読する。「この編成を組み直す」
-// store.ts は、選んでいる編成の固定するニケを、探索の鍵で見る）
+// 変えると、「全部の編成を組む」の探索（buildStore.ts。ここを購読する）が、探索を止めて結果を消す
 import { createValueStore } from '../valueStore.ts';
 import { RAID_MODES, type RaidMode } from '../parties.ts';
 import { NO_NIKKES, type Members } from './search.ts';

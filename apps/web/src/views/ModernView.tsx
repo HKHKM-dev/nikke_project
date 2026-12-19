@@ -46,7 +46,6 @@ export function ModernView({
   partyEnemies,
   enemyPartyLabel,
   otherPartyIds,
-  optimalMemory,
   selectParty,
   adoptBuiltParties,
   placeInParty,
@@ -244,13 +243,9 @@ export function ModernView({
                     totalsPending={totalsPending}
                     roster={roster}
                     index={index}
-                    otherPartyIds={otherPartyIds}
                     masters={masters}
                     enemyMaster={enemyMaster}
                     baseUrl={baseUrl}
-                    memory={optimalMemory}
-                    onAdopt={(index, resourceId) => dispatch({ type: 'selectCharacter', index, resourceId })}
-                    onAdoptMembers={(members) => dispatch({ type: 'setMembers', members })}
                     onAdoptParties={adoptBuiltParties}
                   />
                 </ProposalFacesContext>

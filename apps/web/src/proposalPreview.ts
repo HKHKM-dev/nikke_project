@@ -4,10 +4,10 @@ import { formatDamage, percentDiff } from './format.ts';
 import { membersMovingIn } from './parties.ts';
 import type { Members } from './partySearch/search.ts';
 
-/** 提案の欄（PartyBuildPanel・PartySearchPanel・SavedProposals）が渡す、プレビューの中身 */
+/** 提案の欄（PartyBuildPanel・SavedProposals）が渡す、プレビューの中身 */
 export type ProposalPreview = {
   /** 元の欄（build・search は、その探索の提案が消えたらプレビューを出る。saved は、探索の間は置けない） */
-  source: 'build' | 'search' | 'saved';
+  source: 'build' | 'saved';
   /** 「入れる」（元の欄の「入れる」と同じ関数） */
   adopt: () => void;
   /** 置く編成（編成の番号 → 枠の順のニケ）。「入れる」が置くものと同じ */

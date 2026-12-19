@@ -54,7 +54,6 @@ export const ProposalRows = memo(function ProposalRows({
   picked?: Picked | undefined;
   compare?: boolean;
 }) {
-  const faces = useContext(ProposalFacesContext);
   return (
     <>
       <ol className="party-build-list">
@@ -70,7 +69,6 @@ export const ProposalRows = memo(function ProposalRows({
           </>
         )}
       </p>
-      {view.moved && <p className="optimal-party-note">{faces?.legend ?? '下線の名前は、いまと違う枠です。'}</p>}
     </>
   );
 });

@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 // 最適編成計算のポップアップの「全部の編成を組む」の欄（PartyBuildPanel.tsx）と、探索を走らせる所（partySearch/buildStore.ts）:
 // 始める → 進み具合と途中の提案 → 提案 → 全部を入れる。固定した編成を動かさないこと・選び直しの Worker・未対応の印。
-// 条件の見張り（PartySearchWatch.tsx）: 選んでいる編成を切り替えても提案が残り（「この編成を組み直す」の結果は消える）、編成の編集・
-// 候補から除くニケ・「組み直す」のチェック・モードの切り替えで消えること。探索の間は、ほかの計算が動かないこと。
-// 候補から除くニケ（設定の欄と、「この編成を組み直す」での扱い）・残した提案（SavedProposals.tsx）・別解の一覧（PartyBuildAlternatives.tsx）も、ここで見る。
+// 条件の見張り（PartySearchWatch.tsx）: 選んでいる編成を切り替えても提案が残り、編成の編集・候補から除くニケ・指定・
+// モードの切り替えで消えること。探索の間と、提案がある間は、「最適編成計算」のボタンに印が付くこと。
+// 指定のうち、組み直さない編成と固定するニケは、欄に置き場所が無いので、partySearch/directives.ts の関数を直に呼んで決める。
+// 候補から除くニケ（設定の欄）・残した提案の一覧（SavedProposals.tsx。一覧へは、savedProposals.ts の saveProposal で直に足す）・
+// 別解の一覧（PartyBuildAlternatives.tsx）も、ここで見る。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える（編成のニケごとの値の合計）。
-// ファイルごとに隔離しないので、前後でモジュールを読み直す（PartySearchPanel.test.tsx と同じ）
+// ファイルごとに隔離しないので、前後でモジュールを読み直す（OptimalPartyPanel.test.tsx と同じ）
 import {
   loadBuildMasters,
   loadCharacterIndex,
@@ -16,7 +18,7 @@ import {
   type Element,
   type EnemyPresetMaster,
 } from '@nikke/core';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { coreDataFetch } from '../__tests__/coreData.ts';
 import { FakeWorker, installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
@@ -25,11 +27,11 @@ import type { ComputeRequest } from '../compute.ts';
 import {
   allPartyTeams,
   initialParties,
-  otherPartyResourceIds,
   partyLabel,
   partyOf,
   switchParty,
   type PartiesState,
+  type RaidMode,
 } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import type { ProposalPreview } from '../proposalPreview.ts';
@@ -37,12 +39,11 @@ import { selectBest, selectTop, type SelectRequest, type SelectTopRequest } from
 import { teamReducer, type TeamState } from '../team.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
 import type * as SettingsStore from '../optimalSettings.ts';
-import type * as OptimalPartyModule from '../optimalParty.ts';
 import type * as BuildStore from '../partySearch/buildStore.ts';
 import type * as DirectivesModule from '../partySearch/directives.ts';
 import type * as SavedModule from '../partySearch/savedProposals.ts';
-import type * as SearchStore from '../partySearch/store.ts';
 import type * as PanelModule from './OptimalPartyPanel.tsx';
+import type * as SavedPanelModule from './SavedProposals.tsx';
 import type * as SettingsModule from './OptimalPartySettings.tsx';
 import type * as WatchModule from './PartySearchWatch.tsx';
 import type * as FacesModule from './proposalFaces.ts';
@@ -68,9 +69,8 @@ let settingsStore: typeof SettingsStore;
 let build: typeof BuildStore;
 let directives: typeof DirectivesModule;
 let saved: typeof SavedModule;
-let search: typeof SearchStore;
+let savedPanel: typeof SavedPanelModule;
 let workers: typeof BatchWorkersModule;
-let optimalParty: typeof OptimalPartyModule;
 
 beforeAll(async () => {
   vi.resetModules();
@@ -83,9 +83,8 @@ beforeAll(async () => {
   build = await import('../partySearch/buildStore.ts');
   directives = await import('../partySearch/directives.ts');
   saved = await import('../partySearch/savedProposals.ts');
-  search = await import('../partySearch/store.ts');
+  savedPanel = await import('./SavedProposals.tsx');
   workers = await import('../batchWorkers.ts');
-  optimalParty = await import('../optimalParty.ts');
   masters = await loadBuildMasters({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   enemyMaster = await loadEnemyPresets({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
   const all = await loadCharacterIndex({ baseUrl: BASE_URL, fetchImpl: dataFetch as typeof fetch });
@@ -104,7 +103,6 @@ afterEach(() => {
   build.resetPartyBuild();
   directives.resetDirectives();
   saved.resetSavedProposals();
-  search.resetPartySearch();
   settingsStore.setOptimalExcluded([]);
   workers.resetOptimalPartyWorkers();
   vi.unstubAllGlobals();
@@ -153,7 +151,6 @@ function screenOf(c: Conditions, onAdoptParties: (built: ReadonlyMap<number, rea
   const shared = {
     team,
     roster,
-    otherPartyIds: otherPartyResourceIds(parties),
     masters,
     enemyMaster: c.enemyUnloaded ? null : enemyMaster,
   };
@@ -175,19 +172,11 @@ function screenOf(c: Conditions, onAdoptParties: (built: ReadonlyMap<number, rea
         totalsPending={false}
         index={index}
         baseUrl={baseUrl}
-        memory={memory}
-        onAdopt={() => {}}
-        onAdoptMembers={() => {}}
         onAdoptParties={onAdoptParties}
       />
     </faces.ProposalFacesContext>
   );
 }
-
-let memory: OptimalPartyModule.OptimalPartyMemory;
-beforeEach(() => {
-  memory = optimalParty.createOptimalPartyMemory();
-});
 
 function renderScreen(c: Conditions) {
   const onAdoptParties = vi.fn<(built: ReadonlyMap<number, readonly (number | null)[]>) => void>();
@@ -202,14 +191,20 @@ function renderScreen(c: Conditions) {
   };
 }
 
-/** 編成 i の「組み直す」のチェックを切り替える */
-function toggle(group: HTMLElement, i: number) {
-  fireEvent.click(within(group).getByRole('checkbox', { name: partyLabel(i) }));
+/** 編成 i を、組み直す編成から外す・組み直す編成に戻す（固定する編成の指定を切り替える） */
+function toggle(i: number, mode: RaidMode = 'solo') {
+  const fixed = directives.getDirectives(mode).fixedParties.has(i);
+  act(() => directives.setPartyFixed(mode, i, !fixed));
 }
 
 /** 編成 01・02 だけを組み直す（編成 03〜05 は空なので、固定しても結果は変わらない。探索が短くなる） */
-function fixEmptyParties(group: HTMLElement) {
-  for (const i of [2, 3, 4]) toggle(group, i);
+function fixEmptyParties() {
+  for (const i of [2, 3, 4]) toggle(i);
+}
+
+/** ソロレイドの編成 i の、ニケ id を固定する（fixed が false なら、外す） */
+function fixNikke(i: number, id: number, fixed = true) {
+  act(() => directives.setNikkeFixed('solo', i, id, fixed));
 }
 
 /** 「組む」が押せるようになるのを待って押す */
@@ -285,7 +280,7 @@ const rowTexts = (group: HTMLElement) => [...group.querySelectorAll('.party-buil
 
 async function buildOnce(c: Conditions) {
   const rendered = renderScreen(c);
-  fixEmptyParties(rendered.group);
+  fixEmptyParties();
   await start(rendered.group);
   await finish();
   expect(build.getPartyBuild().kind).toBe('done');
@@ -299,12 +294,36 @@ async function buildOnceMore(group: HTMLElement) {
   expect(build.getPartyBuild().kind).toBe('done');
 }
 
+/**
+ * 出ている提案（別解を選んでいれば、その組ではなく 1 位の組）を、残した提案の一覧に足す。値の条件の要約は、欄と同じもの
+ * （SavedProposals.tsx の useProposalStamp）を、c の条件で作る
+ */
+function saveShown(c: Conditions) {
+  const state = build.getPartyBuild();
+  if (state.kind !== 'done') throw new Error('not done');
+  const { proposal } = state;
+  const { result, unmount } = renderHook(() =>
+    savedPanel.useProposalStamp(
+      allPartyTeams(c.parties, c.team),
+      c.parties.mode,
+      c.team,
+      c.roster ?? null,
+      true,
+      c.enemyUnloaded ? null : enemyMaster,
+    ),
+  );
+  const stamp = result.current(proposal.view.rows);
+  unmount();
+  act(() => saved.saveProposal(proposal, stamp));
+}
+
 /** 編成 01: ネオン・デルタ・ラピ（60）、編成 02: D（40） */
 const BASE = () => setOf([I, II, III], [III2]);
 
 describe('提案の並びを顔の絵で出す（plan/design-optimal-party-build-faces.md）', () => {
   it('shows the rows of the proposal and of a saved proposal with faces, and marks the slots that differ', async () => {
-    const { group } = await buildOnce({ ...BASE(), faces: true });
+    const c = { ...BASE(), faces: true };
+    const { group } = await buildOnce(c);
     expect(group.querySelector('.party-build-member')).toBeNull();
     const rows = [...group.querySelectorAll('.party-build-list')][0]!.querySelectorAll<HTMLElement>('.party-build-row');
     const facesOf = (row: HTMLElement) => [...row.querySelectorAll('.proposal-face')];
@@ -329,9 +348,7 @@ describe('提案の並びを顔の絵で出す（plan/design-optimal-party-build
     expect(empty.textContent).toBe('空');
     expect(empty.querySelector('.proposal-face-empty')).not.toBeNull();
     expect(empty.querySelector('.char-visual')).toBeNull();
-    expect(group.textContent).toContain('枠で囲んだ絵は、いまと違う枠です。');
-    expect(group.textContent).not.toContain('下線の名前は');
-    fireEvent.click(within(group).getByRole('button', { name: 'この提案を残す' }));
+    saveShown(c);
     const list = within(group).getByRole('group', { name: '残した提案' });
     expect(list.querySelectorAll('.proposal-face').length).toBe(rows.length * 5);
     // プレビューに入る関数を渡さない画面では、「編成の行で見る」は出ない
@@ -342,7 +359,8 @@ describe('提案の並びを顔の絵で出す（plan/design-optimal-party-build
 describe('提案を編成の行で見る（plan/design-optimal-party-build-preview.md 3.1 節）', () => {
   it('hands the screen what 全部を入れる・選んだ編成を入れる・a saved proposal would place', async () => {
     const onPreview = vi.fn<(preview: ProposalPreview) => void>();
-    const { group, onAdoptParties } = await buildOnce({ ...BASE(), faces: true, onPreview });
+    const c = { ...BASE(), faces: true, onPreview };
+    const { group, onAdoptParties } = await buildOnce(c);
     const proposal = build.getPartyBuild();
     if (proposal.kind !== 'done') throw new Error('not done');
     const rows = proposal.proposal.view.rows;
@@ -367,8 +385,7 @@ describe('提案を編成の行で見る（plan/design-optimal-party-build-previ
     expect([...part.built.keys()]).toEqual(placed.filter((row) => row.party !== 1).map((row) => row.party));
     expect(part.total).toBeNull();
     // 残した提案
-    fireEvent.click(within(group).getByRole('checkbox', { name: '編成02を入れる' }));
-    fireEvent.click(within(group).getByRole('button', { name: 'この提案を残す' }));
+    saveShown(c);
     const list = within(group).getByRole('group', { name: '残した提案' });
     fireEvent.click(within(list).getByRole('button', { name: '編成の行で見る' }));
     const kept = onPreview.mock.lastCall![0];
@@ -389,7 +406,7 @@ describe('提案を編成の行で見る（plan/design-optimal-party-build-previ
 describe('全部の編成を組む（PartyBuildPanel）', () => {
   it('builds the parties, shows the progress and the teams so far, proposes them, and places them on 全部を入れる', async () => {
     const { group, onAdoptParties } = renderScreen(BASE());
-    fixEmptyParties(group);
+    fixEmptyParties();
     await start(group);
     expect(within(group).getByRole('button', { name: '止める' })).toBeDefined();
     // 途中でも、その時点のいちばん良い組を出す（「全部を入れる」は出さない）
@@ -428,8 +445,10 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
       '「間接あり」の編成には、計算に入っていない値（HP・防御力など）を読む効果があります。',
     );
     expect(group.textContent).toContain('フルバーストが起きる編成: 1 / 2 編成');
-    expect(group.textContent).toContain('生存・ギミックへの対応・操作の難しさは測っていません。');
     expect(group.textContent).toContain('育成状況が無いので、どの編成にもいないニケは、既定の育成で計算しています。');
+    // 終わった提案には、計算した編成の数と、「未対応あり」の説明は添えない
+    expect(group.textContent).not.toContain('計算した編成');
+    expect(group.textContent).not.toContain('「未対応あり」の編成には');
     expect(onAdoptParties).not.toHaveBeenCalled();
     fireEvent.click(within(group).getByRole('button', { name: '全部を入れる' }));
     expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([
@@ -441,8 +460,8 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
 
   it('does not move a fixed party or use its members, and selects again with its own worker', async () => {
     const { group, onAdoptParties } = renderScreen(BASE());
-    fixEmptyParties(group);
-    toggle(group, 1);
+    fixEmptyParties();
+    toggle(1);
     await start(group);
     // 5 人そろってフルバーストが起きる 1 編成なので、選び直しの Worker に頼む
     await waitFor(
@@ -467,8 +486,8 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
 
   it('keeps its own teams when the worker that selects again dies', async () => {
     const { group } = renderScreen(BASE());
-    fixEmptyParties(group);
-    toggle(group, 1);
+    fixEmptyParties();
+    toggle(1);
     await start(group);
     await finish(true);
     expect(build.getPartyBuild().kind).toBe('done');
@@ -477,7 +496,7 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
 
   it('proposes the best teams so far when stopped', async () => {
     const { group } = renderScreen(BASE());
-    fixEmptyParties(group);
+    fixEmptyParties();
     await start(group);
     await waitFor(
       () => {
@@ -499,8 +518,8 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     // 編成 01 に候補から除くニケがいる（合計が下がっても入れられる）。固定した編成 02 に値があるので、提案の合計は 0 でない
     act(() => settingsStore.setOptimalExcluded([III3]));
     const { group } = renderScreen(setOf([I, II, III3], [III2]));
-    fixEmptyParties(group);
-    toggle(group, 1);
+    fixEmptyParties();
+    toggle(1);
     await start(group);
     fireEvent.click(within(group).getByRole('button', { name: '止める' }));
     await finish();
@@ -516,28 +535,11 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     expect(within(group).queryByRole('button', { name: '全部を入れる' })).toBeNull();
   });
 
-  it('keeps the proposal when the active party is switched, while the result of この編成を組み直す goes away', async () => {
+  it('keeps the proposal when the active party is switched', async () => {
     const base = BASE();
-    const { dialog, group, rerender } = renderScreen(base);
-    // この編成を組み直す
-    const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
-    const searchButton = within(searchGroup).getByRole('button', { name: '組み直す' });
-    await waitFor(() => expect(searchButton.getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
-    fireEvent.click(searchButton);
-    await waitFor(
-      () => {
-        act(() => answerAll());
-        expect(search.getPartySearch().kind).toBe('done');
-      },
-      { timeout: 20_000, interval: 2 },
-    );
-    fixEmptyParties(group);
-    await start(group);
-    await finish();
-    expect(search.getPartySearch().kind).toBe('done');
+    const { group, rerender } = await buildOnce(base);
     const switched = switchParty(base.parties, base.team, 1);
     rerender({ team: switched.team, parties: switched.parties });
-    expect(search.getPartySearch().kind).toBe('idle');
     expect(build.getPartyBuild().kind).toBe('done');
     expect(rowMembers(group)[0]).toEqual(['ネオン', 'デルタ', 'ブリッド', 'D', 'ラピ']);
   });
@@ -558,11 +560,10 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     expect(build.getPartyBuild().kind).toBe('idle');
   });
 
-  it('drops the proposal when a 組み直す check changes, even of an empty party', async () => {
-    const { group } = await buildOnce(BASE());
-    toggle(group, 4);
+  it('drops the proposal when a party to rebuild changes, even an empty party', async () => {
+    await buildOnce(BASE());
+    toggle(4);
     expect(build.getPartyBuild().kind).toBe('idle');
-    expect(within(group).getByRole('checkbox', { name: partyLabel(4) })).toHaveProperty('checked', true);
   });
 
   it('drops the proposal when the excluded characters change', async () => {
@@ -577,36 +578,19 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     rerender({ ...base, parties: initialParties('union') });
     expect(build.getPartyBuild().kind).toBe('idle');
     expect(within(group).getByRole('button', { name: '組む' })).toBeTruthy();
-    expect(within(group).getAllByRole('checkbox', { name: /^編成/ })).toHaveLength(3);
   });
 
-  it('stops the other computations while it runs, and does not start while この編成を組み直す runs', async () => {
-    const { dialog, group } = renderScreen(BASE());
-    fixEmptyParties(group);
+  it('marks the button of the popover while it runs and while it has a proposal', async () => {
+    const { group } = renderScreen(BASE());
+    const mark = () => screen.getByRole('button', { name: /最適編成計算/ }).textContent;
+    expect(mark()).toBe('最適編成計算');
+    fixEmptyParties();
     await start(group);
-    expect(within(dialog).getByRole('group', { name: '1 スロットを入れ替える' }).textContent).toContain(
-      '全部の編成を組んでいる間は使えません。',
-    );
-    const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
-    expect(searchGroup.textContent).toContain('全部の編成を組んでいる間は使えません。');
-    // 固定するニケは、どちらの欄でも変えられない（変えると、走っている探索が消える）
-    const fixButtons = (in_: HTMLElement) =>
-      within(within(in_).getByRole('group', { name: `${partyLabel(0)}の固定するニケ` })).getAllByRole('button');
-    expect(fixButtons(searchGroup).every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
-    expect(fixButtons(group).every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
-    fireEvent.click(within(searchGroup).getByRole('button', { name: '組み直す' }));
-    expect(search.getPartySearch().kind).toBe('idle');
-    expect(screen.getByRole('button', { name: /最適編成計算/ }).textContent).toContain('計算中');
+    expect(mark()).toContain('計算中');
     await finish();
-    expect(screen.getByRole('button', { name: /最適編成計算/ }).textContent).toContain('提案あり');
-    // 逆: この編成を組み直している間は、始められない
-    fireEvent.click(within(searchGroup).getByRole('button', { name: '組み直す' }));
-    expect(search.getPartySearch().kind).toBe('running');
-    expect(group.textContent).toContain('「この編成を組み直す」の計算が終わるまで使えません。');
-    expect(fixButtons(searchGroup).every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
-    expect(fixButtons(group).every((b) => b.getAttribute('aria-disabled') === 'true')).toBe(true);
-    fireEvent.click(within(group).getByRole('button', { name: '組む' }));
-    expect(build.getPartyBuild().kind).toBe('done');
+    expect(mark()).toContain('提案あり');
+    fireEvent.click(within(group).getByRole('button', { name: '全部を入れる' }));
+    expect(mark()).toBe('最適編成計算');
   });
 
   it('does not start until the characters of the other parties are loaded, or with no party to rebuild', async () => {
@@ -620,9 +604,9 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
       return lateFetch(url);
     });
     const { group } = renderScreen({ ...BASE(), baseUrl });
-    fixEmptyParties(group);
+    fixEmptyParties();
     // D のいる編成 02 を固定する（D は候補でないが、編成の値に要る）
-    toggle(group, 1);
+    toggle(1);
     const button = within(group).getByRole('button', { name: '組む' });
     await waitFor(() => expect(group.textContent).toContain('ニケのデータを読み込み中…'));
     fireEvent.click(button);
@@ -630,7 +614,7 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     release();
     await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
     // 組み直す編成が無いと、始められない
-    toggle(group, 0);
+    toggle(0);
     expect(group.textContent).toContain('組み直す編成を、1 つ以上選んでください。');
     fireEvent.click(button);
     expect(build.getPartyBuild().kind).toBe('idle');
@@ -642,7 +626,7 @@ describe('全部の編成を組む（PartyBuildPanel）', () => {
     const { group } = renderScreen({ ...base, team });
     expect(group.textContent).toContain('射撃条件の手入力・バーストしない・操作キャラは既定に戻ります。');
     // その編成を固定すれば、出さない
-    toggle(group, 0);
+    toggle(0);
     expect(group.textContent).not.toContain('既定に戻ります。');
   });
 });
@@ -729,53 +713,17 @@ describe('結果の扱い（plan/design-optimal-party-build-stage2b.md 3 節）'
     expect(asked() - first - second).toBeLessThan(first / 4);
   });
 
-  it('goes on with さらに探す twice, counting only the runs that were not stopped', async () => {
-    const { group } = await buildOnce(BASE());
-    const before = rowMembers(group);
-    const extend = () => within(group).getByRole('button', { name: 'さらに探す' });
-    await waitFor(() => expect(extend().getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
-    fireEvent.click(extend());
-    const running = build.getPartyBuild();
-    expect(running.kind).toBe('running');
-    // 走りの間も、前の提案を出す
-    expect(rowMembers(group)).toEqual(before);
-    // 途中で止めた走りは、数えない
-    fireEvent.click(within(group).getByRole('button', { name: '止める' }));
-    await finish();
-    expect(group.textContent).not.toContain('「さらに探す」で足した探索');
-    expect(rowMembers(group)).toEqual(before);
-    for (const count of [1, 2]) {
-      fireEvent.click(extend());
-      await waitFor(
-        () => {
-          act(() => answerAll());
-          expect(within(group).getByRole('status').textContent).toContain('並び順を試す入れ替え');
-        },
-        { timeout: 20_000, interval: 2 },
-      );
-      await finish();
-      expect(build.getPartyBuild().kind).toBe('done');
-      expect(group.textContent).toContain(`「さらに探す」で足した探索: ${count} 回`);
-    }
-    expect(within(group).queryByRole('button', { name: 'さらに探す' })).toBeNull();
-    expect(group.textContent).toContain('これ以上の探索はありません。');
-    // 提案より小さくはならない
-    expect(rowMembers(group)[0]!.slice().sort()).toEqual(before[0]!.slice().sort());
-  });
-
-  it('does not offer さらに探す or the checks for a proposal with no teams', async () => {
+  it('does not offer the checks for a proposal with no teams', async () => {
     const { group } = renderScreen(BASE());
-    fixEmptyParties(group);
+    fixEmptyParties();
     await start(group);
     fireEvent.click(within(group).getByRole('button', { name: '止める' }));
     await finish();
-    expect(within(group).queryByRole('button', { name: 'さらに探す' })).toBeNull();
     expect(within(group).queryByRole('checkbox', { name: `${partyLabel(0)}を入れる` })).toBeNull();
   });
 });
 
 describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）', () => {
-  const saveButton = (group: HTMLElement) => within(group).getByRole('button', { name: 'この提案を残す' });
   /** 「残した提案」の一覧の、開いた行 */
   const savedItems = (group: HTMLElement) => {
     const list = within(group).queryByRole('group', { name: '残した提案' });
@@ -788,10 +736,9 @@ describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）'
     const base = BASE();
     const { group, onAdoptParties, rerender } = await buildOnce(base);
     expect(savedItems(group)).toHaveLength(0);
-    fireEvent.click(saveButton(group));
-    // 同じ提案は、2 度残せない
-    expect(saveButton(group).getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(saveButton(group));
+    saveShown(base);
+    // 同じ提案は、2 度残らない
+    saveShown(base);
     expect(savedItems(group)).toHaveLength(1);
     // 編成を変えると、提案は消えるが、残した提案は消えない。値の条件は同じなので、いまの合計との差が出る
     const edited = { ...base, team: teamReducer(base.team, { type: 'clearSlot', index: 0 }) };
@@ -817,7 +764,7 @@ describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）'
   it('says that the values are old when a setting changes, and does not compare them with the current sum', async () => {
     const base = BASE();
     const { group, rerender } = await buildOnce(base);
-    fireEvent.click(saveButton(group));
+    saveShown(base);
     rerender({ ...base, team: teamReducer(base.team, { type: 'setDuration', durationSeconds: 60 }) });
     const [item] = savedItems(group);
     expect(item!.textContent).toContain('残した後に、育成・敵・設定のどれかが変わりました。値は、残した時のものです。');
@@ -831,11 +778,11 @@ describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）'
     // 編成 02（D）を固定して組む。残した後に、編成 02 をブリッドに変える（残した提案の編成 01 に、ブリッドがいる）
     const base = BASE();
     const { group, onAdoptParties, rerender } = renderScreen(base);
-    fixEmptyParties(group);
-    toggle(group, 1);
+    fixEmptyParties();
+    toggle(1);
     await start(group);
     await finish();
-    fireEvent.click(saveButton(group));
+    saveShown(base);
     rerender(setOf([I, II, III], [III3]));
     const [item] = savedItems(group);
     expect(item!.textContent).toContain('値は、残した時のものです');
@@ -849,7 +796,7 @@ describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）'
   it('places an empty seat for a character that is not in the list any more, and not while a search runs', async () => {
     const base = BASE();
     const { group, onAdoptParties, rerender } = await buildOnce(base);
-    fireEvent.click(saveButton(group));
+    saveShown(base);
     const all = index;
     try {
       index = all.filter((c) => c.resourceId !== III3);
@@ -867,15 +814,6 @@ describe('残した提案（plan/design-optimal-party-build-stage2b.md 4 節）'
     expect(within(item!).getByRole('button', { name: '入れる' }).getAttribute('aria-disabled')).toBe('true');
     fireEvent.click(within(group).getByRole('button', { name: '止める' }));
     await finish();
-  });
-
-  it('does not offer to keep a proposal with no teams', async () => {
-    const { group } = renderScreen(BASE());
-    fixEmptyParties(group);
-    await start(group);
-    fireEvent.click(within(group).getByRole('button', { name: '止める' }));
-    await finish();
-    expect(within(group).queryByRole('button', { name: 'この提案を残す' })).toBeNull();
   });
 });
 
@@ -897,29 +835,6 @@ describe('候補から除くニケ', () => {
     ]);
   });
 
-  it('takes the excluded member out in この編成を組み直す, and lets the smaller team be placed', async () => {
-    act(() => settingsStore.setOptimalExcluded([III3]));
-    const { dialog } = renderScreen(setOf([I, II, III, III2, III3], []));
-    const group = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
-    const button = within(group).getByRole('button', { name: '組み直す' });
-    await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
-    fireEvent.click(button);
-    await waitFor(
-      () => {
-        act(() => answerAll());
-        expect(search.getPartySearch().kind).toBe('done');
-      },
-      { timeout: 20_000, interval: 2 },
-    );
-    const state = search.getPartySearch();
-    expect(state.kind === 'done' && state.proposal.members).toEqual([I, II, III, III2, II2]);
-    expect(group.textContent).toContain('候補から除くニケを外した編成なので、いまの編成よりダメージが下がります。');
-    expect(within(group).getByRole('button', { name: '入れる' })).toBeDefined();
-    // 除くニケを変えると、結果は消える（いまの編成のニケでも）
-    act(() => settingsStore.setOptimalExcluded([]));
-    expect(search.getPartySearch().kind).toBe('idle');
-  });
-
   it('adds and removes the excluded characters in the settings', () => {
     const view = render(<settings.OptimalPartySettings index={index} />);
     const select = view.getByRole('combobox', { name: /候補から除くニケ/ });
@@ -936,9 +851,6 @@ describe('候補から除くニケ', () => {
 });
 
 describe('指定（固定するニケ・必ず入れるニケ。plan/design-optimal-party-build-stage2b.md 2 節）', () => {
-  /** 編成 i の、名前が name のニケの「固定する」ボタン */
-  const fixButton = (group: HTMLElement, i: number, name: string) =>
-    within(within(group).getByRole('group', { name: `${partyLabel(i)}の固定するニケ` })).getByRole('button', { name });
   const requireNikke = (group: HTMLElement, id: number) =>
     fireEvent.change(within(group).getByRole('combobox', { name: /必ず入れるニケ/ }), {
       target: { value: String(id) },
@@ -947,16 +859,9 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
   it('keeps a fixed member in its party, and drops the proposal when the directive changes', async () => {
     // 編成 02 の D を固定する（固定しなければ、D は編成 01 に入る）
     const { group, onAdoptParties } = renderScreen(BASE());
-    fixEmptyParties(group);
-    const button = fixButton(group, 1, 'D');
-    expect(button.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(button);
-    expect(button.getAttribute('aria-pressed')).toBe('true');
+    fixEmptyParties();
+    fixNikke(1, III2);
     await start(group);
-    // 探索の間は、指定を変えられない
-    expect(button.getAttribute('aria-disabled')).toBe('true');
-    fireEvent.click(button);
-    expect(button.getAttribute('aria-pressed')).toBe('true');
     await finish();
     const rows = rowMembers(group);
     expect(rows[1]).toContain('D');
@@ -973,7 +878,7 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     expect(onAdoptParties.mock.calls[0]![0].get(1)).toContain(III2);
     // 指定を変えると、提案は消える
     await buildOnceMore(group);
-    fireEvent.click(fixButton(group, 1, 'D'));
+    fixNikke(1, III2, false);
     expect(build.getPartyBuild().kind).toBe('idle');
   });
 
@@ -999,7 +904,7 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
   it('lets a smaller proposal be placed when a required member is in no party', async () => {
     // 編成 01 だけを組み直す。値の大きい 5 人がいて、必ず入れるポリ（5）は、だれかと替わる
     const { group, onAdoptParties } = renderScreen(setOf([I, II, III, III2, III3], []));
-    for (const i of [1, 2, 3, 4]) toggle(group, i);
+    for (const i of [1, 2, 3, 4]) toggle(i);
     requireNikke(group, II2);
     await start(group);
     await finish();
@@ -1015,16 +920,16 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     const full = () => setOf([I, II, III, III2, III3], [II2]);
     act(() => settingsStore.setOptimalExcluded([III3]));
     const { group } = renderScreen(full());
-    fixEmptyParties(group);
+    fixEmptyParties();
     // ブリッドを固定すると、除かない（合計が下がる提案を入れられる扱いにしない）
-    fireEvent.click(fixButton(group, 0, 'ブリッド'));
+    fixNikke(0, III3);
     await start(group);
     await finish();
     expect(rowMembers(group)[0]).toContain('ブリッド');
     expect(group.textContent).toContain('いまの編成より良い組は見つかりませんでした。');
     expect(within(group).queryByRole('button', { name: '全部を入れる' })).toBeNull();
     // 固定を外すと、ブリッドを除いた組（合計が下がる）を入れられる
-    fireEvent.click(fixButton(group, 0, 'ブリッド'));
+    fixNikke(0, III3, false);
     await buildOnceMore(group);
     expect(rowMembers(group).flat()).not.toContain('ブリッド');
     expect(group.textContent).toContain('指定を守った組なので、いまの合計よりダメージが下がります。');
@@ -1034,8 +939,8 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
   it('does not start with more required members than the seats that are not fixed', async () => {
     // 編成 01 の 5 人を固定し、編成 01 だけを組み直す（空いている枠は無い）
     const { group } = renderScreen(setOf([I, II, III, III2, II2], []));
-    for (const i of [1, 2, 3, 4]) toggle(group, i);
-    for (const name of ['ネオン', 'デルタ', 'ラピ', 'D', 'ポリ']) fireEvent.click(fixButton(group, 0, name));
+    for (const i of [1, 2, 3, 4]) toggle(i);
+    for (const id of [I, II, III, III2, II2]) fixNikke(0, id);
     const button = within(group).getByRole('button', { name: '組む' });
     await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
     requireNikke(group, III3);
@@ -1043,10 +948,10 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     fireEvent.click(button);
     expect(build.getPartyBuild().kind).toBe('idle');
     // 固定を 1 人外すと、始められる
-    fireEvent.click(fixButton(group, 0, 'ポリ'));
+    fixNikke(0, II2, false);
     await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
     // 固定する編成にいるニケ・固定したニケは、もう満たしている（枠を使わない）
-    fireEvent.click(fixButton(group, 0, 'ポリ'));
+    fixNikke(0, II2);
     fireEvent.click(within(group).getByRole('button', { name: 'ブリッドを、必ず入れるニケから外す' }));
     requireNikke(group, I);
     expect(group.textContent).not.toContain('固定していない枠より多いです。');
@@ -1061,7 +966,7 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
         : brokenFetch(url),
     );
     const { group } = renderScreen({ ...BASE(), baseUrl });
-    fixEmptyParties(group);
+    fixEmptyParties();
     requireNikke(group, III3);
     await waitFor(
       () => expect(group.textContent).toContain('スキル定義を読めないニケは、必ず入れるニケにできません: ブリッド'),
@@ -1074,8 +979,8 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
   it('drops the directives that stop fitting, and keeps the directives of each raid mode apart', async () => {
     const base = setOf([I, II, III], [III2]);
     const { group, rerender } = renderScreen(base);
-    fireEvent.click(fixButton(group, 0, 'ラピ'));
-    fireEvent.click(fixButton(group, 1, 'D'));
+    fixNikke(0, III);
+    fixNikke(1, III2);
     requireNikke(group, III3);
     // ユニオンレイドに切り替えても、ソロレイドの指定は消えず、ユニオンレイドの指定にもならない
     rerender({ ...base, parties: initialParties('union') });
@@ -1084,50 +989,13 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     expect(directives.getDirectives('union').fixedNikkes.size).toBe(0);
     expect(directives.getDirectives('union').required.size).toBe(0);
     rerender(base);
-    expect(fixButton(group, 0, 'ラピ').getAttribute('aria-pressed')).toBe('true');
+    expect(directives.getDirectives('solo').fixedNikkes.get(0)?.has(III)).toBe(true);
     // ラピが編成 01 からいなくなると、その指定は消える
     rerender({ ...base, team: teamReducer(base.team, { type: 'clearSlot', index: 2 }) });
     await waitFor(() => expect([...directives.getDirectives('solo').fixedNikkes.keys()]).toEqual([1]));
     // 候補から除くニケにすると、必ず入れるニケから外れる
     act(() => settingsStore.setOptimalExcluded([III3]));
     await waitFor(() => expect(directives.getDirectives('solo').required.size).toBe(0));
-  });
-
-  it('keeps a fixed member in この編成を組み直す, and drops its result when the fixed members change', async () => {
-    // ブリッド（70）が控えにいる。いちばん弱いポリ（5）を固定すると、次に得な入れ替え（デルタ → ブリッド）になる
-    const { dialog, group } = renderScreen(setOf([I, II, III, III2, II2], []));
-    const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
-    fireEvent.click(fixButton(searchGroup, 0, 'ポリ'));
-    // 同じ指定が、「全部の編成を組む」の欄にも出る
-    expect(fixButton(group, 0, 'ポリ').getAttribute('aria-pressed')).toBe('true');
-    const run = async () => {
-      const button = within(searchGroup).getByRole('button', { name: '組み直す' });
-      await waitFor(() => expect(button.getAttribute('aria-disabled')).toBe('false'), { timeout: 5000 });
-      fireEvent.click(button);
-      await waitFor(
-        () => {
-          act(() => answerAll());
-          expect(search.getPartySearch().kind).toBe('done');
-        },
-        { timeout: 20_000, interval: 2 },
-      );
-      const state = search.getPartySearch();
-      return state.kind === 'done' ? [...state.proposal.members].sort((a, b) => a! - b!) : null;
-    };
-    expect(await run()).toEqual([II2, III, I, III2, III3].sort((a, b) => a - b));
-    // 必ず入れるニケ・組み直す編成のチェックを変えても、この結果は消えない
-    requireNikke(group, III3);
-    toggle(group, 4);
-    expect(search.getPartySearch().kind).toBe('done');
-    fireEvent.click(fixButton(searchGroup, 0, 'ポリ'));
-    expect(search.getPartySearch().kind).toBe('idle');
-    // 固定しなければ、ポリが替わる
-    expect(await run()).toEqual([I, II, III, III2, III3].sort((a, b) => a - b));
-    // ほかの編成の固定するニケを変えても、この結果は消えない
-    act(() => directives.setNikkeFixed('solo', 1, III3, true));
-    expect(search.getPartySearch().kind).toBe('done');
-    act(() => directives.setNikkeFixed('solo', 0, I, true));
-    expect(search.getPartySearch().kind).toBe('idle');
   });
 
   it('keeps the proposal when the directives of another raid mode change, and drops it when its own change', async () => {
@@ -1138,21 +1006,6 @@ describe('指定（固定するニケ・必ず入れるニケ。plan/design-opti
     act(() => directives.setNikkeRequired('solo', III3, true));
     expect(build.getPartyBuild().kind).toBe('idle');
   });
-
-  it('offers to fix members in この編成を組み直す in the union raid, apart from the solo raid', async () => {
-    const base = BASE();
-    const { dialog, rerender } = renderScreen({ ...base, parties: initialParties('union') });
-    const searchGroup = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
-    const fixButtons = () =>
-      within(within(searchGroup).getByRole('group', { name: /固定するニケ/ })).getAllByRole('button');
-    fireEvent.click(fixButtons()[0]!);
-    expect(fixButtons()[0]!.getAttribute('aria-pressed')).toBe('true');
-    expect(directives.getDirectives('union').fixedNikkes.get(0)?.size).toBe(1);
-    // ソロレイドの指定には、入らない
-    expect(directives.getDirectives('solo').fixedNikkes.size).toBe(0);
-    rerender(base);
-    expect(fixButtons()[0]!.getAttribute('aria-pressed')).toBe('false');
-  });
 });
 
 describe('いまの編成のニケだけで組む・残した提案を材料に足す（plan/design-optimal-party-build-stage3.md 3・4 節）', () => {
@@ -1160,8 +1013,9 @@ describe('いまの編成のニケだけで組む・残した提案を材料に�
     within(group).getByRole('checkbox', { name: 'いまの編成のニケだけで組む' });
 
   it('builds with only the members of the parties to rebuild, and drops the proposal when the check changes', async () => {
-    const { group } = renderScreen(BASE());
-    fixEmptyParties(group);
+    const c = BASE();
+    const { group } = renderScreen(c);
+    fixEmptyParties();
     fireEvent.click(ownOnlyCheck(group));
     await start(group);
     // 探索の間は、変えられない
@@ -1172,9 +1026,8 @@ describe('いまの編成のニケだけで組む・残した提案を材料に�
     expect(names).not.toContain('ブリッド');
     expect(names).not.toContain('ポリ');
     expect(names.filter((name) => name !== '空').sort()).toEqual(['D', 'デルタ', 'ネオン', 'ラピ'].sort());
-    expect(group.textContent).toContain('指定: いまの編成のニケだけで組む');
-    // 残した提案の指定の要約にも出る
-    fireEvent.click(within(group).getByRole('button', { name: 'この提案を残す' }));
+    // 残した提案の指定の要約に出る
+    saveShown(c);
     expect(saved.getSavedProposals()[0]!.directives.ownOnly).toBe(true);
     expect(within(group).getByRole('group', { name: '残した提案' }).textContent).toContain('いまの編成のニケだけ');
     fireEvent.click(ownOnlyCheck(group));
@@ -1183,8 +1036,8 @@ describe('いまの編成のニケだけで組む・残した提案を材料に�
 
   it('does not start with ownOnly when the parties to rebuild are empty and no member is required', async () => {
     const { group } = renderScreen(setOf([], [III2]));
-    fixEmptyParties(group);
-    toggle(group, 1);
+    fixEmptyParties();
+    toggle(1);
     fireEvent.click(ownOnlyCheck(group));
     await waitFor(() => expect(group.textContent).toContain('組み直す編成に、ニケがいません。'), { timeout: 5000 });
     expect(within(group).getByRole('button', { name: '組む' }).getAttribute('aria-disabled')).toBe('true');
@@ -1232,7 +1085,7 @@ describe('ユニオンレイド（plan/design-optimal-party-build-stage4.md 2・
   /** 編成 01・02 を組み直す（編成 03 は空なので、固定する） */
   async function buildUnion(c: Conditions) {
     const rendered = renderScreen(c);
-    toggle(rendered.group, 2);
+    toggle(2, 'union');
     await start(rendered.group);
     await finish();
     return rendered;
@@ -1249,7 +1102,6 @@ describe('ユニオンレイド（plan/design-optimal-party-build-stage4.md 2・
     expect(proposal.view.total).toBe(weightOf([I, II, II2, III, III2, III3]) + 200);
     expect(proposal.view.rows.map((row) => row.enemy?.element)).toEqual(['Fire', 'Water', expect.anything()]);
     expect(group.querySelectorAll('.party-build-row .party-enemy-tag')).toHaveLength(3);
-    expect(group.querySelectorAll('.party-build-target-row .party-enemy-tag')).toHaveLength(3);
     expect(group.textContent).toContain(
       '編成ごとに設定した敵に対して組んでいます。どのボスに当てるかは、探していません。',
     );
@@ -1286,7 +1138,7 @@ describe('ユニオンレイド（plan/design-optimal-party-build-stage4.md 2・
   it('keeps the enemy of each row in a saved proposal, and tells when the enemy is not the same any more', async () => {
     const base = BASE_UNION();
     const { group, rerender } = await buildUnion(base);
-    fireEvent.click(within(group).getByRole('button', { name: 'この提案を残す' }));
+    saveShown(base);
     const [kept] = saved.getSavedProposals();
     expect(kept!.mode).toBe('union');
     expect(kept!.rows.map((row) => row.enemy?.element)).toEqual(['Fire', 'Water', expect.anything()]);
@@ -1341,7 +1193,7 @@ describe('別解（plan/design-optimal-party-build-stage3.md 2 節）', () => {
   /** 編成 01 だけを組み直す。いまは、ネオン・ポリ・ラピ・D・ブリッド（155）。デルタがポリと替わると 170 */
   async function buildOne() {
     const rendered = renderScreen(setOf([I, II2, III, III2, III3], []));
-    for (const i of [1, 2, 3, 4]) toggle(rendered.group, i);
+    for (const i of [1, 2, 3, 4]) toggle(i);
     await start(rendered.group);
     await finish();
     expect(build.getPartyBuild().kind).toBe('done');
@@ -1390,21 +1242,9 @@ describe('別解（plan/design-optimal-party-build-stage3.md 2 節）', () => {
     expect(placed[0]![1]).toContain(II);
   });
 
-  it('saves the set that is shown, apart from the proposal', async () => {
-    const { group } = await buildOne();
-    const save = () => within(group).getByRole('button', { name: 'この提案を残す' });
-    fireEvent.click(save());
-    expect(save().getAttribute('aria-disabled')).toBe('true');
-    expect(saved.getSavedProposals()).toHaveLength(1);
-    fireEvent.click(lookButtons(group)[1]!);
-    expect(save().getAttribute('aria-disabled')).toBe('false');
-    fireEvent.click(save());
-    expect(saved.getSavedProposals().map((p) => p.total)).toEqual([155, 170]);
-  });
-
   it('has no list for a proposal that was stopped', async () => {
     const { group } = renderScreen(setOf([I, II2, III, III2, III3], []));
-    for (const i of [1, 2, 3, 4]) toggle(group, i);
+    for (const i of [1, 2, 3, 4]) toggle(i);
     await start(group);
     await waitFor(
       () => {
