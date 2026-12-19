@@ -1,6 +1,6 @@
 // まとめての計算（useBatchComputation.ts）の Worker の組。Worker（computeWorker.ts の superviseWorker）を size 本持ち、使い手に貸す。
-// 使い手はいつも 1 人で、後から借りた方が使い手になる。前の使い手の札は効かなくなり、その後に返しても送っても何も起きない（最適編成計算の
-// ポップアップを開いた描画では、ポップアップが借りた後に裏の計算が返す。開発中の StrictMode の「借りる → 返す → 借りる」も同じ形で受ける）。
+// 使い手はいつも 1 人で、後から借りた方が使い手になる。前の使い手の札は効かなくなり、その後に返しても送っても何も起きない（開発中の
+// StrictMode の「借りる → 返す → 借りる」も同じ形で受ける）。
 // 使い手が替わる・返すときは、答えを待っていた Worker に取り消しを送る（Worker の中で休んでいる件を捨てる。計算を始めた件は回し切り、
 // 答えは捨てる）。次の使い手は、その Worker にすぐ送ってよい（Worker は、計算中の件を回し切ってから次の件を受ける）。
 // 別の使い手が借りて使い手でなくなったときと、組を捨てたとき（dispose）は、前の使い手に知らせる（revoked。自分で返したときは知らせない）。
@@ -223,7 +223,7 @@ const OPTIMAL_WORKERS_IDLE_MS = 10 * 60 * 1000;
 
 let optimalWorkers: BatchWorkers | null = null;
 
-/** 最適編成計算（ポップアップと裏の計算）が借りる組。ページに 1 つで、初めて呼んだときに作る（Worker は借りたときに作る） */
+/** 最適編成計算が借りる組。ページに 1 つで、初めて呼んだときに作る（Worker は借りたときに作る） */
 export function optimalPartyWorkers(): BatchWorkers {
   optimalWorkers ??= new BatchWorkers(batchWorkerCount(), OPTIMAL_WORKERS_IDLE_MS);
   return optimalWorkers;

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // 最適編成計算のポップアップの「この編成を組み直す」の欄（PartySearchPanel.tsx）と、探索を走らせる所（partySearch/store.ts）:
-// 始める → 進み具合 → 結果 → 入れる。ポップアップを閉じても続き、開き直すと結果が見えること。探索の間は、1 スロットの計算と裏の計算が
+// 始める → 進み具合 → 結果 → 入れる。ポップアップを閉じても続き、開き直すと結果が見えること。探索の間は、1 スロットの計算が
 // 動かないこと。条件の見張り（PartySearchWatch.tsx）: 編成・選んでいる編成・レイドのモード・育成状況・候補のスキルレベルの合計・画面の種類が
 // 変わると探索を止めて結果を消し、一覧の並べ替えでは止めないこと。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える（編成のニケごとの値の合計）。
@@ -19,16 +19,15 @@ import {
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { coreDataFetch } from '../__tests__/coreData.ts';
-import { FakeWorker, installFakeWorker, liveWorkers, sentCount } from '../__tests__/fakeWorker.ts';
+import { installFakeWorker, liveWorkers, sentCount } from '../__tests__/fakeWorker.ts';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import { initialParties, type RaidMode } from '../parties.ts';
 import type { ProposalPreview } from '../proposalPreview.ts';
 import type { TeamState } from '../team.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
-import type * as BackgroundStore from '../optimalBackground.ts';
+import type * as SettingsStore from '../optimalSettings.ts';
 import type * as OptimalPartyModule from '../optimalParty.ts';
 import type * as SearchStore from '../partySearch/store.ts';
-import type * as BackgroundModule from './OptimalPartyBackground.tsx';
 import type * as PanelModule from './OptimalPartyPanel.tsx';
 import type * as WatchModule from './PartySearchWatch.tsx';
 import type * as FacesModule from './proposalFaces.ts';
@@ -49,8 +48,7 @@ let panel: typeof PanelModule;
 let watch: typeof WatchModule;
 let faces: typeof FacesModule;
 let faceMembers: typeof FaceMembersModule;
-let background: typeof BackgroundModule;
-let backgroundStore: typeof BackgroundStore;
+let settingsStore: typeof SettingsStore;
 let search: typeof SearchStore;
 let workers: typeof BatchWorkersModule;
 let optimalParty: typeof OptimalPartyModule;
@@ -61,8 +59,7 @@ beforeAll(async () => {
   watch = await import('./PartySearchWatch.tsx');
   faces = await import('./proposalFaces.ts');
   faceMembers = await import('./modern/ProposalFaceMembers.tsx');
-  background = await import('./OptimalPartyBackground.tsx');
-  backgroundStore = await import('../optimalBackground.ts');
+  settingsStore = await import('../optimalSettings.ts');
   search = await import('../partySearch/store.ts');
   workers = await import('../batchWorkers.ts');
   optimalParty = await import('../optimalParty.ts');
@@ -82,8 +79,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   search.resetPartySearch();
-  backgroundStore.setOptimalBackgroundEnabled(false);
-  backgroundStore.setOptimalSkillTotal(optimalParty.DEFAULT_MIN_SKILL_TOTAL);
+  settingsStore.setOptimalSkillTotal(optimalParty.DEFAULT_MIN_SKILL_TOTAL);
   workers.resetOptimalPartyWorkers();
   vi.unstubAllGlobals();
 });
@@ -101,7 +97,7 @@ type Conditions = {
   list?: CharacterIndex['characters'];
 };
 
-/** App と同じ置き方: 条件の見張りと裏の計算を画面の外に、ポップアップを画面（クラシック・モダン）に置く */
+/** App と同じ置き方: 条件の見張りを画面の外に、ポップアップを画面（クラシック・モダン）に置く */
 function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | null)[]) => void) {
   const { team, mode = 'solo', activeParty = 0, roster = null, noPanel = false, list = index } = c;
   const shared = { team, roster, otherPartyIds: new Map<number, unknown>(), masters, enemyMaster };
@@ -110,7 +106,6 @@ function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | nu
   return (
     <>
       <watch.PartySearchWatch {...shared} index={index} parties={parties} />
-      <background.OptimalPartyBackground {...shared} index={index} baseUrl={BASE_URL} memory={memory} />
       {!noPanel && (
         <faces.ProposalFacesContext
           value={
@@ -266,28 +261,17 @@ describe('この編成を組み直す（PartySearchPanel）', () => {
     ).toBe(true);
   });
 
-  it('stops the one-slot computation and the background while searching, and lets them go on after', async () => {
-    act(() => backgroundStore.setOptimalBackgroundEnabled(true));
+  it('stops the one-slot computation while searching, and lets it go on after', async () => {
     renderScreen({ team: withCharacters([I, II, III, III2]) });
-    await waitFor(() => expect(sentCount()).toBeGreaterThan(0), { timeout: 5000 });
-    const made = [...FakeWorker.instances];
     const dialog = openDialog();
     const swap = within(dialog).getByRole('group', { name: '1 スロットを入れ替える' });
     expect(within(swap).getByRole('button', { name: '計算' })).toBeDefined();
     await startSearch(dialog);
-    // 同じ Worker の組を使う。1 スロットの欄は計算の部品を外し、裏の計算は止めた訳を出す
-    expect(FakeWorker.instances).toEqual(made);
+    // 1 スロットの欄は、計算の部品を外す
     expect(within(swap).queryByRole('button', { name: '計算' })).toBeNull();
     expect(swap.textContent).toContain('編成を組み直している間は使えません。');
-    expect(backgroundStore.getOptimalBackground().progress.kind).toBe('searching');
     await finishSearch();
     expect(within(swap).getByRole('button', { name: '計算' })).toBeDefined();
-    expect(backgroundStore.getOptimalBackground().progress.kind).toBe('paused');
-    // ポップアップを閉じると、裏の計算が同じ組で続ける
-    const before = sentCount();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    await waitFor(() => expect(sentCount()).toBeGreaterThan(before), { timeout: 5000 });
-    expect(FakeWorker.instances).toEqual(made);
   });
 
   it('keeps the chosen slot of the one-slot section over a search', async () => {
@@ -390,7 +374,7 @@ describe('探索の条件の見張り（PartySearchWatch）', () => {
   it('stops the search when the minimum skill total changes the candidates', async () => {
     renderScreen({ team, roster: rosterWithLow });
     await startSearch(openDialog());
-    act(() => backgroundStore.setOptimalSkillTotal(12));
+    act(() => settingsStore.setOptimalSkillTotal(12));
     expect(search.getPartySearch().kind).toBe('idle');
   });
 

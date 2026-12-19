@@ -7,7 +7,7 @@
 // 探索への指定（partySearch/directives.ts）のうち、いまの編成に合わなくなったものも、ここで消す
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useEffect, useMemo } from 'react';
-import { useOptimalBackground } from '../optimalBackground.ts';
+import { useOptimalSettings } from '../optimalSettings.ts';
 import { buildCandidatePool, candidateEntries, requirableEntries, type CandidatePool } from '../optimalParty.ts';
 import { allPartyTeams, customNikkeFieldsKey, type PartiesState } from '../parties.ts';
 import { partyBuildConditions, watchPartyBuildConditions } from '../partySearch/buildStore.ts';
@@ -35,7 +35,7 @@ function poolKey(pool: CandidatePool): string {
 }
 
 export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index, otherPartyIds }: Props) {
-  const { minSkillTotal, excluded } = useOptimalBackground();
+  const { minSkillTotal, excluded } = useOptimalSettings();
   const { mode } = parties;
   const directives = useDirectives(mode);
   const { fixedParties, required, ownOnly } = directives;
