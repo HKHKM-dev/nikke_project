@@ -1,6 +1,6 @@
 // 探索を走らせる所の土台（「この編成を組み直す」の store.ts と、「全部の編成を組む」の buildStore.ts が、1 つずつ持つ）。
 // 状態と購読・条件の見張り・覚え（evaluator.ts の PartyMemo）・評価器の貸し借りを持つ。
-// Worker の組は、1 スロットの計算・裏の計算と同じ 1 つを借りる（batchWorkers.ts の optimalPartyWorkers）。借り手は 1 つだけなので、
+// Worker の組は、1 スロットの計算と同じ 1 つを借りる（batchWorkers.ts の optimalPartyWorkers）。借り手は 1 つだけなので、
 // 走っている探索の印（running.ts）を付けてから借り、組を返してから印を外す。
 // 条件（watch）: 値の鍵が変わったら覚えを捨て、探索の鍵（値の鍵と extra）が変わったら、探索を止めて結果を消す
 import { optimalPartyWorkers } from '../batchWorkers.ts';

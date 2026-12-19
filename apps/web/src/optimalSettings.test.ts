@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// 最適編成計算の設定（optimalBackground.ts）のうち、候補のスキルレベルの合計と、候補から除くニケ: ブラウザに保存し、読み込んだときに
+// 最適編成計算の設定（optimalSettings.ts）のうち、候補のスキルレベルの合計と、候補から除くニケ: ブラウザに保存し、読み込んだときに
 // 保存どおりに始める。スキルレベルの合計は、保存が無い・範囲の外なら既定で始め、範囲の外の値は選べない。候補から除くニケは、
 // 保存が無い・読めないなら空で始める。設定はモジュールに 1 つなので、読み直すテストはモジュールを読み直す
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +9,7 @@ const KEY = 'nikke-calc.optimalParty.minSkillTotal';
 
 async function freshStore() {
   vi.resetModules();
-  return import('./optimalBackground.ts');
+  return import('./optimalSettings.ts');
 }
 
 afterEach(() => localStorage.clear());
@@ -17,22 +17,22 @@ afterEach(() => localStorage.clear());
 describe('setOptimalSkillTotal', () => {
   it('starts at the default, saves the chosen value and starts from it after reloading', async () => {
     let store = await freshStore();
-    expect(store.getOptimalBackground().minSkillTotal).toBe(DEFAULT_MIN_SKILL_TOTAL);
+    expect(store.getOptimalSettings().minSkillTotal).toBe(DEFAULT_MIN_SKILL_TOTAL);
     store.setOptimalSkillTotal(21);
-    expect(store.getOptimalBackground().minSkillTotal).toBe(21);
+    expect(store.getOptimalSettings().minSkillTotal).toBe(21);
     expect(localStorage.getItem(KEY)).toBe('21');
     store = await freshStore();
-    expect(store.getOptimalBackground().minSkillTotal).toBe(21);
+    expect(store.getOptimalSettings().minSkillTotal).toBe(21);
     // 既定に戻すと、保存を消す
     store.setOptimalSkillTotal(DEFAULT_MIN_SKILL_TOTAL);
-    expect(store.getOptimalBackground().minSkillTotal).toBe(DEFAULT_MIN_SKILL_TOTAL);
+    expect(store.getOptimalSettings().minSkillTotal).toBe(DEFAULT_MIN_SKILL_TOTAL);
     expect(localStorage.getItem(KEY)).toBeNull();
   });
 
   it('starts at the default when the saved value is out of the range', async () => {
     for (const saved of ['2', '31', '15.5', 'x', '']) {
       localStorage.setItem(KEY, saved);
-      expect((await freshStore()).getOptimalBackground().minSkillTotal).toBe(DEFAULT_MIN_SKILL_TOTAL);
+      expect((await freshStore()).getOptimalSettings().minSkillTotal).toBe(DEFAULT_MIN_SKILL_TOTAL);
     }
   });
 
@@ -42,7 +42,7 @@ describe('setOptimalSkillTotal', () => {
     store.setOptimalSkillTotal(MIN_SKILL_TOTAL_RANGE.min - 1);
     store.setOptimalSkillTotal(MIN_SKILL_TOTAL_RANGE.max + 1);
     store.setOptimalSkillTotal(20.5);
-    expect(store.getOptimalBackground().minSkillTotal).toBe(MIN_SKILL_TOTAL_RANGE.min);
+    expect(store.getOptimalSettings().minSkillTotal).toBe(MIN_SKILL_TOTAL_RANGE.min);
     expect(localStorage.getItem(KEY)).toBe(String(MIN_SKILL_TOTAL_RANGE.min));
   });
 });
@@ -52,43 +52,43 @@ describe('setOptimalExcluded', () => {
 
   it('starts empty, saves the excluded characters in the order of the IDs and starts from them after reloading', async () => {
     let store = await freshStore();
-    expect([...store.getOptimalBackground().excluded]).toEqual([]);
+    expect([...store.getOptimalSettings().excluded]).toEqual([]);
     store.setOptimalExcluded([30, 10, 30]);
-    expect([...store.getOptimalBackground().excluded]).toEqual([10, 30]);
+    expect([...store.getOptimalSettings().excluded]).toEqual([10, 30]);
     expect(localStorage.getItem(EXCLUDED_KEY)).toBe('[10,30]');
     store = await freshStore();
-    expect([...store.getOptimalBackground().excluded]).toEqual([10, 30]);
+    expect([...store.getOptimalSettings().excluded]).toEqual([10, 30]);
     // 空にすると、保存を消す
     store.setOptimalExcluded([]);
-    expect(store.getOptimalBackground().excluded.size).toBe(0);
+    expect(store.getOptimalSettings().excluded.size).toBe(0);
     expect(localStorage.getItem(EXCLUDED_KEY)).toBeNull();
   });
 
   it('keeps the same set while the characters are the same (the readers compare it with ===)', async () => {
     const store = await freshStore();
     store.setOptimalExcluded([10, 30]);
-    const before = store.getOptimalBackground().excluded;
+    const before = store.getOptimalSettings().excluded;
     store.setOptimalExcluded([30, 10]);
-    expect(store.getOptimalBackground().excluded).toBe(before);
+    expect(store.getOptimalSettings().excluded).toBe(before);
     store.setOptimalExcluded([10]);
-    expect(store.getOptimalBackground().excluded).not.toBe(before);
+    expect(store.getOptimalSettings().excluded).not.toBe(before);
   });
 
   it('starts empty when the saved value cannot be read, and drops what is not an ID', async () => {
     for (const saved of ['x', '{}', '"10"', '']) {
       localStorage.setItem(EXCLUDED_KEY, saved);
-      expect((await freshStore()).getOptimalBackground().excluded.size).toBe(0);
+      expect((await freshStore()).getOptimalSettings().excluded.size).toBe(0);
     }
     localStorage.setItem(EXCLUDED_KEY, '[10,"x",2.5,null,30]');
-    expect([...(await freshStore()).getOptimalBackground().excluded]).toEqual([10, 30]);
+    expect([...(await freshStore()).getOptimalSettings().excluded]).toEqual([10, 30]);
   });
 
   it('reads the saved IDs in the order of the IDs, so that the same set is not taken as changed', async () => {
     localStorage.setItem(EXCLUDED_KEY, '[30,10]');
     const store = await freshStore();
-    const before = store.getOptimalBackground().excluded;
+    const before = store.getOptimalSettings().excluded;
     expect([...before]).toEqual([10, 30]);
     store.setOptimalExcluded([10, 30]);
-    expect(store.getOptimalBackground().excluded).toBe(before);
+    expect(store.getOptimalSettings().excluded).toBe(before);
   });
 });

@@ -1,4 +1,4 @@
-// 複数の編成の計算（全編成の合計 = usePartyTotals、最適編成計算 = OptimalPartyPanel・OptimalPartyBackground）: Worker の組（batchWorkers.ts）を
+// 複数の編成の計算（全編成の合計 = usePartyTotals、最適編成計算 = OptimalPartyPanel）: Worker の組（batchWorkers.ts）を
 // 借りて、1 件ずつ手の空いた Worker に渡し、外れたら返す。後から別の使い手が組を借りると、この部品の計算は止まる。
 // 入力が変わったら、計算中の件の答えは待って捨て、新しい入力の分を始めからやり直す（Worker に待ちの列を積まない）。
 // 全部の答えが揃うまでは前の結果を出したまま computing を立てる。null の入力（空の編成・読み込み中）は計算せず、結果も null。
