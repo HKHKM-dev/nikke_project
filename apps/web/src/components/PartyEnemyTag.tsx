@@ -16,7 +16,7 @@ export function PartyEnemyTag({ enemy, elementBadge = false }: Props) {
   const elementText = element ? ELEMENT_LABEL[element].ja : '属性なし';
   const label = `敵: ${name}（${elementText}）`;
   return (
-    <span className="party-enemy-tag" role="img" aria-label={label} title={label}>
+    <span className="party-enemy-tag" role="img" aria-label={label}>
       <span className="party-enemy-name">{name}</span>
       {elementBadge ? (
         <BadgeIcon name={enemyElementBadge(element)} className="party-enemy-badge" />

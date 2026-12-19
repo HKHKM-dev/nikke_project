@@ -1,0 +1,60 @@
+{
+  "id": "1556",
+  "date": "2026-12-17",
+  "folder": "raid",
+  "file": "20261217-1556_solo_nostalgia_live.mp4",
+  "original": "2026-12-17_01-56-26.mp4",
+  "durationSec": 280.6,
+  "frames": 16837,
+  "fps": 60,
+  "sizeMB": 339.9,
+  "sha256": "3a9c1e697e50",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 515,
+      "name": "シンデレラ：クリスタルウェーブ",
+      "controlled": null
+    },
+    {
+      "slot": 2,
+      "rid": 19,
+      "name": "マリアン：クイーン",
+      "controlled": null
+    },
+    {
+      "slot": 3,
+      "rid": 513,
+      "name": "リトルマーメイド",
+      "controlled": null
+    },
+    {
+      "slot": 4,
+      "rid": 411,
+      "name": "フローラ",
+      "controlled": null,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 5,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": null
+    }
+  ],
+  "target": {
+    "name": "ノスタルジア",
+    "element": null
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-17",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "ソロレイド第 44 シーズンの本番のラン（模擬戦闘ではない）。リトライ・一時停止が多い。バーストのカットイン ON（カットインの間は時計が止まる）。手で操作するキャラは、阻止部位を狙う・バーストのたまりやすさ・発射物の撃墜のために頻繁に切り替えている（オーナー。台帳の操作の枠は空）。ラン 1 本（残り 00:00 まで）。一時停止なし",
+  "backup": {
+    "at": "2026-12-17T03:11+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

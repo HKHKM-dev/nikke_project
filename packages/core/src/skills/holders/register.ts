@@ -133,8 +133,10 @@ export function createRegister({
   );
   const stage15Grants = grantsAt(1.5);
   const stage2Grants = grantsAt(2);
-  const stage1Removes = removeSources.filter((r) => r.stage === 1);
-  const stage15Removes = removeSources.filter((r) => r.stage === 1.5);
+  // { applied } の解除は、付いた記録から発火する（dispatchApplied。plan/design-shiratsuru-proof-clear.md 2.1 節）
+  const eventRemoves = removeSources.filter((r) => !isResolvedApplied(r.effect.trigger));
+  const stage1Removes = eventRemoves.filter((r) => r.stage === 1);
+  const stage15Removes = eventRemoves.filter((r) => r.stage === 1.5);
   const stage1Stacks = stackSources.filter((x) => x.stage === 1);
   const stage15Stacks = stackSources.filter((x) => x.stage === 1.5);
   const ampFires = new Map(amplifiers.map((amp) => [amp, firesOf(amp.effect.trigger, amp.sourceSlotIndex)]));

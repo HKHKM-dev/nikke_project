@@ -99,7 +99,7 @@ describe('データ（data/enemies.json の的の条件の表）', () => {
       ['nearA', 0.4],
       ['nearB', 0.6],
     ]);
-    // 遠も 2 か所の配分（C-0477。単騎の 129 本の内訳 遠 A 67・遠 B 62。plan/design-far-landings.md）
+    // 遠も 2 か所の配分（C-1716。単騎の 129 本の内訳 遠 A 67・遠 B 62。plan/design-far-landings.md）
     expect(profile.mixes.far).toEqual([
       ['farA', 0.52],
       ['farB', 0.48],
@@ -127,11 +127,11 @@ describe('データ（data/enemies.json の的の条件の表）', () => {
     // C-0610: SG の近のコア命中率はスペック固定によらず 0.052（V-0474）。近の着地点で分けない
     expect(targetRateOf(profile.coreHitRate, SG, at('nearA'))).toBe(0.052);
     expect(targetRateOf(profile.coreHitRate, SG, at('nearB'))).toBe(0.052);
-    // C-0156: SG の弾丸命中率だけ近の着地点ごと。ほかの武器種は近の帯の値を共通に使う
+    // C-1724: SG の弾丸命中率だけ近の着地点ごと。ほかの武器種は近の帯の値を共通に使う
     expect(targetRateOf(profile.bulletHitRate, SG, at('nearA'))).toBe(0.845);
     expect(targetRateOf(profile.bulletHitRate, SG, at('nearB'))).toBe(0.951);
     expect(targetRateOf(profile.bulletHitRate, AR, at('nearB'))).toBe(0.9975);
-    // C-1108・C-1137・C-1147: SMG のコア命中率は近の着地点ごと（銃口 1 つと二丁持ち）。AR は近の帯の値を共通に使う
+    // C-1108・C-1720・C-1721・C-1147: SMG のコア命中率は近の着地点ごと（銃口 1 つと二丁持ち）。AR は近の帯の値を共通に使う
     // （plan/design-smg-near-core.md 5.1 節）
     expect(targetRateOf(profile.coreHitRate, SMG, at('nearA'))).toBe(0.2113);
     expect(targetRateOf(profile.coreHitRate, SMG, at('nearB'))).toBe(0.2709);
@@ -314,7 +314,7 @@ describe('着地点の時間割り（enemyLandingsOf）', () => {
     expect(() => spans({ midFar: 'near' })).toThrow(/not part of mix/);
   });
 
-  it('fixes the far landing per span in order, like the near one (C-0477: 1 回目・2 回目)', () => {
+  it('fixes the far landing per span in order, like the near one (C-1715: 1 回目・2 回目)', () => {
     expect(spans({ far: ['farA', 'farB'] }).map(([, , landing]) => landing)).toEqual([
       'midNear',
       'near',
@@ -447,7 +447,7 @@ describe('命中率▲（C-0036・C-0037）', () => {
     // 命中率▼だけの和は▼の表のまま（形によらない）
     const at = (id: string) => profile.landings.find((l) => l.id === id)!;
     const down = hitRateDownAt(profile, MG, at('nearA'));
-    expect(coreHitRateAt(0.9626, downOnly(-0.2), down, { startBody: ratios })).toBeCloseTo(0.587, 12);
+    expect(coreHitRateAt(0.9626, downOnly(-0.2), down, { startBody: ratios })).toBeCloseTo(0.486, 12);
   });
 
   it('picks the form per weapon and landing: exponent for a single-muzzle SMG at near, start-of-firing for MG, the sum otherwise', () => {
@@ -480,13 +480,13 @@ describe('命中率▲（C-0036・C-0037）', () => {
   });
 });
 
-describe('命中率▼の表（C-0974・C-0975。plan/design-maids.md 8 節）', () => {
+describe('命中率▼の表（C-1728・C-0975。plan/design-maids.md 8 節）', () => {
   const at = (id: string) => profile.landings.find((l) => l.id === id)!;
   const down = (id: string) => hitRateDownAt(profile, MG, at(id))!;
 
   it('gives the MG core hit rate as the landing base × the ratio of N, for the N in the table only', () => {
-    expect(coreHitRateAt(0.9626, downOnly(-0.2), down('nearA'))).toBeCloseTo(0.587, 12);
-    expect(coreHitRateAt(0.9626, downOnly(-0.4), down('nearB'))).toBeCloseTo(0.587 * 0.46, 12);
+    expect(coreHitRateAt(0.9626, downOnly(-0.2), down('nearA'))).toBeCloseTo(0.486, 12);
+    expect(coreHitRateAt(0.9626, downOnly(-0.4), down('nearB'))).toBeCloseTo(0.606 * 0.46, 12);
     expect(coreHitRateAt(0.9588, downOnly(-0.6000000000000001), down('farA'))).toBeCloseTo(0.086 * 0.2, 12);
     expect(coreHitRateAt(0.965, downOnly(-0.4), down('midNear'))).toBeCloseTo(0.378 * 0.46, 12);
     expect(coreHitRateAt(0.9614, downOnly(-0.6), down('midFarC'))).toBeCloseTo(0.182 * 0.2, 12);
@@ -835,7 +835,7 @@ describe('編成（自動の条件）', () => {
     expect(midFarShare(2)).toBeCloseTo(0.7, 12);
   });
 
-  it('weights the far span 0.52 : 0.48 over the two fixed landings (C-0477), and only SMG differs between them', () => {
+  it('weights the far span 0.52 : 0.48 over the two fixed landings (C-1716), and only SMG differs between them', () => {
     const run = (fixed?: Record<string, string[]>) => runSimulation(input(team(true), enemy({ fixed }))).slots;
     const mix = run();
     const [a, b] = ['farA', 'farB'].map((id) => run({ far: [id, id] }));

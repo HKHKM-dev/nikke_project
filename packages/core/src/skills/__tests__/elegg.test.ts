@@ -232,7 +232,7 @@ describe('エレグ（500）の S1 の分配ダメージ', () => {
       damageType: 'distributed',
       delayFrames: 8,
       hitOffsetFrames: [0, 24, 36],
-      valueDelayFrames: 1,
+      valueDelayFrames: 3,
     });
   });
 

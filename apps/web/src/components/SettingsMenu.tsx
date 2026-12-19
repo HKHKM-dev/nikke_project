@@ -1,8 +1,9 @@
 // 右上の設定のメニュー（ボタンは、クラシックでは文字「設定」、モダン UI ではバッジ ui_window の絵。モダン UI では表示モードと
 // テーマの選択肢の前にもバッジ ui_classic・ui_modern と ui_light・ui_dark・ui_system を出す）。サイト全体の設定をここに置く: テーマ・表示モードの切り替え。
-// クラシックでは最適編成計算の「候補のスキルレベルの合計」と「バックグラウンドで計算」（OptimalPartySettings.tsx）も置く。最後の「デバッグ」の欄は、不具合を調べるための道具（DebugSettings.tsx）
+// 最適編成計算の「候補のスキルレベルの合計」・「候補から除くニケ」・「バックグラウンドで計算」（OptimalPartySettings.tsx）も置く。最後の「デバッグ」の欄は、不具合を調べるための道具（DebugSettings.tsx）
 // 一覧の並びは、クラシックはスロットの上の「並べ替え」（ClassicView）、モダン UI はニケ一覧の「並べ替え」で選ぶ。
 // 育成状況は左隣の「育成」のメニュー（AccountMenu.tsx）
+import type { CharacterIndexEntry } from '@nikke/core';
 import { THEME_LABEL, useTheme, type Theme } from '../theme.ts';
 import { UI_MODE_LABEL, type UiMode } from '../uiMode.ts';
 import { BadgeIcon } from './modern/BadgeIcon.tsx';
@@ -17,9 +18,11 @@ const UI_MODES: readonly UiMode[] = ['classic', 'modern'];
 type Props = {
   uiMode: UiMode;
   onSelectUiMode: (mode: UiMode) => void;
+  /** ニケの一覧（最適編成計算の「候補から除くニケ」が使う。読み込みの前は null） */
+  index: readonly CharacterIndexEntry[] | null;
 };
 
-export function SettingsMenu({ uiMode, onSelectUiMode }: Props) {
+export function SettingsMenu({ uiMode, onSelectUiMode, index }: Props) {
   const [theme, setTheme] = useTheme();
   return (
     <Popover
@@ -48,8 +51,7 @@ export function SettingsMenu({ uiMode, onSelectUiMode }: Props) {
           </label>
         ))}
       </fieldset>
-      {/* 最適編成計算はクラシックにだけあるので、その設定もクラシックのときだけ出す */}
-      {uiMode === 'classic' && <OptimalPartySettings />}
+      <OptimalPartySettings index={index} />
       <DebugSettings />
     </Popover>
   );

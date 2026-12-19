@@ -59,6 +59,7 @@ export function createFire({
   rankings,
   readItems,
   removeDebuffGuesses,
+  removeSources,
   selfHpRatioAt,
   slots,
   stackLevelAt,
@@ -410,7 +411,7 @@ export function createFire({
       }
     }
   };
-  // ---- { applied } の出どころ（timed・付与。見る状態が自分に付いた記録から発火する。plan/design-skill-stage4.md 1.1 節） ----
+  // ---- { applied } の出どころ（timed・付与・延長・解除。見る状態が自分に付いた記録から発火する。plan/design-skill-stage4.md 1.1 節） ----
   type AppliedSource = {
     /** 見る状態（{ applied }）か、見る stat（{ buffApplied }。plan/design-bready.md 2.1 節） */
     watch: { state: NamedStateId } | { stat: BuffStat };
@@ -472,6 +473,20 @@ export function createFire({
       condition: src.effect.condition,
       skip: (frame) => skipEffect(src.sourceSlotIndex, src.effect, frame),
       fire: (start) => fireExtend(src, start),
+    });
+  }
+  // { applied } の解除（自分の状態。閉じるのは出来事の解除と同じく fireRemove。plan/design-shiratsuru-proof-clear.md 2.1 節）
+  for (const src of removeSources) {
+    const t = src.effect.trigger;
+    if (!isResolvedApplied(t)) continue;
+    appliedSources.push({
+      watch: { state: t.applied },
+      sourceSlotIndex: src.sourceSlotIndex,
+      stage: appliedStageOf(t.applied),
+      last: -1,
+      condition: src.effect.condition,
+      skip: (frame) => skipEffect(src.sourceSlotIndex, src.effect, frame),
+      fire: (start) => fireRemove(src, start + 1),
     });
   }
   // { buffApplied } が見る（枠, stat）。聞く出どころの無い▲は記録しない

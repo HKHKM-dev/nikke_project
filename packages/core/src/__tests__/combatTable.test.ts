@@ -46,7 +46,7 @@ describe('戦闘力の表', () => {
     }
   });
 
-  it('置いてある表は、キャラのデータから作ったものと同じ（違えば npm run combat-table で作り直す）', () => {
+  it('置いてある表は、キャラのデータから作ったものと同じ（違えば npm run data:tables で作り直す）', () => {
     expect(table).toEqual(buildCombatPowerTable(characters));
   });
 

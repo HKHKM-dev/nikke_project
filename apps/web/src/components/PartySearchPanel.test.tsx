@@ -21,9 +21,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { coreDataFetch } from '../__tests__/coreData.ts';
 import { FakeWorker, installFakeWorker, liveWorkers, sentCount } from '../__tests__/fakeWorker.ts';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
-import type { RaidMode } from '../parties.ts';
+import { initialParties, type RaidMode } from '../parties.ts';
+import type { ProposalPreview } from '../proposalPreview.ts';
 import type { TeamState } from '../team.ts';
-import type { UiMode } from '../uiMode.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
 import type * as BackgroundStore from '../optimalBackground.ts';
 import type * as OptimalPartyModule from '../optimalParty.ts';
@@ -31,6 +31,8 @@ import type * as SearchStore from '../partySearch/store.ts';
 import type * as BackgroundModule from './OptimalPartyBackground.tsx';
 import type * as PanelModule from './OptimalPartyPanel.tsx';
 import type * as WatchModule from './PartySearchWatch.tsx';
+import type * as FacesModule from './proposalFaces.ts';
+import type * as FaceMembersModule from './modern/ProposalFaceMembers.tsx';
 
 const BASE_URL = '/party-search-test/';
 const dataFetch = coreDataFetch(BASE_URL);
@@ -45,6 +47,8 @@ let enemyMaster: EnemyPresetMaster;
 let index: CharacterIndex['characters'];
 let panel: typeof PanelModule;
 let watch: typeof WatchModule;
+let faces: typeof FacesModule;
+let faceMembers: typeof FaceMembersModule;
 let background: typeof BackgroundModule;
 let backgroundStore: typeof BackgroundStore;
 let search: typeof SearchStore;
@@ -55,6 +59,8 @@ beforeAll(async () => {
   vi.resetModules();
   panel = await import('./OptimalPartyPanel.tsx');
   watch = await import('./PartySearchWatch.tsx');
+  faces = await import('./proposalFaces.ts');
+  faceMembers = await import('./modern/ProposalFaceMembers.tsx');
   background = await import('./OptimalPartyBackground.tsx');
   backgroundStore = await import('../optimalBackground.ts');
   search = await import('../partySearch/store.ts');
@@ -87,30 +93,47 @@ type Conditions = {
   mode?: RaidMode;
   activeParty?: number;
   roster?: BuildSnapshot | null;
-  uiMode?: UiMode;
+  /** ポップアップを置かない（入口を外した画面） */
+  noPanel?: boolean;
+  /** 提案の並びを顔の絵で出す（モダン UI の置き方） */
+  faces?: boolean;
+  onPreview?: (preview: ProposalPreview) => void;
   list?: CharacterIndex['characters'];
 };
 
-/** App と同じ置き方: 条件の見張りを画面の外に、ポップアップと裏の計算をクラシックの画面に置く */
+/** App と同じ置き方: 条件の見張りと裏の計算を画面の外に、ポップアップを画面（クラシック・モダン）に置く */
 function screenOf(c: Conditions, onAdoptMembers: (members: readonly (number | null)[]) => void) {
-  const { team, mode = 'solo', activeParty = 0, roster = null, uiMode = 'classic', list = index } = c;
+  const { team, mode = 'solo', activeParty = 0, roster = null, noPanel = false, list = index } = c;
   const shared = { team, roster, otherPartyIds: new Map<number, unknown>(), masters, enemyMaster };
   const memory = memoryOf(team);
+  const parties = { ...initialParties(mode), active: activeParty };
   return (
     <>
-      <watch.PartySearchWatch {...shared} index={index} mode={mode} activeParty={activeParty} uiMode={uiMode} />
-      {uiMode === 'classic' && (
-        <>
+      <watch.PartySearchWatch {...shared} index={index} parties={parties} />
+      <background.OptimalPartyBackground {...shared} index={index} baseUrl={BASE_URL} memory={memory} />
+      {!noPanel && (
+        <faces.ProposalFacesContext
+          value={
+            c.faces
+              ? c.onPreview
+                ? { ...faceMembers.PROPOSAL_FACES, onPreview: c.onPreview }
+                : faceMembers.PROPOSAL_FACES
+              : null
+          }
+        >
           <panel.OptimalPartyPopover
             {...shared}
+            parties={parties}
+            totals={[]}
+            totalsPending={false}
             index={list}
             baseUrl={BASE_URL}
             memory={memory}
             onAdopt={() => {}}
             onAdoptMembers={onAdoptMembers}
+            onAdoptParties={() => {}}
           />
-          <background.OptimalPartyBackground {...shared} index={list} baseUrl={BASE_URL} memory={memory} />
-        </>
+        </faces.ProposalFacesContext>
       )}
     </>
   );
@@ -184,6 +207,7 @@ describe('この編成を組み直す（PartySearchPanel）', () => {
     expect(group.textContent).toContain(
       '育成状況が無いので、入れ替えたニケは、入れた枠に残っている育成の値で計算しています。',
     );
+    expect(group.querySelector('.proposal-face')).toBeNull();
     expect(onAdoptMembers).not.toHaveBeenCalled();
     fireEvent.click(within(group).getByRole('button', { name: '入れる' }));
     expect(onAdoptMembers).toHaveBeenCalledWith([I, II, III, III2, III3]);
@@ -292,7 +316,13 @@ describe('この編成を組み直す（PartySearchPanel）', () => {
       definitions,
       errors,
     });
-    const notes = { excluded: 0, skillFilter: { kind: 'noRoster' } as const, minSkillTotal: 0, slotGrowth: true };
+    const notes = {
+      excluded: 0,
+      excludedByUser: 0,
+      skillFilter: { kind: 'noRoster' } as const,
+      minSkillTotal: 0,
+      slotGrowth: true,
+    };
     const start = (errors: ReadonlyMap<number, string>) =>
       act(() =>
         search.startPartySearch({
@@ -303,6 +333,8 @@ describe('この編成を組み直す（PartySearchPanel）', () => {
           characters,
           skills: skillsOf(errors),
           candidates: [],
+          excluded: new Set(),
+          locked: new Set(),
           notes,
         }),
       );
@@ -345,7 +377,6 @@ describe('探索の条件の見張り（PartySearchWatch）', () => {
     ['the selected party', { team }, { team, activeParty: 1 }],
     ['the raid mode', { team }, { team, mode: 'union' }],
     ['the roster', { team }, { team, roster }],
-    ['the screen (classic to modern)', { team }, { team, uiMode: 'modern' }],
   ])('stops the search when %s changes', async (_name, before, after) => {
     const view = renderScreen(before);
     await startSearch(openDialog());
@@ -378,6 +409,56 @@ describe('探索の条件の見張り（PartySearchWatch）', () => {
     view.rerender({ team, list: [...index].reverse() });
     expect(search.getPartySearch().kind).toBe('running');
     await finishSearch();
+    expect(search.getPartySearch().kind).toBe('done');
+  });
+
+  it('shows the proposal with faces when the screen gives them (plan/design-optimal-party-build-faces.md)', async () => {
+    const onPreview = vi.fn<(preview: ProposalPreview) => void>();
+    renderScreen({ team: withCharacters([I, II, III, III2]), faces: true, onPreview });
+    const dialog = openDialog();
+    await startSearch(dialog);
+    await finishSearch();
+    const group = within(dialog).getByRole('group', { name: 'この編成を組み直す' });
+    expect(group.querySelector('.party-search-row')).toBeNull();
+    const shown = [...group.querySelectorAll('.proposal-face')];
+    // 名前と、いまと違う枠の「変更」を読む。絵とバッジは読み上げない
+    expect(shown.map((face) => face.textContent)).toEqual(['ネオン', 'デルタ', 'ラピ', 'D', 'ブリッド（変更）']);
+    expect(shown.map((face) => face.classList.contains('proposal-face-moved'))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+    ]);
+    expect(
+      shown.every((face) => face.querySelector('.proposal-face-visual')!.getAttribute('aria-hidden') === 'true'),
+    ).toBe(true);
+    expect(shown.every((face) => face.querySelector('.char-visual') !== null)).toBe(true);
+    expect(group.textContent).toContain('枠で囲んだ絵は、いまと違う枠です。');
+    // 「編成の行で見る」は、選んでいる編成の並びと値を渡す（plan/design-optimal-party-build-preview.md 3.1 節）
+    fireEvent.click(within(group).getByRole('button', { name: '編成の行で見る' }));
+    const done = search.getPartySearch();
+    if (done.kind !== 'done') throw new Error('not done');
+    const preview = onPreview.mock.lastCall![0];
+    expect(preview.source).toBe('search');
+    expect([...preview.built]).toEqual([[0, done.proposal.members]]);
+    expect(preview.total).toEqual({
+      label: '編成01のダメージ',
+      value: done.proposal.total,
+      currentTotal: done.proposal.currentTotal,
+    });
+    expect(search.getPartySearch().kind).toBe('done');
+  });
+
+  it('goes on, and keeps the proposal, when the screen changes (the entry is taken off and put back)', async () => {
+    const view = renderScreen({ team });
+    await startSearch(openDialog());
+    view.rerender({ team, noPanel: true });
+    expect(search.getPartySearch().kind).toBe('running');
+    view.rerender({ team });
+    await finishSearch();
+    expect(search.getPartySearch().kind).toBe('done');
+    view.rerender({ team, noPanel: true });
     expect(search.getPartySearch().kind).toBe('done');
   });
 });

@@ -1,0 +1,51 @@
+{
+  "verification": "V-0995",
+  "note": "録画 1585 の格子（レシピ buff-edge の --opt grid）を作る setup の置き場所として使う。H0 はいまのモデル",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 330
+    },
+    {
+      "slot": 3,
+      "rid": 223,
+      "controlled": true
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "H0",
+      "note": "いまのモデル（ナユタの分配ではクラウンの S2 は発動しない）"
+    }
+  ],
+  "targets": [
+    {
+      "id": "crown-body",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 1300,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      },
+      "note": "クラウン（AI）の胴体の 1 ヒット（1 回目のリラックスの満タンの前）"
+    }
+  ],
+  "predicted": {
+    "at": "2026-12-18",
+    "commit": "b06de3de14778d796e7fd5be44d93652dd3f7391",
+    "values": {
+      "H0": {
+        "crown-body": 6167
+      }
+    }
+  }
+}

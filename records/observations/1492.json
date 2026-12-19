@@ -122,5 +122,109 @@
     },
     "source": "V-0932",
     "readAt": "2026-12-05"
+  },
+  {
+    "id": "1492-06",
+    "recording": "1492",
+    "use": "record",
+    "kind": "hit",
+    "value": [
+      {
+        "start": 1186,
+        "type": "jump",
+        "hits": "xoooooooooooo",
+        "misses": [1186]
+      },
+      {
+        "start": 1743,
+        "type": "reload",
+        "hits": "ooooxoooooooo",
+        "misses": [1797]
+      },
+      {
+        "start": 2300,
+        "type": "reload",
+        "hits": "ooooooooooooo",
+        "misses": []
+      },
+      {
+        "start": 3326,
+        "type": "jump",
+        "hits": "oxooooooooooo",
+        "misses": [3349]
+      },
+      {
+        "start": 3883,
+        "type": "reload",
+        "hits": "oooxoxoxoxooo",
+        "misses": [3929, 3943, 3953, 3961]
+      },
+      {
+        "start": 4440,
+        "type": "reload",
+        "hits": "xoooooooooooo",
+        "misses": [4440]
+      },
+      {
+        "start": 5655,
+        "type": "jump",
+        "hits": "xxoooooxooooo",
+        "misses": [5655, 5678, 5725]
+      },
+      {
+        "start": 6213,
+        "type": "reload",
+        "hits": "oxooooooxoooo",
+        "misses": [6236, 6287]
+      },
+      {
+        "start": 6770,
+        "type": "reload",
+        "hits": "oooooxooooooo",
+        "misses": [6830]
+      },
+      {
+        "start": 7796,
+        "type": "jump",
+        "hits": "ooooooooooooo",
+        "misses": []
+      },
+      {
+        "start": 8353,
+        "type": "reload",
+        "hits": "ooooooooooooo",
+        "misses": []
+      },
+      {
+        "start": 8910,
+        "type": "reload",
+        "hits": "ooooooooooooo",
+        "misses": []
+      },
+      {
+        "start": 9747,
+        "type": "jump",
+        "hits": "ooooxoooooooo",
+        "misses": [9801]
+      },
+      {
+        "start": 10304,
+        "type": "reload",
+        "hits": "ooxxxxooxoooo",
+        "misses": [10340, 10350, 10358, 10364, 10378]
+      }
+    ],
+    "unit": "f",
+    "description": "クラウン単騎（操作） の MG の撃ち始め（前の発から 30f 以上空いた発から、間が 3f 以上の発が続く間）ごとの、発の当たり（o）と外れ（x）の並びと、外れた発の戦闘開始（f768）からの発射のフレーム。start は撃ち始めの 1 発目のフレーム、type は撃ち始めの種類（jump はオート射撃を手で ON にした後のジャンプ明け、reload はリロード明け）。戦闘の全体",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps・series・tools/captures/reticle-ammo.ts --mode series・ffmpeg（HUD の切り出しの並べ画）（使い捨てのスクリプトで並べた）",
+      "note": "1119-14 と同じ読み方。発射はモデルの撃ち始めの刻み（1 発目から 0・23・36・46・54・60・65・70・74・78・81・84・87f）に置き、HUD の増分が発射の ±1f にある発を当たり、無い発を外れとした（単騎で、クラウンのスキルはダメージを出さないので、増分はどれも武器の発）。1 発目は、ジャンプ明けは 1492-03 の最初の発、リロード明けは前のマガジンの最後の増分の 171f 後（1 発目が当たったリロード明けの間）に置き、2〜13 発目の刻みに増分がいちばん多く合うずらし（−3〜+3f）で決めた（どれも 0。動画 f7538 は前のマガジンの終わりが読めないので、最初の増分を 1 発目とした）。照準の横の残弾は、14 回とも、読めた発はこの刻み（±1f）で減った（動画 f9121 の 5〜7 発目だけ読めない）。被弾で画面が赤くなり HUD が読めない間（動画 f3129〜3146・4674〜4691・11095〜11112）は、HUD の切り出しを画で読んだ（3133・3138・3142・3146 は当たり、4674・4687 は当たり、11095 は当たり・11108 は外れ）。13 発目まで（12 発目からの間は 3f）"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-0984",
+    "readAt": "2026-12-18"
   }
 ]

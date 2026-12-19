@@ -5,19 +5,27 @@
 // - ユニオンレイド: 編成 01〜03。編成ごとに、敵（選び方と値）も持つ（編成ごとにボスを選ぶ）
 // どちらも、共通育成・チームの詳細設定（3 分モード・戦闘時間）・スペック固定は全編成で共通。
 // 選んでいる編成は、編成の保存（team.ts の TeamState）そのもの。ほかの編成を別のキーに保存する（切り替えたときだけ書く。キーは savedTeams.ts）
-import type { CharacterIndexEntry, EnemyContent, EnemyPreset, EnemyPresetMaster } from '@nikke/core';
+import type { BuildSnapshot, CharacterIndexEntry, EnemyContent, EnemyPreset, EnemyPresetMaster } from '@nikke/core';
+import { rosterGrowthOf } from './roster.ts';
 import {
+  DEFAULT_CONTROLLED_SLOT,
   INITIAL_TEAM_STATE,
   TEAM_FORMAT_VERSION,
   TEAM_SHAPE_ERROR,
   clearedSlot,
+  emptySlot,
+  enemyLabelOf,
   enemyPartOf,
   isRecord,
+  nikkeFieldsOfSlot,
   parseEnemyPart,
   parseSlotsPart,
   readVersionedJson,
+  resolveEnemy,
   teamReducer,
   withoutEnemyPart,
+  type EnemyLabel,
+  type NikkeFields,
   type SlotState,
   type TeamAction,
   type TeamEnemyPart,
@@ -116,7 +124,16 @@ function emptyParty(mode: RaidMode): Party {
  */
 export function partyEnemies(state: PartiesState, team: TeamState): TeamEnemyPart[] | null {
   if (!RAID_MODE_DEFS[state.mode].partyOwnsEnemy) return null;
-  return state.parties.map((p, i) => enemyPartOf(i === state.active ? team : withParty(team, p, state.mode)));
+  return state.parties.map((_, i) => enemyPartOf(teamOfParty(state, team, i)));
+}
+
+/** 編成ごとの、画面に出す敵（編成が敵を持つモードだけ。編成のダメージと、最適編成計算の行に添える） */
+export function partyEnemyLabels(
+  state: PartiesState,
+  team: TeamState,
+  master: EnemyPresetMaster | null,
+): EnemyLabel[] | null {
+  return partyEnemies(state, team)?.map((enemy) => enemyLabelOf(resolveEnemy(enemy, master))) ?? null;
 }
 
 /** ニケを 1 人でも選んでいる編成か */
@@ -188,10 +205,20 @@ export function withoutCrossPartyDuplicates(state: PartiesState, team: TeamState
   return { parties: changed ? { ...state, parties } : state, team: nextTeam };
 }
 
+/** 編成ごとに持つ部分（スロットと操作キャラ）を除く */
+function withoutSlotsPart(team: TeamState): Omit<TeamState, keyof TeamSlotsPart> {
+  const { slots: _slots, controlledSlot: _controlled, ...rest } = team;
+  return rest;
+}
+
 /** 全編成で共通の設定だけを取り出す（編成ごとに持つ部分を除く。編成が敵を持つモードでは敵も除く） */
 export function sharedSettingsOf(team: TeamState, mode: RaidMode): SharedSettings {
-  const { slots: _slots, controlledSlot: _controlled, ...shared } = team;
-  return RAID_MODE_DEFS[mode].partyOwnsEnemy ? withoutEnemyPart(shared) : shared;
+  return RAID_MODE_DEFS[mode].partyOwnsEnemy ? settingsWithoutEnemyOf(team) : withoutSlotsPart(team);
+}
+
+/** 編成ごとに持つ部分と、敵のほかの設定（どのモードでも、敵を除く） */
+export function settingsWithoutEnemyOf(team: TeamState): Omit<TeamState, keyof TeamSlotsPart | keyof TeamEnemyPart> {
+  return withoutEnemyPart(withoutSlotsPart(team));
 }
 
 /** 全編成で共通の設定（編成ごとに持つ部分のほか）。敵は、ソロレイドではここに、ユニオンレイドでは編成にある */
@@ -223,7 +250,7 @@ export function switchParty(state: PartiesState, team: TeamState, to: number): P
  */
 export function updateOtherParty(state: PartiesState, team: TeamState, to: number, action: TeamAction): PartiesState {
   if (to === state.active || !inRange(state, to)) return state;
-  const before = withParty(team, state.parties[to] ?? null, state.mode);
+  const before = teamOfParty(state, team, to);
   const after = teamReducer(before, action);
   if (after === before) return state;
   const parties = state.parties.slice();
@@ -286,6 +313,122 @@ export function swapParties(state: PartiesState, team: TeamState, a: number, b: 
   const active = parties[state.active] ?? null;
   const nextTeam = a === state.active || b === state.active ? withParty(team, active, state.mode) : team;
   parties[state.active] = null;
+  return { parties: { ...state, parties }, team: nextTeam };
+}
+
+/** 編成 i の中身（選んでいる編成は、画面の編成 team） */
+function teamOfParty(state: PartiesState, team: TeamState, i: number): TeamState {
+  return i === state.active ? team : withParty(team, state.parties[i] ?? null, state.mode);
+}
+
+/** 全部の編成の中身（番号の順） */
+export function allPartyTeams(state: PartiesState, team: TeamState): TeamState[] {
+  return state.parties.map((_, i) => teamOfParty(state, team, i));
+}
+
+/** 全部の編成のニケの、ニケに付く値（同じニケは 2 つの編成に入れられないので、1 つに決まる） */
+export function nikkeFieldsOf(state: PartiesState, team: TeamState): Map<number, NikkeFields> {
+  const fields = new Map<number, NikkeFields>();
+  for (const party of allPartyTeams(state, team)) {
+    for (const s of party.slots) {
+      if (s.resourceId === null || fields.has(s.resourceId)) continue;
+      fields.set(s.resourceId, nikkeFieldsOfSlot(s));
+    }
+  }
+  return fields;
+}
+
+/** どの編成にもいないニケ id の枠（育成状況にいれば、その育成。いなければ既定。想定の HP は既定） */
+function outsideSlot(roster: BuildSnapshot | null, id: number): SlotState {
+  return { ...emptySlot(), resourceId: id, ...(rosterGrowthOf(roster, id) ?? {}) };
+}
+
+/**
+ * 基準の編成（全部の編成を組む探索が値を付ける編成。plan/design-optimal-party-build-stage2.md 2.1 節）。team の 5 つの枠に members を置く。
+ * ニケに付く値は、どれかの編成にいるニケは自分の値（fields）、いないニケは、育成状況にいればその育成、いなければ既定。
+ * 枠に付く値（射撃条件の手入力・バーストしない）と操作キャラは既定にする。編成の値は、members だけで決まる
+ */
+export function referenceTeam(
+  team: TeamState,
+  members: readonly (number | null)[],
+  fields: ReadonlyMap<number, NikkeFields>,
+  roster: BuildSnapshot | null,
+): TeamState {
+  const slots = members.map((id): SlotState => {
+    if (id === null) return emptySlot();
+    const own = fields.get(id);
+    return own === undefined ? outsideSlot(roster, id) : { ...emptySlot(), resourceId: id, ...own };
+  });
+  return { ...team, slots, controlledSlot: DEFAULT_CONTROLLED_SLOT };
+}
+
+/**
+ * 育成状況（無ければ既定）と違う値を持つ、編成のニケと、その値の鍵（plan/design-optimal-party-build-stage2b.md 3.1 節）。
+ * 基準の編成（referenceTeam）の値は、5 人の並びと、これで決まる（どの編成のどの枠にいるかは、値に効かない）。
+ * 比べる相手は、そのニケがどの編成にもいないときに計算が使う値。中身で比べる
+ */
+export function customNikkeFieldsKey(teams: readonly TeamState[], roster: BuildSnapshot | null): string {
+  const custom: [number, string][] = [];
+  for (const team of teams) {
+    for (const s of team.slots) {
+      if (s.resourceId === null) continue;
+      const own = JSON.stringify(nikkeFieldsOfSlot(s));
+      const outside = JSON.stringify(nikkeFieldsOfSlot(outsideSlot(roster, s.resourceId)));
+      if (own !== outside) custom.push([s.resourceId, own]);
+    }
+  }
+  return JSON.stringify(custom.sort((a, b) => a[0] - b[0]));
+}
+
+/** 置く編成（built）へ移るニケ。置かない編成にいれば、その枠が空きになる（withBuiltParties） */
+export function membersMovingIn(built: Iterable<readonly (number | null)[]>): Set<number | null> {
+  const moving = new Set<number | null>();
+  for (const members of built) for (const id of members) if (id !== null) moving.add(id);
+  return moving;
+}
+
+/**
+ * built を置くと空きができる編成と、その数（置かない編成にいるニケのうち、置く編成へ移るもの）。currents: 全部の編成の、いまのニケ
+ */
+export function vacanciesOf(
+  currents: readonly (readonly (number | null)[])[],
+  built: ReadonlyMap<number, readonly (number | null)[]>,
+): { party: number; count: number }[] {
+  const moving = membersMovingIn(built.values());
+  return currents.flatMap((current, party) => {
+    if (built.has(party)) return [];
+    const count = current.filter((id) => moving.has(id)).length;
+    return count === 0 ? [] : [{ party, count }];
+  });
+}
+
+/**
+ * 組み直した編成（built: 編成の番号 → 枠の順のニケ）を、基準の編成（referenceTeam）にして置く（最適編成計算の「全部を入れる」と
+ * 「選んだ編成を入れる」）。ニケに付く値は、置き換える前の全部の編成から先にまとめて引く（選んでいる編成が何番でも、同じ結果になる）。
+ * built に無い編成は、built の編成へ移るニケの枠だけを空きにする（ほかのニケと、枠に付く値は変えない）
+ */
+export function withBuiltParties(
+  state: PartiesState,
+  team: TeamState,
+  built: ReadonlyMap<number, readonly (number | null)[]>,
+  roster: BuildSnapshot | null,
+): PartiesChange {
+  const fields = nikkeFieldsOf(state, team);
+  const parties = state.parties.slice();
+  let nextTeam = team;
+  const put = (i: number, next: TeamState) => {
+    if (i === state.active) nextTeam = next;
+    else parties[i] = partyOf(next, state.mode);
+  };
+  const placed = [...built].filter(([i]) => inRange(state, i));
+  const moved = membersMovingIn(placed.map(([, members]) => members));
+  for (const [i, members] of placed) put(i, referenceTeam(teamOfParty(state, team, i), members, fields, roster));
+  state.parties.forEach((_, i) => {
+    if (built.has(i)) return;
+    const before = teamOfParty(state, team, i);
+    if (!before.slots.some((s) => s.resourceId !== null && moved.has(s.resourceId))) return;
+    put(i, { ...before, slots: before.slots.map((s) => (moved.has(s.resourceId) ? clearedSlot(s) : s)) });
+  });
   return { parties: { ...state, parties }, team: nextTeam };
 }
 

@@ -1,14 +1,16 @@
 import { useCallback, useMemo, useReducer, useState } from 'react';
+import { BUILD_LABEL } from './buildLabel.ts';
 import { ComputeCache } from './compute.ts';
 import { createOptimalPartyMemory } from './optimalParty.ts';
 import { buildCalcView, notesSummarySlots, slotResultFor } from './calcView.ts';
 import { AccountMenu } from './components/AccountMenu.tsx';
 import { BadgeSprite } from './components/modern/BadgeIcon.tsx';
+import { OptimalPartyBackground } from './components/OptimalPartyBackground.tsx';
 import { PartySearchWatch } from './components/PartySearchWatch.tsx';
 import { RosterEditModal } from './components/RosterEditModal.tsx';
 import { SettingsMenu } from './components/SettingsMenu.tsx';
 import { UnreadableSavesNotice } from './components/UnreadableSavesNotice.tsx';
-import { INITIAL_TEAM_STATE, enemyLabelOf, resolveEnemy, teamReducer, type TeamAction } from './team.ts';
+import { INITIAL_TEAM_STATE, teamReducer, type TeamAction } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
 import {
   INITIAL_PARTIES,
@@ -16,12 +18,13 @@ import {
   otherPartyResourceIds,
   bossGroupOf,
   enemyMasterForMode,
-  partyEnemies,
+  partyEnemyLabels,
   partyLabel,
   placesOtherPartyNikke,
   swapParties,
   switchParty,
   updateOtherParty,
+  withBuiltParties,
   type PartiesChange,
   type PartiesState,
   type PartySlotRef,
@@ -41,8 +44,6 @@ import { ModernView } from './views/ModernView.tsx';
 import type { ViewProps } from './views/ViewProps.ts';
 
 const BASE_URL = import.meta.env.BASE_URL;
-/** 版の表記（ビルドのときに埋め込む。テストなど埋め込まないときは空で、出さない） */
-const BUILD_LABEL: string = import.meta.env.VITE_BUILD_LABEL ?? '';
 
 export function App() {
   const [uiMode, setUiMode] = useUiMode();
@@ -102,6 +103,9 @@ export function App() {
     applyPartiesChange(exchangePartySlots(parties, team, a, b));
   // 編成 a と b の中身を入れ替える（選んでいる編成の番号は変えない）
   const swapPartyContents = (a: number, b: number) => applyPartiesChange(swapParties(parties, team, a, b));
+  // 最適編成計算の「全部を入れる」「選んだ編成を入れる」: 組み直した編成を、まとめて置く
+  const adoptBuiltParties = (built: ReadonlyMap<number, readonly (number | null)[]>) =>
+    applyPartiesChange(withBuiltParties(parties, team, built, rosterControls.roster));
 
   // ほかの編成のキャラも読む（全編成の合計ダメージ）
   const resourceIds = useMemo(
@@ -155,10 +159,7 @@ export function App() {
 
   const otherPartyIds = useMemo(() => otherPartyResourceIds(parties), [parties]);
   // 編成ごとの敵（ユニオンレイド。編成のダメージに添える）
-  const enemies = useMemo(
-    () => partyEnemies(parties, team)?.map((enemy) => enemyLabelOf(resolveEnemy(enemy, enemyMaster))) ?? null,
-    [parties, team, enemyMaster],
-  );
+  const enemies = useMemo(() => partyEnemyLabels(parties, team, enemyMaster), [parties, team, enemyMaster]);
   // 最適編成計算の覚え（計算の結果と候補ごとの 1 件の時間）。ポップアップを閉じても、クラシックとモダンを切り替えても残す
   const [optimalMemory] = useState(createOptimalPartyMemory);
   // 一覧のニケを、ほかの編成 party のスロット index に置く（育成状況の育成を付ける。選んでいる編成は変えない）。
@@ -207,6 +208,7 @@ export function App() {
         clearPartySlot,
         exchangeSlots,
         swapPartyContents,
+        adoptBuiltParties,
         totals,
         totalsPending,
         summarySlots,
@@ -224,24 +226,35 @@ export function App() {
           <h1>NIKKE ダメージ計算</h1>
           <div className="app-header-actions">
             <AccountMenu uiMode={uiMode} roster={rosterControls} onEditRoster={() => setRosterEditing(true)} />
-            <SettingsMenu uiMode={uiMode} onSelectUiMode={setUiMode} />
+            <SettingsMenu uiMode={uiMode} onSelectUiMode={setUiMode} index={orderedIndex} />
           </div>
         </header>
         <UnreadableSavesNotice {...unreadableControls} />
         {loadError && <p className="error">データの読み込みに失敗しました: {loadError}</p>}
         {index === null && !loadError && <p>キャラ一覧を読み込み中…</p>}
-        {/* 編成を組み直す探索（最適編成計算）の条件の見張り。画面を切り替えても外れない所に置く */}
+        {/* 最適編成計算の探索（この編成を組み直す・全部の編成を組む）の条件の見張り。画面を切り替えても外れない所に置く */}
         {index !== null && (
           <PartySearchWatch
             team={team}
-            mode={parties.mode}
-            activeParty={parties.active}
+            parties={parties}
             roster={rosterControls.roster}
             masters={masters}
             enemyMaster={enemyMaster}
             index={index}
             otherPartyIds={otherPartyIds}
-            uiMode={uiMode}
+          />
+        )}
+        {/* 設定で「バックグラウンドで計算」を入れたときだけ、最適編成計算を閉じている間に、1 スロットの入れ替えを同じ覚えへ先に計算しておく（画面には何も描かない） */}
+        {index !== null && (
+          <OptimalPartyBackground
+            team={team}
+            roster={rosterControls.roster}
+            index={index}
+            otherPartyIds={otherPartyIds}
+            masters={masters}
+            enemyMaster={enemyMaster}
+            baseUrl={BASE_URL}
+            memory={optimalMemory}
           />
         )}
         {viewProps && (

@@ -4,6 +4,7 @@
 // 観測量に効きうるものを残す。1 つでも残れば警告。人の判断の印（結論の minimal）のある要素は外す。
 // 感度（4.1 節。sim を回し直す）は sensitivity.ts が計算し、ここはその結果を読む。結果が無いか古い要素には静的な判定を当てる。
 import { compositionAllows, resolveSelfState, selfStateLookupsForTeam } from '../skills/composition.ts';
+import { effectReads } from '../skills/indirect.ts';
 import { applyTreasure, treasureSlots } from '../skills/treasure.ts';
 import {
   INDIRECT_PATH_NAMES,
@@ -13,7 +14,6 @@ import {
   contentStatOf,
   isCoverHealedTrigger,
   isAllStackableChange,
-  isAllyDecrease,
   type BuffStat,
   type IndirectPath,
   type NoteEffect,
@@ -22,7 +22,7 @@ import {
   type SkillEntry,
   type SkillNote,
 } from '../skills/types.ts';
-import { namedStateIsDebuff, type NamedStateId } from '../skills/states.ts';
+import type { NamedStateId } from '../skills/states.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { SkillSlot } from '../types.ts';
 import { markElements, type Claim, type ClaimState, type ClaimWhen } from './claims.ts';
@@ -624,15 +624,10 @@ function effectMoverPathOf(element: MinimalElement): IndirectPath | undefined {
   return element.shape?.kind === 'removeDebuff' ? 'debuff' : undefined;
 }
 
-/**
- * 効果の読む側の印。書いた reads に、デバフの印の付いた状態の付与（目録の印から導く）と、味方に付く timed の▼
- * （plan/design-debuff-removal-timed.md 2.6 節）は debuff を足す
- */
+/** 効果の読む側の印（skills/indirect.ts の effectReads。無ければ欄を持たない） */
 function readsOf(e: SkillEffect): { reads?: IndirectPath[] } {
-  const reads = new Set(e.reads ?? []);
-  if (e.kind === 'state' && namedStateIsDebuff(e.state)) reads.add('debuff');
-  if (e.kind === 'timed' && isAllyDecrease(e)) reads.add('debuff');
-  return reads.size === 0 ? {} : { reads: [...reads] };
+  const reads = effectReads(e);
+  return reads.length === 0 ? {} : { reads };
 }
 
 function isDefenseOnly(element: MinimalElement): boolean {

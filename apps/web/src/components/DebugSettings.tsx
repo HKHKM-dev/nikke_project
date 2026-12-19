@@ -1,19 +1,18 @@
 // 右上の設定のメニュー（SettingsMenu.tsx）の「デバッグ」の欄。不具合を調べるための道具をここに並べる。
 // いまは「操作ログ」（operationLog.ts）だけ: 入れると記録を始め、記録があれば「画面に出す」「コピー」「消去」を出す。
 // 道具を足すときは、この欄に 1 つずつ足す
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import {
   clearOperationLog,
   copyOperationLog,
-  getOperationLogState,
   operationLogText,
   setOperationLogOverlay,
   setOperationLogRecording,
-  subscribeOperationLog,
+  useOperationLogState,
 } from '../operationLog.ts';
 
 export function DebugSettings() {
-  const log = useSyncExternalStore(subscribeOperationLog, getOperationLogState);
+  const log = useOperationLogState();
   /** 直前のコピーの結果。写せなかったときは、記録を欄に出して手で選んで写してもらう */
   const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null);
   const copy = async () => setCopyResult((await copyOperationLog()) ? 'copied' : 'failed');

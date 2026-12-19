@@ -297,7 +297,7 @@ function validateEnemyRemoves(entries: Partial<Record<SkillSlot, SkillEntry>>, r
 
 /**
  * timed・付与の { applied } は連鎖させない（plan/design-skill-stage4.md 1.1 節）。同じ定義の中で、{ applied } の付与が
- * 付ける状態を、ほかの timed・付与・CT▼▲・回復の { applied } が見ない（damage の { applied } は見てよい。ダメージは記録を作らないので閉じる。
+ * 付ける状態を、ほかの timed・付与・CT▼▲・回復・解除の { applied } が見ない（damage の { applied } は見てよい。ダメージは記録を作らないので閉じる。
  * 即時効果の { applied } は連鎖した記録を読まないので、書けば発火しない）。回復の { applied } が見る状態を、回復を受けた時（healed・
  * healedByOthers）の付与で付けない（回復と付与が 1 フレームずつ起こし合い、戦闘の終わりまで続く。plan/design-heal-trigger-vocab.md 2.1 節）
  */
@@ -312,7 +312,7 @@ function validateAppliedTriggers(entries: Partial<Record<SkillSlot, SkillEntry>>
   }
   for (const slot of SKILL_SLOTS) {
     entries[slot]?.effects.forEach((e, i) => {
-      const kinds = ['timed', 'state', 'cooldownReduction', 'heal'];
+      const kinds = ['timed', 'state', 'cooldownReduction', 'heal', 'removeState'];
       if (!kinds.includes(e.kind) || !('trigger' in e) || !isAppliedTrigger(e.trigger)) return;
       if (e.kind === 'heal' && onHealed.has(e.trigger.applied)) {
         fail(

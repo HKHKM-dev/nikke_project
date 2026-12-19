@@ -243,5 +243,49 @@
       "slot": "all",
       "source": "burstChain"
     }
+  },
+  {
+    "id": "0301-09",
+    "recording": "0301",
+    "kind": "interval",
+    "use": "compare",
+    "value": 558,
+    "unit": "f",
+    "description": "残り時間の表示が 02:59 になったフレーム（戦闘開始。f817）から、1 回目に BURST バーが消えて I の段に替わる（本当の満タン。f1375）までのフレーム数。満タンのフレームの総ダメージの増分はクイーン（真）の 13 トリガー目（283,032 = 単位 12）",
+    "method": {
+      "tool": "tools/captures/timer.ts --mode changes・tools/captures/gauge.ts --mode series・tools/captures/hud.ts --mode jumps",
+      "note": "戦闘開始は +320f・+89f と続いた変わり目の後の方。満タンは、バーが 113px か 112px 前後から「-」に替わったフレーム（gauge.ts --mode events は II の段のバーを満タンと拾うことがあるので、series で見た。V-0077）。照合の許容は ±40f（モデルで満タンを決める発が SG のトリガーなので、SG の 1 トリガーぶん。V-0077 の照合の条件の案 3）。バーは f1300（ラムとデルタの 6 回目）で 112px、f1336（クイーン（真）の 12 トリガー目）で 113px になり、f1375 で消えた。モデルは 12 トリガー目（517f）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullFrame",
+      "args": {
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 40
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-0994",
+    "readAt": "2026-12-18"
+  },
+  {
+    "id": "0301-10",
+    "recording": "0301",
+    "kind": "hit",
+    "use": "record",
+    "value": [13, 12, 22, 16, 14, 12, 25, 20, 10, 18, 10, 24, 12],
+    "unit": "単位（胴体の半分）",
+    "description": "1 回目の満タンまでのクイーン（真）（操作・SG）のトリガーごとの総ダメージの増分を、1 ペレットの胴体 47,172 の半分（23,586）で割った数（f829・f869・f908・f947・f987・f1029・f1066・f1109・f1146・f1257・f1297・f1336・f1375 の順。合計 208）",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "S1 の戦闘開始時の攻撃力▲の中。どの増分も単位の整数倍。ラムとデルタは同じフレームに 6 回撃った（f888・971・1054・1137・1218・1300）。コンテナは満タンの直前まで両脇とも残っていた"
+    },
+    "source": "V-0994",
+    "readAt": "2026-12-18"
   }
 ]

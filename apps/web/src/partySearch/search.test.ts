@@ -1,10 +1,13 @@
 // 1 つの編成を組み直す探索（search.ts）: 表から値を返す偽の評価器で、出発点（空きの埋め方・足りない段の補い）・座標降下・席の並び・
-// フルバーストでの絞りと絞らない場合・同じ値では替えないこと・計算できない編成・打ち切り・止めたときを見る
-import type { BurstStep } from '@nikke/core';
+// フルバーストでの絞りと絞らない場合・同じ値では替えないこと・計算できない編成・打ち切り・止めたとき・いまの編成からの 2 回目の探索・
+// 候補から除くニケの枠を空きにした出発点・足切り（improveTeam）・固定するニケ（locked）を見る
 import { describe, expect, it } from 'vitest';
+import { canFullBurst, fakeEvaluator, stepOf, sumOf } from '../__tests__/partySearch.ts';
 import {
   compensatedMembers,
   filledMembers,
+  improveTeam,
+  Measurer,
   membersKey,
   membersOfKey,
   searchParty,
@@ -14,23 +17,6 @@ import {
   type SearchProgress,
   type SearchSetup,
 } from './search.ts';
-
-/** ニケの段を、ID の百の位で決める（1xx: I、2xx: II、3xx: III、9xx: 全段階） */
-const stepOf = (id: number): BurstStep =>
-  (({ 1: 'Step1', 2: 'Step2', 3: 'Step3', 9: 'AllStep' }) as const)[Math.floor(id / 100)] ?? 'Step3';
-
-/** I・II・III がそろうか（全段階のニケは、足りない段に 1 人ずつ充てる） */
-const canFullBurst = (members: Members): boolean => {
-  const steps = members.flatMap((id) => (id === null ? [] : [stepOf(id)]));
-  const missing = (['Step1', 'Step2', 'Step3'] as const).filter((s) => !steps.includes(s)).length;
-  return missing <= steps.filter((s) => s === 'AllStep').length;
-};
-
-/** ニケごとの値の合計を編成の値にする（表に無いニケは ID の下 2 桁） */
-const sumOf =
-  (weights: Record<number, number> = {}) =>
-  (members: Members): number =>
-    members.reduce<number>((sum, id) => sum + (id === null ? 0 : (weights[id] ?? id % 100)), 0);
 
 /** 値の関数から、探索の入力を作る。asked: 評価器に渡った並び（渡った順） */
 function setupOf(
@@ -119,6 +105,18 @@ describe('compensatedMembers', () => {
     expect(compensatedMembers([950, 301, 302, 303, 304], [101, 201], stepOf, solo, canFullBurst)).toEqual([
       950, 101, 302, 303, 304,
     ]);
+  });
+
+  it('does not put a member in the seat of a locked member', () => {
+    // 301 は、同じ段の中でいちばん弱いが、固定してある。次に弱い 302 の枠に入れる
+    const solo = (id: number) => id % 100;
+    const team = [301, 302, 303, 304, 201];
+    expect(compensatedMembers(team, [101], stepOf, solo, canFullBurst)).toEqual([101, 302, 303, 304, 201]);
+    expect(compensatedMembers(team, [101], stepOf, solo, canFullBurst, new Set([301]))).toEqual([
+      301, 101, 303, 304, 201,
+    ]);
+    // 同じ段のニケが、固定したニケだけなら、補わない
+    expect(compensatedMembers(team, [101], stepOf, solo, canFullBurst, new Set([301, 302, 303, 304]))).toEqual(team);
   });
 
   it('leaves the team as it is when it has an empty seat, already makes a full burst, or no candidate fills the step', () => {
@@ -279,10 +277,207 @@ describe('searchParty', () => {
     expect(reports.every((r, i) => i === 0 || r.evaluated >= reports[i - 1]!.evaluated)).toBe(true);
   });
 
+  describe('from the current team too (plan/design-optimal-party-build-stage2.md 2.7 節)', () => {
+    // フルバーストが起きない編成のほうが値が大きい（+1000）。いまの編成は III が 5 人で、出発点は、段を補うので値が下がる
+    const value = (members: Members) => sumOf()(members) + (canFullBurst(members) ? 0 : 1000);
+    const current = [301, 302, 303, 304, 305];
+    const pool = [101, 201, 301, 302, 303, 304, 305, 309];
+
+    it('searches from the current team as well when the start is worse than it, and takes the better one', async () => {
+      const phases: SearchProgress['phase'][] = [];
+      const { setup } = setupOf(current, pool, value, { onProgress: (p) => phases.push(p.phase) });
+      const result = await searchParty(setup);
+      expect(result.currentTotal).toBe(1015);
+      // 出発点からは、フルバーストが起きる編成だけを進む。いまの編成からは、301 を 309 に替えた編成に着く
+      expect([...result.members].sort()).toEqual([302, 303, 304, 305, 309]);
+      expect(result.total).toBe(1023);
+      expect(result.end).toBe('settled');
+      expect(phases.some((p) => p.kind !== 'start' && p.second)).toBe(true);
+    });
+
+    it('does not search from the current team when the first search was cut off or stopped', async () => {
+      for (const limit of [12, 20]) {
+        const phases: SearchProgress['phase'][] = [];
+        const { setup } = setupOf(current, pool, value, { limit, onProgress: (p) => phases.push(p.phase) });
+        const result = await searchParty(setup);
+        expect(result.end).toBe('limit');
+        expect(phases.some((p) => p.kind !== 'start' && p.second)).toBe(false);
+      }
+    });
+
+    it('does not search again when the start is not worse than the current team', async () => {
+      const phases: SearchProgress['phase'][] = [];
+      const { setup } = setupOf([101, 201, 301, 302, 303], pool, sumOf(), { onProgress: (p) => phases.push(p.phase) });
+      await searchParty(setup);
+      expect(phases.some((p) => p.kind !== 'start' && p.second)).toBe(false);
+    });
+
+    it('never reports a best total that gets smaller', async () => {
+      const totals: number[] = [];
+      const { setup } = setupOf(current, pool, value, { onProgress: (p) => totals.push(p.bestTotal) });
+      await searchParty(setup);
+      expect(totals.every((t, i) => i === 0 || t >= totals[i - 1]!)).toBe(true);
+    });
+  });
+
+  it('keeps the locked members in the team, and still tries their seatings', async () => {
+    // 301 はいちばん弱いが、固定してある。先頭の席にいると +50
+    const value = (members: Members) => sumOf()(members) + (members[0] === 301 ? 50 : 0);
+    const current = [101, 201, 301, 302, 303];
+    const pool = [...current, 397, 398, 399];
+    const free = await searchParty(setupOf(current, pool, value).setup);
+    expect(free.members).not.toContain(301);
+    const result = await searchParty(setupOf(current, pool, value, { locked: new Set([301]) }).setup);
+    expect([...result.members].sort()).toEqual([101, 201, 301, 398, 399]);
+    expect(result.members[0]).toBe(301);
+    expect(result.total).toBe(1 + 1 + 1 + 98 + 99 + 50);
+  });
+
+  it('keeps a locked member that is not a candidate, and one that fills a crowded step', async () => {
+    // 777 は候補でない（スキル定義が無い・候補から除くニケ）。III ばかりの編成で、固定した 301 と 777 は出さない。
+    // フルバーストが起きる編成は +1000
+    const value = (members: Members) => sumOf()(members) + (canFullBurst(members) ? 1000 : 0);
+    const current = [301, 302, 303, 304, 777];
+    const pool = [301, 302, 303, 304, 101, 201];
+    const result = await searchParty(setupOf(current, pool, value, { locked: new Set([301, 777]) }).setup);
+    expect(result.members).toEqual(expect.arrayContaining([301, 777, 101, 201]));
+    expect(canFullBurst(result.members)).toBe(true);
+  });
+
+  it('starts from the base when a member is left out, and does not go back to the current team', async () => {
+    // 303 は候補から除くニケ: その枠を空きにして、値の小さい 300 で埋める
+    const current = [101, 201, 301, 302, 303];
+    const phases: SearchProgress['phase'][] = [];
+    const { setup, asked } = setupOf(current, [101, 201, 300, 301, 302], sumOf(), {
+      base: [101, 201, 301, 302, null],
+      onProgress: (p) => phases.push(p.phase),
+    });
+    const result = await searchParty(setup);
+    expect(result.members).toEqual([101, 201, 301, 302, 300]);
+    expect(result.total).toBe(5);
+    expect(result.currentTotal).toBe(8);
+    expect(phases.some((p) => p.kind !== 'start' && p.second)).toBe(false);
+    // いまの編成の値のほかに、303 のいる並びは計算しない
+    expect(asked.filter((key) => key.split(',').includes('303'))).toEqual([membersKey(current)]);
+  });
+
   it('lets an error of the evaluator through', async () => {
     const { setup } = setupOf([101, 201, 301, 302, 303], [101, 201, 301, 302, 303, 304], sumOf());
     await expect(searchParty({ ...setup, evaluate: () => Promise.reject(new Error('止まった')) })).rejects.toThrow(
       '止まった',
     );
+  });
+});
+
+describe('improveTeam', () => {
+  const start = [101, 201, 301, 302, 303];
+  const pool = [101, 102, 103, 104, 105, 201, 202, 301, 302, 303, 304, 305, 306, 307, 308, 309];
+
+  async function run(prune: number | undefined) {
+    const fake = fakeEvaluator(sumOf());
+    const measurer = new Measurer(fake.evaluate, Infinity, () => {});
+    const [from] = await measurer.measure([start]);
+    const result = await improveTeam(from!, { measurer, pool, canFullBurst, prune });
+    return { result, asked: fake.asked };
+  }
+
+  it('tries only the top candidates of each seat of the first round from the second round on', async () => {
+    const all = await run(undefined);
+    const pruned = await run(1);
+    // 1 周目は全員を計算するので、着く編成は同じ。2 周目からは、1 周目の枠ごとの 1 位（どれも編成にいる）だけなので、計算しない
+    expect(pruned.result).toEqual(all.result);
+    expect([...all.result.members].sort()).toEqual([105, 202, 307, 308, 309]);
+    expect(pruned.asked.length).toBeLessThan(all.asked.length);
+    const second = all.asked.filter((key) => !pruned.asked.includes(key));
+    expect(second.length).toBeGreaterThan(0);
+  });
+
+  it('tries the orders among the members of the same step when told to, and ranks a candidate by its best order', async () => {
+    // 候補は編成のニケより小さい（替わらない）。397 は、5 番目の席にいると +3。353 は入れ替えない（その枠は総当たりしない）
+    const value = (members: Members) =>
+      sumOf({ 397: 10, 396: 5 })(members) + (members[4] === 397 ? 3 : 0) + (members[0] === 201 ? 50 : 0);
+    const team = [101, 201, 351, 352, 353];
+    const fake = fakeEvaluator(value);
+    const measurer = new Measurer(fake.evaluate, Infinity, () => {});
+    const [from] = await measurer.measure([team]);
+    let seatsAt = -1;
+    const result = await improveTeam(from!, {
+      measurer,
+      pool: [396, 397],
+      locked: new Set([353]),
+      canFullBurst,
+      prune: 1,
+      reorder: stepOf,
+      onStep: (step) => {
+        if (step.kind === 'seats' && seatsAt < 0) seatsAt = fake.asked.length;
+      },
+    });
+    // 枠 3 に置くときに、同じ段の 3 人の中での位置を変えた並びも計算する
+    const first = fake.asked.slice(0, seatsAt);
+    expect(first).toContain('101,201,397,352,353');
+    expect(first).toContain('101,201,352,397,353');
+    expect(first).toContain('101,201,352,353,397');
+    // 席の並びで編成が変わった後の周は、1 周目の上位（397。いちばん大きい並びは、置いた枠に 397 がいない）だけを試す
+    const later = fake.asked.slice(seatsAt);
+    expect(later.some((key) => key.split(',').includes('397'))).toBe(true);
+    expect(later.some((key) => key.split(',').includes('396'))).toBe(false);
+    expect(result.members[0]).toBe(201);
+  });
+
+  it('does not swap a locked member, even after the seatings moved it to another seat', async () => {
+    // 301 は、先頭の席にいると +50。席の並びで先頭に動いた後の周でも、候補（397）に替えない
+    const value = (members: Members) => sumOf()(members) + (members[0] === 301 ? 50 : 0);
+    const start = [101, 201, 301, 302, 303];
+    const measurer = new Measurer(fakeEvaluator(value).evaluate, Infinity, () => {});
+    await measurer.measure([start]);
+    const from = { members: start, total: measurer.valueOf(start) };
+    const setup = { measurer, pool: [397, 398, 399], canFullBurst };
+    const result = await improveTeam(from, { ...setup, locked: new Set([301]) });
+    expect([...result.members].sort()).toEqual([101, 201, 301, 398, 399]);
+    expect(result.members[0]).toBe(301);
+    // 固定しなければ、301 は替わる
+    expect((await improveTeam(from, setup)).members).not.toContain(301);
+  });
+
+  it('stops where the measurer ends', async () => {
+    const fake = fakeEvaluator(sumOf());
+    const measurer = new Measurer(fake.evaluate, 3, () => {});
+    const [from] = await measurer.measure([start]);
+    const result = await improveTeam(from!, { measurer, pool, canFullBurst });
+    expect(measurer.end).toBe('limit');
+    expect(measurer.evaluated).toBe(3);
+    // 枠 0 の候補のうち、上限までに計算した 102・103 の大きいほう
+    expect(result.members).toEqual([103, 201, 301, 302, 303]);
+  });
+});
+
+describe('Measurer', () => {
+  const teams = [[101], [102], [103]];
+
+  it('goes on past the limit after lift, and still ends as limit', async () => {
+    const fake = fakeEvaluator(sumOf());
+    const measurer = new Measurer(fake.evaluate, 2, () => {});
+    expect((await measurer.measure(teams)).map((t) => t.total)).toEqual([1, 2]);
+    expect([measurer.end, measurer.outcome]).toEqual(['limit', 'limit']);
+    measurer.lift();
+    expect(measurer.end).toBeNull();
+    expect((await measurer.measure(teams)).map((t) => t.total)).toEqual([1, 2, 3]);
+    expect([measurer.end, measurer.outcome, measurer.evaluated]).toEqual([null, 'limit', 3]);
+  });
+
+  it('ends as settled when the limit was not reached, and as stopped when the evaluator stops', async () => {
+    const settled = new Measurer(fakeEvaluator(sumOf()).evaluate, 3, () => {});
+    await settled.measure(teams);
+    settled.lift();
+    expect([settled.end, settled.outcome]).toEqual([null, 'settled']);
+
+    const stopped = new Measurer(
+      () => Promise.resolve(null),
+      3,
+      () => {},
+    );
+    expect(await stopped.measure(teams)).toEqual([]);
+    stopped.lift();
+    expect([stopped.end, stopped.outcome]).toEqual(['stopped', 'stopped']);
   });
 });

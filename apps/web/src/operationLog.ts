@@ -7,7 +7,9 @@
 // 続けて届いた同じ形の touchmove は 1 行にまとめて回数を付ける。触れている指は、ページの処理の前（window の capture）の値を書く
 // （タッチのセンサーは持ち上げを始める知らせの touches を書き換える。touchSensor.ts）。c と P は、処理が終わった後（window の bubble）の値。
 // window の bubble まで届かなかった知らせ（触れた要素が消えたか、途中で伝わるのを止めた）は「window の bubble に届かず」と書く
+import { BUILD_LABEL } from './buildLabel.ts';
 import { readStorage, removeStorage, writeStorage } from './storage.ts';
+import { createValueStore } from './valueStore.ts';
 
 const RECORDING_KEY = 'nikke-calc.debug.operationLog';
 const OVERLAY_KEY = 'nikke-calc.debug.operationLogOverlay';
@@ -28,8 +30,7 @@ export type OperationLogState = {
 };
 
 const lines: string[] = [];
-let state: OperationLogState = { recording: false, overlay: false, count: 0 };
-const listeners = new Set<() => void>();
+const store = createValueStore<OperationLogState>({ recording: false, overlay: false, count: 0 });
 /** 記録を止めるときに、付けた知らせの受け手をまとめて外す */
 let stopListening: AbortController | null = null;
 let box: HTMLElement | null = null;
@@ -39,19 +40,12 @@ let lastMoveCount = 0;
 let flushQueued = false;
 
 function setState(next: Partial<OperationLogState>) {
-  state = { ...state, ...next };
-  for (const listener of listeners) listener();
+  store.set({ ...store.get(), ...next });
 }
 
-/** 設定の欄が、入り切りと行の数を読む（useSyncExternalStore） */
-export function subscribeOperationLog(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-export function getOperationLogState(): OperationLogState {
-  return state;
-}
+export const getOperationLogState = store.get;
+/** 設定の欄が、入り切りと行の数を読む */
+export const useOperationLogState = store.use;
 
 function queueFlush() {
   if (flushQueued) return;
@@ -61,12 +55,12 @@ function queueFlush() {
 
 function flush() {
   flushQueued = false;
-  if (state.count !== lines.length) setState({ count: lines.length });
+  if (store.get().count !== lines.length) setState({ count: lines.length });
   drawOverlay();
 }
 
 function drawOverlay() {
-  if (!(state.recording && state.overlay)) {
+  if (!(store.get().recording && store.get().overlay)) {
     box?.remove();
     box = null;
     return;
@@ -104,7 +98,7 @@ function push(line: string) {
 
 /** ほかの処理（タッチのセンサーなど）の出来事を書く。記録していないときは何もしない */
 export function logOperation(message: string) {
-  if (state.recording) push(`  ${message}`);
+  if (store.get().recording) push(`  ${message}`);
 }
 
 function ids(list: TouchList) {
@@ -260,7 +254,7 @@ function applyRecording(on: boolean, save: boolean) {
     if (on) writeStorage(RECORDING_KEY, '1');
     else removeStorage(RECORDING_KEY);
   }
-  if (on === state.recording) return;
+  if (on === store.get().recording) return;
   if (on) {
     setState({ recording: true });
     listen();
@@ -293,7 +287,7 @@ export function clearOperationLog() {
 
 /** コピーで書き出す文。見出し（版・記録を始めた時刻・端末・画面の大きさ）の後に行を並べる。行の先頭の秒は、ページを開いてからの経過 */
 export function operationLogText(): string {
-  const label = import.meta.env.VITE_BUILD_LABEL ?? '';
+  const label = BUILD_LABEL;
   const opened = new Date(performance.timeOrigin).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' });
   const header = [
     `操作ログ${label ? `（${label}）` : ''}`,

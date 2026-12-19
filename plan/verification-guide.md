@@ -35,6 +35,7 @@
   - 最小構成の警告（効きうる未確定の要素が残った組）が無い。効かない理由がはっきりしていれば、結論の `minimal` に印として書く（同じ理由の要素は `element` に並べて 1 つの印にする）。スキル定義の notes が並び替わると、`records:check` が印の notes の添字を文の一致で付け替え、対応先の無い notes や今の編成に無い要素を指す印は誤りにする（直すか外す。何も抑えていない印は [minimal.md](minimal.md) の「使われていない印」に出るが、消さなくてよい。[design-workflow-simplification-5.md](design-workflow-simplification-5.md) 1 節）。窓の端（付き始め・切れ目）の数 f だけを決める仮説は、印の代わりに仮説の結論に `edge`（端のずれうる範囲）を書けば、sim と比べる組は感度で自動で外れる（[design-minimal-edge.md](design-minimal-edge.md)）
   - `compare` の無い根拠の観測値に `scope` がある
   - 失効・許容外の観測値が無い
+  - 自動の条件（`setup.condition` が `auto`）で比べる観測値は、1 ヒットの値と命中率の指標（`claims.ts` の `AUTO_GATEABLE_METRICS`）のほかを根拠にしていない（Stage 18-C）
   - 予測ファイルを使ったなら、合う仮説が 2 つ以上でない
 
 ## 3. 起案

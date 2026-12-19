@@ -48,6 +48,8 @@ export type ViewProps = {
   exchangeSlots: (a: PartySlotRef, b: PartySlotRef) => void;
   /** 編成 a と b の中身を入れ替える（選んでいる編成の番号は変えない） */
   swapPartyContents: (a: number, b: number) => void;
+  /** 組み直した編成（編成の番号 → 枠の順のニケ）を、まとめて置く（最適編成計算の「全部を入れる」「選んだ編成を入れる」。parties.ts の withBuiltParties） */
+  adoptBuiltParties: (built: ReadonlyMap<number, readonly (number | null)[]>) => void;
   totals: { parties: PartyTotal[]; total: number | null };
   totalsPending: boolean;
   summarySlots: readonly (NotesSummarySlot | null)[];

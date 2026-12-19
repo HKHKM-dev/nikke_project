@@ -149,6 +149,14 @@ export function enemyPartOf(team: TeamEnemyPart): TeamEnemyPart {
   const { enemyKind, enemy, enemyBoss } = team;
   return { enemyKind, enemy, enemyBoss };
 }
+/**
+ * 計算に使う敵の鍵（plan/design-optimal-party-build-stage4.md 2.3 節）。同じ鍵の敵は、同じ編成に同じ値を出す（敵のデータと、共通の設定が
+ * 同じ間）。画面の入力（enemyPartOf）は、選んでいない種類の欄の値を持ったままなので、決めた後の敵（resolveEnemy）から作る
+ */
+export function enemyKeyOf(team: TeamEnemyPart, master: EnemyPresetMaster | null): string {
+  const { kind, values, preset } = resolveEnemy(team, master);
+  return JSON.stringify([kind, values.defence, values.element, values.hasCore, preset?.id ?? null]);
+}
 /** 敵の部分を除く（enemyPartOf の残り） */
 export function withoutEnemyPart<T extends TeamEnemyPart>(team: T): Omit<T, keyof TeamEnemyPart> {
   const { enemyKind: _kind, enemy: _enemy, enemyBoss: _boss, ...rest } = team;
@@ -206,6 +214,14 @@ export function sameConsole(a: ConsoleInput, b: ConsoleInput): boolean {
 
 /** スロットの育成（育成の欄が出す値。育成状況（roster.ts）からスロットへ写す育成もこの形） */
 export type SlotGrowthFields = Pick<SlotState, 'growth' | 'build' | 'skillLevels' | 'treasurePhase'>;
+
+/** ニケに付く値（どの編成のどの枠に移っても、ニケが持って移る） */
+export type NikkeFields = SlotGrowthFields & Pick<SlotState, 'hpRatio'>;
+
+export function nikkeFieldsOfSlot(s: SlotState): NikkeFields {
+  const { growth, skillLevels, build, treasurePhase, hpRatio } = s;
+  return { growth, skillLevels, build, treasurePhase, hpRatio };
+}
 
 export type TeamAction =
   /** fields: 育成状況（roster.ts）にいるキャラの育成。別のニケに変えたときだけ写す */
@@ -283,8 +299,7 @@ function withMembers(
     if (id === null) return clearedSlot(s);
     const from = state.slots.find((o) => o.resourceId === id);
     if (from === undefined) return reselectedSlot(s, id, fields?.get(id));
-    const { growth, skillLevels, build, treasurePhase, hpRatio } = from;
-    return { ...s, resourceId: id, growth, skillLevels, build, treasurePhase, hpRatio };
+    return { ...s, resourceId: id, ...nikkeFieldsOfSlot(from) };
   });
   return slots.every((s, i) => s === state.slots[i]) ? state : { ...state, slots };
 }
@@ -632,7 +647,7 @@ function parseHpRatio(v: Json): number | null {
 }
 
 /** 敵の属性（null は属性なし）。形が合わなければ undefined */
-function parseEnemyElement(v: Json): Element | null | undefined {
+export function parseEnemyElement(v: Json): Element | null | undefined {
   if (v === null) return null;
   return (ELEMENTS as readonly Json[]).includes(v) ? (v as Element) : undefined;
 }

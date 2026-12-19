@@ -1,8 +1,14 @@
-// 右上の設定の「最適編成計算」の欄（SettingsMenu.tsx。最適編成計算のあるクラシックのときだけ出す）: 候補にするニケの
-// スキルレベルの合計（育成状況があるとき。plan/design-optimal-party-trained-candidates.md 6 節）と、バックグラウンドで計算するか。
+// 右上の設定の「最適編成計算」の欄（SettingsMenu.tsx）: 候補にするニケの
+// スキルレベルの合計（育成状況があるとき。plan/design-optimal-party-trained-candidates.md 6 節）と、候補から除くニケ
+// （plan/design-optimal-party-build-stage2.md 2.2 節）と、バックグラウンドで計算するか。
 // 入れているときは、裏の計算（OptimalPartyBackground.tsx）の進み具合を出す。設定と進み具合は optimalBackground.ts が持つ
+import type { CharacterIndexEntry } from '@nikke/core';
+import { useMemo } from 'react';
+import { NikkePickList } from './NikkePickList.tsx';
 import {
+  getOptimalBackground,
   setOptimalBackgroundEnabled,
+  setOptimalExcluded,
   setOptimalSkillTotal,
   useOptimalBackground,
   type OptimalBackgroundProgress,
@@ -37,8 +43,19 @@ const SKILL_TOTAL_CHOICES = Array.from(
   (_, i) => MIN_SKILL_TOTAL_RANGE.min + i,
 );
 
-export function OptimalPartySettings() {
-  const { enabled, progress, minSkillTotal } = useOptimalBackground();
+type Props = {
+  /** ニケの一覧（候補から除くニケの名前と、足す選択欄。読み込みの前は null） */
+  index: readonly CharacterIndexEntry[] | null;
+};
+
+const NO_ENTRIES: readonly CharacterIndexEntry[] = [];
+const addExcluded = (id: number) => setOptimalExcluded([...getOptimalBackground().excluded, id]);
+const removeExcluded = (id: number) =>
+  setOptimalExcluded([...getOptimalBackground().excluded].filter((other) => other !== id));
+
+export function OptimalPartySettings({ index }: Props) {
+  const { enabled, progress, minSkillTotal, excluded } = useOptimalBackground();
+  const excludedIds = useMemo(() => [...excluded], [excluded]);
   const text = enabled ? progressText(progress) : null;
   return (
     <fieldset className="popover-group">
@@ -53,6 +70,14 @@ export function OptimalPartySettings() {
           ))}
         </select>
       </label>
+      <NikkePickList
+        label="候補から除くニケ"
+        ids={excludedIds}
+        choices={index ?? NO_ENTRIES}
+        index={index ?? NO_ENTRIES}
+        onAdd={addExcluded}
+        onRemove={removeExcluded}
+      />
       <label className="popover-option">
         <input
           type="checkbox"

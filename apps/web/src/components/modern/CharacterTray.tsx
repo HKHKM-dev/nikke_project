@@ -70,7 +70,8 @@ type Props = {
   /** 立ち絵の形（四角・縦長）と、切り替え */
   shape: TrayShape;
   onToggleShape: () => void;
-  onSelectCharacter: (resourceId: number) => void;
+  /** ニケをクリックしたとき。null: 一覧から置けない間（クリックもドラッグも受けない。提案のプレビュー） */
+  onSelectCharacter: ((resourceId: number) => void) | null;
 };
 
 export function CharacterTray({
@@ -201,7 +202,7 @@ const TrayList = memo(function TrayList({
               // コレクションのバッジは縦長の絵にだけ出す
               collectionBadge={shape === 'tall' ? trayCollectionBadge(char, roster, fixedSpec) : null}
               shape={shape}
-              onClick={() => onSelectCharacter(char.resourceId)}
+              onClick={onSelectCharacter && (() => onSelectCharacter(char.resourceId))}
             />
           );
         })
