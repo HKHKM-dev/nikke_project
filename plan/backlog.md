@@ -95,6 +95,7 @@
 - 最適編成計算の選び直しの材料（buildSearch.ts の materialOf）は、顔ぶれごとに値のいちばん大きい並びを選んでから、フルバーストの判定で落とす。フルバーストが起きない並びの値がいちばん大きい顔ぶれは、起きる並びが覚えにあっても、材料から消える（選び直しにも別解にも出ない）。フルバーストの判定が並びに依る場面があるかを確かめ、あるなら、判定で絞ってから顔ぶれごとの最大を取る（判定の回数が増えるので、覚えの効き方も見る）
 - 「全部の編成を組む」の探索（`apps/web/src/partySearch/buildSearch.ts`・`search.ts`）で、値を求める敵の組が、省くと 0 になる引数（`Measurer` の `group`・`improveTeam` の `group`・`Evaluate` の `target`・`assignedTeams` の `groups`）で渡り、編成の敵の組が「一覧の中の位置」と「編成に付けた番号」の 2 通りで持たれている。渡し忘れが型で見つからず、別の敵の値が黙って使われる。相手を固定した口（敵の組ごとの `Measurer` の口）にし、結果の編成に敵の組を付けたまま出す形を検討する（[design-optimal-party-build-stage4.md](design-optimal-party-build-stage4.md) 2.3・2.4 節）
 - 読み取りのレシピ（`tools/captures/recipes/`）の数の --opt を読む関数が、レシピごとに写しになっている（`dual-rl-cores.ts`・`dual-smg-cores.ts`・`dual-smg-stages.ts`・`smg-cores.ts`・`ar-cores.ts`・`buff-edge.ts`・`fb-window-cores.ts` の局所の `num` と、`midfar-landing.ts` の `intOption`）。`types.ts` に小数と整数の --opt を読む関数を置いて、各レシピから呼べば、引数の検査と誤りの文を 1 か所で直せる。7 つのレシピに及ぶので、次にレシピの引数の読み方を変えるときに直す（V-0990 の見直しで起票）
+- 「最適編成計算」のボタン（`apps/web/src/components/OptimalPartyPanel.tsx`）は提案の組だけを使うが、探索（`apps/web/src/partySearch/buildStore.ts`・`buildSearch.ts`）は、画面に出さなくなったもの（別解・未対応と間接の印・添える文の材料・「さらに探す」）をまだ求め、残した提案（`savedProposals.ts`）と指定の切り替え（`directives.ts`）も持っている。別解と印を求める段を外せば、押してから編成に置くまでが短くなる。探索の部品とそのテストに及ぶので、次に探索を変えるときに外す（[design-optimal-party-build-modern.md](design-optimal-party-build-modern.md) の経過）
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
