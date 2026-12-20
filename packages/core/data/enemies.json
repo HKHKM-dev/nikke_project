@@ -358,10 +358,12 @@
         "MG": {
           "core": {
             "base": {
-              "nearA": 0.486,
+              "nearA": 0.515,
               "nearB": 0.606,
               "midNear": 0.378,
-              "midFar": 0.182,
+              "midFarA": 0.2,
+              "midFarB": 0.16,
+              "midFarC": 0.148,
               "far": 0.086
             },
             "ratio": {

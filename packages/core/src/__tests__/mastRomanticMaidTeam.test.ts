@@ -124,7 +124,7 @@ describe('condition の無い timed の perCount', () => {
   });
 });
 
-// plan/design-maids.md 8 節（C-1728・C-0975）: 条件が自動の枠で射撃場の的なら、ほろ酔いの区間のコア命中率・弾丸命中率は的の▼の表の値
+// plan/design-maids.md 8 節（C-1734・C-0975）: 条件が自動の枠で射撃場の的なら、ほろ酔いの区間のコア命中率・弾丸命中率は的の▼の表の値
 describe('ほろ酔いの命中率▼（的の▼の表）', () => {
   const base = team([304, MAST]);
   const input: TeamInput = {
@@ -148,7 +148,7 @@ describe('ほろ酔いの命中率▼（的の▼の表）', () => {
       const span = result.landings.find((l) => l.start <= s.start && s.start < l.end);
       const band = span?.band;
       if (n >= 0 || s.trigger.hitRate === 0 || band == null || span?.landing == null) continue;
-      // 配分の区間（近の A・B）は、着地点ごとの値（id → 帯の順）を重みで平均した値（C-1728）
+      // 配分の区間（近の A・B）は、着地点ごとの値（id → 帯の順）を重みで平均した値（C-1734）
       const baseRow = table.core!.base!;
       const coreBase = landingMix(RANGE_BIGARMS, span.landing).reduce(
         (sum, { landing, weight }) => sum + weight * (baseRow[landing.id] ?? baseRow[landing.band])!,
