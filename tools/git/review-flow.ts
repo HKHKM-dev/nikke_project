@@ -1,11 +1,7 @@
 // 見直しから自動マージの予約までを止めずに進めるフック。Claude Code のフック（.claude/settings.json）から呼ぶ。
-//   node tools/git/review-flow.ts --pre    PreToolUse（Skill）
 //   node tools/git/review-flow.ts --post   PostToolUse（Skill・Bash・GitHub の MCP の enable_pr_auto_merge）
 //   node tools/git/review-flow.ts --stop   Stop
-// --pre: /simplify を呼ぶ前に、ブランチの基（origin/main との merge-base）からの作業ツリーの差分が構造が変わる PR か見て、当たらなければ
-// 止める（判定は simplifyGate。plan/design-workflow-simplification-13.md 3 節）。/code-review を low か medium で呼ぶ前に、差分が
-// frame/・sim/・tools/git/ に触れていれば止めて high で呼び直すよう返す（判定は reviewLevelGate）。
-// --post: 見直しのスキル（/simplify・/code-review）を呼んだら、git のディレクトリに印（今のブランチと時刻）を置き、自動マージを
+// --post: 見直しのスキル（/ponytail-review）を呼んだら、git のディレクトリに印（今のブランチと時刻）を置き、自動マージを
 // 予約したら消す。
 // --stop: pr:prep が裏で動いていれば、応答の終わりを止めて終わりを待つよう返す（ほかの Stop のフックが止めた後の終わりは通す）。
 // 印があれば、応答の終わりを止めて、自動マージの予約まで続けるよう返す（判定は review-flow-lib.ts の stopDecision）。
@@ -20,9 +16,6 @@ import {
   flowEvent,
   type HookInput,
   parseFlowState,
-  parseNumstat,
-  reviewLevelGate,
-  simplifyGate,
   stopDecision,
 } from './review-flow-lib.ts';
 import { prPrepRunning } from './pr-prep-lock.ts';
@@ -49,43 +42,10 @@ const gitDir = (): string | null => git(['rev-parse', '--absolute-git-dir']);
 const flowFile = (dir = gitDir()): string | null => (dir === null ? null : join(dir, FLOW_FILE));
 const currentBranch = (): string | null => git(['branch', '--show-current']) || null;
 
-/** ブランチの基からの作業ツリーの差分（追跡していない新しいファイルも入れる）。基が分からなければ null */
-function branchChanges(): { path: string; added: number; isNew: boolean }[] | null {
-  const base = git(['merge-base', 'HEAD', 'origin/main']);
-  if (base === null) return null;
-  // 名前の変更は {a => b} の形で出るので、消したファイルと足したファイルとして読む
-  const added = parseNumstat(git(['diff', '--numstat', '--no-renames', base]) ?? '');
-  const created = new Set((git(['diff', '--name-only', '--diff-filter=A', base]) ?? '').split('\n').filter(Boolean));
-  const files = added.map((f) => ({ ...f, isNew: created.has(f.path) }));
-  for (const path of (git(['ls-files', '--others', '--exclude-standard', '--full-name', ':/']) ?? '')
-    .split('\n')
-    .filter(Boolean))
-    files.push({ path, added: 0, isNew: true });
-  return files;
-}
-
 function main(): void {
   const mode = process.argv[2];
   const input = parseJson<HookInput>(readFileSync(0, 'utf8')) ?? {};
   if (typeof input.cwd === 'string') cwd = input.cwd;
-  if (mode === '--pre') {
-    const skill = input.tool_input?.skill; // matcher が Skill
-    if (skill !== 'simplify' && skill !== 'code-review') return;
-    const files = branchChanges();
-    if (files === null) return;
-    const reason = skill === 'simplify' ? simplifyGate(files) : reviewLevelGate(files, input.tool_input?.args);
-    if (reason !== null)
-      process.stdout.write(
-        JSON.stringify({
-          hookSpecificOutput: {
-            hookEventName: 'PreToolUse',
-            permissionDecision: 'deny',
-            permissionDecisionReason: reason,
-          },
-        }),
-      );
-    return;
-  }
   if (mode === '--post') {
     const event = flowEvent(input);
     if (event === null) return;

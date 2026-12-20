@@ -3,7 +3,7 @@
 - 何のための文書か: PR の前の見直し（[AGENTS.md](../AGENTS.md)「コミット手順」の整理とバグの 2 段）を毎回 2 段とも回す要否を決め、見直しから PR までの間で応答が止まる問題を仕組みで防ぐ。
 - 関連: [AGENTS.md](../AGENTS.md)「コミット手順」、[design-workflow-simplification-11.md](design-workflow-simplification-11.md) 3 節（見直しとデイリーレビュー）、[design-capture-count.md](design-capture-count.md)（2 段の働きを見た PR #1113 の設計）
 - 作成日: 2026-11-13
-- 状態: 承認（2026-11-13。オーナーの指示「B で進めて」）。実施済み（4 節）
+- 状態: 承認（2026-11-13。オーナーの指示「B で進めて」）。5 節の決定で置き換え、実施済み（4 節）
 
 ## 1. 問題
 
@@ -39,6 +39,24 @@
   - 既知の穴: オーナーが自分で `/simplify`・`/code-review` を打ったときは Skill のツールを通らないので印が付かない。
 - 裏のエージェントを待つ間の止まりは、フックでは防げない（待つ間は応答を終えるしかない）。Claude Code では `/simplify` のエージェントを `run_in_background: false` で並べて呼ぶ（Claude Code のメモリに置く）。
 
+## 5. 見直しを `/ponytail-review` 1 回にする
+
+- いま: 整理（1。`/simplify`。構造が変わる PR だけ）とバグ（2。`/code-review medium`、`packages/core/src/frame/`・`sim/`・`tools/git/` は `high`）の 2 段。`/simplify` の要否と `/code-review` の深さは PreToolUse のフックが見る。
+- Claude Code のプラグイン ponytail のスキル `/ponytail-review` は、正しさ・安全・負荷・テストの欠け・速さ・削れる所を見る。`/code-review`（バグ）と `/simplify`（再利用・簡素化・効率・深さ）の両方に重なり、併用すると同じ観点を 2 回見る。
+
+**決定**（2026-12-20。オーナー）
+
+- 1 と 2 をやめ、どの PR も `/ponytail-review branch` を 1 回回す。場所による深さの区別もやめる。
+- 変えないもの: 見直しが要る PR の範囲（コードを変えた PR。文書・記録・データだけの PR と数行の直しでは要らない）、指摘をコードと照らして確かめてから直すこと、見直しから自動マージの予約まで止めずに進めること、見送った指摘の報告と大きいものの起票、Antigravity は同じ観点を自分の道具で見ること。
+- `/ponytail-review` はコードを直さないので、直しは指摘を確かめてから手で入れる。指摘は易しい英語で出るが、オーナーへの報告・PR の本文・設計書は日本語で書く。
+- フック: 3 節の印を付けるスキルを `ponytail-review`（`<プラグイン名>:ponytail-review` も）にし、PR のリンクを対象にした見直しも数えない。`/simplify` の要否と `/code-review` の深さを見る PreToolUse（`--pre`）は、使い道が無くなるので消す。応答の終わりを止める仕組みと、予約で印を消す仕組みはそのまま。
+
+**採らない案**
+
+- (a) いまの `/simplify` と `/code-review` のまま（取りまとめ役の推奨）: 深さの段・AGENTS.md の決まりの確認・`--fix` での直しが `/code-review` にしかない。オーナーは、観点の重なりで同じ所を 2 回見る方を重く見て採らなかった。
+- (b) `frame/`・`sim/`・`tools/git/` の PR だけ `/code-review high` を残す: 場所による区別をやめ、どの PR も 1 つの道具にそろえる決定と合わないので採らない。
+
 ## 4. 経過
 
 - 2026-11-13: 起案・承認（B）・実施。AGENTS.md「コミット手順」の見直しの項を B に書き換え、3 節のフックを足した。
+- 2026-12-20: 見直しを `/ponytail-review` 1 回にする決定（5 節）を足し、実施。AGENTS.md「コミット手順」と pr-guide.md「見直し」を書き換え、フックの `--pre` を消した。

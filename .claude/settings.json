@@ -63,18 +63,6 @@
         ]
       }
     ],
-    "PreToolUse": [
-      {
-        "matcher": "Skill",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/tools/git/review-flow.ts\" --pre",
-            "timeout": 20
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
         "matcher": "Skill|Bash|mcp__github__enable_pr_auto_merge",

@@ -5,10 +5,11 @@
 
 ## 見直し
 
-- Claude Code では、整理の観点（AGENTS.md「コミット手順」の 1）は `/simplify`、バグ（2）は `/code-review medium`（`high` で見る場所を変えた PR は `/code-review high`）で見る。当たらない差分での `/simplify` と、`high` の場所を変えた PR での `medium` は、フック `tools/git/review-flow.ts` が呼び出しを止める。Antigravity は同じ観点を自分の道具で見る。
-- 1 を構造が変わる PR に絞る理由は [design-review-steps.md](design-review-steps.md) 2 節。
+- Claude Code では、プラグイン ponytail のスキル `/ponytail-review branch`（ブランチの差分）を 1 回回す。Antigravity は同じ観点を自分の道具で見る。
+- `/ponytail-review` はコードを直さず、指摘を並べるだけ。指摘は 1 件ずつコードと照らして確かめ、採るものを手で直す。`shortcut:` のコメント（[design-code-comments.md](design-code-comments.md) 3 節の 6）で限界を書いた所は、指摘に挙げない。
+- 指摘は易しい英語で出る。オーナーへの報告・PR の本文・設計書には日本語で書く。
 - 指摘を直したら、直したファイルに関係するテスト（`npx vitest related --run <ファイル>`）を回す（全部は `pr:prep` が回す）。
-- Claude Code では、見直しのスキルを呼んだ後、自動マージを予約する前に応答を終えようとすると、フック `tools/git/review-flow.ts` が止める。
+- Claude Code では、`/ponytail-review`（PR のリンクや番号を対象にしたものは除く）を呼んだ後、自動マージを予約する前に応答を終えようとすると、フック `tools/git/review-flow.ts` が止める。見直しを 1 回にした理由は [design-review-steps.md](design-review-steps.md) 5 節。
 
 ## PR を出す
 
