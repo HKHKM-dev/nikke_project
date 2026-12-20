@@ -200,6 +200,7 @@
             "nearB": 0.13,
             "midNear": 0.01,
             "midFarB": 0.01,
+            "farA": 0.01,
             "farB": 0.02
           }
         },
@@ -234,6 +235,7 @@
             "nearB": 0.95,
             "midNear": 0.75,
             "midFarB": 0.75,
+            "farA": 0.68,
             "farB": 0.57
           }
         },
