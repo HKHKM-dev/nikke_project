@@ -447,7 +447,7 @@ describe('命中率▲（C-0036・C-0037）', () => {
     // 命中率▼だけの和は▼の表のまま（形によらない）
     const at = (id: string) => profile.landings.find((l) => l.id === id)!;
     const down = hitRateDownAt(profile, MG, at('nearA'));
-    expect(coreHitRateAt(0.9626, downOnly(-0.2), down, { startBody: ratios })).toBeCloseTo(0.486, 12);
+    expect(coreHitRateAt(0.9626, downOnly(-0.2), down, { startBody: ratios })).toBeCloseTo(0.515, 12);
   });
 
   it('picks the form per weapon and landing: exponent for a single-muzzle SMG at near, start-of-firing for MG, the sum otherwise', () => {
@@ -480,16 +480,18 @@ describe('命中率▲（C-0036・C-0037）', () => {
   });
 });
 
-describe('命中率▼の表（C-1728・C-0975。plan/design-maids.md 8 節）', () => {
+describe('命中率▼の表（C-1734・C-0975。plan/design-maids.md 8 節）', () => {
   const at = (id: string) => profile.landings.find((l) => l.id === id)!;
   const down = (id: string) => hitRateDownAt(profile, MG, at(id))!;
 
   it('gives the MG core hit rate as the landing base × the ratio of N, for the N in the table only', () => {
-    expect(coreHitRateAt(0.9626, downOnly(-0.2), down('nearA'))).toBeCloseTo(0.486, 12);
+    expect(coreHitRateAt(0.9626, downOnly(-0.2), down('nearA'))).toBeCloseTo(0.515, 12);
     expect(coreHitRateAt(0.9626, downOnly(-0.4), down('nearB'))).toBeCloseTo(0.606 * 0.46, 12);
     expect(coreHitRateAt(0.9588, downOnly(-0.6000000000000001), down('farA'))).toBeCloseTo(0.086 * 0.2, 12);
     expect(coreHitRateAt(0.965, downOnly(-0.4), down('midNear'))).toBeCloseTo(0.378 * 0.46, 12);
-    expect(coreHitRateAt(0.9614, downOnly(-0.6), down('midFarC'))).toBeCloseTo(0.182 * 0.2, 12);
+    expect(coreHitRateAt(0.9614, downOnly(-0.6), down('midFarC'))).toBeCloseTo(0.148 * 0.2, 12);
+    expect(coreHitRateAt(0.9614, downOnly(-0.2), down('midFarA'))).toBeCloseTo(0.2, 12);
+    expect(coreHitRateAt(0.9614, downOnly(-0.4), down('midFarB'))).toBeCloseTo(0.16 * 0.46, 12);
     // 表に無い N は変えない
     expect(coreHitRateAt(0.9626, downOnly(-0.1), down('nearA'))).toBe(0.9626);
   });
