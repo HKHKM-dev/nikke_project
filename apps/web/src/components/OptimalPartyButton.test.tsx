@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // 「最適編成計算」のボタン（OptimalPartyPanel.tsx の OptimalPartyButton）と、探索を走らせる所（partySearch/buildStore.ts）:
-// 押す → 候補を読む → 探索 → 終わったら、いまより良い組を全部の編成に置く（onAdoptParties）。ポップアップも、ボタンの印も出さない。
-// 固定した編成を動かさないこと・準備と探索の間に押しても何もしないこと。
+// 押す → 候補を読む → 探索 → 終わったら、いまより良い組を全部の編成に置く（onAdoptParties）。ポップアップは出さない。
+// その間はボタンの右に印（準備中・計算中）と「止める」を出すこと。「止める」で、準備をやめる・探索を止めてそこまでのいちばん良い組を置くこと。
+// 固定した編成を動かさないこと・準備と探索の間に、計算のボタンを押しても何もしないこと。
 // 条件の見張り（PartySearchWatch.tsx）: 探索の間に編成の編集・共通の設定・候補から除くニケが変わると、探索を消す（何も置かない）こと。
 // 始められない訳と探索の失敗を、ボタンの下に出すこと。
 // 指定のうち、組み直さない編成は、画面に置き場所が無いので、partySearch/directives.ts の関数を直に呼んで決める。
@@ -144,10 +145,12 @@ function renderScreen(c: Conditions) {
 }
 
 const button = () => screen.getByRole('button', { name: /^最適編成計算/ });
-/** ボタンの文字（印が付けば、その文字も入る） */
 /** ボタンの文字（準備と探索の間も変えない） */
 const label = () => button().textContent;
 const press = () => fireEvent.click(button());
+/** ボタンの右に出す、印と「止める」（出ていなければ null） */
+const side = () => document.querySelector('.party-optimize-side')?.textContent ?? null;
+const stop = () => fireEvent.click(screen.getByRole('button', { name: '止める' }));
 
 /** 編成 i を、組み直す編成から外す・組み直す編成に戻す（固定する編成の指定を切り替える） */
 function toggle(i: number, mode: RaidMode = 'solo') {
@@ -164,7 +167,9 @@ function fixEmptyParties() {
 async function start() {
   press();
   expect(button().getAttribute('aria-busy')).toBe('true');
+  expect(side()).toBe('準備中止める');
   await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
+  expect(side()).toBe('計算中止める');
   expect(label()).toBe('最適編成計算');
 }
 
@@ -210,9 +215,10 @@ const pause = (ms: number) => act(() => new Promise((resolve) => setTimeout(reso
 const BASE = () => setOf([I, II, III], [III2]);
 
 describe('OptimalPartyButton', () => {
-  it('places the parties it built when it is done, with no mark on the button', async () => {
+  it('shows the marks and 止める beside the button, and places the parties it built when it is done', async () => {
     const { onAdoptParties } = renderScreen(BASE());
     expect(label()).toBe('最適編成計算');
+    expect(side()).toBeNull();
     expect(button().getAttribute('aria-busy')).toBe('false');
     fixEmptyParties();
     await start();
@@ -229,6 +235,7 @@ describe('OptimalPartyButton', () => {
     ]);
     expect(label()).toBe('最適編成計算');
     expect(button().getAttribute('aria-busy')).toBe('false');
+    expect(side()).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
   });
 
@@ -285,6 +292,65 @@ describe('OptimalPartyButton', () => {
     expect(onAdoptParties).toHaveBeenCalledTimes(1);
     const state = build.getPartyBuild();
     expect(state.kind).toBe('idle');
+  });
+
+  it('stops on 止める while it runs, and places the best teams so far', async () => {
+    const { onAdoptParties } = renderScreen(BASE());
+    // 置くときの提案が、止めた探索のものか
+    const ends: unknown[] = [];
+    onAdoptParties.mockImplementation(() => {
+      const state = build.getPartyBuild();
+      ends.push(state.kind === 'done' ? state.proposal.end : state.kind);
+    });
+    fixEmptyParties();
+    await start();
+    // いまより良い組が途中の組に出るまで、1 回ずつ答える
+    let best: [number, readonly (number | null)[]][] = [];
+    await waitFor(
+      () => {
+        const state = build.getPartyBuild();
+        if (state.kind === 'running' && state.view !== null && state.view.total > (state.view.currentTotal ?? 0)) {
+          best = state.view.rows.filter((row) => !row.fixed).map((row) => [row.party, row.members]);
+          return;
+        }
+        act(() => answerAll());
+        throw new Error('まだ良い組が無い');
+      },
+      { timeout: 20_000, interval: 2 },
+    );
+    expect(best.length).toBe(2);
+    stop();
+    // 止めた後に、提案の編成の印を調べる（計算の Worker を借り直す）ので、それにも答える
+    await finish();
+    expect(onAdoptParties).toHaveBeenCalledTimes(1);
+    expect([...onAdoptParties.mock.calls[0]![0]]).toEqual(best);
+    expect(ends).toEqual(['stopped']);
+    expect(label()).toBe('最適編成計算');
+  });
+
+  it('places nothing when stopped before the first teams', async () => {
+    // 編成 01 に候補から除くニケがいる（合計が下がっても入れられる）。固定した編成 02 に値があるので、提案の合計は 0 でない
+    act(() => settingsStore.setOptimalExcluded([III3]));
+    const { onAdoptParties } = renderScreen(setOf([I, II, III3], [III2]));
+    fixEmptyParties();
+    toggle(1);
+    await start();
+    stop();
+    await finish();
+    expect(onAdoptParties).not.toHaveBeenCalled();
+    expect(label()).toBe('最適編成計算');
+  });
+
+  it('cancels on 止める while it prepares', async () => {
+    renderScreen(BASE());
+    fixEmptyParties();
+    press();
+    expect(side()).toBe('準備中止める');
+    stop();
+    expect(side()).toBeNull();
+    await pause(50);
+    expect(build.getPartyBuild().kind).toBe('idle');
+    expect(sentCount()).toBe(0);
   });
 
   it('drops the search when a party is edited while it runs', async () => {

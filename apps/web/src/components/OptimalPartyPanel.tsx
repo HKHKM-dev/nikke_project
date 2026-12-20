@@ -1,7 +1,8 @@
 // 「最適編成計算」のボタン（クラシックとモダン UI で同じ。ClassicView と ModernView が置く。plan/design-optimal-party-build-modern.md）。
 // ポップアップは出さない。押すと、いまのモードの全部の編成を、候補のニケでまとめて組む探索（partySearch/buildStore.ts）を始め、
 // 終わったら、いまの合計より大きい組なら、その組を全部の編成に置く（大きくなければ、何も変えない）。
-// 押した後、探索が終わるまでは、押しても何もしない（止める・やめる手段は無い。ボタンに印も出さない）。
+// 押した後、探索が終わるまでは、押しても何もしない。その間は、ボタンの右に印（準備中・計算中）と「止める」のボタンを出す
+// （ボタンは動かさない。styles.css の .party-optimize）。「止める」は、準備中ならやめ、探索の間なら止めて、そこまでのいちばん良い組を同じように置く。
 // 候補は、スキルレベルの合計の絞り（optimalParty.ts の candidatePool）から、設定の「候補から除くニケ」を引いたもの
 // （useOptimalParty.ts の usePartyBuildData）。探索への指定（partySearch/directives.ts）は、画面で変えないので、いつも無し。
 // 押してから、候補のスキル定義と編成のダメージを読み終えるまで待って、探索を始める。
@@ -12,7 +13,7 @@ import { useEffect, useMemo } from 'react';
 import { useOptimalSettings } from '../optimalSettings.ts';
 import { allPartyTeams, type PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
-import { clearPartyBuild, startPartyBuild, usePartyBuild } from '../partySearch/buildStore.ts';
+import { clearPartyBuild, startPartyBuild, stopPartyBuild, usePartyBuild } from '../partySearch/buildStore.ts';
 import { buildDirectivesOf, useDirectives } from '../partySearch/directives.ts';
 import { isEmptyTeam, type Members } from '../partySearch/search.ts';
 import { DEFAULT_CONTROLLED_SLOT, DEFAULT_SLOT_CONDITION, type TeamState } from '../team.ts';
@@ -159,17 +160,23 @@ export function OptimalPartyButton(props: Props) {
   const onClick = () => {
     if (!busy) request.set({ requested: true, message: null });
   };
+  const onStop = () => {
+    if (running) stopPartyBuild();
+    else request.set({ requested: false, message: null });
+  };
   return (
     <>
-      <button
-        type="button"
-        className="party-optimize-button"
-        // 見た目は変えず、支援技術にだけ、計算している間と伝える
-        aria-busy={busy}
-        onClick={onClick}
-      >
+      <button type="button" className="party-optimize-button" aria-busy={busy} onClick={onClick}>
         最適編成計算
       </button>
+      {busy && (
+        <span className="party-optimize-side">
+          <span className="party-search-mark">{running ? '計算中' : '準備中'}</span>
+          <button type="button" className="party-optimize-stop" onClick={onStop}>
+            止める
+          </button>
+        </span>
+      )}
       {requested && !running && <BuildLauncher {...props} />}
       {message !== null && (
         <p className="optimal-party-note" role="status">

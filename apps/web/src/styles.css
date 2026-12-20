@@ -744,12 +744,44 @@ svg.roster-revert-icon {
   font-size: 0.85rem;
   cursor: pointer;
 }
-/* 「最適編成計算」のボタン（クラシックは編成の切り替えの上、モダン UI は左の列の「合計ダメージ」の下）と、その下に出す文（始められない訳・失敗） */
+/* 「最適編成計算」のボタン（クラシックは編成の切り替えの上、モダン UI は左の列の「合計ダメージ」の下）。3 列の真ん中に置き、左右の列を
+   同じ幅にして、右の列に出す印と「止める」のボタンで動かないようにする。下の段に出す文（始められない訳・失敗）は横いっぱい */
 .party-optimize {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
+  column-gap: 8px;
   margin-top: 12px;
+}
+.party-optimize > .party-optimize-button {
+  grid-column: 2;
+}
+.party-optimize-button,
+.party-optimize-stop {
+  color: inherit;
+  cursor: pointer;
+}
+.party-optimize-stop {
+  font-size: 0.85rem;
+}
+/* 計算の間だけ出す、印（準備中・計算中）と「止める」のボタン */
+.party-optimize-side {
+  grid-column: 3;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.party-search-mark {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+.party-optimize > .optimal-party-note {
+  grid-column: 1 / -1;
+  text-align: center;
 }
 .optimal-party-note {
   margin: 8px 0 0;
