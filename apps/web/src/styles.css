@@ -336,11 +336,6 @@ svg.roster-revert-icon {
 .slot-button[aria-disabled='true'],
 .classic-filter-button[aria-disabled='true'],
 .classic-filter-clear[aria-disabled='true'],
-.party-optimize-run[aria-disabled='true'],
-.party-build-extend[aria-disabled='true'],
-.party-build-save[aria-disabled='true'],
-.party-build-alternative-pick[aria-disabled='true'],
-.optimal-party-adopt[aria-disabled='true'],
 .optimal-excluded-remove[aria-disabled='true'] {
   color: color-mix(in srgb, var(--app-fg) 35%, transparent);
   background: color-mix(in srgb, var(--app-fg) 6%, var(--app-bg));
@@ -749,271 +744,48 @@ svg.roster-revert-icon {
   font-size: 0.85rem;
   cursor: pointer;
 }
-/* 「最適編成計算」のボタン（クラシックは編成の切り替えの上、モダン UI は左の列の「合計ダメージ」の下） */
+/* 「最適編成計算」のボタン（クラシックは編成の切り替えの上、モダン UI は左の列の「合計ダメージ」の下）。3 列の真ん中に置き、左右の列を
+   同じ幅にして、右の列に出す印と「止める」のボタンで動かないようにする。下の段に出す文（始められない訳・失敗）は横いっぱい */
 .party-optimize {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
   margin-top: 12px;
 }
-/* 最適編成計算のポップアップ（ClassicView・ModernView）。計算の前後で、スロットの選択欄と「計算」のボタンが動かないようにする。
-   上下: 中央にそろえると結果が出て背が伸びたときに上へずれるので、上端を決めて下へ伸ばす。
-   左右: 中身の幅を一覧の幅（.optimal-party-list の左の余白 2em ＋ 行の最大 40em）に先に決める */
-.popover-panel-center.optimal-party-popover {
-  top: min(10vh, 80px);
-  translate: -50% 0;
-  max-height: calc(100vh - min(10vh, 80px) - 16px);
-  max-height: calc(100dvh - min(10vh, 80px) - 16px);
+.party-optimize > .party-optimize-button {
+  grid-column: 2;
 }
-.optimal-party {
-  width: min(42em, calc(100vw - 58px));
-  /* fieldset は既定で中身の最小幅まで広がる。狭い画面で一覧の行に押し広げられないように、上の幅に留める */
-  min-width: 0;
+.party-optimize-button,
+.party-optimize-stop {
+  color: inherit;
+  cursor: pointer;
 }
-.optimal-party-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.optimal-party-list {
-  margin: 8px 0 0;
-  padding-left: 2em;
-}
-/* 名前の列は残りの幅（狭い画面では折り返す）。数値の列は幅を決めて、行どうしでそろえる */
-.optimal-party-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 6em 5em auto;
-  align-items: center;
-  gap: 8px;
-  max-width: 40em;
-  padding: 2px 0;
-}
-.optimal-party-total,
-.optimal-party-diff {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.optimal-party-note {
-  margin: 8px 0 0;
+.party-optimize-stop {
   font-size: 0.85rem;
 }
-/* 「この編成を組み直す」の欄（PartySearchPanel.tsx）。1 スロットの欄の下に置く */
-.party-search {
-  margin-top: 12px;
+/* 計算の間だけ出す、印（準備中・計算中）と「止める」のボタン */
+.party-optimize-side {
+  grid-column: 3;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
-.party-search-lead {
-  margin: 0 0 8px;
-}
-.party-search-list {
-  margin: 8px 0 0;
-  padding-left: 2em;
-}
-.party-search-row {
-  padding: 2px 0;
-}
-/* いまの編成と違う枠の印と、「最適編成計算」のボタンに添える印（計算中・提案あり） */
-.party-search-changed,
 .party-search-mark {
-  margin-left: 8px;
   padding: 0 6px;
   border: 1px solid currentColor;
   border-radius: 999px;
   font-size: 0.75rem;
 }
-/* 「全部の編成を組む」の欄（PartyBuildPanel.tsx）の、組み直す編成。編成ごとに 1 行で、「組み直す」のチェックと、枠のニケのボタン
-   （押すと、その編成に固定する。PartySearchParts.tsx の FixedNikkeButtons）を並べる。狭い画面では折り返す。
-   「この編成を組み直す」の欄の「固定するニケ」も、同じ並べ方 */
-.party-build-targets {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin-bottom: 8px;
-}
-.party-build-target-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  width: 100%;
-}
-.party-build-target,
-.party-build-pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.party-fixed-nikkes {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.85rem;
-}
-.party-fixed-nikke {
-  padding: 1px 8px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.party-fixed-nikke[aria-pressed='true'] {
-  border-color: Highlight;
-  background: Highlight;
-  color: HighlightText;
-}
-.party-fixed-nikke[aria-disabled='true'] {
-  cursor: default;
-  opacity: 0.6;
-}
-.party-fixed-empty {
-  padding: 1px 8px;
-  opacity: 0.6;
-}
-/* 提案の一覧。1 行目に編成の名前とダメージといまとの差、2 行目に枠の順のニケ */
-.party-build-list {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.party-build-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 6em 5em;
-  grid-template-areas:
-    'label total diff'
-    'members members members';
-  gap: 0 8px;
-  max-width: 40em;
-  padding: 4px 0;
-}
-.party-build-label {
-  grid-area: label;
-}
-.party-build-members {
-  grid-area: members;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  font-size: 0.9rem;
-}
-.party-build-row .optimal-party-total {
-  grid-area: total;
-}
-.party-build-row .optimal-party-diff {
-  grid-area: diff;
-}
-/* いまと違う枠のニケ */
-.party-build-moved {
-  font-weight: bold;
-  text-decoration: underline;
-}
-/* 提案の 5 人の並びを、顔の絵で出す（モダン UI。components/modern/ProposalFaceMembers.tsx）。5 列の格子で 1 行に固定し、
-   狭い画面では列の幅に合わせて絵を縮める。バッジの幅は、絵の幅に合わせる（決まった幅のままだと、小さい絵で 3 つ目が切れる） */
-.party-build-row .proposal-faces {
-  grid-area: members;
-}
-.proposal-faces {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 68px));
-  gap: 6px;
-  margin: 6px 0 2px;
-}
-.proposal-face {
-  display: grid;
-  /* いまと違う枠の外側の線（絵の外へ 3px）が、名前に掛からない間 */
-  gap: 4px;
-  min-width: 0;
-  container-type: inline-size;
-}
-.proposal-face-visual {
-  display: block;
-}
-.proposal-face-visual .char-visual {
-  --badge-w: 13px;
-}
-/* スロットの四角の絵（.char-visual-portrait）と同じ比。入れ物の幅の単位を知らないブラウザでは、上の決まった幅 */
-@supports (width: 1cqw) {
-  .proposal-face-visual .char-visual {
-    --badge-w: calc(100cqw * 60 / 256);
-  }
-}
-/* 空きの枠と、一覧に無いニケ（絵と同じ大きさの枠だけ） */
-.proposal-face-empty {
-  display: block;
-  box-sizing: border-box;
-  aspect-ratio: 1 / 1;
-  border: 1px dashed var(--app-border);
-  opacity: 0.6;
-}
-.proposal-face-name {
-  overflow: hidden;
-  font-size: 0.7rem;
+.party-optimize > .optimal-party-note {
+  grid-column: 1 / -1;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-/* いまと違う枠。四角の絵は枠の線を上へ透明にしている（border-image）ので、外側の線で囲む。名前にも下線と太字を付ける（色だけで示さない） */
-.proposal-face-moved .proposal-face-visual {
-  outline: 2px solid var(--m-accent, Highlight);
-  outline-offset: 1px;
-}
-.proposal-face-moved .proposal-face-name {
-  font-weight: bold;
-  text-decoration: underline;
-}
-/* 別解の一覧（PartyBuildAlternatives.tsx）。1 行目に順位・合計・1 位との差・見るボタン、2 行目に 1 位との違い */
-.party-build-alternatives {
-  margin-top: 8px;
-}
-.party-build-alternatives > summary {
-  cursor: pointer;
-}
-.party-build-alternative-list {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.party-build-alternative {
-  display: grid;
-  grid-template-columns: 3em 6em 5em minmax(0, 1fr);
-  grid-template-areas:
-    'rank total diff pick'
-    'swap swap swap swap';
-  gap: 0 8px;
-  align-items: center;
-  max-width: 40em;
-  padding: 4px 0;
-}
-.party-build-alternative[aria-current='true'] .party-build-alternative-rank {
-  font-weight: bold;
-}
-.party-build-alternative-pick {
-  grid-area: pick;
-  justify-self: start;
-}
-.party-build-alternative-swap {
-  grid-area: swap;
-  font-size: 0.9rem;
-}
-/* 残した提案（SavedProposals.tsx）。1 件が 1 行の見出し（時刻・合計・指定の要約）で、開くと提案の一覧が出る */
-.party-build-saved {
-  margin-top: 12px;
-}
-.party-build-saved-list {
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.party-build-saved-item {
-  padding: 2px 0;
-}
-.party-build-saved-item > summary {
-  cursor: pointer;
-}
-.party-build-saved-item > summary > * {
-  margin-right: 8px;
+.optimal-party-note {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
 }
 /* 設定の「候補から除くニケ」（OptimalPartySettings.tsx）の一覧 */
 .optimal-excluded-list {
@@ -1027,32 +799,6 @@ svg.roster-revert-icon {
   align-items: center;
   gap: 8px;
   padding: 2px 0;
-}
-/* 狭い画面（ほかの狭い画面向けの区切りと同じ 699px 以下）では、名前を 1 行目に出し、ダメージ・差・採用を 2 行目の右に寄せる（1 行に並べると名前の列が細くなり、何行にも折り返す） */
-@media (max-width: 699px) {
-  .optimal-party-list {
-    padding-left: 1.5em;
-  }
-  .optimal-party-row {
-    grid-template-columns: minmax(0, 1fr) 6em 5em auto;
-    grid-template-areas:
-      'name name name name'
-      '. total diff adopt';
-    row-gap: 0;
-    padding: 4px 0;
-  }
-  .optimal-party-name {
-    grid-area: name;
-  }
-  .optimal-party-total {
-    grid-area: total;
-  }
-  .optimal-party-diff {
-    grid-area: diff;
-  }
-  .optimal-party-adopt {
-    grid-area: adopt;
-  }
 }
 /* モードの切り替え（RaidModeSwitch）。敵情報の枠の上に、2 つのボタンを編成のタブと同じ 4px 離して置く */
 .raid-mode-switch {
@@ -1188,11 +934,6 @@ svg.roster-revert-icon {
     --party-row-lead: calc(420px + 16px + 4em + 24px);
   }
   .modern-top-row > .modern-slots-area .modern-party-row > * {
-    pointer-events: auto;
-  }
-  /* 提案のプレビューの帯は、左の枠の列に重ならない所に置く（行の番号の左の端から右） */
-  .modern-top-row > .modern-slots-area > .proposal-preview-bar {
-    margin-left: calc(420px + 16px);
     pointer-events: auto;
   }
 }
@@ -1367,53 +1108,6 @@ svg.roster-revert-icon {
   text-align: inherit;
   cursor: pointer;
 }
-/* 提案のプレビュー（ModernView・ProposalPreview.tsx。plan/design-optimal-party-build-preview.md 3.2 節）。編成の行の上の帯と、
-   見るだけの行。行と番号は押せないので、カーソルは変えない。いまと違う枠は、絵を囲む線で示す（提案の顔の絵と同じ色） */
-.proposal-preview-bar {
-  margin-bottom: 8px;
-  padding: 8px 12px;
-  border: 2px solid var(--m-accent, Highlight);
-  border-radius: 6px;
-  background: var(--m-panel, Canvas);
-}
-.proposal-preview-bar > p {
-  margin: 0 0 4px;
-}
-.proposal-preview-title {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-.proposal-preview-bar .optimal-party-controls {
-  margin-top: 6px;
-}
-.modern-slots-grid.proposal-preview-row {
-  cursor: default;
-}
-.proposal-preview-number {
-  display: grid;
-  place-items: center;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font-size: 0.85rem;
-}
-/* 番号の下の、いまとの差（ダメージの下の段に、同じ小ささで出す） */
-.proposal-preview-diff {
-  color: var(--m-accent, inherit);
-}
-.proposal-preview-number-active {
-  border-color: Highlight;
-  background: Highlight;
-  color: HighlightText;
-}
-.proposal-preview-moved .modern-slot-char-area {
-  outline: 2px solid var(--m-accent, Highlight);
-  outline-offset: -2px;
-}
-/* プレビューの間は、ニケ一覧から置けない（絞り込みは使える） */
-.modern-view-previewing .char-tray-item {
-  cursor: default;
-}
 /* 狭い画面では、編成の番号（--party-count 個。ModernView が付ける）を上に横に並べ、その下にスロットの行を並べる（オーナーの指示）。行の箱はほどき（display: contents）、
    番号を 1 段目の真ん中の列に、スロットの並びを 2 段目から 1 段ずつ横いっぱいに置く。番号もスロットも中央に寄せる（オーナーの指示）。
    番号は 4em の正方形で、幅が足りなければ縮める */
@@ -1437,14 +1131,6 @@ svg.roster-revert-icon {
   /* 番号の列は、行が持つ（--party-col。ModernView が付ける。入れ物の中の順番に頼らない） */
   .modern-party-row > .modern-party-row-label {
     grid-column: var(--party-col);
-  }
-  /* 提案のプレビューの帯は 1 段目の横いっぱいに置き、番号は 2 段目に下げる */
-  .modern-slots-area > .proposal-preview-bar {
-    grid-row: 1;
-    grid-column: 1 / -1;
-  }
-  .modern-slots-area-previewing .modern-party-row-label {
-    grid-row: 2;
   }
   .modern-party-row > .modern-slots-grid {
     grid-column: 1 / -1;

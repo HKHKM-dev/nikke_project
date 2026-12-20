@@ -1,8 +1,5 @@
-// 最適編成計算（1 スロットの入れ替え）: 選んだ 1 つのスロットのニケを、ほかのニケに入れ替えて、
-// 編成のダメージがいちばん大きくなるニケの上位を出す。入れ替え先は、いまの編成にも、ほかの編成にもいないニケ
-// （ソロレイドでは同じニケを 2 つの編成に入れられない）のうち、育成状況があれば、育成したニケ（スキルレベルの合計が設定の値以上）だけ
-// （スペック固定のときは絞らない）。
-// 育成は、育成状況にいるニケはその育成、いなければ既定（別のニケに変えたときと同じ）
+// 最適編成計算（全部の編成を組む）の候補の決まりと、フルバーストの判定。候補は、育成状況があれば、育成したニケ
+// （スキルレベルの合計が設定の値以上）だけ（スペック固定のときは絞らない）
 import {
   assignBurstSteps,
   burstStepInTeam,
@@ -15,12 +12,7 @@ import {
   type SkillDefinition,
   type SkillLevels,
 } from '@nikke/core';
-import { ComputeCache } from './compute.ts';
-import { withRosterFields } from './roster.ts';
-import { teamReducer, type TeamState } from './team.ts';
-
-/** 上位として出す人数 */
-export const OPTIMAL_TOP_COUNT = 10;
+import type { TeamState } from './team.ts';
 
 /** 編成の 1 枠（読み込んだキャラと、そのスキル定義。定義が無い・読めないときは null） */
 export type BurstMember = { character: CharacterData; definition: SkillDefinition | null };
@@ -37,19 +29,6 @@ export function canFullBurst(members: readonly (BurstMember | null)[]): boolean 
     ),
   );
   return a.Step1 !== null && a.Step2 !== null && a.Step3 !== null;
-}
-
-/**
- * 候補のうち、入れるとフルバーストが起きる（canFullBurst）ものだけを残す。membersWith: その候補を入れた編成の枠。
- * どの候補を入れても起きない編成（1 人だけの編成など）では、省くと候補が残らないので、省かずに全部を残す（noneFullBurst）
- */
-export function fullBurstCandidates<T>(
-  candidates: readonly T[],
-  membersWith: (candidate: T) => readonly (BurstMember | null)[],
-): { kept: readonly T[]; noneFullBurst: boolean } {
-  const kept = candidates.filter((c) => canFullBurst(membersWith(c)));
-  if (kept.length === 0 && candidates.length > 0) return { kept: candidates, noneFullBurst: true };
-  return { kept, noneFullBurst: false };
 }
 
 /**
@@ -83,7 +62,7 @@ export type SkillFilter =
 export type CandidatePool = { entries: CharacterIndexEntry[]; skillFilter: SkillFilter; excludedByUser: number };
 
 /**
- * 候補にできるニケ（一覧の順のまま）。taken（入れ替え先にできないニケ）と excluded（設定の「候補から除くニケ」）を除き、
+ * 候補にできるニケ（一覧の順のまま）。taken（候補にできないニケ）と excluded（設定の「候補から除くニケ」）を除き、
  * 育成状況があれば、そこにいて、3 つのスキルのレベルの合計が minSkillTotal 以上のニケだけにする（育成していないニケは計算しない。
  * 絞らないときは SkillFilter）。kept のニケは、スキルレベルが届かなくても残す。除くニケは、どの場合にも除く。
  * only があれば、そのニケだけを候補にして、スキルレベルでは絞らない
@@ -116,27 +95,6 @@ export function candidatePool(
   return { entries, skillFilter: { kind: 'filtered', untrained: free.length - entries.length }, excludedByUser };
 }
 
-/**
- * 入れ替え先のニケ（1 スロットの入れ替えと「この編成を組み直す」）。いまの編成のニケと、ほかの編成のニケは入れない（candidatePool）。
- * フルバーストが起きなくなるニケを省く判定（fullBurstCandidates）は、スキル定義を読んだ後に呼ぶ側がする
- */
-export function candidateEntries(
-  index: readonly CharacterIndexEntry[],
-  team: TeamState,
-  otherPartyIds: ReadonlyMap<number, unknown>,
-  roster: BuildSnapshot | null,
-  minSkillTotal: number,
-  excluded: ReadonlySet<number>,
-): CandidatePool {
-  return candidatePool(index, {
-    taken: new Set<number | null>([...team.slots.map((s) => s.resourceId), ...otherPartyIds.keys()]),
-    excluded,
-    fixedSpec: team.fixedSpec,
-    roster,
-    minSkillTotal,
-  });
-}
-
 /** ニケの名前（一覧に無いニケと、空きは ''） */
 export function nikkeName(index: readonly CharacterIndexEntry[], id: number | null): string {
   return index.find((c) => c.resourceId === id)?.name.ja ?? '';
@@ -145,28 +103,6 @@ export function nikkeName(index: readonly CharacterIndexEntry[], id: number | nu
 /** ニケの名前（一覧に無いニケは、ID） */
 export function nikkeLabel(index: readonly CharacterIndexEntry[], id: number): string {
   return nikkeName(index, id) || `ID ${id}`;
-}
-
-/** スロット slotIndex のニケを resourceId に入れ替えた編成（別のニケに変えたときと同じ。育成状況のニケはその育成を写す） */
-export function swappedTeam(
-  team: TeamState,
-  roster: BuildSnapshot | null,
-  slotIndex: number,
-  resourceId: number,
-): TeamState {
-  return teamReducer(team, withRosterFields({ type: 'selectCharacter', index: slotIndex, resourceId }, roster));
-}
-
-/**
- * 5 つの枠に members（枠の順のニケ。空きは null）を置いた編成（「この編成を組み直す」の探索の入力。「入れる」と同じ操作。
- * team.ts の setMembers）。いまの編成のニケは自分の値を持って移り、いないニケは、育成状況にいればその育成を写す
- */
-export function placedTeam(
-  team: TeamState,
-  roster: BuildSnapshot | null,
-  members: readonly (number | null)[],
-): TeamState {
-  return teamReducer(team, withRosterFields({ type: 'setMembers', members }, roster));
 }
 
 /**
@@ -211,41 +147,4 @@ export function requirableEntries(
 ): CharacterIndexEntry[] {
   const fixedSpec = teams.some((t) => t.fixedSpec);
   return candidatePool(index, { taken: new Set(), excluded, fixedSpec, roster, minSkillTotal: 0 }).entries;
-}
-
-export type OptimalRow = { resourceId: number; total: number };
-
-/** ダメージの大きい順の上位（同じ値は元の並びのまま）。total が数でないものは除く */
-export function topRows(rows: readonly OptimalRow[], count = OPTIMAL_TOP_COUNT): OptimalRow[] {
-  return rows
-    .filter((r) => Number.isFinite(r.total))
-    .sort((a, b) => b.total - a.total)
-    .slice(0, count);
-}
-
-/**
- * 最適編成計算の覚えの件数。1 編成は 5 スロットぶんの候補（1 スロット約 200 件）で約 1,100 件、それを 5 編成ぶん持つ
- * （編成を切り替えて戻っても、計算し直さない）。
- * 1 件は鍵（約 2KB）と総ダメージだけの結果なので、全部で十数 MB
- */
-export const OPTIMAL_CACHE_LIMIT = 5500;
-
-/**
- * 最適編成計算の覚え（App に 1 つ持ち、ポップアップを閉じても残す。plan/design-optimal-party-speed.md 3.1・3.2 節）。
- * results: 計算の結果（画面の計算の覚えとは分ける）。durations: 入れ替えた候補ごとの、前の計算で 1 件にかかった時間（ms。渡す順に使う）
- */
-export type OptimalPartyMemory = { results: ComputeCache; durations: Map<number, number> };
-
-export function createOptimalPartyMemory(): OptimalPartyMemory {
-  return { results: new ComputeCache(OPTIMAL_CACHE_LIMIT), durations: new Map() };
-}
-
-/**
- * 計算の入力（先頭が「現在」、続いて candidates の順に入れ替えた編成）を Worker に渡す順。「現在」を先頭のままにし、
- * 前に時間を測った候補を時間の長い順に、測っていない候補をもとの順で、その後に並べる（重い件が終わりに残って待つのを避ける）
- */
-export function optimalOrder(candidates: readonly number[], durations: ReadonlyMap<number, number>): number[] {
-  // 測っていない候補は -1 にして後ろへ。sort は安定なので、同じ時間ともとの順は崩さない
-  const ms = (at: number) => durations.get(candidates[at - 1]!) ?? -1;
-  return [0, ...candidates.map((_, i) => i + 1).sort((a, b) => ms(b) - ms(a))];
 }

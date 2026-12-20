@@ -1,18 +1,17 @@
-// 最適編成計算の 2 つの探索（「この編成を組み直す」partySearch/store.ts と「全部の編成を組む」partySearch/buildStore.ts）の条件の見張り。
+// 最適編成計算の探索（「全部の編成を組む」partySearch/buildStore.ts）の条件の見張り。
 // App が、クラシックとモダンの画面の外に置く（画面を切り替えても外れない）。条件が変わるたびに知らせ、store が、覚えを捨てるか・
 // 探索を止めて結果を消すかを決める（plan/design-optimal-party-build-stage1.md 3.3 節・plan/design-optimal-party-build-stage2.md 4.3 節）。
-// 画面には何も描かない。条件の中身は、探索ごとに store の関数（partySearchConditions・partyBuildConditions）が作る。
+// 画面には何も描かない。条件の中身は、store の関数（partyBuildConditions）が作る。
 // ここは、その材料（編成・設定と、候補のニケの集合）を集める。
 // 候補のニケは集合で比べる（ID の順に並べた文字列）。一覧の並べ替えで替わる一覧そのものは見ない。
 // 探索への指定（partySearch/directives.ts）のうち、いまの編成に合わなくなったものも、ここで消す
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useEffect, useMemo } from 'react';
 import { useOptimalSettings } from '../optimalSettings.ts';
-import { buildCandidatePool, candidateEntries, requirableEntries, type CandidatePool } from '../optimalParty.ts';
+import { buildCandidatePool, requirableEntries, type CandidatePool } from '../optimalParty.ts';
 import { allPartyTeams, customNikkeFieldsKey, type PartiesState } from '../parties.ts';
 import { partyBuildConditions, watchPartyBuildConditions } from '../partySearch/buildStore.ts';
-import { fixedNikkesOf, pruneDirectives, useDirectives } from '../partySearch/directives.ts';
-import { partySearchConditions, watchPartySearchConditions } from '../partySearch/store.ts';
+import { pruneDirectives, useDirectives } from '../partySearch/directives.ts';
 import type { TeamState } from '../team.ts';
 
 type Props = {
@@ -23,7 +22,6 @@ type Props = {
   masters: BuildMasters | null;
   enemyMaster: EnemyPresetMaster | null;
   index: readonly CharacterIndexEntry[];
-  otherPartyIds: ReadonlyMap<number, unknown>;
 };
 
 /** 候補のニケの集合の鍵 */
@@ -34,24 +32,13 @@ function poolKey(pool: CandidatePool): string {
     .join(',');
 }
 
-export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index, otherPartyIds }: Props) {
+export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index }: Props) {
   const { minSkillTotal, excluded } = useOptimalSettings();
   const { mode } = parties;
   const directives = useDirectives(mode);
   const { fixedParties, required, ownOnly } = directives;
   const conditions = { team, parties, roster, masters, enemyMaster, excluded };
 
-  // この編成を組み直す（選んでいる編成）
-  const candidates = useMemo(
-    () => poolKey(candidateEntries(index, team, otherPartyIds, roster, minSkillTotal, excluded)),
-    [index, team, otherPartyIds, roster, minSkillTotal, excluded],
-  );
-  const fixed = fixedNikkesOf(directives, parties.active);
-  useEffect(() => {
-    watchPartySearchConditions(partySearchConditions({ ...conditions, candidates, fixed }));
-  });
-
-  // 全部の編成を組む（全部の編成）
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const buildCandidates = useMemo(
     () => poolKey(buildCandidatePool(index, teams, fixedParties, required, roster, minSkillTotal, excluded, ownOnly)),

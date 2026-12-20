@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useReducer, useState } from 'react';
 import { BUILD_LABEL } from './buildLabel.ts';
 import { ComputeCache } from './compute.ts';
-import { createOptimalPartyMemory } from './optimalParty.ts';
 import { buildCalcView, notesSummarySlots, slotResultFor } from './calcView.ts';
 import { AccountMenu } from './components/AccountMenu.tsx';
 import { BadgeSprite } from './components/modern/BadgeIcon.tsx';
@@ -159,8 +158,6 @@ export function App() {
   const otherPartyIds = useMemo(() => otherPartyResourceIds(parties), [parties]);
   // 編成ごとの敵（ユニオンレイド。編成のダメージに添える）
   const enemies = useMemo(() => partyEnemyLabels(parties, team, enemyMaster), [parties, team, enemyMaster]);
-  // 最適編成計算の覚え（計算の結果と候補ごとの 1 件の時間）。ポップアップを閉じても、クラシックとモダンを切り替えても残す
-  const [optimalMemory] = useState(createOptimalPartyMemory);
   // 一覧のニケを、ほかの編成 party のスロット index に置く（育成状況の育成を付ける。選んでいる編成は変えない）。
   // どこかの編成にいるニケは置かない（同じニケは 2 つの編成に入れられない）
   const placeInParty = (resourceId: number, party: number, index: number) => {
@@ -191,7 +188,6 @@ export function App() {
         masters,
         enemyMaster,
         bossGroup,
-        optimalMemory,
         baseUrl: BASE_URL,
         mastersError,
         calc,
@@ -231,7 +227,7 @@ export function App() {
         <UnreadableSavesNotice {...unreadableControls} />
         {loadError && <p className="error">データの読み込みに失敗しました: {loadError}</p>}
         {index === null && !loadError && <p>キャラ一覧を読み込み中…</p>}
-        {/* 最適編成計算の探索（この編成を組み直す・全部の編成を組む）の条件の見張り。画面を切り替えても外れない所に置く */}
+        {/* 最適編成計算の探索（全部の編成を組む）の条件の見張り。画面を切り替えても外れない所に置く */}
         {index !== null && (
           <PartySearchWatch
             team={team}
@@ -240,7 +236,6 @@ export function App() {
             masters={masters}
             enemyMaster={enemyMaster}
             index={index}
-            otherPartyIds={otherPartyIds}
           />
         )}
         {viewProps && (

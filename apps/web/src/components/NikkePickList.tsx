@@ -1,5 +1,4 @@
-// ニケを選んで足す選択欄と、選んだニケの一覧（外すボタンつき）。設定の「候補から除くニケ」（OptimalPartySettings.tsx）と、
-// 「全部の編成を組む」の「必ず入れるニケ」（PartyBuildPanel.tsx）が使う
+// ニケを選んで足す選択欄と、選んだニケの一覧（外すボタンつき）。設定の「候補から除くニケ」（OptimalPartySettings.tsx）が使う
 import type { CharacterIndexEntry } from '@nikke/core';
 import { memo } from 'react';
 import { InertButton } from './InertButton.tsx';

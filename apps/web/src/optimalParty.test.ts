@@ -4,46 +4,36 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCandidatePool,
   requirableEntries,
-  candidateEntries,
+  candidatePool,
   canFullBurst,
   DEFAULT_MIN_SKILL_TOTAL,
-  fullBurstCandidates,
   MIN_SKILL_TOTAL_RANGE,
-  swappedTeam,
-  topRows,
   type BurstMember,
-  optimalOrder,
 } from './optimalParty.ts';
-import { INITIAL_TEAM_STATE, teamReducer } from './team.ts';
+import { teamReducer } from './team.ts';
 import { rosterOf, withCharacters } from './__tests__/team.ts';
 
 const entry = (resourceId: number, burstStep: BurstStep = 'Step1') =>
   ({ resourceId, burstStep }) as CharacterIndexEntry;
 
-describe('candidateEntries', () => {
-  it('leaves out the characters in this party and in the other parties', () => {
-    let team = teamReducer(INITIAL_TEAM_STATE, { type: 'selectCharacter', index: 0, resourceId: 1 });
-    team = teamReducer(team, { type: 'selectCharacter', index: 1, resourceId: 2 });
-    team = teamReducer(team, { type: 'selectCharacter', index: 2, resourceId: 6 });
-    const others = new Map([[3, [2]]]);
-    const index = [
-      entry(1, 'Step1'),
-      entry(2, 'Step2'),
-      entry(3, 'Step1'),
-      entry(4, 'Step1'),
-      entry(5, 'Step1'),
-      entry(6, 'Step3'),
-    ];
-    const { entries, skillFilter } = candidateEntries(index, team, others, null, DEFAULT_MIN_SKILL_TOTAL, new Set());
+describe('candidatePool', () => {
+  it('leaves out the taken characters', () => {
+    const index = [1, 2, 3, 4, 5, 6].map((id) => entry(id));
+    const { entries, skillFilter } = candidatePool(index, {
+      taken: new Set([1, 2, 3, 6, null]),
+      excluded: new Set(),
+      fixedSpec: false,
+      roster: null,
+      minSkillTotal: DEFAULT_MIN_SKILL_TOTAL,
+    });
     expect(entries.map((r) => r.resourceId)).toEqual([4, 5]);
     // 育成状況が無いときは、スキルレベルでは絞らない
     expect(skillFilter).toEqual({ kind: 'noRoster' });
   });
 
   describe('with a roster', () => {
-    // いまの編成に 1、ほかの編成に 2。3〜7 は育成状況にいて、8 はいない
-    const team = teamReducer(INITIAL_TEAM_STATE, { type: 'selectCharacter', index: 0, resourceId: 1 });
-    const others = new Map([[2, [1]]]);
+    // 1・2 は候補にできない。3〜7 は育成状況にいて、8 はいない
+    const taken = new Set([1, 2]);
     const index = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => entry(id));
     const roster = rosterOf({
       1: [1, 1, 1],
@@ -54,15 +44,21 @@ describe('candidateEntries', () => {
       6: [10, 10, 10],
       7: [5, 5, 4],
     });
-    const run = (min: number, t = team) => {
-      const { entries, skillFilter } = candidateEntries(index, t, others, roster, min, new Set());
+    const run = (min: number, fixedSpec = false) => {
+      const { entries, skillFilter } = candidatePool(index, {
+        taken,
+        excluded: new Set(),
+        fixedSpec,
+        roster,
+        minSkillTotal: min,
+      });
       return { ids: entries.map((c) => c.resourceId), skillFilter };
     };
     const filtered = (untrained: number) => ({ kind: 'filtered', untrained });
 
     it('keeps the characters whose three skill levels add up to the minimum, and counts the others', () => {
       // 合計がちょうど 15 のニケ（5/5/5・1/7/7）は残る。12・14 と、育成状況にいない 8 を除く
-      // （いまの編成とほかの編成のニケは、除いた人数に数えない）
+      // （候補にできないニケは、除いた人数に数えない）
       expect(run(15)).toEqual({ ids: [3, 5, 6], skillFilter: filtered(3) });
       expect(run(16)).toEqual({ ids: [6], skillFilter: filtered(5) });
     });
@@ -72,10 +68,16 @@ describe('candidateEntries', () => {
     });
 
     it('does not narrow with fixed spec, where every character is computed at skill levels 10/10/10', () => {
-      const fixed = teamReducer(team, { type: 'setFixedSpec', fixedSpec: true });
-      expect(run(15, fixed)).toEqual({ ids: [3, 4, 5, 6, 7, 8], skillFilter: { kind: 'fixedSpec' } });
+      expect(run(15, true)).toEqual({ ids: [3, 4, 5, 6, 7, 8], skillFilter: { kind: 'fixedSpec' } });
       // 育成状況が無くても、スペック固定と出す
-      expect(candidateEntries(index, fixed, others, null, 15, new Set()).skillFilter).toEqual({ kind: 'fixedSpec' });
+      const noRoster = candidatePool(index, {
+        taken,
+        excluded: new Set(),
+        fixedSpec: true,
+        roster: null,
+        minSkillTotal: 15,
+      });
+      expect(noRoster.skillFilter).toEqual({ kind: 'fixedSpec' });
     });
   });
 });
@@ -113,96 +115,32 @@ describe('canFullBurst', () => {
   });
 });
 
-describe('fullBurstCandidates', () => {
-  // 基本の段のまま変わらないニケ: ネオン（I）、デルタ（II）、ラピ（III）、D（III）
-  const [I, II, III, III2] = [11, 20, 10, 40];
-  const membersWith = (team: readonly (number | null)[], slot: number) => (id: number) =>
-    team.map((m, i) => (i === slot ? member(id, true) : m === null ? null : member(m, true)));
-
-  it('keeps only the candidates that make a full burst, in a team with empty slots', () => {
-    expect([I, II, III, III2].map((id) => character(id).burstStep)).toEqual(['Step1', 'Step2', 'Step3', 'Step3']);
-    const team = [II, III, null, null, null];
-    expect(fullBurstCandidates([I, III2], membersWith(team, 2))).toEqual({
-      kept: [I],
-      noneFullBurst: false,
-    });
-  });
-
-  it('keeps every candidate when none of them makes a full burst', () => {
-    // 1 人だけの編成は、1 人足しても I・II・III がそろわない
-    const team = [III, null, null, null, null];
-    expect(fullBurstCandidates([I, II, III2], membersWith(team, 1))).toEqual({
-      kept: [I, II, III2],
-      noneFullBurst: true,
-    });
-  });
-
-  it('has nothing to keep when there are no candidates', () => {
-    expect(fullBurstCandidates([], membersWith([III], 1))).toEqual({ kept: [], noneFullBurst: false });
-  });
-});
-
-describe('swappedTeam', () => {
-  it('puts the character in the slot and leaves the other slots as they are', () => {
-    let team = teamReducer(INITIAL_TEAM_STATE, { type: 'selectCharacter', index: 0, resourceId: 1 });
-    team = teamReducer(team, { type: 'selectCharacter', index: 1, resourceId: 2 });
-    const next = swappedTeam(team, null, 0, 9);
-    expect(next.slots.map((s) => s.resourceId).slice(0, 2)).toEqual([9, 2]);
-    expect(team.slots[0]!.resourceId).toBe(1);
-  });
-});
-
-describe('topRows', () => {
-  it('takes the largest totals first and keeps the order of equal values', () => {
-    const rows = [
-      { resourceId: 1, total: 5 },
-      { resourceId: 2, total: 9 },
-      { resourceId: 3, total: 5 },
-      { resourceId: 4, total: Number.NaN },
-      { resourceId: 5, total: 7 },
-    ];
-    expect(topRows(rows, 3).map((r) => r.resourceId)).toEqual([2, 5, 1]);
-    expect(topRows(rows).map((r) => r.resourceId)).toEqual([2, 5, 1, 3]);
-  });
-});
-
-describe('optimalOrder', () => {
-  it('keeps the current team first, then the candidates that took longer last time, then the unmeasured ones in list order', () => {
-    expect(
-      optimalOrder(
-        [10, 20, 30, 40],
-        new Map([
-          [30, 5],
-          [20, 9],
-        ]),
-      ),
-    ).toEqual([0, 2, 3, 1, 4]);
-    expect(optimalOrder([10, 20], new Map())).toEqual([0, 1, 2]);
-    expect(optimalOrder([], new Map([[1, 1]]))).toEqual([0]);
-  });
-});
-
 describe('候補から除くニケ（plan/design-optimal-party-build-stage2.md 2.2 節）', () => {
   const index = [1, 2, 3, 4, 5, 6].map((id) => entry(id));
-  const team = withCharacters([1]);
-  const others = new Map([[2, [1]]]);
   const ids = (pool: { entries: readonly CharacterIndexEntry[] }) => pool.entries.map((c) => c.resourceId);
 
   it('leaves the excluded characters out whatever the filter is, and counts them apart from the untrained', () => {
     const excluded = new Set([1, 2, 4]);
-    // いまの編成・ほかの編成のニケ（1・2）は、もともと候補でないので、除いた数に入れない
-    const none = candidateEntries(index, team, others, null, DEFAULT_MIN_SKILL_TOTAL, excluded);
+    // 候補にできないニケ（1・2）は、もともと候補でないので、除いた数に入れない
+    const pool = (fixedSpec: boolean, roster: ReturnType<typeof rosterOf> | null, min: number, ex = excluded) =>
+      candidatePool(index, {
+        taken: new Set([1, 2]),
+        excluded: ex,
+        fixedSpec,
+        roster,
+        minSkillTotal: min,
+      });
+    const none = pool(false, null, DEFAULT_MIN_SKILL_TOTAL);
     expect(ids(none)).toEqual([3, 5, 6]);
     expect(none).toMatchObject({ skillFilter: { kind: 'noRoster' }, excludedByUser: 1 });
-    const fixed = teamReducer(team, { type: 'setFixedSpec', fixedSpec: true });
-    expect(ids(candidateEntries(index, fixed, others, null, DEFAULT_MIN_SKILL_TOTAL, excluded))).toEqual([3, 5, 6]);
+    expect(ids(pool(true, null, DEFAULT_MIN_SKILL_TOTAL))).toEqual([3, 5, 6]);
     // 育成状況で絞るとき: 4 は育成済みでも除く。届かずに除いた数（5・6）には入れない
     const roster = rosterOf({ 3: [5, 5, 5], 4: [10, 10, 10] });
-    const filtered = candidateEntries(index, team, others, roster, 15, excluded);
+    const filtered = pool(false, roster, 15);
     expect(ids(filtered)).toEqual([3]);
     expect(filtered).toMatchObject({ skillFilter: { kind: 'filtered', untrained: 2 }, excludedByUser: 1 });
     // 除くニケが無ければ、数は 0
-    expect(candidateEntries(index, team, others, roster, 15, new Set()).excludedByUser).toBe(0);
+    expect(pool(false, roster, 15, new Set()).excludedByUser).toBe(0);
   });
 
   describe('buildCandidatePool（全部の編成を組む探索の候補）', () => {
