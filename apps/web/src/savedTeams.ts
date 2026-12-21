@@ -1,4 +1,4 @@
-// 編成の保存の復元（起動時と、モードを切り替えたとき）と、読めなかった保存の退避（plan/design-unreadable-team-save.md 5 節）。
+// 編成の保存の復元（起動時に全部のモードを）と、読めなかった保存の退避（plan/design-unreadable-team-save.md 5 節）。
 // React に依存しない純関数だけを置く。保存はモードごとに別のキーに置く（plan/design-union-raid.md 11.3 節）。
 // 読めなかった保存は、上書きする前に 1 件ずつ別のキーへ元の文字列のまま退避し、退避がある間は画面の上に知らせを出す
 // （components/UnreadableSavesNotice.tsx）。退避を書けなかったら、画面は編成を保存しない（App.tsx）
@@ -6,18 +6,14 @@ import { jstDateTime, type CharacterIndexEntry } from '@nikke/core';
 import {
   RAID_MODES,
   RAID_MODE_DEFS,
-  initialRaidSet,
   partyLabel,
   readParties,
-  serializeParties,
-  type PartiesChange,
-  type PartiesEdit,
   type PartiesRead,
   type PartiesState,
   type RaidMode,
 } from './parties.ts';
 import type { SaveStore } from './storage.ts';
-import { isRecord, readTeamJson, serializeTeamState, type ReadResult, type TeamState } from './team.ts';
+import { isRecord, readTeamJson, type ReadResult, type TeamState } from './team.ts';
 
 /** 退避のキーは `<prefix><種類>.<退避した時刻のミリ秒>`。1 件を 1 つのキーに置く（1 つのキーの一覧だと、壊れたときに足すと消える） */
 export const UNREADABLE_KEY_PREFIX = 'nikke-calc.unreadable.';
@@ -50,10 +46,6 @@ function saveSlotOf(kind: string): { mode: RaidMode; part: 'team' | 'parties' } 
 }
 function isSaveKind(v: string): v is SaveKind {
   return saveSlotOf(v) !== null;
-}
-/** 退避の種類が、モード mode の保存のものか */
-export function isSaveKindOf(kind: SaveKind, mode: RaidMode): boolean {
-  return saveSlotOf(kind)?.mode === mode;
 }
 
 export type UnreadableEntry = {
@@ -150,7 +142,7 @@ function readModeSaves(store: SaveStore, index: readonly CharacterIndexEntry[], 
 }
 
 /**
- * モード mode の編成と保存した編成の一覧を読む（起動時と、モードを切り替えたとき）。読めなかった保存は、上書きされる前に退避する
+ * モード mode の編成と保存した編成の一覧を読む（起動時に、全部のモードを）。読めなかった保存は、上書きされる前に退避する
  * （ここで同期して書く。画面はこの後で保存を始める）。キーが無い・ブラウザの保存が使えないときは、読めない保存ではない
  */
 export function restoreSaves(
@@ -185,43 +177,6 @@ export function restoreSaves(
     }
   }
   return { team, parties, unsaved };
-}
-
-/**
- * mode のほかのモードの、保存してある編成の組（育成状況の変更を、開いていないモードの組にも入れるのに使う。useSavedTeam.ts）。
- * 保存の無いモードと、読めない所のある保存（そのモードを開いたときに退避する。ここでは触らない）は入れない
- */
-export function otherModeSaves(
-  store: SaveStore,
-  index: readonly CharacterIndexEntry[],
-  mode: RaidMode,
-): PartiesChange[] {
-  return RAID_MODES.flatMap((other): PartiesChange[] => {
-    if (other === mode) return [];
-    const saves = readModeSaves(store, index, other);
-    const team = saves.team?.read;
-    const parties = saves.parties?.read;
-    if (team === undefined && parties === undefined) return [];
-    if (team !== undefined && !team.ok) return [];
-    if (parties !== undefined && (!parties.ok || parties.dropped !== null)) return [];
-    const initial = initialRaidSet(other);
-    return [{ team: team?.value ?? initial.team, parties: parties?.value ?? initial.parties }];
-  });
-}
-
-/** mode のほかのモードの保存してある組（otherModeSaves）に edit を入れ、変わったものだけを書き戻す */
-export function editOtherModeSaves(
-  store: SaveStore,
-  index: readonly CharacterIndexEntry[],
-  mode: RaidMode,
-  edit: PartiesEdit,
-): void {
-  for (const saved of otherModeSaves(store, index, mode)) {
-    const slots = SAVE_SLOTS[saved.parties.mode];
-    const next = edit(saved.team, saved.parties);
-    if (next.team !== saved.team) store.write(slots.team.key, serializeTeamState(next.team));
-    if (next.parties !== saved.parties) store.write(slots.parties.key, serializeParties(next.parties));
-  }
 }
 
 /** 知らせの文（何を戻したか）。退避した起動にも、その後の起動にも合うよう過去のこととして書く */
