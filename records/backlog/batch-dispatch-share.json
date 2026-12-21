@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 50,
-  "text": "Worker の組（`apps/web/src/batchWorkers.ts`）を借りて件を配る処理が 2 か所にある（`apps/web/src/useBatchComputation.ts` の `pump`・`reclaim` と、`apps/web/src/partySearch/evaluator.ts` の `pump`）。止まった件のやり直しと上限・送れなかった件の戻し・構造化複製できない入力・全部の Worker があきらめたときの扱いが重なる。配る処理を React を知らない部品に出して両方から呼べば、Worker の失敗の扱いを 1 か所で直せる。既存のフックとそのテストに及ぶので、Worker の失敗の扱いを次に変えるときか、借り手が 3 つ目に増えたら直す（[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md) 3.2 節）"
-}
