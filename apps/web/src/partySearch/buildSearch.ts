@@ -72,8 +72,8 @@ export type BuildSetup = {
   current: readonly Members[];
   /** 候補のニケ（組み直す編成にいる候補のニケを含む。この順に試し、同じ値なら先のものを採る） */
   pool: readonly number[];
-  /** 編成ごとの、敵の組の番号（current の順。0 から詰めた番号）。無ければ、どの編成も 0 */
-  groups?: readonly number[];
+  /** 編成ごとの、敵の組の番号（current の順。0 から詰めた番号） */
+  groups: readonly number[];
   /** 編成ごとの、固定するニケ（current の順。その編成にいる。候補に無くてもよい）。無ければ、どの編成にも無い */
   locked?: readonly ReadonlySet<number>[];
   /** 必ず入れるニケ（候補にいるもの。固定するニケと、候補に無いニケは、数えない） */
@@ -255,21 +255,20 @@ function placeRequired(
 /**
  * 選んだ組を、組み直す編成に割り当てる（設計書 2.5 節）。固定するニケ（locked。current の順）のいる編成は、その編成に置く。
  * いまの編成と顔ぶれが同じものは、その編成に置く。残りは、値の大きい順に、番号の小さい編成から置く。
- * groups: 編成ごとの、敵の組の番号（current の順）。あれば、編成は、自分の敵の組（group）の編成にだけ置く
+ * groups: 編成ごとの、敵の組の番号（current の順）。編成は、自分の敵の組（group）の編成にだけ置く
  */
-export function assignedTeams<T extends Scored & { group?: number }>(
+export function assignedTeams<T extends Scored & { group: number }>(
   teams: readonly T[],
   current: readonly Members[],
-  locked?: readonly ReadonlySet<number>[],
-  groups?: readonly number[],
+  locked: readonly ReadonlySet<number>[],
+  groups: readonly number[],
 ): T[] {
   const out: (T | null)[] = current.map(() => null);
   /** 編成 i に、team を置けるか（まだ置いていなくて、敵の組が同じ） */
-  const takes = (i: number, team: T) => out[i] === null && (groups?.[i] ?? 0) === (team.group ?? 0);
+  const takes = (i: number, team: T) => out[i] === null && groups[i] === team.group;
   const loose: T[] = [];
   for (const team of teams) {
-    const home =
-      locked?.findIndex((ids, i) => takes(i, team) && team.members.some((id) => id !== null && ids.has(id))) ?? -1;
+    const home = locked.findIndex((ids, i) => takes(i, team) && team.members.some((id) => id !== null && ids.has(id)));
     if (home >= 0) out[home] = team;
     else loose.push(team);
   }
@@ -298,7 +297,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   const inPool = new Set(pool);
   const locked = setup.locked ?? current.map(() => NO_NIKKES);
   /** 編成ごとの、敵の組の番号と、敵の組の数 */
-  const groupOf = setup.groups ?? current.map(() => 0);
+  const groupOf = setup.groups;
   const groupCount = Math.max(0, ...groupOf) + 1;
   /** 敵の組ごとの、組み直す編成の数 */
   const groupSizes = Array.from({ length: groupCount }, (_, g) => groupOf.filter((o) => o === g).length);
@@ -550,7 +549,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
 
   const soloOf = (id: number) => soloMembers(size, controlledSlot, id);
   /** 1 人だけの値（編成 team の敵の組での値） */
-  const solo = (id: number, team: number) => measurer.valueOf(soloOf(id), groupOf[team]);
+  const solo = (id: number, team: number) => measurer.valueOf(soloOf(id), groupOf[team]!);
   /** 1 人だけの編成の値を（敵の組ごとに）求めて、出発点を並べる（end が付いたら null） */
   const seedsOf = async (): Promise<Grouped[] | null> => {
     for (let g = 0; g < groupCount; g++) {

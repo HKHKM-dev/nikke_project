@@ -95,7 +95,7 @@ describe('PartyMemo の区分', () => {
     ];
     const evaluator = createPartyEvaluator(new BatchWorkers(1), memo, targets);
     // 相手 a は、覚えから答える。相手 b は、計算して、b の区分に覚える
-    expect(await evaluator.evaluate([team(1)], () => {})).toEqual([100]);
+    expect(await evaluator.evaluate([team(1)], () => {}, 0)).toEqual([100]);
     const result = evaluator.evaluate([team(1)], () => {}, 1);
     FakeWorker.instances[0]!.reply();
     expect(await result).toEqual([1]);
@@ -109,7 +109,7 @@ describe('createPartyEvaluator', () => {
   it('hands one team at a time to a free worker, for the total only, and returns the totals in the order asked', async () => {
     const { evaluator } = evaluatorOf(2);
     const settled = vi.fn();
-    const result = evaluator.evaluate([team(1), team(2), team(3)], settled);
+    const result = evaluator.evaluate([team(1), team(2), team(3)], settled, 0);
     expect(postedTotals()).toEqual([[1], [2]]);
     expect(FakeWorker.instances[0]!.last?.totalOnly).toBe(true);
     FakeWorker.instances[1]!.reply();
@@ -125,20 +125,20 @@ describe('createPartyEvaluator', () => {
     memo.set(team(1), 100);
     const { evaluator } = evaluatorOf(1, { memo });
     const settled = vi.fn();
-    const result = evaluator.evaluate([team(1), team(2)], settled);
+    const result = evaluator.evaluate([team(1), team(2)], settled, 0);
     expect(postedTotals()).toEqual([[2]]);
     expect(settled).toHaveBeenCalledTimes(1);
     FakeWorker.instances[0]!.reply();
     expect(await result).toEqual([100, 2]);
     expect(memo.get(team(2))).toBe(2);
     // 全部が覚えにあれば、Worker に送らない
-    expect(await evaluator.evaluate([team(2), team(1)], settled)).toEqual([2, 100]);
+    expect(await evaluator.evaluate([team(2), team(1)], settled, 0)).toEqual([2, 100]);
     expect(postedTotals()).toEqual([[2]]);
   });
 
   it('does the team of a stopped worker again once, and gives it up when the worker stops again', async () => {
     const { evaluator, memo } = evaluatorOf(1);
-    const result = evaluator.evaluate([team(1), team(2)], () => {});
+    const result = evaluator.evaluate([team(1), team(2)], () => {}, 0);
     FakeWorker.instances[0]!.crash();
     // 作り直しを待っている間は送らない
     expect(postedTotals()).toEqual([[1]]);
@@ -155,7 +155,7 @@ describe('createPartyEvaluator', () => {
 
   it('goes on with the other workers while a stopped worker is made again, then does its team again', async () => {
     const { evaluator } = evaluatorOf(2);
-    const result = evaluator.evaluate([team(1), team(2), team(3)], () => {});
+    const result = evaluator.evaluate([team(1), team(2), team(3)], () => {}, 0);
     FakeWorker.instances[0]!.crash();
     FakeWorker.instances[1]!.reply();
     expect(FakeWorker.instances[1]!.lastTotal).toBe(3);
@@ -174,7 +174,7 @@ describe('createPartyEvaluator', () => {
       return inputOf(members);
     };
     const { evaluator, memo } = evaluatorOf(1, { input });
-    const result = evaluator.evaluate([team(1), team(2), team(3), team(4), team(5)], () => {});
+    const result = evaluator.evaluate([team(1), team(2), team(3), team(4), team(5)], () => {}, 0);
     // 2 と 3 は送らない
     expect(postedTotals()).toEqual([[1]]);
     const worker = FakeWorker.instances[0]!;
@@ -193,52 +193,52 @@ describe('createPartyEvaluator', () => {
 
   it('fails when every worker has given up', async () => {
     const { evaluator } = evaluatorOf(1);
-    const result = evaluator.evaluate([team(1), team(2)], () => {});
+    const result = evaluator.evaluate([team(1), team(2)], () => {}, 0);
     const failure = expect(result).rejects.toBeInstanceOf(PartySearchFailure);
     FakeWorker.failCreates = Infinity;
     FakeWorker.instances[0]!.crash();
     for (let i = 1; i <= WORKER_MAX_RESTARTS + 1; i++) vi.advanceTimersByTime(WORKER_RESTART_DELAY_MS * i);
     await failure;
     // 失敗の後は、何も計算しない
-    expect(await evaluator.evaluate([team(3)], () => {})).toBeNull();
+    expect(await evaluator.evaluate([team(3)], () => {}, 0)).toBeNull();
   });
 
   it('makes the workers that gave up again when it starts', () => {
     const pool = new BatchWorkers(1);
     const first = evaluatorOf(1, { pool });
-    void first.evaluator.evaluate([team(1)], () => {}).catch(() => {});
+    void first.evaluator.evaluate([team(1)], () => {}, 0).catch(() => {});
     FakeWorker.failCreates = Infinity;
     FakeWorker.instances[0]!.crash();
     for (let i = 1; i <= WORKER_MAX_RESTARTS + 1; i++) vi.advanceTimersByTime(WORKER_RESTART_DELAY_MS * i);
     FakeWorker.failCreates = 0;
     const second = evaluatorOf(1, { pool });
-    void second.evaluator.evaluate([team(2)], () => {});
+    void second.evaluator.evaluate([team(2)], () => {}, 0);
     expect(liveWorkers().map((w) => w.lastTotal)).toEqual([2]);
   });
 
   it('ends the waiting evaluate with null when stopped, returns the workers, and computes nothing after that', async () => {
     const { evaluator, pool } = evaluatorOf(1);
-    const result = evaluator.evaluate([team(1), team(2)], () => {});
+    const result = evaluator.evaluate([team(1), team(2)], () => {}, 0);
     evaluator.stop();
     expect(await result).toBeNull();
     expect(FakeWorker.instances[0]!.cancels).toBe(1);
-    expect(await evaluator.evaluate([team(3)], () => {})).toBeNull();
+    expect(await evaluator.evaluate([team(3)], () => {}, 0)).toBeNull();
     // 返した組は、次の使い手がそのまま使える（止めた評価器の答えは来ない）
     const next = createPartyEvaluator(pool, new PartyMemo(), [{ scope: '', inputOf }]);
-    const again = next.evaluate([team(4)], () => {});
+    const again = next.evaluate([team(4)], () => {}, 0);
     FakeWorker.instances[0]!.reply();
     expect(await again).toEqual([4]);
   });
 
   it('ends the waiting evaluate with null when another client borrows the workers, or the workers are disposed', async () => {
     const { evaluator, pool } = evaluatorOf(1);
-    const result = evaluator.evaluate([team(1)], () => {});
+    const result = evaluator.evaluate([team(1)], () => {}, 0);
     pool.borrow({ answer: () => {}, stopped: () => {} });
     expect(await result).toBeNull();
-    expect(await evaluator.evaluate([team(2)], () => {})).toBeNull();
+    expect(await evaluator.evaluate([team(2)], () => {}, 0)).toBeNull();
 
     const other = evaluatorOf(1);
-    const waiting = other.evaluator.evaluate([team(3)], () => {});
+    const waiting = other.evaluator.evaluate([team(3)], () => {}, 0);
     other.pool.dispose();
     await flush();
     expect(await waiting).toBeNull();

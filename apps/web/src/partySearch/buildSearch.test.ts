@@ -30,6 +30,7 @@ function setupOf(
   const setup: BuildSetup = {
     current,
     pool,
+    groups: current.map(() => 0),
     controlledSlot: 2,
     stepOf,
     canFullBurst,
@@ -121,28 +122,31 @@ describe('seedTeams with members placed first (plan/design-optimal-party-build-s
 describe('assignedTeams', () => {
   it('puts a team with a locked member on the party of that member first', () => {
     const [a, b, c] = [
-      { members: [5, 4, 3, 2, 1], total: 3 },
-      { members: [10, 9, 8, 7, 6], total: 5 },
-      { members: [11, 12, 13, 14, 15], total: 9 },
+      { members: [5, 4, 3, 2, 1], total: 3, group: 0 },
+      { members: [10, 9, 8, 7, 6], total: 5, group: 0 },
+      { members: [11, 12, 13, 14, 15], total: 9, group: 0 },
     ];
     // 編成 01 は a と顔ぶれが同じだが、7 を固定してある（7 のいる b を置く）。a は、残りの編成に値の順で置く
     const current = [[1, 2, 3, 4, 7], EMPTY, EMPTY];
     const locked = [new Set([7]), new Set<number>(), new Set<number>()];
-    expect(assignedTeams([a, b, c], current, locked)).toEqual([b, c, a]);
-    expect(assignedTeams([a, b, c], current)).toEqual([c, b, a]);
+    const none = current.map(() => new Set<number>());
+    const groups = [0, 0, 0];
+    expect(assignedTeams([a, b, c], current, locked, groups)).toEqual([b, c, a]);
+    expect(assignedTeams([a, b, c], current, none, groups)).toEqual([c, b, a]);
   });
 
   it('puts a team on the party that has the same members, and the rest by value from the first party', () => {
     const [a, b, c] = [
-      { members: [5, 4, 3, 2, 1], total: 3 },
-      { members: [10, 9, 8, 7, 6], total: 5 },
-      { members: [11, 12, 13, 14, 15], total: 9 },
+      { members: [5, 4, 3, 2, 1], total: 3, group: 0 },
+      { members: [10, 9, 8, 7, 6], total: 5, group: 0 },
+      { members: [11, 12, 13, 14, 15], total: 9, group: 0 },
     ];
     const current = [EMPTY, [1, 2, 3, 4, 5], [20, 21, 22, 23, 24]];
-    expect(assignedTeams([a, b, c], current)).toEqual([c, a, b]);
+    const none = current.map(() => new Set<number>());
+    expect(assignedTeams([a, b, c], current, none, [0, 0, 0])).toEqual([c, a, b]);
     // 空の編成どうしは、顔ぶれが同じとは見ない
-    const empty = { members: EMPTY, total: UNCOMPUTABLE };
-    expect(assignedTeams([empty, b], [EMPTY, EMPTY])).toEqual([b, empty]);
+    const empty = { members: EMPTY, total: UNCOMPUTABLE, group: 0 };
+    expect(assignedTeams([empty, b], [EMPTY, EMPTY], none.slice(0, 2), [0, 0])).toEqual([b, empty]);
   });
 });
 
@@ -171,7 +175,14 @@ describe('with enemy groups (plan/design-optimal-party-build-stage4.md 2.4 節)'
       { members: [11, 12, 13, 14, 15], total: 9, group: 1 },
     ];
     // 値の順なら c が先頭だが、編成 01 は敵の組 0。顔ぶれが同じ編成（編成 01 と a）も、敵の組が違えば置かない
-    expect(assignedTeams([a, b, c], [[1, 2, 3, 4, 5], EMPTY, EMPTY], undefined, [0, 1, 1])).toEqual([b, c, a]);
+    expect(
+      assignedTeams(
+        [a, b, c],
+        [[1, 2, 3, 4, 5], EMPTY, EMPTY],
+        [0, 1, 2].map(() => new Set<number>()),
+        [0, 1, 1],
+      ),
+    ).toEqual([b, c, a]);
   });
 
   it('lists every order of the groups once, the given order first', () => {
@@ -413,7 +424,7 @@ describe('buildParties', () => {
       ...setup,
       select,
       // 3 回目（出発点の後の、1 つ目の入れ替え）で止める
-      evaluate: (batch, settled) => (++calls === 3 ? Promise.resolve(null) : evaluate(batch, settled)),
+      evaluate: (batch, settled, group) => (++calls === 3 ? Promise.resolve(null) : evaluate(batch, settled, group)),
     });
     expect(result.end).toBe('stopped');
     expect(crews(result.teams)).toEqual([
@@ -579,7 +590,7 @@ describe('buildParties', () => {
       let calls = 0;
       const stopped = await buildParties({
         ...setup,
-        evaluate: (batch, settled) => (++calls === 3 ? Promise.resolve(null) : evaluate(batch, settled)),
+        evaluate: (batch, settled, group) => (++calls === 3 ? Promise.resolve(null) : evaluate(batch, settled, group)),
       });
       expect(stopped.end).toBe('stopped');
       expect(stopped.teams[1]!.members).toContain(301);

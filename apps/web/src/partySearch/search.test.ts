@@ -30,8 +30,8 @@ async function improveFrom(
 ) {
   const fake = fakeEvaluator(value);
   const measurer = new Measurer(wrap(fake.evaluate), Infinity, () => {});
-  const [from] = await measurer.measure([start]);
-  const result = await improveTeam(from!, { measurer, pool, canFullBurst, ...extra });
+  const [from] = await measurer.measure([start], 0);
+  const result = await improveTeam(from!, { measurer, group: 0, pool, canFullBurst, ...extra });
   return { result, measurer, asked: fake.asked };
 }
 
@@ -88,8 +88,8 @@ describe('improveTeam', () => {
   async function run(prune: number | undefined) {
     const fake = fakeEvaluator(sumOf());
     const measurer = new Measurer(fake.evaluate, Infinity, () => {});
-    const [from] = await measurer.measure([start]);
-    const result = await improveTeam(from!, { measurer, pool, canFullBurst, prune });
+    const [from] = await measurer.measure([start], 0);
+    const result = await improveTeam(from!, { measurer, group: 0, pool, canFullBurst, prune });
     return { result, asked: fake.asked };
   }
 
@@ -189,9 +189,9 @@ describe('improveTeam', () => {
     const value = (members: Members) => sumOf()(members) + (members[0] === 301 ? 50 : 0);
     const start = [101, 201, 301, 302, 303];
     const measurer = new Measurer(fakeEvaluator(value).evaluate, Infinity, () => {});
-    await measurer.measure([start]);
-    const from = { members: start, total: measurer.valueOf(start) };
-    const setup = { measurer, pool: [397, 398, 399], canFullBurst };
+    await measurer.measure([start], 0);
+    const from = { members: start, total: measurer.valueOf(start, 0) };
+    const setup = { measurer, group: 0, pool: [397, 398, 399], canFullBurst };
     const result = await improveTeam(from, { ...setup, locked: new Set([301]) });
     expect([...result.members].sort()).toEqual([101, 201, 301, 398, 399]);
     expect(result.members[0]).toBe(301);
@@ -202,8 +202,8 @@ describe('improveTeam', () => {
   it('stops where the measurer ends', async () => {
     const fake = fakeEvaluator(sumOf());
     const measurer = new Measurer(fake.evaluate, 3, () => {});
-    const [from] = await measurer.measure([start]);
-    const result = await improveTeam(from!, { measurer, pool, canFullBurst });
+    const [from] = await measurer.measure([start], 0);
+    const result = await improveTeam(from!, { measurer, group: 0, pool, canFullBurst });
     expect(measurer.end).toBe('limit');
     expect(measurer.evaluated).toBe(3);
     // 枠 0 の候補のうち、上限までに計算した 102・103 の大きいほう
@@ -217,17 +217,17 @@ describe('Measurer', () => {
   it('goes on past the limit after lift, and still ends as limit', async () => {
     const fake = fakeEvaluator(sumOf());
     const measurer = new Measurer(fake.evaluate, 2, () => {});
-    expect((await measurer.measure(teams)).map((t) => t.total)).toEqual([1, 2]);
+    expect((await measurer.measure(teams, 0)).map((t) => t.total)).toEqual([1, 2]);
     expect([measurer.end, measurer.outcome]).toEqual(['limit', 'limit']);
     measurer.lift();
     expect(measurer.end).toBeNull();
-    expect((await measurer.measure(teams)).map((t) => t.total)).toEqual([1, 2, 3]);
+    expect((await measurer.measure(teams, 0)).map((t) => t.total)).toEqual([1, 2, 3]);
     expect([measurer.end, measurer.outcome, measurer.evaluated]).toEqual([null, 'limit', 3]);
   });
 
   it('ends as settled when the limit was not reached, and as stopped when the evaluator stops', async () => {
     const settled = new Measurer(fakeEvaluator(sumOf()).evaluate, 3, () => {});
-    await settled.measure(teams);
+    await settled.measure(teams, 0);
     settled.lift();
     expect([settled.end, settled.outcome]).toEqual([null, 'settled']);
 
@@ -236,7 +236,7 @@ describe('Measurer', () => {
       3,
       () => {},
     );
-    expect(await stopped.measure(teams)).toEqual([]);
+    expect(await stopped.measure(teams, 0)).toEqual([]);
     stopped.lift();
     expect([stopped.end, stopped.outcome]).toEqual(['stopped', 'stopped']);
   });
