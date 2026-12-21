@@ -189,10 +189,6 @@ export class Measurer {
     return `${group}|${membersKey(members)}`;
   }
 
-  has(members: Members, group: number): boolean {
-    return this.#values.has(Measurer.#key(members, group));
-  }
-
   /** 求めた値（求めていない・計算できない並びは UNCOMPUTABLE） */
   valueOf(members: Members, group: number): number {
     return this.#values.get(Measurer.#key(members, group)) ?? UNCOMPUTABLE;
