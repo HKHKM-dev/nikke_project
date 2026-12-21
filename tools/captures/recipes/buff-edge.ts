@@ -849,7 +849,7 @@ function countObservations(
   let ranges: { from: number; to: number }[];
   let where: string;
   if (between.length > 0) {
-    const merge = ctx.options.merge === undefined ? 30 : Number(ctx.options.merge);
+    const merge = numOption(ctx, 'merge', 30);
     if (!(merge >= 0)) throw new Error(`--opt merge は 0 以上の数: ${ctx.options.merge}`);
     const delimiters = delimiterFrames(rows, between, merge);
     ranges = rangesBetween(delimiters);
