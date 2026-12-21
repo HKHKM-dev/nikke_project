@@ -34,12 +34,12 @@ export function membersOfKey(key: string): Members {
 
 /**
  * batch の編成の値（batch の順）。計算できない編成は UNCOMPUTABLE。1 件の値が決まるたびに settled を呼ぶ。
- * 止められたら null（それまでに決まった値は捨てる）。target: 値を求める相手の番号（敵の組。無ければ 0）
+ * 止められたら null（それまでに決まった値は捨てる）。target: 値を求める相手の番号（敵の組。省けない: 渡し忘れると別の敵の値になる）
  */
 export type Evaluate = (
   batch: readonly Members[],
   settled: () => void,
-  target?: number,
+  target: number,
 ) => Promise<readonly number[] | null>;
 
 /**
@@ -189,17 +189,17 @@ export class Measurer {
     return `${group}|${membersKey(members)}`;
   }
 
-  has(members: Members, group = 0): boolean {
+  has(members: Members, group: number): boolean {
     return this.#values.has(Measurer.#key(members, group));
   }
 
   /** 求めた値（求めていない・計算できない並びは UNCOMPUTABLE） */
-  valueOf(members: Members, group = 0): number {
+  valueOf(members: Members, group: number): number {
     return this.#values.get(Measurer.#key(members, group)) ?? UNCOMPUTABLE;
   }
 
   /** batch の並びのうち値のあるもの（batch の順）。まだ求めていない並びを求める。上限を超える分は求めない */
-  async measure(batch: readonly Members[], group = 0): Promise<Scored[]> {
+  async measure(batch: readonly Members[], group: number): Promise<Scored[]> {
     const fresh = new Map<string, Members>();
     for (const members of batch) {
       const key = Measurer.#key(members, group);
@@ -232,8 +232,8 @@ export class Measurer {
 
 export type ImproveSetup = {
   measurer: Measurer;
-  /** 値を求める相手の番号（敵の組。無ければ 0） */
-  group?: number;
+  /** 値を求める相手の番号（敵の組） */
+  group: number;
   /** 候補のニケ（この順に試し、同じ値なら先のものを採る。編成にいるニケは飛ばす） */
   pool: readonly number[];
   /**

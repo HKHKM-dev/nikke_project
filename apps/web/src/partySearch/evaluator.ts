@@ -69,7 +69,7 @@ export class PartySearchFailure extends Error {}
 export type EvaluateTarget = { scope: string; inputOf: (members: Members) => TeamInput | null };
 
 export type PartyEvaluator = {
-  /** target: 相手の番号（createPartyEvaluator の targets の順。無ければ 0） */
+  /** target: 相手の番号（createPartyEvaluator の targets の順） */
   evaluate: Evaluate;
   /** 止めて、組を返す。待っている evaluate は null で終わる */
   stop(): void;
@@ -170,7 +170,7 @@ export function createPartyEvaluator(
   };
 
   return {
-    evaluate: (batch, settled, target = 0) => start(batch, settled, target),
+    evaluate: (batch, settled, target) => start(batch, settled, target),
     stop: () => {
       lease.release();
       close()?.resolve(null);

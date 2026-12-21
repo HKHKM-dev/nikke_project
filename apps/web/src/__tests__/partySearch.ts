@@ -27,7 +27,7 @@ export function fakeEvaluator(value: (members: Members, group: number) => number
   const asked: string[] = [];
   const askedIn: string[][] = [];
   const known: (Scored & { group?: number })[] = [];
-  const evaluate: Evaluate = (batch, settled, group = 0) => {
+  const evaluate: Evaluate = (batch, settled, group) => {
     const totals = batch.map((members) => {
       asked.push(membersKey(members));
       (askedIn[group] ??= []).push(membersKey(members));
