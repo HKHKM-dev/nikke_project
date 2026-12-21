@@ -7,7 +7,7 @@ import { useReducer, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withCharacters, withCustomEnemy } from './__tests__/team.ts';
 import { INITIAL_PARTIES, RAID_MODE_STORAGE_KEY, initialParties, serializeParties, switchParty } from './parties.ts';
-import { SAVE_SLOTS } from './savedTeams.ts';
+import { SAVE_SLOTS, UNREADABLE_KEY_PREFIX } from './savedTeams.ts';
 import { INITIAL_TEAM_STATE, serializeTeamState, teamReducer } from './team.ts';
 import { useSavedTeam } from './useSavedTeam.ts';
 
@@ -87,5 +87,34 @@ describe('useSavedTeam', () => {
     act(() => result.current.editOtherModes((team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties })));
     expect(JSON.parse(stored(SAVE_SLOTS.union.team.key)!).synchroLevel).toBe(321);
     expect(stored(SAVE_SLOTS.union.parties.key)).toBe(serializeParties(UNION_SET.parties));
+    expect(result.current.otherModeTeams()[0]!.team.synchroLevel).toBe(321);
+    // 切り替えでも保存を読み直さない（持っている組を出す）
+    localStorage.setItem(SAVE_SLOTS.union.team.key, 'x');
+    act(() => result.current.selectRaidMode('union'));
+    expect(result.current.team).toEqual({ ...UNION_TEAM, synchroLevel: 300 });
+  });
+
+  it('開いていないモードの読めない保存も、起動時に退避して知らせる', async () => {
+    localStorage.setItem(SAVE_SLOTS.union.parties.key, 'x');
+    const result = await start();
+    const backups = Object.keys(localStorage).filter((k) => k.startsWith(`${UNREADABLE_KEY_PREFIX}unionParties.`));
+    expect(backups).toHaveLength(1);
+    expect(result.current.unreadableControls.saves.map((s) => s.kind)).toEqual(['unionParties']);
+    // 退避した後は、育成状況の変更を入れて保存する
+    act(() => result.current.editOtherModes((team, parties) => ({ team, parties: { ...parties } })));
+    expect(stored(SAVE_SLOTS.union.parties.key)).toBe(serializeParties(initialParties('union')));
+  });
+
+  it('開いていないモードの退避を書けなかったら、そのモードは保存しない', async () => {
+    localStorage.setItem(SAVE_SLOTS.union.team.key, 'x');
+    const setItem = localStorage.setItem.bind(localStorage);
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key.startsWith(UNREADABLE_KEY_PREFIX)) throw new Error('full');
+      setItem(key, value);
+    });
+    const result = await start();
+    act(() => result.current.editOtherModes((team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties })));
+    expect(stored(SAVE_SLOTS.union.team.key)).toBe('x');
+    vi.restoreAllMocks();
   });
 });

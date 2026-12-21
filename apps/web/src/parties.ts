@@ -474,7 +474,7 @@ export function readParties(json: string, index: readonly CharacterIndexEntry[],
 }
 
 /**
- * モード mode に入るときの編成の組。saved は、そのモードの保存から読めたもの（無い・読めないは null。savedTeams.ts の restoreSaves）。
+ * モード mode に入るときの編成の組。saved は、そのモードの組（起動時は保存から読めたもの。無い・読めないは null。savedTeams.ts の restoreSaves）。
  * 同じニケが 2 つ以上の編成にいたら、番号の小さい編成にだけ残す。共通育成（シンクロ LV・リサイクルルーム・スペック固定）は、
  * growthFrom（切り替える前の画面の編成）があればその値にする（アカウントの値で、モードで変わらない。plan/design-union-raid.md 11.4 節の 3）
  */

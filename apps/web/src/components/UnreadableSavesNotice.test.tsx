@@ -19,7 +19,7 @@ const LEGACY = JSON.stringify({ slots: [], enemy: { defence: 100 } });
 /** 画面（App.tsx）と同じく、描いた後に起動時の復元を回す */
 function Harness({ store = BROWSER_STORE }: { store?: SaveStore }) {
   const { controls, restore } = useUnreadableSaves(store);
-  useEffect(() => void restore(index, 'solo'), [restore]);
+  useEffect(() => void restore(index), [restore]);
   return <UnreadableSavesNotice {...controls} />;
 }
 

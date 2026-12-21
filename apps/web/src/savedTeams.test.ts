@@ -1,15 +1,13 @@
 // 起動時の編成の保存の復元と、読めなかった保存の退避（savedTeams.ts。plan/design-unreadable-team-save.md 5 節）
 import type { CharacterIndexEntry } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
-import { INITIAL_PARTIES, initialParties, serializeParties, switchParty, type PartiesEdit } from './parties.ts';
+import { INITIAL_PARTIES, initialParties, serializeParties, switchParty } from './parties.ts';
 import {
   MAX_UNREADABLE_PER_KIND,
   SAVE_SLOTS,
   UNREADABLE_KEY_PREFIX,
   backupUnreadable,
-  editOtherModeSaves,
   listUnreadable,
-  otherModeSaves,
   restoreSaves,
   unreadableFileName,
   unreadableMessage,
@@ -211,63 +209,6 @@ describe('ユニオンレイドの保存（モードごとに別のキー）', (
       '2026-11-09 12:34 に、ブラウザに保存したユニオンレイドの編成02 を読めなかったので、空にしました。',
     );
     expect(unreadableFileName(save)).toBe('nikke-calc-unreadable-unionTeam-20261109-1234.json');
-  });
-});
-
-describe('開いていないモードの保存してある組（育成状況の変更を入れる）', () => {
-  const union = initialParties('union');
-  const unionSaves = {
-    [SAVE_SLOTS.union.team.key]: serializeTeamState(TEAM),
-    [SAVE_SLOTS.union.parties.key]: serializeParties(union),
-  };
-  const withLevel: PartiesEdit = (team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties });
-
-  it('ほかのモードの組だけを読む。保存の無いモードは入れない', () => {
-    const store = memoryStore({ [STORAGE_KEY]: serializeTeamState(TEAM), ...unionSaves });
-    expect(otherModeSaves(store, index, 'solo')).toEqual([{ team: TEAM, parties: union }]);
-    // 一覧の保存が無ければ、初めの一覧として読む
-    expect(otherModeSaves(store, index, 'union')).toEqual([{ team: TEAM, parties: INITIAL_PARTIES }]);
-    expect(otherModeSaves(memoryStore(), index, 'solo')).toEqual([]);
-  });
-
-  it('変わったものだけを書き戻し、いまのモードの保存には触らない', () => {
-    const store = memoryStore({ [STORAGE_KEY]: 'solo', ...unionSaves });
-    editOtherModeSaves(store, index, 'solo', withLevel);
-    expect(JSON.parse(store.data.get(SAVE_SLOTS.union.team.key)!).synchroLevel).toBe(321);
-    expect(store.data.get(SAVE_SLOTS.union.parties.key)).toBe(unionSaves[SAVE_SLOTS.union.parties.key]);
-    expect(store.data.get(STORAGE_KEY)).toBe('solo');
-  });
-
-  it('敵のデータを持たずに書き直しても、開いていないモードのボスはそのまま残る', () => {
-    const boss = { id: 'union-hard-sinister', values: { defence: 11607, element: 'Water' as const, hasCore: true } };
-    const team = teamReducer(TEAM, { type: 'selectBoss', boss });
-    const { parties } = switchParty(union, team, 1);
-    const store = memoryStore({
-      [SAVE_SLOTS.union.team.key]: serializeTeamState(team),
-      [SAVE_SLOTS.union.parties.key]: serializeParties(parties),
-    });
-    editOtherModeSaves(store, index, 'solo', withLevel);
-    const saved = JSON.parse(store.data.get(SAVE_SLOTS.union.team.key)!);
-    expect(saved).toMatchObject({ synchroLevel: 321, enemyKind: 'boss', enemyBoss: boss });
-    expect(JSON.parse(store.data.get(SAVE_SLOTS.union.parties.key)!).parties[0]).toMatchObject({
-      enemyKind: 'boss',
-      enemyBoss: boss,
-    });
-  });
-
-  it('読めない所のある保存には触らない（そのモードを開いたときに退避する）', () => {
-    const raw = JSON.parse(serializeParties(switchParty(union, TEAM, 1).parties));
-    raw.parties[0] = { slots: 'x' };
-    for (const broken of [
-      { ...unionSaves, [SAVE_SLOTS.union.team.key]: LEGACY },
-      { ...unionSaves, [SAVE_SLOTS.union.parties.key]: 'x' },
-      { ...unionSaves, [SAVE_SLOTS.union.parties.key]: JSON.stringify(raw) },
-    ]) {
-      const store = memoryStore(broken);
-      expect(otherModeSaves(store, index, 'solo')).toEqual([]);
-      editOtherModeSaves(store, index, 'solo', withLevel);
-      expect(Object.fromEntries(store.data)).toEqual(broken);
-    }
   });
 });
 
