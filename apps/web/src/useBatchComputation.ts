@@ -4,8 +4,8 @@
 // 全部の答えが揃うまでは前の結果を出したまま computing を立てる。null の入力（空の編成・読み込み中）は計算せず、結果も null。
 // 覚えている結果（ComputeCache）がある入力は計算しない（編成を切り替えた・今の編成だけ変えたときに、ほかの編成を計算し直さない）
 // 覚えている結果は、入力が変わった最初の描画から出す。
-// Worker が止まったときに送っていた件は、ほかの Worker（か作り直した Worker）でやり直す。同じ件で BATCH_MAX_RETRIES 回より多く止まったら、
-// その件を失敗にする（Worker を落とす件を、Worker を替えて送り続けない）。作り直してもだめだった Worker（dead）は、次の計算を始めるときに作り直す。
+// 配る処理と Worker の失敗の扱い（やり直し・送れなかった件・構造化複製できない入力・全部があきらめたとき）は batchDispatch.ts。
+// 作り直してもだめだった Worker（dead）は、次の計算を始めるときに作り直す。
 // 渡す順（schedule.order）を受け取ると、その順に Worker へ渡す（重い件を先に回し、終わりに重い件が残って待つのを避ける。最適編成計算）。
 // 順を変えても、結果は入力の位置に入れるので並びは変わらない。1 件の答えが来るまでの時間（送ってから受け取るまで。画面の側で測る）は
 // schedule.onTimed で、その件の入力と組で知らせる（捨てた古い入力の件の答えも、その入力の時間として知らせる）。
@@ -13,28 +13,21 @@
 // 結果を渡すのは全部が揃ったときの 1 回だが、まだ結果の無い件の数（remaining）は 1 件終わるたびに知らせる（計算中の表示）
 import type { TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { BatchDispatcher } from './batchDispatch.ts';
 import type { BatchWorkers } from './batchWorkers.ts';
-import { errorMessage, type ComputeCache, type Computed } from './compute.ts';
+import type { ComputeCache, Computed } from './compute.ts';
 
 type Inputs = readonly (TeamInput | null)[];
 /**
- * order: 入力の位置を渡す順に並べたもの。next: order の次に見る所。retry: 止まった Worker から取り戻した件（入力の位置。先にやり直す）。
- * stops: 件ごとの、Worker が止まった回数。done: 結果を埋めた件の数（覚えていた結果・失敗も数える）
+ * order: 入力の位置を渡す順に並べたもの。next: order の次に見る所。done: 結果を埋めた件の数（覚えていた結果・失敗も数える）
  */
 type Job = {
   inputs: Inputs;
   order: readonly number[];
   results: (Computed | null)[];
   next: number;
-  retry: number[];
-  stops: Map<number, number>;
   done: number;
 };
-/** Worker に送った件（組の post に添え、答えと一緒に返ってくる） */
-type Sent = { job: Job; index: number };
-
-/** 1 つの件で Worker が止まったときに、やり直す回数の上限 */
-export const BATCH_MAX_RETRIES = 1;
 
 /** 渡す順と、1 件の時間の知らせ先（useBatchComputation の schedule） */
 export type BatchSchedule = {
@@ -95,7 +88,6 @@ export function useBatchComputation(
 
   useEffect(() => {
     let current: Job | null = null;
-    let giveUpMessage = '';
     const slots = Array.from({ length: workers.size }, (_, i) => i);
     /** Worker ごとの、次に渡す件を Worker の中で待たせる時間（ms。schedule.duty で休ませる。渡したら 0 に戻す。前の使い手の分は持ち越さない） */
     const rest = slots.map(() => 0);
@@ -109,8 +101,6 @@ export function useBatchComputation(
 
     /** 次にやる件の位置（覚えている結果がある件は、その場で埋めて飛ばす）。もう無ければ undefined */
     const take = (job: Job): number | undefined => {
-      const retried = job.retry.shift();
-      if (retried !== undefined) return retried;
       for (; job.next < job.order.length; job.next++) {
         const index = job.order[job.next]!;
         const input = job.inputs[index];
@@ -126,80 +116,8 @@ export function useBatchComputation(
       return undefined;
     };
 
-    // 止まった Worker から取り戻した 1 件を、やり直しの列に積む。同じ件で止まるのが上限を超えたら、その件を失敗にする
-    const reclaim = ({ job, index }: Sent, reason: string) => {
-      if (job !== current) return;
-      const stops = (job.stops.get(index) ?? 0) + 1;
-      job.stops.set(index, stops);
-      if (stops > BATCH_MAX_RETRIES)
-        fill(job, index, { ok: false, error: `この編成の計算で Worker が ${stops} 回止まりました: ${reason}` });
-      else job.retry.push(index);
-    };
-
-    // 組の知らせと pump は互いを呼ぶが、知らせが来るのは借りた後
-    const lease = workers.borrow<Sent>({
-      answer: (slot, { job, index }, computed, ms) => {
-        // 時間の分からない件（Worker の 1 件目など）の後は休ませない
-        const duty = dutyOf(scheduleRef.current);
-        rest[slot] = ms !== null && duty < 1 ? ms * (1 / duty - 1) : 0;
-        fill(job, index, computed);
-        if (computed.ok) cache.set(job.inputs[index]!, computed, totalOnly);
-        pump();
-        // 呼び手の記録は、次の件を送った後に呼ぶ（記録で投げても、まとめての計算は止まらない）
-        if (ms !== null && computed.ok) scheduleRef.current.onTimed?.(job.inputs[index]!, ms);
-      },
-      // 止まった Worker に送った 1 件は答えが来ないので、作り直した Worker（かほかの Worker）でやり直す。あきらめた Worker の件は
-      // ほかの Worker に回す（全部使えなければ pump が失敗にして終える）
-      stopped: (_slot, sent, reason, gaveUp) => {
-        if (gaveUp) giveUpMessage = reason;
-        if (sent !== null) reclaim(sent, reason);
-        pump();
-      },
-    });
-
-    const pump = () => {
-      if (current === null || !lease.active) return;
-      const job = current;
-      const allDead = slots.every((slot) => lease.dead(slot));
-      let exhausted = false;
-      for (const slot of slots) {
-        if (lease.dead(slot)) continue;
-        while (!lease.busy(slot)) {
-          const index = take(job);
-          if (index === undefined) {
-            exhausted = true;
-            break;
-          }
-          const delayMs = rest[slot]!;
-          const request = { input: job.inputs[index]!, totalOnly, ...(delayMs > 0 ? { delayMs } : {}) };
-          let sent: boolean;
-          try {
-            sent = lease.post(slot, request, { job, index });
-          } catch (e) {
-            // 構造化複製できない入力（DataCloneError）など
-            fill(job, index, { ok: false, error: errorMessage(e) });
-            continue;
-          }
-          if (!sent) {
-            // この Worker は作り直しを待っている（作り直したら stopped から pump が呼ばれる）。その件はほかの Worker に回す
-            job.retry.unshift(index);
-            break;
-          }
-          rest[slot] = 0;
-        }
-      }
-      if (allDead) {
-        // 動く Worker がもう無い。残りの件は失敗にして終える
-        for (let index = take(job); index !== undefined; index = take(job)) {
-          fill(job, index, { ok: false, error: giveUpMessage });
-        }
-        exhausted = true;
-      }
-      if (exhausted && !lease.waiting((sent) => sent.job === job)) {
-        current = null;
-        setShown({ inputs: job.inputs, results: job.results });
-      }
-    };
+    const dispatcher = new BatchDispatcher<number>(workers);
+    const { lease } = dispatcher;
 
     startRef.current = (job) => {
       current = job;
@@ -214,7 +132,30 @@ export function useBatchComputation(
       const duty = dutyOf(scheduleRef.current);
       for (const slot of slots) if (!lease.busy(slot)) rest[slot] = duty < 1 ? slot * DUTY_STAGGER_MS : 0;
       lease.remakeDead();
-      pump();
+      dispatcher.start({
+        next: () => take(job),
+        request: (index, slot) => {
+          const delayMs = rest[slot]!;
+          return { input: job.inputs[index]!, totalOnly, ...(delayMs > 0 ? { delayMs } : {}) };
+        },
+        sent: (_index, slot) => {
+          rest[slot] = 0;
+        },
+        answer: (index, computed, ms, slot) => {
+          // 時間の分からない件（Worker の 1 件目など）の後は休ませない
+          const duty = dutyOf(scheduleRef.current);
+          rest[slot] = ms !== null && duty < 1 ? ms * (1 / duty - 1) : 0;
+          fill(job, index, computed);
+          if (computed.ok) cache.set(job.inputs[index]!, computed, totalOnly);
+          // 呼び手の記録（投げても、次の件は送る）
+          if (ms !== null && computed.ok) scheduleRef.current.onTimed?.(job.inputs[index]!, ms);
+        },
+        fail: (index, error) => fill(job, index, { ok: false, error }),
+        done: () => {
+          if (current === job) current = null;
+          setShown({ inputs: job.inputs, results: job.results });
+        },
+      });
     };
     return () => {
       startRef.current = null;
@@ -228,8 +169,6 @@ export function useBatchComputation(
       order: orderOf(scheduleRef.current.order, inputs.length),
       results: inputs.map(() => null),
       next: 0,
-      retry: [],
-      stops: new Map(),
       done: 0,
     });
   }, [inputs]);

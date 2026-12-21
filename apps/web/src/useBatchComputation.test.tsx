@@ -12,7 +12,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, inputTotal, installFakeWorker, liveWorkers, requestTotal } from './__tests__/fakeWorker.ts';
 import { BatchWorkers, batchWorkerCount } from './batchWorkers.ts';
 import { ComputeCache, WORKER_HANG_MS, WORKER_RESTART_DELAY_MS, type Computed } from './compute.ts';
-import { BATCH_MAX_RETRIES, useBatchComputation, type BatchSchedule } from './useBatchComputation.ts';
+import { BATCH_MAX_RETRIES } from './batchDispatch.ts';
+import { useBatchComputation, type BatchSchedule } from './useBatchComputation.ts';
 
 const inputsOf = (...totals: number[]) =>
   totals.map((total) => ({ total, slots: [], enemy: {} }) as unknown as TeamInput);
