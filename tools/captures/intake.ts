@@ -60,6 +60,7 @@ import {
   type RecordingFolder,
   type RecordingMode,
 } from '../../packages/core/src/records/recordings.ts';
+import { todayInJapan } from '../../packages/core/src/records/priority.ts';
 import type { CharacterData, Element } from '../../packages/core/src/types.ts';
 import { recordingIdsInBranches } from '../../packages/core/scripts/records-data.ts';
 import { reserve } from '../../packages/core/scripts/reserve.ts';
@@ -311,11 +312,9 @@ function dateOf(): string {
   }
   const m = /(\d{4})[-_]?(\d{2})[-_]?(\d{2})/.exec(basename(fromDrive ?? source!));
   if (m) return `${m[1]}-${m[2]}-${m[3]}`;
-  const pad = (n: number) => String(n).padStart(2, '0');
   // クラウドの時計は UTC なので、撮った場所（日本）の日付にする
   if (driveSource?.modifiedTime) return jstDate(driveSource.modifiedTime);
-  const t = statSync(source!).mtime;
-  return `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+  return todayInJapan(statSync(source!).mtime);
 }
 
 function characterOf(rid: number): CharacterData {

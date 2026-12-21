@@ -21,7 +21,8 @@ import { V_ID } from '../src/records/ids.ts';
 import { relevanceOf } from '../src/records/relevance.ts';
 import { withFreshSensitivity } from '../src/records/sensitivity.ts';
 import { invalidReasonsOf } from '../src/records/observations/types.ts';
-import { comparePredictions, todayLocal } from '../src/records/predictions.ts';
+import { comparePredictions } from '../src/records/predictions.ts';
+import { todayInJapan } from '../src/records/priority.ts';
 import {
   RESIDUALS_PATH,
   CLAIMS_DIR,
@@ -100,7 +101,7 @@ const compared = new Map(
   residuals.filter((r) => r.status !== 'invalid').map((r) => [r.observation.id, r.status === 'ok']),
 );
 const predictionComparison = prediction === undefined ? undefined : comparePredictions(prediction, observations);
-const today = todayLocal();
+const today = todayInJapan();
 // 確定にするときは、等級も候補に合わせる（人の判断で候補より上にしたものは残す）
 const confirm = <T extends { grade?: ClaimGrade | undefined }>(c: T, cid: string): T => {
   const g = gradeCandidates.get(cid);

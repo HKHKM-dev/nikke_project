@@ -51,6 +51,7 @@ import {
   renumberedName,
 } from '../../../tools/captures/renumber-files.ts';
 import { RECORDING_ID } from '../src/records/ids.ts';
+import { jstDateTime } from '../src/buildSnapshot.ts';
 import {
   GENERATED_PATHS,
   ROOT,
@@ -295,9 +296,7 @@ for (const p of files) {
 const BACKUP_LOG = 'plan/captures/backup-log.md';
 if (!dryRun && (applied.length > 0 || driveApplied.length > 0)) {
   // 振り直しの出来事を段落で書く
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const when = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const when = jstDateTime(Date.now());
   const labels = [...new Set([...applied.map((a) => a.label), ...(driveApplied.length > 0 ? ['Drive'] : [])])].join(
     ' と ',
   );
