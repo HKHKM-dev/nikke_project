@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { parseSkillDefinition, type CharacterData } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
 import type { NotesSummarySlot } from './calcView.ts';
-import { slotMarks, slotNoteItems, teamReadsOf } from './slotNotes.ts';
+import { slotNoteItems, teamReadsOf } from './slotNotes.ts';
 
 const DATA = join(import.meta.dirname, '../../../packages/core/data');
 const read = (path: string): unknown => JSON.parse(readFileSync(join(DATA, path), 'utf8'));
@@ -42,8 +42,5 @@ describe('間接の行', () => {
     expect(indirect(delta)[0]!.text).toContain('（HP を読む効果が編成にあるので、ダメージが変わりえます）');
     expect(indirect(poli)).toEqual([]);
     expect(indirect(delta, NO_READS)).toEqual([]);
-    expect(slotMarks(delta, reads).indirect).toBe(true);
-    expect(slotMarks(delta, NO_READS).indirect).toBe(false);
-    expect(slotMarks(brid, reads).indirect).toBe(false);
   });
 });

@@ -2,8 +2,6 @@
 // plan/design-optimal-party-build-stage2.md 2.5 節）。値の大きい順に並んだ編成を、分枝限定でたどる。上限は、並びの残りの先頭を足した値。
 // 探索が持っている組の合計（floor）より大きい組だけを答えにする。たどる数が上限（nodeLimit）に届いたら、そこまでのいちばん良い組を返す。
 // 組に必ず入れるニケ（required）があれば、そのニケを入れられない枝をたどらず、上限にも数える（plan/design-optimal-party-build-stage2b.md 2.4 節）。
-// 上位の組を集める走り（selectTop。別解の一覧。plan/design-optimal-party-build-stage3.md 2.2 節）は、足切りを「count 番目の合計」にした
-// 同じたどり方。顔ぶれごとに 1 つ（byCrew）のときは、顔ぶれごとの合計のいちばん大きい組を持ち、足切りを count 番目の顔ぶれの合計にする。
 // 敵の組（groups。plan/design-optimal-party-build-stage4.md 2.4 節）: 編成の値が、置く編成の敵で違うとき。材料を敵の組ごとに並べ、
 // 組ごとに決まった数を選ぶ。上限は、敵の組ごとの「残りの先頭の値」の和。
 // React も Worker も知らない（Worker の入口は selectWorker.ts）
@@ -35,52 +33,6 @@ export function selectBest(request: SelectRequest): SelectAnswer {
     return sum;
   });
   return { chosen: best, nodes, complete };
-}
-
-/** 上位の組を集める走りの入力。count: 集める組の数。byCrew: 組に入るニケの全員が同じ組は、合計のいちばん大きい 1 つだけにする */
-export type SelectTopRequest = SelectRequest & { top: { count: number; byCrew: boolean } };
-
-/** found: 見つけた組（編成の番号。合計の大きい順。count 個まで）。complete: たどる数の上限に届かずに終わったか */
-export type SelectTopAnswer = { found: number[][]; nodes: number; complete: boolean };
-
-/** 合計の大きい順に、上位の組を集める（floor は見ない） */
-export function selectTop(request: SelectTopRequest): SelectTopAnswer {
-  const { ids, size } = request;
-  const { count, byCrew } = request.top;
-  /** 鍵（顔ぶれ。byCrew でなければ、見つけた順の番号）→ 組 */
-  const found = new Map<string, { sum: number; chosen: number[] }>();
-  let serial = 0;
-  const crewOf = (chosen: readonly number[]) =>
-    chosen
-      .flatMap((i) => [...ids.subarray(i * size, (i + 1) * size)])
-      .sort((a, b) => a - b)
-      .join(',');
-  let threshold = -Infinity;
-  const { nodes, complete } = branch(request, threshold, (sum, chosen) => {
-    const key = byCrew ? crewOf(chosen) : String(serial++);
-    const seen = found.get(key);
-    if (seen !== undefined && seen.sum >= sum) return threshold;
-    found.set(key, { sum, chosen: [...chosen] });
-    if (found.size < count) return threshold;
-    // count 個を超えたら、いちばん小さい組を外す。足切りは、残った組のいちばん小さい合計
-    let last: string | null = null;
-    let low = Infinity;
-    let next = Infinity;
-    for (const [k, entry] of found) {
-      if (entry.sum < low) {
-        next = low;
-        low = entry.sum;
-        last = k;
-      } else if (entry.sum < next) next = entry.sum;
-    }
-    if (found.size > count) {
-      found.delete(last!);
-      low = next;
-    }
-    threshold = low;
-    return threshold;
-  });
-  return { found: [...found.values()].sort((a, b) => b.sum - a.sum).map((entry) => entry.chosen), nodes, complete };
 }
 
 /**

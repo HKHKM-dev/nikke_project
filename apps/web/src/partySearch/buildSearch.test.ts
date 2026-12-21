@@ -1,6 +1,6 @@
 // 全部の編成を組む探索（buildSearch.ts）: 表から値を返す偽の評価器で、組める編成の数・出発点の並べ方・編成の間の交換・
 // いまの編成からの入れ替え・候補でないニケを使わないこと・空きの残る組・選び直し（材料と、するとき）・編成への割り当て・
-// 打ち切り・止めたとき・途中の結果が悪くならないこと・指定（固定するニケ・必ず入れるニケ）を守ること・別解（集め方・席の並び・止めたとき）を見る
+// 打ち切り・止めたとき・途中の結果が悪くならないこと・指定（固定するニケ・必ず入れるニケ）を守ることを見る
 import { describe, expect, it, vi } from 'vitest';
 import { canFullBurst, fakeEvaluator, stepOf, sumOf as valueOf } from '../__tests__/partySearch.ts';
 import {
@@ -13,7 +13,7 @@ import {
   type BuildSetup,
 } from './buildSearch.ts';
 import { membersKey, UNCOMPUTABLE, type Members, type Scored } from './search.ts';
-import { selectBest, selectTop, type SelectRequest } from './select.ts';
+import { selectBest, type SelectRequest } from './select.ts';
 
 const EMPTY: Members = [null, null, null, null, null];
 /** I が 2 人、II が 2 人、III が 6 人（2 編成ぶん） */
@@ -233,38 +233,6 @@ describe('with enemy groups (plan/design-optimal-party-build-stage4.md 2.4 節)'
     const result = await buildParties(fake.setup);
     expect(result.teams[0]!.members).toContain(306);
     expect(result.teams.map((t, group) => t.total === value(t.members, group))).toEqual([true, true]);
-    for (const alternative of result.alternatives) expect(alternative[0]!.members).toContain(306);
-  });
-
-  it('computes a team of the material against the enemy of its group only', async () => {
-    const extra: Members = [101, 201, 304, 305, 306];
-    const fake = setupOf([EMPTY, EMPTY], POOL, value, {
-      groups: [0, 1],
-      // 敵の組に無い番号の編成は、材料にしない
-      material: [{ teams: [1, 5].map((group) => ({ members: extra, group })), set: [] }],
-    });
-    await buildParties(fake.setup);
-    expect(fake.askedIn[1]).toContain(membersKey(extra));
-    expect(fake.askedIn[0]).not.toContain(membersKey(extra));
-  });
-
-  it('tells apart the sets that swap two teams between the enemies, in the alternatives', async () => {
-    const fake = setupOf([EMPTY, EMPTY], POOL, value, {
-      groups: [0, 1],
-      selectTop: (request) => Promise.resolve(selectTop(request)),
-    });
-    const result = await buildParties(fake.setup);
-    expect(result.alternatives.length).toBeGreaterThan(0);
-    // 別解の編成も、置いた編成の敵の組の値
-    for (const alternative of result.alternatives) {
-      expect(alternative.map((t, group) => t.total === value(t.members, group))).toEqual([true, true]);
-      expect(sumOf(alternative)).toBeLessThanOrEqual(BEST);
-    }
-    // 提案の 2 編成を、敵の間で入れ替えた組は、別の組（値が違う）
-    const swapped = [...result.teams].reverse().map((t) => crews([t])[0]!.join());
-    const sets = result.alternatives.map((a) => a.map((t) => crews([t])[0]!.join()));
-    const same = sets.filter((set) => set.join('|') === swapped.join('|'));
-    for (const set of same) expect(set).not.toEqual(result.teams.map((t) => crews([t])[0]!.join()));
   });
 });
 
@@ -371,74 +339,6 @@ describe('buildParties', () => {
       expect(new Set(keys).size).toBe(keys.length);
       expect(Math.max(...request.totals)).toBe(1000);
       expect([...request.totals]).toEqual([...request.totals].sort((a, b) => b - a));
-    }
-  });
-
-  it('computes the teams given as material after the first teams, and selects again from them', async () => {
-    // 値は、決まった顔ぶれの 2 編成だけが大きい（1 人の入れ替えでは届かない）
-    const [first, second] = [
-      [305, 101, 303, 202, 301],
-      [102, 302, 201, 306, 304],
-    ];
-    const bonus = new Set([first, second].map((members) => [...members].sort().join(',')));
-    const value = (members: Members) => (bonus.has([...members].sort().join(',')) ? 1000 : valueOf()(members));
-    const plain = setupOf([EMPTY, EMPTY], POOL, value);
-    expect(sumOf((await buildParties(plain.setup)).teams)).toBeLessThan(2000);
-    // 材料にしない編成: 候補でないニケがいる・空きがある・同じニケが 2 度いる
-    const unusable = [
-      [101, 201, 301, 302, 399],
-      [101, 201, 301, 302, null],
-      [101, 201, 301, 301, 302],
-    ];
-    const material = [
-      { teams: [first, second, first, ...unusable].map((members) => ({ members, group: 0 })), set: [] },
-    ];
-    const { setup, asked } = setupOf([EMPTY, EMPTY], POOL, value, { material });
-    const result = await buildParties(setup);
-    expect(sumOf(result.teams)).toBe(2000);
-    expect(crews(result.teams)).toEqual([first, second].map((members) => [...members].sort()));
-    for (const members of unusable) expect(asked).not.toContain(membersKey(members));
-    expect(asked.filter((key) => key === membersKey(first))).toHaveLength(1);
-    // 「さらに探す」の走りでは、求めない
-    const extended = setupOf([EMPTY, EMPTY], POOL, value, {
-      material,
-      extend: { proposal: (await buildParties(plain.setup)).teams, from: 'proposal' },
-    });
-    await buildParties(extended.setup);
-    expect(extended.asked).not.toContain(membersKey(first));
-  });
-
-  it('takes a set of the material as it is when it keeps the directives, though the best teams cannot be selected again', async () => {
-    // 候補が 9 人: 探索の組は、2 編成目に空きが残るので、選び直せない。材料の組（固定するニケは自分の編成に、必ず入れるニケもいる）は、そのまま比べる
-    const pool = POOL.slice(0, 9);
-    const set = [
-      [101, 201, 301, 302, 777],
-      [102, 202, 303, 304, 305],
-    ];
-    const bonus = new Set(set.map((members) => membersKey(members)));
-    const value = (members: Members) => (bonus.has(membersKey(members)) ? 1000 : valueOf()(members));
-    const directives = { locked: [new Set([777]), new Set<number>()], required: [305] };
-    const current = [[777, null, null, null, null], EMPTY];
-    // 選び直しは、答えない（材料の組は、選び直しを通らずに比べる）
-    const select = () => Promise.resolve(null);
-    const kept = setupOf(current, pool, value, {
-      ...directives,
-      select,
-      material: [{ teams: set.map((members) => ({ members, group: 0 })), set }],
-    });
-    const result = await buildParties(kept.setup);
-    expect(result.teams.map((t) => t.members)).toEqual(set);
-    // 固定するニケが別の編成にいる組・必ず入れるニケのいない組・ニケの重なる組は、比べない
-    const swapped = [set[1]!, set[0]!];
-    const without = [set[0]!, [102, 202, 303, 304, 306]];
-    const twice = [set[0]!, [102, 202, 301, 304, 305]];
-    for (const bad of [swapped, without, twice]) {
-      const other = setupOf(current, POOL, value, {
-        ...directives,
-        select,
-        material: [{ teams: bad.map((members) => ({ members, group: 0 })), set: bad }],
-      });
-      expect(sumOf((await buildParties(other.setup)).teams)).toBeLessThan(2000);
     }
   });
 
@@ -698,251 +598,10 @@ describe('buildParties', () => {
     });
   });
 
-  describe('さらに探す（plan/design-optimal-party-build-stage2b.md 3.3 節）', () => {
-    // 303 がいて、305 が 3 番目の席にいると +100。1 人を置き換えるだけでは届かない（305 は、出発点で 4 番目の席にいる）
-    const value = (members: Members) => valueOf()(members) + (members.includes(303) && members[2] === 305 ? 100 : 0);
-
-    async function proposalOf() {
-      const first = setupOf([EMPTY, EMPTY], POOL, value);
-      const result = await buildParties(first.setup);
-      expect(sumOf(result.teams)).toBe(27);
-      return { ...first, proposal: result.teams };
-    }
-
-    it.each(['proposal', 'seeds'] as const)(
-      'goes on from the %s with the orders among the same step, and finds a larger sum',
-      async (from) => {
-        const { setup, proposal } = await proposalOf();
-        const phases: BuildProgress['phase'][] = [];
-        const sums: number[] = [];
-        const result = await buildParties({
-          ...setup,
-          extend: { proposal, from },
-          onProgress: (progress) => {
-            if (phases.at(-1) !== progress.phase) phases.push(progress.phase);
-            if (progress.teams.length > 0) sums.push(sumOf(progress.teams));
-          },
-        });
-        expect(result.end).toBe('settled');
-        expect(sumOf(result.teams)).toBe(127);
-        expect(result.teams.flatMap((t) => t.members).sort()).toEqual(POOL);
-        // 初めの答えは、提案の組。走りは、並び順を試す入れ替えだけ（いまの編成から・1 編成ずつは回さない）
-        expect(sums[0]).toBe(27);
-        expect(sums.every((sum, i) => i === 0 || sum >= sums[i - 1]!)).toBe(true);
-        const kinds = phases.map((p) => (p.kind === 'exchange' ? `${p.from}:${p.reorder === true}` : p.kind));
-        expect(new Set(kinds.filter((kind) => kind !== 'solo'))).toEqual(new Set([`${from}:true`, 'select', 'seats']));
-      },
-    );
-
-    it('keeps the proposal when nothing better is found, and when stopped at once', async () => {
-      const first = setupOf([EMPTY, EMPTY], POOL, valueOf());
-      const proposal = (await buildParties(first.setup)).teams;
-      const again = await buildParties({ ...first.setup, extend: { proposal, from: 'proposal' } });
-      expect(again.teams).toEqual(proposal);
-      const stopped = await buildParties({
-        ...first.setup,
-        evaluate: () => Promise.resolve(null),
-        extend: { proposal, from: 'proposal' },
-      });
-      expect(stopped.end).toBe('stopped');
-      expect(stopped.teams).toEqual(proposal);
-    });
-
-    it('keeps the directives', async () => {
-      // 303 は編成 02 に固定。+100 は、303 と 305 が同じ編成にいるときだけなので、305 のほうが動く
-      const locked = [new Set<number>(), new Set([303])];
-      const current = [EMPTY, [303, null, null, null, null]];
-      const first = setupOf(current, POOL, value, { locked });
-      const proposal = (await buildParties(first.setup)).teams;
-      const result = await buildParties({ ...first.setup, extend: { proposal, from: 'proposal' } });
-      expect(result.teams[1]!.members).toContain(303);
-      expect(sumOf(result.teams)).toBe(127);
-    });
-  });
-
   it('lets an error of the evaluator through', async () => {
     const { setup } = setupOf([EMPTY, EMPTY], POOL, valueOf());
     await expect(buildParties({ ...setup, evaluate: () => Promise.reject(new Error('止まった')) })).rejects.toThrow(
       '止まった',
     );
-  });
-});
-
-describe('別解（plan/design-optimal-party-build-stage3.md 2 節）', () => {
-  /** I が 2 人、II が 2 人、III が 8 人 */
-  const WIDE = [...POOL, 307, 308];
-  const T1 = [101, 201, 301, 302, 303];
-  /** T1 と重ならない編成（III の 3 人が違う 10 通り。値は 1000 から 10 ずつ下がる） */
-  const partners = [304, 305, 306, 307, 308]
-    .flatMap((a, i, all) => all.slice(i + 1).flatMap((b, j, rest) => rest.slice(j + 1).map((c) => [a, b, c])))
-    .map((threes, n): Scored => ({ members: [102, 202, ...threes], total: 1000 - 10 * n }));
-  /** 1 位と同じ顔ぶれで、分け方の違う組（合計 1980） */
-  const SPLIT: Scored[] = [
-    { members: [101, 201, 301, 302, 304], total: 990 },
-    { members: [102, 202, 303, 305, 306], total: 990 },
-  ];
-  const withTop = (extra: Partial<BuildSetup> = {}): Partial<BuildSetup> => ({
-    selectTop: (request) => Promise.resolve(selectTop(request)),
-    ...extra,
-  });
-  const roster = (teams: readonly Scored[]) =>
-    teams
-      .flatMap((t) => t.members)
-      .sort()
-      .join(',');
-
-  it('lists the next largest sets, one for each roster, after the proposal', async () => {
-    const { setup, known } = setupOf([EMPTY, EMPTY], WIDE, valueOf(), withTop());
-    known.push({ members: T1, total: 1000 }, ...partners, ...SPLIT);
-    const result = await buildParties(setup);
-    expect(sumOf(result.teams)).toBe(2000);
-    expect(result.end).toBe('settled');
-    expect(result.alternativesComplete).toBe(true);
-    expect(result.alternatives).toHaveLength(9);
-    // 覚えに足した編成の、重ならない 2 つの組の全部から、顔ぶれごとに合計のいちばん大きいものを取ったのと同じ
-    // （1 位と同じ顔ぶれの分け方違いは、顔ぶれごとに 1 つなので出ない）
-    const added = [{ members: T1, total: 1000 }, ...partners, ...SPLIT];
-    const best = new Map<string, number>();
-    added.forEach((a, i) =>
-      added.slice(i + 1).forEach((b) => {
-        if (a.members.some((id) => b.members.includes(id))) return;
-        const key = roster([a, b]);
-        best.set(key, Math.max(best.get(key) ?? 0, a.total + b.total));
-      }),
-    );
-    const sums = [...best.values()].sort((x, y) => y - x);
-    expect(sums[0]).toBe(2000);
-    expect(result.alternatives.map(sumOf)).toEqual(sums.slice(1, 10));
-    const rosters = [result.teams, ...result.alternatives].map(roster);
-    expect(new Set(rosters).size).toBe(rosters.length);
-    // 組み直す編成に割り当ててある（T1 は、提案と同じ編成に置かない決まりは無いが、どの組も 2 編成で、重ならない）
-    for (const group of result.alternatives) {
-      expect(group).toHaveLength(2);
-      expect(new Set(group.flatMap((t) => t.members)).size).toBe(10);
-    }
-  });
-
-  it('adds the sets of the same roster split differently when the rosters are too few', async () => {
-    // 候補が 10 人で 2 編成: 顔ぶれは 1 通りしか無い
-    const { setup } = setupOf([EMPTY, EMPTY], POOL, valueOf(), withTop());
-    const result = await buildParties(setup);
-    expect(result.alternatives.length).toBeGreaterThan(0);
-    const groups = [result.teams, ...result.alternatives];
-    expect(new Set(groups.map(roster)).size).toBe(1);
-    const splits = groups.map((group) =>
-      group
-        .map((t) => [...t.members].sort().join(','))
-        .sort()
-        .join('|'),
-    );
-    expect(new Set(splits).size).toBe(splits.length);
-    expect(result.alternatives.map(sumOf)).toEqual(result.alternatives.map(sumOf).sort((a, b) => b - a));
-  });
-
-  it('tries the seatings of the teams of the sets, and makes a set the proposal when it gets larger', async () => {
-    // 2 番目の相手の編成は、307 が先頭の席にいると 3000 になる（探索の間は、その並びを通らない）
-    const second = partners[1]!.members as number[];
-    const key = [...second].sort().join(',');
-    const value = (members: Members) =>
-      [...members].sort().join(',') === key && members[0] === 307 ? 3000 : valueOf()(members);
-    const { setup, known, asked } = setupOf([EMPTY, EMPTY], WIDE, value, withTop());
-    known.push({ members: T1, total: 1000 }, ...partners);
-    const result = await buildParties(setup);
-    expect(sumOf(result.teams)).toBe(4000);
-    expect(result.teams.some((t) => t.members[0] === 307)).toBe(true);
-    // 前の 1 位は、別解の先頭になる
-    expect(sumOf(result.alternatives[0]!)).toBe(2000);
-    // 別解の段で求めた値は、件数に入れない
-    expect(result.evaluated).toBeLessThan(asked.length);
-  });
-
-  it('keeps the proposal when the run for the sets does not reach it', async () => {
-    const { setup, known } = setupOf(
-      [EMPTY, EMPTY],
-      WIDE,
-      valueOf(),
-      withTop({ selectTop: () => Promise.resolve({ found: [], nodes: 1, complete: false }) }),
-    );
-    known.push({ members: T1, total: 1000 }, ...partners);
-    const result = await buildParties(setup);
-    expect(sumOf(result.teams)).toBe(2000);
-    expect(result.alternatives).toEqual([]);
-    expect(result.alternativesComplete).toBe(false);
-  });
-
-  it('does not end as stopped when it is stopped while it looks for the sets, and lists none', async () => {
-    let stopped = false;
-    const { setup, known } = setupOf(
-      [EMPTY, EMPTY],
-      WIDE,
-      valueOf(),
-      withTop({
-        stopped: () => stopped,
-        selectTop: () => {
-          stopped = true;
-          return Promise.resolve(null);
-        },
-      }),
-    );
-    known.push({ members: T1, total: 1000 }, ...partners);
-    const result = await buildParties(setup);
-    expect(result.end).toBe('settled');
-    expect(sumOf(result.teams)).toBe(2000);
-    expect(result.alternatives).toEqual([]);
-  });
-
-  it('does not look for the sets when the search is stopped', async () => {
-    let stopped = false;
-    const looked = vi.fn(() => Promise.resolve(null));
-    const { setup } = setupOf([EMPTY, EMPTY], WIDE, valueOf(), withTop({ stopped: () => stopped, selectTop: looked }));
-    const select = setup.select;
-    setup.select = (request) => {
-      stopped = true;
-      return select(request);
-    };
-    const result = await buildParties(setup);
-    expect(result.end).toBe('stopped');
-    expect(looked).not.toHaveBeenCalled();
-    expect(result.alternatives).toEqual([]);
-  });
-});
-
-describe('別解の段の扱い（plan/design-optimal-party-build-stage3.md 2.2・2.3 節）', () => {
-  const selectingTop = (request: Parameters<typeof selectTop>[0]) => Promise.resolve(selectTop(request));
-
-  it('keeps the proposal, with no sets, when the step fails', async () => {
-    const { setup } = setupOf([EMPTY, EMPTY], POOL, valueOf(), {
-      selectTop: () => Promise.reject(new Error('落ちた')),
-    });
-    const result = await buildParties(setup);
-    expect(sumOf(result.teams)).toBe(27);
-    expect(result.end).toBe('settled');
-    expect(result.alternatives).toEqual([]);
-  });
-
-  it('does not run for each roster when the material has just the members of one set', async () => {
-    const tops: boolean[] = [];
-    const { setup } = setupOf([EMPTY, EMPTY], POOL, valueOf(), {
-      selectTop: (request) => {
-        tops.push(request.top.byCrew);
-        return selectingTop(request);
-      },
-    });
-    const result = await buildParties(setup);
-    expect(tops).toEqual([false]);
-    expect(result.alternativesComplete).toBe(true);
-  });
-
-  it('does not count the teams of the step in the progress', async () => {
-    const seen: BuildProgress[] = [];
-    const { setup, asked } = setupOf([EMPTY, EMPTY], POOL, valueOf(), {
-      selectTop: selectingTop,
-      onProgress: (p) => seen.push(p),
-    });
-    const result = await buildParties(setup);
-    const during = seen.filter((p) => p.phase.kind === 'alternatives');
-    expect(during.length).toBeGreaterThan(0);
-    expect(during.every((p) => p.evaluated === result.evaluated)).toBe(true);
-    expect(asked.length).toBeGreaterThan(result.evaluated);
   });
 });

@@ -184,38 +184,6 @@ describe('improveTeam', () => {
     expect(second.length).toBeGreaterThan(0);
   });
 
-  it('tries the orders among the members of the same step when told to, and ranks a candidate by its best order', async () => {
-    // 候補は編成のニケより小さい（替わらない）。397 は、5 番目の席にいると +3。353 は入れ替えない（その枠は総当たりしない）
-    const value = (members: Members) =>
-      sumOf({ 397: 10, 396: 5 })(members) + (members[4] === 397 ? 3 : 0) + (members[0] === 201 ? 50 : 0);
-    const team = [101, 201, 351, 352, 353];
-    const fake = fakeEvaluator(value);
-    const measurer = new Measurer(fake.evaluate, Infinity, () => {});
-    const [from] = await measurer.measure([team]);
-    let seatsAt = -1;
-    const result = await improveTeam(from!, {
-      measurer,
-      pool: [396, 397],
-      locked: new Set([353]),
-      canFullBurst,
-      prune: 1,
-      reorder: stepOf,
-      onStep: (step) => {
-        if (step.kind === 'seats' && seatsAt < 0) seatsAt = fake.asked.length;
-      },
-    });
-    // 枠 3 に置くときに、同じ段の 3 人の中での位置を変えた並びも計算する
-    const first = fake.asked.slice(0, seatsAt);
-    expect(first).toContain('101,201,397,352,353');
-    expect(first).toContain('101,201,352,397,353');
-    expect(first).toContain('101,201,352,353,397');
-    // 席の並びで編成が変わった後の周は、1 周目の上位（397。いちばん大きい並びは、置いた枠に 397 がいない）だけを試す
-    const later = fake.asked.slice(seatsAt);
-    expect(later.some((key) => key.split(',').includes('397'))).toBe(true);
-    expect(later.some((key) => key.split(',').includes('396'))).toBe(false);
-    expect(result.members[0]).toBe(201);
-  });
-
   it('does not swap a locked member, even after the seatings moved it to another seat', async () => {
     // 301 は、先頭の席にいると +50。席の並びで先頭に動いた後の周でも、候補（397）に替えない
     const value = (members: Members) => sumOf()(members) + (members[0] === 301 ? 50 : 0);

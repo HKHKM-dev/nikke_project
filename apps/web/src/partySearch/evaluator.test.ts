@@ -1,6 +1,5 @@
 // 探索の評価器（evaluator.ts）: 偽の Worker で、手の空いた Worker への割り振り・覚え・止まった Worker の件のやり直し・計算できない編成・
-// 送れなかったとき（作り直し待ち・構造化複製できない入力）・全部の Worker があきらめたとき・止めたとき・組を取られたとき・
-// 内訳のある計算（inspect）を見る
+// 送れなかったとき（作り直し待ち・構造化複製できない入力）・全部の Worker があきらめたとき・止めたとき・組を取られたときを見る
 import type { TeamInput } from '@nikke/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker, liveWorkers, requestTotal } from '../__tests__/fakeWorker.ts';
@@ -229,24 +228,6 @@ describe('createPartyEvaluator', () => {
     const again = next.evaluate([team(4)], () => {});
     FakeWorker.instances[0]!.reply();
     expect(await again).toEqual([4]);
-  });
-
-  it('inspects the teams with the full result, without using or filling the memo', async () => {
-    const memo = new PartyMemo();
-    memo.set(team(1), 100);
-    const { evaluator } = evaluatorOf(1, { memo, input: (members) => (members[0] === 2 ? null : inputOf(members)) });
-    const result = evaluator.inspect([team(1), team(2), team(3)]);
-    // 覚えのある編成も計算する（内訳は覚えていない）。総ダメージだけの計算にはしない
-    expect(postedTotals()).toEqual([[1]]);
-    expect(FakeWorker.instances[0]!.last?.totalOnly).toBe(false);
-    FakeWorker.instances[0]!.reply();
-    FakeWorker.instances[0]!.reply({ ok: false, error: '計算できない' });
-    // 入力を作れない編成と、計算が失敗した編成は null
-    expect(await result).toEqual([{ totalDamage: 1, slots: [], enemyNotes: [] }, null, null]);
-    expect(memo.get(team(1))).toBe(100);
-    expect(memo.get(team(3))).toBeUndefined();
-    evaluator.stop();
-    expect(await evaluator.inspect([team(4)])).toBeNull();
   });
 
   it('ends the waiting evaluate with null when another client borrows the workers, or the workers are disposed', async () => {

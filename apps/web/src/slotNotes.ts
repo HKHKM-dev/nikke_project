@@ -1,5 +1,4 @@
 // 未対応・近似・仮定の一覧（components/NotesSummary.tsx）の、スロットごとの行（スキル・計算のモデル・育成の注記）。
-// 最適編成計算の提案の印（partySearch/buildStore.ts）も、同じ行で「未対応」と「間接」を数える。
 // 間接の notes は、その経路を読む効果・notes が編成にあるときだけ出す（plan/design-optimal-party-build-stage2b.md 3.2 節）
 import {
   INDIRECT_PATH_NAMES,
@@ -81,16 +80,4 @@ export function slotNoteItems(slot: NotesSummarySlot, reads: ReadonlySet<Indirec
     items.push({ level: 'unsupported', text: `育成 ${formatBuildEffectSource(note.source)}: ${note.message.ja}` });
   }
   return items;
-}
-
-/** その枠に、「未対応」に数えるものと、「間接」（読む側が編成にいる間接の notes）があるか */
-export function slotMarks(
-  slot: NotesSummarySlot,
-  reads: ReadonlySet<IndirectPath>,
-): { unsupported: boolean; indirect: boolean } {
-  const items = slotNoteItems(slot, reads);
-  return {
-    unsupported: items.some((item) => item.level === 'unsupported'),
-    indirect: items.some((item) => item.level === 'indirect'),
-  };
 }
