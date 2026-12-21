@@ -268,6 +268,8 @@ async function push(base: Base, until: number): Promise<string[]> {
     .filter((r) => !existsSync(r.local))
     .map((r) => `${r.drive}/`);
   const kept = d.trash.filter((t) => absent.some((a) => t.path.startsWith(a)));
+  // 次の取り直しで手元に戻す（一覧の値が前と同じだと取らない）
+  for (const t of kept) delete base.seen[t.path];
   if (kept.length > 0)
     notes.push(`消していない: ${kept.length} 件（手元に置き場所のフォルダが無い: ${absent.join('・')}）`);
   const toTrash = d.trash.filter((t) => !kept.includes(t));

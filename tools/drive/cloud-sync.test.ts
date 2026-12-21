@@ -273,6 +273,9 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     expect(drive.has('private/owner.md')).toBe(false);
     expect(drive.has('scratch/old.md')).toBe(true);
     expect(drive.has('scratch/notes/new.md')).toBe(true);
+    // 次の取り直しで手元に戻る
+    await pull();
+    expect(readFileSync(join(repo(), 'scratch/old.md'), 'utf8')).toBe('old\n');
   });
 
   it('次の取り直しは、衝突として送った版を Drive の版で上書きし、Drive で消えたものを手元からも消す', async () => {
