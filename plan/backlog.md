@@ -83,7 +83,7 @@
 
 ## 4. オーナーの判断待ち
 
-- リファクタリングをいつ行うかを決める
+- リファクタリングをいつ行うかを決める（案: [design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 6 節の (1)〜(3)）
 - バフと状態を整理する。ゲーム内の扱いとコードの扱いを一致させるかを決める
 - ほかの道具（Codex・Cursor・Muse）を入れるかを決める
 
@@ -94,7 +94,6 @@
 - 読み取りのレシピ（`tools/captures/recipes/`）に、数の --opt を `Number(...)` で直に読んで検査しない所が残っている（`fb-near-width.ts` の step・pool、`hp-bars.ts` の step・changes、`near-landing.ts` の step、`sg-pellets.ts` の critRate・pellet・crit・core・slack・nearBody、各レシピの必須の body・slot）。数でない値が NaN のまま通る。既定の渡し方（`?? '30'`）や観測値からの戻し方がまちまちなので、`types.ts` の `numOption`・`intOption` に寄せるときは形をそろえる。次にこれらのレシピの引数を変えるときに直す
 - 確率で付くスタック（`skills/chance.ts` の `chanceStackPieces`）は、前に付いてからちょうど維持の長さの後のフレームの機会を、窓を落としてから扱う（段 1 から数え直す）。必ず付くスタック（`skills/stacks.ts` の `refreshAll`・`foldAllStart`）は、同じフレームの発火を続きとみなす（段を上げる）。トーブの確率の状態（C-0559）で境目に当たると、2 つの決まりで段が違う。C-0559 は付き直すことだけを決め、ちょうどのフレームの扱いは決めていない。テストの比べる側（`chanceStack.test.ts`）も確率の側と同じ決まりなので、食い違いはテストに出ない。境目の扱いを確かめる撮り方か根拠が出たら、どちらかに揃え、q = 1 の機会で `refreshAll` と比べるテストを足す（コードの監査で起票）
 - 各種のルールファイル（AGENTS.md と手引き）の内容を見直し、簡素にする
-- core・sim・calc の役割を整理する
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
@@ -121,6 +120,7 @@
 - 戦闘力による一覧の並び替え（2026-11-07 起票）→ 一部完了（残りはデータ待ち）: [design-combat-power-sort.md](design-combat-power-sort.md) 4 節
 - ユニオンレイドの計算（2026-12-05 起票）→ 進行中（今の回の 5 機は載せた）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2・10
 - 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 段 4 とモダン UI の入口まで実装済み: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
+- core のフォルダを役割で分け直す（案 B。2026-12-21 起票）→ 保留（開いている PR とコードに触るブランチが無い時に、移すだけの段から）: [design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 5.2・6 節
 
 ### 8.2 閉じた課題（2026-10-26 から）
 
