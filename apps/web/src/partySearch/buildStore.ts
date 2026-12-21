@@ -11,13 +11,7 @@
 import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { buildCalcView } from '../calcView.ts';
 import { canFullBurst } from '../optimalParty.ts';
-import {
-  allPartyTeams,
-  nikkeFieldsOf,
-  referenceTeam,
-  settingsWithoutEnemyOf,
-  type PartiesState,
-} from '../parties.ts';
+import { allPartyTeams, nikkeFieldsOf, referenceTeam, settingsWithoutEnemyOf, type PartiesState } from '../parties.ts';
 import { DEFAULT_CONTROLLED_SLOT, enemyKeyOf, enemyPartOf, type TeamState } from '../team.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
