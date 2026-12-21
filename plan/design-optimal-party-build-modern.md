@@ -133,3 +133,4 @@
 - 2026-12-20: オーナーの指示で、計算の間の印（準備中・計算中）と「止める」のボタンを、計算のボタンの右に別に置いた（計算のボタンは動かさない）。
 - 2026-12-21: 画面に出さなくなったもの（別解・未対応と間接の印・添える文の材料・「さらに探す」・残した提案）を求める段を、探索から外した。
 - 2026-12-21: 準備と探索の間は、計算のボタンを「止める」にし（別の「止める」のボタンは無くした）、右の印に、手順の番号・経過時間・途中の伸びを出した（[design-optimal-party-build-progress.md](design-optimal-party-build-progress.md)）。
+- 2026-12-21: 印から経過時間を外した（[design-optimal-party-build-progress.md](design-optimal-party-build-progress.md)）。
