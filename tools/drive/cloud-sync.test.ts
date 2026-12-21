@@ -263,6 +263,21 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     expect(calls['put']).toBe(before);
   });
 
+  it('置き場所のフォルダごと手元に無ければ、その下を Drive から消さない', async () => {
+    await pull();
+    rmSync(join(repo(), 'scratch'), { recursive: true });
+    rmSync(join(repo(), 'private/owner.md'));
+    const out = JSON.parse(await run('--push')) as { systemMessage: string };
+    expect(out.systemMessage).toContain('ごみ箱へ: 1 件');
+    expect(out.systemMessage).toContain('消していない: 2 件（手元に置き場所のフォルダが無い: scratch/）');
+    expect(drive.has('private/owner.md')).toBe(false);
+    expect(drive.has('scratch/old.md')).toBe(true);
+    expect(drive.has('scratch/notes/new.md')).toBe(true);
+    // 次の取り直しで手元に戻る
+    await pull();
+    expect(readFileSync(join(repo(), 'scratch/old.md'), 'utf8')).toBe('old\n');
+  });
+
   it('次の取り直しは、衝突として送った版を Drive の版で上書きし、Drive で消えたものを手元からも消す', async () => {
     await pull();
     await editAndPush();
