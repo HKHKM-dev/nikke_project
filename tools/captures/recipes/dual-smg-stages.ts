@@ -30,7 +30,7 @@ import { DIST_OF, segmentIn, solveQ } from './dual-smg-cores.ts';
 import { loadHudJumps } from './hud-jumps.ts';
 import { BAND_JA, BANDS, longGaps, parseList } from './smg-cores.ts';
 import { estimateInterval, groupMagazines, type HudIncrement } from './smg-hits.ts';
-import { observation, roundTo, type Recipe, type RecipeObservation } from './types.ts';
+import { observation, roundTo, type Recipe, type RecipeObservation, numOption } from './types.ts';
 
 /** 1 ヒットのモデルの値。values[距離ボーナスの有無][コア × 2 + 会心] */
 export type HitModel = {
@@ -504,11 +504,6 @@ export const dualSmgStages: Recipe = {
   async run(ctx) {
     const setupId = ctx.options.setup;
     if (setupId === undefined) throw new Error('--opt setup=<観測値の ID> が要る');
-    const num = (k: string, d: number) => {
-      const v = ctx.options[k] === undefined ? d : Number(ctx.options[k]);
-      if (!Number.isFinite(v)) throw new Error(`--opt ${k} は数: ${ctx.options[k]}`);
-      return v;
-    };
     const segments = parseList(ctx.options.segments ?? '2,5', 'segments').map((s) => s - 1);
     if (segments.some((s) => !Number.isInteger(s) || s < 0 || s >= BANDS.length))
       throw new Error(`--opt segments は 1〜${BANDS.length}: ${ctx.options.segments}`);
@@ -525,11 +520,11 @@ export const dualSmgStages: Recipe = {
       cuts,
       // 装弾数はモデルの 1 つ目のマガジンの発の数
       interval: estimateInterval(rows, starts[1]),
-      tol: num('tol', 2),
-      carry: num('carry', 21),
-      reload: num('reload', 100),
-      ahead: num('ahead', 3),
-      resync: num('resync', 8),
+      tol: numOption(ctx, 'tol', 2),
+      carry: numOption(ctx, 'carry', 21),
+      reload: numOption(ctx, 'reload', 100),
+      ahead: numOption(ctx, 'ahead', 3),
+      resync: numOption(ctx, 'resync', 8),
     };
     const { rows: read, stats } = assignShots(rows, shots, starts, opts);
     if (stats.unfitFrames.length > 0) ctx.log(`格子に乗らない増分のフレーム: ${stats.unfitFrames.join(' ')}`);

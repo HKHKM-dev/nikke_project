@@ -15,7 +15,7 @@
 //   A・B は --opt near で渡す（レシピ fb-near-width で読む。V-0542）。決まらない帯は - で渡し、その帯のヒットは数えない。
 import { loadHudJumps } from './hud-jumps.ts';
 import type { HudRow } from './triggers.ts';
-import { observation, type Recipe, type RecipeContext } from './types.ts';
+import { observation, type Recipe, type RecipeContext, numOption } from './types.ts';
 
 /** 1 ヒットの格子 */
 export type FbGrid = {
@@ -262,7 +262,6 @@ export const FB_OPTIONS = {
 export async function fbSetup(ctx: RecipeContext) {
   const body = Number(ctx.options.body);
   if (!Number.isFinite(body) || body <= 0) throw new Error('--opt body=<胴体> が要る');
-  const num = (k: string, d: number) => (ctx.options[k] === undefined ? d : Number(ctx.options[k]));
   const g: FbGrid = {
     body,
     core: 1,
@@ -272,8 +271,8 @@ export async function fbSetup(ctx: RecipeContext) {
     up: parseList(ctx.options.up, 'up'),
     atk: parseList(ctx.options.atk, 'atk'),
   };
-  const hitMax = num('hitMax', 100000);
-  const tol = num('tol', 3);
+  const hitMax = numOption(ctx, 'hitMax', 100000);
+  const tol = numOption(ctx, 'tol', 3);
   const rows = (await loadHudJumps(ctx)).rows;
   const entries = detectEntries(rows, g, hitMax, tol);
   const given = parseList(ctx.options.jumps, 'jumps');

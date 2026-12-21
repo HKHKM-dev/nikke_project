@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 90,
-  "text": "読み取りのレシピ（`tools/captures/recipes/`）の数の --opt を読む関数が、レシピごとに写しになっている（`dual-rl-cores.ts`・`dual-smg-cores.ts`・`dual-smg-stages.ts`・`smg-cores.ts`・`ar-cores.ts`・`buff-edge.ts`・`fb-window-cores.ts` の局所の `num` と、`midfar-landing.ts` の `intOption`）。`types.ts` に小数と整数の --opt を読む関数を置いて、各レシピから呼べば、引数の検査と誤りの文を 1 か所で直せる。7 つのレシピに及ぶので、次にレシピの引数の読み方を変えるときに直す（V-0990 の見直しで起票）"
-}

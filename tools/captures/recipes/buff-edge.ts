@@ -40,7 +40,15 @@ import type { RecordingEntry } from '../../../packages/core/src/records/recordin
 import { runSimulation } from '../../../packages/core/src/sim/engine.ts';
 import { loadHudJumps } from './hud-jumps.ts';
 import type { HudRow } from './triggers.ts';
-import { observation, parseRanges, roundTo, type Recipe, type RecipeContext, type RecipeObservation } from './types.ts';
+import {
+  observation,
+  parseRanges,
+  roundTo,
+  type Recipe,
+  type RecipeContext,
+  type RecipeObservation,
+  numOption,
+} from './types.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -631,10 +639,9 @@ export const buffEdge: Recipe = {
     what: '観測値の説明に書く▲の名前（既定「▲」）',
   },
   async run(ctx) {
-    const num = (k: string, d: number) => (ctx.options[k] === undefined ? d : Number(ctx.options[k]));
-    const tol = num('tol', 1.5);
-    const from = num('from', -60);
-    const to = num('to', 60);
+    const tol = numOption(ctx, 'tol', 1.5);
+    const from = numOption(ctx, 'from', -60);
+    const to = numOption(ctx, 'to', 60);
     const what = ctx.options.what ?? '▲';
     const setup = resolveSetup(ctx.options.setup, ctx.source);
     const m = model(ctx.recording, setup);

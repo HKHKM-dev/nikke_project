@@ -14,9 +14,8 @@
 //   会心率も推定するので使わない（区間は手で与え、会心率は V-0706 の 0.15 に固定する）。
 import { readDualIncrement, type DualGrid } from './dual-smg-cores.ts';
 import { loadHudJumps } from './hud-jumps.ts';
-import { intOption } from './midfar-landing.ts';
 import { groupIncrements } from './triggers.ts';
-import { observation, parseRanges, roundTo, type Recipe } from './types.ts';
+import { observation, parseRanges, roundTo, type Recipe, intOption, numOption } from './types.ts';
 
 /** 2 ヒットの格子の候補（k はコアの数、j は会心の数） */
 export type RlCandidate = { cores: number; crits: number };
@@ -83,13 +82,6 @@ export function fitRlCores(shots: readonly RlCandidate[][], crit: number): RlFit
   };
 }
 
-const num = (text: string | undefined, fallback: number, name: string): number => {
-  if (text === undefined) return fallback;
-  const v = Number(text);
-  if (!Number.isFinite(v)) throw new Error(`--opt ${name} は数`);
-  return v;
-};
-
 export const dualRlCores: Recipe = {
   name: 'dual-rl-cores',
   version: 1,
@@ -106,13 +98,13 @@ export const dualRlCores: Recipe = {
   },
   async run(ctx) {
     if (ctx.options.body === undefined) throw new Error('--opt body=<1 ヒットの胴体> が要る');
-    const body = num(ctx.options.body, 0, 'body');
+    const body = numOption(ctx, 'body', 0);
     if (ctx.options.ranges === undefined) throw new Error('--opt ranges=a-b,... が要る');
     const ranges = parseRanges(ctx.options.ranges);
     const names = (ctx.options.names ?? '').split(',').filter((s) => s !== '');
     const nameOf = (i: number) => names[i] ?? `${i + 1} 区間目`;
-    const crit = num(ctx.options.crit, 0.15, 'crit');
-    const tol = num(ctx.options.tol, 2, 'tol');
+    const crit = numOption(ctx, 'crit', 0.15);
+    const tol = numOption(ctx, 'tol', 2);
     const merge = intOption(ctx, 'merge', 3)!;
     const skipFirst = intOption(ctx, 'skipFirst', 1)! !== 0;
 
