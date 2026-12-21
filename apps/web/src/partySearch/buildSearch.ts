@@ -1,7 +1,8 @@
 // 全部の編成を組む探索（最適編成計算の「全部の編成を組む」。plan/design-optimal-party-build-stage2.md 2.3〜2.5 節）。
 // 組み直す k 個の編成を、候補のニケでまとめて組む。手順:
 // 1. 候補の 1 人だけの編成の値を求め、値の大きい順に段ごとに取って、出発点を並べる（seedTeams）
-// 2. 合計で入れ替える（控えとの入れ替え = 1 つの編成の探索 improveTeam と、編成の間の交換を、合計が増えなくなるまで繰り返す）
+// 2. 合計で入れ替える（控えとの入れ替え = 1 つの編成の探索 improveTeam と、編成の間の交換を、合計が増えなくなるまで繰り返す）。
+//    足切りの候補は、編成ごとに持ち越す（plan/design-optimal-party-build-speed.md 6 節）
 // 3. 組み直す編成にニケがいれば、いまの編成からも 2. を回す
 // 4. 1 編成ずつ組む（候補の全員から 1 編成目を探索し、その 5 人を引いて次を探索する）
 // 5. 2.〜4. の終わりごとに、計算した編成の全部から、重ならない k 個を選び直す（select.ts）。最後に、選んだ編成の席の並びを試す
@@ -284,15 +285,29 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       return { members, total: measurer.valueOf(members, group), group };
     });
   };
-  const improve = async (team: Grouped, candidates: readonly number[]): Promise<Grouped> => {
+  /** 1 つの編成の探索が返した編成にいたニケ（持ち越す足切りの候補に足す） */
+  const placed = new Set<number>();
+  /**
+   * 1 つの編成の探索。carried: 足切りの候補を持ち越す先（編成の番号 → 候補）。その番号の最初の探索で残した候補を、
+   * 2 回目からの探索に、placed を足して渡す（plan/design-optimal-party-build-speed.md 6 節）
+   */
+  const improve = async (
+    team: Grouped,
+    candidates: readonly number[],
+    carried?: { kept: Map<number, ReadonlySet<number>>; at: number },
+  ): Promise<Grouped> => {
     const { group } = team;
+    const prior = carried?.kept.get(carried.at);
     const next = await improveTeam(team, {
       measurer,
       group,
       pool: candidates,
       canFullBurst,
       prune: BUILD_PRUNE,
+      ...(prior === undefined ? {} : { kept: new Set([...prior, ...placed]) }),
+      onKept: (kept) => carried?.kept.set(carried.at, kept),
     });
+    for (const id of next.members) if (id !== null) placed.add(id);
     return { ...next, group };
   };
   /** フルバーストが起きている編成を、起きない編成に替えない（1 つの編成の探索と同じ決まり） */
@@ -303,6 +318,8 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
    */
   const exchange = async (start: readonly Grouped[], from: ExchangeFrom): Promise<void> => {
     const teams = [...start];
+    /** 編成ごとの、足切りで残した候補（この入れ替えの間、持ち越す） */
+    const kept = new Map<number, ReadonlySet<number>>();
     let dirty = new Set(teams.keys());
     for (let pass = 1; pass <= EXCHANGE_MAX_PASSES; pass++) {
       enter({ kind: 'exchange', from, pass });
@@ -313,6 +330,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         const next = await improve(
           teams[i]!,
           pool.filter((id) => !elsewhere.has(id)),
+          { kept, at: i },
         );
         if (next.total > teams[i]!.total) {
           teams[i] = next;

@@ -235,6 +235,13 @@ export type ImproveSetup = {
    * plan/design-optimal-party-build-stage2.md 2.4 節）。無ければ絞らない
    */
   prune?: number;
+  /**
+   * 足切りの候補を、初めから渡す（1 周目から、この候補だけを試す。前の探索の候補を持ち越すとき。
+   * plan/design-optimal-party-build-speed.md 6 節）。無ければ、1 周目は候補の全員を試す
+   */
+  kept?: ReadonlySet<number>;
+  /** 1 周目の後に、足切りで残した候補を渡す（kept を渡したときは呼ばない） */
+  onKept?: (kept: ReadonlySet<number>) => void;
   /** 段が変わるたびに呼ぶ（その時点の編成を添える） */
   onStep?: (phase: Exclude<SearchPhase, { kind: 'start' }>, best: Scored) => void;
 };
@@ -247,8 +254,8 @@ export type ImproveSetup = {
 export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<Scored> {
   const { measurer, pool, canFullBurst, prune } = setup;
   let best = start;
-  /** 足切りで残した候補（1 周目が済むまでは null） */
-  let kept: ReadonlySet<number> | null = null;
+  /** 足切りで残した候補（渡されなければ、1 周目が済むまでは null） */
+  let kept: ReadonlySet<number> | null = setup.kept ?? null;
   const tops: number[] = [];
 
   /**
@@ -295,7 +302,10 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
           for (const [id] of ranked) tops.push(id);
         }
       }
-      if (prune !== undefined && kept === null) kept = new Set(tops);
+      if (prune !== undefined && kept === null) {
+        kept = new Set(tops);
+        setup.onKept?.(kept);
+      }
       if (!changed) break;
     }
     setup.onStep?.({ kind: 'seats', pass }, best);

@@ -1,5 +1,5 @@
 // 1 つの編成を良くなる所まで進める部品（search.ts）: 表から値を返す偽の評価器で、空きの埋め方（filledMembers）・座標降下・席の並び・
-// フルバーストでの絞りと絞らない場合・同じ値では替えないこと・計算できない編成・止めたとき・評価器の誤り・足切り・並び順を試す入れ替え・
+// フルバーストでの絞りと絞らない場合・同じ値では替えないこと・計算できない編成・止めたとき・評価器の誤り・足切りと、その持ち越し・並び順を試す入れ替え・
 // 値を求める口（Measurer）の上限と終わり方を見る
 import { describe, expect, it } from 'vitest';
 import { canFullBurst, fakeEvaluator, stepOf, sumOf } from '../__tests__/partySearch.ts';
@@ -182,6 +182,20 @@ describe('improveTeam', () => {
     expect(pruned.asked.length).toBeLessThan(all.asked.length);
     const second = all.asked.filter((key) => !pruned.asked.includes(key));
     expect(second.length).toBeGreaterThan(0);
+  });
+
+  it('hands over the kept candidates after the first round, and tries only the given ones from the first round on', async () => {
+    let handed: ReadonlySet<number> | null = null;
+    await improveFrom(start, pool, sumOf(), { prune: 1, onKept: (kept) => (handed = kept) });
+    expect(handed).not.toBeNull();
+    // 持ち越した候補だけを試し、onKept は呼ばない（編成にいるニケと 105・309 のほかは、並びに入らない）
+    let again = false;
+    const kept = new Set([105, 309]);
+    const { asked } = await improveFrom(start, pool, sumOf(), { prune: 1, kept, onKept: () => (again = true) });
+    const tried = new Set(asked.flatMap((key) => membersOfKey(key)));
+    expect([...tried].filter((id) => id !== null && !start.includes(id) && !kept.has(id))).toEqual([]);
+    expect(tried.has(105) && tried.has(309)).toBe(true);
+    expect(again).toBe(false);
   });
 
   it('stops where the measurer ends', async () => {
