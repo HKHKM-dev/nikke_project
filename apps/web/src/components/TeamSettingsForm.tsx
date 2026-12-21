@@ -4,6 +4,7 @@ import type { BossGroup } from '../parties.ts';
 import type { RosterCommonGrowth } from '../roster.ts';
 import {
   ENEMY_KIND_LABEL,
+  MAX_DURATION_SECONDS,
   emptyConsole,
   enemyBossOf,
   sameConsole,
@@ -159,6 +160,7 @@ export function TeamSettingsForm({
                 <IntInput
                   value={durationSeconds}
                   min={1}
+                  max={MAX_DURATION_SECONDS}
                   onCommit={(seconds) => dispatch({ type: 'setDuration', durationSeconds: seconds })}
                 />
               </label>

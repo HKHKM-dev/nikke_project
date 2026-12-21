@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { loadEnemyMaster, withBoss, withCharacters } from './__tests__/team.ts';
 import {
   INITIAL_TEAM_STATE,
+  MAX_DURATION_SECONDS,
   emptyConsole,
   growthFieldsActions,
   sameConsole,
@@ -150,6 +151,10 @@ describe('parseTeamState', () => {
     expect(parseTeamState('[]', index)).toBeNull();
     expect(parseTeamState(versioned({ ...initialTeamState(), slots: [] }), index)).toBeNull();
     expect(parseTeamState(versioned({ ...initialTeamState(), durationSeconds: -1 }), index)).toBeNull();
+    // 上限を超えた値は上限で読む（保存を読めないものにはしない）
+    expect(parseTeamState(versioned({ ...initialTeamState(), durationSeconds: 1e8 }), index)?.durationSeconds).toBe(
+      MAX_DURATION_SECONDS,
+    );
     expect(parseTeamState(versioned({ ...initialTeamState(), fixedSpec: 'yes' }), index)).toBeNull();
   });
 

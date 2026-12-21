@@ -48,6 +48,7 @@ import { gatewayUrl, put, trash, type SnapshotFile } from './gateway.ts';
 import { syncReader } from './sync-reader.ts';
 import { lockIsLive, memoryProjectName, type Lock } from './sync-lib.ts';
 import { cliArgs } from '../../packages/core/scripts/cli.ts';
+import { mainCheckout } from '../git/main-checkout.ts';
 
 const { values } = cliArgs(import.meta.url, {
   options: {
@@ -67,7 +68,8 @@ const PARALLEL = 8;
 /** これより大きいファイルは取らない */
 const MAX_BYTES = 5_000_000;
 
-const repo = (process.env['CLAUDE_PROJECT_DIR'] ?? process.cwd()).split('\\').join('/');
+// 手で回すときは CLAUDE_PROJECT_DIR が無い。worktree から回しても、private/・scratch/ のあるメインのチェックアウトを見る
+const repo = (process.env['CLAUDE_PROJECT_DIR'] ?? mainCheckout()).split('\\').join('/');
 const claudeHome = process.env['CLAUDE_CONFIG_DIR'] ?? join(homedir(), '.claude');
 const places = {
   repo,
@@ -261,7 +263,15 @@ async function push(base: Base, until: number): Promise<string[]> {
       settlePut(base.files, base.conflicts.files, p.path, sum, r);
     },
   );
-  const trashes = await runUntil(d.trash, PARALLEL, until, async (t) => {
+  // 置き場所のフォルダごと無いのは、手元で消したのでなく置いていない（別のチェックアウト・取る前）。Drive の中身を消さない
+  const absent = trackedRoots(places)
+    .filter((r) => !existsSync(r.local))
+    .map((r) => `${r.drive}/`);
+  const kept = d.trash.filter((t) => absent.some((a) => t.path.startsWith(a)));
+  if (kept.length > 0)
+    notes.push(`消していない: ${kept.length} 件（手元に置き場所のフォルダが無い: ${absent.join('・')}）`);
+  const toTrash = d.trash.filter((t) => !kept.includes(t));
+  const trashes = await runUntil(toTrash, PARALLEL, until, async (t) => {
     const r = await trash('sync', t.path, t.baseMd5, call(until));
     if (r.skipped === 'changed') notes.push(`消していない: ${t.path}（Drive 側で変わっていた）`);
     delete base.files[t.path];
@@ -289,7 +299,7 @@ async function push(base: Base, until: number): Promise<string[]> {
   );
   saveBase(base);
   const okPut = d.put.length - puts.rest.length - puts.failed.length;
-  const okTrash = d.trash.length - trashes.rest.length - trashes.failed.length;
+  const okTrash = toTrash.length - trashes.rest.length - trashes.failed.length;
   if (okPut + okTrash > 0) notes.unshift(`Drive に戻した: ${okPut} 件、ごみ箱へ: ${okTrash} 件`);
   const then = '次の応答の終わりにやり直す';
   notes.push(

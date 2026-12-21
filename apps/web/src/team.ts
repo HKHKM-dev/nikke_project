@@ -75,6 +75,8 @@ export const DEFAULT_SLOT_CONDITION: SlotCondition = {
 export const DEFAULT_SKILL_LEVELS: SkillLevels = MAX_SKILL_LEVELS;
 /** 戦闘時間の規定値。レイド・射撃場ともに 180 秒（スペック固定でも変えない） */
 export const DEFAULT_DURATION_SECONDS = 180;
+/** 戦闘時間の上限。大きな値は計算が終わらず、保存されて開き直しても固まるので、入力でも読み込みでもここで止める */
+export const MAX_DURATION_SECONDS = 600;
 /** 宝物の段階の既定。0 = 宝物なし（ユーザー指定） */
 export const DEFAULT_TREASURE_PHASE: TreasurePhase = 0;
 /**
@@ -751,7 +753,7 @@ function parseTeamFields(
   return {
     ...slotsPart,
     ...enemy,
-    durationSeconds: raw.durationSeconds,
+    durationSeconds: Math.min(raw.durationSeconds, MAX_DURATION_SECONDS),
     fixedSpec: raw.fixedSpec,
     enemyEventSets: eventSets === undefined ? [] : (eventSets as string[]),
     console: consoleInput,
