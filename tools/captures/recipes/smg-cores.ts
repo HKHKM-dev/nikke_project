@@ -12,7 +12,7 @@
 // - --opt skip の範囲の増分は数えない（V-0114 のミランダの中近 → 近の切れ目の、2 つの候補の間の 1 マガジン）。
 import { loadHudJumps } from './hud-jumps.ts';
 import { detectCuts, estimateInterval, segmentOf, type HudIncrement } from './smg-hits.ts';
-import { observation, roundTo, type Recipe, type RecipeObservation } from './types.ts';
+import { observation, roundTo, type Recipe, type RecipeObservation, numOption } from './types.ts';
 
 /** 1 ヒットの格子。atk は攻撃力▲の倍率（1 を含む） */
 export type CoreGrid = { body: number; core: number; crit: number; distance: number; atk: readonly number[] };
@@ -212,17 +212,16 @@ export const smgCores: Recipe = {
   async run(ctx) {
     const body = Number(ctx.options.body);
     if (!Number.isFinite(body) || body <= 0) throw new Error('--opt body=<胴体> が要る');
-    const num = (k: string, d: number) => (ctx.options[k] === undefined ? d : Number(ctx.options[k]));
     const grid: CoreGrid = {
       body,
-      core: num('core', 1),
-      crit: num('crit', 0.5),
-      distance: num('distance', 0.3),
+      core: numOption(ctx, 'core', 1),
+      crit: numOption(ctx, 'crit', 0.5),
+      distance: numOption(ctx, 'distance', 0.3),
       atk: [1, ...parseList(ctx.options.atk, 'atk')],
     };
-    const head = num('head', 30);
-    const tol = num('tol', 2);
-    const mag = num('mag', 120);
+    const head = numOption(ctx, 'head', 30);
+    const tol = numOption(ctx, 'tol', 2);
+    const mag = numOption(ctx, 'mag', 120);
     const skip = parseSkip(ctx.options.skip);
     const rows = (await loadHudJumps(ctx)).rows.map((r) => ({ ...r, readGap: r.readGap ?? 1 }));
     const interval = estimateInterval(rows, mag);

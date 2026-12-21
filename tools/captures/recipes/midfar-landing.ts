@@ -25,19 +25,10 @@ import {
   summarizeMidfar,
   type MidfarRow,
 } from './midfar.ts';
-import { observation, type Recipe, type RecipeContext } from './types.ts';
+import { observation, type Recipe, type RecipeContext, intOption } from './types.ts';
 
 /** 背景の作り方（aim.ts の既定） */
 export const BG_STEP = 120;
-
-/** --opt の 0 以上の整数（無ければ fallback） */
-export function intOption(ctx: RecipeContext, key: string, fallback: number | undefined): number | undefined {
-  const raw = ctx.options[key];
-  if (raw === undefined) return fallback;
-  const v = Number(raw);
-  if (!Number.isInteger(v) || v < 0) throw new Error(`--opt ${key} は 0 以上の整数: ${raw}`);
-  return v;
-}
 
 /**
  * 測る範囲を step ごとに aim.ts と同じ部品で測り、的の外接矩形の列を返す（far-landing も使う）。測定は

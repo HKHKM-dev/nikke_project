@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadHudJumps } from './hud-jumps.ts';
 import { groupMagazines, segmentOf, type HudIncrement } from './smg-hits.ts';
-import { observation, roundTo, type Recipe, type RecipeObservation } from './types.ts';
+import { observation, roundTo, type Recipe, type RecipeObservation, numOption } from './types.ts';
 
 /** 1 ヒットの格子。bodies は攻撃力▲の段ごとの胴体（最初が▲なし） */
 export type ArGrid = { bodies: readonly number[]; core: number; crit: number; distance: number };
@@ -217,16 +217,15 @@ export const arCores: Recipe = {
   async run(ctx) {
     const body = Number(ctx.options.body);
     if (!Number.isFinite(body) || body <= 0) throw new Error('--opt body=<胴体> が要る');
-    const num = (k: string, d: number) => (ctx.options[k] === undefined ? d : Number(ctx.options[k]));
     const grid: ArGrid = {
       bodies: [body, ...parseList(ctx.options.atkBody, 'atkBody')],
-      core: num('core', 1),
-      crit: num('crit', 0.5),
-      distance: num('distance', 0.3),
+      core: numOption(ctx, 'core', 1),
+      crit: numOption(ctx, 'crit', 0.5),
+      distance: numOption(ctx, 'distance', 0.3),
     };
-    const tol = num('tol', 0);
-    const interval = num('interval', 5);
-    const mag = num('mag', 60);
+    const tol = numOption(ctx, 'tol', 0);
+    const interval = numOption(ctx, 'interval', 5);
+    const mag = numOption(ctx, 'mag', 60);
     const rows = (await loadHudJumps(ctx)).rows.map((r) => ({ ...r, readGap: r.readGap ?? 1 }));
     const given = parseList(ctx.options.cuts, 'cuts');
     const cuts = given.length > 0 ? given : arCuts(rows, mag, interval);

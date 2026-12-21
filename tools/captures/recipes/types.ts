@@ -83,3 +83,25 @@ export function parseRanges(text: string): { from: number; to: number }[] {
       return { from, to };
     });
 }
+
+/** --opt の有限の数（無ければ fallback） */
+export function numOption(ctx: Pick<RecipeContext, 'options'>, key: string, fallback: number): number {
+  const raw = ctx.options[key];
+  if (raw === undefined) return fallback;
+  const v = Number(raw);
+  if (!Number.isFinite(v)) throw new Error(`--opt ${key} は数: ${raw}`);
+  return v;
+}
+
+/** --opt の 0 以上の整数（無ければ fallback） */
+export function intOption(
+  ctx: Pick<RecipeContext, 'options'>,
+  key: string,
+  fallback: number | undefined,
+): number | undefined {
+  const raw = ctx.options[key];
+  if (raw === undefined) return fallback;
+  const v = Number(raw);
+  if (!Number.isInteger(v) || v < 0) throw new Error(`--opt ${key} は 0 以上の整数: ${raw}`);
+  return v;
+}

@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 90,
+  "text": "読み取りのレシピ（`tools/captures/recipes/`）に、数の --opt を `Number(...)` で直に読んで検査しない所が残っている（`fb-near-width.ts` の step・pool、`hp-bars.ts` の step・changes、`near-landing.ts` の step、`sg-pellets.ts` の critRate・pellet・crit・core・slack・nearBody、各レシピの必須の body・slot）。数でない値が NaN のまま通る。既定の渡し方（`?? '30'`）や観測値からの戻し方がまちまちなので、`types.ts` の `numOption`・`intOption` に寄せるときは形をそろえる。次にこれらのレシピの引数を変えるときに直す"
+}

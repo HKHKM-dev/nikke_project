@@ -5,9 +5,9 @@
 // 測る範囲を step ごとに midfar-landing の測り（measureTargetRows。aim.ts と同じ部品）で測り、derived/<録画 id>/ にキャッシュする。
 // 背景は録画の全体の 120f ごとの、戦闘中のフレームの中央値。
 import { quartiles, type MidfarRow } from './midfar.ts';
-import { BG_STEP, intOption, measureTargetRows } from './midfar-landing.ts';
+import { BG_STEP, measureTargetRows } from './midfar-landing.ts';
 import { median } from './triggers.ts';
-import { observation, type Recipe } from './types.ts';
+import { observation, type Recipe, intOption } from './types.ts';
 
 /** V-0228「読み方」の 3 のコマの選び方（録画 0161 の試しの読みで決めた。中遠 C の足元 561 と、中遠の高さ 195px 以上を除く） */
 export const FAR_FRAME = {

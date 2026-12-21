@@ -14,7 +14,7 @@
 import { loadHudJumps } from './hud-jumps.ts';
 import { BAND_JA, BAND_ORDER, BANDS, inSkip, longGaps, parseList, parseSkip, type Band } from './smg-cores.ts';
 import { detectCuts, estimateInterval, segmentOf, type HudIncrement } from './smg-hits.ts';
-import { observation, roundTo, type Recipe } from './types.ts';
+import { observation, roundTo, type Recipe, numOption } from './types.ts';
 
 export type DualGrid = {
   body: number;
@@ -255,18 +255,17 @@ export const dualSmgCores: Recipe = {
   async run(ctx) {
     const body = Number(ctx.options.body);
     if (!Number.isFinite(body) || body <= 0) throw new Error('--opt body=<胴体> が要る');
-    const num = (k: string, d: number) => (ctx.options[k] === undefined ? d : Number(ctx.options[k]));
     const crits = parseList(ctx.options.crit, 'crit');
     const grid: DualGrid = {
       body,
-      core: num('core', 1),
+      core: numOption(ctx, 'core', 1),
       crits: crits.length > 0 ? crits : [0.5],
-      distance: num('distance', 0.3),
+      distance: numOption(ctx, 'distance', 0.3),
       atk: [1, ...parseList(ctx.options.atk, 'atk')],
       muzzles: 2,
     };
-    const tol = num('tol', 2);
-    const mag = num('mag', 120);
+    const tol = numOption(ctx, 'tol', 2);
+    const mag = numOption(ctx, 'mag', 120);
     const skip = parseSkip(ctx.options.skip);
     const rows: HudIncrement[] = (await loadHudJumps(ctx)).rows.map((r) => ({ ...r, readGap: r.readGap ?? 1 }));
     const interval = estimateInterval(rows, mag);
