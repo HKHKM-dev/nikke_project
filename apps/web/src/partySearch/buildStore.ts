@@ -15,9 +15,9 @@ import { allPartyTeams, nikkeFieldsOf, referenceTeam, settingsWithoutEnemyOf, ty
 import { DEFAULT_CONTROLLED_SLOT, enemyKeyOf, enemyPartOf, type TeamState } from '../team.ts';
 import { burstMemberOf, inputDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
-import { buildParties, type BuildProgress } from './buildSearch.ts';
+import { buildParties, sumOf, type BuildPhase, type BuildProgress } from './buildSearch.ts';
 import type { PartyMemo } from './evaluator.ts';
-import { finiteTotal, isEmptyTeam, type Members, type Scored, type SearchEnd } from './search.ts';
+import { isEmptyTeam, type Members, type Scored, type SearchEnd } from './search.ts';
 import type { SelectRequest } from './select.ts';
 import { createSearchSession, type SearchConditions } from './session.ts';
 
@@ -30,10 +30,41 @@ export const BUILD_MEMO_LIMIT = 100_000;
  */
 export type BuildAdoption = ReadonlyMap<number, Members> | null;
 
+/** 手順の数（印に「手順の番号/BUILD_STEPS」で出す。plan/design-optimal-party-build-progress.md 2 節） */
+export const BUILD_STEPS = 4;
+
+/** 段の、手順の番号。選び直し（select）は段の間に何度も挟まるので、前の番号（previous）のまま */
+export function buildStepOf(phase: BuildPhase, previous: number): number {
+  switch (phase.kind) {
+    case 'solo':
+      return 1;
+    case 'exchange':
+      return 2;
+    case 'single':
+      return 3;
+    case 'seats':
+      return 4;
+    case 'select':
+      return previous;
+  }
+}
+
+/** running の印の材料（plan/design-optimal-party-build-progress.md 2 節） */
+export type BuildRunning = {
+  kind: 'running';
+  /** その時点のいちばん良い組で置くもの */
+  adopt: BuildAdoption;
+  /** 手順の番号（1〜BUILD_STEPS） */
+  step: number;
+  /** 置くもの（adopt）の合計の、いまの合計からの伸び（比。adopt が無い・いまの合計が無いか 0・伸びていないときは null） */
+  gain: number | null;
+  /** 探索を始めた時（Date.now()） */
+  startedAt: number;
+};
+
 export type PartyBuildState =
   | { kind: 'idle' }
-  /** adopt: その時点のいちばん良い組で置くもの */
-  | { kind: 'running'; adopt: BuildAdoption }
+  | BuildRunning
   | { kind: 'done'; adopt: BuildAdoption; end: SearchEnd }
   | { kind: 'failed'; message: string };
 
@@ -175,9 +206,14 @@ export function startPartyBuild(start: PartyBuildStart) {
   const adoptOf = (built: readonly Scored[]): BuildAdoption => {
     if (!built.some((t) => !isEmptyTeam(t.members))) return null;
     if (!built.some((t, party) => t.members.some((id, i) => id !== currents[party]![i]))) return null;
-    const total = built.reduce((sum, t) => sum + (finiteTotal(t.total) ?? 0), 0);
-    if (!forced && total <= (currentSum ?? 0)) return null;
+    if (!forced && sumOf(built) <= (currentSum ?? 0)) return null;
     return new Map(built.map((t, party) => [party, t.members]));
+  };
+  /** 置くもの（adopt）の伸び（BuildRunning の gain）。候補から除くニケがいて小さくても置くとき（forced）は、伸びていなければ出さない */
+  const gainOf = (built: readonly Scored[], adopt: BuildAdoption): number | null => {
+    if (adopt === null || !currentSum) return null;
+    const total = sumOf(built);
+    return total > currentSum ? total / currentSum - 1 : null;
   };
 
   // スキル定義を読めていない編成のニケは、定義なしで計算する
@@ -185,7 +221,8 @@ export function startPartyBuild(start: PartyBuildStart) {
     .flat()
     .filter((id) => id !== null && burstMemberOf(start, id)?.definition == null)
     .join(',');
-  const run = session.begin({ kind: 'running', adopt: null }, unready, targets);
+  const startedAt = Date.now();
+  const run = session.begin({ kind: 'running', adopt: null, step: 1, gain: null, startedAt }, unready, targets);
   if (run === null) return;
   let fullBurstCache = fullBurstKnown.get(run.memo);
   if (fullBurstCache === undefined) {
@@ -193,12 +230,16 @@ export function startPartyBuild(start: PartyBuildStart) {
     fullBurstKnown.set(run.memo, fullBurstCache);
   }
 
-  /** 結果に出している組 */
+  /** 結果に出している組と、手順の番号（どちらかが変わったときだけ、状態を替える） */
   let shown: readonly Scored[] | null = null;
-  const progressed = ({ teams: best }: BuildProgress) => {
-    if (best === shown) return;
+  let step = 1;
+  const progressed = ({ phase, teams: best }: BuildProgress) => {
+    const next = buildStepOf(phase, step);
+    if (best === shown && next === step) return;
     shown = best;
-    run.progress(true, () => ({ kind: 'running', adopt: adoptOf(best) }));
+    step = next;
+    const adopt = adoptOf(best);
+    run.progress(true, () => ({ kind: 'running', adopt, step: next, gain: gainOf(best, adopt), startedAt }));
   };
 
   /** 選び直しの Worker に頼む（探索が替わった・止められた後は、頼まない） */

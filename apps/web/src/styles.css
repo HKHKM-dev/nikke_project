@@ -756,25 +756,20 @@ svg.roster-revert-icon {
 .party-optimize > .party-optimize-button {
   grid-column: 2;
 }
-.party-optimize-button,
-.party-optimize-stop {
+.party-optimize-button {
   color: inherit;
   cursor: pointer;
 }
-.party-optimize-stop {
-  font-size: 0.85rem;
-}
-/* 計算の間だけ出す、印（準備中・計算中）と「止める」のボタン */
+/* 計算の間だけ出す、印（準備中か、探索の進み具合） */
 .party-optimize-side {
   grid-column: 3;
   justify-self: start;
   display: flex;
-  align-items: center;
-  gap: 6px;
   white-space: nowrap;
 }
 .party-search-mark {
   padding: 0 6px;
+  font-variant-numeric: tabular-nums;
   border: 1px solid currentColor;
   border-radius: 999px;
   font-size: 0.75rem;
