@@ -3,7 +3,7 @@
 import type { BuildMasters, BuildSnapshot, CharacterData, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import type { CalcDeps } from './calcView.ts';
-import { buildCandidatePool, type BurstMember, type CandidatePool } from './optimalParty.ts';
+import { buildCandidatePool, type BurstMember } from './optimalParty.ts';
 import type { TeamState } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
 import { slotSkillsStatus, useSkillDefinitions, type SkillDefinitionCache } from './useSkillDefinitions.ts';
@@ -30,41 +30,36 @@ export type CandidateLoadStatus = {
 };
 
 /**
- * 全部の編成（teams。番号の順）のニケと、全部の編成を組む探索の候補（optimalParty.ts の buildCandidatePool。fixed: 固定する編成の番号。
- * ownOnly: いまの編成のニケだけで組む）の
+ * 全部の編成（teams。番号の順）のニケと、全部の編成を組む探索の候補（optimalParty.ts の buildCandidatePool）の
  * キャラとスキル定義を読み、計算に使う表を返す。teamIds は、全部の編成のニケ
  */
 export function usePartyBuildData(
   teams: readonly TeamState[],
-  fixed: ReadonlySet<number>,
-  required: ReadonlySet<number>,
   index: readonly CharacterIndexEntry[],
   baseUrl: string,
   roster: BuildSnapshot | null,
   minSkillTotal: number,
   excluded: ReadonlySet<number>,
-  ownOnly: boolean,
 ): OptimalPartyData {
   const pool = useMemo(
-    () => buildCandidatePool(index, teams, fixed, required, roster, minSkillTotal, excluded, ownOnly),
-    [index, teams, fixed, required, roster, minSkillTotal, excluded, ownOnly],
+    () => buildCandidatePool(index, teams, roster, minSkillTotal, excluded),
+    [index, teams, roster, minSkillTotal, excluded],
   );
   const teamIds = useMemo(() => teams.flatMap((t) => t.slots.map((s) => s.resourceId)), [teams]);
   return useLoadedPartyData(teamIds, pool, baseUrl);
 }
 
 /**
- * 編成のニケ（teamIds）と候補（pool）のキャラとスキル定義を読み、計算に使う表を返す。
+ * 編成のニケ（teamIds）と候補（candidates）のキャラとスキル定義を読み、計算に使う表を返す。
  * 計算に使う表は、編成と候補のニケの読み込みの状況が変わったときだけ替える。候補でないニケ（画面のほかの所が読む）の
  * 読み込みが計算の途中で済んでも、計算の入力を作り直さない（作り直すと、計算を始めからやり直す）。
  * 表は読んだものを足していくだけなので、状況が変わったときの表に、編成と候補のニケのデータは全部入っている
  */
 function useLoadedPartyData(
   teamIds: readonly (number | null)[],
-  pool: CandidatePool,
+  candidates: readonly CharacterIndexEntry[],
   baseUrl: string,
 ): OptimalPartyData {
-  const { entries: candidates } = pool;
   // 読むニケ（編成と候補。空のスロットの null は読む側が除く）
   const ids = useMemo(() => [...new Set([...teamIds, ...candidates.map((c) => c.resourceId)])], [teamIds, candidates]);
   // useCharacterCache の返す箱は描くたびに作り直される。表の Map（中身が変わるまで同じ）だけを以降の依存にする

@@ -69,11 +69,8 @@ export function finiteTotal(total: number): number | null {
   return Number.isFinite(total) ? total : null;
 }
 
-/** ニケのいない集合 */
-export const NO_NIKKES: ReadonlySet<number> = new Set();
-
 /** a が b より前に来るか（値の大きい順。同じ値は元の順のまま） */
-export function byValueDesc(value: (id: number) => number): (a: number, b: number) => number {
+function byValueDesc(value: (id: number) => number): (a: number, b: number) => number {
   return (a, b) => (value(b) > value(a) ? 1 : value(b) < value(a) ? -1 : 0);
 }
 
@@ -232,11 +229,6 @@ export type ImproveSetup = {
   group: number;
   /** 候補のニケ（この順に試し、同じ値なら先のものを採る。編成にいるニケは飛ばす） */
   pool: readonly number[];
-  /**
-   * 入れ替えないニケ（その枠は候補に替えない。席の並びには入る）。席の並びで枠が動くので、枠の番号でなく、ニケで持つ
-   * （plan/design-optimal-party-build-stage2b.md 2.4 節）
-   */
-  locked?: ReadonlySet<number>;
   canFullBurst: (members: Members) => boolean;
   /**
    * 足切り: 2 周目からは、1 周目の枠ごとの上位 prune 人を合わせた候補だけを試す（席の並びの後の周も同じ候補。
@@ -254,7 +246,6 @@ export type ImproveSetup = {
  */
 export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<Scored> {
   const { measurer, pool, canFullBurst, prune } = setup;
-  const locked = setup.locked ?? NO_NIKKES;
   let best = start;
   /** 足切りで残した候補（1 周目が済むまでは null） */
   let kept: ReadonlySet<number> | null = null;
@@ -285,8 +276,6 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
       let changed = false;
       for (let slot = 0; slot < best.members.length; slot++) {
         const base = best.members;
-        const seated = base[slot] ?? null;
-        if (seated !== null && locked.has(seated)) continue;
         setup.onStep?.({ kind: 'descent', pass, round, slot }, best);
         const allowed = kept;
         const batch = pool

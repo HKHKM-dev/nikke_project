@@ -1,9 +1,9 @@
 // 「全部の編成を組む」の探索を走らせる所（plan/design-optimal-party-build-stage2.md 4 節）。ページに 1 つで、画面の描画と別に持つ
 // （UI を切り替えても続く）。始める（startPartyBuild）・止める（stopPartyBuild）・いまの状態を読む（usePartyBuild）。
 // 結果は、「最適編成計算」のボタン（components/OptimalPartyPanel.tsx）が置く組だけ（plan/design-optimal-party-build-modern.md の経過）。
-// 指定（固定する編成・固定するニケ・必ず入れるニケ）は、directives.ts が持つ。変わったら、探索を止めて結果を消す。
 // 編成の値は、基準の編成（parties.ts の referenceTeam）で付ける。状態・覚え・条件は session.ts が持つ。
-// 敵の組（plan/design-optimal-party-build-stage4.md 2.3 節）: 組み直す編成を、計算に使う敵（team.ts の enemyKeyOf）が同じものどうしで
+// 全部の編成を組み直す。
+// 敵の組（plan/design-optimal-party-build-stage4.md 2.3 節）: 編成を、計算に使う敵（team.ts の enemyKeyOf）が同じものどうしで
 // まとめる。値は、敵の組ごとに求めて、敵の鍵で区分した覚えに持つ。どのボスに当てるかは、探さない（編成ごとに設定した敵のまま）。
 // 選び直し（select.ts）は、専用の Worker で回す（選び直しのたびに作って捨てる。作れない・落ちたときは、選び直しを飛ばす）。
 // 条件（partyBuildConditions の値を、App の PartySearchWatch が知らせる）: 値の鍵が変わったら覚えを捨て、探索の鍵が変わったら、
@@ -11,19 +11,11 @@
 import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { buildCalcView } from '../calcView.ts';
 import { canFullBurst } from '../optimalParty.ts';
-import {
-  allPartyTeams,
-  nikkeFieldsOf,
-  referenceTeam,
-  settingsWithoutEnemyOf,
-  type PartiesState,
-  type RaidMode,
-} from '../parties.ts';
+import { allPartyTeams, nikkeFieldsOf, referenceTeam, settingsWithoutEnemyOf, type PartiesState } from '../parties.ts';
 import { DEFAULT_CONTROLLED_SLOT, enemyKeyOf, enemyPartOf, type TeamState } from '../team.ts';
 import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
 import { buildParties, type BuildProgress } from './buildSearch.ts';
-import { getDirectives, subscribeDirectives, type BuildDirectives, type Directives } from './directives.ts';
 import type { PartyMemo } from './evaluator.ts';
 import { finiteTotal, isEmptyTeam, type Members, type Scored, type SearchEnd } from './search.ts';
 import type { SelectRequest } from './select.ts';
@@ -33,9 +25,8 @@ import { createSearchSession, type SearchConditions } from './session.ts';
 export const BUILD_MEMO_LIMIT = 100_000;
 
 /**
- * 置く組（組み直す編成の番号 → 枠の順のニケ）。置かないときは null: 組み直す編成にニケを置いていない（出発点を置く前に止めた）・
- * いまと同じ・合計がいまの合計より大きくない（いまの編成が指定を守っていないとき（組み直す編成に、固定していない、候補から除くニケが
- * いる・必ず入れるニケがどの編成にもいない）は、小さくても置く）
+ * 置く組（編成の番号 → 枠の順のニケ）。置かないときは null: 編成にニケを置いていない（出発点を置く前に止めた）・
+ * いまと同じ・合計がいまの合計より大きくない（いまの編成に、候補から除くニケがいるときは、小さくても置く）
  */
 export type BuildAdoption = ReadonlyMap<number, Members> | null;
 
@@ -56,12 +47,10 @@ export type PartyBuildStart = {
   /** 読み込んだキャラとスキル定義（全部の編成と候補のニケの分が入っている） */
   characters: ReadonlyMap<number, CharacterData>;
   skills: SkillDefinitionCache;
-  /** 候補のニケ（スキル定義を読めたもの。組み直す編成にいる候補のニケを含む。固定する編成のニケと、候補から除くニケは含まない） */
+  /** 候補のニケ（スキル定義を読めたもの。編成にいる候補のニケを含む。候補から除くニケは含まない） */
   candidates: readonly number[];
   /** 設定の「候補から除くニケ」 */
   excluded: ReadonlySet<number>;
-  /** いまの編成に当てた指定（directives.ts の buildDirectivesOf） */
-  directives: BuildDirectives;
   /** 全部の編成の、いまの値（画面の合計。空・計算できない編成は null） */
   currentTotals: readonly (number | null)[];
 };
@@ -87,17 +76,6 @@ export const watchPartyBuildConditions = session.watch;
 export const stopPartyBuild = session.stop;
 /** 結果を消す（置いた後など） */
 export const clearPartyBuild = session.clear;
-
-/** いまの探索（か結果）を始めた時の、モードと、そのモードの指定 */
-let watched: { mode: RaidMode; directives: Directives } | null = null;
-
-// 探索のモードの指定が変わったら、探索を止めて、結果を消す（ほかのモードの指定は、この探索に効かない）
-const unsubscribeDirectives = subscribeDirectives(() => {
-  // 探索も結果も無ければ、消すものが無い
-  if (session.get().kind === 'idle') return;
-  if (watched !== null && getDirectives(watched.mode) === watched.directives) return;
-  session.discard();
-});
 
 /** 探索を止め、結果・覚え・条件を捨てる（テストの間に残さない） */
 export const resetPartyBuild = session.reset;
@@ -165,23 +143,17 @@ export function startPartyBuild(start: PartyBuildStart) {
   const { parties, team, roster, masters, enemyMaster, characters, currentTotals } = start;
   const teams = allPartyTeams(parties, team);
   const currents = teams.map((t): Members => t.slots.map((s) => s.resourceId));
-  const { rebuild, locked, required } = start.directives;
-  const rebuildCurrents = rebuild.map((i) => currents[i]!);
-  // いまの編成が指定を守っていない（固定していない、候補から除くニケがいる・必ず入れるニケが、どの編成にもいない）
-  const forced =
-    rebuildCurrents.some((members, at) =>
-      members.some((id) => id !== null && start.excluded.has(id) && !locked[at]!.has(id)),
-    ) || required.some((id) => !rebuildCurrents.some((members) => members.includes(id)));
+  // いまの編成に、候補から除くニケがいる
+  const forced = currents.some((members) => members.some((id) => id !== null && start.excluded.has(id)));
   // 候補は ID の順にして、一覧の並べ替えで結果が変わらないようにする
   const pool = [...new Set(start.candidates)].sort((a, b) => a - b);
   const stepOf = (id: number): BurstStep => characters.get(id)?.burstStep ?? 'AllStep';
   const fields = nikkeFieldsOf(parties, team);
-  // 敵の組（組み直す編成を、計算に使う敵の鍵でまとめる。番号は、出てきた順）
+  // 敵の組（編成を、計算に使う敵の鍵でまとめる。番号は、出てきた順）
   const enemyKeys = teams.map((t) => enemyKeyOf(t, enemyMaster));
-  // 組み直す編成が無いとき（画面が始めさせない）も、相手を 1 つは持つ
-  const groupKeys = [...new Set((rebuild.length > 0 ? rebuild : [parties.active]).map((i) => enemyKeys[i]!))];
-  /** 組み直す編成ごとの、敵の組の番号（rebuild の順） */
-  const groups = rebuild.map((i) => groupKeys.indexOf(enemyKeys[i]!));
+  const groupKeys = [...new Set(enemyKeys)];
+  /** 編成ごとの、敵の組の番号 */
+  const groups = enemyKeys.map((key) => groupKeys.indexOf(key));
   /** 敵の組ごとの、その敵を持つ編成（敵のほかの設定は、どの編成も同じ） */
   const groupTeams = groupKeys.map((key) => ({ ...team, ...enemyPartOf(teams[enemyKeys.indexOf(key)]!) }));
   /**
@@ -199,16 +171,13 @@ export function startPartyBuild(start: PartyBuildStart) {
   const fullBurst = (members: Members) => canFullBurst(members.map((id) => burstMemberOf(start, id)));
   const currentSum = currentTotals.reduce<number | null>((sum, t) => (t === null ? sum : (sum ?? 0) + t), null);
 
-  /** 組（組み直す編成の順）で置くもの（BuildAdoption） */
+  /** 組（編成の番号の順）で置くもの（BuildAdoption） */
   const adoptOf = (built: readonly Scored[]): BuildAdoption => {
     if (!built.some((t) => !isEmptyTeam(t.members))) return null;
-    if (!built.some((t, at) => t.members.some((id, i) => id !== rebuildCurrents[at]![i]))) return null;
-    const total = currents.reduce((sum, _, party) => {
-      const at = rebuild.indexOf(party);
-      return sum + ((at < 0 ? currentTotals[party] : finiteTotal(built[at]!.total)) ?? 0);
-    }, 0);
+    if (!built.some((t, party) => t.members.some((id, i) => id !== currents[party]![i]))) return null;
+    const total = built.reduce((sum, t) => sum + (finiteTotal(t.total) ?? 0), 0);
     if (!forced && total <= (currentSum ?? 0)) return null;
-    return new Map(rebuild.map((party, at) => [party, built[at]!.members]));
+    return new Map(built.map((t, party) => [party, t.members]));
   };
 
   // スキル定義を読めていない編成のニケは、定義なしで計算する
@@ -218,7 +187,6 @@ export function startPartyBuild(start: PartyBuildStart) {
     .join(',');
   const run = session.begin({ kind: 'running', adopt: null }, unready, targets);
   if (run === null) return;
-  watched = { mode: parties.mode, directives: getDirectives(parties.mode) };
   let fullBurstCache = fullBurstKnown.get(run.memo);
   if (fullBurstCache === undefined) {
     fullBurstCache = new Map();
@@ -238,11 +206,9 @@ export function startPartyBuild(start: PartyBuildStart) {
     run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null);
 
   buildParties({
-    current: rebuildCurrents,
+    current: currents,
     groups,
     pool,
-    locked,
-    required,
     controlledSlot: DEFAULT_CONTROLLED_SLOT,
     stepOf,
     canFullBurst: fullBurst,
@@ -257,7 +223,4 @@ export function startPartyBuild(start: PartyBuildStart) {
     .catch((error: unknown) => run.fail(error));
 }
 
-import.meta.hot?.dispose(() => {
-  unsubscribeDirectives();
-  resetPartyBuild();
-});
+import.meta.hot?.dispose(() => resetPartyBuild());
