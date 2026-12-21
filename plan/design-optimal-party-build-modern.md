@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算の入口を、モダン UI に置く
 
-- 状態: 実装済み（決定は 6 節）
+- 状態: 実装済み（決定は 6 節）。ポップアップは撤去し、ボタンを押すと全部の編成を組んで置く形（経過）
 - 関連: [design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計）、[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md)（以下「段 1 の設計」）、[design-optimal-party-build-stage4.md](design-optimal-party-build-stage4.md)（以下「段 4 の設計」）、[design-modern-ui.md](design-modern-ui.md)（以下「モダン UI の設計」）、[design-optimal-party-trained-candidates.md](design-optimal-party-trained-candidates.md)（候補の絞り）
 
 ## Context

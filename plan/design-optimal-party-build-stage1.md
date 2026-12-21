@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算で、1 つの編成を組み直す（段 1）
 
-- 状態: 実装済み（決定は 7 節）
+- 状態: 実装済み（決定は 7 節）。探索の部品（improveTeam・Measurer）は全部の編成を組む探索が使う。「この編成を組み直す」の欄と探索は撤去（経過）
 - 関連: [design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計。この文書は、その 7 節の段 1。以下「全体の設計」）、[design-optimal-party-workers.md](design-optimal-party-workers.md)（Worker の組）
 - 作成日: 2026-12-16
 - 調べた時点: main の bf1ff8b1

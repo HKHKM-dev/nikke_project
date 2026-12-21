@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算に、ニケの指定を足し、提案を使いやすくする（段 2b）
 
-- 状態: 承認済み（7 節）。実装は、経過
+- 状態: 撤去（経過。8 節の終わりの決定）。値の鍵の替え（3.1 節）だけが残る
 - 関連: [design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計。以下「全体の設計」）、[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md)（以下「段 1 の設計」）、[design-optimal-party-build-stage2.md](design-optimal-party-build-stage2.md)（全部の編成を組む探索。以下「段 2 の設計」）
 - 作成日: 2026-12-17
 - 調べた時点: main の fffbc77e4

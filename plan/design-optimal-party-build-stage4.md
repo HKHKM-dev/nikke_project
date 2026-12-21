@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算の「全部の編成を組む」を、ユニオンレイドで使えるようにする（段 4）
 
-- 状態: 実装済み（決定は 7 節）
+- 状態: 実装済み（決定は 7 節）。敵の組での探索は残る。指定・残した提案・別解を扱う所は撤去（経過）
 - 関連: [design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計。以下「全体の設計」）、[design-optimal-party-build-stage2.md](design-optimal-party-build-stage2.md)（以下「段 2 の設計」）、[design-optimal-party-build-stage2b.md](design-optimal-party-build-stage2b.md)（以下「段 2b の設計」）、[design-optimal-party-build-stage3.md](design-optimal-party-build-stage3.md)（以下「段 3 の設計」）、[design-union-raid.md](design-union-raid.md)（ユニオンレイドの計算。以下「ユニオンレイドの設計」）
 - 作成日: 2026-12-18
 - 調べた時点: main の d39132a1a
