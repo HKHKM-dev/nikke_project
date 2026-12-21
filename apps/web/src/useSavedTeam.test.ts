@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { withCharacters, withCustomEnemy } from './__tests__/team.ts';
 import { INITIAL_PARTIES, RAID_MODE_STORAGE_KEY, initialParties, serializeParties, switchParty } from './parties.ts';
 import { SAVE_SLOTS, UNREADABLE_KEY_PREFIX } from './savedTeams.ts';
+import { BROWSER_STORE } from './storage.ts';
 import { INITIAL_TEAM_STATE, serializeTeamState, teamReducer } from './team.ts';
 import { useSavedTeam } from './useSavedTeam.ts';
 
@@ -45,7 +46,10 @@ beforeEach(() => {
   localStorage.setItem(SAVE_SLOTS.union.parties.key, serializeParties(UNION_SET.parties));
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('useSavedTeam', () => {
   it('モードの保存が無ければソロレイドの組を復元する', async () => {
@@ -107,14 +111,10 @@ describe('useSavedTeam', () => {
 
   it('開いていないモードの退避を書けなかったら、そのモードは保存しない', async () => {
     localStorage.setItem(SAVE_SLOTS.union.team.key, 'x');
-    const setItem = localStorage.setItem.bind(localStorage);
-    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
-      if (key.startsWith(UNREADABLE_KEY_PREFIX)) throw new Error('full');
-      setItem(key, value);
-    });
+    // 退避だけを書けなくする（localStorage を spy すると、隔離しないほかのテストファイルに漏れる）
+    vi.spyOn(BROWSER_STORE, 'write').mockReturnValue(false);
     const result = await start();
     act(() => result.current.editOtherModes((team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties })));
     expect(stored(SAVE_SLOTS.union.team.key)).toBe('x');
-    vi.restoreAllMocks();
   });
 });
