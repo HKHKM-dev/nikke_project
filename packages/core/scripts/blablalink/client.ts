@@ -51,6 +51,9 @@ export async function mapWithConcurrency<T, R>(
   concurrency: number,
   worker: (item: T, index: number) => Promise<R>,
 ): Promise<R[]> {
+  // NaN（--concurrency abc）だと走り手が 0 になり、何も処理せずに終わる
+  if (!Number.isInteger(concurrency) || concurrency < 1)
+    throw new RangeError(`concurrency は 1 以上の整数: ${concurrency}`);
   const results: R[] = new Array(items.length);
   let next = 0;
   const runners = Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, async () => {
