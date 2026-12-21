@@ -9,7 +9,8 @@
 //      （中身は origin/main にあるので失うものは無い）。origin/main と違う変更や、stage した版が作業ツリーと違うパスがあれば
 //      早送りしない。失敗したら index を入れる前に戻す（sync-after-merge-lib.ts の fastForward）
 //   2. いまのブランチの PR がマージ済みで（リモートのブランチは自動で消える）、PR の最後のコミットが HEAD と同じで、
-//      作業中の変更が無ければ、ブランチを origin/main に揃える（中身はマージ済みなので失うものは無い）
+//      作業中の変更が無ければ、ブランチを origin/main に揃える（中身はマージ済みなので失うものは無い）。origin/main にあって中身の
+//      違う、追跡していないファイルがあれば、揃えると上書きされるので揃えずに知らせる（同じ中身なら失うものは無い。mergedEdits）
 //   3. デスクトップ（CLAUDE_CODE_REMOTE でない）で、origin の claude/・antigrav/ のブランチのうち、最後のコミットと手元が今の先端を
 //      見た時刻（リモートの追跡ブランチの reflog）の両方から 1 日以上たち、開いている PR の head でも base でもなく、main に
 //      合わせても木が変わらない（中身が全部 main に入っている）ものを、判定した先端へのリースを付けて origin から消す
@@ -38,6 +39,7 @@ import {
   ciSettled,
   deleteArgs,
   fastForward,
+  mergedEdits,
   mergeWaitState,
   openPrBranches,
   parseJson,
@@ -114,9 +116,15 @@ function syncAfterMerge(prune: boolean): string[] | null {
   if (branch && branch !== 'main' && gone && isClean()) {
     const head = git(['rev-parse', 'HEAD']);
     const prHead = branchPulls(branch, 'closed')?.find((p) => p.merged_at)?.head?.sha;
-    if (head && prHead === head && git(['reset', '--hard', '--quiet', 'origin/main']) !== null) {
-      git(['branch', '--unset-upstream']);
-      done.push(`マージ済みの ${branch} を origin/main に揃えた`);
+    if (head && prHead === head) {
+      if (mergedEdits(git, 'origin/main') === null)
+        done.push(
+          `マージ済みの ${branch} を origin/main に揃えていない（追跡していないファイルに、origin/main の同じパスと中身の違うものがあり、揃えると上書きされる。git status で確かめ、別の場所に移す）`,
+        );
+      else if (git(['reset', '--hard', '--quiet', 'origin/main']) !== null) {
+        git(['branch', '--unset-upstream']);
+        done.push(`マージ済みの ${branch} を origin/main に揃えた`);
+      }
     }
   }
 
