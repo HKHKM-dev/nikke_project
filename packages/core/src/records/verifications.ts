@@ -2,7 +2,7 @@
 // plan/design-stage20.md 3.2・3.2.1 節。1 回の検証（1 つの問い）を 1 ファイルにする。冒頭の箇条書きは書式を厳密に決め、
 // 合わない行は黙って読み飛ばさずに問題として返す。ID の結び付きは片側だけに書き、逆向きは一覧の生成で引く。
 import { CLAIM_TOPICS, type Claim } from './claims.ts';
-import { ID_DIGITS, V_ID, V_ID_IN_TEXT } from './ids.ts';
+import { ID_DIGITS, V_ID, V_ID_IN_TEXT } from '../ids.ts';
 import type { Observation } from './observations/types.ts';
 import { chunks, mdTable, partFile, partHeader, partLink, rangeText, type DocPart, type SplitDoc } from './split.ts';
 

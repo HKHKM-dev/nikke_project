@@ -1,7 +1,7 @@
 import type { BuildMasters, CharacterData, CharacterIndexEntry } from '@nikke/core';
 import type { Dispatch } from 'react';
 import { InertButton } from './InertButton.tsx';
-import type { SlotResultView } from '../calcView.ts';
+import type { SlotResultView } from '../inputView.ts';
 import { formatDamage } from '../format.ts';
 import {
   growthFieldsActions,
@@ -33,13 +33,13 @@ type Props = {
   character: CharacterData | undefined;
   error: string | undefined;
   fixedSpec: boolean;
-  /** 計算に使う育成（スペック固定なら固定の値。宝物のないキャラの段階は 0。calcView.ts） */
+  /** 計算に使う育成（スペック固定なら固定の値。宝物のないキャラの段階は 0。inputView.ts） */
   shown: ShownGrowth;
   masters: BuildMasters | null;
   mastersError: string | null;
-  /** このスロットの計算の結果（calcView.ts の slotResultFor）。stale なら計算中の印を付けて出す */
+  /** このスロットの計算の結果（inputView.ts の slotResultFor）。stale なら計算中の印を付けて出す */
   slotResult: SlotResultView | null;
-  /** 想定 HP の欄を出すか（calcView.ts） */
+  /** 想定 HP の欄を出すか（inputView.ts） */
   usesHpRatio: boolean;
   /** 射撃条件の欄の出し方（ボスとカスタムの敵で出す。team.ts の ResolvedEnemy.manualCondition） */
   manualCondition: ManualConditionFields;
@@ -72,7 +72,7 @@ export function SlotCard({
   const damageText = formatDamage(character && slotResult ? slotResult.result.totalDamage : null);
   const setGrowth = (fields: Partial<SlotGrowthFields>) => growthFieldsActions(slotIndex, fields).forEach(dispatch);
 
-  // 射撃条件は画面で選ばず、既定値で計算する（calcView.ts）
+  // 射撃条件は画面で選ばず、既定値で計算する（inputView.ts）
 
   return (
     <fieldset className="panel slot">

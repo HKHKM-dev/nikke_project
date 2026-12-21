@@ -17,7 +17,7 @@ import {
 } from '../src/records/claims.ts';
 import { closeChecks, markState, prBody, prTitle, promoteTogether, residualCounts } from '../src/records/close.ts';
 import { claimDraft, MINIMAL_REASON } from '../src/records/drafts.ts';
-import { V_ID } from '../src/records/ids.ts';
+import { V_ID } from '../src/ids.ts';
 import { relevanceOf } from '../src/records/relevance.ts';
 import { withFreshSensitivity } from '../src/records/sensitivity.ts';
 import { invalidReasonsOf } from '../src/records/observations/types.ts';

@@ -34,7 +34,7 @@ import {
   isNumberArray,
   type Observation,
 } from '../../../packages/core/src/records/observations/types.ts';
-import { V_ID } from '../../../packages/core/src/records/ids.ts';
+import { V_ID } from '../../../packages/core/src/ids.ts';
 import type { PredictionFile } from '../../../packages/core/src/records/predictions.ts';
 import type { RecordingEntry } from '../../../packages/core/src/records/recordings.ts';
 import { runSimulation } from '../../../packages/core/src/sim/engine.ts';

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { C_ID, RECORDING_ID, V_ID, V_ID_IN_TEXT } from '../ids.ts';
 
-describe('records/ids', () => {
+describe('ids', () => {
   it('accepts 4 or more digits and nothing else', () => {
     expect(V_ID.test('V-9401')).toBe(true);
     expect(V_ID.test('V-94010')).toBe(true);

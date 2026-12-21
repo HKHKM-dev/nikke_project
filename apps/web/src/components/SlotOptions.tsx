@@ -1,5 +1,5 @@
 // スロットの詳細設定（クラシックのポップアップとモダンの育成のモーダルで共通）。バーストしないと、想定 HP の欄
-// （HP の割合の条件を持つ効果のあるスロットにだけ出す。calcView.ts の usesHpRatio。plan/design-ui-rebuild.md 5.2 節）と、
+// （HP の割合の条件を持つ効果のあるスロットにだけ出す。inputView.ts の usesHpRatio。plan/design-ui-rebuild.md 5.2 節）と、
 // 射撃条件の欄（ボスとカスタムの敵で出す。plan/design-union-raid.md 10.2 節）
 import type { Dispatch } from 'react';
 import type { SlotCondition } from '@nikke/core';

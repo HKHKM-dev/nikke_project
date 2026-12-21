@@ -6,7 +6,17 @@
 //
 // キューブとコレクションのスキルは説明文を読まず、スキル ID ごとの対応表（CUBE_SKILL_EFFECTS / COLLECTION_SKILL_EFFECTS）で
 // stat と数値の番号（description_value_NN）を決める。表に無い ID はマスタが増えたということなので「未定義」として知らせる。
-import { GEAR_PARTS, findCollection, findCube, findOverloadOption, validateBuild, type BuildInput } from './build.ts';
+import {
+  GEAR_PARTS,
+  computeCombatAttack,
+  computeCombatStat,
+  findCollection,
+  findCube,
+  findOverloadOption,
+  validateBuild,
+  type BuildInput,
+} from './build.ts';
+import type { GrowthInput } from './stats.ts';
 import type { BuffStat } from './skills/types.ts';
 import type { BuildMasters, CharacterData, GearPart, LocalizedText, OverloadOption, SkillRaw } from './types.ts';
 
@@ -200,4 +210,28 @@ export function resolveBuildEffects(
     });
   }
   return out;
+}
+
+/**
+ * 育成の入力から、計算の入力（TeamSlotInput）の上書き（戦闘中の攻撃力・最大 HP・防御力（バフ前）と効果層）を作る。画面と CLI の
+ * --build が使う。効果層を先に解いて注記を読む呼び手は、その結果を effects に渡す
+ */
+export function buildOverridesOf(
+  character: Parameters<typeof computeCombatAttack>[0] & Pick<CharacterData, 'weaponType' | 'corporation'>,
+  growth: GrowthInput,
+  build: BuildInput,
+  masters: BuildMasters,
+  options: BuildEffectsOptions,
+  effects: BuildEffects = resolveBuildEffects(character, build, masters, options),
+) {
+  const combat = computeCombatAttack(character, growth, build, masters, options);
+  return {
+    combat,
+    overrides: {
+      attackOverride: combat.attack,
+      hpOverride: computeCombatStat(character, growth, build, masters, 'hp', options).value,
+      defenceOverride: computeCombatStat(character, growth, build, masters, 'defence', options).value,
+      buildEffects: effects.effects,
+    },
+  };
 }

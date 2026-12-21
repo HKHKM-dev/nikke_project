@@ -5,7 +5,7 @@
 // 撮影計画で、その録画で仮説を見分けられるかを確かめるのに使う。
 import { runSimulation, type SimResult } from '../sim/engine.ts';
 import type { TeamInput } from '../team.ts';
-import { V_ID } from './ids.ts';
+import { V_ID } from '../ids.ts';
 import { buildTeamInput, type RecordsData } from './observations/teamInput.ts';
 import { compareValue, isFiniteValue } from './observations/run.ts';
 import { METRICS } from './observations/metrics/index.ts';

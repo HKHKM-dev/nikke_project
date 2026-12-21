@@ -1,7 +1,7 @@
 // 全編成の合計ダメージ（App.tsx の「合計ダメージ」の枠）。選んでいないほかの編成の計算の入力を、選んでいる編成と同じ
-// buildCalcView で作る（共通の設定はいまの画面のもの。敵は、ソロレイドでは共通の設定、ユニオンレイドでは編成のもの）。計算は useBatchComputation、選んでいる編成の値は画面の計算の結果
+// buildInputView で作る（共通の設定はいまの画面のもの。敵は、ソロレイドでは共通の設定、ユニオンレイドでは編成のもの）。計算は useBatchComputation、選んでいる編成の値は画面の計算の結果
 import type { TeamInput } from '@nikke/core';
-import { buildCalcView, type CalcDeps } from './calcView.ts';
+import { buildInputView, type InputDeps } from './inputView.ts';
 import type { Computed } from './compute.ts';
 import { partyHasCharacters, withParty, type PartiesState, type SharedSettings } from './parties.ts';
 import { slotSkillsStatus, type SkillDefinitionCache } from './useSkillDefinitions.ts';
@@ -10,7 +10,7 @@ import { slotSkillsStatus, type SkillDefinitionCache } from './useSkillDefinitio
 export type PartyInput =
   { kind: 'active' } | { kind: 'empty' } | { kind: 'loading' } | { kind: 'ready'; input: TeamInput };
 
-export type PartyInputDeps = Omit<CalcDeps, 'skillsStatuses'> & {
+export type PartyInputDeps = Omit<InputDeps, 'skillsStatuses'> & {
   skills: SkillDefinitionCache;
   /** 読み込みに失敗したキャラ（そのスロットは合計から除く。選んでいる編成と同じ） */
   characterErrors: ReadonlyMap<number, string>;
@@ -31,7 +31,7 @@ export function partyInputs(state: PartiesState, shared: SharedSettings, deps: P
           skillsStatuses[k]?.kind === 'loading'),
     );
     if (loading) return { kind: 'loading' };
-    return { kind: 'ready', input: buildCalcView(team, { ...deps, skillsStatuses }).input };
+    return { kind: 'ready', input: buildInputView(team, { ...deps, skillsStatuses }).input };
   });
 }
 

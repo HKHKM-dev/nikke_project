@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { withBoss, withCharacters, withCustomEnemy } from './__tests__/team.ts';
 import { enemyMasterForMode } from './parties.ts';
-import { buildCalcView, slotResultFor, type CalcDeps, type CalcView } from './calcView.ts';
+import { buildInputView, slotResultFor, type InputDeps, type InputView } from './inputView.ts';
 import type { ScreenResult, Shown } from './compute.ts';
 import {
   DEFAULT_CONTROLLED_SLOT,
@@ -51,7 +51,7 @@ const definitionOf = (id: number) =>
 const ready = (id: number): SlotSkillsStatus => ({ kind: 'ready', definition: definitionOf(id) });
 const enemyMaster = parseEnemyPresets(readJson<unknown>('../../../packages/core/data/enemies.json'));
 
-function deps(over: Partial<CalcDeps> = {}): CalcDeps {
+function deps(over: Partial<InputDeps> = {}): InputDeps {
   return {
     characters,
     skillsStatuses: [0, 1, 2, 3, 4].map(() => ({ kind: 'undefined' as const })),
@@ -61,7 +61,7 @@ function deps(over: Partial<CalcDeps> = {}): CalcDeps {
   };
 }
 
-describe('buildCalcView: inputs removed from the screen', () => {
+describe('buildInputView: inputs removed from the screen', () => {
   it('uses the defaults for the shooting condition, the HP ratio and the extra attack, and leaves the saved values', () => {
     let s = withCharacters([LAPI]);
     s = teamReducer(s, {
@@ -72,7 +72,7 @@ describe('buildCalcView: inputs removed from the screen', () => {
     s = teamReducer(s, { type: 'setHpRatio', index: 0, hpRatio: 0.4 });
     s = teamReducer(s, { type: 'setBuild', index: 0, build: { ...s.slots[0]!.build, affectionRank: 20 } });
 
-    const slot = buildCalcView(s, deps()).slots[0]!;
+    const slot = buildInputView(s, deps()).slots[0]!;
     expect(slot.build.extraAttack).toBe(0);
     expect(slot.build.affectionRank).toBe(20);
     expect(slot.usesHpRatio).toBe(false);
@@ -93,7 +93,7 @@ describe('buildCalcView: inputs removed from the screen', () => {
     for (const i of [0, 1]) {
       s = teamReducer(s, { type: 'setBuild', index: i, build: { ...s.slots[i]!.build, affectionRank: 40 } });
     }
-    const [lapi, crown] = buildCalcView(s, deps()).slots;
+    const [lapi, crown] = buildInputView(s, deps()).slots;
     expect(lapi!.build.recycleRoom).toEqual({ personal: 5, class: 7, corporation: 2 });
     expect(crown!.build.recycleRoom).toEqual({ personal: 5, class: 1, corporation: 9 });
     expect(lapi!.build.affectionRank).toBe(30);
@@ -104,7 +104,7 @@ describe('buildCalcView: inputs removed from the screen', () => {
     let s = withCharacters([LAPI, CROWN]);
     s = teamReducer(s, { type: 'setGrowth', index: 1, growth: { grade: 3, core: 2 } });
     s = teamReducer(s, { type: 'setSynchroLevel', synchroLevel: 160 });
-    const view = buildCalcView(s, deps());
+    const view = buildInputView(s, deps());
     expect(view.slots[1]!.growth).toEqual({ level: 160, grade: 3, core: 2 });
     expect(view.slots[0]!.growth.level).toBe(160);
     expect(view.slots[1]!.input?.growth).toEqual({ level: 160, grade: 3, core: 2 });
@@ -115,7 +115,7 @@ describe('buildCalcView: inputs removed from the screen', () => {
     s = teamReducer(s, { type: 'setSkillLevels', index: 0, skillLevels: { skill1: 3, skill2: 3, burst: 3 } });
     s = teamReducer(s, { type: 'setTreasurePhase', index: 0, treasurePhase: 2 });
     s = teamReducer(s, { type: 'setFixedSpec', fixedSpec: true });
-    const slot = buildCalcView(s, deps()).slots[0]!;
+    const slot = buildInputView(s, deps()).slots[0]!;
     expect(slot.skillLevels).toEqual(MAX_SKILL_LEVELS);
     expect(slot.build).toEqual(fixedSpecBuild(characters.get(LAPLACE)!));
     expect(slot.treasurePhase).toBe(2);
@@ -125,12 +125,12 @@ describe('buildCalcView: inputs removed from the screen', () => {
 
   it('uses phase 0 for characters without a treasure', () => {
     const s = teamReducer(withCharacters([LAPI]), { type: 'setTreasurePhase', index: 0, treasurePhase: 2 });
-    expect(buildCalcView(s, deps()).slots[0]!.treasurePhase).toBe(0);
+    expect(buildInputView(s, deps()).slots[0]!.treasurePhase).toBe(0);
   });
 
   it('leaves out slots whose character or skill status is not loaded', () => {
     const s = withCharacters([LAPI, 999]);
-    const view = buildCalcView(s, deps({ skillsStatuses: [null, null, null, null, null] }));
+    const view = buildInputView(s, deps({ skillsStatuses: [null, null, null, null, null] }));
     expect(view.slots[0]!.character?.resourceId).toBe(LAPI);
     expect(view.slots[0]!.input).toBeNull();
     expect(view.slots[1]!.character).toBeUndefined();
@@ -139,21 +139,21 @@ describe('buildCalcView: inputs removed from the screen', () => {
   });
 });
 
-describe('buildCalcView: slot advanced settings', () => {
+describe('buildInputView: slot advanced settings', () => {
   it('uses the assumed HP only in slots that have an HP-ratio condition, and full HP elsewhere', () => {
     let s = withCharacters([LAPI, NOIR, MAST]);
     for (const i of [0, 1, 2]) s = teamReducer(s, { type: 'setHpRatio', index: i, hpRatio: 0.5 });
     const statuses = [ready(LAPI), ready(NOIR), ready(MAST), null, null];
-    const view = buildCalcView(s, deps({ skillsStatuses: statuses }));
+    const view = buildInputView(s, deps({ skillsStatuses: statuses }));
     expect(view.slots.map((x) => x.usesHpRatio)).toEqual([false, true, true, false, false]);
     expect(view.input.slots.map((x) => x?.hpRatio)).toEqual([1, 0.5, 0.5, undefined, undefined]);
     // スキル定義を読む前は欄を出さない
-    expect(buildCalcView(s, deps()).slots[1]!.usesHpRatio).toBe(false);
+    expect(buildInputView(s, deps()).slots[1]!.usesHpRatio).toBe(false);
   });
 
   it('shows the assumed HP in every occupied slot when someone heals the ally with the lowest HP ratio', () => {
     const s = withCharacters([LAPI, OCEAN]);
-    const view = buildCalcView(s, deps({ skillsStatuses: [ready(LAPI), ready(OCEAN), null, null, null] }));
+    const view = buildInputView(s, deps({ skillsStatuses: [ready(LAPI), ready(OCEAN), null, null, null] }));
     expect(view.slots.map((x) => x.usesHpRatio)).toEqual([true, true, false, false, false]);
   });
 
@@ -165,7 +165,7 @@ describe('buildCalcView: slot advanced settings', () => {
     const view = (treasurePhase: 0 | 1, definition: typeof base) => {
       let s = teamReducer(withCharacters([DRAKE]), { type: 'setTreasurePhase', index: 0, treasurePhase });
       s = teamReducer(s, { type: 'setHpRatio', index: 0, hpRatio: 0.5 });
-      const v = buildCalcView(s, deps({ skillsStatuses: [{ kind: 'ready', definition }, null, null, null, null] }));
+      const v = buildInputView(s, deps({ skillsStatuses: [{ kind: 'ready', definition }, null, null, null, null] }));
       return [v.slots[0]!.usesHpRatio, v.input.slots[0]?.hpRatio];
     };
     expect(view(0, base)).toEqual([false, 1]);
@@ -182,28 +182,28 @@ describe('buildCalcView: slot advanced settings', () => {
 
   it('lists only the occupied no-burst slots, and leaves the list out when there are none', () => {
     let s = withCharacters([LAPI, CROWN]);
-    expect(buildCalcView(s, deps()).input.noBurstSlots).toBeUndefined();
+    expect(buildInputView(s, deps()).input.noBurstSlots).toBeUndefined();
     s = teamReducer(s, { type: 'setNoBurst', index: 1, noBurst: true });
     s = teamReducer(s, { type: 'setNoBurst', index: 4, noBurst: true });
-    expect(buildCalcView(s, deps()).input.noBurstSlots).toEqual([1]);
+    expect(buildInputView(s, deps()).input.noBurstSlots).toEqual([1]);
   });
 });
 
-describe('buildCalcView: team settings', () => {
+describe('buildInputView: team settings', () => {
   it('uses the shooting-range enemy with the saved element, always bursts, and controls slot 3', () => {
     let s = teamReducer(initialTeamState(), {
       type: 'setEnemy',
       enemy: { defence: 140, element: 'Wind', hasCore: false },
     });
     s = teamReducer(s, { type: 'setDuration', durationSeconds: 60 });
-    const { input } = buildCalcView(s, deps());
+    const { input } = buildInputView(s, deps());
     expect(input.enemy).toEqual({ ...SHOOTING_RANGE_ENEMY, element: 'Wind' });
     expect(input.durationSeconds).toBe(60);
     expect(input.burst).toBe(true);
     expect(input.controlledSlot).toBe(DEFAULT_CONTROLLED_SLOT);
     // 操作の印を移したら、計算の操作キャラも移る
     const moved = teamReducer(s, { type: 'setControlledSlot', index: 0 });
-    expect(buildCalcView(moved, deps()).input.controlledSlot).toBe(0);
+    expect(buildInputView(moved, deps()).input.controlledSlot).toBe(0);
   });
 
   it('passes the custom enemy as entered, without the target table or the jumps, and with the manual slot conditions', () => {
@@ -212,13 +212,13 @@ describe('buildCalcView: team settings', () => {
     s = teamReducer(s, { type: 'setSlotCondition', index: 0, condition });
     expect(s.rangeJump).toBe(true);
 
-    const { input } = buildCalcView(s, deps({ enemyMaster }));
+    const { input } = buildInputView(s, deps({ enemyMaster }));
     expect(input.enemy).toEqual({ defence: 11607, element: 'Wind', hasCore: false });
     expect(input.slots[0]).toMatchObject({ conditionMode: 'manual', condition });
 
     // 射撃場の敵に戻すと、表とジャンプが付き、条件は自動（手入力の値は残る）
     const back = teamReducer(s, { type: 'setEnemyKind', enemyKind: 'range' });
-    const range = buildCalcView(back, deps({ enemyMaster })).input;
+    const range = buildInputView(back, deps({ enemyMaster })).input;
     expect(range.enemy).toMatchObject({ ...SHOOTING_RANGE_ENEMY, element: 'Wind' });
     expect(range.enemy.target).toBeDefined();
     expect(range.enemy.events?.length).toBeGreaterThan(0);
@@ -230,7 +230,7 @@ describe('buildCalcView: team settings', () => {
     const condition = { coreHitRate: 0.1, distanceBonus: false, hitRate: 1 };
     let s = withBoss(withCharacters([LAPI]), enemyMaster, 'union-hard-modernia');
     s = teamReducer(s, { type: 'setSlotCondition', index: 0, condition });
-    const view = buildCalcView(s, deps({ enemyMaster }));
+    const view = buildInputView(s, deps({ enemyMaster }));
     expect(view.input.enemy).toEqual({ defence: 12181, element: 'Wind', hasCore: true });
     expect(view.input.slots[0]).toMatchObject({ conditionMode: 'manual', condition });
     expect(view.enemy).toMatchObject({ kind: 'boss', name: 'モダニア' });
@@ -240,27 +240,27 @@ describe('buildCalcView: team settings', () => {
       ...s,
       enemyBoss: { id: 'union-hard-modernia', values: { defence: 1, element: null, hasCore: false } },
     };
-    expect(buildCalcView(stale, deps({ enemyMaster })).input.enemy).toEqual(view.input.enemy);
-    expect(buildCalcView(stale, deps()).input.enemy).toEqual({ defence: 1, element: null, hasCore: false });
+    expect(buildInputView(stale, deps({ enemyMaster })).input.enemy).toEqual(view.input.enemy);
+    expect(buildInputView(stale, deps()).input.enemy).toEqual({ defence: 1, element: null, hasCore: false });
     // そのモードに出さないボスは、写しの値のカスタムの敵
     const soloMaster = enemyMasterForMode(enemyMaster, 'solo');
-    expect(buildCalcView(stale, deps({ enemyMaster: soloMaster })).enemy).toMatchObject({
+    expect(buildInputView(stale, deps({ enemyMaster: soloMaster })).enemy).toMatchObject({
       kind: 'custom',
       values: { defence: 1, element: null, hasCore: false },
     });
   });
 
   it('adds the jumps of the shooting-range target only while the 3-minute mode is on', () => {
-    const on = buildCalcView(initialTeamState(), deps({ enemyMaster })).input.enemy;
+    const on = buildInputView(initialTeamState(), deps({ enemyMaster })).input.enemy;
     expect(on.events?.length).toBeGreaterThan(0);
     expect(on.target).toBeDefined();
-    const off = buildCalcView(
+    const off = buildInputView(
       teamReducer(initialTeamState(), { type: 'setRangeJump', rangeJump: false }),
       deps({ enemyMaster }),
     ).input.enemy;
     expect(off.events).toBeUndefined();
     expect(off.target).toBeDefined();
-    expect(buildCalcView(initialTeamState(), deps()).input.enemy.events).toBeUndefined();
+    expect(buildInputView(initialTeamState(), deps()).input.enemy.events).toBeUndefined();
   });
 });
 
@@ -278,7 +278,7 @@ function withBuild(state: TeamState, index: number, patch: Partial<SlotBuild>): 
   return teamReducer(state, { type: 'setBuild', index, build: { ...state.slots[index]!.build, ...patch } });
 }
 
-describe('buildCalcView: build layer (masters loaded)', () => {
+describe('buildInputView: build layer (masters loaded)', () => {
   it('overrides attack, HP and defence with the build, passes the build effects, and keeps only the unsupported notes', () => {
     const s = withBuild(withCharacters([LAPI]), 0, {
       affectionRank: 10,
@@ -297,7 +297,7 @@ describe('buildCalcView: build layer (masters loaded)', () => {
       },
       cube: { id: CRUSH_CUBE, level: 3 },
     });
-    const slot = buildCalcView(s, deps({ masters })).slots[0]!;
+    const slot = buildInputView(s, deps({ masters })).slots[0]!;
     const lapi = characters.get(LAPI)!;
     const options = { treasurePhase: 0 };
     expect(slot.input).toMatchObject({
@@ -314,14 +314,14 @@ describe('buildCalcView: build layer (masters loaded)', () => {
   });
 
   it('leaves the stats to the character data when the build is empty and the treasure phase is 0', () => {
-    const empty = buildCalcView(withCharacters([LAPLACE]), deps({ masters })).slots[0]!;
+    const empty = buildInputView(withCharacters([LAPLACE]), deps({ masters })).slots[0]!;
     expect(empty.input).not.toHaveProperty('attackOverride');
     expect(empty.input).not.toHaveProperty('buildEffects');
     expect(empty.buildNotes).toEqual([]);
 
     // 宝物の段階があれば、育成が空でも宝物のステータスを乗せる
     const s = teamReducer(withCharacters([LAPLACE]), { type: 'setTreasurePhase', index: 0, treasurePhase: 1 });
-    const slot = buildCalcView(s, deps({ masters })).slots[0]!;
+    const slot = buildInputView(s, deps({ masters })).slots[0]!;
     const laplace = characters.get(LAPLACE)!;
     expect(slot.input?.attackOverride).toBe(
       computeCombatAttack(laplace, slot.growth, slot.build, masters, { treasurePhase: 1 }).attack,
@@ -339,14 +339,14 @@ describe('buildCalcView: build layer (masters loaded)', () => {
     // 装備のマスタに値が無い（攻撃力などを計算できない）
     const broken = structuredClone(masters);
     broken.gear.tiers.T9.Attacker.head.attack = [];
-    const slot = buildCalcView(s, deps({ masters: broken })).slots[0]!;
+    const slot = buildInputView(s, deps({ masters: broken })).slots[0]!;
     expect(slot.input).not.toBeNull();
     expect(slot.input).not.toHaveProperty('attackOverride');
     expect(slot.input).not.toHaveProperty('buildEffects');
     expect(slot.buildNotes.map((n) => n.source.kind)).toEqual(['cube']);
 
     // マスタに無いキューブ（効果を解決できない）
-    const unknown = buildCalcView(withBuild(s, 0, { cube: { id: 1, level: 3 } }), deps({ masters })).slots[0]!;
+    const unknown = buildInputView(withBuild(s, 0, { cube: { id: 1, level: 3 } }), deps({ masters })).slots[0]!;
     expect(unknown.input).not.toHaveProperty('attackOverride');
     expect(unknown.buildNotes).toEqual([]);
   });
@@ -354,7 +354,7 @@ describe('buildCalcView: build layer (masters loaded)', () => {
   it('ignores the saved build in fixed spec', () => {
     let s = withBuild(withCharacters([LAPI]), 0, { cube: { id: CRUSH_CUBE, level: 3 } });
     s = teamReducer(s, { type: 'setFixedSpec', fixedSpec: true });
-    const slot = buildCalcView(s, deps({ masters })).slots[0]!;
+    const slot = buildInputView(s, deps({ masters })).slots[0]!;
     expect(slot.buildNotes).toEqual([]);
     expect(slot.input).not.toHaveProperty('buildEffects');
     expect(slot.input?.attackOverride).toBe(computeFixedSpecAttack(characters.get(LAPI)!).attack);
@@ -363,7 +363,7 @@ describe('buildCalcView: build layer (masters loaded)', () => {
 
 describe('slotResultFor: the result shown in a slot', () => {
   // 結果は、スロットのキャラと合計だけを持つ形にする（slotResultFor が読むのはそこだけ）
-  function shownFor(view: CalcView): Shown<CalcView> {
+  function shownFor(view: InputView): Shown<InputView> {
     const slots = view.slots.map((s) =>
       s.character === undefined ? null : { resourceId: s.character.resourceId, totalDamage: 100, notes: [] },
     );
@@ -374,20 +374,20 @@ describe('slotResultFor: the result shown in a slot', () => {
   const party02 = teamReducer(withCharacters([LAPLACE]), { type: 'setTreasurePhase', index: 0, treasurePhase: 1 });
 
   it('shows the result of the current input as it is', () => {
-    const view = buildCalcView(party01, deps());
+    const view = buildInputView(party01, deps());
     expect(slotResultFor(shownFor(view), view, 0)).toMatchObject({ stale: false, result: { totalDamage: 100 } });
     expect(slotResultFor(shownFor(view), view, 1)).toBeNull();
   });
 
   it('marks the result of the previous input of the same character as stale', () => {
-    const before = buildCalcView(party01, deps());
-    const after = buildCalcView(teamReducer(party01, { type: 'setDuration', durationSeconds: 60 }), deps());
+    const before = buildInputView(party01, deps());
+    const after = buildInputView(teamReducer(party01, { type: 'setDuration', durationSeconds: 60 }), deps());
     expect(slotResultFor(shownFor(before), after, 0)).toMatchObject({ stale: true });
   });
 
   it('does not show the result of another character while the switched party is being computed', () => {
-    const before = buildCalcView(party01, deps());
-    const after = buildCalcView(party02, deps());
+    const before = buildInputView(party01, deps());
+    const after = buildInputView(party02, deps());
     expect(slotResultFor(shownFor(before), after, 0)).toBeNull();
     expect(slotResultFor({ computed: { ok: false, error: 'x' }, source: after }, after, 0)).toBeNull();
     expect(slotResultFor(null, after, 0)).toBeNull();

@@ -44,6 +44,17 @@ export default tseslint.config(
     },
   },
   {
+    // モデル（records/ 以外の src/）は検証の道具（records/）を読まない（plan/design-core-sim-calc-roles.md 5.1 節）
+    files: ['packages/core/src/**/*.ts'],
+    ignores: ['packages/core/src/records/**', 'packages/core/src/**/__tests__/**', 'packages/core/src/**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/records/*', '**/records/**'], message: 'モデルから records/ を読まない' }] },
+      ],
+    },
+  },
+  {
     files: ['apps/**/*.tsx', 'apps/**/*.ts'],
     languageOptions: { globals: globals.browser },
     plugins: { 'react-hooks': reactHooks },

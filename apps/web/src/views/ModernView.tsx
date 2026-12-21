@@ -33,7 +33,7 @@ export function ModernView({
   bossGroup,
   baseUrl,
   mastersError,
-  calc,
+  inputView,
   shown,
   parties,
   selectRaidMode,
@@ -85,7 +85,7 @@ export function ModernView({
     team,
     parties,
     dispatch,
-    calc,
+    inputView,
     roster,
     placement,
     // 選んでいない編成の行のスロットに落としたら、一覧のニケはそこへ置き、編成の行のニケはそこへ移す（いたニケと入れ替える）。
@@ -136,7 +136,7 @@ export function ModernView({
     preloadCharacterImages([...allTakenIds, ...otherPartyIds.keys()]);
   }, [allTakenIds, otherPartyIds]);
 
-  const editingCalcSlot = editingSlotIndex !== null ? calc.slots[editingSlotIndex] : null;
+  const editingInputSlot = editingSlotIndex !== null ? inputView.slots[editingSlotIndex] : null;
   const editingResourceId = editingSlotIndex !== null ? team.slots[editingSlotIndex]!.resourceId : null;
 
   return (
@@ -161,7 +161,7 @@ export function ModernView({
             <div className="modern-summary-row">
               <RaidModeSwitch mode={parties.mode} onSelect={selectRaidMode} />
               <TeamSettingsForm
-                enemy={calc.enemy}
+                enemy={inputView.enemy}
                 bossGroup={bossGroup}
                 enemyPartyLabel={enemyPartyLabel}
                 fixedSpec={team.fixedSpec}
@@ -220,8 +220,8 @@ export function ModernView({
                               slotIndex={i}
                               characterEntry={characterEntry}
                               error={slot.resourceId === null ? undefined : characterCache.errors.get(slot.resourceId)}
-                              growthMarks={slotGrowthMarks(calc, team, roster, i)}
-                              collectionBadge={slotCollectionBadge(calc, i)}
+                              growthMarks={slotGrowthMarks(inputView, team, roster, i)}
+                              collectionBadge={slotCollectionBadge(inputView, i)}
                               growthEdited={slotGrowthEdited(team, roster, i)}
                               controlled={team.controlledSlot === i}
                               onPlacePending={pendingId !== null ? () => handlePlacePending(i) : undefined}
@@ -261,17 +261,17 @@ export function ModernView({
             onSelectCharacter={handleSelectCharacter}
           />
 
-          {editingSlotIndex !== null && editingResourceId !== null && editingCalcSlot && (
+          {editingSlotIndex !== null && editingResourceId !== null && editingInputSlot && (
             <SlotBuildModal
               slotIndex={editingSlotIndex}
               slot={team.slots[editingSlotIndex]!}
-              character={editingCalcSlot.character}
+              character={editingInputSlot.character}
               fixedSpec={team.fixedSpec}
-              shown={editingCalcSlot}
+              shown={editingInputSlot}
               masters={masters}
               mastersError={mastersError}
-              usesHpRatio={editingCalcSlot.usesHpRatio}
-              manualCondition={calc.enemy.manualCondition}
+              usesHpRatio={editingInputSlot.usesHpRatio}
+              manualCondition={inputView.enemy.manualCondition}
               favoriteMarks={favoriteMarksOf(favorites, editingResourceId)}
               onToggleFavorite={(mark) => toggleFavorite(editingResourceId, mark)}
               rosterGrowth={rosterGrowthOf(roster, editingResourceId)}
@@ -288,7 +288,7 @@ export function ModernView({
             <NotesSummary
               slots={summarySlots}
               enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []}
-              enemy={calc.enemy}
+              enemy={inputView.enemy}
             />
           </ErrorBoundary>
 

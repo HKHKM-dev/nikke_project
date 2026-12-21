@@ -19,7 +19,7 @@ type Props = {
   slot: SlotState;
   character: CharacterData | undefined;
   fixedSpec: boolean;
-  /** 計算に使う育成（スペック固定なら固定の値。calcView.ts） */
+  /** 計算に使う育成（スペック固定なら固定の値。inputView.ts） */
   shown: ShownGrowth;
   masters: BuildMasters | null;
   mastersError: string | null;

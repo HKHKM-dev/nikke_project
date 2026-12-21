@@ -158,7 +158,7 @@ export function buildTeamInput(recording: RecordingEntry, setup: CompareSetup, d
     if (windows === undefined) throw new Error(`jumpWindows の観測値 ${setup.jumpWindows} が無いか、窓の並びでない`);
   }
   const auto = setup.condition === 'auto';
-  // 的の表は条件の決め方に依らず付ける（apps/web の enemyForCalc と同じ）。手入力の枠の命中率・コアは変わらず、飛ぶ時間
+  // 的の表は条件の決め方に依らず付ける（apps/web の enemyForSim と同じ）。手入力の枠の命中率・コアは変わらず、飛ぶ時間
   // （plan/design-anis-star-gauge-timing.md 3.3 節）だけが着地点で決まる
   const target = targetProfileOf(data.enemies, preset);
   const condition = {

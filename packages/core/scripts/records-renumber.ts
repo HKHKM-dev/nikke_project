@@ -50,7 +50,7 @@ import {
   renameCommand,
   renumberedName,
 } from '../../../tools/captures/renumber-files.ts';
-import { RECORDING_ID } from '../src/records/ids.ts';
+import { RECORDING_ID } from '../src/ids.ts';
 import { jstDateTime } from '../src/buildSnapshot.ts';
 import {
   GENERATED_PATHS,

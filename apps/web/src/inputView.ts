@@ -14,8 +14,7 @@ import {
   MAX_SKILL_LEVELS,
   affectionRankMax,
   applyTreasure,
-  computeCombatAttack,
-  computeCombatStat,
+  buildOverridesOf,
   computeFixedSpecAttack,
   computeFixedSpecDefence,
   computeFixedSpecHp,
@@ -42,7 +41,7 @@ import {
   DEFAULT_HP_RATIO,
   DEFAULT_SLOT_CONDITION,
   clampInt,
-  enemyForCalc,
+  enemyForSim,
   resolveEnemy,
   type ResolvedEnemy,
   recycleRoomFromConsole,
@@ -52,7 +51,7 @@ import {
 import { toSlotSkills, type SlotSkillsStatus } from './useSkillDefinitions.ts';
 
 /** スロットの実効値と計算の入力 */
-export type CalcSlot = {
+export type InputSlot = {
   /** 選んだキャラ（未選択・読み込み中・読み込めないときは undefined） */
   character: CharacterData | undefined;
   /** 育成値（スペック固定はプリセット、ほかはシンクロレベルを入れてキャラの上限に収めたもの） */
@@ -74,14 +73,14 @@ export type CalcSlot = {
   input: TeamSlotInput | null;
 };
 
-export type CalcView = {
-  slots: CalcSlot[];
+export type InputView = {
+  slots: InputSlot[];
   /** 編成の敵を、敵のデータと照らして決めたもの（team.ts の resolveEnemy）。敵の欄・未対応の一覧・射撃条件の欄が読む */
   enemy: ResolvedEnemy;
   input: TeamInput;
 };
 
-export type CalcDeps = {
+export type InputDeps = {
   characters: ReadonlyMap<number, CharacterData>;
   /** スロットごとのスキル定義の状態（未選択は null） */
   skillsStatuses: readonly (SlotSkillsStatus | null)[];
@@ -118,7 +117,7 @@ function slotBuild(team: TeamState, slot: SlotState, character: CharacterData): 
 }
 
 /** 宝物版に差し替えた後のスキル定義が、枠の HP の割合の想定を読むか（スキル定義が読めていなければ読まない） */
-function hpRatioReaders(slot: CalcSlot): ReturnType<typeof hpRatioReadersOf> {
+function hpRatioReaders(slot: InputSlot): ReturnType<typeof hpRatioReadersOf> {
   const status = slot.skillsStatus;
   const definition =
     slot.character !== undefined && status?.kind === 'ready'
@@ -148,12 +147,7 @@ function buildLayer(
   if (isEmptyBuild(build) && treasurePhase === 0) return { overrides: {}, notes };
   try {
     return {
-      overrides: {
-        attackOverride: computeCombatAttack(character, growth, build, masters, { treasurePhase }).attack,
-        hpOverride: computeCombatStat(character, growth, build, masters, 'hp', { treasurePhase }).value,
-        defenceOverride: computeCombatStat(character, growth, build, masters, 'defence', { treasurePhase }).value,
-        buildEffects: resolved.effects,
-      },
+      overrides: buildOverridesOf(character, growth, build, masters, { treasurePhase }, resolved).overrides,
       notes,
     };
   } catch {
@@ -170,7 +164,13 @@ function fixedSpecOverrides(character: CharacterData): StatOverrides {
 }
 
 /** manualCondition: 射撃条件の欄を出す敵（ボス・カスタム）か。その欄の値で計算する */
-function calcSlot(team: TeamState, slot: SlotState, index: number, deps: CalcDeps, manualCondition: boolean): CalcSlot {
+function inputSlot(
+  team: TeamState,
+  slot: SlotState,
+  index: number,
+  deps: InputDeps,
+  manualCondition: boolean,
+): InputSlot {
   const character = slot.resourceId === null ? undefined : deps.characters.get(slot.resourceId);
   const skillLevels = team.fixedSpec ? MAX_SKILL_LEVELS : slot.skillLevels;
   const skillsStatus = deps.skillsStatuses[index] ?? null;
@@ -222,7 +222,7 @@ function calcSlot(team: TeamState, slot: SlotState, index: number, deps: CalcDep
 }
 
 /** 想定 HP の欄を出すスロットを決め、欄のあるスロットだけ保存している想定を計算に入れる */
-function withHpRatios(team: TeamState, slots: CalcSlot[]): CalcSlot[] {
+function withHpRatios(team: TeamState, slots: InputSlot[]): InputSlot[] {
   const readers = slots.map(hpRatioReaders);
   const lowestTargeted = readers.some((r) => r.lowestHpRatioTarget);
   return slots.map((slot, i) => {
@@ -233,11 +233,11 @@ function withHpRatios(team: TeamState, slots: CalcSlot[]): CalcSlot[] {
   });
 }
 
-export function buildCalcView(team: TeamState, deps: CalcDeps): CalcView {
+export function buildInputView(team: TeamState, deps: InputDeps): InputView {
   const enemy = resolveEnemy(team, deps.enemyMaster);
   const slots = withHpRatios(
     team,
-    team.slots.map((slot, i) => calcSlot(team, slot, i, deps, enemy.manualCondition !== null)),
+    team.slots.map((slot, i) => inputSlot(team, slot, i, deps, enemy.manualCondition !== null)),
   );
   const { preset, values } = enemy;
   const eventSets = team.rangeJump ? (preset?.eventSets ?? []) : [];
@@ -247,7 +247,7 @@ export function buildCalcView(team: TeamState, deps: CalcDeps): CalcView {
     enemy,
     input: {
       slots: slots.map((s) => s.input),
-      enemy: enemyForCalc(values, deps.enemyMaster, preset, eventSets, team.durationSeconds),
+      enemy: enemyForSim(values, deps.enemyMaster, preset, eventSets, team.durationSeconds),
       durationSeconds: team.durationSeconds,
       burst: true,
       ...(noBurstSlots.length === 0 ? {} : { noBurstSlots }),
@@ -263,7 +263,7 @@ export type SlotResultView = { result: ScreenSlotResult; stale: boolean };
  * いまの画面（view）のスロット index に出す計算の結果。結果の元でそのスロットにいたキャラが、いまのキャラと違うときは
  * 出さない（編成やキャラを替えた直後の計算中に、前のキャラの結果を出さないため）
  */
-export function slotResultFor(shown: Shown<CalcView> | null, view: CalcView, index: number): SlotResultView | null {
+export function slotResultFor(shown: Shown<InputView> | null, view: InputView, index: number): SlotResultView | null {
   if (shown === null || !shown.computed.ok) return null;
   const result = shown.computed.result.slots[index] ?? null;
   if (result === null || result.resourceId !== view.slots[index]?.character?.resourceId) return null;
@@ -282,9 +282,9 @@ export type NotesSummarySlot = {
   buildNotes: readonly BuildEffectNote[];
 };
 
-/** 未対応の一覧の材料（NotesSummary）。育成の注記は buildCalcView が未対応だけにしたもの（スペック固定では効果層が空） */
+/** 未対応の一覧の材料（NotesSummary）。育成の注記は buildInputView が未対応だけにしたもの（スペック固定では効果層が空） */
 export function notesSummarySlots(
-  view: CalcView,
+  view: InputView,
   slotResults: readonly (SlotResultView | null)[],
 ): (NotesSummarySlot | null)[] {
   return view.slots.map((slot, i) =>

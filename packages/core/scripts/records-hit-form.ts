@@ -16,7 +16,7 @@
 // 値の組と、D と C-1688 の形で分かれるセルを出す。--prediction は指標の setup だけでモデルを回す（仮説の override は当てない。録画を指す指標は未対応）。
 import { existsSync, readFileSync } from 'node:fs';
 import { hitFramesOf } from '../src/burst/schedule.ts';
-import { V_ID } from '../src/records/ids.ts';
+import { V_ID } from '../src/ids.ts';
 import { decimalHitValue, hitFormHit, type HitFactors } from '../src/hitValue.ts';
 import {
   HIT_FORM_C1688,

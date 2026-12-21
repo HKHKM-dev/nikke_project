@@ -2,7 +2,7 @@
 // 全部の編成のニケと、その探索の候補のキャラとスキル定義を読み（usePartyBuildData）、読み込みの状況をまとめる（candidateLoadStatus）
 import type { BuildMasters, BuildSnapshot, CharacterData, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState } from 'react';
-import type { CalcDeps } from './calcView.ts';
+import type { InputDeps } from './inputView.ts';
 import { buildCandidatePool, type BurstMember } from './optimalParty.ts';
 import type { TeamState } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
@@ -105,13 +105,13 @@ export function burstMemberOf(data: LoadedData, id: number | null): BurstMember 
   return { character, definition: skill.kind === 'ready' ? skill.definition : null };
 }
 
-/** 編成 team の計算の入力を作る材料（calcView.ts の buildCalcView に渡す） */
-export function calcDepsOf(
+/** 編成 team の計算の入力を作る材料（inputView.ts の buildInputView に渡す） */
+export function inputDepsOf(
   data: LoadedData,
   team: TeamState,
   masters: BuildMasters,
   enemyMaster: EnemyPresetMaster | null,
-): CalcDeps {
+): InputDeps {
   return {
     characters: data.characters,
     skillsStatuses: team.slots.map((s) => (s.resourceId === null ? null : slotSkillsStatus(data.skills, s.resourceId))),

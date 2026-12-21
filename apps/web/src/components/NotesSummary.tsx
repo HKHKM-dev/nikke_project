@@ -3,7 +3,7 @@
 import type { EnemyContent, ModelNote } from '@nikke/core';
 import { useContext, useMemo } from 'react';
 import { ListOrderContext } from '../useListOrder.ts';
-import type { NotesSummarySlot } from '../calcView.ts';
+import type { NotesSummarySlot } from '../inputView.ts';
 import { slotNoteItems, teamReadsOf, type NoteItem } from '../slotNotes.ts';
 import type { EnemyKind, ResolvedEnemy } from '../team.ts';
 
@@ -83,7 +83,7 @@ function enemyItems(enemy: ResolvedEnemy): Item[] {
   ];
 }
 
-/** 画面に欄の無い入力の既定（calcView.ts の冒頭）。欄が無いので変えられないことを知らせる */
+/** 画面に欄の無い入力の既定（inputView.ts の冒頭）。欄が無いので変えられないことを知らせる */
 const INPUT_DEFAULTS: Item[] = [
   {
     level: 'default',
@@ -153,7 +153,7 @@ export function NotesSummary({
   slots: readonly (NotesSummarySlot | null)[];
   /** 敵の出来事の注記（未実装の種類・近似）。出来事が無ければ空 */
   enemyNotes: readonly ModelNote[];
-  /** 編成の敵（calcView.ts の CalcView.enemy） */
+  /** 編成の敵（inputView.ts の InputView.enemy） */
   enemy: ResolvedEnemy;
 }) {
   const filled = slots.filter((s): s is NotesSummarySlot => s !== null);

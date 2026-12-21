@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseSkillDefinition, type CharacterData } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
-import type { NotesSummarySlot } from './calcView.ts';
+import type { NotesSummarySlot } from './inputView.ts';
 import { slotNoteItems, teamReadsOf } from './slotNotes.ts';
 
 const DATA = join(import.meta.dirname, '../../../packages/core/data');

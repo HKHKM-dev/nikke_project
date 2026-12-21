@@ -1,6 +1,6 @@
 // 育成データの取り込みの名前の決め方（plan/design-build-snapshot.md 2.2 節）と、録画に結び付けるスナップショットの選び方（同 6 節）。
 // store.ts と tools/captures/intake.ts から使う。
-import { SNAPSHOT_NAME } from '../../packages/core/src/records/ids.ts';
+import { SNAPSHOT_NAME } from '../../packages/core/src/ids.ts';
 import { jstDate, type SnapshotTreasure } from '../../packages/core/src/buildSnapshot.ts';
 
 export { jstDate };

@@ -1,5 +1,5 @@
 {
   "section": "4",
   "order": 10,
-  "text": "リファクタリングをいつ行うかを決める"
+  "text": "リファクタリングをいつ行うかを決める（案: [design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 6 節の (1)〜(3)）"
 }

@@ -1,7 +1,7 @@
 // PR の前のリベースの決まりごと（plan/design-workflow-simplification-4.md 2 節）。git を呼ぶ部分（pr-prep.ts）と分けてテストする。
 import { isGenerated } from '../../packages/core/scripts/generated-paths.ts';
 import { idsInPaths, nextId } from '../../packages/core/src/records/drafts.ts';
-import { ID_DIGITS, ID_RECORD_DIRS } from '../../packages/core/src/records/ids.ts';
+import { ID_DIGITS, ID_RECORD_DIRS } from '../../packages/core/src/ids.ts';
 import {
   backlogNameOfPath,
   backlogNumber,

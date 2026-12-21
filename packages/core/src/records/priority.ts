@@ -3,7 +3,7 @@
 // records/priority/claims.json）を重ねる。読む・検査・書くの純粋な部分。
 import type { BacklogItem } from './backlog.ts';
 import { observationIdsIn, type Claim } from './claims.ts';
-import { C_ID } from './ids.ts';
+import { C_ID } from '../ids.ts';
 import type { Residual } from './observations/run.ts';
 import { idReferencesIn } from './references.ts';
 import type { ImpactEntry } from './priorityImpact.ts';

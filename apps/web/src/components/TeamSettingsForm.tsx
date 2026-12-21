@@ -28,7 +28,7 @@ const BOSS_OPTION_PREFIX = 'boss:';
 const bossOption = (id: string) => `${BOSS_OPTION_PREFIX}${id}`;
 
 type Props = {
-  /** 編成の敵（calcView.ts の CalcView.enemy）。射撃場の敵では属性だけを出す */
+  /** 編成の敵（inputView.ts の InputView.enemy）。射撃場の敵では属性だけを出す */
   enemy: ResolvedEnemy;
   /** 敵の選択欄に出すボス（ボスを出さないモードは null） */
   bossGroup: BossGroup | null;

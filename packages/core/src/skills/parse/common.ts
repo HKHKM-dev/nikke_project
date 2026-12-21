@@ -1,5 +1,5 @@
 // スキル定義の読み込みの検査のうち、共通の読み込みの部品（JSON の形・ref・数・状態の id・維持の秒数）。型は ../types.ts
-import { C_ID } from '../../records/ids.ts';
+import { C_ID } from '../../ids.ts';
 import type { LocalizedText } from '../../types.ts';
 import { NAMED_STATE_IDS, namedStateHolder, type NamedStateId, type StateHolder } from '../states.ts';
 

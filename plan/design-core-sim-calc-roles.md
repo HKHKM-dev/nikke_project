@@ -2,7 +2,7 @@
 
 - 何のための文書か: いまのコードで「core」「sim」「calc」と呼ばれているものの役割と依存の向きを調べ、重なり・あいまいな境目・逆向きの依存を洗い出して、境目の案と、いつ・どの単位で行うかの判断の材料を書く
 - 対象: `packages/core/src/`（全体）、`apps/web/src/` の計算まわり（`calcView.ts`・`compute.ts`・Worker まわり）、`packages/core/scripts/sim-run.ts`。計算の中身と結果は変えない
-- 状態: 承認待ち（7 節）
+- 状態: 案 A は完了。案 B は保留（8 節）
 - 関連: [design-unify-sim-calc.md](design-unify-sim-calc.md)（calc のモデルを消して sim に一本化した決定）、[design-split-first-pass.md](design-split-first-pass.md)（1 パス目の分割。6 節の確かめ方をこの文書の段でも使う）、[design-split-skill-holders.md](design-split-skill-holders.md)（衝突を減らすための分割を見送った判断）、[design-complexity-candidates.md](design-complexity-candidates.md)、[requirements.md](requirements.md)「構成」。課題は [backlog.md](backlog.md) の「core・sim・calc の役割を整理する」と「リファクタリングをいつ行うかを決める」
 - 作成日: 2026-12-21
 - 調べた時点: main の 7f33477c。行数・import の数・commit の数はその時点の調べで、判断の材料。以後は書き直さない
@@ -147,6 +147,20 @@
 2. 案 A なら、A-4（育成の組み立ての 1 本化）も入れるか（推奨: 入れる。別の PR にする）。
 3. いつ行うか（推奨: 案 A は、オーナーが実装を頼んだ時にすぐ。6 節の (1)〜(3) を、課題「リファクタリングをいつ行うかを決める」の答えにする）。
 
+## 8. 決めたこと（2026-12-21。1・3 はオーナー、2 は実装のとき）
+
+1. 案 A を今行う。案 B は課題に起票する（[backlog.md](backlog.md) 8 節「core のフォルダを役割で分け直す」）。案 C は採らない（5.4 節の理由）。
+2. A-4 も含め、案 A の全部を 1 つの PR にした（2 つに分けると、名前を替えた同じファイルを続けて触るので）。
+3. いつ行うか（6 節の (1)〜(3)）は、課題「リファクタリングをいつ行うかを決める」でオーナーが決める。
+
+### 8.1 作り
+
+- A-1: web の `calcView.ts` を `inputView.ts` に、`buildCalcView`・`CalcView`・`CalcSlot`・`CalcDeps` を `buildInputView`・`InputView`・`InputSlot`・`InputDeps` に、画面の各所の `calc` を `inputView` に替えた。`enemyForCalc` は `enemyForSim`、テストの `calcShots.test.ts` は `shotCount.test.ts`。ブラウザの保存キー（`nikke-calc.*`）は、替えると利用者の保存データが読めなくなるので替えない。
+- A-2: [requirements.md](requirements.md) 3 節の core の行と、`sim/engine.ts` の冒頭に足した。
+- A-3: `records/ids.ts` を `src/ids.ts` に移した（import を持たない葉のファイルで、モデルと道具の両方が読む）。ESLint の `no-restricted-imports` で、テストを除く `records/` 以外の `src/` から `records/` を読めないようにした。
+- A-4: `buildEffects.ts` に `buildOverridesOf` を足し、web の `buildLayer` と CLI の `withBuild` が呼ぶ。効果層は呼び手が先に解いて渡せる（web は注記を読み、CLI は 1 行で出すため）。エラーの扱いは呼び手のまま。
+
 ## 経過
 
 - 2026-12-21: 起案（main の 7f33477c で調べた）。
+- 2026-12-21: 案 A を実装した（8.1 節）。

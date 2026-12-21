@@ -13,7 +13,7 @@ import {
   type BacklogItem,
 } from '../src/records/backlog.ts';
 import { toClaims, type Claim, type ClaimFile } from '../src/records/claims.ts';
-import { V_ID } from '../src/records/ids.ts';
+import { V_ID } from '../src/ids.ts';
 import { isMeasured, type Observation } from '../src/records/observations/types.ts';
 import type { RecordsData } from '../src/records/observations/teamInput.ts';
 import { validateObservations } from '../src/records/observations/validate.ts';

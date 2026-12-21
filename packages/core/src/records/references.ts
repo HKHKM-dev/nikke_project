@@ -4,7 +4,7 @@
 // - 頭に記号の付かない ID（録画の 064、観測値の 064-01）は、散文からは拾わない（番号やファイル名の一部を誤って拾うため）
 // - コードブロックの中は見ない
 
-import { ID_DIGITS } from './ids.ts';
+import { ID_DIGITS } from '../ids.ts';
 
 export type IdReference = {
   kind: 'claim' | 'verification' | 'recording' | 'observation';
