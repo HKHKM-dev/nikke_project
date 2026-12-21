@@ -1,6 +1,6 @@
 // 「全部の編成を組む」の探索を走らせる所（plan/design-optimal-party-build-stage2.md 4 節）。ページに 1 つで、画面の描画と別に持つ
 // （UI を切り替えても続く）。始める（startPartyBuild）・止める（stopPartyBuild）・いまの状態を読む（usePartyBuild）。
-// 結果は、「最適編成計算」のボタン（components/OptimalPartyPanel.tsx）が置く組だけ（plan/design-optimal-party-build-modern.md の経過）。
+// 結果は、「最適編成計算」のボタン（components/OptimalPartyButton.tsx）が置く組だけ（plan/design-optimal-party-build-modern.md の経過）。
 // 編成の値は、基準の編成（parties.ts の referenceTeam）で付ける。状態・覚え・条件は session.ts が持つ。
 // 全部の編成を組み直す。
 // 敵の組（plan/design-optimal-party-build-stage4.md 2.3 節）: 編成を、計算に使う敵（team.ts の enemyKeyOf）が同じものどうしで

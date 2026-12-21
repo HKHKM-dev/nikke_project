@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-// 「最適編成計算」のボタン（OptimalPartyPanel.tsx の OptimalPartyButton）と、探索を走らせる所（partySearch/buildStore.ts）:
+// 「最適編成計算」のボタン（OptimalPartyButton.tsx の OptimalPartyButton）と、探索を走らせる所（partySearch/buildStore.ts）:
 // 押す → 候補を読む → 探索 → 終わったら、いまより良い組を全部の編成に置く（onAdoptParties）。ポップアップは出さない。
 // その間はボタンを「止める」にし、右に印（準備中か、探索の進み具合）を出すこと。進み具合は、手順の番号・途中の伸び
 // （plan/design-optimal-party-build-progress.md 2 節）。「止める」で、準備をやめる・探索を止めてそこまでのいちばん良い組を置くこと。
 // 条件の見張り（PartySearchWatch.tsx）: 探索の間に編成の編集・共通の設定・候補から除くニケが変わると、探索を消す（何も置かない）こと。
 // 始められない訳と探索の失敗を、ボタンの下に出すこと。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える（編成のニケごとの値の合計）。
-// ファイルごとに隔離しないので、モジュールを読み直す。押した状態（OptimalPartyPanel.tsx の request）はページに 1 つで、テストの間に
+// ファイルごとに隔離しないので、モジュールを読み直す。押した状態（OptimalPartyButton.tsx の request）はページに 1 つで、テストの間に
 // 残るので、テストごとに読み直す
 import {
   loadBuildMasters,
@@ -30,7 +30,7 @@ import { teamReducer, type TeamState } from '../team.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
 import type * as SettingsStore from '../optimalSettings.ts';
 import type * as BuildStore from '../partySearch/buildStore.ts';
-import type * as PanelModule from './OptimalPartyPanel.tsx';
+import type * as PanelModule from './OptimalPartyButton.tsx';
 import type * as WatchModule from './PartySearchWatch.tsx';
 
 const BASE_URL = '/optimal-party-button-test/';
@@ -62,7 +62,7 @@ afterAll(() => vi.resetModules());
 // 押した状態・探索・設定・キャラの読み込みの覚えを、テストごとに新しくする
 beforeEach(async () => {
   vi.resetModules();
-  panel = await import('./OptimalPartyPanel.tsx');
+  panel = await import('./OptimalPartyButton.tsx');
   watch = await import('./PartySearchWatch.tsx');
   settingsStore = await import('../optimalSettings.ts');
   build = await import('../partySearch/buildStore.ts');

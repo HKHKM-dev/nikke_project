@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { DamageTotalPanel } from '../components/DamageTotalPanel.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
-import { OptimalPartyButton } from '../components/OptimalPartyPanel.tsx';
+import { OptimalPartyButton } from '../components/OptimalPartyButton.tsx';
 import { RaidModeSwitch } from '../components/RaidModeSwitch.tsx';
 import { TeamSettingsForm } from '../components/TeamSettingsForm.tsx';
 import type { ViewProps } from './ViewProps.ts';
