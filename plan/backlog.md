@@ -83,16 +83,19 @@
 
 ## 4. オーナーの判断待ち
 
-（なし）
+- リファクタリングをいつ行うかを決める
+- バフと状態を整理する。ゲーム内の扱いとコードの扱いを一致させるかを決める
+- ほかの道具（Codex・Cursor・Muse）を入れるかを決める
 
 ## 5. 道具・記録の整備
 
 - 2 パス目の倍率ダメージ（`frame/plan.ts` の `damageEffectHits`）と持続ダメージ（`dotHits`）は、発火のフレームをきっかけの種類ごとに別々に選び、持続ダメージは〈状態〉の終わり・フルスタックの消費・自分の状態の数える窓・回数の間隔の変更を受けない。4 つとも持続ダメージの読み込みで止めている。持続ダメージの付くフレームは名前の付いた状態の件と 1 パス目のゲージも別に選ぶので、使い手が出たら、選ぶ関数を 1 つにして 3 か所から呼び、読み込みの制限を外す（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.3 節）
 - スタックする dot の `atApplication`（付けるたびに刻みを数え直す。`frame/dot.ts` の `stackingApplicationTicks`）は 2 パス目の tick だけが持ち、付いている区間（`dotActiveSpans`）と 1 パス目のゲージ（`dotTickTracker`）は前の刻みの規則のままなので、名前の付いた状態・ゲージとは組ませていない（`skills/parse/dot.ts`）。使い手が出たら、ゲージの予約を次の付与で取り消せる形にして 3 か所の刻みを揃える（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.4 節）
 - 「全部の編成を組む」の選び直し（`apps/web/src/partySearch/select.ts`）は、固定するニケが無く、値の小さいニケを必ず入れる指定で、たどる数の上限に届く（そこまでのいちばん良い組を使うので、提案は指定を守る。固定するニケのある形は、上限に届かずに終わる）。必ず入れるニケを含む編成の値の上限が緩い（そのニケが、値の大きい編成でも計算されている）。上限を締める形を探す（[design-optimal-party-build-stage2b.md](design-optimal-party-build-stage2b.md) 2.4 節）
-- 最適編成計算の選び直しの材料（buildSearch.ts の materialOf）は、顔ぶれごとに値のいちばん大きい並びを選んでから、フルバーストの判定で落とす。フルバーストが起きない並びの値がいちばん大きい顔ぶれは、起きる並びが覚えにあっても、材料から消える（選び直しにも別解にも出ない）。フルバーストの判定が並びに依る場面があるかを確かめ、あるなら、判定で絞ってから顔ぶれごとの最大を取る（判定の回数が増えるので、覚えの効き方も見る）
 - 読み取りのレシピ（`tools/captures/recipes/`）に、数の --opt を `Number(...)` で直に読んで検査しない所が残っている（`fb-near-width.ts` の step・pool、`hp-bars.ts` の step・changes、`near-landing.ts` の step、`sg-pellets.ts` の critRate・pellet・crit・core・slack・nearBody、各レシピの必須の body・slot）。数でない値が NaN のまま通る。既定の渡し方（`?? '30'`）や観測値からの戻し方がまちまちなので、`types.ts` の `numOption`・`intOption` に寄せるときは形をそろえる。次にこれらのレシピの引数を変えるときに直す
 - 確率で付くスタック（`skills/chance.ts` の `chanceStackPieces`）は、前に付いてからちょうど維持の長さの後のフレームの機会を、窓を落としてから扱う（段 1 から数え直す）。必ず付くスタック（`skills/stacks.ts` の `refreshAll`・`foldAllStart`）は、同じフレームの発火を続きとみなす（段を上げる）。トーブの確率の状態（C-0559）で境目に当たると、2 つの決まりで段が違う。C-0559 は付き直すことだけを決め、ちょうどのフレームの扱いは決めていない。テストの比べる側（`chanceStack.test.ts`）も確率の側と同じ決まりなので、食い違いはテストに出ない。境目の扱いを確かめる撮り方か根拠が出たら、どちらかに揃え、q = 1 の機会で `refreshAll` と比べるテストを足す（コードの監査で起票）
+- 各種のルールファイル（AGENTS.md と手引き）の内容を見直し、簡素にする
+- core・sim・calc の役割を整理する
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
