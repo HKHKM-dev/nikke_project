@@ -103,6 +103,9 @@ type Args = {
 
 /** 編集をブラウザに保存できなかったときの知らせ */
 const SAVE_FAILED = 'この編集をブラウザに保存できなかった（再読み込みすると、保存できた所まで戻る）';
+/** 読み込んだ育成状況をブラウザに保存できなかったときの知らせ */
+const IMPORT_SAVE_FAILED =
+  '読み込んだ育成状況をブラウザに保存できなかった（この画面の間だけ使う。再読み込みすると、前の育成状況と編集に戻る）';
 
 /** 育成状況と、キャラをスロットに入れたときに育成状況の育成を写す dispatch */
 export function useRoster({ index, team, parties, dispatch, applyRosterEdit, otherModeTeams }: Args): {
@@ -173,12 +176,24 @@ export function useRoster({ index, team, parties, dispatch, applyRosterEdit, oth
     }
     // 確かめずにすぐ写す（オーナーの指示。編集があっても確かめず、編集は捨てる）。検査を通った元の文を保存する
     // （read.snapshot はキャラのデータに無いキャラを飛ばしている）
-    writeStorage(ROSTER_STORAGE_KEY, text);
+    const written = writeStorage(ROSTER_STORAGE_KEY, text);
     setSaved(text);
-    dropEdits();
+    if (written) dropEdits();
+    else {
+      // 保存には前の育成状況が残るので、それに重ねた編集も保存に残す（画面の間だけ外す）
+      setEditsJson(null);
+      setEditProblem(null);
+      setPending(null);
+    }
     applyRosterEdit((t, p) => applyRoster(t, p, read.snapshot));
     const lines = importSummary(read.snapshot, read.notices);
-    setMessage(lines.length > 0 ? { kind: 'ok', lines } : null);
+    setMessage(
+      !written
+        ? { kind: 'error', lines: [IMPORT_SAVE_FAILED, ...lines] }
+        : lines.length > 0
+          ? { kind: 'ok', lines }
+          : null,
+    );
   };
 
   const exportFile = () => {

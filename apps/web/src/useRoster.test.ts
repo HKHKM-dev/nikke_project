@@ -150,6 +150,25 @@ describe('useRoster', () => {
     });
   });
 
+  it('reports a failed save on import, and keeps the saved roster and edits for a reload', async () => {
+    localStorage.setItem(ROSTER_STORAGE_KEY, BROKEN);
+    localStorage.setItem(ROSTER_EDITS_STORAGE_KEY, 'old edits');
+    const { result, dispatch } = render();
+    storageFailure.write = true;
+    await act(() => result.current.controls.importFile(file(SAVED)));
+    // 画面の間は読み込んだ値を使う
+    expect(result.current.controls.roster).toEqual(ROSTER);
+    expect(dispatch).toHaveBeenCalled();
+    expect(result.current.controls.message).toEqual({
+      kind: 'error',
+      lines: [
+        '読み込んだ育成状況をブラウザに保存できなかった（この画面の間だけ使う。再読み込みすると、前の育成状況と編集に戻る）',
+      ],
+    });
+    expect(localStorage.getItem(ROSTER_STORAGE_KEY)).toBe(BROKEN);
+    expect(localStorage.getItem(ROSTER_EDITS_STORAGE_KEY)).toBe('old edits');
+  });
+
   it('drops a pending clear when a file is imported', async () => {
     localStorage.setItem(ROSTER_STORAGE_KEY, SAVED);
     const { result } = render();
