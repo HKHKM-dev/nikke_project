@@ -7,15 +7,12 @@
 // 5. 2.〜4. の終わりごとに、計算した編成の全部から、重ならない k 個を選び直す（select.ts）。最後に、選んだ編成の席の並びを試す
 // その時点のいちばん良い組（合計のいちばん大きいもの）を、いつでも進み具合に出す。編成の値は、呼ぶ側が、基準の編成で付ける
 // （設計書 2.1 節）。ここは React も Worker も知らない。
-// 指定（plan/design-optimal-party-build-stage2b.md 2.4 節）: 固定するニケ（locked）は、自分の編成から出さない。必ず入れるニケ（required）は、
-// どれかの編成にいつもいる（編成の間は動ける）。探索が持つ組は、出発点から終わりまで、指定を守る。組は、いつも current の順に持つ
-// （固定するニケのいる編成は、その番号に結び付く）。
+// 組は、いつも current の順に持つ。
 // 敵の組（plan/design-optimal-party-build-stage4.md 2.3・2.4 節。setup.groups）: 編成ごとに敵が違うとき、値は「敵の組 × 並び」に付く
 // （同じ並びでも、置く編成の敵で値が違う）。編成は、自分の敵の組の値で比べ、選んだ編成は、その敵の組の編成に置く。敵の組が 2 つ以上
 // なら、4. を、敵の組の順の全部で回す。敵の組が 1 つなら、編成の値は、どの編成に置いても同じ
 import { assignBurstSteps, BURST_STEP_KEYS, type BurstStep } from '@nikke/core';
 import {
-  NO_NIKKES,
   byValueDesc,
   filledMembers,
   crewKey,
@@ -74,10 +71,6 @@ export type BuildSetup = {
   pool: readonly number[];
   /** 編成ごとの、敵の組の番号（current の順。0 から詰めた番号） */
   groups: readonly number[];
-  /** 編成ごとの、固定するニケ（current の順。その編成にいる。候補に無くてもよい）。無ければ、どの編成にも無い */
-  locked?: readonly ReadonlySet<number>[];
-  /** 必ず入れるニケ（候補にいるもの。固定するニケと、候補に無いニケは、数えない） */
-  required?: readonly number[];
   /** 操作キャラの枠（1 人だけの編成で、ニケを置く枠） */
   controlledSlot: number;
   /** キャラの基本の段 */
@@ -147,9 +140,8 @@ function put(team: (number | null)[], id: number | null) {
  * 足りない段（I・II・III の順）を先に埋め、残りの空きに III を、後の編成の分（III が足りない編成に 1 人）を残して取る。
  * 専任のニケが尽きた段には、全段階のニケを充てる。埋まらない枠と残りの編成には、残ったニケを値の大きい順に置く。
  * solo の 2 つ目の引数は、編成の番号（編成ごとに、その編成での値の順に取る。同じ値なら、pool の先のもの）。
- * placed: 先に置いてあるニケ（指定のニケ。無ければ、どの編成も空）。フルバーストが起きる編成に数えるのは、番号の順に、足りない段を
- * 埋めるニケが残っていて、空きの数が足りない段の数以上の編成（空きの足りない編成には、I・II のニケを使わない。
- * plan/design-optimal-party-build-stage2b.md 2.4 節）
+ * フルバーストが起きる編成に数えるのは、番号の順に、足りない段を埋めるニケが残っていて、空きの数が足りない段の数以上の編成
+ * （空きの足りない編成には、I・II のニケを使わない）
  */
 export function seedTeams(
   pool: readonly number[],
@@ -157,13 +149,10 @@ export function seedTeams(
   solo: (id: number, team: number) => number,
   k: number,
   size: number,
-  placed?: readonly Members[],
 ): Members[] {
-  const teams: (number | null)[][] = Array.from({ length: k }, (_, t) =>
-    Array.from({ length: size }, (_, i) => placed?.[t]?.[i] ?? null),
-  );
-  const used = new Set<number | null>(teams.flat());
-  const open = pool.filter((id) => !used.has(id));
+  const teams: (number | null)[][] = Array.from({ length: k }, () => new Array<number | null>(size).fill(null));
+  const used = new Set<number>();
+  const open = [...pool];
   const of = (step: BurstStep) => open.filter((id) => stepOf(id) === step);
   const lists = { Step1: of('Step1'), Step2: of('Step2'), Step3: of('Step3') };
   const any = of('AllStep');
@@ -215,65 +204,19 @@ export function seedTeams(
 }
 
 /**
- * 必ず入れるニケ ids を、teams の空きに置く（plan/design-optimal-party-build-stage2b.md 2.4 節）。1 人だけの値（solo。2 つ目の引数は、
- * 編成の番号。置く順は、編成ごとの値のいちばん大きいもので比べる）の大きい順に、その段が足りない、空きのある編成（番号の小さい順）へ。
- * どの編成も足りていれば、空きの多い編成へ。空きがどこにも無ければ、pinned（固定するニケと、必ず入れるニケ）でないニケのうち、
- * 1 人だけの値（その編成での値）がいちばん小さいニケと替える
- */
-function placeRequired(
-  teams: (number | null)[][],
-  ids: readonly number[],
-  stepOf: (id: number) => BurstStep,
-  solo: (id: number, team: number) => number,
-  pinned: ReadonlySet<number>,
-) {
-  const top = (id: number) => teams.reduce((high, _, t) => Math.max(high, solo(id, t)), UNCOMPUTABLE);
-  for (const id of [...ids].sort(byValueDesc(top))) {
-    const open = teams.filter((team) => team.includes(null));
-    if (open.length > 0) {
-      const step = stepOf(id);
-      const lacks = (team: Members) => {
-        const missing = missingSteps(team, stepOf);
-        return step === 'AllStep' ? missing.length > 0 : missing.includes(step);
-      };
-      const spaces = (team: Members) => team.filter((o) => o === null).length;
-      put(open.find(lacks) ?? open.reduce((most, team) => (spaces(team) > spaces(most) ? team : most)), id);
-      continue;
-    }
-    let low: { team: (number | null)[]; at: number; value: number } | null = null;
-    for (const [t, team] of teams.entries()) {
-      for (const [at, other] of team.entries()) {
-        if (other === null || pinned.has(other)) continue;
-        const value = solo(other, t);
-        if (low === null || value < low.value) low = { team, at, value };
-      }
-    }
-    if (low !== null) low.team[low.at] = id;
-  }
-}
-
-/**
- * 選んだ組を、組み直す編成に割り当てる（設計書 2.5 節）。固定するニケ（locked。current の順）のいる編成は、その編成に置く。
- * いまの編成と顔ぶれが同じものは、その編成に置く。残りは、値の大きい順に、番号の小さい編成から置く。
+ * 選んだ組を、組み直す編成に割り当てる（設計書 2.5 節）。いまの編成と顔ぶれが同じものは、その編成に置く。残りは、値の大きい順に、番号の小さい編成から置く。
  * groups: 編成ごとの、敵の組の番号（current の順）。編成は、自分の敵の組（group）の編成にだけ置く
  */
 export function assignedTeams<T extends Scored & { group: number }>(
   teams: readonly T[],
   current: readonly Members[],
-  locked: readonly ReadonlySet<number>[],
   groups: readonly number[],
 ): T[] {
   const out: (T | null)[] = current.map(() => null);
   /** 編成 i に、team を置けるか（まだ置いていなくて、敵の組が同じ） */
   const takes = (i: number, team: T) => out[i] === null && groups[i] === team.group;
-  const loose: T[] = [];
-  for (const team of teams) {
-    const home = locked.findIndex((ids, i) => takes(i, team) && team.members.some((id) => id !== null && ids.has(id)));
-    if (home >= 0) out[home] = team;
-    else loose.push(team);
-  }
   const rest: T[] = [];
-  for (const team of loose) {
+  for (const team of teams) {
     const key = crewKey(team.members);
     const at = key === '' ? -1 : current.findIndex((c, i) => takes(i, team) && crewKey(c) === key);
     if (at >= 0) out[at] = team;
@@ -295,21 +238,11 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   const k = current.length;
   const size = current[0]?.length ?? 0;
   const inPool = new Set(pool);
-  const locked = setup.locked ?? current.map(() => NO_NIKKES);
   /** 編成ごとの、敵の組の番号と、敵の組の数 */
   const groupOf = setup.groups;
   const groupCount = Math.max(0, ...groupOf) + 1;
   /** 敵の組ごとの、組み直す編成の数 */
   const groupSizes = Array.from({ length: groupCount }, (_, g) => groupOf.filter((o) => o === g).length);
-  /** 固定するニケ → その編成の番号 */
-  const homeOf = new Map(locked.flatMap((ids, i) => [...ids].map((id) => [id, i] as const)));
-  const required = (setup.required ?? []).filter((id) => inPool.has(id) && !homeOf.has(id));
-  /** 控えに出さないニケ（固定するニケと、必ず入れるニケ） */
-  const pinned = new Set([...homeOf.keys(), ...required]);
-  /** 入れ替えの候補（固定するニケは、ほかの編成の候補にしない） */
-  const free = pool.filter((id) => !homeOf.has(id));
-  /** 固定するニケだけを置いた編成 */
-  const lockedOnly = current.map((team, i) => team.map((id) => (id !== null && locked[i]!.has(id) ? id : null)));
   const fullBurstKnown = setup.fullBurstKnown ?? new Map<string, boolean>();
   /** 選び直しの材料のフルバーストの判定（覚えの全部に掛けるので、並びごとに覚える） */
   const knownFullBurst = (members: Members): boolean => {
@@ -336,7 +269,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   const consider = (teams: readonly Grouped[]) => {
     const sum = sumOf(teams);
     if (sum <= bestSum) return;
-    best = assignedTeams(teams, current, locked, groupOf);
+    best = assignedTeams(teams, current, groupOf);
     bestSum = sum;
     report();
   };
@@ -358,7 +291,6 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       measurer,
       group,
       pool: candidates,
-      locked: pinned,
       canFullBurst,
       prune: BUILD_PRUNE,
     });
@@ -381,7 +313,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         const elsewhere = new Set(teams.flatMap((t, j) => (j === i ? [] : t.members)));
         const next = await improve(
           teams[i]!,
-          free.filter((id) => !elsewhere.has(id)),
+          pool.filter((id) => !elsewhere.has(id)),
         );
         if (next.total > teams[i]!.total) {
           teams[i] = next;
@@ -391,8 +323,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         if (measurer.end !== null) return;
       }
       dirty = new Set();
-      // 編成の間の交換: 2 つの編成の枠を 1 つずつ選んで、ニケを交換した編成（片方が空きなら、1 人を移す）。固定するニケは交換しない
-      const stays = (id: number | null | undefined) => id != null && homeOf.has(id);
+      // 編成の間の交換: 2 つの編成の枠を 1 つずつ選んで、ニケを交換した編成（片方が空きなら、1 人を移す）
       /** to の枠 at に、id を置いた並び（フルバーストが起きなくなるなら、無し） */
       const placedIn = (to: Members, at: number, id: number | null): Members[] =>
         [to.map((member, i) => (i === at ? id : member))].filter((members) => keepsFullBurst(to, members));
@@ -402,7 +333,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
           const [ti, tj] = [teams[i]!.members, teams[j]!.members];
           for (let x = 0; x < size; x++) {
             for (let y = 0; y < size; y++) {
-              if ((ti[x] === null && tj[y] === null) || stays(ti[x]) || stays(tj[y])) continue;
+              if (ti[x] === null && tj[y] === null) continue;
               const a = placedIn(ti, x, tj[y]!);
               const b = placedIn(tj, y, ti[x]!);
               if (a.length > 0 && b.length > 0) swaps.push({ i, j, a, b });
@@ -447,31 +378,14 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   };
 
   /**
-   * 固定するニケがいないか、1 つの編成の固定するニケの全員がいて、ほかの編成の固定するニケがいない。固定するニケのいる並びは、
-   * その編成の敵の組 group のものだけ（ほかの敵の組の材料に入ると、固定するニケが、別の敵の編成へ移る）
-   */
-  const keepsLocked = (members: Members, group: number): boolean => {
-    let home = -1;
-    for (const id of members) {
-      const at = id === null ? undefined : homeOf.get(id);
-      if (at === undefined) continue;
-      if (home >= 0 && at !== home) return false;
-      home = at;
-    }
-    return home < 0 || (groupOf[home] === group && [...locked[home]!].every((id) => members.includes(id)));
-  };
-
-  /**
    * 選び直す（設計書 2.5 節）。するのは、いちばん良い組の編成が、どれも 5 人そろっていてフルバーストが起きるときだけ。
-   * 材料は、覚えにある、5 人そろっていてフルバーストが起きる、候補のニケ（と、固定するニケ）だけの編成（敵の組ごと。同じ顔ぶれは、
-   * 値のいちばん大きい並び。固定するニケのいる編成は、keepsLocked のものだけ）。選ぶ組は、敵の組ごとに、その組の編成の数だけ選び、
-   * 固定するニケと必ず入れるニケの全員を含む
+   * 材料は、覚えにある、5 人そろっていてフルバーストが起きる、候補のニケだけの編成（敵の組ごと。同じ顔ぶれは、
+   * 値のいちばん大きい並び）。選ぶ組は、敵の組ごとに、その組の編成の数だけ選ぶ
    */
   /** 選び直せる組か（どの編成も 5 人そろっていて、フルバーストが起きる） */
   const selectable = () => best.length === k && best.every((t) => isFull(t.members) && canFullBurst(t.members));
-  /** 選び直しの材料にできる顔ぶれか（5 人そろっていて、候補のニケと、その編成に固定するニケだけ） */
-  const usable = (members: Members, group: number) =>
-    members.every((id) => id !== null && (inPool.has(id) || homeOf.has(id))) && keepsLocked(members, group);
+  /** 選び直しの材料にできる顔ぶれか（5 人そろっていて、候補のニケだけ） */
+  const usable = (members: Members) => members.every((id) => id !== null && inPool.has(id));
   /**
    * 選び直しの材料（敵の組の順。組の中は、値の大きい順）と、選び直しの入力（floor は、いちばん良い組の合計）。
    * 材料が、どれかの敵の組で、編成の数に足りなければ null。顔ぶれごとに値の最大の並びを取ってからフルバーストの判定で落とすのは、
@@ -482,7 +396,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     // 敵の組ごとの、顔ぶれ → 値のいちばん大きい並び
     const crews = groupSizes.map(() => new Map<string, Scored>());
     const add = (team: Scored, group: number) => {
-      if (!Number.isFinite(team.total) || !usable(team.members, group)) return;
+      if (!Number.isFinite(team.total) || !usable(team.members)) return;
       const key = crewKey(team.members);
       const seen = crews[group]!.get(key);
       if (seen === undefined || team.total > seen.total) crews[group]!.set(key, team);
@@ -509,7 +423,6 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         k,
         floor: bestSum,
         nodeLimit: SELECT_NODE_LIMIT,
-        required: Int32Array.from(pinned),
         ...(groupCount > 1 ? { groups: { sizes: Int32Array.from(sizes), counts: Int32Array.from(groupSizes) } } : {}),
       },
     };
@@ -555,12 +468,10 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   /** 1 人だけの編成の値を（敵の組ごとに）求めて、出発点を並べる（end が付いたら null） */
   const seedsOf = async (): Promise<Grouped[] | null> => {
     for (let g = 0; g < groupCount; g++) {
-      await measurer.measure(free.map(soloOf), g);
+      await measurer.measure(pool.map(soloOf), g);
       if (measurer.end !== null) return null;
     }
-    const placed = lockedOnly.map((team) => [...team]);
-    placeRequired(placed, required, stepOf, solo, pinned);
-    const seeds = await scored(seedTeams(free, stepOf, solo, k, size, placed));
+    const seeds = await scored(seedTeams(pool, stepOf, solo, k, size));
     return measurer.end !== null ? null : seeds;
   };
 
@@ -575,24 +486,14 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     if (measurer.end !== null) return;
     await reselect();
     if (measurer.end !== null) return;
-    // 3. いまの編成からも入れ替える（候補でないニケの枠は空きにして、1 人だけの値で埋める。固定するニケは、候補でなくても残す。
-    // 必ず入れるニケがいなければ、空きにした後で置く）
-    const kept = current.map((team, i) =>
-      team.map((id) => (id !== null && (locked[i]!.has(id) || (inPool.has(id) && !homeOf.has(id))) ? id : null)),
-    );
+    // 3. いまの編成からも入れ替える（候補でないニケの枠は空きにして、1 人だけの値で埋める）
+    const kept = current.map((team) => team.map((id) => (id !== null && inPool.has(id) ? id : null)));
     if (kept.some((team) => team.some((id) => id !== null))) {
-      placeRequired(
-        kept,
-        required.filter((id) => !kept.some((team) => team.includes(id))),
-        stepOf,
-        solo,
-        pinned,
-      );
       const used = new Set(kept.flat());
       const starts = kept.map((team, i) => {
         const filled = filledMembers(
           team,
-          free.filter((id) => !used.has(id)),
+          pool.filter((id) => !used.has(id)),
           stepOf,
           (id) => solo(id, i),
         );
@@ -607,30 +508,22 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       await reselect();
       if (measurer.end !== null) return;
     }
-    // 4. 1 編成ずつ組む（k 編成がそろってから、いちばん良い組と比べる）。指定のニケは、初めから置く: 固定するニケは自分の編成に、
-    // 必ず入れるニケは、いちばん良い組でいる編成に。指定のニケのいる編成を、番号の順に先に組む。敵の組が 2 つ以上なら、敵の組の
-    // 順の全部で回す（先に組む編成が、どの敵にも強いニケを取る。同じ敵の組の中の順と、指定のニケを置く編成は、順の間で変えない）
-    const initial = lockedOnly.map((team, i) => {
-      const members = [...team];
-      for (const id of best[i]?.members ?? []) if (id !== null && required.includes(id)) put(members, id);
-      return members;
-    });
-    const order = [true, false].flatMap((first) =>
-      initial.flatMap((team, i) => (isEmptyTeam(team) !== first ? [i] : [])),
-    );
-    const orders = groupOrders(order.map((at) => groupOf[at]!));
+    // 4. 1 編成ずつ組む（k 編成がそろってから、いちばん良い組と比べる）。編成を番号の順に組む。敵の組が 2 つ以上なら、敵の組の
+    // 順の全部で回す（先に組む編成が、どの敵にも強いニケを取る。同じ敵の組の中の順は、順の間で変えない）
+    const order = current.map((_, i) => i);
+    const orders = groupOrders(groupOf);
     for (const [nth, groups] of orders.entries()) {
       // 敵の組ごとに、order の順で編成を取る
       const queues = groupSizes.map((_, g) => order.filter((at) => groupOf[at] === g));
-      // ほかの編成に置くと決まっているニケは、候補から引く
-      const taken = new Set<number | null>(initial.flat());
+      // ほかの編成に置いたニケは、候補から引く
+      const taken = new Set<number | null>();
       const singles: Grouped[] = current.map((_, i) => ({ ...empty, group: groupOf[i]! }));
       for (const [index, group] of groups.entries()) {
         const at = queues[group]!.shift()!;
         enter({ kind: 'single', index, ...(orders.length > 1 ? { order: { at: nth, total: orders.length } } : {}) });
-        const rest = free.filter((id) => !taken.has(id));
+        const rest = pool.filter((id) => !taken.has(id));
         const [seed] = await scored(
-          seedTeams(rest, stepOf, (id) => solo(id, at), 1, size, [initial[at]!]),
+          seedTeams(rest, stepOf, (id) => solo(id, at), 1, size),
           [group],
         );
         if (measurer.end !== null) return;

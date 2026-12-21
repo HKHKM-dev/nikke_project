@@ -1,6 +1,6 @@
 // 1 つの編成を良くなる所まで進める部品（search.ts）: 表から値を返す偽の評価器で、空きの埋め方（filledMembers）・座標降下・席の並び・
 // フルバーストでの絞りと絞らない場合・同じ値では替えないこと・計算できない編成・止めたとき・評価器の誤り・足切り・並び順を試す入れ替え・
-// 固定するニケ（locked。improveTeam）と、値を求める口（Measurer）の上限と終わり方を見る
+// 値を求める口（Measurer）の上限と終わり方を見る
 import { describe, expect, it } from 'vitest';
 import { canFullBurst, fakeEvaluator, stepOf, sumOf } from '../__tests__/partySearch.ts';
 import {
@@ -182,21 +182,6 @@ describe('improveTeam', () => {
     expect(pruned.asked.length).toBeLessThan(all.asked.length);
     const second = all.asked.filter((key) => !pruned.asked.includes(key));
     expect(second.length).toBeGreaterThan(0);
-  });
-
-  it('does not swap a locked member, even after the seatings moved it to another seat', async () => {
-    // 301 は、先頭の席にいると +50。席の並びで先頭に動いた後の周でも、候補（397）に替えない
-    const value = (members: Members) => sumOf()(members) + (members[0] === 301 ? 50 : 0);
-    const start = [101, 201, 301, 302, 303];
-    const measurer = new Measurer(fakeEvaluator(value).evaluate, Infinity, () => {});
-    await measurer.measure([start], 0);
-    const from = { members: start, total: measurer.valueOf(start, 0) };
-    const setup = { measurer, group: 0, pool: [397, 398, 399], canFullBurst };
-    const result = await improveTeam(from, { ...setup, locked: new Set([301]) });
-    expect([...result.members].sort()).toEqual([101, 201, 301, 398, 399]);
-    expect(result.members[0]).toBe(301);
-    // 固定しなければ、301 は替わる
-    expect((await improveTeam(from, setup)).members).not.toContain(301);
   });
 
   it('stops where the measurer ends', async () => {

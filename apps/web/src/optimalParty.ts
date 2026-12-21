@@ -46,55 +46,6 @@ function skillTotal(levels: SkillLevels): number {
   return SKILL_SLOTS.reduce((sum, slot) => sum + levels[slot], 0);
 }
 
-/**
- * スキルレベルで候補を絞ったか。絞ったときは、そのために除いた人数（育成状況にいないニケを含む）。
- * 絞らないのは、スペック固定のとき（どのニケもスキルレベル 10/10/10 で計算するので、育成状況のスキルレベルは計算に効かない。
- * plan/design-optimal-party-trained-candidates.md 7 節）と、育成状況が無いとき（育成したかが分からない）
- */
-export type SkillFilter =
-  | { kind: 'filtered'; untrained: number }
-  | { kind: 'fixedSpec' }
-  | { kind: 'noRoster' }
-  /** 決まったニケだけを候補にした（いまの編成のニケだけで組む探索。スキルレベルでは絞らない） */
-  | { kind: 'ownOnly' };
-
-/** 候補のニケ（一覧の順のまま）と、絞り方と、設定の「候補から除くニケ」のために除いた人数 */
-export type CandidatePool = { entries: CharacterIndexEntry[]; skillFilter: SkillFilter; excludedByUser: number };
-
-/**
- * 候補にできるニケ（一覧の順のまま）。taken（候補にできないニケ）と excluded（設定の「候補から除くニケ」）を除き、
- * 育成状況があれば、そこにいて、3 つのスキルのレベルの合計が minSkillTotal 以上のニケだけにする（育成していないニケは計算しない。
- * 絞らないときは SkillFilter）。kept のニケは、スキルレベルが届かなくても残す。除くニケは、どの場合にも除く。
- * only があれば、そのニケだけを候補にして、スキルレベルでは絞らない
- */
-export function candidatePool(
-  index: readonly CharacterIndexEntry[],
-  o: {
-    taken: ReadonlySet<number | null>;
-    excluded: ReadonlySet<number>;
-    kept?: ReadonlySet<number | null>;
-    only?: ReadonlySet<number | null>;
-    fixedSpec: boolean;
-    roster: BuildSnapshot | null;
-    minSkillTotal: number;
-  },
-): CandidatePool {
-  const { only } = o;
-  const open = index.filter((c) => !o.taken.has(c.resourceId) && (only === undefined || only.has(c.resourceId)));
-  const free = open.filter((c) => !o.excluded.has(c.resourceId));
-  const excludedByUser = open.length - free.length;
-  if (only !== undefined) return { entries: free, skillFilter: { kind: 'ownOnly' }, excludedByUser };
-  if (o.fixedSpec) return { entries: free, skillFilter: { kind: 'fixedSpec' }, excludedByUser };
-  const { roster } = o;
-  if (roster === null) return { entries: free, skillFilter: { kind: 'noRoster' }, excludedByUser };
-  const entries = free.filter((c) => {
-    if (o.kept?.has(c.resourceId)) return true;
-    const entry = roster.characters[String(c.resourceId)];
-    return entry !== undefined && skillTotal(entry.skillLevels) >= o.minSkillTotal;
-  });
-  return { entries, skillFilter: { kind: 'filtered', untrained: free.length - entries.length }, excludedByUser };
-}
-
 /** ニケの名前（一覧に無いニケと、空きは ''） */
 export function nikkeName(index: readonly CharacterIndexEntry[], id: number | null): string {
   return index.find((c) => c.resourceId === id)?.name.ja ?? '';
@@ -106,45 +57,24 @@ export function nikkeLabel(index: readonly CharacterIndexEntry[], id: number): s
 }
 
 /**
- * 全部の編成を組む探索の候補（plan/design-optimal-party-build-stage2.md 2.2 節）。teams: 全部の編成（番号の順）。fixed: 固定する編成の番号。
- * required: 必ず入れるニケ。固定する編成のニケは入れず、組み直す編成のニケと、必ず入れるニケは、スキルレベルが届かなくても入れる
- * （候補から除くニケは、どこにいても入れない）。ownOnly（いまの編成のニケだけで組む。plan/design-optimal-party-build-stage3.md 3 節）:
- * 候補は、組み直す編成のニケと、必ず入れるニケだけ（固定する編成のニケと、候補から除くニケは入れない。スキルレベルでは絞らない）
+ * 全部の編成を組む探索の候補（一覧の順のまま。plan/design-optimal-party-build-stage2.md 2.2 節）。teams: 全部の編成。
+ * 設定の「候補から除くニケ」（excluded）は、どこにいても入れない。育成状況があれば、そこにいて、3 つのスキルのレベルの合計が
+ * minSkillTotal 以上のニケと、編成にいるニケだけにする（育成していないニケは計算しない）。スペック固定のとき（どのニケもスキルレベル
+ * 10/10/10 で計算する。plan/design-optimal-party-trained-candidates.md 7 節）と、育成状況が無いとき（育成したかが分からない）は絞らない
  */
 export function buildCandidatePool(
   index: readonly CharacterIndexEntry[],
   teams: readonly TeamState[],
-  fixed: ReadonlySet<number>,
-  required: ReadonlySet<number>,
   roster: BuildSnapshot | null,
   minSkillTotal: number,
   excluded: ReadonlySet<number>,
-  ownOnly: boolean,
-): CandidatePool {
-  const idsOf = (isFixed: boolean) =>
-    new Set(teams.flatMap((t, i) => (fixed.has(i) === isFixed ? t.slots.map((s) => s.resourceId) : [])));
-  const kept = new Set([...idsOf(false), ...required]);
-  return candidatePool(index, {
-    taken: idsOf(true),
-    excluded,
-    kept,
-    ...(ownOnly ? { only: kept } : {}),
-    fixedSpec: teams.some((t) => t.fixedSpec),
-    roster,
-    minSkillTotal,
-  });
-}
-
-/**
- * 必ず入れるニケに選べるニケ（plan/design-optimal-party-build-stage2b.md 2.2 節）。候補の決まりから、スキルレベルの合計の絞りを
- * 外した範囲（スペック固定か、育成状況が無ければ、一覧の全部。育成状況があれば、育成状況にいるニケ。候補から除くニケは入れない）
- */
-export function requirableEntries(
-  index: readonly CharacterIndexEntry[],
-  teams: readonly TeamState[],
-  roster: BuildSnapshot | null,
-  excluded: ReadonlySet<number>,
 ): CharacterIndexEntry[] {
-  const fixedSpec = teams.some((t) => t.fixedSpec);
-  return candidatePool(index, { taken: new Set(), excluded, fixedSpec, roster, minSkillTotal: 0 }).entries;
+  const free = index.filter((c) => !excluded.has(c.resourceId));
+  if (roster === null || teams.some((t) => t.fixedSpec)) return free;
+  const kept = new Set(teams.flatMap((t) => t.slots.map((s) => s.resourceId)));
+  return free.filter((c) => {
+    if (kept.has(c.resourceId)) return true;
+    const entry = roster.characters[String(c.resourceId)];
+    return entry !== undefined && skillTotal(entry.skillLevels) >= minSkillTotal;
+  });
 }

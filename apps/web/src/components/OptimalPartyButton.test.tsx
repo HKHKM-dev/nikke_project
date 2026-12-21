@@ -2,10 +2,9 @@
 // 「最適編成計算」のボタン（OptimalPartyPanel.tsx の OptimalPartyButton）と、探索を走らせる所（partySearch/buildStore.ts）:
 // 押す → 候補を読む → 探索 → 終わったら、いまより良い組を全部の編成に置く（onAdoptParties）。ポップアップは出さない。
 // その間はボタンの右に印（準備中・計算中）と「止める」を出すこと。「止める」で、準備をやめる・探索を止めてそこまでのいちばん良い組を置くこと。
-// 固定した編成を動かさないこと・準備と探索の間に、計算のボタンを押しても何もしないこと。
+// 準備と探索の間に、計算のボタンを押しても何もしないこと。
 // 条件の見張り（PartySearchWatch.tsx）: 探索の間に編成の編集・共通の設定・候補から除くニケが変わると、探索を消す（何も置かない）こと。
 // 始められない訳と探索の失敗を、ボタンの下に出すこと。
-// 指定のうち、組み直さない編成は、画面に置き場所が無いので、partySearch/directives.ts の関数を直に呼んで決める。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える（編成のニケごとの値の合計）。
 // ファイルごとに隔離しないので、モジュールを読み直す。押した状態（OptimalPartyPanel.tsx の request）はページに 1 つで、テストの間に
 // 残るので、テストごとに読み直す
@@ -24,14 +23,13 @@ import { coreDataFetch } from '../__tests__/coreData.ts';
 import { FakeWorker, installFakeWorker, liveWorkers, sentCount } from '../__tests__/fakeWorker.ts';
 import { withCharacters } from '../__tests__/team.ts';
 import type { ComputeRequest } from '../compute.ts';
-import { allPartyTeams, initialParties, partyOf, type PartiesState, type RaidMode } from '../parties.ts';
+import { allPartyTeams, initialParties, partyOf, type PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import { selectBest, type SelectRequest } from '../partySearch/select.ts';
 import { teamReducer, type TeamState } from '../team.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
 import type * as SettingsStore from '../optimalSettings.ts';
 import type * as BuildStore from '../partySearch/buildStore.ts';
-import type * as DirectivesModule from '../partySearch/directives.ts';
 import type * as PanelModule from './OptimalPartyPanel.tsx';
 import type * as WatchModule from './PartySearchWatch.tsx';
 
@@ -50,7 +48,6 @@ let panel: typeof PanelModule;
 let watch: typeof WatchModule;
 let settingsStore: typeof SettingsStore;
 let build: typeof BuildStore;
-let directives: typeof DirectivesModule;
 let workers: typeof BatchWorkersModule;
 
 beforeAll(async () => {
@@ -62,14 +59,13 @@ beforeAll(async () => {
 
 afterAll(() => vi.resetModules());
 
-// 押した状態・探索・指定・設定・キャラの読み込みの覚えを、テストごとに新しくする
+// 押した状態・探索・設定・キャラの読み込みの覚えを、テストごとに新しくする
 beforeEach(async () => {
   vi.resetModules();
   panel = await import('./OptimalPartyPanel.tsx');
   watch = await import('./PartySearchWatch.tsx');
   settingsStore = await import('../optimalSettings.ts');
   build = await import('../partySearch/buildStore.ts');
-  directives = await import('../partySearch/directives.ts');
   workers = await import('../batchWorkers.ts');
   installFakeWorker();
   vi.stubGlobal('fetch', dataFetch);
@@ -79,7 +75,6 @@ afterEach(() => {
   cleanup();
   build.clearPartyBuild();
   build.resetPartyBuild();
-  directives.resetDirectives();
   settingsStore.setOptimalExcluded([]);
   workers.resetOptimalPartyWorkers();
   vi.unstubAllGlobals();
@@ -152,17 +147,6 @@ const press = () => fireEvent.click(button());
 const side = () => document.querySelector('.party-optimize-side')?.textContent ?? null;
 const stop = () => fireEvent.click(screen.getByRole('button', { name: '止める' }));
 
-/** 編成 i を、組み直す編成から外す・組み直す編成に戻す（固定する編成の指定を切り替える） */
-function toggle(i: number, mode: RaidMode = 'solo') {
-  const fixed = directives.getDirectives(mode).fixedParties.has(i);
-  act(() => directives.setPartyFixed(mode, i, !fixed));
-}
-
-/** 編成 01・02 だけを組み直す（編成 03〜05 は空なので、固定しても結果は変わらない。探索が短くなる） */
-function fixEmptyParties() {
-  for (const i of [2, 3, 4]) toggle(i);
-}
-
 /** 押して、候補を読み終えて探索が始まるのを待つ */
 async function start() {
   press();
@@ -210,6 +194,9 @@ const finish = () =>
 /** ms だけ待つ（その間の描き直しも済ませる） */
 const pause = (ms: number) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
 
+/** 空のまま置く、編成 03〜05 */
+const EMPTY_REST = [2, 3, 4].map((i) => [i, [null, null, null, null, null]]);
+
 /** 編成 01: ネオン・デルタ・ラピ（60）、編成 02: D（40） */
 const BASE = () => setOf([I, II, III], [III2]);
 
@@ -219,18 +206,18 @@ describe('OptimalPartyButton', () => {
     expect(label()).toBe('最適編成計算');
     expect(side()).toBeNull();
     expect(button().getAttribute('aria-busy')).toBe('false');
-    fixEmptyParties();
     await start();
     expect(button().getAttribute('aria-busy')).toBe('true');
     // ポップアップは出さない
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(onAdoptParties).not.toHaveBeenCalled();
     await finish();
-    // 編成 01 に、フルバーストが起きる 5 人。残った 1 人は編成 02（固定した編成 03〜05 は渡さない）
+    // 編成 01 に、フルバーストが起きる 5 人。残った 1 人は編成 02
     expect(onAdoptParties).toHaveBeenCalledTimes(1);
     expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([
       [0, [I, II, III3, III2, III]],
       [1, [II2, null, null, null, null]],
+      ...EMPTY_REST,
     ]);
     expect(label()).toBe('最適編成計算');
     expect(button().getAttribute('aria-busy')).toBe('false');
@@ -238,22 +225,8 @@ describe('OptimalPartyButton', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('does not move a fixed party or use its members', async () => {
-    const { onAdoptParties } = renderScreen(BASE());
-    fixEmptyParties();
-    toggle(1);
-    await start();
-    await finish();
-    // 5 人そろってフルバーストが起きる 1 編成なので、選び直しの Worker に頼む（終わったら捨てる）
-    const selectWorkers = FakeWorker.instances.filter((w) => selectRequestOf(w.posted[0]) !== null);
-    expect(selectWorkers.length).toBeGreaterThan(0);
-    expect(selectWorkers.every((w) => w.terminated)).toBe(true);
-    expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([[0, [I, II, III3, III, II2]]]);
-  });
-
   it('places nothing when no better set is found', async () => {
     const { onAdoptParties } = renderScreen(setOf([I, II, III3, III2, III], [II2]));
-    fixEmptyParties();
     await start();
     await finish();
     expect(onAdoptParties).not.toHaveBeenCalled();
@@ -265,18 +238,17 @@ describe('OptimalPartyButton', () => {
     act(() => settingsStore.setOptimalExcluded([III2, III3]));
     // 編成 01: ネオン・デルタ・ブリッド（100）、編成 02: D（40）。ブリッドと D は除く
     const { onAdoptParties } = renderScreen(setOf([I, II, III3], [III2]));
-    fixEmptyParties();
     await start();
     await finish();
     expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([
       [0, [I, II, III, II2, null]],
       [1, [null, null, null, null, null]],
+      ...EMPTY_REST,
     ]);
   });
 
   it('ignores presses while it prepares and while it runs', async () => {
     const { onAdoptParties } = renderScreen(BASE());
-    fixEmptyParties();
     press();
     // 準備の間に押しても、やめない
     press();
@@ -301,7 +273,6 @@ describe('OptimalPartyButton', () => {
       const state = build.getPartyBuild();
       ends.push(state.kind === 'done' ? state.end : state.kind);
     });
-    fixEmptyParties();
     await start();
     // いまより良い組が途中の組に出るまで、1 回ずつ答える
     let best: [number, readonly (number | null)[]][] = [];
@@ -317,7 +288,7 @@ describe('OptimalPartyButton', () => {
       },
       { timeout: 20_000, interval: 2 },
     );
-    expect(best.length).toBe(2);
+    expect(best.length).toBe(5);
     stop();
     await finish();
     expect(onAdoptParties).toHaveBeenCalledTimes(1);
@@ -327,11 +298,9 @@ describe('OptimalPartyButton', () => {
   });
 
   it('places nothing when stopped before the first teams', async () => {
-    // 編成 01 に候補から除くニケがいる（合計が下がっても入れられる）。固定した編成 02 に値があるので、提案の合計は 0 でない
+    // 編成 01 に候補から除くニケがいる（合計が下がっても入れられる）
     act(() => settingsStore.setOptimalExcluded([III3]));
     const { onAdoptParties } = renderScreen(setOf([I, II, III3], [III2]));
-    fixEmptyParties();
-    toggle(1);
     await start();
     stop();
     await finish();
@@ -341,7 +310,6 @@ describe('OptimalPartyButton', () => {
 
   it('cancels on 止める while it prepares', async () => {
     renderScreen(BASE());
-    fixEmptyParties();
     press();
     expect(side()).toBe('準備中止める');
     stop();
@@ -354,7 +322,6 @@ describe('OptimalPartyButton', () => {
   it('drops the search when a party is edited while it runs', async () => {
     const base = BASE();
     const { onAdoptParties, rerender } = renderScreen(base);
-    fixEmptyParties();
     await start();
     act(() => answerAll());
     rerender({ ...base, team: teamReducer(base.team, { type: 'clearSlot', index: 0 }) });
@@ -368,7 +335,6 @@ describe('OptimalPartyButton', () => {
   it('drops the search when a shared setting changes, but not when only the team object is made again', async () => {
     const base = BASE();
     const { onAdoptParties, rerender } = renderScreen(base);
-    fixEmptyParties();
     await start();
     rerender({ ...base, team: { ...base.team } });
     expect(build.getPartyBuild().kind).toBe('running');
@@ -382,7 +348,6 @@ describe('OptimalPartyButton', () => {
 
   it('drops the search when the excluded characters change while it runs', async () => {
     const { onAdoptParties } = renderScreen(BASE());
-    fixEmptyParties();
     await start();
     act(() => settingsStore.setOptimalExcluded([III3]));
     expect(build.getPartyBuild().kind).toBe('idle');
@@ -403,9 +368,6 @@ describe('OptimalPartyButton', () => {
       return lateFetch(url);
     });
     renderScreen({ ...BASE(), baseUrl });
-    fixEmptyParties();
-    // D のいる編成 02 を固定する（D は候補でないが、編成の値に要る）
-    toggle(1);
     press();
     await pause(50);
     expect(button().getAttribute('aria-busy')).toBe('true');
@@ -416,32 +378,12 @@ describe('OptimalPartyButton', () => {
     expect(label()).toBe('最適編成計算');
   });
 
-  it('says why it cannot start when there is no party to rebuild', async () => {
-    renderScreen(BASE());
-    for (const i of [0, 1, 2, 3, 4]) toggle(i);
-    press();
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('組み直す編成がありません。'), {
-      timeout: 5000,
-    });
-    expect(label()).toBe('最適編成計算');
-    expect(button().getAttribute('aria-busy')).toBe('false');
-    expect(build.getPartyBuild().kind).toBe('idle');
-    expect(sentCount()).toBe(0);
-    // もう一度押すと、文を消す
-    toggle(0);
-    press();
-    expect(screen.queryByRole('status')).toBeNull();
-    // 押したままテストを終えない（候補を読み終えると、探索を始める）
-    await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
-  });
-
   it('says why it cannot start when there is no character to build with', async () => {
-    renderScreen(setOf([], [III2]));
-    fixEmptyParties();
-    toggle(1);
-    act(() => directives.setOwnOnly('solo', true));
+    // 一覧のニケを、全員除く
+    act(() => settingsStore.setOptimalExcluded([I, II, II2, III, III2, III3]));
+    renderScreen(BASE());
     press();
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('編成に、ニケがいません。'), {
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('組めるニケがいません。'), {
       timeout: 5000,
     });
     expect(label()).toBe('最適編成計算');
@@ -453,7 +395,6 @@ describe('OptimalPartyButton', () => {
     // 計算の Worker を作れない（作り直しもあきらめる）
     FakeWorker.failCreates = Infinity;
     const { onAdoptParties } = renderScreen(BASE());
-    fixEmptyParties();
     press();
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('計算の Worker が止まりました'), {
       timeout: 10_000,

@@ -1,14 +1,13 @@
 // 計算した編成の全部から、ニケの重ならない k 個で、値の合計がいちばん大きい組を選ぶ（全部の編成を組む探索の「選び直し」。
 // plan/design-optimal-party-build-stage2.md 2.5 節）。値の大きい順に並んだ編成を、分枝限定でたどる。上限は、並びの残りの先頭を足した値。
 // 探索が持っている組の合計（floor）より大きい組だけを答えにする。たどる数が上限（nodeLimit）に届いたら、そこまでのいちばん良い組を返す。
-// 組に必ず入れるニケ（required）があれば、そのニケを入れられない枝をたどらず、上限にも数える（plan/design-optimal-party-build-stage2b.md 2.4 節）。
 // 敵の組（groups。plan/design-optimal-party-build-stage4.md 2.4 節）: 編成の値が、置く編成の敵で違うとき。材料を敵の組ごとに並べ、
 // 組ごとに決まった数を選ぶ。上限は、敵の組ごとの「残りの先頭の値」の和。
 // React も Worker も知らない（Worker の入口は selectWorker.ts）
 
 /**
  * 選び直しの入力。ids: 編成のニケ（size 人ずつ、編成の順に並べたもの）。totals: 編成の値（大きい順）。
- * floor: 探索が持っている組の合計（これより大きい組だけを答えにする）。required: 選ぶ組のどれかの編成に、必ずいるニケ。
+ * floor: 探索が持っている組の合計（これより大きい組だけを答えにする）。
  * groups: 敵の組ごとの、材料の数（sizes）と選ぶ数（counts。和は k）。編成は、敵の組の順に並べ、組の中は値の大きい順。
  * 無ければ、敵の組は 1 つ（全部の編成から k 個）
  */
@@ -19,7 +18,6 @@ export type SelectRequest = {
   k: number;
   floor: number;
   nodeLimit: number;
-  required?: Int32Array;
   groups?: { sizes: Int32Array; counts: Int32Array };
 };
 
@@ -67,9 +65,6 @@ export function selectBest(request: SelectRequest): SelectAnswer {
       tail += prefix[part.start + part.count]! - prefix[part.start]!;
     }
   }
-  /** 敵の組が 1 つか（必ず入れるニケの分の、上限の締めを使える。締めの式は、値の並びが 1 本であることに頼る） */
-  const single = parts.length <= 1;
-
   let bestTotal = request.floor;
   let best: number[] | null = null;
   let nodes = 0;
@@ -84,36 +79,9 @@ export function selectBest(request: SelectRequest): SelectAnswer {
     for (let m = i * size; m < (i + 1) * size; m++) used[members[m]!] = value;
   };
 
-  // 必ず入れるニケ（0 からの番号。重なりは 1 つ）と、そのニケを含む編成の番号（小さい順。敵の組が 1 つなら、値の大きい順）
-  const requiredIds = [...new Set(request.required ?? [])].map((id) => numberOf.get(id));
-  // どの編成にもいないニケがいれば、選べる組は無い
-  if (requiredIds.includes(undefined)) return { chosen: null, nodes, complete };
-  const required = requiredIds as number[];
-  const holderAt = new Map(required.map((r, at) => [r, at]));
-  const holders: number[][] = required.map(() => []);
-  /** 1 つの編成にいる、必ず入れるニケの数の最大 */
-  let maxPerTeam = 1;
-  for (let i = 0; i < n; i++) {
-    let count = 0;
-    for (let m = i * size; m < (i + 1) * size; m++) {
-      const at = holderAt.get(members[m]!);
-      if (at === undefined) continue;
-      holders[at]!.push(i);
-      count++;
-    }
-    if (count > maxPerTeam) maxPerTeam = count;
-  }
-  /**
-   * まだ組にいない必ず入れるニケごとの、from から後ろでそのニケを含む先頭の編成の値（小さい順に並べて使う）。選んだ編成の数ごとに持つ
-   * （枝の先が、自分の分を書き換える）
-   */
-  const capsOf = Array.from({ length: k + 1 }, () => new Float64Array(required.length));
-
   /**
    * from から後ろの編成で、残りを選ぶ（from は、次に選ぶ編成の敵の組の中。後の敵の組は、初めから選ぶ）。sum: ここまでに選んだ編成の
-   * 値の合計。必ず入れるニケのうち、まだ組にいないもの（u 人）は、後ろの編成で入れる。そのニケを含む編成が後ろ（後の敵の組を含む）に
-   * 無い・残りの編成に入りきらない（u > 残りの数 × maxPerTeam）ときは、たどらない。敵の組が 1 つなら、上限にも使う: そのニケを含む
-   * 編成は、少なくとも q = ceil(u / maxPerTeam) 個で、値は、含むニケごとの「後ろでそのニケを含む先頭の編成の値」を超えない
+   * 値の合計
    */
   const visit = (from: number, sum: number): void => {
     nodes++;
@@ -121,49 +89,19 @@ export function selectBest(request: SelectRequest): SelectAnswer {
       complete = false;
       return;
     }
-    const left = k - chosen.length;
-    const caps = capsOf[chosen.length]!;
-    let unmet = 0;
-    /** まだ組にいない必ず入れるニケの全員を、後ろで入れられる、最後の編成 */
-    let last = n - 1;
-    for (let at = 0; at < required.length; at++) {
-      if (used[required[at]!]) continue;
-      // from から後ろで、そのニケを含む先頭の編成（二分探索）
-      const list = holders[at]!;
-      let lo = 0;
-      let hi = list.length;
-      while (lo < hi) {
-        const mid = (lo + hi) >> 1;
-        if (list[mid]! < from) lo = mid + 1;
-        else hi = mid;
-      }
-      if (lo === list.length) return;
-      caps[unmet++] = totals[list[lo]!]!;
-      last = Math.min(last, list[list.length - 1]!);
-    }
-    if (unmet > left * maxPerTeam) return;
-    if (left === 0) {
+    if (chosen.length === k) {
       if (sum > bestTotal) {
         bestTotal = sum;
         best = [...chosen];
       }
       return;
     }
-    /** まだ組にいないニケを含む編成の数の下限（上限の締めに使う数） */
-    const pinned = single ? Math.ceil(unmet / maxPerTeam) : 0;
-    if (pinned > 0 && unmet > 1) caps.subarray(0, unmet).sort();
     const stage = stageOf[chosen.length]!;
-    // last は、後の敵の組にそのニケのいる編成があれば、この組の終わりより後ろ
-    for (let i = from; i + stage.left <= stage.end && i <= last; i++) {
+    for (let i = from; i + stage.left <= stage.end; i++) {
       if (!complete) return;
-      // i を選んだときの上限: i と、その後ろの先頭の残り（その敵の組の分）と、後の敵の組の先頭（重なりを見ない）。そのうち pinned 個は、まだ組にいないニケを含む編成で、
-      // 値は caps の小さい順の 0・maxPerTeam・2 × maxPerTeam … 番目を超えない（値の小さい編成から当てると、いちばん緩い）。
+      // i を選んだときの上限: i と、その後ろの先頭の残り（その敵の組の分）と、後の敵の組の先頭（重なりを見ない）。
       // 値は大きい順なので、ここで届かなければ後ろも届かない
-      let bound = sum + prefix[i + stage.left]! - prefix[i]! + stage.tail;
-      for (let t = 0; t < pinned; t++) {
-        const over = totals[i + left - 1 - t]! - caps[t * maxPerTeam]!;
-        if (over > 0) bound -= over;
-      }
+      const bound = sum + prefix[i + stage.left]! - prefix[i]! + stage.tail;
       if (bound <= bestTotal) return;
       if (!free(i)) continue;
       mark(i, 1);
