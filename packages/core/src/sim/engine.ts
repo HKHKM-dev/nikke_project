@@ -1,12 +1,13 @@
 // 計算の入口 runSimulation（ヘッドレス・純関数）。画面・CLI・records 層はこれを使い、画面と CLI は画面の形に simTeamResult(input,
-// runSimulation(input)) でする（plan/design-unify-sim-calc.md 5.2 節）。
+// runSimulation(input)) でする（plan/design-unify-sim-calc.md 5.2 節）。このフォルダは入口と 2 パス目だけで、1 パス目は frame/・burst/・skills/
+// の実行時の部品にある（plan/requirements.md 3 節）。
 // 1 パス目（frame/plan.ts の planTeamRun）の結果を、2 パス目（ここ）で集計する:
 //   - 通常攻撃: 区間ごとに 1 トリガーの値（computeTriggerDamage の期待値。乱数なし）を先に出し、射撃の列から二分探索で引いた区間の
 //     発数（countShotsInRanges）を掛ける。条件が自動の枠は、区間の着地点の条件で 1 トリガーの値を出す（plan/design-stage18.md 12.3 節）。
 //   - バーストスキル（computeBurstHit）と倍率ダメージ（damage）は、1 パス目の発動の列のとおりに足す。
 //   - 1 秒ごとのダメージ（タイムラインの表示用）は、射撃の列・バーストのヒット・倍率ダメージの列から直接足す。
 // 敵の出来事（狙えない窓など）は 1 パス目で効く（plan/design-stage16.md 9 節）。フレームループは trace（出来事の列）のときだけ回し、
-// 値は作らない（__tests__/calcShots.test.ts で一致を固定）。
+// 値は作らない（__tests__/shotCount.test.ts で一致を固定）。
 import {
   hitFramesOf,
   hitShareOf,

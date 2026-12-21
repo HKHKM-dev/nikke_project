@@ -1,11 +1,6 @@
-// 一本化の段 A-1（plan/design-unify-sim-calc.md 5.1 節。2026-10-27 オーナー決定）: calc は全枠・全グループで通常攻撃のトリガー数を
-// 1 パス目の射撃の列から数え、通常攻撃も sim と一致する。2026-10-27 まではハイブリッド（plan/design-stage10.md 5 節。持続の
-// 射撃バフが掛かっているグループだけ数え、ほかは平均レート × 秒数）で、LRNAM のリターの枠が sim より 2.5% 以上小さかった
-// （plan/design-calc-hybrid.md 1.2 節。窓がマガジンの位相を固定するので、長くしても縮まない偏り）。
-// 一本化の段 A-2（plan/design-unify-sim-calc.md 5.2 節）: calc/model.ts を消し、画面の形（TeamResult）は simTeamResult(runSimulation) の
-// 1 本になった。上の一致はグループへのまとめ（simTeamResult）の確かめとして残す。sim の 2 パス目は区間ごとの二分探索の集計になり、
-// フレームループは trace のときだけ回る。下の describe で、trace の有無で値が変わらないことと、trace のフレームループの出来事を
-// 足すと集計の値になることを固定する。
+// 画面の形（TeamResult。simTeamResult でグループにまとめた値）の通常攻撃のトリガー数が、1 パス目の射撃の列の数と一致すること
+// （plan/design-unify-sim-calc.md 5.1・5.2 節）。下の describe は、trace の有無で値が変わらないことと、trace のフレームループの
+// 出来事を足すと 2 パス目の集計の値になることを固定する。
 import { describe, expect, it } from 'vitest';
 import type { EnemyEvent, EnemyInput } from '../damage.ts';
 import { countShotsInRanges } from '../frame/shots.ts';
@@ -32,16 +27,16 @@ const STAGE8 = team([fixedSlot(291), fixedSlot(20), fixedSlot(231), fixedSlot(10
 
 const relDiff = (a: number, b: number) => (a - b) / b;
 
-describe('calc は全枠・全グループを射撃の列から数える（一本化の段 A-1）', () => {
+describe('画面の形は全枠・全グループを射撃の列から数える', () => {
   it.each([
     ['LRNAM（全枠が窓を持つ）', LRNAM],
     ['録画 0037（窓を持つのはドレイクだけ）', REC37],
     ['Stage 8 の 5 人（窓なし）', STAGE8],
   ] as const)('%s: 全グループが shots で、グループの発数・枠の合計・編成の合計が sim と一致する', (_, input) => {
-    const calc = runTeam(input);
+    const screen = runTeam(input);
     const sim = runSimulation(input);
     for (let i = 0; i < input.slots.length; i++) {
-      const c = calc.slots[i]!;
+      const c = screen.slots[i]!;
       expect(
         c.segments.every((g) => g.triggerSource === 'shots'),
         `slot ${i}`,
@@ -54,7 +49,7 @@ describe('calc は全枠・全グループを射撃の列から数える（一�
       // 残るのは浮動小数点の加算順の違いだけ（plan/design-unify-sim-calc.md 4.2 節）
       expect(relDiff(sim.slots[i]!.totalDamage, c.totalDamage), `slot ${i}`).toBeCloseTo(0, 9);
     }
-    expect(relDiff(sim.totalDamage, calc.totalDamage)).toBeCloseTo(0, 9);
+    expect(relDiff(sim.totalDamage, screen.totalDamage)).toBeCloseTo(0, 9);
   });
 });
 

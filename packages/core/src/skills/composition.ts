@@ -356,7 +356,7 @@ export function resolveSelfHp<E extends SkillEffect>(
 /**
  * 定義のうち、枠の HP の割合の想定（TeamSlotInput.hpRatio）を読む効果があるか。self は自分の HP の割合の条件（condition.selfHp・
  * トリガー { selfHpAtMostRef }）、lowestHpRatioTarget は「残りの HP の割合（値）が最も低い味方」が対象の回復（lowestHpRatio・lowestHp。編成の全員の想定を読む。
- * fixedTargetsOf）。画面は、これがあるスロットにだけ想定の欄を出す（apps/web/src/calcView.ts）
+ * fixedTargetsOf）。画面は、これがあるスロットにだけ想定の欄を出す（apps/web/src/inputView.ts）
  */
 export function hpRatioReadersOf(definition: SkillDefinition): { self: boolean; lowestHpRatioTarget: boolean } {
   const effects = SKILL_SLOTS.flatMap((slot) => definition.skills[slot].effects);

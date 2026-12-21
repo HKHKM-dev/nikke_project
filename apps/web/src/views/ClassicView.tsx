@@ -31,7 +31,7 @@ export function ClassicView({
   bossGroup,
   baseUrl,
   mastersError,
-  calc,
+  inputView,
   shown,
   slotResults,
   parties,
@@ -48,12 +48,12 @@ export function ClassicView({
   listOrder,
 }: ViewProps) {
   const { visibleIds, ...filter } = useClassicFilter(index);
-  const { manualCondition } = calc.enemy;
+  const { manualCondition } = inputView.enemy;
   return (
     <>
       <RaidModeSwitch mode={parties.mode} onSelect={selectRaidMode} />
       <TeamSettingsForm
-        enemy={calc.enemy}
+        enemy={inputView.enemy}
         bossGroup={bossGroup}
         enemyPartyLabel={enemyPartyLabel}
         fixedSpec={team.fixedSpec}
@@ -124,7 +124,7 @@ export function ClassicView({
       </div>
       <section className="slots" aria-label="編成">
         {team.slots.map((slot, i) => {
-          const shown = calc.slots[i]!;
+          const shown = inputView.slots[i]!;
           return (
             <SlotCard
               key={i}
@@ -159,7 +159,7 @@ export function ClassicView({
         <NotesSummary
           slots={summarySlots}
           enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []}
-          enemy={calc.enemy}
+          enemy={inputView.enemy}
         />
       </ErrorBoundary>
     </>

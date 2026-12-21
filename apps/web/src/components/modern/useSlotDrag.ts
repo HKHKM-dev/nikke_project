@@ -10,7 +10,7 @@ import {
 } from '@dnd-kit/core';
 import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
 import { useLayoutEffect, useRef, useState, type Dispatch, type MouseEvent as ReactMouseEvent } from 'react';
-import type { CalcView } from '../../calcView.ts';
+import type { InputView } from '../../inputView.ts';
 import type { PartiesState, PartySlotRef } from '../../parties.ts';
 import type { TeamAction, TeamState } from '../../team.ts';
 import { trayCollectionBadge, type Badge } from './badges.ts';
@@ -90,7 +90,7 @@ type Params = {
   /** 編成の一覧（選んでいない編成の行のニケを引く）。選んでいる編成の中身は team */
   parties: PartiesState;
   dispatch: Dispatch<TeamAction>;
-  calc: CalcView;
+  inputView: InputView;
   roster: BuildSnapshot | null;
   placement: SlotPlacement;
   /** 一覧のニケを、選んでいない編成 party のスロット index に置く（選んでいる編成は変えない） */
@@ -122,7 +122,7 @@ export function useSlotDrag({
   team,
   parties,
   dispatch,
-  calc,
+  inputView,
   roster,
   placement,
   placeInParty,
@@ -229,8 +229,8 @@ export function useSlotDrag({
     setDraggedEmptyIndex(fromAny && !fromAny.character ? fromAny.slotIndex : null);
     if (fromSlot) {
       setDraggedExtras({
-        marks: slotGrowthMarks(calc, team, roster, fromSlot.slotIndex),
-        collection: slotCollectionBadge(calc, fromSlot.slotIndex),
+        marks: slotGrowthMarks(inputView, team, roster, fromSlot.slotIndex),
+        collection: slotCollectionBadge(inputView, fromSlot.slotIndex),
       });
     } else if (fromParty) {
       // 選んでいない編成の行と同じく、限界突破・コア強化は育成状況の値（コレクションは出さない。PartyPreviewRow）

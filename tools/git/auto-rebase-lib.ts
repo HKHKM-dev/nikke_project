@@ -1,6 +1,6 @@
 // 自動マージを待つ PR の衝突を直す GitHub Actions（auto-rebase.ts）の決まりごと（plan/design-auto-conflict-fix.md 2 節の案 A）。
 // GitHub と git を呼ぶ部分と分けてテストする。--find と --push は npm ci の前・無しで回るので、node と import の無い ids.ts のほかは読まない（型だけ読む）。
-import { C_ID, ID_RECORD_DIRS, V_ID } from '../../packages/core/src/records/ids.ts';
+import { C_ID, ID_RECORD_DIRS, V_ID } from '../../packages/core/src/ids.ts';
 import type { Collision } from './pr-prep-lib.ts';
 
 /** GitHub の PR（REST の pulls の、使う欄だけ） */

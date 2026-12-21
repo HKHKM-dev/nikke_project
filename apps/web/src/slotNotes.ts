@@ -8,7 +8,7 @@ import {
   type Element,
   type IndirectPath,
 } from '@nikke/core';
-import type { NotesSummarySlot } from './calcView.ts';
+import type { NotesSummarySlot } from './inputView.ts';
 import { SKILL_SLOT_LABEL, formatBuildEffectSource } from './skillLabels.ts';
 
 /** 一覧の 1 行 */

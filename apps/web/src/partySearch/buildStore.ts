@@ -9,11 +9,11 @@
 // 条件（partyBuildConditions の値を、App の PartySearchWatch が知らせる）: 値の鍵が変わったら覚えを捨て、探索の鍵が変わったら、
 // 探索を止めて結果を消す
 import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPresetMaster, TeamInput } from '@nikke/core';
-import { buildCalcView } from '../calcView.ts';
+import { buildInputView } from '../inputView.ts';
 import { canFullBurst } from '../optimalParty.ts';
 import { allPartyTeams, nikkeFieldsOf, referenceTeam, settingsWithoutEnemyOf, type PartiesState } from '../parties.ts';
 import { DEFAULT_CONTROLLED_SLOT, enemyKeyOf, enemyPartOf, type TeamState } from '../team.ts';
-import { burstMemberOf, calcDepsOf } from '../useOptimalParty.ts';
+import { burstMemberOf, inputDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
 import { buildParties, type BuildProgress } from './buildSearch.ts';
 import type { PartyMemo } from './evaluator.ts';
@@ -165,7 +165,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     inputOf: (members: Members): TeamInput | null => {
       if (isEmptyTeam(members)) return null;
       const placed = referenceTeam(groupTeams[group]!, members, fields, roster);
-      return buildCalcView(placed, calcDepsOf(start, placed, masters, enemyMaster)).input;
+      return buildInputView(placed, inputDepsOf(start, placed, masters, enemyMaster)).input;
     },
   }));
   const fullBurst = (members: Members) => canFullBurst(members.map((id) => burstMemberOf(start, id)));

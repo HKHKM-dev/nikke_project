@@ -35,7 +35,7 @@ function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as T;
 }
 
-// 画面のスペック固定の枠（calcView.ts の buildCalcView）と同じ作り方。条件は既定の自動
+// 画面のスペック固定の枠（inputView.ts の buildInputView）と同じ作り方。条件は既定の自動
 function fixedSpecSlot(id: number): TeamSlotInput {
   const character = readJson<CharacterData>(`../../../packages/core/data/characters/${id}.json`);
   return {
@@ -148,7 +148,7 @@ describe('requestReceiver (worker.ts)', () => {
 });
 
 describe('LatestComputeQueue (B-2)', () => {
-  // 要求の元（画面では CalcView）。結果はこの元と組で届く
+  // 要求の元（画面では InputView）。結果はこの元と組で届く
   const input = (durationSeconds: number) => ({ input: { ...MAIN, slots: [], durationSeconds } satisfies TeamInput });
   const done = (seq: number, durationSeconds: number) => ({
     seq,
@@ -190,7 +190,7 @@ describe('LatestComputeQueue (B-2)', () => {
     const first = input(1);
     queue.request(first);
     queue.receive(done(sent[0]!.seq, 1));
-    // 元は同じオブジェクト（画面はこれといまの CalcView を比べて、結果が古いかを見る）
+    // 元は同じオブジェクト（画面はこれといまの InputView を比べて、結果が古いかを見る）
     expect(sources[0]).toBe(first);
 
     const last = input(5);

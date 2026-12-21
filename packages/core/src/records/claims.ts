@@ -3,7 +3,7 @@
 // 根拠の観測値は「根拠」の文にバッククォートで書いた ID から拾う（書くのは 1 か所だけ）。
 // ID の桁は決め打ちしない（録画 3 桁以上・連番 2 桁以上・結論 4 桁以上）。通し番号の抜けは許す。
 import { ELEMENTS } from '../element.ts';
-import { ID_DIGITS } from './ids.ts';
+import { ID_DIGITS } from '../ids.ts';
 import { chunks, mdTable, partFile, partHeader, partLink, rangeText, type DocPart, type SplitDoc } from './split.ts';
 import type { Observation, ObservationValue } from './observations/types.ts';
 import { BUFF_STATS, type BuffStat } from '../skills/types.ts';

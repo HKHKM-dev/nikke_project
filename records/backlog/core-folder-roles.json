@@ -1,0 +1,5 @@
+{
+  "section": "8",
+  "order": 170,
+  "text": "core のフォルダを役割で分け直す（案 B。2026-12-21 起票）→ 保留（開いている PR とコードに触るブランチが無い時に、移すだけの段から）: [design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 5.2・6 節"
+}

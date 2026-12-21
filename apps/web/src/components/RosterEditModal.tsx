@@ -3,7 +3,7 @@
 // RosterEditor）、そのニケのいるスロット・共通育成にも写る。スペック固定の間も、育成状況の値を出して編集できる
 import type { BuildMasters, CharacterData, CharacterIndexEntry, SnapshotCharacter } from '@nikke/core';
 import { useEffect, useRef, useState } from 'react';
-import { clampGrowth } from '../calcView.ts';
+import { clampGrowth } from '../inputView.ts';
 import { REVERT_ALL_LABEL, consoleFromRoster, recycleRoomWithConsole, rosterFields } from '../roster.ts';
 import { patchedCharacterEdit } from '../rosterEdits.ts';
 import { prefetchCharacters, useCharacterCache } from '../useCharacterCache.ts';

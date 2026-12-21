@@ -1,7 +1,7 @@
 // バーストの着弾編（plan/design-burst-landing.md）: 遅れの表、発動のヒット・効果の発火のフレーム、出来事の列、
 // burst スロットの sequential の検証。
 import { describe, expect, it } from 'vitest';
-import { C_ID } from '../../records/ids.ts';
+import { C_ID } from '../../ids.ts';
 import { burstDelayOverrideOf } from '../../records/observations/setup.ts';
 import {
   burstDelaysFieldOf,

@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addToVerificationHeader, observationIdsInBranches } from '../../packages/core/scripts/records-data.ts';
-import { V_ID } from '../../packages/core/src/records/ids.ts';
+import { V_ID } from '../../packages/core/src/ids.ts';
 import type { JsonValue, Observation, ObservationDraft } from '../../packages/core/src/records/observations/types.ts';
 import { isLegacy, type RecordingEntry } from '../../packages/core/src/records/recordings.ts';
 import { capturesDir, legacyVideoPath } from './dirs.ts';

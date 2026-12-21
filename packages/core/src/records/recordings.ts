@@ -3,7 +3,7 @@
 import type { CollectionInput, CubeInput, OverloadLine } from '../build.ts';
 import type { SkillLevels } from '../skills/resolve.ts';
 import type { CharacterData, Element, GearPart } from '../types.ts';
-import { RECORDING_ID, SNAPSHOT_NAME } from './ids.ts';
+import { RECORDING_ID, SNAPSHOT_NAME } from '../ids.ts';
 import { chunks, mdTable, partFile, partHeader, partLink, rangeText, type DocPart, type SplitDoc } from './split.ts';
 
 /** 録画を置く種別フォルダ（plan/captures/storage.md「置き場所」の語彙） */

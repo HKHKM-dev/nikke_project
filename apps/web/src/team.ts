@@ -53,7 +53,7 @@ export const DEFAULT_ENEMY_ELEMENT: Element = 'Fire';
 export type SlotGrowth = Omit<GrowthInput, 'level'>;
 /**
  * スロットの育成入力。リサイクルルームは編成共通のコンソールから取り、その他攻撃加算は 0 で計算するので持たない
- * （calcView.ts）
+ * （inputView.ts）
  */
 export type SlotBuild = Omit<BuildInput, 'recycleRoom' | 'extraAttack'>;
 
@@ -102,7 +102,7 @@ export type SlotState = {
   hpRatio: number;
   /**
    * バーストしない（スロットの詳細設定）。バーストのチェーンの候補から外す（core の TeamInput.noBurstSlots。
-   * calcView.ts）。既定は使う
+   * inputView.ts）。既定は使う
    */
   noBurst: boolean;
 };
@@ -123,7 +123,7 @@ export type TeamState = {
   fixedSpec: boolean;
   /**
    * ON にした敵の出来事のセット（data/enemies.json の eventSets の id）。既定は空（OFF）。
-   * 画面は使わず、rangeJump から出来事のセットを決める（calcView.ts）
+   * 画面は使わず、rangeJump から出来事のセットを決める（inputView.ts）
    */
   enemyEventSets: string[];
   /** コンソール（前哨基地のリサイクルルームの研究 Lv）。編成共通 */
@@ -132,7 +132,7 @@ export type TeamState = {
   synchroLevel: number;
   /**
    * 射撃場 3 分モード（的のジャンプ）を入れるか。既定は ON。詳細設定の欄で切り替え、enemyEventSets の代わりに使う
-   * （calcView.ts）
+   * （inputView.ts）
    */
   rangeJump: boolean;
   /**
@@ -552,7 +552,7 @@ export function enemyWithEvents(
  * 射撃場のプリセット（属性なしの射撃場の的も使う）。3 分モードが OFF なら全体を初期位置（中近）にする。プリセットなしの敵と
  * 表が無いプリセットの敵はそのまま（自動の枠も手入力の値で計算し、注記が出る）。条件が手入力の枠には、表を付けても何も変わらない
  */
-export function enemyForCalc(
+export function enemyForSim(
   enemy: EnemyInput,
   master: EnemyPresetMaster | null,
   preset: EnemyPreset | undefined,

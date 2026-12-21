@@ -3,7 +3,7 @@
 import type { BuildMasters, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import { BatchWorkers } from './batchWorkers.ts';
-import type { CalcView } from './calcView.ts';
+import type { InputView } from './inputView.ts';
 import type { ComputeCache, Shown } from './compute.ts';
 import { sharedSettingsOf, type PartiesState, type SharedSettings } from './parties.ts';
 import { partyInputs, partyTotals } from './partyTotals.ts';
@@ -21,7 +21,7 @@ type Params = {
   enemyMaster: EnemyPresetMaster | null;
   computeCache: ComputeCache;
   /** 選んでいる編成の計算の結果（useTeamComputation） */
-  shown: Shown<CalcView> | null;
+  shown: Shown<InputView> | null;
   computing: boolean;
 };
 

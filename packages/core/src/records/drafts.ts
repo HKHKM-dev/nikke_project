@@ -17,7 +17,7 @@ import {
   type JudgmentOverride,
   type RunRepeat,
 } from './claims.ts';
-import { ID_DIGITS } from './ids.ts';
+import { ID_DIGITS } from '../ids.ts';
 import { summarizeWarnings, type PairWarning } from './relevance.ts';
 import type { Observation } from './observations/types.ts';
 import type { PredictionComparison } from './predictions.ts';

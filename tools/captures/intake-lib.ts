@@ -1,6 +1,6 @@
 // 録画の取り込み（intake.ts）の純粋な部分: 番号の割り当てと、引数の検査。intake.ts が使い、intake-lib.test.ts でテストする。
 // ファイルも git も読まない（使った番号の一覧とキャラの宝物の有無は呼ぶ側が渡す）。不正な引数は Error（intake.ts が使い方と一緒に出す）。
-import { RECORDING_ID } from '../../packages/core/src/records/ids.ts';
+import { RECORDING_ID } from '../../packages/core/src/ids.ts';
 
 /** --id の形（4 桁の番号）。違えば Error */
 export function checkRecordingId(id: string): void {

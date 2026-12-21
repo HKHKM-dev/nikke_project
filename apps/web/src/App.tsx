@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useReducer, useState } from 'react';
 import { BUILD_LABEL } from './buildLabel.ts';
 import { ComputeCache } from './compute.ts';
-import { buildCalcView, notesSummarySlots, slotResultFor } from './calcView.ts';
+import { buildInputView, notesSummarySlots, slotResultFor } from './inputView.ts';
 import { AccountMenu } from './components/AccountMenu.tsx';
 import { BadgeSprite } from './components/modern/BadgeIcon.tsx';
 import { PartySearchWatch } from './components/PartySearchWatch.tsx';
@@ -119,10 +119,10 @@ export function App() {
     [team.slots, skills],
   );
 
-  // 計算の入力と、画面に出す実効値（calcView.ts）。計算と画面の値はこれだけを読み、team は入力欄と dispatch だけが読む
-  const calc = useMemo(
+  // 計算の入力と、画面に出す実効値（inputView.ts）。計算と画面の値はこれだけを読み、team は入力欄と dispatch だけが読む
+  const inputView = useMemo(
     () =>
-      buildCalcView(team, {
+      buildInputView(team, {
         characters: cache.characters,
         skillsStatuses,
         masters,
@@ -136,8 +136,11 @@ export function App() {
   // 計算の結果を入力ごとに覚える（compute.ts の ComputeCache）。今の編成と全編成の合計で共有し、編成を切り替えたときや
   // 今の編成だけを変えたときに、中身の変わらない編成を計算し直さない
   const [computeCache] = useState(() => new ComputeCache());
-  const { shown, computing } = useTeamComputation(calc, computeCache);
-  const slotResults = useMemo(() => calc.slots.map((_, i) => slotResultFor(shown, calc, i)), [calc, shown]);
+  const { shown, computing } = useTeamComputation(inputView, computeCache);
+  const slotResults = useMemo(
+    () => inputView.slots.map((_, i) => slotResultFor(shown, inputView, i)),
+    [inputView, shown],
+  );
 
   // 全編成の合計ダメージ（usePartyTotals.ts）
   const { totals, totalsPending } = usePartyTotals({
@@ -152,8 +155,8 @@ export function App() {
     computing,
   });
 
-  // 未対応の一覧の材料（育成の注記は calcView が未対応だけにしたもの。スペック固定では効果層が空）
-  const summarySlots = useMemo(() => notesSummarySlots(calc, slotResults), [calc, slotResults]);
+  // 未対応の一覧の材料（育成の注記は inputView が未対応だけにしたもの。スペック固定では効果層が空）
+  const summarySlots = useMemo(() => notesSummarySlots(inputView, slotResults), [inputView, slotResults]);
 
   const otherPartyIds = useMemo(() => otherPartyResourceIds(parties), [parties]);
   // 編成ごとの敵（ユニオンレイド。編成のダメージに添える）
@@ -190,7 +193,7 @@ export function App() {
         bossGroup,
         baseUrl: BASE_URL,
         mastersError,
-        calc,
+        inputView,
         shown,
         slotResults,
         parties,

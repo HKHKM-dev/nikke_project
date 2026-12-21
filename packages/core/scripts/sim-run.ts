@@ -5,8 +5,8 @@
 // 味方のバフは受ける）。
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { computeCombatAttack, computeCombatStat, emptyBuild, type BuildInput } from '../src/build.ts';
-import { resolveBuildEffects } from '../src/buildEffects.ts';
+import { emptyBuild, type BuildInput } from '../src/build.ts';
+import { buildOverridesOf, resolveBuildEffects } from '../src/buildEffects.ts';
 import {
   cliSnapshotNotices,
   isBuildSnapshotShaped,
@@ -339,7 +339,7 @@ const slots: TeamSlotInput[] = ids.map((id) => {
     : { ...withBuild(character, skills, buildFile[String(id)]), ...modeOf };
 });
 
-/** 育成入力があれば戦闘中の攻撃力を computeCombatAttack で作り、attackOverride に入れる。無ければ素のステータス */
+/** 育成入力があれば戦闘中の攻撃力を buildOverridesOf で作り、attackOverride に入れる。無ければ素のステータス */
 function withBuild(
   character: CharacterData,
   skills: {
@@ -365,25 +365,12 @@ function withBuild(
   // 書かれていない項目・部位は空の育成で埋める
   const empty = emptyBuild();
   const build: BuildInput = { ...empty, ...rest, gear: { ...empty.gear, ...rest.gear } };
-  const combat = computeCombatAttack(character, growth, build, masters, { treasurePhase: skills.treasurePhase });
+  const options = { treasurePhase: skills.treasurePhase };
+  const effects = resolveBuildEffects(character, build, masters, options);
+  const { combat, overrides } = buildOverridesOf(character, growth, build, masters, options, effects);
   console.log(buildAttackLine(character.name.ja, combat));
-  const effects = resolveBuildEffects(character, build, masters, { treasurePhase: skills.treasurePhase });
   say(buildEffectsLine(effects));
-  // 同じ育成入力から戦闘中の最大HP と防御力（バフ前）も作る
-  const hp = computeCombatStat(character, growth, build, masters, 'hp', { treasurePhase: skills.treasurePhase }).value;
-  const defence = computeCombatStat(character, growth, build, masters, 'defence', {
-    treasurePhase: skills.treasurePhase,
-  }).value;
-  return {
-    character,
-    growth,
-    condition,
-    attackOverride: combat.attack,
-    hpOverride: hp,
-    defenceOverride: defence,
-    buildEffects: effects.effects,
-    skills,
-  };
+  return { character, growth, condition, ...overrides, skills };
 }
 
 if (values.events !== undefined && values['no-jump']) {

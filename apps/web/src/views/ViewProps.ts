@@ -1,6 +1,6 @@
 import type { BuildMasters, BuildSnapshot, CharacterData, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import type { Dispatch } from 'react';
-import type { CalcView, NotesSummarySlot, SlotResultView } from '../calcView.ts';
+import type { InputView, NotesSummarySlot, SlotResultView } from '../inputView.ts';
 import type { Shown } from '../compute.ts';
 import type { BossGroup, OtherParties, PartiesState, PartySlotRef, RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
@@ -24,8 +24,8 @@ export type ViewProps = {
   /** データの置き場所（最適編成計算が候補のキャラを読む） */
   baseUrl: string;
   mastersError: string | null;
-  calc: CalcView;
-  shown: Shown<CalcView> | null;
+  inputView: InputView;
+  shown: Shown<InputView> | null;
   slotResults: readonly (SlotResultView | null)[];
   parties: PartiesState;
   /** モード（ソロレイド / ユニオンレイド）を切り替える。編成の組はモードごとに別（useSavedTeam.ts） */

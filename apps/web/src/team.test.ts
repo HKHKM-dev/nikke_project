@@ -14,7 +14,7 @@ import {
   growthFieldsActions,
   sameConsole,
   recycleRoomFromConsole,
-  enemyForCalc,
+  enemyForSim,
   enemyWithEvents,
   enemyKeyOf,
   resolveEnemy,
@@ -619,24 +619,24 @@ describe('slot condition (saved data and the range table)', () => {
     const master = loadEnemyMaster();
     const firePreset = rangeEnemyPreset(master.enemies, 'Fire');
     const plainPreset = rangeEnemyPreset(master.enemies, null);
-    const plain = enemyForCalc(SHOOTING_RANGE_ENEMY, master, plainPreset, [], 180);
+    const plain = enemyForSim(SHOOTING_RANGE_ENEMY, master, plainPreset, [], 180);
     expect(plain.target?.id).toBe('range-bigarms');
     expect(plain.landings).toEqual([{ start: 0, end: 180, landing: 'midNear' }]);
     expect(plain.events).toBeUndefined();
     const fire = { defence: 100, element: 'Fire' as const, hasCore: true };
-    const jumping = enemyForCalc(fire, master, firePreset, ['range-3min-jump'], 180);
+    const jumping = enemyForSim(fire, master, firePreset, ['range-3min-jump'], 180);
     expect(jumping.events).toHaveLength(5);
     expect(jumping.landings?.map((l) => l.landing)).toEqual(['midNear', 'near', 'far', 'midFar', 'near', 'far']);
     // 属性なしの射撃場の的（既定の敵）も射撃場のプリセットのセットと表を使い、属性は空のまま
-    const plainJumping = enemyForCalc(SHOOTING_RANGE_ENEMY, master, plainPreset, ['range-3min-jump'], 180);
+    const plainJumping = enemyForSim(SHOOTING_RANGE_ENEMY, master, plainPreset, ['range-3min-jump'], 180);
     expect(plainJumping.element).toBeNull();
     expect(plainJumping.events).toEqual(jumping.events);
     expect(plainJumping.landings).toEqual(jumping.landings);
     // プリセットなしの敵は、射撃場の敵と同じ値でも表もジャンプも付かない
-    expect(enemyForCalc(fire, master, undefined, ['range-3min-jump'], 180)).toBe(fire);
+    expect(enemyForSim(fire, master, undefined, ['range-3min-jump'], 180)).toBe(fire);
     const boss = { defence: 140, element: 'Fire' as const, hasCore: true };
-    expect(enemyForCalc(boss, master, undefined, [], 180)).toBe(boss);
-    expect(enemyForCalc(fire, null, firePreset, ['range-3min-jump'], 180)).toBe(fire);
+    expect(enemyForSim(boss, master, undefined, [], 180)).toBe(boss);
+    expect(enemyForSim(fire, null, firePreset, ['range-3min-jump'], 180)).toBe(fire);
   });
 });
 

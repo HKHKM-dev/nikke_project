@@ -2,7 +2,7 @@
 // private/ はメインのチェックアウトの直下にだけある（追跡しない。クラウドでは始めのフックがリポジトリの直下に置く）。
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SNAPSHOT_NAME } from '../../packages/core/src/records/ids.ts';
+import { SNAPSHOT_NAME } from '../../packages/core/src/ids.ts';
 import type { BuildSnapshot } from '../../packages/core/src/buildSnapshot.ts';
 import { mainCheckout } from '../git/main-checkout.ts';
 
