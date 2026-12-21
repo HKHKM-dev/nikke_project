@@ -764,7 +764,7 @@ svg.roster-revert-icon {
 .party-optimize-stop {
   font-size: 0.85rem;
 }
-/* 計算の間だけ出す、印（準備中・計算中）と「止める」のボタン */
+/* 計算の間だけ出す、印（準備中・計算中と進み具合）と「止める」のボタン */
 .party-optimize-side {
   grid-column: 3;
   justify-self: start;
@@ -775,6 +775,7 @@ svg.roster-revert-icon {
 }
 .party-search-mark {
   padding: 0 6px;
+  font-variant-numeric: tabular-nums;
   border: 1px solid currentColor;
   border-radius: 999px;
   font-size: 0.75rem;
