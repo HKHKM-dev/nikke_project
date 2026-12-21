@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
-// 最適編成計算のボタン（OptimalPartyPanel.tsx の OptimalPartyButton。クラシックとモダンの画面が置く）: 押すまでは何も読まず、
+// 最適編成計算のボタン（OptimalPartyButton.tsx の OptimalPartyButton。クラシックとモダンの画面が置く）: 押すまでは何も読まず、
 // 押すと「全部の編成を組む」の候補のニケを読み始めること（ポップアップは出さない）。
 // 育成状況があれば、設定の「候補のスキルレベルの合計」に届くニケだけを読むこと（組み直す編成のニケと、スペック固定では絞らない）。
 // 探索を始めてからのこと（印・結果を置くこと・止めること・始められない訳）は、OptimalPartyButton.test.tsx で見る。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、Worker は偽のものに替える。
 // ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
-// モジュールを読み直す。押した状態（OptimalPartyPanel.tsx の request）・探索・最適編成計算の Worker の組はページに 1 つなので、
+// モジュールを読み直す。押した状態（OptimalPartyButton.tsx の request）・探索・最適編成計算の Worker の組はページに 1 つなので、
 // テストごとに読み直す
 import {
   characterDataPath,
@@ -25,7 +25,7 @@ import { installFakeWorker, sentCount } from '../__tests__/fakeWorker.ts';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import { INITIAL_PARTIES } from '../parties.ts';
 import { teamReducer, type TeamState } from '../team.ts';
-import type * as PanelModule from './OptimalPartyPanel.tsx';
+import type * as PanelModule from './OptimalPartyButton.tsx';
 import type * as SettingsModule from './OptimalPartySettings.tsx';
 import type * as SettingsStore from '../optimalSettings.ts';
 import type * as BuildStore from '../partySearch/buildStore.ts';
@@ -60,7 +60,7 @@ afterAll(() => vi.resetModules());
 // 押した状態・探索・設定・キャラの読み込みの覚えを、テストごとに新しくする
 beforeEach(async () => {
   vi.resetModules();
-  panel = await import('./OptimalPartyPanel.tsx');
+  panel = await import('./OptimalPartyButton.tsx');
   ({ DEFAULT_MIN_SKILL_TOTAL: defaultMinSkillTotal } = await import('../optimalParty.ts'));
   settings = await import('./OptimalPartySettings.tsx');
   store = await import('../optimalSettings.ts');

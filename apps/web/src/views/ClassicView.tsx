@@ -2,7 +2,7 @@ import { ClassicBurstFilter, ClassicFilter, useClassicFilter } from '../componen
 import { DamageTotalPanel } from '../components/DamageTotalPanel.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { ListOrderSettings } from '../components/ListOrderSettings.tsx';
-import { OptimalPartyButton } from '../components/OptimalPartyPanel.tsx';
+import { OptimalPartyButton } from '../components/OptimalPartyButton.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
 import { Popover } from '../components/Popover.tsx';
 import { PartyTabs } from '../components/PartyTabs.tsx';
@@ -66,7 +66,7 @@ export function ClassicView({
       />
       {/* 全編成の合計は、編成のタブの上（どの編成を開いていても見える） */}
       <DamageTotalPanel title="合計ダメージ" value={totals.total} computing={totalsPending} />
-      {/* 最適編成計算のボタン。押すと全部の編成を組み、良い組なら置く（OptimalPartyPanel.tsx） */}
+      {/* 最適編成計算のボタン。押すと全部の編成を組み、良い組なら置く（OptimalPartyButton.tsx） */}
       <div className="party-optimize">
         <OptimalPartyButton
           team={team}

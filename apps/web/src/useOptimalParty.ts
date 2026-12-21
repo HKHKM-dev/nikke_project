@@ -1,4 +1,4 @@
-// 「最適編成計算」のボタン（components/OptimalPartyPanel.tsx）と探索（partySearch/buildStore.ts）が使う部品。
+// 「最適編成計算」のボタン（components/OptimalPartyButton.tsx）と探索（partySearch/buildStore.ts）が使う部品。
 // 全部の編成のニケと、その探索の候補のキャラとスキル定義を読み（usePartyBuildData）、読み込みの状況をまとめる（candidateLoadStatus）
 import type { BuildMasters, BuildSnapshot, CharacterData, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState } from 'react';
