@@ -164,7 +164,8 @@ const listMentions = (list: string, id: string) => parseList(list).groups.some((
 function remapList(list: string, oldId: string, newId: string): string | undefined {
   const { groups, seps } = parseList(list);
   if (!groups.some((g) => inGroup(g, oldId))) return undefined;
-  const joiner = seps.find((s) => !/[〜～]/.test(s))?.trim() ?? '・';
+  // 区切りが無ければ（範囲 1 つ）、バッククォートの並びは「、」（検証記録の冒頭の「録画」の行の書式。verifications.ts の parseIdList）
+  const joiner = seps.find((s) => !/[〜～]/.test(s))?.trim() ?? (groups.some((g) => g.backtick) ? '、' : '・');
   const texts = groups.map((g) => {
     if (!inGroup(g, oldId)) return g.raw;
     const q = g.backtick ? '`' : '';

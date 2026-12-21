@@ -107,6 +107,10 @@ describe('records/renumber（録画）', () => {
     // まとめ直した並びは、元の並びの区切り（ここでは「、」）でつなぐ
     expect(r.text).toBe('録画 950〜951・953・990 と `950`〜`951`、`953`〜`954`、`990`、`960`');
     expect(renumberRecordingInText('録画 950〜952 の', '951', '949', md).text).toBe('録画 949・950・952 の');
+    // 範囲 1 つだけのバッククォートの並び（検証記録の冒頭の「録画」の行）は「、」でつなぐ
+    expect(renumberRecordingInText('- 録画: `0064`〜`0069`', '0066', '1001', md).text).toBe(
+      '- 録画: `0064`〜`0065`、`0067`〜`0069`、`1001`',
+    );
   });
 
   it('does not take counts, other numbers or ids of other kinds', () => {
