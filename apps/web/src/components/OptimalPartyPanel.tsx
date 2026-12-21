@@ -16,7 +16,7 @@ import type { PartyTotal } from '../partyTotals.ts';
 import { clearPartyBuild, startPartyBuild, stopPartyBuild, usePartyBuild } from '../partySearch/buildStore.ts';
 import { buildDirectivesOf, useDirectives } from '../partySearch/directives.ts';
 import { isEmptyTeam, type Members } from '../partySearch/search.ts';
-import { DEFAULT_CONTROLLED_SLOT, DEFAULT_SLOT_CONDITION, type TeamState } from '../team.ts';
+import type { TeamState } from '../team.ts';
 import { candidateLoadStatus, optimalSlotSettled, usePartyBuildData } from '../useOptimalParty.ts';
 import { createValueStore } from '../valueStore.ts';
 
@@ -38,22 +38,6 @@ type Props = {
 
 /** 押して、探索を始めるのを待っているか（requested）と、ボタンの下に出す文（始められない訳・探索の失敗） */
 const request = createValueStore<{ requested: boolean; message: string | null }>({ requested: false, message: null });
-
-/** 編成に、既定に戻る値（射撃条件の手入力・バーストしない・操作キャラ）があるか（ニケのいない編成は見ない） */
-function hasResetValues(team: TeamState): boolean {
-  if (team.slots.every((s) => s.resourceId === null)) return false;
-  const { coreHitRate, distanceBonus, hitRate } = DEFAULT_SLOT_CONDITION;
-  return (
-    team.controlledSlot !== DEFAULT_CONTROLLED_SLOT ||
-    team.slots.some(
-      (s) =>
-        s.noBurst ||
-        s.condition.coreHitRate !== coreHitRate ||
-        s.condition.distanceBonus !== distanceBonus ||
-        s.condition.hitRate !== hitRate,
-    )
-  );
-}
 
 /** 押した後に置き、読み込みが済んだら探索を始める（候補の読み込みは、押すまでしない）。始めるか、始められないと分かったら、押した状態を戻す */
 function BuildLauncher({
@@ -107,32 +91,9 @@ function BuildLauncher({
       excluded,
       directives: applied,
       currentTotals: teams.map((_, i) => totals[i]?.total ?? null),
-      notes: {
-        excluded: status.excluded,
-        excludedByUser: data.excludedByUser,
-        skillFilter: data.skillFilter,
-        minSkillTotal,
-        defaultGrowth: roster === null && !team.fixedSpec,
-        resets: applied.rebuild.some((i) => hasResetValues(teams[i]!)),
-      },
     });
     request.set({ requested: false, message: null });
-  }, [
-    stuck,
-    ready,
-    parties,
-    team,
-    roster,
-    masters,
-    enemyMaster,
-    data,
-    status,
-    excluded,
-    applied,
-    teams,
-    totals,
-    minSkillTotal,
-  ]);
+  }, [stuck, ready, parties, team, roster, masters, enemyMaster, data, status, excluded, applied, teams, totals]);
   return null;
 }
 
@@ -144,10 +105,7 @@ export function OptimalPartyButton(props: Props) {
   // 探索が終わったら、いまより良い組を置いて、結果を消す。失敗したら、訳を出す
   useEffect(() => {
     if (build.kind === 'done') {
-      const { proposal } = build;
-      if (proposal.adoptable && proposal.placed) {
-        onAdoptParties(new Map(proposal.view.rows.filter((row) => !row.fixed).map((row) => [row.party, row.members])));
-      }
+      if (build.adopt !== null) onAdoptParties(build.adopt);
       clearPartyBuild();
     } else if (build.kind === 'failed') {
       request.set({ requested: false, message: build.message });

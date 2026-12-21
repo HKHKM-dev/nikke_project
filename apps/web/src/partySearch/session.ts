@@ -24,17 +24,14 @@ const PROGRESS_INTERVAL_MS = 100;
 
 /** 走っている 1 回の探索 */
 export type SearchRun<State> = {
-  /** いまの評価器（reborrow で替わる） */
   readonly evaluator: PartyEvaluator;
   readonly memo: PartyMemo;
   /** まだ走っているか（条件が変わって捨てられた・終わった後は false） */
   alive(): boolean;
-  /** 止めるよう言われたか（評価器は、もう組を返している。reborrow で戻る） */
+  /** 止めるよう言われたか（評価器は、もう組を返している） */
   stopped(): boolean;
   /** 途中の状態を出す。changed でなければ、間隔を空けて出す（next は、出すときだけ呼ぶ） */
   progress(changed: boolean, next: () => State): void;
-  /** 評価器を借り直す（止めた探索の後に、もう 1 つ計算するとき。捨てられた探索・借りられないときは投げる） */
-  reborrow(): void;
   /** 組を返してから、結果を出す。捨てられた探索なら何もしない */
   finish(next: State): void;
   /** 失敗で終える（finish と同じ扱い） */
@@ -106,18 +103,17 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
   /**
    * 探索を始める。どちらかの探索が走っている間・評価器を借りられなかったときは null（後のほうは、失敗の状態にする）。
    * initial: 始めの状態。unready: スキル定義を読めていない編成のニケ（前と違えば、覚えを作り直す）。
-   * targets: 値を求める相手（evaluator.ts の EvaluateTarget。評価器の evaluate・inspect が、番号で選ぶ）
+   * targets: 値を求める相手（evaluator.ts の EvaluateTarget。評価器の evaluate が、番号で選ぶ）
    */
   const begin = (initial: State, unready: string, targets: readonly EvaluateTarget[]): SearchRun<State> | null => {
     if (!beginSearch(kind)) return null;
     if (memo === null || unready !== memoUnready) memo = new PartyMemo(options.memoLimit);
     memoUnready = unready;
     const known = memo;
-    const borrow = () => createPartyEvaluator(optimalPartyWorkers(), known, targets);
     setState(initial);
     let live: Live;
     try {
-      live = { evaluator: borrow(), stopped: false };
+      live = { evaluator: createPartyEvaluator(optimalPartyWorkers(), known, targets), stopped: false };
     } catch (error) {
       endSearch(kind);
       setState(failed(`探索を始められませんでした: ${errorMessage(error)}`));
@@ -134,9 +130,7 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
       setState(next);
     };
     return {
-      get evaluator() {
-        return live.evaluator;
-      },
+      evaluator: live.evaluator,
       memo: known,
       alive,
       stopped: () => live.stopped,
@@ -146,12 +140,6 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
         if (!changed && now - progressAt < PROGRESS_INTERVAL_MS) return;
         progressAt = now;
         setState(next());
-      },
-      reborrow: () => {
-        if (!alive()) throw new Error('探索は、もう終わっています');
-        live.evaluator.stop();
-        live.evaluator = borrow();
-        live.stopped = false;
       },
       finish,
       fail: (error) =>

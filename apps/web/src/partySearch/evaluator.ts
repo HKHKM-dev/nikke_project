@@ -3,10 +3,8 @@
 // Worker の失敗の扱いは batchDispatch.ts。やり直しても止まった編成と構造化複製できない入力は、計算できない（UNCOMPUTABLE）にする。
 // 計算がエラーになった編成・入力を作れない編成も、計算できない編成にする（覚えには入れない）。
 // 全部の Worker があきらめたら、待っている evaluate を失敗（PartySearchFailure）で終える。
-// 止める（stop）か、組を取られる（別の使い手が借りた・組を捨てた）と、待っている evaluate は null で終わり、以後の evaluate も null を返す。
-// 内訳のある計算（inspect）も、同じ組で回す（提案に出す編成の、未対応の注記を見る。覚えには入れない）
+// 止める（stop）か、組を取られる（別の使い手が借りた・組を捨てた）と、待っている evaluate は null で終わり、以後の evaluate も null を返す
 import type { TeamInput } from '@nikke/core';
-import type { ScreenResult } from '../compute.ts';
 import { BatchDispatcher } from '../batchDispatch.ts';
 import type { BatchWorkers } from '../batchWorkers.ts';
 import { membersKey, membersOfKey, UNCOMPUTABLE, type Evaluate, type Members } from './search.ts';
@@ -73,8 +71,6 @@ export type EvaluateTarget = { scope: string; inputOf: (members: Members) => Tea
 export type PartyEvaluator = {
   /** target: 相手の番号（createPartyEvaluator の targets の順。無ければ 0） */
   evaluate: Evaluate;
-  /** batch の編成の、内訳のある計算の結果（batch の順。計算できない編成は null）。止められたら null */
-  inspect(batch: readonly Members[], target?: number): Promise<readonly (ScreenResult | null)[] | null>;
   /** 止めて、組を返す。待っている evaluate は null で終わる */
   stop(): void;
 };
@@ -82,8 +78,6 @@ export type PartyEvaluator = {
 type Job = { members: Members; index: number; input: TeamInput; scope: string };
 type Run = {
   totals: number[];
-  /** 内訳のある計算のときの、結果の置き場（総ダメージだけの計算では null） */
-  details: (ScreenResult | null)[] | null;
   /** まだ値の決まっていない件の数 */
   left: number;
   settled: () => void;
@@ -132,13 +126,8 @@ export function createPartyEvaluator(
   const { lease } = dispatcher;
   lease.remakeDead();
 
-  /** batch を Worker に配って、値を待つ。details があれば、内訳のある計算にして、結果をそこに置く（覚えは使わない） */
-  const start = (
-    batch: readonly Members[],
-    settled: () => void,
-    details: (ScreenResult | null)[] | null,
-    at: number,
-  ): Promise<readonly number[] | null> => {
+  /** batch を Worker に配って、値を待つ */
+  const start = (batch: readonly Members[], settled: () => void, at: number): Promise<readonly number[] | null> => {
     if (closed) return Promise.resolve(null);
     const target = targets[at];
     if (target === undefined) return Promise.reject(new RangeError(`相手 ${at} がありません`));
@@ -148,7 +137,7 @@ export function createPartyEvaluator(
     const totals: number[] = new Array<number>(batch.length).fill(UNCOMPUTABLE);
     const queue: Job[] = [];
     batch.forEach((members, index) => {
-      const hit = details === null ? memo.get(members, scope) : undefined;
+      const hit = memo.get(members, scope);
       if (hit !== undefined) {
         totals[index] = hit;
         settled();
@@ -160,16 +149,15 @@ export function createPartyEvaluator(
     });
     if (queue.length === 0) return Promise.resolve(totals);
     return new Promise((resolve, reject) => {
-      const r: Run = { totals, details, left: queue.length, settled, resolve, reject };
+      const r: Run = { totals, left: queue.length, settled, resolve, reject };
       run = r;
       dispatcher.start({
         next: () => queue.shift(),
-        request: (job) => ({ input: job.input, totalOnly: details === null }),
+        request: (job) => ({ input: job.input, totalOnly: true }),
         answer: (job, computed) => {
           const total =
             computed.ok && Number.isFinite(computed.result.totalDamage) ? computed.result.totalDamage : null;
-          if (details !== null) details[job.index] = computed.ok ? computed.result : null;
-          else if (total !== null) memo.set(job.members, total, job.scope);
+          if (total !== null) memo.set(job.members, total, job.scope);
           if (run === r) settle(job, total ?? UNCOMPUTABLE);
         },
         fail: (job) => settle(job, UNCOMPUTABLE),
@@ -182,11 +170,7 @@ export function createPartyEvaluator(
   };
 
   return {
-    evaluate: (batch, settled, target = 0) => start(batch, settled, null, target),
-    inspect: async (batch, target = 0) => {
-      const details = new Array<ScreenResult | null>(batch.length).fill(null);
-      return (await start(batch, () => {}, details, target)) === null ? null : details;
-    },
+    evaluate: (batch, settled, target = 0) => start(batch, settled, target),
     stop: () => {
       lease.release();
       close()?.resolve(null);

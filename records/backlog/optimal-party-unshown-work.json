@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 100,
-  "text": "「最適編成計算」のボタン（`apps/web/src/components/OptimalPartyPanel.tsx`）は提案の組だけを使うが、探索（`apps/web/src/partySearch/buildStore.ts`・`buildSearch.ts`）は、画面に出さなくなったもの（別解・未対応と間接の印・添える文の材料・「さらに探す」）をまだ求め、残した提案（`savedProposals.ts`）と指定の切り替え（`directives.ts`）も持っている。別解と印を求める段を外せば、押してから編成に置くまでが短くなる。探索の部品とそのテストに及ぶので、次に探索を変えるときに外す（[design-optimal-party-build-modern.md](design-optimal-party-build-modern.md) の経過）"
-}

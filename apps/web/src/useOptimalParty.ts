@@ -3,7 +3,7 @@
 import type { BuildMasters, BuildSnapshot, CharacterData, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import type { CalcDeps } from './calcView.ts';
-import { buildCandidatePool, type BurstMember, type CandidatePool, type SkillFilter } from './optimalParty.ts';
+import { buildCandidatePool, type BurstMember, type CandidatePool } from './optimalParty.ts';
 import type { TeamState } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
 import { slotSkillsStatus, useSkillDefinitions, type SkillDefinitionCache } from './useSkillDefinitions.ts';
@@ -12,10 +12,6 @@ import { slotSkillsStatus, useSkillDefinitions, type SkillDefinitionCache } from
 export type OptimalPartyData = {
   /** 探索の候補のニケ（optimalParty.ts の buildCandidatePool） */
   candidates: readonly CharacterIndexEntry[];
-  /** スキルレベルで候補を絞ったか（絞ったときは除いた人数） */
-  skillFilter: SkillFilter;
-  /** 設定の「候補から除くニケ」のために除いた人数 */
-  excludedByUser: number;
   /** 全部の編成のニケ（番号の順。空のスロットは null） */
   teamIds: readonly (number | null)[];
   characters: ReadonlyMap<number, CharacterData>;
@@ -29,8 +25,6 @@ export type CandidateLoadStatus = {
   ready: readonly CharacterIndexEntry[];
   /** 読み込み中の候補の数 */
   loading: number;
-  /** スキル定義が無い・読めないため除いた候補の数 */
-  excluded: number;
   /** 編成のニケ（teamIds）に、読み込み中のものがある */
   teamLoading: boolean;
 };
@@ -70,7 +64,7 @@ function useLoadedPartyData(
   pool: CandidatePool,
   baseUrl: string,
 ): OptimalPartyData {
-  const { entries: candidates, skillFilter, excludedByUser } = pool;
+  const { entries: candidates } = pool;
   // 読むニケ（編成と候補。空のスロットの null は読む側が除く）
   const ids = useMemo(() => [...new Set([...teamIds, ...candidates.map((c) => c.resourceId)])], [teamIds, candidates]);
   // useCharacterCache の返す箱は描くたびに作り直される。表の Map（中身が変わるまで同じ）だけを以降の依存にする
@@ -96,14 +90,12 @@ function useLoadedPartyData(
   return useMemo(
     () => ({
       candidates,
-      skillFilter,
-      excludedByUser,
       teamIds,
       characters: data.characters,
       errors: data.errors,
       skills: data.skills,
     }),
-    [candidates, skillFilter, excludedByUser, teamIds, data],
+    [candidates, teamIds, data],
   );
 }
 
@@ -144,15 +136,15 @@ export function candidateLoadStatus(data: OptimalPartyData): CandidateLoadStatus
   );
   const ready: CharacterIndexEntry[] = [];
   let loading = 0;
-  let excluded = 0;
   for (const c of candidates) {
     const id = c.resourceId;
     const skill = slotSkillsStatus(skills, id);
-    if (errors.has(id) || skill.kind === 'undefined' || skill.kind === 'error') excluded++;
-    else if (!characters.has(id) || skill.kind === 'loading') loading++;
+    // スキル定義が無い・読めない候補は除く
+    if (errors.has(id) || skill.kind === 'undefined' || skill.kind === 'error') continue;
+    if (!characters.has(id) || skill.kind === 'loading') loading++;
     else ready.push(c);
   }
-  return { ready, loading, excluded, teamLoading };
+  return { ready, loading, teamLoading };
 }
 
 /** 計算を始められるか（候補と編成のニケの読み込みが済み、育成のデータがある） */

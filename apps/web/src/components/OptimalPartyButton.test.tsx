@@ -26,7 +26,7 @@ import { withCharacters } from '../__tests__/team.ts';
 import type { ComputeRequest } from '../compute.ts';
 import { allPartyTeams, initialParties, partyOf, type PartiesState, type RaidMode } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
-import { selectBest, selectTop, type SelectRequest, type SelectTopRequest } from '../partySearch/select.ts';
+import { selectBest, type SelectRequest } from '../partySearch/select.ts';
 import { teamReducer, type TeamState } from '../team.ts';
 import type * as BatchWorkersModule from '../batchWorkers.ts';
 import type * as SettingsStore from '../optimalSettings.ts';
@@ -180,7 +180,7 @@ function selectRequestOf(request: ComputeRequest | undefined): SelectRequest | n
 
 /**
  * 送られた件に答える。計算は、編成のニケごとの値の合計。
- * 選び直しと、上位の組を集める走りは、select.ts の答え
+ * 選び直しは、select.ts の答え
  */
 function answerAll() {
   for (const w of liveWorkers()) {
@@ -188,8 +188,7 @@ function answerAll() {
     if (request === undefined) continue;
     const select = selectRequestOf(request);
     if (select !== null) {
-      const data = 'top' in select ? selectTop(select as SelectTopRequest) : selectBest(select);
-      w.dispatchEvent(new MessageEvent('message', { data }));
+      w.dispatchEvent(new MessageEvent('message', { data: selectBest(select) }));
       continue;
     }
     const ids = request.input.slots.map((s) => (s === null ? null : s.character.resourceId));
@@ -300,7 +299,7 @@ describe('OptimalPartyButton', () => {
     const ends: unknown[] = [];
     onAdoptParties.mockImplementation(() => {
       const state = build.getPartyBuild();
-      ends.push(state.kind === 'done' ? state.proposal.end : state.kind);
+      ends.push(state.kind === 'done' ? state.end : state.kind);
     });
     fixEmptyParties();
     await start();
@@ -309,8 +308,8 @@ describe('OptimalPartyButton', () => {
     await waitFor(
       () => {
         const state = build.getPartyBuild();
-        if (state.kind === 'running' && state.view !== null && state.view.total > (state.view.currentTotal ?? 0)) {
-          best = state.view.rows.filter((row) => !row.fixed).map((row) => [row.party, row.members]);
+        if (state.kind === 'running' && state.adopt !== null) {
+          best = [...state.adopt];
           return;
         }
         act(() => answerAll());
@@ -320,7 +319,6 @@ describe('OptimalPartyButton', () => {
     );
     expect(best.length).toBe(2);
     stop();
-    // 止めた後に、提案の編成の印を調べる（計算の Worker を借り直す）ので、それにも答える
     await finish();
     expect(onAdoptParties).toHaveBeenCalledTimes(1);
     expect([...onAdoptParties.mock.calls[0]![0]]).toEqual(best);

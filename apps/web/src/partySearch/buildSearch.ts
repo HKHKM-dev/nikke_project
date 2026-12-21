@@ -10,10 +10,6 @@
 // 指定（plan/design-optimal-party-build-stage2b.md 2.4 節）: 固定するニケ（locked）は、自分の編成から出さない。必ず入れるニケ（required）は、
 // どれかの編成にいつもいる（編成の間は動ける）。探索が持つ組は、出発点から終わりまで、指定を守る。組は、いつも current の順に持つ
 // （固定するニケのいる編成は、その番号に結び付く）。
-// 「さらに探す」（同 3.3 節。setup.extend）: 提案の組を初めの答えにして、並び順を試す入れ替え（ニケを枠に置くときに、同じ段のニケの
-// 中での位置を変えた並びも計算する）を 1 本回し、選び直しと席の並びをする。
-// 材料に足す組（plan/design-optimal-party-build-stage3.md 4 節。setup.material）: 出発点を並べた後に、その編成の値を求めて、選び直しの
-// 材料にする。組み直す編成の分が、そのまま指定を守る組になっていれば、いちばん良い組とも比べる。
 // 敵の組（plan/design-optimal-party-build-stage4.md 2.3・2.4 節。setup.groups）: 編成ごとに敵が違うとき、値は「敵の組 × 並び」に付く
 // （同じ並びでも、置く編成の敵で値が違う）。編成は、自分の敵の組の値で比べ、選んだ編成は、その敵の組の編成に置く。敵の組が 2 つ以上
 // なら、4. を、敵の組の順の全部で回す。敵の組が 1 つなら、編成の値は、どの編成に置いても同じ
@@ -28,7 +24,6 @@ import {
   isEmptyTeam,
   Measurer,
   membersKey,
-  reorderedMembers,
   seatings,
   soloMembers,
   UNCOMPUTABLE,
@@ -37,7 +32,7 @@ import {
   type Scored,
   type SearchEnd,
 } from './search.ts';
-import type { SelectAnswer, SelectRequest, SelectTopAnswer, SelectTopRequest } from './select.ts';
+import type { SelectAnswer, SelectRequest } from './select.ts';
 
 /** 値を求める編成の数の上限（設計書 3.3 節） */
 export const BUILD_LIMIT = 60_000;
@@ -49,24 +44,19 @@ export const EXCHANGE_MAX_PASSES = 30;
 export const SELECT_NODE_LIMIT = 3_000_000;
 
 /**
- * どこまで進んだか。solo: 1 人だけの編成の値。exchange: 合計で入れ替える（from: 並べた出発点からか、いまの編成からか、提案の組からか。
- * pass: 何周目か。reorder: 並び順を試す入れ替え）。
+ * どこまで進んだか。solo: 1 人だけの編成の値。exchange: 合計で入れ替える（from: 並べた出発点からか、いまの編成からか。
+ * pass: 何周目か）。
  * single: 1 編成ずつ組む（index: 何編成目か。0 から。order: 敵の組の順の、何通り目か（at は 0 から）。順が 1 通りなら無い）。
- * select: 選び直し。seats: 選んだ編成の席の並び。
- * alternatives: 別解を調べる（done / total: 席の並びを試した編成の数。上位の組を集めている間は、どちらも 0）
+ * select: 選び直し。seats: 選んだ編成の席の並び
  */
 export type BuildPhase =
   | { kind: 'solo' }
-  | { kind: 'exchange'; from: ExchangeFrom; pass: number; reorder?: true }
+  | { kind: 'exchange'; from: ExchangeFrom; pass: number }
   | { kind: 'single'; index: number; order?: { at: number; total: number } }
   | { kind: 'select' }
-  | { kind: 'seats' }
-  | { kind: 'alternatives'; done: number; total: number };
+  | { kind: 'seats' };
 
-export type ExchangeFrom = 'seeds' | 'current' | 'proposal';
-
-/** 「さらに探す」の 1 本の走り。proposal: 提案の組と値（current の順）。from: 提案の組からか、出発点（seeds）からか */
-export type BuildExtend = { proposal: readonly Scored[]; from: 'proposal' | 'seeds' };
+export type ExchangeFrom = 'seeds' | 'current';
 
 export type BuildProgress = {
   /** 段が変わるまでは、同じもの（===）を渡す */
@@ -105,17 +95,6 @@ export type BuildSetup = {
   fullBurstKnown?: Map<string, boolean>;
   /** 選び直し（select.ts の selectBest。できなかった・止められたときは null） */
   select: (request: SelectRequest) => Promise<SelectAnswer | null>;
-  /** 上位の組を集める走り（select.ts の selectTop。無ければ、別解を調べない。できなかった・止められたときは null） */
-  selectTop?: (request: SelectTopRequest) => Promise<SelectTopAnswer | null>;
-  /**
-   * 選び直しの材料に足す組（残した提案）。teams: その組の編成のうち、材料にするものと、その敵の組の番号（敵の組に無い番号の編成は、
-   * 材料にしない）。材料の条件（5 人そろっていて、候補のニケと、その編成に固定するニケだけ）に合うものの値を求める（上限の数に入る）。
-   * set: 組み直す編成の分（current の順。その編成の敵の組の値で比べる。比べない組は、空）。どれも材料の条件に合い、
-   * ニケが重ならず、固定するニケと必ず入れるニケの全員がいれば、いちばん良い組と比べる。「さらに探す」の走りでは、求めない
-   */
-  material?: readonly { teams: readonly { members: Members; group: number }[]; set: readonly Members[] }[];
-  /** 「さらに探す」の走り（無ければ、初めの探索） */
-  extend?: BuildExtend;
   /** 止めるよう言われたか（選び直しの間に止められると、値を求める口には伝わらないので、選び直しの後に見る） */
   stopped?: () => boolean;
   limit?: number;
@@ -125,21 +104,10 @@ export type BuildSetup = {
 export type BuildResult = {
   /** 組み直す編成ごとの並びと値（current の順。空の編成の値は UNCOMPUTABLE） */
   teams: Scored[];
-  /** 値を求めた編成の数（別解を調べる段の分は入れない） */
+  /** 値を求めた編成の数 */
   evaluated: number;
-  /** 探索の終わり方（別解を調べる段を止めても、stopped にしない） */
   end: SearchEnd;
-  /**
-   * 別解（plan/design-optimal-party-build-stage3.md 2 節）: 提案の次に合計の大きい組（合計の大きい順。ALTERNATIVE_COUNT 個まで。
-   * 組み直す編成に割り当ててある）。途中で止めた探索・選び直しをしない組・別解を調べる段を止めたときは、空
-   */
-  alternatives: Scored[][];
-  /** 上位の組を集める走りが、たどる数の上限に届かずに終わったか */
-  alternativesComplete: boolean;
 };
-
-/** 提案のほかに出す別解の数 */
-export const ALTERNATIVE_COUNT = 9;
 
 /** 編成と、その値を求めた敵の組の番号 */
 type Grouped = Scored & { group: number };
@@ -359,9 +327,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   /** その時点のいちばん良い組（current の順）と、その合計（出発点を置くまでは無い） */
   let best: readonly Grouped[] = [];
   let bestSum = -Infinity;
-  /** 別解を調べる段に入る前の件数（この段で求めた値は、件数に入れない。段に入るまでは null） */
-  let settledCount: number | null = null;
-  const report = () => setup.onProgress?.({ phase, evaluated: settledCount ?? measurer.evaluated, teams: best });
+  const report = () => setup.onProgress?.({ phase, evaluated: measurer.evaluated, teams: best });
   const measurer = new Measurer(setup.evaluate, setup.limit ?? BUILD_LIMIT, report);
   const enter = (next: BuildPhase) => {
     phase = next;
@@ -387,7 +353,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       return { members, total: measurer.valueOf(members, group), group };
     });
   };
-  const improve = async (team: Grouped, candidates: readonly number[], reorder = false): Promise<Grouped> => {
+  const improve = async (team: Grouped, candidates: readonly number[]): Promise<Grouped> => {
     const { group } = team;
     const next = await improveTeam(team, {
       measurer,
@@ -396,7 +362,6 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       locked: pinned,
       canFullBurst,
       prune: BUILD_PRUNE,
-      ...(reorder ? { reorder: stepOf } : {}),
     });
     return { ...next, group };
   };
@@ -404,14 +369,13 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   const keepsFullBurst = (before: Members, after: Members) => !canFullBurst(before) || canFullBurst(after);
 
   /**
-   * start から、合計で入れ替える（設計書 2.4 節の 3）。良くなった組は、そのつど consider に渡す。end が付いたら、そこで終える。
-   * reorder: 並び順を試す（ニケを置く編成で、同じ段の中の位置を変えた並びも計算し、値のいちばん大きい並びを採る）
+   * start から、合計で入れ替える（設計書 2.4 節の 3）。良くなった組は、そのつど consider に渡す。end が付いたら、そこで終える
    */
-  const exchange = async (start: readonly Grouped[], from: ExchangeFrom, reorder = false): Promise<void> => {
+  const exchange = async (start: readonly Grouped[], from: ExchangeFrom): Promise<void> => {
     const teams = [...start];
     let dirty = new Set(teams.keys());
     for (let pass = 1; pass <= EXCHANGE_MAX_PASSES; pass++) {
-      enter({ kind: 'exchange', from, pass, ...(reorder ? { reorder } : {}) });
+      enter({ kind: 'exchange', from, pass });
       let improved = false;
       // 控えとの入れ替え: 前の周で動いた編成ごとに、ほかの編成にいないニケで、1 つの編成の探索を回す
       for (const i of dirty) {
@@ -419,7 +383,6 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         const next = await improve(
           teams[i]!,
           free.filter((id) => !elsewhere.has(id)),
-          reorder,
         );
         if (next.total > teams[i]!.total) {
           teams[i] = next;
@@ -431,9 +394,9 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       dirty = new Set();
       // 編成の間の交換: 2 つの編成の枠を 1 つずつ選んで、ニケを交換した編成（片方が空きなら、1 人を移す）。固定するニケは交換しない
       const stays = (id: number | null | undefined) => id != null && homeOf.has(id);
-      /** to の枠 at に、id を置いた並び（空きにする側は、並びを変えない） */
+      /** to の枠 at に、id を置いた並び（フルバーストが起きなくなるなら、無し） */
       const placedIn = (to: Members, at: number, id: number | null): Members[] =>
-        reorderedMembers(to, at, id, reorder ? stepOf : undefined).filter((members) => keepsFullBurst(to, members));
+        [to.map((member, i) => (i === at ? id : member))].filter((members) => keepsFullBurst(to, members));
       const swaps: { i: number; j: number; a: Members[]; b: Members[] }[] = [];
       for (let i = 0; i < k; i++) {
         for (let j = i + 1; j < k; j++) {
@@ -510,8 +473,6 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   /** 選び直しの材料にできる顔ぶれか（5 人そろっていて、候補のニケと、その編成に固定するニケだけ） */
   const usable = (members: Members, group: number) =>
     members.every((id) => id !== null && (inPool.has(id) || homeOf.has(id))) && keepsLocked(members, group);
-  /** 顔ぶれと敵の組の鍵（同じ 5 人でも、敵の組が違えば、値も、いちばん良い席の並びも違う） */
-  const teamKey = (team: Grouped) => `${team.group}:${crewKey(team.members)}`;
   /**
    * 選び直しの材料（敵の組の順。組の中は、値の大きい順）と、選び直しの入力（floor は、いちばん良い組の合計）。
    * 材料が、どれかの敵の組で、編成の数に足りなければ null
@@ -574,76 +535,6 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     return { ...top, group: team.group };
   };
 
-  /** 編成の顔ぶれと敵の組の集まり（組の中身。編成の順に依らない）と、組に入るニケの全員（組の顔ぶれ） */
-  const groupKey = (teams: readonly Grouped[]) => teams.map(teamKey).sort().join('|');
-  const rosterKey = (teams: readonly Scored[]) => crewKey(teams.flatMap((t) => t.members));
-  /**
-   * 別解を調べる（plan/design-optimal-party-build-stage3.md 2.2・2.3 節）: 選び直しの材料から、顔ぶれの違う上位の組を集める
-   * （足りなければ、同じ顔ぶれで分け方の違う組を足す）。いちばん良い組は、初めから入れておく。集めた組の編成に、席の並びを試して、
-   * 並べ直す（いちばん良い組より大きい組があれば、それをいちばん良い組にする）。できなかった・止められたときは null
-   */
-  const alternativesOf = async (
-    selectTop: NonNullable<BuildSetup['selectTop']>,
-  ): Promise<{ groups: Grouped[][]; complete: boolean } | null> => {
-    enter({ kind: 'alternatives', done: 0, total: 0 });
-    const input = materialOf();
-    if (input === null) return null;
-    const { material, request } = input;
-    const wanted = ALTERNATIVE_COUNT + 1;
-    const ask = async (byCrew: boolean) => {
-      const answer = await selectTop({ ...request, top: { count: wanted, byCrew } });
-      if (setup.stopped?.()) measurer.stop();
-      return measurer.end !== null || answer === null
-        ? null
-        : { complete: answer.complete, groups: answer.found.map((chosen) => chosen.map((i) => material[i]!)) };
-    };
-    // 材料のニケが、組にちょうど入る数しかいなければ、顔ぶれは 1 通り（顔ぶれごとの走りは、足切りが効かないので回さない）
-    const single = new Set(request.ids).size <= k * size;
-    const distinct = single ? { complete: true, groups: [] } : await ask(true);
-    if (distinct === null) return null;
-    let { complete } = distinct;
-    // 顔ぶれごとに、合計のいちばん大きい組（いちばん良い組は、先に入れる。同じ合計なら、先のものを残す）
-    const byRoster = new Map<string, Grouped[]>();
-    for (const group of [[...best], ...distinct.groups]) {
-      const key = rosterKey(group);
-      const seen = byRoster.get(key);
-      if (seen === undefined || sumOf(group) > sumOf(seen)) byRoster.set(key, group);
-    }
-    let groups = [...byRoster.values()];
-    if (groups.length < wanted) {
-      // 顔ぶれの違う組が足りない: 分け方の違う組を、合計の順に足す
-      const plain = await ask(false);
-      if (plain === null) return null;
-      complete &&= plain.complete;
-      const seen = new Set(groups.map(groupKey));
-      for (const group of plain.groups) {
-        if (groups.length >= wanted) break;
-        const key = groupKey(group);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        groups.push(group);
-      }
-    }
-    // 席の並びを試す（同じ編成と敵の組は 1 度だけ。いちばん良い組の編成は、試してある）
-    const seated = new Map(best.map((t) => [teamKey(t), t]));
-    const pending = new Map<string, Grouped>();
-    for (const team of groups.flat()) {
-      const key = teamKey(team);
-      if (!seated.has(key)) pending.set(key, team);
-    }
-    let done = 0;
-    for (const [key, team] of pending) {
-      enter({ kind: 'alternatives', done, total: pending.size });
-      const top = await seatedOf(team);
-      if (measurer.end !== null) return null;
-      seated.set(key, top);
-      done++;
-    }
-    groups = groups.map((group) => group.map((t) => seated.get(teamKey(t))!));
-    groups.sort((a, b) => sumOf(b) - sumOf(a));
-    return { groups, complete };
-  };
-
   /** いちばん良い組の編成ごとに、席の並びを試す（1 つの編成の探索が試した並びは、求めてあるので計算しない） */
   const seat = async () => {
     enter({ kind: 'seats' });
@@ -672,47 +563,12 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     return measurer.end !== null ? null : seeds;
   };
 
-  /** 「さらに探す」の走り: 提案の組を初めの答えにして、並び順を試す入れ替えを回し、選び直す */
-  const extend = async ({ proposal, from }: BuildExtend) => {
-    const proposed = proposal.map((team, i) => ({ ...team, group: groupOf[i]! }));
-    consider(proposed);
-    const start = from === 'proposal' ? proposed : await seedsOf();
-    if (start === null) return;
-    await exchange(start, from, true);
-    if (measurer.end !== null) return;
-    await reselect();
-  };
-
   const run = async () => {
     report();
     // 1. 1 人だけの編成の値と、出発点
     const seeds = await seedsOf();
     if (seeds === null) return;
     consider(seeds);
-    // 材料に足す編成の値を求める（覚えに入り、選び直しの材料になる。同じニケが 2 度いる並びは、編成にならない）
-    const fits = (members: Members, group: number) => new Set(members).size === size && usable(members, group);
-    const added = (setup.material ?? []).flatMap((m) =>
-      m.teams.filter((t) => t.group >= 0 && t.group < groupCount && fits(t.members, t.group)),
-    );
-    if (added.length > 0) {
-      await scored(
-        added.map((t) => t.members),
-        added.map((t) => t.group),
-      );
-      if (measurer.end !== null) return;
-      for (const { set } of setup.material ?? []) {
-        const ids = set.flat();
-        if (set.length !== k || !set.every((members, i) => fits(members, groupOf[i]!))) continue;
-        if (new Set(ids).size !== ids.length) continue;
-        if (![...pinned].every((id) => ids.includes(id))) continue;
-        // 固定するニケは、自分の編成にいる（assignedTeams が、その編成に置く）
-        if (!set.every((members, i) => members.every((id) => (homeOf.get(id!) ?? i) === i))) continue;
-        // 組の編成は、その編成の敵の組の値で比べる（材料に無い敵の組の分は、ここで求める）
-        const teams = await scored(set);
-        if (measurer.end !== null) return;
-        if (teams.every((t) => Number.isFinite(t.total))) consider(teams);
-      }
-    }
     // 2. 合計で入れ替える
     await exchange(seeds, 'seeds');
     if (measurer.end !== null) return;
@@ -787,37 +643,16 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     await reselect();
   };
 
-  await (setup.extend === undefined ? run() : extend(setup.extend));
+  await run();
   // 上限に届いた後も、選び直しと、選んだ編成の席の並びは回す（止めたときは回さない）。席の並びは、上限の数に入れない
   if (measurer.end !== 'stopped') {
     measurer.lift();
     if (measurer.outcome === 'limit') await reselect();
     if (best.length === k && measurer.end === null) await seat();
   }
-  // 別解を調べる段の前に、探索の終わり方と件数を決める（この段を止めても、探索は止めた扱いにしない）
-  const { evaluated, outcome: end } = measurer;
-  settledCount = evaluated;
-  let alternatives: Scored[][] = [];
-  let alternativesComplete = true;
-  if (setup.selectTop !== undefined && measurer.end === null && selectable()) {
-    // この段が失敗しても、提案は出す（別解なし）
-    const found = await alternativesOf(setup.selectTop).catch(() => null);
-    if (found !== null) {
-      // 席の並びの後に、いちばん良い組より大きくなった組があれば、それを提案にする
-      consider(found.groups[0]!);
-      const top = groupKey(best);
-      alternatives = found.groups
-        .filter((group) => groupKey(group) !== top)
-        .slice(0, ALTERNATIVE_COUNT)
-        .map((group) => assignedTeams(group, current, locked, groupOf));
-      alternativesComplete = found.complete;
-    }
-  }
   return {
     teams: best.length === k ? [...best] : current.map(() => empty),
-    evaluated,
-    end,
-    alternatives,
-    alternativesComplete,
+    evaluated: measurer.evaluated,
+    end: measurer.outcome,
   };
 }
