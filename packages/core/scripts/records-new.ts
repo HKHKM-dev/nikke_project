@@ -118,7 +118,8 @@ import {
   saveObservations,
   writeObservations,
 } from '../../../tools/captures/records-io.ts';
-import { comparePredictions, todayLocal } from '../src/records/predictions.ts';
+import { comparePredictions } from '../src/records/predictions.ts';
+import { todayInJapan } from '../src/records/priority.ts';
 import { relevanceOf } from '../src/records/relevance.ts';
 import { withFreshSensitivity } from '../src/records/sensitivity.ts';
 import {
@@ -437,7 +438,7 @@ function printReasons(reasons: readonly string[]): void {
 
 const kind = positionals[0];
 const verifications = loadVerifications();
-const today = todayLocal();
+const today = todayInJapan();
 
 if (kind === 'verification') {
   if (!values.title || !values.name || !values.topic) fail('--title・--name・--topic が要る');

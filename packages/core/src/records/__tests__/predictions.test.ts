@@ -23,7 +23,6 @@ import {
   OCCURRENCE_PROBE_LIMIT,
   runPredictions,
   runPredictionsWithOccurrences,
-  todayLocal,
   validatePredictions,
   type PredictionFile,
 } from '../predictions.ts';
@@ -362,10 +361,6 @@ describe('records/predictions', () => {
     expect(lines(open)).toContain('予測の後にモデルが変わった');
     expect(lines(new Set())).not.toContain('予測の後にモデルが変わった');
     expect(openVerificationIds(verifications).has('V-0063')).toBe(false);
-  });
-
-  it('todayLocal uses the local date', () => {
-    expect(todayLocal(new Date(2026, 9, 2, 1, 0, 0))).toBe('2026-10-02');
   });
 });
 

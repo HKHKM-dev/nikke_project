@@ -17,7 +17,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Observation } from '../../packages/core/src/records/observations/types.ts';
-import { todayLocal } from '../../packages/core/src/records/predictions.ts';
+import { todayInJapan } from '../../packages/core/src/records/priority.ts';
 import { capturesDir } from './dirs.ts';
 import { RECIPES, findRecipe } from './recipes/index.ts';
 import type { RecipeContext, RecipeObservation } from './recipes/types.ts';
@@ -86,7 +86,7 @@ for (const recording of recordings) {
     video: existingVideoOf(recording),
     derivedDir: join(capturesDir(), 'derived', id),
     source: values.source ?? '',
-    readAt: values['read-at'] ?? todayLocal(),
+    readAt: values['read-at'] ?? todayInJapan(),
     options,
     log: (m) => console.error(m),
   };

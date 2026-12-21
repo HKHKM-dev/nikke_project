@@ -11,9 +11,9 @@ import {
   predictionRids,
   OCCURRENCE_PROBE_LIMIT,
   runPredictionsWithOccurrences,
-  todayLocal,
   type PredictionFile,
 } from '../src/records/predictions.ts';
+import { todayInJapan } from '../src/records/priority.ts';
 import { PREDICTIONS_DIR, ROOT, loadRecordingsFile, loadRecordsData, recordingMap } from './records-data.ts';
 import { cliArgs, fail } from './cli.ts';
 
@@ -37,7 +37,7 @@ const recordingsFile = loadRecordingsFile();
 const data = loadRecordsData(recordingsFile, predictionRids(file));
 const { values: predicted, occurrences } = runPredictionsWithOccurrences(file, data, recordingMap(recordingsFile));
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
-const at = values.date ?? todayLocal();
+const at = values.date ?? todayInJapan();
 // 2026-10-10 より前の控え（seen）は読まないので、書き直すときに落とす（plan/design-investigation-review.md 1.3 節）
 const out: PredictionFile = { ...file, predicted: { at, commit, values: predicted } };
 writeFileSync(path, `${JSON.stringify(out, null, 2)}\n`);

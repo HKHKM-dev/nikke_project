@@ -108,12 +108,6 @@ export type PredictionFile = {
   predicted: Predicted | null;
 };
 
-/** 今日（手元の時刻。YYYY-MM-DD） */
-export function todayLocal(now = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
 /** 予測ファイルの検証。問題があれば 1 件 1 行 */
 export function validatePredictions(
   files: readonly PredictionFile[],
