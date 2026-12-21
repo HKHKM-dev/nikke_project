@@ -1,9 +1,8 @@
 // 「最適編成計算」のボタン（クラシックとモダン UI で同じ。ClassicView と ModernView が置く。plan/design-optimal-party-build-modern.md）。
 // ポップアップは出さない。押すと、いまのモードの全部の編成を、候補のニケでまとめて組む探索（partySearch/buildStore.ts）を始め、
 // 終わったら、いまの合計より大きい組なら、その組を全部の編成に置く（大きくなければ、何も変えない）。
-// 押した後、探索が終わるまでは、押しても何もしない。その間は、ボタンの右に印（準備中・計算中と進み具合。
-// plan/design-optimal-party-build-progress.md）と「止める」のボタンを出す
-// （ボタンは動かさない。styles.css の .party-optimize）。「止める」は、準備中ならやめ、探索の間なら止めて、そこまでのいちばん良い組を同じように置く。
+// 押した後、探索が終わるまでは、ボタンを「止める」にし、右に印（準備中か、探索の進み具合。plan/design-optimal-party-build-progress.md）を出す
+// （ボタンの中心は動かさない。styles.css の .party-optimize）。「止める」は、準備中ならやめ、探索の間なら止めて、そこまでのいちばん良い組を同じように置く。
 // 候補は、スキルレベルの合計の絞りから、設定の「候補から除くニケ」を引いたもの（optimalParty.ts の buildCandidatePool。
 // useOptimalParty.ts の usePartyBuildData が読む）。
 // 押してから、候補のスキル定義と編成のダメージを読み終えるまで待って、探索を始める。
@@ -95,7 +94,7 @@ function BuildLauncher({
 const elapsedText = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
 /**
- * 探索の間の印: 計算中・手順の番号・経過時間・途中の伸び（plan/design-optimal-party-build-progress.md 2 節）。
+ * 探索の間の印: 手順の番号・経過時間・途中の伸び（plan/design-optimal-party-build-progress.md 2 節）。
  * 時計はここで持つ（1 秒ごとに描き直すのは、この印だけ）。読み上げは、手順が替わったときだけ（経過時間は読み上げない）
  */
 function RunningMark({ step, gain, startedAt }: BuildRunning) {
@@ -107,7 +106,6 @@ function RunningMark({ step, gain, startedAt }: BuildRunning) {
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
   return (
     <span className="party-search-mark">
-      計算中{' '}
       <span aria-live="polite" aria-atomic="true">
         <span className="visually-hidden">手順 </span>
         {`${step}/${BUILD_STEPS}`}
@@ -137,23 +135,17 @@ export function OptimalPartyButton(props: Props) {
   const running = build.kind === 'running';
   const busy = running || requested;
   const onClick = () => {
-    if (!busy) request.set({ requested: true, message: null });
-  };
-  const onStop = () => {
     if (running) stopPartyBuild();
-    else request.set({ requested: false, message: null });
+    else request.set({ requested: !requested, message: null });
   };
   return (
     <>
       <button type="button" className="party-optimize-button" aria-busy={busy} onClick={onClick}>
-        最適編成計算
+        {busy ? '止める' : '最適編成計算'}
       </button>
       {busy && (
         <span className="party-optimize-side">
           {running ? <RunningMark {...build} /> : <span className="party-search-mark">準備中</span>}
-          <button type="button" className="party-optimize-stop" onClick={onStop}>
-            止める
-          </button>
         </span>
       )}
       {requested && !running && <BuildLauncher {...props} />}

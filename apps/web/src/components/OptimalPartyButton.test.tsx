@@ -1,9 +1,8 @@
 // @vitest-environment happy-dom
 // 「最適編成計算」のボタン（OptimalPartyPanel.tsx の OptimalPartyButton）と、探索を走らせる所（partySearch/buildStore.ts）:
 // 押す → 候補を読む → 探索 → 終わったら、いまより良い組を全部の編成に置く（onAdoptParties）。ポップアップは出さない。
-// その間はボタンの右に印（準備中・計算中と進み具合）と「止める」を出すこと。進み具合は、手順の番号・経過時間・途中の伸び
+// その間はボタンを「止める」にし、右に印（準備中か、探索の進み具合）を出すこと。進み具合は、手順の番号・経過時間・途中の伸び
 // （plan/design-optimal-party-build-progress.md 2 節）。「止める」で、準備をやめる・探索を止めてそこまでのいちばん良い組を置くこと。
-// 準備と探索の間に、計算のボタンを押しても何もしないこと。
 // 条件の見張り（PartySearchWatch.tsx）: 探索の間に編成の編集・共通の設定・候補から除くニケが変わると、探索を消す（何も置かない）こと。
 // 始められない訳と探索の失敗を、ボタンの下に出すこと。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える（編成のニケごとの値の合計）。
@@ -140,11 +139,11 @@ function renderScreen(c: Conditions) {
   return { onAdoptParties, rerender: (next: Conditions) => view.rerender(screenOf(next, onAdoptParties)) };
 }
 
-const button = () => screen.getByRole('button', { name: /^最適編成計算/ });
-/** ボタンの文字（準備と探索の間も変えない） */
+/** 計算のボタン（準備と探索の間は「止める」） */
+const button = () => screen.getByRole('button', { name: /^(最適編成計算|止める)$/ });
 const label = () => button().textContent;
-const press = () => fireEvent.click(button());
-/** ボタンの右に出す、印と「止める」（出ていなければ null） */
+const press = () => fireEvent.click(screen.getByRole('button', { name: '最適編成計算' }));
+/** ボタンの右に出す印（出ていなければ null） */
 const side = () => document.querySelector('.party-optimize-side')?.textContent ?? null;
 const stop = () => fireEvent.click(screen.getByRole('button', { name: '止める' }));
 
@@ -152,10 +151,11 @@ const stop = () => fireEvent.click(screen.getByRole('button', { name: '止める
 async function start() {
   press();
   expect(button().getAttribute('aria-busy')).toBe('true');
-  expect(side()).toBe('準備中止める');
+  expect(label()).toBe('止める');
+  expect(side()).toBe('準備中');
   await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
-  expect(side()).toMatch(/^計算中 手順 1\/4 · 0:0\d止める$/);
-  expect(label()).toBe('最適編成計算');
+  expect(side()).toMatch(/^手順 1\/4 · 0:0\d$/);
+  expect(label()).toBe('止める');
 }
 
 /** 走っている探索の印の材料（走っていなければ null） */
@@ -210,7 +210,7 @@ const EMPTY_REST = [2, 3, 4].map((i) => [i, [null, null, null, null, null]]);
 const BASE = () => setOf([I, II, III], [III2]);
 
 describe('OptimalPartyButton', () => {
-  it('shows the marks and 止める beside the button, and places the parties it built when it is done', async () => {
+  it('turns the button into 止める and shows the marks beside it, and places the parties it built when it is done', async () => {
     const { onAdoptParties } = renderScreen(BASE());
     expect(label()).toBe('最適編成計算');
     expect(side()).toBeNull();
@@ -244,7 +244,7 @@ describe('OptimalPartyButton', () => {
     const { startedAt } = running()!;
     vi.spyOn(Date, 'now').mockReturnValue(startedAt + 83_000);
     await pause(1100);
-    expect(side()).toMatch(/^計算中 手順 1\/4 · 1:23/);
+    expect(side()).toMatch(/^手順 1\/4 · 1:23/);
     vi.mocked(Date.now).mockRestore();
     // 手順は 1 から 4 へ進み、戻らない。伸びは、置く組があり、合計がいまの合計（100）より大きいときだけ
     const steps: number[] = [];
@@ -289,24 +289,6 @@ describe('OptimalPartyButton', () => {
       [1, [null, null, null, null, null]],
       ...EMPTY_REST,
     ]);
-  });
-
-  it('ignores presses while it prepares and while it runs', async () => {
-    const { onAdoptParties } = renderScreen(BASE());
-    press();
-    // 準備の間に押しても、やめない
-    press();
-    expect(label()).toBe('最適編成計算');
-    await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
-    // 探索の間に押しても、止めない
-    act(() => answerAll());
-    press();
-    expect(build.getPartyBuild().kind).toBe('running');
-    expect(label()).toBe('最適編成計算');
-    await finish();
-    expect(onAdoptParties).toHaveBeenCalledTimes(1);
-    const state = build.getPartyBuild();
-    expect(state.kind).toBe('idle');
   });
 
   it('stops on 止める while it runs, and places the best teams so far', async () => {
@@ -355,7 +337,7 @@ describe('OptimalPartyButton', () => {
   it('cancels on 止める while it prepares', async () => {
     renderScreen(BASE());
     press();
-    expect(side()).toBe('準備中止める');
+    expect(side()).toBe('準備中');
     stop();
     expect(side()).toBeNull();
     await pause(50);
@@ -419,7 +401,7 @@ describe('OptimalPartyButton', () => {
     expect(sentCount()).toBe(0);
     release();
     await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
-    expect(label()).toBe('最適編成計算');
+    expect(label()).toBe('止める');
   });
 
   it('says why it cannot start when there is no character to build with', async () => {

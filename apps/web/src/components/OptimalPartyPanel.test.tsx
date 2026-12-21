@@ -105,7 +105,8 @@ function renderButton(
   );
 }
 
-const button = () => screen.getByRole('button', { name: /^最適編成計算/ });
+/** 計算のボタン（準備と探索の間は「止める」） */
+const button = () => document.querySelector<HTMLButtonElement>('.party-optimize-button')!;
 const press = () => fireEvent.click(button());
 
 /** fetch を、baseUrl から packages/core/data を読むものに替える。返す関数は、それまでに読んだ URL */
@@ -161,7 +162,7 @@ describe('OptimalPartyButton', () => {
     act(() => store.setOptimalSkillTotal(12));
     await waitFor(() => expect(loadedOf(urls(), baseUrl, III2).sort()).toEqual(dataUrls(baseUrl, III2).sort()));
     expect(button().getAttribute('aria-busy')).toBe('true');
-    expect(button().textContent).toBe('最適編成計算');
+    expect(button().textContent).toBe('止める');
     expect(sentCount()).toBe(0);
   });
 
