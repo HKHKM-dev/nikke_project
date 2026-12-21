@@ -26,24 +26,8 @@ export type SelectRequest = {
 /** chosen: 選んだ編成の番号（floor より大きい組が無ければ null）。complete: たどる数の上限に届かずに終わったか */
 export type SelectAnswer = { chosen: number[] | null; nodes: number; complete: boolean };
 
+/** 分枝限定でたどる。合計がそれまでの答え（初めは floor）より大きい組を、新しい答えにする */
 export function selectBest(request: SelectRequest): SelectAnswer {
-  let best: number[] | null = null;
-  const { nodes, complete } = branch(request, request.floor, (sum, chosen) => {
-    best = [...chosen];
-    return sum;
-  });
-  return { chosen: best, nodes, complete };
-}
-
-/**
- * 分枝限定でたどる。合計が足切り（初めは threshold）より大きい組ごとに accept を呼び、返した値を新しい足切りにする
- * （chosen は、呼んだ後に書き換わる）
- */
-function branch(
-  request: SelectRequest,
-  threshold: number,
-  accept: (sum: number, chosen: readonly number[]) => number,
-): { nodes: number; complete: boolean } {
   const { ids, totals, size, k, nodeLimit } = request;
   const n = totals.length;
   // ニケの ID を 0 からの番号に振り直す（使っているかを配列で持つ）
@@ -86,7 +70,8 @@ function branch(
   /** 敵の組が 1 つか（必ず入れるニケの分の、上限の締めを使える。締めの式は、値の並びが 1 本であることに頼る） */
   const single = parts.length <= 1;
 
-  let bestTotal = threshold;
+  let bestTotal = request.floor;
+  let best: number[] | null = null;
   let nodes = 0;
   let complete = true;
   const chosen: number[] = [];
@@ -102,7 +87,7 @@ function branch(
   // 必ず入れるニケ（0 からの番号。重なりは 1 つ）と、そのニケを含む編成の番号（小さい順。敵の組が 1 つなら、値の大きい順）
   const requiredIds = [...new Set(request.required ?? [])].map((id) => numberOf.get(id));
   // どの編成にもいないニケがいれば、選べる組は無い
-  if (requiredIds.includes(undefined)) return { nodes, complete };
+  if (requiredIds.includes(undefined)) return { chosen: null, nodes, complete };
   const required = requiredIds as number[];
   const holderAt = new Map(required.map((r, at) => [r, at]));
   const holders: number[][] = required.map(() => []);
@@ -158,7 +143,10 @@ function branch(
     }
     if (unmet > left * maxPerTeam) return;
     if (left === 0) {
-      if (sum > bestTotal) bestTotal = accept(sum, chosen);
+      if (sum > bestTotal) {
+        bestTotal = sum;
+        best = [...chosen];
+      }
       return;
     }
     /** まだ組にいないニケを含む編成の数の下限（上限の締めに使う数） */
@@ -186,5 +174,5 @@ function branch(
     }
   };
   if (k > 0 && size > 0 && feasible) visit(stageOf[0]!.start, 0);
-  return { nodes, complete };
+  return { chosen: best, nodes, complete };
 }
