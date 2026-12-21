@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算で、全部の編成を組む（段 2）
 
-- 状態: 承認済み（7 節）。段 2a は実装済み
+- 状態: 承認済み（7 節）。段 2a の「全部の編成を組む」と「候補から除くニケ」は実装済み。「この編成を組み直す」の直しと固定する編成は撤去（経過）
 - 関連: [design-optimal-party-build.md](design-optimal-party-build.md)（全体の設計。この文書は、その 7 節の段 2。以下「全体の設計」）、[design-optimal-party-build-stage1.md](design-optimal-party-build-stage1.md)（探索の土台と、1 つの編成の探索。以下「段 1 の設計」）
 - 作成日: 2026-12-17
 - 調べた時点: main の e798526ed
