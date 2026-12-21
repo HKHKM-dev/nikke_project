@@ -70,7 +70,7 @@ export function finiteTotal(total: number): number | null {
 }
 
 /** a が b より前に来るか（値の大きい順。同じ値は元の順のまま） */
-export function byValueDesc(value: (id: number) => number): (a: number, b: number) => number {
+function byValueDesc(value: (id: number) => number): (a: number, b: number) => number {
   return (a, b) => (value(b) > value(a) ? 1 : value(b) < value(a) ? -1 : 0);
 }
 

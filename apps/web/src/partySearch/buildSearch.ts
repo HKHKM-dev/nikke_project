@@ -13,7 +13,6 @@
 // なら、4. を、敵の組の順の全部で回す。敵の組が 1 つなら、編成の値は、どの編成に置いても同じ
 import { assignBurstSteps, BURST_STEP_KEYS, type BurstStep } from '@nikke/core';
 import {
-  byValueDesc,
   filledMembers,
   crewKey,
   distinctOrders,
