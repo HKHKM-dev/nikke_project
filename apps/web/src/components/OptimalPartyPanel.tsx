@@ -93,21 +93,7 @@ function BuildLauncher({
       currentTotals: teams.map((_, i) => totals[i]?.total ?? null),
     });
     request.set({ requested: false, message: null });
-  }, [
-    stuck,
-    ready,
-    parties,
-    team,
-    roster,
-    masters,
-    enemyMaster,
-    data,
-    status,
-    excluded,
-    applied,
-    teams,
-    totals,
-  ]);
+  }, [stuck, ready, parties, team, roster, masters, enemyMaster, data, status, excluded, applied, teams, totals]);
   return null;
 }
 
