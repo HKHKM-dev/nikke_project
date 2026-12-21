@@ -474,7 +474,9 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     members.every((id) => id !== null && (inPool.has(id) || homeOf.has(id))) && keepsLocked(members, group);
   /**
    * 選び直しの材料（敵の組の順。組の中は、値の大きい順）と、選び直しの入力（floor は、いちばん良い組の合計）。
-   * 材料が、どれかの敵の組で、編成の数に足りなければ null
+   * 材料が、どれかの敵の組で、編成の数に足りなければ null。顔ぶれごとに値の最大の並びを取ってからフルバーストの判定で落とすのは、
+   * 判定が顔ぶれで決まる（並びに依らない）から。段の変更（burstStepChange）に付けられる条件は、枠の位置を見ないものだけ
+   * （packages/core の parse/gauge.ts の parseBurstStepChangeEffect）
    */
   const materialOf = (): { material: Grouped[]; request: SelectRequest } | null => {
     // 敵の組ごとの、顔ぶれ → 値のいちばん大きい並び
