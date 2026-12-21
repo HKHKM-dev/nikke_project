@@ -58,8 +58,6 @@ export type BuildRunning = {
   step: number;
   /** 置くもの（adopt）の合計の、いまの合計からの伸び（比。adopt が無い・いまの合計が無いか 0・伸びていないときは null） */
   gain: number | null;
-  /** 探索を始めた時（Date.now()） */
-  startedAt: number;
 };
 
 export type PartyBuildState =
@@ -221,8 +219,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     .flat()
     .filter((id) => id !== null && burstMemberOf(start, id)?.definition == null)
     .join(',');
-  const startedAt = Date.now();
-  const run = session.begin({ kind: 'running', adopt: null, step: 1, gain: null, startedAt }, unready, targets);
+  const run = session.begin({ kind: 'running', adopt: null, step: 1, gain: null }, unready, targets);
   if (run === null) return;
   let fullBurstCache = fullBurstKnown.get(run.memo);
   if (fullBurstCache === undefined) {
@@ -239,7 +236,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     shown = best;
     step = next;
     const adopt = adoptOf(best);
-    run.progress(true, () => ({ kind: 'running', adopt, step: next, gain: gainOf(best, adopt), startedAt }));
+    run.progress(true, () => ({ kind: 'running', adopt, step: next, gain: gainOf(best, adopt) }));
   };
 
   /** 選び直しの Worker に頼む（探索が替わった・止められた後は、頼まない） */

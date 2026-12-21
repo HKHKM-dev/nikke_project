@@ -9,7 +9,7 @@
 // 始められない訳と探索の失敗は、ボタンの下に出す。押した状態と出す文はページに 1 つで、UI を切り替えても続く。
 // 探索はページに 1 つで、条件（編成・設定・育成状況）が変わると、止めて結果を消す（PartySearchWatch.tsx）
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useOptimalSettings } from '../optimalSettings.ts';
 import { allPartyTeams, type PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
@@ -90,27 +90,16 @@ function BuildLauncher({
   return null;
 }
 
-/** 経過の秒を m:ss にする */
-const elapsedText = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-
 /**
- * 探索の間の印: 手順の番号・経過時間・途中の伸び（plan/design-optimal-party-build-progress.md 2 節）。
- * 時計はここで持つ（1 秒ごとに描き直すのは、この印だけ）。読み上げは、手順が替わったときだけ（経過時間は読み上げない）
+ * 探索の間の印: 手順の番号・途中の伸び（plan/design-optimal-party-build-progress.md 2 節）。読み上げは、手順が替わったときだけ
  */
-function RunningMark({ step, gain, startedAt }: BuildRunning) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
+function RunningMark({ step, gain }: BuildRunning) {
   return (
     <span className="party-search-mark">
       <span aria-live="polite" aria-atomic="true">
         <span className="visually-hidden">手順 </span>
         {`${step}/${BUILD_STEPS}`}
       </span>
-      <span aria-hidden="true"> · {elapsedText(seconds)}</span>
       {gain !== null && ` · +${(gain * 100).toFixed(1)}%`}
     </span>
   );

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // 「最適編成計算」のボタン（OptimalPartyPanel.tsx の OptimalPartyButton）と、探索を走らせる所（partySearch/buildStore.ts）:
 // 押す → 候補を読む → 探索 → 終わったら、いまより良い組を全部の編成に置く（onAdoptParties）。ポップアップは出さない。
-// その間はボタンを「止める」にし、右に印（準備中か、探索の進み具合）を出すこと。進み具合は、手順の番号・経過時間・途中の伸び
+// その間はボタンを「止める」にし、右に印（準備中か、探索の進み具合）を出すこと。進み具合は、手順の番号・途中の伸び
 // （plan/design-optimal-party-build-progress.md 2 節）。「止める」で、準備をやめる・探索を止めてそこまでのいちばん良い組を置くこと。
 // 条件の見張り（PartySearchWatch.tsx）: 探索の間に編成の編集・共通の設定・候補から除くニケが変わると、探索を消す（何も置かない）こと。
 // 始められない訳と探索の失敗を、ボタンの下に出すこと。
@@ -154,7 +154,7 @@ async function start() {
   expect(label()).toBe('止める');
   expect(side()).toBe('準備中');
   await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
-  expect(side()).toMatch(/^手順 1\/4 · 0:0\d$/);
+  expect(side()).toBe('手順 1/4');
   expect(label()).toBe('止める');
 }
 
@@ -234,18 +234,11 @@ describe('OptimalPartyButton', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('shows the step, the time since it started and the gain of the teams it would place', async () => {
+  it('shows the step and the gain of the teams it would place', async () => {
     renderScreen(BASE());
     await start();
-    // 手順の番号だけを、手順が替わったときに読み上げる（経過時間は読み上げない）
+    // 手順の番号を、手順が替わったときに読み上げる
     expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe('手順 1/4');
-    expect(document.querySelector('.party-search-mark [aria-hidden="true"]')?.textContent).toMatch(/^ · 0:0\d$/);
-    // 経過時間は、始めた時から数える
-    const { startedAt } = running()!;
-    vi.spyOn(Date, 'now').mockReturnValue(startedAt + 83_000);
-    await pause(1100);
-    expect(side()).toMatch(/^手順 1\/4 · 1:23/);
-    vi.mocked(Date.now).mockRestore();
     // 手順は 1 から 4 へ進み、戻らない。伸びは、置く組があり、合計がいまの合計（100）より大きいときだけ
     const steps: number[] = [];
     let gains = 0;
