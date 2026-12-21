@@ -254,7 +254,7 @@ export type ImproveSetup = {
 export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<Scored> {
   const { measurer, pool, canFullBurst, prune } = setup;
   let best = start;
-  /** 足切りで残した候補（1 周目が済むまでは null） */
+  /** 足切りで残した候補（渡されなければ、1 周目が済むまでは null） */
   let kept: ReadonlySet<number> | null = setup.kept ?? null;
   const tops: number[] = [];
 
