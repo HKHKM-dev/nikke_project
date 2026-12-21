@@ -3,6 +3,7 @@
 // 手書きの装備マスタ（data/masters/gear.json）の Lv0 が CDN の ItemEquipTable と一致することを確かめる。
 // 手書きの OL の表（data/masters/overload.json）のオプションが CDN の equip_option_table_v2 と一致することを確かめる。
 //   node scripts/fetch-data.ts [--limit N] [--refresh] [--concurrency N]
+// --limit は動作の確かめ用。全キャラをまとめる index.json と 2 つの表は書かない（一部のキャラで上書きしないため）。
 // 生 JSON は .cache/ に保存し、--refresh を付けない限りキャッシュを優先する。
 // CDN の項目が無いと（改名など）正規化が止める（normalize.ts の assertComplete）。取得・正規化が 1 つでも失敗したら、data/ には何も書かない。
 // 取り直した後の手順は plan/design-cdn-refresh.md 4 節
@@ -61,7 +62,7 @@ import type {
   OverloadMaster,
   TreasureData,
 } from '../src/types.ts';
-import { cliArgs } from './cli.ts';
+import { cliArgs, fail } from './cli.ts';
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE_DIR = path.join(PACKAGE_ROOT, '.cache');
@@ -79,6 +80,7 @@ const { values: args } = cliArgs(import.meta.url, {
   },
 });
 const limit = args.limit === undefined ? undefined : Number(args.limit);
+if (limit !== undefined && !(Number.isInteger(limit) && limit >= 1)) fail(`--limit は 1 以上の整数: ${args.limit}`);
 const concurrency = Number(args.concurrency);
 
 class HttpError extends Error {
@@ -260,15 +262,21 @@ async function main(): Promise<void> {
   const index: CharacterIndex = { formatVersion: 1, characters: characters.map(toIndexEntry) };
   await Promise.all([
     ...characters.map((data) => writeData(DATA_DIR, `${data.resourceId}.json`, data)),
-    writeData(DATA_DIR, 'index.json', index),
-    writeData(DATA_DIR, COMBAT_TABLE_FILE, buildCombatPowerTable(characters)),
-    writeData(DATA_DIR, FILTER_TABLE_FILE, buildFilterTable(characters)),
+    ...(limit === undefined
+      ? [
+          writeData(DATA_DIR, 'index.json', index),
+          writeData(DATA_DIR, COMBAT_TABLE_FILE, buildCombatPowerTable(characters)),
+          writeData(DATA_DIR, FILTER_TABLE_FILE, buildFilterTable(characters)),
+        ]
+      : []),
     ...Object.entries(masters!).map(([name, value]) =>
       writeData(MASTERS_DIR, MASTER_FILES[name as keyof FetchedMasters], value),
     ),
   ]);
   console.log(
-    `written: ${characters.length} characters + index.json + ${COMBAT_TABLE_FILE} + ${FILTER_TABLE_FILE} -> ${DATA_DIR}`,
+    limit === undefined
+      ? `written: ${characters.length} characters + index.json + ${COMBAT_TABLE_FILE} + ${FILTER_TABLE_FILE} -> ${DATA_DIR}`
+      : `written: ${characters.length} characters -> ${DATA_DIR} (--limit: index.json and the tables are not written)`,
   );
   console.log(`written: masters -> ${MASTERS_DIR}`);
   console.log('diff: npm run fetch-data:diff (plan/design-cdn-refresh.md 4 節)');
