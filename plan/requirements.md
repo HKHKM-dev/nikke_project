@@ -52,5 +52,5 @@
 ## 5. データ
 
 - キャラと育成のマスタは Blablalink の公開 CDN（認証不要）から取得し、正規化してリポジトリに同梱する（`npm run fetch-data`。取得と正規化は `packages/core/scripts/fetch-data.ts` の冒頭、CDN のパスの形は [references.md](references.md)「Blablalink 公開 CDN」）。ブラウザから CDN へは行かない。
-- CDN に無い値（装備の強化 Lv 別の値・OL の Lv 別の上昇値）は、コミュニティの検証値を転記する（README.md「ライセンスとデータの扱い」）。
+- CDN に無い値（装備の強化 Lv 別の値・OL の Lv 別の上昇値）は、コミュニティの検証値を転記する。
 - スキルの効果は、説明文と Lv 別の値から手書きの JSON（`packages/core/data/skills/`）で定義する。値は書き写さず、説明文の値を参照する（[skills-guide.md](skills-guide.md)）。

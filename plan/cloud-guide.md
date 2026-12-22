@@ -26,10 +26,10 @@
 PC が使えないときに撮った録画は、Drive for desktop が「マイ コンピュータ/record」に上げている。クラウドのセッションで次のように取り込む（設計書 6.3 節）。
 
 1. `node tools/captures/intake.ts --list-record` で record の中を見る。
-2. `node tools/captures/intake.ts drive:<record の中のパス>... --name <識別子>,... ...`（ほかの引数はデスクトップと同じ。まとめて取り込める。`intake.ts` の冒頭のコメント。`--copy` は使えない）。録画を取り寄せて（下見の `fetch.ts drive:` で落とした同じものがあれば、それを移して）`~/nikke_project_captures/<種別>/` に規約名で置き、Drive の sha256 と突き合わせ、`records/recordings/<録画 id>.json` を書き、Drive の中で record から `nikke_project_captures/<種別>/` へ移し、録画の JSON に `backup`（置いた日時・経路・一致したハッシュ）を書き足す。取り寄せる前に、Drive for desktop が上げ終えるまで（30 秒ごとに読み直したサイズが変わらなくなるまで）待つ（撮っている間から上げているので、撮り終わってすぐは途中までの版がある）。読み直しは 10 回（5 分）までで、それでも変わり続けるか、読み直しが通信の失敗・429・5xx 以外で失敗したら止まる（上げ終えたのを確かめてから、もう一度回す）。
+2. `node tools/captures/intake.ts drive:<record の中のパス>... --name <識別子>,... ...`（ほかの引数はデスクトップと同じ。まとめて取り込める。`intake.ts` の冒頭のコメント。`--copy` は使えない）。取り寄せる前に、Drive for desktop が上げ終えるまで（30 秒ごとに読み直したサイズが変わらなくなるまで）待つ（撮っている間から上げているので、撮り終わってすぐは途中までの版がある）。読み直しは 10 回（5 分）までで、それでも変わり続けるか、読み直しが通信の失敗・429・5xx 以外で失敗したら止まる（上げ終えたのを確かめてから、もう一度回す）。
 3. PC を付けると、Drive for desktop が `F:/record` の写しを消し、デスクトップの同期が E: の種別フォルダに録画を降ろす（数百 MB。設計書 6.3 節）。
 
-録画の番号の振り直し（`npm run records:renumber`）も、クラウドでは Drive の名前を受け口で変える（E: は、PC を付けた後の同期で新しい名前のものを降ろし直し、古い名前のものを `E:/nikke_sync_trash/captures/` へ移す）。
+録画の番号の振り直し（`npm run records:renumber`）も、クラウドでは Drive の名前を受け口で変える（[captures/storage.md](captures/storage.md)「バックアップ」）。
 
 ## 衝突
 
@@ -59,7 +59,7 @@ PC が使えないときに撮った録画は、Drive for desktop が「マイ �
   - 「受け口の応答が JSON でない」: 受け口の URL と、デプロイの「アクセスできるユーザー: 全員」
   - 「合言葉が違う」: 環境変数 `NIKKE_DRIVE_GATEWAY_KEY` と、受け口のスクリプト プロパティの `KEY`
   - 「サービスアカウントで読めなかった」: Drive で `nikke_sync` をサービスアカウント（鍵の `client_email`）に閲覧者で共有しているかと、環境変数 `NIKKE_DRIVE_SA_KEY`。`nikke_sync` が 2 つ見えるときは、環境変数 `NIKKE_DRIVE_SYNC_FOLDER_ID` で指す
-  - 「〜秒たっても答えなかった」: 受け口（Apps Script）が止まっているか、遅い。デスクトップで `npm run drive:gateway-check` が通るかを見る。受け口は中身を 1 件あたり約 1 秒で読むので、件数の多いフォルダを中身ごと一度に取ると 1 回の実行（6 分まで）で終わらない（2026-10-30 に `scratch/` で起きた。[design-cloud-environment-log.md](design-cloud-environment-log.md) 12.2 節）
+  - 「〜秒たっても答えなかった」: 受け口（Apps Script）が止まっているか、遅い。デスクトップで `npm run drive:gateway-check` が通るかを見る。受け口は中身を 1 件あたり約 1 秒で読むので、件数の多いフォルダを中身ごと一度に取ると 1 回の実行（6 分まで）で終わらない
   - 取れなかったものは、セッションの中で `node tools/drive/cloud-sync.ts --pull` で取り直せる
 - `scratch/` のファイルが無い: 裏の取り寄せが終わっていないか、取れなかった。`~/.cache/nikke-sync/pull-rest.log` の最後の行を見る。残りは `node tools/drive/cloud-sync.ts --pull-rest` で取る（裏で回っている途中なら、そう答えて何もしない）。
 - クラウドで Claude が自分で打つ curl などは、auto mode の判定で止まることがある。同期はフックで行うので、この判定は受けない。

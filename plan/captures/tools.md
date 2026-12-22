@@ -9,7 +9,7 @@
 
 録画の区間を読むツール（`hud.ts`・`gauge.ts`・`ammo.ts`・`reticle-ammo.ts`・`reload.ts`・`banner.ts`・`dups.ts`・`aim.ts`）は、`ffmpeg.ts` の `croppedFrames` で読む（`select` で区間を選び、選んだ順に番号を振る）。
 
-`-fps_mode cfr` で 60fps に引き伸ばすと重複フレームが挿入され、フレーム落ちのある録画（0001・0007）では番号がずれる。凍結の verification.md の較正メモの番号（SR の 551→633→715 など）は別の数え方で、今のツールの出力とは直接比べられない（間隔は一致する）。
+`-fps_mode cfr` で 60fps に引き伸ばすと重複フレームが挿入され、フレーム落ちのある録画（[index.md](index.md)「素性」）では番号がずれる。凍結の verification.md の較正メモの番号（SR の 551→633→715 など）は別の数え方で、今のツールの出力とは直接比べられない（間隔は一致する）。
 
 ## 解析ツール
 
@@ -24,7 +24,7 @@
 | `probe.ts`         | ディレクトリの中の `.mp4` の素性と sha256 を表で出す（写しの突き合わせ）                                                                                                        |
 | `probe-result.ts`  | 一時停止・戦闘履歴のパネルを探して切り出す（キャラ同定。[index.md](index.md)「誰が写っているかの確かめ方」）                                                                    |
 | `still.ts`         | フレーム番号で静止画を切り出す。`--range`・`--frames` は 1 回のデコードで多くのフレームを取り、`--sheet` で番号入りの並べ画にする（`frames/` に書いたら Drive にも上げる）     |
-| `hud.ts`           | HUD の総ダメージ（最後の値・増分）。`--gray` で操作枠が気絶して画面が灰色の間の数字も読む（V-0970）。`--screen interception` で迎撃戦の段階の数値（V-0462）、`--screen raid` でソロレイドのボスの名前の下の累計ダメージ（V-0802）、`--screen union` でユニオンレイドの TOTAL DAMAGE のパネル（V-0934）。数字の並びの選び方（カンマの見分け・端のカンマを外す・並びの中心の確かめ）は `hud-glyph.ts`、迎撃戦の読み方は `hud-interception.ts` にあり、どちらもテストがある |
+| `hud.ts`           | HUD の総ダメージ（最後の値・増分）。射撃場のほか、迎撃戦の段階・ソロレイドとユニオンレイドの累計も読み、操作枠が気絶した灰色の画面も読める |
 | `gauge.ts`         | 右の BURST バーの充填率（V-0483 の `--subpixel` も）                                                                                                                            |
 | `ammo.ts`          | 枠アイコンの上の「残弾/最大」（1〜3 桁の N/M・途中で替わる最大も。AI の味方の射撃フレームはこれでしか読めない）                                                                 |
 | `reticle-ammo.ts`  | 照準の左の残弾（操作キャラ。V-0163）。照準の下の「AMMO \| 008」の表示（紅蓮：神殺）は `--style box`（V-0679）                                                                   |
@@ -47,11 +47,6 @@ Drive との同期は `npm run drive:sync`（[storage.md](storage.md)「バッ�
 
 証拠フレームは `E:/nikke_project_captures/frames/` に置き、公開しない。台帳などの `frames/…` はこのフォルダを指す。録画と一緒に Google Drive へ同期する。
 
-各録画から 2 枚（全体像の 70% / 85% 地点）＋数値の拡大を置いてある。全体像は次のコマンドで作った。
-
-```bash
-ffmpeg -v error -i <動画> -vf "select='eq(n,<フレーム>)',crop=1260:420:340:0,scale=900:-1" \
-  -fps_mode vfr -frames:v 1 -q:v 3 -y frames/<名前>_f<フレーム>.jpg
-```
+切り出しは `still.ts`（`--frames`・`--crop`。`frames/` に書いたら Drive にも上げる）。
 
 **証拠フレームには検証に使う部分だけを入れる。**

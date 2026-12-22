@@ -9,7 +9,7 @@
 ```
 F:/record/                      取り込み元: 撮った録画・スクショの保存先（元ファイル名のまま）
 E:/old_nikkecalc/               取り込み元: 未分類の生録画（旧プロジェクトのアーカイブ。元ファイル名のまま）
-  動画/                         269 本・約 110GB
+  動画/                         生録画
   命中/ リザルト/ …              過去の検証素材
 
 E:/nikke_project_captures/      このプロジェクトが採用した録画（種別ごとに分ける）
@@ -27,25 +27,23 @@ E:/nikke_project_captures/      このプロジェクトが採用した録画（
 
 ```
 
-種別フォルダは必要になった時点で作る（現状あるのは `range/`・`interception/`・`frames/`・`reference/`）。**種別の語彙はこの一覧に足してから使う。** 録画の種別は `records/recordings/<録画 id>.json` の `folder` と同じ語彙（`packages/core/src/records/recordings.ts` の `RECORDING_FOLDERS`）。
+種別フォルダは必要になった時点で作る。**種別の語彙はこの一覧に足してから使う。** 録画の種別は `records/recordings/<録画 id>.json` の `folder` と同じ語彙（`packages/core/src/records/recordings.ts` の `RECORDING_FOLDERS`）。
 
 ### 運用
 
 取り込み元は `F:/record/` と `E:/old_nikkecalc/` の 2 つ。撮った録画とスクショはどちらかに置かれる。
 
 1. 撮る → 取り込み元に保存される。読んでいないものはそのまま置いておく。
-2. 読み込んだ（解析に使った）録画とスクショは、検証に採用したかどうかにかかわらず `E:/nikke_project_captures/<種別>/` へ**移し**、規約名を付ける。取り込み元には残さない（同じ録画が 2 箇所にあって食い違う状態を作らない）。
-   - ドライブをまたぐので、コピー → sha256 の一致を確かめる → 取り込み元から消す、の順に行う。
-   - スクショは、関連する録画と同じ種別フォルダに置く。録画に付かないスクショ（ステータス画面だけ など）は `ui/` に置く（名前は [index.md](index.md)「命名規約」）。
+2. 読み込んだ（解析に使った）録画は、検証に採用したかどうかにかかわらず `tools/captures/intake.ts` で取り込む（規約名で `E:/nikke_project_captures/<種別>/` へ移す・台帳の JSON を書く・Drive に置く。中身は `intake.ts` の冒頭）。取り込み元には残さない（同じ録画が 2 箇所にあって食い違う状態を作らない）。採用しなかった録画にも通し番号を振って載せ、採用しなかった理由を `conditionNote` に書く。
    - 例外: 旧プロジェクトの録画（`L-` の番号）は移さない（[index.md](index.md)「旧プロジェクトの録画」）。
-3. 録画は `records/recordings/<録画 id>.json` を 1 本足し、`npm run records:check` で検査する（録画の一覧 [recordings.md](recordings.md) は生成物で、終わりに戻る。手元で見るなら `-- --keep-generated`）。採用しなかった録画にも通し番号を振って載せ、採用しなかった理由を `conditionNote` に書く。スクショは `records/recordings/` に載せない（録画に付くものはファイル名の番号で結びつく。録画に付かないものは、それを読んだ記録（検証記録など）にファイル名を書く）。証拠フレームは `E:/nikke_project_captures/frames/` に切り出す（コミットしない）。
-4. Google Drive に同期する（下記「バックアップ」）。移した録画・スクショ・証拠フレームはどれも `E:/nikke_project_captures/` の下にある。録画は `intake.ts` が取り込みの最後に Drive に置き、ハッシュを突き合わせる（`intake.ts` の冒頭のコメント）。`frames/` に切り出した証拠フレームは `still.ts` が上げる。ほかに足したもの（スクショ・手で置いたもの）は、デスクトップのセッションの始めの `npm run drive:sync` で上がる。
+3. スクショは手で移す。ドライブをまたぐので、コピー → sha256 の一致を確かめる → 取り込み元から消す、の順に行う。関連する録画と同じ種別フォルダに置き、録画に付かないスクショ（ステータス画面だけ など）は `ui/` に置く（名前は [index.md](index.md)「命名規約」）。スクショは `records/recordings/` に載せない（録画に付くものはファイル名の番号で結びつく。録画に付かないものは、それを読んだ記録（検証記録など）にファイル名を書く）。証拠フレームは `E:/nikke_project_captures/frames/` に切り出す（コミットしない）。
+4. Google Drive に同期する（下記「バックアップ」）。録画と証拠フレームは道具が上げる。ほかに足したもの（スクショ・手で置いたもの）は、デスクトップのセッションの始めの同期で上がる。
 
 ### 参照資料（`reference/`）
 
 録画ではないので台帳の番号は振らない。公開しない（出典はゲーム内の画面と公式の告知画像）。
 
-- `tooltips/`: スキル情報の「」内の用語を押したときに出る説明（例: 分配ダメージ・フォーカス・デコイ）。大半は 2026-08-09 撮影（旧プロジェクトの時期）、`臨戦.png` は 2026-10-31 撮影。ファイル名は用語そのもの（日本語）。
+- `tooltips/`: スキル情報の「」内の用語を押したときに出る説明（例: 分配ダメージ・フォーカス・デコイ）。ファイル名は用語そのもの（日本語）。
 - `prerelease/`: 実装前に先行公開されたスキル紹介画像。数値はスキル Lv10 の値で、実装時に変わることがある（画像内の注記）。名前は `<rid>_<英名>_<スキル>.jpg`。
 
 | ファイル                               | キャラ（rid）                   | 内容               | 元のファイル名        | 取得日     |
@@ -60,18 +58,18 @@ E:/nikke_project_captures/      このプロジェクトが採用した録画（
 `E:/nikke_project_captures/` は、Google Drive のマイドライブの `nikke_project_captures` と、デスクトップの rclone の双方向同期（bisync）でそろえる（[../design-cloud-environment.md](../design-cloud-environment.md) 4 節）。片側で消したものは、Drive ではごみ箱へ、E: では `E:/nikke_sync_trash/captures/` へ移る（どちらも戻せる）。`derived/` と `desktop.ini` は同期しない（`tools/drive/filters/captures.txt`）。
 
 - 回すとき（`captures` は応答の終わりには回さない）:
-  - 道具の終わり: `intake.ts` が取り込んだ録画を Drive に置き、`still.ts` が `frames/` に切り出した証拠フレームを上げ、`npm run records:renumber -- <古い番号> <新しい番号>` が Drive でも名前を変える（Drive の中で変えるので上げ直さない。クラウドでは受け口で変える。[backup-log.md](backup-log.md) に段落を足す。[../design-recording-renumber.md](../design-recording-renumber.md) 5 節。手でリネームしない）
-  - デスクトップのセッションの始め: SessionStart フックが裏で `npm run drive:sync` を回す（30 分以内に回っていれば飛ばす）
+  - 道具の終わり: `intake.ts` が取り込んだ録画を Drive に置き、`still.ts` が `frames/` に切り出した証拠フレームを上げ、`npm run records:renumber -- <古い番号> <新しい番号>` が Drive でも名前を変える（Drive の中で変えるので上げ直さない。クラウドでは受け口で変える。E: は、次の同期で新しい名前のものを降ろし直し、古い名前のものを `E:/nikke_sync_trash/captures/` へ移す。[backup-log.md](backup-log.md) に段落を足す。[../design-recording-renumber.md](../design-recording-renumber.md) 5 節。手でリネームしない）
+  - デスクトップのセッションの始め: SessionStart フックが裏で `node tools/drive/sync.ts --hook` を回す（30 分以内に回っていれば飛ばす）
   - デスクトップの応答の終わり: Stop フックが裏で `node tools/drive/sync.ts --stop` を回す（`private`・`scratch`・`claude` だけ。毎回回す。ほかの同期が回っている途中なら、それが終わった後にもう一度回す。[../design-cloud-environment.md](../design-cloud-environment.md) 4.5 節）
-- 衝突（前の同期から両側で変わった）ファイルは両方を残し、名前に側を付ける（`<名前>.conflict-desktop.<拡張子>` と `<名前>.conflict-drive.<拡張子>`）。一覧は `npm run drive:conflicts`。中身を見て 1 つにまとめ、別名の方を消す。
+- 衝突（前の同期から両側で変わった）ファイルの扱いは [../cloud-guide.md](../cloud-guide.md)「衝突」。
 - 実行の記録は、ホームの下の `.nikke-sync/sync.log`（1 回 1 行。フックで回した rclone の出力は `last-<対>.log`）。
 - 重大なエラー（終了コード 7）が出たら、`npm run drive:sync -- --pair captures --resync --dry-run` で何が動くかを見てから `--resync` する（`--resync` はローカルが勝つ）。フィルタを変えたときも `--resync` が要る。
 - `captures` と `private` の根には、両側に目印 `SYNC_MARKER_DO_NOT_DELETE.txt` がある（`--check-access` が見る。消すと同期が止まる）。無いと言われたら、ドライブがつながっているかを確かめてから、その対を `--resync --dry-run` で見て `--resync`（目印を置き直す）。
 - `Safety abort: all files were changed` で止まったら、片側で全部のファイルが変わっている。その側の中身を見てから直す（起きた例は [../design-cloud-environment-log.md](../design-cloud-environment-log.md) 12.2 節）。
 - Drive に同名の複製ができたら `rclone dedupe` で直す。
-- Drive for desktop の `G:` は見るためだけに使い、ここから書かない（2 つの道具で同じフォルダに書かない）。
+- Drive for desktop の `G:` は見るためだけに使い、ここから書かない（2 つの道具で同じフォルダに書かない）。`G:` のローカル表示の空きは Drive 本体の容量ではなく、Drive for desktop のローカルキャッシュ置き場の空きに連動する（表示が少なくなったら、まずキャッシュドライブの設定を疑う）。
 - 取り込み元の `F:/record/` は、Drive for desktop が「マイ コンピュータ/record」として同期している（rclone では扱わない）。
-- `intake.ts` で Drive に置いた録画は、`intake.ts` が録画の JSON（`records/recordings/<録画 id>.json`）に `backup`（置いた日時・経路・一致したハッシュ）を書く。`backup` の無い録画は、`intake.ts` が置けたと確かめていない。手で同期したとき・番号の振り直し・失敗と直しのような、ふだんと違う出来事は [backup-log.md](backup-log.md) に段落で足す（古い記録は [backup-log-old.md](backup-log-old.md)・[backup-log-old2.md](backup-log-old2.md)。凍結）。
+- 録画の JSON の `backup` は、`intake.ts` が Drive に置けたと確かめた印（中身は `intake.ts` の冒頭）。手で同期したとき・番号の振り直し・失敗と直しのような、ふだんと違う出来事は [backup-log.md](backup-log.md) に段落で足す（古い記録は [backup-log-old.md](backup-log-old.md)・[backup-log-old2.md](backup-log-old2.md)。凍結）。
 
 ### 準備（オーナーが 1 回だけ）
 
@@ -85,26 +83,7 @@ E:/nikke_project_captures/      このプロジェクトが採用した録画（
 
 ### 旧プロジェクトのアーカイブ
 
-`E:/old_nikkecalc/` は、今までどおり手の robocopy で Google Drive に写す（Drive 上は同じ名前のフォルダ）。Google Drive for desktop がストリーミングモードでメインのアカウントのドライブを `G:` にマウントしている。**使うのは `G:`**（ほかのアカウントのドライブは使わない）。
-
-```bash
-robocopy "E:/old_nikkecalc" "G:/マイドライブ/old_nikkecalc" /E /R:1 /W:1
-```
-
-- `/E` はサブディレクトリを含めて差分コピーする。コピー元で消したファイルはコピー先に残る（`/MIR` のようにミスが伝播しない）。リネームすると**コピー先に旧名が残る**ので、必要なら手で消す。
-- **Git Bash から実行しない。** `/E` がパス `E:/` に変換されて「無効なパラメーター」になる。PowerShell か cmd から実行する（パスも `\` 区切りで渡す）。
-- robocopy の終了コードは 0〜7 が正常（1 = コピーした、0 = 差分なし）。8 以上が失敗。
-- 写したら sha256 で中身を突き合わせる。`probe.ts` はどのディレクトリにも使える（`node tools/captures/probe.ts "G:/マイドライブ/old_nikkecalc"`）。見るのは `.mp4` だけなので、ほかは PowerShell の `Get-FileHash`（既定で SHA256）で突き合わせる。
-
-### 冗長性の現状と限界
-
-| 対象               | 冗長                                                                                                                                                                               |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 台帳               | Git → GitHub（`HKHKM-dev/nikke_project`）                                                                                                                                          |
-| 録画・証拠フレーム | E: の実体 + Google Drive（rclone の双方向同期。消したものは Drive のごみ箱と E: の退避フォルダに残る）。**別拠点にコピーがある**                                                   |
-| 取り込み元         | `F:/record/` にあるのは未読のものだけ（読んだものは移す）。Drive for desktop が「マイ コンピュータ/record」として同期している。`E:/old_nikkecalc/` は Google Drive（`G:`）にもある |
-
-**注意: `G:` のローカル表示の空きは Drive 本体の容量ではなく、Google Drive デスクトップアプリのローカルキャッシュ置き場の空きに連動する。** 表示が少なくなってきたら、まずキャッシュドライブの設定を疑うこと。
+`E:/old_nikkecalc/` は書き足さない。写しは Google Drive の `old_nikkecalc` にある（下の「クラウド環境での取り寄せ」が使う）。
 
 ## クラウド環境での取り寄せ
 
