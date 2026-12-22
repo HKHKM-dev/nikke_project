@@ -3,7 +3,7 @@
 - 何のための文書か: AGENTS.md と、型が「現状」の手引きを見直し、重なり・古い記述・現状の文書に残った経緯・道具の説明の写し・使われていない手順を減らす案を出す。課題 `rule-files-trim`（5 節）。
 - 前の回: [design-agents-md-trim.md](design-agents-md-trim.md)・[design-workflow-simplification.md](design-workflow-simplification.md)〜[-24](design-workflow-simplification-24.md)。そこで扱ったもの・採らなかったもの（併用ルールを縮める・生成物をコミットしない・一度きりの準備の手順を動かす・skill-phrases.md を 50KB の前に分ける など）は繰り返さない。
 - この回で見たもの: origin/main（fdb995d）の AGENTS.md・README.md・[requirements.md](requirements.md)・[pr-guide.md](pr-guide.md)・[cloud-guide.md](cloud-guide.md)・[verification-guide.md](verification-guide.md)・[skills-guide.md](skills-guide.md)・[skill-phrases.md](skill-phrases.md)・`plan/captures/` の手引き（protocol・index・storage・tools・guide と `guide/`）。古い記述は `package.json`・`tools/`・`packages/core/` と照らした。
-- 状態: 実装中（0 節の決定）
+- 状態: 実装（0 節の決定）
 
 ## 0. 案の一覧
 
@@ -140,3 +140,4 @@ AGENTS.md「文書の書き方」の現状の型は、決めた日・前の形�
 - 2026-12-22: 起案（Claude Code）。
 - 2026-12-22: 相互検証（Antigravity）の指摘を 9 節のとおり反映した。
 - 2026-12-22: オーナーが承認（0 節の決定）。PR (a)（`plan/captures/` の手引き・cloud-guide.md・requirements.md）を出した。
+- 2026-12-22: PR (b)（verification-guide.md・skills-guide.md・skill-phrases.md と `skills/types/` の注記）を出した。課題 `rule-files-trim` を閉じた。

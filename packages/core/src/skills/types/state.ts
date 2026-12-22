@@ -76,6 +76,7 @@ export function statContentsOf(contents: readonly StateContentItem[] | undefined
  * （発火をまとめて和集合・スタックの段にする）で、中身（contents）を持てるのはそのうち 1 つ、維持とスタックの上限は同じ（スタックしない
  * 状態の秒の維持は、付与ごとに値が違ってよい。窓は始まりごとの維持の和集合。plan/design-rosanna.md 2 節）。
  * 書けないのは name・amplifies と、トリガーの確率のきっかけ。{ applied } は書ける（自分の状態は見ない。連鎖させない）。
+ * 付ける状態そのものを条件 selfState で見るのは present: false だけ（付いている間の再発火を止める。plan/design-skill-stage16.md 2.2 節）。
  * 静的な状態（staticStatesOf）の付与は編成の段で持ち主が決まり、中身は常時パッシブとして解く。維持 0 秒の付与は、
  * 名前の付いた即時効果の付いた記録だけを作る（中身・スタック・解除不可は書けない。plan/design-skill-stage4.md 1.2 節）
  */
@@ -98,7 +99,8 @@ export type StateGrantEffect = Omit<
    * JSON の target: "enemy"（敵に付く状態の付与。
    * 敵は 1 体の前提。plan/design-elegg.md 8.2 節。plan/design-named-state.md 8.3 節）。
    * 状態の件の列の持ち主は敵（skills/holders/types.ts の ENEMY）。中身は敵が持つ stat（isEnemyHeldStat）だけで、
-   * 敵の件の timed と同じく味方全体の区間の値に写すので、target は "allies" に読み替えて持つ
+   * 敵の件の timed と同じく味方全体の区間の値に写すので、target は "allies" に読み替えて持つ。条件は selfState と enemyState だけ
+   * （plan/design-asuka-wille.md 2.4 節）
    */
   enemy?: true;
   /** 状態の間だけ持ち主に効く中身（同 5.3 節） */
@@ -162,7 +164,9 @@ export type StacksFrom = { counter: CounterId } | { state: NamedStateId } | { al
  * （出どころは問わない。スタックはすべて）を f + 1 で閉じる（f の判定には付いている）。解除不可の件（付与の undispellable）は
  * 閉じない。同じフレーム f に同じ状態が付いた件の列は閉じない（付与が勝つ）。段は、条件なし（と usedBurst だけ）は 1、件を見る
  * 条件つきは 1.5。消去（Cancels。解除不可の件も閉じる）は別の種類（cancelState）。
- * きっかけに「〈名前〉のフルスタック状態の時」（{ fullStack }）も書ける（plan/design-phantom.md 2.3 節）
+ * きっかけに「〈名前〉のフルスタック状態の時」（{ fullStack }）も書け、そのときは消費と同じく同じフレームに付いた件も閉じる
+ * （plan/design-phantom.md 2.3 節。V-0839）。{ applied } は target が self のときだけで、条件は selfState だけ
+ * （plan/design-shiratsuru-proof-clear.md 2.1 節）
  */
 export type RemoveStateEffect = {
   kind: 'removeState';

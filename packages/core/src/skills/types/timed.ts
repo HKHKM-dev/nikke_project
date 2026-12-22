@@ -137,7 +137,10 @@ export type TimedEffect = TargetCountFields &
      * まま）ので、窓が重ならないきっかけに書く。値を足し合わせて意味のある stat だけに書け、確率のきっかけとは組まない（値は true だけ）
      */
     targetRandom?: true;
-    /** 「基本バースト段階が N の」。対象の枠の CharacterData.burstStep が N の枠だけ。target が 'allies' のときだけ書ける */
+    /**
+     * 「基本バースト段階が N の」。対象の枠の CharacterData.burstStep が N の枠だけ。target が 'allies'・'burstUsers' と、timed の
+     * 順位の対象（topAttack・lowestAttack。順位は段階の合う枠だけで並べる。plan/design-lowest-attack.md 2.2 節）に書ける
+     */
     targetBurstStep?: BasicBurstStep;
     /**
      * 「自分と自分より最終防御力が低い味方」（lowerThanSelf。plan/design-skill-stage7.md 1.4 節）。発火のフレームの

@@ -20,7 +20,7 @@
 
 ### 1.1 選ぶ
 
-- 所持・育成の状況は `D:\nikke_project\private\owner.md`（worktree には無い）で見る。
+- 所持・育成の状況は、メインのチェックアウト直下の `private/roster.md` で見る。
 - 単騎か最小構成で撮れるかを見る。確かめたい効果のほかに、未確定の要素（定義の無い味方のバフ・被弾・確率発動）が混ざらない編成を組めるか。
 
 ### 1.2 説明文を分解する
@@ -53,13 +53,13 @@
   1. `skills/types/` の型と、`skills/parse/` の検証（入口は `skills/parse/definition.ts` の `parseSkillDefinition`）、その単体テスト。どちらも語彙の種類ごとのファイルに分かれていて、同じ名前のファイル（`types/trigger.ts` と `parse/trigger.ts` など）を対で触る。効果の種類を足すときは、`types/definition.ts` の `SkillEffect` と `SKILL_EFFECT_KINDS` にも足す。種類ごとのファイルを新しく足すときは、入口の `skills/types.ts` に `export *` の行を足す。ファイルどうしの読む向きと、種類をまたぐものの置き場所（`types/definition.ts`）は `skills/types.ts` の冒頭にある。stat には対の `parse/` のファイルが無い（`types/stat.ts` の一覧と、それを読む性質の判定の一覧を見る）。
   2. 解決（`skills/resolve.ts` ほか）と、共通のフレームループ（`frame/`）。
   3. **既存のテストが数値を変えずに通る**ことを確かめる（退化）。
-  4. CLI の表示（`packages/core/scripts/sim-run/` のラベル `labels.ts` と表 `tables.ts`。足した形はテストにも足す）。画面には効果の一覧を出さない（受けているバフとスキルの説明の欄は 2026-10-31 に消した）。
+  4. CLI の表示（`packages/core/scripts/sim-run/` のラベル `labels.ts` と表 `tables.ts`。足した形はテストにも足す）。画面には効果の一覧を出さない。
 - **定義を書く**
   - `data/skills/{resourceId}.json` を置く。定義のあるキャラの一覧はディレクトリから決まる（道具とテストは `scripts/defined-skills.ts`、画面は生成物の `data/skills/support.json`）。手元の画面で新しい定義を読むには `npm run records:minimal` を回す（生成物を作り直したまま残す。`records:check` は PR のブランチの版に戻す）。
   - 数値は書かず、`ref` で説明文の値を指す。
   - スロットの対応状況（`support`）は書かない。効果の有無と、未対応（`unimplemented`）の notes の有無から読み込みで決まる（`supported`・`partial`・`unsupported`・`noEffect`。[design-skill-note-kinds.md](design-skill-note-kinds.md) 2.2 節）。効果の無いスロットには、理由の notes が要る。
   - いつも満たすとみなした条件は、効果の `assumes` に書く。
-  - 説明文の言い回しと語彙の対応は [skill-phrases.md](skill-phrases.md) の表で引く。決まり（欄の条件・組み合わせの制約・既定）は `skills/types/` の注記と、表の設計書の節にだけ書く。語彙を足したら、注記に決まりを書き、表に 1 行（言い回し・書き方・例・設計書）足す。
+  - 説明文の言い回しと語彙の対応は [skill-phrases.md](skill-phrases.md) の表で引く（語彙を足したときの決まりの置き方も、その冒頭）。
   - 根拠の結論の ID は、効果と notes の `claims` に書く（3 節）。結論を作ったとき（[verification-guide.md](verification-guide.md) 8 節）に書き足す。解釈の結論を先に `仮説`・等級 `推論` で作って ID を書いてもよい。
   - `checkedAt` は説明文を読んだ日。
 - **テスト**
@@ -68,12 +68,12 @@
   - 編成のテストは `__tests__/<名前>Team.test.ts`。そのキャラを含む実戦的な編成で、そのキャラの効果（窓・発動・付与）を見る（例は `a2Team.test.ts`）。射撃の列がどのグループにも 1 回ずつ入ることは、計算（`runSimulation`・`simTeamResult`）が毎回確かめるので、テストには書かない。効果を見ない編成を回すだけなら `describeRuns`（計算を通ることを見る。ほかのテストで回す編成は渡さない）。
   - データの読み込み（キャラ・定義・マスタ）は `__tests__/data.ts`（`characterOf`・`rawDefinition`・`readData`）、枠・編成・敵は `__tests__/teamHelpers.ts`（`fixedSlot`・`fixedTeam`・`fixedEnemy`・`rangeEnemyWithEvents`）の道具を使い、テストの中に同じ道具の写しを作らない。そのテストの枠が既定と違う所は、`fixedSlot` の options に書く。
   - **テストに実測値を直書きしない**。実測との比較は観測値と照合ランナーで行う（[verification-guide.md](verification-guide.md) 6・7 節）。
-- **キャラ固有の分岐をコアに置かない**。実測でしか決まらない値（紅蓮BS の射撃の較正の `MEASURED_CHARGE_CADENCE` など）は、表の 1 行にして結論の ID を添える。表の注記（遅れの表・状態の目録も）は、キャラ名（とスロット）と、値や定義から読めないこと（未測定・モデルの都合で実測と違う値にした理由など）だけにする。数値の出どころは結論で引く。
+- **キャラ固有の分岐をコアに置かない**。実測でしか決まらない値（バーストの遅れの `burst/landing.ts` の `MEASURED_BURST_DELAYS` など）は、表の 1 行にして結論の ID を添える。表の注記（遅れの表・状態の目録も）は、キャラ名（とスロット）と、値や定義から読めないこと（未測定・モデルの都合で実測と違う値にした理由など）だけにする。数値の出どころは結論で引く。
 
 ## 2. 検証の流れ（スキル定義に固有のこと）
 
 - 起案から PR までは [verification-guide.md](verification-guide.md) のとおり。スキルの検証では、話題を `スキル・キャラ固有` にし、問いを「<キャラ> のスキルを <解釈> と読んで、モデルは実測と合うか」にする（解釈が割れる行ごとに仮説を分ける）。
-- 既存の録画で確かめられるときは、1.4 の実装の後、既に読んだ観測値か読み直した観測値と比べ、合わない点だけを追加で撮る（読み直しでも確定にできる。紅蓮BS の例は [design-stage11-scarlet-bs.md](design-stage11-scarlet-bs.md) 1 節）。
+- 既存の録画で確かめられるときは、1.4 の実装の後、既に読んだ観測値か読み直した観測値と比べ、合わない点だけを追加で撮る（確定にできる条件は [verification-guide.md](verification-guide.md) 2.2 節。紅蓮BS の例は [design-stage11-scarlet-bs.md](design-stage11-scarlet-bs.md) 1 節）。
 - 効果が合わなかったときは、根拠のある別の解釈で定義を直すか、未解明のまま効果を定義から外す・スロットを `partial` にして notes に書く。
 - PR の題名は `スキル: <キャラ名>（V-NNNN、C-NNNN）`（`records:close` が案を出す）。
 
@@ -92,13 +92,13 @@
   - 指した結論が無い・`棄却` なら落ちる。棄却したら、置き換えた結論の ID に差し替える。
   - `棄却` でない結論の `model` が定義の場所（`skill1 の effects[0]`・`treasureSkills.burst の effects[1]`・`skill1 の notes`・`全スロットの notes`）を書いていれば、その場所が定義にあり、その `claims` がその結論を指していないと落ちる。ファイルだけを書いていれば、そのファイルのどこかの `claims` が指していないと落ちる。
   - `claims` の無い効果は落とさない（Stage 11 までの定義。0 節）。skills.md に「根拠なし」と出る。
-- 説明文をそのまま読んだだけの効果（倍率・秒数・トリガー・対象が一意なもの）は、1 件にまとめてよい（例: 「<キャラ> の burst の効果は説明文どおり」）。この場合も撮影で確かめてから `確定` にする（0 節）。
+- 説明文をそのまま読んだだけの効果（倍率・秒数・トリガー・対象が一意なもの）は、1 件にまとめてよい（例: 「<キャラ> の burst の効果は説明文どおり」）。
 
 ## 4. PR の前の確かめ
 
 - [ ] 説明文の全行が、定義の効果か notes のどちらかに入っている
 - [ ] 効果の `assumes` と、notes の種類（`kind`）が実態と合っている（[skills.md](skills.md) の対応状況が意図どおり）
 - [ ] 定義のどの効果にも `claims` がある（[skills.md](skills.md) のそのキャラに「根拠なし」の効果が残っていない）
-- [ ] 既存のテストの数値が変わっていない（変わったなら、その理由と根拠の ID を PR に書く）
+- [ ] 既存のテストの数値が変わっていない（変わったときは [verification-guide.md](verification-guide.md) 付録 B）
 - [ ] 実戦的な編成で、そのキャラの効果が意図どおりに出るテストがある
-- 結論の根拠・等級・`decidedOn`・本文の節・最小構成の警告・生成物は `npm run records:close -- V-NNNN --mark` が、CI と同じ確認は `npm run pr:prep` が見る（[verification-guide.md](verification-guide.md) 9 節）。最小構成の警告で落ちたら、効かない理由を結論の `minimal` に印として書くか、仮説にする（[design-minimal-relevance.md](design-minimal-relevance.md) 11.3 節）
+- 閉じる前の検査と CI と同じ確認は [verification-guide.md](verification-guide.md) 9 節。最小構成の警告で落ちたら、効かない理由を結論の `minimal` に印として書くか、仮説にする（[design-minimal-relevance.md](design-minimal-relevance.md) 11.3 節）

@@ -28,7 +28,8 @@ export type WithCharacterCondition = { rid: number; present: boolean };
 
 /**
  * 状態の間だけ効く常時の効果の条件（plan/design-skill-stage9.md 1.3 節）。中身は条件の selfState と同じ形
- * （stacks は 'full' か N、stacksRef も書ける）で、present: false は書けない
+ * （stacks は 'full' か N、stacksRef も書ける）で、present: false は書けない。静的な状態（staticStatesOf）は読めない（timed などの
+ * 条件 selfState で読む。plan/design-guilty-mighty-bunny.md 0.1 節）
  */
 export type WhileCondition =
   | { selfState: SelfStateCondition }
@@ -161,7 +162,8 @@ export type SelfStateCondition = {
    * 「下位効果のスタック適用」の段階（plan/design-quency-eq.md 2 節の論点 3）。同じ発火で、同じスロットの
    * 前に書いた同じきっかけの付与が付ける分も数えてスタックを見る（下の段階が満ちた発火で上の段階も付く）。状態の付与の、スタックの
    * 条件に書ける。timed には、スタック数の無い形（付いていれば）で書け、同じ発で付いた状態も見る（プリムの宝物版 S2「自分が起きた状態なら」。
-   * plan/design-frima.md 2 節）。どちらも、次のフレームに効いている件を見る（parse/crossChecks.ts の validateSameFiring）
+   * plan/design-frima.md 2 節）。timed のきっかけは射撃の回数だけで、見る状態を同じ回数の種類のきっかけで自分に付ける付与が同じ定義に要る。
+   * どちらも、次のフレームに効いている件を見る（parse/crossChecks.ts の validateSameFiring）
    */
   sameFiring?: true;
 };
