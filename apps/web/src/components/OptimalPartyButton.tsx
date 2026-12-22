@@ -91,16 +91,13 @@ function BuildLauncher({
 }
 
 /**
- * 探索の間の印: 手順の番号・途中の伸び（plan/design-optimal-party-build-progress.md 2 節）。読み上げは、手順が替わったときだけ
+ * 探索の間の印: 段階と調べた件数（plan/design-optimal-party-build-progress.md 2 節）。読み上げは、段階が替わったときだけ
  */
-function RunningMark({ step, gain }: BuildRunning) {
+function RunningMark({ step, evaluated }: BuildRunning) {
   return (
     <span className="party-search-mark">
-      <span aria-live="polite" aria-atomic="true">
-        <span className="visually-hidden">手順 </span>
-        {`${step}/${BUILD_STEPS}`}
-      </span>
-      {gain !== null && ` · +${(gain * 100).toFixed(1)}%`}
+      <span aria-live="polite" aria-atomic="true">{`段階 ${step}/${BUILD_STEPS}`}</span>
+      {` · ${evaluated.toLocaleString('ja-JP')}件`}
     </span>
   );
 }
