@@ -56,8 +56,8 @@ export type BuildRunning = {
   adopt: BuildAdoption;
   /** 手順の番号（1〜BUILD_STEPS） */
   step: number;
-  /** 置くもの（adopt）の合計の、いまの合計からの伸び（比。adopt が無い・いまの合計が無いか 0・伸びていないときは null） */
-  gain: number | null;
+  /** 値を求めた編成の数（BuildProgress の evaluated） */
+  evaluated: number;
 };
 
 export type PartyBuildState =
@@ -207,19 +207,13 @@ export function startPartyBuild(start: PartyBuildStart) {
     if (!forced && sumOf(built) <= (currentSum ?? 0)) return null;
     return new Map(built.map((t, party) => [party, t.members]));
   };
-  /** 置くもの（adopt）の伸び（BuildRunning の gain）。候補から除くニケがいて小さくても置くとき（forced）は、伸びていなければ出さない */
-  const gainOf = (built: readonly Scored[], adopt: BuildAdoption): number | null => {
-    if (adopt === null || !currentSum) return null;
-    const total = sumOf(built);
-    return total > currentSum ? total / currentSum - 1 : null;
-  };
 
   // スキル定義を読めていない編成のニケは、定義なしで計算する
   const unready = currents
     .flat()
     .filter((id) => id !== null && burstMemberOf(start, id)?.definition == null)
     .join(',');
-  const run = session.begin({ kind: 'running', adopt: null, step: 1, gain: null }, unready, targets);
+  const run = session.begin({ kind: 'running', adopt: null, step: 1, evaluated: 0 }, unready, targets);
   if (run === null) return;
   let fullBurstCache = fullBurstKnown.get(run.memo);
   if (fullBurstCache === undefined) {
@@ -227,16 +221,17 @@ export function startPartyBuild(start: PartyBuildStart) {
     fullBurstKnown.set(run.memo, fullBurstCache);
   }
 
-  /** 結果に出している組と、手順の番号（どちらかが変わったときだけ、状態を替える） */
+  /** 結果に出している組と、手順の番号。どちらかが変わったらすぐ、件数だけが変わったら間隔を空けて、状態を替える */
   let shown: readonly Scored[] | null = null;
+  let adopt: BuildAdoption = null;
   let step = 1;
-  const progressed = ({ phase, teams: best }: BuildProgress) => {
+  const progressed = ({ phase, evaluated, teams: best }: BuildProgress) => {
     const next = buildStepOf(phase, step);
-    if (best === shown && next === step) return;
+    const changed = best !== shown || next !== step;
+    if (best !== shown) adopt = adoptOf(best);
     shown = best;
     step = next;
-    const adopt = adoptOf(best);
-    run.progress(true, () => ({ kind: 'running', adopt, step: next, gain: gainOf(best, adopt) }));
+    run.progress(changed, () => ({ kind: 'running', adopt, step, evaluated }));
   };
 
   /** 選び直しの Worker に頼む（探索が替わった・止められた後は、頼まない） */

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // 「最適編成計算」のボタン（OptimalPartyButton.tsx の OptimalPartyButton）と、探索を走らせる所（partySearch/buildStore.ts）:
 // 押す → 候補を読む → 探索 → 終わったら、いまより良い組を全部の編成に置く（onAdoptParties）。ポップアップは出さない。
-// その間はボタンを「止める」にし、右に印（準備中か、探索の進み具合）を出すこと。進み具合は、手順の番号・途中の伸び
+// その間はボタンを「止める」にし、右に印（準備中か、探索の進み具合）を出すこと。進み具合は、段階と調べた件数
 // （plan/design-optimal-party-build-progress.md 2 節）。「止める」で、準備をやめる・探索を止めてそこまでのいちばん良い組を置くこと。
 // 条件の見張り（PartySearchWatch.tsx）: 探索の間に編成の編集・共通の設定・候補から除くニケが変わると、探索を消す（何も置かない）こと。
 // 始められない訳と探索の失敗を、ボタンの下に出すこと。
@@ -154,7 +154,7 @@ async function start() {
   expect(label()).toBe('止める');
   expect(side()).toBe('準備中');
   await waitFor(() => expect(build.getPartyBuild().kind).toBe('running'), { timeout: 5000 });
-  expect(side()).toBe('手順 1/4');
+  expect(side()).toMatch(/^段階 1\/4 · \d+件$/);
   expect(label()).toBe('止める');
 }
 
@@ -234,28 +234,25 @@ describe('OptimalPartyButton', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('shows the step and the gain of the teams it would place', async () => {
+  it('shows the step and the number of teams it has evaluated', async () => {
     renderScreen(BASE());
     await start();
-    // 手順の番号を、手順が替わったときに読み上げる
-    expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe('手順 1/4');
-    // 手順は 1 から 4 へ進み、戻らない。伸びは、置く組があり、合計がいまの合計（100）より大きいときだけ
+    // 段階を、段階が替わったときに読み上げる（件数は読み上げない）
+    expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe('段階 1/4');
+    // 段階は 1 から 4 へ進み、戻らない。件数は増えるだけ
     const steps: number[] = [];
-    let gains = 0;
+    const counts: number[] = [];
     await finish((state) => {
       if (steps.at(-1) !== state.step) steps.push(state.step);
-      if (state.gain === null) return;
-      gains++;
-      expect(state.adopt).not.toBeNull();
-      const total = [...state.adopt!.values()].reduce((sum, members) => sum + weightOf(members), 0);
-      expect(state.gain).toBeCloseTo(total / 100 - 1);
-      expect(side()).toContain(` · +${(state.gain * 100).toFixed(1)}%`);
+      counts.push(state.evaluated);
+      expect(side()).toBe(`段階 ${state.step}/4 · ${state.evaluated.toLocaleString('ja-JP')}件`);
     });
     // 答えの間に段が 2 つ進むこともあるので、飛んだ番号は見ない
     expect(steps[0]).toBe(1);
     expect(steps.at(-1)).toBe(4);
     expect(steps).toEqual([...steps].sort((x, y) => x - y));
-    expect(gains).toBeGreaterThan(0);
+    expect(counts).toEqual([...counts].sort((x, y) => x - y));
+    expect(counts.at(-1)).toBeGreaterThan(0);
   });
 
   it('places nothing when no better set is found', async () => {
@@ -272,11 +269,7 @@ describe('OptimalPartyButton', () => {
     // 編成 01: ネオン・デルタ・ブリッド（100）、編成 02: D（40）。ブリッドと D は除く
     const { onAdoptParties } = renderScreen(setOf([I, II, III3], [III2]));
     await start();
-    // 小さくても置くが、伸びは出さない
-    await finish((state) => {
-      expect(state.gain).toBeNull();
-      expect(side()).not.toContain('+');
-    });
+    await finish();
     expect([...onAdoptParties.mock.calls[0]![0]]).toEqual([
       [0, [I, II, III, II2, null]],
       [1, [null, null, null, null, null]],
