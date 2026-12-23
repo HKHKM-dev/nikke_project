@@ -98,7 +98,8 @@ export type AmmoRefillEffect = TargetCountFields & {
  * 戻して HP の割合を上げる（plan/design-hp-heal-restore.md 2.2 節）。ほかの回復は割合を変えない。
  * 回復は heal の窓が始まるはずのフレーム（射撃の回数起点なら次のフレーム）に起きる。トリガーに healed は書けない（連鎖させない）
  * V-0024: 維持時間（吸収回復などの「N 秒間維持」）を書くと、同じ効果の窓が付いている対象への付き直しでは healed を起こさず、
- * 窓を延ばすだけにする（plan/design-heal-window.md 1.1 節、C-0082）。書かなければ付くたびに healed を起こす
+ * 窓を延ばすだけにする（plan/design-heal-window.md 1.1 節、C-0082）。書かなければ付くたびに healed を起こす。
+ * きっかけ { applied } の回復は、状態が付いたフレームの次のフレームに起きる（plan/design-heal-trigger-vocab.md 2.1 節）
  */
 export type HealEffect = TargetCountFields &
   FixedTargetFields & {

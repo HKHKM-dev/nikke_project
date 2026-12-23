@@ -79,7 +79,8 @@ export type DotEffect = {
    * 発火のフレームに敵に付いている、同じ枠の別の dot（その state）のスタックの数にする（0 なら付かない。後で元が増減しても変わらない）。
    * tick の値は 1 スタックの倍率 × その数（ミハラ：ボンディングチェーンのプリング・チェーン）。
    * { counter } は「× 〈カウンタ〉数分の持続ダメージ」（plan/design-guillotine-ws.md 2.4 節）。数を、付いたフレーム（発火の delayFrames 後）の
-   * 自分のそのカウンタの値（前のフレームの終わり）にする（copyEachTick なら tick のフレームの値）
+   * 自分のそのカウンタの値（前のフレームの終わり）にする（copyEachTick なら tick のフレームの値）。{ enemyState } の元は、同じ定義の
+   * その状態の dot か、敵にスタックで付けるその状態の付与（parse/crossChecks.ts）
    */
   stacksFrom?: { enemyState: NamedStateId } | { counter: CounterId };
   /**

@@ -28,7 +28,7 @@ export type BuffTrigger =
   | 'burstStage2Enter'
   | 'burstStage3Enter'
   | 'healed'
-  // 自分が発動した効果でない回復効果が適用された時（plan/design-heal-trigger-vocab.md 2.2 節）
+  // 自分が発動した効果でない回復効果が適用された時（timed・状態の付与に書ける。plan/design-heal-trigger-vocab.md 2.2 節）
   | 'healedByOthers'
   | 'burstHit'
   | 'allyBurstUse';
@@ -64,7 +64,8 @@ export const BURST_USERS_TRIGGERS = ['fullBurstStart', 'fullBurstEnd'] as const 
  * plan/design-k.md 2.4 節。V-0848）。
  * weaponChangeShot = 使用武器の変更
  * （weaponChange）で持ち替えた武器で撃った射撃（「命中した敵に」付く徹甲炸裂弾の受けるダメージ▲。
- * その発自身には乗らない。plan/design-true-damage-element.md 9.6 節の論点 12）。循環（cycle）と during には書けない。
+ * その発自身には乗らない。plan/design-true-damage-element.md 9.6 節の論点 12）。循環（cycle）と during には書けない。damage は
+ * 1 トリガーの値に畳み込まず、変更後の武器の発ごとに出す（plan/design-neon-bo.md 2.4 節）。
  * pelletHit = 的に当たったペレットの数（plan/design-pellet-hit.md 2 節）。1 発ごとに shotCount × その発の
  * 当たったペレットの割合（SG 以外は normalHit と同じ量）を足し、累計が N の倍数に届いた発で発火する（持ち越し。C-0408）。
  * 1 発の量が N を超えてはいけないので every か everyRef が要り、循環には書けない。

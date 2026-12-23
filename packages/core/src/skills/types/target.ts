@@ -78,7 +78,7 @@ export const EXCLUDE_SELF = ['always', 'unlessShort'] as const satisfies readonl
 
 /**
  * 順位の対象（topAttack・lowestAttack）の同値の向き（plan/design-rank-tie-break.md 2.1 節）。lastSlot = 同値は枠の遅い順。
- * 書かなければ枠の若い順
+ * 書かなければ枠の若い順。向きは効果ごとに違うので、録画で確かめた効果にだけ書く
  */
 export type RankTie = 'lastSlot';
 export const RANK_TIES = ['lastSlot'] as const satisfies readonly RankTie[];
