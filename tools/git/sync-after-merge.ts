@@ -9,7 +9,7 @@
 //      （中身は origin/main にあるので失うものは無い）。origin/main と違う変更や、stage した版が作業ツリーと違うパスがあれば
 //      早送りしない。失敗したら index を入れる前に戻す（sync-after-merge-lib.ts の fastForward）
 //   2. いまのブランチの PR がマージ済みで（リモートのブランチは自動で消える）、PR の最後のコミットが HEAD と同じで、
-//      作業中の変更が無ければ、ブランチを origin/main に揃える（中身はマージ済みなので失うものは無い）。origin/main にあって中身の
+//      作業中の変更が無ければ、ブランチを origin/main に揃え、見直しの印（review-flow.ts）を消す（中身はマージ済みなので失うものは無い）。origin/main にあって中身の
 //      違う、追跡していないファイルがあれば、揃えると上書きされるので揃えずに知らせる（同じ中身なら失うものは無い。mergedEdits）
 //   3. デスクトップ（CLAUDE_CODE_REMOTE でない）で、origin の claude/・antigrav/ のブランチのうち、最後のコミットと手元が今の先端を
 //      見た時刻（リモートの追跡ブランチの reflog）の両方から 1 日以上たち、開いている PR の head でも base でもなく、main に
@@ -29,11 +29,12 @@
 // 裏の処理が動いていれば起こさない。裏の処理の結果は知らせられない（次のフックは、もう揃っているので何も言わない）。
 import { execFileSync, spawn } from 'node:child_process';
 import { rmSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { alive, type Lock, lockIsLive } from '../drive/sync-lib.ts';
 import { readText } from './pr-prep-lock.ts';
+import { FLOW_FILE } from './review-flow-lib.ts';
 import {
   bringsNothing,
   ciSettled,
@@ -123,6 +124,9 @@ function syncAfterMerge(prune: boolean): string[] | null {
         );
       else if (git(['reset', '--hard', '--quiet', 'origin/main']) !== null) {
         git(['branch', '--unset-upstream']);
+        // 同じ名前のブランチで続ける次の仕事が、前の PR の見直しの印で pr:prep を通らないように
+        const gitDir = git(['rev-parse', '--absolute-git-dir']);
+        if (gitDir) rmSync(join(gitDir, FLOW_FILE), { force: true });
         done.push(`マージ済みの ${branch} を origin/main に揃えた`);
       }
     }
