@@ -29,6 +29,10 @@ describe('drive/cloud-lib', () => {
     );
     expect(localPathOf('claude/CLAUDE.md', places)).toBeNull();
     expect(localPathOf('claude/projects/other/memory/x.md', places)).toBeNull();
+    // 置き場所の外に出る名前は扱わない（名前の中の .. は別）
+    expect(localPathOf('private/../../../root/.bashrc', places)).toBeNull();
+    expect(localPathOf('claude/projects/D--nikke-project/memory/../../x.md', places)).toBeNull();
+    expect(localPathOf('scratch/a..b.md', places)).toBe('/home/user/nikke_project/scratch/a..b.md');
   });
 
   it('手元の置き場所と Drive の頭・知らせでの呼び名', () => {
