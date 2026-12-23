@@ -228,29 +228,14 @@
   {
     "id": "0802-09",
     "recording": "0802",
-    "use": "compare",
+    "use": "record",
     "kind": "interval",
     "value": 509,
     "unit": "f",
     "description": "残り時間の表示が 02:59 になったフレーム（戦闘開始）から、1 回目に BURST バーが消える（本当の満タン）までのフレーム数",
     "method": {
       "tool": "tools/captures/timer.ts --mode changes・tools/captures/gauge.ts --mode series --subpixel",
-      "note": "02:59 は f889、消えたのは f1398（総ダメージの増分も同じフレーム）。満タンを決めた発はプロダクト23 の 10 トリガー目（鈴原サクラの 1 発が同じフレーム）"
-    },
-    "compare": {
-      "model": "sim",
-      "metric": "gaugeFullFrame",
-      "args": {
-        "n": 0
-      },
-      "tolerance": {
-        "abs": 40
-      },
-      "setup": {
-        "enemy": "range-bigarms-fire",
-        "events": ["range-3min-jump"],
-        "noFireSlots": [3]
-      }
+      "note": "02:59 は f889、消えたのは f1398（総ダメージの増分も同じフレーム）。満タンを決めた発はプロダクト23 の 10 トリガー目（鈴原サクラの 1 発が同じフレーム）。数えた合計が届かず C-1735 に合わない録画なので、モデルとの比べ（結論の根拠）には使わない"
     },
     "scope": {
       "slot": "all",
