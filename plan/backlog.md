@@ -93,9 +93,6 @@
 - 読み取りのレシピ（`tools/captures/recipes/`）に、数の --opt を `Number(...)` で直に読んで検査しない所が残っている（`fb-near-width.ts` の step・pool、`hp-bars.ts` の step・changes、`near-landing.ts` の step、`sg-pellets.ts` の critRate・pellet・crit・core・slack・nearBody、各レシピの必須の body・slot）。数でない値が NaN のまま通る。既定の渡し方（`?? '30'`）や観測値からの戻し方がまちまちなので、`types.ts` の `numOption`・`intOption` に寄せるときは形をそろえる。次にこれらのレシピの引数を変えるときに直す
 - 確率で付くスタック（`skills/chance.ts` の `chanceStackPieces`）は、前に付いてからちょうど維持の長さの後のフレームの機会を、窓を落としてから扱う（段 1 から数え直す）。必ず付くスタック（`skills/stacks.ts` の `refreshAll`・`foldAllStart`）は、同じフレームの発火を続きとみなす（段を上げる）。トーブの確率の状態（C-0559）で境目に当たると、2 つの決まりで段が違う。C-0559 は付き直すことだけを決め、ちょうどのフレームの扱いは決めていない。テストの比べる側（`chanceStack.test.ts`）も確率の側と同じ決まりなので、食い違いはテストに出ない。境目の扱いを確かめる撮り方か根拠が出たら、どちらかに揃え、q = 1 の機会で `refreshAll` と比べるテストを足す（コードの監査で起票）
 - Drive の受け口（`tools/drive/gateway/Code.gs`）の put・trash・move に、同時に 1 つだけ通す鍵が無い。前の版と同じかを確かめてから書くまでの間に、別のクラウドのセッションの書き込みが入ると、両方が確かめを通る。put は新しいファイルを作って古い方をごみ箱へ移すので、同じ名前のファイルが 2 つでき、片方の直しが見えなくなる（中身は Drive に残る）。コードを読んで分かったことで、起きた例は確かめていない。直し方: 書く処理を `LockService.getScriptLock()` で囲む。直した後に、オーナーが Apps Script を配り直す（コードの監査で起票）
-- 育成状況のファイルの読み込み（`apps/web/src/useRoster.ts` の `importFile`）が、`file.text()` の失敗を受けない。選んだ後に消えたファイルや、権限が無くて読めないファイルでは、画面が変わらず、訳も出ない（コードを読んだだけで、再現はしていない）。直し方: 失敗を受けて、いまのエラーの欄に出し、失敗のテストを足す（コードの監査で起票）
-- ファイルの書き出し（`apps/web/src/download.ts`）が、保存を始めさせた直後に `URL.revokeObjectURL` を呼ぶ。保存を遅れて始めるブラウザでは、書き出しが失敗しうる（失敗するブラウザは確かめていない）。直し方: 無効にするのを `setTimeout` で遅らせる（コードの監査で起票）
-- コードと食い違うコメントを直す（コードは変えない）。`packages/core/src/team.ts` の `validateControlledSlot`（「埋まった枠か」とあるが、範囲だけを見る）、`packages/core/src/burst/fixedCycle.ts` の `FIXED_BURST_CYCLE`（「切り上げた」）と `planFixedCycle`（発動フレームの例「600, 1800, …」。実際は 588 から）、`packages/core/src/sim/engine.ts` の `burst.activations`（「発動フレーム」とあるが、最初に当たったフレーム）、`packages/core/src/skills/holders/items.ts`（`healWindowItems` の説明が、`shiftEdges` の上に離れて残っている）（コードの監査で起票）
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
