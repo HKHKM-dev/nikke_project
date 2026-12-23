@@ -99,6 +99,7 @@ function renderButton(
       roster={roster}
       index={index}
       masters={masters}
+      mastersError={null}
       enemyMaster={enemyMaster}
       baseUrl={baseUrl}
     />,

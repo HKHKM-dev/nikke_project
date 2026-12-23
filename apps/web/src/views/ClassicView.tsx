@@ -76,6 +76,7 @@ export function ClassicView({
           roster={roster}
           index={index}
           masters={masters}
+          mastersError={mastersError}
           enemyMaster={enemyMaster}
           baseUrl={baseUrl}
           onAdoptParties={adoptBuiltParties}

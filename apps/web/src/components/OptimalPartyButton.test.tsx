@@ -86,6 +86,8 @@ type Conditions = {
   parties: PartiesState;
   roster?: BuildSnapshot | null;
   baseUrl?: string;
+  /** 育成のマスタを読めなかった訳（渡すと、マスタは無い） */
+  mastersError?: string | null;
 };
 
 /** 編成 01 に first、編成 02 に second を置いた組（編成 01 を選んでいる） */
@@ -115,13 +117,14 @@ type Adopt = (built: ReadonlyMap<number, readonly (number | null)[]>) => void;
 
 /** App と同じ置き方: 条件の見張りを画面の外に、ボタンを画面に置く */
 function screenOf(c: Conditions, onAdoptParties: Adopt) {
-  const { team, parties, roster = null, baseUrl = BASE_URL } = c;
-  const shared = { team, roster, masters, enemyMaster };
+  const { team, parties, roster = null, baseUrl = BASE_URL, mastersError = null } = c;
+  const shared = { team, roster, masters: mastersError === null ? masters : null, enemyMaster };
   return (
     <>
       <watch.PartySearchWatch {...shared} index={index} parties={parties} />
       <panel.OptimalPartyButton
         {...shared}
+        mastersError={mastersError}
         parties={parties}
         totals={totalsOf(c)}
         totalsPending={false}
@@ -401,6 +404,40 @@ describe('OptimalPartyButton', () => {
     expect(label()).toBe('最適編成計算');
     expect(build.getPartyBuild().kind).toBe('idle');
     expect(sentCount()).toBe(0);
+  });
+
+  it.each([
+    ['the data of a party', `characters/${III2}.json`],
+    ['the list of the skill definitions', 'skills/support.json'],
+  ])('says that %s could not be loaded, and loads it again on the next press', async (_, file) => {
+    const baseUrl = `/optimal-party-button-fail-test/${file}/`;
+    const failFetch = coreDataFetch(baseUrl);
+    let failing = true;
+    vi.stubGlobal('fetch', async (url: string | URL | Request) =>
+      failing && String(url).endsWith(file) ? new Response('', { status: 503 }) : failFetch(url),
+    );
+    renderScreen({ ...BASE(), baseUrl });
+    press();
+    await waitFor(
+      () => expect(screen.getByRole('status').textContent).toContain('ニケのデータを読み込めませんでした'),
+      { timeout: 5000 },
+    );
+    expect(label()).toBe('最適編成計算');
+    expect(build.getPartyBuild().kind).toBe('idle');
+    expect(sentCount()).toBe(0);
+    failing = false;
+    await start();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('says that the build masters could not be loaded', async () => {
+    renderScreen({ ...BASE(), mastersError: 'HTTP 503' });
+    press();
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toContain('育成のマスタの読み込みに失敗しました'),
+    );
+    expect(label()).toBe('最適編成計算');
+    expect(build.getPartyBuild().kind).toBe('idle');
   });
 
   it('shows the error under the button when the search fails', { timeout: 15_000 }, async () => {

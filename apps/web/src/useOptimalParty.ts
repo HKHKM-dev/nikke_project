@@ -27,6 +27,8 @@ export type CandidateLoadStatus = {
   loading: number;
   /** 編成のニケ（teamIds）に、読み込み中のものがある */
   teamLoading: boolean;
+  /** 編成のニケ（teamIds）のキャラか、スキル定義の一覧を読めなかった */
+  failed: boolean;
 };
 
 /**
@@ -127,8 +129,10 @@ export function inputDepsOf(
 export function candidateLoadStatus(data: OptimalPartyData): CandidateLoadStatus {
   const { candidates, teamIds, characters, errors, skills } = data;
   const teamLoading = teamIds.some(
-    (id) => id !== null && (!characters.has(id) || slotSkillsStatus(skills, id).kind === 'loading'),
+    (id) =>
+      id !== null && ((!characters.has(id) && !errors.has(id)) || slotSkillsStatus(skills, id).kind === 'loading'),
   );
+  const failed = skills.indexError !== null || teamIds.some((id) => id !== null && errors.has(id));
   const ready: CharacterIndexEntry[] = [];
   let loading = 0;
   for (const c of candidates) {
@@ -139,7 +143,7 @@ export function candidateLoadStatus(data: OptimalPartyData): CandidateLoadStatus
     if (!characters.has(id) || skill.kind === 'loading') loading++;
     else ready.push(c);
   }
-  return { ready, loading, teamLoading };
+  return { ready, loading, teamLoading, failed };
 }
 
 /** 計算を始められるか（候補と編成のニケの読み込みが済み、育成のデータがある） */
