@@ -93,11 +93,11 @@ type Args = {
   parties: PartiesState;
   dispatch: Dispatch<TeamAction>;
   /**
-   * 育成状況の変更を編成に入れる（App の applyRosterEdit）。いまの組（team・parties）と、開いていないモードの保存してある組の
+   * 育成状況の変更を編成に入れる（App の applyRosterEdit）。いまの組（team・parties）と、開いていないモードの組の
    * 両方に入れる（育成状況はアカウントの値で、モードで変わらない）
    */
   applyRosterEdit: (edit: PartiesEdit) => void;
-  /** 開いていないモードの保存してある組（消すときの確かめの文のスロットの数に数える。useSavedTeam の otherModeTeams） */
+  /** 開いていないモードの組（消すときの確かめの文のスロットの数に数える。useSavedTeam の otherModeTeams） */
   otherModeTeams: () => readonly PartiesChange[];
 };
 

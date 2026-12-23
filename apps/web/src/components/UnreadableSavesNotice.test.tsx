@@ -103,7 +103,7 @@ describe('UnreadableSavesNotice', () => {
     const readOnly: SaveStore = { ...BROWSER_STORE, write: () => false };
     render(<Harness store={readOnly} />);
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('この画面の変更は保存しません');
+    expect(alert.textContent).toContain('ソロレイドの編成の変更は保存しません');
     expect(screen.queryByRole('button', { name: '消す' })).toBeNull();
     expect(screen.getByRole('button', { name: '書き出す' })).toBeTruthy();
     expect(localStorage.getItem(STORAGE_KEY)).toBe(LEGACY);

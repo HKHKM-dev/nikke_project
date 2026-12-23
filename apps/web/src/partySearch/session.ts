@@ -146,7 +146,6 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
   return {
     get,
     use: state.use,
-    discard,
     watch,
     reset,
     stop,

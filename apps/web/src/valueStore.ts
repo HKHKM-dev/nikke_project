@@ -1,5 +1,5 @@
 // 画面の描画の外に持つ値の、小さい store（値・購読・React から読む口）。ページに 1 つの状態（走っている探索・最適編成計算の設定・
-// 探索の指定・操作の記録）が、これで値を持つ
+// 操作の記録）が、これで値を持つ
 import { useSyncExternalStore } from 'react';
 
 export type ValueStore<T> = {

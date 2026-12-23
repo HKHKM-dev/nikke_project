@@ -37,7 +37,7 @@
 
 - モデルとしての calc は無い（1 節）。名前だけが次に残る。
   - web の `apps/web/src/calcView.ts`（`buildCalcView`・`CalcSlot`・`CalcView`・`CalcDeps`）: 画面の編成（`TeamState`）から計算の入力（`TeamInput`）と画面に出す実効値を作る。オーナーの言う「calc」は、web のこの層と、その後ろの計算の流れ（2.5 節）を指すとみる。
-  - core の `enemies.ts` の `enemyForCalc`（敵の入力を作る。web の `calcView.ts`・`team.ts` と records 層が使う）。
+  - web の `apps/web/src/team.ts` の `enemyForCalc`（敵の入力を作る。`calcView.ts` が使う）。
   - テストの `calcShots.test.ts` と、テストの中の変数名・説明文（一本化の前の呼び名）。
   - [roadmap.md](roadmap.md) の Stage 2・3・5・16 の題名（凍結の扱いではないが、過去の Stage の名前なので直さない）。
 - web では同じ流れに「calc」（`calcView`）と「compute」（`compute.ts`・`computeWorker.ts`・`useTeamComputation.ts`）の 2 つの呼び名が混ざる。

@@ -73,7 +73,7 @@ export function App() {
     team,
     parties,
     dispatch,
-    // 育成状況の変更は、いまの組と、開いていないモードの保存してある組の両方に入れる
+    // 育成状況の変更は、いまの組と、開いていないモードの組の両方に入れる
     applyRosterEdit: (edit) => {
       applyPartiesChange(edit(team, parties));
       editOtherModes(edit);
@@ -101,7 +101,7 @@ export function App() {
     applyPartiesChange(exchangePartySlots(parties, team, a, b));
   // 編成 a と b の中身を入れ替える（選んでいる編成の番号は変えない）
   const swapPartyContents = (a: number, b: number) => applyPartiesChange(swapParties(parties, team, a, b));
-  // 最適編成計算の「全部を入れる」「選んだ編成を入れる」: 組み直した編成を、まとめて置く
+  // 最適編成計算の: 組み直した全部の編成を、まとめて置く
   const adoptBuiltParties = (built: ReadonlyMap<number, readonly (number | null)[]>) =>
     applyPartiesChange(withBuiltParties(parties, team, built, rosterControls.roster));
 

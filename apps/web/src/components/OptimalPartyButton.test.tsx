@@ -258,6 +258,17 @@ describe('OptimalPartyButton', () => {
     expect(counts.at(-1)).toBeGreaterThan(0);
   });
 
+  it('reselects in its own worker when every party is full, and throws the worker away', async () => {
+    const base = BASE();
+    const { onAdoptParties } = renderScreen({ ...base, parties: { ...base.parties, parties: [null] } });
+    await start();
+    await finish();
+    const selectWorkers = FakeWorker.instances.filter((w) => selectRequestOf(w.posted[0]) !== null);
+    expect(selectWorkers.length).toBeGreaterThan(0);
+    expect(selectWorkers.every((w) => w.terminated)).toBe(true);
+    expect(onAdoptParties).toHaveBeenCalledTimes(1);
+  });
+
   it('places nothing when no better set is found', async () => {
     const { onAdoptParties } = renderScreen(setOf([I, II, III3, III2, III], [II2]));
     await start();
@@ -382,6 +393,8 @@ describe('OptimalPartyButton', () => {
       if (String(url).includes(`characters/${III2}.json`)) await held;
       return lateFetch(url);
     });
+    // D は候補でないが、編成の値に要る
+    act(() => settingsStore.setOptimalExcluded([III2]));
     renderScreen({ ...BASE(), baseUrl });
     press();
     await pause(50);

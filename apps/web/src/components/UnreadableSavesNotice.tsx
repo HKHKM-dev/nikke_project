@@ -1,6 +1,6 @@
 // ページの上（見出しの下）の、読めなかった編成の保存の知らせ（plan/design-unreadable-team-save.md 5.3 節）。両方の表示モードで出す
 import { useState } from 'react';
-import { unreadableMessage } from '../savedTeams.ts';
+import { unreadableMessage, unsavedMessage } from '../savedTeams.ts';
 import type { UnreadableControls } from '../useUnreadableSaves.ts';
 import { InlineConfirm } from './InlineConfirm.tsx';
 
@@ -22,11 +22,7 @@ export function UnreadableSavesNotice({ saves, exportSave, remove }: UnreadableC
               ) : (
                 <>
                   <p>理由: {save.error}</p>
-                  <p>
-                    {key === null
-                      ? '元の保存を退避できなかったので、この画面の変更は保存しません（元の保存は残っています）。'
-                      : '元の保存は残してあります。'}
-                  </p>
+                  <p>{key === null ? unsavedMessage(save) : '元の保存は残してあります。'}</p>
                 </>
               )}
               <div className="button-row">
