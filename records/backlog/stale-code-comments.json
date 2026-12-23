@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 150,
+  "text": "コードと食い違うコメントを直す（コードは変えない）。`packages/core/src/team.ts` の `validateControlledSlot`（「埋まった枠か」とあるが、範囲だけを見る）、`packages/core/src/burst/fixedCycle.ts` の `FIXED_BURST_CYCLE`（「切り上げた」）と `planFixedCycle`（発動フレームの例「600, 1800, …」。実際は 588 から）、`packages/core/src/sim/engine.ts` の `burst.activations`（「発動フレーム」とあるが、最初に当たったフレーム）、`packages/core/src/skills/holders/items.ts`（`healWindowItems` の説明が、`shiftEdges` の上に離れて残っている）（コードの監査で起票）"
+}
