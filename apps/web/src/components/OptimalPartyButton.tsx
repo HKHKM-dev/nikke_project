@@ -69,8 +69,8 @@ function BuildLauncher({
   const stuck =
     mastersError !== null
       ? `育成のマスタの読み込みに失敗しました。ページを読み込み直してください: ${mastersError}`
-      : status.teamFailed
-        ? '編成のニケのデータを読み込めませんでした。もう一度押すと、読み直します。'
+      : status.failed
+        ? 'ニケのデータを読み込めませんでした。もう一度押すと、読み直します。'
         : settled && status.ready.length === 0
           ? '組めるニケがいません。'
           : null;

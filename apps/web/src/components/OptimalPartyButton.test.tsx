@@ -406,17 +406,20 @@ describe('OptimalPartyButton', () => {
     expect(sentCount()).toBe(0);
   });
 
-  it('says that the data of a party could not be loaded, and loads it again on the next press', async () => {
-    const baseUrl = '/optimal-party-button-fail-test/';
+  it.each([
+    ['the data of a party', `characters/${III2}.json`],
+    ['the list of the skill definitions', 'skills/support.json'],
+  ])('says that %s could not be loaded, and loads it again on the next press', async (_, file) => {
+    const baseUrl = `/optimal-party-button-fail-test/${file}/`;
     const failFetch = coreDataFetch(baseUrl);
     let failing = true;
     vi.stubGlobal('fetch', async (url: string | URL | Request) =>
-      failing && String(url).includes(`characters/${III2}.json`) ? new Response('', { status: 503 }) : failFetch(url),
+      failing && String(url).endsWith(file) ? new Response('', { status: 503 }) : failFetch(url),
     );
     renderScreen({ ...BASE(), baseUrl });
     press();
     await waitFor(
-      () => expect(screen.getByRole('status').textContent).toContain('編成のニケのデータを読み込めませんでした'),
+      () => expect(screen.getByRole('status').textContent).toContain('ニケのデータを読み込めませんでした'),
       { timeout: 5000 },
     );
     expect(label()).toBe('最適編成計算');
