@@ -1,8 +1,10 @@
 // PR の前に main を取り込み、生成物を作り直して CI と同じ確認を回す（plan/design-workflow-simplification-4.md 2 節。AGENTS.md「コミット手順」）。
 // 生成物は PR に入れない（main の版に戻して push する。マージの後に GitHub の CI が main で作り直して commit する。plan/design-pr-conflicts.md 3.1 節）。
-//   npm run pr:prep [-- --push] [--no-ci] [--allow-progress]
+//   npm run pr:prep [-- --push] [--no-ci] [--allow-progress] [--skip-review]
 // 1. 作業中の変更が無いこと（生成物だけの変更は HEAD の版へ戻して進む）と、main の上でないことを確かめ、git fetch origin。
 //    origin の同じ名前のブランチを、自動マージを待つ PR の衝突を直す Actions が直していたら止める（plan/design-auto-conflict-fix.md）。
+//    Claude Code から回したときは、コードを 10 行を超えて変えたブランチに見直しの印（review-flow.ts が付ける）が無ければ止める
+//    （--skip-review で通す。plan/design-review-steps.md 6.3 節）。
 // 2. ブランチで足した検証記録・結論・録画の ID が main と重なっていたら、リベースの前に止めて records:renumber のコマンドを出す。
 //    課題のファイルで足した 2 節の番号（records/backlog/2-NN.json）が main と重なっていたら、止めて空いた番号を出す。
 //    8 節・8.2 節の課題のファイル（records/backlog/）・段の一覧の経過・設計書の「状態」の行に進み具合を書き写していたら、止めて行を
@@ -62,17 +64,20 @@ import {
   fixedByAutoRebase,
   AUTO_REBASE_ENV,
   finishRebase,
+  needsReview,
   nulPaths,
   pathListArgs,
   PROGRESS_PATHS,
   progressCopies,
+  REVIEW_LINE_LIMIT,
   removedLines,
   short,
   splitGenerated,
 } from './pr-prep-lib.ts';
 import { branchComplexityNotices, COMPLEXITY_JUMP, COMPLEXITY_LIMIT } from './complexity-notice.ts';
 import { gitRebaseIo, isRebasing, startRebase } from './git-rebase.ts';
-import { holdPrPrepLock } from './pr-prep-lock.ts';
+import { holdPrPrepLock, readText } from './pr-prep-lock.ts';
+import { FLOW_FILE, isReviewed, parseFlowState } from './review-flow-lib.ts';
 import { cliArgs } from '../../packages/core/scripts/cli.ts';
 import { resetGeneratedTo, restoreGenerated } from '../../packages/core/scripts/generated.ts';
 
@@ -81,6 +86,7 @@ const { values } = cliArgs(import.meta.url, {
     push: { type: 'boolean', default: false },
     'no-ci': { type: 'boolean', default: false },
     'allow-progress': { type: 'boolean', default: false },
+    'skip-review': { type: 'boolean', default: false },
   },
 });
 
@@ -152,6 +158,15 @@ if (!rebasing()) {
         `${upstream} は、自動マージを待つ PR の衝突を直す Actions が直して push した（plan/design-auto-conflict-fix.md）。手元の変更が push 済みなら git reset --hard ${upstream} で取ってから回し直す（push していない commit があれば、取った上に cherry-pick する）`,
       );
   }
+
+  if (
+    !values['skip-review'] &&
+    needsReview('origin/main', gitRaw, process.env) &&
+    !isReviewed(parseFlowState(readText(join(gitDir, FLOW_FILE)) ?? ''), { branch, now: Date.now() })
+  )
+    fail(
+      `コードを ${REVIEW_LINE_LIMIT} 行を超えて変えたのに、このブランチの見直しの印が無い（6 時間より古い印は数えない）。plan/pr-guide.md「見直し」のとおり、エージェント 1 本に /ponytail-review branch を回させ、指摘を確かめて直してから回し直す。見直しが要らないか、済んでいるのに印が無いなら --skip-review を付け、理由を PR の本文に書く`,
+    );
 
   const { found, mainFiles } = branchCollisions(gitPaths, idsInBranches().ids);
   if (found.length > 0) {

@@ -402,6 +402,27 @@ export function nulPaths(stdout: string): string[] {
   return stdout.split('\0').filter((p) => p !== '');
 }
 
+/** 見直しの印を求めるコードの変更の行数（これを超えたら求める。AGENTS.md「コミット手順」の「数行の直しでは要らない」の線） */
+export const REVIEW_LINE_LIMIT = 10;
+/** 見直しの対象のコード（packages・apps・tools。データの JSON や画像は除く） */
+const CODE_PATHSPECS = ['packages', 'apps', 'tools'].flatMap((dir) =>
+  ['ts', 'tsx', 'js', 'mjs', 'cjs', 'css', 'html', 'gs'].map((ext) => `${dir}/*.${ext}`),
+);
+
+/**
+ * ブランチ（base...HEAD）に見直しの印を求めるか: Claude Code から回していて（印を付けるのは Claude Code のフックだけ）、足した・消した
+ * コードの行が合わせて REVIEW_LINE_LIMIT を超える（plan/design-review-steps.md 6.3 節）
+ */
+export function needsReview(base: string, run: (args: readonly string[]) => string, env: NodeJS.ProcessEnv): boolean {
+  if (env['CLAUDECODE'] !== '1') return false;
+  const lines = run(['diff', '--numstat', '-M', `${base}...HEAD`, '--', ...CODE_PATHSPECS]).split('\n');
+  const changed = lines.reduce((sum, line) => {
+    const [added, removed] = line.split('\t');
+    return sum + (Number(added) || 0) + (Number(removed) || 0);
+  }, 0);
+  return changed > REVIEW_LINE_LIMIT;
+}
+
 /** pr:prep が変えたファイルだけで見る段（npm run ci の段のうち、これを除いたものを全部回す） */
 const CHANGED_ONLY_STEPS = ['format:check', 'lint'];
 
