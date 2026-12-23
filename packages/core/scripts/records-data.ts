@@ -160,7 +160,13 @@ export function loadVerifications(): Verification[] {
  */
 function logBranches(args: readonly string[], paths: readonly string[]): { out: string; note: string } {
   const git = (a: string[]): string =>
-    execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', timeout: 30_000, stdio: ['ignore', 'pipe', 'pipe'] });
+    execFileSync('git', a, {
+      cwd: ROOT,
+      encoding: 'utf8',
+      timeout: 30_000,
+      maxBuffer: 1 << 28,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
   let note = '';
   try {
     git(['fetch', '--quiet', '--prune', 'origin']);

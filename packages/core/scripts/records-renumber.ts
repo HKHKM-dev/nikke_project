@@ -21,7 +21,7 @@
 // --fail-on-ranges は、人が直す範囲の書き方があれば、置き換えた後に終了コード 3 で終わる（呼ぶ側が置き換えを捨てる。自動の振り直し
 // tools/git/auto-rebase.ts）。
 // 振り直した後は npm run records:check（生成物を作り直して検査する）。
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
@@ -55,6 +55,7 @@ import { jstDateTime } from '../src/buildSnapshot.ts';
 import {
   GENERATED_PATHS,
   ROOT,
+  formatFiles,
   idsInBranches,
   observationIdsInBranches,
   recordingIdsInBranches,
@@ -68,7 +69,7 @@ const { values, positionals } = cliArgs(import.meta.url, {
 });
 
 const git = (args: string[]): string =>
-  execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
 
 const [oldId, newId] = positionals;
 if (oldId === undefined || newId === undefined || positionals.length !== 2) fail('古い ID と新しい ID が要る');
@@ -319,9 +320,7 @@ if (!dryRun) {
     if (tracked.has(m.from)) git(['mv', m.from, m.to]);
     else renameSync(`${ROOT}${m.from}`, `${ROOT}${m.to}`);
   }
-  const format = changed.map((c) => moves.find((m) => m.from === c.path)?.to ?? c.path);
-  if (format.length > 0)
-    spawnSync(process.execPath, [`${ROOT}tools/format-retry.ts`, ...format], { cwd: ROOT, stdio: 'ignore' });
+  formatFiles(changed.map((c) => moves.find((m) => m.from === c.path)?.to ?? c.path));
 }
 
 // ---- 報告 ----

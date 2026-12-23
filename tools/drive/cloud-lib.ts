@@ -6,11 +6,12 @@ export const md5 = (buf: Buffer) => createHash('md5').update(buf).digest('hex');
 /** 例外の知らせの文 */
 export const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** Drive の nikke_sync の下のパスを、クラウドの手元の置き場所に読み替える。扱わないものは null */
+/** Drive の nikke_sync の下のパスを、クラウドの手元の置き場所に読み替える。扱わないものと、置き場所の外に出る名前（..）は null */
 export function localPathOf(
   drivePath: string,
   places: { repo: string; memoryDir: string; memoryProject: string },
 ): string | null {
+  if (drivePath.split('/').includes('..')) return null;
   if (drivePath.startsWith('private/') || drivePath.startsWith('scratch/')) return `${places.repo}/${drivePath}`;
   const memory = `claude/projects/${places.memoryProject}/memory/`;
   if (drivePath.startsWith(memory)) return `${places.memoryDir}/${drivePath.slice(memory.length)}`;

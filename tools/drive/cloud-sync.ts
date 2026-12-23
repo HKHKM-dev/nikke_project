@@ -361,7 +361,8 @@ async function bring(lists: Listing[], until: number, locked: Locked, listedFile
       Object.assign(base.seen, plan.seen);
       for (const path of plan.fetch) {
         const f = files.get(path)!;
-        if (f.size > MAX_BYTES) notes.push(`大きすぎて取っていない: ${path}（${(f.size / 1e6).toFixed(1)}MB）`);
+        if (localPathOf(path, places) === null) notes.push(`手元に置けない名前なので取っていない: ${path}`);
+        else if (f.size > MAX_BYTES) notes.push(`大きすぎて取っていない: ${path}（${(f.size / 1e6).toFixed(1)}MB）`);
         else out.push({ file: f, was: base.files[path] });
       }
     }
