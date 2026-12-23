@@ -107,6 +107,10 @@ const SAVE_FAILED = 'この編集をブラウザに保存できなかった（�
 const IMPORT_SAVE_FAILED =
   '読み込んだ育成状況をブラウザに保存できなかった（この画面の間だけ使う。再読み込みすると、前の育成状況と編集に戻る）';
 
+/** 選んだファイルの中身を読めなかったときの知らせ */
+const FILE_UNREADABLE =
+  'ファイルを開けなかった（移動したか消したファイル、または読む権限の無いファイル。確かめてから選び直す）';
+
 /** 育成状況と、キャラをスロットに入れたときに育成状況の育成を写す dispatch */
 export function useRoster({ index, team, parties, dispatch, applyRosterEdit, otherModeTeams }: Args): {
   controls: RosterControls;
@@ -168,7 +172,13 @@ export function useRoster({ index, team, parties, dispatch, applyRosterEdit, oth
 
   const importFile = async (file: File) => {
     if (index === null) return;
-    const text = await file.text();
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setMessage({ kind: 'error', lines: [FILE_UNREADABLE] });
+      return;
+    }
     const read = readBuildSnapshot(text, index);
     if (!read.ok) {
       setMessage({ kind: 'error', lines: read.errors });

@@ -370,7 +370,7 @@ export type TeamResult = {
 /** 1 秒ごとのダメージ。添字 k は [k, k + 1) 秒（最後の 1 つは戦闘時間で切れた端数を含む） */
 export type DamagePerSecond = { total: number[]; slots: (number[] | null)[] };
 
-/** 操作キャラの枠が編成の範囲内の埋まった枠か検証する */
+/** 操作キャラの枠番号が編成の範囲内か検証する（空枠でも通す。null・省略は操作キャラなし） */
 export function validateControlledSlot(
   slots: readonly (TeamSlotInput | null)[],
   controlledSlot: number | null | undefined,

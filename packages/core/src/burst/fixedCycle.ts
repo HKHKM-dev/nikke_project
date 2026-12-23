@@ -19,7 +19,7 @@ export type BurstCycleFrames = {
   fullBurstFrames: number;
 };
 
-/** 20 秒サイクル: 通常 10 秒 + フルバースト 10 秒（それぞれを切り上げたフレームの和を 1 サイクルにする） */
+/** 20 秒サイクル: 通常 10 秒 + フルバースト 10 秒（それぞれを切り捨てたフレームの和を 1 サイクルにする） */
 const HALF_CYCLE_FRAMES = gameSecondsToFrames(10);
 export const FIXED_BURST_CYCLE: Readonly<BurstCycleFrames> = Object.freeze({
   cycleFrames: 2 * HALF_CYCLE_FRAMES,
@@ -70,7 +70,7 @@ export function assignBurstSteps(candidates: readonly BurstCandidate[]): BurstAs
 const FIXED_ENTERED_STEP: Record<BurstStepKey, BurstStepKey | null> = { Step1: 'Step2', Step2: 'Step3', Step3: null };
 
 /**
- * 固定サイクルの時刻表。各サイクルの発動フレーム（180 秒なら 600, 1800, …, 10200 の 9 個）に、
+ * 固定サイクルの時刻表。各サイクルの発動フレーム（180 秒なら 588, 1764, …, 9996 の 9 個）に、
  * 割り当てのある段階を I → II → III の順で同じフレームに並べる。段階が欠けてもフルバーストは起きると仮定する。
  */
 export function planFixedCycle(
