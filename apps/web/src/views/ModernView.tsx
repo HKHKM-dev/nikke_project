@@ -186,6 +186,7 @@ export function ModernView({
                   roster={roster}
                   index={index}
                   masters={masters}
+                  mastersError={mastersError}
                   enemyMaster={enemyMaster}
                   baseUrl={baseUrl}
                   onAdoptParties={adoptBuiltParties}

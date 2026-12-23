@@ -36,6 +36,7 @@ type Props = {
   roster: BuildSnapshot | null;
   index: readonly CharacterIndexEntry[];
   masters: BuildMasters | null;
+  mastersError: string | null;
   enemyMaster: EnemyPresetMaster | null;
   baseUrl: string;
   /** 組み直した編成（編成の番号 → 枠の順のニケ）を、まとめて置く */
@@ -52,6 +53,7 @@ function BuildLauncher({
   roster,
   index,
   masters,
+  mastersError,
   enemyMaster,
   baseUrl,
   totals,
@@ -63,8 +65,15 @@ function BuildLauncher({
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
 
-  // 始められない訳（読み込みが済むまでは待つ）
-  const stuck = masters !== null && settled && status.ready.length === 0 ? '組めるニケがいません。' : null;
+  // 始められない訳（読み込みが済むか、失敗するまでは待つ）。ニケのデータは押すたびに読み直し、育成のマスタはページを開いたときだけ読む
+  const stuck =
+    mastersError !== null
+      ? `育成のマスタの読み込みに失敗しました。ページを読み込み直してください: ${mastersError}`
+      : status.teamFailed
+        ? '編成のニケのデータを読み込めませんでした。もう一度押すと、読み直します。'
+        : settled && status.ready.length === 0
+          ? '組めるニケがいません。'
+          : null;
   const ready = masters !== null && settled && stuck === null && !totalsPending;
 
   useEffect(() => {
