@@ -148,7 +148,7 @@ export type SimSlotResult = {
   segments: SimSlotSegment[];
   /** Σ segments.damage */
   normalDamage: number;
-  /** バーストスキル。activations は発動フレーム。hit は定義がない・unsupported なら null */
+  /** バーストスキル。activations は、当たった発動ごとの最初のヒットのフレーム。hit は定義がない・unsupported なら null */
   burst: {
     activations: number[];
     hit: BurstHitResult | null;

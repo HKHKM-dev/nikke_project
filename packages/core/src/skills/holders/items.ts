@@ -76,7 +76,6 @@ function itemsOfPairs(pairs: readonly (readonly [number, number])[]): HeldItem[]
   return pairs.map(([start, end]) => ({ start, end }));
 }
 
-/** 吸収回復の窓（V-0024）: 付き直しは終わりを延ばし、終わりのフレームちょうどに付けば新しい件 */
 /**
  * 件ごとに始まりと終わりを動かす（戦闘の範囲に切り詰め、長さ 0 以下は消す。plan/design-minimal-edge.md 3.3 節）。
  * 1 パス目は前から進むので、始まりを早めた分は、きっかけより前のフレームの 1 パス目の読みには効かない（バフの区間の表には効く）
@@ -89,6 +88,7 @@ export function shiftEdges(items: readonly HeldItem[], shift: EdgeShift, frames:
   });
 }
 
+/** 吸収回復の窓（V-0024）: 付き直しは終わりを延ばし、終わりのフレームちょうどに付けば新しい件 */
 function healWindowItems(starts: readonly number[], durationFrames: number | undefined, frames: number): HeldItem[] {
   if (durationFrames === undefined) return [];
   const items: HeldItem[] = [];

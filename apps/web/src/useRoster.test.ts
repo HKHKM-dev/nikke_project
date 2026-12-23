@@ -10,6 +10,7 @@ import {
 } from '@nikke/core';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { REVOKE_DELAY_MS } from './download.ts';
 import { INITIAL_PARTIES, type PartiesChange, type PartiesEdit, type PartiesState } from './parties.ts';
 import {
   ROSTER_STORAGE_KEY,
@@ -65,6 +66,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.useRealTimers();
   storageFailure.write = false;
 });
 
@@ -192,6 +194,34 @@ describe('useRoster', () => {
     });
   });
 
+  it('reports a file whose content cannot be read, and keeps the roster, edits and saves', async () => {
+    const edits = JSON.stringify({
+      formatVersion: 1,
+      editedAt: '2026-10-30T00:00:00.000Z',
+      characters: { '82': { growth: { grade: 2, core: 0 } } },
+    });
+    localStorage.setItem(ROSTER_STORAGE_KEY, SAVED);
+    localStorage.setItem(ROSTER_EDITS_STORAGE_KEY, edits);
+    const { result, dispatch } = render();
+    const before = result.current.controls;
+    // 選んだ後に消えたファイル（ブラウザの File.text() は NotFoundError で失敗する）
+    const gone = file(SAVED);
+    vi.spyOn(gone, 'text').mockRejectedValue(new DOMException('gone', 'NotFoundError'));
+    await act(() => result.current.controls.importFile(gone));
+    expect(result.current.controls.message).toEqual({
+      kind: 'error',
+      lines: ['ファイルを開けなかった（移動したか消したファイル、または読む権限の無いファイル。確かめてから選び直す）'],
+    });
+    expect(result.current.controls.roster).toEqual(before.roster);
+    expect(result.current.controls.hasEdits).toBe(true);
+    expect(localStorage.getItem(ROSTER_STORAGE_KEY)).toBe(SAVED);
+    expect(localStorage.getItem(ROSTER_EDITS_STORAGE_KEY)).toBe(edits);
+    expect(dispatch).not.toHaveBeenCalled();
+    // 同じファイルが読めるようになれば、もう一度の読み込みで知らせが消える
+    await act(() => result.current.controls.importFile(file(SAVED)));
+    expect(result.current.controls.message).toBeNull();
+  });
+
   it('ignores a file before the character index is loaded', async () => {
     const { result, dispatch } = render(null);
     await act(() => result.current.controls.importFile(file(SAVED)));
@@ -209,6 +239,7 @@ describe('useRoster', () => {
       blobs.push(blob as Blob);
       return 'blob:roster';
     });
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
     const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     // 読めない保存は書き出さない
     localStorage.setItem(ROSTER_STORAGE_KEY, BROKEN);
@@ -221,6 +252,9 @@ describe('useRoster', () => {
     expect(anchors[0]!.getAttribute('href')).toBe('blob:roster');
     expect(anchors[0]!.download).toBe('nikke-builds-2026-10-29.json');
     expect(await blobs[0]!.text()).toBe(serializeRoster(SAVED));
+    // 保存を始めさせた直後は、まだ無効にしない
+    expect(revoke).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(REVOKE_DELAY_MS);
     expect(revoke).toHaveBeenCalledWith('blob:roster');
   });
 
