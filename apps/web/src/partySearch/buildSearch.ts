@@ -12,7 +12,7 @@
 // 敵の組（plan/design-optimal-party-build-stage4.md 2.3・2.4 節。setup.groups）: 編成ごとに敵が違うとき、値は「敵の組 × 並び」に付く
 // （同じ並びでも、置く編成の敵で値が違う）。編成は、自分の敵の組の値で比べ、選んだ編成は、その敵の組の編成に置く。敵の組が 2 つ以上
 // なら、4. を、敵の組の順の全部で回す。敵の組が 1 つなら、編成の値は、どの編成に置いても同じ
-import { assignBurstSteps, BURST_STEP_KEYS, type BurstStep } from '@nikke/core';
+import { BURST_STEP_KEYS, type BurstStep } from '@nikke/core';
 import {
   filledMembers,
   crewKey,
@@ -118,17 +118,6 @@ function isFull(members: Members): boolean {
   return members.every((id) => id !== null);
 }
 
-type Step123 = (typeof BURST_STEP_KEYS)[number];
-
-/**
- * 編成に足りない段（段はキャラの基本の段で見る。設計書 2.3 節）。編成にいる全段階のニケは、計算と同じ決まり（assignBurstSteps）で、
- * 足りない段に充てる
- */
-function missingSteps(team: Members, stepOf: (id: number) => BurstStep): Step123[] {
-  const assigned = assignBurstSteps(team.map((id) => (id === null ? null : { burstStep: stepOf(id) })));
-  return BURST_STEP_KEYS.filter((step) => assigned[step] === null);
-}
-
 /** 先頭の空きに置く（空きが無ければ置かない） */
 function put(team: (number | null)[], id: number | null) {
   const at = team.indexOf(null);
@@ -137,11 +126,10 @@ function put(team: (number | null)[], id: number | null) {
 
 /**
  * k 個の編成の出発点（設計書 2.4 節の 2）。候補を 1 人だけの値（solo）の大きい順に、段ごとに取る。フルバーストが起きる編成は、
- * 足りない段（I・II・III の順）を先に埋め、残りの空きに III を、後の編成の分（III が足りない編成に 1 人）を残して取る。
+ * I・II・III の順に 1 人ずつ先に埋め、残りの空きに III を、後の編成の分（III が足りない編成に 1 人）を残して取る。
  * 専任のニケが尽きた段には、全段階のニケを充てる。埋まらない枠と残りの編成には、残ったニケを値の大きい順に置く。
  * solo の 2 つ目の引数は、編成の番号（編成ごとに、その編成での値の順に取る。同じ値なら、pool の先のもの）。
- * フルバーストが起きる編成に数えるのは、番号の順に、足りない段を埋めるニケが残っていて、空きの数が足りない段の数以上の編成
- * （空きの足りない編成には、I・II のニケを使わない）
+ * フルバーストが起きる編成に数えるのは、番号の順に、I・II・III を埋めるニケが残っている編成
  */
 export function seedTeams(
   pool: readonly number[],
@@ -152,8 +140,7 @@ export function seedTeams(
 ): Members[] {
   const teams: (number | null)[][] = Array.from({ length: k }, () => new Array<number | null>(size).fill(null));
   const used = new Set<number>();
-  const open = [...pool];
-  const of = (step: BurstStep) => open.filter((id) => stepOf(id) === step);
+  const of = (step: BurstStep) => pool.filter((id) => stepOf(id) === step);
   const lists = { Step1: of('Step1'), Step2: of('Step2'), Step3: of('Step3') };
   const any = of('AllStep');
   const third = lists.Step3;
@@ -170,28 +157,16 @@ export function seedTeams(
     if (id !== null) used.add(id);
     return id;
   };
-  // フルバーストが起きる編成を、番号の順に決める（足りない段のニケを、取る前に数える）
-  const supply = { Step1: lists.Step1.length, Step2: lists.Step2.length, Step3: third.length };
-  let spare = any.length;
-  /** 編成ごとの、埋める段（フルバーストが起きる編成に数えない編成は null） */
-  const fills = teams.map((team) => {
-    const missing = missingSteps(team, stepOf);
-    if (missing.length > team.filter((id) => id === null).length) return null;
-    if (missing.filter((step) => supply[step] === 0).length > spare) return null;
-    for (const step of missing) {
-      if (supply[step] > 0) supply[step]--;
-      else spare--;
-    }
-    return missing;
-  });
-  teams.forEach((team, t) => {
-    const missing = fills[t];
-    if (missing == null) return;
-    for (const step of missing) put(team, take(t, lists[step], any));
-    const later = fills.filter((o, at) => at > t && o?.includes('Step3')).length;
+  /** フルバーストが起きる編成の数（専任のニケが足りない段の分を、全段階のニケで足りるまで） */
+  let full = 0;
+  const shortage = (n: number) => BURST_STEP_KEYS.reduce((sum, step) => sum + Math.max(0, n - lists[step].length), 0);
+  while (full < k && shortage(full + 1) <= any.length) full++;
+  teams.slice(0, full).forEach((team, t) => {
+    for (const step of BURST_STEP_KEYS) put(team, take(t, lists[step], any));
+    const later = full - t - 1;
     while (team.includes(null) && third.length > later) put(team, take(t, third));
   });
-  const rest = open.filter((id) => !used.has(id));
+  const rest = pool.filter((id) => !used.has(id));
   for (const [t, team] of teams.entries()) {
     for (let i = 0; i < size; i++) {
       if (team[i] !== null) continue;
@@ -527,11 +502,10 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     }
     // 4. 1 編成ずつ組む（k 編成がそろってから、いちばん良い組と比べる）。編成を番号の順に組む。敵の組が 2 つ以上なら、敵の組の
     // 順の全部で回す（先に組む編成が、どの敵にも強いニケを取る。同じ敵の組の中の順は、順の間で変えない）
-    const order = current.map((_, i) => i);
     const orders = groupOrders(groupOf);
     for (const [nth, groups] of orders.entries()) {
-      // 敵の組ごとに、order の順で編成を取る
-      const queues = groupSizes.map((_, g) => order.filter((at) => groupOf[at] === g));
+      // 敵の組ごとに、番号の順で編成を取る
+      const queues = groupSizes.map((_, g) => groupOf.flatMap((o, at) => (o === g ? [at] : [])));
       // ほかの編成に置いたニケは、候補から引く
       const taken = new Set<number | null>();
       const singles: Grouped[] = current.map((_, i) => ({ ...empty, group: groupOf[i]! }));

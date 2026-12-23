@@ -37,7 +37,7 @@
 
 - モデルとしての calc は無い（1 節）。名前だけが次に残る。
   - web の `apps/web/src/calcView.ts`（`buildCalcView`・`CalcSlot`・`CalcView`・`CalcDeps`）: 画面の編成（`TeamState`）から計算の入力（`TeamInput`）と画面に出す実効値を作る。オーナーの言う「calc」は、web のこの層と、その後ろの計算の流れ（2.5 節）を指すとみる。
-  - core の `enemies.ts` の `enemyForCalc`（敵の入力を作る。web の `calcView.ts`・`team.ts` と records 層が使う）。
+  - web の `apps/web/src/team.ts` の `enemyForCalc`（敵の入力を作る。`calcView.ts` が使う）。
   - テストの `calcShots.test.ts` と、テストの中の変数名・説明文（一本化の前の呼び名）。
   - [roadmap.md](roadmap.md) の Stage 2・3・5・16 の題名（凍結の扱いではないが、過去の Stage の名前なので直さない）。
 - web では同じ流れに「calc」（`calcView`）と「compute」（`compute.ts`・`computeWorker.ts`・`useTeamComputation.ts`）の 2 つの呼び名が混ざる。
@@ -135,7 +135,7 @@
 - 変更の多さ: 2026-11-21〜12-21 の main の commit のうち、`packages/core/data/skills` に触れたものが 160、`skills/` が 95、`records/` が 55、`frame/` が 43、`burst/` が 28、`apps/web/src` が 66。前の月は `skills/` 213・`frame/` 143。検証とスキル定義の作業が、1 パス目と `skills/` を毎日のように直している。
 - 並行するブランチ（調べた時点）: origin に main のほか 5 本。コード（`packages/core/src/__tests__/` のテスト 1 件）に触れるのは 1 本で、残りは記録・設計書だけ。開いている PR は無い。
 - 衝突の見込み:
-  - 案 A: 触るのは web の入力の層・`enemies.ts`・`sim-run.ts`・`skills/parse/common.ts`・ESLint の設定・テスト 1 件。検証の作業が直す所（`frame/`・`skills/` の本体、スキル定義のデータ）とはほとんど重ならない。いつ行ってもよい。
+  - 案 A: 触るのは web の入力の層・`sim-run.ts`・`skills/parse/common.ts`・ESLint の設定・テスト 1 件。検証の作業が直す所（`frame/`・`skills/` の本体、スキル定義のデータ）とはほとんど重ならない。いつ行ってもよい。
   - 案 B: 検証の作業が毎日直すファイルそのものを移すので、移している間に出る PR はほぼすべて衝突する。移すだけの段（中身を変えない `git mv`）と中身を割る段を分け、開いている PR とコードに触る撮影待ちのブランチが無い時に、段を続けて入れる必要がある。
   - 案 C: 検証の作業が `records/` を直す頻度は `skills/` より低いが、観測値の照合の道具を直す PR とは衝突する。案 B と同じく、移すだけの段を先に、静かな時に入れる。
 - 単位: 1 段 1 PR。案 A なら A-1〜A-3 を 1 PR、A-4 を 1 PR（A-4 だけが web と CLI の入力の作りを変えるので、見直しを分ける）。

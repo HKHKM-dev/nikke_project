@@ -38,6 +38,7 @@ export function useSavedTeam({ baseUrl, team, dispatch, parties, setParties }: P
   // ときも保存しない
   const [restored, setRestored] = useState(false);
   const { controls: unreadableControls, restore } = useUnreadableSaves();
+  // shortcut: ほかのタブが保存した組は読み直さない（後から書いたほうが残る）。タブどうしを同期するなら storage イベントで読み直す
   const [held, setHeld] = useState<Partial<Record<RaidMode, HeldSet>>>({});
 
   /** 組を画面に入れる（編成と一覧を同じ更新で入れ替える） */
@@ -68,6 +69,12 @@ export function useSavedTeam({ baseUrl, team, dispatch, parties, setParties }: P
         ) as Record<RaidMode, HeldSet>;
         // 前に選んでいたモードの組を画面に入れる
         const { [parseRaidMode(readStorage(RAID_MODE_STORAGE_KEY))]: active, ...others } = sets;
+        // 開いていないモードも、読んだ組で保存し直す（読めない文字列を残すと、退避を消しても、次の起動でまた退避する）
+        for (const { team, parties, saving } of Object.values<HeldSet>(others)) {
+          if (!saving) continue;
+          writeStorage(SAVE_SLOTS[parties.mode].team.key, serializeTeamState(team));
+          writeStorage(SAVE_SLOTS[parties.mode].parties.key, serializeParties(parties));
+        }
         setHeld(others);
         show(active);
       })

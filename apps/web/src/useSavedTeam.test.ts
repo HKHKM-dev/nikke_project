@@ -85,7 +85,7 @@ describe('useSavedTeam', () => {
     expect(result.current.team).toEqual(UNION_TEAM);
   });
 
-  it('育成状況の変更は、開いていないモードの保存してある組にも入る', async () => {
+  it('育成状況の変更は、開いていないモードの組にも入る', async () => {
     const result = await start();
     expect(result.current.otherModeTeams()).toEqual([{ team: UNION_TEAM, parties: UNION_SET.parties }]);
     act(() => result.current.editOtherModes((team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties })));
@@ -104,9 +104,25 @@ describe('useSavedTeam', () => {
     const backups = Object.keys(localStorage).filter((k) => k.startsWith(`${UNREADABLE_KEY_PREFIX}unionParties.`));
     expect(backups).toHaveLength(1);
     expect(result.current.unreadableControls.saves.map((s) => s.kind)).toEqual(['unionParties']);
-    // 退避した後は、育成状況の変更を入れて保存する
-    act(() => result.current.editOtherModes((team, parties) => ({ team, parties: { ...parties } })));
+    // 起動時に読めた組で保存し直すので、退避を消すと、次の起動では知らせない
     expect(stored(SAVE_SLOTS.union.parties.key)).toBe(serializeParties(initialParties('union')));
+    act(() => result.current.unreadableControls.remove(backups[0]!));
+    cleanup();
+    expect((await start()).current.unreadableControls.saves).toEqual([]);
+  });
+
+  it('開いていないモードの読めない保存を退避した後は、育成状況の変更を入れて保存する', async () => {
+    localStorage.setItem(SAVE_SLOTS.union.team.key, 'x');
+    const result = await start();
+    expect(stored(SAVE_SLOTS.union.team.key)).toBe(serializeTeamState(INITIAL_TEAM_STATE));
+    act(() =>
+      result.current.editOtherModes((team, parties) => ({
+        team: { ...team, synchroLevel: 321 },
+        parties: { ...parties, active: 2 },
+      })),
+    );
+    expect(JSON.parse(stored(SAVE_SLOTS.union.team.key)!).synchroLevel).toBe(321);
+    expect(JSON.parse(stored(SAVE_SLOTS.union.parties.key)!).active).toBe(2);
   });
 
   it('開いていないモードの退避を書けなかったら、そのモードは保存しない', async () => {
@@ -115,6 +131,10 @@ describe('useSavedTeam', () => {
     vi.spyOn(BROWSER_STORE, 'write').mockReturnValue(false);
     const result = await start();
     act(() => result.current.editOtherModes((team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties })));
+    expect(stored(SAVE_SLOTS.union.team.key)).toBe('x');
+    // 開いても、閉じてから開き直しても、保存しないまま
+    for (const mode of ['union', 'solo', 'union'] as const) act(() => result.current.selectRaidMode(mode));
+    expect(result.current.parties.mode).toBe('union');
     expect(stored(SAVE_SLOTS.union.team.key)).toBe('x');
   });
 });

@@ -1,19 +1,11 @@
 // 編成の保存の復元（起動時に全部のモードを）と、読めなかった保存の退避（plan/design-unreadable-team-save.md 5 節）。
 // React に依存しない純関数だけを置く。保存はモードごとに別のキーに置く（plan/design-union-raid.md 11.3 節）。
 // 読めなかった保存は、上書きする前に 1 件ずつ別のキーへ元の文字列のまま退避し、退避がある間は画面の上に知らせを出す
-// （components/UnreadableSavesNotice.tsx）。退避を書けなかったら、画面は編成を保存しない（App.tsx）
+// （components/UnreadableSavesNotice.tsx）。退避を書けなかったモードは、画面が編成を保存しない（useSavedTeam.ts）
 import { jstDateTime, type CharacterIndexEntry } from '@nikke/core';
-import {
-  RAID_MODES,
-  RAID_MODE_DEFS,
-  partyLabel,
-  readParties,
-  type PartiesRead,
-  type PartiesState,
-  type RaidMode,
-} from './parties.ts';
+import { RAID_MODES, RAID_MODE_DEFS, partyLabel, readParties, type PartiesState, type RaidMode } from './parties.ts';
 import type { SaveStore } from './storage.ts';
-import { isRecord, readTeamJson, type ReadResult, type TeamState } from './team.ts';
+import { isRecord, readTeamJson, type TeamState } from './team.ts';
 
 /** 退避のキーは `<prefix><種類>.<退避した時刻のミリ秒>`。1 件を 1 つのキーに置く（1 つのキーの一覧だと、壊れたときに足すと消える） */
 export const UNREADABLE_KEY_PREFIX = 'nikke-calc.unreadable.';
@@ -125,21 +117,9 @@ export type RestoredSaves = {
   team: TeamState | null;
   /** 読めた一覧（無い・全体が読めないは null） */
   parties: PartiesState | null;
-  /** 読めなかったのに退避を書けなかったもの。1 件でもあれば、画面は編成も一覧も保存しない */
+  /** 読めなかったのに退避を書けなかったもの。1 件でもあれば、画面はそのモードの編成も一覧も保存しない */
   unsaved: UnreadableSave[];
 };
-
-/** モード mode の保存を読んだまま（キーが無いものは null）。raw は保存の文字列 */
-function readModeSaves(store: SaveStore, index: readonly CharacterIndexEntry[], mode: RaidMode) {
-  const slots = SAVE_SLOTS[mode];
-  const teamRaw = store.read(slots.team.key);
-  const partiesRaw = store.read(slots.parties.key);
-  const team: { raw: string; read: ReadResult<TeamState> } | null =
-    teamRaw === null ? null : { raw: teamRaw, read: readTeamJson(teamRaw, index) };
-  const parties: { raw: string; read: PartiesRead } | null =
-    partiesRaw === null ? null : { raw: partiesRaw, read: readParties(partiesRaw, index, mode) };
-  return { team, parties };
-}
 
 /**
  * モード mode の編成と保存した編成の一覧を読む（起動時に、全部のモードを）。読めなかった保存は、上書きされる前に退避する
@@ -157,17 +137,18 @@ export function restoreSaves(
     if (!backupUnreadable(store, entry, now)) unsaved.push({ ...entry, key: null, savedAt: now });
   };
 
-  const saves = readModeSaves(store, index, mode);
   let team: TeamState | null = null;
-  if (saves.team !== null) {
-    const { raw, read } = saves.team;
+  const teamRaw = store.read(slots.team.key);
+  if (teamRaw !== null) {
+    const read = readTeamJson(teamRaw, index);
     if (read.ok) team = read.value;
-    else keep({ kind: slots.team.kind, raw, error: read.error });
+    else keep({ kind: slots.team.kind, raw: teamRaw, error: read.error });
   }
 
   let parties: PartiesState | null = null;
-  if (saves.parties !== null) {
-    const { raw, read } = saves.parties;
+  const raw = store.read(slots.parties.key);
+  if (raw !== null) {
+    const read = readParties(raw, index, mode);
     if (!read.ok) keep({ kind: slots.parties.kind, raw, error: read.error });
     else {
       parties = read.value;
@@ -193,6 +174,12 @@ export function unreadableMessage(save: UnreadableSave): string {
     return `${head}編成の一覧を読めなかったので、選んでいる編成のほかを空にしました。`;
   }
   return `${head}${save.dropped.map(partyLabel).join('・')} を読めなかったので、空にしました。`;
+}
+
+/** 退避を書けなかった保存の知らせの文（保存を止めるのは、そのモードだけ） */
+export function unsavedMessage(save: UnreadableSave): string {
+  const { label } = RAID_MODE_DEFS[saveSlotOf(save.kind)?.mode ?? 'solo'];
+  return `元の保存を退避できなかったので、${label}の編成の変更は保存しません（元の保存は残っています）。`;
 }
 
 /** 書き出すファイルの名前 */

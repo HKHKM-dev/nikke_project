@@ -441,7 +441,7 @@ describe('ボスのプリセット（plan/design-union-raid-presets.md 4 節）'
   });
 });
 
-describe('基準の編成と「全部を入れる」（plan/design-optimal-party-build-stage2.md 2.1・2.6 節）', () => {
+describe('基準の編成と、組み直した編成を置く操作（plan/design-optimal-party-build-stage2.md 2.1・2.6 節）', () => {
   // 編成 01: 10・11（10 は育成を変え、枠の射撃条件・バーストしない・操作キャラも変えてある）。編成 02: 20（スキルレベルを変えてある）
   const grown = { grade: 10, core: 7 };
   let first = withCharacters([10, 11]);
@@ -462,6 +462,9 @@ describe('基準の編成と「全部を入れる」（plan/design-optimal-party
     ...INITIAL_PARTIES,
     parties: INITIAL_PARTIES.parties.map((_, i) => (i === 1 ? soloParty(second) : null)),
   };
+  /** 全部の編成を組み直した結果（書いていない編成は空） */
+  const builtOf = (filled: Record<number, readonly (number | null)[]>) =>
+    new Map(parties.parties.map((_, i) => [i, filled[i] ?? [null, null, null, null, null]]));
   const roster = rosterOf({ 30: [7, 8, 9], 20: [1, 1, 1] });
 
   it('lists the teams of every party, the active one from the team on the screen', () => {
@@ -500,11 +503,8 @@ describe('基準の編成と「全部を入れる」（plan/design-optimal-party
     expect(referenceTeam(other, [20, 30, 10, 40, null], fields, roster)).toEqual(team);
   });
 
-  it('puts the built parties in at once, whichever party is active, and empties only the seats of members that move in', () => {
-    const built = new Map([
-      [0, [20, null, null, null, null]],
-      [2, [10, 11, 30, null, null]],
-    ]);
+  it('puts the built parties in at once, whichever party is active', () => {
+    const built = builtOf({ 0: [20, null, null, null, null], 2: [10, 11, 30, null, null] });
     const after = withBuiltParties(parties, first, built, roster);
     const teams = allPartyTeams(after.parties, after.team);
     expect(teams.map((t) => t.slots.map((slot) => slot.resourceId))).toEqual([
@@ -519,19 +519,7 @@ describe('基準の編成と「全部を入れる」（plan/design-optimal-party
     expect(teams[2]!.slots[0]).toMatchObject({ growth: grown, hpRatio: 0.5 });
     expect(teams[2]!.slots[2]!.skillLevels).toEqual({ skill1: 7, skill2: 8, burst: 9 });
     expect(teams[0]!.controlledSlot).toBe(DEFAULT_CONTROLLED_SLOT);
-    // 置かなかった編成 02 は、置いた編成へ移る 20 の枠だけが空きになる（枠に付く値は残る）
-    expect(teams[1]!.slots[1]!.skillLevels).toEqual(levels);
     expect(after.parties.active).toBe(0);
-    // 移るニケのいない編成は、そのまま
-    const apart = withBuiltParties(parties, first, new Map([[2, [30, null, null, null, null]]]), roster);
-    expect(apart.parties.parties[1]).toBe(parties.parties[1]);
-    expect(apart.team).toBe(first);
-    // 選んでいる編成から移るニケも、空きにする（ほかのニケと、枠に付く値・操作キャラは変えない）
-    const taken = withBuiltParties(parties, first, new Map([[1, [10, 20, null, null, null]]]), roster);
-    expect(taken.team.slots.map((slot) => slot.resourceId)).toEqual([null, 11, null, null, null]);
-    expect(taken.team.slots[0]!.condition.hitRate).toBe(0.3);
-    expect(taken.team.slots[1]!.noBurst).toBe(true);
-    expect(taken.team.controlledSlot).toBe(0);
 
     // 編成 03 を選んでいても、同じ結果になる
     const switched = switchParty(parties, first, 2);
@@ -549,7 +537,7 @@ describe('基準の編成と「全部を入れる」（plan/design-optimal-party
     // 10 は育成と想定の HP、20 はスキルレベルが、育成状況・既定と違う。11 は既定のまま
     expect((JSON.parse(key) as [number, string][]).map(([id]) => id)).toEqual([10, 20]);
     // 入れた後・枠を移した後も、同じ鍵（どの編成のどの枠にいるかは見ない）
-    const built = withBuiltParties(parties, first, new Map([[2, [20, 10, 30, 40, null]]]), roster);
+    const built = withBuiltParties(parties, first, builtOf({ 2: [20, 10, 30, 40, null] }), roster);
     expect(keyOf(built.parties, built.team)).toBe(key);
     // 育成状況どおりのニケ・既定のニケが外れても、同じ鍵
     const without = teamReducer(first, { type: 'clearSlot', index: 1 });

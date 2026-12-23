@@ -103,7 +103,7 @@ export function initialParties(mode: RaidMode): PartiesState {
 export const INITIAL_PARTIES: PartiesState = initialParties('solo');
 
 /** モードの初めの組（保存が無いとき）。未使用の編成の中身も、この編成（空の 5 スロットと初めの敵）から作る */
-export function initialRaidSet(mode: RaidMode): PartiesChange {
+function initialRaidSet(mode: RaidMode): PartiesChange {
   return { team: INITIAL_TEAM_STATE, parties: initialParties(mode) };
 }
 
@@ -380,17 +380,9 @@ export function customNikkeFieldsKey(teams: readonly TeamState[], roster: BuildS
   return JSON.stringify(custom.sort((a, b) => a[0] - b[0]));
 }
 
-/** 置く編成（built）へ移るニケ。置かない編成にいれば、その枠が空きになる（withBuiltParties） */
-export function membersMovingIn(built: Iterable<readonly (number | null)[]>): Set<number | null> {
-  const moving = new Set<number | null>();
-  for (const members of built) for (const id of members) if (id !== null) moving.add(id);
-  return moving;
-}
-
 /**
- * 組み直した編成（built: 編成の番号 → 枠の順のニケ）を、基準の編成（referenceTeam）にして置く（最適編成計算の「全部を入れる」と
- * 「選んだ編成を入れる」）。ニケに付く値は、置き換える前の全部の編成から先にまとめて引く（選んでいる編成が何番でも、同じ結果になる）。
- * built に無い編成は、built の編成へ移るニケの枠だけを空きにする（ほかのニケと、枠に付く値は変えない）
+ * 組み直した全部の編成（built: 編成の番号 → 枠の順のニケ）を、基準の編成（referenceTeam）にして置く（最適編成計算）。
+ * ニケに付く値は、置き換える前の全部の編成から先にまとめて引く（選んでいる編成が何番でも、同じ結果になる）
  */
 export function withBuiltParties(
   state: PartiesState,
@@ -401,19 +393,12 @@ export function withBuiltParties(
   const fields = nikkeFieldsOf(state, team);
   const parties = state.parties.slice();
   let nextTeam = team;
-  const put = (i: number, next: TeamState) => {
+  for (const [i, members] of built) {
+    if (!inRange(state, i)) continue;
+    const next = referenceTeam(teamOfParty(state, team, i), members, fields, roster);
     if (i === state.active) nextTeam = next;
     else parties[i] = partyOf(next, state.mode);
-  };
-  const placed = [...built].filter(([i]) => inRange(state, i));
-  const moved = membersMovingIn(placed.map(([, members]) => members));
-  for (const [i, members] of placed) put(i, referenceTeam(teamOfParty(state, team, i), members, fields, roster));
-  state.parties.forEach((_, i) => {
-    if (built.has(i)) return;
-    const before = teamOfParty(state, team, i);
-    if (!before.slots.some((s) => s.resourceId !== null && moved.has(s.resourceId))) return;
-    put(i, { ...before, slots: before.slots.map((s) => (moved.has(s.resourceId) ? clearedSlot(s) : s)) });
-  });
+  }
   return { parties: { ...state, parties }, team: nextTeam };
 }
 
