@@ -114,8 +114,15 @@ describe('useSavedTeam', () => {
   it('開いていないモードの読めない保存を退避した後は、育成状況の変更を入れて保存する', async () => {
     localStorage.setItem(SAVE_SLOTS.union.team.key, 'x');
     const result = await start();
-    act(() => result.current.editOtherModes((team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties })));
+    expect(stored(SAVE_SLOTS.union.team.key)).toBe(serializeTeamState(INITIAL_TEAM_STATE));
+    act(() =>
+      result.current.editOtherModes((team, parties) => ({
+        team: { ...team, synchroLevel: 321 },
+        parties: { ...parties, active: 2 },
+      })),
+    );
     expect(JSON.parse(stored(SAVE_SLOTS.union.team.key)!).synchroLevel).toBe(321);
+    expect(JSON.parse(stored(SAVE_SLOTS.union.parties.key)!).active).toBe(2);
   });
 
   it('開いていないモードの退避を書けなかったら、そのモードは保存しない', async () => {

@@ -101,7 +101,7 @@ export function App() {
     applyPartiesChange(exchangePartySlots(parties, team, a, b));
   // 編成 a と b の中身を入れ替える（選んでいる編成の番号は変えない）
   const swapPartyContents = (a: number, b: number) => applyPartiesChange(swapParties(parties, team, a, b));
-  // 最適編成計算の: 組み直した全部の編成を、まとめて置く
+  // 最適編成計算: 組み直した全部の編成を、まとめて置く
   const adoptBuiltParties = (built: ReadonlyMap<number, readonly (number | null)[]>) =>
     applyPartiesChange(withBuiltParties(parties, team, built, rosterControls.roster));
 
