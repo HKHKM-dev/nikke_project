@@ -136,7 +136,7 @@ export type BuffTimeline = {
   /** [0, frames) を隙間・重なりなく覆う */
   segments: TimelineSegment[];
   /** 常時パッシブだけの状態（resolvePassiveStates）。空枠は null */
-  passive: (SlotBuffState | null)[];
+  passive: readonly (SlotBuffState | null)[];
   /** 枠ごと: 条件が自動か（区間の鍵に着地点を入れる枠。slotKeyOf）。着地点の計画を渡さなければ無い */
   autoSlots?: readonly boolean[];
 };

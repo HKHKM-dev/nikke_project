@@ -1,11 +1,10 @@
 // ループの後に、件の一覧の履歴（HolderHistory）を閉じる関数（createHistory）と、履歴を読む関数: 件の絞り込み（itemsOf）、値の小片
 // （valuePiecesOf。強化の受け付けと値は amplify で決める）、区間と常時の値（buffTimelineOf。plan/design-holder-effects.md 2.9 節）。
 import type { BurstSchedule } from '../../burst/schedule.ts';
-import { ZERO_BUFFS, addRatioBuff, applyResolvedEffect, fixedAttackBaseOf, type BuffTotals } from '../buffs.ts';
-import { isStateContent, type AppliedEffect, isTimedItem, type ItemEffect } from '../resolve.ts';
+import { isStateContent, isTimedItem, type ItemEffect } from '../resolve.ts';
 import { stateMatches, type NamedStateId } from '../states.ts';
 import { isEffectTarget } from '../targets.ts';
-import { SKILL_SLOTS, isMaxHpStat, isStateStat, lostHpScaled, lostHpSteps, type BuffStat } from '../types.ts';
+import { SKILL_SLOTS, isStateStat, lostHpScaled, lostHpSteps, type BuffStat } from '../types.ts';
 import type { SkillSlot } from '../../types.ts';
 import { unionRanges } from '../../frame/events.ts';
 import {
@@ -13,7 +12,6 @@ import {
   unionItems,
   type BuffTimeline,
   type ConditionSkip,
-  type SlotBuffState,
   type TimelineLandings,
   type TimelineSlot,
 } from '../timeline.ts';
@@ -382,46 +380,6 @@ function pieceKey(w: ValuePiece): number[] {
   ];
 }
 
-/** 常時パッシブだけの状態を、常時の件から作る（resolvePassiveStates と同じ並び・同じ値） */
-function passiveStatesOf(history: HolderHistory): (SlotBuffState | null)[] {
-  // 発動者の最終最大HP は、発動者の常時の最大HP▲ を入れた値（resolvePassiveStates と同じ）
-  const passiveMaxHp = history.slots.map(() => 0);
-  for (const track of history.tracks) {
-    if (track.origin.kind === 'passive' && isMaxHpStat(track.origin.effect.stat) && track.holder >= 0)
-      passiveMaxHp[track.holder] = (passiveMaxHp[track.holder] ?? 0) + track.origin.effect.value;
-  }
-  return history.slots.map((slot, index) => {
-    if (slot === null) return null;
-    let buffs: BuffTotals = { ...ZERO_BUFFS };
-    const passiveEffects: AppliedEffect[] = [];
-    for (const track of history.tracks) {
-      if (track.holder !== index || track.origin.kind !== 'passive') continue;
-      const finalMaxHp =
-        track.casterMaxHp === undefined
-          ? undefined
-          : track.casterMaxHp * (1 + (passiveMaxHp[track.sourceSlotIndex] ?? 0));
-      const applied = applyResolvedEffect(
-        buffs,
-        track.origin.effect,
-        fixedAttackBaseOf(track.origin.effect, track.casterBaseAttack, history.slots),
-        finalMaxHp,
-      );
-      buffs = applied.totals;
-      passiveEffects.push({
-        ...track.origin.effect,
-        sourceSlotIndex: track.sourceSlotIndex,
-        appliedAmount: applied.appliedAmount,
-      });
-    }
-    const buildEffects = slot.buildEffects ?? [];
-    for (const e of buildEffects) {
-      const { kind, part, line, skillId } = e.source;
-      buffs = addRatioBuff(buffs, e.stat, e.value, `build:${kind}:${part ?? ''}:${line ?? skillId ?? ''}`);
-    }
-    return { buffs, passiveEffects, buildEffects, timedEffects: [] };
-  });
-}
-
 /** 履歴の値の小片（味方の枠ごと。並びは時刻の順。区間の値はこの順に足す） */
 export function valuePiecesOf(
   history: Pick<HolderHistory, 'tracks' | 'amplified' | 'slots' | 'hpRatios'>,
@@ -485,8 +443,7 @@ export function buffTimelineOf(
   landings: TimelineLandings | null = null,
   sustainedHitRateUp = true,
 ): BuffTimeline {
-  const { frames } = history;
-  const passive = passiveStatesOf(history);
+  const { frames, passive } = history;
   const segments = buildSegments({
     slots: history.slots,
     schedule,
