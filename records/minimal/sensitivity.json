@@ -35372,6 +35372,22 @@
       "plus": null
     },
     {
+      "observation": "1447-11",
+      "element": "シラツル burst.effects[0]",
+      "key": "756999176a26e382",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1447-11",
+      "element": "シラツル skill2.effects[0]",
+      "key": "756999176a26e382",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
       "observation": "1448-01",
       "element": "リリー skill1.effects[0]",
       "key": "4a2cfec22a738005",
