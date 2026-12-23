@@ -93,7 +93,6 @@
 - スタックする dot の `atApplication`（付けるたびに刻みを数え直す。`frame/dot.ts` の `stackingApplicationTicks`）は 2 パス目の tick だけが持ち、付いている区間（`dotActiveSpans`）と 1 パス目のゲージ（`dotTickTracker`）は前の刻みの規則のままなので、名前の付いた状態・ゲージとは組ませていない（`skills/parse/dot.ts`）。使い手が出たら、ゲージの予約を次の付与で取り消せる形にして 3 か所の刻みを揃える（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.4 節）
 - 読み取りのレシピ（`tools/captures/recipes/`）に、数の --opt を `Number(...)` で直に読んで検査しない所が残っている（`fb-near-width.ts` の step・pool、`hp-bars.ts` の step・changes、`near-landing.ts` の step、`sg-pellets.ts` の critRate・pellet・crit・core・slack・nearBody、各レシピの必須の body・slot）。数でない値が NaN のまま通る。既定の渡し方（`?? '30'`）や観測値からの戻し方がまちまちなので、`types.ts` の `numOption`・`intOption` に寄せるときは形をそろえる。次にこれらのレシピの引数を変えるときに直す
 - 確率で付くスタック（`skills/chance.ts` の `chanceStackPieces`）は、前に付いてからちょうど維持の長さの後のフレームの機会を、窓を落としてから扱う（段 1 から数え直す）。必ず付くスタック（`skills/stacks.ts` の `refreshAll`・`foldAllStart`）は、同じフレームの発火を続きとみなす（段を上げる）。トーブの確率の状態（C-0559）で境目に当たると、2 つの決まりで段が違う。C-0559 は付き直すことだけを決め、ちょうどのフレームの扱いは決めていない。テストの比べる側（`chanceStack.test.ts`）も確率の側と同じ決まりなので、食い違いはテストに出ない。境目の扱いを確かめる撮り方か根拠が出たら、どちらかに揃え、q = 1 の機会で `refreshAll` と比べるテストを足す（コードの監査で起票）
-- 各種のルールファイル（AGENTS.md と手引き）の内容を見直し、簡素にする
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
