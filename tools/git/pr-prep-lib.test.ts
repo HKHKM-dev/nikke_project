@@ -26,6 +26,7 @@ import {
   longNewGuideItems,
   isCheckSetting,
   MAX_CHANGED_FILES,
+  needsReview,
   nulPaths,
   oversizedDocs,
   pathListArgs,
@@ -78,6 +79,41 @@ describe('splitGenerated', () => {
       generated: ['plan/claims/skill-01.md'],
       other: ['plan/claimsx.md'],
     });
+  });
+});
+
+describe('needsReview', () => {
+  const lines = (n: number, text = 'x') => `${text}\n`.repeat(n);
+  /** base の後に files を書いたブランチに、見直しの印を求めるか */
+  const needs = (files: Record<string, string>, env: NodeJS.ProcessEnv = { CLAUDECODE: '1' }) => {
+    const { cwd, base } = baseRepo({ 'tools/a.ts': lines(5), 'packages/core/data/a.json': '{}\n' });
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(join(cwd, path, '..'), { recursive: true });
+      writeFileSync(join(cwd, path), text);
+    }
+    git(cwd, ['add', '.']);
+    git(cwd, ['commit', '-q', '-m', 'change']);
+    return needsReview(base, (args) => git(cwd, args), env);
+  };
+
+  it('asks for a review when more than 10 lines of code changed, added and removed together', () => {
+    expect(needs({ 'apps/web/src/b.tsx': lines(10) })).toBe(false);
+    expect(needs({ 'apps/web/src/b.tsx': lines(11) })).toBe(true);
+    // 5 行を 5 行に書き換えた（10 行）・6 行に書き換えた（11 行）
+    expect(needs({ 'tools/a.ts': lines(5, 'y') })).toBe(false);
+    expect(needs({ 'tools/a.ts': lines(6, 'y') })).toBe(true);
+    // ファイルをまたいで足す
+    expect(needs({ 'tools/日本語.ts': lines(6), 'packages/core/src/c.css': lines(5) })).toBe(true);
+  });
+
+  it('does not count documents, records and data', () => {
+    expect(needs({ 'plan/a.md': lines(50), 'records/a.json': lines(50), 'packages/core/data/a.json': lines(50) })).toBe(
+      false,
+    );
+  });
+
+  it('does not ask outside Claude Code, where no hook leaves a mark', () => {
+    expect(needs({ 'tools/b.ts': lines(50) }, {})).toBe(false);
   });
 });
 

@@ -2,16 +2,17 @@
 //   node tools/git/review-flow.ts --post   PostToolUse（Skill・Bash・GitHub の MCP の enable_pr_auto_merge）
 //   node tools/git/review-flow.ts --stop   Stop
 // --post: 見直しのスキル（/ponytail-review）を呼んだら、git のディレクトリに印（今のブランチと時刻）を置き、自動マージを
-// 予約したら消す。
+// 予約したら済みにする（消さない。印は pr:prep が、見直しを呼んだかの確認に使う。plan/design-review-steps.md 6.3 節）。
 // --stop: pr:prep が裏で動いていれば、応答の終わりを止めて終わりを待つよう返す（ほかの Stop のフックが止めた後の終わりは通す）。
 // 印があれば、応答の終わりを止めて、自動マージの予約まで続けるよう返す（判定は review-flow-lib.ts の stopDecision）。
-// この印で一度止めた後の終わり（オーナーの判断が要るとき）は通して印を消す（plan/design-review-steps.md 3 節）。
+// この印で一度止めた後の終わり（オーナーの判断が要るとき）は通して印を済みにする（plan/design-review-steps.md 3 節）。
 // フックの入力は標準入力の JSON。何が起きてもフックを壊さない（常に終了コード 0。止めるときだけ標準出力に JSON）。
 import { execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BLOCK_REASON,
+  FLOW_FILE,
   PR_PREP_REASON,
   flowEvent,
   type HookInput,
@@ -20,8 +21,6 @@ import {
 } from './review-flow-lib.ts';
 import { prPrepRunning } from './pr-prep-lock.ts';
 import { parseJson } from './sync-after-merge-lib.ts';
-
-const FLOW_FILE = 'claude-review-flow.json';
 
 let cwd: string | undefined;
 
@@ -52,7 +51,8 @@ function main(): void {
     const file = flowFile();
     if (file === null) return;
     if (event === 'done') {
-      rmSync(file, { force: true });
+      const state = parseFlowState(readFileSync(file, 'utf8')); // 印が無ければ外の catch で終わる
+      if (state !== null) writeFileSync(file, JSON.stringify({ ...state, done: true }));
       return;
     }
     const branch = currentBranch();
@@ -69,7 +69,7 @@ function main(): void {
     const file = flowFile(dir)!;
     const state = parseFlowState(readFileSync(file, 'utf8')); // 印が無ければ外の catch で終わる
     const decision = stopDecision(state, { branch: currentBranch(), now: Date.now() });
-    if (decision === 'release') rmSync(file, { force: true });
+    if (decision === 'release') writeFileSync(file, JSON.stringify({ ...state, done: true }));
     if (decision === 'block') {
       writeFileSync(file, JSON.stringify({ ...state, blocked: true }));
       process.stdout.write(JSON.stringify({ decision: 'block', reason: BLOCK_REASON }));

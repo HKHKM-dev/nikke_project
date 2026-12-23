@@ -1,15 +1,24 @@
 # PR と相互検証の手引き
 
 - 何のための文書か: PR を出すときの段取り（pr:prep・作成・自動マージの予約）、見直しの道具、自動マージを待つ間とマージの後にすること、相互検証の段取り。どのエージェントも毎回守る規則は [../AGENTS.md](../AGENTS.md)「コミット手順」「併用ルール」にあり、ここはその場面でだけ要る手順を置く。
-- 関連: 見直しの段の要否と止めずに進める仕組みは [design-review-steps.md](design-review-steps.md)、相互検証の決まりの理由は [design-cross-review.md](design-cross-review.md)、クラウドでの PR の出し方は [cloud-guide.md](cloud-guide.md)「困ったとき」。
+- 関連: 見直しの段の要否・確実に回す仕組み・止めずに進める仕組みは [design-review-steps.md](design-review-steps.md)、相互検証の決まりの理由は [design-cross-review.md](design-cross-review.md)、クラウドでの PR の出し方は [cloud-guide.md](cloud-guide.md)「困ったとき」。
 
 ## 見直し
 
-- Claude Code では、プラグイン ponytail のスキル `/ponytail-review branch`（ブランチの差分）を 1 回回す。Antigravity は同じ観点を自分の道具で見る。
+Claude Code では、次の順に行う。Antigravity は同じ観点を自分の道具で見る。
+
+1. commit し、テストを通す。
+2. エージェントを 1 本、`run_in_background: false` で呼び、プラグイン ponytail のスキル `/ponytail-review branch`（ブランチの差分）を回させる。worktree は分けない（印が別の場所に付く）。
+   - 頼むこと: `/ponytail-review branch` を Skill で呼ぶ。変えたコードのファイルを全部読む（出力を `head` などで切らない）。ファイルは変えない。指摘と、読んだファイル・読まなかったファイルを返す。
+   - PR の狙いは 1〜2 行だけ伝え、問題が無いという見立ては伝えない。
+3. 指摘を確かめて直し、commit して `npm run pr:prep` を回す（下の「PR を出す」）。
+4. PR の本文に「見直し」の節を置き、読んだファイルの数／変えたファイルの数・指摘の件数と扱い・読まなかった所を書く。
+
 - `/ponytail-review` はコードを直さず、指摘を並べるだけ。指摘は 1 件ずつコードと照らして確かめ、採るものを手で直す。`shortcut:` のコメント（[design-code-comments.md](design-code-comments.md) 3 節の 6）で限界を書いた所は、指摘に挙げない。
 - 指摘は易しい英語で出る。オーナーへの報告・PR の本文・設計書には日本語で書く。
 - 指摘を直したら、直したファイルに関係するテスト（`npx vitest related --run <ファイル>`）を回す（全部は `pr:prep` が回す）。
-- Claude Code では、`/ponytail-review`（PR のリンクや番号を対象にしたものは除く）を呼んだ後、自動マージを予約する前に応答を終えようとすると、フック `tools/git/review-flow.ts` が止める。見直しを 1 回にした理由は [design-review-steps.md](design-review-steps.md) 5 節。
+- Claude Code では、`/ponytail-review`（PR のリンクや番号を対象にしたものは除く）を呼んだ後、自動マージを予約する前に応答を終えようとすると、フック `tools/git/review-flow.ts` が止める。見直しを 1 回にした理由は [design-review-steps.md](design-review-steps.md) 5 節、別のエージェントに回させる理由は 6 節。
+- Claude Code から回した `pr:prep` は、コードを 10 行を超えて変えたブランチに見直しの印（スキルを呼ぶと付く。6 時間まで有効）が無ければ止まる。見直しが要らないか、済んでいるのに印が無いときは `--skip-review` を付け、理由を PR の本文に書く。
 
 ## PR を出す
 
