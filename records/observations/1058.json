@@ -343,5 +343,105 @@
     },
     "source": "V-0939",
     "readAt": "2026-12-09"
+  },
+  {
+    "id": "1058-13",
+    "recording": "1058",
+    "use": "compare",
+    "kind": "interval",
+    "value": 248,
+    "unit": "f",
+    "description": "残り時間の表示が 02:59 になったフレーム（戦闘開始）から、1 回目に BURST バーが消える（本当の満タン）までのフレーム数",
+    "method": {
+      "tool": "tools/captures/timer.ts --mode changes・tools/captures/gauge.ts --mode series --subpixel",
+      "note": "02:59 は f880、消えたのは f1128（総ダメージの増分も同じフレーム）。満タンを決めた発はツバイの 7 トリガー目（I-DOLL・サンの AR の 1 発が同じフレーム）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullFrame",
+      "args": {
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 40
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": "all",
+      "source": "gauge",
+      "frames": [880, 1128]
+    },
+    "source": "V-0998",
+    "readAt": "2026-12-23"
+  },
+  {
+    "id": "1058-14",
+    "recording": "1058",
+    "use": "record",
+    "kind": "count",
+    "value": [9, 8, 8, 8, 7, 8, 10],
+    "unit": "ペレット",
+    "description": "1 回目の満タンまでの SG の、トリガーごとの的に当たったペレットの数（f891・931・970・1009・1048・1088・1128 の順）",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "総ダメージの増分を、胴体・会心・コアの 1 ペレットの表示の値（C-1688 の整数）とほかの枠の 1 発の値の和に、端数まで（差 0）合わせた。コアも会心も同じ端数で数に入るので、コア会心が無ければ、会心・コアの分け方によらず当たった数は 1 つに決まる"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge",
+      "frames": [880, 1128]
+    },
+    "source": "V-0998",
+    "readAt": "2026-12-23"
+  },
+  {
+    "id": "1058-15",
+    "recording": "1058",
+    "use": "record",
+    "kind": "gauge",
+    "value": [996000, 1071000],
+    "unit": "（満タン 1,000,000）",
+    "description": "当たったペレットの数 × 射手の target_burst_energy_pershot と、ほかの枠の当たった発のゲージを足した合計。[満タンのフレームの直前まで, 満タンのフレームまで]",
+    "method": {
+      "note": "SG の 1 ペレット 7000（C-0150）。ほかの枠は HUD の増分に出た発だけを、CDN の値（操作のチャージ武器はフルチャージ倍率込み。C-0007・C-0083）で数えた。コンテナに当たった弾は数えていない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "gauge",
+      "frames": [880, 1128]
+    },
+    "source": "V-0998",
+    "readAt": "2026-12-23"
+  },
+  {
+    "id": "1058-16",
+    "recording": "1058",
+    "use": "record",
+    "kind": "gauge",
+    "value": [
+      [891, 0],
+      [931, 5.82],
+      [970, 37.69],
+      [1009, 50.13],
+      [1048, 81],
+      [1088, 94.02]
+    ],
+    "unit": "px",
+    "description": "発のフレームごとの、当たった直後の BURST バーの長さ（[動画のフレーム, px]。読めないフレームは null）",
+    "method": {
+      "tool": "tools/captures/gauge.ts --mode series --subpixel",
+      "note": "数えた合計から C-0084 の縮尺で出した長さとの差（読み − 見込み）は -0.4〜0.1px（0px・113px に張り付く所を除く）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "gauge",
+      "frames": [880, 1128]
+    },
+    "source": "V-0998",
+    "readAt": "2026-12-23"
   }
 ]

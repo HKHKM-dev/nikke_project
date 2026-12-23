@@ -224,5 +224,109 @@
       "tool": "hud.ts --mode jumps",
       "note": "どの回も III の 00.00 の 1f 前。的の防御力を 0 にした式（モデルの H-round の値に、防御力 1 あたりの差（H-round − H-ceil）× 51 を足した値）と 1 未満で合う: 会心でない・▲あり 16,086,056.65、会心でない・▲なし 13,727,646.9、会心・▲なし 20,591,470.4、会心・▲あり 24,129,085.3（▲なしは鈴原サクラの S1 を dropEffects で外して出した）。説明文の 48.75% の 3 つの仮説（51.25・51・52）より 1 ヒット約 2,690 大きい"
     }
+  },
+  {
+    "id": "0801-09",
+    "recording": "0801",
+    "use": "compare",
+    "kind": "interval",
+    "value": 510,
+    "unit": "f",
+    "description": "残り時間の表示が 02:59 になったフレーム（戦闘開始）から、1 回目に BURST バーが消える（本当の満タン）までのフレーム数",
+    "method": {
+      "tool": "tools/captures/timer.ts --mode changes・tools/captures/gauge.ts --mode series --subpixel",
+      "note": "02:59 は f845、消えたのは f1355（総ダメージの増分も同じフレーム）。満タンを決めた発はプロダクト23 の 10 トリガー目"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullFrame",
+      "args": {
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 40
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "scope": {
+      "slot": "all",
+      "source": "gauge",
+      "frames": [845, 1355]
+    },
+    "source": "V-0998",
+    "readAt": "2026-12-23"
+  },
+  {
+    "id": "0801-10",
+    "recording": "0801",
+    "use": "record",
+    "kind": "count",
+    "value": [7, 7, 7, 9, 8, 6, 9, 6, 8, 8],
+    "unit": "ペレット",
+    "description": "1 回目の満タンまでの SG の、トリガーごとの的に当たったペレットの数（f857・897・936・975・1014・1054・1093・1132・1171・1355 の順）",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "総ダメージの増分を、胴体・会心・コアの 1 ペレットの表示の値（C-1688 の整数）とほかの枠の 1 発の値の和に、端数まで（差 0）合わせた。コアも会心も同じ端数で数に入るので、コア会心が無ければ、会心・コアの分け方によらず当たった数は 1 つに決まる（鈴原サクラの受けるダメージ▲が乗った最後のトリガーだけは、コアの端数が 0 なので、コア 1 個につき 1 少ない分け方もある）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [845, 1355]
+    },
+    "source": "V-0998",
+    "readAt": "2026-12-23"
+  },
+  {
+    "id": "0801-11",
+    "recording": "0801",
+    "use": "record",
+    "kind": "gauge",
+    "value": [939000, 1011000],
+    "unit": "（満タン 1,000,000）",
+    "description": "当たったペレットの数 × 射手の target_burst_energy_pershot と、ほかの枠の当たった発のゲージを足した合計。[満タンのフレームの直前まで, 満タンのフレームまで]",
+    "method": {
+      "note": "SG の 1 ペレット 9000（C-0150）。ほかの枠は HUD の増分に出た発だけを、CDN の値（操作のチャージ武器はフルチャージ倍率込み。C-0007・C-0083）で数えた。コンテナに当たった弾は数えていない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "gauge",
+      "frames": [845, 1355]
+    },
+    "source": "V-0998",
+    "readAt": "2026-12-23"
+  },
+  {
+    "id": "0801-12",
+    "recording": "0801",
+    "use": "record",
+    "kind": "gauge",
+    "value": [
+      [857, 0.18],
+      [897, null],
+      [936, null],
+      [975, null],
+      [1014, null],
+      [1054, null],
+      [1093, null],
+      [1132, null],
+      [1171, 96.52]
+    ],
+    "unit": "px",
+    "description": "発のフレームごとの、当たった直後の BURST バーの長さ（[動画のフレーム, px]。読めないフレームは null）",
+    "method": {
+      "tool": "tools/captures/gauge.ts --mode series --subpixel",
+      "note": "数えた合計から C-0084 の縮尺で出した長さとの差（読み − 見込み）は -0.2〜-0.2px（0px・113px に張り付く所を除く）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "gauge",
+      "frames": [845, 1355]
+    },
+    "source": "V-0998",
+    "readAt": "2026-12-23"
   }
 ]
