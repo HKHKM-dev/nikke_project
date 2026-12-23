@@ -1,13 +1,11 @@
 // まとめての計算（useBatchComputation.ts）の Worker の組。Worker（computeWorker.ts の superviseWorker）を size 本持ち、使い手に貸す。
 // 使い手はいつも 1 人で、後から借りた方が使い手になる。前の使い手の札は効かなくなり、その後に返しても送っても何も起きない（開発中の
 // StrictMode の「借りる → 返す → 借りる」も同じ形で受ける）。
-// 使い手が替わる・返すときは、答えを待っていた Worker に取り消しを送る（Worker の中で休んでいる件を捨てる。計算を始めた件は回し切り、
-// 答えは捨てる）。次の使い手は、その Worker にすぐ送ってよい（Worker は、計算中の件を回し切ってから次の件を受ける）。
+// 使い手が替わる・返すときは、答えを待っていた件の見張りをやめる（Worker は件を回し切り、答えは捨てる）。
+// 次の使い手は、その Worker にすぐ送ってよい（Worker は、計算中の件を回し切ってから次の件を受ける）。
 // 別の使い手が借りて使い手でなくなったときと、組を捨てたとき（dispose）は、前の使い手に知らせる（revoked。自分で返したときは知らせない）。
 // 答えと、Worker が止まって答えが来なくなった件は、いまの使い手に知らせる。借り手がいない間に答え・止まり・あきらめが来ても、
 // Worker の状態だけを直す。作り直してもだめだった Worker（dead）は、使い手が remakeDead を呼んだときに作り直す。
-// 1 件の時間は、Worker の 1 件目（立ち上げを含む。Worker を作るたびに数え直す）と、取り消した件をまだ計算しているかもしれない Worker に
-// 送った件（それを待った分を含む）では知らせない。
 // 最後に返してから idleMs の間借り手がいなければ Worker を全部捨て（0 なら返したときに捨てる。null なら dispose まで持つ）、次に借りるときに
 // 作る（最適編成計算の組は 10 分、全編成の合計の組は 0。plan/design-optimal-party-workers.md 3.1 節・6 節）
 import type { ComputeRequest, Computed } from './compute.ts';
@@ -15,11 +13,8 @@ import { superviseWorker, type SupervisedWorker } from './computeWorker.ts';
 
 /** 使い手が受ける知らせ。slot は Worker の位置、payload は使い手が post に添えたもの */
 export type BatchClient<T> = {
-  /**
-   * 送った件の答え（結果を受け取れなかったとき（messageerror。Worker は生きている）は失敗の結果）。ms: 送ってから受け取るまで（Worker の
-   * 中で待った時間を除く）。Worker の 1 件目と、取り消した件を待ったかもしれない件と、受け取れなかった件は null
-   */
-  answer(slot: number, payload: T, computed: Computed, ms: number | null): void;
+  /** 送った件の答え（結果を受け取れなかったとき（messageerror。Worker は生きている）は失敗の結果） */
+  answer(slot: number, payload: T, computed: Computed): void;
   /**
    * Worker が止まり、作り直した（gaveUp: false）か、あきらめた（true。その Worker はもう使えない）。payload: 送っていた件（無ければ null）。
    * その件の答えはもう来ない
@@ -56,12 +51,8 @@ type Holder = { client: BatchClient<unknown> };
 type Slot = {
   worker: SupervisedWorker;
   dead: boolean;
-  /** Worker が答えを 1 つでも返したか（1 件目の時間は、Worker の立ち上げを含む） */
-  warm: boolean;
-  /** 取り消した件を、Worker がまだ計算しているかもしれない（次に送る件の時間は、それを待った分を含みうる） */
-  stale: boolean;
-  /** 答えを待っている件（いまの使い手のもの。使い手が替わる・返すときに消す）。sentAt: Worker が待ち終える時刻（時間を知らせない件は null） */
-  sent: { seq: number; payload: unknown; sentAt: number | null } | null;
+  /** 答えを待っている件（いまの使い手のもの。使い手が替わる・返すときに消す） */
+  sent: { seq: number; payload: unknown } | null;
 };
 
 /** 論理プロセッサーの数（navigator.hardwareConcurrency。分からなければ 2） */
@@ -128,11 +119,11 @@ export class BatchWorkers {
     previous?.client.revoked?.();
   }
 
-  /** 使い手を替える（答えを待っている件を取り消し、捨てるのを待つタイマーを止める） */
+  /** 使い手を替える（答えを待っている件を捨て、組を捨てるのを待つタイマーを止める） */
   #handOver(holder: Holder | null) {
     clearTimeout(this.#idleTimer);
     this.#idleTimer = undefined;
-    this.#cancelSent();
+    this.#dropSent();
     this.#holder = holder;
   }
 
@@ -140,19 +131,16 @@ export class BatchWorkers {
     const slot = this.#slots[index]!;
     const seq = ++this.#seq;
     if (!slot.worker.post({ ...request, seq })) return false;
-    const timed = slot.warm && !slot.stale;
-    slot.sent = { seq, payload, sentAt: timed ? performance.now() + (request.delayMs ?? 0) : null };
-    slot.stale = false;
+    slot.sent = { seq, payload };
     return true;
   }
 
-  /** 答えを待っている件を取り消す（使い手が替わる・返すとき） */
-  #cancelSent() {
+  /** 答えを待っている件を捨てる（使い手が替わる・返すとき） */
+  #dropSent() {
     for (const slot of this.#slots) {
       if (slot.sent === null) continue;
       slot.sent = null;
-      slot.stale = true;
-      slot.worker.cancel();
+      slot.worker.unwatch();
     }
   }
 
@@ -181,27 +169,17 @@ export class BatchWorkers {
     const slot: Slot = {
       worker: superviseWorker({
         onMessage: (response) => {
-          slot.warm = true;
-          // 取り消した件の答えは捨てる
+          // もう待っていない件の答えは捨てる
           if (slot.sent?.seq !== response.seq) return;
-          const sent = take()!;
-          const ms = sent.sentAt === null ? null : performance.now() - sent.sentAt;
-          this.#holder?.client.answer(index, sent.payload, response.computed, ms);
+          this.#holder?.client.answer(index, take()!.payload, response.computed);
         },
         onMessageError: () => {
           const sent = take();
           if (sent !== null) {
-            this.#holder?.client.answer(
-              index,
-              sent.payload,
-              { ok: false, error: '計算の結果を受け取れませんでした' },
-              null,
-            );
+            this.#holder?.client.answer(index, sent.payload, { ok: false, error: '計算の結果を受け取れませんでした' });
           }
         },
         onRestart: (reason) => {
-          slot.warm = false;
-          slot.stale = false;
           this.#holder?.client.stopped(index, take()?.payload ?? null, reason, false);
         },
         onGiveUp: (message) => {
@@ -210,8 +188,6 @@ export class BatchWorkers {
         },
       }),
       dead: false,
-      warm: false,
-      stale: false,
       sent: null,
     };
     return slot;

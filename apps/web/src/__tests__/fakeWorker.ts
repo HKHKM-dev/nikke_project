@@ -1,8 +1,7 @@
 // 計算の Worker（computeWorker.ts の new Worker）の代わり。テストが答え・異常終了・作れないことを起こす。
 // installFakeWorker で Worker を差し替え、テストの後に vi.unstubAllGlobals で戻す（vitest はファイルごとに隔離しない）
-import type { TeamInput } from '@nikke/core';
 import { vi } from 'vitest';
-import type { ComputeCancel, ComputeRequest, ComputeResponse, Computed } from '../compute.ts';
+import type { ComputeRequest, ComputeResponse, Computed } from '../compute.ts';
 
 export class FakeWorker extends EventTarget {
   /** 作った順の Worker */
@@ -10,10 +9,8 @@ export class FakeWorker extends EventTarget {
   /** これが 0 より大きい間は、作ると投げる（1 回ごとに 1 減らす。Infinity ならずっと投げる） */
   static failCreates = 0;
 
-  /** 受けた要求（取り消しは含めない） */
+  /** 受けた要求 */
   readonly posted: ComputeRequest[] = [];
-  /** 受けた取り消しの数 */
-  cancels = 0;
   terminated = false;
 
   constructor() {
@@ -25,9 +22,8 @@ export class FakeWorker extends EventTarget {
     FakeWorker.instances.push(this);
   }
 
-  postMessage(message: ComputeRequest | ComputeCancel): void {
-    if ('cancel' in message) this.cancels += 1;
-    else this.posted.push(message);
+  postMessage(message: ComputeRequest): void {
+    this.posted.push(message);
   }
 
   terminate(): void {
@@ -60,14 +56,9 @@ export class FakeWorker extends EventTarget {
   }
 }
 
-/** 入力の total（テストの入力は { total } の形） */
-export function inputTotal(input: TeamInput | undefined): number | undefined {
-  return (input as unknown as { total?: number } | undefined)?.total;
-}
-
-/** 要求の入力の total */
+/** 要求の入力の total（テストの入力は { total } の形） */
 export function requestTotal(request: ComputeRequest | undefined): number | undefined {
-  return inputTotal(request?.input);
+  return (request?.input as unknown as { total?: number } | undefined)?.total;
 }
 
 export function installFakeWorker(): void {

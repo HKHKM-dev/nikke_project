@@ -14,7 +14,6 @@ import {
   type Evaluate,
   type ImproveSetup,
   type Members,
-  type SearchPhase,
 } from './search.ts';
 
 /**
@@ -134,15 +133,10 @@ describe('improveTeam', () => {
       sumOf({ 101: 1, 201: 1, 301: 1, 302: 1, 303: 1, 305: 0 })(members) +
       (members[0] === 301 ? 10 : 0) +
       (members[0] === 301 && members[4] === 305 ? 5 : 0);
-    const phases: SearchPhase[] = [];
-    const { result } = await improveFrom([101, 201, 301, 302, 303], [101, 201, 301, 302, 303, 305], value, {
-      onStep: (phase) => phases.push(phase),
-    });
+    const { result } = await improveFrom([101, 201, 301, 302, 303], [101, 201, 301, 302, 303, 305], value);
     expect(result.members[0]).toBe(301);
     expect(result.members[4]).toBe(305);
     expect(result.total).toBe(4 + 10 + 5);
-    expect(phases).toContainEqual({ kind: 'seats', pass: 1 });
-    expect(phases).toContainEqual({ kind: 'descent', pass: 2, round: 1, slot: 4 });
   });
 
   it('treats a team that cannot be computed as smaller than any other, and moves on from such a start', async () => {

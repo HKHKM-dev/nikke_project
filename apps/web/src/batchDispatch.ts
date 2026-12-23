@@ -16,12 +16,10 @@ export const BATCH_MAX_RETRIES = 1;
 export type DispatchRun<J> = {
   /** 次に渡す件。もう無ければ undefined */
   next(): J | undefined;
-  /** slot の Worker に送る中身 */
-  request(job: J, slot: number): Omit<ComputeRequest, 'seq'>;
-  /** slot の Worker に送れた */
-  sent?(job: J, slot: number): void;
+  /** Worker に送る中身 */
+  request(job: J): Omit<ComputeRequest, 'seq'>;
   /** 答え（batchWorkers.ts の BatchClient の answer）。この後に配り直す */
-  answer(job: J, computed: Computed, ms: number | null, slot: number): void;
+  answer(job: J, computed: Computed): void;
   /** 件を計算できなかった（やり直しの上限を超えた・構造化複製できない・全部の Worker があきらめた） */
   fail(job: J, error: string): void;
   /** 渡す件が無くなり、答えを待つ件も無い */
@@ -46,9 +44,9 @@ export class BatchDispatcher<J> {
   constructor(workers: BatchWorkers, revoked?: () => void) {
     this.#slots = Array.from({ length: workers.size }, (_, i) => i);
     this.lease = workers.borrow<Payload<J>>({
-      answer: (slot, { run, job }, computed, ms) => {
+      answer: (_slot, { run, job }, computed) => {
         try {
-          run.answer(job, computed, ms, slot);
+          run.answer(job, computed);
         } finally {
           this.pump();
         }
@@ -107,7 +105,7 @@ export class BatchDispatcher<J> {
         }
         let sent: boolean;
         try {
-          sent = lease.post(slot, run.request(job, slot), { run, job });
+          sent = lease.post(slot, run.request(job), { run, job });
         } catch (e) {
           run.fail(job, errorMessage(e));
           continue;
@@ -117,7 +115,6 @@ export class BatchDispatcher<J> {
           this.#retry.unshift(job);
           break;
         }
-        run.sent?.(job, slot);
       }
     }
     if (this.#run === run && exhausted && !lease.waiting((p) => p.run === run)) {

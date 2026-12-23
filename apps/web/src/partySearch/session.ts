@@ -1,7 +1,6 @@
 // 探索を走らせる所の土台（「全部の編成を組む」の buildStore.ts が持つ）。
 // 状態と購読・条件の見張り・覚え（evaluator.ts の PartyMemo）・評価器の貸し借りを持つ。
-// Worker の組は、ページに 1 つのものを借りる（batchWorkers.ts の optimalPartyWorkers）。借り手は 1 つだけなので、
-// 走っている探索の印（running.ts）を付けてから借り、組を返してから印を外す。
+// Worker の組は、ページに 1 つのものを借りる（batchWorkers.ts の optimalPartyWorkers）。借り手は 1 つだけなので、同時に走る探索は 1 つ。
 // 条件（watch）: 値の鍵が変わったら覚えを捨て、探索の鍵（値の鍵と extra）が変わったら、探索を止めて結果を消す
 import { optimalPartyWorkers } from '../batchWorkers.ts';
 import { errorMessage } from '../compute.ts';
@@ -14,7 +13,6 @@ import {
   type EvaluateTarget,
   type PartyEvaluator,
 } from './evaluator.ts';
-import { beginSearch, endSearch, type SearchKind } from './running.ts';
 
 /** 探索の条件。value: 編成の値を変えるもの（値の鍵）。extra: 探索の鍵に足すもの。どちらも、中身を === で比べる */
 export type SearchConditions = { value: readonly unknown[]; extra: readonly unknown[] };
@@ -39,7 +37,6 @@ export type SearchRun<State> = {
 };
 
 export type SearchSessionOptions<State> = {
-  kind: SearchKind;
   idle: State;
   failed: (message: string) => State;
   /** 覚えの件数の上限（無ければ PartyMemo の既定） */
@@ -49,7 +46,7 @@ export type SearchSessionOptions<State> = {
 };
 
 export function createSearchSession<State extends { kind: string }>(options: SearchSessionOptions<State>) {
-  const { kind, idle, failed } = options;
+  const { idle, failed } = options;
   type Live = { evaluator: PartyEvaluator; stopped: boolean };
   const state = createValueStore(idle);
   let running: Live | null = null;
@@ -66,7 +63,6 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
     running = null;
     options.onStop?.();
     live?.evaluator.stop();
-    endSearch(kind);
     if (get() !== idle) setState(idle);
   };
 
@@ -101,12 +97,12 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
   };
 
   /**
-   * 探索を始める。どちらかの探索が走っている間・評価器を借りられなかったときは null（後のほうは、失敗の状態にする）。
+   * 探索を始める。探索が走っている間・評価器を借りられなかったときは null（後のほうは、失敗の状態にする）。
    * initial: 始めの状態。unready: スキル定義を読めていない編成のニケ（前と違えば、覚えを作り直す）。
    * targets: 値を求める相手（evaluator.ts の EvaluateTarget。評価器の evaluate が、番号で選ぶ）
    */
   const begin = (initial: State, unready: string, targets: readonly EvaluateTarget[]): SearchRun<State> | null => {
-    if (!beginSearch(kind)) return null;
+    if (running !== null) return null;
     if (memo === null || unready !== memoUnready) memo = new PartyMemo(options.memoLimit);
     memoUnready = unready;
     const known = memo;
@@ -115,7 +111,6 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
     try {
       live = { evaluator: createPartyEvaluator(optimalPartyWorkers(), known, targets), stopped: false };
     } catch (error) {
-      endSearch(kind);
       setState(failed(`探索を始められませんでした: ${errorMessage(error)}`));
       return null;
     }
@@ -126,7 +121,6 @@ export function createSearchSession<State extends { kind: string }>(options: Sea
       if (!alive()) return;
       live.evaluator.stop();
       running = null;
-      endSearch(kind);
       setState(next);
     };
     return {

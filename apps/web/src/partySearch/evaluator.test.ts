@@ -181,7 +181,7 @@ describe('createPartyEvaluator', () => {
     // 4 は構造化複製できない
     const post = worker.postMessage.bind(worker);
     vi.spyOn(worker, 'postMessage').mockImplementation((message) => {
-      if (requestTotal('cancel' in message ? undefined : message) === 4) throw new Error('DataCloneError');
+      if (requestTotal(message) === 4) throw new Error('DataCloneError');
       post(message);
     });
     worker.reply({ ok: false, error: '計算できない' });
@@ -221,7 +221,6 @@ describe('createPartyEvaluator', () => {
     const result = evaluator.evaluate([team(1), team(2)], () => {}, 0);
     evaluator.stop();
     expect(await result).toBeNull();
-    expect(FakeWorker.instances[0]!.cancels).toBe(1);
     expect(await evaluator.evaluate([team(3)], () => {}, 0)).toBeNull();
     // 返した組は、次の使い手がそのまま使える（止めた評価器の答えは来ない）
     const next = createPartyEvaluator(pool, new PartyMemo(), [{ scope: '', inputOf }]);

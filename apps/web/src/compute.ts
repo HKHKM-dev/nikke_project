@@ -32,7 +32,7 @@ export function errorMessage(e: unknown): string {
 /**
  * totalOnly: 総ダメージだけを出す（最適編成計算。plan/design-modern-ui.md の経過 2026-11-29）。simTeamResult（内訳のまとめ）を作らず、
  * スロットと注記は空にする。総ダメージは SimResult.totalDamage で、TeamResult.totalDamage と同じ足し方（枠 0 から順。空の枠は飛ばす）。
- * ComputeCache には、内訳のある結果と鍵を分けて覚える（get・set の totalOnly）
+ * ComputeCache には入れない（内訳を読む画面が引く）
  */
 export function compute(input: TeamInput, totalOnly = false): Computed {
   try {
@@ -52,42 +52,10 @@ export const WORKER_MAX_RESTARTS = 3;
 export const WORKER_RESTART_DELAY_MS = 300;
 export const WORKER_HANG_MS = 30_000;
 
-/**
- * 画面 → Worker。seq は要求の通し番号。totalOnly は compute の同じ名前の引数。delayMs: Worker が受けてから、この時間（ms）待って計算する
- * （まとめての計算で Worker を休ませる。useBatchComputation の schedule.duty。待つのを Worker の中でするのは、ページが隠れている間も
- * 画面のタイマーのように間引かれないため）
- */
-export type ComputeRequest = { seq: number; input: TeamInput; totalOnly?: boolean; delayMs?: number };
-/** 画面 → Worker の取り消し。待っている要求（delayMs）を全部捨てる。計算を始めた要求には効かない（batchWorkers.ts） */
-export type ComputeCancel = { cancel: true };
+/** 画面 → Worker。seq は要求の通し番号。totalOnly は compute の同じ名前の引数 */
+export type ComputeRequest = { seq: number; input: TeamInput; totalOnly?: boolean };
 /** Worker → 画面。seq は答えた要求の通し番号 */
 export type ComputeResponse = { seq: number; computed: Computed };
-
-/**
- * Worker が受けたものを捌く（worker.ts）。要求は handle に渡す（delayMs があれば、待ってから）。取り消しは、待っている要求を捨てる。
- * 取り消しの後に受けた要求は捨てない
- */
-export function requestReceiver(
-  handle: (request: ComputeRequest) => void,
-): (message: ComputeRequest | ComputeCancel) => void {
-  const waiting = new Set<ReturnType<typeof setTimeout>>();
-  return (message) => {
-    if ('cancel' in message) {
-      for (const timer of waiting) clearTimeout(timer);
-      waiting.clear();
-      return;
-    }
-    if ((message.delayMs ?? 0) <= 0) {
-      handle(message);
-      return;
-    }
-    const timer = setTimeout(() => {
-      waiting.delete(timer);
-      handle(message);
-    }, message.delayMs);
-    waiting.add(timer);
-  };
-}
 
 /**
  * Worker が 1 件の要求に答える（worker.ts）。結果を送れなかったとき（構造化複製できない結果など）は、その要求にエラーの答えを返す。
@@ -155,12 +123,10 @@ export function inputKey(input: TeamInput): string {
 /**
  * 計算の結果を入力の鍵で覚える（編成を切り替えたとき・ほかの編成だけ変えたときに、同じ入力を計算し直さない）。
  * 今の編成の計算（useTeamComputation）と全編成の合計（useBatchComputation）で 1 つを共有する。
- * 鍵は入力のオブジェクトごとに 1 回だけ作り、結果は新しく使った順に、内訳のある結果と totalOnly の結果でそれぞれ limit 件まで残す。
- * totalOnly（compute の同じ名前の引数）の結果はスロットと注記が空なので、別に覚え、内訳を読む画面の読みには当てない
+ * 鍵は入力のオブジェクトごとに 1 回だけ作り、結果は新しく使った順に limit 件まで残す
  */
 export class ComputeCache {
   readonly #results = new Map<string, Computed>();
-  readonly #totals = new Map<string, Computed>();
   readonly #keys = new WeakMap<TeamInput, string>();
   readonly #limit: number;
 
@@ -177,8 +143,8 @@ export class ComputeCache {
     return key;
   }
 
-  get(input: TeamInput, totalOnly = false): Computed | undefined {
-    const results = totalOnly ? this.#totals : this.#results;
+  get(input: TeamInput): Computed | undefined {
+    const results = this.#results;
     const key = this.#key(input);
     const hit = results.get(key);
     if (hit !== undefined) {
@@ -188,8 +154,8 @@ export class ComputeCache {
     return hit;
   }
 
-  set(input: TeamInput, computed: Computed, totalOnly = false): void {
-    const results = totalOnly ? this.#totals : this.#results;
+  set(input: TeamInput, computed: Computed): void {
+    const results = this.#results;
     const key = this.#key(input);
     results.delete(key);
     results.set(key, computed);

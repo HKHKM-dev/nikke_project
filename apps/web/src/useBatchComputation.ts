@@ -6,11 +6,6 @@
 // 覚えている結果は、入力が変わった最初の描画から出す。
 // 配る処理と Worker の失敗の扱い（やり直し・送れなかった件・構造化複製できない入力・全部があきらめたとき）は batchDispatch.ts。
 // 作り直してもだめだった Worker（dead）は、次の計算を始めるときに作り直す。
-// 渡す順（schedule.order）を受け取ると、その順に Worker へ渡す（重い件を先に回し、終わりに重い件が残って待つのを避ける。最適編成計算）。
-// 順を変えても、結果は入力の位置に入れるので並びは変わらない。1 件の答えが来るまでの時間（送ってから受け取るまで。画面の側で測る）は
-// schedule.onTimed で、その件の入力と組で知らせる（捨てた古い入力の件の答えも、その入力の時間として知らせる）。
-// 組が時間を渡さない件（Worker の 1 件目など。batchWorkers.ts の BatchClient）と、失敗した件は知らせない。
-// 結果を渡すのは全部が揃ったときの 1 回だが、まだ結果の無い件の数（remaining）は 1 件終わるたびに知らせる（計算中の表示）
 import type { TeamInput } from '@nikke/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BatchDispatcher } from './batchDispatch.ts';
@@ -18,100 +13,33 @@ import type { BatchWorkers } from './batchWorkers.ts';
 import type { ComputeCache, Computed } from './compute.ts';
 
 type Inputs = readonly (TeamInput | null)[];
-/**
- * order: 入力の位置を渡す順に並べたもの。next: order の次に見る所。done: 結果を埋めた件の数（覚えていた結果・失敗も数える）
- */
-type Job = {
-  inputs: Inputs;
-  order: readonly number[];
-  results: (Computed | null)[];
-  next: number;
-  done: number;
-};
+/** next: 次に見る入力の位置 */
+type Job = { inputs: Inputs; results: (Computed | null)[]; next: number };
 
-/** 渡す順と、1 件の時間の知らせ先（useBatchComputation の schedule） */
-export type BatchSchedule = {
-  /** 入力の位置を渡す順に並べたもの（入力の位置の並べ替え。入力と同じ描画で組む）。入力と数が違えば使わず、入力の順に渡す */
-  order?: readonly number[];
-  /** 1 件の答えが来るまでの時間（ms）を、その件の入力と組で知らせる */
-  onTimed?: (input: TeamInput, ms: number) => void;
-  /**
-   * Worker ごとの働く割合（DUTY_MIN 以上 1 以下に収める。既定 1）。1 未満なら、1 件を返すたびに、その件にかかった時間 × (1 / duty − 1) だけ
-   * 休ませる（1 つのコアに負荷を寄せず、どの Worker も同じ割合で動かす）。始めるときも、Worker ごとに少しずつずらす。
-   * 休むのは Worker の中（次の件を待ち時間つきですぐ渡す。ComputeRequest の delayMs）。画面のタイマーで起こすと、ページが隠れている間に
-   * 間引かれて（1 秒・1 分に 1 回）計算がほとんど進まなくなる。時間の分からない件（Worker の 1 件目など）の後は休ませない
-   */
-  duty?: number;
-};
-
-/** duty が 1 未満のとき、計算を始めるときに Worker ごとにずらす間（ms。i 本目は i × これ） */
-const DUTY_STAGGER_MS = 40;
-/** duty の下限（0 以下だと休みが無限になる） */
-const DUTY_MIN = 0.05;
-
-function dutyOf(schedule: BatchSchedule): number {
-  const duty = schedule.duty ?? 1;
-  return Number.isFinite(duty) ? Math.min(1, Math.max(DUTY_MIN, duty)) : 1;
-}
-
-/** 渡す順。order が無いか入力と数が違えば（入力と別の描画で組んだもの）、入力の順 */
-function orderOf(order: readonly number[] | undefined, length: number): readonly number[] {
-  return order?.length === length ? order : Array.from({ length }, (_, i) => i);
-}
-
-/**
- * workers: 借りる組（batchWorkers.ts）。
- * totalOnly: 総ダメージだけを計算する（compute の同じ名前の引数。最適編成計算）。スロットと注記が空の結果になる。
- * cache には内訳のある結果と鍵を分けて入れるので（ComputeCache）、内訳を読む画面と cache を共有してもよい
- */
+/** workers: 借りる組（batchWorkers.ts） */
 export function useBatchComputation(
   inputs: Inputs,
   cache: ComputeCache,
   workers: BatchWorkers,
-  totalOnly = false,
-  schedule: BatchSchedule = {},
 ): {
   results: readonly (Computed | null)[] | null;
   /** 入力ごとに、いまの入力の結果がまだ無いか（出しているのは前の結果か、何も無い） */
   pending: readonly boolean[];
   computing: boolean;
-  /** いまの入力のうち、まだ結果の無い件の数（null の入力は数えない） */
-  remaining: number;
 } {
   const [shown, setShown] = useState<{ inputs: Inputs; results: readonly (Computed | null)[] } | null>(null);
-  // 計算中の入力の、結果を埋めた件の数（1 件終わるたびに変わる。結果そのものは shown で全部揃ってから渡す）
-  const [progress, setProgress] = useState<{ inputs: Inputs; done: number } | null>(null);
   const startRef = useRef<((job: Job) => void) | null>(null);
-  // 渡す順と知らせ先は、組を借りる effect の依存にしない（変わるたびに借り直さない）。最新のものを読む
-  const scheduleRef = useRef(schedule);
-  scheduleRef.current = schedule;
 
   useEffect(() => {
-    let current: Job | null = null;
-    const slots = Array.from({ length: workers.size }, (_, i) => i);
-    /** Worker ごとの、次に渡す件を Worker の中で待たせる時間（ms。schedule.duty で休ませる。渡したら 0 に戻す。前の使い手の分は持ち越さない） */
-    const rest = slots.map(() => 0);
-
-    /** 件の結果を埋めて、いまの入力の件なら終わった数を知らせる */
-    const fill = (job: Job, index: number, computed: Computed) => {
-      job.results[index] = computed;
-      job.done++;
-      if (job === current) setProgress({ inputs: job.inputs, done: job.done });
-    };
-
     /** 次にやる件の位置（覚えている結果がある件は、その場で埋めて飛ばす）。もう無ければ undefined */
     const take = (job: Job): number | undefined => {
-      for (; job.next < job.order.length; job.next++) {
-        const index = job.order[job.next]!;
-        const input = job.inputs[index];
-        // 始めるときに埋めた件（覚えていた結果）は飛ばす
-        if (input === null || input === undefined || job.results[index] !== null) continue;
-        const hit = cache.get(input, totalOnly);
-        if (hit === undefined) {
-          job.next++;
-          return index;
-        }
-        fill(job, index, hit);
+      while (job.next < job.inputs.length) {
+        const index = job.next++;
+        const input = job.inputs[index] ?? null;
+        if (input === null) continue;
+        const hit = cache.get(input);
+        if (hit === undefined) return index;
+        job.results[index] = hit;
       }
       return undefined;
     };
@@ -120,79 +48,43 @@ export function useBatchComputation(
     const { lease } = dispatcher;
 
     startRef.current = (job) => {
-      current = job;
-      // 覚えている結果は先に全部埋める（残りの数を、描画で数えた覚えていない件の数と合わせる）
-      job.inputs.forEach((input, index) => {
-        const hit = input === null ? undefined : cache.get(input, totalOnly);
-        if (hit === undefined) return;
-        job.results[index] = hit;
-        job.done++;
-      });
-      setProgress({ inputs: job.inputs, done: job.done });
-      const duty = dutyOf(scheduleRef.current);
-      for (const slot of slots) if (!lease.busy(slot)) rest[slot] = duty < 1 ? slot * DUTY_STAGGER_MS : 0;
       lease.remakeDead();
       dispatcher.start({
         next: () => take(job),
-        request: (index, slot) => {
-          const delayMs = rest[slot]!;
-          return { input: job.inputs[index]!, totalOnly, ...(delayMs > 0 ? { delayMs } : {}) };
+        request: (index) => ({ input: job.inputs[index]! }),
+        answer: (index, computed) => {
+          job.results[index] = computed;
+          if (computed.ok) cache.set(job.inputs[index]!, computed);
         },
-        sent: (_index, slot) => {
-          rest[slot] = 0;
+        fail: (index, error) => {
+          job.results[index] = { ok: false, error };
         },
-        answer: (index, computed, ms, slot) => {
-          // 時間の分からない件（Worker の 1 件目など）の後は休ませない
-          const duty = dutyOf(scheduleRef.current);
-          rest[slot] = ms !== null && duty < 1 ? ms * (1 / duty - 1) : 0;
-          fill(job, index, computed);
-          if (computed.ok) cache.set(job.inputs[index]!, computed, totalOnly);
-          // 呼び手の記録（投げても、次の件は送る）
-          if (ms !== null && computed.ok) scheduleRef.current.onTimed?.(job.inputs[index]!, ms);
-        },
-        fail: (index, error) => fill(job, index, { ok: false, error }),
-        done: () => {
-          if (current === job) current = null;
-          setShown({ inputs: job.inputs, results: job.results });
-        },
+        done: () => setShown({ inputs: job.inputs, results: job.results }),
       });
     };
     return () => {
       startRef.current = null;
       lease.release();
     };
-  }, [cache, workers, totalOnly]);
+  }, [cache, workers]);
 
   useEffect(() => {
-    startRef.current?.({
-      inputs,
-      order: orderOf(scheduleRef.current.order, inputs.length),
-      results: inputs.map(() => null),
-      next: 0,
-      done: 0,
-    });
+    startRef.current?.({ inputs, results: inputs.map(() => null), next: 0 });
   }, [inputs]);
 
   // 入力が変わった直後の描画では、覚えている結果をその場で出す（effect を待つと、前の入力の結果を別の並びに当てて描く）。
   // 覚えていない入力は、前の結果のその位置を出したまま computing を立てる
-  const view = useMemo(() => {
+  return useMemo(() => {
     if (shown?.inputs === inputs) return { results: shown.results, pending: inputs.map(() => false), computing: false };
     const pending = inputs.map(() => false);
     const results = inputs.map((input, i) => {
       if (input === null) return null;
-      const hit = cache.get(input, totalOnly);
+      const hit = cache.get(input);
       if (hit !== undefined) return hit;
       pending[i] = true;
       return shown?.results[i] ?? null;
     });
     const computing = pending.includes(true);
     return { results: shown === null && computing ? null : results, pending, computing };
-  }, [shown, inputs, cache, totalOnly]);
-  // 残りの数は、計算を始めた後は Worker の側で埋めた数から、始める前（入力が変わった最初の描画）は覚えていない件の数から
-  const remaining = useMemo(() => {
-    if (!view.computing) return 0;
-    if (progress?.inputs === inputs) return inputs.filter((input) => input !== null).length - progress.done;
-    return view.pending.filter(Boolean).length;
-  }, [view, progress, inputs]);
-  return useMemo(() => ({ ...view, remaining }), [view, remaining]);
+  }, [shown, inputs, cache]);
 }
