@@ -1,5 +1,5 @@
 // 計算の Worker の見張り（computeWorker.ts）: 止まったら作り直して onRestart、続けて止まったら onGiveUp。Worker を作れないときも同じに扱う。
-// 答えの見張りは最後に送った要求だけで、取り消すと見張りをやめる
+// 答えの見張りは最後に送った要求だけで、unwatch で見張りをやめる
 import type { TeamInput } from '@nikke/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker, liveWorkers } from './__tests__/fakeWorker.ts';
@@ -61,15 +61,6 @@ describe('superviseWorker', () => {
     expect(handlers.onRestart).toHaveBeenCalledWith(expect.stringContaining('答えがありません'));
   });
 
-  it('adds the wait of a request (delayMs) to WORKER_HANG_MS', () => {
-    const { worker } = supervise();
-    worker.post({ ...request(1), delayMs: 5000 });
-    vi.advanceTimersByTime(WORKER_HANG_MS);
-    expect(FakeWorker.instances[0]!.terminated).toBe(false);
-    vi.advanceTimersByTime(5000);
-    expect(FakeWorker.instances[0]!.terminated).toBe(true);
-  });
-
   it('keeps watching the last request when the answer to an earlier request comes after it', () => {
     const { handlers, worker } = supervise();
     worker.post(request(1));
@@ -81,15 +72,12 @@ describe('superviseWorker', () => {
     expect(w!.terminated).toBe(true);
   });
 
-  it('sends a cancel to the worker and stops watching the last request', () => {
+  it('stops watching the last request on unwatch, and still hands over its answer', () => {
     const { handlers, worker } = supervise();
-    worker.post({ ...request(1), delayMs: 1000 });
-    worker.cancel();
-    expect(FakeWorker.instances[0]!.cancels).toBe(1);
-    expect(FakeWorker.instances[0]!.posted).toHaveLength(1);
-    vi.advanceTimersByTime(WORKER_HANG_MS + 1000);
+    worker.post(request(1));
+    worker.unwatch();
+    vi.advanceTimersByTime(WORKER_HANG_MS);
     expect(FakeWorker.instances[0]!.terminated).toBe(false);
-    // 計算を始めていた要求の答えは届く
     FakeWorker.instances[0]!.reply();
     expect(handlers.onMessage).toHaveBeenCalledWith(expect.objectContaining({ seq: 1 }));
     expect(handlers.onRestart).not.toHaveBeenCalled();

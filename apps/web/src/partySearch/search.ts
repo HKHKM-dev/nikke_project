@@ -42,15 +42,6 @@ export type Evaluate = (
   target: number,
 ) => Promise<readonly number[] | null>;
 
-/**
- * どこまで進んだか。pass: 何回目の座標降下か（席の並びから戻るたびに増える）。round: その中の何周目か。slot: 入れ替えている枠。
- * second: いまの編成からの 2 回目の探索
- */
-export type SearchPhase =
-  | { kind: 'start' }
-  | { kind: 'descent'; pass: number; round: number; slot: number; second?: boolean }
-  | { kind: 'seats'; pass: number; second?: boolean };
-
 /** settled: 良くなる入れ替えも並べ方も無くなった。limit: 値を求めた編成の数が上限に届いた。stopped: 止められた */
 export type SearchEnd = 'settled' | 'limit' | 'stopped';
 
@@ -62,11 +53,6 @@ export function isEmptyTeam(members: Members): boolean {
 /** ニケ 1 人だけの編成（size 枠の、枠 slot に置く） */
 export function soloMembers(size: number, slot: number, id: number): Members {
   return Array.from({ length: size }, (_, i) => (i === slot ? id : null));
-}
-
-/** 画面に出す値（空・計算できない編成は null） */
-export function finiteTotal(total: number): number | null {
-  return Number.isFinite(total) ? total : null;
 }
 
 /** a が b より前に来るか（値の大きい順。同じ値は元の順のまま） */
@@ -242,8 +228,6 @@ export type ImproveSetup = {
   kept?: ReadonlySet<number>;
   /** 1 周目の後に、足切りで残した候補を渡す（kept を渡したときは呼ばない） */
   onKept?: (kept: ReadonlySet<number>) => void;
-  /** 段が変わるたびに呼ぶ（その時点の編成を添える） */
-  onStep?: (phase: Exclude<SearchPhase, { kind: 'start' }>, best: Scored) => void;
 };
 
 /**
@@ -283,7 +267,6 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
       let changed = false;
       for (let slot = 0; slot < best.members.length; slot++) {
         const base = best.members;
-        setup.onStep?.({ kind: 'descent', pass, round, slot }, best);
         const allowed = kept;
         const batch = pool
           .filter((id) => !base.includes(id) && (allowed === null || allowed.has(id)))
@@ -308,7 +291,6 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
       }
       if (!changed) break;
     }
-    setup.onStep?.({ kind: 'seats', pass }, best);
     const { improved } = await improve(seatings(best.members));
     if (measurer.end !== null || !improved || pass > SEAT_MAX_RETURNS) return best;
   }

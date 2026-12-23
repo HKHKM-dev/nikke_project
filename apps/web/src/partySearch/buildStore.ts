@@ -90,7 +90,6 @@ let cancelSelect: (() => void) | null = null;
 const fullBurstKnown = new WeakMap<PartyMemo, Map<string, boolean>>();
 
 const session = createSearchSession<PartyBuildState>({
-  kind: 'build',
   idle: { kind: 'idle' },
   failed: (message) => ({ kind: 'failed', message }),
   memoLimit: BUILD_MEMO_LIMIT,

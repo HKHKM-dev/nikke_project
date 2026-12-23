@@ -8,7 +8,6 @@ import {
   WORKER_MAX_RESTARTS,
   WORKER_RESTART_DELAY_MS,
   errorMessage,
-  type ComputeCancel,
   type ComputeRequest,
   type ComputeResponse,
 } from './compute.ts';
@@ -19,11 +18,8 @@ export type SupervisedWorker = {
    * 構造化複製できない入力は、そのまま throw する
    */
   post(request: ComputeRequest): boolean;
-  /**
-   * 待っている要求（delayMs）を Worker に捨てさせ、最後に送った要求の答えの見張りをやめる。計算を始めた要求の答えは届く
-   * （onMessage に渡す）が、見張らない
-   */
-  cancel(): void;
+  /** 最後に送った要求の答えの見張りをやめる。答えは届く（onMessage に渡す） */
+  unwatch(): void;
   dispose(): void;
 };
 
@@ -98,17 +94,11 @@ export function superviseWorker(handlers: {
       worker.postMessage(request);
       // 答えが来るまでの時間を測り直す（来ないまま WORKER_HANG_MS たったら止まったと見なす）
       disarm();
-      // 待ってから計算する要求（delayMs）は、待つ間も足す
-      const limit = WORKER_HANG_MS + (request.delayMs ?? 0);
       watched = request.seq;
-      hangTimer = setTimeout(() => fail(`${limit / 1000} 秒たっても答えがありません`), limit);
+      hangTimer = setTimeout(() => fail(`${WORKER_HANG_MS / 1000} 秒たっても答えがありません`), WORKER_HANG_MS);
       return true;
     },
-    cancel() {
-      if (worker === null) return;
-      worker.postMessage({ cancel: true } satisfies ComputeCancel);
-      disarm();
-    },
+    unwatch: disarm,
     dispose() {
       disposed = true;
       clearTimeout(restartTimer);

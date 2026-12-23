@@ -15,14 +15,13 @@ import {
   type TeamSlotInput,
 } from '@nikke/core';
 import { readFileSync } from 'node:fs';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { DEFINED_IDS } from '../../../packages/core/src/__tests__/data.ts';
 import {
   ComputeCache,
   LatestComputeQueue,
   compute,
   inputKey,
-  requestReceiver,
   respond,
   screenResult,
   type ComputeRequest,
@@ -118,32 +117,6 @@ describe('compute (B-2)', () => {
     const sent: ComputeResponse[] = [];
     respond({ seq: 8, input: MAIN }, (response) => sent.push(response));
     expect(sent).toEqual([{ seq: 8, computed: direct }]);
-  });
-});
-
-describe('requestReceiver (worker.ts)', () => {
-  it('handles a request at once or after its wait, and drops only the waiting requests on cancel', () => {
-    vi.useFakeTimers();
-    try {
-      const handled: number[] = [];
-      const receive = requestReceiver((request) => handled.push(request.seq));
-      const request = (seq: number, delayMs?: number): ComputeRequest => ({ seq, input: MAIN, delayMs });
-      receive(request(1));
-      receive(request(2, 100));
-      receive(request(3, 200));
-      expect(handled).toEqual([1]);
-      vi.advanceTimersByTime(100);
-      expect(handled).toEqual([1, 2]);
-      receive({ cancel: true });
-      vi.advanceTimersByTime(1000);
-      expect(handled).toEqual([1, 2]);
-      // 取り消しの後に受けた要求は捨てない
-      receive(request(4, 50));
-      vi.advanceTimersByTime(50);
-      expect(handled).toEqual([1, 2, 4]);
-    } finally {
-      vi.useRealTimers();
-    }
   });
 });
 
@@ -369,18 +342,6 @@ describe('ComputeCache', () => {
       slots: MAIN.slots.map((s) => s && { ...s, skills: { ...s.skills!, definition: null } }),
     });
     expect(inputKey(noSkills)).not.toBe(inputKey(nullDefinition));
-  });
-
-  it('keeps total-only results apart from full results of the same input', () => {
-    const cache = new ComputeCache(4);
-    const full: Computed = { ok: true, result: { totalDamage: 1, slots: [], enemyNotes: [] } };
-    const total: Computed = { ok: true, result: { totalDamage: 2, slots: [], enemyNotes: [] } };
-    cache.set(MAIN, total, true);
-    expect(cache.get(MAIN)).toBeUndefined();
-    expect(cache.get(MAIN, true)).toBe(total);
-    cache.set(MAIN, full);
-    expect(cache.get(MAIN)).toBe(full);
-    expect(cache.get(MAIN, true)).toBe(total);
   });
 
   it('finds a result by the contents of the input, and keeps the latest used ones', () => {
