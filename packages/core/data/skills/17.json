@@ -348,8 +348,8 @@
       ],
       "notes": [
         {
-          "ja": "シューティングスターのコアに当たる割合は、敵の的の表の行（coreHitRate.autoAttacks の 17:burst）から引く。行は射撃場の的にだけあり（C-0466）、行の無い敵ではコアに当たらないとして計算し、結果の注記に出す（通常攻撃のコア命中率と同じく、敵を足すときに測る。plan/design-anis-star-unimplemented.md 4 節）",
-          "en": "The Shooting Star core hit rate is looked up from the enemy's target table row (coreHitRate.autoAttacks, 17:burst). Only the shooting range target has the row (C-0466); on enemies without it, Shooting Stars are treated as never hitting the core and the result shows a note (like normal-attack core hit rates, it is measured when an enemy is added; plan/design-anis-star-unimplemented.md 4)",
+          "ja": "シューティングスターのコアに当たる割合は、敵の的の表の行（coreHitRate.autoAttacks の 17:burst）から引く。行は射撃場の的にだけあり（C-0466）、行の無い敵ではコアに当たらないとして計算し、結果の注記に出す。割合はボスで大きく違い、行の無いボスでは実際より少なく出ることがある（C-1740。通常攻撃のコア命中率と同じく、敵を足すときに測る。plan/design-anis-star-unimplemented.md 4 節）",
+          "en": "The Shooting Star core hit rate is looked up from the enemy's target table row (coreHitRate.autoAttacks, 17:burst). Only the shooting range target has the row (C-0466); on enemies without it, Shooting Stars are treated as never hitting the core and the result shows a note. The rate varies widely between bosses, so damage can come out lower than in game on bosses without the row (C-1740; like normal-attack core hit rates, it is measured when an enemy is added; plan/design-anis-star-unimplemented.md 4)",
           "kind": "modeling",
           "refers": "effects[0]",
           "claims": [
