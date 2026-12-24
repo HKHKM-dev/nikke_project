@@ -64,7 +64,8 @@ export async function gateway<T extends Record<string, unknown>>(
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'text/plain' },
-      body: JSON.stringify({ ...(key ? { key } : {}), op, ...body }),
+      // timeoutMs は、受け口が書く順番を待つ長さを決めるのに使う
+      body: JSON.stringify({ ...(key ? { key } : {}), op, timeoutMs, ...body }),
       redirect: 'follow',
       signal: AbortSignal.timeout(timeoutMs),
     });

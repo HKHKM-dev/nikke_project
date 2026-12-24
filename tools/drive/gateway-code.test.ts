@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CALL_MS } from './cloud-lib.ts';
 
 const code = readFileSync(join(import.meta.dirname, 'gateway', 'Code.gs'), 'utf8');
 const md5 = (text: string) => createHash('md5').update(text).digest('hex');
@@ -225,10 +224,9 @@ describe('drive/gateway/Code.gs の鍵', () => {
     expect(live(roots['RECORD']!)).toEqual(['r.mp4 = rec']);
   });
 
-  it('待つ長さは、呼ぶ側の 1 回の打ち切りより 15 秒以上短い', () => {
-    put('a.md', 'v2', md5('v1'));
-    expect(waited).toHaveLength(1);
-    expect(waited[0]).toBeLessThanOrEqual(CALL_MS - 15_000);
+  it('待つのは 30 秒まで。呼ぶ側の打ち切りが近ければ、その 15 秒前までにする', () => {
+    for (const timeoutMs of [undefined, 120_000, 45_000, 20_000, 5_000]) call({ ...trashA, timeoutMs });
+    expect(waited).toEqual([30_000, 30_000, 30_000, 5_000, 0]);
   });
 
   it('snapshot・get と、合言葉の違う要求は、鍵を取らない', () => {

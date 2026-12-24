@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 120,
+  "text": "Drive の受け口に鍵が付いたので（設計書 plan/design-cloud-environment.md 5.3 節）、呼ぶ側の「まだ無いフォルダの下は先に 1 件ずつ送る」（`tools/drive/cloud-lib.ts` の `firstInNewFolders` と `cloud-sync.ts` の `putAll`）は要らなくなる見込み。消す前に、オーナーが受け口を配り直したことと、別の実行が作ったばかりのフォルダが受け口の `getFoldersByName` ですぐ見えることを確かめる（古い受け口のまま消すと、同名のフォルダが重なる）"
+}

@@ -6,8 +6,9 @@
 // 書けるのは nikke_sync の下と nikke_project_captures/frames/ の下だけ。消すのはごみ箱への移動だけ（完全には消さない）。
 
 var MAX_BYTES = 10 * 1024 * 1024;
-// 鍵を待つ長さ。クラウドの往復は 1 回の呼び出しを 45 秒で打ち切る（cloud-lib.ts の CALL_MS）ので、起動と書き込みの分を残す（設計書 5.3 節）
+// 鍵を待つ長さの限りと、呼ぶ側の打ち切り（req.timeoutMs）までに起動と書き込みのために残す長さ（設計書 5.3 節）
 var LOCK_WAIT_MS = 30 * 1000;
+var WRITE_MS = 15 * 1000;
 
 function doPost(e) {
   try {
@@ -110,7 +111,9 @@ function writable(rootName, path) {
 function locked(op) {
   return function (req, roots) {
     var lock = LockService.getScriptLock();
-    if (!lock.tryLock(LOCK_WAIT_MS)) throw new Error('ほかの書き込みが終わらないので、書かなかった');
+    // 呼ぶ側が打ち切った後に書くと、次の回で自分の版と衝突する
+    var wait = Math.max(0, Math.min(LOCK_WAIT_MS, (req.timeoutMs || Infinity) - WRITE_MS));
+    if (!lock.tryLock(wait)) throw new Error('ほかの書き込みが終わらないので、書かなかった');
     try {
       return op(req, roots);
     } finally {
