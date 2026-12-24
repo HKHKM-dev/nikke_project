@@ -240,5 +240,40 @@
       "slot": 3,
       "source": "skill"
     }
+  },
+  {
+    "id": "1110-13",
+    "recording": "1110",
+    "use": "record",
+    "kind": "total",
+    "value": 163304565,
+    "unit": "ダメージ",
+    "description": "I-DOLL・フラワー・ノア・ミント・I-DOLL・サン・ミハラ の HUD の総ダメージの最後の値（5 人・スペック固定 ON・180 秒）",
+    "method": {
+      "tool": "hud.ts --mode final",
+      "note": "最後の値を読んだフレームは f11736"
+    },
+    "source": "V-0999",
+    "readAt": "2026-12-24"
+  },
+  {
+    "id": "1110-14",
+    "recording": "1110",
+    "use": "record",
+    "kind": "total",
+    "value": [20328490, 28123005, 34359708, 29515964, 50977398],
+    "unit": "ダメージ",
+    "description": "戦闘履歴のパネルの与ダメージ（枠 1〜5 の順: I-DOLL・フラワー・ノア・ミント・I-DOLL・サン・ミハラ。スペック固定 ON・合計交戦時間 03:00）",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴のパネル（f12180）の数字を拡大して目で読んだ。和 163,304,565 は HUD の総ダメージの最後の値と 1 の位まで一致"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [12130, 12235]
+    },
+    "source": "V-0999",
+    "readAt": "2026-12-24"
   }
 ]
