@@ -2,7 +2,7 @@
 
 - 状態: 実装済み（決定は 7 節）
 - 何のための文書か: レイドのボス戦で、バリアや別の段の間にダメージが入らない時間を、モデルに入れるか、入れるならどう入れるかを決める
-- 関連: 読み取りと見積もり V-1000（区間の時刻・長さ・引いたときの差はここ。この文書には書き写さない）、もとの差 V-0999、結論 C-1355・C-1695・C-1704・C-1736〜C-1739、[design-union-raid.md](design-union-raid.md) 4 節の 6・8、[design-union-raid-presets.md](design-union-raid-presets.md) 2 節・6 節の 8、[requirements.md](requirements.md) 4.2 節
+- 関連: 読み取りと見積もり V-1000（区間の時刻・長さ・引いたときの差はここ。この文書には書き写さない）、もとの差 V-0999、結論 C-1355・C-1695・C-1704・C-1736〜C-1739・C-1742、[design-union-raid.md](design-union-raid.md) 4 節の 6・8、[design-union-raid-presets.md](design-union-raid-presets.md) 2 節・6 節の 8、[requirements.md](requirements.md) 4.2 節
 - 作成日: 2026-12-24
 
 ## 1. 目的
