@@ -36,13 +36,7 @@
     radial-gradient(900px 400px at 100% 0%, rgb(180 107 255 / 0.1), transparent 60%);
 }
 
-/* 見出し・パネル */
-:root[data-app-ui='modern'] .app-header h1 {
-  font-size: 1.5rem;
-  letter-spacing: 0.04em;
-  padding-left: 12px;
-  border-left: 4px solid var(--m-accent);
-}
+/* パネル */
 :root[data-app-ui='modern'] .panel {
   background: var(--m-surface);
   border: 1px solid var(--app-border);
