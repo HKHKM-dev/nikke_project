@@ -6,6 +6,8 @@
 // 書けるのは nikke_sync の下と nikke_project_captures/frames/ の下だけ。消すのはごみ箱への移動だけ（完全には消さない）。
 
 var MAX_BYTES = 10 * 1024 * 1024;
+// 鍵を待つ長さ。クラウドの往復は 1 回の呼び出しを 45 秒で打ち切る（cloud-lib.ts の CALL_MS）ので、起動と書き込みの分を残す（設計書 5.3 節）
+var LOCK_WAIT_MS = 30 * 1000;
 
 function doPost(e) {
   try {
@@ -104,6 +106,19 @@ function writable(rootName, path) {
   return rootName === 'sync' || (rootName === 'captures' && parts(path)[0] === 'frames');
 }
 
+/** 書く操作を、確かめから書き終わりまで同時に 1 つだけ通す。鍵を取れなければ何も書かずに断る */
+function locked(op) {
+  return function (req, roots) {
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(LOCK_WAIT_MS)) throw new Error('ほかの書き込みが終わらないので、書かなかった');
+    try {
+      return op(req, roots);
+    } finally {
+      lock.releaseLock();
+    }
+  };
+}
+
 var OPS = {
   /** 根の下の prefix の一覧（相対パス・大きさ・md5・更新時刻）。maxBytes 以下のものは中身（base64）も返す */
   snapshot: function (req, roots) {
@@ -142,7 +157,7 @@ var OPS = {
   },
 
   /** 作るか上書きする。Drive の今の md5 が呼ぶ側の baseMd5 と違えば、上書きせず別名（.conflict-cloud）で置く */
-  put: function (req, roots) {
+  put: locked(function (req, roots) {
     if (!writable(req.root, req.path)) throw new Error('ここには書けない: ' + req.root + '/' + req.path);
     var bytes = Utilities.base64Decode(req.content);
     if (bytes.length > MAX_BYTES) throw new Error('大きすぎる（' + bytes.length + ' バイト）');
@@ -166,20 +181,20 @@ var OPS = {
     }
     at.folder.createFile(blob);
     return { ok: true, md5: sum, path: req.path };
-  },
+  }),
 
   /** ごみ箱へ移す。Drive の今の md5 が baseMd5 と違えば（ほかで変わった）消さない */
-  trash: function (req, roots) {
+  trash: locked(function (req, roots) {
     if (!writable(req.root, req.path)) throw new Error('ここは消せない: ' + req.root + '/' + req.path);
     var at = locate(roots, req.root, req.path, false);
     if (!at.file) return { ok: true, missing: true };
     if (md5(at.file.getBlob().getBytes()) !== req.baseMd5) return { ok: true, skipped: 'changed' };
     at.file.setTrashed(true);
     return { ok: true };
-  },
+  }),
 
   /** 移動と改名（取り込み・録画の番号の振り直し）。移せなければ、Drive の中でコピーして元をごみ箱へ移す */
-  move: function (req, roots) {
+  move: locked(function (req, roots) {
     if (['captures', 'record'].indexOf(req.root) < 0 || req.toRoot !== 'captures')
       throw new Error('移せるのは record か nikke_project_captures から nikke_project_captures へだけ');
     var from = locate(roots, req.root, req.from, false);
@@ -195,5 +210,5 @@ var OPS = {
       from.file.setTrashed(true);
       return { ok: true, how: 'copy', note: String(err) };
     }
-  },
+  }),
 };

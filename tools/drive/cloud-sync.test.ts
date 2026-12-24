@@ -21,6 +21,8 @@ const setDrive = (path: string, text: string | Buffer) =>
   drive.set(path, { buf: Buffer.from(text), modified: new Date(Date.UTC(2026, 9, 30, 0, 0, clock++)).toISOString() });
 /** true なら、合言葉が違うときと同じく全部断る（偽の Drive API は 403） */
 let refuse = false;
+/** true なら、受け口が鍵を取れなかったときと同じく、書く操作だけ断る */
+let busy = false;
 /**
  * あれば、scratch/ の一覧（受け口の snapshot か、Drive API の scratch の中の一覧）を受けた時の中身で答えを作り、arrived を呼んでから
  * release まで返さない
@@ -40,6 +42,8 @@ type Req = { op: string; prefix?: string; path?: string; content?: string; baseM
 function answer(req: Req): Record<string, unknown> {
   calls[req.op] = (calls[req.op] ?? 0) + 1;
   if (refuse) return { ok: false, error: '合言葉が違う' };
+  if (busy && (req.op === 'put' || req.op === 'trash'))
+    return { ok: false, error: 'ほかの書き込みが終わらないので、書かなかった' };
   const at = req.path === undefined ? undefined : drive.get(req.path)?.buf;
   if (req.op === 'snapshot')
     return {
@@ -186,6 +190,7 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     drive.clear();
     for (const k of Object.keys(calls)) delete calls[k];
     refuse = false;
+    busy = false;
     holdScratch = null;
     tmp = mkdtempSync(join(tmpdir(), 'cloud-sync-'));
     env = {
@@ -309,6 +314,26 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     } finally {
       refuse = false;
     }
+  });
+
+  it('受け口が鍵を取れずに断ったら、基準を進めず、次の応答の終わりに同じものを送る', async () => {
+    await pull();
+    const files = () => (JSON.parse(readFileSync(state('base.json'), 'utf8')) as { files: unknown }).files;
+    const before = files();
+    writeFileSync(join(repo(), 'private/owner.md'), 'owner edited\n');
+    rmSync(join(repo(), 'scratch/old.md'));
+    busy = true;
+    const out = JSON.parse(await run('--push')) as { systemMessage: string };
+    expect(out.systemMessage).not.toContain('Drive に戻した');
+    expect(out.systemMessage).toContain('Drive に戻す: 1 件が失敗した（次の応答の終わりにやり直す）');
+    expect(out.systemMessage).toContain('ごみ箱へ移す: 1 件が失敗した（次の応答の終わりにやり直す）');
+    expect(files()).toEqual(before);
+    expect(drive.get('private/owner.md')?.buf.toString()).toBe('owner\n');
+    busy = false;
+    const again = JSON.parse(await run('--push')) as { systemMessage: string };
+    expect(again.systemMessage).toBe('Drive との往復: Drive に戻した: 1 件、ごみ箱へ: 1 件');
+    expect(drive.get('private/owner.md')?.buf.toString()).toBe('owner edited\n');
+    expect(drive.has('scratch/old.md')).toBe(false);
   });
 
   it('裏の --pull-rest が一覧を取った後に --push が送ったものは、一覧に無くても手元から消さない', async () => {
