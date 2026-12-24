@@ -20,7 +20,8 @@
       "slot": 2,
       "rid": 262,
       "name": "リバーレリオ",
-      "controlled": false
+      "controlled": false,
+      "buildSnapshot": "2026-12-15-2"
     },
     {
       "slot": 3,

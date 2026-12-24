@@ -31,6 +31,8 @@ export type RecordingMember = {
   cube?: string;
   /** スペック固定 OFF の録画の育成（録画に映した値）。照合ランナーはこれでモデルの入力を組む。無ければ固定 OFF の録画は比べられない */
   build?: RecordingBuild;
+  /** この枠の育成が録画の buildSnapshot と違うときだけ、合うスナップショット（plan/design-build-snapshot.md 17 節） */
+  buildSnapshot?: string;
   /**
    * 戦闘中に通常攻撃を 1 発でも撃ったか（戦闘履歴の与ダメージが 0 なら false。plan/design-minimal-relevance.md 3.4 節）。
    * 省略は「分からない」で、撃ったとみなす
@@ -120,7 +122,8 @@ export type ProjectRecording = RecordingConditions & {
   sha256: string;
   /**
    * 読むのに使う育成のスナップショット（private/builds/<名前>.json。例: 2026-10-24、2026-10-24-2）。スペック固定 OFF の実ビルドの
-   * 録画にだけ書く（2026-10-29 から。それより前の録画は conditionNote の自由文のまま。plan/design-build-snapshot.md 6 節）
+   * 録画にだけ書く（2026-10-29 から。それより前の録画は conditionNote の自由文のまま。plan/design-build-snapshot.md 6 節）。
+   * 違う枠は team の buildSnapshot で上書きする
    */
   buildSnapshot?: string;
   /**
@@ -189,6 +192,14 @@ function validateBackup(backup: RecordingBackup, at: string): string[] {
   return errors;
 }
 
+/** 形だけ見る（実体は private/ にあり CI から見えない。plan/design-build-snapshot.md 6 節） */
+function snapshotErrors(name: string, fixedSpec: boolean | null, at: string): string[] {
+  const errors: string[] = [];
+  if (!SNAPSHOT_NAME.test(name)) errors.push(`${at}: buildSnapshot は YYYY-MM-DD か YYYY-MM-DD-<枝番>: ${name}`);
+  if (fixedSpec === true) errors.push(`${at}: buildSnapshot はスペック固定 OFF の録画にだけ書く`);
+  return errors;
+}
+
 /** 検証。問題があれば 1 件 1 行で返す（空なら問題なし） */
 export function validateRecordings(file: RecordingsFile, knownRids: ReadonlySet<number>): string[] {
   const errors: string[] = [];
@@ -212,12 +223,7 @@ export function validateRecordings(file: RecordingsFile, knownRids: ReadonlySet<
       }
       if (!/^[0-9a-f]{12}$/.test(entry.sha256)) errors.push(`${at}: sha256 は先頭 12 桁の 16 進`);
       if (entry.backup !== undefined) errors.push(...validateBackup(entry.backup, at));
-      // 形だけ見る（実体は private/ にあり CI から見えない。plan/design-build-snapshot.md 6 節）
-      if (entry.buildSnapshot !== undefined) {
-        if (!SNAPSHOT_NAME.test(entry.buildSnapshot))
-          errors.push(`${at}: buildSnapshot は YYYY-MM-DD か YYYY-MM-DD-<枝番>: ${entry.buildSnapshot}`);
-        if (entry.fixedSpec === true) errors.push(`${at}: buildSnapshot はスペック固定 OFF の録画にだけ書く`);
-      }
+      if (entry.buildSnapshot !== undefined) errors.push(...snapshotErrors(entry.buildSnapshot, entry.fixedSpec, at));
     }
     if (entry.mode !== null && !RECORDING_MODES.includes(entry.mode))
       errors.push(`${at}: mode が語彙に無い: ${entry.mode}`);
@@ -239,6 +245,15 @@ export function validateRecordings(file: RecordingsFile, knownRids: ReadonlySet<
       if (member.build !== undefined) {
         if (entry.fixedSpec === true) errors.push(`${at}: 育成（build）はスペック固定 OFF の録画にだけ書く`);
         errors.push(...validateRecordingBuild(member.build, `${at} 枠 ${member.slot}`));
+      }
+      if (member.buildSnapshot !== undefined) {
+        errors.push(...snapshotErrors(member.buildSnapshot, entry.fixedSpec, `${at} 枠 ${member.slot}`));
+        if (isLegacy(entry) || entry.buildSnapshot === undefined)
+          errors.push(
+            `${at} 枠 ${member.slot}: 枠の buildSnapshot は、録画の buildSnapshot と違う枠にだけ書く（録画の側が無い）`,
+          );
+        else if (entry.buildSnapshot === member.buildSnapshot)
+          errors.push(`${at} 枠 ${member.slot}: 枠の buildSnapshot が録画の buildSnapshot と同じ（書かない）`);
       }
     });
     if (entry.team.filter((m) => m.controlled === true).length > 1) errors.push(`${at}: 操作した枠が 2 つ以上ある`);
@@ -273,6 +288,7 @@ function memberText(member: RecordingMember, characters: ReadonlyMap<number, Cha
     member.treasurePhase !== undefined ? `宝物 ${member.treasurePhase}` : '',
     member.cube ?? '',
     member.build !== undefined ? '育成あり' : '',
+    member.buildSnapshot !== undefined ? `育成 ${member.buildSnapshot}` : '',
   ].filter((x) => x !== '');
   return `${mark}${member.name}（${member.rid}、${extras.join('、')}）`;
 }
@@ -341,7 +357,7 @@ export function replaceGeneratedSection(doc: string, name: string, body: string)
 const RECORDINGS_DOC_HEADER = `# 録画の一覧
 
 - **このファイルは生成する（手で書かない）**。録画は \`records/recordings/<録画 id>.json\` に 1 本 1 ファイルで置き、\`npm run records:check\` で作り直す（[design-stage20.md](../design-stage20.md) 3.5 節）。素性（尺・フレーム数・fps・サイズ・sha256）は録画の JSON にだけある。
-- 武器・属性・レアはキャラのデータから引く。\`—\` は記録が無い値。「スペック固定」の列の（育成 YYYY-MM-DD）は、読むのに使う育成のスナップショット（\`buildSnapshot\`。[../design-build-snapshot.md](../design-build-snapshot.md) 6 節）。
+- 武器・属性・レアはキャラのデータから引く。\`—\` は記録が無い値。「スペック固定」の列の（育成 YYYY-MM-DD）は、読むのに使う育成のスナップショット（\`buildSnapshot\`。[../design-build-snapshot.md](../design-build-snapshot.md) 6 節）。編成の枠に出る（育成 YYYY-MM-DD）は、その枠だけの版（17 節）。
 - 録画ごとの条件・写っているもの・注意（的・フレーム落ちなど）は、その録画の JSON の \`conditionNote\`（中身のファイルの表の「条件の補足」の列）。命名規約は [index.md](index.md)、撮影の手順は [protocol.md](protocol.md)、置き場所は [storage.md](storage.md)。`;
 
 /** 中身の 1 ファイルの録画の数（plan/design-generated-split.md 4.1 節） */

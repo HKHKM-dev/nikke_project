@@ -129,6 +129,30 @@ describe('records/recordings', () => {
     );
   });
 
+  it('lets a slot override the recording buildSnapshot (plan/design-build-snapshot.md 17 節)', () => {
+    const at = (member: string, recording?: string, fixedSpec = false) => ({
+      ...first,
+      fixedSpec,
+      ...(recording === undefined ? {} : { buildSnapshot: recording }),
+      team: [{ slot: 1, rid: 290, name: 'マナ', controlled: true, buildSnapshot: member }],
+    });
+    const errorsOf = (entry: ReturnType<typeof at>) => validateRecordings({ recordings: [entry] }, knownRids);
+    const ok = at('2026-12-15-2', '2026-12-15');
+    expect(errorsOf(ok)).toEqual([]);
+    expect(docText(renderRecordingsDoc({ recordings: [ok] }, characters))).toMatch(
+      /マナ（290、[^|]*、育成 2026-12-15-2）.*\| OFF（育成 2026-12-15） \|/,
+    );
+    const slot = `${first.id} 枠 1`;
+    expect(errorsOf(at('latest', '2026-12-15'))).toEqual([
+      `${slot}: buildSnapshot は YYYY-MM-DD か YYYY-MM-DD-<枝番>: latest`,
+    ]);
+    expect(errorsOf(at('2026-12-15-2', '2026-12-15', true))).toContain(
+      `${slot}: buildSnapshot はスペック固定 OFF の録画にだけ書く`,
+    );
+    expect(errorsOf(at('2026-12-15'))).toEqual([expect.stringContaining('録画の側が無い')]);
+    expect(errorsOf(at('2026-12-15', '2026-12-15'))).toEqual([expect.stringContaining('と同じ（書かない）')]);
+  });
+
   it('checks the shape of the Drive backup record (plan/design-workflow-simplification.md 2 節)', () => {
     const placed = {
       ...first,
