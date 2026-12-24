@@ -378,6 +378,41 @@ describe('buildParties', () => {
       }
     });
 
+    it('seats the teams first, then starts from the teams built one by one, without each team, and from the best', async () => {
+      const { reports } = await run(0, [0, 0]);
+      const phases = reports.map((r) => r.phase).filter((phase, i, all) => phase !== all[i - 1]);
+      const starts = phases.flatMap((p, i) =>
+        p.kind === 'exchange' && p.from === 'refine' && p.pass === 1 ? [i] : [],
+      );
+      // 1 編成ずつ組んだ組から 1 回、編成を除いた組から 2 回、いちばん良い組から 1 回以上
+      expect(starts.length).toBeGreaterThanOrEqual(4);
+      expect(phases[starts[0]! - 1]!.kind).toBe('seats');
+    });
+
+    it('tries only the members that a search has put on a team', async () => {
+      // 399 は、どのニケとも相性の値が無い（どの編成にも入らない）
+      const value = (members: Members, group: number) =>
+        paired(0)(
+          members.filter((id) => id !== 399),
+          group,
+        );
+      let refining = false;
+      const asked = { before: 0, after: 0 };
+      const fake = setupOf([EMPTY, EMPTY], [...WIDE, 399], value, {
+        onProgress: (p) => (refining ||= p.phase.kind === 'exchange' && p.phase.from === 'refine'),
+      });
+      await buildParties({
+        ...fake.setup,
+        evaluate: (batch, settled, group) => {
+          asked[refining ? 'after' : 'before'] += batch.filter((m) => m.includes(399)).length;
+          return fake.evaluate(batch, settled, group);
+        },
+      });
+      expect(refining).toBe(true);
+      expect(asked.before).toBeGreaterThan(0);
+      expect(asked.after).toBe(0);
+    });
+
     it('selects again without each team in turn', async () => {
       const { requests } = await run(0, [0, 0]);
       // 編成を除いた選び直しは、いちばん良い組の合計を下回る組も受け取る（floor が 0）
