@@ -346,6 +346,99 @@ describe('buildParties', () => {
     expect(early.teams.map((t) => t.total)).toEqual([UNCOMPUTABLE, UNCOMPUTABLE]);
   });
 
+  describe('refinement (plan/design-optimal-party-build-quality.md 6.1 節)', () => {
+    /** I・II が 3 人ずつ、III が 12 人（2 編成に置くと、控えが残る） */
+    const WIDE = [101, 102, 103, 201, 202, 203, ...Array.from({ length: 12 }, (_, i) => 301 + i)];
+    /** 2 人の組ごとに、決まった乱数の相性が付く値（入れ替えが、いちばん良い組の手前で止まる） */
+    const paired = (seed: number) => (members: Members, group: number) => {
+      const ids = members.filter((id) => id !== null);
+      const pairs = ids.flatMap((a, i) => ids.slice(i + 1).map((b) => [Math.min(a, b), Math.max(a, b)] as const));
+      return pairs.reduce((sum, [a, b]) => sum + ((a * 7919 + b * 104729 + (seed + group) * 1299709) % 1009), 0);
+    };
+    /** 仕上げの前（初めの席の並びの後の、仕上げの初め）の合計と、終わりの合計 */
+    async function run(seed: number, groups: readonly number[], extra: Partial<BuildSetup> = {}) {
+      const reports: BuildProgress[] = [];
+      const current = groups.map(() => EMPTY);
+      const fake = setupOf(current, WIDE, paired(seed), { groups, onProgress: (p) => reports.push(p), ...extra });
+      const result = await buildParties(fake.setup);
+      const at = reports.findIndex((r) => r.phase.kind === 'exchange' && r.phase.from === 'refine');
+      return { ...fake, result, reports, before: sumOf(reports[at]?.teams ?? []), after: sumOf(result.teams) };
+    }
+
+    it.each([
+      ['one enemy', [0, 0]],
+      ['an enemy for each team', [0, 1]],
+    ])('never ends lower than before it, and ends higher for some values (%s)', async (_, groups) => {
+      const runs = await Promise.all(Array.from({ length: 20 }, (_, seed) => run(seed, groups)));
+      expect(runs.every((r) => r.before > 0 && r.after >= r.before)).toBe(true);
+      expect(runs.some((r) => r.after > r.before)).toBe(true);
+      for (const { result } of runs) {
+        const ids = result.teams.flatMap((t) => t.members);
+        expect(new Set(ids).size).toBe(ids.length);
+      }
+    });
+
+    it('seats the teams first, then starts from the teams built one by one, without each team, and from the best', async () => {
+      const { reports } = await run(0, [0, 0]);
+      const phases = reports.map((r) => r.phase).filter((phase, i, all) => phase !== all[i - 1]);
+      const starts = phases.flatMap((p, i) =>
+        p.kind === 'exchange' && p.from === 'refine' && p.pass === 1 ? [i] : [],
+      );
+      // 1 編成ずつ組んだ組から 1 回、編成を除いた組から 2 回、いちばん良い組から 1 回以上
+      expect(starts.length).toBeGreaterThanOrEqual(4);
+      expect(phases[starts[0]! - 1]!.kind).toBe('seats');
+    });
+
+    it('tries only the members that a search has put on a team', async () => {
+      // 399 は、どのニケとも相性の値が無い（どの編成にも入らない）
+      const value = (members: Members, group: number) =>
+        paired(0)(
+          members.filter((id) => id !== 399),
+          group,
+        );
+      let refining = false;
+      const asked = { before: 0, after: 0 };
+      const fake = setupOf([EMPTY, EMPTY], [...WIDE, 399], value, {
+        onProgress: (p) => (refining ||= p.phase.kind === 'exchange' && p.phase.from === 'refine'),
+      });
+      await buildParties({
+        ...fake.setup,
+        evaluate: (batch, settled, group) => {
+          asked[refining ? 'after' : 'before'] += batch.filter((m) => m.includes(399)).length;
+          return fake.evaluate(batch, settled, group);
+        },
+      });
+      expect(refining).toBe(true);
+      expect(asked.before).toBeGreaterThan(0);
+      expect(asked.after).toBe(0);
+    });
+
+    it('selects again without each team in turn', async () => {
+      const { requests } = await run(0, [0, 0]);
+      // 編成を除いた選び直しは、いちばん良い組の合計を下回る組も受け取る（floor が 0）
+      expect(requests.filter((r) => r.floor === 0)).toHaveLength(2);
+    });
+
+    it('goes no further when it is stopped while it selects without a team', async () => {
+      let stopped = false;
+      const requestsSeen: SelectRequest[] = [];
+      const { result, reports, before, after } = await run(0, [0, 0], {
+        stopped: () => stopped,
+        select: (request) => {
+          requestsSeen.push(request);
+          stopped = request.floor === 0;
+          return Promise.resolve(selectBest(request));
+        },
+      });
+      expect(result.end).toBe('stopped');
+      expect(after).toBeGreaterThanOrEqual(before);
+      // 止めたのは最後の選び直しで、その後は値を求めない
+      expect(requestsSeen.filter((r) => r.floor === 0)).toHaveLength(1);
+      expect(reports.at(-1)!.phase.kind).toBe('select');
+      expect(result.evaluated).toBe(reports.at(-1)!.evaluated);
+    });
+  });
+
   it('returns the best teams so far when stopped, without selecting again or trying the seatings', async () => {
     const value = (members: Members) => valueOf()(members) + (members[0] === 306 ? 50 : 0);
     const { setup, evaluate } = setupOf([EMPTY, EMPTY], POOL, value);

@@ -477,5 +477,7 @@ describe('buildStepOf', () => {
     expect(build.buildStepOf({ kind: 'single', index: 0 }, 2)).toBe(3);
     expect(build.buildStepOf({ kind: 'select' }, 3)).toBe(3);
     expect(build.buildStepOf({ kind: 'seats' }, 3)).toBe(4);
+    // 席の並びの後の、仕上げの入れ替えで、番号が戻らない
+    expect(build.buildStepOf({ kind: 'exchange', from: 'refine', pass: 1 }, 4)).toBe(4);
   });
 });

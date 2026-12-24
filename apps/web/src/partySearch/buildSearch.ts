@@ -5,7 +5,9 @@
 //    足切りの候補は、編成ごとに持ち越す（plan/design-optimal-party-build-speed.md 6 節）
 // 3. 組み直す編成にニケがいれば、いまの編成からも 2. を回す
 // 4. 1 編成ずつ組む（候補の全員から 1 編成目を探索し、その 5 人を引いて次を探索する）
-// 5. 2.〜4. の終わりごとに、計算した編成の全部から、重ならない k 個を選び直す（select.ts）。最後に、選んだ編成の席の並びを試す
+// 5. 選んだ編成の席の並びを試してから、出発点を替えて 2. をまた回す（1 編成ずつ組んだ組・編成を 1 つ除いて選び直した組・
+//    いちばん良い組の順。plan/design-optimal-party-build-quality.md 6.1 節）。試すのは、1 つの編成の探索が返した編成にいたニケだけ
+// 6. 2.〜5. の終わりごとに、計算した編成の全部から、重ならない k 個を選び直す（select.ts）。最後に、選んだ編成の席の並びを試す
 // その時点のいちばん良い組（合計のいちばん大きいもの）を、いつでも進み具合に出す。編成の値は、呼ぶ側が、基準の編成で付ける
 // （設計書 2.1 節）。ここは React も Worker も知らない。
 // 組は、いつも current の順に持つ。
@@ -41,8 +43,8 @@ export const EXCHANGE_MAX_PASSES = 30;
 export const SELECT_NODE_LIMIT = 3_000_000;
 
 /**
- * どこまで進んだか。solo: 1 人だけの編成の値。exchange: 合計で入れ替える（from: 並べた出発点からか、いまの編成からか。
- * pass: 何周目か）。
+ * どこまで進んだか。solo: 1 人だけの編成の値。exchange: 合計で入れ替える（from: 並べた出発点からか、いまの編成からか、
+ * 仕上げ（手順の 5.）か。pass: 何周目か）。
  * single: 1 編成ずつ組む（index: 何編成目か。0 から。order: 敵の組の順の、何通り目か（at は 0 から）。順が 1 通りなら無い）。
  * select: 選び直し。seats: 選んだ編成の席の並び
  */
@@ -53,7 +55,7 @@ export type BuildPhase =
   | { kind: 'select' }
   | { kind: 'seats' };
 
-export type ExchangeFrom = 'seeds' | 'current';
+export type ExchangeFrom = 'seeds' | 'current' | 'refine';
 
 export type BuildProgress = {
   /** 段が変わるまでは、同じもの（===）を渡す */
@@ -289,12 +291,13 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   const keepsFullBurst = (before: Members, after: Members) => !canFullBurst(before) || canFullBurst(after);
 
   /**
-   * start から、合計で入れ替える（設計書 2.4 節の 3）。良くなった組は、そのつど consider に渡す。end が付いたら、そこで終える
+   * start から、合計で入れ替える（設計書 2.4 節の 3）。良くなった組は、そのつど consider に渡す。end が付いたら、そこで終える。
+   * 仕上げ（from が refine）では、最初の探索から、placed のニケだけを試す
    */
   const exchange = async (start: readonly Grouped[], from: ExchangeFrom): Promise<void> => {
     const teams = [...start];
     /** 編成ごとの、足切りで残した候補（この入れ替えの間、持ち越す） */
-    const kept = new Map<number, ReadonlySet<number>>();
+    const kept = new Map<number, ReadonlySet<number>>(from === 'refine' ? teams.map((_, i) => [i, placed]) : []);
     let dirty = new Set(teams.keys());
     for (let pass = 1; pass <= EXCHANGE_MAX_PASSES; pass++) {
       enter({ kind: 'exchange', from, pass });
@@ -382,9 +385,9 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
    * 選び直しの材料（敵の組の順。組の中は、値の大きい順）と、選び直しの入力（floor は、いちばん良い組の合計）。
    * 材料が、どれかの敵の組で、編成の数に足りなければ null。顔ぶれごとに値の最大の並びを取ってからフルバーストの判定で落とすのは、
    * 判定が顔ぶれで決まる（並びに依らない）から。段の変更（burstStepChange）に付けられる条件は、枠の位置を見ないものだけ
-   * （packages/core の parse/gauge.ts の parseBurstStepChangeEffect）
+   * （packages/core の parse/gauge.ts の parseBurstStepChangeEffect）。without: 材料から除く編成（その敵の組の、同じ顔ぶれ）
    */
-  const materialOf = (): { material: Grouped[]; request: SelectRequest } | null => {
+  const materialOf = (without?: Grouped): { material: Grouped[]; request: SelectRequest } | null => {
     // 敵の組ごとの、顔ぶれ → 値のいちばん大きい並び
     const crews = groupSizes.map(() => new Map<string, Scored>());
     const add = (team: Scored, group: number) => {
@@ -397,6 +400,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       for (const team of setup.known(group)) add(team, group);
     }
     for (const team of best) add(team, team.group);
+    if (without !== undefined) crews[without.group]!.delete(crewKey(without.members));
     const byGroup = crews.map((teams, group) =>
       [...teams.values()]
         .filter((t) => knownFullBurst(t.members))
@@ -413,22 +417,28 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         totals: Float64Array.from(material.map((t) => t.total)),
         size,
         k,
-        floor: bestSum,
+        floor: without === undefined ? bestSum : 0,
         nodeLimit: SELECT_NODE_LIMIT,
         ...(groupCount > 1 ? { groups: { sizes: Int32Array.from(sizes), counts: Int32Array.from(groupSizes) } } : {}),
       },
     };
   };
-  const reselect = async () => {
-    if (!selectable()) return;
+  /** 選び直した組（無い・選べない・止められたときは null）。without: 材料から除く編成 */
+  const selected = async (without?: Grouped): Promise<Grouped[] | null> => {
+    if (!selectable()) return null;
     enter({ kind: 'select' });
-    const input = materialOf();
-    if (input === null) return;
+    const input = materialOf(without);
+    if (input === null) return null;
     const answer = await setup.select(input.request);
-    if (setup.stopped?.()) measurer.stop();
-    else if (answer !== null && answer.chosen !== null) {
-      consider(answer.chosen.map((i) => input.material[i]!));
+    if (setup.stopped?.()) {
+      measurer.stop();
+      return null;
     }
+    return answer?.chosen?.map((i) => input.material[i]!) ?? null;
+  };
+  const reselect = async () => {
+    const teams = await selected();
+    if (teams !== null) consider(teams);
   };
 
   /** team の席の並びのうち、値（その敵の組での値）のいちばん大きいもの（同じ値なら team。フルバーストが起きる編成は、起きる並びだけ） */
@@ -452,6 +462,12 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       teams[i] = top;
     }
     consider(teams);
+  };
+
+  /** start から入れ替えて、選び直す（手順の 5.） */
+  const refine = async (start: readonly Grouped[]) => {
+    await exchange(start, 'refine');
+    if (measurer.end === null) await reselect();
   };
 
   const soloOf = (id: number) => soloMembers(size, controlledSlot, id);
@@ -503,6 +519,8 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     // 4. 1 編成ずつ組む（k 編成がそろってから、いちばん良い組と比べる）。編成を番号の順に組む。敵の組が 2 つ以上なら、敵の組の
     // 順の全部で回す（先に組む編成が、どの敵にも強いニケを取る。同じ敵の組の中の順は、順の間で変えない）
     const orders = groupOrders(groupOf);
+    /** 1 編成ずつ組んだ組のうち、合計のいちばん大きいもの */
+    let bestSingles: Grouped[] = [];
     for (const [nth, groups] of orders.entries()) {
       // 敵の組ごとに、番号の順で編成を取る
       const queues = groupSizes.map((_, g) => groupOf.flatMap((o, at) => (o === g ? [at] : [])));
@@ -524,8 +542,26 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
         for (const id of team.members) taken.add(id);
       }
       consider(singles);
+      if (nth === 0 || sumOf(singles) > sumOf(bestSingles)) bestSingles = singles;
     }
     await reselect();
+    if (measurer.end !== null) return;
+    // 5. 仕上げ。席の並びを先に試すのは、ここまでの組で取れる伸びを、仕上げが別の組に替えて逃さないため
+    await seat();
+    if (measurer.end !== null) return;
+    await refine(bestSingles);
+    if (measurer.end !== null) return;
+    for (let n = 0; n < k; n++) {
+      // n 番目に値の大きい編成を除いて、選び直した組から
+      const without = [...best].sort((a, b) => worth(b.total) - worth(a.total))[n]!;
+      const start = await selected(without);
+      if (start !== null) await refine(assignedTeams(start, current, groupOf));
+      if (measurer.end !== null) return;
+    }
+    for (let before = -Infinity; bestSum > before && measurer.end === null;) {
+      before = bestSum;
+      await refine(best);
+    }
   };
 
   await run();
