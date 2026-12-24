@@ -33,13 +33,16 @@ export type BuildAdoption = ReadonlyMap<number, Members> | null;
 /** 手順の数（印に「手順の番号/BUILD_STEPS」で出す。plan/design-optimal-party-build-progress.md 2 節） */
 export const BUILD_STEPS = 4;
 
-/** 段の、手順の番号。選び直し（select）は段の間に何度も挟まるので、前の番号（previous）のまま */
+/**
+ * 段の、手順の番号。選び直し（select）は段の間に何度も挟まるので、前の番号（previous）のまま。仕上げの入れ替え（refine）は、
+ * 席の並びの後に回るので、番号が戻らないように席の並びと同じ番号にする
+ */
 export function buildStepOf(phase: BuildPhase, previous: number): number {
   switch (phase.kind) {
     case 'solo':
       return 1;
     case 'exchange':
-      return 2;
+      return phase.from === 'refine' ? 4 : 2;
     case 'single':
       return 3;
     case 'seats':
