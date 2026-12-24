@@ -7,6 +7,8 @@ import { gateway, get, parseAnswer, unreachableMessage } from './gateway.ts';
 // 受け口の真似: /exec への POST は本文の op で振る舞いを変える。ok と get は /echo へ転送し（Apps Script と同じ 302）、そこで JSON を返す
 let server: Server;
 let base: string;
+/** 最後に受けた本文 */
+let received: Record<string, unknown>;
 
 beforeAll(async () => {
   server = createServer((req, res) => {
@@ -21,7 +23,8 @@ beforeAll(async () => {
         res.end(JSON.stringify(answer));
         return;
       }
-      const { op, path } = JSON.parse(body) as { op: string; path?: string };
+      received = JSON.parse(body) as Record<string, unknown>;
+      const { op, path } = received as { op: string; path?: string };
       const json = (answer: unknown) => {
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify(answer));
@@ -52,6 +55,11 @@ afterAll(async () => {
 describe('drive/gateway', () => {
   it('転送に従って JSON を受け取る', async () => {
     await expect(gateway('ok', {})).resolves.toEqual({ ok: true, files: [] });
+  });
+
+  it('打ち切るまでの長さを受け口に伝える', async () => {
+    await gateway('ok', { root: 'sync' }, 20_000);
+    expect(received).toEqual({ op: 'ok', timeoutMs: 20_000, root: 'sync' });
   });
 
   it('get は中身を戻して返し、無ければ null', async () => {

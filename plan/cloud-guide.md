@@ -44,6 +44,7 @@ PC が使えないときに撮った録画は、Drive for desktop が「マイ �
    1. [script.google.com](https://script.google.com/) で新しいプロジェクトを作り、`tools/drive/gateway/Code.gs` の中身を貼る。プロジェクトの設定で「appsscript.json をエディタで表示」を入れ、`tools/drive/gateway/appsscript.json` の中身を貼る。
    2. プロジェクトの設定の「スクリプト プロパティ」に、`KEY`（長い乱数の合言葉）・`ROOT_SYNC`（`nikke_sync` のフォルダ ID）・`ROOT_CAPTURES`（`nikke_project_captures`）・`ROOT_RECORD`（「マイ コンピュータ/record」）を入れる。フォルダ ID は、Drive でフォルダを開いた URL の `folders/` の後ろ。
    3. 「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」（実行するユーザー: 自分、アクセスできるユーザー: 全員）。認可の画面で、メインのアカウントで許可する。表示されたウェブアプリの URL を控える。
+   4. `Code.gs` が変わったときの更新: エディタの `Code.gs` を貼り替えて保存し、「デプロイ」→「デプロイの管理」→ いまのデプロイの「編集」（鉛筆）→「バージョン」で「新しいバージョン」→「デプロイ」。「新しいデプロイ」は URL が変わるので使わない。戻すときは、同じ画面で前のバージョンを選んで「デプロイ」。
 2. 動作を確かめる: デスクトップで `NIKKE_DRIVE_GATEWAY_URL` と `NIKKE_DRIVE_GATEWAY_KEY` を入れて `npm run drive:gateway-check`（試しのファイルを作り、ごみ箱へ移して片付ける）。
 3. クラウドの環境（claude.ai/code の環境の設定）に足す:
    - 通信の許可（Custom）: `script.google.com` と `script.googleusercontent.com`
@@ -58,6 +59,7 @@ PC が使えないときに撮った録画は、Drive for desktop が「マイ �
   - 「受け口に届かなかった」: 受け口の URL（環境変数 `NIKKE_DRIVE_GATEWAY_URL`）と、環境の通信の許可（`script.google.com`・`script.googleusercontent.com`）
   - 「受け口の応答が JSON でない」: 受け口の URL と、デプロイの「アクセスできるユーザー: 全員」
   - 「合言葉が違う」: 環境変数 `NIKKE_DRIVE_GATEWAY_KEY` と、受け口のスクリプト プロパティの `KEY`
+  - 「ほかの書き込みが終わらないので、書かなかった」: 受け口がほかの書き込みを 30 秒待っても順番が来なかった。何も書いていない。応答の終わりのフックなら次の回に送り直すので、続かなければ何もしなくてよい。録画の取り込みと番号の振り直しは送り直さないので、出た案内に従って回し直す
   - 「サービスアカウントで読めなかった」: Drive で `nikke_sync` をサービスアカウント（鍵の `client_email`）に閲覧者で共有しているかと、環境変数 `NIKKE_DRIVE_SA_KEY`。`nikke_sync` が 2 つ見えるときは、環境変数 `NIKKE_DRIVE_SYNC_FOLDER_ID` で指す
   - 「〜秒たっても答えなかった」: 受け口（Apps Script）が止まっているか、遅い。デスクトップで `npm run drive:gateway-check` が通るかを見る。受け口は中身を 1 件あたり約 1 秒で読むので、件数の多いフォルダを中身ごと一度に取ると 1 回の実行（6 分まで）で終わらない
   - 取れなかったものは、セッションの中で `node tools/drive/cloud-sync.ts --pull` で取り直せる
