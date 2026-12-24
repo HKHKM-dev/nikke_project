@@ -1,0 +1,59 @@
+{
+  "id": "1586",
+  "date": "2026-12-23",
+  "folder": "range",
+  "file": "20261223-1586_liter+crown+liberalio+scarlet-bs+helm_auto.mp4",
+  "original": "2026-12-23_21-07-45.mp4",
+  "durationSec": 208.9,
+  "frames": 12535,
+  "fps": 60,
+  "sizeMB": 253.1,
+  "sha256": "3d5834d344af",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 82,
+      "name": "リター",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 262,
+      "name": "リバーレリオ",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 225,
+      "name": "紅蓮：ブラックシャドウ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 352,
+      "name": "ヘルム",
+      "controlled": false,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "",
+  "backup": {
+    "at": "2026-12-24T13:31+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
