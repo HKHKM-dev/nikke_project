@@ -353,7 +353,8 @@
           "kind": "modeling",
           "refers": "effects[0]",
           "claims": [
-            "C-0466"
+            "C-0466",
+            "C-1740"
           ]
         },
         {
