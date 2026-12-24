@@ -1,5 +1,6 @@
 // 探索の評価器（evaluator.ts）: 偽の Worker で、手の空いた Worker への割り振り・覚え・止まった Worker の件のやり直し・計算できない編成・
-// 送れなかったとき（作り直し待ち・構造化複製できない入力）・全部の Worker があきらめたとき・止めたとき・組を取られたときを見る
+// 送れなかったとき（作り直し待ち・構造化複製できない入力）・全部の Worker があきらめたとき・止めたとき・組を取られたとき・
+// 覚えに入れる順・先回りの列を見る（探索と合わせた動きは buildAhead.test.ts）
 import type { TeamInput } from '@nikke/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker, liveWorkers, requestTotal } from '../__tests__/fakeWorker.ts';
@@ -241,5 +242,101 @@ describe('createPartyEvaluator', () => {
     other.pool.dispose();
     await flush();
     expect(await waiting).toBeNull();
+  });
+});
+
+describe('覚えに入れる順と、先回りの列（plan/design-optimal-party-build-idle.md 3.1・6.1 節）', () => {
+  const totalsIn = (memo: PartyMemo) => memo.entries().map((t) => t.total);
+
+  it('remembers the totals when the batch ends, in the order asked, whatever order the answers come in', async () => {
+    const { evaluator, memo } = evaluatorOf(3);
+    const result = evaluator.evaluate([team(1), team(2), team(3)], () => {}, 0);
+    for (const at of [2, 0]) FakeWorker.instances[at]!.reply();
+    expect(memo.size).toBe(0);
+    FakeWorker.instances[1]!.reply();
+    await result;
+    expect(totalsIn(memo)).toEqual([1, 2, 3]);
+  });
+
+  it('hands a team asked ahead to a worker only when no team of the batch is left, and computes a team once', async () => {
+    const { evaluator, memo } = evaluatorOf(2);
+    const ahead = evaluator.ahead.evaluate([team(1), team(2), team(3), team(4)], () => {}, 0);
+    expect(postedTotals()).toEqual([[1], [2]]);
+    const settled = vi.fn();
+    // 2 は計算中（相乗りする）。4 は待っている（本来の列に移る）。5 は新しい
+    const result = evaluator.evaluate([team(5), team(4), team(2)], settled, 0);
+    FakeWorker.instances[0]!.reply();
+    expect(settled).not.toHaveBeenCalled();
+    FakeWorker.instances[0]!.reply();
+    FakeWorker.instances[0]!.reply();
+    expect(postedTotals()).toEqual([[1, 5, 4, 3], [2]]);
+    FakeWorker.instances[1]!.reply();
+    expect(await result).toEqual([5, 4, 2]);
+    expect(settled).toHaveBeenCalledTimes(3);
+    FakeWorker.instances[0]!.reply();
+    expect(await ahead).toEqual([1, 2, 3, 4]);
+    // 先に求めた値は、頼まれるまで覚えに入れない
+    expect(totalsIn(memo)).toEqual([5, 4, 2]);
+    expect(await evaluator.evaluate([team(3), team(1)], settled, 0)).toEqual([3, 1]);
+    expect(totalsIn(memo)).toEqual([5, 4, 2, 3, 1]);
+    expect(postedTotals().flat()).toHaveLength(5);
+  });
+
+  it('does not compute again a team that could not be computed ahead', async () => {
+    const { evaluator } = evaluatorOf(1);
+    const ahead = evaluator.ahead.evaluate([team(1)], () => {}, 0);
+    FakeWorker.instances[0]!.reply({ ok: false, error: '計算できない' });
+    expect(await ahead).toEqual([UNCOMPUTABLE]);
+    expect(await evaluator.evaluate([team(1)], () => {}, 0)).toEqual([UNCOMPUTABLE]);
+    expect(postedTotals()).toEqual([[1]]);
+  });
+
+  it('keeps the settled totals when stopped: those of the batch, then those computed ahead', async () => {
+    const { evaluator, memo } = evaluatorOf(5);
+    const ahead = evaluator.ahead.evaluate([team(1), team(2), team(6)], () => {}, 0);
+    const result = evaluator.evaluate([team(3), team(4), team(5)], () => {}, 0);
+    expect(postedTotals()).toEqual([[1], [2], [6], [3], [4]]);
+    for (const at of [1, 0, 4, 3]) FakeWorker.instances[at]!.reply();
+    // 5 と 6 が、まだ決まっていない
+    evaluator.stop();
+    expect([await result, await ahead]).toEqual([null, null]);
+    expect(await evaluator.ahead.evaluate([team(7)], () => {}, 0)).toBeNull();
+    expect(totalsIn(memo)).toEqual([3, 4, 1, 2]);
+    expect(postedTotals().flat()).toHaveLength(6);
+  });
+
+  it('hands out no more and forgets what was not asked once dropped, and still answers the batches', async () => {
+    const { evaluator, memo } = evaluatorOf(1);
+    const ahead = evaluator.ahead.evaluate([team(1), team(2), team(3)], () => {}, 0);
+    FakeWorker.instances[0]!.reply();
+    evaluator.ahead.drop();
+    expect(await ahead).toBeNull();
+    expect(await evaluator.ahead.evaluate([team(4)], () => {}, 0)).toBeNull();
+    // 2 は配った後。配っていなかった 3 も、頼まれれば計算する
+    FakeWorker.instances[0]!.reply();
+    expect(postedTotals()).toEqual([[1, 2]]);
+    const result = evaluator.evaluate([team(3)], () => {}, 0);
+    FakeWorker.instances[0]!.reply();
+    expect(await result).toEqual([3]);
+    evaluator.stop();
+    expect(totalsIn(memo)).toEqual([3]);
+  });
+
+  it('tells the next evaluate that every worker gave up while only teams asked ahead were computed', async () => {
+    const { evaluator } = evaluatorOf(1);
+    const ahead = evaluator.ahead.evaluate([team(1)], () => {}, 0);
+    FakeWorker.failCreates = Infinity;
+    FakeWorker.instances[0]!.crash();
+    for (let i = 1; i <= WORKER_MAX_RESTARTS + 1; i++) vi.advanceTimersByTime(WORKER_RESTART_DELAY_MS * i);
+    expect(await ahead).toBeNull();
+    await expect(evaluator.evaluate([team(2)], () => {}, 0)).rejects.toBeInstanceOf(PartySearchFailure);
+  });
+
+  it('ends both with null when another client borrows the workers', async () => {
+    const { evaluator, pool } = evaluatorOf(1);
+    const waiting = [evaluator.evaluate([team(1)], () => {}, 0), evaluator.ahead.evaluate([team(2)], () => {}, 0)];
+    pool.borrow({ answer: () => {}, stopped: () => {} });
+    expect(await Promise.all(waiting)).toEqual([null, null]);
+    expect(postedTotals()).toEqual([[1]]);
   });
 });

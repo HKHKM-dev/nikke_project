@@ -4,8 +4,12 @@
 // 計算がエラーになった編成・入力を作れない編成も、計算できない編成にする（覚えには入れない）。
 // 全部の Worker があきらめたら、待っている evaluate を失敗（PartySearchFailure）で終える。
 // 止める（stop）か、組を取られる（別の使い手が借りた・組を捨てた）と、待っている evaluate は null で終わり、以後の evaluate も null を返す
+// 件の列は 2 つ: 本来の列（evaluate）と、先回りの列（ahead。後で本来の順で頼まれる件を、先に求めておく）。先回りの件は、本来の列に
+// 配る件が無いときだけ渡す（plan/design-optimal-party-build-idle.md 6.1 節）。
+// 値は、本来のまとまりが終わったときに、まとまりの並び順で覚えに入れる（選び直しは、値の同じ並びのうち先に覚えに入ったものを採るので、
+// 答えの届いた順に入れると、走るたびに結果が変わる）。先回りの値は、本来の順で頼まれるまで覚えに入れない
 import type { TeamInput } from '@nikke/core';
-import { BatchDispatcher } from '../batchDispatch.ts';
+import { BatchDispatcher, type DispatchRun } from '../batchDispatch.ts';
 import type { BatchWorkers } from '../batchWorkers.ts';
 import { membersKey, membersOfKey, UNCOMPUTABLE, type Evaluate, type Members } from './search.ts';
 
@@ -71,109 +75,175 @@ export type EvaluateTarget = { scope: string; inputOf: (members: Members) => Tea
 export type PartyEvaluator = {
   /** target: 相手の番号（createPartyEvaluator の targets の順） */
   evaluate: Evaluate;
-  /** 止めて、組を返す。待っている evaluate は null で終わる */
+  ahead: {
+    /** 先回りで求める。evaluate と別に、1 つずつ待てる。全部の Worker があきらめたときも null で終わる（失敗は evaluate が知らせる） */
+    evaluate: Evaluate;
+    /** 先回りをやめる。配っていない件は配らず、頼まれなかった値は覚えに入れない。待っている ahead.evaluate は null で終わる */
+    drop(): void;
+  };
+  /** 止めて、組を返す。待っている evaluate は null で終わる。決まった値は、本来のまとまり・先回りの順に覚えに入れる */
   stop(): void;
 };
 
-type Job = { members: Members; index: number; input: TeamInput; scope: string };
+/** total: 決まった値（まだなら null） */
+type Job = { key: string; members: Members; target: EvaluateTarget; total: number | null };
+/** 待っている 1 回の evaluate。jobs: まとまりの順。pending: まだ値の決まっていない件 */
 type Run = {
-  totals: number[];
-  /** まだ値の決まっていない件の数 */
-  left: number;
+  jobs: readonly Job[];
+  pending: Set<Job>;
   settled: () => void;
   resolve: (totals: readonly number[] | null) => void;
   reject: (error: Error) => void;
 };
+/** 件の列。queue: まだ配っていない件。open: 受け付けているか */
+type Lane = { queue: Set<Job>; run: Run | null; open: boolean };
 
 export function createPartyEvaluator(
   workers: BatchWorkers,
   memo: PartyMemo,
   targets: readonly EvaluateTarget[],
 ): PartyEvaluator {
-  let run: Run | null = null;
-  let closed = false;
+  const main: Lane = { queue: new Set(), run: null, open: true };
+  const ahead: Lane = { queue: new Set(), run: null, open: true };
+  /** 覚えに入れていない件（頼まれた順。計算できなかった件は残して、もう一方の列から頼まれても計算し直さない） */
+  const jobs = new Map<string, Job>();
+  /** 本来の evaluate が待っていない間に、全部の Worker があきらめたわけ（次の evaluate が知らせる） */
+  let failure: PartySearchFailure | null = null;
+  /** dispatcher が回の途中か */
+  let dispatching = false;
 
-  /** 並びの計算の入力。作れない（inputOf が投げた）ときも null */
-  const inputOrNull = (members: Members, target: EvaluateTarget): TeamInput | null => {
-    try {
-      return target.inputOf(members);
-    } catch {
-      return null;
+  /** 値の決まった件を覚えに入れる（覚えから答えた件と、計算できなかった件は入れない） */
+  const remember = (job: Job) => {
+    if (job.total === null || job.total === UNCOMPUTABLE || jobs.get(job.key) !== job) return;
+    memo.set(job.members, job.total, job.target.scope);
+    jobs.delete(job.key);
+  };
+
+  /** 全部の値が決まっていれば、待っている evaluate を終える */
+  const finish = (lane: Lane) => {
+    const { run } = lane;
+    if (run === null || run.pending.size > 0) return;
+    lane.run = null;
+    if (lane === main) run.jobs.forEach(remember);
+    run.resolve(run.jobs.map((job) => job.total!));
+  };
+
+  const settle = (job: Job, total: number) => {
+    job.total = total;
+    for (const lane of [main, ahead]) {
+      if (!lane.run?.pending.delete(job)) continue;
+      lane.run.settled();
+      finish(lane);
     }
   };
 
-  /** 件の値を決める。全部決まったら evaluate を終える */
-  const settle = (job: Job, total: number) => {
-    const r = run;
-    if (r === null) return;
-    r.totals[job.index] = total;
-    r.left--;
-    r.settled();
-    if (r.left > 0) return;
-    run = null;
-    r.resolve(r.totals);
-  };
-
-  /** 閉じて、待っていた evaluate を返す */
+  /** 閉じて組を返す。待っていた本来の evaluate を返す */
   const close = (): Run | null => {
-    const r = run;
-    run = null;
-    closed = true;
-    return r;
+    const { run } = main;
+    run?.jobs.forEach(remember);
+    if (ahead.open) jobs.forEach(remember);
+    jobs.clear();
+    ahead.run?.resolve(null);
+    for (const lane of [main, ahead]) {
+      lane.queue.clear();
+      lane.run = null;
+      lane.open = false;
+    }
+    lease.release();
+    return run;
   };
 
   const dispatcher = new BatchDispatcher<Job>(workers, () => close()?.resolve(null));
   const { lease } = dispatcher;
   lease.remakeDead();
 
-  /** batch を Worker に配って、値を待つ */
-  const start = (batch: readonly Members[], settled: () => void, at: number): Promise<readonly number[] | null> => {
-    if (closed) return Promise.resolve(null);
+  const dispatch: DispatchRun<Job> = {
+    next: () => {
+      for (const { queue } of [main, ahead]) {
+        for (const job of queue) {
+          queue.delete(job);
+          return job;
+        }
+      }
+      return undefined;
+    },
+    // 投げると fail になる
+    request: ({ members, target }) => {
+      const input = target.inputOf(members);
+      if (input === null) throw new Error('計算しない編成です');
+      return { input, totalOnly: true };
+    },
+    answer: (job, computed) =>
+      settle(
+        job,
+        computed.ok && Number.isFinite(computed.result.totalDamage) ? computed.result.totalDamage : UNCOMPUTABLE,
+      ),
+    fail: (job) => settle(job, UNCOMPUTABLE),
+    done: () => {
+      dispatching = false;
+    },
+    allDead: (reason) => {
+      const error = new PartySearchFailure(reason);
+      const run = close();
+      if (run === null) failure = error;
+      else run.reject(error);
+    },
+  };
+
+  /** 列 lane に batch を頼んで、値を待つ */
+  const ask = (
+    lane: Lane,
+    batch: readonly Members[],
+    settled: () => void,
+    at: number,
+  ): Promise<readonly number[] | null> => {
+    if (lane === main && failure !== null) {
+      const error = failure;
+      failure = null;
+      return Promise.reject(error);
+    }
+    if (!lane.open) return Promise.resolve(null);
     const target = targets[at];
     if (target === undefined) return Promise.reject(new RangeError(`相手 ${at} がありません`));
-    const { scope } = target;
-    memo.touch(scope);
-    if (run !== null) return Promise.reject(new Error('前の evaluate がまだ終わっていません'));
-    const totals: number[] = new Array<number>(batch.length).fill(UNCOMPUTABLE);
-    const queue: Job[] = [];
-    batch.forEach((members, index) => {
-      const hit = memo.get(members, scope);
-      if (hit !== undefined) {
-        totals[index] = hit;
-        settled();
-        return;
-      }
-      const input = inputOrNull(members, target);
-      if (input === null) settled();
-      else queue.push({ members, index, input, scope });
+    if (lane.run !== null) return Promise.reject(new Error('前の evaluate がまだ終わっていません'));
+    if (lane === main) memo.touch(target.scope);
+    const asked = batch.map((members): Job => {
+      const key = `${at}|${membersKey(members)}`;
+      const hit = memo.get(members, target.scope);
+      if (hit !== undefined) return { key, members, target, total: hit };
+      let job = jobs.get(key);
+      if (job === undefined) {
+        job = { key, members, target, total: null };
+        jobs.set(key, job);
+        lane.queue.add(job);
+      } else if (lane === main && ahead.queue.delete(job)) main.queue.add(job);
+      return job;
     });
-    if (queue.length === 0) return Promise.resolve(totals);
     return new Promise((resolve, reject) => {
-      const r: Run = { totals, left: queue.length, settled, resolve, reject };
-      run = r;
-      dispatcher.start({
-        next: () => queue.shift(),
-        request: (job) => ({ input: job.input, totalOnly: true }),
-        answer: (job, computed) => {
-          const total =
-            computed.ok && Number.isFinite(computed.result.totalDamage) ? computed.result.totalDamage : null;
-          if (total !== null) memo.set(job.members, total, job.scope);
-          if (run === r) settle(job, total ?? UNCOMPUTABLE);
-        },
-        fail: (job) => settle(job, UNCOMPUTABLE),
-        allDead: (reason) => {
-          lease.release();
-          close()?.reject(new PartySearchFailure(reason));
-        },
-      });
+      lane.run = { jobs: asked, pending: new Set(asked.filter((job) => job.total === null)), settled, resolve, reject };
+      for (const job of asked) if (job.total !== null) settled();
+      finish(lane);
+      if (dispatching) dispatcher.pump();
+      else if (main.queue.size + ahead.queue.size > 0) {
+        dispatching = true;
+        dispatcher.start(dispatch);
+      }
     });
   };
 
   return {
-    evaluate: (batch, settled, target) => start(batch, settled, target),
-    stop: () => {
-      lease.release();
-      close()?.resolve(null);
+    evaluate: (batch, settled, target) => ask(main, batch, settled, target),
+    ahead: {
+      evaluate: (batch, settled, target) => ask(ahead, batch, settled, target),
+      drop: () => {
+        ahead.open = false;
+        // 配らなくなる件を残すと、本来の列から頼まれたときに、値の決まらない件を待つ
+        for (const job of ahead.queue) jobs.delete(job.key);
+        ahead.queue.clear();
+        ahead.run?.resolve(null);
+        ahead.run = null;
+      },
     },
+    stop: () => close()?.resolve(null),
   };
 }
