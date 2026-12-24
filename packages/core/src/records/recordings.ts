@@ -122,7 +122,8 @@ export type ProjectRecording = RecordingConditions & {
   sha256: string;
   /**
    * 読むのに使う育成のスナップショット（private/builds/<名前>.json。例: 2026-10-24、2026-10-24-2）。スペック固定 OFF の実ビルドの
-   * 録画にだけ書く（2026-10-29 から。それより前の録画は conditionNote の自由文のまま。plan/design-build-snapshot.md 6 節）。違う枠は team の buildSnapshot で上書きする
+   * 録画にだけ書く（2026-10-29 から。それより前の録画は conditionNote の自由文のまま。plan/design-build-snapshot.md 6 節）。
+   * 違う枠は team の buildSnapshot で上書きする
    */
   buildSnapshot?: string;
   /**
