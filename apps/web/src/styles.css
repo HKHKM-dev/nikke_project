@@ -365,8 +365,8 @@ svg.roster-revert-icon {
   font-size: 0.85rem;
 }
 .downtime-row input[type='number'] {
-  width: 4.5em;
-  padding: 4px 6px;
+  width: 4.2em;
+  padding: 4px;
   font: inherit;
 }
 .downtime-remaining {
