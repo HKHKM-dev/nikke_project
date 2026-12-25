@@ -28,18 +28,17 @@ check(
 );
 const got = await get('sync', TXT);
 check('中身', got?.md5 === md5(small) && got.buf.equals(small));
-const viaAccount = Boolean(process.env['NIKKE_DRIVE_SA_KEY']?.trim());
 const started = Date.now();
-const scratch = await syncReader()
-  .list('scratch', CALL_MS)
-  .then(
-    (files) => `${files.length} 件`,
-    (e: unknown) => new Error(reason(e)),
-  );
-const listed = typeof scratch === 'string';
-const took = `${listed ? scratch : scratch.message}、${((Date.now() - started) / 1000).toFixed(1)} 秒`;
-if (listed || viaAccount) check(`scratch/ の一覧（${viaAccount ? 'サービスアカウント' : '受け口'}）`, listed, took);
-else console.log(`注意 鍵（NIKKE_DRIVE_SA_KEY）の無いクラウドでは scratch/ を取れない（${took}）`);
+const seconds = () => `${((Date.now() - started) / 1000).toFixed(1)} 秒`;
+try {
+  const files = await syncReader().list('scratch', CALL_MS);
+  check('scratch/ の一覧（始めのフックと同じ道）', true, `${files.length} 件、${seconds()}`);
+} catch (e) {
+  const slow = ((e as Error).cause as Error | undefined)?.name === 'TimeoutError';
+  if (slow && !process.env['NIKKE_DRIVE_SA_KEY']?.trim())
+    console.log(`注意 鍵（NIKKE_DRIVE_SA_KEY）の無いクラウドでは scratch/ を取れない（一覧が ${seconds()}で返らない）`);
+  else check('scratch/ の一覧（始めのフックと同じ道）', false, reason(e));
+}
 const changed = Buffer.from('changed elsewhere\n');
 const c = await put('sync', TXT, changed, 'not-the-current-md5');
 check('衝突は別名で置く', c.conflict === true, c.path);
