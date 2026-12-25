@@ -37,16 +37,21 @@ const COMBAT_POWER_TIES: Item = {
 };
 
 /** 的の条件の表の無い敵（ボス・カスタム）に共通の行。手入力の値には実測の根拠が無い（plan/design-union-raid.md 10.4 節） */
-const WHOLE_BATTLE_TARGET: Item = {
+const wholeBattleTarget = (downtimes: boolean): Item => ({
   level: 'outOfScope',
-  text: '敵は、戦闘時間の最後まで撃てる的として計算する。敵の HP（倒した時刻で止めること）・阻止部位・バリア・雑魚・ニケが受ける効果（気絶など）と、オートの射撃が撃たない区間は入れない',
-};
+  text: `敵は、${downtimes ? '入れた撃てない時間のほかは、' : ''}戦闘時間の最後まで撃てる的として計算する。敵の HP（倒した時刻で止めること）・阻止部位・バリア・雑魚・ニケが受ける効果（気絶など）と、オートの射撃が撃たない区間は入れない`,
+});
+/** 撃てない時間を入れたときの行（plan/design-boss-downtime-input.md 6 節） */
+const DOWNTIME_ITEMS: readonly Item[] = [
+  { level: 'assumed', text: '撃てない時間は手入力。始まりが数秒違うと、結果が数 % 変わる' },
+  { level: 'unsupported', text: '撃てない時間に隠れている間の、スキルのダメージは引いていない' },
+];
 const MANUAL_CONDITION: Item = {
   level: 'assumed',
   text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、スロットの詳細設定の手入力の値（測っていない値。既定のコア命中率 100%・弾丸命中率 100%・距離ボーナスありは、実戦より高く出る）。スロットごとの値で、ニケや敵を替えても残る',
 };
 /** 敵の扱い（team.ts の ResolvedEnemy.kind）ごとの行。ボスは、この後にプリセットの注記（その敵にあると分かっている仕掛け）を足す */
-const ENEMY_ITEMS: Record<EnemyKind, readonly Item[]> = {
+const enemyKindItems = (downtimes: boolean): Record<EnemyKind, readonly Item[]> => ({
   range: [
     {
       level: 'default',
@@ -54,7 +59,7 @@ const ENEMY_ITEMS: Record<EnemyKind, readonly Item[]> = {
     },
   ],
   boss: [
-    WHOLE_BATTLE_TARGET,
+    wholeBattleTarget(downtimes),
     {
       level: 'outOfScope',
       text: '出す値は、戦闘の画面の TOTAL DAMAGE（ボスの HP の減り）に合わせる。パーツへのダメージは入れない。コアのあるボスは、戦闘の間ずっとコアがある前提で計算する',
@@ -63,10 +68,10 @@ const ENEMY_ITEMS: Record<EnemyKind, readonly Item[]> = {
   ],
   custom: [
     { level: 'assumed', text: '敵の値（防御力・属性・コアの有無）は手入力（測っていない値）' },
-    WHOLE_BATTLE_TARGET,
+    wholeBattleTarget(downtimes),
     MANUAL_CONDITION,
   ],
-};
+});
 /** プリセットの値の出どころ（コンテンツごと。ボスの行の先頭に出す。敵のデータの読み込みの前は出ない） */
 const PRESET_VALUES: Partial<Record<EnemyContent, Item>> = {
   unionRaid: {
@@ -75,10 +80,12 @@ const PRESET_VALUES: Partial<Record<EnemyContent, Item>> = {
   },
 };
 function enemyItems(enemy: ResolvedEnemy): Item[] {
+  const downtimes = enemy.downtimes.length > 0;
   const measured = enemy.preset === undefined ? undefined : PRESET_VALUES[enemy.preset.content];
   return [
     ...(measured === undefined ? [] : [measured]),
-    ...ENEMY_ITEMS[enemy.kind],
+    ...enemyKindItems(downtimes)[enemy.kind],
+    ...(downtimes ? DOWNTIME_ITEMS : []),
     ...(enemy.preset?.notes ?? []).map((n) => ({ level: n.level, text: n.ja })),
   ];
 }
@@ -158,6 +165,8 @@ export function NotesSummary({
 }) {
   const filled = slots.filter((s): s is NotesSummarySlot => s !== null);
   const { element } = enemy.values;
+  // 狙えない区間の注記は射撃場のジャンプの文なので、ほかの敵では出さない（撃てない時間の行は enemyItems が出す）
+  const eventNotes = enemyNotes.filter((n) => enemy.kind === 'range' || n.code !== 'enemy-untargetable');
   const reads = useMemo(() => teamReadsOf(slots, element), [slots, element]);
   const { order } = useContext(ListOrderContext);
   return (
@@ -175,10 +184,10 @@ export function NotesSummary({
           <ItemList items={[COMBAT_POWER_TIES]} />
         </>
       )}
-      {enemyNotes.length > 0 && (
+      {eventNotes.length > 0 && (
         <>
           <h3>敵の出来事</h3>
-          <ItemList items={enemyNotes.map((n) => ({ level: n.level, text: n.message.ja }))} />
+          <ItemList items={eventNotes.map((n) => ({ level: n.level, text: n.message.ja }))} />
         </>
       )}
       {filled.map((slot) => {

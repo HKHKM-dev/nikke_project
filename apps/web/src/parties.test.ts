@@ -305,6 +305,15 @@ describe('ユニオンレイドの編成の組（編成ごとに敵を持つ）'
     expect(back.team.enemy).toEqual(CUSTOM);
   });
 
+  it('撃てない時間は、ユニオンレイドでは編成ごと、ソロレイドでは全編成で共通', () => {
+    const downtimes = [{ start: 60, seconds: 10 }];
+    const team = teamReducer(withCustomEnemy(INITIAL_TEAM_STATE), { type: 'setDowntimes', downtimes });
+    const union = switchParty(UNION, team, 1);
+    expect(union.team.downtimes).toEqual([]);
+    expect(switchParty(union.parties, union.team, 0).team.downtimes).toEqual(downtimes);
+    expect(switchParty(INITIAL_PARTIES, team, 1).team.downtimes).toEqual(downtimes);
+  });
+
   it('ソロレイドでは、編成を切り替えても敵は変わらない（編成は敵を持たない）', () => {
     const team = withCustomEnemy(INITIAL_TEAM_STATE);
     const to1 = switchParty(INITIAL_PARTIES, team, 1);

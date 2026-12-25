@@ -16,6 +16,7 @@ import {
   recycleRoomFromConsole,
   enemyForSim,
   enemyWithEvents,
+  downtimeSecondsOf,
   enemyKeyOf,
   resolveEnemy,
   SHOOTING_RANGE_ENEMY,
@@ -229,6 +230,58 @@ describe('enemyKeyOf (plan/design-optimal-party-build-stage4.md 2.3)', () => {
     expect(enemyKeyOf(custom, null)).not.toBe(enemyKeyOf(range, null));
     const wind = teamReducer(range, { type: 'setEnemy', enemy: { ...range.enemy, element: 'Wind' } });
     expect(enemyKeyOf(wind, null)).not.toBe(enemyKeyOf(range, null));
+  });
+});
+
+describe('downtimes (plan/design-boss-downtime-input.md)', () => {
+  const downtimes = [
+    { start: 56, seconds: 2 },
+    { start: 61, seconds: 9 },
+  ];
+  const custom = teamReducer(initialTeamState(), { type: 'setEnemyKind', enemyKind: 'custom' });
+  const s = teamReducer(custom, { type: 'setDowntimes', downtimes });
+
+  it('is empty by default, is kept while the enemy values are edited, and is cleared when another enemy is selected', () => {
+    expect(custom.downtimes).toEqual([]);
+    expect(resolveEnemy(s, null).downtimes).toEqual(downtimes);
+    expect(teamReducer(s, { type: 'setEnemy', enemy: { ...s.enemy, defence: 5 } }).downtimes).toEqual(downtimes);
+    expect(teamReducer(s, { type: 'setEnemyKind', enemyKind: 'range' }).downtimes).toEqual([]);
+    const boss = { id: 'x', values: s.enemy };
+    expect(teamReducer(s, { type: 'selectBoss', boss }).downtimes).toEqual([]);
+    // ボスの欄を書き換えてカスタムになったときは残る
+    const onBoss: TeamState = { ...s, enemyKind: 'boss', enemyBoss: boss };
+    expect(teamReducer(onBoss, { type: 'setEnemy', enemy: s.enemy })).toMatchObject({ enemyKind: 'custom', downtimes });
+    // 射撃場の敵では使わない
+    expect(resolveEnemy({ ...s, enemyKind: 'range' }, null).downtimes).toEqual([]);
+  });
+
+  it('is part of the enemy key, so the search does not reuse the values of other downtimes', () => {
+    expect(enemyKeyOf(s, null)).not.toBe(enemyKeyOf(custom, null));
+    expect(enemyKeyOf(teamReducer(s, { type: 'setDowntimes', downtimes: [] }), null)).toBe(enemyKeyOf(custom, null));
+  });
+
+  it('round-trips, reads saved data without it as empty, and rejects broken rows', () => {
+    const read = (state: object) => parseTeamState(JSON.stringify(state), []);
+    const saved = JSON.parse(serializeTeamState(s)) as Record<string, unknown>;
+    expect(read(saved)?.downtimes).toEqual(downtimes);
+    const { downtimes: _downtimes, ...old } = saved;
+    expect(read(old)?.downtimes).toEqual([]);
+    for (const bad of [
+      'x',
+      [{ start: -1, seconds: 2 }],
+      [{ start: 1, seconds: 0 }],
+      [{ start: 1.5, seconds: 2 }],
+      [{ start: 1, seconds: 1e9 }],
+      Array.from({ length: 11 }, () => downtimes[0]),
+    ]) {
+      expect(read({ ...saved, downtimes: bad })).toBeNull();
+    }
+  });
+
+  it('counts the seconds inside the battle, and an overlap once', () => {
+    expect(downtimeSecondsOf(downtimes, 180)).toBe(11);
+    expect(downtimeSecondsOf([...downtimes, { start: 65, seconds: 10 }], 180)).toBe(16);
+    expect(downtimeSecondsOf([{ start: 175, seconds: 10 }], 180)).toBe(5);
   });
 });
 
