@@ -28603,24 +28603,8 @@
     },
     {
       "observation": "1169-01",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "a17861f4c589fadd",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-01",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "a17861f4c589fadd",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-02",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "c94b408dc2dcb094",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28635,24 +28619,8 @@
     },
     {
       "observation": "1169-03",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "4b6ae07a12f4c0e9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-03",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "4b6ae07a12f4c0e9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-04",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "31a205e32164833e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28667,24 +28635,8 @@
     },
     {
       "observation": "1169-05",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "6987ffb84e299d53",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-05",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "6987ffb84e299d53",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-06",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "a256bcfdc85c8c4c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28699,24 +28651,8 @@
     },
     {
       "observation": "1169-07",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "6a41d250e42d4c6f",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-07",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "6a41d250e42d4c6f",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-11",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "9d47bf10e650e53d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28731,24 +28667,8 @@
     },
     {
       "observation": "1169-12",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "0da015491e753e44",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-12",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "0da015491e753e44",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-13",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "4b2003ded48f8201",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28763,14 +28683,6 @@
     },
     {
       "observation": "1169-14",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "c0fe37863bfa09f7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-14",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "c0fe37863bfa09f7",
       "effective": false,
@@ -28779,24 +28691,8 @@
     },
     {
       "observation": "1169-15",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "6aedc11b60d407ca",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-15",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "6aedc11b60d407ca",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1169-16",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "86a02cc09f29d999",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33953,14 +33849,6 @@
     },
     {
       "observation": "1356-01",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "ac2e96deccc4fde3",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1356-01",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "ac2e96deccc4fde3",
       "effective": false,
@@ -33973,14 +33861,6 @@
       "key": "b3da6da8e1ad01f1",
       "effective": true,
       "minus": -4146,
-      "plus": null
-    },
-    {
-      "observation": "1357-01",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "b3da6da8e1ad01f1",
-      "effective": false,
-      "minus": 0,
       "plus": null
     },
     {
@@ -34107,14 +33987,6 @@
       "observation": "1360-07",
       "element": "K skill1.effects[2]",
       "key": "76f4fc5acdf8002b",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1361-01",
-      "element": "センチ treasureSkills.burst.effects[2]",
-      "key": "39b0872393abfb88",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37105,6 +36977,198 @@
       "effective": true,
       "minus": -4931,
       "plus": -4931
+    },
+    {
+      "observation": "1587-04",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "ce547c4c278fd227",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-05",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "8223a8751d60af26",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-06",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "30c5b23ad4519a15",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-07",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "752a6d63f2910134",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-08",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "4d2a3b48ffd7c65b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-09",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "67d66a91431ebd6a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-10",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "71064b6614303ee9",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-11",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "49bdfd66d06c0cef",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-12",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "1a9ecd99f0553442",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-13",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "a6d5d2406c444b85",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-14",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "dcdb32cb9bb3fad8",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-15",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "2f3ae102bc2aeb23",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-16",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "49621115f7b2b546",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-17",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "1f28f8fca57390d9",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-18",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "63a70b6bc13b6344",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-19",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "ecbef68815ac4b99",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-20",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "d3c812a1cfc7646e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-21",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "d0ba976611a93d83",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-22",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "da2eb75f886ed290",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-23",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "76bab7ace5d7c1e5",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-24",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "d7eee035873df1da",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-25",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "8e176d8c4a8595b3",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-26",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "22810d9a7dc41917",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-27",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "0e8c33b1d90ceb2c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     }
   ]
 }
