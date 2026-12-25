@@ -347,6 +347,7 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
     ...(input.manualBursts === undefined ? {} : { manualBursts: input.manualBursts }),
     ...(input.manualStep3Slots === undefined ? {} : { manualStep3Slots: input.manualStep3Slots }),
     ...(input.noBurstSlots === undefined ? {} : { noBurstSlots: input.noBurstSlots }),
+    ...(input.burstOrder === undefined ? {} : { burstOrder: input.burstOrder }),
     untargetable,
     ...(input.holdFire === undefined ? {} : { holdFire: input.holdFire }),
     hitRates: landing === null ? undefined : hitRateSpansOf(landing, slots.length),

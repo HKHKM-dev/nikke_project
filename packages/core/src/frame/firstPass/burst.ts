@@ -35,10 +35,12 @@ export function createBurstSchedule({
   let fixed: BurstSchedule | null = null;
   if (options.manualBursts !== undefined && !options.burst) throw new RangeError('manualBursts needs burst');
   if (options.noBurstSlots !== undefined && !options.burst) throw new RangeError('noBurstSlots needs burst');
+  if (options.burstOrder !== undefined && !options.burst) throw new RangeError('burstOrder needs burst');
   if (options.burst) {
     if (burstModel === 'fixed') {
       if (options.manualBursts !== undefined) throw new RangeError('manualBursts needs the dynamic burst model');
       if (options.noBurstSlots !== undefined) throw new RangeError('noBurstSlots needs the dynamic burst model');
+      if (options.burstOrder !== undefined) throw new RangeError('burstOrder needs the dynamic burst model');
       fixed = planFixedCycle(
         slots.map((s) => (s === null ? null : burstCandidateOf(s.character, s.definition))),
         frames,
@@ -51,6 +53,7 @@ export function createBurstSchedule({
         options.timing ?? DEFAULT_BURST_TIMING,
         options.manualBursts ?? null,
         options.manualStep3Slots ?? null,
+        options.burstOrder ?? null,
       );
     }
   }

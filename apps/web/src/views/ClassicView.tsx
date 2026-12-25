@@ -1,4 +1,5 @@
 import { ClassicBurstFilter, ClassicFilter, useClassicFilter } from '../components/ClassicFilter.tsx';
+import { BurstOrderButton } from '../components/BurstOrderButton.tsx';
 import { DamageTotalPanel } from '../components/DamageTotalPanel.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { ListOrderSettings } from '../components/ListOrderSettings.tsx';
@@ -89,6 +90,7 @@ export function ClassicView({
         totals={totals.parties}
         enemies={partyEnemies}
       />
+      <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
       {/* キャラの選択肢のバースト段階の絞り込み（ClassicBurstFilter）・絞り込み（ClassicFilter）・並べ替え（ボタンで開くポップアップに「一覧の並び」を出す）。この順でスロットの上の中央に置く */}
       <div className="classic-list-order">
         <ClassicBurstFilter {...filter} />

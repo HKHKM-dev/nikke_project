@@ -381,6 +381,43 @@ svg.roster-revert-icon {
   margin-left: auto;
 }
 
+/* バーストの撃つ順（BurstOrderButton.tsx） */
+.burst-order {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+.burst-order-panel {
+  width: min(24em, calc(100vw - 64px));
+  font-size: 0.85rem;
+}
+.burst-order-panel p {
+  margin: 0 0 6px;
+}
+.burst-order-title {
+  font-weight: 700;
+}
+.burst-order-step {
+  margin-bottom: 12px;
+}
+.burst-order-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.burst-order-entry {
+  padding: 3px 8px;
+  font: inherit;
+  color: inherit;
+  background: color-mix(in srgb, Highlight 15%, transparent);
+  border: 1px solid Highlight;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 /* 共通のパネルとフォーム */
 /* パネルとポップアップの枠は、同じ 1px の線 */
 .panel {

@@ -32,7 +32,7 @@
 // までは撃ち続ける（plan/design-hide-reload-detect.md 10 節）。
 // 射撃に効く効果も即時効果も予約したゲージも無い編成では、射撃の列は planShots、時刻表は planDynamicSchedule と 1 フレームも違わない
 // （plan/design-stage10.md 1.3 節）。
-import { finishSchedule, type BurstTiming } from '../burst/controller.ts';
+import { finishSchedule, type BurstOrder, type BurstTiming } from '../burst/controller.ts';
 import type { ResolvedDamageEffect } from '../skills/burstDamage.ts';
 import type { BurstSchedule, BurstScheduleModel } from '../burst/schedule.ts';
 import type { BuffTotals, HitRateN, RangeUp } from '../skills/buffs.ts';
@@ -83,6 +83,8 @@ export type FirstPassOptions = {
   manualStep3Slots?: readonly (number | null)[];
   /** バーストを使わない枠（0 始まり。TeamInput.noBurstSlots）。動的サイクルだけ。省略は全員使う */
   noBurstSlots?: readonly number[];
+  /** 段ごとの撃つ順（TeamInput.burstOrder）。動的サイクルだけ。省略は左側優先 */
+  burstOrder?: BurstOrder;
   /** 敵を狙えない窓（昇順・重なりなし。frame/events.ts の untargetableRanges）。省略・空なら今までと同じ */
   untargetable?: readonly FrameRange[];
   /**

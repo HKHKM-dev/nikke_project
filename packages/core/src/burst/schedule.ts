@@ -112,6 +112,8 @@ export type BurstSchedule = {
   chainTimeouts: number[];
   /** CT 短縮の記録（動的サイクルだけ。固定サイクルは CT を見ないので空） */
   cooldownReductions: CooldownReduction[];
+  /** 撃つ順（TeamInput.burstOrder）の次の枠を待ったフレームの数（ほかに撃てる枠があった間だけ）。撃つ順の指定があるときだけ */
+  orderWaitFrames?: number;
 };
 
 /** 枠 slotIndex がバーストを撃ったフレーム列（発生順） */

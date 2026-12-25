@@ -1,5 +1,6 @@
 // 編成の入力（枠・条件・スキル）と結果の型、入力の検証。結果（TeamResult）は sim/teamResult.ts の simTeamResult が作る。
 // 1 パス目は frame/plan.ts、計算の入口は sim/engine.ts の runSimulation。
+import type { BurstOrder } from './burst/controller.ts';
 import type { BurstSchedule, BurstScheduleModel, BurstSummary } from './burst/schedule.ts';
 import {
   baseAttackOf,
@@ -163,6 +164,11 @@ export type TeamInput = {
    * （records/observations/teamInput.ts）と、画面のスロットの詳細設定「バーストしない」（apps/web の inputView.ts の buildInputView）が使う
    */
   noBurstSlots?: readonly number[];
+  /**
+   * 段ごとの撃つ順（枠番号（0 始まり）の並び。最後まで行ったら初めに戻る。plan/design-burst-order.md 3 節）。次の枠が CT・気絶で撃てない間は
+   * 待つ（チェーンの時間切れもありうる）。段が無い・空の並びは、CT の明けた左の枠。burst が true の動的サイクルだけ
+   */
+  burstOrder?: BurstOrder;
   /**
    * V-0605: 枠ごとの、オート射撃を手で OFF にしていた時間（ゲーム内のフレームの [start, end)。昇順・重なりなし）。その枠だけ、敵を
    * 狙えない窓（frame/firstPass.ts の untargetable）と同じくハイドする（撃たず、ハイド中のリロードをし、明けから構えてチャージし直す）。

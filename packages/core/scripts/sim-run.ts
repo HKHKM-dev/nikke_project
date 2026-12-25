@@ -41,6 +41,7 @@ import {
 } from '../src/records/observations/setup.ts';
 import { ENEMY_PRESETS_PATH, MASTER_FILES } from '../src/load.ts';
 import type { GrowthInput } from '../src/stats.ts';
+import type { BurstOrder } from '../src/burst/controller.ts';
 import { runSimulation, type SimEvent } from '../src/sim/engine.ts';
 import { simTeamResult } from '../src/sim/teamResult.ts';
 import { MAX_SKILL_LEVELS, type SkillLevels } from '../src/skills/resolve.ts';
@@ -141,6 +142,8 @@ const { values } = cliArgs(import.meta.url, {
     // 手で撃ったチェーンの始まり（I の本当の発動）のフレームの並び（照合の setup.manualBursts と同じ。TeamInput.manualBursts）。
     // 観測値の id か、昇順のフレームをカンマ区切りで渡す。動的サイクルだけ
     'manual-bursts': { type: 'string' },
+    // 段ごとの撃つ順（TeamInput.burstOrder）。段=resourceId,… を / 区切り（例 2=330,330,354/3=191,16）。最後まで行ったら初めに戻る。動的サイクルだけ
+    'burst-order': { type: 'string' },
     // 出来事の列だけを短く出す（区間の表は出さない。plan/design-workflow-simplification-15.md 6 節）。種類をカンマ区切りで:
     // shots（通常射撃。枠ごとの発の番号つき）・bursts（バーストのヒット・フルバースト・ゲージ・チェーン切れ）・buffs（区間に効く値の
     // 付き始めと切れ目）・hits（倍率ダメージ）・instants（即時効果）。all で全部
@@ -428,6 +431,24 @@ if (manualBursts !== undefined && (values['no-burst'] || values['fixed-cycle']))
   console.error('--manual-bursts needs the dynamic burst cycle (drop --no-burst and --fixed-cycle)');
   process.exit(2);
 }
+/** --burst-order: 段ごとの resourceId の並び */
+function burstOrderArg(arg: string): BurstOrder {
+  const entries = arg.split('/').map((entry) => {
+    const m = /^([123])=(\d+(?:,\d+)*)$/.exec(entry.trim());
+    const order = m?.[2]!.split(',').map((id) => ids.indexOf(Number(id)));
+    if (order === undefined || order.includes(-1)) {
+      console.error(`--burst-order expects step=resourceId,... (step 1..3, ids in --ids), got "${entry}"`);
+      process.exit(2);
+    }
+    return [`Step${m![1]}`, order] as const;
+  });
+  return Object.fromEntries(entries);
+}
+const burstOrder = values['burst-order'] === undefined ? undefined : burstOrderArg(values['burst-order']);
+if (burstOrder !== undefined && (values['no-burst'] || values['fixed-cycle'])) {
+  console.error('--burst-order needs the dynamic burst cycle (drop --no-burst and --fixed-cycle)');
+  process.exit(2);
+}
 const enemyEvents = enemyEventsOf(enemyPresets, eventSetIds, durationSeconds, jumpWindows);
 const baseEnemy: EnemyInput = { ...plainEnemy, ...(enemyEvents.length > 0 ? { events: enemyEvents } : {}) };
 // 的の条件の表（自動の条件のときだけ付ける）。プリセットの表を使う（属性なしの射撃場の的も射撃場の表）。表の無い敵では、
@@ -459,6 +480,7 @@ const input = {
   burstModel: values['fixed-cycle'] ? ('fixed' as const) : ('dynamic' as const),
   controlledSlot: values.controlled === undefined ? null : Number(values.controlled) - 1,
   ...(manualBursts === undefined ? {} : { manualBursts }),
+  ...(burstOrder === undefined ? {} : { burstOrder }),
 };
 // 頭書きに出す、引数で決まること
 const runSettings: RunSettings = {
