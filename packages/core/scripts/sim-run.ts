@@ -487,6 +487,7 @@ const runSettings: RunSettings = {
   fixedSpec,
   build: values.build,
   manualBursts: values['manual-bursts'],
+  burstOrder: values['burst-order'],
   enemyLabel,
   conditionMode,
   condition,
