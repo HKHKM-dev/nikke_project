@@ -13,6 +13,7 @@ import {
   type SlotState,
   type TeamEnemyPart,
 } from '../team.ts';
+import { NotesSummary } from './NotesSummary.tsx';
 import { SlotOptions } from './SlotOptions.tsx';
 import { TeamSettingsForm } from './TeamSettingsForm.tsx';
 
@@ -117,6 +118,55 @@ describe('敵情報の枠のボス', () => {
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('custom');
     fireEvent.change(screen.getByLabelText('防御力'), { target: { value: '456' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...copy, defence: 456 } });
+  });
+});
+
+describe('撃てない時間の欄（plan/design-boss-downtime-input.md 7.1 節）', () => {
+  const row = { start: 56, seconds: 2 };
+
+  it('射撃場の敵では出さず、ボスでは行を足せる', () => {
+    form();
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
+    expect(screen.queryByRole('group', { name: '撃てない時間' })).toBeNull();
+    cleanup();
+    const dispatch = form(withBoss(initialTeamState(), master, 'union-hard-sinister'));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
+    fireEvent.click(screen.getByRole('button', { name: '＋ 追加' }));
+    expect(dispatch).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [{ start: 60, seconds: 10 }] });
+  });
+
+  it('行を書き換え・消せて、残り時間と、閉じたボタンの合計の秒数を出す', () => {
+    const dispatch = form({ enemyKind: 'custom', downtimes: [row, { start: 200, seconds: 9 }] });
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定（撃てない 2 秒）' }));
+    expect(screen.getByText('残り 2:04')).toBeTruthy();
+    expect(screen.getByText('戦闘時間の後')).toBeTruthy();
+    // 戦闘時間より後の行は、欄を通っても丸めない
+    fireEvent.blur(screen.getByLabelText('撃てない時間 2 の始まり'));
+    expect(dispatch).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText('撃てない時間 2 の始まり'), { target: { value: '61' } });
+    expect(dispatch).toHaveBeenLastCalledWith({
+      type: 'setDowntimes',
+      downtimes: [row, { start: 61, seconds: 9 }],
+    });
+    fireEvent.click(screen.getByRole('button', { name: '撃てない時間 2 を消す' }));
+    expect(dispatch).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [row] });
+  });
+
+  it('未対応の一覧に、行を入れたときだけ撃てない時間の注記を出し、ジャンプの注記は出さない', () => {
+    const jump = { level: 'approx' as const, code: 'enemy-untargetable', message: { ja: 'ジャンプの文', en: '' } };
+    const notes = (over: Partial<TeamEnemyPart>) => {
+      cleanup();
+      const enemy = resolveEnemy({ ...initialTeamState(), ...over }, master);
+      render(<NotesSummary slots={[]} enemyNotes={[jump]} enemy={enemy} />);
+    };
+    notes({ enemyKind: 'custom', downtimes: [row] });
+    expect(screen.getByText(/撃てない時間は手入力/)).toBeTruthy();
+    expect(screen.getByText(/スキルのダメージは引いていない/)).toBeTruthy();
+    expect(screen.queryByText(/ジャンプの文/)).toBeNull();
+    notes({ enemyKind: 'custom' });
+    expect(screen.queryByText(/撃てない時間/)).toBeNull();
+    notes({});
+    expect(screen.getByText(/ジャンプの文/)).toBeTruthy();
   });
 });
 

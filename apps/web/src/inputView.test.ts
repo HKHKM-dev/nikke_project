@@ -250,6 +250,22 @@ describe('buildInputView: team settings', () => {
     });
   });
 
+  it('passes the downtimes of a boss as untargetable events, and leaves the enemy as it is without them', () => {
+    const boss = withBoss(withCharacters([LAPI]), enemyMaster, 'union-hard-mother-whale');
+    expect(buildInputView(boss, deps({ enemyMaster })).input.enemy.events).toBeUndefined();
+    const s = teamReducer(boss, {
+      type: 'setDowntimes',
+      downtimes: [
+        { start: 56, seconds: 2 },
+        { start: 180, seconds: 5 },
+      ],
+    });
+    // 戦闘時間より後の行は使わない
+    expect(buildInputView(s, deps({ enemyMaster })).input.enemy.events).toEqual([
+      { kind: 'untargetable', start: 56, end: 58 },
+    ]);
+  });
+
   it('adds the jumps of the shooting-range target only while the 3-minute mode is on', () => {
     const on = buildInputView(initialTeamState(), deps({ enemyMaster })).input.enemy;
     expect(on.events?.length).toBeGreaterThan(0);

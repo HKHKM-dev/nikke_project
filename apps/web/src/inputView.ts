@@ -8,7 +8,7 @@
 // 敵と射撃条件（plan/design-union-raid.md 10.3 節。未対応の一覧の「敵と射撃条件」に出す）:
 // - 射撃場の敵は、属性からプリセットを選んで的の条件の表を付け、ジャンプ移動（rangeJump）が ON ならそのプリセットの出来事のセットを
 //   入れる（保存データの enemyEventSets は使わない）。射撃条件は自動（表から。スロットの condition は使わない）
-// - カスタムの敵は、欄の値をそのまま使い、表も出来事も付けない。射撃条件は、スロットの詳細設定の手入力の値（condition）
+// - ボスとカスタムの敵は、表を付けず、出来事は利用者が入れた撃てない時間（downtimes）だけ。射撃条件は、スロットの詳細設定の手入力の値（condition）
 import {
   EMPTY_BUILD,
   MAX_SKILL_LEVELS,
@@ -28,6 +28,7 @@ import {
   type BuildInput,
   type BuildMasters,
   type CharacterData,
+  type EnemyInput,
   type EnemyPresetMaster,
   type GrowthInput,
   type SkillLevels,
@@ -43,6 +44,7 @@ import {
   clampInt,
   enemyForSim,
   resolveEnemy,
+  type Downtime,
   type ResolvedEnemy,
   recycleRoomFromConsole,
   type SlotState,
@@ -233,6 +235,14 @@ function withHpRatios(team: TeamState, slots: InputSlot[]): InputSlot[] {
   });
 }
 
+/** 敵に、利用者が入れた撃てない時間を出来事として足す（戦闘時間より後の行は使わない。無ければ受け取ったまま） */
+function withDowntimes(enemy: EnemyInput, downtimes: readonly Downtime[], durationSeconds: number): EnemyInput {
+  const events = downtimes
+    .filter((d) => d.start < durationSeconds)
+    .map((d) => ({ kind: 'untargetable' as const, start: d.start, end: d.start + d.seconds }));
+  return events.length === 0 ? enemy : { ...enemy, events: [...(enemy.events ?? []), ...events] };
+}
+
 export function buildInputView(team: TeamState, deps: InputDeps): InputView {
   const enemy = resolveEnemy(team, deps.enemyMaster);
   const slots = withHpRatios(
@@ -247,7 +257,11 @@ export function buildInputView(team: TeamState, deps: InputDeps): InputView {
     enemy,
     input: {
       slots: slots.map((s) => s.input),
-      enemy: enemyForSim(values, deps.enemyMaster, preset, eventSets, team.durationSeconds),
+      enemy: withDowntimes(
+        enemyForSim(values, deps.enemyMaster, preset, eventSets, team.durationSeconds),
+        enemy.downtimes,
+        team.durationSeconds,
+      ),
       durationSeconds: team.durationSeconds,
       burst: true,
       ...(noBurstSlots.length === 0 ? {} : { noBurstSlots }),

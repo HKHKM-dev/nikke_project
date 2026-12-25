@@ -5,6 +5,7 @@ import type { RosterCommonGrowth } from '../roster.ts';
 import {
   ENEMY_KIND_LABEL,
   MAX_DURATION_SECONDS,
+  downtimeSecondsOf,
   emptyConsole,
   enemyBossOf,
   sameConsole,
@@ -12,6 +13,7 @@ import {
   type ResolvedEnemy,
   type TeamAction,
 } from '../team.ts';
+import { DowntimeFields } from './DowntimeFields.tsx';
 import { ConsoleFields } from './ConsoleFields.tsx';
 import { InertButton } from './InertButton.tsx';
 import { IntInput } from './IntInput.tsx';
@@ -59,7 +61,7 @@ type Props = {
  * 敵は射撃場の敵（選べるのは属性。防御力 100・コアあり。team.ts の SHOOTING_RANGE_ENEMY）か、ボス（敵のデータの値を出す。欄を
  * 書き換えるとカスタムに切り替わる。plan/design-union-raid-presets.md 3 節）か、カスタム（防御力・属性・コアの有無を入れる。
  * plan/design-union-raid.md 10.2 節）。ボスとカスタムの射撃条件は、スロットの詳細設定の値。
- * 「詳細設定」のポップアップで、戦闘時間と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）を設定する（バーストを使うかはスロットの詳細設定）
+ * 「詳細設定」のポップアップで、戦闘時間と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）か、ボスとカスタムの敵の撃てない時間を設定する（バーストを使うかはスロットの詳細設定）
  */
 export function TeamSettingsForm({
   enemy,
@@ -78,6 +80,9 @@ export function TeamSettingsForm({
   const { fields } = enemy;
   const { element } = fields;
   const range = enemy.kind === 'range';
+  const downtimeSeconds = downtimeSecondsOf(enemy.downtimes, durationSeconds);
+  // 閉じたままでも、撃てない時間を入れてあることが分かるようにする
+  const advancedLabel = downtimeSeconds === 0 ? '詳細設定' : `詳細設定（撃てない ${downtimeSeconds} 秒）`;
   const bosses = bossGroup?.bosses ?? [];
   const setEnemy = (patch: Partial<EnemyInput>) => dispatch({ type: 'setEnemy', enemy: { ...fields, ...patch } });
   const selected = enemy.bossId === null ? enemy.kind : bossOption(enemy.bossId);
@@ -153,7 +158,7 @@ export function TeamSettingsForm({
               </label>
             </>
           )}
-          <Popover button="詳細設定" buttonClassName="advanced-settings-button" label="詳細設定" align="left">
+          <Popover button={advancedLabel} buttonClassName="advanced-settings-button" label={advancedLabel} align="left">
             <div className="advanced-settings">
               <label className="field">
                 <span>戦闘時間（秒）</span>
@@ -174,6 +179,9 @@ export function TeamSettingsForm({
                   />
                   <span>ジャンプ移動</span>
                 </label>
+              )}
+              {!range && (
+                <DowntimeFields downtimes={enemy.downtimes} durationSeconds={durationSeconds} dispatch={dispatch} />
               )}
             </div>
           </Popover>

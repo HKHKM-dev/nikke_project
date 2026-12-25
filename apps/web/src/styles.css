@@ -355,6 +355,23 @@ svg.roster-revert-icon {
 .advanced-settings .field.checkbox {
   grid-template-columns: auto minmax(0, 1fr);
 }
+/* 撃てない時間（ボスとカスタムの敵） */
+.downtime-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+.downtime-row input[type='number'] {
+  width: 4.2em;
+  padding: 4px;
+  font: inherit;
+}
+.downtime-remaining {
+  margin-left: auto;
+}
 
 /* 共通のパネルとフォーム */
 /* パネルとポップアップの枠は、同じ 1px の線 */

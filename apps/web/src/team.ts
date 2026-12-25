@@ -46,6 +46,18 @@ export type EnemyBoss = { id: string; values: EnemyInput };
 export function enemyBossOf(preset: EnemyPreset): EnemyBoss {
   return { id: preset.id, values: enemyInputOf(preset) };
 }
+/**
+ * 利用者が入れた、ボスに撃てない時間 1 つ（開始からの秒と長さ。整数。plan/design-boss-downtime-input.md）。
+ * 計算には敵の出来事 untargetable として渡す（inputView.ts）
+ */
+export type Downtime = { start: number; seconds: number };
+/** 撃てない時間の行の数の上限 */
+export const MAX_DOWNTIMES = 10;
+/** 戦闘時間の中の、撃てない秒数の合計（重なりは 1 回だけ数える） */
+export function downtimeSecondsOf(downtimes: readonly Downtime[], durationSeconds: number): number {
+  const seconds = downtimes.flatMap((d) => Array.from({ length: d.seconds }, (_, k) => d.start + k));
+  return new Set(seconds.filter((s) => s < durationSeconds)).size;
+}
 /** 敵の属性の既定。灼熱（plan/design-ui-rebuild.md 4 節の 1） */
 export const DEFAULT_ENEMY_ELEMENT: Element = 'Fire';
 
@@ -118,6 +130,8 @@ export type TeamState = {
   enemy: EnemyInput;
   /** 選んだボス（enemyKind が boss のとき。ほかは null） */
   enemyBoss: EnemyBoss | null;
+  /** ボスに撃てない時間（既定は空）。ボスとカスタムの敵で使う。敵を選び直すと消す（時刻はボスごとに違う） */
+  downtimes: Downtime[];
   durationSeconds: number;
   /** ユニオン射撃場スペック固定（編成共通） */
   fixedSpec: boolean;
@@ -144,24 +158,24 @@ export type TeamState = {
 
 /** 編成のうち、スロットと操作キャラ（編成ごとに持つ。parties.ts） */
 export type TeamSlotsPart = Pick<TeamState, 'slots' | 'controlledSlot'>;
-/** 編成のうち、敵の選び方・欄の値・選んだボス（ユニオンレイドでは編成ごとに持つ。parties.ts） */
-export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy' | 'enemyBoss'>;
+/** 編成のうち、敵の選び方・欄の値・選んだボス・撃てない時間（ユニオンレイドでは編成ごとに持つ。parties.ts） */
+export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy' | 'enemyBoss' | 'downtimes'>;
 /** 敵の部分だけを取り出す */
 export function enemyPartOf(team: TeamEnemyPart): TeamEnemyPart {
-  const { enemyKind, enemy, enemyBoss } = team;
-  return { enemyKind, enemy, enemyBoss };
+  const { enemyKind, enemy, enemyBoss, downtimes } = team;
+  return { enemyKind, enemy, enemyBoss, downtimes };
 }
 /**
  * 計算に使う敵の鍵（plan/design-optimal-party-build-stage4.md 2.3 節）。同じ鍵の敵は、同じ編成に同じ値を出す（敵のデータと、共通の設定が
  * 同じ間）。画面の入力（enemyPartOf）は、選んでいない種類の欄の値を持ったままなので、決めた後の敵（resolveEnemy）から作る
  */
 export function enemyKeyOf(team: TeamEnemyPart, master: EnemyPresetMaster | null): string {
-  const { kind, values, preset } = resolveEnemy(team, master);
-  return JSON.stringify([kind, values.defence, values.element, values.hasCore, preset?.id ?? null]);
+  const { kind, values, preset, downtimes } = resolveEnemy(team, master);
+  return JSON.stringify([kind, values.defence, values.element, values.hasCore, preset?.id ?? null, downtimes]);
 }
 /** 敵の部分を除く（enemyPartOf の残り） */
 export function withoutEnemyPart<T extends TeamEnemyPart>(team: T): Omit<T, keyof TeamEnemyPart> {
-  const { enemyKind: _kind, enemy: _enemy, enemyBoss: _boss, ...rest } = team;
+  const { enemyKind: _kind, enemy: _enemy, enemyBoss: _boss, downtimes: _downtimes, ...rest } = team;
   return rest;
 }
 
@@ -249,6 +263,7 @@ export type TeamAction =
   | { type: 'selectBoss'; boss: EnemyBoss }
   /** 敵の欄の値を書き換える。ボスを選んでいる間に書き換えると、カスタムの敵に切り替わる */
   | { type: 'setEnemy'; enemy: EnemyInput }
+  | { type: 'setDowntimes'; downtimes: Downtime[] }
   | { type: 'setDuration'; durationSeconds: number }
   | { type: 'setFixedSpec'; fixedSpec: boolean }
   | { type: 'setEnemyEventSets'; enemyEventSets: string[] }
@@ -328,6 +343,7 @@ export function initialTeamState(): TeamState {
     enemyKind: 'range',
     enemy: { ...SHOOTING_RANGE_ENEMY, element: DEFAULT_ENEMY_ELEMENT },
     enemyBoss: null,
+    downtimes: [],
     durationSeconds: DEFAULT_DURATION_SECONDS,
     fixedSpec: false,
     enemyEventSets: [],
@@ -363,6 +379,8 @@ export type ResolvedEnemy = {
   /** 的の条件の表と出来事のセットを引くプリセット（plan/design-union-raid.md 8.3 節）。射撃場の敵は属性から選ぶ。カスタムの敵と、敵のデータの読み込み前は無い */
   preset: EnemyPreset | undefined;
   manualCondition: ManualConditionFields;
+  /** 計算に使う、撃てない時間（射撃場の敵は空） */
+  downtimes: readonly Downtime[];
 };
 
 /** 敵のデータのうち、選択欄に出すボス（射撃場の敵のほか） */
@@ -386,6 +404,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
     fields: values,
     preset: undefined,
     manualCondition: { hasCore: values.hasCore },
+    downtimes: team.downtimes,
   });
   switch (team.enemyKind) {
     case 'range':
@@ -397,6 +416,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
         fields: team.enemy,
         preset: master === null ? undefined : rangeEnemyPreset(master.enemies, team.enemy.element),
         manualCondition: null,
+        downtimes: [],
       };
     case 'custom':
       return custom(team.enemy);
@@ -414,6 +434,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
         fields: values,
         preset,
         manualCondition: { hasCore: values.hasCore },
+        downtimes: team.downtimes,
       };
     }
     default:
@@ -482,13 +503,15 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
     case 'setNoBurst':
       return updateSlot(state, action.index, (s) => ({ ...s, noBurst: action.noBurst }));
     case 'setEnemyKind':
-      return { ...state, enemyKind: action.enemyKind, enemyBoss: null };
+      return { ...state, enemyKind: action.enemyKind, enemyBoss: null, downtimes: [] };
     case 'selectBoss':
-      return { ...state, enemyKind: 'boss', enemyBoss: action.boss };
+      return { ...state, enemyKind: 'boss', enemyBoss: action.boss, downtimes: [] };
     case 'setEnemy':
       return state.enemyKind === 'boss'
         ? { ...state, enemyKind: 'custom', enemy: action.enemy, enemyBoss: null }
         : { ...state, enemy: action.enemy };
+    case 'setDowntimes':
+      return { ...state, downtimes: action.downtimes };
     case 'setDuration':
       return { ...state, durationSeconds: action.durationSeconds };
     case 'setFixedSpec':
@@ -669,8 +692,21 @@ function parseEnemyBoss(v: Json): EnemyBoss | null {
   return values === null ? null : { id: v.id, values };
 }
 
+/** 撃てない時間。古い保存データには無いので、欠落は空 */
+function parseDowntimes(v: Json): Downtime[] | null {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > MAX_DOWNTIMES) return null;
+  const downtimes: Downtime[] = [];
+  for (const d of v as Json[]) {
+    if (!isRecord(d) || !isInt(d.start, 0) || !isInt(d.seconds, 1)) return null;
+    if (d.start > MAX_DURATION_SECONDS || d.seconds > MAX_DURATION_SECONDS) return null;
+    downtimes.push({ start: d.start, seconds: d.seconds });
+  }
+  return downtimes;
+}
+
 /**
- * 敵の選び方・欄の値・選んだボス。版 5 から、選び方と防御力・コアの有無を読む。ボスのときは、選んだボスも要る（版 6 から。
+ * 敵の選び方・欄の値・選んだボス・撃てない時間。版 5 から、選び方と防御力・コアの有無を読む。ボスのときは、選んだボスも要る（版 6 から。
  * 射撃場とカスタムの保存にあるボスは読み捨てる）。版 4 までは属性だけを読み、射撃場の敵にする（画面で選べたのは射撃場の敵だけ）
  */
 export function parseEnemyPart(raw: Record<string, Json>, version: number): TeamEnemyPart | null {
@@ -678,13 +714,14 @@ export function parseEnemyPart(raw: Record<string, Json>, version: number): Team
   if (version < 5) {
     const element = isRecord(v) ? parseEnemyElement(v.element) : undefined;
     if (element === undefined) return null;
-    return { enemyKind: 'range', enemy: { ...SHOOTING_RANGE_ENEMY, element }, enemyBoss: null };
+    return { enemyKind: 'range', enemy: { ...SHOOTING_RANGE_ENEMY, element }, enemyBoss: null, downtimes: [] };
   }
   const enemy = parseEnemyValues(v);
-  if (enemy === null || !(ENEMY_KINDS as readonly Json[]).includes(kind)) return null;
-  if (kind !== 'boss') return { enemyKind: kind as EnemyKind, enemy, enemyBoss: null };
+  const downtimes = parseDowntimes(raw.downtimes);
+  if (enemy === null || downtimes === null || !(ENEMY_KINDS as readonly Json[]).includes(kind)) return null;
+  if (kind !== 'boss') return { enemyKind: kind as EnemyKind, enemy, enemyBoss: null, downtimes };
   const enemyBoss = parseEnemyBoss(raw.enemyBoss);
-  return enemyBoss === null ? null : { enemyKind: 'boss', enemy, enemyBoss };
+  return enemyBoss === null ? null : { enemyKind: 'boss', enemy, enemyBoss, downtimes };
 }
 
 export type ReadResult<T> = { ok: true; value: T } | { ok: false; error: string };
