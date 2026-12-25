@@ -1,0 +1,47 @@
+{
+  "id": "1587",
+  "date": "2026-12-25",
+  "folder": "range",
+  "file": "20261225-1587_rye-centi-crown_heal.mp4",
+  "original": "2026-12-25_18-15-01.mp4",
+  "durationSec": 201.2,
+  "frames": 12069,
+  "fps": 60,
+  "sizeMB": 243.7,
+  "sha256": "33e791699d74",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 392,
+      "name": "ライ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 80,
+      "name": "センチ",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 3,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "V-1006 の撮影: ライ（1 枠目）+ センチ（2 枠目）+ クラウン（3 枠目・操作・撃たない）。編成・枠順・クラウンの与ダメージ 0 は戦闘履歴、灼熱・スペック固定 ON は出撃画面で確かめた",
+  "backup": {
+    "at": "2026-12-25T18:20+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
