@@ -20,6 +20,8 @@ const setDrive = (path: string, text: string | Buffer) =>
   drive.set(path, { buf: Buffer.from(text), modified: new Date(Date.UTC(2026, 9, 30, 0, 0, clock++)).toISOString() });
 /** true なら、合言葉が違うときと同じく全部断る（偽の Drive API は 403） */
 let refuse = false;
+/** Drive API が全体の CLAUDE.md を探す呼び出しだけを断る */
+let refuseClaudeMd = false;
 /** true なら、受け口が鍵を取れなかったときと同じく、書く操作だけ断る */
 let busy = false;
 /**
@@ -91,6 +93,7 @@ function driveApi(url: URL, res: ServerResponse): void {
   }
   calls['list'] = (calls['list'] ?? 0) + 1;
   const q = url.searchParams.get('q') ?? '';
+  if (refuseClaudeMd && q.includes("'CLAUDE.md'")) return send(403, { error: 'forbidden' });
   if (q.startsWith("name = 'nikke_sync'"))
     return send(200, { files: [{ id: 'd:', name: 'nikke_sync', mimeType: FOLDER }] });
   const m = /^'d:([^']*)' in parents and trashed = false(?: and name = '([^']*)')?$/.exec(q);
@@ -188,6 +191,7 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     drive.clear();
     for (const k of Object.keys(calls)) delete calls[k];
     refuse = false;
+    refuseClaudeMd = false;
     busy = false;
     holdScratch = null;
     tmp = mkdtempSync(join(tmpdir(), 'cloud-sync-'));
@@ -288,7 +292,6 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     const base = JSON.parse(readFileSync(state('base.json'), 'utf8'));
     base.files[path] = sum;
     writeFileSync(state('base.json'), JSON.stringify(base));
-    mkdirSync(join(tmp, 'claude', 'projects'), { recursive: true });
     expect(await run('--push')).toBe('');
     expect(drive.has(path)).toBe(true);
   });
@@ -297,8 +300,14 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     await pull();
     const at = join(tmp, 'claude', 'CLAUDE.md');
     const before = readFileSync(at, 'utf8');
+    if (via === 'サービスアカウント') {
+      // 通信の失敗を「無い」と取り違えない
+      refuseClaudeMd = true;
+      expect((await pull()).out).toMatch(/全体の CLAUDE\.md を取れなかった: .*403/);
+      refuseClaudeMd = false;
+    }
     drive.delete('claude/CLAUDE.md');
-    expect((await pull()).out).toContain('全体の CLAUDE.md を取れなかった: Drive に無い');
+    expect((await pull()).out).toMatch(/全体の CLAUDE\.md を取れなかった: .*(Drive に無い|がありません)/);
     expect(readFileSync(at, 'utf8')).toBe(before);
   });
 

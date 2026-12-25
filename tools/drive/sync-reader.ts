@@ -52,13 +52,8 @@ function serviceAccountReader(): SyncReader {
     get: (path) =>
       guarded(async () => {
         const { drive, root } = await connect();
-        const id =
-          ids.get(path) ??
-          (await drive.resolve(root, path).then(
-            (f) => f.id,
-            () => null,
-          ));
-        const buf = id === null ? null : await drive.bytes(id);
+        const id = ids.get(path) ?? (await drive.resolve(root, path)).id;
+        const buf = await drive.bytes(id);
         return buf === null ? null : { md5: md5(buf), buf };
       }),
   };
