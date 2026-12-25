@@ -122,7 +122,7 @@ import {
   type TeamInput,
   type TeamSlotInput,
 } from '../team.ts';
-import { untargetableRanges } from './events.ts';
+import { damageBlocksOf, inRanges, untargetableRanges, type DamageBlocks } from './events.ts';
 import type { FrameRange } from '../skills/timeline.ts';
 import { heldBeforeAt } from '../skills/liveItems.ts';
 import { chanceDotTicks, dotStacksAt, dotTicks, groupDotsByState } from './dot.ts';
@@ -254,6 +254,8 @@ export type TeamPlan = {
   instants: InstantApplication[];
   /** 敵を狙えない窓（フレーム。出来事が無ければ空） */
   untargetable: FrameRange[];
+  /** 枠ごとの、ダメージが入らない区間（敵の出来事で決まる。止める出来事が無ければ null） */
+  damageBlocks: (DamageBlocks | null)[] | null;
   /** 着地点の計画（条件が自動の枠が無い、または的の表の無い敵では null） */
   landing: LandingPlan | null;
   /** V-0030: 段の循環のヒットで溜めたゲージ（1 パス目の記録。frame/firstPass.ts） */
@@ -318,7 +320,21 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
   const timelineSlots = toTimelineSlots(slots);
   const untargetable = untargetableRanges(enemy.events, frames);
   // 条件が自動の枠の着地点（敵の出来事だけで決まるので、射撃より前に決まる）
-  const landing = planLandings(slots, enemy, frames, resolvePassiveStates(timelineSlots));
+  const passive = resolvePassiveStates(timelineSlots);
+  const landing = planLandings(slots, enemy, frames, passive);
+  const damageBlocks = damageBlocksOf(
+    enemy.events,
+    frames,
+    slots.map((slot, i) =>
+      slot === null
+        ? null
+        : {
+            element: slot.character.element,
+            // elementAdvantage は常時の効果にだけ書ける（skills/types/stat.ts）
+            treatedAsAdvantage: (passive[i]?.buffs.elementAdvantage ?? 0) > 0,
+          },
+    ),
+  );
   // 蓄積爆破の発の値（下の shotValueAt）: 枠ごとの着弾の区間のカーソルと、1 発の倍率ダメージの解決
   const shotSpanAt: number[] = [];
   const shotSkillsOf: ShotSkillDamage[] = [];
@@ -381,8 +397,13 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
         (shotSkillsOf[slotIndex] ??= shotSkillDamageOf(slot)),
         input.attackRounding,
       );
+      const blocks = damageBlocks?.[slotIndex];
       const value =
-        progress === undefined ? trigger.perTrigger : partialChargeTriggerDamage(trigger, progress).perTrigger;
+        blocks && inRanges(blocks.shot, frame)
+          ? 0
+          : progress === undefined
+            ? trigger.perTrigger
+            : partialChargeTriggerDamage(trigger, progress).perTrigger;
       return { value, attack: trigger.attack };
     },
   });
@@ -414,6 +435,7 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
     skillHits,
     instants,
     untargetable,
+    damageBlocks,
     landing,
     cycleGaugeHits,
     dotGauges,

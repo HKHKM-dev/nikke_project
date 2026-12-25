@@ -361,13 +361,21 @@ svg.roster-revert-icon {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  margin-bottom: 6px;
+  margin-bottom: 14px;
   font-size: 0.85rem;
 }
 .downtime-row input[type='number'] {
   width: 4.2em;
   padding: 4px;
   font: inherit;
+}
+.downtime-row select {
+  padding: 4px;
+  font: inherit;
+}
+/* 種類の欄と、秒の欄の間で行を折る */
+.downtime-break {
+  flex-basis: 100%;
 }
 .downtime-remaining {
   margin-left: auto;

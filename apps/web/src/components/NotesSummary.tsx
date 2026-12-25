@@ -5,7 +5,7 @@ import { useContext, useMemo } from 'react';
 import { ListOrderContext } from '../useListOrder.ts';
 import type { NotesSummarySlot } from '../inputView.ts';
 import { slotNoteItems, teamReadsOf, type NoteItem } from '../slotNotes.ts';
-import type { EnemyKind, ResolvedEnemy } from '../team.ts';
+import type { Downtime, DowntimeKind, EnemyKind, ResolvedEnemy } from '../team.ts';
 
 type Item = NoteItem;
 
@@ -37,21 +37,40 @@ const COMBAT_POWER_TIES: Item = {
 };
 
 /** 的の条件の表の無い敵（ボス・カスタム）に共通の行。手入力の値には実測の根拠が無い（plan/design-union-raid.md 10.4 節） */
-const wholeBattleTarget = (downtimes: boolean): Item => ({
+const wholeBattleTarget = (downtimes: readonly Downtime[]): Item => ({
   level: 'outOfScope',
-  text: `敵は、${downtimes ? '入れた撃てない時間のほかは、' : ''}戦闘時間の最後まで撃てる的として計算する。敵の HP（倒した時刻で止めること）・阻止部位・バリア・雑魚・ニケが受ける効果（気絶など）と、オートの射撃が撃たない区間は入れない`,
+  text: `敵は、${downtimes.length > 0 ? '入れた時間のほかは、' : ''}戦闘時間の最後まで撃てる的として計算する。敵の HP（倒した時刻で止めること）・阻止部位・${downtimes.some((d) => d.kind === 'barrier') ? '' : 'バリア・'}雑魚・ニケが受ける効果（気絶など）と、オートの射撃が撃たない区間は入れない`,
 });
-/** 撃てない時間を入れたときの行（plan/design-boss-downtime-input.md 6 節） */
-const DOWNTIME_ITEMS: readonly Item[] = [
-  { level: 'assumed', text: '撃てない時間は手入力。始まりが数秒違うと、結果が数 % 変わる' },
-  { level: 'unsupported', text: '撃てない時間に隠れている間の、スキルのダメージは引いていない' },
-];
+/** ダメージが入らない時間を入れたときの行（plan/design-boss-downtime-input.md 6 節） */
+function downtimeItems(downtimes: readonly Downtime[]): Item[] {
+  if (downtimes.length === 0) return [];
+  const has = (...kinds: DowntimeKind[]) => downtimes.some((d) => kinds.includes(d.kind));
+  const items: Item[] = [
+    { level: 'assumed', text: 'ダメージが入らない時間は手入力。始まりが数秒違うと、結果が数 % 変わる' },
+  ];
+  if (has('untargetable'))
+    items.push({
+      level: 'assumed',
+      text: '撃てない時間は、隠れている間のスキルのダメージも入らないとして計算する（ボスが画面から消える場面に合わせた）。特殊攻撃阻止の間のように、隠れていてもダメージが入ることがある場面では、実戦より小さく出ることがある',
+    });
+  if (has('barrier'))
+    items.push({
+      level: 'assumed',
+      text: 'コードバリアは、選んだ属性の攻撃と、スキルでそのボスに有利コードとして扱われる攻撃だけが通るとして計算する（仮説。C-1742）',
+    });
+  if (has('invulnerable', 'barrier'))
+    items.push({
+      level: 'assumed',
+      text: '撃っても入らない時間とコードバリアの間も、バーストゲージと、与えたダメージで回復する効果は、ふだんどおり動くとして計算する（確かめていない）',
+    });
+  return items;
+}
 const MANUAL_CONDITION: Item = {
   level: 'assumed',
   text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、スロットの詳細設定の手入力の値（測っていない値。既定のコア命中率 100%・弾丸命中率 100%・距離ボーナスありは、実戦より高く出る）。スロットごとの値で、ニケや敵を替えても残る',
 };
 /** 敵の扱い（team.ts の ResolvedEnemy.kind）ごとの行。ボスは、この後にプリセットの注記（その敵にあると分かっている仕掛け）を足す */
-const enemyKindItems = (downtimes: boolean): Record<EnemyKind, readonly Item[]> => ({
+const enemyKindItems = (downtimes: readonly Downtime[]): Record<EnemyKind, readonly Item[]> => ({
   range: [
     {
       level: 'default',
@@ -80,12 +99,12 @@ const PRESET_VALUES: Partial<Record<EnemyContent, Item>> = {
   },
 };
 function enemyItems(enemy: ResolvedEnemy): Item[] {
-  const downtimes = enemy.downtimes.length > 0;
+  const { downtimes } = enemy;
   const measured = enemy.preset === undefined ? undefined : PRESET_VALUES[enemy.preset.content];
   return [
     ...(measured === undefined ? [] : [measured]),
     ...enemyKindItems(downtimes)[enemy.kind],
-    ...(downtimes ? DOWNTIME_ITEMS : []),
+    ...downtimeItems(downtimes),
     ...(enemy.preset?.notes ?? []).map((n) => ({ level: n.level, text: n.ja })),
   ];
 }
@@ -165,7 +184,7 @@ export function NotesSummary({
 }) {
   const filled = slots.filter((s): s is NotesSummarySlot => s !== null);
   const { element } = enemy.values;
-  // 狙えない区間の注記は射撃場のジャンプの文なので、ほかの敵では出さない（撃てない時間の行は enemyItems が出す）
+  // 狙えない区間の注記は射撃場のジャンプの文なので、ほかの敵では出さない（ダメージが入らない時間の行は enemyItems が出す）
   const eventNotes = enemyNotes.filter((n) => enemy.kind === 'range' || n.code !== 'enemy-untargetable');
   const reads = useMemo(() => teamReadsOf(slots, element), [slots, element]);
   const { order } = useContext(ListOrderContext);

@@ -5,7 +5,7 @@
   "topic": "敵・的・場面",
   "grade": "単独実測",
   "basis": "`1250-09`・`1251-09`・`1539-10`・`1494-08`。V-1000",
-  "model": "未反映。敵の出来事の種類 invulnerable は表示と注記だけで、数値には効かない（plan/design-raid-downtime.md）",
+  "model": "利用者が敵の詳細設定に「撃っても入らない」の時間を入れたときだけ、全員のダメージを 0 にする（`frame/events.ts` の `damageBlocksOf`）。時刻は既定では持たない（plan/design-boss-downtime-input.md）",
   "replaces": [],
   "updated": "2026-12-24",
   "subject": {
