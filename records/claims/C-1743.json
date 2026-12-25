@@ -6,7 +6,7 @@
   "grade": "反復実測",
   "basis": "`1169-01`・`1169-02`・`1169-03`・`1169-04`・`1169-05`・`1169-06`・`1169-08`・`1169-09`・`1169-10`・`1169-11`・`1169-12`・`1169-13`・`1169-14`・`1169-15`・`1169-16`。V-1004",
   "model": "反映（data/skills/80.json の skills.burst・treasureSkills.burst の effects[0]・effects[1] と、packages/core/src/burst/landing.ts の MEASURED_BURST_DELAYS のセンチの行。hitFrames 12・hitOffsets [0, 16]。防御力▼のトリガーは、宝物版だけ burstHit。遅れは宝物版のバーストのときだけ当てる。宝物なしは未測定）",
-  "replaces": [],
+  "replaces": ["C-1221"],
   "updated": "2026-12-25",
   "subject": {
     "places": [

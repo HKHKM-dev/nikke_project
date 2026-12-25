@@ -118,13 +118,16 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     expect(bursts.length).toBeGreaterThan(5);
     const down = items({ kind: 'timed', skill: 'burst', stat: 'enemyDefenseDown' });
     expect(down.length).toBe(bursts.length);
-    for (const w of down) expect(w.end - w.start).toBe(gameSecondsToFrames(10));
-    if (!treasure) return;
-    // 宝物版: 2 ヒット（16f おき）。防御力▼は 2 ヒット目のフレームから（C-1221）
+    if (!treasure) {
+      for (const w of down) expect(w.end - w.start).toBe(gameSecondsToFrames(10));
+      return;
+    }
+    // 宝物版: 2 ヒット（16f おき）。防御力▼は 1 ヒット目から付き、2 ヒット目で付け直して 10 秒（C-1743）
     bursts.forEach((b, k) => {
       const hits = hitFramesOf(b);
       expect(hits[1]! - hits[0]!).toBe(16);
-      expect(down[k]!.start).toBe(hits[1]);
+      expect(down[k]!.start).toBe(hits[0]);
+      expect(down[k]!.end).toBe(hits[1]! + gameSecondsToFrames(10));
     });
   });
 });

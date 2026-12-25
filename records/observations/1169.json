@@ -275,5 +275,197 @@
     },
     "source": "V-1004",
     "readAt": "2026-12-24"
+  },
+  {
+    "id": "1169-11",
+    "recording": "1169",
+    "use": "compare",
+    "kind": "hit",
+    "value": 342953,
+    "description": "プロダクト08の発（f4812（4 回目のバーストの替わり目の 3f 前）。コア・会心でない）の 1 ヒット。センチのバーストの防御力▼がまだ乗っていない（防御 100）",
+    "method": {
+      "tool": "hud.ts --mode series",
+      "note": "総ダメージの 1 フレームの増分。モデルのフレーム 3995 は、その回の発動のフレームに、替わり目からの f を足したもの"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 3995,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      }
+    },
+    "source": "V-1004",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1169-12",
+    "recording": "1169",
+    "use": "compare",
+    "kind": "hit",
+    "value": 348677,
+    "description": "センチの発（f4828（4 回目のバーストの替わり目の 13f 後。1 ヒット目の次のフレーム）。コア・会心でない）の 1 ヒット。センチのバーストの防御力▼がもう乗っている（防御 85。乗らない値は 348,631）",
+    "method": {
+      "tool": "hud.ts --mode series",
+      "note": "総ダメージの 1 フレームの増分。モデルのフレーム 4011 は、その回の発動のフレームに、替わり目からの f を足したもの"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 4011,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      }
+    },
+    "source": "V-1004",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1169-13",
+    "recording": "1169",
+    "use": "compare",
+    "kind": "hit",
+    "value": 371224,
+    "description": "センチの発（f6010（5 回目のバーストの替わり目の 16f 後）。コア・会心でない）の 1 ヒット。センチのバーストの防御力▼が乗っている（防御 85）",
+    "method": {
+      "tool": "hud.ts --mode series",
+      "note": "総ダメージの 1 フレームの増分。モデルのフレーム 5190 は、その回の発動のフレームに、替わり目からの f を足したもの"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 5190,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      }
+    },
+    "source": "V-1004",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1169-14",
+    "recording": "1169",
+    "use": "compare",
+    "kind": "hit",
+    "value": 303588,
+    "description": "センチの発（f1304（1 回目のバーストの替わり目の 26f 後）。コア・会心でない）の 1 ヒット。センチのバーストの防御力▼が乗っている（防御 85）",
+    "method": {
+      "tool": "hud.ts --mode series",
+      "note": "総ダメージの 1 フレームの増分。モデルのフレーム 496 は、その回の発動のフレームに、替わり目からの f を足したもの"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 496,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      }
+    },
+    "source": "V-1004",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1169-15",
+    "recording": "1169",
+    "use": "compare",
+    "kind": "hit",
+    "value": 256072,
+    "description": "センチの発（f3068（2 回目のバーストの替わり目の 611f 後）。コア・会心でない）の 1 ヒット。センチのバーストの防御力▼がまだ乗っている（防御 85）",
+    "method": {
+      "tool": "hud.ts --mode series",
+      "note": "総ダメージの 1 フレームの増分。モデルのフレーム 2257 は、その回の発動のフレームに、替わり目からの f を足したもの"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 2257,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      }
+    },
+    "source": "V-1004",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1169-16",
+    "recording": "1169",
+    "use": "compare",
+    "kind": "hit",
+    "value": 259421,
+    "description": "プロダクト08の発（f1900（1 回目のバーストの替わり目の 622f 後）。コア・会心でない）の 1 ヒット。センチのバーストの防御力▼がもう乗っていない（防御 100。乗る値は 259,473）",
+    "method": {
+      "tool": "hud.ts --mode series",
+      "note": "総ダメージの 1 フレームの増分。モデルのフレーム 1092 は、その回の発動のフレームに、替わり目からの f を足したもの"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 1092,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      }
+    },
+    "source": "V-1004",
+    "readAt": "2026-12-25"
   }
 ]
