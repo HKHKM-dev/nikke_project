@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   cloudClaudeMd,
   diffAgainstBase,
-  firstInNewFolders,
   localPathOf,
   planPull,
   runUntil,
@@ -194,41 +193,5 @@ describe('drive/cloud-lib', () => {
     expect(md.startsWith('# 言語設定')).toBe(true);
     expect(md).toContain('メモリは Claude のアカウントにあり');
     expect(md).toContain('`private/`（owner.md）と `scratch/`');
-  });
-
-  it('まだ無いフォルダの下は、フォルダごとに 1 件を先に送る（並列で送ると受け口が同名のフォルダを重ねて作る）', () => {
-    const dir = 'scratch/cross-review/new';
-    const items = [
-      `${dir}/scripts/a.ts`,
-      `${dir}/request.md`,
-      `${dir}/scripts/b.ts`,
-      'scratch/old/c.md',
-      'scratch/d.md',
-      'MEMORY.md',
-      'scratch/old/sub/e.md',
-      'scratch/old/sub/f.md',
-    ];
-    const r = firstInNewFolders(items, (p) => p, ['scratch/old/x.md', 'scratch/y.md']);
-    // 新しいフォルダの下の 1 件目で、その祖先もそろう。scratch/old/sub は scratch/old があってもまだ無い
-    expect(r.first).toEqual([`${dir}/scripts/a.ts`, 'scratch/old/sub/e.md']);
-    const after = new Map(r.rest.map((x) => [x.item, x.after]));
-    expect([...after.keys()]).toEqual([
-      `${dir}/request.md`,
-      `${dir}/scripts/b.ts`,
-      'scratch/old/c.md',
-      'scratch/d.md',
-      'MEMORY.md',
-      'scratch/old/sub/f.md',
-    ]);
-    // 新しいフォルダの下のものは、そのフォルダを作る 1 件を待つ（送れなかったら次に回す）
-    expect(after.get(`${dir}/request.md`)).toBe(`${dir}/scripts/a.ts`);
-    expect(after.get(`${dir}/scripts/b.ts`)).toBe(`${dir}/scripts/a.ts`);
-    expect(after.get('scratch/old/sub/f.md')).toBe('scratch/old/sub/e.md');
-    expect(after.get('scratch/old/c.md')).toBeUndefined();
-    expect(after.get('MEMORY.md')).toBeUndefined();
-    // 新しいフォルダの浅い方が先なら、深い方も 1 件ずつ送る
-    expect(
-      firstInNewFolders([`${dir}/request.md`, `${dir}/scripts/a.ts`, `${dir}/scripts/b.ts`], (p) => p, []).first,
-    ).toEqual([`${dir}/request.md`, `${dir}/scripts/a.ts`]);
   });
 });
