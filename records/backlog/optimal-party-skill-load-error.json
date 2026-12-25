@@ -1,5 +1,5 @@
 {
   "section": "5",
-  "order": 130,
+  "order": 150,
   "text": "「最適編成計算」は、編成にいるニケのスキル定義のファイル（`skills/<id>.json`）だけを読めなかったとき、失敗を出さずに探索を始める。そのニケは候補から外れるので、訳が出ないまま編成から外れることがある（一時的なテストで再現した。キャラのデータと定義の一覧の失敗は、訳を出して止まる）。原因: `useOptimalParty.ts` の `candidateLoadStatus` の `failed` が、個別の定義の失敗（`slotSkillsStatus` の `error`）を数えない。直し方の案: 編成のニケの `error` も `failed` に数え、`OptimalPartyButton.test.tsx` の読み込みの失敗のテストに `skills/<id>.json` の場合を足す。編成にいない候補の読み込みの失敗も黙って除くので、知らせるかを合わせて決める（日次のコードの見直しで起票）"
 }
