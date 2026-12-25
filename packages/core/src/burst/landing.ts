@@ -89,7 +89,7 @@ export const MEASURED_BURST_DELAYS: readonly MeasuredBurstDelayRow[] = [
   { resourceIds: [202], delays: { hitFrames: 113, effectFrames: 113 }, claim: 'C-1217' },
   // エクシア（宝物あり）: フルスタックの時の追加ダメージもヒットと同じフレームに出る。宝物なしは未測定
   { resourceIds: [210], treasure: true, delays: { hitFrames: 91, effectFrames: 91 }, claim: 'C-1191' },
-  // センチ（宝物あり）: 防御力▼はヒットごとに付く（トリガー burstHit）。回復は発動と同時に出る（V-1006）ので 0。宝物なしは未測定
+  // センチ（宝物あり）: 防御力▼はヒットごとに付く（トリガー burstHit）。回復は発動と同時に出る（C-1744）ので 0。宝物なしは未測定
   {
     resourceIds: [80],
     treasure: true,

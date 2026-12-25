@@ -129,5 +129,8 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
       expect(down[k]!.start).toBe(hits[0]);
       expect(down[k]!.end).toBe(hits[1]! + gameSecondsToFrames(10));
     });
+    // 回復は II の発動と同時に 1 回（C-1744）。戦闘開始時の S1 の回復（フレーム 0）は除く
+    const heals = plan.history.heals.filter((h) => h.sourceSlotIndex === s && h.frame > 0).map((h) => h.frame);
+    expect([...new Set(heals)]).toEqual(bursts.map((b) => b.frame));
   });
 });
