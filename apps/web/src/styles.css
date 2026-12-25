@@ -71,10 +71,17 @@ textarea {
   margin: 0 auto;
   padding: 12px 0 40px;
 }
+header h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
 .app-header {
   display: flex;
   margin-bottom: 10px;
-  justify-content: flex-end;
+  /* 設定のボタンは、見出しの行の上下の真ん中に置く */
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 /* ボタンで開くポップアップ（Popover.tsx。右上の設定・敵の詳細設定） */

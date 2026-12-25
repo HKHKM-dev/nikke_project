@@ -221,6 +221,7 @@ export function App() {
         {/* バッジ（BadgeIcon）が <use> で引くスプライト。モダン UI のほか、育成状況の編集画面（クラシックでも開く）が使う */}
         <BadgeSprite />
         <header className="app-header">
+          <h1>NIKKE ダメージ計算</h1>
           <div className="app-header-actions">
             <AccountMenu uiMode={uiMode} roster={rosterControls} onEditRoster={() => setRosterEditing(true)} />
             <SettingsMenu uiMode={uiMode} onSelectUiMode={setUiMode} index={orderedIndex} />
