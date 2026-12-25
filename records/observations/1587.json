@@ -1,0 +1,1131 @@
+[
+  {
+    "id": "1587-01",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "record",
+    "value": [1624, 3023, 4332, 5801, 7272, 8737, 10089],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 0・24・26・26・25・26・26f"
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-02",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "record",
+    "value": [1653, 3052, 4361, 5830, 7397, 8766, 10118],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 0・25・25・25・26・25・25f"
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-03",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "input",
+    "value": [0, 10589],
+    "unit": "f",
+    "description": "クラウン（枠 3。AUTO 射撃 OFF の操作枠）が撃たなかった区間（ゲーム内のフレーム。戦闘の全体。比べる設定 holdFire の入力）",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴のパネルでクラウンの与ダメージ 0・盾の欄 0、戦闘中の画面で AUTO 射撃 OFF を確かめた。戦闘開始は f895 とみられる（総ダメージが出始めるフレーム）"
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-04",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": [-2],
+    "unit": "f",
+    "description": "1 回目のセンチのバースト（II → III の六角形の替わり目）から、撃たない操作枠のクラウンの上に緑の回復の数字が出始めるまでの動画のフレーム",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "全画面の R < 60・G > 220・B < 70 の画素が 150 を超えた最初のフレーム（V-0501）。数字 f1651、替わり目 f1653（1587-02）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:0",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-05",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": [-5],
+    "unit": "f",
+    "description": "2 回目のセンチのバースト（II → III の六角形の替わり目）から、撃たない操作枠のクラウンの上に緑の回復の数字が出始めるまでの動画のフレーム",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "全画面の R < 60・G > 220・B < 70 の画素が 150 を超えた最初のフレーム（V-0501）。数字 f3047、替わり目 f3052（1587-02）。出始めは小さい字（157 画素）で、画で数字と確かめた"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:1",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-06",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": [-3],
+    "unit": "f",
+    "description": "3 回目のセンチのバースト（II → III の六角形の替わり目）から、撃たない操作枠のクラウンの上に緑の回復の数字が出始めるまでの動画のフレーム",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "全画面の R < 60・G > 220・B < 70 の画素が 150 を超えた最初のフレーム（V-0501）。数字 f4358、替わり目 f4361（1587-02）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:2",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-07",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": [-3],
+    "unit": "f",
+    "description": "4 回目のセンチのバースト（II → III の六角形の替わり目）から、撃たない操作枠のクラウンの上に緑の回復の数字が出始めるまでの動画のフレーム",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "全画面の R < 60・G > 220・B < 70 の画素が 150 を超えた最初のフレーム（V-0501）。数字 f5827、替わり目 f5830（1587-02）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:3",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-08",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": [-3],
+    "unit": "f",
+    "description": "5 回目のセンチのバースト（II → III の六角形の替わり目）から、撃たない操作枠のクラウンの上に緑の回復の数字が出始めるまでの動画のフレーム",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "全画面の R < 60・G > 220・B < 70 の画素が 150 を超えた最初のフレーム（V-0501）。数字 f7394、替わり目 f7397（1587-02）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:4",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-09",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": [-2],
+    "unit": "f",
+    "description": "6 回目のセンチのバースト（II → III の六角形の替わり目）から、撃たない操作枠のクラウンの上に緑の回復の数字が出始めるまでの動画のフレーム",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "全画面の R < 60・G > 220・B < 70 の画素が 150 を超えた最初のフレーム（V-0501）。数字 f8764、替わり目 f8766（1587-02）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:5",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-10",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": [-3],
+    "unit": "f",
+    "description": "7 回目のセンチのバースト（II → III の六角形の替わり目）から、撃たない操作枠のクラウンの上に緑の回復の数字が出始めるまでの動画のフレーム",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "全画面の R < 60・G > 220・B < 70 の画素が 150 を超えた最初のフレーム（V-0501）。数字 f10115、替わり目 f10118（1587-02）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:6",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-11",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": -3,
+    "unit": "f",
+    "description": "1 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に出たフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが出たのは f1650、替わり目 f1653（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 0,
+        "edge": "start"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-12",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": -2,
+    "unit": "f",
+    "description": "2 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に出たフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが出たのは f3050、替わり目 f3052（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 1,
+        "edge": "start"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-13",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": -3,
+    "unit": "f",
+    "description": "3 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に出たフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが出たのは f4358、替わり目 f4361（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 2,
+        "edge": "start"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-14",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": -2,
+    "unit": "f",
+    "description": "4 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に出たフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが出たのは f5828、替わり目 f5830（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 3,
+        "edge": "start"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-15",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": -3,
+    "unit": "f",
+    "description": "5 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に出たフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが出たのは f7394、替わり目 f7397（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 4,
+        "edge": "start"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-16",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": -3,
+    "unit": "f",
+    "description": "6 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に出たフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが出たのは f8763、替わり目 f8766（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 5,
+        "edge": "start"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-17",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": -3,
+    "unit": "f",
+    "description": "7 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に出たフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが出たのは f10115、替わり目 f10118（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 6,
+        "edge": "start"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-18",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": 408,
+    "unit": "f",
+    "description": "1 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に消えたフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが消えたのは f2061、替わり目 f1653（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 0,
+        "edge": "end"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-19",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": 409,
+    "unit": "f",
+    "description": "2 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に消えたフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが消えたのは f3461、替わり目 f3052（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 1,
+        "edge": "end"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-20",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": 408,
+    "unit": "f",
+    "description": "3 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に消えたフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが消えたのは f4769、替わり目 f4361（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 2,
+        "edge": "end"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-21",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": 409,
+    "unit": "f",
+    "description": "4 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に消えたフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが消えたのは f6239、替わり目 f5830（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 3,
+        "edge": "end"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-22",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": 409,
+    "unit": "f",
+    "description": "5 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に消えたフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが消えたのは f7806、替わり目 f7397（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 4,
+        "edge": "end"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-23",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": 408,
+    "unit": "f",
+    "description": "6 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に消えたフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが消えたのは f9174、替わり目 f8766（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 5,
+        "edge": "end"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-24",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "compare",
+    "value": 408,
+    "unit": "f",
+    "description": "7 回目のセンチのバースト（II → III の六角形の替わり目）から、クラウンの S2 の攻撃ダメージ▲のアイコンがクラウンの顔の下に消えたフレームまでの動画のフレーム",
+    "method": {
+      "tool": "枠の下の青の画素の割合（使い捨てのスクリプト。V-0451 の読み方）",
+      "note": "アイコンが消えたのは f10526、替わり目 f10118（1587-02）。顔の下の左から 3 つ目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 3,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 6,
+        "edge": "end"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-25",
+    "recording": "1587",
+    "kind": "hit",
+    "use": "compare",
+    "value": 18464,
+    "unit": "ダメージ",
+    "description": "5 回目のセンチのバーストの替わり目から 7f の、ライの 1 ヒット（会心なし・コアなし・距離ボーナスあり）。クラウンの S2 の▲が乗った値",
+    "method": {
+      "tool": "総ダメージの増分（hud.ts）",
+      "note": "動画の f7404。比べるモデルのフレームは、モデルの同じ回の替わり目（f6496）から同じ差の所"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [7404, 7404]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 6503,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-26",
+    "recording": "1587",
+    "kind": "hit",
+    "use": "compare",
+    "value": 18464,
+    "unit": "ダメージ",
+    "description": "6 回目のセンチのバーストの替わり目から -2f の、ライの 1 ヒット（会心なし・コアなし・距離ボーナスあり）。クラウンの S2 の▲が乗った値",
+    "method": {
+      "tool": "総ダメージの増分（hud.ts）",
+      "note": "動画の f8764。比べるモデルのフレームは、モデルの同じ回の替わり目（f7863）から同じ差の所"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [8764, 8764]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 7861,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-27",
+    "recording": "1587",
+    "kind": "hit",
+    "use": "compare",
+    "value": 18464,
+    "unit": "ダメージ",
+    "description": "7 回目のセンチのバーストの替わり目から -2f の、ライの 1 ヒット（会心なし・コアなし・距離ボーナスあり）。クラウンの S2 の▲が乗った値",
+    "method": {
+      "tool": "総ダメージの増分（hud.ts）",
+      "note": "動画の f10116。比べるモデルのフレームは、モデルの同じ回の替わり目（f9210）から同じ差の所"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal",
+      "frames": [10116, 10116]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 9208,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-28",
+    "recording": "1587",
+    "kind": "count",
+    "use": "record",
+    "value": [998240, 1],
+    "unit": "回復量・個",
+    "description": "7 回のバーストのどの回でも、クラウンの上に出た回復の数字の量と、1 回のバーストあたりの数字の数。量はスペック固定のセンチの最大HP の 30.2%",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "全画面の R < 60・G > 220・B < 70 の画素が 150 を超えた最初のフレーム（V-0501）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-29",
+    "recording": "1587",
+    "kind": "timing",
+    "use": "record",
+    "value": [
+      [7, 407, 409],
+      [-5, 407, 410],
+      [-2, 406, 409]
+    ],
+    "unit": "f",
+    "description": "5・6・7 回目のバーストの替わり目から、ライのヒットに▲が乗った最初の発・乗った最後の発・乗らなくなった最初の発まで。▲の前の最後の発は、6 回目が -8f、7 回目が -6f（5 回目は近くに発が無い）",
+    "method": {
+      "tool": "総ダメージの増分（hud.ts）",
+      "note": "▲の有無で 15,261 と 18,464、27,000 と 32,667（会心などの乗った発）に分かれる。1〜4 回目の付き始めはリロードなどで発が無い"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1006",
+    "readAt": "2026-12-25"
+  }
+]
