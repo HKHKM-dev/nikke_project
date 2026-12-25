@@ -31,7 +31,6 @@ import {
   CALL_MS,
   cloudClaudeMd,
   diffAgainstBase,
-  firstInNewFolders,
   localPathOf,
   md5,
   planPull,
@@ -222,44 +221,16 @@ function shortfall(what: string, r: { rest: unknown[]; failed: { error: unknown 
   return notes;
 }
 
-/**
- * put を送る。まだ無いフォルダの下のものは、フォルダごとに 1 件を先に 1 件ずつ送ってから、残りを並列で送る
- * （並列で送ると、受け口がそれぞれ親フォルダを作って同名のフォルダが重なる。firstInNewFolders）
- */
-async function putAll<T>(
-  items: readonly T[],
-  pathOf: (item: T) => string,
-  known: readonly string[],
-  until: number,
-  fn: (item: T) => Promise<void>,
-) {
-  const { first, rest } = firstInNewFolders(items, pathOf, known);
-  const a = await runUntil(first, 1, until, fn);
-  // 親フォルダを作る 1 件を送れなかったものは、並列で送らずに次に回す
-  const notSent = new Set<T>([...a.rest, ...a.failed.map((x) => x.item)]);
-  const ready = rest.filter((r) => r.after === undefined || !notSent.has(r.after)).map((r) => r.item);
-  const held = rest.filter((r) => r.after !== undefined && notSent.has(r.after)).map((r) => r.item);
-  const b = await runUntil(ready, PARALLEL, until, fn);
-  return { rest: [...a.rest, ...held, ...b.rest], failed: [...a.failed, ...b.failed] };
-}
-
 async function push(base: Base, until: number): Promise<string[]> {
   const notes: string[] = [];
   const local = localFiles();
   const d = diffAgainstBase(new Map([...local].map(([p, v]) => [p, v.md5])), base.files, base.conflicts.files);
-  const puts = await putAll(
-    d.put,
-    (p) => p.path,
-    Object.keys(base.files),
-    until,
-    async (p) => {
-      const { buf, md5: sum } = local.get(p.path)!;
-      const r = await put('sync', p.path, buf, p.baseMd5, call(until));
-      if (r.conflict)
-        notes.push(`衝突: ${p.path}（Drive 側も変わっていたので、クラウドの版を ${r.path} として置いた）`);
-      settlePut(base.files, base.conflicts.files, p.path, sum, r);
-    },
-  );
+  const puts = await runUntil(d.put, PARALLEL, until, async (p) => {
+    const { buf, md5: sum } = local.get(p.path)!;
+    const r = await put('sync', p.path, buf, p.baseMd5, call(until));
+    if (r.conflict) notes.push(`衝突: ${p.path}（Drive 側も変わっていたので、クラウドの版を ${r.path} として置いた）`);
+    settlePut(base.files, base.conflicts.files, p.path, sum, r);
+  });
   // 置き場所のフォルダごと無いのは、手元で消したのでなく置いていない（別のチェックアウト・取る前）。Drive の中身を消さない
   const absent = trackedRoots(repo)
     .filter((r) => !existsSync(r.local))
@@ -281,21 +252,15 @@ async function push(base: Base, until: number): Promise<string[]> {
     const sum = md5(readFileSync(join(framesDir, rel)));
     return shouldPut(sum, base.frames[rel], base.conflicts.frames[rel]) ? [{ rel, sum }] : [];
   });
-  const sent = await putAll(
-    frames,
-    (f) => f.rel,
-    Object.keys(base.frames),
-    until,
-    async (f) => {
-      const buf = readFileSync(join(framesDir, f.rel));
-      const r = await put('captures', `frames/${f.rel}`, buf, base.frames[f.rel] ?? null, call(until));
-      if (r.conflict)
-        notes.push(
-          `衝突: frames/${f.rel}（同じ名前で中身の違う証拠フレームが Drive にあったので ${r.path} として置いた）`,
-        );
-      settlePut(base.frames, base.conflicts.frames, f.rel, f.sum, r);
-    },
-  );
+  const sent = await runUntil(frames, PARALLEL, until, async (f) => {
+    const buf = readFileSync(join(framesDir, f.rel));
+    const r = await put('captures', `frames/${f.rel}`, buf, base.frames[f.rel] ?? null, call(until));
+    if (r.conflict)
+      notes.push(
+        `衝突: frames/${f.rel}（同じ名前で中身の違う証拠フレームが Drive にあったので ${r.path} として置いた）`,
+      );
+    settlePut(base.frames, base.conflicts.frames, f.rel, f.sum, r);
+  });
   saveBase(base);
   const okPut = d.put.length - puts.rest.length - puts.failed.length;
   const okTrash = toTrash.length - trashes.rest.length - trashes.failed.length;

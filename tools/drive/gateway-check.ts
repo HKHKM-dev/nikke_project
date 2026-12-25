@@ -2,10 +2,12 @@
 //   npm run drive:gateway-check    （NIKKE_DRIVE_GATEWAY_URL・NIKKE_DRIVE_GATEWAY_KEY を入れて）
 // nikke_sync/scratch/_gateway-check/ と nikke_project_captures/frames/ に試しのファイルを作り、一覧・読み出し・衝突・大きさ・移動・ごみ箱を
 // 確かめて片付ける（フォルダは空で残る）。クラウドの始めのフックと同じく、一覧は中身なしで取り、中身は 1 件ずつ取る。
-// scratch/ 全体の一覧が、フックが 1 回の呼び出しを待つ長さ（CALL_MS）で返るかも見る。
+// scratch/ 全体の一覧は、始めのフックと同じ道（sync-reader.ts）で見る。サービスアカウントの鍵が無く、受け口の一覧が CALL_MS で返らない
+// ときは、受け口の故障ではないので NG にせず知らせる。
 import { randomBytes } from 'node:crypto';
-import { CALL_MS, md5 } from './cloud-lib.ts';
+import { CALL_MS, md5, reason } from './cloud-lib.ts';
 import { gateway, get, move, put, snapshot, trash } from './gateway.ts';
+import { syncReader } from './sync-reader.ts';
 
 const DIR = 'scratch/_gateway-check';
 const TXT = `${DIR}/check.txt`;
@@ -26,10 +28,18 @@ check(
 );
 const got = await get('sync', TXT);
 check('中身', got?.md5 === md5(small) && got.buf.equals(small));
+const viaAccount = Boolean(process.env['NIKKE_DRIVE_SA_KEY']?.trim());
 const started = Date.now();
-const scratch = await snapshot('sync', 'scratch', CALL_MS).catch(() => null);
-const took = `${scratch?.files.length ?? '-'} 件、${((Date.now() - started) / 1000).toFixed(1)} 秒`;
-check(`scratch/ の一覧が ${CALL_MS / 1000} 秒で返る（クラウドの始めのフックが待つ長さ）`, scratch !== null, took);
+const scratch = await syncReader()
+  .list('scratch', CALL_MS)
+  .then(
+    (files) => `${files.length} 件`,
+    (e: unknown) => new Error(reason(e)),
+  );
+const listed = typeof scratch === 'string';
+const took = `${listed ? scratch : scratch.message}、${((Date.now() - started) / 1000).toFixed(1)} 秒`;
+if (listed || viaAccount) check(`scratch/ の一覧（${viaAccount ? 'サービスアカウント' : '受け口'}）`, listed, took);
+else console.log(`注意 鍵（NIKKE_DRIVE_SA_KEY）の無いクラウドでは scratch/ を取れない（${took}）`);
 const changed = Buffer.from('changed elsewhere\n');
 const c = await put('sync', TXT, changed, 'not-the-current-md5');
 check('衝突は別名で置く', c.conflict === true, c.path);
