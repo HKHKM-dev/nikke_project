@@ -442,6 +442,10 @@ function burstOrderArg(arg: string): BurstOrder {
     }
     return [`Step${m![1]}`, order] as const;
   });
+  if (new Set(entries.map(([step]) => step)).size < entries.length) {
+    console.error(`--burst-order has the same step twice, got "${arg}"`);
+    process.exit(2);
+  }
   return Object.fromEntries(entries);
 }
 const burstOrder = values['burst-order'] === undefined ? undefined : burstOrderArg(values['burst-order']);

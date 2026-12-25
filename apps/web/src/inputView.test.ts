@@ -442,7 +442,7 @@ describe('buildInputView: burst order (plan/design-burst-order.md 4 節)', () =>
   it('does not use an order with a Nikke that cannot fire at the step, and uses it again when the Nikke is back', () => {
     const s = order(withCharacters([CROWN, MAST, OCEAN]), [CROWN, MAST]);
     const noBurst = teamReducer(s, { type: 'setNoBurst', index: 1, noBurst: true });
-    expect(names(buildInputView(noBurst, deps()))).toEqual([]);
+    expect(names(buildInputView(noBurst, deps()))).toEqual([['Step2', [CROWN], [], true]]);
     expect(buildInputView(noBurst, deps()).input).not.toHaveProperty('burstOrder');
     // 段の違うニケ（ラピは III）が入っている
     const wrong = buildInputView(order(s, [CROWN, LAPI]), deps());

@@ -1,5 +1,6 @@
 // 編成の状態と reducer。React に依存しない純関数だけを置き、node 環境の vitest でテストする。
 import {
+  BURST_STEP_KEYS,
   ELEMENTS,
   MAX_SKILL_LEVELS,
   NIKKE_CLASSES,
@@ -153,7 +154,6 @@ export type SlotState = {
  * ニケに結び付けるので、枠を並べ替えても変わらない。いまの編成で使えるかは inputView.ts が決める
  */
 export type BurstOrderIds = Partial<Record<BurstStepKey, number[]>>;
-export const BURST_ORDER_STEPS: readonly BurstStepKey[] = ['Step1', 'Step2', 'Step3'];
 /** 1 つの段の撃つ順の長さの上限 */
 export const MAX_BURST_ORDER = 30;
 
@@ -921,7 +921,7 @@ function parseBurstOrder(v: Json): BurstOrderIds | null {
   if (v === undefined) return {};
   if (!isRecord(v)) return null;
   const burstOrder: BurstOrderIds = {};
-  for (const step of BURST_ORDER_STEPS) {
+  for (const step of BURST_STEP_KEYS) {
     const ids = v[step];
     if (ids === undefined) continue;
     if (!Array.isArray(ids) || ids.length > MAX_BURST_ORDER || !ids.every((id) => isInt(id, 0))) return null;

@@ -16,6 +16,7 @@ import { gameSecondsToFrames } from '../time.ts';
 import type { BurstNextStep, BurstStep } from '../types.ts';
 import { withBurstDelays, type BurstDelays } from './landing.ts';
 import {
+  BURST_STEP_KEYS,
   FULL_BURST_AFTER_ACTIVATION_FRAMES,
   type BurstActivation,
   type BurstSchedule,
@@ -184,7 +185,7 @@ export function initialBurstController(
   if (order !== null) {
     if (manualStep3Slots !== null && order.Step3 !== undefined)
       throw new RangeError('burstOrder.Step3 and manualStep3Slots cannot be used together');
-    for (const step of Object.keys(NEXT_OF) as BurstStepKey[])
+    for (const step of BURST_STEP_KEYS)
       for (const s of order[step] ?? [])
         if (!canFireAt(units[s], step)) throw new RangeError(`burstOrder.${step}: slot ${s} cannot fire at ${step}`);
   }

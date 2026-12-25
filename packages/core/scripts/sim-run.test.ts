@@ -129,4 +129,19 @@ describe('sim-run.ts', () => {
       expect(bad.stderr).toBe(`${message}\n`);
     }
   });
+
+  it('takes the order of the bursts in a step, and stops with status 2 on a step given twice or an id outside the team', () => {
+    const TEAM = ['--ids', '354,330,513,870,871', '--fixed-spec', '--duration', '40'];
+    const ok = run(...TEAM, '--burst-order', '2=330,354');
+    expect(ok.status).toBe(0);
+    expect(ok.stdout).toContain('burst dynamic (burst order 2=330,354)');
+    for (const [arg, message] of [
+      ['2=330/2=354', 'has the same step twice'],
+      ['2=10', 'expects step=resourceId'],
+    ] as const) {
+      const bad = run(...TEAM, '--burst-order', arg);
+      expect(bad.status).toBe(2);
+      expect(bad.stderr).toContain(`--burst-order ${message}`);
+    }
+  });
 });

@@ -71,18 +71,19 @@ function StepOrder({ view, dispatch }: { view: BurstOrderView; dispatch: Dispatc
       )}
       {unused && <p className="hint">前に指定した順は、撃てないニケが入っているので使っていません。</p>}
       <div className="button-row">
-        {candidates.map((c) => (
-          <button
-            key={c.resourceId}
-            type="button"
-            className="advanced-settings-button"
-            disabled={order.length >= MAX_BURST_ORDER}
-            aria-label={`${stepLabel}の順に${c.name.ja}を足す`}
-            onClick={() => set([...ids, c.resourceId])}
-          >
-            ＋ {c.name.ja}
-          </button>
-        ))}
+        {candidates.length > 1 &&
+          candidates.map((c) => (
+            <button
+              key={c.resourceId}
+              type="button"
+              className="advanced-settings-button"
+              disabled={order.length >= MAX_BURST_ORDER}
+              aria-label={`${stepLabel}の順に${c.name.ja}を足す`}
+              onClick={() => set([...ids, c.resourceId])}
+            >
+              ＋ {c.name.ja}
+            </button>
+          ))}
         {(order.length > 0 || unused) && (
           <button
             type="button"
@@ -100,7 +101,10 @@ function StepOrder({ view, dispatch }: { view: BurstOrderView; dispatch: Dispatc
 
 /** フルバーストの回数と、待った時間（待ちすぎてフルバーストが減ったことに気づけるように） */
 function BurstSummary({ inputView, shown, ordered }: Pick<Props, 'inputView' | 'shown'> & { ordered: boolean }) {
-  const burst = shown?.source === inputView && shown.computed.ok ? shown.computed.result.burst : undefined;
+  const computed = shown?.source === inputView ? shown.computed : null;
+  // エラーの文は画面の本体が出す
+  if (computed?.ok === false) return null;
+  const burst = computed?.result.burst;
   if (burst === undefined) return <p className="burst-order-summary">計算中…</p>;
   const { fullBursts, chainTimeouts, orderWaitSeconds } = burst;
   return (

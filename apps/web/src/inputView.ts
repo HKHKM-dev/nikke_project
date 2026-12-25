@@ -10,6 +10,7 @@
 //   入れる（保存データの enemyEventSets は使わない）。射撃条件は自動（表から。スロットの condition は使わない）
 // - ボスとカスタムの敵は、表を付けず、出来事は利用者が入れた、ダメージが入らない時間（downtimes）だけ。射撃条件は、スロットの詳細設定の手入力の値（condition）
 import {
+  BURST_STEP_KEYS,
   EMPTY_BUILD,
   MAX_SKILL_LEVELS,
   affectionRankMax,
@@ -42,7 +43,6 @@ import {
 } from '@nikke/core';
 import type { ScreenSlotResult, Shown } from './compute.ts';
 import {
-  BURST_ORDER_STEPS,
   DEFAULT_HP_RATIO,
   DEFAULT_SLOT_CONDITION,
   clampInt,
@@ -263,7 +263,7 @@ function withDowntimes(enemy: EnemyInput, downtimes: readonly Downtime[], durati
   return events.length === 0 ? enemy : { ...enemy, events: [...(enemy.events ?? []), ...events] };
 }
 
-/** 撃てるニケが 2 人以上いる段の撃つ順。段は計算と同じ決め方（編成の条件で変わる段の後） */
+/** 撃てるニケが 2 人以上いる段と、指定を使えなくなった段の撃つ順。段は計算と同じ決め方（編成の条件で変わる段の後） */
 function burstOrderViews(team: TeamState, slots: readonly InputSlot[]): BurstOrderView[] {
   const characters = slots.map((s) => s.input?.character ?? null);
   const steps = slots.map((s, i) =>
@@ -271,14 +271,14 @@ function burstOrderViews(team: TeamState, slots: readonly InputSlot[]): BurstOrd
       ? null
       : burstStepInTeam(s.input.character, s.input.skills?.definition ?? null, characters, i),
   );
-  return BURST_ORDER_STEPS.flatMap((step) => {
+  return BURST_STEP_KEYS.flatMap((step) => {
     const candidates = characters.flatMap((c, i) =>
       c !== null && (steps[i] === step || steps[i] === 'AllStep') ? [c] : [],
     );
-    if (candidates.length < 2) return [];
     const ids = team.burstOrder[step] ?? [];
     const order = ids.flatMap((id) => candidates.find((c) => c.resourceId === id) ?? []);
     const unused = order.length < ids.length;
+    if (candidates.length < 2 && !unused) return [];
     return [{ step, candidates, order: unused ? [] : order, unused }];
   });
 }
