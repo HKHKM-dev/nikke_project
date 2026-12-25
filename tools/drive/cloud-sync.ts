@@ -250,8 +250,11 @@ async function push(base: Base, until: number): Promise<string[]> {
   const notes: string[] = [];
   const local = localFiles();
   const d = diffAgainstBase(new Map([...local].map(([p, v]) => [p, v.md5])), base.files, base.conflicts.files);
+  // メモリは移る前の写しなので、手元で変わっても Drive に戻さない（設計書 4.6 節）
+  const isCopy = (p: { path: string }) => p.path.startsWith('claude/');
+  const toPut = d.put.filter((p) => !isCopy(p));
   const puts = await putAll(
-    d.put,
+    toPut,
     (p) => p.path,
     Object.keys(base.files),
     until,
@@ -269,10 +272,10 @@ async function push(base: Base, until: number): Promise<string[]> {
     .map((r) => `${r.drive}/`);
   const kept = d.trash.filter((t) => absent.some((a) => t.path.startsWith(a)));
   // 次の取り直しで手元に戻す（一覧の値が前と同じだと取らない）
-  for (const t of kept) delete base.seen[t.path];
+  for (const t of d.trash) if (kept.includes(t) || isCopy(t)) delete base.seen[t.path];
   if (kept.length > 0)
     notes.push(`消していない: ${kept.length} 件（手元に置き場所のフォルダが無い: ${absent.join('・')}）`);
-  const toTrash = d.trash.filter((t) => !kept.includes(t));
+  const toTrash = d.trash.filter((t) => !kept.includes(t) && !isCopy(t));
   const trashes = await runUntil(toTrash, PARALLEL, until, async (t) => {
     const r = await trash('sync', t.path, t.baseMd5, call(until));
     if (r.skipped === 'changed') notes.push(`消していない: ${t.path}（Drive 側で変わっていた）`);
@@ -300,7 +303,7 @@ async function push(base: Base, until: number): Promise<string[]> {
     },
   );
   saveBase(base);
-  const okPut = d.put.length - puts.rest.length - puts.failed.length;
+  const okPut = toPut.length - puts.rest.length - puts.failed.length;
   const okTrash = toTrash.length - trashes.rest.length - trashes.failed.length;
   if (okPut + okTrash > 0) notes.unshift(`Drive に戻した: ${okPut} 件、ごみ箱へ: ${okTrash} 件`);
   const then = '次の応答の終わりにやり直す';

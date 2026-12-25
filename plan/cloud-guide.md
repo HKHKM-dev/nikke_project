@@ -5,21 +5,22 @@
 
 ## どこに何があるか
 
-| もの                                     | 正の置き場所                                        | デスクトップ                                        | クラウドのセッション                                                                                          |
-| ---------------------------------------- | --------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| コード・記録・設計書                     | GitHub                                              | worktree                                            | `/home/user/nikke_project`                                                                                    |
-| `private/`・`scratch/`                   | Drive の `nikke_sync/private`・`scratch`            | メインのチェックアウト（`D:/nikke_project/`）の直下 | リポジトリの直下（`private/` はセッションの始めに、`scratch/` はその後に裏で置かれる）                        |
-| Claude のメモリと全体の指示（CLAUDE.md） | Drive の `nikke_sync/claude/`                       | Claude Code の設定のフォルダ（自動メモリ）          | `~/.claude/CLAUDE.md` に、全体の指示とメモリの索引・書き方が置かれる。本文は `~/.claude/projects/…/memory/`   |
-| 録画・スクショ・証拠フレーム・参照資料   | E: と Drive の `nikke_project_captures/`            | `E:/nikke_project_captures/`                        | 録画は `node tools/captures/fetch.ts <録画 id>` で取り寄せる。切り出した証拠フレームは応答の終わりに Drive へ |
-| 取り込む前の録画                         | `F:/record` と Drive の「マイ コンピュータ/record」 | Drive for desktop が上げる                          | Drive から取り込む（下の「クラウドで録画を取り込む」）                                                        |
+| もの                                   | 正の置き場所                                                        | デスクトップ                                        | クラウドのセッション                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| コード・記録・設計書                   | GitHub                                                              | worktree                                            | `/home/user/nikke_project`                                                                                    |
+| `private/`・`scratch/`                 | Drive の `nikke_sync/private`・`scratch`                            | メインのチェックアウト（`D:/nikke_project/`）の直下 | リポジトリの直下（`private/` はセッションの始めに、`scratch/` はその後に裏で置かれる）                        |
+| Claude の全体の指示（CLAUDE.md）       | Drive の `nikke_sync/claude/`                                       | Claude Code の設定のフォルダ                        | `~/.claude/CLAUDE.md` に、全体の指示とメモリの写しの索引が置かれる                                            |
+| Claude のメモリ                        | Claude のアカウント（Drive の `nikke_sync/claude/` は移る前の写し） | メモリのツール                                      | 写しの本文は `~/.claude/projects/…/memory/`（読むだけ）                                                       |
+| 録画・スクショ・証拠フレーム・参照資料 | E: と Drive の `nikke_project_captures/`                            | `E:/nikke_project_captures/`                        | 録画は `node tools/captures/fetch.ts <録画 id>` で取り寄せる。切り出した証拠フレームは応答の終わりに Drive へ |
+| 取り込む前の録画                       | `F:/record` と Drive の「マイ コンピュータ/record」                 | Drive for desktop が上げる                          | Drive から取り込む（下の「クラウドで録画を取り込む」）                                                        |
 
 ## クラウドのセッションの始め方
 
 1. スマホか MacBook の Claude アプリ（または claude.ai/code）で、このリポジトリのクラウドのセッションを始める（環境は「デフォルト」）。
-2. 始めのフック（`tools/drive/cloud-sync.ts --pull`）が、Drive から `private/`・メモリ・全体の CLAUDE.md を取って置く（数秒。最初の応答はこれを待つ）。`scratch/` は、フックが裏で起こす `--pull-rest` が新しいものから取って置く（新しい VM では 30 秒前後。最初の応答は待たない。取り終えたか・取れなかったものは `~/.cache/nikke-sync/pull-rest.log` の最後の行）。前に置いたときから Drive で変わっていないものは取り直さない。読むのはサービスアカウント（`NIKKE_DRIVE_SA_KEY` が無ければ受け口）、書くのは受け口（`tools/drive/sync-reader.ts`）。並んで走る `tools/cloud/npm-ci.ts` が、`node_modules` が無いか `package-lock.json` と合わなければ `npm ci` を回す（数秒）。
-3. 応答の終わりのフック（`--push`）が、直したもの・増やしたもの・消したものを Drive に戻す（衝突は下）。デスクトップには、デスクトップの次の同期（セッションの始めか応答の終わり）で届く。デスクトップで書いた `private/`・`scratch/`・メモリは、デスクトップの応答の終わりごとに Drive に上がる（[captures/storage.md](captures/storage.md)「バックアップ」）。
+2. 始めのフック（`tools/drive/cloud-sync.ts --pull`）が、Drive から `private/`・メモリの写し・全体の CLAUDE.md を取って置く（数秒。最初の応答はこれを待つ）。`scratch/` は、フックが裏で起こす `--pull-rest` が新しいものから取って置く（新しい VM では 30 秒前後。最初の応答は待たない。取り終えたか・取れなかったものは `~/.cache/nikke-sync/pull-rest.log` の最後の行）。前に置いたときから Drive で変わっていないものは取り直さない。読むのはサービスアカウント（`NIKKE_DRIVE_SA_KEY` が無ければ受け口）、書くのは受け口（`tools/drive/sync-reader.ts`）。並んで走る `tools/cloud/npm-ci.ts` が、`node_modules` が無いか `package-lock.json` と合わなければ `npm ci` を回す（数秒）。
+3. 応答の終わりのフック（`--push`）が、直したもの・増やしたもの・消したものを Drive に戻す（衝突は下）。デスクトップには、デスクトップの次の同期（セッションの始めか応答の終わり）で届く。デスクトップで書いた `private/`・`scratch/`・全体の CLAUDE.md は、デスクトップの応答の終わりごとに Drive に上がる（[captures/storage.md](captures/storage.md)「バックアップ」）。
 
-クラウドでは自動メモリが使えないので、メモリは `~/.claude/CLAUDE.md` に書かれた決まりで読み書きする（同じ形式。設計書 6.1 節）。
+メモリの正は Claude のアカウントにある。Drive の `nikke_sync/claude/` にあるのは移る前の写しで、クラウドでは読むだけにする（書いてもデスクトップのメモリには届かない。設計書 4.6 節）。
 
 ## クラウドで録画を取り込む
 

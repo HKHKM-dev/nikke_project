@@ -198,10 +198,11 @@ describe('drive/cloud-lib', () => {
     expect(await runUntil([], 8, Infinity, async () => {})).toEqual({ rest: [], failed: [] });
   });
 
-  it('クラウドの CLAUDE.md は、全体の指示・メモリの置き場所と書き方・索引を持つ', () => {
+  it('クラウドの CLAUDE.md は、全体の指示・メモリの写しの置き場所と扱い・索引を持つ', () => {
     const md = cloudClaudeMd('# 言語設定\n- 常に日本語で回答すること。\n', '- [a](a.md) — x\n', places.memoryDir);
     expect(md.startsWith('# 言語設定')).toBe(true);
     expect(md).toContain(places.memoryDir);
+    expect(md).toContain('写しは読むだけにする');
     expect(md).toContain('## 索引（MEMORY.md）');
     expect(md.trimEnd().endsWith('- [a](a.md) — x')).toBe(true);
   });
