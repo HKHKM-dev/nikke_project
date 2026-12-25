@@ -1,0 +1,546 @@
+{
+  "verification": "V-1006",
+  "note": "撮影の依頼の編成（ライ（392・SMG・I・枠 1・AI）+ センチ（80・宝物の段階 3・II・枠 2・AI）+ クラウン（330・II・枠 3・操作・撃たない）、オートバースト ON・灼熱タブの BigArms・射撃場 3 分・スペック固定 ON）。III がいないのでチェーンは II で切れる。予測では撃たない枠を入れられない（録画の後は holdFire で入れる）ので、モデルのクラウンは撃つ。撃つ分の自分の回復（skill2 の effects[0]・effects[2] のリラックス）を dropEffects で外した。撃つ分のゲージでバーストの時刻は録画とずれるが、比べるのはセンチの発動からの相対の時刻なので効かない。heal-n はセンチの II → III の六角形の替わり目からの、回復の動画のフレーム（0 は本当の発動。替わり目の 6f 前）。H12x2（ヒットごとに 2 回）はこの書式に書けないので、検証記録の表に手で書く",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 392
+    },
+    {
+      "slot": 2,
+      "rid": 80,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 3,
+      "rid": 330,
+      "controlled": true
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "H28",
+      "note": "2 ヒット目の頃（いまのモデル）"
+    },
+    {
+      "id": "H0",
+      "note": "本命。発動と同時（録画 1494 から立てた）",
+      "override": {
+        "burstDelays": [
+          {
+            "rid": 80,
+            "treasure": true,
+            "row": {
+              "hitFrames": 12,
+              "hitOffsets": [0, 16],
+              "effectFrames": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "H12",
+      "note": "1 ヒット目の頃",
+      "override": {
+        "burstDelays": [
+          {
+            "rid": 80,
+            "treasure": true,
+            "row": {
+              "hitFrames": 12,
+              "hitOffsets": [0, 16],
+              "effectFrames": 12
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "H40",
+      "note": "III の発動より後（代表として 40f）",
+      "override": {
+        "burstDelays": [
+          {
+            "rid": 80,
+            "treasure": true,
+            "row": {
+              "hitFrames": 12,
+              "hitOffsets": [0, 16],
+              "effectFrames": 40
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "targets": [
+    {
+      "id": "heal-0",
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:0",
+        "within": "untilNext"
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "1 回目のセンチのバーストの回復。録画ではクラウンの上の緑の数字の出始め（回復の 1〜3f 後に出る）"
+    },
+    {
+      "id": "heal-1",
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:1",
+        "within": "untilNext"
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "2 回目のセンチのバーストの回復"
+    },
+    {
+      "id": "heal-6",
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "heal",
+        "anchor": "activation:6",
+        "within": "untilNext"
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "7 回目のセンチのバーストの回復"
+    },
+    {
+      "id": "crown-s2-start-0",
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 1,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 0,
+        "edge": "start"
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "1 回目のセンチの発動の替わり目から、クラウンの S2 の▲が付くまで。録画では顔の下のアイコン"
+    },
+    {
+      "id": "crown-s2-start-1",
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 1,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 1,
+        "edge": "start"
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "2 回目のセンチの発動の替わり目から、クラウンの S2 の▲が付くまで。録画では顔の下のアイコン"
+    },
+    {
+      "id": "crown-s2-start-6",
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 1,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 6,
+        "edge": "start"
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "7 回目のセンチの発動の替わり目から、クラウンの S2 の▲が付くまで。録画では顔の下のアイコン"
+    },
+    {
+      "id": "crown-s2-end-1",
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 1,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "from": 2,
+        "n": 1,
+        "edge": "end"
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "同じ▲が切れるまで。回復がヒットごとに 2 回なら、始まりから 411f でなく 427f 後"
+    },
+    {
+      "id": "burst-slots",
+      "model": "sim",
+      "metric": "burstActivationSlots",
+      "args": {
+        "n": 18
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "note": "バーストを撃つ枠の並び"
+    },
+    {
+      "id": "crown-s2-starts",
+      "model": "sim",
+      "metric": "buffWindowStarts",
+      "args": {
+        "slot": 1,
+        "skill": "skill2",
+        "stat": "attackDamage"
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "note": "クラウンの S2 の▲の窓の始まり（モデルのフレーム）"
+    },
+    {
+      "id": "crown-s2-ends",
+      "model": "sim",
+      "metric": "buffWindowEnds",
+      "args": {
+        "slot": 1,
+        "skill": "skill2",
+        "stat": "attackDamage"
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "note": "同じ窓の終わり"
+    },
+    {
+      "id": "rye-hit-5",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 1776,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "2 回目のセンチのバースト（モデルの発動 f1771）の 5f 後の、ライの胴体の 1 ヒット。回復が発動と同時なら▲あり"
+    },
+    {
+      "id": "rye-hit-25",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 1796,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "2 回目のセンチのバースト（モデルの発動 f1771）の 25f 後の、ライの胴体の 1 ヒット。12f 後までに付けば▲あり"
+    },
+    {
+      "id": "rye-hit-40",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 1811,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "2 回目のセンチのバースト（モデルの発動 f1771）の 40f 後の、ライの胴体の 1 ヒット。28f 後までに付けば▲あり"
+    }
+  ],
+  "predicted": {
+    "at": "2026-12-25",
+    "commit": "ca6c605f847a4b617b0fa761adda12f4d34e9801",
+    "values": {
+      "H28": {
+        "heal-0": [28],
+        "heal-1": [28],
+        "heal-6": [28],
+        "crown-s2-start-0": 28,
+        "crown-s2-start-1": 28,
+        "crown-s2-start-6": 28,
+        "crown-s2-end-1": 439,
+        "burst-slots": [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2],
+        "crown-s2-starts": [0, 580, 1804, 2980, 4219, 5395, 6666, 7842, 9117, 10334],
+        "crown-s2-ends": [411, 991, 2215, 3391, 4630, 5806, 7077, 8253, 9528, 10589],
+        "rye-hit-5": 9518,
+        "rye-hit-25": 9520,
+        "rye-hit-40": 11518
+      },
+      "H0": {
+        "heal-0": [-6],
+        "heal-1": [-6],
+        "heal-6": [-6],
+        "crown-s2-start-0": -6,
+        "crown-s2-start-1": -6,
+        "crown-s2-start-6": -6,
+        "crown-s2-end-1": 406,
+        "burst-slots": [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2],
+        "crown-s2-starts": [0, 547, 1771, 2947, 4186, 5362, 6633, 7809, 9084, 10301],
+        "crown-s2-ends": [411, 958, 2182, 3358, 4597, 5773, 7044, 8220, 9495, 10589],
+        "rye-hit-5": 11516,
+        "rye-hit-25": 11518,
+        "rye-hit-40": 11518
+      },
+      "H12": {
+        "heal-0": [12],
+        "heal-1": [12],
+        "heal-6": [12],
+        "crown-s2-start-0": 12,
+        "crown-s2-start-1": 12,
+        "crown-s2-start-6": 12,
+        "crown-s2-end-1": 423,
+        "burst-slots": [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2],
+        "crown-s2-starts": [0, 564, 1788, 2964, 4203, 5379, 6650, 7826, 9101, 10318],
+        "crown-s2-ends": [411, 975, 2199, 3375, 4614, 5790, 7061, 8237, 9512, 10589],
+        "rye-hit-5": 9518,
+        "rye-hit-25": 11518,
+        "rye-hit-40": 11518
+      },
+      "H40": {
+        "heal-0": [40],
+        "heal-1": [40],
+        "heal-6": [40],
+        "crown-s2-start-0": 40,
+        "crown-s2-start-1": 40,
+        "crown-s2-start-6": 40,
+        "crown-s2-end-1": 451,
+        "burst-slots": [1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2],
+        "crown-s2-starts": [0, 592, 1816, 2992, 4231, 5407, 6678, 7854, 9129, 10346],
+        "crown-s2-ends": [411, 1003, 2227, 3403, 4642, 5818, 7089, 8265, 9540, 10589],
+        "rye-hit-5": 9518,
+        "rye-hit-25": 9520,
+        "rye-hit-40": 9520
+      }
+    }
+  }
+}
