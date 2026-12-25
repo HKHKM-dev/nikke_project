@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 170,
+  "text": "バーストの撃つ順（設計書 plan/design-burst-order.md 3・4 節）の画面側に、壊してもテストが通る所がある。1 か所ずつ壊して `apps/web/src` のテストを全部回し、どれも通ることを確かめた。(1) `inputView.ts` の `burstOrderViews`: AllStep のニケを I・II・III のどれにも入れる所と、段を編成の条件の後で決める所（ラピ：レッドフード。基本バースト段階のままにすると、画面が作る順を計算が受け付けずエラーになりうる）。(2) `partySearch/buildStore.ts` の `partyBuildConditions`: 探索の間に撃つ順を変えたら、探索を消す所（消えないと、変える前の合計と比べた組が残る）。(3) `compute.ts` の `screenResult`: フルバーストの回数と、待った秒。(4) `ClassicView.tsx`・`ModernView.tsx` にボタンを置く所。いまの誤りは見つけていない（全キャラから乱数で作った約 900 編成で、画面が作った順を計算がエラーなしに受け取り、順と違ったのは再突入のニケがいる編成だけ）。直し方の案: (1) は `inputView.test.ts` にレッドフードとラピ：レッドフードの編成を、(2) は `OptimalPartyButton.test.tsx` の条件の見張りのテストに撃つ順の変更を、(3) は `compute.test.ts` に撃つ順のある編成を足す。(4) は画面全体のテストが無いので、足すかを合わせて決める（日次のコードの見直しで起票）"
+}
