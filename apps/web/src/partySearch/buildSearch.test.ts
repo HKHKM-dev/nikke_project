@@ -35,6 +35,7 @@ function setupOf(
     stepOf,
     canFullBurst,
     evaluate: fake.evaluate,
+    ahead: null,
     known: fake.knownOf,
     select: (request) => {
       requests.push(request);

@@ -248,6 +248,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     stepOf,
     canFullBurst: fullBurst,
     evaluate: run.evaluator.evaluate,
+    ahead: run.evaluator.ahead,
     known: (group) => run.memo.entries(groupKeys[group]),
     fullBurstKnown: fullBurstCache,
     select: selecting,

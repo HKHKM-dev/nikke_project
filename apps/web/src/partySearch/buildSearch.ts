@@ -5,6 +5,7 @@
 //    足切りの候補は、編成ごとに持ち越す（plan/design-optimal-party-build-speed.md 6 節）
 // 3. 組み直す編成にニケがいれば、いまの編成からも 2. を回す
 // 4. 1 編成ずつ組む（候補の全員から 1 編成目を探索し、その 5 人を引いて次を探索する）
+//    1 人だけの値にしか依らないので、2.・3. の間に、手の空いた Worker で先に進める（setup.ahead。plan/design-optimal-party-build-idle.md 6.1 節）
 // 5. 選んだ編成の席の並びを試してから、出発点を替えて 2. をまた回す（1 編成ずつ組んだ組・編成を 1 つ除いて選び直した組・
 //    いちばん良い組の順。plan/design-optimal-party-build-quality.md 6.1 節）。試すのは、1 つの編成の探索が返した編成にいたニケだけ
 // 6. 2.〜5. の終わりごとに、計算した編成の全部から、重ならない k 個を選び直す（select.ts）。最後に、選んだ編成の席の並びを試す
@@ -81,6 +82,11 @@ export type BuildSetup = {
   canFullBurst: (members: Members) => boolean;
   /** 値を求める（3 つ目の引数は、敵の組の番号） */
   evaluate: Evaluate;
+  /**
+   * 値を先回りで求める口（evaluator.ts の PartyEvaluator の ahead）。null なら、先回りしない。結果・件数・進み具合は、有無に依らない。
+   * drop: 先回りをやめる
+   */
+  ahead: { evaluate: Evaluate; drop: () => void } | null;
   /** 敵の組 group の、覚えにある編成（選び直しの材料。前の探索で求めたものを含む） */
   known: (group: number) => readonly Scored[];
   /**
@@ -271,10 +277,10 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   const improve = async (
     team: Grouped,
     candidates: readonly number[],
-    carried?: { kept: Map<number, ReadonlySet<number>>; at: number },
+    carried: { kept: Map<number, ReadonlySet<number>>; at: number },
   ): Promise<Grouped> => {
     const { group } = team;
-    const prior = carried?.kept.get(carried.at);
+    const prior = carried.kept.get(carried.at);
     const next = await improveTeam(team, {
       measurer,
       group,
@@ -282,7 +288,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       canFullBurst,
       prune: BUILD_PRUNE,
       ...(prior === undefined ? {} : { kept: new Set([...prior, ...placed]) }),
-      onKept: (kept) => carried?.kept.set(carried.at, kept),
+      onKept: (kept) => carried.kept.set(carried.at, kept),
     });
     for (const id of next.members) if (id !== null) placed.add(id);
     return { ...next, group };
@@ -473,12 +479,53 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   const soloOf = (id: number) => soloMembers(size, controlledSlot, id);
   /** 1 人だけの値（編成 team の敵の組での値） */
   const solo = (id: number, team: number) => measurer.valueOf(soloOf(id), groupOf[team]!);
+  /** 1 編成ずつ組む順（敵の組の順の全部。先に組む編成が、どの敵にも強いニケを取る。同じ敵の組の中の順は、順の間で変えない） */
+  const orders = groupOrders(groupOf);
+  /**
+   * 1 編成ずつ組んだ組（手順の 4.）。敵の組の順 groups で、敵の組ごとに番号の順で編成を取り、by で値を求める。by に end が付いたら null。
+   * enterTeam: index 番目の編成を組み始めるときに呼ぶ
+   */
+  const singlesOf = async (
+    groups: readonly number[],
+    by: Measurer,
+    enterTeam?: (index: number) => void,
+  ): Promise<Grouped[] | null> => {
+    const queues = groupSizes.map((_, g) => groupOf.flatMap((o, at) => (o === g ? [at] : [])));
+    // ほかの編成に置いたニケは、候補から引く
+    const taken = new Set<number | null>();
+    const singles: Grouped[] = current.map((_, i) => ({ ...empty, group: groupOf[i]! }));
+    for (const [index, group] of groups.entries()) {
+      const at = queues[group]!.shift()!;
+      enterTeam?.(index);
+      const rest = pool.filter((id) => !taken.has(id));
+      const members = seedTeams(rest, stepOf, (id) => solo(id, at), 1, size)[0]!;
+      await by.measure([members], group);
+      if (by.end !== null) return null;
+      const seed: Scored = { members, total: by.valueOf(members, group) };
+      const team = await improveTeam(seed, { measurer: by, group, pool: rest, canFullBurst, prune: BUILD_PRUNE });
+      if (by.end !== null) return null;
+      singles[at] = { ...team, group };
+      for (const id of team.members) taken.add(id);
+    }
+    return singles;
+  };
+  /** 1 編成ずつ組む段の値を、順の全部について先に求める（求めた値は、その段が頼むまで、ここの外に出ない） */
+  const singlesAhead = () => {
+    if (setup.ahead === null) return;
+    const by = new Measurer(setup.ahead.evaluate, setup.limit ?? BUILD_LIMIT, () => {});
+    const run = async () => {
+      for (const groups of orders) if ((await singlesOf(groups, by)) === null) return;
+    };
+    // 先回りの失敗は捨てる（同じ失敗に、本来の段が当たって知らせる）
+    run().catch(() => {});
+  };
   /** 1 人だけの編成の値を（敵の組ごとに）求めて、出発点を並べる（end が付いたら null） */
   const seedsOf = async (): Promise<Grouped[] | null> => {
     for (let g = 0; g < groupCount; g++) {
       await measurer.measure(pool.map(soloOf), g);
       if (measurer.end !== null) return null;
     }
+    singlesAhead();
     const seeds = await scored(seedTeams(pool, stepOf, solo, k, size));
     return measurer.end !== null ? null : seeds;
   };
@@ -516,31 +563,14 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       await reselect();
       if (measurer.end !== null) return;
     }
-    // 4. 1 編成ずつ組む（k 編成がそろってから、いちばん良い組と比べる）。編成を番号の順に組む。敵の組が 2 つ以上なら、敵の組の
-    // 順の全部で回す（先に組む編成が、どの敵にも強いニケを取る。同じ敵の組の中の順は、順の間で変えない）
-    const orders = groupOrders(groupOf);
+    // 4. 1 編成ずつ組む（k 編成がそろってから、いちばん良い組と比べる）
     /** 1 編成ずつ組んだ組のうち、合計のいちばん大きいもの */
     let bestSingles: Grouped[] = [];
     for (const [nth, groups] of orders.entries()) {
-      // 敵の組ごとに、番号の順で編成を取る
-      const queues = groupSizes.map((_, g) => groupOf.flatMap((o, at) => (o === g ? [at] : [])));
-      // ほかの編成に置いたニケは、候補から引く
-      const taken = new Set<number | null>();
-      const singles: Grouped[] = current.map((_, i) => ({ ...empty, group: groupOf[i]! }));
-      for (const [index, group] of groups.entries()) {
-        const at = queues[group]!.shift()!;
-        enter({ kind: 'single', index, ...(orders.length > 1 ? { order: { at: nth, total: orders.length } } : {}) });
-        const rest = pool.filter((id) => !taken.has(id));
-        const [seed] = await scored(
-          seedTeams(rest, stepOf, (id) => solo(id, at), 1, size),
-          [group],
-        );
-        if (measurer.end !== null) return;
-        const team = await improve(seed!, rest);
-        if (measurer.end !== null) return;
-        singles[at] = team;
-        for (const id of team.members) taken.add(id);
-      }
+      const order = orders.length > 1 ? { order: { at: nth, total: orders.length } } : {};
+      const singles = await singlesOf(groups, measurer, (index) => enter({ kind: 'single', index, ...order }));
+      if (singles === null) return;
+      for (const team of singles) for (const id of team.members) if (id !== null) placed.add(id);
       consider(singles);
       if (nth === 0 || sumOf(singles) > sumOf(bestSingles)) bestSingles = singles;
     }
@@ -565,6 +595,8 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   };
 
   await run();
+  // 上限に届いたときは、先回りの件が残っている
+  setup.ahead?.drop();
   // 上限に届いた後も、選び直しと、選んだ編成の席の並びは回す（止めたときは回さない）。席の並びは、上限の数に入れない
   if (measurer.end !== 'stopped') {
     measurer.lift();
