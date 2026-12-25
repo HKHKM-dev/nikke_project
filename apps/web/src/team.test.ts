@@ -8,6 +8,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { loadEnemyMaster, withBoss, withCharacters } from './__tests__/team.ts';
 import {
+  MAX_BURST_ORDER,
   INITIAL_TEAM_STATE,
   MAX_DURATION_SECONDS,
   emptyConsole,
@@ -1056,5 +1057,31 @@ describe('boss enemy (plan/design-union-raid-presets.md 3・4 節)', () => {
     };
     const { enemyBoss: _boss, ...v5 } = custom;
     expect(parseTeamState(JSON.stringify({ ...v5, formatVersion: 5 }), index)).toEqual(custom);
+  });
+});
+
+describe('burst order (plan/design-burst-order.md)', () => {
+  const s = teamReducer(withCharacters([10, 20]), { type: 'setBurstOrder', step: 'Step2', order: [20, 20, 10] });
+
+  it('stays with the Nikkes when slots are swapped or cleared, and is saved', () => {
+    expect(s.burstOrder).toEqual({ Step2: [20, 20, 10] });
+    const swapped = teamReducer(s, { type: 'swapSlots', fromIndex: 0, toIndex: 1 });
+    expect(teamReducer(swapped, { type: 'clearSlot', index: 0 }).burstOrder).toEqual(s.burstOrder);
+    expect(parseTeamState(serializeTeamState(s), index)).toEqual(s);
+    const long = teamReducer(s, { type: 'setBurstOrder', step: 'Step2', order: Array<number>(40).fill(10) });
+    expect(long.burstOrder.Step2).toHaveLength(MAX_BURST_ORDER);
+  });
+
+  it('reads old data without it as auto, and rejects a broken one', () => {
+    const { burstOrder: _order, ...old } = JSON.parse(serializeTeamState(s));
+    expect(parseTeamState(JSON.stringify(old), index)?.burstOrder).toEqual({});
+    for (const burstOrder of [
+      null,
+      [],
+      { Step2: 10 },
+      { Step2: ['10'] },
+      { Step1: Array(MAX_BURST_ORDER + 1).fill(10) },
+    ])
+      expect(parseTeamState(JSON.stringify({ ...old, burstOrder }), index)).toBeNull();
   });
 });

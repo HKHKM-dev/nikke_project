@@ -117,6 +117,8 @@ export type RunSettings = {
   build?: string;
   /** --manual-bursts の値（渡したとおりの文） */
   manualBursts?: string;
+  /** --burst-order の値（渡したとおりの文） */
+  burstOrder?: string;
   /** 敵の名前。プリセットの id（属性なしの射撃場の敵は range）。プリセットなしの敵は省く */
   enemyLabel?: string;
   conditionMode: 'auto' | 'manual';
@@ -136,7 +138,7 @@ export function headerLine(
 ): string {
   const { midFar, near, far } = settings;
   return (
-    `duration ${input.durationSeconds}s (${frames}f), burst ${input.burst ? input.burstModel : 'off'}${settings.manualBursts === undefined ? '' : ` (manual bursts ${settings.manualBursts})`}, ` +
+    `duration ${input.durationSeconds}s (${frames}f), burst ${input.burst ? input.burstModel : 'off'}${settings.manualBursts === undefined ? '' : ` (manual bursts ${settings.manualBursts})`}${settings.burstOrder === undefined ? '' : ` (burst order ${settings.burstOrder})`}, ` +
     `fixed spec ${settings.fixedSpec}, build ${settings.build ?? 'none'}, controlled ${input.controlledSlot === null ? 'none (all AI)' : `slot ${input.controlledSlot + 1}`}, ` +
     `enemy ${settings.enemyLabel ?? 'custom'} defence ${input.enemy.defence}, element ${input.enemy.element ?? 'none'}, ` +
     `conditions ${settings.conditionMode}${

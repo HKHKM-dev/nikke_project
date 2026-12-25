@@ -1,5 +1,6 @@
 // 編成の状態と reducer。React に依存しない純関数だけを置き、node 環境の vitest でテストする。
 import {
+  BURST_STEP_KEYS,
   ELEMENTS,
   MAX_SKILL_LEVELS,
   NIKKE_CLASSES,
@@ -16,6 +17,7 @@ import {
   targetProfileOf,
   weaknessOf,
   type BuildInput,
+  type BurstStepKey,
   type CharacterData,
   type CharacterIndexEntry,
   type Element,
@@ -147,6 +149,14 @@ export type SlotState = {
   noBurst: boolean;
 };
 
+/**
+ * 段ごとの撃つ順（ニケの ID の並び。最後まで行ったら初めに戻る。plan/design-burst-order.md 3 節）。段が無い・空の並びはオート。
+ * ニケに結び付けるので、枠を並べ替えても変わらない。いまの編成で使えるかは inputView.ts が決める
+ */
+export type BurstOrderIds = Partial<Record<BurstStepKey, number[]>>;
+/** 1 つの段の撃つ順の長さの上限 */
+export const MAX_BURST_ORDER = 30;
+
 export type TeamState = {
   /** 長さ TEAM_SIZE 固定 */
   slots: SlotState[];
@@ -182,10 +192,12 @@ export type TeamState = {
    * モダン UI のカードの操作の印をドラッグして別のスロットへ移す。スロットどうしの入れ替えでは動かない（位置に残る）
    */
   controlledSlot: number;
+  /** バーストの撃つ順（編成ごと。既定は空 = オート） */
+  burstOrder: BurstOrderIds;
 };
 
-/** 編成のうち、スロットと操作キャラ（編成ごとに持つ。parties.ts） */
-export type TeamSlotsPart = Pick<TeamState, 'slots' | 'controlledSlot'>;
+/** 編成のうち、スロットと操作キャラとバーストの撃つ順（編成ごとに持つ。parties.ts） */
+export type TeamSlotsPart = Pick<TeamState, 'slots' | 'controlledSlot' | 'burstOrder'>;
 /** 編成のうち、敵の選び方・欄の値・選んだボス・ダメージが入らない時間（ユニオンレイドでは編成ごとに持つ。parties.ts） */
 export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy' | 'enemyBoss' | 'downtimes'>;
 /** 敵の部分だけを取り出す */
@@ -285,6 +297,8 @@ export type TeamAction =
   | { type: 'setBuild'; index: number; build: SlotBuild }
   | { type: 'setHpRatio'; index: number; hpRatio: number }
   | { type: 'setNoBurst'; index: number; noBurst: boolean }
+  /** 段 step の撃つ順（空はオート） */
+  | { type: 'setBurstOrder'; step: BurstStepKey; order: number[] }
   /** 射撃場かカスタムを選ぶ（ボスは selectBoss） */
   | { type: 'setEnemyKind'; enemyKind: Exclude<EnemyKind, 'boss'> }
   /** ボスを選ぶ。values は選んだ時のプリセットの値（写し） */
@@ -379,6 +393,7 @@ export function initialTeamState(): TeamState {
     synchroLevel: DEFAULT_SYNCHRO_LEVEL,
     rangeJump: true,
     controlledSlot: DEFAULT_CONTROLLED_SLOT,
+    burstOrder: {},
   };
 }
 
@@ -530,6 +545,8 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
       return updateSlot(state, action.index, (s) => ({ ...s, hpRatio: action.hpRatio }));
     case 'setNoBurst':
       return updateSlot(state, action.index, (s) => ({ ...s, noBurst: action.noBurst }));
+    case 'setBurstOrder':
+      return { ...state, burstOrder: { ...state.burstOrder, [action.step]: action.order.slice(0, MAX_BURST_ORDER) } };
     case 'setEnemyKind':
       return { ...state, enemyKind: action.enemyKind, enemyBoss: null, downtimes: [] };
     case 'selectBoss':
@@ -893,7 +910,24 @@ export function parseSlotsPart(
   const controlled = version >= 4 ? raw.controlledSlot : undefined;
   if (controlled !== undefined && !(isInt(controlled, 0) && controlled < TEAM_SIZE)) return null;
 
-  return { slots, controlledSlot: controlled === undefined ? DEFAULT_CONTROLLED_SLOT : controlled };
+  const burstOrder = parseBurstOrder(raw.burstOrder);
+  if (burstOrder === null) return null;
+
+  return { slots, controlledSlot: controlled === undefined ? DEFAULT_CONTROLLED_SLOT : controlled, burstOrder };
+}
+
+/** バーストの撃つ順。古い保存データには無いので、欠落はオート。編成にいないニケの ID も読む（使うかは inputView.ts が決める） */
+function parseBurstOrder(v: Json): BurstOrderIds | null {
+  if (v === undefined) return {};
+  if (!isRecord(v)) return null;
+  const burstOrder: BurstOrderIds = {};
+  for (const step of BURST_STEP_KEYS) {
+    const ids = v[step];
+    if (ids === undefined) continue;
+    if (!Array.isArray(ids) || ids.length > MAX_BURST_ORDER || !ids.every((id) => isInt(id, 0))) return null;
+    burstOrder[step] = ids;
+  }
+  return burstOrder;
 }
 
 /**

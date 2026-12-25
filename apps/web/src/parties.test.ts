@@ -319,7 +319,7 @@ describe('ユニオンレイドの編成の組（編成ごとに敵を持つ）'
     const team = withCustomEnemy(INITIAL_TEAM_STATE);
     const to1 = switchParty(INITIAL_PARTIES, team, 1);
     expect(to1.team.enemy).toEqual(CUSTOM);
-    expect(Object.keys(to1.parties.parties[0]!).sort()).toEqual(['controlledSlot', 'slots']);
+    expect(Object.keys(to1.parties.parties[0]!).sort()).toEqual(['burstOrder', 'controlledSlot', 'slots']);
   });
 
   it('編成の中身を入れ替えると、敵も編成と一緒に動く。ほかの編成のスロットを変えても、その編成の敵は残る', () => {
@@ -529,6 +529,13 @@ describe('基準の編成と、組み直した編成を置く操作（plan/desig
     expect(teams[2]!.slots[0]).toMatchObject({ growth: grown, hpRatio: 0.5 });
     expect(teams[2]!.slots[2]!.skillLevels).toEqual({ skill1: 7, skill2: 8, burst: 9 });
     expect(teams[0]!.controlledSlot).toBe(DEFAULT_CONTROLLED_SLOT);
+    // バーストの撃つ順はオートに戻る（探索はオートで値を付ける）
+    const ordered = teamReducer(first, { type: 'setBurstOrder', step: 'Step1', order: [10, 11] });
+    expect(withBuiltParties(parties, ordered, built, roster).team.burstOrder).toEqual({});
+    // 編成ごとに持つ（切り替えて戻ると、元のまま）
+    const away = switchParty(parties, ordered, 1);
+    expect(away.team.burstOrder).toEqual({});
+    expect(switchParty(away.parties, away.team, 0).team.burstOrder).toEqual({ Step1: [10, 11] });
     expect(after.parties.active).toBe(0);
 
     // 編成 03 を選んでいても、同じ結果になる

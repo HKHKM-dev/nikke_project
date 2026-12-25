@@ -4,17 +4,19 @@
 // 画面に欄の無い入力は、ここで既定値にする（未対応の一覧の「画面に無い入力の既定」に出す。components/NotesSummary.tsx）。
 // - スロット: 想定 HP（欄の無いスロットは満タン）・その他攻撃加算（0）。リサイクルルームは編成共通のコンソールから取り、
 //   LV は編成共通のシンクロレベル。好感度はキャラごとの上限に収める
-// - 編成: バースト（回す。使わないスロットはスロットの詳細設定の noBurst）・操作キャラ（既定はスロット 3。クラシックはスロットの見出しの「操作」、モダン UI は操作の印のドラッグで変える）。
+// - 編成: バースト（回す。使わないスロットはスロットの詳細設定の noBurst）・撃つ順（既定はオート。撃つ順の欄 components/BurstOrderButton.tsx）・操作キャラ（既定はスロット 3。クラシックはスロットの見出しの「操作」、モダン UI は操作の印のドラッグで変える）。
 // 敵と射撃条件（plan/design-union-raid.md 10.3 節。未対応の一覧の「敵と射撃条件」に出す）:
 // - 射撃場の敵は、属性からプリセットを選んで的の条件の表を付け、ジャンプ移動（rangeJump）が ON ならそのプリセットの出来事のセットを
 //   入れる（保存データの enemyEventSets は使わない）。射撃条件は自動（表から。スロットの condition は使わない）
 // - ボスとカスタムの敵は、表を付けず、出来事は利用者が入れた、ダメージが入らない時間（downtimes）だけ。射撃条件は、スロットの詳細設定の手入力の値（condition）
 import {
+  BURST_STEP_KEYS,
   EMPTY_BUILD,
   MAX_SKILL_LEVELS,
   affectionRankMax,
   applyTreasure,
   buildOverridesOf,
+  burstStepInTeam,
   computeFixedSpecAttack,
   computeFixedSpecDefence,
   computeFixedSpecHp,
@@ -27,6 +29,7 @@ import {
   type BuildEffectNote,
   type BuildInput,
   type BuildMasters,
+  type BurstStepKey,
   type CharacterData,
   type EnemyEvent,
   type EnemyInput,
@@ -76,8 +79,21 @@ export type InputSlot = {
   input: TeamSlotInput | null;
 };
 
+/** 撃つ順の欄の 1 つの段 */
+export type BurstOrderView = {
+  step: BurstStepKey;
+  /** その段で撃てるニケ（枠の順） */
+  candidates: CharacterData[];
+  /** 計算に使っている撃つ順（空はオート） */
+  order: CharacterData[];
+  /** 指定はあるが、撃てないニケ（編成にいない・段が違う・バーストしない）が入っているので、使っていない */
+  unused: boolean;
+};
+
 export type InputView = {
   slots: InputSlot[];
+  /** 撃てるニケが 2 人以上いる段の、バーストの撃つ順 */
+  burstOrder: BurstOrderView[];
   /** 編成の敵を、敵のデータと照らして決めたもの（team.ts の resolveEnemy）。敵の欄・未対応の一覧・射撃条件の欄が読む */
   enemy: ResolvedEnemy;
   input: TeamInput;
@@ -247,6 +263,26 @@ function withDowntimes(enemy: EnemyInput, downtimes: readonly Downtime[], durati
   return events.length === 0 ? enemy : { ...enemy, events: [...(enemy.events ?? []), ...events] };
 }
 
+/** 撃てるニケが 2 人以上いる段と、指定を使えなくなった段の撃つ順。段は計算と同じ決め方（編成の条件で変わる段の後） */
+function burstOrderViews(team: TeamState, slots: readonly InputSlot[]): BurstOrderView[] {
+  const characters = slots.map((s) => s.input?.character ?? null);
+  const steps = slots.map((s, i) =>
+    s.input === null || team.slots[i]!.noBurst
+      ? null
+      : burstStepInTeam(s.input.character, s.input.skills?.definition ?? null, characters, i),
+  );
+  return BURST_STEP_KEYS.flatMap((step) => {
+    const candidates = characters.flatMap((c, i) =>
+      c !== null && (steps[i] === step || steps[i] === 'AllStep') ? [c] : [],
+    );
+    const ids = team.burstOrder[step] ?? [];
+    const order = ids.flatMap((id) => candidates.find((c) => c.resourceId === id) ?? []);
+    const unused = order.length < ids.length;
+    if (candidates.length < 2 && !unused) return [];
+    return [{ step, candidates, order: unused ? [] : order, unused }];
+  });
+}
+
 export function buildInputView(team: TeamState, deps: InputDeps): InputView {
   const enemy = resolveEnemy(team, deps.enemyMaster);
   const slots = withHpRatios(
@@ -256,8 +292,12 @@ export function buildInputView(team: TeamState, deps: InputDeps): InputView {
   const { preset, values } = enemy;
   const eventSets = team.rangeJump ? (preset?.eventSets ?? []) : [];
   const noBurstSlots = team.slots.flatMap((s, i) => (s.noBurst && s.resourceId !== null ? [i] : []));
+  const burstOrder = burstOrderViews(team, slots);
+  const ordered = burstOrder.filter((v) => v.order.length > 0);
+  const slotOf = (c: CharacterData) => slots.findIndex((s) => s.character === c);
   return {
     slots,
+    burstOrder,
     enemy,
     input: {
       slots: slots.map((s) => s.input),
@@ -269,6 +309,9 @@ export function buildInputView(team: TeamState, deps: InputDeps): InputView {
       durationSeconds: team.durationSeconds,
       burst: true,
       ...(noBurstSlots.length === 0 ? {} : { noBurstSlots }),
+      ...(ordered.length === 0
+        ? {}
+        : { burstOrder: Object.fromEntries(ordered.map((v) => [v.step, v.order.map(slotOf)])) }),
       controlledSlot: team.controlledSlot,
     },
   };

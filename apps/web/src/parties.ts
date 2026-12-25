@@ -108,10 +108,8 @@ function initialRaidSet(mode: RaidMode): PartiesChange {
 }
 
 export function partyOf(team: TeamState, mode: RaidMode): Party {
-  const { slots, controlledSlot } = team;
-  return RAID_MODE_DEFS[mode].partyOwnsEnemy
-    ? { slots, controlledSlot, ...enemyPartOf(team) }
-    : { slots, controlledSlot };
+  const { slots, controlledSlot, burstOrder } = team;
+  return { slots, controlledSlot, burstOrder, ...(RAID_MODE_DEFS[mode].partyOwnsEnemy ? enemyPartOf(team) : {}) };
 }
 
 /** 未使用の編成の中身（空の 5 スロット。編成が敵を持つモードでは初めの敵も） */
@@ -205,9 +203,9 @@ export function withoutCrossPartyDuplicates(state: PartiesState, team: TeamState
   return { parties: changed ? { ...state, parties } : state, team: nextTeam };
 }
 
-/** 編成ごとに持つ部分（スロットと操作キャラ）を除く */
+/** 編成ごとに持つ部分（スロット・操作キャラ・バーストの撃つ順）を除く */
 function withoutSlotsPart(team: TeamState): Omit<TeamState, keyof TeamSlotsPart> {
-  const { slots: _slots, controlledSlot: _controlled, ...rest } = team;
+  const { slots: _slots, controlledSlot: _controlled, burstOrder: _order, ...rest } = team;
   return rest;
 }
 
@@ -346,7 +344,7 @@ function outsideSlot(roster: BuildSnapshot | null, id: number): SlotState {
 /**
  * 基準の編成（全部の編成を組む探索が値を付ける編成。plan/design-optimal-party-build-stage2.md 2.1 節）。team の 5 つの枠に members を置く。
  * ニケに付く値は、どれかの編成にいるニケは自分の値（fields）、いないニケは、育成状況にいればその育成、いなければ既定。
- * 枠に付く値（射撃条件の手入力・バーストしない）と操作キャラは既定にする。編成の値は、members だけで決まる
+ * 枠に付く値（射撃条件の手入力・バーストしない）と操作キャラ・バーストの撃つ順は既定（オート）にする。編成の値は、members だけで決まる
  */
 export function referenceTeam(
   team: TeamState,
@@ -359,7 +357,7 @@ export function referenceTeam(
     const own = fields.get(id);
     return own === undefined ? outsideSlot(roster, id) : { ...emptySlot(), resourceId: id, ...own };
   });
-  return { ...team, slots, controlledSlot: DEFAULT_CONTROLLED_SLOT };
+  return { ...team, slots, controlledSlot: DEFAULT_CONTROLLED_SLOT, burstOrder: {} };
 }
 
 /**

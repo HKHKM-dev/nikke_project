@@ -1,7 +1,14 @@
 // 画面の計算（plan/design-unify-sim-calc.md 6.2 節）。Web Worker（worker.ts）とテストの両方がこれを呼ぶ。
 // 使うのは core の関数だけ。入力（TeamInput）は構造化複製で Worker に渡り、返すのは画面が読むもの（ScreenResult）だけ
 // （plan/design-ui-rebuild.md 5.1 節。内訳は CLI の npm run sim で見る）
-import { runSimulation, simTeamResult, type ModelNote, type TeamInput, type TeamResult } from '@nikke/core';
+import {
+  framesToGameSeconds,
+  runSimulation,
+  simTeamResult,
+  type ModelNote,
+  type TeamInput,
+  type TeamResult,
+} from '@nikke/core';
 
 /** スロットの結果のうち、画面が読むもの */
 export type ScreenSlotResult = { resourceId: number; totalDamage: number; notes: ModelNote[] };
@@ -11,15 +18,29 @@ export type ScreenResult = {
   totalDamage: number;
   slots: (ScreenSlotResult | null)[];
   enemyNotes: ModelNote[];
+  /** バーストの回り方（撃つ順の欄に出す） */
+  burst?: ScreenBurst;
 };
+/** フルバーストの回数・チェーンの時間切れの回数・撃つ順の次のニケを待った秒 */
+export type ScreenBurst = { fullBursts: number; chainTimeouts: number; orderWaitSeconds: number };
 
 export function screenResult(result: TeamResult): ScreenResult {
+  const { schedule } = result;
   return {
     totalDamage: result.totalDamage,
     slots: result.slots.map((s) =>
       s === null ? null : { resourceId: s.character.resourceId, totalDamage: s.totalDamage, notes: s.notes },
     ),
     enemyNotes: result.enemyNotes,
+    ...(schedule === null
+      ? {}
+      : {
+          burst: {
+            fullBursts: schedule.fullBurstWindows.length,
+            chainTimeouts: schedule.chainTimeouts.length,
+            orderWaitSeconds: framesToGameSeconds(schedule.orderWaitFrames ?? 0),
+          },
+        }),
   };
 }
 

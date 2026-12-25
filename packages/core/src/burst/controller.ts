@@ -16,6 +16,7 @@ import { gameSecondsToFrames } from '../time.ts';
 import type { BurstNextStep, BurstStep } from '../types.ts';
 import { withBurstDelays, type BurstDelays } from './landing.ts';
 import {
+  BURST_STEP_KEYS,
   FULL_BURST_AFTER_ACTIVATION_FRAMES,
   type BurstActivation,
   type BurstSchedule,
@@ -142,7 +143,22 @@ export type BurstControllerState = {
    * 枠があるチェーンの III はその枠だけを候補にする（CT が明けるまで待つ）。null の要素・並びの外・null はオートと同じ（左側優先）
    */
   readonly manualStep3Slots: readonly (number | null)[] | null;
+  /** 段ごとの撃つ順（BurstOrder）。null は指定なし（左側優先） */
+  readonly order: BurstOrder | null;
+  /** 段ごとの、次に撃つ order の位置 */
+  orderNext: Record<BurstStepKey, number>;
+  /** 指定のニケを待ったフレームの数（ほかに撃てる枠があったのに撃たなかった分） */
+  orderWaitFrames: number;
 };
+
+/**
+ * 段ごとの撃つ順（枠番号の並び。最後まで行ったら初めに戻る。plan/design-burst-order.md 3 節）。段が無い・空の並びは指定なし（左側優先）
+ */
+export type BurstOrder = Readonly<Partial<Record<BurstStepKey, readonly number[]>>>;
+
+function canFireAt(unit: BurstUnit | undefined, step: BurstStepKey): boolean {
+  return unit != null && (unit.burstStep === step || unit.burstStep === 'AllStep');
+}
 
 function validateTiming(t: BurstTiming): void {
   if (!(t.gaugeMax > 0)) throw new RangeError('gaugeMax must be > 0');
@@ -163,8 +179,16 @@ export function initialBurstController(
   timing: Readonly<BurstTiming> = DEFAULT_BURST_TIMING,
   manualBursts: readonly number[] | null = null,
   manualStep3Slots: readonly (number | null)[] | null = null,
+  order: BurstOrder | null = null,
 ): BurstControllerState {
   validateTiming(timing);
+  if (order !== null) {
+    if (manualStep3Slots !== null && order.Step3 !== undefined)
+      throw new RangeError('burstOrder.Step3 and manualStep3Slots cannot be used together');
+    for (const step of BURST_STEP_KEYS)
+      for (const s of order[step] ?? [])
+        if (!canFireAt(units[s], step)) throw new RangeError(`burstOrder.${step}: slot ${s} cannot fire at ${step}`);
+  }
   if (manualStep3Slots !== null) {
     if (manualBursts === null) throw new RangeError('manualStep3Slots needs manualBursts');
     if (manualStep3Slots.length > manualBursts.length)
@@ -212,6 +236,9 @@ export function initialBurstController(
     manualBursts,
     manualNext: 0,
     manualStep3Slots,
+    order,
+    orderNext: { Step1: 0, Step2: 0, Step3: 0 },
+    orderWaitFrames: 0,
   };
 }
 
@@ -224,13 +251,38 @@ function pickCandidate(state: BurstControllerState, step: BurstStepKey, frame: n
     u !== null &&
     state.cooldownEnd[i]! <= frame &&
     (state.stunnedUntil?.[i] ?? 0) <= frame &&
-    ((u.burstStep === step && !state.usedInChain[i]) || u.burstStep === 'AllStep');
+    canFireInChain(state, i, step);
   // 手で撃ったチェーンの III の枠が決まっていれば、その枠だけ（manualNext はこのチェーンの I で進んでいる）
   const chosen = step === 'Step3' ? state.manualStep3Slots?.[state.manualNext - 1] : undefined;
   if (chosen !== undefined && chosen !== null) return ready(state.units[chosen]!, chosen) ? chosen : -1;
   // 専任と AllStep を分けず、撃てる候補を枠の若い順に選ぶ（オーナーの言う「左側優先」。plan/design-red-hood.md 7.1 節の論点 12。AllStep の枠が
   // 撃てる専任より左にいる録画は無い）
-  return state.units.findIndex(ready);
+  const left = state.units.findIndex(ready);
+  const ordered = orderedPosition(state, step);
+  if (ordered === -1) return left;
+  const slot = state.order![step]![ordered]!;
+  if (ready(state.units[slot]!, slot)) return slot;
+  if (left >= 0) state.orderWaitFrames += 1;
+  return -1;
+}
+
+/** 枠 i が、いまのチェーンの段階 step で撃てる枠か（CT と気絶は見ない） */
+function canFireInChain(state: BurstControllerState, i: number, step: BurstStepKey): boolean {
+  const u = state.units[i]!;
+  return canFireAt(u, step) && (u!.burstStep === 'AllStep' || !state.usedInChain[i]);
+}
+
+/**
+ * 段階 step で次に撃つ、撃つ順の位置。このチェーンで撃ち終えた枠は飛ばす（再突入で同じ段をもう 1 度撃つとき）。
+ * 指定が無い・どの枠も撃ち終えたときは -1
+ */
+function orderedPosition(state: BurstControllerState, step: BurstStepKey): number {
+  const order = state.order?.[step] ?? [];
+  for (let k = 0; k < order.length; k++) {
+    const at = (state.orderNext[step] + k) % order.length;
+    if (canFireInChain(state, order[at]!, step)) return at;
+  }
+  return -1;
 }
 
 const NEXT_OF: Record<BurstStepKey, BurstStepKey | 'StepFull'> = {
@@ -284,6 +336,8 @@ function activate(state: BurstControllerState, slotIndex: number, frame: number)
   if (state.extensionAtActivation !== undefined)
     reserveFullBurstExtension(state, state.extensionAtActivation(slotIndex, frame));
   const from = state.step;
+  const ordered = orderedPosition(state, from);
+  if (ordered !== -1) state.orderNext[from] = ordered + 1;
   const next = resolveNextStep(unit.nextStep, from);
   state.cooldownEnd[slotIndex] = frame + unit.cooldownFrames;
   state.usedInChain[slotIndex] = true;
@@ -436,5 +490,6 @@ export function finishSchedule(state: BurstControllerState, frames: number): Bur
     gaugeFullFrames: state.gaugeFullFrames.filter((f) => f < frames),
     chainTimeouts: state.chainTimeouts.filter((f) => f < frames),
     cooldownReductions: state.cooldownReductions.filter((r) => r.frame < frames),
+    ...(state.order === null ? {} : { orderWaitFrames: state.orderWaitFrames }),
   };
 }

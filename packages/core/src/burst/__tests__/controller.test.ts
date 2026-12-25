@@ -8,6 +8,7 @@ import {
   reserveFullBurstExtension,
   resolveNextStep,
   stepBurstController,
+  type BurstOrder,
   type BurstTiming,
   type BurstUnit,
 } from '../controller.ts';
@@ -272,5 +273,68 @@ describe('フルバーストタイムの延長（2 段目の段 21）', () => {
     for (let f = 0; f < 1500; f++) stepBurstController(state, f, FAST);
     expect(state.chainTimeouts.length).toBeGreaterThan(0);
     expect(state.fullBurstExtensionSeconds).toBe(0);
+  });
+});
+
+describe('burst order (plan/design-burst-order.md 3 節)', () => {
+  const runOrder = (units: readonly BurstUnit[], order: BurstOrder | null, frames: number) => {
+    const state = initialBurstController(units, TIMING_600, null, null, order);
+    for (let f = 0; f < frames; f++) stepBurstController(state, f, FAST);
+    return finishSchedule(state, frames);
+  };
+  const slotsAt = (s: BurstSchedule, step: string) =>
+    s.activations.filter((a) => a.step === step).map((a) => a.slotIndex);
+  // II が 2 人（枠 1・2）。フルバーストの間隔は約 660f
+  const team = (cooldown: number) => [
+    unit('Step1', 0),
+    unit('Step2', cooldown),
+    unit('Step2', cooldown),
+    unit('Step3', 0),
+  ];
+
+  it('fires in the given order, and starts again from the top', () => {
+    expect(slotsAt(runOrder(team(0), null, 4600), 'Step2')).toEqual([1, 1, 1, 1, 1, 1, 1]);
+    const s = runOrder(team(0), { Step2: [2, 2, 1] }, 4600);
+    expect(slotsAt(s, 'Step2')).toEqual([2, 2, 1, 2, 2, 1, 2]);
+    expect(s.orderWaitFrames).toBe(0);
+    // 空の並びは、指定なしと同じ
+    expect(slotsAt(runOrder(team(0), { Step2: [] }, 4600), 'Step2')).toEqual([1, 1, 1, 1, 1, 1, 1]);
+  });
+
+  it('waits for the next slot instead of firing another ready slot', () => {
+    // 発動から 900f の CT。2 回目の II（オートなら約 700f）は、枠 1 の CT 明けまで待つ
+    const auto = runOrder(team(900), null, 1600).activations.filter((a) => a.step === 'Step2');
+    const s = runOrder(team(900), { Step2: [1] }, 1600);
+    const seconds = s.activations.filter((a) => a.step === 'Step2');
+    expect(auto.map((a) => a.slotIndex)).toEqual([1, 2, 1]);
+    expect(seconds.map((a) => a.slotIndex)).toEqual([1, 1]);
+    expect(seconds[1]!.frame).toBe(seconds[0]!.frame + 900);
+    expect(s.orderWaitFrames).toBe(seconds[1]!.frame - auto[1]!.frame);
+  });
+
+  it('keeps its place when the chain times out before the step fires', () => {
+    // 枠 1 は 2 回目のチェーンで間に合わず時間切れ。次のチェーンも枠 1 から
+    const s = runOrder(team(1600), { Step1: [0], Step2: [1, 1, 2] }, 3000);
+    expect(s.chainTimeouts).toHaveLength(1);
+    expect(slotsAt(s, 'Step2')).toEqual([1, 1, 2]);
+  });
+
+  it('skips the slots that already fired in the chain when a step is entered again, and falls back to auto when none is left', () => {
+    // 枠 0 は I を撃つともう 1 度 I に入る（再突入）
+    const reentry = [unit('Step1', 0, 'Step1'), unit('Step1', 0), unit('Step2', 0), unit('Step3', 0)];
+    const chains = (order: BurstOrder) => slotsAt(runOrder(reentry, order, 1300), 'Step1');
+    expect(chains({ Step1: [0, 0, 1] })).toEqual([0, 1, 0, 1]);
+    expect(chains({ Step1: [0] })).toEqual([0, 1, 0, 1]);
+    expect(chains({ Step1: [1, 0] })).toEqual([1, 0, 1]);
+  });
+
+  it('takes an AllStep slot at any step, and rejects slots that cannot fire at the step', () => {
+    const units = [unit('Step1', 0), unit('AllStep', 0), unit('Step2', 0), unit('Step3', 0), null];
+    expect(slotsAt(runOrder(units, { Step2: [2, 1] }, 1300), 'Step2')).toEqual([2, 1]);
+    for (const slot of [0, 3, 4, 5, -1])
+      expect(() => initialBurstController(units, TIMING_600, null, null, { Step2: [slot] })).toThrow(
+        /burstOrder.Step2/,
+      );
+    expect(() => initialBurstController(units, TIMING_600, [0], [3], { Step3: [3] })).toThrow(/manualStep3Slots/);
   });
 });

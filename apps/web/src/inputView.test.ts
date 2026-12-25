@@ -413,3 +413,42 @@ describe('slotResultFor: the result shown in a slot', () => {
     expect(slotResultFor(null, after, 0)).toBeNull();
   });
 });
+
+describe('buildInputView: burst order (plan/design-burst-order.md 4 節)', () => {
+  const names = (view: InputView) =>
+    view.burstOrder.map((v) => [
+      v.step,
+      v.candidates.map((c) => c.resourceId),
+      v.order.map((c) => c.resourceId),
+      v.unused,
+    ]);
+  const order = (s: TeamState, ids: number[]) => teamReducer(s, { type: 'setBurstOrder', step: 'Step2', order: ids });
+
+  it('offers the steps with two or more Nikkes, and passes the order as slots of the current positions', () => {
+    // クラウンとマストが II、ラピとラプラスが III
+    const s = withCharacters([CROWN, MAST, LAPI, LAPLACE]);
+    const auto = buildInputView(s, deps());
+    expect(names(auto)).toEqual([
+      ['Step2', [CROWN, MAST], [], false],
+      ['Step3', [LAPI, LAPLACE], [], false],
+    ]);
+    expect(auto.input).not.toHaveProperty('burstOrder');
+    const ordered = order(s, [CROWN, CROWN, MAST]);
+    expect(buildInputView(ordered, deps()).input.burstOrder).toEqual({ Step2: [0, 0, 1] });
+    const swapped = teamReducer(ordered, { type: 'swapSlots', fromIndex: 0, toIndex: 4 });
+    expect(buildInputView(swapped, deps()).input.burstOrder).toEqual({ Step2: [4, 4, 1] });
+  });
+
+  it('does not use an order with a Nikke that cannot fire at the step, and uses it again when the Nikke is back', () => {
+    const s = order(withCharacters([CROWN, MAST, OCEAN]), [CROWN, MAST]);
+    const noBurst = teamReducer(s, { type: 'setNoBurst', index: 1, noBurst: true });
+    expect(names(buildInputView(noBurst, deps()))).toEqual([['Step2', [CROWN], [], true]]);
+    expect(buildInputView(noBurst, deps()).input).not.toHaveProperty('burstOrder');
+    // 段の違うニケ（ラピは III）が入っている
+    const wrong = buildInputView(order(s, [CROWN, LAPI]), deps());
+    expect(names(wrong)).toEqual([['Step2', [CROWN, MAST], [], true]]);
+    expect(wrong.input).not.toHaveProperty('burstOrder');
+    const back = teamReducer(noBurst, { type: 'setNoBurst', index: 1, noBurst: false });
+    expect(buildInputView(back, deps()).input.burstOrder).toEqual({ Step2: [0, 1] });
+  });
+});
