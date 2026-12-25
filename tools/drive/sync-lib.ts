@@ -162,11 +162,6 @@ export function topFolder(rel: string): string {
   return i < 0 ? '' : rel.slice(0, i);
 }
 
-/** 自動メモリのフォルダの名前（Claude Code と同じく、チェックアウトのパスの英数字以外を - にする。D:/nikke_project → D--nikke-project） */
-export function memoryProjectName(checkout: string): string {
-  return checkout.replace(/[^a-zA-Z0-9]/g, '-');
-}
-
 /**
  * 同期の起こし方。manual は手（npm run drive:sync）、session はデスクトップの SessionStart フック（全部の対）、stop は Stop フック
  * （STOP_PAIRS だけ）。plan/design-cloud-environment.md 4.5 節

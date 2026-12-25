@@ -1,5 +1,5 @@
 // クラウドのセッションと Google Drive の nikke_sync の往復（plan/design-cloud-environment.md 6.1・6.2 節）。フックから呼ぶ。
-//   node tools/drive/cloud-sync.ts --pull       SessionStart: private/・メモリ・全体の CLAUDE.md を Drive に合わせ、~/.claude/CLAUDE.md を
+//   node tools/drive/cloud-sync.ts --pull       SessionStart: private/ を Drive に合わせ、全体の CLAUDE.md から ~/.claude/CLAUDE.md を
 //                                               組み立てる（前に戻せなかった変更があれば先に戻す）。終わりに --pull-rest を切り離して起こす
 //   node tools/drive/cloud-sync.ts --pull-rest  scratch/ と、--pull が取り切れなかったものを Drive に合わせる（フックは待たない）。
 //                                               手で回すと、取り切れなかった残りを取る
@@ -46,7 +46,7 @@ import {
 } from './cloud-lib.ts';
 import { gatewayUrl, put, trash, type SnapshotFile } from './gateway.ts';
 import { syncReader } from './sync-reader.ts';
-import { lockIsLive, memoryProjectName, type Lock } from './sync-lib.ts';
+import { lockIsLive, type Lock } from './sync-lib.ts';
 import { cliArgs } from '../../packages/core/scripts/cli.ts';
 import { mainCheckout } from '../git/main-checkout.ts';
 
@@ -71,12 +71,6 @@ const MAX_BYTES = 5_000_000;
 // 手で回すときは CLAUDE_PROJECT_DIR が無い。worktree から回しても、private/・scratch/ のあるメインのチェックアウトを見る
 const repo = (process.env['CLAUDE_PROJECT_DIR'] ?? mainCheckout()).split('\\').join('/');
 const claudeHome = process.env['CLAUDE_CONFIG_DIR'] ?? join(homedir(), '.claude');
-const places = {
-  repo,
-  memoryDir: join(claudeHome, 'projects', memoryProjectName(repo), 'memory').split('\\').join('/'),
-  // Drive 上のメモリは、デスクトップのチェックアウトの名前のフォルダにある
-  memoryProject: process.env['NIKKE_MEMORY_PROJECT'] ?? 'D--nikke-project',
-};
 const stateDir = join(homedir(), '.cache', 'nikke-sync');
 const basePath = join(stateDir, 'base.json');
 const lockPath = join(stateDir, 'lock');
@@ -127,11 +121,14 @@ function readJson<T>(path: string): T | null {
 
 function readBase(): Base {
   const base = readJson<Partial<Base>>(basePath);
+  // 今は置かないもの（前の版が置いたメモリの写し）を基準に残すと、手元で消えたと見て Drive から消す
+  const tracked = (m: Record<string, string> = {}) =>
+    Object.fromEntries(Object.entries(m).filter(([path]) => localPathOf(path, repo) !== null));
   return {
-    files: base?.files ?? {},
+    files: tracked(base?.files),
     frames: base?.frames ?? {},
-    conflicts: base?.conflicts ?? { files: {}, frames: {} },
-    seen: base?.seen ?? {},
+    conflicts: { files: tracked(base?.conflicts?.files), frames: base?.conflicts?.frames ?? {} },
+    seen: tracked(base?.seen),
   };
 }
 const saveBase = (base: Base) => writeWhole(basePath, JSON.stringify(base));
@@ -205,10 +202,10 @@ function walk(dir: string, rel = ''): string[] {
   return out;
 }
 
-/** 手元の private・scratch・メモリ（Drive のパス → md5 と中身） */
+/** 手元の private・scratch（Drive のパス → md5 と中身） */
 function localFiles(): Map<string, { md5: string; buf: Buffer }> {
   const out = new Map<string, { md5: string; buf: Buffer }>();
-  for (const r of trackedRoots(places))
+  for (const r of trackedRoots(repo))
     for (const rel of walk(r.local)) {
       const buf = readFileSync(join(r.local, rel));
       out.set(`${r.drive}/${rel}`, { md5: md5(buf), buf });
@@ -250,11 +247,8 @@ async function push(base: Base, until: number): Promise<string[]> {
   const notes: string[] = [];
   const local = localFiles();
   const d = diffAgainstBase(new Map([...local].map(([p, v]) => [p, v.md5])), base.files, base.conflicts.files);
-  // メモリは移る前の写しなので、手元で変わっても Drive に戻さない（設計書 4.6 節）
-  const isCopy = (p: { path: string }) => p.path.startsWith('claude/');
-  const toPut = d.put.filter((p) => !isCopy(p));
   const puts = await putAll(
-    toPut,
+    d.put,
     (p) => p.path,
     Object.keys(base.files),
     until,
@@ -267,15 +261,15 @@ async function push(base: Base, until: number): Promise<string[]> {
     },
   );
   // 置き場所のフォルダごと無いのは、手元で消したのでなく置いていない（別のチェックアウト・取る前）。Drive の中身を消さない
-  const absent = trackedRoots(places)
+  const absent = trackedRoots(repo)
     .filter((r) => !existsSync(r.local))
     .map((r) => `${r.drive}/`);
   const kept = d.trash.filter((t) => absent.some((a) => t.path.startsWith(a)));
   // 次の取り直しで手元に戻す（一覧の値が前と同じだと取らない）
-  for (const t of d.trash) if (kept.includes(t) || isCopy(t)) delete base.seen[t.path];
+  for (const t of kept) delete base.seen[t.path];
   if (kept.length > 0)
     notes.push(`消していない: ${kept.length} 件（手元に置き場所のフォルダが無い: ${absent.join('・')}）`);
-  const toTrash = d.trash.filter((t) => !kept.includes(t) && !isCopy(t));
+  const toTrash = d.trash.filter((t) => !kept.includes(t));
   const trashes = await runUntil(toTrash, PARALLEL, until, async (t) => {
     const r = await trash('sync', t.path, t.baseMd5, call(until));
     if (r.skipped === 'changed') notes.push(`消していない: ${t.path}（Drive 側で変わっていた）`);
@@ -303,7 +297,7 @@ async function push(base: Base, until: number): Promise<string[]> {
     },
   );
   saveBase(base);
-  const okPut = toPut.length - puts.rest.length - puts.failed.length;
+  const okPut = d.put.length - puts.rest.length - puts.failed.length;
   const okTrash = toTrash.length - trashes.rest.length - trashes.failed.length;
   if (okPut + okTrash > 0) notes.unshift(`Drive に戻した: ${okPut} 件、ごみ箱へ: ${okTrash} 件`);
   const then = '次の応答の終わりにやり直す';
@@ -315,11 +309,11 @@ async function push(base: Base, until: number): Promise<string[]> {
   return notes;
 }
 
-/** 根ごとの一覧（中身なし）を並べて取る。メモリの根は claude/ ごと取る（全体の CLAUDE.md もその中にある） */
+/** 根ごとの一覧（中身なし）を並べて取る */
 function listRoots(roots: TrackedRoot[], until: number): Promise<Listing[]> {
   return Promise.all(
     roots.map((root) =>
-      reader.list(root.drive.split('/')[0]!, call(until)).then(
+      reader.list(root.drive, call(until)).then(
         (files) => ({ root, files }),
         (e: unknown) => ({ root, error: reason(e) }),
       ),
@@ -355,7 +349,7 @@ async function bring(lists: Listing[], until: number, locked: Locked, listedFile
         { files: base.files, conflicts: base.conflicts.files, seen: base.seen },
         listedFiles,
       );
-      for (const path of plan.remove) rmSync(localPathOf(path, places)!, { force: true });
+      for (const path of plan.remove) rmSync(localPathOf(path, repo)!, { force: true });
       // この根の基準を、計画の基準で置き換える
       for (const m of [base.files, base.conflicts.files, base.seen])
         for (const path of Object.keys(m)) if (under(path)) delete m[path];
@@ -364,7 +358,7 @@ async function bring(lists: Listing[], until: number, locked: Locked, listedFile
       Object.assign(base.seen, plan.seen);
       for (const path of plan.fetch) {
         const f = files.get(path)!;
-        if (localPathOf(path, places) === null) notes.push(`手元に置けない名前なので取っていない: ${path}`);
+        if (localPathOf(path, repo) === null) notes.push(`手元に置けない名前なので取っていない: ${path}`);
         else if (f.size > MAX_BYTES) notes.push(`大きすぎて取っていない: ${path}（${(f.size / 1e6).toFixed(1)}MB）`);
         else out.push({ file: f, was: base.files[path] });
       }
@@ -381,7 +375,7 @@ async function bring(lists: Listing[], until: number, locked: Locked, listedFile
     const done = await locked((base) => {
       // 取っている間に --push が基準を進めた。次に回すときに決め直す
       if (base.files[file.path] !== was) return;
-      const to = localPathOf(file.path, places)!;
+      const to = localPathOf(file.path, repo)!;
       const here = existsSync(to) ? md5(readFileSync(to)) : undefined;
       if (!shouldOverwrite(here, was, base.conflicts.files[file.path], got.md5)) {
         notes.push(keptNote(file.path));
@@ -402,38 +396,30 @@ async function bring(lists: Listing[], until: number, locked: Locked, listedFile
 async function pull(until: number): Promise<string[]> {
   // 前の応答で戻せなかった変更があれば先に戻す（使い回された VM）。戻せなかったものも、取り直しの決まりで手元に残る
   const notes = existsSync(basePath) ? await push(readBase(), until) : [];
-  // 最初の応答の前に要る private/・メモリ・全体の CLAUDE.md だけを取る。scratch/ と、ここで取り切れなかったものは --pull-rest
+  // 最初の応答の前に要る private/ と全体の CLAUDE.md だけを取る。scratch/ と、ここで取り切れなかったものは --pull-rest
+  const globalMd = reader.get('claude/CLAUDE.md', call(until)).then(
+    (r) => (r === null ? new Error('Drive に無い') : r.buf.toString('utf8')),
+    (e: unknown) => new Error(reason(e)),
+  );
   const lists = await listRoots(
-    trackedRoots(places).filter((r) => r.drive !== 'scratch'),
+    trackedRoots(repo).filter((r) => r.drive !== 'scratch'),
     until,
   );
-  const claude = lists.find((l) => l.root.drive.startsWith('claude/'))!;
-  const globalMd =
-    'files' in claude && claude.files.some((f) => f.path === 'claude/CLAUDE.md')
-      ? reader.get('claude/CLAUDE.md', call(until)).then(
-          (r) => r?.buf.toString('utf8') ?? '',
-          (e: unknown) => {
-            notes.push(`全体の CLAUDE.md を取れなかった: ${reason(e)}`);
-            return '';
-          },
-        )
-      : Promise.resolve('');
   const b = await bring(lists, until, held);
-  if ('files' in claude) {
-    const index = existsSync(join(places.memoryDir, 'MEMORY.md'))
-      ? readFileSync(join(places.memoryDir, 'MEMORY.md'), 'utf8')
-      : '';
-    writeWhole(join(claudeHome, 'CLAUDE.md'), cloudClaudeMd(await globalMd, index, places.memoryDir));
-  }
+  const md = await globalMd;
+  // 取れなければ、前に書いたものを残す
+  if (typeof md === 'string') writeWhole(join(claudeHome, 'CLAUDE.md'), cloudClaudeMd(md));
+  else notes.push(`全体の CLAUDE.md を取れなかった: ${md.message}`);
   startRest();
   const failed = listingNotes(lists);
-  if (lists.some((l) => 'files' in l)) notes.unshift(`Drive から private/・メモリを ${b.placed} 件置いた`);
-  notes.push(...b.notes, ...shortfall('private/・メモリを取る', b.r, '裏の --pull-rest が続きを取る'), ...failed);
+  if (lists.some((l) => 'files' in l)) notes.unshift(`Drive から private/ を ${b.placed} 件置いた`);
+  notes.push(...b.notes, ...shortfall('private/ を取る', b.r, '裏の --pull-rest が続きを取る'), ...failed);
   notes.push(
     `scratch/ は、裏の --pull-rest が新しいものから Drive に合わせている（数分かかる。終わったか・取れなかったものは ` +
       `${restLog} の最後の行。止まっていたら ${retryRest}）`,
   );
-  if (failed.length > 0 || b.r.failed.length > 0) notes.push('確かめ方は plan/cloud-guide.md「困ったとき」');
+  if (failed.length > 0 || b.r.failed.length > 0 || typeof md !== 'string')
+    notes.push('確かめ方は plan/cloud-guide.md「困ったとき」');
   return notes;
 }
 
@@ -445,7 +431,7 @@ async function pullRest(): Promise<string[]> {
     const until = Date.now() + REST_BUDGET_MS;
     // 一覧は lock の外で取るので、取り始める前の基準を覚える（--push は Drive に送り終えてから基準を書く）
     const listedFiles = readBase().files;
-    const lists = await listRoots(trackedRoots(places), until);
+    const lists = await listRoots(trackedRoots(repo), until);
     const b = await bring(lists, until, locking, listedFiles);
     return [
       `${b.placed} 件置いた（取るものは ${b.queued} 件）`,
