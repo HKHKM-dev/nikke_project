@@ -9,7 +9,7 @@ import { computeCadence } from '../cadence.ts';
 import { runTeam } from './runTeam.ts';
 import type { EnemyEvent, EnemyInput } from '../damage.ts';
 import { enemyEventsOf, expandEnemyEvents, parseEnemyPresets } from '../enemies.ts';
-import { enemyEventNotes, untargetableRanges } from '../frame/events.ts';
+import { untargetableRanges } from '../frame/events.ts';
 import {
   beginHide,
   chargeProgressFrames,
@@ -63,9 +63,9 @@ describe('出来事のセット（data/enemies.json）', () => {
     expect(expandEnemyEvents([{ kind: 'untargetable', first: 10, duration: 5 }], 60)).toEqual([
       { kind: 'untargetable', start: 10, end: 15 },
     ]);
-    expect(expandEnemyEvents([{ kind: 'barrier', first: 10, duration: 5, every: 20 }], 32)).toEqual([
-      { kind: 'barrier', start: 10, end: 15 },
-      { kind: 'barrier', start: 30, end: 32 },
+    expect(expandEnemyEvents([{ kind: 'untargetable', first: 10, duration: 5, every: 20 }], 32)).toEqual([
+      { kind: 'untargetable', start: 10, end: 15 },
+      { kind: 'untargetable', start: 30, end: 32 },
     ]);
   });
 
@@ -83,7 +83,7 @@ describe('出来事のセット（data/enemies.json）', () => {
       /every/,
     );
     expect(parse([{ ...set, events: [{ kind: 'untargetable', first: 0, duration: 3, every: [] }] }])).toThrow(/every/);
-    expect(parse([{ ...set, events: [{ kind: 'stun', first: 0, duration: 3 }] }])).toThrow(/kind/);
+    expect(parse([{ ...set, events: [{ kind: 'barrier', first: 0, duration: 3 }] }])).toThrow(/kind/);
     expect(parse([{ ...set, events: [] }])).toThrow(/non-empty/);
   });
 });
@@ -484,17 +484,5 @@ describe('編成', () => {
     expect(perSlot[0]!.reduce((a, b) => a + b, 0)).toBeCloseTo(sim.slots[0]!.totalDamage, 0);
     // 32.35〜34.35 秒は丸ごと狙えない（33 秒目の 1 秒ぶんは 0）
     expect(total[33]).toBe(0);
-  });
-
-  it('shows invulnerable and barrier events without changing the numbers', () => {
-    const shown: EnemyEvent[] = [
-      { kind: 'invulnerable', start: 10, end: 20 },
-      { kind: 'barrier', start: 50, end: 60 },
-    ];
-    expect(runTeam(input(shown)).totalDamage).toBe(runTeam(input()).totalDamage);
-    expect(enemyEventNotes(shown).map((n) => [n.level, n.code])).toEqual([
-      ['unsupported', 'enemy-invulnerable'],
-      ['unsupported', 'enemy-barrier'],
-    ]);
   });
 });

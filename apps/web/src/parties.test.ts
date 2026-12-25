@@ -35,6 +35,7 @@ import {
   TEAM_SHAPE_ERROR,
   enemyPartOf,
   teamReducer,
+  type Downtime,
   type TeamState,
 } from './team.ts';
 
@@ -306,7 +307,7 @@ describe('ユニオンレイドの編成の組（編成ごとに敵を持つ）'
   });
 
   it('撃てない時間は、ユニオンレイドでは編成ごと、ソロレイドでは全編成で共通', () => {
-    const downtimes = [{ start: 60, seconds: 10 }];
+    const downtimes: Downtime[] = [{ start: 60, seconds: 10, kind: 'untargetable' }];
     const team = teamReducer(withCustomEnemy(INITIAL_TEAM_STATE), { type: 'setDowntimes', downtimes });
     const union = switchParty(UNION, team, 1);
     expect(union.team.downtimes).toEqual([]);

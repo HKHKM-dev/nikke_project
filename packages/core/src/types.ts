@@ -345,7 +345,7 @@ export type EnemyPreset = {
 
 /** 周期で書いた敵の出来事（秒）。first から duration 秒、every 秒ごとに繰り返す（every が無ければ 1 回） */
 export type EnemyEventSpec = {
-  kind: 'untargetable' | 'invulnerable' | 'barrier';
+  kind: 'untargetable';
   first: number;
   duration: number;
   /**

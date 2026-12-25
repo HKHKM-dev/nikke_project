@@ -250,19 +250,23 @@ describe('buildInputView: team settings', () => {
     });
   });
 
-  it('passes the downtimes of a boss as untargetable events, and leaves the enemy as it is without them', () => {
+  it('passes the downtimes of a boss as enemy events, and leaves the enemy as it is without them', () => {
     const boss = withBoss(withCharacters([LAPI]), enemyMaster, 'union-hard-mother-whale');
     expect(buildInputView(boss, deps({ enemyMaster })).input.enemy.events).toBeUndefined();
     const s = teamReducer(boss, {
       type: 'setDowntimes',
       downtimes: [
-        { start: 56, seconds: 2 },
-        { start: 180, seconds: 5 },
+        { start: 56, seconds: 2, kind: 'untargetable' },
+        { start: 70, seconds: 3, kind: 'invulnerable' },
+        { start: 80, seconds: 4, kind: 'barrier', passes: 'Iron' },
+        { start: 180, seconds: 5, kind: 'untargetable' },
       ],
     });
     // 戦闘時間より後の行は使わない
     expect(buildInputView(s, deps({ enemyMaster })).input.enemy.events).toEqual([
-      { kind: 'untargetable', start: 56, end: 58 },
+      { kind: 'untargetable', start: 56, end: 58, blocksSkills: true },
+      { kind: 'invulnerable', start: 70, end: 73 },
+      { kind: 'barrier', passes: 'Iron', start: 80, end: 84 },
     ]);
   });
 

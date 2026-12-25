@@ -17,6 +17,8 @@ import {
   enemyForSim,
   enemyWithEvents,
   downtimeSecondsOf,
+  downtimeSummary,
+  withDowntimeKind,
   enemyKeyOf,
   resolveEnemy,
   SHOOTING_RANGE_ENEMY,
@@ -33,6 +35,7 @@ import {
   DEFAULT_SLOT_CONDITION,
   emptySlotBuild,
   enemyLabelOf,
+  type Downtime,
   type SlotState,
   type TeamState,
 } from './team.ts';
@@ -234,10 +237,11 @@ describe('enemyKeyOf (plan/design-optimal-party-build-stage4.md 2.3)', () => {
 });
 
 describe('downtimes (plan/design-boss-downtime-input.md)', () => {
-  const downtimes = [
-    { start: 56, seconds: 2 },
-    { start: 61, seconds: 9 },
+  const downtimes: Downtime[] = [
+    { start: 56, seconds: 2, kind: 'untargetable' },
+    { start: 61, seconds: 9, kind: 'untargetable' },
   ];
+  const barrier: Downtime = { start: 61, seconds: 9, kind: 'barrier', passes: 'Iron' };
   const custom = teamReducer(initialTeamState(), { type: 'setEnemyKind', enemyKind: 'custom' });
   const s = teamReducer(custom, { type: 'setDowntimes', downtimes });
 
@@ -258,6 +262,14 @@ describe('downtimes (plan/design-boss-downtime-input.md)', () => {
   it('is part of the enemy key, so the search does not reuse the values of other downtimes', () => {
     expect(enemyKeyOf(s, null)).not.toBe(enemyKeyOf(custom, null));
     expect(enemyKeyOf(teamReducer(s, { type: 'setDowntimes', downtimes: [] }), null)).toBe(enemyKeyOf(custom, null));
+    // 種類と、バリアを通る属性も鍵に入る
+    const keys = [
+      downtimes[1]!,
+      { ...downtimes[1]!, kind: 'invulnerable' as const },
+      barrier,
+      { ...barrier, passes: 'Fire' as const },
+    ].map((d) => enemyKeyOf(teamReducer(s, { type: 'setDowntimes', downtimes: [d] }), null));
+    expect(new Set(keys).size).toBe(4);
   });
 
   it('round-trips, reads saved data without it as empty, and rejects broken rows', () => {
@@ -266,12 +278,27 @@ describe('downtimes (plan/design-boss-downtime-input.md)', () => {
     expect(read(saved)?.downtimes).toEqual(downtimes);
     const { downtimes: _downtimes, ...old } = saved;
     expect(read(old)?.downtimes).toEqual([]);
+    // 種類の欄の無い古い行は「撃てない」
+    expect(
+      read({
+        ...saved,
+        downtimes: [
+          { start: 56, seconds: 2 },
+          { start: 61, seconds: 9 },
+        ],
+      })?.downtimes,
+    ).toEqual(downtimes);
+    const kinds: Downtime[] = [{ start: 1, seconds: 2, kind: 'invulnerable' }, barrier];
+    expect(read({ ...saved, downtimes: kinds })?.downtimes).toEqual(kinds);
     for (const bad of [
       'x',
       [{ start: -1, seconds: 2 }],
       [{ start: 1, seconds: 0 }],
       [{ start: 1.5, seconds: 2 }],
       [{ start: 1, seconds: 1e9 }],
+      [{ start: 1, seconds: 2, kind: 'x' }],
+      [{ start: 1, seconds: 2, kind: 'barrier' }],
+      [{ start: 1, seconds: 2, kind: 'barrier', passes: null }],
       Array.from({ length: 11 }, () => downtimes[0]),
     ]) {
       expect(read({ ...saved, downtimes: bad })).toBeNull();
@@ -280,8 +307,16 @@ describe('downtimes (plan/design-boss-downtime-input.md)', () => {
 
   it('counts the seconds inside the battle, and an overlap once', () => {
     expect(downtimeSecondsOf(downtimes, 180)).toBe(11);
-    expect(downtimeSecondsOf([...downtimes, { start: 65, seconds: 10 }], 180)).toBe(16);
-    expect(downtimeSecondsOf([{ start: 175, seconds: 10 }], 180)).toBe(5);
+    expect(downtimeSecondsOf([...downtimes, { start: 65, seconds: 10, kind: 'untargetable' }], 180)).toBe(16);
+    expect(downtimeSecondsOf([{ start: 175, seconds: 10, kind: 'untargetable' }], 180)).toBe(5);
+    expect(downtimeSummary([...downtimes, barrier], 180)).toBe('撃てない 11 秒・バリア 9 秒');
+    expect(downtimeSummary([barrier], 60)).toBe('');
+  });
+
+  it('starts a barrier with the weakness of the enemy, and drops the element for the other kinds', () => {
+    expect(withDowntimeKind(downtimes[1]!, 'barrier', 'Electronic')).toEqual(barrier);
+    expect(withDowntimeKind(downtimes[1]!, 'barrier', null)).toMatchObject({ passes: 'Fire' });
+    expect(withDowntimeKind(barrier, 'untargetable', 'Electronic')).toEqual(downtimes[1]);
   });
 });
 

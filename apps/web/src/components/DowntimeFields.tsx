@@ -1,11 +1,21 @@
-// ボスに撃てない時間の欄（敵情報の詳細設定。ボスとカスタムの敵。plan/design-boss-downtime-input.md 7.1 節）。
-// 1 行に、開始からの秒と長さを入れる。戦闘の画面と見比べられるように、始まりの残り時間を横に出す
+// ボスにダメージが入らない時間の欄（敵情報の詳細設定。ボスとカスタムの敵。plan/design-boss-downtime-input.md 7.1 節）。
+// 1 行に、種類・開始からの秒・長さ（コードバリアは通る属性も）を入れる。戦闘の画面と見比べられるように、始まりの残り時間を横に出す
+import { ELEMENTS, ELEMENT_LABEL, type Element } from '@nikke/core';
 import type { Dispatch } from 'react';
-import { MAX_DOWNTIMES, MAX_DURATION_SECONDS, type Downtime, type TeamAction } from '../team.ts';
+import {
+  DOWNTIME_KINDS,
+  DOWNTIME_KIND_LABEL,
+  MAX_DOWNTIMES,
+  MAX_DURATION_SECONDS,
+  withDowntimeKind,
+  type Downtime,
+  type DowntimeKind,
+  type TeamAction,
+} from '../team.ts';
 import { IntInput } from './IntInput.tsx';
 
 /** 足した行の初めの値 */
-const NEW_DOWNTIME: Downtime = { start: 60, seconds: 10 };
+const NEW_DOWNTIME: Downtime = { start: 60, seconds: 10, kind: 'untargetable' };
 
 /** 残り時間（分:秒） */
 function remainingText(seconds: number): string {
@@ -14,29 +24,58 @@ function remainingText(seconds: number): string {
 
 type Props = {
   downtimes: readonly Downtime[];
+  /** 敵の属性（コードバリアの通る属性の初めの値に使う） */
+  enemyElement: Element | null;
   durationSeconds: number;
   dispatch: Dispatch<TeamAction>;
 };
 
-export function DowntimeFields({ downtimes, durationSeconds, dispatch }: Props) {
+export function DowntimeFields({ downtimes, enemyElement, durationSeconds, dispatch }: Props) {
   const set = (next: Downtime[]) => dispatch({ type: 'setDowntimes', downtimes: next });
   // 上限は戦闘時間にしない（戦闘時間を短くした後に欄を通るだけで、残してある行の値が丸められる）
   const max = MAX_DURATION_SECONDS;
-  const patch = (index: number, fields: Partial<Downtime>) =>
-    set(downtimes.map((d, i) => (i === index ? { ...d, ...fields } : d)));
+  const replace = (index: number, row: Downtime) => set(downtimes.map((d, i) => (i === index ? row : d)));
   return (
     <fieldset className="popover-group">
-      <legend>撃てない時間</legend>
+      <legend>ダメージが入らない時間</legend>
       {downtimes.map((d, i) => (
         <div key={i} className="downtime-row">
+          <select
+            aria-label={`${i + 1} 行目の種類`}
+            value={d.kind}
+            onChange={(e) => replace(i, withDowntimeKind(d, e.target.value as DowntimeKind, enemyElement))}
+          >
+            {DOWNTIME_KINDS.map((kind) => (
+              <option key={kind} value={kind}>
+                {DOWNTIME_KIND_LABEL[kind].name}
+              </option>
+            ))}
+          </select>
+          {d.kind === 'barrier' && (
+            <label>
+              通る属性{' '}
+              <select
+                aria-label={`${i + 1} 行目のバリアを通る属性`}
+                value={d.passes}
+                onChange={(e) => replace(i, { ...d, passes: e.target.value as Element })}
+              >
+                {ELEMENTS.map((el) => (
+                  <option key={el} value={el}>
+                    {ELEMENT_LABEL[el].ja}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <span className="downtime-break" />
           <label>
-            <span className="visually-hidden">撃てない時間 {i + 1} の始まり</span>
-            <IntInput value={d.start} min={0} max={max} onCommit={(start) => patch(i, { start })} />
+            <span className="visually-hidden">{i + 1} 行目の始まり</span>
+            <IntInput value={d.start} min={0} max={max} onCommit={(start) => replace(i, { ...d, start })} />
           </label>
           秒から
           <label>
-            <span className="visually-hidden">撃てない時間 {i + 1} の長さ</span>
-            <IntInput value={d.seconds} min={1} max={max} onCommit={(seconds) => patch(i, { seconds })} />
+            <span className="visually-hidden">{i + 1} 行目の長さ</span>
+            <IntInput value={d.seconds} min={1} max={max} onCommit={(seconds) => replace(i, { ...d, seconds })} />
           </label>
           秒間
           <span className="downtime-remaining">
@@ -45,7 +84,7 @@ export function DowntimeFields({ downtimes, durationSeconds, dispatch }: Props) 
           <button
             type="button"
             className="advanced-settings-button"
-            aria-label={`撃てない時間 ${i + 1} を消す`}
+            aria-label={`${i + 1} 行目を消す`}
             onClick={() => set(downtimes.filter((_, k) => k !== i))}
           >
             ×

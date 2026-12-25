@@ -26,6 +26,11 @@ export function isAdvantage(attacker: Element, enemy: Element | null): boolean {
   return enemy !== null && STRONG_AGAINST[attacker] === enemy;
 }
 
+/** その属性の敵の弱点（有利な攻撃の属性） */
+export function weaknessOf(enemy: Element): Element {
+  return ELEMENTS.find((e) => STRONG_AGAINST[e] === enemy)!;
+}
+
 /**
  * 属性の乗数。有利なら 1.1 + bonus、それ以外は 1（bonus は有利コードの攻撃ダメージ▲の合計 elementDamage。
  * 非有利では乗らない。要件 5.1 節の「属性有利 (1.1 + 属性ダメバフ)」）。

@@ -2,7 +2,7 @@
 // 画面（射撃場の敵の属性）と CLI（--enemy）がプリセットを選ぶ。
 // 敵の出来事のセット（eventSets）は周期で書き、戦闘時間ぶんの EnemyEvent に展開する（plan/design-stage16.md 9.2 節）。
 // 的の条件の表（targetProfiles）と、出来事のセットの区間ごとの着地点（landings）も持つ（plan/design-stage18.md 12.2 節）。
-import type { EnemyEvent, EnemyEventKind, EnemyInput, LandingSpan } from './damage.ts';
+import type { EnemyEvent, EnemyInput, LandingSpan } from './damage.ts';
 import { ELEMENTS } from './element.ts';
 import type {
   Element,
@@ -36,15 +36,6 @@ export const ENEMY_CONTENTS = [
 export const ENEMY_PRESET_NOTE_LEVELS = ['outOfScope', 'assumed'] as const satisfies readonly EnemyPresetNoteLevel[];
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-export const ENEMY_EVENT_KINDS = [
-  'untargetable',
-  'invulnerable',
-  'barrier',
-] as const satisfies readonly EnemyEventKind[];
-
-/** 数値に効かせる出来事の種類（それ以外は型と表示だけ。plan/design-stage16.md 9.2 節） */
-export const IMPLEMENTED_ENEMY_EVENT_KINDS: readonly EnemyEventKind[] = ['untargetable'];
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -123,14 +114,14 @@ function positive(v: unknown): v is number {
 
 function parseEventSpec(v: unknown, path: string): EnemyEventSpec {
   if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
-  if (!(ENEMY_EVENT_KINDS as readonly unknown[]).includes(v.kind)) {
+  if (v.kind !== 'untargetable') {
     throw new TypeError(`${path}.kind: unknown ${String(v.kind)}`);
   }
   if (typeof v.first !== 'number' || !Number.isFinite(v.first) || v.first < 0) {
     throw new TypeError(`${path}.first: must be a non-negative number (seconds)`);
   }
   if (!positive(v.duration)) throw new TypeError(`${path}.duration: must be a positive number (seconds)`);
-  const spec: EnemyEventSpec = { kind: v.kind as EnemyEventKind, first: v.first, duration: v.duration };
+  const spec: EnemyEventSpec = { kind: v.kind, first: v.first, duration: v.duration };
   if (v.every !== undefined) {
     const intervals = Array.isArray(v.every) ? v.every : [v.every];
     if (intervals.length === 0 || !intervals.every((x) => positive(x) && x > (v.duration as number))) {
@@ -593,13 +584,7 @@ export function enemyEventsOf(
   const specs = master.eventSets.filter((set) => setIds.includes(set.id)).flatMap((set) => set.events);
   if (untargetable === undefined) return expandEnemyEvents(specs, durationSeconds);
   // V-0086: 録画で読んだ狙えない窓で、出来事のセットの狙えない窓を置き換える
-  return [
-    ...expandEnemyEvents(
-      specs.filter((e) => e.kind !== 'untargetable'),
-      durationSeconds,
-    ),
-    ...untargetableEvents(untargetable, durationSeconds),
-  ].sort((a, b) => a.start - b.start);
+  return untargetableEvents(untargetable, durationSeconds).sort((a, b) => a.start - b.start);
 }
 
 /** 秒の窓 [start, end)（録画で読んだ的のジャンプの窓など） */
@@ -651,10 +636,7 @@ export function enemyLandingsOf(
   const order = set.landings!;
   const cuts = (
     untargetable === undefined
-      ? expandEnemyEvents(
-          set.events.filter((e) => e.kind === 'untargetable'),
-          durationSeconds,
-        )
+      ? expandEnemyEvents(set.events, durationSeconds)
       : untargetableEvents(untargetable, durationSeconds)
   ).map((e) => e.end);
   const spans: LandingSpan[] = [];
