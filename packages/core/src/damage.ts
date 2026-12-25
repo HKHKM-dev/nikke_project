@@ -187,12 +187,9 @@ export function skillElementMultiplier(character: CharacterData, enemy: EnemyInp
 }
 
 /**
- * 敵の出来事の種類（plan/design-stage16.md 9.2 節）。
+ * 敵の出来事 1 つ（plan/design-stage16.md 9.2 節）。秒で [start, end)。
  * untargetable = 狙えない（射撃場 3 分モードの的のジャンプなど）。invulnerable = 撃ってもダメージが入らない。barrier = コードバリア
  */
-export type EnemyEventKind = 'untargetable' | 'invulnerable' | 'barrier';
-
-/** 敵の出来事 1 つ。秒で [start, end) */
 export type EnemyEvent = { start: number; end: number } & (
   | {
       kind: 'untargetable';

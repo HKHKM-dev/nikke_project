@@ -10,6 +10,8 @@ const CINDERELLA_CW = 515;
 const RAPI_RED_HOOD = 16; // 灼熱。電撃コードの敵に有利コードとして扱われる（C-0723）
 const DOROTHY = 233; // 味方の与えたダメージを溜めて爆発（team）
 const TRONY = 501; // 自分の発を溜めて爆発（self）
+const LITER = 82;
+const DELTA = 20;
 const WHALE = [ANIS_STAR, CINDERELLA_CW, 80, RAPI_RED_HOOD, 353];
 
 function run(ids: readonly number[], events: readonly EnemyEvent[], enemy: Partial<EnemyInput> = {}): SimResult {
@@ -106,19 +108,45 @@ describe('ダメージの入らない時間', () => {
     expect(same.hit.perActivation).toBeGreaterThan(0);
     expect(same.hit.perActivation).toBeLessThan(target.hit.perActivation);
     expectConsistent(sim);
+    // 溜めた後の、爆発のフレームだけが入らない
+    const at = framesToGameSeconds(target.frame);
+    const missed = explosions(run(ids, [{ kind: 'invulnerable', start: at, end: at + 0.1 }])).find(
+      (h) => h.frame === target.frame && h.slotIndex === target.slotIndex,
+    )!;
+    expect(missed.accumulate).toEqual(target.accumulate);
+    expect(missed.hit.perActivation).toBe(0);
+  });
+
+  it('入らない間に隠れて撃った部分チャージの発も 0 で、合計と 1 秒ごとの和が合う', () => {
+    const events: EnemyEvent[] = [
+      { kind: 'untargetable', start: 14, end: 20 },
+      { kind: 'invulnerable', start: 12, end: 16 },
+    ];
+    const sim = run(WHALE, events);
+    expect(sim.shots.some((s) => s?.partialShots?.some((p) => inside({ frame: p.frame } as SimEvent, 12, 16)))).toBe(
+      true,
+    );
+    expectConsistent(sim);
   });
 
   it('自分の発を溜める爆発（トロニー）は、入らない発では最大量に届かない', () => {
-    const stored = (events: EnemyEvent[]) =>
+    const condition = { coreHitRate: 1, distanceBonus: false, hitRate: 1 };
+    const explosions = (events: EnemyEvent[]) =>
       runSimulation({
-        slots: [fixedSlot(TRONY)],
-        enemy: fixedEnemy({ events }),
-        durationSeconds: 60,
-      }).skillHits.find((h) => h.accumulate?.source === 'self')!;
-    const first = stored([]);
-    const blocked = stored([{ kind: 'invulnerable', start: 2, end: 6 }]);
-    expect(first.accumulate!.cap).toBeGreaterThan(0);
-    expect([blocked.frame, blocked.hit.perActivation]).not.toEqual([first.frame, first.hit.perActivation]);
+        slots: [LITER, DELTA, TRONY].map((id) => fixedSlot(id, { condition, hp: true })),
+        enemy: fixedEnemy({ element: 'Fire', events }),
+        durationSeconds: 180,
+        burst: true,
+        controlledSlot: 2,
+      }).skillHits.filter((h) => h.accumulate?.source === 'self');
+    const full = explosions([]).find((h) => h.accumulate!.capped)!;
+    const { start, end } = full.accumulate!;
+    // 付いた後の発が入らなければ、同じ窓が最大量に届かず、切れる時まで続く
+    const blocked = explosions([
+      { kind: 'invulnerable', start: framesToGameSeconds(start), end: framesToGameSeconds(end) },
+    ]).find((h) => h.accumulate!.start === start)!;
+    expect(blocked.accumulate!.capped).toBeUndefined();
+    expect(blocked.frame).toBeGreaterThan(full.frame);
   });
 
   it('着弾で出す射撃ごとの倍率ダメージは、着弾のフレームで見る', () => {
@@ -132,7 +160,25 @@ describe('ダメージの入らない時間', () => {
     const sim = runSimulation(input([{ kind: 'invulnerable', start: 10, end: 20 }]));
     expect(plain.slots[0]!.segments[0]!.landedShots).toBeGreaterThan(0);
     expect(sim.damagePerSecond.total[15]).toBe(0);
-    expect(sim.totalDamage).toBeLessThan(plain.totalDamage);
     expectConsistent(sim);
+    // 発射の後から次の発射までだけが入らないとき、着弾の分だけが減る
+    const [fired, next] = plain.shots[0]!.frames.slice(20, 22) as [number, number];
+    const late = runSimulation(
+      input([{ kind: 'invulnerable', start: framesToGameSeconds(fired + 1), end: framesToGameSeconds(next) }]),
+    );
+    expect(late.slots[0]!.segments.map((s) => s.hitTriggers)).toEqual(plain.slots[0]!.segments.map((s) => s.triggers));
+    expect(late.totalDamage).toBeLessThan(plain.totalDamage);
+    expectConsistent(late);
+    // 部分チャージの発の着弾も同じ（チャージ武器の 183）
+    const charge = runSimulation({
+      ...input([
+        { kind: 'untargetable', start: 14, end: 20 },
+        { kind: 'invulnerable', start: 12, end: 18 },
+      ]),
+      slots: [fixedSlot(183, { conditionMode: 'auto' })],
+      burst: true,
+    });
+    expect(charge.shots[0]!.partialShots?.length).toBeGreaterThan(0);
+    expectConsistent(charge);
   });
 });
