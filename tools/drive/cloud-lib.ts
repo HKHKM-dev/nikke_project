@@ -7,23 +7,16 @@ export const md5 = (buf: Buffer) => createHash('md5').update(buf).digest('hex');
 export const reason = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** Drive の nikke_sync の下のパスを、クラウドの手元の置き場所に読み替える。扱わないものと、置き場所の外に出る名前（..）は null */
-export function localPathOf(
-  drivePath: string,
-  places: { repo: string; memoryDir: string; memoryProject: string },
-): string | null {
+export function localPathOf(drivePath: string, repo: string): string | null {
   if (drivePath.split('/').includes('..')) return null;
-  if (drivePath.startsWith('private/') || drivePath.startsWith('scratch/')) return `${places.repo}/${drivePath}`;
-  const memory = `claude/projects/${places.memoryProject}/memory/`;
-  if (drivePath.startsWith(memory)) return `${places.memoryDir}/${drivePath.slice(memory.length)}`;
-  return null;
+  return drivePath.startsWith('private/') || drivePath.startsWith('scratch/') ? `${repo}/${drivePath}` : null;
 }
 
-/** 手元の置き場所（private・scratch・メモリ）と、その Drive の nikke_sync の下の頭・知らせでの呼び名 */
-export function trackedRoots(places: { repo: string; memoryDir: string; memoryProject: string }) {
+/** 手元の置き場所（private・scratch）と、その Drive の nikke_sync の下の頭・知らせでの呼び名 */
+export function trackedRoots(repo: string) {
   return [
-    { local: `${places.repo}/private`, drive: 'private', label: 'private/' },
-    { local: `${places.repo}/scratch`, drive: 'scratch', label: 'scratch/' },
-    { local: places.memoryDir, drive: `claude/projects/${places.memoryProject}/memory`, label: 'メモリ' },
+    { local: `${repo}/private`, drive: 'private', label: 'private/' },
+    { local: `${repo}/scratch`, drive: 'scratch', label: 'scratch/' },
   ];
 }
 export type TrackedRoot = ReturnType<typeof trackedRoots>[number];
@@ -104,7 +97,7 @@ export type PullPlan = {
 };
 
 /**
- * 1 つの根（private・scratch・メモリ）を Drive に合わせる計画。listed は Drive の一覧（パス → stampOf）、local は手元（パス → md5）、
+ * 1 つの根（private・scratch）を Drive に合わせる計画。listed は Drive の一覧（パス → stampOf）、local は手元（パス → md5）、
  * old は前の基準・衝突の記憶・置いたときの一覧の値。Drive の一覧の値が置いたときと同じものは取らない。
  * listedFiles は、一覧を取り始める前の基準（files）。一覧の後に応答の終わりの --push が基準を進めたもの（送ったばかりで一覧に無い）は、
  * Drive で消えたものと見なさない。省略は old.files と同じ（一覧から計画まで lock を持っている）
@@ -201,22 +194,15 @@ export function firstInNewFolders<T>(
 
 const parentDir = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf('/')));
 
-/** クラウドの ~/.claude/CLAUDE.md の中身（全体の指示と、メモリの写しの節。設計書 4.6・6.1 節） */
-export function cloudClaudeMd(globalMd: string, memoryIndex: string, memoryDir: string): string {
+/** クラウドの ~/.claude/CLAUDE.md の中身（全体の指示と、クラウドに固有のこと。設計書 4.6・6.1 節） */
+export function cloudClaudeMd(globalMd: string): string {
   return [
     globalMd.trim(),
     '',
-    '# メモリ（クラウド）',
+    '# クラウドのセッション',
     '',
-    'デスクトップのメモリは、2026-12-25 に Claude のアカウントへ移った。下は移る前の写し（セッションの始めのフックが Google Drive から取った。plan/design-cloud-environment.md 4.6 節）で、その後に変わったことは入っていない。メモリのツール（memory_list など）が使えるなら、そちらを正とする。',
-    '',
-    `- 本文は \`${memoryDir}\` にある（1 件 1 ファイル）。要るものは Read で読む。`,
-    '- 写しは読むだけにする（足す・直す・消すをしない。デスクトップのメモリには届かない）。新しく覚えることは、メモリのツールがあればそれで書き、無ければ応答でオーナーに伝える。',
+    '- メモリは Claude のアカウントにあり、メモリのツール（memory_list など）で読み書きする。ツールが無いセッションでは、新しく覚えることを応答でオーナーに伝える。',
     '- `private/`（owner.md）と `scratch/` は、リポジトリの直下に置く（デスクトップのメインのチェックアウトと同じ相対パス）。`scratch/` は始めのフックの後に裏で置くので、数分は揃っていないことがある（plan/cloud-guide.md「困ったとき」）。直したものも応答の終わりに戻る。',
-    '',
-    '## 索引（MEMORY.md）',
-    '',
-    memoryIndex.trim(),
     '',
   ].join('\n');
 }

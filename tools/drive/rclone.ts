@@ -56,7 +56,7 @@ export function driveHash(file: string, kind: 'sha256' | 'md5'): string | null {
   return m ? m[1]! : null;
 }
 
-/** Drive の nikke_sync（private/・scratch/・Claude の全体の指示と、移行の前のメモリの写し。plan/design-cloud-environment.md 4.1 節） */
+/** Drive の nikke_sync（private/・scratch/・Claude の全体の指示と、移る前のメモリの控え。plan/design-cloud-environment.md 4.1 節） */
 export function driveSync(): string {
   return `${remoteName()}:nikke_sync`;
 }

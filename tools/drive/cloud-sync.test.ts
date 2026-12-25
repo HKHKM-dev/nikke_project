@@ -10,7 +10,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { memoryProjectName } from './sync-lib.ts';
 
 const md5 = (b: Buffer) => createHash('md5').update(b).digest('hex');
 /** 偽の Drive の nikke_sync（パス → 中身と更新時刻）と、受けた操作の数 */
@@ -21,6 +20,8 @@ const setDrive = (path: string, text: string | Buffer) =>
   drive.set(path, { buf: Buffer.from(text), modified: new Date(Date.UTC(2026, 9, 30, 0, 0, clock++)).toISOString() });
 /** true なら、合言葉が違うときと同じく全部断る（偽の Drive API は 403） */
 let refuse = false;
+/** Drive API が全体の CLAUDE.md を探す呼び出しだけを断る */
+let refuseClaudeMd = false;
 /** true なら、受け口が鍵を取れなかったときと同じく、書く操作だけ断る */
 let busy = false;
 /**
@@ -92,6 +93,7 @@ function driveApi(url: URL, res: ServerResponse): void {
   }
   calls['list'] = (calls['list'] ?? 0) + 1;
   const q = url.searchParams.get('q') ?? '';
+  if (refuseClaudeMd && q.includes("'CLAUDE.md'")) return send(403, { error: 'forbidden' });
   if (q.startsWith("name = 'nikke_sync'"))
     return send(200, { files: [{ id: 'd:', name: 'nikke_sync', mimeType: FOLDER }] });
   const m = /^'d:([^']*)' in parents and trashed = false(?: and name = '([^']*)')?$/.exec(q);
@@ -134,7 +136,6 @@ let server: Server;
 let tmp: string;
 let env: NodeJS.ProcessEnv;
 const repo = () => join(tmp, 'repo');
-const memory = () => join(tmp, 'claude', 'projects', memoryProjectName(repo()), 'memory');
 const state = (name: string) => join(tmp, 'home', '.cache', 'nikke-sync', name);
 const script = join(import.meta.dirname, 'cloud-sync.ts');
 const run = (flag: string) =>
@@ -190,6 +191,7 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     drive.clear();
     for (const k of Object.keys(calls)) delete calls[k];
     refuse = false;
+    refuseClaudeMd = false;
     busy = false;
     holdScratch = null;
     tmp = mkdtempSync(join(tmpdir(), 'cloud-sync-'));
@@ -229,18 +231,18 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
   /** 中身を読んだ回数（受け口の get か、Drive API の alt=media） */
   const reads = () => (via === '受け口' ? calls['get'] : calls['media']) ?? 0;
 
-  it('--pull は private/・メモリ・CLAUDE.md を置き、裏の --pull-rest が scratch/ を置く', async () => {
+  it('--pull は private/・CLAUDE.md を置き（メモリの写しは置かない）、裏の --pull-rest が scratch/ を置く', async () => {
     const { out, rest } = await pull();
-    expect(out).toContain('Drive から private/・メモリを 2 件置いた');
+    expect(out).toContain('Drive から private/ を 1 件置いた');
     expect(out).toContain('scratch/ は、裏の --pull-rest が新しいものから Drive に合わせている');
     expect(readFileSync(join(repo(), 'private/owner.md'), 'utf8')).toBe('owner\n');
-    expect(readFileSync(join(memory(), 'MEMORY.md'), 'utf8')).toBe('- [a](a.md) — x\n');
+    expect(existsSync(join(tmp, 'claude', 'projects'))).toBe(false);
     const claudeMd = readFileSync(join(tmp, 'claude', 'CLAUDE.md'), 'utf8');
     expect(claudeMd.startsWith('# 言語設定')).toBe(true);
-    expect(claudeMd).toContain('- [a](a.md) — x');
+    expect(claudeMd).toContain('# クラウドのセッション');
     expect(rest).toContain('2 件置いた（取るものは 2 件）');
     expect(readFileSync(join(repo(), 'scratch/notes/new.md'), 'utf8')).toBe('new\n');
-    expect(Object.keys(JSON.parse(readFileSync(state('base.json'), 'utf8')).files)).toHaveLength(4);
+    expect(Object.keys(JSON.parse(readFileSync(state('base.json'), 'utf8')).files)).toHaveLength(3);
     expect(existsSync(state('lock'))).toBe(false);
     expect(existsSync(state('pull-rest.pid'))).toBe(false);
   });
@@ -249,7 +251,7 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     await pull();
     const before = reads();
     const { out, rest } = await pull();
-    expect(out).toContain('Drive から private/・メモリを 0 件置いた');
+    expect(out).toContain('Drive から private/ を 0 件置いた');
     expect(rest).toContain('0 件置いた（取るものは 0 件）');
     expect(reads()).toBe(before + 1);
   });
@@ -283,19 +285,30 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     expect(readFileSync(join(repo(), 'scratch/old.md'), 'utf8')).toBe('old\n');
   });
 
-  it('メモリの写しは、手元で変えても・足しても・消しても Drive を変えず、消したものは次の取り直しで戻す', async () => {
-    const path = 'claude/projects/D--nikke-project/memory';
-    setDrive(`${path}/a.md`, 'a\n');
+  it('前の版が基準に残したメモリの写しを、手元に無くても Drive から消さない（使い回された VM）', async () => {
     await pull();
-    const before = [...drive.keys()].sort();
-    writeFileSync(join(memory(), 'MEMORY.md'), 'edited\n');
-    writeFileSync(join(memory(), 'made.md'), 'made\n');
-    rmSync(join(memory(), 'a.md'));
-    await run('--push');
-    expect([...drive.keys()].sort()).toEqual(before);
-    expect(drive.get(`${path}/MEMORY.md`)!.buf.toString()).toBe('- [a](a.md) — x\n');
+    const path = 'claude/projects/D--nikke-project/memory/MEMORY.md';
+    const sum = md5(drive.get(path)!.buf);
+    const base = JSON.parse(readFileSync(state('base.json'), 'utf8'));
+    base.files[path] = sum;
+    writeFileSync(state('base.json'), JSON.stringify(base));
+    expect(await run('--push')).toBe('');
+    expect(drive.has(path)).toBe(true);
+  });
+
+  it('全体の CLAUDE.md を取れなければ、前に書いたものを残して知らせる', async () => {
     await pull();
-    expect(readFileSync(join(memory(), 'a.md'), 'utf8')).toBe('a\n');
+    const at = join(tmp, 'claude', 'CLAUDE.md');
+    const before = readFileSync(at, 'utf8');
+    if (via === 'サービスアカウント') {
+      // 通信の失敗を「無い」と取り違えない
+      refuseClaudeMd = true;
+      expect((await pull()).out).toMatch(/全体の CLAUDE\.md を取れなかった: .*403/);
+      refuseClaudeMd = false;
+    }
+    drive.delete('claude/CLAUDE.md');
+    expect((await pull()).out).toMatch(/全体の CLAUDE\.md を取れなかった: .*(Drive に無い|がありません)/);
+    expect(readFileSync(at, 'utf8')).toBe(before);
   });
 
   it('次の取り直しは、衝突として送った版を Drive の版で上書きし、Drive で消えたものを手元からも消す', async () => {
@@ -318,12 +331,12 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
       const { out, rest } = await pull();
       expect(out).toContain(
         via === '受け口'
-          ? 'private/・メモリを取れなかった: 受け口が断った（snapshot）: 合言葉が違う。合言葉'
-          : 'private/・メモリを取れなかった: サービスアカウントで読めなかった: Drive API /files が失敗（403）',
+          ? 'private/を取れなかった: 受け口が断った（snapshot）: 合言葉が違う。合言葉'
+          : 'private/を取れなかった: サービスアカウントで読めなかった: Drive API /files が失敗（403）',
       );
       expect(out).toContain('確かめ方は plan/cloud-guide.md「困ったとき」');
-      expect(out).not.toContain('Drive から private/・メモリを');
-      expect(rest).toContain('private/・scratch/・メモリを取れなかった');
+      expect(out).not.toContain('Drive から private/ を');
+      expect(rest).toContain('private/・scratch/を取れなかった');
       expect(readFileSync(join(repo(), 'private/owner.md'), 'utf8')).toBe('owner edited\n');
       expect(JSON.parse(readFileSync(state('base.json'), 'utf8'))).toEqual(JSON.parse(base));
     } finally {

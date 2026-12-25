@@ -14,32 +14,23 @@ import {
   trackedRoots,
 } from './cloud-lib.ts';
 
-const places = {
-  repo: '/home/user/nikke_project',
-  memoryDir: '/root/.claude/projects/-home-user-nikke-project/memory',
-  memoryProject: 'D--nikke-project',
-};
+const repo = '/home/user/nikke_project';
 
 describe('drive/cloud-lib', () => {
-  it('Drive のパスを手元に読み替える（private・scratch はリポジトリの直下、メモリは自動メモリの場所）', () => {
-    expect(localPathOf('private/owner.md', places)).toBe('/home/user/nikke_project/private/owner.md');
-    expect(localPathOf('scratch/blablalink/a.json', places)).toBe('/home/user/nikke_project/scratch/blablalink/a.json');
-    expect(localPathOf('claude/projects/D--nikke-project/memory/MEMORY.md', places)).toBe(
-      '/root/.claude/projects/-home-user-nikke-project/memory/MEMORY.md',
-    );
-    expect(localPathOf('claude/CLAUDE.md', places)).toBeNull();
-    expect(localPathOf('claude/projects/other/memory/x.md', places)).toBeNull();
+  it('Drive のパスを手元に読み替える（private・scratch はリポジトリの直下。ほかは扱わない）', () => {
+    expect(localPathOf('private/owner.md', repo)).toBe('/home/user/nikke_project/private/owner.md');
+    expect(localPathOf('scratch/blablalink/a.json', repo)).toBe('/home/user/nikke_project/scratch/blablalink/a.json');
+    expect(localPathOf('claude/projects/D--nikke-project/memory/MEMORY.md', repo)).toBeNull();
+    expect(localPathOf('claude/CLAUDE.md', repo)).toBeNull();
     // 置き場所の外に出る名前は扱わない（名前の中の .. は別）
-    expect(localPathOf('private/../../../root/.bashrc', places)).toBeNull();
-    expect(localPathOf('claude/projects/D--nikke-project/memory/../../x.md', places)).toBeNull();
-    expect(localPathOf('scratch/a..b.md', places)).toBe('/home/user/nikke_project/scratch/a..b.md');
+    expect(localPathOf('private/../../../root/.bashrc', repo)).toBeNull();
+    expect(localPathOf('scratch/a..b.md', repo)).toBe('/home/user/nikke_project/scratch/a..b.md');
   });
 
   it('手元の置き場所と Drive の頭・知らせでの呼び名', () => {
-    expect(trackedRoots(places).map((r) => [r.drive, r.label])).toEqual([
+    expect(trackedRoots(repo).map((r) => [r.drive, r.label])).toEqual([
       ['private', 'private/'],
       ['scratch', 'scratch/'],
-      ['claude/projects/D--nikke-project/memory', 'メモリ'],
     ]);
   });
 
@@ -198,13 +189,11 @@ describe('drive/cloud-lib', () => {
     expect(await runUntil([], 8, Infinity, async () => {})).toEqual({ rest: [], failed: [] });
   });
 
-  it('クラウドの CLAUDE.md は、全体の指示・メモリの写しの置き場所と扱い・索引を持つ', () => {
-    const md = cloudClaudeMd('# 言語設定\n- 常に日本語で回答すること。\n', '- [a](a.md) — x\n', places.memoryDir);
+  it('クラウドの CLAUDE.md は、全体の指示と、メモリ・private/・scratch/ の扱いを持つ', () => {
+    const md = cloudClaudeMd('# 言語設定\n- 常に日本語で回答すること。\n');
     expect(md.startsWith('# 言語設定')).toBe(true);
-    expect(md).toContain(places.memoryDir);
-    expect(md).toContain('写しは読むだけにする');
-    expect(md).toContain('## 索引（MEMORY.md）');
-    expect(md.trimEnd().endsWith('- [a](a.md) — x')).toBe(true);
+    expect(md).toContain('メモリは Claude のアカウントにあり');
+    expect(md).toContain('`private/`（owner.md）と `scratch/`');
   });
 
   it('まだ無いフォルダの下は、フォルダごとに 1 件を先に送る（並列で送ると受け口が同名のフォルダを重ねて作る）', () => {
