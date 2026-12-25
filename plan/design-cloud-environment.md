@@ -138,7 +138,7 @@
 | `captures` | `E:/nikke_project_captures` | `nikke_project_captures`（既存） | `desktop.ini`・`derived/` を外す                                                                           |
 | `private`  | `D:/nikke_project/private`  | `nikke_sync/private`             | 直下の `*.json`（サービスアカウントの鍵と `build-fetch.json`）を外す。`builds/` の下は含める（2026-10-29） |
 | `scratch`  | `D:/nikke_project/scratch`  | `nikke_sync/scratch`             | —                                                                                                          |
-| `claude`   | `D:/home/claude`            | `nikke_sync/claude`              | 全体の `CLAUDE.md` と、このプロジェクトのメモリ（`projects/D--nikke-project/memory/`）だけを含める         |
+| `claude`   | `D:/home/claude`            | `nikke_sync/claude`              | 全体の `CLAUDE.md` と目印だけを含める（メモリは 2026-12-25 に外した。4.6 節）                              |
 
 - `H:/record` は対にせず、今の Drive for desktop の同期のままにする（2.9 節）。
 - `old_nikkecalc`（E: と Drive）は対にせず、今の手の robocopy のままにする（範囲外）。
@@ -184,6 +184,15 @@
 - クラウド環境と rclone の準備が無い環境では何もしない。失敗しても終了コード 0（`--hook` と同じ）。
 - 重ねて起こさない。ロック（`sync.lock`。手・セッションの始め・Stop で共有）が取れなければ、手は 10 分、セッションの始めは 5 分待つ（Stop の同期が回っている間にセッションを始めても、`captures` を飛ばさない）。Stop は「もう一度」の印（記録の場所の `stop-rerun`）を書き、もう一度だけロックを試して、取れなければ抜ける。ロックを持っていた側は、ロックを外した後に印を見て、あれば 3 つの対をもう一度回す（取りこぼさないために、印を書く側は「書く → ロックを試す」、持つ側は「外す → 印を見る」の順にする）。続けて回すのは 3 回まで、空打ちの後は回さない（残った印は次の同期の後に回る）。印は、3 つの対を全部本番で回すときに消す。
 - 判定は `tools/drive/sync-lib.ts` の純粋な関数（`runShouldSkip`・`lockPolicy`・`rerunAfterRelease`・`consumesRerunMark`）。
+
+### 4.6 メモリをデスクトップの同期から外す（2026-12-25）
+
+- 起きたこと: Claude Code がデスクトップのメモリをアカウントへ移し、手元の `projects/D--nikke-project/memory/` が無くなった。`claude` の対はこれを 15 件のうち 14 件の削除と見て、`--max-delete` で止まった（Drive の写しは消えていない）。
+- 決めたこと（オーナー）: `claude` の対は全体の CLAUDE.md だけにする。Drive のメモリは移る前の写しとして残し、クラウドでは読むだけにする（クラウドの `~/.claude/CLAUDE.md` に書く決まりを変える）。
+  - 理由: メモリの正はアカウントにあり、`sync.ts` からは読めない。
+- ファイルが CLAUDE.md だけになるので、`private` と同じ目印を置く（4.2 節。無いと、CLAUDE.md を直すたびに「全部が変わった」と見て止まる）。
+- 採らない案: `--force` で回す（Drive の写しが消える）。手元のフォルダを戻す（アカウントと二重になり、中身がずれる）。
+- 分からないこと: クラウドのセッションがアカウントのメモリを読めるか（公式の文書に記載が見つからなかった）。読めるなら、写しを配る処理をやめる案を出す。
 
 ## 5. Apps Script の受け口
 
@@ -344,6 +353,7 @@
 - 2026-12-07: デスクトップの応答の終わりの同期を足した（4.5 節）。
 - 2026-12-15: 応答の終わりの `put` が新しいフォルダを重ねて作っていたので、まだ無いフォルダの下は先に 1 件ずつ送るようにした（6.2 節）。
 - 2026-12-24: 受け口の書く操作に鍵を付けた（5.3 節）。オーナーの配り直しで効く。
+- 2026-12-25: メモリをデスクトップの同期から外した（4.6 節）。
 
 ## この設計の外
 

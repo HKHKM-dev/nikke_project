@@ -24,7 +24,6 @@ import {
   type Lock,
   lockPolicy,
   lockIsLive,
-  memoryProjectName,
   type Pair,
   rerunAfterRelease,
   type RunKind,
@@ -63,7 +62,7 @@ const PAIRS: PairDef[] = [
     filterText: readFileSync(join(ROOT, 'tools/drive/filters/captures.txt'), 'utf8'),
     checkAccess: true,
   },
-  // 段 ②: private/・scratch/・Claude のメモリと全体の指示（設計書 4.1 節。Drive の nikke_sync/ の下）
+  // 段 ②: private/・scratch/・Claude の全体の指示（設計書 4.1 節。Drive の nikke_sync/ の下）
   {
     name: 'private',
     local: join(main, 'private'),
@@ -84,8 +83,10 @@ const PAIRS: PairDef[] = [
     name: 'claude',
     local: claudeDir,
     remote: `${driveSync()}/claude`,
-    filterText: `# 全体の CLAUDE.md と、このプロジェクトのメモリだけ（設計書 4.1 節）\n+ /CLAUDE.md\n+ /projects/${memoryProjectName(main)}/memory/**\n- **\n`,
-    checkAccess: false,
+    // メモリは Claude のアカウントにあり、手元に無い（設計書 4.6 節）
+    filterText: `# 全体の CLAUDE.md と目印だけ（設計書 4.1 節）\n+ /CLAUDE.md\n+ /${SYNC_MARKER}\n- **\n`,
+    // ファイルが 1 つだけなので、private と同じ理由で目印が要る
+    checkAccess: true,
   },
 ];
 

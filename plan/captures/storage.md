@@ -64,7 +64,7 @@ E:/nikke_project_captures/      このプロジェクトが採用した録画（
 - 衝突（前の同期から両側で変わった）ファイルの扱いは [../cloud-guide.md](../cloud-guide.md)「衝突」。
 - 実行の記録は、ホームの下の `.nikke-sync/sync.log`（1 回 1 行。フックで回した rclone の出力は `last-<対>.log`）。
 - 重大なエラー（終了コード 7）が出たら、`npm run drive:sync -- --pair captures --resync --dry-run` で何が動くかを見てから `--resync` する（`--resync` はローカルが勝つ）。フィルタを変えたときも `--resync` が要る。
-- `captures` と `private` の根には、両側に目印 `SYNC_MARKER_DO_NOT_DELETE.txt` がある（`--check-access` が見る。消すと同期が止まる）。無いと言われたら、ドライブがつながっているかを確かめてから、その対を `--resync --dry-run` で見て `--resync`（目印を置き直す）。
+- `captures`・`private`・`claude` の根には、両側に目印 `SYNC_MARKER_DO_NOT_DELETE.txt` がある（`--check-access` が見る。消すと同期が止まる）。無いと言われたら、ドライブがつながっているかを確かめてから、その対を `--resync --dry-run` で見て `--resync`（目印を置き直す）。
 - `Safety abort: all files were changed` で止まったら、片側で全部のファイルが変わっている。その側の中身を見てから直す（起きた例は [../design-cloud-environment-log.md](../design-cloud-environment-log.md) 12.2 節）。
 - Drive に同名の複製ができたら `rclone dedupe` で直す。
 - Drive for desktop の `G:` は見るためだけに使い、ここから書かない（2 つの道具で同じフォルダに書かない）。`G:` のローカル表示の空きは Drive 本体の容量ではなく、Drive for desktop のローカルキャッシュ置き場の空きに連動する（表示が少なくなったら、まずキャッシュドライブの設定を疑う）。
@@ -77,7 +77,7 @@ E:/nikke_project_captures/      このプロジェクトが採用した録画（
 2. Google Cloud の今のプロジェクト（サービスアカウントと同じでよい）で、OAuth の同意画面を External で作り、公開の状態を「本番」にする（「テスト」のままだと認可が 7 日で切れる）。認証情報で「デスクトップアプリ」の OAuth クライアント ID を作る。
 3. rclone のリモートを作る: `rclone config create gdrive drive client_id <クライアント ID> client_secret <クライアント シークレット> scope drive`。ブラウザが開くので、メインのアカウントで認可する（「このアプリは Google で確認されていません」の画面は、自分のアプリなので進めてよい）。名前を gdrive 以外にするなら、環境変数 `NIKKE_RCLONE_REMOTE` に入れる。
 4. 取り込み元の写しを Drive の中でコピーさせる（上げ直さない）なら、ユーザーの環境変数 `NIKKE_DRIVE_RECORD_FOLDER_ID` に「マイ コンピュータ/record」のフォルダ ID を入れる。無ければ E: から上げる。
-5. 初回: `npm run drive:sync -- --resync --dry-run` で送られるものを見る。合っていれば `npm run drive:sync -- --resync`（`captures` と `private` の両側の根に目印 `SYNC_MARKER_DO_NOT_DELETE.txt` を置いてから、両側を合わせる）。
+5. 初回: `npm run drive:sync -- --resync --dry-run` で送られるものを見る。合っていれば `npm run drive:sync -- --resync`（`captures`・`private`・`claude` の両側の根に目印 `SYNC_MARKER_DO_NOT_DELETE.txt` を置いてから、両側を合わせる）。
 
 鍵（rclone の設定ファイルのトークンと、クライアント シークレット）はリポジトリに置かない。
 

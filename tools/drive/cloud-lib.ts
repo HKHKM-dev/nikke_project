@@ -201,18 +201,17 @@ export function firstInNewFolders<T>(
 
 const parentDir = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf('/')));
 
-/** クラウドの ~/.claude/CLAUDE.md の中身（全体の指示と、自動メモリの代わりの節。設計書 6.1 節） */
+/** クラウドの ~/.claude/CLAUDE.md の中身（全体の指示と、メモリの写しの節。設計書 4.6・6.1 節） */
 export function cloudClaudeMd(globalMd: string, memoryIndex: string, memoryDir: string): string {
   return [
     globalMd.trim(),
     '',
     '# メモリ（クラウド）',
     '',
-    'このセッションはクラウドで動いていて、自動メモリが使えない。代わりに、デスクトップの自動メモリと同じものを下に置いた（セッションの始めのフックが Google Drive から取った。plan/design-cloud-environment.md 6.1 節）。',
+    'デスクトップのメモリは、2026-12-25 に Claude のアカウントへ移った。下は移る前の写し（セッションの始めのフックが Google Drive から取った。plan/design-cloud-environment.md 4.6 節）で、その後に変わったことは入っていない。メモリのツール（memory_list など）が使えるなら、そちらを正とする。',
     '',
     `- 本文は \`${memoryDir}\` にある（1 件 1 ファイル）。要るものは Read で読む。`,
-    '- 新しく覚えることは、デスクトップの自動メモリと同じ形式（frontmatter に name・description・metadata.type、本文、[[name]] のリンク）で、そのフォルダに 1 件 1 ファイルで書き、下の索引（MEMORY.md）にも 1 行足す。古くなったものは直すか消す。',
-    '- 書いたものは、応答の終わりのフックが Drive に戻し、デスクトップのメモリにも届く。',
+    '- 写しは読むだけにする（足す・直す・消すをしない。デスクトップのメモリには届かない）。新しく覚えることは、メモリのツールがあればそれで書き、無ければ応答でオーナーに伝える。',
     '- `private/`（owner.md）と `scratch/` は、リポジトリの直下に置く（デスクトップのメインのチェックアウトと同じ相対パス）。`scratch/` は始めのフックの後に裏で置くので、数分は揃っていないことがある（plan/cloud-guide.md「困ったとき」）。直したものも応答の終わりに戻る。',
     '',
     '## 索引（MEMORY.md）',
