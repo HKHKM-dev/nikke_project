@@ -140,6 +140,9 @@ describe('撃てない時間の欄（plan/design-boss-downtime-input.md 7.1 節�
     fireEvent.click(screen.getByRole('button', { name: '詳細設定（撃てない 2 秒）' }));
     expect(screen.getByText('残り 2:04')).toBeTruthy();
     expect(screen.getByText('戦闘時間の後')).toBeTruthy();
+    // 戦闘時間より後の行は、欄を通っても丸めない
+    fireEvent.blur(screen.getByLabelText('撃てない時間 2 の始まり'));
+    expect(dispatch).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText('撃てない時間 2 の始まり'), { target: { value: '61' } });
     expect(dispatch).toHaveBeenLastCalledWith({
       type: 'setDowntimes',

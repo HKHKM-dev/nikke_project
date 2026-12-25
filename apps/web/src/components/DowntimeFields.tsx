@@ -1,7 +1,7 @@
 // ボスに撃てない時間の欄（敵情報の詳細設定。ボスとカスタムの敵。plan/design-boss-downtime-input.md 7.1 節）。
 // 1 行に、開始からの秒と長さを入れる。戦闘の画面と見比べられるように、始まりの残り時間を横に出す
 import type { Dispatch } from 'react';
-import { MAX_DOWNTIMES, type Downtime, type TeamAction } from '../team.ts';
+import { MAX_DOWNTIMES, MAX_DURATION_SECONDS, type Downtime, type TeamAction } from '../team.ts';
 import { IntInput } from './IntInput.tsx';
 
 /** 足した行の初めの値 */
@@ -20,6 +20,8 @@ type Props = {
 
 export function DowntimeFields({ downtimes, durationSeconds, dispatch }: Props) {
   const set = (next: Downtime[]) => dispatch({ type: 'setDowntimes', downtimes: next });
+  // 上限は戦闘時間にしない（戦闘時間を短くした後に欄を通るだけで、残してある行の値が丸められる）
+  const max = MAX_DURATION_SECONDS;
   const patch = (index: number, fields: Partial<Downtime>) =>
     set(downtimes.map((d, i) => (i === index ? { ...d, ...fields } : d)));
   return (
@@ -29,12 +31,12 @@ export function DowntimeFields({ downtimes, durationSeconds, dispatch }: Props) 
         <div key={i} className="downtime-row">
           <label>
             <span className="visually-hidden">撃てない時間 {i + 1} の始まり</span>
-            <IntInput value={d.start} min={0} max={durationSeconds - 1} onCommit={(start) => patch(i, { start })} />
+            <IntInput value={d.start} min={0} max={max} onCommit={(start) => patch(i, { start })} />
           </label>
           秒から
           <label>
             <span className="visually-hidden">撃てない時間 {i + 1} の長さ</span>
-            <IntInput value={d.seconds} min={1} max={durationSeconds} onCommit={(seconds) => patch(i, { seconds })} />
+            <IntInput value={d.seconds} min={1} max={max} onCommit={(seconds) => patch(i, { seconds })} />
           </label>
           秒間
           <span className="downtime-remaining">
@@ -51,7 +53,13 @@ export function DowntimeFields({ downtimes, durationSeconds, dispatch }: Props) 
         </div>
       ))}
       {downtimes.length < MAX_DOWNTIMES && (
-        <button type="button" className="advanced-settings-button" onClick={() => set([...downtimes, NEW_DOWNTIME])}>
+        <button
+          type="button"
+          className="advanced-settings-button"
+          onClick={() =>
+            set([...downtimes, { ...NEW_DOWNTIME, start: Math.min(NEW_DOWNTIME.start, durationSeconds - 1) }])
+          }
+        >
           ＋ 追加
         </button>
       )}
