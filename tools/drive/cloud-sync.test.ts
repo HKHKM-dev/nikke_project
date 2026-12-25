@@ -283,6 +283,21 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     expect(readFileSync(join(repo(), 'scratch/old.md'), 'utf8')).toBe('old\n');
   });
 
+  it('メモリの写しは、手元で変えても・足しても・消しても Drive を変えず、消したものは次の取り直しで戻す', async () => {
+    const path = 'claude/projects/D--nikke-project/memory';
+    setDrive(`${path}/a.md`, 'a\n');
+    await pull();
+    const before = [...drive.keys()].sort();
+    writeFileSync(join(memory(), 'MEMORY.md'), 'edited\n');
+    writeFileSync(join(memory(), 'made.md'), 'made\n');
+    rmSync(join(memory(), 'a.md'));
+    await run('--push');
+    expect([...drive.keys()].sort()).toEqual(before);
+    expect(drive.get(`${path}/MEMORY.md`)!.buf.toString()).toBe('- [a](a.md) — x\n');
+    await pull();
+    expect(readFileSync(join(memory(), 'a.md'), 'utf8')).toBe('a\n');
+  });
+
   it('次の取り直しは、衝突として送った版を Drive の版で上書きし、Drive で消えたものを手元からも消す', async () => {
     await pull();
     await editAndPush();

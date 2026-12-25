@@ -211,9 +211,9 @@ function runPairs(run: Run): { failed: number; message?: string } {
         if (!run.resync) {
           failed++;
           log(`${mode} ${pair.name} skipped (${SYNC_MARKER} が無い)`);
-          console.error(
-            `${pair.name}: 根に ${SYNC_MARKER} が無い（${t.local ? '' : 'ローカル '}${t.remote ? '' : 'Drive'}）。初回の --resync で置く`,
-          );
+          const why = `${pair.name}: 根に ${SYNC_MARKER} が無い（${t.local ? '' : 'ローカル '}${t.remote ? '' : 'Drive'}）。初回の --resync で置く`;
+          if (hook) message = why;
+          else console.error(why);
           continue;
         }
         if (run.dryRun) {
