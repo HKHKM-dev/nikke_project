@@ -222,9 +222,12 @@
           "target": "allies",
           "ref": 5,
           "assumes": {
-            "ja": "味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こすとみなす。回復量はダメージに関係しない",
-            "en": "A one-off heal on all allies, assumed to trigger \"when healed\" even on allies at full HP. The healed amount does not affect damage"
-          }
+            "ja": "II の発動と同時の、味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こす。回復量はダメージに関係しない",
+            "en": "A one-off heal on all allies at the same time as the Burst activation, which triggers \"when healed\" even on allies at full HP. The healed amount does not affect damage"
+          },
+          "claims": [
+            "C-1744"
+          ]
         }
       ]
     }
