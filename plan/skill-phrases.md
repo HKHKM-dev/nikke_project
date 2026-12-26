@@ -126,6 +126,7 @@
 | 〈名前〉：最終最大HP の X% のバリア「持続」・〈名前〉状態なら（自分へのバリア） | 目録の家族 `barrier` の状態の付与（中身なし・`durationUntil: "battleEnd"`） | キロの S1 のナノコーティング | 同 2.1 節 |
 | 〈カウンタ〉を N 個回収した時（N は上限）、〈別のカウンタ〉が M 本未満なら「〈カウンタ〉数リセット」「〈別のカウンタ〉1 本増加」／「X% × 〈別のカウンタ〉の数▲」「持続」 | `counterChange` 2 つ（きっかけ `{ "counterFull": 〈カウンタ〉 }`・条件 `selfCounter` の `below: M`）／閾値ごとの `passive`（`while.selfCounter`） | E.H. の S1 の廃品・自家製弾倉 | [design-eh.md](design-eh.md) 2.2 節 |
 | 使用武器変更の「最大装弾数：N 発 × 〈カウンタ〉の数」（説明文に番号の無い装弾数） | `weaponChange` の即値の `maxAmmo` | E.H. のバースト | 同 2.3 節 |
+| 使用武器変更の「最大装弾数：N 発（使用武器変更時、最大装弾数に対する効果更新）」 | `weaponChange` の `maxAmmoRef` と `maxAmmoBuffed: true`（括弧の文が無ければ書かない。C-1745） | ラプラス：アルティメットヒーローの S1 | [design-skill-stage11.md](design-skill-stage11.md) 2.2 節 |
 | 使用武器変更の武器のコアの倍率（説明文に無く、録画で読む） | `weaponChange` の `coreDamageRate` | E.H. のバースト（×2.0） | [design-eh.md](design-eh.md) 8.1 節 |
 | 通常攻撃が N 回命中した時、コアでなければ | 回数の種類 `nonCoreHit` | ギロチン：ウィンタースレイヤーの S2 の経験値 | [design-guillotine-ws.md](design-guillotine-ws.md) 2.1 節 |
 | 〈状態〉N スタックごとに（〈カウンタ〉が上がる） | `counterChange` のきっかけ `{ "stateStacks": 〈状態〉, "everyRef": N }` | ギロチン：ウィンタースレイヤーの S1 の勇者レベル | 同 2.2 節 |

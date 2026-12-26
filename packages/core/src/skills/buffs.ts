@@ -51,6 +51,8 @@ export type ChangedWeapon = {
    * （frame/shooter.ts の hideShooter。C-1427）
    */
   untilEmpty?: true;
+  /** 撃ち切りの変更後の武器の装弾数に、最大装弾数の▲▼を当てる（WeaponChangeEffect.maxAmmoBuffed） */
+  maxAmmoBuffed?: true;
 };
 
 /**

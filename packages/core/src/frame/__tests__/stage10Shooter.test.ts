@@ -187,7 +187,10 @@ describe('stage 10 shooter: firing buffs (8.2)', () => {
     const buffs = { ...ZERO_FIRING_BUFFS, maxAmmoFlat: 6, maxAmmoRatio: 0.5 };
     const weapon = { shot: { ...base, maxAmmo: 1 } } as NonNullable<FiringBuffs['weapon']>;
     expect(firingParams(base, { ...buffs, weapon: { ...weapon, untilEmpty: true } }).maxAmmo).toBe(1);
-    expect(firingParams(base, buffs).maxAmmo).toBeGreaterThan(base.maxAmmo);
+    expect(
+      firingParams(base, { ...buffs, weapon: { ...weapon, untilEmpty: true, maxAmmoBuffed: true } }).maxAmmo,
+    ).toBeGreaterThan(1);
+    expect(firingParams(base, { ...buffs, weapon }).maxAmmo).toBeGreaterThan(1);
   });
 
   it('reproduces recording 37: a max-ammo buff mid-reload keeps loading to the new max (3 → 10 → 17 → 20)', () => {

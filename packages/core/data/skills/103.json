@@ -50,6 +50,7 @@
           },
           "damageRef": 5,
           "maxAmmoRef": 6,
+          "maxAmmoBuffed": true,
           "rateOfFire": 1440,
           "instantFire": true,
           "firstShotDelayFrames": 25,

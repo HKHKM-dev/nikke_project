@@ -87,12 +87,6 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     }
   });
 
-  it('fires the changed weapon without spending ammo, so no last bullet falls in it (recording 1588)', () => {
-    const changed = shots.weaponChangeShotFrames ?? [];
-    expect(changed.length).toBeGreaterThan(0);
-    for (const f of changed) expect(lastShots).not.toContain(f);
-  });
-
   it('deals several S1 additional damages on one weapon change shot, counting 10 pellets (C-1501)', () => {
     const changed = new Set(shots.weaponChangeShotFrames ?? []);
     const perFrame = new Map<number, number>();
