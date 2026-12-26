@@ -22,7 +22,7 @@ import {
 } from '../timeline.ts';
 import { ZERO_BUFFS } from '../buffs.ts';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
-import { itemsOf, valuePiecesOf } from '../holders.ts';
+import { itemsOf } from '../holders.ts';
 import type { BuffTrigger, SkillDefinition, SkillEntry, TimedEffect } from '../types.ts';
 import type { BurstStep, SkillRaw } from '../../types.ts';
 import { framesToGameSeconds, gameSecondsToFrames } from '../../time.ts';
@@ -410,16 +410,5 @@ describe('buildSegments（変わらない枠の状態の共有。plan/design-opt
     ]);
     expect(segments.map((s) => s.slots[0]!.buffs.attackFlat)).toEqual([500, 1000, 500]);
     expect(segments[1]!.slots[2]).toBe(segments[0]!.slots[2]);
-  });
-});
-
-describe('valuePiecesOf', () => {
-  it('keeps the pieces per history, not per tracks', () => {
-    const { history } = run([timedSlot(1, 'Step3', [timed('burstUse')])]).first;
-    const pieces = valuePiecesOf(history);
-    expect(pieces.length).toBeGreaterThan(0);
-    expect(valuePiecesOf(history)).toBe(pieces);
-    // tracks が同じでも、ほかの欄（ここでは枠）の違う履歴は作り直す
-    expect(valuePiecesOf({ ...history })).not.toBe(pieces);
   });
 });

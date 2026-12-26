@@ -380,24 +380,10 @@ function pieceKey(w: ValuePiece): number[] {
   ];
 }
 
-type PiecesHistory = Pick<HolderHistory, 'tracks' | 'amplified' | 'slots' | 'hpRatios'>;
-
-/** 履歴ごとの値の小片。履歴はループの後に閉じて動かない。tracks は 1 パス目の間に使い回されるので、鍵は履歴そのものにする */
-const piecesByHistory = new WeakMap<PiecesHistory, readonly ValuePiece[]>();
-
-/**
- * 履歴の値の小片（味方の枠ごと。並びは時刻の順。区間の値はこの順に足す）。同じ履歴には同じ配列を返すので、書き換えない
- */
-export function valuePiecesOf(history: PiecesHistory): readonly ValuePiece[] {
-  let pieces = piecesByHistory.get(history);
-  if (pieces === undefined) {
-    pieces = buildValuePieces(history);
-    piecesByHistory.set(history, pieces);
-  }
-  return pieces;
-}
-
-function buildValuePieces(history: PiecesHistory): ValuePiece[] {
+/** 履歴の値の小片（味方の枠ごと。並びは時刻の順。区間の値はこの順に足す） */
+export function valuePiecesOf(
+  history: Pick<HolderHistory, 'tracks' | 'amplified' | 'slots' | 'hpRatios'>,
+): ValuePiece[] {
   const keyed: { piece: ValuePiece; key: number[] }[] = [];
   for (const track of history.tracks) {
     const kind = track.origin.kind;
