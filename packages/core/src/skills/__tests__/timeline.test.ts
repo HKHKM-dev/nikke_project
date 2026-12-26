@@ -9,9 +9,11 @@ import { MAX_SKILL_LEVELS, isTimedItem, type ItemEffect } from '../resolve.ts';
 /** 件を持つ効果のトリガー（名前の付いた状態の中身はトリガーを持たない） */
 const triggerOf = (e: ItemEffect) => (isTimedItem(e) ? e.trigger : undefined);
 import {
+  buildSegments,
   groupTimeline,
   segmentIndexAt,
   slotKeyOf,
+  type SegmentPiece,
   triggerFrames,
   type BuffTimeline,
   type SlotBuffState,
@@ -20,7 +22,7 @@ import {
 } from '../timeline.ts';
 import { ZERO_BUFFS } from '../buffs.ts';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
-import { itemsOf } from '../holders.ts';
+import { itemsOf, valuePiecesOf } from '../holders.ts';
 import type { BuffTrigger, SkillDefinition, SkillEntry, TimedEffect } from '../types.ts';
 import type { BurstStep, SkillRaw } from '../../types.ts';
 import { framesToGameSeconds, gameSecondsToFrames } from '../../time.ts';
@@ -360,5 +362,64 @@ describe('slotKeyOf', () => {
     const t: BuffTimeline = { frames: 10, segments: [segmentAt()], passive: [] };
     expect(slotKeyOf(t, t.segments[0]!, 2)).toBeNull();
     expect(slotKeyOf(t, t.segments[0]!, 5)).toBeNull();
+  });
+});
+
+describe('buildSegments（変わらない枠の状態の共有。plan/design-optimal-party-run-lighter.md）', () => {
+  const effect = (over: Partial<ItemEffect>) =>
+    ({
+      stat: 'attack',
+      scaling: 'ratio',
+      value: 0.1,
+      effectIndex: 0,
+      source: { resourceId: 1, skill: 'skill1', name: { ja: 'S', en: 'S' } },
+      ...over,
+    }) as ItemEffect;
+  const piece = (slotIndex: number, sourceSlotIndex: number, start: number, end: number, over: Partial<ItemEffect>) =>
+    ({ slotIndex, sourceSlotIndex, start, end, effect: effect(over) }) satisfies SegmentPiece;
+  const slot = { ...timedSlot(1, 'Step1', []), casterMaxHp: 1000 } as TimelineSlot;
+  const build = (pieces: SegmentPiece[]) => {
+    const passive: SlotBuffState = { buffs: ZERO_BUFFS, passiveEffects: [], buildEffects: [], timedEffects: [] };
+    return buildSegments({
+      slots: [slot, slot, slot],
+      schedule: null,
+      frames: 100,
+      pieces,
+      passive: [passive, passive, passive],
+      landings: null,
+      sustainedHitRateUp: true,
+    });
+  };
+
+  it('shares the state of a slot whose pieces did not change, and rebuilds it when a piece ends', () => {
+    const segments = build([piece(0, 0, 0, 80, {}), piece(1, 1, 20, 50, {})]);
+    expect(segments.map((s) => s.start)).toEqual([0, 20, 50, 80]);
+    const states = segments.map((s) => s.slots[0]!);
+    expect(states[1]).toBe(states[0]);
+    expect(states[2]).toBe(states[0]);
+    expect(states.map((s) => s.buffs.attackRatio)).toEqual([0.1, 0.1, 0.1, 0]);
+    expect(segments.map((s) => s.slots[1]!.buffs.attackRatio)).toEqual([0, 0.1, 0, 0]);
+    expect(ZERO_BUFFS.attackRatio).toBe(0);
+  });
+
+  it('rebuilds the state of a slot when the max HP up of the caster of its casterFinalMaxHp piece changes', () => {
+    // 枠 0 の小片は変わらないが、発動者（枠 1）の最大HP▲ が 20〜50 だけ付く
+    const segments = build([
+      piece(0, 1, 0, 100, { scaling: 'casterFinalMaxHp', value: 0.5 }),
+      piece(1, 1, 20, 50, { stat: 'maxHp', value: 1 }),
+    ]);
+    expect(segments.map((s) => s.slots[0]!.buffs.attackFlat)).toEqual([500, 1000, 500]);
+    expect(segments[1]!.slots[2]).toBe(segments[0]!.slots[2]);
+  });
+});
+
+describe('valuePiecesOf', () => {
+  it('keeps the pieces per history, not per tracks', () => {
+    const { history } = run([timedSlot(1, 'Step3', [timed('burstUse')])]).first;
+    const pieces = valuePiecesOf(history);
+    expect(pieces.length).toBeGreaterThan(0);
+    expect(valuePiecesOf(history)).toBe(pieces);
+    // tracks が同じでも、ほかの欄（ここでは枠）の違う履歴は作り直す
+    expect(valuePiecesOf({ ...history })).not.toBe(pieces);
   });
 });

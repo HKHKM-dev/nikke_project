@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   ZERO_BUFFS,
-  addFlatAttack,
   addRatioBuff,
   applyAttackBuffs,
   applyAttackDamageBuffs,
@@ -232,10 +231,10 @@ describe('scaleBasisPoints と applyChargeBuffs（実測）', () => {
   });
 });
 
-describe('addRatioBuff / addFlatAttack', () => {
+describe('addRatioBuff / applyResolvedEffect', () => {
   it('route each stat to its field without mutating the input', () => {
     const a = addRatioBuff(ZERO_BUFFS, 'attack', 0.1);
-    const b = addFlatAttack(a, 250);
+    const b = applyResolvedEffect(a, { stat: 'attack', scaling: 'casterAttack', value: 1 }, 250).totals;
     const c = addRatioBuff(b, 'critDamage', 0.3);
     const d = addRatioBuff(c, 'chargeDamage', 0.4);
     const e = addRatioBuff(addRatioBuff(d, 'distributedDamage', 0.9001), 'burstGaugeSpeed', 0.704);

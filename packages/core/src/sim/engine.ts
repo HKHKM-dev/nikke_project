@@ -216,6 +216,19 @@ type Runner = {
 };
 
 export function runSimulation(simInput: SimInput): SimResult {
+  return simulate(simInput, false);
+}
+
+/**
+ * 総ダメージだけの計算（最適編成計算。plan/design-optimal-party-run-lighter.md）。runSimulation の totalDamage とビット単位で同じ値を、
+ * 総ダメージに効かない集計（1 秒ごとのダメージ・注記・条件の平均・バーストの代表値・発も着弾も無い区間の 1 トリガーの値）を省いて出す
+ */
+export function simTotalDamage(input: TeamInput): number {
+  return simulate(input, true).totalDamage;
+}
+
+/** totalOnly の結果は、totalDamage のほかは揃っていない（simTotalDamage だけが使い、外に出さない） */
+function simulate(simInput: SimInput, totalOnly: boolean): SimResult {
   // 宝物版への差し替えの前に確かめる
   validateTeamSlots(simInput.slots);
   // 宝物版への差し替えは最上位で 1 回だけ（planTeamRun の外でもバーストの定義と character を読むため）
@@ -269,6 +282,7 @@ export function runSimulation(simInput: SimInput): SimResult {
   );
   const addPerSecond = (slotIndex: number, frame: number, damage: number): void => {
     damageLog?.push({ slotIndex, frame, damage });
+    if (totalOnly) return;
     const k = Math.floor(framesToGameSeconds(frame));
     perSecond.total[k]! += damage;
     perSecond.slots[slotIndex]![k]! += damage;
@@ -278,7 +292,17 @@ export function runSimulation(simInput: SimInput): SimResult {
   // 出し、バフも着弾のフレームの区間で引く（本体は発射のフレームのまま）
   const flights = slotFlightsOf(slots, enemy, frames);
   const segmentEnds = timeline.segments.map((s) => s.end);
-  const runnerContext: RunnerContext = { input, timeline, shots, flights, frames, landing, damageBlocks, history };
+  const runnerContext: RunnerContext = {
+    input,
+    timeline,
+    shots,
+    flights,
+    frames,
+    landing,
+    damageBlocks,
+    history,
+    totalOnly,
+  };
   const runners: (Runner | null)[] = slots.map((slot, index) => createRunner(runnerContext, slot, index));
 
   // バーストの倍率ダメージはヒットのフレーム（発動 + 遅れ）に出す。遅れの無いキャラは発動のフレーム（時刻表の順のまま）。
@@ -317,6 +341,8 @@ export function runSimulation(simInput: SimInput): SimResult {
   // 通常射撃。区間の発数とダメージは上で引いた。1 秒ごとのダメージは射撃の列を 1 回なめて足す（O(発数)）
   for (const runner of runners) {
     if (runner === null) continue;
+    // 総ダメージだけなら、発ごとの値は蓄積して爆発するダメージの窓が読むときだけ要る
+    if (totalOnly && damageLog === null && ownShots[runner.index] === null) continue;
     let segIndex = 0;
     for (let j = 0; j < runner.shots.length; j++) {
       const f = runner.shots[j]!;
@@ -382,11 +408,15 @@ export function runSimulation(simInput: SimInput): SimResult {
 type RunnerContext = Pick<TeamPlan, 'timeline' | 'shots' | 'frames' | 'landing' | 'damageBlocks' | 'history'> & {
   input: SimInput;
   flights: ReturnType<typeof slotFlightsOf>;
+  totalOnly: boolean;
 };
+
+/** 総ダメージだけの計算で、発も着弾も無い区間の 1 トリガーの値（出さない）。誤って読めばすぐ落ちるように null にする */
+const NO_TRIGGER = null as unknown as TriggerDamage;
 
 /** 枠の区間ごとの読み手を作る（2 パス目。区間の発数とダメージ・1 秒ごとのダメージを引く） */
 function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: number): Runner | null {
-  const { input, timeline, shots, flights, frames, landing, damageBlocks, history } = c;
+  const { input, timeline, shots, flights, frames, landing, damageBlocks, history, totalOnly } = c;
   const { enemy } = input;
   if (slot === null) return null;
   const passive = timeline.passive[index] ?? EMPTY_BUFF_STATE;
@@ -434,6 +464,21 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
   // 区間ごとの 1 トリガー値と発数。発数は射撃の列から二分探索で引く（区間は [0, frames) を隙間なく覆う）
   const segments: SimSlotSegment[] = timeline.segments.map((segment) => {
     const state = segment.slots[index] ?? EMPTY_BUFF_STATE;
+    const range = [{ start: segment.start, end: segment.end }];
+    const triggers = countShotsInRanges(shotFrames, range);
+    const landed = landAt === null ? undefined : countShotsInRanges(landings, range);
+    const head = {
+      start: segment.start,
+      end: segment.end,
+      seconds: segment.seconds,
+      fullBurst: segment.fullBurst,
+      buffs: state.buffs,
+      passiveEffects: state.passiveEffects,
+      timedEffects: state.timedEffects,
+    };
+    if (totalOnly && triggers === 0 && (landed ?? 0) === 0) {
+      return { ...head, trigger: NO_TRIGGER, triggers, damage: 0 };
+    }
     const trigger = slotTriggerDamage(
       slot,
       index,
@@ -445,13 +490,10 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
       shotSkills,
       input.attackRounding,
     );
-    const range = [{ start: segment.start, end: segment.end }];
-    const triggers = countShotsInRanges(shotFrames, range);
     const hitTriggers = weightedShotsInRanges(shotFrames, weights, range);
     // 部分チャージの発（C-1001。値は C-0855）は、その発のチャージの進みで値を出し直す
     const partial = partialShotsInRanges(partialDamaging, range);
     const partialDamage = partial.reduce((sum, p) => sum + partialChargeTriggerDamage(trigger, p).perTrigger, 0);
-    const landed = landAt === null ? undefined : countShotsInRanges(landings, range);
     const hitLanded = landAt === null ? undefined : weightedShotsInRanges(landings, sortedLandingWeights, range);
     // 着弾で出す枠は、射撃ごとの倍率ダメージを撃った数から着いた数に置き換える。部分チャージの発の射撃ごとの倍率ダメージは、
     // フルチャージの発にだけ乗る分を外す（shotParts と同じ。plan/design-full-charge-fold.md 3.3 節）
@@ -463,13 +505,7 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
         ? 0
         : trigger.perShot * (hitLanded - hitTriggers) - trigger.perShotFullCharge * (landedPartial - partial.length));
     return {
-      start: segment.start,
-      end: segment.end,
-      seconds: segment.seconds,
-      fullBurst: segment.fullBurst,
-      buffs: state.buffs,
-      passiveEffects: state.passiveEffects,
-      timedEffects: state.timedEffects,
+      ...head,
       trigger,
       triggers,
       ...(weights === undefined ? {} : { hitTriggers }),
@@ -484,7 +520,9 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
     segments.reduce((sum, s) => sum + s.triggers, 0),
     shotFrames.length,
   );
-  const autoCondition = autoConditionSummary(landing, slot, index, shotFrames, hitRateNSpansOf(timeline, index));
+  const autoCondition = totalOnly
+    ? null
+    : autoConditionSummary(landing, slot, index, shotFrames, hitRateNSpansOf(timeline, index));
   return {
     index,
     shots: shotFrames,
@@ -496,14 +534,16 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
       index,
       character: slot.character,
       baseAttack: baseAttackOf(slot),
-      notes: [
-        ...modelNotes(slot.character),
-        ...slotConditionNotes(landing, slot, index, enemy, autoCondition),
-        ...autoAttackCoreRowNotes(slot, enemy),
-        ...removeDebuffNotes(history, index),
-        ...stateEndNotes(history, index),
-        ...countedAlliesNotes(slot),
-      ],
+      notes: totalOnly
+        ? []
+        : [
+            ...modelNotes(slot.character),
+            ...slotConditionNotes(landing, slot, index, enemy, autoCondition),
+            ...autoAttackCoreRowNotes(slot, enemy),
+            ...removeDebuffNotes(history, index),
+            ...stateEndNotes(history, index),
+            ...countedAlliesNotes(slot),
+          ],
       passiveBuffs: passive.buffs,
       passiveEffects: passive.passiveEffects,
       buildEffects: passive.buildEffects,
@@ -512,15 +552,17 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
       // 代表値（1 発動の内訳）は割当に関係なく出す。発動があれば 1 回目のスナップショットで上書きする
       burst: {
         activations: [],
-        hit: slotBurstHit(
-          slot.skills?.definition,
-          slot.skills?.levels ?? MAX_SKILL_LEVELS,
-          slot.character,
-          enemy,
-          slotHitTriggerDamage(slot, enemy, passive.buffs, input.attackRounding),
-          passive.buffs,
-          slot,
-        ),
+        hit: totalOnly
+          ? null
+          : slotBurstHit(
+              slot.skills?.definition,
+              slot.skills?.levels ?? MAX_SKILL_LEVELS,
+              slot.character,
+              enemy,
+              slotHitTriggerDamage(slot, enemy, passive.buffs, input.attackRounding),
+              passive.buffs,
+              slot,
+            ),
         damage: 0,
         hits: [],
       },

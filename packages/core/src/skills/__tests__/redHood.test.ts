@@ -103,8 +103,8 @@ describe('チャージ速度の超過分の変換（applyChargeBuffs。V-0640）
   // III の 100.8% と S1 の k スタック（3.81% ずつ）を、レッドフードの効果として足す
   const buffs = (stacks: number, chargeSpeedOverflow: number, withIII = true) => {
     let totals: BuffTotals = { ...ZERO_BUFFS, chargeSpeedOverflow };
-    if (withIII) totals = addRatioBuff(totals, 'chargeSpeed', 1.008, '470.burst', true);
-    for (let i = 0; i < stacks; i++) totals = addRatioBuff(totals, 'chargeSpeed', 0.0381, '470.skill1', true);
+    if (withIII) totals = addRatioBuff(totals, 'chargeSpeed', 1.008, '470.burst');
+    for (let i = 0; i < stacks; i++) totals = addRatioBuff(totals, 'chargeSpeed', 0.0381, '470.skill1');
     return totals;
   };
 
