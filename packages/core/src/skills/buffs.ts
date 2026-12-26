@@ -165,6 +165,8 @@ export type BuffTotals = {
   burstCooldown: number;
   /** 最大装弾数の比率の加算（frame/firing.ts の effectiveMaxAmmo）。ダメージの式は読まない */
   maxAmmoRatio: number;
+  /** 最大装弾数▼の内訳。maxAmmoRatio には、出どころごとの和のうち弱いほうの 1 つだけを入れる（addRatioBuff） */
+  maxAmmoDowns: readonly ChargeSpeedPart[];
   /**
    * 最大HP▲ の比率の加算（plan/design-skill-stage6.md 2.4 節）。その枠の最終最大HP = バフ前の最大HP ×
    * (1 + maxHpRatio)。ダメージの式は読まず、その枠が発動者の casterFinalMaxHp だけが読む（skills/timeline.ts・skills/holders.ts）
@@ -310,6 +312,7 @@ export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
   accumulateRatio: 0,
   burstCooldown: 0,
   maxAmmoRatio: 0,
+  maxAmmoDowns: Object.freeze([]) as readonly ChargeSpeedPart[],
   maxHpRatio: 0,
   healDealt: 0,
   defenseRatio: 0,
@@ -344,7 +347,7 @@ export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
 });
 
 /** 比率を足す BuffTotals の欄（数の欄） */
-type RatioField = Exclude<keyof BuffTotals, 'weapon' | 'attackParts' | 'chargeSpeedParts'>;
+type RatioField = Exclude<keyof BuffTotals, 'weapon' | 'attackParts' | 'chargeSpeedParts' | 'maxAmmoDowns'>;
 
 /**
  * stat に対応する BuffTotals の比率フィールド。名前の違う 5 つのほかは、stat と同じ名前の欄。同じ名前の数の欄が BuffTotals に無い
@@ -384,10 +387,22 @@ export function addRatioBuff(
   const next: BuffTotals = { ...totals, [field]: totals[field] + ratio };
   if (stat === 'hitRate' && ratio > 0) next.hitRateUp = totals.hitRateUp + ratio;
   if (stat === 'chargeSpeed') next.chargeSpeedParts = [...totals.chargeSpeedParts, { source, ratio }];
+  if (stat === 'maxAmmo' && ratio < 0) {
+    next.maxAmmoDowns = [...totals.maxAmmoDowns, { source, ratio }];
+    next.maxAmmoRatio = totals.maxAmmoRatio - weakestDown(totals.maxAmmoDowns) + weakestDown(next.maxAmmoDowns);
+  }
   if (stat === 'attack') {
     next.attackParts = [...totals.attackParts, { source, ratio, flat: 0, ...(self ? { self } : {}) }];
   }
   return next;
+}
+
+/** ▼を出どころのスキルごとに足した和のうち、いちばん弱いもの（0 に近い値。▼が無ければ 0） */
+function weakestDown(parts: readonly ChargeSpeedPart[]): number {
+  if (parts.length === 0) return 0;
+  const sums = new Map<string, number>();
+  for (const { source, ratio } of parts) sums.set(source, (sums.get(source) ?? 0) + ratio);
+  return Math.max(...sums.values());
 }
 
 /** 内訳を key ごとに足し、まとめた値ごとに四捨五入してから足した和（攻撃力▲・チャージ速度▲の丸め） */
