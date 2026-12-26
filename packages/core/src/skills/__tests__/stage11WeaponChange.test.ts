@@ -69,6 +69,17 @@ describe('語彙の検証', () => {
     expect(() => parseSkillDefinition(withSkill1(warmUp, { ...swap, [key]: false }))).toThrow(new RegExp(key));
   });
 
+  it('accepts maxAmmoBuffed only as true with maxAmmoRef', () => {
+    const { maxAmmoRef: _ref, ...timed } = change as Record<string, unknown>;
+    expect(() => parseSkillDefinition(withSkill1(warmUp, { ...change, maxAmmoBuffed: true }))).not.toThrow();
+    expect(() => parseSkillDefinition(withSkill1(warmUp, { ...change, maxAmmoBuffed: false }))).toThrow(
+      /maxAmmoBuffed/,
+    );
+    expect(() =>
+      parseSkillDefinition(withSkill1(warmUp, { ...timed, durationSeconds: 10, maxAmmoBuffed: true })),
+    ).toThrow(/maxAmmoBuffed needs/);
+  });
+
   it('allows { weaponChangeEnd } only in ammoDecrease, which targets self only', () => {
     const decrease = { kind: 'ammoDecrease', trigger: { weaponChangeEnd: true }, target: 'self', ref: 7 };
     expect(() => parseSkillDefinition(withSkill1(warmUp, change, decrease))).not.toThrow();

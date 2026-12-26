@@ -48,6 +48,7 @@ export function parseWeaponChangeEffect(v: Record<string, Json>, path: string): 
       'returnFirstShotFrames',
       'returnCooldownFrames',
       'infiniteAmmo',
+      'maxAmmoBuffed',
       'state',
       'condition',
       'assumes',
@@ -182,6 +183,11 @@ export function parseWeaponChangeEffect(v: Record<string, Json>, path: string): 
     parseTrue(v.infiniteAmmo, `${path}.infiniteAmmo`);
     if (untilEmpty) fail(`${path}.infiniteAmmo`, 'infiniteAmmo cannot be combined with maxAmmoRef or maxAmmo');
     effect.infiniteAmmo = true;
+  }
+  if (v.maxAmmoBuffed !== undefined) {
+    parseTrue(v.maxAmmoBuffed, `${path}.maxAmmoBuffed`);
+    if (!untilEmpty) fail(`${path}.maxAmmoBuffed`, 'maxAmmoBuffed needs maxAmmoRef or maxAmmo');
+    effect.maxAmmoBuffed = true;
   }
   // 追加効果「貫通特化」（pierce）も、true だけを受ける旗（plan/design-zwei.md 2.1 節）
   for (const key of ['trueDamage', 'projectileExplosion', 'pierce'] as const) {

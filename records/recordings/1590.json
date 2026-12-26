@@ -1,0 +1,58 @@
+{
+  "id": "1590",
+  "date": "2026-12-26",
+  "folder": "range",
+  "file": "20261226-1590_cinderella-crystal-wave_optimal-3.mp4",
+  "original": "2026-12-26_17-23-06.mp4",
+  "durationSec": 206.4,
+  "frames": 12383,
+  "fps": 60,
+  "sizeMB": 250,
+  "sha256": "af8b7f9cd4c9",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 600,
+      "name": "ミント",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 515,
+      "name": "シンデレラ：クリスタルウェーブ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 19,
+      "name": "マリアン：クイーン",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 513,
+      "name": "リトルマーメイド",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 354,
+      "name": "マスト：ロマンチックメイド",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "最適編成計算が出した編成 3 の実機の確かめ。編成・枠順は戦闘履歴、灼熱・スペック固定 ON・3 分は出撃画面で確かめた",
+  "backup": {
+    "at": "2026-12-26T17:53+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

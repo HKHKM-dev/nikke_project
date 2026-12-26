@@ -1,0 +1,58 @@
+{
+  "id": "1589",
+  "date": "2026-12-26",
+  "folder": "range",
+  "file": "20261226-1589_snow-white-heavy-arms_optimal-2.mp4",
+  "original": "2026-12-26_17-19-00.mp4",
+  "durationSec": 209.5,
+  "frames": 12571,
+  "fps": 60,
+  "sizeMB": 254,
+  "sha256": "6e6a27b98538",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 17,
+      "name": "アニス：スター",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 223,
+      "name": "ナユタ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 471,
+      "name": "スノーホワイト：ヘビーアームズ",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 194,
+      "name": "ルドミラ：ウィンターオーナー",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 502,
+      "name": "エレグ：ブーム・アンド・ショック",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "最適編成計算が出した編成 2 の実機の確かめ。編成・枠順は戦闘履歴、灼熱・スペック固定 ON・3 分は出撃画面で確かめた",
+  "backup": {
+    "at": "2026-12-26T17:52+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
