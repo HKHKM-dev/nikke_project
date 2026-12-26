@@ -601,6 +601,8 @@ export function applyResolvedEffect(
   casterMaxHp?: number,
   casterBaseDefence?: number,
 ): AppliedBuff {
+  // 値の固定は足さないので、写さずに同じ物を返す
+  if (effect.lock === true) return { totals, appliedAmount: effect.value };
   const next = { ...totals };
   const appliedAmount = applyResolvedEffectTo(next, effect, casterBaseAttack, casterMaxHp, casterBaseDefence);
   return { totals: next, appliedAmount };

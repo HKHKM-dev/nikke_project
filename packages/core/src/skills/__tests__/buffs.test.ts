@@ -302,7 +302,7 @@ describe('addRatioBuff / applyResolvedEffect', () => {
       attackFlat: 250,
       attackParts: [
         { source: 'build', ratio: 0.1, flat: 0 },
-        { source: 'build', ratio: 0, flat: 250 },
+        { source: 'build', ratio: 0, flat: 250, caster: true },
       ],
       critRate: 0,
       critDamage: 0.3,
