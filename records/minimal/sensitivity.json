@@ -33475,7 +33475,7 @@
     {
       "observation": "1349-01",
       "element": "K skill1.effects[0]",
-      "key": "1a5e258b41ab9ac6",
+      "key": "c4902af7794cd626",
       "effective": true,
       "minus": null,
       "plus": -61,
@@ -33484,7 +33484,7 @@
     {
       "observation": "1349-01",
       "element": "K skill1.effects[2]",
-      "key": "1a5e258b41ab9ac6",
+      "key": "c4902af7794cd626",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33492,7 +33492,7 @@
     {
       "observation": "1349-02",
       "element": "K skill1.effects[0]",
-      "key": "54fbea61eab6fed2",
+      "key": "d643d15db47fa762",
       "effective": true,
       "minus": null,
       "plus": 579,
@@ -33501,7 +33501,7 @@
     {
       "observation": "1349-02",
       "element": "K skill1.effects[2]",
-      "key": "54fbea61eab6fed2",
+      "key": "d643d15db47fa762",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33509,7 +33509,7 @@
     {
       "observation": "1349-03",
       "element": "K skill1.effects[0]",
-      "key": "7945b1132607abd6",
+      "key": "57b1905fde636c56",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33518,7 +33518,7 @@
     {
       "observation": "1349-03",
       "element": "K skill1.effects[2]",
-      "key": "7945b1132607abd6",
+      "key": "57b1905fde636c56",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33526,7 +33526,7 @@
     {
       "observation": "1349-04",
       "element": "K skill1.effects[0]",
-      "key": "1a5774d1079a3992",
+      "key": "4c92dcedfeb02122",
       "effective": true,
       "minus": null,
       "plus": 3040.638112800003,
@@ -33535,7 +33535,7 @@
     {
       "observation": "1349-04",
       "element": "K skill1.effects[2]",
-      "key": "1a5774d1079a3992",
+      "key": "4c92dcedfeb02122",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -33544,7 +33544,7 @@
     {
       "observation": "1349-05",
       "element": "K skill1.effects[0]",
-      "key": "d1e176c2ac2fce75",
+      "key": "ce8706daf1a5d3fd",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33553,7 +33553,7 @@
     {
       "observation": "1349-05",
       "element": "K skill1.effects[2]",
-      "key": "d1e176c2ac2fce75",
+      "key": "ce8706daf1a5d3fd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33561,7 +33561,7 @@
     {
       "observation": "1349-06",
       "element": "K skill1.effects[0]",
-      "key": "a13e37dda65b6916",
+      "key": "641d5329111f9896",
       "effective": true,
       "minus": null,
       "plus": 0.20999999999999908,
@@ -33570,7 +33570,7 @@
     {
       "observation": "1349-06",
       "element": "K skill1.effects[2]",
-      "key": "a13e37dda65b6916",
+      "key": "641d5329111f9896",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33578,7 +33578,7 @@
     {
       "observation": "1349-07",
       "element": "K skill1.effects[0]",
-      "key": "9975561956cd953e",
+      "key": "e1e0feb5218b16fe",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33587,7 +33587,7 @@
     {
       "observation": "1349-07",
       "element": "K skill1.effects[2]",
-      "key": "9975561956cd953e",
+      "key": "e1e0feb5218b16fe",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33595,7 +33595,7 @@
     {
       "observation": "1350-01",
       "element": "K burst.effects[0]",
-      "key": "e6009c263553896b",
+      "key": "8f8844a2ee0a269b",
       "effective": true,
       "minus": -18182,
       "plus": null
@@ -33603,7 +33603,7 @@
     {
       "observation": "1350-01",
       "element": "K skill1.effects[0]",
-      "key": "e6009c263553896b",
+      "key": "8f8844a2ee0a269b",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33612,7 +33612,7 @@
     {
       "observation": "1350-01",
       "element": "K skill1.effects[2]",
-      "key": "e6009c263553896b",
+      "key": "8f8844a2ee0a269b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33620,7 +33620,7 @@
     {
       "observation": "1350-01",
       "element": "K skill1.effects[3]",
-      "key": "e6009c263553896b",
+      "key": "8f8844a2ee0a269b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33628,7 +33628,7 @@
     {
       "observation": "1350-07",
       "element": "K burst.effects[0]",
-      "key": "473135a9be0a430a",
+      "key": "ed9b88f170e59062",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33636,7 +33636,7 @@
     {
       "observation": "1350-07",
       "element": "K skill1.effects[0]",
-      "key": "473135a9be0a430a",
+      "key": "ed9b88f170e59062",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33645,7 +33645,7 @@
     {
       "observation": "1350-07",
       "element": "K skill1.effects[2]",
-      "key": "473135a9be0a430a",
+      "key": "ed9b88f170e59062",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33653,7 +33653,7 @@
     {
       "observation": "1350-07",
       "element": "K skill1.effects[3]",
-      "key": "473135a9be0a430a",
+      "key": "ed9b88f170e59062",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -33661,7 +33661,7 @@
     {
       "observation": "1350-08",
       "element": "K burst.effects[0]",
-      "key": "44e365675468e446",
+      "key": "6a5dd44ff6c06b3e",
       "effective": true,
       "minus": 0.22500000000000012,
       "plus": null
@@ -33669,7 +33669,7 @@
     {
       "observation": "1350-08",
       "element": "K skill1.effects[0]",
-      "key": "44e365675468e446",
+      "key": "6a5dd44ff6c06b3e",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33678,7 +33678,7 @@
     {
       "observation": "1350-08",
       "element": "K skill1.effects[2]",
-      "key": "44e365675468e446",
+      "key": "6a5dd44ff6c06b3e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33686,7 +33686,7 @@
     {
       "observation": "1350-08",
       "element": "K skill1.effects[3]",
-      "key": "44e365675468e446",
+      "key": "6a5dd44ff6c06b3e",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -33694,7 +33694,7 @@
     {
       "observation": "1350-09",
       "element": "K burst.effects[0]",
-      "key": "305abf04f00b27b5",
+      "key": "f7350d60587fed45",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -33702,7 +33702,7 @@
     {
       "observation": "1350-09",
       "element": "K skill1.effects[0]",
-      "key": "305abf04f00b27b5",
+      "key": "f7350d60587fed45",
       "effective": true,
       "minus": null,
       "plus": 0.7499999999999988,
@@ -33711,7 +33711,7 @@
     {
       "observation": "1350-09",
       "element": "K skill1.effects[2]",
-      "key": "305abf04f00b27b5",
+      "key": "f7350d60587fed45",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33719,7 +33719,7 @@
     {
       "observation": "1350-09",
       "element": "K skill1.effects[3]",
-      "key": "305abf04f00b27b5",
+      "key": "f7350d60587fed45",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -33727,7 +33727,7 @@
     {
       "observation": "1350-24",
       "element": "K burst.effects[0]",
-      "key": "aa9061306e23435d",
+      "key": "54bde48ca4b0844d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33735,7 +33735,7 @@
     {
       "observation": "1350-24",
       "element": "K skill1.effects[0]",
-      "key": "aa9061306e23435d",
+      "key": "54bde48ca4b0844d",
       "effective": true,
       "minus": null,
       "plus": -0.007499999999999951,
@@ -33744,7 +33744,7 @@
     {
       "observation": "1350-24",
       "element": "K skill1.effects[2]",
-      "key": "aa9061306e23435d",
+      "key": "54bde48ca4b0844d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33752,7 +33752,7 @@
     {
       "observation": "1350-24",
       "element": "K skill1.effects[3]",
-      "key": "aa9061306e23435d",
+      "key": "54bde48ca4b0844d",
       "effective": true,
       "minus": 0.2250000000000002,
       "plus": null
@@ -33760,7 +33760,7 @@
     {
       "observation": "1350-26",
       "element": "K burst.effects[0]",
-      "key": "6f2e245bdfa7b0ba",
+      "key": "98d419f36d994532",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33768,7 +33768,7 @@
     {
       "observation": "1350-26",
       "element": "K skill1.effects[0]",
-      "key": "6f2e245bdfa7b0ba",
+      "key": "98d419f36d994532",
       "effective": true,
       "minus": null,
       "plus": -0.022499999999999853,
@@ -33777,7 +33777,7 @@
     {
       "observation": "1350-26",
       "element": "K skill1.effects[2]",
-      "key": "6f2e245bdfa7b0ba",
+      "key": "98d419f36d994532",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33785,7 +33785,7 @@
     {
       "observation": "1350-26",
       "element": "K skill1.effects[3]",
-      "key": "6f2e245bdfa7b0ba",
+      "key": "98d419f36d994532",
       "effective": false,
       "minus": 0.07499999999999951,
       "plus": null
@@ -33793,7 +33793,7 @@
     {
       "observation": "1350-27",
       "element": "K burst.effects[0]",
-      "key": "b090eeeaf0135319",
+      "key": "a78e9276205fc379",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33801,7 +33801,7 @@
     {
       "observation": "1350-27",
       "element": "K skill1.effects[0]",
-      "key": "b090eeeaf0135319",
+      "key": "a78e9276205fc379",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33810,7 +33810,7 @@
     {
       "observation": "1350-27",
       "element": "K skill1.effects[2]",
-      "key": "b090eeeaf0135319",
+      "key": "a78e9276205fc379",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33818,7 +33818,7 @@
     {
       "observation": "1350-27",
       "element": "K skill1.effects[3]",
-      "key": "b090eeeaf0135319",
+      "key": "a78e9276205fc379",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33874,7 +33874,7 @@
     {
       "observation": "1360-01",
       "element": "K skill1.effects[0]",
-      "key": "130610c8653f7c7b",
+      "key": "9e74b820656e7b53",
       "effective": true,
       "minus": null,
       "plus": -61,
@@ -33883,7 +33883,7 @@
     {
       "observation": "1360-01",
       "element": "K skill1.effects[2]",
-      "key": "130610c8653f7c7b",
+      "key": "9e74b820656e7b53",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33891,7 +33891,7 @@
     {
       "observation": "1360-02",
       "element": "K skill1.effects[0]",
-      "key": "b549f7347cfe2beb",
+      "key": "f6b871dc2fd2aea3",
       "effective": true,
       "minus": null,
       "plus": 579,
@@ -33900,7 +33900,7 @@
     {
       "observation": "1360-02",
       "element": "K skill1.effects[2]",
-      "key": "b549f7347cfe2beb",
+      "key": "f6b871dc2fd2aea3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33908,7 +33908,7 @@
     {
       "observation": "1360-03",
       "element": "K skill1.effects[0]",
-      "key": "bcf846322e13d5af",
+      "key": "d3df376af5af2467",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33917,7 +33917,7 @@
     {
       "observation": "1360-03",
       "element": "K skill1.effects[2]",
-      "key": "bcf846322e13d5af",
+      "key": "d3df376af5af2467",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33925,7 +33925,7 @@
     {
       "observation": "1360-04",
       "element": "K skill1.effects[0]",
-      "key": "38b3b430f173677b",
+      "key": "8315f7482f249653",
       "effective": true,
       "minus": null,
       "plus": 3040.638112800003,
@@ -33934,7 +33934,7 @@
     {
       "observation": "1360-04",
       "element": "K skill1.effects[2]",
-      "key": "38b3b430f173677b",
+      "key": "8315f7482f249653",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -33943,7 +33943,7 @@
     {
       "observation": "1360-05",
       "element": "K skill1.effects[0]",
-      "key": "318cf527b4b3326c",
+      "key": "cb437cd3200301fc",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33952,7 +33952,7 @@
     {
       "observation": "1360-05",
       "element": "K skill1.effects[2]",
-      "key": "318cf527b4b3326c",
+      "key": "cb437cd3200301fc",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33960,7 +33960,7 @@
     {
       "observation": "1360-06",
       "element": "K skill1.effects[0]",
-      "key": "b43808705569b14f",
+      "key": "0072ec8841b7a5c7",
       "effective": true,
       "minus": null,
       "plus": 0.20999999999999908,
@@ -33969,7 +33969,7 @@
     {
       "observation": "1360-06",
       "element": "K skill1.effects[2]",
-      "key": "b43808705569b14f",
+      "key": "0072ec8841b7a5c7",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33977,7 +33977,7 @@
     {
       "observation": "1360-07",
       "element": "K skill1.effects[0]",
-      "key": "d367a442f9899e93",
+      "key": "76f4fc5acdf8002b",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -33986,7 +33986,7 @@
     {
       "observation": "1360-07",
       "element": "K skill1.effects[2]",
-      "key": "d367a442f9899e93",
+      "key": "76f4fc5acdf8002b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36280,7 +36280,7 @@
     {
       "observation": "1488-01",
       "element": "K burst.effects[0]",
-      "key": "4faf2a693bb5763e",
+      "key": "0af8c8b1eac921b6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36288,7 +36288,7 @@
     {
       "observation": "1488-01",
       "element": "K skill1.effects[0]",
-      "key": "4faf2a693bb5763e",
+      "key": "0af8c8b1eac921b6",
       "effective": true,
       "minus": null,
       "plus": 0.22500000000000012,
@@ -36297,7 +36297,7 @@
     {
       "observation": "1488-01",
       "element": "K skill1.effects[2]",
-      "key": "4faf2a693bb5763e",
+      "key": "0af8c8b1eac921b6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36305,7 +36305,7 @@
     {
       "observation": "1488-01",
       "element": "K skill1.effects[3]",
-      "key": "4faf2a693bb5763e",
+      "key": "0af8c8b1eac921b6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36313,7 +36313,7 @@
     {
       "observation": "1488-02",
       "element": "K burst.effects[0]",
-      "key": "50db88ecb9042a5d",
+      "key": "273c6f2882b95b4d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36321,7 +36321,7 @@
     {
       "observation": "1488-02",
       "element": "K skill1.effects[0]",
-      "key": "50db88ecb9042a5d",
+      "key": "273c6f2882b95b4d",
       "effective": true,
       "minus": null,
       "plus": 0.21750000000000025,
@@ -36330,7 +36330,7 @@
     {
       "observation": "1488-02",
       "element": "K skill1.effects[2]",
-      "key": "50db88ecb9042a5d",
+      "key": "273c6f2882b95b4d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36338,7 +36338,7 @@
     {
       "observation": "1488-02",
       "element": "K skill1.effects[3]",
-      "key": "50db88ecb9042a5d",
+      "key": "273c6f2882b95b4d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36346,7 +36346,7 @@
     {
       "observation": "1488-03",
       "element": "K burst.effects[0]",
-      "key": "c983f24d7d63a942",
+      "key": "d271c085c3cb719a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36354,7 +36354,7 @@
     {
       "observation": "1488-03",
       "element": "K skill1.effects[0]",
-      "key": "c983f24d7d63a942",
+      "key": "d271c085c3cb719a",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -36363,7 +36363,7 @@
     {
       "observation": "1488-03",
       "element": "K skill1.effects[2]",
-      "key": "c983f24d7d63a942",
+      "key": "d271c085c3cb719a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36371,7 +36371,7 @@
     {
       "observation": "1488-03",
       "element": "K skill1.effects[3]",
-      "key": "c983f24d7d63a942",
+      "key": "d271c085c3cb719a",
       "effective": true,
       "minus": 0.22500000000000012,
       "plus": null
@@ -36379,7 +36379,7 @@
     {
       "observation": "1488-04",
       "element": "K burst.effects[0]",
-      "key": "97f72edbc458c18e",
+      "key": "68d3dc7362e07926",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36387,7 +36387,7 @@
     {
       "observation": "1488-04",
       "element": "K skill1.effects[0]",
-      "key": "97f72edbc458c18e",
+      "key": "68d3dc7362e07926",
       "effective": true,
       "minus": null,
       "plus": -0.007499999999999951,
@@ -36396,7 +36396,7 @@
     {
       "observation": "1488-04",
       "element": "K skill1.effects[2]",
-      "key": "97f72edbc458c18e",
+      "key": "68d3dc7362e07926",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36404,7 +36404,7 @@
     {
       "observation": "1488-04",
       "element": "K skill1.effects[3]",
-      "key": "97f72edbc458c18e",
+      "key": "68d3dc7362e07926",
       "effective": true,
       "minus": 0.2250000000000002,
       "plus": null
@@ -36412,7 +36412,7 @@
     {
       "observation": "1488-05",
       "element": "K burst.effects[0]",
-      "key": "9492ad72bf4d37e1",
+      "key": "001c913ef512a321",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36420,7 +36420,7 @@
     {
       "observation": "1488-05",
       "element": "K skill1.effects[0]",
-      "key": "9492ad72bf4d37e1",
+      "key": "001c913ef512a321",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -36429,7 +36429,7 @@
     {
       "observation": "1488-05",
       "element": "K skill1.effects[2]",
-      "key": "9492ad72bf4d37e1",
+      "key": "001c913ef512a321",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36437,7 +36437,7 @@
     {
       "observation": "1488-05",
       "element": "K skill1.effects[3]",
-      "key": "9492ad72bf4d37e1",
+      "key": "001c913ef512a321",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -36445,7 +36445,7 @@
     {
       "observation": "1488-06",
       "element": "K burst.effects[0]",
-      "key": "191e467c3e413dcd",
+      "key": "1ad78dd866ce699d",
       "effective": true,
       "minus": 0.22500000000000012,
       "plus": null
@@ -36453,7 +36453,7 @@
     {
       "observation": "1488-06",
       "element": "K skill1.effects[0]",
-      "key": "191e467c3e413dcd",
+      "key": "1ad78dd866ce699d",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -36462,7 +36462,7 @@
     {
       "observation": "1488-06",
       "element": "K skill1.effects[2]",
-      "key": "191e467c3e413dcd",
+      "key": "1ad78dd866ce699d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36470,7 +36470,7 @@
     {
       "observation": "1488-06",
       "element": "K skill1.effects[3]",
-      "key": "191e467c3e413dcd",
+      "key": "1ad78dd866ce699d",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -36478,7 +36478,7 @@
     {
       "observation": "1488-07",
       "element": "K burst.effects[0]",
-      "key": "2a099e35d3453ff2",
+      "key": "d13d0b6dbf64162a",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -36486,7 +36486,7 @@
     {
       "observation": "1488-07",
       "element": "K skill1.effects[0]",
-      "key": "2a099e35d3453ff2",
+      "key": "d13d0b6dbf64162a",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -36495,7 +36495,7 @@
     {
       "observation": "1488-07",
       "element": "K skill1.effects[2]",
-      "key": "2a099e35d3453ff2",
+      "key": "d13d0b6dbf64162a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36503,7 +36503,7 @@
     {
       "observation": "1488-07",
       "element": "K skill1.effects[3]",
-      "key": "2a099e35d3453ff2",
+      "key": "d13d0b6dbf64162a",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -36511,7 +36511,7 @@
     {
       "observation": "1489-01",
       "element": "K burst.effects[0]",
-      "key": "7a8df085ba68dbd6",
+      "key": "8cc72e9db1bdf2ee",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36519,7 +36519,7 @@
     {
       "observation": "1489-01",
       "element": "K skill1.effects[0]",
-      "key": "7a8df085ba68dbd6",
+      "key": "8cc72e9db1bdf2ee",
       "effective": true,
       "minus": null,
       "plus": 0.22500000000000012,
@@ -36528,7 +36528,7 @@
     {
       "observation": "1489-01",
       "element": "K skill1.effects[2]",
-      "key": "7a8df085ba68dbd6",
+      "key": "8cc72e9db1bdf2ee",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36536,7 +36536,7 @@
     {
       "observation": "1489-01",
       "element": "K skill1.effects[3]",
-      "key": "7a8df085ba68dbd6",
+      "key": "8cc72e9db1bdf2ee",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36544,7 +36544,7 @@
     {
       "observation": "1489-02",
       "element": "K burst.effects[0]",
-      "key": "2e62b5b0c28f5315",
+      "key": "9187d10c95f49465",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36552,7 +36552,7 @@
     {
       "observation": "1489-02",
       "element": "K skill1.effects[0]",
-      "key": "2e62b5b0c28f5315",
+      "key": "9187d10c95f49465",
       "effective": true,
       "minus": null,
       "plus": 0.21750000000000025,
@@ -36561,7 +36561,7 @@
     {
       "observation": "1489-02",
       "element": "K skill1.effects[2]",
-      "key": "2e62b5b0c28f5315",
+      "key": "9187d10c95f49465",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36569,7 +36569,7 @@
     {
       "observation": "1489-02",
       "element": "K skill1.effects[3]",
-      "key": "2e62b5b0c28f5315",
+      "key": "9187d10c95f49465",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36577,7 +36577,7 @@
     {
       "observation": "1489-03",
       "element": "K burst.effects[0]",
-      "key": "cbc1b521053b941a",
+      "key": "48c359c923fb0752",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36585,7 +36585,7 @@
     {
       "observation": "1489-03",
       "element": "K skill1.effects[0]",
-      "key": "cbc1b521053b941a",
+      "key": "48c359c923fb0752",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -36594,7 +36594,7 @@
     {
       "observation": "1489-03",
       "element": "K skill1.effects[2]",
-      "key": "cbc1b521053b941a",
+      "key": "48c359c923fb0752",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36602,7 +36602,7 @@
     {
       "observation": "1489-03",
       "element": "K skill1.effects[3]",
-      "key": "cbc1b521053b941a",
+      "key": "48c359c923fb0752",
       "effective": true,
       "minus": 0.22500000000000012,
       "plus": null
@@ -36610,7 +36610,7 @@
     {
       "observation": "1489-05",
       "element": "K burst.effects[0]",
-      "key": "a5d56ce6ac9a43f9",
+      "key": "28d9b9621f847b19",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36618,7 +36618,7 @@
     {
       "observation": "1489-05",
       "element": "K skill1.effects[0]",
-      "key": "a5d56ce6ac9a43f9",
+      "key": "28d9b9621f847b19",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -36627,7 +36627,7 @@
     {
       "observation": "1489-05",
       "element": "K skill1.effects[2]",
-      "key": "a5d56ce6ac9a43f9",
+      "key": "28d9b9621f847b19",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36635,7 +36635,7 @@
     {
       "observation": "1489-05",
       "element": "K skill1.effects[3]",
-      "key": "a5d56ce6ac9a43f9",
+      "key": "28d9b9621f847b19",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -36643,7 +36643,7 @@
     {
       "observation": "1489-06",
       "element": "K burst.effects[0]",
-      "key": "12e5de806338eca5",
+      "key": "e471687cf6788755",
       "effective": true,
       "minus": 0.22500000000000012,
       "plus": null
@@ -36651,7 +36651,7 @@
     {
       "observation": "1489-06",
       "element": "K skill1.effects[0]",
-      "key": "12e5de806338eca5",
+      "key": "e471687cf6788755",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -36660,7 +36660,7 @@
     {
       "observation": "1489-06",
       "element": "K skill1.effects[2]",
-      "key": "12e5de806338eca5",
+      "key": "e471687cf6788755",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36668,7 +36668,7 @@
     {
       "observation": "1489-06",
       "element": "K skill1.effects[3]",
-      "key": "12e5de806338eca5",
+      "key": "e471687cf6788755",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -36676,7 +36676,7 @@
     {
       "observation": "1489-07",
       "element": "K burst.effects[0]",
-      "key": "d8d76799ea135aba",
+      "key": "4c5c9001a6f88f32",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -36684,7 +36684,7 @@
     {
       "observation": "1489-07",
       "element": "K skill1.effects[0]",
-      "key": "d8d76799ea135aba",
+      "key": "4c5c9001a6f88f32",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -36693,7 +36693,7 @@
     {
       "observation": "1489-07",
       "element": "K skill1.effects[2]",
-      "key": "d8d76799ea135aba",
+      "key": "4c5c9001a6f88f32",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -36701,7 +36701,7 @@
     {
       "observation": "1489-07",
       "element": "K skill1.effects[3]",
-      "key": "d8d76799ea135aba",
+      "key": "4c5c9001a6f88f32",
       "effective": true,
       "minus": 0.7499999999999988,
       "plus": null
@@ -37166,62 +37166,6 @@
       "observation": "1587-27",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "0e8c33b1d90ceb2c",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1591-03",
-      "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "dce9876f520917a4",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1591-04",
-      "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "80ab70aec26d52e7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1591-05",
-      "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "2bd6599259701c1d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1591-06",
-      "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "869ab92e307e4e13",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1591-07",
-      "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "d77686cd833dcfec",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1591-08",
-      "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "10170c65d59c06a4",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1591-09",
-      "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "f001eb48ed785bb1",
       "effective": false,
       "minus": 0,
       "plus": null
