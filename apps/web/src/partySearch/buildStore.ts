@@ -83,6 +83,7 @@ export type PartyBuildStart = {
   candidates: readonly number[];
   /** 設定の「候補から除くニケ」 */
   excluded: ReadonlySet<number>;
+  fastMode: boolean;
   /** 全部の編成の、いまの値（画面の合計。空・計算できない編成は null） */
   currentTotals: readonly (number | null)[];
 };
@@ -129,6 +130,7 @@ export function partyBuildConditions(c: {
   enemyMaster: EnemyPresetMaster | null;
   candidates: string;
   excluded: ReadonlySet<number>;
+  fastMode: boolean;
 }): SearchConditions {
   const { mode } = c.parties;
   return {
@@ -137,6 +139,7 @@ export function partyBuildConditions(c: {
       ...c.teams.flatMap((t) => [t.slots, t.controlledSlot, t.burstOrder, enemyKeyOf(t, c.enemyMaster)]),
       c.candidates,
       c.excluded,
+      c.fastMode,
     ],
   };
 }
@@ -241,6 +244,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null);
 
   buildParties({
+    fastMode: start.fastMode,
     current: currents,
     groups,
     pool,

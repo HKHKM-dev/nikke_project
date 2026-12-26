@@ -59,7 +59,7 @@ function BuildLauncher({
   totals,
   totalsPending,
 }: Omit<Props, 'onAdoptParties'>) {
-  const { minSkillTotal, excluded } = useOptimalSettings();
+  const { minSkillTotal, excluded, fastMode } = useOptimalSettings();
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const data = usePartyBuildData(teams, index, baseUrl, roster, minSkillTotal, excluded);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
@@ -92,10 +92,11 @@ function BuildLauncher({
       skills: data.skills,
       candidates: status.ready.map((c) => c.resourceId),
       excluded,
+      fastMode,
       currentTotals: teams.map((_, i) => totals[i]?.total ?? null),
     });
     request.set({ requested: false, message: null });
-  }, [stuck, ready, parties, team, roster, masters, enemyMaster, data, status, excluded, teams, totals]);
+  }, [stuck, ready, parties, team, roster, masters, enemyMaster, data, status, excluded, fastMode, teams, totals]);
   return null;
 }
 

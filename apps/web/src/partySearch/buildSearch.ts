@@ -68,6 +68,8 @@ export type BuildProgress = {
 };
 
 export type BuildSetup = {
+  /** 仕上げの再探索を省く。最後の席の並びは試す */
+  fastMode?: boolean;
   /** 組み直す編成の、いまの並び（k 個。候補でないニケも入ったまま） */
   current: readonly Members[];
   /** 候補のニケ（組み直す編成にいる候補のニケを含む。この順に試し、同じ値なら先のものを採る） */
@@ -576,6 +578,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     }
     await reselect();
     if (measurer.end !== null) return;
+    if (setup.fastMode) return;
     // 5. 仕上げ。席の並びを先に試すのは、ここまでの組で取れる伸びを、仕上げが別の組に替えて逃さないため
     await seat();
     if (measurer.end !== null) return;
