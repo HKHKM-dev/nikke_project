@@ -228,10 +228,6 @@ export type ImproveSetup = {
   kept?: ReadonlySet<number>;
   /** 1 周目の後に、足切りで残した候補を渡す（kept を渡したときは呼ばない） */
   onKept?: (kept: ReadonlySet<number>) => void;
-  /** 次の枠の並びを、いまの並びのまま見込みで求める（plan/design-optimal-party-build-next-slot.md 6.1 節） */
-  hint?: (batch: readonly Members[], group: number) => void;
-  /** 配っていない見込みの件を捨てる */
-  dropHint?: () => void;
 };
 
 /**
@@ -275,15 +271,7 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
         const batch = pool
           .filter((id) => !base.includes(id) && (allowed === null || allowed.has(id)))
           .map((id) => base.map((member, i) => (i === slot ? id : member)));
-        const improving = improve(batch);
-        if (setup.hint && slot + 1 < base.length) {
-          const next = pool
-            .filter((id) => !base.includes(id) && (allowed === null || allowed.has(id)))
-            .map((id) => base.map((member, i) => (i === slot + 1 ? id : member)));
-          setup.hint(fullBurstOnly(next), setup.group);
-        }
-        const { measured, improved } = await improving;
-        setup.dropHint?.();
+        const { measured, improved } = await improve(batch);
         if (improved) changed = true;
         if (measurer.end !== null) return best;
         if (prune !== undefined && kept === null) {

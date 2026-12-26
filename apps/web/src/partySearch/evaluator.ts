@@ -4,11 +4,10 @@
 // 計算がエラーになった編成・入力を作れない編成も、計算できない編成にする（覚えには入れない）。
 // 全部の Worker があきらめたら、待っている evaluate を失敗（PartySearchFailure）で終える。
 // 止める（stop）か、組を取られる（別の使い手が借りた・組を捨てた）と、待っている evaluate は null で終わり、以後の evaluate も null を返す
-// 件の列は 3 つ: 本来の列（evaluate）、先回りの列（ahead。後で本来の順で頼まれる件を、先に求めておく）、見込みの列（hint。
-// 次の枠の件を、いまの並びのまま先に求めておく）。配る順は、本来・先回り・見込み（plan/design-optimal-party-build-idle.md 6.1 節・
-// plan/design-optimal-party-build-next-slot.md 6.1 節）。
+// 件の列は 2 つ: 本来の列（evaluate）と、先回りの列（ahead。後で本来の順で頼まれる件を、先に求めておく）。先回りの件は、本来の列に
+// 配る件が無いときだけ渡す（plan/design-optimal-party-build-idle.md 6.1 節）。
 // 値は、本来のまとまりが終わったときに、まとまりの並び順で覚えに入れる（選び直しは、値の同じ並びのうち先に覚えに入ったものを採るので、
-// 答えの届いた順に入れると、走るたびに結果が変わる）。先回りの値と見込みの値は、本来の順で頼まれるまで覚えに入れない
+// 答えの届いた順に入れると、走るたびに結果が変わる）。先回りの値は、本来の順で頼まれるまで覚えに入れない
 import type { TeamInput } from '@nikke/core';
 import { BatchDispatcher, type DispatchRun } from '../batchDispatch.ts';
 import type { BatchWorkers } from '../batchWorkers.ts';
@@ -82,16 +81,12 @@ export type PartyEvaluator = {
     /** 先回りをやめる。配っていない件は配らず、頼まれなかった値は覚えに入れない。待っている ahead.evaluate は null で終わる */
     drop(): void;
   };
-  /** 止めて、組を返す。待っている evaluate は null で終わる。決まった値は、本来のまとまり・先回りの順に覚えに入れる。頼まれなかった見込みの値は入れない */
+  /** 止めて、組を返す。待っている evaluate は null で終わる。決まった値は、本来のまとまり・先回りの順に覚えに入れる */
   stop(): void;
-  /** 次の枠の並びを、いまの並びのまま見込みで求める。件数にも覚えにも、本来の順で頼まれるまで入れない */
-  hint(batch: readonly Members[], target: number): void;
-  /** 配っていない見込みの件を捨てる。計算中の件は止めない */
-  dropHint(): void;
 };
 
-/** total: 決まった値（まだなら null）。specOnly: 見込みだけで、本来にも先回りにも頼まれていない */
-type Job = { key: string; members: Members; target: EvaluateTarget; total: number | null; specOnly: boolean };
+/** total: 決まった値（まだなら null） */
+type Job = { key: string; members: Members; target: EvaluateTarget; total: number | null };
 /** 待っている 1 回の evaluate。jobs: まとまりの順。pending: まだ値の決まっていない件 */
 type Run = {
   jobs: readonly Job[];
@@ -110,7 +105,6 @@ export function createPartyEvaluator(
 ): PartyEvaluator {
   const main: Lane = { queue: new Set(), run: null, open: true };
   const ahead: Lane = { queue: new Set(), run: null, open: true };
-  const spec: Lane = { queue: new Set(), run: null, open: true };
   /** 覚えに入れていない件（頼まれた順。計算できなかった件は残して、もう一方の列から頼まれても計算し直さない） */
   const jobs = new Map<string, Job>();
   /** 本来の evaluate が待っていない間に、全部の Worker があきらめたわけ（次の evaluate が知らせる） */
@@ -147,12 +141,10 @@ export function createPartyEvaluator(
   const close = (): Run | null => {
     const { run } = main;
     run?.jobs.forEach(remember);
-    if (ahead.open) {
-      for (const job of jobs.values()) if (!job.specOnly) remember(job);
-    }
+    if (ahead.open) jobs.forEach(remember);
     jobs.clear();
     ahead.run?.resolve(null);
-    for (const lane of [main, ahead, spec]) {
+    for (const lane of [main, ahead]) {
       lane.queue.clear();
       lane.run = null;
       lane.open = false;
@@ -167,7 +159,7 @@ export function createPartyEvaluator(
 
   const dispatch: DispatchRun<Job> = {
     next: () => {
-      for (const { queue } of [main, ahead, spec]) {
+      for (const { queue } of [main, ahead]) {
         for (const job of queue) {
           queue.delete(job);
           return job;
@@ -218,59 +210,29 @@ export function createPartyEvaluator(
     const asked = batch.map((members): Job => {
       const key = `${at}|${membersKey(members)}`;
       const hit = memo.get(members, target.scope);
-      if (hit !== undefined) return { key, members, target, total: hit, specOnly: false };
+      if (hit !== undefined) return { key, members, target, total: hit };
       let job = jobs.get(key);
       if (job === undefined) {
-        job = { key, members, target, total: null, specOnly: false };
+        job = { key, members, target, total: null };
         jobs.set(key, job);
         lane.queue.add(job);
-      } else {
-        job.specOnly = false;
-        if (lane === main && (ahead.queue.delete(job) || spec.queue.delete(job))) main.queue.add(job);
-        else if (lane === ahead && spec.queue.delete(job)) ahead.queue.add(job);
-      }
+      } else if (lane === main && ahead.queue.delete(job)) main.queue.add(job);
       return job;
     });
     return new Promise((resolve, reject) => {
       lane.run = { jobs: asked, pending: new Set(asked.filter((job) => job.total === null)), settled, resolve, reject };
       for (const job of asked) if (job.total !== null) settled();
       finish(lane);
-      pump();
+      if (dispatching) dispatcher.pump();
+      else if (main.queue.size + ahead.queue.size > 0) {
+        dispatching = true;
+        dispatcher.start(dispatch);
+      }
     });
-  };
-
-  const pump = () => {
-    if (dispatching) dispatcher.pump();
-    else if (main.queue.size + ahead.queue.size + spec.queue.size > 0) {
-      dispatching = true;
-      dispatcher.start(dispatch);
-    }
-  };
-
-  const hint = (batch: readonly Members[], at: number) => {
-    if (!spec.open) return;
-    const target = targets[at];
-    if (target === undefined) return;
-    for (const members of batch) {
-      const key = `${at}|${membersKey(members)}`;
-      if (memo.get(members, target.scope) !== undefined) continue;
-      if (jobs.has(key)) continue;
-      const job: Job = { key, members, target, total: null, specOnly: true };
-      jobs.set(key, job);
-      spec.queue.add(job);
-    }
-    pump();
-  };
-
-  const dropHint = () => {
-    for (const job of spec.queue) if (job.specOnly && job.total === null) jobs.delete(job.key);
-    spec.queue.clear();
   };
 
   return {
     evaluate: (batch, settled, target) => ask(main, batch, settled, target),
-    hint,
-    dropHint,
     ahead: {
       evaluate: (batch, settled, target) => ask(ahead, batch, settled, target),
       drop: () => {
@@ -282,10 +244,6 @@ export function createPartyEvaluator(
         ahead.run = null;
       },
     },
-    stop: () => {
-      dropHint();
-      spec.open = false;
-      close()?.resolve(null);
-    },
+    stop: () => close()?.resolve(null),
   };
 }

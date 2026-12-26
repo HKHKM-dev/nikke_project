@@ -192,39 +192,6 @@ describe('improveTeam', () => {
     expect(again).toBe(false);
   });
 
-  it('asks for the next slot after starting the current slot, drops the hint after the slot, and returns the same team', async () => {
-    const pool = [101, 102, 201, 202, 301, 302, 303, 309];
-    const plain = await improveFrom([101, 201, 301, 302, 303], pool, sumOf());
-    const order: string[] = [];
-    const hinted: string[][] = [];
-    let drops = 0;
-    const hintedRun = await improveFrom(
-      [101, 201, 301, 302, 303],
-      pool,
-      sumOf(),
-      {
-        hint: (batch) => {
-          order.push('hint');
-          hinted.push(batch.map(membersKey));
-        },
-        dropHint: () => {
-          drops++;
-        },
-      },
-      (evaluate) => (batch, settled, group) => {
-        order.push('measure');
-        return evaluate(batch, settled, group);
-      },
-    );
-    expect(hintedRun.result).toEqual(plain.result);
-    expect(hintedRun.measurer.evaluated).toBe(plain.measurer.evaluated);
-    expect(hinted.length).toBeGreaterThan(0);
-    expect(drops).toBeGreaterThanOrEqual(hinted.length);
-    const firstHint = order.indexOf('hint');
-    expect(firstHint).toBeGreaterThan(0);
-    expect(order[firstHint - 1]).toBe('measure');
-  });
-
   it('stops where the measurer ends', async () => {
     const fake = fakeEvaluator(sumOf());
     const measurer = new Measurer(fake.evaluate, 3, () => {});

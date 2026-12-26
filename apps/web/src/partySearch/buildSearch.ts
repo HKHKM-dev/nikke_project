@@ -6,7 +6,6 @@
 // 3. 組み直す編成にニケがいれば、いまの編成からも 2. を回す
 // 4. 1 編成ずつ組む（候補の全員から 1 編成目を探索し、その 5 人を引いて次を探索する）
 //    1 人だけの値にしか依らないので、2.・3. の間に、手の空いた Worker で先に進める（setup.ahead。plan/design-optimal-party-build-idle.md 6.1 節）
-//    1 つの編成の探索は、いまの枠のまとまりを配った直後に、次の枠を見込みで求める（setup.hint。plan/design-optimal-party-build-next-slot.md 6.1 節）
 // 5. 選んだ編成の席の並びを試してから、出発点を替えて 2. をまた回す（1 編成ずつ組んだ組・編成を 1 つ除いて選び直した組・
 //    いちばん良い組の順。plan/design-optimal-party-build-quality.md 6.1 節）。試すのは、1 つの編成の探索が返した編成にいたニケだけ
 // 6. 2.〜5. の終わりごとに、計算した編成の全部から、重ならない k 個を選び直す（select.ts）。最後に、選んだ編成の席の並びを試す
@@ -88,10 +87,6 @@ export type BuildSetup = {
    * drop: 先回りをやめる
    */
   ahead: { evaluate: Evaluate; drop: () => void } | null;
-  /** 次の枠を見込みで求める口（evaluator.ts の hint）。無ければ、見込みしない */
-  hint?: (batch: readonly Members[], group: number) => void;
-  /** 配っていない見込みの件を捨てる（evaluator.ts の dropHint） */
-  dropHint?: () => void;
   /** 敵の組 group の、覚えにある編成（選び直しの材料。前の探索で求めたものを含む） */
   known: (group: number) => readonly Scored[];
   /**
@@ -292,7 +287,6 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       pool: candidates,
       canFullBurst,
       prune: BUILD_PRUNE,
-      ...(setup.hint ? { hint: setup.hint, dropHint: setup.dropHint } : {}),
       ...(prior === undefined ? {} : { kept: new Set([...prior, ...placed]) }),
       onKept: (kept) => carried.kept.set(carried.at, kept),
     });
@@ -508,14 +502,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       await by.measure([members], group);
       if (by.end !== null) return null;
       const seed: Scored = { members, total: by.valueOf(members, group) };
-      const team = await improveTeam(seed, {
-        measurer: by,
-        group,
-        pool: rest,
-        canFullBurst,
-        prune: BUILD_PRUNE,
-        ...(by === measurer && setup.hint ? { hint: setup.hint, dropHint: setup.dropHint } : {}),
-      });
+      const team = await improveTeam(seed, { measurer: by, group, pool: rest, canFullBurst, prune: BUILD_PRUNE });
       if (by.end !== null) return null;
       singles[at] = { ...team, group };
       for (const id of team.members) taken.add(id);
@@ -608,9 +595,8 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   };
 
   await run();
-  // 上限に届いたときは、先回りの件と見込みの件が残っている
+  // 上限に届いたときは、先回りの件が残っている
   setup.ahead?.drop();
-  setup.dropHint?.();
   // 上限に届いた後も、選び直しと、選んだ編成の席の並びは回す（止めたときは回さない）。席の並びは、上限の数に入れない
   if (measurer.end !== 'stopped') {
     measurer.lift();
