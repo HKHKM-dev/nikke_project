@@ -174,7 +174,8 @@ export function firingParams(base: ShotParams, buffs: FiringBuffs = ZERO_FIRING_
   const shot = buffs.weapon?.shot ?? base;
   const stance = stanceFrames(shot, buffs.fireStanceScale);
   return {
-    maxAmmo: effectiveMaxAmmo(shot.maxAmmo, buffs),
+    // 撃ち切りで終わる変更後の武器の装弾数は、最大装弾数の▲▼を受けない（録画 1591 の表示は 1/1 のまま）
+    maxAmmo: buffs.weapon?.untilEmpty ? shot.maxAmmo : effectiveMaxAmmo(shot.maxAmmo, buffs),
     reloadChunkFrames: reloadSecondsToFrames(speedScaledSeconds(shot.reloadTime, buffs.reloadSpeed)),
     splitReload: shot.reloadBullet < 1,
     reloadBullet: shot.reloadBullet < 1 ? shot.reloadBullet * Math.max(0, 1 + buffs.reloadRatio) : shot.reloadBullet,

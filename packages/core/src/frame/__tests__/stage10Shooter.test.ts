@@ -182,6 +182,14 @@ describe('stage 10 shooter: firing buffs (8.2)', () => {
     expect(effectiveMaxAmmo(9, { ...ZERO_FIRING_BUFFS, maxAmmoRatio: 0.4517 + 0.7218 + 0.5014 })).toBe(24);
   });
 
+  it('ignores max-ammo buffs on a changed weapon that ends when its magazine is empty (recording 1591)', () => {
+    const base = makeCharacter(DRAKE).shot;
+    const buffs = { ...ZERO_FIRING_BUFFS, maxAmmoFlat: 6, maxAmmoRatio: 0.5 };
+    const weapon = { shot: { ...base, maxAmmo: 1 } } as NonNullable<FiringBuffs['weapon']>;
+    expect(firingParams(base, { ...buffs, weapon: { ...weapon, untilEmpty: true } }).maxAmmo).toBe(1);
+    expect(firingParams(base, buffs).maxAmmo).toBeGreaterThan(base.maxAmmo);
+  });
+
   it('reproduces recording 37: a max-ammo buff mid-reload keeps loading to the new max (3 → 10 → 17 → 20)', () => {
     const shot = makeCharacter(DRAKE).shot;
     // 1 マガジン目の最終弾（9 発目）は 326f（Stage 21-C3: 90 rpm はゲーム内の時計で 39〜40f ごと。Stage 22-C: 1 発目は構え 12f の後）。

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "1590-01",
+    "recording": "1590",
+    "use": "compare",
+    "kind": "total",
+    "value": 3594142916,
+    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が結果画面の TOTAL DAMAGE と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1590-02",
+    "recording": "1590",
+    "use": "record",
+    "kind": "total",
+    "value": [110566253, 1390315060, 1456433479, 506602400, 130225724],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が結果画面の TOTAL DAMAGE と同じ）"
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  }
+]
