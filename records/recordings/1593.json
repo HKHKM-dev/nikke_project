@@ -1,0 +1,60 @@
+{
+  "id": "1593",
+  "date": "2026-12-26",
+  "folder": "range",
+  "file": "20261226-1593_k-modernia-privaty_max-ammo-down.mp4",
+  "original": "2026-12-26_18-57-17.mp4",
+  "durationSec": 233.6,
+  "frames": 14013,
+  "fps": 60,
+  "sizeMB": 282.4,
+  "sha256": "b2cc0b8ae0e7",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 41,
+      "name": "K",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 82,
+      "name": "リター",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 260,
+      "name": "モダニア",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 170,
+      "name": "プリバティ",
+      "controlled": false,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire",
+    "level": 1
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "",
+  "backup": {
+    "at": "2026-12-26T19:02+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
