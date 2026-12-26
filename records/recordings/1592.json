@@ -1,0 +1,58 @@
+{
+  "id": "1592",
+  "date": "2026-12-26",
+  "folder": "range",
+  "file": "20261226-1592_scarlet-optimal-5.mp4",
+  "original": "2026-12-26_17-34-03.mp4",
+  "durationSec": 206.8,
+  "frames": 12408,
+  "fps": 60,
+  "sizeMB": 250.6,
+  "sha256": "0a3296b80afe",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 82,
+      "name": "リター",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 472,
+      "name": "紅蓮：神殺",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 262,
+      "name": "リバーレリオ",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 514,
+      "name": "グレイブ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 162,
+      "name": "ミハラ：ボンディングチェーン",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "最適編成計算が出した編成 5 の実機の確かめ。編成・枠順は戦闘履歴、灼熱・スペック固定 ON・3 分は出撃画面で確かめた",
+  "backup": {
+    "at": "2026-12-26T17:54+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
