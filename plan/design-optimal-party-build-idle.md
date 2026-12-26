@@ -1,7 +1,7 @@
 # 設計書: 全部の編成を組む探索で、Worker の手空きを減らす
 
 - 状態: 完了（8.1 節）
-- 関連: [design-optimal-party-build-speed.md](design-optimal-party-build-speed.md)（計算する件数を減らす。以下「速さの設計」）、[design-optimal-party-build-quality.md](design-optimal-party-build-quality.md)（仕上げの段と、値の同じ並びで答えが揺れること。以下「質の設計」）、[design-optimal-party-workers.md](design-optimal-party-workers.md)（Worker の本数と、並べたときの 1 件の時間。以下「Worker の設計」）、[design-slow-candidates-speed.md](design-slow-candidates-speed.md)（計算の遅いニケ）
+- 関連: [design-optimal-party-build-speed.md](design-optimal-party-build-speed.md)（計算する件数を減らす。以下「速さの設計」）、[design-optimal-party-build-quality.md](design-optimal-party-build-quality.md)（仕上げの段と、値の同じ並びで答えが揺れること。以下「質の設計」）、[design-optimal-party-workers.md](design-optimal-party-workers.md)（Worker の本数と、並べたときの 1 件の時間。以下「Worker の設計」）、[design-slow-candidates-speed.md](design-slow-candidates-speed.md)（計算の遅いニケ）、[design-optimal-party-build-next-slot.md](design-optimal-party-build-next-slot.md)（案 5。デスクトップで測り、入れない）
 - 作成日: 2026-12-24
 - 調べた時点: main の 47a7eb4c
 - この文書の数値は、モデルの計算どうしの比べと実行時間で、実測ではない。検証記録・結論は作らない。時間は、8.1 節（オーナーのデスクトップ、Worker 14 本）のほかは、クラウドの環境（4 コア）で取った
@@ -302,3 +302,4 @@ node scratch/build-idle-desktop/run.mjs
 - 2026-12-24: 起案した
 - 2026-12-24: 案 イ に決まり、実装した。デスクトップでの比べ待ち
 - 2026-12-25: デスクトップで縮みが 5% に届いた（8.1 節）。完了
+- 2026-12-26: 案 5 はデスクトップで測り、入れないと決め直した（[design-optimal-party-build-next-slot.md](design-optimal-party-build-next-slot.md) 6 節）
