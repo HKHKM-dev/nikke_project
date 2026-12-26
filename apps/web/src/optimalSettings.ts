@@ -1,16 +1,18 @@
-// 最適編成計算の設定（右上の設定の「最適編成計算」の欄の「候補のスキルレベルの合計」・「候補から除くニケ」）。設定はブラウザに保存する。
-// どちらも、候補を絞るのに使う（optimalParty.ts の buildCandidatePool。全部の編成を組む探索に効く）。
+// 最適編成計算の設定（右上の設定の「最適編成計算」の欄）。設定はブラウザに保存する。
+// 候補の絞り込みは optimalParty.ts の buildCandidatePool、高速モードは partySearch/buildSearch.ts で使う。
 // 画面全体で 1 つに持つ（App を描き直さずに、設定の欄・条件の見張り・ポップアップだけが読む）
 import { DEFAULT_MIN_SKILL_TOTAL, MIN_SKILL_TOTAL_RANGE } from './optimalParty.ts';
 import { readStorage, removeStorage, writeStorage } from './storage.ts';
 import { createValueStore } from './valueStore.ts';
 
+const FAST_KEY = 'nikke-calc.optimalParty.fastMode';
 const SKILL_TOTAL_KEY = 'nikke-calc.optimalParty.minSkillTotal';
 const EXCLUDED_KEY = 'nikke-calc.optimalParty.excluded';
 // いまは読まない設定の保存を消す
 removeStorage('nikke-calc.optimalParty.background');
 
 export type OptimalSettingsState = {
+  fastMode: boolean;
   /** 候補にするニケの、3 つのスキルのレベルの合計の下限（育成状況があるとき） */
   minSkillTotal: number;
   /** 候補から除くニケ（変えるまで、同じ Set） */
@@ -41,6 +43,7 @@ function storedExcluded(): ReadonlySet<number> {
 }
 
 const store = createValueStore<OptimalSettingsState>({
+  fastMode: readStorage(FAST_KEY) === 'true',
   minSkillTotal: storedSkillTotal(),
   excluded: storedExcluded(),
 });
@@ -50,6 +53,12 @@ function setState(next: Partial<OptimalSettingsState>) {
 
 export const getOptimalSettings = store.get;
 export const useOptimalSettings = store.use;
+
+export function setOptimalFastMode(fastMode: boolean) {
+  if (fastMode) writeStorage(FAST_KEY, 'true');
+  else removeStorage(FAST_KEY);
+  if (fastMode !== store.get().fastMode) setState({ fastMode });
+}
 
 /** 候補のスキルレベルの合計を選ぶ。範囲の外の値は無視する */
 export function setOptimalSkillTotal(value: number) {

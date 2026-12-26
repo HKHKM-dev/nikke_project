@@ -491,21 +491,22 @@ export function createShooters({
   };
   /** 枠の順に射手を進め、発を記録し、発のゲージを足す（手順 1） */
   const stepShooters = (gauge: number, f: number): number => {
-    slots.forEach((slot, i) => {
+    for (let i = 0; i < slots.length; i++) {
+      const slot = slots[i]!;
       shotEvents[i] = null;
-      if (slot === null || !shooters[i]) return;
+      if (slot === null || !shooters[i]) continue;
       const params = paramsAt(i, f);
-      switchWeapon(i, slot, params, f);
+      if (params.weapon !== null || activeWeapon[i] !== null) switchWeapon(i, slot, params, f);
       const state = params.weapon !== null ? changedShooters[i]! : shooters[i]!;
       const shot = params.weapon?.shot ?? slot.character.shot;
-      const ownBlock = blockAt(i, f);
+      const ownBlock = slotBlocks[i]!.length ? blockAt(i, f) : undefined;
       const slotBlocked = ownBlock !== undefined && ownBlock.start <= f && f < ownBlock.end;
-      const partial = stepBlock(i, state, shot, params, f, ownBlock, slotBlocked);
-      if (stepPause(i, state, shot, params, f)) return;
-      if (inSwapGap(i, params, f)) return;
+      const partial = ownBlock === undefined ? null : stepBlock(i, state, shot, params, f, ownBlock, slotBlocked);
+      if ((pauseLeft[i]! > 0 || appliedPauses[i]!.length > 0) && stepPause(i, state, shot, params, f)) continue;
+      if (inSwapGap(i, params, f)) continue;
       const n = advanceShooter(i, state, shot, params, f, slotBlocked, partial);
       for (let k = 0; k < n; k++) gauge += recordShot(i, slot, state, shot, params, f, partial, n - 1 - k);
-    });
+    }
     return gauge;
   };
   return { stepShooters };
