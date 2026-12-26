@@ -653,6 +653,8 @@ export type ResolvedStateContent = ResolvedEffect & {
   whileState: NamedStateId;
   /** 付与のスタックの最大数（解決済み）。値は 1 スタックあたり */
   maxStacks?: number;
+  /** 同一効果は重複不可（StatContentItem.noOverlap） */
+  noOverlap?: true;
 };
 
 /**
@@ -1116,6 +1118,7 @@ export function resolveStateContents(
           effectIndex,
           subIndex,
           whileState: effect.state,
+          ...(item.noOverlap ? { noOverlap: true as const } : {}),
         };
         copyTargetFields(r, grant, TARGET_KEYS.content);
         if (grant.maxStacks !== undefined) r.maxStacks = grant.maxStacks;

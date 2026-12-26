@@ -85,7 +85,8 @@
             {
               "stat": "maxAmmo",
               "ref": 1,
-              "decrease": true
+              "decrease": true,
+              "noOverlap": true
             },
             {
               "stat": "attackDamage",
