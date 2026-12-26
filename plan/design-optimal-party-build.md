@@ -329,3 +329,4 @@ K 編成がそろった状態から、合計が増える入れ替えを繰り返
 - 2026-12-18: モダン UI で、提案を編成の行で見る（design-optimal-party-build-preview.md）
 - 2026-12-19: オーナーの指示で、ポップアップと、そこに置いていた欄・提案・顔の絵・プレビューを外した（[design-optimal-party-build-modern.md](design-optimal-party-build-modern.md) の経過）
 - 2026-12-21: オーナーの決定で、指定を扱う処理を外した（[design-optimal-party-build-stage2b.md](design-optimal-party-build-stage2b.md) 8 節の終わりの決定）
+- 2026-12-26: 9.3 節で「入れない」とした、総ダメージだけの計算で集計を飛ばす直しを、入れると決めた（[design-optimal-party-run-lighter.md](design-optimal-party-run-lighter.md) 5 節）

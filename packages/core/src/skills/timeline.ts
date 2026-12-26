@@ -16,6 +16,7 @@ import {
   ZERO_BUFFS,
   addRatioBuff,
   applyResolvedEffect,
+  applyResolvedEffectTo,
   applyStatLocks,
   fixedAttackBaseOf,
   statLockOf,
@@ -798,94 +799,48 @@ export function buildSegments(input: SegmentInput): TimelineSegment[] {
   let landingIndex = 0;
   const sorted = [...bounds].filter((b) => b >= 0 && b <= frames).sort((a, b) => a - b);
 
-  // 4〜5. 区間ごとに状態を組む。区間の頭で効いている小片は、始まりの順に入れて終わったものを外す走査で引き、足す順は並びの順にする
-  // （小片が多い確率の状態で、区間 × 小片の二重の走査にしない。plan/design-tove-base.md 6 節）
-  const buffActive = activePieceSweep(buffPieces);
-  // 値の固定（lock）の小片が無い編成では、区間ごとの上書きを飛ばす
-  const hasLock = buffPieces.some((p) => p.effect.lock === true);
-  const stateActive = activePieceSweep(landingStatePieces);
+  // 4〜5. 区間ごとに状態を組む。値は枠ごとに独立で、枠をまたいで読むのは発動者の最終最大HP だけなので、枠ごとに、区間の頭で効いて
+  // いる小片と読む最終最大HP が前の区間と同じなら、前の区間の状態をそのまま使う（区間の状態は、作った後は書き換えない）。
+  // 値の固定（lock）と重複不可の▼も、その枠の効いている小片だけで決まる
+  const sweepsOf = (list: readonly SegmentPiece[]) =>
+    slots.map((_, i) => activePieceSweep(list.filter((p) => p.slotIndex === i)));
+  const buffSweeps = sweepsOf(buffPieces);
+  const stateSweeps = sweepsOf(landingStatePieces);
+  // 枠ごとの、その枠に付く casterFinalMaxHp の小片の発動者の枠
+  const maxHpCasters = slots.map((_, i) => [
+    ...new Set(
+      pieces.filter((p) => p.slotIndex === i && p.effect.scaling === 'casterFinalMaxHp').map((p) => p.sourceSlotIndex),
+    ),
+  ]);
+  let active: (readonly SegmentPiece[])[] = [];
+  let activeStates: (readonly SegmentPiece[])[] = [];
+  let maxHp: (number | undefined)[] = [];
+  let slotStates: (SlotBuffState | null)[] = [];
   const segments: TimelineSegment[] = [];
   for (let i = 0; i + 1 < sorted.length; i++) {
     const start = sorted[i]!;
     const end = sorted[i + 1]!;
     if (start >= end) continue;
-    const activeBuffs = buffActive(start);
     // 境界にフルバースト区間の端が入っているので、区間の先頭で判定すれば区間全体で同じ値になる
     const fullBurst = schedule !== null && isInFullBurst(schedule, start);
     // 着地点の境目も境界に入っているので、区間の先頭の着地点が区間全体の着地点
     const spans = landings?.spans ?? [];
     while (landingIndex + 1 < spans.length && spans[landingIndex]!.end <= start) landingIndex += 1;
     const landing = landings === null ? undefined : (spans[landingIndex]?.landing ?? null);
-    const slotStates = passive.map((base) =>
-      base === null
-        ? null
-        : {
-            buffs: { ...base.buffs },
-            passiveEffects: base.passiveEffects,
-            buildEffects: base.buildEffects,
-            timedEffects: [] as AppliedTimedEffect[],
-          },
+    const last = { active, activeStates, maxHp, slotStates };
+    active = buffSweeps.map((sweep) => sweep(start));
+    activeStates = stateSweeps.map((sweep) => sweep(start));
+    maxHp = active.map((a, k) =>
+      a === last.active[k] ? last.maxHp[k] : finalMaxHpAt(slots[k]?.casterMaxHp, passive[k], a),
     );
-    // 発動者の最終最大HP の読み直し（plan/design-skill-stage6.md 2.4 節）。区間の頭の、枠ごとの最大HP▲ の和
-    // （常時 + 区間の頭で効いている小片）。最大HP▲ の小片の端は区間の境目なので、区間の中では同じ値
-    const maxHpUp = passive.map((base) => base?.buffs.maxHpRatio ?? 0);
-    for (const p of activeBuffs) {
-      if (!isMaxHpStat(p.effect.stat)) continue;
-      maxHpUp[p.slotIndex] = (maxHpUp[p.slotIndex] ?? 0) + p.effect.value;
-    }
-    const finalMaxHpOf = (slotIndex: number): number | undefined => {
-      const base = slots[slotIndex]?.casterMaxHp;
-      return base === undefined ? undefined : base * (1 + (maxHpUp[slotIndex] ?? 0));
-    };
-    // 値の小片の並びの順に足して浮動小数の加算順を決定的にする（並びは時刻の順。plan/design-holder-effects.md 論点 5）
-    for (const p of activeBuffs) {
-      const state = slotStates[p.slotIndex];
-      if (!state) continue;
-      const caster = slots[p.sourceSlotIndex];
-      const applied = applyResolvedEffect(
-        state.buffs,
-        p.effect,
-        fixedAttackBaseOf(p.effect, caster?.casterBaseAttack ?? 0, slots),
-        finalMaxHpOf(p.sourceSlotIndex),
-        caster?.baseDefence,
-      );
-      state.buffs = applied.totals;
-      state.timedEffects.push({
-        ...p.effect,
-        sourceSlotIndex: p.sourceSlotIndex,
-        appliedAmount: applied.appliedAmount,
-      });
-    }
-    // 働いていない重複不可の▼は、値の固定で止めた効果と同じく、一覧に残して足した量を 0 にする
-    for (const state of slotStates) {
-      if (!state || state.buffs.maxAmmoDown === 0 || state.buffs.maxAmmoNoOverlap === 0) continue;
-      state.timedEffects = state.timedEffects.map((e) => (e.noOverlap ? { ...e, appliedAmount: 0 } : e));
-    }
-    // 値の固定（plan/design-stat-lock.md 3.4 節）: ほかの小片を全部足した後に、枠の和を固定の値で上書きする。止めた効果は一覧に
-    // 残し、足した量を 0 にする（付いたが効いていないことが表示で分かるように）。常時の効果（スキルの passive）も同じ
-    for (const state of hasLock ? slotStates : []) {
-      if (!state) continue;
-      const locks = state.timedEffects.flatMap((e) => statLockOf(e) ?? []);
-      if (locks.length === 0) continue;
-      state.buffs = applyStatLocks(state.buffs, locks);
-      const locked = new Set<string>(locks.map((l) => l.stat));
-      state.timedEffects = state.timedEffects.map((e) =>
-        e.lock !== true && locked.has(e.stat) ? { ...e, appliedAmount: 0 } : e,
-      );
-      state.passiveEffects = state.passiveEffects.map((e) => (locked.has(e.stat) ? { ...e, appliedAmount: 0 } : e));
-    }
-    // 状態だけの stat の小片は timedEffects には入れない（表示は履歴の値の小片から作る）。buffs.hitRate・minEffectiveRange・maxEffectiveRange だけを足す
-    for (const p of stateActive(start)) {
-      const state = slotStates[p.slotIndex];
-      if (!state) continue;
-      state.buffs = applyResolvedEffect(
-        state.buffs,
-        p.effect,
-        fixedAttackBaseOf(p.effect, slots[p.sourceSlotIndex]?.casterBaseAttack ?? 0, slots),
-        finalMaxHpOf(p.sourceSlotIndex),
-        slots[p.sourceSlotIndex]?.baseDefence,
-      ).totals;
-    }
+    slotStates = passive.map((base, k) => {
+      if (base === null) return null;
+      const same =
+        active[k] === last.active[k] &&
+        activeStates[k] === last.activeStates[k] &&
+        maxHpCasters[k]!.every((c) => maxHp[c] === last.maxHp[c]);
+      return same ? last.slotStates[k]! : slotStateOf(base, active[k]!, activeStates[k]!, slots, maxHp);
+    });
     const segment: TimelineSegment = {
       start,
       end,
@@ -900,23 +855,85 @@ export function buildSegments(input: SegmentInput): TimelineSegment[] {
 }
 
 /**
- * 小片の列から、昇順に増えていくフレームを渡すと、そのフレームに効いている小片（start ≤ frame < end）を並びの順で返す関数を作る。
- * フレームは前の呼び出し以上であること（buildSegments の区間の頭）
+ * 発動者の最終最大HP の読み直し（plan/design-skill-stage6.md 2.4 節）。区間の頭の、枠の最大HP▲ の和
+ * （常時 + 区間の頭で効いている小片 active）から出す。最大HP▲ の小片の端は区間の境目なので、区間の中では同じ値
  */
-function activePieceSweep(pieces: readonly SegmentPiece[]): (frame: number) => SegmentPiece[] {
+function finalMaxHpAt(
+  casterMaxHp: number | undefined,
+  passive: SlotBuffState | null | undefined,
+  active: readonly SegmentPiece[],
+): number | undefined {
+  if (casterMaxHp === undefined) return undefined;
+  let up = passive?.buffs.maxHpRatio ?? 0;
+  for (const p of active) if (isMaxHpStat(p.effect.stat)) up += p.effect.value;
+  return casterMaxHp * (1 + up);
+}
+
+/** 1 つの枠の区間の状態: 常時の値 base に、効いている値の小片 active と状態だけの stat の小片 activeStates を並びの順に足す */
+function slotStateOf(
+  base: SlotBuffState,
+  active: readonly SegmentPiece[],
+  activeStates: readonly SegmentPiece[],
+  slots: readonly TimelineSlot[],
+  maxHp: readonly (number | undefined)[],
+): SlotBuffState {
+  let buffs: BuffTotals = { ...base.buffs };
+  let { passiveEffects } = base;
+  let timedEffects: AppliedTimedEffect[] = [];
+  const apply = (p: SegmentPiece): number => {
+    const caster = slots[p.sourceSlotIndex];
+    return applyResolvedEffectTo(
+      buffs,
+      p.effect,
+      fixedAttackBaseOf(p.effect, caster?.casterBaseAttack ?? 0, slots),
+      maxHp[p.sourceSlotIndex],
+      caster?.baseDefence,
+    );
+  };
+  // 値の小片の並びの順に足して浮動小数の加算順を決定的にする（並びは時刻の順。plan/design-holder-effects.md 論点 5）
+  for (const p of active) {
+    const appliedAmount = apply(p);
+    timedEffects.push({ ...p.effect, sourceSlotIndex: p.sourceSlotIndex, appliedAmount });
+  }
+  // 働いていない重複不可の▼は、値の固定で止めた効果と同じく、一覧に残して足した量を 0 にする
+  if (buffs.maxAmmoDown !== 0 && buffs.maxAmmoNoOverlap !== 0) {
+    timedEffects = timedEffects.map((e) => (e.noOverlap ? { ...e, appliedAmount: 0 } : e));
+  }
+  // 値の固定（plan/design-stat-lock.md 3.4 節）: ほかの小片を全部足した後に、枠の和を固定の値で上書きする。止めた効果は一覧に
+  // 残し、足した量を 0 にする（付いたが効いていないことが表示で分かるように）。常時の効果（スキルの passive）も同じ
+  const locks = active.flatMap((p) => statLockOf(p.effect) ?? []);
+  if (locks.length > 0) {
+    buffs = applyStatLocks(buffs, locks);
+    const locked = new Set<string>(locks.map((l) => l.stat));
+    timedEffects = timedEffects.map((e) => (e.lock !== true && locked.has(e.stat) ? { ...e, appliedAmount: 0 } : e));
+    passiveEffects = passiveEffects.map((e) => (locked.has(e.stat) ? { ...e, appliedAmount: 0 } : e));
+  }
+  // 状態だけの stat の小片は timedEffects には入れない（表示は履歴の値の小片から作る）。buffs.hitRate・minEffectiveRange・
+  // maxEffectiveRange だけを足す
+  for (const p of activeStates) apply(p);
+  return { buffs, passiveEffects, buildEffects: base.buildEffects, timedEffects };
+}
+
+/**
+ * 小片の列から、昇順に増えていくフレームを渡すと、そのフレームに効いている小片（start ≤ frame < end）を並びの順で返す関数を作る。
+ * 始まりの順に入れて終わったものを外す（小片が多い確率の状態で、区間 × 小片の二重の走査にしない。plan/design-tove-base.md 6 節）。
+ * 前の呼び出しから変わらなければ同じ配列を返す。フレームは前の呼び出し以上であること（buildSegments の区間の頭）
+ */
+function activePieceSweep(pieces: readonly SegmentPiece[]): (frame: number) => readonly SegmentPiece[] {
   const byStart = pieces.map((_, i) => i).sort((a, b) => pieces[a]!.start - pieces[b]!.start || a - b);
   let next = 0;
   let active: number[] = [];
+  let current: readonly SegmentPiece[] = [];
   return (frame) => {
-    let added = false;
-    while (next < byStart.length && pieces[byStart[next]!]!.start <= frame) {
-      active.push(byStart[next]!);
-      next += 1;
-      added = true;
-    }
+    const first = next;
+    while (next < byStart.length && pieces[byStart[next]!]!.start <= frame) next += 1;
+    const added = next > first;
+    if (!added && active.every((i) => pieces[i]!.end > frame)) return current;
+    for (let k = first; k < next; k++) active.push(byStart[k]!);
     active = active.filter((i) => pieces[i]!.end > frame);
     if (added) active.sort((a, b) => a - b);
-    return active.map((i) => pieces[i]!);
+    current = active.map((i) => pieces[i]!);
+    return current;
   };
 }
 
