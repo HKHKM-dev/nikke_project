@@ -1,6 +1,6 @@
 // 探索の評価器（evaluator.ts）: 偽の Worker で、手の空いた Worker への割り振り・覚え・止まった Worker の件のやり直し・計算できない編成・
 // 送れなかったとき（作り直し待ち・構造化複製できない入力）・全部の Worker があきらめたとき・止めたとき・組を取られたとき・
-// 覚えに入れる順・先回りの列を見る（探索と合わせた動きは buildAhead.test.ts）
+// 覚えに入れる順・先回りの列・見込みの列を見る（探索と合わせた動きは buildAhead.test.ts・buildHint.test.ts）
 import type { TeamInput } from '@nikke/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker, liveWorkers, requestTotal } from '../__tests__/fakeWorker.ts';
@@ -338,5 +338,79 @@ describe('覚えに入れる順と、先回りの列（plan/design-optimal-party
     pool.borrow({ answer: () => {}, stopped: () => {} });
     expect(await Promise.all(waiting)).toEqual([null, null]);
     expect(postedTotals()).toEqual([[1]]);
+  });
+});
+
+describe('見込みの列（plan/design-optimal-party-build-next-slot.md 6.1 節）', () => {
+  const totalsIn = (memo: PartyMemo) => memo.entries().map((t) => t.total);
+
+  it('hands a hinted team only after the batch and the teams asked ahead, and computes a team once', async () => {
+    const { evaluator, memo } = evaluatorOf(1);
+    const result = evaluator.evaluate([team(1), team(2)], () => {}, 0);
+    const ahead = evaluator.ahead.evaluate([team(3), team(4)], () => {}, 0);
+    evaluator.hint([team(2), team(4), team(5)], 0);
+    expect(postedTotals()).toEqual([[1]]);
+    FakeWorker.instances[0]!.reply();
+    expect(postedTotals()).toEqual([[1, 2]]);
+    FakeWorker.instances[0]!.reply();
+    expect(await result).toEqual([1, 2]);
+    FakeWorker.instances[0]!.reply();
+    FakeWorker.instances[0]!.reply();
+    expect(await ahead).toEqual([3, 4]);
+    FakeWorker.instances[0]!.reply();
+    expect(postedTotals()).toEqual([[1, 2, 3, 4, 5]]);
+    expect(totalsIn(memo)).toEqual([1, 2]);
+    expect(await evaluator.evaluate([team(5), team(4)], () => {}, 0)).toEqual([5, 4]);
+    expect(totalsIn(memo)).toEqual([1, 2, 5, 4]);
+    expect(postedTotals().flat()).toHaveLength(5);
+  });
+
+  it('does not remember a hinted total until it is asked, and forgets a hinted total that was not asked when stopped', async () => {
+    const { evaluator, memo } = evaluatorOf(2);
+    const result = evaluator.evaluate([team(1)], () => {}, 0);
+    evaluator.hint([team(2), team(3)], 0);
+    expect(postedTotals()).toEqual([[1], [2]]);
+    FakeWorker.instances[0]!.reply();
+    expect(await result).toEqual([1]);
+    FakeWorker.instances[1]!.reply();
+    expect(totalsIn(memo)).toEqual([1]);
+    evaluator.stop();
+    expect(totalsIn(memo)).toEqual([1]);
+  });
+
+  it('drops queued hinted teams, keeps one already sent, and still computes a dropped team when asked later', async () => {
+    const { evaluator, memo } = evaluatorOf(1);
+    const result = evaluator.evaluate([team(1)], () => {}, 0);
+    evaluator.hint([team(2), team(3)], 0);
+    FakeWorker.instances[0]!.reply();
+    expect(await result).toEqual([1]);
+    expect(postedTotals()).toEqual([[1, 2]]);
+    evaluator.dropHint();
+    FakeWorker.instances[0]!.reply();
+    expect(postedTotals()).toEqual([[1, 2]]);
+    expect(totalsIn(memo)).toEqual([1]);
+    expect(await evaluator.evaluate([team(2)], () => {}, 0)).toEqual([2]);
+    const again = evaluator.evaluate([team(3)], () => {}, 0);
+    FakeWorker.instances[0]!.reply();
+    expect(await again).toEqual([3]);
+    expect(totalsIn(memo)).toEqual([1, 2, 3]);
+    expect(postedTotals()).toEqual([[1, 2, 3]]);
+  });
+
+  it('does not compute again a team that could not be computed as a hint', async () => {
+    const { evaluator } = evaluatorOf(1);
+    evaluator.hint([team(1)], 0);
+    FakeWorker.instances[0]!.reply({ ok: false, error: '計算できない' });
+    expect(await evaluator.evaluate([team(1)], () => {}, 0)).toEqual([UNCOMPUTABLE]);
+    expect(postedTotals()).toEqual([[1]]);
+  });
+
+  it('tells the next evaluate that every worker gave up while only hinted teams were computed', async () => {
+    const { evaluator } = evaluatorOf(1);
+    evaluator.hint([team(1)], 0);
+    FakeWorker.failCreates = Infinity;
+    FakeWorker.instances[0]!.crash();
+    for (let i = 1; i <= WORKER_MAX_RESTARTS + 1; i++) vi.advanceTimersByTime(WORKER_RESTART_DELAY_MS * i);
+    await expect(evaluator.evaluate([team(2)], () => {}, 0)).rejects.toBeInstanceOf(PartySearchFailure);
   });
 });
