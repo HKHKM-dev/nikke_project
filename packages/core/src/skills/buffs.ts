@@ -165,7 +165,7 @@ export type BuffTotals = {
   burstCooldown: number;
   /** 最大装弾数の比率の加算（frame/firing.ts の effectiveMaxAmmo）。ダメージの式は読まない */
   maxAmmoRatio: number;
-  /** 最大装弾数▼（重複不可でないもの）の和。0 でない間は、重複不可の▼が働かない（addRatioBuff） */
+  /** 最大装弾数▼（重複不可でないもの）の和。0 でない間は、重複不可の▼が働かない（addRatioTo） */
   maxAmmoDown: number;
   /** 「同一効果は重複不可」の最大装弾数▼の和（StatContentItem.noOverlap。働いているかは問わない） */
   maxAmmoNoOverlap: number;
