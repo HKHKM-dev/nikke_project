@@ -165,6 +165,10 @@ export type BuffTotals = {
   burstCooldown: number;
   /** 最大装弾数の比率の加算（frame/firing.ts の effectiveMaxAmmo）。ダメージの式は読まない */
   maxAmmoRatio: number;
+  /** 最大装弾数▼（重複不可でないもの）の和。0 でない間は、重複不可の▼が働かない（addRatioBuff） */
+  maxAmmoDown: number;
+  /** 「同一効果は重複不可」の最大装弾数▼の和（StatContentItem.noOverlap。働いているかは問わない） */
+  maxAmmoNoOverlap: number;
   /**
    * 最大HP▲ の比率の加算（plan/design-skill-stage6.md 2.4 節）。その枠の最終最大HP = バフ前の最大HP ×
    * (1 + maxHpRatio)。ダメージの式は読まず、その枠が発動者の casterFinalMaxHp だけが読む（skills/timeline.ts・skills/holders.ts）
@@ -310,6 +314,8 @@ export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
   accumulateRatio: 0,
   burstCooldown: 0,
   maxAmmoRatio: 0,
+  maxAmmoDown: 0,
+  maxAmmoNoOverlap: 0,
   maxHpRatio: 0,
   healDealt: 0,
   defenseRatio: 0,
@@ -379,11 +385,22 @@ export function addRatioBuff(
   ratio: number,
   source = 'build',
   self = false,
+  noOverlap = false,
 ): BuffTotals {
   const field = ratioFieldOf(stat);
   const next: BuffTotals = { ...totals, [field]: totals[field] + ratio };
   if (stat === 'hitRate' && ratio > 0) next.hitRateUp = totals.hitRateUp + ratio;
   if (stat === 'chargeSpeed') next.chargeSpeedParts = [...totals.chargeSpeedParts, { source, ratio }];
+  // 重複不可の▼は、ほかの▼が無いときだけ和に入れる（足す順によらない。C-1746）
+  if (stat === 'maxAmmo' && ratio < 0) {
+    if (noOverlap) {
+      next.maxAmmoNoOverlap += ratio;
+      if (totals.maxAmmoDown !== 0) next.maxAmmoRatio = totals.maxAmmoRatio;
+    } else {
+      next.maxAmmoDown += ratio;
+      if (totals.maxAmmoDown === 0) next.maxAmmoRatio -= totals.maxAmmoNoOverlap;
+    }
+  }
   if (stat === 'attack') {
     next.attackParts = [...totals.attackParts, { source, ratio, flat: 0, ...(self ? { self } : {}) }];
   }
@@ -489,6 +506,8 @@ export function applyResolvedEffect(
     whileState?: string;
     /** 値の固定。足さず、和を上書きする（applyStatLocks） */
     lock?: true;
+    /** 同一効果は重複不可（addRatioBuff） */
+    noOverlap?: true;
   },
   casterBaseAttack: number,
   casterMaxHp?: number,
@@ -566,7 +585,14 @@ export function applyResolvedEffect(
     return { totals: { ...totals, maxAmmoFlat: totals.maxAmmoFlat + effect.value }, appliedAmount: effect.value };
   }
   return {
-    totals: addRatioBuff(totals, effect.stat as BuffStat, effect.value, sourceKeyOf(effect), effect.target === 'self'),
+    totals: addRatioBuff(
+      totals,
+      effect.stat as BuffStat,
+      effect.value,
+      sourceKeyOf(effect),
+      effect.target === 'self',
+      effect.noOverlap,
+    ),
     appliedAmount: effect.value,
   };
 }

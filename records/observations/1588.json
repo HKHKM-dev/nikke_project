@@ -2,15 +2,29 @@
   {
     "id": "1588-01",
     "recording": "1588",
-    "use": "record",
+    "use": "compare",
     "kind": "total",
     "value": 2070522818,
-    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）。2 つの最大装弾数▼の重なりがモデルと違うので、比べに使わない",
+    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
     "method": {
       "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が結果画面の TOTAL DAMAGE と同じ）"
     },
     "source": "V-1007",
-    "readAt": "2026-12-26"
+    "readAt": "2026-12-26",
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    }
   },
   {
     "id": "1588-02",
