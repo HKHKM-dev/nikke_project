@@ -19172,7 +19172,7 @@
     {
       "observation": "0866-03",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "3017686b9cb4df8c",
+      "key": "0a5ba19db7eb9ab8",
       "effective": true,
       "minus": 0,
       "plus": 1691
@@ -19180,7 +19180,7 @@
     {
       "observation": "0866-03",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "3017686b9cb4df8c",
+      "key": "0a5ba19db7eb9ab8",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19188,7 +19188,7 @@
     {
       "observation": "0866-04",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "620629f4fa58eddb",
+      "key": "a7806bac9ecf7033",
       "effective": true,
       "minus": 0,
       "plus": 2114
@@ -19196,7 +19196,7 @@
     {
       "observation": "0866-04",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "620629f4fa58eddb",
+      "key": "a7806bac9ecf7033",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19204,7 +19204,7 @@
     {
       "observation": "0866-05",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "d93138f0dbadb675",
+      "key": "26073308a840e39d",
       "effective": true,
       "minus": 0,
       "plus": 3382
@@ -19212,7 +19212,7 @@
     {
       "observation": "0866-05",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "d93138f0dbadb675",
+      "key": "26073308a840e39d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19220,7 +19220,7 @@
     {
       "observation": "0866-06",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "0ec384d588c66c5e",
+      "key": "28c1b903fbae1f42",
       "effective": true,
       "minus": 0,
       "plus": 4228
@@ -19228,7 +19228,7 @@
     {
       "observation": "0866-06",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "0ec384d588c66c5e",
+      "key": "28c1b903fbae1f42",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19236,7 +19236,7 @@
     {
       "observation": "0866-07",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "4ccc97e0fa69673d",
+      "key": "b80ab218677d74b5",
       "effective": true,
       "minus": 0,
       "plus": 1144
@@ -19244,7 +19244,7 @@
     {
       "observation": "0866-07",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "4ccc97e0fa69673d",
+      "key": "b80ab218677d74b5",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19252,7 +19252,7 @@
     {
       "observation": "0866-08",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "4450fea7906bbc60",
+      "key": "ce6972d932f075b4",
       "effective": true,
       "minus": 0,
       "plus": 2288
@@ -19260,7 +19260,7 @@
     {
       "observation": "0866-08",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "4450fea7906bbc60",
+      "key": "ce6972d932f075b4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19268,7 +19268,7 @@
     {
       "observation": "0867-03",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "96f7afe4a348788b",
+      "key": "6c7727bc79b517a3",
       "effective": true,
       "minus": 0,
       "plus": 1691
@@ -19276,7 +19276,7 @@
     {
       "observation": "0867-03",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "96f7afe4a348788b",
+      "key": "6c7727bc79b517a3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19284,7 +19284,7 @@
     {
       "observation": "0867-04",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "47886271b468b948",
+      "key": "40d6729f2f7ae0ec",
       "effective": true,
       "minus": 0,
       "plus": 2114
@@ -19292,7 +19292,7 @@
     {
       "observation": "0867-04",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "47886271b468b948",
+      "key": "40d6729f2f7ae0ec",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19300,7 +19300,7 @@
     {
       "observation": "0867-05",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "a324eef5639d51e6",
+      "key": "fa8470232fb55b9a",
       "effective": true,
       "minus": 0,
       "plus": 3382
@@ -19308,7 +19308,7 @@
     {
       "observation": "0867-05",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "a324eef5639d51e6",
+      "key": "fa8470232fb55b9a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19316,7 +19316,7 @@
     {
       "observation": "0867-06",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "8d66866ef9adf659",
+      "key": "2ceea6aa7964d399",
       "effective": true,
       "minus": 0,
       "plus": 4228
@@ -19324,7 +19324,7 @@
     {
       "observation": "0867-06",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "8d66866ef9adf659",
+      "key": "2ceea6aa7964d399",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19332,7 +19332,7 @@
     {
       "observation": "0867-07",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "3d0a03b7ea571212",
+      "key": "38017e89a8a7d63e",
       "effective": true,
       "minus": 0,
       "plus": 1144
@@ -19340,7 +19340,7 @@
     {
       "observation": "0867-07",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "3d0a03b7ea571212",
+      "key": "38017e89a8a7d63e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -19348,7 +19348,7 @@
     {
       "observation": "0867-08",
       "element": "エマ：タクティカル・アップ burst.effects[1]",
-      "key": "f8f418f043cb2aff",
+      "key": "38ffd308be5e872f",
       "effective": true,
       "minus": 0,
       "plus": 2288
@@ -19356,7 +19356,7 @@
     {
       "observation": "0867-08",
       "element": "エマ：タクティカル・アップ skill2.effects[0]",
-      "key": "f8f418f043cb2aff",
+      "key": "38ffd308be5e872f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -37166,6 +37166,62 @@
       "observation": "1587-27",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "0e8c33b1d90ceb2c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1591-03",
+      "element": "ヘルム treasureSkills.burst.effects[2]",
+      "key": "dce9876f520917a4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1591-04",
+      "element": "ヘルム treasureSkills.burst.effects[2]",
+      "key": "80ab70aec26d52e7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1591-05",
+      "element": "ヘルム treasureSkills.burst.effects[2]",
+      "key": "2bd6599259701c1d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1591-06",
+      "element": "ヘルム treasureSkills.burst.effects[2]",
+      "key": "869ab92e307e4e13",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1591-07",
+      "element": "ヘルム treasureSkills.burst.effects[2]",
+      "key": "d77686cd833dcfec",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1591-08",
+      "element": "ヘルム treasureSkills.burst.effects[2]",
+      "key": "10170c65d59c06a4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1591-09",
+      "element": "ヘルム treasureSkills.burst.effects[2]",
+      "key": "f001eb48ed785bb1",
       "effective": false,
       "minus": 0,
       "plus": null
