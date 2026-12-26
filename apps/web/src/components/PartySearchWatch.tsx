@@ -31,8 +31,8 @@ function poolKey(pool: readonly CharacterIndexEntry[]): string {
 }
 
 export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index }: Props) {
-  const { minSkillTotal, excluded, fastMode } = useOptimalSettings();
-  const conditions = { team, parties, roster, masters, enemyMaster, excluded, fastMode };
+  const { minSkillTotal, excluded } = useOptimalSettings();
+  const conditions = { team, parties, roster, masters, enemyMaster, excluded };
 
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const buildCandidates = useMemo(

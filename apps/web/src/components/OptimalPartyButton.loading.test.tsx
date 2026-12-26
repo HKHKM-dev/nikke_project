@@ -179,10 +179,6 @@ describe('OptimalPartyButton', () => {
 
   it('chooses the minimum skill total in the settings', () => {
     const view = render(<settings.OptimalPartySettings index={index} />);
-    const fast = view.getByRole('checkbox', { name: '高速モード' });
-    expect(fast).toHaveProperty('checked', false);
-    fireEvent.click(fast);
-    expect(store.getOptimalSettings().fastMode).toBe(true);
     const select = view.getByRole('combobox', { name: /候補のスキルレベルの合計/ });
     expect(select).toHaveProperty('value', String(defaultMinSkillTotal));
     fireEvent.change(select, { target: { value: '20' } });
