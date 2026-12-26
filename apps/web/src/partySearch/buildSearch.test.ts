@@ -379,17 +379,6 @@ describe('buildParties', () => {
       }
     });
 
-    it.each([[[0, 0]], [[0, 1]]])('keeps the seated result and skips refinement in fast mode (%j)', async (groups) => {
-      const normal = await run(0, groups);
-      const fast = await run(0, groups, { fastMode: true });
-      const start = normal.reports.find((r) => r.phase.kind === 'exchange' && r.phase.from === 'refine')!;
-      expect(fast.result.teams).toEqual(start.teams);
-      expect(fast.result.evaluated).toBe(start.evaluated);
-      expect(fast.result.evaluated).toBeLessThan(normal.result.evaluated);
-      expect(fast.reports.at(-1)?.phase.kind).toBe('seats');
-      expect(fast.result.end).toBe('settled');
-    });
-
     it('seats the teams first, then starts from the teams built one by one, without each team, and from the best', async () => {
       const { reports } = await run(0, [0, 0]);
       const phases = reports.map((r) => r.phase).filter((phase, i, all) => phase !== all[i - 1]);

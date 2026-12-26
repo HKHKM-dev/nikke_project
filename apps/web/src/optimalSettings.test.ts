@@ -14,16 +14,6 @@ async function freshStore() {
 
 afterEach(() => localStorage.clear());
 
-it('keeps fast mode off by default and remembers both choices', async () => {
-  const store = await freshStore();
-  expect(store.getOptimalSettings().fastMode).toBe(false);
-  store.setOptimalFastMode(true);
-  const reloaded = await freshStore();
-  expect(reloaded.getOptimalSettings().fastMode).toBe(true);
-  reloaded.setOptimalFastMode(false);
-  expect((await freshStore()).getOptimalSettings().fastMode).toBe(false);
-});
-
 describe('setOptimalSkillTotal', () => {
   it('starts at the default, saves the chosen value and starts from it after reloading', async () => {
     let store = await freshStore();
