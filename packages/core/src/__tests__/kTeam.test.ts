@@ -125,6 +125,15 @@ describe('正義の実現の最大装弾数▼（同一効果は重複不可。C
     expect([2600, 2900, 3350].map((f) => maxAmmoAt(i, f))).toEqual(shown);
   });
 
+  it('shows the yielded ▼ as applied 0', () => {
+    const amountAt = (f: number) =>
+      sim.slots[1]!.segments.find((s) => s.start <= f && f < s.end)!.timedEffects.find(
+        (e) => e.stat === 'maxAmmo' && e.source.resourceId === K,
+      )?.appliedAmount;
+    expect(amountAt(2540)).toBeCloseTo(-0.5113, 4);
+    expect(amountAt(2560)).toBe(0);
+  });
+
   it('accepts noOverlap only as true on a Max Ammo ▼', () => {
     const withContent = (content: object) => {
       const raw = structuredClone(rawDefinition(K)) as { skills: { skill2: { effects: { contents?: object[] }[] } } };

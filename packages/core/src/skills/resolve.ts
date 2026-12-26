@@ -480,6 +480,8 @@ export type ResolvedEffect = TargetFields & {
    * applyStatLocks）。定義に無ければキーごと無い
    */
   lock?: true;
+  /** 同一効果は重複不可（StatContentItem.noOverlap） */
+  noOverlap?: true;
   assumes?: LocalizedText;
 };
 
@@ -558,6 +560,7 @@ function staticContentsOf(
       stat: item.stat,
       scaling: item.scaling ?? 'ratio',
       value: contentValue(item, character, slot, level),
+      ...(item.noOverlap ? { noOverlap: true as const } : {}),
     };
     if (effect.assumes) r.assumes = effect.assumes;
     return r;
@@ -653,8 +656,6 @@ export type ResolvedStateContent = ResolvedEffect & {
   whileState: NamedStateId;
   /** 付与のスタックの最大数（解決済み）。値は 1 スタックあたり */
   maxStacks?: number;
-  /** 同一効果は重複不可（StatContentItem.noOverlap） */
-  noOverlap?: true;
 };
 
 /**

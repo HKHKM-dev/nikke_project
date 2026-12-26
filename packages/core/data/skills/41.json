@@ -86,7 +86,8 @@
               "stat": "maxAmmo",
               "ref": 1,
               "decrease": true,
-              "noOverlap": true
+              "noOverlap": true,
+              "claims": ["C-1746"]
             },
             {
               "stat": "attackDamage",
