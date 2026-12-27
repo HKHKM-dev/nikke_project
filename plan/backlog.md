@@ -86,7 +86,7 @@
 
 - リファクタリングをいつ行うかを決める（案: [design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 6 節の (1)〜(3)）
 - バフと状態を整理する。ゲーム内の扱いとコードの扱いを一致させるかを決める
-- ほかの道具（Codex・Cursor・Muse）を入れるかを決める
+- ほかの道具（Muse）を入れるかを決める
 
 ## 5. 道具・記録の整備
 
