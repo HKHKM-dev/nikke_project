@@ -120,9 +120,9 @@ export function CharacterTrayItem({
       ref={setNodeRef}
       type="button"
       className={`char-tray-item ${isTaken ? 'char-tray-item-taken' : ''} ${unavailable ? 'char-tray-item-other-party' : ''} ${isDragging ? 'char-tray-item-dragging' : ''} ${isPending ? 'char-tray-item-pending' : ''}`}
-      // いまの編成にいるニケは、クリックでスロットから外す（ModernView）。ドラッグはできない（useDraggable の disabled）が、
-      // クリックはできるので aria-disabled は付けない（attributes が付けるものを打ち消す）。ほかの編成で使っているニケは、クリックしても
-      // 何もしない（ModernView）ので aria-disabled を付ける
+      // いまの編成にいるニケのクリックは View が決める（モダンは外す、コックピットは選ぶ）。ドラッグはできない（useDraggable の disabled）が、
+      // クリックはできるので aria-disabled は付けない（attributes が付けるものを打ち消す）。ほかの編成で使っているニケは、
+      // otherPartySelectable でなければクリックしても何もしないので aria-disabled を付ける
       // スロットとの間を動くアニメーションが、このニケの絵を探す（ModernView の trayVisualAt）
       data-resource-id={character.resourceId}
       onClick={onClick ?? undefined}

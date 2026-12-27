@@ -191,7 +191,7 @@ const TrayList = memo(function TrayList({
   fixedSpec,
   shape,
   onSelectCharacter,
-  otherPartySelectable = false,
+  otherPartySelectable,
 }: TrayListProps) {
   // いまの編成にいるニケの P○ のバッジ（項目の memo のため、編成が変わるまで同じ配列）
   const activeParties = useMemo(() => [activeParty], [activeParty]);

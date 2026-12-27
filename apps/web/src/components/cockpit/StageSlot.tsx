@@ -53,7 +53,8 @@ export function StageSlot({ slotIndex, character, result, selected, controlled, 
         )}
       </button>
       {controlled && (
-        <span className="cockpit-slot-controller">
+        // アイコンの上を押しても、スロットを押したことにする
+        <span className="cockpit-slot-controller" onClick={onPress}>
           <DraggableControllerIcon slotIndex={slotIndex} />
         </span>
       )}

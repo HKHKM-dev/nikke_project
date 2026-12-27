@@ -3,12 +3,12 @@ import { BURST_STEP_KEYS, type BurstStepKey } from '@nikke/core';
 import { BURST_STEP_LABEL } from '../../skillLabels.ts';
 
 export const missingText = (missing: readonly BurstStepKey[]) =>
-  `バースト ${missing.map((step) => BURST_STEP_LABEL[step]).join('・')} のニケがいません`;
+  `バースト ${missing.map((step) => BURST_STEP_LABEL[step]).join('・')} が足りません`;
 
 /** missing が null（ニケがいない・読み込み中）なら、足りないとは出さず薄くする */
 export function BurstPips({ missing }: { missing: readonly BurstStepKey[] | null }) {
   const label =
-    missing === null ? undefined : missing.length > 0 ? missingText(missing) : 'バースト Ⅰ・Ⅱ・Ⅲ のニケがいます';
+    missing === null ? undefined : missing.length > 0 ? missingText(missing) : 'バースト Ⅰ・Ⅱ・Ⅲ がそろっています';
   return (
     <span
       className={`cockpit-pips ${missing === null ? 'cockpit-pips-unknown' : ''}`}

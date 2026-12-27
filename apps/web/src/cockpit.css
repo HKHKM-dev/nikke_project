@@ -47,7 +47,7 @@
 .cockpit-settings > .settings-row {
   display: contents;
 }
-.cockpit-settings .panel {
+:root[data-app-ui='cockpit'] .cockpit-settings .panel {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -56,7 +56,7 @@
   border: none;
   box-shadow: none;
 }
-.cockpit-settings .panel legend {
+:root[data-app-ui='cockpit'] .cockpit-settings .panel legend {
   /* float を付けた見出しは、枠の線に載らず、中身の 1 つとして並ぶ */
   float: left;
   padding: 0;
@@ -151,8 +151,10 @@
   color: #fff;
   border-radius: 12px;
 }
-.cockpit-stage .popover-panel {
-  color: var(--app-fg);
+.cockpit-stage-error {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 .cockpit-stage-header {
   display: flex;
@@ -160,18 +162,18 @@
   align-items: flex-end;
   gap: 6px 24px;
 }
-.cockpit-stage-header p {
+.cockpit-stage-header > p {
   margin: 0;
   font-size: 0.85rem;
   font-weight: 700;
   white-space: nowrap;
 }
-.cockpit-stage-header strong {
+.cockpit-stage-header > p strong {
   display: block;
   font-size: 2.2rem;
   line-height: 1.1;
 }
-.cockpit-stage-header .cockpit-stage-all strong {
+.cockpit-stage-header > .cockpit-stage-all strong {
   font-size: 1.5rem;
   line-height: 1.5;
 }
@@ -179,9 +181,10 @@
   font-size: 4.4rem;
   line-height: 0.86;
 }
+/* 計算の間に進み具合が出ても、ボタンの右端が動かないように、右から並べる */
 .cockpit-stage .party-optimize {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: row-reverse wrap;
   gap: 6px 8px;
   margin: 0 0 0 auto;
 }
@@ -563,10 +566,10 @@
   .cockpit-stage-number {
     font-size: 3rem;
   }
-  .cockpit-stage-header strong {
+  .cockpit-stage-header > p strong {
     font-size: 1.6rem;
   }
-  .cockpit-stage-header .cockpit-stage-all strong {
+  .cockpit-stage-header > .cockpit-stage-all strong {
     font-size: 1.15rem;
   }
   .cockpit-stage .party-optimize {

@@ -13,6 +13,7 @@ import { PartyRow } from '../components/cockpit/PartyRow.tsx';
 import { ContributionPane, GrowthPane } from '../components/cockpit/SidePane.tsx';
 import { cockpitCollision } from '../components/cockpit/stageCollision.ts';
 import { StageSlot } from '../components/cockpit/StageSlot.tsx';
+import { trayPress } from '../components/cockpit/trayPress.ts';
 import { CharacterTray } from '../components/modern/CharacterTray.tsx';
 import { preloadCharacterImages } from '../components/modern/CharacterVisual.tsx';
 import { SlotDragOverlay } from '../components/modern/SlotDragOverlay.tsx';
@@ -96,7 +97,13 @@ export function CockpitView({
   // 5 人埋まっているときに一覧で押したニケ。次に押したスロットに置く（null なら待っていない）
   const [pendingId, setPendingId] = useState<number | null>(null);
   const awaiting = pendingId !== null;
-  const cancelPending = useCallback(() => setPendingId(null), []);
+  const cancelPending = useCallback(() => {
+    // キーボードで「やめる」を押すとボタンごと消えるので、押していた一覧のニケへフォーカスを戻す
+    if (document.activeElement?.closest('.cockpit-stage-footer')) {
+      document.querySelector<HTMLElement>('.char-tray-item-pending')?.focus();
+    }
+    setPendingId(null);
+  }, []);
   useAwaitingPlacement(awaiting, cancelPending);
   const stageSlotsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -126,23 +133,20 @@ export function CockpitView({
     onDragStart: cancelPending,
   });
 
-  // 一覧のニケを押したとき: 編成にいるニケ（ほかの編成も）はそのスロットを選んで育成を出す。いないニケは、選んでいるスロットが
-  // 空ならそこへ、埋まっていれば最も左の空きへ置き、空きが無ければ置き先を待つ
+  // 編成ごとのスロット（選んでいる編成の中身は team）
+  const partySlots = useMemo(
+    () => parties.parties.map((party, p) => (p === parties.active ? team.slots : (party?.slots ?? []))),
+    [parties, team.slots],
+  );
   const pressTrayCharacter = (resourceId: number) => {
-    const slotOf = (slots: readonly { resourceId: number | null }[] | undefined) =>
-      slots?.findIndex((s) => s.resourceId === resourceId) ?? -1;
-    const otherParty = otherPartyIds.get(resourceId)?.[0];
-    const own = slotOf(team.slots);
-    if (own !== -1 || otherParty !== undefined) {
-      if (own === -1) selectParty(otherParty! - 1);
-      setSelected(own !== -1 ? own : slotOf(parties.parties[otherParty! - 1]?.slots));
+    const to = trayPress(partySlots, parties.active, selected, resourceId);
+    if (to.kind === 'wait') setPendingId(resourceId);
+    else if (to.kind === 'place') place(resourceId, to.slotIndex);
+    else {
+      if (to.party !== parties.active) selectParty(to.party);
+      setSelected(to.slotIndex);
       setPane('growth');
-      return;
     }
-    const empty =
-      team.slots[selected]!.resourceId === null ? selected : team.slots.findIndex((s) => s.resourceId === null);
-    if (empty === -1) setPendingId(resourceId);
-    else place(resourceId, empty);
   };
   const pressStageSlot = (slotIndex: number) => {
     if (pendingId === null) {
@@ -153,11 +157,6 @@ export function CockpitView({
     setPendingId(null);
   };
 
-  // 編成ごとのスロット（選んでいる編成の中身は team）と、足りないバーストの段階
-  const partySlots = useMemo(
-    () => parties.parties.map((party, p) => (p === parties.active ? team.slots : (party?.slots ?? []))),
-    [parties, team.slots],
-  );
   const missingSteps = useMemo(
     () =>
       partySlots.map((slots, p) => {
@@ -185,7 +184,7 @@ export function CockpitView({
   };
   const activeTotal = totals.parties[parties.active];
   const activeMissing = missingSteps[parties.active] ?? null;
-  const burst = shown?.computed.ok ? shown.computed.result.burst : undefined;
+  const burst = shown?.source === inputView && shown.computed.ok ? shown.computed.result.burst : undefined;
   const maxTotal = Math.max(0, ...totals.parties.map((t) => t.total ?? 0));
 
   return (
@@ -267,6 +266,15 @@ export function CockpitView({
                   />
                 ))}
               </div>
+              {/* 読めなかったニケは合計に入らないので、選んでいなくても訳を出す */}
+              {team.slots.map(
+                (_, i) =>
+                  errorOf(i) && (
+                    <p key={i} className="cockpit-stage-error" role="alert">
+                      スロット {i + 1}（{members[i]?.name.ja}）: {errorOf(i)}
+                    </p>
+                  ),
+              )}
               <div className="cockpit-stage-footer">
                 {awaiting ? (
                   <>
@@ -280,9 +288,7 @@ export function CockpitView({
                   <>
                     <BurstPips missing={activeMissing} />
                     {activeMissing !== null && activeMissing.length > 0 && <span>{missingText(activeMissing)}</span>}
-                    {burst && (
-                      <span data-computing={shown?.source !== inputView}>フルバースト {burst.fullBursts} 回</span>
-                    )}
+                    {burst && <span>フルバースト {burst.fullBursts} 回</span>}
                     <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
                   </>
                 )}
