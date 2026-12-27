@@ -282,10 +282,11 @@ export function useSlotDrag({
     clearDragged();
     // 選んでいない編成の行と編成の番号は、押すと編成を選ぶボタン。離した後に届くクリックで選ばないようにする
     const activeType = activeDragData(event.active.data.current)?.type;
+    const intent = dropIntentOf(event.active.data.current, event.over?.data.current);
+    // 動きを付けない画面は、スロットも押すと選ぶボタンなので、何を持ち上げても止める
+    if (placement === null || activeType === 'party-character' || activeType === 'party-label') suppressNextClick();
     if (placement === null) {
-      // 動きを付けない画面は、スロットも押すと選ぶボタンなので、何を持ち上げても離した後のクリックを止める
-      suppressNextClick();
-      applyDropIntent(dropIntentOf(event.active.data.current, event.over?.data.current), {
+      applyDropIntent(intent, {
         team,
         activeParty: parties.active,
         dispatch,
@@ -296,8 +297,6 @@ export function useSlotDrag({
       });
       return;
     }
-    if (activeType === 'party-character' || activeType === 'party-label') suppressNextClick();
-    const intent = dropIntentOf(event.active.data.current, event.over?.data.current);
     switch (intent.kind) {
       case 'controller': {
         // 持ち上げた印は、離した位置から移した先のスロットの印の場所へ動かす

@@ -14,11 +14,6 @@ const BUNNY_ALICE = 195;
 const CHIME = 331;
 const VIPER = 112;
 
-const treasured = (id: number) => {
-  const slot = fixedSlot(id);
-  return { ...slot, skills: { ...slot.skills!, treasurePhase: 3 as const } };
-};
-
 type Slots = Parameters<typeof fixedTeam>[0];
 const CASES: [name: string, slots: Slots, missing: BurstStepKey[], extra?: Partial<TeamInput>][] = [
   ['I・II・III の専任がいる', [LITER, DELTA, ALICE], []],
@@ -31,7 +26,7 @@ const CASES: [name: string, slots: Slots, missing: BurstStepKey[], extra?: Parti
   ['再突入のニケと専任の I', [TIA, LITER, DELTA, ALICE], []],
   ['II が再突入のニケだけ', [LITER, CHIME, ALICE], ['Step2']],
   ['II がバイパーだけ', [LITER, VIPER, ALICE], []],
-  ['II が宝物で再突入になるバイパーだけ', [LITER, treasured(VIPER), ALICE], ['Step2']],
+  ['II が宝物で再突入になるバイパーだけ', [LITER, fixedSlot(VIPER, { treasurePhase: 3 }), ALICE], ['Step2']],
   ['ほかに I がいないので、ラピ：レッドフードが I になる', [RAPI_RED_HOOD, DELTA, ALICE], []],
   // 「バーストしない」のニケも編成の条件には数えるので、ラピ：レッドフードは III のまま
   ['I が「バーストしない」', [RAPI_RED_HOOD, LITER, DELTA], ['Step1'], { noBurstSlots: [1] }],
