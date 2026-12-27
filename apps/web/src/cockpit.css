@@ -183,7 +183,7 @@
   line-height: 1.5;
 }
 .cockpit-stage-number {
-  font-size: 4.4rem;
+  font-size: 4rem;
   line-height: 0.86;
 }
 /* 計算の間に進み具合が出ても、ボタンの右端が動かないように、右から並べる */
@@ -600,7 +600,7 @@
     font-size: 0.7rem;
   }
   .cockpit-slot-damage {
-    font-size: 11px;
+    font-size: min(11px, 16cqi);
   }
   .cockpit-slot-vacant {
     font-size: 0.75rem;
