@@ -1,5 +1,0 @@
-{
-  "section": "8.2",
-  "order": -42,
-  "text": "衝突の直し（auto-rebase）の `PRS` を、使う欄だけにする（2026-11-23 起票）→ 完了（2026-11-28。`--prepare` が読む欄だけにし、上限に入りきらない PR は次の実行に回す。`prepare`・`push` の組み立てと `ci-generated.ts` の `--export`・`--commit` の本体にテストを足した）: [design-deploy-key-scope.md](design-deploy-key-scope.md) 5 節"
-}

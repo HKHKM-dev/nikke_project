@@ -50,7 +50,7 @@ export type PriorityConfig = {
   partners: number[];
 };
 
-/** 段を付ける課題の節（3.1 節）。ほかの節（8.2 節を除く）は priority を持つものだけ */
+/** 段を付ける課題の節（3.1 節）。ほかの節は priority を持つものだけ */
 const PRIORITY_SECTIONS: readonly string[] = ['1.1', '1.2', '1.3', '2', '3', '6'];
 
 /** 課題の題の列（2.2 節。キャラはここからだけ名前で引く） */
@@ -227,7 +227,6 @@ export type PriorityInput = {
 
 /** 段を付ける課題か（3.1 節） */
 function isPriorityBacklog(item: PriorityBacklogItem): boolean {
-  if (item.section === '8.2') return false;
   return PRIORITY_SECTIONS.includes(item.section) || item.priority !== undefined;
 }
 
@@ -331,13 +330,13 @@ function draftTier(
   return { tier: 'D', reason: '—' };
 }
 
-/** 課題・結論の dependsOn の逆向き（挙げられた ID → 挙げた行の ID）。閉じた課題の欄は数えない */
+/** 課題・結論の dependsOn の逆向き（挙げられた ID → 挙げた行の ID） */
 function dependentsOf(input: PriorityInput): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
   const add = (from: string, fields: PriorityFields | undefined) => {
     for (const to of fields?.dependsOn ?? []) out.set(to, (out.get(to) ?? new Set()).add(from));
   };
-  for (const item of input.backlog) if (item.section !== '8.2') add(item.name, item.priority);
+  for (const item of input.backlog) add(item.name, item.priority);
   for (const [id, fields] of Object.entries(input.overrides)) add(id, fields);
   return out;
 }
@@ -635,15 +634,14 @@ export function validatePriority(
 ): string[] {
   const errors: string[] = [];
   const state = new Map<string, string>(claims.map((c) => [c.id, c.state]));
-  const sections = new Map(backlog.map((b) => [b.name, b.section]));
+  const names = new Set(backlog.map((b) => b.name));
   const target = (self: string) => (id: string) => {
     if (id === self) return '自分自身';
     if (C_ID.test(id)) {
       const problem = claimProblem(state, id);
       return problem === undefined ? undefined : `${problem}。消す`;
     }
-    const section = sections.get(id);
-    return section === undefined ? '無い課題' : section === '8.2' ? '閉じた課題（消す）' : undefined;
+    return names.has(id) ? undefined : '無い課題（閉じたなら消す）';
   };
   const edges = new Map<string, string[]>();
   // 課題の行にまとまる仮説（4.1 節）。その段の上書きは課題の priority に書く（結論の表に書いても行が無いので効かない）
@@ -712,7 +710,7 @@ function configErrors(config: unknown): string[] {
 /** 過ぎた until の知らせ（止めない。4.4 節） */
 export function expiredUntilNotices(backlog: readonly PriorityBacklogItem[], today: string): string[] {
   return backlog.flatMap((b) =>
-    b.section !== '8.2' && b.priority?.until !== undefined && b.priority.until < today
+    b.priority?.until !== undefined && b.priority.until < today
       ? [
           `records/backlog/${b.name}.json の priority.until（${b.priority.until}）が過ぎた。期限の扱いから外した（欄を消してよい）`,
         ]

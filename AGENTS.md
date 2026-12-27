@@ -92,6 +92,7 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 | `plan/captures/backup-log.md` | 記録 | ふだんと違う同期の出来事 |
 | `plan/pr-guide.md` | 現状 | PR を出す段取り・見直しの道具・撮影待ちのブランチ・自動マージを待つ間とマージの後・相互検証の段取り |
 | `plan/cloud-guide.md` | 現状 | クラウドで作業するときの手引き |
+| `plan/workflow-review-guide.md` | 現状 | 繰り返しの業務を簡素化する定期の見直しの進め方と、採らないと決めた案の表 |
 | `plan/references.md`・`plan/game-help.md` | 現状 | 外の資料の目録と、ゲーム内のヘルプ（ⓘ）の書き起こし |
 | `plan/verification.md`・`plan/captures/legacy-usage.md`・`plan/roadmap-archive.md`・`plan/captures/backup-log-old*.md` | 凍結 | 凍結した日までの記録（範囲は各文書の題名） |
 | `private/`（メインのチェックアウト直下、追跡しない） | — | 所持キャラ・宝物・育成状況・ローカルのパスなど個人の情報。worktree には無いので絶対パスで読む（Claude Code のクラウドでは始めのフックがリポジトリの直下に置く）。worktree のエージェントは書き込めないので、足すものはオーナーに渡す |
