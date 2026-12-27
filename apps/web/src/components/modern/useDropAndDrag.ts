@@ -9,7 +9,7 @@ import { activeDragData, type ActiveDragData, type OverDragData } from './dropIn
  */
 export function useDropAndDrag(
   drop: { id: string; data: OverDragData },
-  drag: { id: string; data: ActiveDragData },
+  drag: { id: string; data: ActiveDragData; disabled?: boolean },
   showsOver: (type: ActiveDragData['type'] | undefined) => boolean,
 ) {
   const { isOver, active, setNodeRef: setDropRef } = useDroppable(drop);

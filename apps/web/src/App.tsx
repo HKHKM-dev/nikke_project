@@ -38,6 +38,7 @@ import { useSavedTeam } from './useSavedTeam.ts';
 import { useTeamComputation } from './useTeamComputation.ts';
 import { useUiMode } from './uiMode.ts';
 import { ClassicView } from './views/ClassicView.tsx';
+import { CockpitView } from './views/CockpitView.tsx';
 import { ModernView } from './views/ModernView.tsx';
 import type { ViewProps } from './views/ViewProps.ts';
 
@@ -143,7 +144,11 @@ export function App() {
   );
 
   // 全編成の合計ダメージ（usePartyTotals.ts）
-  const { totals, totalsPending } = usePartyTotals({
+  const {
+    totals,
+    totalsPending,
+    inputs: allPartyInputs,
+  } = usePartyTotals({
     team,
     parties,
     cache,
@@ -209,6 +214,8 @@ export function App() {
         adoptBuiltParties,
         totals,
         totalsPending,
+        partyInputs: allPartyInputs,
+        skills,
         summarySlots,
         roster: rosterControls.roster,
         listOrder: listOrderControls,
@@ -243,7 +250,13 @@ export function App() {
         )}
         {viewProps && (
           <ListOrderContext value={listOrder}>
-            {uiMode === 'modern' ? <ModernView {...viewProps} /> : <ClassicView {...viewProps} />}
+            {uiMode === 'cockpit' ? (
+              <CockpitView {...viewProps} />
+            ) : uiMode === 'modern' ? (
+              <ModernView {...viewProps} />
+            ) : (
+              <ClassicView {...viewProps} />
+            )}
           </ListOrderContext>
         )}
         {rosterEditing && rosterControls.editor !== null && orderedIndex !== null && (

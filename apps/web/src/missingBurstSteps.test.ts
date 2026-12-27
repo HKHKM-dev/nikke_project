@@ -2,7 +2,8 @@
 import { planTeamRun, type BurstStepKey, type TeamInput } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
 import { fixedSlot, fixedTeam } from '../../../packages/core/src/__tests__/teamHelpers.ts';
-import { missingBurstSteps } from './missingBurstSteps.ts';
+import { knownMissingSteps, missingBurstSteps } from './missingBurstSteps.ts';
+import type { SkillDefinitionCache } from './useSkillDefinitions.ts';
 
 const LITER = 82;
 const DELTA = 20;
@@ -42,5 +43,33 @@ describe('missingBurstSteps', () => {
 
   it('空の編成は、どの段階も足りない', () => {
     expect(missingBurstSteps(fixedTeam([null, null, null, null, null], null))).toEqual(['Step1', 'Step2', 'Step3']);
+  });
+});
+
+describe('knownMissingSteps', () => {
+  const input = fixedTeam([ALICE], 0);
+  const read = new Map([[ALICE, {}]]);
+  // スキル定義の一覧に無いニケは、定義なしと分かっている
+  const skills: SkillDefinitionCache = {
+    index: new Set(),
+    indexError: null,
+    fullySupported: null,
+    definitions: new Map(),
+    errors: new Map(),
+  };
+  const slots = [{ resourceId: ALICE }, { resourceId: null }];
+
+  it('読み終えた編成は足りない段階を返す', () => {
+    expect(knownMissingSteps(input, slots, read, skills)).toEqual(['Step1', 'Step2']);
+  });
+  type Args = Parameters<typeof knownMissingSteps>;
+  it.each<[name: string, args: Args]>([
+    ['計算の入力が無い', [null, slots, read, skills]],
+    ['ニケのいない', [input, [{ resourceId: null }], read, skills]],
+    ['ニケを読めていない', [input, slots, new Map(), skills]],
+    ['スキル定義を読み込み中の', [input, slots, read, { ...skills, index: null }]],
+    ['スキル定義を読めなかった', [input, slots, read, { ...skills, indexError: '失敗' }]],
+  ])('%s編成は、分からないので null', (_name, args) => {
+    expect(knownMissingSteps(...args)).toBeNull();
   });
 });

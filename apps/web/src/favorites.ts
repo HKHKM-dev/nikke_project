@@ -67,7 +67,7 @@ export function filterByFavorites<T extends { resourceId: number }>(
   return list.filter((c) => favoriteMarksOf(favorites, c.resourceId).some((m) => marks.includes(m)));
 }
 
-/** 立ち絵（CharacterVisual）がバッジを出すために読む。モダン UI（ModernView）だけが渡す */
+/** 立ち絵（CharacterVisual）がバッジを出すために読む。モダン UI（ModernView）とコックピット（CockpitView）が渡す */
 export const FavoritesContext = createContext<Favorites>({});
 
 /** いまのお気に入りと、バッジを押す関数（押した結果はブラウザに覚える） */

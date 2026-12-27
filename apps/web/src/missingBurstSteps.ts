@@ -7,6 +7,7 @@ import {
   type BurstStepKey,
   type TeamInput,
 } from '@nikke/core';
+import { slotSkillsStatus, type SkillDefinitionCache } from './useSkillDefinitions.ts';
 
 /**
  * 撃って次の段階へ進めるニケが 1 人もいない段階。宝物・編成の条件・「バーストしない」を当てる順は、計算（core の simulate と 1 パス目）と同じ。
@@ -21,4 +22,17 @@ export function missingBurstSteps(input: TeamInput): BurstStepKey[] {
   return BURST_STEP_KEYS.filter(
     (step) => !units.some((u) => (u.burstStep === step || u.burstStep === 'AllStep') && u.nextStep !== step),
   );
+}
+
+/** 画面に出す足りない段階。ニケのいない編成と、ニケかスキル定義をまだ読めていない（読み込みに失敗した）編成は、分からないので null */
+export function knownMissingSteps(
+  input: TeamInput | null,
+  slots: readonly { resourceId: number | null }[],
+  characters: ReadonlyMap<number, unknown>,
+  skills: SkillDefinitionCache,
+): BurstStepKey[] | null {
+  const ids = slots.flatMap((s) => (s.resourceId === null ? [] : [s.resourceId]));
+  const unread = (id: number) =>
+    !characters.has(id) || ['loading', 'error'].includes(slotSkillsStatus(skills, id).kind);
+  return input === null || ids.length === 0 || ids.some(unread) ? null : missingBurstSteps(input);
 }

@@ -75,6 +75,8 @@ export const SETTING_BADGE = badgeName('ui_window');
 export const UI_MODE_BADGES: Readonly<Record<UiMode, string>> = {
   classic: badgeName('ui_classic'),
   modern: badgeName('ui_modern'),
+  // 専用の絵ができるまで ui_stats を使う
+  cockpit: badgeName('ui_stats'),
 };
 /** 設定のメニューのテーマの選択肢のバッジ（モダン UI の SettingsMenu） */
 export const THEME_BADGES: Readonly<Record<Theme, string>> = {

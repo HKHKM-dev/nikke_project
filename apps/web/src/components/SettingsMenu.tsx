@@ -1,7 +1,7 @@
-// 右上の設定のメニュー（ボタンは、クラシックでは文字「設定」、モダン UI ではバッジ ui_window の絵。モダン UI では表示モードと
-// テーマの選択肢の前にもバッジ ui_classic・ui_modern と ui_light・ui_dark・ui_system を出す）。サイト全体の設定をここに置く: テーマ・表示モードの切り替え。
+// 右上の設定のメニュー（ボタンは、クラシックでは文字「設定」、ほかの表示ではバッジ ui_window の絵。ほかの表示では表示モードと
+// テーマの選択肢の前にもバッジ ui_classic・ui_modern・ui_stats と ui_light・ui_dark・ui_system を出す）。サイト全体の設定をここに置く: テーマ・表示モードの切り替え。
 // 最適編成計算の「候補のスキルレベルの合計」・「候補から除くニケ」（OptimalPartySettings.tsx）も置く。最後の「デバッグ」の欄は、不具合を調べるための道具（DebugSettings.tsx）
-// 一覧の並びは、クラシックはスロットの上の「並べ替え」（ClassicView）、モダン UI はニケ一覧の「並べ替え」で選ぶ。
+// 一覧の並びは、クラシックはスロットの上の「並べ替え」（ClassicView）、ほかの表示はニケ一覧の「並べ替え」で選ぶ。
 // 育成状況は左隣の「育成」のメニュー（AccountMenu.tsx）
 import type { CharacterIndexEntry } from '@nikke/core';
 import { THEME_LABEL, useTheme, type Theme } from '../theme.ts';
@@ -13,7 +13,7 @@ import { OptimalPartySettings } from './OptimalPartySettings.tsx';
 import { Popover } from './Popover.tsx';
 
 const THEMES: readonly Theme[] = ['light', 'dark', 'system'];
-const UI_MODES: readonly UiMode[] = ['classic', 'modern'];
+const UI_MODES: readonly UiMode[] = ['classic', 'modern', 'cockpit'];
 
 type Props = {
   uiMode: UiMode;
@@ -26,8 +26,8 @@ export function SettingsMenu({ uiMode, onSelectUiMode, index }: Props) {
   const [theme, setTheme] = useTheme();
   return (
     <Popover
-      button={uiMode === 'modern' ? <BadgeIcon className="settings-menu-icon" name={SETTING_BADGE} /> : '設定'}
-      buttonClassName={uiMode === 'modern' ? 'settings-menu-button' : 'header-menu-button'}
+      button={uiMode !== 'classic' ? <BadgeIcon className="settings-menu-icon" name={SETTING_BADGE} /> : '設定'}
+      buttonClassName={uiMode !== 'classic' ? 'settings-menu-button' : 'header-menu-button'}
       label="設定"
       align="right"
     >
@@ -36,7 +36,7 @@ export function SettingsMenu({ uiMode, onSelectUiMode, index }: Props) {
         {UI_MODES.map((m) => (
           <label key={m} className="popover-option">
             <input type="radio" name="uiMode" value={m} checked={uiMode === m} onChange={() => onSelectUiMode(m)} />
-            {uiMode === 'modern' && <BadgeIcon className="settings-option-icon" name={UI_MODE_BADGES[m]} />}
+            {uiMode !== 'classic' && <BadgeIcon className="settings-option-icon" name={UI_MODE_BADGES[m]} />}
             <span>{UI_MODE_LABEL[m]}</span>
           </label>
         ))}
@@ -46,7 +46,7 @@ export function SettingsMenu({ uiMode, onSelectUiMode, index }: Props) {
         {THEMES.map((t) => (
           <label key={t} className="popover-option">
             <input type="radio" name="theme" value={t} checked={theme === t} onChange={() => setTheme(t)} />
-            {uiMode === 'modern' && <BadgeIcon className="settings-option-icon" name={THEME_BADGES[t]} />}
+            {uiMode !== 'classic' && <BadgeIcon className="settings-option-icon" name={THEME_BADGES[t]} />}
             <span>{THEME_LABEL[t]}</span>
           </label>
         ))}

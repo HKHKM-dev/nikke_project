@@ -1,6 +1,6 @@
 // モダン UI の持ち上げた絵（DragOverlay）。操作の印・スロットから持ち上げた立ち絵・一覧から持ち上げた絵のどれか
 import { DragOverlay, useDndMonitor } from '@dnd-kit/core';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type ComponentProps, type CSSProperties } from 'react';
 import { partyNumber } from '../../parties.ts';
 import type { TrayShape } from '../../trayShape.ts';
 import { TrayItemFace } from './CharacterTrayItem.tsx';
@@ -45,15 +45,17 @@ export function SlotDragOverlay({
     draggedCollection,
   },
   trayShape,
+  dropAnimation = DROP_ANIMATION,
+  modifiers,
 }: {
   overlay: DragOverlayState;
   /** 一覧の立ち絵の形（一覧から持ち上げた絵の大きさを一覧とそろえる） */
   trayShape: TrayShape;
-}) {
+} & Pick<ComponentProps<typeof DragOverlay>, 'dropAnimation' | 'modifiers'>) {
   return (
     <>
       <DragCursorShield />
-      <DragOverlay dropAnimation={DROP_ANIMATION} className="drag-overlay-root">
+      <DragOverlay dropAnimation={dropAnimation} modifiers={modifiers} className="drag-overlay-root">
         {draggingController ? (
           <span className="controller-drag-overlay">
             <ControllerIcon />
