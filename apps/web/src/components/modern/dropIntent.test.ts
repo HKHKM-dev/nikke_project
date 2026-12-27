@@ -1,7 +1,8 @@
 // モダン UI のドラッグを離したときの判定（dropIntent.ts）。持ち上げたもの × 離した所の組ごとに、何をするかを確かめる
 import type { CharacterIndexEntry } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
-import { dropIntentOf, type ActiveDragData, type OverDragData } from './dropIntent.ts';
+import { withCharacters } from '../../__tests__/team.ts';
+import { applyDropIntent, dropIntentOf, type ActiveDragData, type OverDragData } from './dropIntent.ts';
 
 const nikke = { resourceId: 10 } as CharacterIndexEntry;
 const slot = (slotIndex: number): OverDragData => ({ type: 'slot', slotIndex });
@@ -103,5 +104,51 @@ describe('dropIntentOf', () => {
     expect(dropIntentOf(label(0), TRAY)).toEqual({ kind: 'none' });
     expect(dropIntentOf(trayNikke, label(1))).toEqual({ kind: 'none' });
     expect(dropIntentOf(slotNikke(0), label(1))).toEqual({ kind: 'none' });
+  });
+});
+
+describe('applyDropIntent（動きを付けずに反映する）', () => {
+  /** 選んでいる編成は 2 番目（番号 1）で、スロット 0 に 7 がいる。呼ばれた操作を返す */
+  const apply = (intent: Parameters<typeof applyDropIntent>[0]) => {
+    const calls: unknown[][] = [];
+    const record =
+      (name: string) =>
+      (...args: unknown[]) =>
+        void calls.push([name, ...args]);
+    applyDropIntent(intent, {
+      team: withCharacters([7]),
+      activeParty: 1,
+      dispatch: record('dispatch'),
+      placeInParty: record('placeInParty'),
+      clearPartySlot: record('clearPartySlot'),
+      exchangeSlots: record('exchangeSlots'),
+      swapPartyContents: record('swapPartyContents'),
+    });
+    return calls;
+  };
+
+  it('選んでいる編成の操作は dispatch する', () => {
+    expect(apply({ kind: 'none' })).toEqual([]);
+    expect(apply({ kind: 'controller', index: 2 })).toEqual([['dispatch', { type: 'setControlledSlot', index: 2 }]]);
+    expect(apply({ kind: 'unplace', index: 0 })).toEqual([['dispatch', { type: 'clearSlot', index: 0 }]]);
+    expect(apply({ kind: 'swap', from: 0, to: 3 })).toEqual([
+      ['dispatch', { type: 'swapSlots', fromIndex: 0, toIndex: 3 }],
+    ]);
+    expect(apply({ kind: 'place', character: nikke, index: 1 })).toEqual([
+      ['dispatch', { type: 'selectCharacter', index: 1, resourceId: 10 }],
+    ]);
+  });
+
+  it('もうスロットにいるニケは置かない', () => {
+    expect(apply({ kind: 'place', character: { ...nikke, resourceId: 7 }, index: 1 })).toEqual([]);
+  });
+
+  it('編成をまたぐ操作は、選んでいる編成のスロットに編成の番号を補って呼ぶ', () => {
+    expect(apply({ kind: 'place-party', character: nikke, party: 3, index: 4 })).toEqual([['placeInParty', 10, 3, 4]]);
+    expect(apply({ kind: 'unplace-party', party: 3, index: 4 })).toEqual([['clearPartySlot', 3, 4]]);
+    expect(apply({ kind: 'exchange', from: { party: null, index: 0 }, to: { party: 3, index: 4 } })).toEqual([
+      ['exchangeSlots', { party: 1, index: 0 }, { party: 3, index: 4 }],
+    ]);
+    expect(apply({ kind: 'swap-parties', a: 0, b: 2 })).toEqual([['swapPartyContents', 0, 2]]);
   });
 });
