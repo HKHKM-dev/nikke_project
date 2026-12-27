@@ -1,7 +1,10 @@
 // モダン UI のドラッグの data の形・持ち上げる距離と、離したときに何をするか（ModernView の handleDragEnd）。持ち上げたもの（active）と離した所（over）の
-// dnd-kit の data だけから決める純関数。アニメーション・DOM の読みと dispatch は ModernView が行う
+// dnd-kit の data だけから決める純関数。アニメーション・DOM の読みと dispatch は useSlotDrag が行う（動きを付けないときは applyDropIntent）
 import type { Data } from '@dnd-kit/core';
 import type { CharacterIndexEntry } from '@nikke/core';
+import type { Dispatch } from 'react';
+import type { PartySlotRef } from '../../parties.ts';
+import { placeCharacterAction, type TeamAction, type TeamState } from '../../team.ts';
 
 /** マウスで、押した位置からこの距離（px）動いたら持ち上げる（usePressSelect は、これより動かずに離したときだけ押したとする） */
 export const DRAG_START_DISTANCE = 4;
@@ -107,5 +110,53 @@ export function dropIntentOf(activeData: Data | undefined, overData: Data | unde
       };
     default:
       return NONE;
+  }
+}
+
+/** 編成をまたぐ操作（どれも、選んでいる編成の番号は変えない。parties.ts） */
+export type PartyDropActions = {
+  /** 一覧のニケを、選んでいない編成 party のスロット index に置く */
+  placeInParty: (resourceId: number, party: number, index: number) => void;
+  /** 選んでいない編成 party のスロット index を空にする */
+  clearPartySlot: (party: number, index: number) => void;
+  /** 2 つのスロット（どの編成でも）の中身を入れ替える */
+  exchangeSlots: (a: PartySlotRef, b: PartySlotRef) => void;
+  /** 編成 a と b の中身を入れ替える */
+  swapPartyContents: (a: number, b: number) => void;
+};
+
+/** 離した結果を、動きを付けずに編成へ反映する（選んでいる編成は team、その番号は activeParty） */
+export function applyDropIntent(
+  intent: DropIntent,
+  {
+    team,
+    activeParty,
+    dispatch,
+    ...actions
+  }: { team: TeamState; activeParty: number; dispatch: Dispatch<TeamAction> } & PartyDropActions,
+): void {
+  const at = (ref: SlotRef): PartySlotRef => ({ party: ref.party ?? activeParty, index: ref.index });
+  switch (intent.kind) {
+    case 'none':
+      return;
+    case 'controller':
+      return dispatch({ type: 'setControlledSlot', index: intent.index });
+    case 'unplace':
+      return dispatch({ type: 'clearSlot', index: intent.index });
+    case 'place': {
+      const action = placeCharacterAction(team, intent.character.resourceId, intent.index);
+      if (action) dispatch(action);
+      return;
+    }
+    case 'swap':
+      return dispatch({ type: 'swapSlots', fromIndex: intent.from, toIndex: intent.to });
+    case 'place-party':
+      return actions.placeInParty(intent.character.resourceId, intent.party, intent.index);
+    case 'unplace-party':
+      return actions.clearPartySlot(intent.party, intent.index);
+    case 'exchange':
+      return actions.exchangeSlots(at(intent.from), at(intent.to));
+    case 'swap-parties':
+      return actions.swapPartyContents(intent.a, intent.b);
   }
 }
