@@ -1,6 +1,7 @@
 // 自動マージを待つ PR の衝突を直す GitHub Actions（auto-rebase.ts）の決まりごと（plan/design-auto-conflict-fix.md 2 節の案 A）。
-// GitHub と git を呼ぶ部分と分けてテストする。--find と --push は npm ci の前・無しで回るので、node と import の無い ids.ts のほかは読まない（型だけ読む）。
+// GitHub と git を呼ぶ部分と分けてテストする。--find と --push は npm ci の前・無しで回るので、node と、import の無いファイル（ids.ts・agent-branches.ts）のほかは読まない（型だけ読む）。
 import { C_ID, ID_RECORD_DIRS, V_ID } from '../../packages/core/src/ids.ts';
+import { AGENT_BRANCH_PREFIXES } from './agent-branches.ts';
 import type { Collision } from './pr-prep-lib.ts';
 
 /** GitHub の PR（REST の pulls の、使う欄だけ） */
@@ -17,16 +18,13 @@ export type Pull = {
 /** PR の変えたファイル（REST の pulls/N/files） */
 export type PullFile = { filename: string; status: string };
 
-/** 直してよいブランチ（エージェントのブランチ。AGENTS.md「併用ルール」） */
-const BRANCH_PREFIXES = ['claude/', 'antigrav/'];
-
 /** 直す対象か: 開いていて、自動マージを予約していて、head が同じリポジトリのエージェントのブランチ */
 export function isTarget(pr: Pick<Pull, 'state' | 'auto_merge' | 'head'>, repo: string): boolean {
   return (
     pr.state === 'open' &&
     pr.auto_merge != null &&
     pr.head.repo?.full_name === repo &&
-    BRANCH_PREFIXES.some((p) => pr.head.ref.startsWith(p))
+    AGENT_BRANCH_PREFIXES.some((p) => pr.head.ref.startsWith(p))
   );
 }
 

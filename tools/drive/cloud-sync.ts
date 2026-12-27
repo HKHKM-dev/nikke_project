@@ -4,7 +4,8 @@
 //   node tools/drive/cloud-sync.ts --pull-rest  scratch/ と、--pull が取り切れなかったものを Drive に合わせる（フックは待たない）。
 //                                               手で回すと、取り切れなかった残りを取る
 //   node tools/drive/cloud-sync.ts --push       Stop: 前に取ったときから変わったものを受け口で戻す。クラウドで切り出した証拠フレームも上げる
-// クラウド（CLAUDE_CODE_REMOTE=true）で、受け口の URL（NIKKE_DRIVE_GATEWAY_URL）があるときだけ動く。失敗しても終了コード 0。
+// Claude Code のクラウド（CLAUDE_CODE_REMOTE=true）で、受け口の URL（NIKKE_DRIVE_GATEWAY_URL）があるときだけ動く。ほかでは何もせず、
+// 手で回す --pull-rest だけが理由を 1 行出す。失敗しても終了コード 0。
 // 読むのは、サービスアカウントの鍵があればサービスアカウント、無ければ受け口（sync-reader.ts）。書くのはいつも受け口。
 // 一覧（中身なし）を取って、前に置いたときから変わったものだけを 1 件ずつ並べて取る。
 // --pull と --push は、フックの timeout（120 秒）より前に打ち切って知らせを出す。
@@ -56,7 +57,16 @@ const { values } = cliArgs(import.meta.url, {
     push: { type: 'boolean', default: false },
   },
 });
-if (process.env['CLAUDE_CODE_REMOTE'] !== 'true' || gatewayUrl() === null) process.exit(0);
+const idle =
+  process.env['CLAUDE_CODE_REMOTE'] !== 'true'
+    ? 'Claude Code のクラウドのセッションではない（デスクトップでは npm run drive:sync -- --pair scratch）'
+    : gatewayUrl() === null
+      ? '受け口の URL（環境変数 NIKKE_DRIVE_GATEWAY_URL）が無い'
+      : null;
+if (idle !== null) {
+  if (values['pull-rest']) console.log(`Drive から取らなかった: ${idle}`);
+  process.exit(0);
+}
 
 /** --pull・--push を打ち切るまで（フックの timeout は 120 秒） */
 const BUDGET_MS = 100_000;

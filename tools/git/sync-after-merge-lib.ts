@@ -1,7 +1,6 @@
 // 中身が main に入った origin のブランチを見分ける（plan/design-workflow-simplification-10.md 2 節）。sync-after-merge.ts から使う。
+import { AGENT_BRANCH_PREFIXES } from './agent-branches.ts';
 
-/** 消してよいかを見るブランチ（origin/ の後の名前の頭） */
-export const PRUNE_PREFIXES = ['claude/', 'antigrav/'] as const;
 /** 最後のコミットと、この手元が今の先端を見た時刻の両方からこれだけたったブランチだけを消す（いま動いているセッションの足元を消さない） */
 export const PRUNE_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -22,7 +21,7 @@ export function parseRemoteBranches(stdout: string): RemoteBranch[] {
   return stdout
     .split('\n')
     .map((line) => line.split('\t'))
-    .filter(([name, sha, at]) => name && sha && at && PRUNE_PREFIXES.some((p) => name.startsWith(p)))
+    .filter(([name, sha, at]) => name && sha && at && AGENT_BRANCH_PREFIXES.some((p) => name.startsWith(p)))
     .map(([name, sha, at]) => ({ name: name!, sha: sha!, committedAt: Number(at) * 1000 }));
 }
 

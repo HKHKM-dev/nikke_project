@@ -1,9 +1,9 @@
-# Claude Code と Antigravity の相互検証 設計書
+# エージェントどうしの相互検証と役割の分担 設計書
 
-- 何のための文書か: 一方のエージェントの成果物（設計書・コード・検証記録）を、もう一方のエージェントが見直すときの基本の決まりを決める。
+- 何のための文書か: あるエージェントの成果物（設計書・コード・検証記録）を、別のエージェントが見直すときの基本の決まりと、どのエージェントにどこまで任せるかを決める。1〜8 節は Claude Code と Antigravity の 2 つだったときの設計で、9 節で Codex と Cursor に広げた。
 - 関連: [AGENTS.md](../AGENTS.md)「併用ルール」「コミット手順」「事実と記録」、[design-review-steps.md](design-review-steps.md)（PR の前の見直しの段）、[design-stage20-reviews.md](design-stage20-reviews.md) 8・9・11 節（Antigravity のレビューを受けた例）
 - 作成日: 2026-11-28
-- 状態: 承認（4 節）
+- 状態: 承認（4・9 節）
 
 ## 1. 目的
 
@@ -141,6 +141,7 @@ Antigravity は、PR の手順（`pr:prep` → PR → 自動マージの予約�
 - 2026-11-28: オーナーが 4 節のとおり決めた。3.5 節を Antigravity の PR の論点に改めた。AGENTS.md「併用ルール」「コミット手順」「文書の書き方」を直した。
 - 2026-11-28: Antigravity の再レビューを受け、8 節のとおり 4 節に 6・7 を足し、AGENTS.md の文面を直した。
 - 2026-12-08: 3.6 節を足し、オーナーが 4 節の 8 のとおり決めた。[pr-guide.md](pr-guide.md)「相互検証」に手順を足した。
+- 2026-12-27: 9 節を足し、オーナーが 9.2 節のとおり決めた。ブランチの頭の一覧・`cloud-sync.ts`・lint の除外を直し、AGENTS.md「併用ルール」・[pr-guide.md](pr-guide.md)・[cloud-guide.md](cloud-guide.md) を 4 つの道具の決まりにした。
 
 ## 7. 起案後のレビュー（2026-11-28、Antigravity）
 
@@ -200,3 +201,41 @@ AGENTS.md の文面と 4 節の決定についての指摘 4 点を、コード�
   - 確かめたこと: AGENTS.md「コミット手順」は、マージの後の片付けを Claude Code のフック（`tools/git/sync-after-merge.ts`）が行うとだけ書いていた。フックは Claude Code のセッションでだけ動く（`sync-after-merge-lib.ts` の `PRUNE_PREFIXES` は `antigrav/` のリモートのブランチも消す）
   - 判断: 取り入れる。オーナーが「マージまで待って自分で行う」を選んだ
   - 反映先: 3.5 節、4 節の 7、AGENTS.md「コミット手順」
+
+## 9. Codex と Cursor に広げる（2026-12-27）
+
+### 9.1 背景
+
+- 1〜8 節の決まりと道具は、エージェントが Claude Code と Antigravity の 2 つだけの前提で作った。オーナーは Codex と Cursor も導入した。Cursor は製品名が「Grok Build」に変わったが、ブランチの頭は `cursor/` のままなので、文書では「Cursor」と書く。
+- どちらもすでに PR を出し、マージした（Codex は #1727・#1730、Cursor は #1729）。どちらもリポジトリの直下の AGENTS.md を読む（公式文書による。Codex が読むのは合計 32KiB まで）。
+
+### 9.2 決定（2026-12-27、オーナー）
+
+1. **任せる範囲**: Antigravity と同じにする。相互検証（頼む側・見る側の両方）と、実装・PR・自動マージの予約まで。
+   - 採らない案: 相互検証の見る側だけにし、PR は出させない。すでに PR を出していて、`pr:prep` と CI は道具によらず同じ確認をする。
+2. **Claude Code 以外の PR の見直し**: 自分の道具で見直す（4 節の 5 と同じ）。PR の本文の「見直し」の節は、どの道具も書く。
+   - 採らない案: `pr:prep` の見直しの印の確認を、全部の道具に広げる。印を付けるフックは Claude Code 用で、道具ごとに作って保守することになる。
+   - 採らない案: `packages/core/src/frame/`・`packages/core/src/sim/`・`tools/git/` を変えた PR は、別の道具の相互検証を必須にする。オーナーが受け渡すまで PR が止まる（3.2・3.5 節と同じ）。
+3. **クラウドの Codex・Cursor と `scratch/`**: 相互検証はデスクトップで行う。クラウドで頼むときは、オーナーが依頼の本文を貼って渡し、返事も本文で受け取る。
+   - 採らない案: 両方のクラウドにも Drive の受け口の鍵を置く。`private/` と育成データに届く鍵を、別の会社のクラウドに置くことになる。
+
+### 9.3 相互検証の決まりに足すもの
+
+手順は [pr-guide.md](pr-guide.md)「相互検証」に置く。3.1 節の 8 つは、4 つの道具にそのまま当てはめる。
+
+1. 依頼の冒頭に「書いた側」、返事の冒頭に「見た側」の道具の名前を書く。この時点の返事 18 件のうち、見た側の名があるのは 4 件だけだった。
+2. 返事の名前は `reply-<見た側>.md`、2 回目からは `reply-<見た側>-2.md` にする。3.6 節と 4 節の 8 の `reply.md`・`reply-2.md` を置き換える。同じ依頼を 2 つの道具に頼むと、`reply.md` がぶつかるため。`<見た側>` は `antigravity`・`codex`・`cursor`・`claude-code` にそろえる。依頼の名前（`request.md`・`request-2.md`）は変えず、いまある `reply.md` は直さない。
+3. 見る側は、対象を作った道具とは別にする。どれに頼むかはオーナーが決める。
+4. 同じ依頼へのほかの道具の返事は、自分の返事を書き終えるまで読まない。先に読むと、独立した目にならない。
+5. 見る側は、追跡するファイル・ブランチ・PR を変えない。直すのは受け取った側。
+6. 見た側どうしで意見が分かれたら、受け取った側が根拠を確かめて決める。決められなければ、両方の言い分をそろえてオーナーに上げる。
+
+### 9.4 機構
+
+- **ブランチの頭**: 自動マージを待つ PR の衝突の直し（`tools/git/auto-rebase-lib.ts`）と、中身が main に入ったブランチの掃除（`tools/git/sync-after-merge-lib.ts`）の対象に、`codex/`・`cursor/` を足す。一覧は `tools/git/agent-branches.ts` の 1 か所に置く。`auto-rebase.ts` の `--find`・`--push` は `npm ci` の前・無しで回るので、このファイルには import を置かない。衝突の直しがデプロイキーで push してよいブランチも、この 4 つの頭になる（[design-auto-conflict-fix.md](design-auto-conflict-fix.md) 7 節の「`claude/`・`antigrav/`」を広げる）。
+- **`tools/drive/cloud-sync.ts`**: Claude Code のクラウド以外では何もしない。手で回す `--pull-rest` のときだけ、動かない理由を 1 行出す（黙って終わると、取れたのか動かなかったのかが分からない）。フックが呼ぶ `--pull`・`--push` は黙って終わる。
+- **`eslint.config.js`**: `.antigrav/` を除外に足す（`.antigrav/worktrees/` の中が lint の対象になっていた）。
+- **変えないもの**:
+  - セッションの始めのリベース（`catch-up.ts`・`shouldCatchUp`）は `claude/` だけ。ほかの道具では `pr:prep` が main を取り込む。
+  - `pr-prep-lib.ts` の `needsReview`（決定 2）。
+  - `.gitignore`。Codex・Cursor の worktree はアプリの既定の場所に置くので、リポジトリの決まりにしない。
