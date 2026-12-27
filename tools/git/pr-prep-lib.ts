@@ -2,11 +2,7 @@
 import { isGenerated } from '../../packages/core/scripts/generated-paths.ts';
 import { idsInPaths, nextId } from '../../packages/core/src/records/drafts.ts';
 import { ID_DIGITS, ID_RECORD_DIRS } from '../../packages/core/src/ids.ts';
-import {
-  backlogNameOfPath,
-  backlogNumber,
-  type BacklogFile,
-} from '../../packages/core/src/records/backlog.ts';
+import { backlogNameOfPath, backlogNumber, type BacklogFile } from '../../packages/core/src/records/backlog.ts';
 
 /** ファイルを生成物とほかに分ける */
 export function splitGenerated(
@@ -338,8 +334,7 @@ export function backlogProgressCopy(
   main: BacklogFile | undefined,
 ): string | undefined {
   const text = branch.text;
-  if (branch.section !== '8' || text === undefined || text === main?.text || !PROGRESS.test(text))
-    return undefined;
+  if (branch.section !== '8' || text === undefined || text === main?.text || !PROGRESS.test(text)) return undefined;
   return `${path}: ${short(text)}`;
 }
 
