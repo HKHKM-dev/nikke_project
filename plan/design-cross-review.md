@@ -232,7 +232,7 @@ AGENTS.md の文面と 4 節の決定についての指摘 4 点を、コード�
 
 ### 9.4 機構
 
-- **ブランチの頭**: 自動マージを待つ PR の衝突の直し（`tools/git/auto-rebase-lib.ts`）と、中身が main に入ったブランチの掃除（`tools/git/sync-after-merge-lib.ts`）の対象に、`codex/`・`cursor/` を足す。一覧は `tools/git/agent-branches.ts` の 1 か所に置く。`auto-rebase.ts` の `--find`・`--push` は `npm ci` の前・無しで回るので、このファイルには import を置かない。
+- **ブランチの頭**: 自動マージを待つ PR の衝突の直し（`tools/git/auto-rebase-lib.ts`）と、中身が main に入ったブランチの掃除（`tools/git/sync-after-merge-lib.ts`）の対象に、`codex/`・`cursor/` を足す。一覧は `tools/git/agent-branches.ts` の 1 か所に置く。`auto-rebase.ts` の `--find`・`--push` は `npm ci` の前・無しで回るので、このファイルには import を置かない。衝突の直しがデプロイキーで push してよいブランチも、この 4 つの頭になる（[design-auto-conflict-fix.md](design-auto-conflict-fix.md) 7 節の「`claude/`・`antigrav/`」を広げる）。
 - **`tools/drive/cloud-sync.ts`**: Claude Code のクラウド以外では何もしない。手で回す `--pull-rest` のときだけ、動かない理由を 1 行出す（黙って終わると、取れたのか動かなかったのかが分からない）。フックが呼ぶ `--pull`・`--push` は黙って終わる。
 - **`eslint.config.js`**: `.antigrav/` を除外に足す（`.antigrav/worktrees/` の中が lint の対象になっていた）。
 - **変えないもの**:
