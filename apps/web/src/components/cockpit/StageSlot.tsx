@@ -44,7 +44,7 @@ export function StageSlot({ slotIndex, character, result, selected, controlled, 
             <span className="cockpit-slot-label">
               <span className="cockpit-slot-name">{character.name.ja}</span>
               <span className="cockpit-slot-damage" data-computing={result?.stale ?? false}>
-                {narrow && damage.length > 7 ? damage.replace(/\.\d+/, '') : damage}
+                {narrow && damage.length > 5 ? damage.replace(/\.\d+/, '') : damage}
               </span>
             </span>
           </>

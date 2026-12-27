@@ -1,5 +1,5 @@
 // Stage 14: vite build の出力にサブパス（GitHub Pages の /<リポジトリ名>/）が効いていること（plan/design-stage12.md 7 節）
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,17 @@ describe('GitHub Pages build (Stage 14)', () => {
 
   it('puts the assets and the data under the base path', () => {
     expect(checkPagesBuild(outDir, BASE)).toEqual([]);
+  });
+
+  it('embeds the digit font with its license (cockpitFont.css)', () => {
+    const files = readdirSync(join(outDir, 'assets'));
+    const css = files.filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(outDir, 'assets', f), 'utf8'));
+    expect(files.filter((f) => f.endsWith('.woff2'))).toEqual([]);
+    expect(css.join()).toContain('data:font/woff2;base64,');
+    // 著作権の表示から全文の終わりまで（圧縮で注釈が消えると、ライセンスの条件を満たさない）
+    expect(css.join()).toMatch(
+      /Copyright 2020 The Dela Gothic Project Authors[^]+OTHER DEALINGS IN THE FONT SOFTWARE\./,
+    );
   });
 
   it('notices a build made for another base', () => {
