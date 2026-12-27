@@ -3,9 +3,10 @@ import type { Dispatch } from 'react';
 import type { InputView, NotesSummarySlot, SlotResultView } from '../inputView.ts';
 import type { Shown } from '../compute.ts';
 import type { BossGroup, OtherParties, PartiesState, PartySlotRef, RaidMode } from '../parties.ts';
-import type { PartyTotal } from '../partyTotals.ts';
+import type { PartyInput, PartyTotal } from '../partyTotals.ts';
 import type { EnemyLabel, TeamAction, TeamState } from '../team.ts';
 import type { ListOrderControls } from '../useListOrder.ts';
+import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
 
 export type ViewProps = {
   team: TeamState;
@@ -49,6 +50,9 @@ export type ViewProps = {
   adoptBuiltParties: (built: ReadonlyMap<number, readonly (number | null)[]>) => void;
   totals: { parties: PartyTotal[]; total: number | null };
   totalsPending: boolean;
+  /** 編成ごとの計算の入力（選んでいる編成は inputView.input）と、スキル定義の読み込みの状態（足りないバーストの段階を調べる） */
+  partyInputs: readonly PartyInput[];
+  skills: SkillDefinitionCache;
   summarySlots: readonly (NotesSummarySlot | null)[];
   /** 読み込んだ育成状況（roster.ts。無ければ null） */
   roster: BuildSnapshot | null;

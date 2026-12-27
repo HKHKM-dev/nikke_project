@@ -1,4 +1,5 @@
 /* モダン表示のゲーム風の見た目（plan/design-modern-ui.md の Step 5）。ルート要素の data-app-ui="modern"（uiMode.ts）のときだけ効く。
+   [data-app-ui] だけの規則は、コックピット（cockpit.css）と共用し、色は変数で変える。
    styles.css のモダンの規則（素の見た目）の上に、色と形を重ねる。色は light-dark(ライト, ダーク) で書き、テーマの切り替え
    （theme.ts の color-scheme）に従う。入力欄・ボタンの全体の規則は :where で詳細度を下げ、部品のクラスがそのまま勝つようにする */
 :root[data-app-ui='modern'] {
@@ -43,13 +44,13 @@
   padding-left: 12px;
   border-left: 4px solid var(--m-accent);
 }
-:root[data-app-ui='modern'] .panel {
+:root[data-app-ui] .panel {
   background: var(--m-surface);
   border: 1px solid var(--app-border);
   border-radius: 12px;
   box-shadow: var(--m-shadow);
 }
-:root[data-app-ui='modern'] .panel legend {
+:root[data-app-ui] .panel legend {
   padding: 2px 10px;
   border-radius: 999px;
   background: var(--m-surface-2);
@@ -59,43 +60,43 @@
 }
 
 /* 入力欄・ボタン（:where で詳細度を下げる。styles.css の同じ要素の規則より後なので、そちらには勝つ） */
-:where(:root[data-app-ui='modern']) button,
-:where(:root[data-app-ui='modern']) select,
-:where(:root[data-app-ui='modern']) textarea,
-:where(:root[data-app-ui='modern']) input:not([type='radio'], [type='checkbox']) {
+:where(:root[data-app-ui]) button,
+:where(:root[data-app-ui]) select,
+:where(:root[data-app-ui]) textarea,
+:where(:root[data-app-ui]) input:not([type='radio'], [type='checkbox']) {
   border-radius: 8px;
   border: 1px solid var(--app-border);
   background: var(--m-surface-2);
   color: inherit;
 }
-:where(:root[data-app-ui='modern']) button {
+:where(:root[data-app-ui]) button {
   cursor: pointer;
   /* マウスを乗せても、枠で囲む・枠の色を変えるといった表示はしない（オーナーの指示） */
   transition:
     border-color 0.15s,
     background 0.15s;
 }
-:root[data-app-ui='modern'] :where(button, select, textarea, input, summary):focus-visible {
+:root[data-app-ui] :where(button, select, textarea, input, summary):focus-visible {
   outline: 2px solid var(--m-accent);
   outline-offset: 1px;
 }
-:root[data-app-ui='modern'] :is(input[type='radio'], input[type='checkbox']) {
+:root[data-app-ui] :is(input[type='radio'], input[type='checkbox']) {
   accent-color: var(--m-accent);
 }
-:root[data-app-ui='modern'] .toggle-button[aria-pressed='true'] {
+:root[data-app-ui] .toggle-button[aria-pressed='true'] {
   border-color: var(--m-accent);
   background: var(--m-accent);
   color: var(--m-accent-fg);
 }
 /* 押している絞り込みの文字のボタンは、編成のタブの選んでいるもの（.toggle-button）と同じアプリの青で塗る */
-:root[data-app-ui='modern'] .char-tray-sort-option[aria-pressed='true'],
-:root[data-app-ui='modern'] .classic-filter-button[aria-pressed='true'],
-:root[data-app-ui='modern'] .party-fixed-nikke[aria-pressed='true'] {
+:root[data-app-ui] .char-tray-sort-option[aria-pressed='true'],
+:root[data-app-ui] .classic-filter-button[aria-pressed='true'],
+:root[data-app-ui] .party-fixed-nikke[aria-pressed='true'] {
   border-color: var(--m-accent);
   background: var(--m-accent);
   color: var(--m-accent-fg);
 }
-:root[data-app-ui='modern'] .popover-panel {
+:root[data-app-ui] .popover-panel {
   background: var(--m-surface);
   border-radius: 12px;
   box-shadow: var(--m-shadow);
@@ -145,19 +146,19 @@
   color: light-dark(#e6e6e6, #1a1a1a);
 }
 /* ニケがいるときの立ち絵とニケ一覧の絵の枠も、空のスロットの枠と同じ色にする */
-:root[data-app-ui='modern'] .char-visual {
+:root[data-app-ui] .char-visual {
   --char-visual-line: var(--slot-frame-line);
 }
 /* ニケ一覧（トレイ）。一覧のニケは角を丸めない（上のボタンの共通の角丸を打ち消す） */
-:root[data-app-ui='modern'] .char-tray-item {
+:root[data-app-ui] .char-tray-item {
   border-radius: 0;
 }
-:root[data-app-ui='modern'] .char-tray-panel.char-tray-returning {
+:root[data-app-ui] .char-tray-panel.char-tray-returning {
   outline: 3px dashed var(--m-accent);
 }
 
 /* 育成・設定のモーダル */
-:root[data-app-ui='modern'] .modal-container {
+:root[data-app-ui] .modal-container {
   background: var(--m-surface);
   border-radius: 14px;
   overflow: hidden;

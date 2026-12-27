@@ -1,0 +1,616 @@
+/* コックピット表示の見た目（plan/design-cockpit-ui.md 4 節）。ルート要素の data-app-ui="cockpit"（uiMode.ts）のときだけ使う。
+   部品の形は modern.css の [data-app-ui] の規則と共用し、ここでは色の変数と、このモードだけの配置と部品を決める */
+:root[data-app-ui='cockpit'] {
+  --app-bg: light-dark(#e6e3e6, #12080a);
+  --app-fg: light-dark(#1a0d11, #f8eff0);
+  --app-border: light-dark(#cbbfc4, #4a333a);
+  --slot-frame-line: color-mix(in srgb, var(--app-fg) 25%, transparent);
+  --m-surface: light-dark(#ffffff, #201216);
+  --m-surface-2: light-dark(#efebed, #38222a);
+  --m-accent: light-dark(#c4122f, #ff6a7e);
+  --m-accent-fg: light-dark(#ffffff, #1a0d11);
+  --m-shadow: 0 6px 20px light-dark(rgb(26 13 17 / 0.14), rgb(0 0 0 / 0.45));
+  --cockpit-muted: light-dark(#66555b, #bda7ac);
+  --cockpit-stage: light-dark(#c4122f, #8f0c22);
+  /* スロットの傾き（stageCollision.ts の SLANT と同じ） */
+  --cockpit-skew: 6deg;
+}
+.cockpit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.cockpit [hidden] {
+  display: none;
+}
+.cockpit h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.cockpit-number {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 上の段: モード・敵情報・共通育成を横に並べる。見出しは、枠の線の上でなく欄の左に置く */
+.cockpit-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: stretch;
+}
+.cockpit-settings > .raid-mode-switch {
+  margin: 0;
+}
+.cockpit-settings > .settings-row {
+  display: contents;
+}
+.cockpit-settings .panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 12px;
+  border: none;
+  box-shadow: none;
+}
+.cockpit-settings .panel legend {
+  /* float を付けた見出しは、枠の線に載らず、中身の 1 つとして並ぶ */
+  float: left;
+  padding: 0;
+  border: none;
+  background: none;
+  font-weight: 700;
+}
+.cockpit-settings .settings-simple {
+  gap: 4px 12px;
+}
+.cockpit-settings .settings-condition-hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* 広い画面は 3 列。一覧と右の欄は、中央の列の高さに合わせ、中でスクロールする（contain: size で、中身の高さを行に響かせない） */
+.cockpit-main {
+  display: grid;
+  gap: 14px;
+  grid-template:
+    'list stage tabs' auto
+    'list stage pane' minmax(0, 1fr)
+    'list rows pane' auto
+    / 324px minmax(0, 1fr) 324px;
+}
+.cockpit-stage {
+  grid-area: stage;
+}
+.cockpit-rows {
+  grid-area: rows;
+}
+.cockpit-tabs {
+  grid-area: tabs;
+}
+.cockpit-list,
+.cockpit-pane {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 460px;
+  contain: size;
+  background: var(--m-surface);
+  border-radius: 12px;
+}
+.cockpit-list {
+  grid-area: list;
+}
+.cockpit-pane {
+  grid-area: pane;
+  overflow-y: auto;
+  padding: 14px;
+}
+.cockpit-rows {
+  padding: 6px 10px;
+  background: var(--m-surface);
+  border-radius: 12px;
+}
+
+/* 一覧。立ち絵の所だけをスクロールする（欄ごとだと、並べ替えのポップアップが欄の端で切れる） */
+.cockpit-list {
+  --tray-visual-w: 66px;
+}
+.cockpit-list > .char-tray-panel {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 10px 6px;
+  gap: 8px;
+}
+.cockpit-list .char-tray-list {
+  flex: 1 1 0;
+  min-height: 0;
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 4px 0;
+}
+/* 一覧の絵はモダンより小さいので、バッジも縮める */
+.cockpit-list .char-visual-compact {
+  --badge-w: 15px;
+}
+.cockpit-list .char-tray-action-button {
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
+/* 舞台 */
+.cockpit-stage {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 20px 12px;
+  background: var(--cockpit-stage);
+  color: #fff;
+  border-radius: 12px;
+}
+.cockpit-stage .popover-panel {
+  color: var(--app-fg);
+}
+.cockpit-stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 24px;
+}
+.cockpit-stage-header p {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cockpit-stage-header strong {
+  display: block;
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+.cockpit-stage-header .cockpit-stage-all strong {
+  font-size: 1.5rem;
+  line-height: 1.5;
+}
+.cockpit-stage-number {
+  font-size: 4.4rem;
+  line-height: 0.86;
+}
+.cockpit-stage .party-optimize {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0 0 0 auto;
+}
+.cockpit-stage .party-optimize-button,
+.cockpit-stage-footer > button,
+.cockpit-stage-footer > .burst-order > .popover > button {
+  min-height: 36px;
+  padding: 4px 14px;
+  border: none;
+  background: #fff;
+  color: #1a0d11;
+  font-weight: 700;
+}
+.cockpit-stage .party-optimize-button {
+  min-height: 46px;
+  padding: 4px 20px;
+  font-size: 1rem;
+}
+.cockpit-stage :is(button, .cockpit-slot-button):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px #1a0d11;
+}
+.cockpit-stage-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 36px;
+  font-weight: 700;
+}
+.cockpit-stage-footer > .burst-order {
+  margin: 0 0 0 auto;
+}
+.cockpit-slots {
+  flex: 1;
+  display: flex;
+  gap: 7px;
+  min-height: 370px;
+  /* 傾けた枠が左右へ出る分を空ける */
+  margin: 14px 22px 10px;
+}
+.cockpit-slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  transform: skewX(calc(-1 * var(--cockpit-skew)));
+  overflow: hidden;
+  background: light-dark(#f0ccd2, #2c1218);
+  container-type: inline-size;
+}
+.cockpit-slot-selected {
+  flex-grow: 1.38;
+  background: light-dark(#ffffff, #ffb9c3);
+}
+.cockpit-slot-dragging {
+  opacity: 0.4;
+}
+/* 重ねる枠（落とす先・置き先待ち）は、立ち絵の上に出す */
+.cockpit-slot-over::after,
+.cockpit-slot.modern-slot-awaiting::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 4px solid var(--placing-blue);
+  pointer-events: none;
+}
+.cockpit-slot.modern-slot-awaiting::after {
+  background: color-mix(in srgb, var(--placing-blue) 25%, transparent);
+}
+:root[data-app-ui='cockpit'] .cockpit-slot-button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: light-dark(#1a0d11, #ffffff);
+  font: inherit;
+}
+.cockpit-slot-selected > .cockpit-slot-button {
+  color: #1a0d11;
+}
+/* 立ち絵は傾きを戻し、枠の左右へはみ出させて角の空きを出さない */
+.cockpit-slot .char-visual {
+  position: absolute;
+  inset: 0 -24px;
+  width: auto;
+  max-width: none;
+  height: auto;
+  aspect-ratio: auto;
+  border: none;
+  background: none;
+  transform: skewX(var(--cockpit-skew));
+  --badge-w: 24px;
+}
+.cockpit-slot .char-visual-img {
+  object-position: top;
+}
+.cockpit-slot .char-visual-badges {
+  /* 上の端では、枠が傾きの分だけ右へずれている */
+  left: 50px;
+  top: 8px;
+  gap: 2px;
+}
+.cockpit-slot-label {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: grid;
+  padding: 30px 8px 6px 12px;
+  background: linear-gradient(transparent, #1a0509d9 52%);
+  color: #fff;
+  text-align: left;
+}
+.cockpit-slot-selected .cockpit-slot-label {
+  padding-top: 6px;
+  background: #1a0509;
+}
+.cockpit-slot-label > span {
+  transform: skewX(var(--cockpit-skew));
+  white-space: nowrap;
+}
+.cockpit-slot-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.cockpit-slot-damage {
+  font-size: min(1.25rem, 15cqi);
+  font-weight: 900;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.cockpit-slot-vacant {
+  display: block;
+  transform: skewX(var(--cockpit-skew));
+}
+.cockpit-slot-controller {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  z-index: 2;
+  transform: skewX(var(--cockpit-skew));
+}
+
+/* バーストの段階のバッジ */
+.cockpit-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+.cockpit-pip {
+  box-sizing: border-box;
+  width: 22px;
+  border: 2px solid var(--app-fg);
+  border-radius: 4px;
+  background: var(--app-fg);
+  color: var(--m-surface);
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 18px;
+  text-align: center;
+}
+.cockpit-pip-missing {
+  border-color: var(--m-accent);
+  background: none;
+  color: var(--m-accent);
+}
+.cockpit-pips-unknown {
+  opacity: 0.25;
+}
+.cockpit-stage .cockpit-pip {
+  border-color: #fff;
+  background: #fff;
+  color: #1a0d11;
+}
+.cockpit-stage .cockpit-pip-missing {
+  background: none;
+  color: #fff;
+}
+
+/* 編成の行 */
+.cockpit-row {
+  display: grid;
+  grid-template-columns: 46px 72px 236px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px;
+}
+.cockpit-row + .cockpit-row {
+  border-top: 1px solid var(--app-border);
+}
+.cockpit-row-active {
+  background: var(--m-surface-2);
+}
+.cockpit-row-number .party-tab {
+  width: 100%;
+  min-height: 40px;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+:root[data-app-ui='cockpit'] .cockpit-faces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+:root[data-app-ui='cockpit'] .cockpit-face {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--app-fg) 9%, transparent);
+}
+.cockpit-face > .char-visual {
+  max-width: none;
+  border: none;
+  background: none;
+}
+.cockpit-drop-over {
+  outline: 3px solid var(--placing-blue);
+}
+.cockpit-dragging {
+  opacity: 0.4;
+}
+.cockpit-bar {
+  display: block;
+  height: 9px;
+  background: color-mix(in srgb, var(--app-fg) 9%, transparent);
+}
+.cockpit-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--m-accent);
+}
+.cockpit-row-total {
+  min-width: 0;
+  container-type: inline-size;
+}
+.cockpit-row-total .party-tab-total {
+  display: block;
+  font-size: min(1rem, 19cqi);
+  font-weight: 900;
+  text-align: right;
+}
+.cockpit-row-total .party-enemy-tag {
+  justify-content: flex-end;
+  color: var(--cockpit-muted);
+}
+
+/* 右の欄 */
+.cockpit-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--m-surface);
+  border-radius: 10px;
+}
+:root[data-app-ui='cockpit'] .cockpit-tabs > button {
+  flex: 1;
+  min-height: 38px;
+  border: none;
+  font-weight: 700;
+}
+:root[data-app-ui='cockpit'] .cockpit-tabs > button[aria-pressed='false'] {
+  background: none;
+}
+.cockpit-growth-header {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.cockpit-growth-header p,
+.cockpit-growth-empty p {
+  margin: 2px 0 6px;
+  color: var(--cockpit-muted);
+  font-size: 0.85rem;
+}
+.cockpit-pane .advanced-settings-button {
+  min-height: 34px;
+}
+.cockpit-pane .popover-group {
+  margin-top: 10px;
+}
+/* キューブ・コレクションのように名前の長い選択欄は、名前の下に置く */
+.cockpit-pane .build-grid .field.gear {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cockpit-contributions {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cockpit-contributions button {
+  display: grid;
+  grid-template-columns: 18px 52px minmax(0, 1fr) 54px;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 6px;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+.cockpit-contributions button[aria-pressed='true'] {
+  background: var(--m-surface-2);
+}
+.cockpit-contributions .cockpit-number:last-child {
+  text-align: right;
+}
+.cockpit-contribution-text {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+/* 持ち上げた絵は、元の枠の真ん中に置く（枠の真ん中がカーソルの下に来る。CockpitView の centerOnPointer） */
+:root[data-app-ui='cockpit'] .char-drag-overlay {
+  height: 100%;
+  box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
+}
+:root[data-app-ui='cockpit'] .char-drag-overlay .char-tray-item-visual {
+  width: 70px;
+  flex: none;
+}
+
+@media (max-width: 1240px) {
+  .cockpit-main {
+    grid-template:
+      'stage stage' auto
+      'rows rows' auto
+      'list tabs' auto
+      'list pane' minmax(0, 1fr)
+      / minmax(0, 1fr) 324px;
+  }
+  .cockpit-list,
+  .cockpit-pane {
+    min-height: 600px;
+  }
+}
+/* 1 列。境は CockpitView の NARROW と同じ */
+@media (max-width: 700px) {
+  .cockpit-main {
+    grid-template:
+      'stage' auto
+      'tabs' auto
+      'pane' auto
+      'rows' auto
+      / minmax(0, 1fr);
+  }
+  .cockpit-list {
+    grid-area: pane;
+    min-height: 480px;
+    --tray-visual-w: 62px;
+  }
+  .cockpit-pane {
+    min-height: 0;
+    contain: none;
+  }
+  .cockpit-stage {
+    padding: 12px 10px 10px;
+  }
+  .cockpit-stage-header {
+    gap: 6px 12px;
+  }
+  .cockpit-stage-number {
+    font-size: 3rem;
+  }
+  .cockpit-stage-header strong {
+    font-size: 1.6rem;
+  }
+  .cockpit-stage-header .cockpit-stage-all strong {
+    font-size: 1.15rem;
+  }
+  .cockpit-stage .party-optimize {
+    width: 100%;
+  }
+  .cockpit-stage .party-optimize-button {
+    flex: 1;
+  }
+  .cockpit-slots {
+    gap: 4px;
+    min-height: 240px;
+    margin: 10px 10px 8px;
+  }
+  .cockpit-slot .char-visual {
+    inset: 0 -14px;
+    --badge-w: 18px;
+  }
+  .cockpit-slot .char-visual-badges {
+    left: 28px;
+    top: 5px;
+  }
+  .cockpit-slot-label {
+    padding: 22px 2px 5px 5px;
+  }
+  .cockpit-slot-name {
+    font-size: 0.7rem;
+  }
+  .cockpit-slot-damage {
+    font-size: 11px;
+  }
+  .cockpit-slot-vacant {
+    font-size: 0.75rem;
+  }
+  .cockpit-slot-controller {
+    top: 80px;
+    right: auto;
+    left: 12px;
+  }
+  .cockpit-row {
+    grid-template-columns: 40px 72px minmax(0, 1fr) 62px;
+    gap: 8px;
+    padding: 5px 2px;
+  }
+  .cockpit-row > .cockpit-bar {
+    display: none;
+  }
+}

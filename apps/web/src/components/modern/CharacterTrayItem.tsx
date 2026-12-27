@@ -17,6 +17,8 @@ type Props = {
   isTaken: boolean;
   /** ほかの編成で使っている（置けない） */
   inOtherParty: boolean;
+  /** ほかの編成で使っていても押せるか（暗くしない） */
+  otherPartySelectable?: boolean;
   /** 右上（限界突破・コア強化の下）に P1・P2 と出す編成の番号（1 から。いまの編成にいればいまの編成、ほかは otherParties） */
   partyNumbers: readonly number[];
   /** 置くスロットのクリックを待っている */
@@ -94,6 +96,7 @@ export function CharacterTrayItem({
   character,
   isTaken,
   inOtherParty,
+  otherPartySelectable = false,
   partyNumbers,
   isPending,
   growthMarks,
@@ -101,6 +104,7 @@ export function CharacterTrayItem({
   shape,
   onClick,
 }: Props) {
+  const unavailable = inOtherParty && !otherPartySelectable;
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `tray-${character.resourceId}`,
     data: {
@@ -115,7 +119,7 @@ export function CharacterTrayItem({
     <button
       ref={setNodeRef}
       type="button"
-      className={`char-tray-item ${isTaken ? 'char-tray-item-taken' : ''} ${inOtherParty ? 'char-tray-item-other-party' : ''} ${isDragging ? 'char-tray-item-dragging' : ''} ${isPending ? 'char-tray-item-pending' : ''}`}
+      className={`char-tray-item ${isTaken ? 'char-tray-item-taken' : ''} ${unavailable ? 'char-tray-item-other-party' : ''} ${isDragging ? 'char-tray-item-dragging' : ''} ${isPending ? 'char-tray-item-pending' : ''}`}
       // いまの編成にいるニケは、クリックでスロットから外す（ModernView）。ドラッグはできない（useDraggable の disabled）が、
       // クリックはできるので aria-disabled は付けない（attributes が付けるものを打ち消す）。ほかの編成で使っているニケは、クリックしても
       // 何もしない（ModernView）ので aria-disabled を付ける
@@ -123,7 +127,7 @@ export function CharacterTrayItem({
       data-resource-id={character.resourceId}
       onClick={onClick ?? undefined}
       {...attributes}
-      aria-disabled={inOtherParty || onClick === null || undefined}
+      aria-disabled={unavailable || onClick === null || undefined}
       {...listeners}
     >
       <TrayItemContent
@@ -149,7 +153,7 @@ const TrayItemContent = memo(function TrayItemContent({
   growthMarks,
   collectionBadge,
   shape,
-}: Omit<Props, 'isPending' | 'onClick' | 'inOtherParty'>) {
+}: Omit<Props, 'isPending' | 'onClick' | 'inOtherParty' | 'otherPartySelectable'>) {
   return (
     <TrayItemFace
       character={character}
