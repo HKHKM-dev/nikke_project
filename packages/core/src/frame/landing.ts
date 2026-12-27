@@ -110,6 +110,8 @@ export type LandingPlan = {
   parts: (ReadonlyMap<string | null, readonly LandingPart[]> | null)[];
   /** 枠ごと: 掛けた常時の命中率の和 N（自動でない枠は 0） */
   hitRate: HitRateN[];
+  /** 操作の枠（C-1748: 使用武器の変更の発に、AI の枠の行のある表を引くのに使う）。null は全員 AI */
+  controlledSlot: number | null;
 };
 
 /** 自動で使った条件の平均（発数で重みを付けた）。画面の条件欄と CLI の表示用 */
@@ -479,6 +481,7 @@ export function planLandings(
   enemy: EnemyInput,
   frames: number,
   passive: readonly (SlotBuffState | null)[],
+  controlledSlot: number | null = null,
 ): LandingPlan | null {
   const profile = enemy.target;
   if (profile === undefined) return null;
@@ -527,7 +530,7 @@ export function planLandings(
     }
     return map;
   });
-  return { spans, autoSlots, parts, hitRate };
+  return { spans, autoSlots, parts, hitRate, controlledSlot };
 }
 
 const MANUAL_PART_CACHE = new WeakMap<SlotCondition, readonly LandingPart[]>();
@@ -551,14 +554,15 @@ export function landingPartsOf(
 
 const PARTS_WITH_CACHE = new WeakMap<LandingPlan, Map<string, readonly LandingPart[]>>();
 
-/** 命中率の和が同じか（▲の側も見る。▼の表を使うかが変わる） */
+/** 命中率の和が同じか（▲の側も見る。▼の表を使うかが変わる。ペレットの数の固定も見る） */
 function sameHitRate(a: HitRateN, b: HitRateN): boolean {
-  return a.n === b.n && a.up === b.up;
+  return a.n === b.n && a.up === b.up && a.singlePellet === b.singlePellet;
 }
 
 /**
  * C-0170: landingPartsOf の条件のコア命中率を、命中率の和 hitRate（常時 + その区間の持続の▲▼。区間の状態の hitRateNOf）で
  * 出し直す。C-0192: ▲を効かせる武器種は弾丸命中率も出し直す。▼だけの和なら命中率▼の値（plan/design-maids.md 8 節。coreHitRateAt）。
+ * C-1074: ペレットの数を 1 個に固定した発は、弾丸命中率が的の表の値の区間なら、どの帯でも外れない（弾丸命中率 1）。
  * 計画の常時の和と同じなら計画の配分をそのまま返す。
  * 適正射程距離の▲（range。区間の状態の minEffectiveRange・maxEffectiveRange）が
  * あれば、着地点のある配分の距離ボーナスを▲で動かした適正射程距離で出し直す（distanceBonusAt。plan/design-agent-bunny.md 2.1 節・
@@ -576,7 +580,12 @@ export function landingPartsWith(
   if (plan === null || !plan.autoSlots[slotIndex]) return parts;
   const rehit =
     !sameHitRate(hitRate, plan.hitRate[slotIndex] ?? ZERO_HIT_RATE) &&
-    parts.some((p) => p.tableCoreHitRate !== undefined || p.tableBulletHitRate !== undefined);
+    parts.some(
+      (p) =>
+        p.tableCoreHitRate !== undefined ||
+        p.tableBulletHitRate !== undefined ||
+        (hitRate.singlePellet === true && p.measuredHitRate === true),
+    );
   const redistance = hasRangeUp(range) && slot.character.bonusRange !== null && parts.some((p) => p.landing !== null);
   if (!rehit && !redistance) return parts;
   let cache = PARTS_WITH_CACHE.get(plan);
@@ -584,14 +593,15 @@ export function landingPartsWith(
     cache = new Map();
     PARTS_WITH_CACHE.set(plan, cache);
   }
-  const key = `${slotIndex}|${landing === null || landing === undefined ? '' : `L:${landing}`}|${rehit ? `${hitRate.n}|${hitRate.up}` : ''}|${redistance ? `${range.min}/${range.max}` : 0}`;
+  const key = `${slotIndex}|${landing === null || landing === undefined ? '' : `L:${landing}`}|${rehit ? `${hitRate.n}|${hitRate.up}|${hitRate.singlePellet === true ? 1 : 0}` : ''}|${redistance ? `${range.min}/${range.max}` : 0}`;
   let found = cache.get(key);
   if (found === undefined) {
     found = parts.map((p) => {
       const core = rehit && p.tableCoreHitRate !== undefined;
       const bullet = rehit && p.tableBulletHitRate !== undefined;
+      const single = rehit && hitRate.singlePellet === true && p.measuredHitRate === true;
       const distance = redistance && p.landing !== null;
-      if (!core && !bullet && !distance) return p;
+      if (!core && !bullet && !single && !distance) return p;
       return {
         ...p,
         condition: {
@@ -602,6 +612,7 @@ export function landingPartsWith(
               }
             : {}),
           ...(bullet ? { hitRate: bulletHitRateAt(p.tableBulletHitRate!, hitRate, p.hitRateDown) } : {}),
+          ...(single ? { hitRate: 1 } : {}),
           ...(distance ? { distanceBonus: distanceBonusAt(slot.character, p.landing!, range) } : {}),
         },
       };
@@ -631,21 +642,27 @@ export function inEffectiveRangeAt(
   return weight >= 0.5;
 }
 
+/** 使用武器の変更の行の鍵のうち、操作でない枠だけに使う行の印（C-1748） */
+const AI_ROW_SUFFIX = ':ai';
+
 /**
  * 即着弾に替えた使用武器の変更（ChangedWeapon.targetRowKey）が効いている区間の
  * 配分（plan/design-skill-stage11.md 2.1 節）。条件のコア命中率を、的の表の coreHitRate.weaponChanges の行（着地点の id
  * → 帯 → all）に替える。行が無い・null、着地点の無い
  * 配分（手入力）はそのまま。命中率▲は掛けない（使い手のいる変更の行は 1 で、▲の効き方を確かめていない）。
  * 弾丸命中率も、bulletHitRate.weaponChanges に行があればそれに替える（チャージ武器に替えた
- * SMG の発。基礎の武器種の帯の値を使わない。plan/design-nayuta.md 2.6 節）
+ * SMG の発。基礎の武器種の帯の値を使わない。plan/design-nayuta.md 2.6 節）。操作でない枠（controlled が false）は、AI の枠の行
+ * （鍵に AI_ROW_SUFFIX を付けたもの）があればそちらを引く（C-1748）
  */
 export function weaponChangeParts(
   enemy: EnemyInput,
   parts: readonly LandingPart[],
   rowKey: string | undefined,
+  controlled: boolean,
 ): readonly LandingPart[] {
   if (rowKey === undefined) return parts;
-  const row = enemy.target?.coreHitRate.weaponChanges?.[rowKey] ?? null;
+  const coreRows = enemy.target?.coreHitRate.weaponChanges;
+  const row = (controlled ? null : coreRows?.[rowKey + AI_ROW_SUFFIX]) ?? coreRows?.[rowKey] ?? null;
   const bulletRow = enemy.target?.bulletHitRate.weaponChanges?.[rowKey] ?? null;
   if (row === null && bulletRow === null) return parts;
   return parts.map((p) => {
@@ -790,7 +807,7 @@ export function hitRateSpanWith(
 ): SpanHitRates {
   if (timed.n === 0 && timed.up === 0) return span;
   const constant = plan.hitRate[slotIndex] ?? ZERO_HIT_RATE;
-  const hitRate = { n: constant.n + timed.n, up: constant.up + timed.up };
+  const hitRate = { ...timed, n: constant.n + timed.n, up: constant.up + timed.up };
   const parts = landingPartsWith(plan, slot, slotIndex, span.landing ?? null, hitRate);
   const shotHits = startShotHitRates(parts, hitRate);
   return {
@@ -826,6 +843,7 @@ export function weaponChangeHitRateWith(
       up: constant.up + timed.up,
     }),
     rowKey,
+    slotIndex === plan.controlledSlot,
   );
   return { hitRate: mixedHitRate(parts), coreHits: mixedCoreHits(parts) };
 }

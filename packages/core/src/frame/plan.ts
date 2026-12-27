@@ -205,6 +205,7 @@ export function slotTriggerDamage(
     enemy,
     landingPartsWith(landing, slot, index, segmentLanding, hitRateNOf(buffs), rangeUpOf(buffs)),
     buffs.weapon?.targetRowKey,
+    index === landing?.controlledSlot,
   );
   return landingTriggerDamage(
     {
@@ -288,14 +289,16 @@ function lastValueBySlot(
     span: null as LandingHitRateSpan | null,
     n: 0,
     up: 0,
+    singlePellet: undefined as true | undefined,
     value: { hitRate: 0, coreHits: 0 } as SpanHitRates,
   }));
   return (slotIndex, span, timed) => {
     const l = last[slotIndex]!;
-    if (l.span !== span || l.n !== timed.n || l.up !== timed.up) {
+    if (l.span !== span || l.n !== timed.n || l.up !== timed.up || l.singlePellet !== timed.singlePellet) {
       l.span = span;
       l.n = timed.n;
       l.up = timed.up;
+      l.singlePellet = timed.singlePellet;
       l.value = compute(slotIndex, span, timed);
     }
     return l.value;
@@ -321,7 +324,7 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
   const untargetable = untargetableRanges(enemy.events, frames);
   // 条件が自動の枠の着地点（敵の出来事だけで決まるので、射撃より前に決まる）
   const passive = resolvePassiveStates(timelineSlots);
-  const landing = planLandings(slots, enemy, frames, passive);
+  const landing = planLandings(slots, enemy, frames, passive, input.controlledSlot ?? null);
   const damageBlocks = damageBlocksOf(
     enemy.events,
     frames,

@@ -300,6 +300,12 @@ const FRAMES: RateValue = {
 /** 自動攻撃の行のキー `<resourceId>:<スキルのスロット>` */
 const AUTO_ATTACK_KEY = /^\d+:(skill1|skill2|burst)$/;
 
+/** 使用武器の変更の行のキー（自動攻撃と同じ形か、その後ろに AI の枠の行の印 `:ai`。frame/landing.ts の AI_ROW_SUFFIX） */
+const WEAPON_CHANGE_KEY = {
+  pattern: /^\d+:(skill1|skill2|burst)(:ai)?$/,
+  label: '<resourceId>:<skill slot>[:ai]',
+};
+
 /** 自動攻撃の行（キー `<resourceId>:<スキルのスロット>` → 行か null） */
 function parseAutoAttackRows(
   v: unknown,
@@ -318,7 +324,7 @@ function parseAutoAttackRows(
   return rows;
 }
 
-/** 武器種の行と使用武器の変更の行 weaponChanges の表（キーは自動攻撃と同じ形） */
+/** 武器種の行と使用武器の変更の行 weaponChanges の表（キーは WEAPON_CHANGE_KEY） */
 function parseRateTableWithWeaponChanges(
   v: unknown,
   path: string,
@@ -328,7 +334,7 @@ function parseRateTableWithWeaponChanges(
   const { weaponChanges, ...weapons } = v;
   const table: RateTableWithWeaponChanges = parseRateTable(weapons, path, keys);
   if (weaponChanges !== undefined)
-    table.weaponChanges = parseAutoAttackRows(weaponChanges, `${path}.weaponChanges`, keys, RATE);
+    table.weaponChanges = parseAutoAttackRows(weaponChanges, `${path}.weaponChanges`, keys, RATE, WEAPON_CHANGE_KEY);
   return table;
 }
 
