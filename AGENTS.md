@@ -21,11 +21,12 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 - PR は `npm run pr:prep -- --push` を通してから出し、作成の直後に自動マージ（スカッシュ）を予約する。生成物は PR に入れない。マージの後は、手元の main とブランチを origin/main に揃える（[plan/pr-guide.md](plan/pr-guide.md)「マージの後」）。
 - worktree では最初に `npm ci`。
 
-## 併用ルール（Claude Code / Antigravity）
+## 併用ルール（Claude Code・Antigravity・Codex・Cursor）
 
+- 4 つの道具（Cursor のいまの製品名は Grok Build）に、同じ範囲の仕事を任せる: 相互検証（頼む側・見る側）と、実装・PR・自動マージの予約まで。
 - 同じ作業ツリーを 2 つのエージェントで同時に編集しない。並行するときはブランチと worktree を分ける。
-- ブランチ名と worktree の作成先: Claude Code は `claude/<topic>` と `.claude/worktrees/<session-name>`、Antigravity は `antigrav/<topic>` と `.antigrav/worktrees/<topic>`。
-- 相互検証（一方の成果物をもう一方が見直す）は、オーナーが頼んだときに行う。頼む・見る・受け取るときの段取りは [plan/pr-guide.md](plan/pr-guide.md)「相互検証」。
+- ブランチ名と worktree の作成先: Claude Code は `claude/<topic>` と `.claude/worktrees/<session-name>`、Antigravity は `antigrav/<topic>` と `.antigrav/worktrees/<topic>`、Codex は `codex/<topic>`、Cursor は `cursor/<topic>`（この 2 つの worktree は、アプリの既定の場所でよい）。
+- 相互検証（成果物を、作った道具とは別の道具が見直す）は、オーナーが頼んだときに行う。頼む・見る・受け取るときの段取りは [plan/pr-guide.md](plan/pr-guide.md)「相互検証」。
 - 受け取った指摘は 1 件ずつコード・データ・記録と照らして確かめ、根拠を確かめられない指摘は採らない。確定の結論・凍結の記録・AGENTS.md と食い違う指摘は、採る前にオーナーに確かめる。
 
 ## 事実と記録
@@ -69,7 +70,7 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 | 置き場所 | 型 | 置くもの |
 | --- | --- | --- |
 | `README.md` | 現状 | 利用者と開発者への紹介 |
-| `AGENTS.md` | 現状 | 両エージェントが守る短い規則と、この表 |
+| `AGENTS.md` | 現状 | どのエージェントも守る短い規則と、この表 |
 | `plan/requirements.md` | 現状 | 目的・方針・構成・範囲と前提（モデルで扱わないもの） |
 | `plan/roadmap.md` | 現状 | Stage の一覧（1 つ 1 行） |
 | `records/backlog/`・`plan/backlog.md` | 現状・生成 | 残っている仕事（課題 1 件 1 ファイル。課題の起票もここ）と、その一覧（種類ごとに 1 行。書き方は一覧の冒頭） |
@@ -93,4 +94,4 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 | `plan/cloud-guide.md` | 現状 | クラウドで作業するときの手引き |
 | `plan/references.md`・`plan/game-help.md` | 現状 | 外の資料の目録と、ゲーム内のヘルプ（ⓘ）の書き起こし |
 | `plan/verification.md`・`plan/captures/legacy-usage.md`・`plan/roadmap-archive.md`・`plan/captures/backup-log-old*.md` | 凍結 | 凍結した日までの記録（範囲は各文書の題名） |
-| `private/`（メインのチェックアウト直下、追跡しない） | — | 所持キャラ・宝物・育成状況・ローカルのパスなど個人の情報。worktree には無いので絶対パスで読む（クラウドでは始めのフックがリポジトリの直下に置く）。worktree のエージェントは書き込めないので、足すものはオーナーに渡す |
+| `private/`（メインのチェックアウト直下、追跡しない） | — | 所持キャラ・宝物・育成状況・ローカルのパスなど個人の情報。worktree には無いので絶対パスで読む（Claude Code のクラウドでは始めのフックがリポジトリの直下に置く）。worktree のエージェントは書き込めないので、足すものはオーナーに渡す |

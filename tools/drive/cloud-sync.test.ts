@@ -247,6 +247,20 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     expect(existsSync(state('pull-rest.pid'))).toBe(false);
   });
 
+  it('動かない環境では、手で回す --pull-rest だけが理由を出し、フックの --pull・--push は黙って終わる', async () => {
+    const full = env;
+    for (const [missing, why] of [
+      ['CLAUDE_CODE_REMOTE', 'Claude Code のクラウドのセッションではない'],
+      ['NIKKE_DRIVE_GATEWAY_URL', 'NIKKE_DRIVE_GATEWAY_URL'],
+    ] as const) {
+      env = { ...full, [missing]: undefined };
+      expect(await run('--pull-rest')).toContain(why);
+      expect(await run('--pull')).toBe('');
+      expect(await run('--push')).toBe('');
+    }
+    expect(calls).toEqual({});
+  });
+
   it('Drive で変わっていなければ、取り直すのは全体の CLAUDE.md だけ', async () => {
     await pull();
     const before = reads();
