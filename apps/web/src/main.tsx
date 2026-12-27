@@ -2,6 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+// 書体のライセンスの注釈は、束の CSS の先頭でないと圧縮で消えるので、最初に読む
+import './cockpitFont.css';
 import './styles.css';
 import './modern.css';
 import './cockpit.css';
