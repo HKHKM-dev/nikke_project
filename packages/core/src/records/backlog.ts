@@ -206,11 +206,6 @@ export function backlogNameOfPath(path: string): string | undefined {
   return /^records\/backlog\/([^/]+)\.json$/.exec(path.trim())?.[1];
 }
 
-/** 進み具合の書き写しを見る節（8 節と、その下の 8.2 節。plan/design-backlog-files.md 2.8 節） */
-export function isIssueSection(section: string): boolean {
-  return section === '8' || section.startsWith('8.');
-}
-
 /** 課題を足すときの置き場所（records:new backlog）。name はファイル名（.json を除く）、order は `#` の列の無い節だけ */
 export type BacklogPlacement = { name: string; order?: number };
 

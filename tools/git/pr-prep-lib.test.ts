@@ -271,10 +271,10 @@ describe('backlogProgressCopy', () => {
   const path = 'records/backlog/x.json';
   const issue = (text: string, section = '8') => ({ section, order: 10, text });
 
-  it('finds progress in the text of an issue (section 8 and 8.2) that the branch changed', () => {
+  it('finds progress in the text of an issue (section 8) that the branch changed', () => {
     const copied = '段の課題（2026-10-14 起票）→ 段 13 は PR 1 を実装した（V-0546、C-0745）';
     expect(backlogProgressCopy(path, issue(copied), undefined)).toBe(`${path}: ${copied}`);
-    expect(backlogProgressCopy(path, issue(copied, '8.2'), issue('前の文'))).toBe(`${path}: ${copied}`);
+    expect(backlogProgressCopy(path, issue(copied), issue('前の文'))).toBe(`${path}: ${copied}`);
     expect(backlogProgressCopy(path, issue(copied), issue(copied))).toBeUndefined();
     expect(
       backlogProgressCopy(path, issue('段の課題（2026-10-14 起票）→ 進行中: [design-a.md](design-a.md)'), undefined),

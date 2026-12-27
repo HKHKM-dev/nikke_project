@@ -2,12 +2,7 @@
 import { isGenerated } from '../../packages/core/scripts/generated-paths.ts';
 import { idsInPaths, nextId } from '../../packages/core/src/records/drafts.ts';
 import { ID_DIGITS, ID_RECORD_DIRS } from '../../packages/core/src/ids.ts';
-import {
-  backlogNameOfPath,
-  backlogNumber,
-  isIssueSection,
-  type BacklogFile,
-} from '../../packages/core/src/records/backlog.ts';
+import { backlogNameOfPath, backlogNumber, type BacklogFile } from '../../packages/core/src/records/backlog.ts';
 
 /** ファイルを生成物とほかに分ける */
 export function splitGenerated(
@@ -330,7 +325,7 @@ export function progressCopies(path: string, text: string, added: ReadonlySet<nu
 }
 
 /**
- * 8 節（8.2 節を含む）の課題のファイルに書き写した進み具合（plan/design-backlog-files.md 2.8 節）: ブランチの版の text が検証記録・
+ * 8 節の課題のファイルに書き写した進み具合（plan/design-backlog-files.md 2.8 節）: ブランチの版の text が検証記録・
  * 結論の ID か「PR N を実装」を含み、main の版（無ければ undefined）と違うもの
  */
 export function backlogProgressCopy(
@@ -339,8 +334,7 @@ export function backlogProgressCopy(
   main: BacklogFile | undefined,
 ): string | undefined {
   const text = branch.text;
-  if (!isIssueSection(branch.section) || text === undefined || text === main?.text || !PROGRESS.test(text))
-    return undefined;
+  if (branch.section !== '8' || text === undefined || text === main?.text || !PROGRESS.test(text)) return undefined;
   return `${path}: ${short(text)}`;
 }
 
