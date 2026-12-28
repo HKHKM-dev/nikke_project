@@ -1,9 +1,9 @@
 # エージェントどうしの相互検証と役割の分担 設計書
 
-- 何のための文書か: あるエージェントの成果物（設計書・コード・検証記録）を、別のエージェントが見直すときの基本の決まりと、どのエージェントにどこまで任せるかを決める。1〜8 節は Claude Code と Antigravity の 2 つだったときの設計で、9 節で Codex と Cursor に広げた。
+- 何のための文書か: あるエージェントの成果物（設計書・コード・検証記録）を、別のエージェントが見直すときの基本の決まりと、どのエージェントにどこまで任せるかを決める。1〜8 節は Claude Code と Antigravity の 2 つだったときの設計で、9 節で Codex と Cursor に広げ、10 節で Antigravity の識別子を `agy` にそろえた。
 - 関連: [AGENTS.md](../AGENTS.md)「併用ルール」「コミット手順」「事実と記録」、[design-review-steps.md](design-review-steps.md)（PR の前の見直しの段）、[design-stage20-reviews.md](design-stage20-reviews.md) 8・9・11 節（Antigravity のレビューを受けた例）
 - 作成日: 2026-11-28
-- 状態: 承認（4・9 節）
+- 状態: 承認（4・9・10 節）
 
 ## 1. 目的
 
@@ -142,6 +142,7 @@ Antigravity は、PR の手順（`pr:prep` → PR → 自動マージの予約�
 - 2026-11-28: Antigravity の再レビューを受け、8 節のとおり 4 節に 6・7 を足し、AGENTS.md の文面を直した。
 - 2026-12-08: 3.6 節を足し、オーナーが 4 節の 8 のとおり決めた。[pr-guide.md](pr-guide.md)「相互検証」に手順を足した。
 - 2026-12-27: 9 節を足し、オーナーが 9.2 節のとおり決めた。ブランチの頭の一覧・`cloud-sync.ts`・lint の除外を直し、AGENTS.md「併用ルール」・[pr-guide.md](pr-guide.md)・[cloud-guide.md](cloud-guide.md) を 4 つの道具の決まりにした。
+- 2026-12-28: 10 節を足し、オーナーが 10.2 節のとおり決めた。AGENTS.md「併用ルール」・[pr-guide.md](pr-guide.md)「相互検証」・ブランチの頭の一覧とそのテスト・`.gitignore`・lint の除外の識別子を `agy` に入れ替えた。
 
 ## 7. 起案後のレビュー（2026-11-28、Antigravity）
 
@@ -239,3 +240,44 @@ AGENTS.md の文面と 4 節の決定についての指摘 4 点を、コード�
   - セッションの始めのリベース（`catch-up.ts`・`shouldCatchUp`）は `claude/` だけ。ほかの道具では `pr:prep` が main を取り込む。
   - `pr-prep-lib.ts` の `needsReview`（決定 2）。
   - `.gitignore`。Codex・Cursor の worktree はアプリの既定の場所に置くので、リポジトリの決まりにしない。
+
+## 10. Antigravity の識別子を `agy` にそろえる（2026-12-28）
+
+### 10.1 背景
+
+オーナーが Antigravity を `antigrav` とも `agy` とも呼んでいて、`agy` に統一したい。`agy` は Antigravity の CLI の公式のコマンド名でもある。
+
+### 10.2 決定（2026-12-28、オーナー）
+
+識別子（ブランチの頭・worktree の場所・相互検証の返事のファイル名）を `agy` にする。文章の中の製品名「Antigravity」は残す。古い名前は残さず、一度に入れ替える。
+
+| 識別子                        | 前                     | 後                | 直す所                                                                                                |
+| ----------------------------- | ---------------------- | ----------------- | ----------------------------------------------------------------------------------------------------- |
+| ブランチの頭                  | `antigrav/`            | `agy/`            | `AGENTS.md`、`tools/git/agent-branches.ts` と、それを使う道具のテスト                                 |
+| worktree の場所               | `.antigrav/worktrees/` | `.agy/worktrees/` | `AGENTS.md`、`.gitignore`、`eslint.config.js`（除外は `.agy/`）                                       |
+| 返事のファイル名の `<見た側>` | `antigravity`          | `agy`             | [pr-guide.md](pr-guide.md)「相互検証」。9.3 節の 2 の `antigravity` を、この決定で `agy` に置き換える |
+
+変えないもの: 過去の設計書・検証記録（製品名も識別子も）と、`.prettierignore`。
+
+### 10.3 採らない案
+
+- 返事のファイル名だけ `antigravity` のまま残す: ほかの道具は `claude-code`・`codex`・`cursor` なので名前の付け方はそろうが、呼び方が 2 つ残り、統一の目的に合わない。
+- 現状の文書の製品名も `agy` にする: 初めて読む人や道具に、何のことか分かりにくい。
+- 過去の設計書・検証記録も変える: 書いた事実は書き換えない（AGENTS.md「文書の書き方」）。
+- しばらく古い名前と両方を受ける: 古い名前を使い続けても気づけず、後で消す PR がもう 1 本要る。
+
+### 10.4 切り替え
+
+- 決めた時点で、`antigrav/` のブランチも、開いている PR も無かった。
+- 古い名前で PR を出すと、衝突の直しとブランチの掃除から、何も言わずに外れる（`isTarget`・`parseRemoteBranches` は、頭が合わないブランチを知らせずに除く）。マージの後、開いたままのセッションは始め直す。
+- Antigravity のアプリの「New worktree mode」「Fork in New Git Worktree」が付けるブランチ名は分かっていない。使ったときは、push の前に `agy/<topic>` に直す。
+
+### 10.5 レビュー（2026-12-28、Antigravity）
+
+採った指摘は 10.2〜10.4 節に反映した。採らなかった 2 件だけを残す。
+
+- **`.prettierignore` に `.agy/` を足すか**
+  - 確かめたこと: prettier は `.gitignore` も読むので、`.agy/worktrees/` の中は除外される。`.agy/` の直下は除外されないが、ファイルを置く予定は無い。
+  - 判断: 採らない。
+- **返事のファイル名だけ残す案**
+  - 判断: 採らない（理由は 10.3 節）。

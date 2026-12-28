@@ -25,7 +25,7 @@ NIKKE のダメージ計算ツール。ここには、どのエージェント�
 
 - 4 つの道具（Cursor のいまの製品名は Grok Build）に、同じ範囲の仕事を任せる: 相互検証（頼む側・見る側）と、実装・PR・自動マージの予約まで。
 - 同じ作業ツリーを 2 つのエージェントで同時に編集しない。並行するときはブランチと worktree を分ける。
-- ブランチ名と worktree の作成先: Claude Code は `claude/<topic>` と `.claude/worktrees/<session-name>`、Antigravity は `antigrav/<topic>` と `.antigrav/worktrees/<topic>`、Codex は `codex/<topic>`、Cursor は `cursor/<topic>`（この 2 つの worktree は、アプリの既定の場所でよい）。
+- ブランチ名と worktree の作成先: Claude Code は `claude/<topic>` と `.claude/worktrees/<session-name>`、Antigravity は `agy/<topic>` と `.agy/worktrees/<topic>`、Codex は `codex/<topic>`、Cursor は `cursor/<topic>`（この 2 つの worktree は、アプリの既定の場所でよい）。
 - 相互検証（成果物を、作った道具とは別の道具が見直す）は、オーナーが頼んだときに行う。頼む・見る・受け取るときの段取りは [plan/pr-guide.md](plan/pr-guide.md)「相互検証」。
 - 受け取った指摘は 1 件ずつコード・データ・記録と照らして確かめ、根拠を確かめられない指摘は採らない。確定の結論・凍結の記録・AGENTS.md と食い違う指摘は、採る前にオーナーに確かめる。
 

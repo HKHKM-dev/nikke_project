@@ -35,7 +35,7 @@ const pr = (over: Partial<Pull> & { ref?: string; fork?: boolean } = {}): Pull =
 describe('isTarget', () => {
   it('takes open auto-merge PRs from agent branches of the same repository', () => {
     expect(isTarget(pr(), REPO)).toBe(true);
-    for (const ref of ['antigrav/y', 'codex/y', 'cursor/y']) expect(isTarget(pr({ ref }), REPO)).toBe(true);
+    for (const ref of ['agy/y', 'codex/y', 'cursor/y']) expect(isTarget(pr({ ref }), REPO)).toBe(true);
     expect(isTarget(pr({ auto_merge: null }), REPO)).toBe(false);
     expect(isTarget(pr({ state: 'closed' }), REPO)).toBe(false);
     expect(isTarget(pr({ fork: true }), REPO)).toBe(false);

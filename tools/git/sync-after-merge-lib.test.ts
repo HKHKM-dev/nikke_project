@@ -42,11 +42,11 @@ describe('parseRemoteBranches', () => {
   it('reads the branches of the agents with their tip and commit time, and skips the others', () => {
     expect(
       parseRemoteBranches(
-        'HEAD\th\t100\nmain\tm\t200\nclaude/a\ta1\t300\nantigrav/b\tb1\t400\nfeature/c\tc1\t500\ncodex/d\td1\t600\ncursor/e\te1\t700\n',
+        'HEAD\th\t100\nmain\tm\t200\nclaude/a\ta1\t300\nagy/b\tb1\t400\nfeature/c\tc1\t500\ncodex/d\td1\t600\ncursor/e\te1\t700\n',
       ),
     ).toEqual([
       { name: 'claude/a', sha: 'a1', committedAt: 300_000 },
-      { name: 'antigrav/b', sha: 'b1', committedAt: 400_000 },
+      { name: 'agy/b', sha: 'b1', committedAt: 400_000 },
       { name: 'codex/d', sha: 'd1', committedAt: 600_000 },
       { name: 'cursor/e', sha: 'e1', committedAt: 700_000 },
     ]);
@@ -405,7 +405,7 @@ describe('shouldCatchUp', () => {
   });
   it('leaves other branches, work in progress, a rebase or pr:prep in progress, merged branches and up-to-date branches', () => {
     expect(shouldCatchUp({ ...plan, branch: 'main' })).toBe(false);
-    expect(shouldCatchUp({ ...plan, branch: 'antigrav/x' })).toBe(false);
+    expect(shouldCatchUp({ ...plan, branch: 'agy/x' })).toBe(false);
     expect(shouldCatchUp({ ...plan, branch: null })).toBe(false);
     expect(shouldCatchUp({ ...plan, clean: false })).toBe(false);
     expect(shouldCatchUp({ ...plan, busy: true })).toBe(false);
