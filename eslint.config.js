@@ -11,7 +11,7 @@ export default tseslint.config(
       '**/dist/',
       '**/.cache/',
       '**/.claude/',
-      '**/.antigrav/',
+      '**/.agy/',
       'packages/core/data/',
       'scratch/',
     ],

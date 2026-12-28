@@ -48,7 +48,7 @@ Claude Code のクラウドでは 2・3 を REST で行う（[cloud-guide.md](cl
 - 見る側は、対象を作った道具とは別の道具にする。どれに頼むかはオーナーが決める。
 - 依頼の文面を書く側（受け渡しはオーナー）: 冒頭に「書いた側」の道具の名前を書く。未マージの対象は push し、パスにブランチ名（PR があれば番号）を添える。結論を誘導せず、対象と確かめたい問い・観点を渡す。設計は承認の前に、コードは PR の前の見直しを始める前に頼む（始めた後は止めずに進めるので、受け渡しを挟めない）。マージの後に頼まれたら、直しを新しい PR で出し、判断は元の設計書の節に残す。
 - 文書の置き場所: 依頼と返事は `scratch/cross-review/<題>/` に置く。依頼の文面にパスを書き、返事を書いた側も返事のパスを明記して渡す。デスクトップでは、worktree の中ではなく、メインのチェックアウトの直下の `scratch/cross-review/<題>/` を読み書きする（`scratch/` は追跡しないので worktree には無い。`private/` と同じ）。決まりの理由は [design-cross-review.md](design-cross-review.md) 3.6・9 節。
-- 文書の名前: 依頼は `request.md`、返事は `reply-<見た側>.md`（`<見た側>` は `antigravity`・`codex`・`cursor`・`claude-code`）。往復するときは上書きせず、2 回目から `request-2.md`・`reply-<見た側>-2.md` と連番のファイルにする。
+- 文書の名前: 依頼は `request.md`、返事は `reply-<見た側>.md`（`<見た側>` は `agy`（Antigravity）・`codex`・`cursor`・`claude-code`）。往復するときは上書きせず、2 回目から `request-2.md`・`reply-<見た側>-2.md` と連番のファイルにする。
 - 書いた後に上げる: デスクトップでは、どの道具も `npm run drive:sync -- --pair scratch` を回し、完了を確かめる（Claude Code の Stop フックは裏で回り、終わったかが分からない）。クラウドの Claude Code は、応答の終わりのフック（`cloud-sync.ts --push`）が上げる。
 - 読む前に取る: デスクトップでは、どの道具も `npm run drive:sync -- --pair scratch` を回す。クラウドの Claude Code は `node tools/drive/cloud-sync.ts --pull-rest` を回す。「裏で取っている途中」と返ったら、完了（`~/.cache/nikke-sync/pull-rest.log` の最後の行）を待ってからもう一度回し、そのうえでファイルの有無を判定する。`pgrep -f` と `sleep` で待たない。それでも無ければ、探し回らずにオーナーに「まだ上がっていない」と伝える。
 - Claude Code 以外のクラウド: `scratch/` が無いので、相互検証はデスクトップで行う。クラウドで頼むときは、オーナーが依頼の本文を貼って渡し、返事も本文で受け取る。
