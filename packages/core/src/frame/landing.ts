@@ -796,7 +796,8 @@ export type SpanHitRates = { hitRate: number; coreHits: number; shotHits?: reado
 
 /**
  * plan/design-sustained-hit-rate-gauge.md: 区間 span の弾丸命中率とコアの命中の期待値を、計画の常時の和に持続の命中率▲▼の和
- * timed を足した和で出し直す（2 パス目の landingPartsWith と同じ式。C-0170・C-0192）。timed が▲も▼も 0 なら span の値のまま
+ * timed を足した和で出し直す（2 パス目の landingPartsWith と同じ式。C-0170・C-0192）。timed が▲も▼も 0 で
+ * ペレットの数の固定も無ければ span の値のまま
  */
 export function hitRateSpanWith(
   plan: LandingPlan,
@@ -805,7 +806,7 @@ export function hitRateSpanWith(
   span: LandingHitRateSpan,
   timed: HitRateN,
 ): SpanHitRates {
-  if (timed.n === 0 && timed.up === 0) return span;
+  if (timed.n === 0 && timed.up === 0 && timed.singlePellet !== true) return span;
   const constant = plan.hitRate[slotIndex] ?? ZERO_HIT_RATE;
   const hitRate = { ...timed, n: constant.n + timed.n, up: constant.up + timed.up };
   const parts = landingPartsWith(plan, slot, slotIndex, span.landing ?? null, hitRate);
@@ -839,6 +840,7 @@ export function weaponChangeHitRateWith(
   const parts = weaponChangeParts(
     enemy,
     landingPartsWith(plan, slot, slotIndex, span.landing ?? null, {
+      ...timed,
       n: constant.n + timed.n,
       up: constant.up + timed.up,
     }),

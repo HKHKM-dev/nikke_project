@@ -1,6 +1,6 @@
-// 持続の命中率▲で出し直す区間の値の使い回し（frame/plan.ts の lastValueBySlot）。枠ごとに前の値を、区間の参照と▲の和（n・up）
-// が同じなら使い回す。区間を毎回写して渡し（使い回しが当たらない）、1 パス目の結果が使い回したときと同じことを確かめる。
-// 区間の値（frame/landing.ts の hitRateSpanWith）が区間と▲の和のほかの入力を読むようになると、ここが落ちる
+// 持続の命中率▲で出し直す区間の値の使い回し（frame/plan.ts の lastValueBySlot）。枠ごとに前の値を、区間の参照と▲の和（n・up）と
+// ペレットの数の固定が同じなら使い回す。区間を毎回写して渡し（使い回しが当たらない）、1 パス目の結果が使い回したときと同じことを確かめる。
+// 区間の値（frame/landing.ts の hitRateSpanWith）が区間・▲の和・固定のほかの入力を読むようになると、ここが落ちる
 import { describe, expect, it, vi } from 'vitest';
 import { fixedSlot, type FixedSlotOptions, fixedTeam, rangeEnemyWithEvents } from '../../__tests__/teamHelpers.ts';
 import type { TeamInput } from '../../team.ts';
@@ -67,6 +67,8 @@ describe('持続の命中率▲の区間の値の使い回し（lastValueBySlot�
   it.each<[string, TeamInput]>([
     // ミサト S1 のスタックの▲（C-0183）
     ['ミサト単騎', fixedTeam([fixedSlot(833, SLOT_OPTIONS)], null, { enemy })],
+    // S1 のペレットの数の固定（C-1074）
+    ['ドロシー：セレンディピティ単騎', fixedTeam([fixedSlot(234, SLOT_OPTIONS)], null, { enemy })],
     // リター（I）・デルタ（II）・アスカ（III）: バーストの▲が複数の枠に付く
     [
       'リター + デルタ + アスカ',

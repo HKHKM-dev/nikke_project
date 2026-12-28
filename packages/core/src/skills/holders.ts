@@ -118,6 +118,7 @@ export function createHolderLists(slots: readonly TimelineSlot[], options: Holde
     shotCountEveryOf,
     sinceFires,
     singlePelletAt,
+    singlePelletViews,
     skipEffect,
     stackSources,
     stateGroups,
@@ -143,7 +144,7 @@ export function createHolderLists(slots: readonly TimelineSlot[], options: Holde
     firingBuffsAt,
     hasFiringTracks: (holder) => hasFiring[holder] === true,
     hitRateAt,
-    hasHitTracks: hitViews.some((views) => views.length > 0),
+    hasHitTracks: [...hitViews, ...singlePelletViews].some((views) => views.length > 0),
     critUpAt,
     pelletsAt: (holder, frame) => ({
       pelletCount: pelletCountAt(holder, frame),

@@ -408,6 +408,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     selfStackCountAt,
     selfStateItemsAt,
     singlePelletAt,
+    singlePelletViews,
     stackLevelAt,
     stateEndTracks,
     staticStates,
