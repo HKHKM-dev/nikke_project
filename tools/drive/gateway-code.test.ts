@@ -318,7 +318,8 @@ describe('drive/gateway/Code.gs の KEY_INBOX', () => {
 
   it('200KB までは書け、超えたら断る。中身が無ければ断る', () => {
     expect(drop({ content: base64('x'.repeat(200 * 1024 + 1)) })).toEqual({ ok: false, error: '大きすぎる' });
-    expect(drop({ content: undefined })).toEqual({ ok: false, error: '中身（content）が無い' });
+    for (const content of [undefined, '', [base64('memo')]])
+      expect(drop({ content })).toEqual({ ok: false, error: '中身（content）が無い' });
     expect(live(roots['SYNC']!)).toEqual(['a.md = v1']);
     expect(drop({ content: base64('x'.repeat(200 * 1024)) })).toMatchObject({ ok: true });
   });
@@ -329,7 +330,8 @@ describe('drive/gateway/Code.gs の KEY_INBOX', () => {
     expect(held).toBe(false);
     failCreate = false;
     free = false;
-    expect(drop()).toEqual({ ok: false, error: '書けなかった' });
+    expect(drop({ timeoutMs: 20_000 })).toEqual({ ok: false, error: '書けなかった' });
+    expect(waited).toEqual([30_000, 5_000]);
     expect(live(roots['SYNC']!)).toEqual(['a.md = v1']);
   });
 

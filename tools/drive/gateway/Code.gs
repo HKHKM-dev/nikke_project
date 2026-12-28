@@ -133,7 +133,8 @@ function inbox(req, roots) {
     // 型も見る（配列は正規表現に渡すと文字列になって通る）
     if (req.op !== 'put' || req.root !== 'sync' || typeof req.path !== 'string' || !INBOX_PATH.test(req.path))
       return { ok: false, error: 'この合言葉ではできない' };
-    if (typeof req.content !== 'string') return { ok: false, error: '中身（content）が無い' };
+    // 空のファイルを作ると、その日の名前がふさがって置き直せない
+    if (typeof req.content !== 'string' || req.content === '') return { ok: false, error: '中身（content）が無い' };
     var bytes = Utilities.base64Decode(req.content);
     if (bytes.length > INBOX_MAX_BYTES) return { ok: false, error: '大きすぎる' };
     return createInbox({ path: req.path, bytes: bytes, timeoutMs: req.timeoutMs }, roots);
