@@ -43,7 +43,7 @@ PC が使えないときに撮った録画は、Drive for desktop が「マイ �
 
 1. Apps Script の受け口を公開する。
    1. [script.google.com](https://script.google.com/) で新しいプロジェクトを作り、`tools/drive/gateway/Code.gs` の中身を貼る。プロジェクトの設定で「appsscript.json をエディタで表示」を入れ、`tools/drive/gateway/appsscript.json` の中身を貼る。
-   2. プロジェクトの設定の「スクリプト プロパティ」に、`KEY`（長い乱数の合言葉）・`ROOT_SYNC`（`nikke_sync` のフォルダ ID）・`ROOT_CAPTURES`（`nikke_project_captures`）・`ROOT_RECORD`（「マイ コンピュータ/record」）を入れる。フォルダ ID は、Drive でフォルダを開いた URL の `folders/` の後ろ。
+   2. プロジェクトの設定の「スクリプト プロパティ」に、`KEY`（長い乱数の合言葉）・`ROOT_SYNC`（`nikke_sync` のフォルダ ID）・`ROOT_CAPTURES`（`nikke_project_captures`）・`ROOT_RECORD`（「マイ コンピュータ/record」）を入れる。フォルダ ID は、Drive でフォルダを開いた URL の `folders/` の後ろ。別の道具に `nikke_sync/scratch/seeds/inbox/` へ新しいファイルを置くことだけを許すときは、`KEY_INBOX`（`KEY` とは別の長い乱数の合言葉）も入れ、その道具にはこちらだけを渡す（設計書 5.4 節）。使わないなら置かない。
    3. 「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」（実行するユーザー: 自分、アクセスできるユーザー: 全員）。認可の画面で、メインのアカウントで許可する。表示されたウェブアプリの URL を控える。
    4. `Code.gs` が変わったときの更新: エディタの `Code.gs` を貼り替えて保存し、「デプロイ」→「デプロイの管理」→ いまのデプロイの「編集」（鉛筆）→「バージョン」で「新しいバージョン」→「デプロイ」。「新しいデプロイ」は URL が変わるので使わない。戻すときは、同じ画面で前のバージョンを選んで「デプロイ」。
 2. 動作を確かめる: デスクトップで `NIKKE_DRIVE_GATEWAY_URL` と `NIKKE_DRIVE_GATEWAY_KEY` を入れて `npm run drive:gateway-check`（試しのファイルを作り、ごみ箱へ移して片付ける）。
@@ -51,7 +51,7 @@ PC が使えないときに撮った録画は、Drive for desktop が「マイ �
    - 通信の許可（Custom）: `script.google.com` と `script.googleusercontent.com`
    - 環境変数: `NIKKE_DRIVE_GATEWAY_URL=<ウェブアプリの URL>`、`NIKKE_DRIVE_RECORD_FOLDER_ID=<「マイ コンピュータ/record」のフォルダ ID>`（クラウドでの取り込み。録画の取り寄せの `NIKKE_DRIVE_SA_KEY`・`NIKKE_DRIVE_FOLDER_ID` も使う。[captures/storage.md](captures/storage.md)「クラウド環境での取り寄せ」）
    - 合言葉: ネットワークシークレットの Body parameter 型（ホスト `script.google.com`、名前 `key`）。使えなければ環境変数 `NIKKE_DRIVE_GATEWAY_KEY=<合言葉>`（VM の中から見える）
-4. 合言葉が漏れたら、スクリプト プロパティの `KEY` を変え、クラウドの環境の値も替える。受け口ができるのは 3 つのフォルダの中だけで、消すのはごみ箱への移動だけ（設計書 5 節）。
+4. 合言葉が漏れたら、スクリプト プロパティの `KEY` を変え、クラウドの環境の値も替える。受け口ができるのは 3 つのフォルダの中だけで、消すのはごみ箱への移動だけ（設計書 5 節）。`KEY_INBOX` が漏れたら、スクリプト プロパティの `KEY_INBOX` を変えて、渡した道具の値も替える（使うのをやめるなら、プロパティを消す）。どちらも、デプロイのやり直しは要らない。
 
 ## 困ったとき
 
