@@ -300,6 +300,12 @@ const FRAMES: RateValue = {
 /** 自動攻撃の行のキー `<resourceId>:<スキルのスロット>` */
 const AUTO_ATTACK_KEY = /^\d+:(skill1|skill2|burst)$/;
 
+/** コア命中率の、使用武器の変更の行のキー（自動攻撃と同じ形か、その後ろに AI の枠の行の印 `:ai`。frame/landing.ts の AI_ROW_SUFFIX） */
+const CORE_WEAPON_CHANGE_KEY = {
+  pattern: /^\d+:(skill1|skill2|burst)(:ai)?$/,
+  label: '<resourceId>:<skill slot>[:ai]',
+};
+
 /** 自動攻撃の行（キー `<resourceId>:<スキルのスロット>` → 行か null） */
 function parseAutoAttackRows(
   v: unknown,
@@ -318,17 +324,18 @@ function parseAutoAttackRows(
   return rows;
 }
 
-/** 武器種の行と使用武器の変更の行 weaponChanges の表（キーは自動攻撃と同じ形） */
+/** 武器種の行と使用武器の変更の行 weaponChanges の表（キーは changeKey） */
 function parseRateTableWithWeaponChanges(
   v: unknown,
   path: string,
   keys: ReadonlySet<string>,
+  changeKey?: { pattern: RegExp; label: string },
 ): RateTableWithWeaponChanges {
   if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
   const { weaponChanges, ...weapons } = v;
   const table: RateTableWithWeaponChanges = parseRateTable(weapons, path, keys);
   if (weaponChanges !== undefined)
-    table.weaponChanges = parseAutoAttackRows(weaponChanges, `${path}.weaponChanges`, keys, RATE);
+    table.weaponChanges = parseAutoAttackRows(weaponChanges, `${path}.weaponChanges`, keys, RATE, changeKey);
   return table;
 }
 
@@ -336,7 +343,7 @@ function parseRateTableWithWeaponChanges(
 function parseCoreHitRateTable(v: unknown, path: string, keys: ReadonlySet<string>): CoreHitRateTable {
   if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
   const { autoAttacks, fireTypes, dualWield, ...rest } = v;
-  const table: CoreHitRateTable = parseRateTableWithWeaponChanges(rest, path, keys);
+  const table: CoreHitRateTable = parseRateTableWithWeaponChanges(rest, path, keys, CORE_WEAPON_CHANGE_KEY);
   if (autoAttacks !== undefined)
     table.autoAttacks = parseAutoAttackRows(autoAttacks, `${path}.autoAttacks`, keys, RATE);
   // 弾の種類（fire_type）ごとの行（plan/design-new-chars-1029.md 12.2 節の a）

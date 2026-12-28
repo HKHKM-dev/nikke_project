@@ -187,7 +187,10 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     }
     return n === 0 && up === 0 ? ZERO_HIT_RATE : { n, up };
   });
-  const hitRateAt: HolderLists['hitRateAt'] = (holder, frame) => hitRates[holder]?.(frame, null) ?? ZERO_HIT_RATE;
+  const hitRateAt: HolderLists['hitRateAt'] = (holder, frame) => {
+    const rate = hitRates[holder]?.(frame, null) ?? ZERO_HIT_RATE;
+    return singlePelletAt(holder, frame) > 0 ? { ...rate, singlePellet: true } : rate;
+  };
   /** 持ち主ごとの views の、フレーム frame に効いている値の和（sumAt）を件の境目まで使い回す */
   const spanSumsOf = (viewsByHolder: readonly View[][]) => {
     const memos = spanMemosOf(viewsByHolder, (views, frame, _base: null) => sumAt(views, frame));
@@ -405,6 +408,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     selfStackCountAt,
     selfStateItemsAt,
     singlePelletAt,
+    singlePelletViews,
     stackLevelAt,
     stateEndTracks,
     staticStates,

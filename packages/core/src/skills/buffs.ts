@@ -278,15 +278,17 @@ export type BuffTotals = {
 
 /**
  * 命中率の和（plan/design-maids.md 8.4 節）。n は▲▼を足した符号つきの和 N（BuffTotals.hitRate）、up はそのうちの▲の側（正の値）の和
- * （BuffTotals.hitRateUp）。的の▼の表は、▼だけが効く N（up = 0 で n < 0）にだけ使う（frame/landing.ts の coreHitRateAt）
+ * （BuffTotals.hitRateUp）。的の▼の表は、▼だけが効く N（up = 0 で n < 0）にだけ使う（frame/landing.ts の coreHitRateAt）。
+ * singlePellet はペレットの数の固定が効いているか（C-1074: その発は外れない。frame/landing.ts の landingPartsWith）
  */
-export type HitRateN = { readonly n: number; readonly up: number };
+export type HitRateN = { readonly n: number; readonly up: number; readonly singlePellet?: true };
 
 export const ZERO_HIT_RATE: HitRateN = Object.freeze({ n: 0, up: 0 });
 
 /** 状態の合計の命中率の和 */
-export function hitRateNOf(buffs: Pick<BuffTotals, 'hitRate' | 'hitRateUp'>): HitRateN {
-  return { n: buffs.hitRate, up: buffs.hitRateUp };
+export function hitRateNOf(buffs: Pick<BuffTotals, 'hitRate' | 'hitRateUp' | 'singlePellet'>): HitRateN {
+  const rate = { n: buffs.hitRate, up: buffs.hitRateUp };
+  return buffs.singlePellet > 0 ? { ...rate, singlePellet: true } : rate;
 }
 
 export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
