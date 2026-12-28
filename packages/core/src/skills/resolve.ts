@@ -480,6 +480,8 @@ export type ResolvedEffect = TargetFields & {
    * applyStatLocks）。定義に無ければキーごと無い
    */
   lock?: true;
+  /** 同一効果は重複不可（StatContentItem.noOverlap） */
+  noOverlap?: true;
   assumes?: LocalizedText;
 };
 
@@ -558,6 +560,7 @@ function staticContentsOf(
       stat: item.stat,
       scaling: item.scaling ?? 'ratio',
       value: contentValue(item, character, slot, level),
+      ...(item.noOverlap ? { noOverlap: true as const } : {}),
     };
     if (effect.assumes) r.assumes = effect.assumes;
     return r;
@@ -1116,6 +1119,7 @@ export function resolveStateContents(
           effectIndex,
           subIndex,
           whileState: effect.state,
+          ...(item.noOverlap ? { noOverlap: true as const } : {}),
         };
         copyTargetFields(r, grant, TARGET_KEYS.content);
         if (grant.maxStacks !== undefined) r.maxStacks = grant.maxStacks;
@@ -1782,6 +1786,7 @@ function resolveWeaponChange(
       ...(effect.infiniteAmmo ? { infiniteAmmo: true as const } : {}),
       ...(effect.chargeTimeFixed ? { fixedChargeTime: true as const } : {}),
       ...(untilEmpty ? { untilEmpty: true as const } : {}),
+      ...(effect.maxAmmoBuffed ? { maxAmmoBuffed: true as const } : {}),
       // 解放の秒はフレームの端数のまま渡す（射手が発ごとに持ち越す。plan/design-red-hood.md 7.1 節の論点 10）
       ...(effect.chargeReleaseSeconds !== undefined
         ? { chargeReleaseFrames: effect.chargeReleaseSeconds / GAME_SECONDS_PER_FRAME }

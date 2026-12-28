@@ -1,7 +1,7 @@
 // 指標: 射撃の刻み・マガジン・リロード・狙えない窓（plan/design-stage19.md 2.3.1 節）
 import { activationFramesOfSlot, type BurstSchedule, isInFullBurst, videoFrameOf } from '../../../burst/schedule.ts';
 import { rateAfterShots, reloadCompleteToFirstShotFrames } from '../../../cadence.ts';
-import { effectiveMaxAmmo, firingParams } from '../../../frame/firing.ts';
+import { firingParams } from '../../../frame/firing.ts';
 import { unionRanges } from '../../../frame/events.ts';
 import { lowerBound, partialShotsInRanges } from '../../../frame/shots.ts';
 import type { SimResult, SimSlotSegment } from '../../../sim/engine.ts';
@@ -519,7 +519,7 @@ function partialChargeProgressIn(result: SimResult, ctx: MetricContext): number 
 
 /**
  * そのフレームの区間の最大装弾数（最大装弾数▲▼を足して丸めた値。C-0017。V-0179）。録画ではリロードを終えた直後の
- * 照準の横の残弾と比べる
+ * 照準の横の残弾と比べる。使用武器の変更の間は変更後の武器の装弾数
  */
 function maxAmmoAt(result: SimResult, ctx: MetricContext): number {
   const slot = slotOf(result.slots, ctx);
@@ -527,7 +527,7 @@ function maxAmmoAt(result: SimResult, ctx: MetricContext): number {
   const frame = Number(ctx.args.frame);
   const segment = slot.segments.find((s) => s.start <= frame && frame < s.end);
   if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
-  return effectiveMaxAmmo(input.character.shot.maxAmmo, segment.trigger.buffs);
+  return firingParams(input.character.shot, segment.trigger.buffs).maxAmmo;
 }
 
 /**

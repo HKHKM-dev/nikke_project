@@ -131,6 +131,11 @@ export type WeaponChangeEffect = {
    */
   returnCooldownFrames?: number;
   /**
+   * 撃ち切りで終わる変更の、変更後の武器の装弾数に最大装弾数の▲▼を当てる（説明文の「使用武器変更時、最大装弾数に対する効果更新」。
+   * この文の無い変更は当てない。C-1745）。maxAmmoRef・maxAmmo の変更にだけ書ける
+   */
+  maxAmmoBuffed?: true;
+  /**
    * 変更後の武器は撃っても残弾を減らさない（維持の間リロードしない。plan/design-skill-stage11.md 3.4 節）。
    * 説明文に「装弾数無限」の行が無い変更で、録画で読む（たきなのバースト。C-0708）。維持の欄（durationRef・durationSeconds）の変更にだけ書ける
    */

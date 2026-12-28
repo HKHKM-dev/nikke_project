@@ -20,7 +20,7 @@ export function ControllerIcon() {
  * 操作キャラのスロットの印。ドラッグして別のスロットに離すと、そのスロットを操作キャラにする（ModernView の handleDragEnd）。
  * カードの中にあるが、印の上で押したときは印のドラッグになる（dnd-kit は内側のドラッグを先に取る）
  */
-function DraggableControllerIcon({ slotIndex }: { slotIndex: number }) {
+export function DraggableControllerIcon({ slotIndex }: { slotIndex: number }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: 'controller',
     data: { type: 'controller', slotIndex } satisfies ActiveDragData,

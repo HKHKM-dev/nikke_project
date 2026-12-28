@@ -11,7 +11,7 @@ import {
 import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
 import { useLayoutEffect, useRef, useState, type Dispatch, type MouseEvent as ReactMouseEvent } from 'react';
 import type { InputView } from '../../inputView.ts';
-import type { PartiesState, PartySlotRef } from '../../parties.ts';
+import type { PartiesState } from '../../parties.ts';
 import type { TeamAction, TeamState } from '../../team.ts';
 import { trayCollectionBadge, type Badge } from './badges.ts';
 import { setDropPlaced } from './dropAnimation.ts';
@@ -30,7 +30,14 @@ import {
   snapshotContent,
   type ContentSnapshot,
 } from './flight.ts';
-import { activeDragData, DRAG_START_DISTANCE, dropIntentOf, type SlotRef } from './dropIntent.ts';
+import {
+  activeDragData,
+  applyDropIntent,
+  DRAG_START_DISTANCE,
+  dropIntentOf,
+  type PartyDropActions,
+  type SlotRef,
+} from './dropIntent.ts';
 import { trayGrowthMarks, type GrowthMarks } from './GrowthMarks.tsx';
 import { slotCollectionBadge, slotGrowthMarks } from './slotBadges.ts';
 import { slotSizeVars } from './useSlotFit.ts';
@@ -85,22 +92,15 @@ export type DragOverlayState = {
   draggedCollection: Badge | null;
 };
 
-type Params = {
+type Params = PartyDropActions & {
   team: TeamState;
   /** 編成の一覧（選んでいない編成の行のニケを引く）。選んでいる編成の中身は team */
   parties: PartiesState;
   dispatch: Dispatch<TeamAction>;
   inputView: InputView;
   roster: BuildSnapshot | null;
-  placement: SlotPlacement;
-  /** 一覧のニケを、選んでいない編成 party のスロット index に置く（選んでいる編成は変えない） */
-  placeInParty: (resourceId: number, party: number, index: number) => void;
-  /** 選んでいない編成 party のスロット index を空にする */
-  clearPartySlot: (party: number, index: number) => void;
-  /** 2 つのスロット（どの編成でも）の中身を入れ替える（選んでいる編成は変えない） */
-  exchangeSlots: (a: PartySlotRef, b: PartySlotRef) => void;
-  /** 編成 a と b の中身を入れ替える（選んでいる編成の番号は変えない） */
-  swapPartyContents: (a: number, b: number) => void;
+  /** 置く・外す操作と、その動き。null なら、離したときに絵を飛ばさず、編成だけを変える */
+  placement: SlotPlacement | null;
   /** ドラッグを始めたとき */
   onDragStart: () => void;
 };
@@ -276,14 +276,27 @@ export function useSlotDrag({
     resourceIdAt(party, index) === null ? null : (partyContentAt(party, index) ?? null);
   /** 編成 party のスロット index へ、from から絵を動かす（描き直しの後に、そのカードへ） */
   const arriveAt = (party: number, index: number, from: DOMRect | undefined) =>
-    placement.queueArrivalAt(`party-${party}-${index}`, () => partyCardAt(party, index), from);
+    placement?.queueArrivalAt(`party-${party}-${index}`, () => partyCardAt(party, index), from);
 
   const handleDragEnd = (event: DragEndEvent) => {
     clearDragged();
     // 選んでいない編成の行と編成の番号は、押すと編成を選ぶボタン。離した後に届くクリックで選ばないようにする
     const activeType = activeDragData(event.active.data.current)?.type;
-    if (activeType === 'party-character' || activeType === 'party-label') suppressNextClick();
     const intent = dropIntentOf(event.active.data.current, event.over?.data.current);
+    // 動きを付けない画面は、スロットも押すと選ぶボタンなので、何を持ち上げても止める
+    if (placement === null || activeType === 'party-character' || activeType === 'party-label') suppressNextClick();
+    if (placement === null) {
+      applyDropIntent(intent, {
+        team,
+        activeParty: parties.active,
+        dispatch,
+        placeInParty,
+        clearPartySlot,
+        exchangeSlots,
+        swapPartyContents,
+      });
+      return;
+    }
     switch (intent.kind) {
       case 'controller': {
         // 持ち上げた印は、離した位置から移した先のスロットの印の場所へ動かす

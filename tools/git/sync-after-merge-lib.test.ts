@@ -39,12 +39,16 @@ const gitAt =
 const AUTHOR = ['-c', 'user.name=t', '-c', 'user.email=t@t'];
 
 describe('parseRemoteBranches', () => {
-  it('reads the branches of claude/ and antigrav/ with their tip and commit time, and skips the others', () => {
+  it('reads the branches of the agents with their tip and commit time, and skips the others', () => {
     expect(
-      parseRemoteBranches('HEAD\th\t100\nmain\tm\t200\nclaude/a\ta1\t300\nantigrav/b\tb1\t400\nfeature/c\tc1\t500\n'),
+      parseRemoteBranches(
+        'HEAD\th\t100\nmain\tm\t200\nclaude/a\ta1\t300\nantigrav/b\tb1\t400\nfeature/c\tc1\t500\ncodex/d\td1\t600\ncursor/e\te1\t700\n',
+      ),
     ).toEqual([
       { name: 'claude/a', sha: 'a1', committedAt: 300_000 },
       { name: 'antigrav/b', sha: 'b1', committedAt: 400_000 },
+      { name: 'codex/d', sha: 'd1', committedAt: 600_000 },
+      { name: 'cursor/e', sha: 'e1', committedAt: 700_000 },
     ]);
   });
 });

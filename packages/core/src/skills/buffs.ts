@@ -51,6 +51,8 @@ export type ChangedWeapon = {
    * （frame/shooter.ts の hideShooter。C-1427）
    */
   untilEmpty?: true;
+  /** 撃ち切りの変更後の武器の装弾数に、最大装弾数の▲▼を当てる（WeaponChangeEffect.maxAmmoBuffed） */
+  maxAmmoBuffed?: true;
 };
 
 /**
@@ -163,6 +165,10 @@ export type BuffTotals = {
   burstCooldown: number;
   /** 最大装弾数の比率の加算（frame/firing.ts の effectiveMaxAmmo）。ダメージの式は読まない */
   maxAmmoRatio: number;
+  /** 最大装弾数▼（重複不可でないもの）の和。0 でない間は、重複不可の▼が働かない（addRatioTo） */
+  maxAmmoDown: number;
+  /** 「同一効果は重複不可」の最大装弾数▼の和（StatContentItem.noOverlap。働いているかは問わない） */
+  maxAmmoNoOverlap: number;
   /**
    * 最大HP▲ の比率の加算（plan/design-skill-stage6.md 2.4 節）。その枠の最終最大HP = バフ前の最大HP ×
    * (1 + maxHpRatio)。ダメージの式は読まず、その枠が発動者の casterFinalMaxHp だけが読む（skills/timeline.ts・skills/holders.ts）
@@ -308,6 +314,8 @@ export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
   accumulateRatio: 0,
   burstCooldown: 0,
   maxAmmoRatio: 0,
+  maxAmmoDown: 0,
+  maxAmmoNoOverlap: 0,
   maxHpRatio: 0,
   healDealt: 0,
   defenseRatio: 0,
@@ -370,22 +378,40 @@ export function statTotal(totals: BuffTotals, stat: BuffStat): number {
   return totals[ratioFieldOf(stat)];
 }
 
-/** 比率の加算（0.2 = +20%）。新しいオブジェクトを返す。攻撃力とチャージ速度は内訳にも出どころ source で足す */
-export function addRatioBuff(
+/** 比率の加算（0.2 = +20%）。新しいオブジェクトを返す */
+export function addRatioBuff(totals: BuffTotals, stat: BuffStat, ratio: number, source = 'build'): BuffTotals {
+  const next = { ...totals };
+  addRatioTo(next, stat, ratio, source, false, false);
+  return next;
+}
+
+/** 比率を totals に書き込んで足す。攻撃力とチャージ速度は内訳にも出どころ source で足す（内訳の配列は作り直す） */
+function addRatioTo(
   totals: BuffTotals,
   stat: BuffStat,
   ratio: number,
-  source = 'build',
-  self = false,
-): BuffTotals {
+  source: string,
+  self: boolean,
+  noOverlap: boolean,
+): void {
   const field = ratioFieldOf(stat);
-  const next: BuffTotals = { ...totals, [field]: totals[field] + ratio };
-  if (stat === 'hitRate' && ratio > 0) next.hitRateUp = totals.hitRateUp + ratio;
-  if (stat === 'chargeSpeed') next.chargeSpeedParts = [...totals.chargeSpeedParts, { source, ratio }];
-  if (stat === 'attack') {
-    next.attackParts = [...totals.attackParts, { source, ratio, flat: 0, ...(self ? { self } : {}) }];
+  const before = totals[field];
+  totals[field] = before + ratio;
+  if (stat === 'hitRate' && ratio > 0) totals.hitRateUp += ratio;
+  if (stat === 'chargeSpeed') totals.chargeSpeedParts = [...totals.chargeSpeedParts, { source, ratio }];
+  // 重複不可の▼は、ほかの▼が無いときだけ和に入れる（足す順によらない。C-1746）
+  if (stat === 'maxAmmo' && ratio < 0) {
+    if (noOverlap) {
+      totals.maxAmmoNoOverlap += ratio;
+      if (totals.maxAmmoDown !== 0) totals.maxAmmoRatio = before;
+    } else {
+      if (totals.maxAmmoDown === 0) totals.maxAmmoRatio -= totals.maxAmmoNoOverlap;
+      totals.maxAmmoDown += ratio;
+    }
   }
-  return next;
+  if (stat === 'attack') {
+    totals.attackParts = [...totals.attackParts, { source, ratio, flat: 0, ...(self ? { self } : {}) }];
+  }
 }
 
 /** 内訳を key ごとに足し、まとめた値ごとに四捨五入してから足した和（攻撃力▲・チャージ速度▲の丸め） */
@@ -403,16 +429,11 @@ function sumRoundedGroups<T>(parts: readonly T[], keyOf: (part: T) => string, am
 /** 攻撃力▲の 1 件の「効果」の鍵（同じスキルの同じ値の効果＝スタックは 1 つにまとめる） */
 const attackEffectKey = (part: AttackPart): string => `${part.source}|${part.ratio}|${part.flat}`;
 
-/** 攻撃力の固定加算（実数）。新しいオブジェクトを返す。内訳にも出どころ source で足す */
-export function addFlatAttack(
-  totals: BuffTotals,
-  amount: number,
-  source = 'build',
-  self = false,
-  caster = false,
-): BuffTotals {
+/** 攻撃力の固定加算（実数）を totals に書き込んで足す。内訳にも出どころ source で足す（内訳の配列は作り直す） */
+function addFlatAttackTo(totals: BuffTotals, amount: number, source: string, self: boolean, caster: boolean): void {
   const part: AttackPart = { source, ratio: 0, flat: amount, ...(self ? { self } : {}), ...(caster ? { caster } : {}) };
-  return { ...totals, attackFlat: totals.attackFlat + amount, attackParts: [...totals.attackParts, part] };
+  totals.attackFlat += amount;
+  totals.attackParts = [...totals.attackParts, part];
 }
 
 /** 効果の出どころ（AttackPart.source） */
@@ -468,8 +489,21 @@ export function fixedAttackBaseOf(
   return top;
 }
 
+/** applyResolvedEffectTo が読む効果の欄 */
+type AppliableEffect = Pick<ResolvedEffect, 'stat' | 'scaling' | 'value'> & {
+  weapon?: ChangedWeapon;
+  source?: ResolvedEffect['source'];
+  target?: ResolvedEffect['target'];
+  /** 状態の中身（isStateContent）なら付いている状態。チャージ時間の固定の勝ち負けに使う */
+  whileState?: string;
+  /** 値の固定。足さず、和を上書きする（applyStatLocks） */
+  lock?: true;
+  /** 同一効果は重複不可（addRatioTo） */
+  noOverlap?: true;
+};
+
 /**
- * 解決済みの効果 1 件を totals に足す。単位の判断（比率か実数か）はここに閉じ込める。
+ * 解決済みの効果 1 件を totals に書き込んで足し、足した量を返す。単位の判断（比率か実数か）はここに閉じ込める。
  * casterAttack は 発動者のバフ前攻撃力 × value を固定加算し、flat（maxAmmo だけ）は value を発数として
  * maxAmmoFlat に加算し、それ以外は value を比率として加算する。
  * casterFinalMaxHp は 発動者の最終最大HP（casterMaxHp）× value を攻撃力に
@@ -477,96 +511,101 @@ export function fixedAttackBaseOf(
  * casterDefence は 発動者のバフ前防御力（casterBaseDefence）× value を敵の防御力から引く量
  * （enemyDefenseDownFlat）に足す（plan/design-mast.md 2.2 節）。casterBaseDefence が無ければ RangeError
  */
-export function applyResolvedEffect(
+export function applyResolvedEffectTo(
   totals: BuffTotals,
-  effect: Pick<ResolvedEffect, 'stat' | 'scaling' | 'value'> & {
-    weapon?: ChangedWeapon;
-    source?: ResolvedEffect['source'];
-    target?: ResolvedEffect['target'];
-    /** 状態の中身（isStateContent）なら付いている状態。チャージ時間の固定の勝ち負けに使う */
-    whileState?: string;
-    /** 値の固定。足さず、和を上書きする（applyStatLocks） */
-    lock?: true;
-  },
+  effect: AppliableEffect,
   casterBaseAttack: number,
   casterMaxHp?: number,
   casterBaseDefence?: number,
-): AppliedBuff {
+): number {
   // 値の固定は足さない。持ち主の和を、ほかの効果を全部足した後に上書きする（applyStatLocks。plan/design-stat-lock.md 3.4 節）
-  if (effect.lock === true) return { totals, appliedAmount: effect.value };
+  if (effect.lock === true) return effect.value;
   // 使用武器の変更は値を足さず、武器を差し替える（1 体に 1 つ。後から付いたほうを使う）
   if (effect.stat === 'weapon') {
-    return { totals: { ...totals, weapon: effect.weapon ?? null }, appliedAmount: effect.value };
+    totals.weapon = effect.weapon ?? null;
+    return effect.value;
   }
   // copyTopAttack は呼ぶ側が写す元の値を casterBaseAttack に渡す（fixedAttackBaseOf）
   if (effect.scaling === 'casterAttack' || effect.scaling === 'copyTopAttack') {
     const appliedAmount = casterBaseAttack * effect.value;
     const caster = effect.scaling === 'casterAttack';
-    return {
-      totals: addFlatAttack(totals, appliedAmount, sourceKeyOf(effect), effect.target === 'self', caster),
-      appliedAmount,
-    };
+    addFlatAttackTo(totals, appliedAmount, sourceKeyOf(effect), effect.target === 'self', caster);
+    return appliedAmount;
   }
   if (effect.scaling === 'casterFinalMaxHp') {
     if (casterMaxHp === undefined) throw new RangeError('casterFinalMaxHp needs the max HP of the caster');
     const appliedAmount = casterMaxHp * effect.value;
-    return {
-      totals: addFlatAttack(totals, appliedAmount, sourceKeyOf(effect), effect.target === 'self'),
-      appliedAmount,
-    };
+    addFlatAttackTo(totals, appliedAmount, sourceKeyOf(effect), effect.target === 'self', false);
+    return appliedAmount;
   }
   if (effect.scaling === 'casterDefence') {
     if (casterBaseDefence === undefined) throw new RangeError('casterDefence needs the base defence of the caster');
     const appliedAmount = casterBaseDefence * effect.value;
-    return {
-      totals: { ...totals, enemyDefenseDownFlat: totals.enemyDefenseDownFlat + appliedAmount },
-      appliedAmount,
-    };
+    totals.enemyDefenseDownFlat += appliedAmount;
+    return appliedAmount;
   }
   // 最終最大装弾数 1 発ごとのチャージダメージ▲は、発の時点の装弾数を掛けるまで別の和に置く（applyChargeBuffs）
   if (effect.scaling === 'perFinalMaxAmmo') {
-    return {
-      totals: { ...totals, chargeDamagePerMaxAmmo: totals.chargeDamagePerMaxAmmo + effect.value },
-      appliedAmount: effect.value,
-    };
+    totals.chargeDamagePerMaxAmmo += effect.value;
+    return effect.value;
   }
   if (effect.scaling === 'casterChargeTime') {
     // value は解決時に 発動者の基礎チャージ時間 × 比率 の秒数にしてある（skills/resolve.ts）
-    return { totals: { ...totals, chargeTimeFlat: totals.chargeTimeFlat + effect.value }, appliedAmount: effect.value };
+    totals.chargeTimeFlat += effect.value;
+    return effect.value;
   }
   // 「チャージ時間 X 秒▼」（chargeSpeed の flat。値は秒）は、発動者基準のチャージ速度と同じく秒数を引く
   if (effect.scaling === 'flat' && effect.stat === 'chargeSpeed') {
-    return { totals: { ...totals, chargeTimeFlat: totals.chargeTimeFlat + effect.value }, appliedAmount: effect.value };
+    totals.chargeTimeFlat += effect.value;
+    return effect.value;
   }
   // 射撃の姿勢の長さの倍率は足し合わせず掛け合わせる（plan/design-a2-bmode-stance.md 3.2 節。スタックは書けない）
   if (effect.stat === 'fireStanceScale') {
-    return {
-      totals: { ...totals, fireStanceScale: totals.fireStanceScale * effect.value },
-      appliedAmount: effect.value,
-    };
+    totals.fireStanceScale *= effect.value;
+    return effect.value;
   }
   // チャージ時間の固定は秒を足し合わせない（plan/design-skill-stage14.md 2.7 節）。状態の中身の固定（whileState を持つ。
   // セブンスドワーフ・フルアクティブの 3.2 秒）は上書きし、timed の固定（S2 の戦闘開始時の 1.2 秒）は固定がまだ無い時だけ入れる。どちらも
   // 自分にだけ付き、1 つの定義に 1 つずつまで（skills/parse/crossChecks.ts の validateFixedChargeTimeCount）なので、当てる順によらず「状態が付いている間は状態の秒」になる。
   // 状態のスタック（使用回数）の段の数だけ当てても同じ値
   if (effect.stat === 'fixedChargeTime') {
-    const fixed =
-      effect.whileState !== undefined || totals.fixedChargeTime === 0 ? effect.value : totals.fixedChargeTime;
-    return { totals: { ...totals, fixedChargeTime: fixed }, appliedAmount: effect.value };
+    if (effect.whileState !== undefined || totals.fixedChargeTime === 0) totals.fixedChargeTime = effect.value;
+    return effect.value;
   }
   // 「バーストスキルクールタイム X 秒▼」（burstCooldown の flat。値は秒）と、ペレット数▲
   // （pelletCount の flat。値は個の数）。どちらも同じ名前の欄に足す
   if (effect.scaling === 'flat' && (effect.stat === 'burstCooldown' || effect.stat === 'pelletCount')) {
-    const stat = effect.stat;
-    return { totals: { ...totals, [stat]: totals[stat] + effect.value }, appliedAmount: effect.value };
+    totals[effect.stat] += effect.value;
+    return effect.value;
   }
   if (effect.scaling === 'flat') {
-    return { totals: { ...totals, maxAmmoFlat: totals.maxAmmoFlat + effect.value }, appliedAmount: effect.value };
+    totals.maxAmmoFlat += effect.value;
+    return effect.value;
   }
-  return {
-    totals: addRatioBuff(totals, effect.stat as BuffStat, effect.value, sourceKeyOf(effect), effect.target === 'self'),
-    appliedAmount: effect.value,
-  };
+  addRatioTo(
+    totals,
+    effect.stat as BuffStat,
+    effect.value,
+    sourceKeyOf(effect),
+    effect.target === 'self',
+    effect.noOverlap === true,
+  );
+  return effect.value;
+}
+
+/** applyResolvedEffectTo を、totals を書き換えずに新しいオブジェクトで返す */
+export function applyResolvedEffect(
+  totals: BuffTotals,
+  effect: AppliableEffect,
+  casterBaseAttack: number,
+  casterMaxHp?: number,
+  casterBaseDefence?: number,
+): AppliedBuff {
+  // 値の固定は足さないので、写さずに同じ物を返す
+  if (effect.lock === true) return { totals, appliedAmount: effect.value };
+  const next = { ...totals };
+  const appliedAmount = applyResolvedEffectTo(next, effect, casterBaseAttack, casterMaxHp, casterBaseDefence);
+  return { totals: next, appliedAmount };
 }
 
 /**

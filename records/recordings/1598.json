@@ -1,0 +1,59 @@
+{
+  "id": "1598",
+  "date": "2026-12-27",
+  "folder": "range",
+  "file": "20261227-1598_scarlet-goddeath-privaty_team-5.mp4",
+  "original": "2026-12-27_11-54-40.mp4",
+  "durationSec": 208.6,
+  "frames": 12516,
+  "fps": 60,
+  "sizeMB": 253.2,
+  "sha256": "7e5fb7692da7",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 170,
+      "name": "プリバティ",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 2,
+      "rid": 472,
+      "name": "紅蓮：神殺",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 105,
+      "name": "マクスウェル：オーディナリーメカニック",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 162,
+      "name": "ミハラ：ボンディングチェーン",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 82,
+      "name": "リター",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、灼熱・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-27T17:59+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

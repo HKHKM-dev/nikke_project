@@ -104,3 +104,44 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     for (const [f, n] of perFrame) if (!changed.has(f)) expect(n).toBe(1);
   });
 });
+
+describe('正義の実現の最大装弾数▼（同一効果は重複不可。C-1746）', () => {
+  // 録画 1593 の編成: K + クラウン + リター + モダニア + プリバティ（宝物あり）
+  const team = fixedTeam([K, 330, 82, 260, 170], 2);
+  team.slots[4]!.skills!.treasurePhase = 3;
+  const sim = runSimulation(team);
+  const maxAmmoAt = (i: number, f: number) =>
+    effectiveMaxAmmo(
+      team.slots[i]!.character.shot.maxAmmo,
+      sim.slots[i]!.segments.find((s) => s.start <= f && f < s.end)!.trigger.buffs,
+    );
+
+  it.each([
+    // [枠, フルバースト中 + リターの▲, フルバースト中, フルバーストの外で K の▼が付いている間]
+    ['クラウン', 1, [284, 148, 147]],
+    ['モダニア（自分の▼があるので、K の▼はいつも働かない）', 3, [208, 72, 224]],
+    ['プリバティ', 4, [57, 30, 29]],
+  ])('%s: yields while another Max Ammo ▼ is held', (_name, i, shown) => {
+    expect([2600, 2900, 3350].map((f) => maxAmmoAt(i, f))).toEqual(shown);
+  });
+
+  it('shows the yielded ▼ as applied 0', () => {
+    const amountAt = (f: number) =>
+      sim.slots[1]!.segments.find((s) => s.start <= f && f < s.end)!.timedEffects.find(
+        (e) => e.stat === 'maxAmmo' && e.source.resourceId === K,
+      )?.appliedAmount;
+    expect(amountAt(2540)).toBeCloseTo(-0.5113, 4);
+    expect(amountAt(2560)).toBe(0);
+  });
+
+  it('accepts noOverlap only as true on a Max Ammo ▼', () => {
+    const withContent = (content: object) => {
+      const raw = structuredClone(rawDefinition(K)) as { skills: { skill2: { effects: { contents?: object[] }[] } } };
+      Object.assign(raw.skills.skill2.effects[0]!.contents![0]!, content);
+      return () => parseSkillDefinition(raw);
+    };
+    expect(withContent({})).not.toThrow();
+    expect(withContent({ noOverlap: false })).toThrow(/noOverlap/);
+    expect(withContent({ stat: 'reloadSpeed' })).toThrow(/noOverlap is only allowed/);
+  });
+});

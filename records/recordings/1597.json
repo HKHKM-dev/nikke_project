@@ -1,0 +1,60 @@
+{
+  "id": "1597",
+  "date": "2026-12-27",
+  "folder": "range",
+  "file": "20261227-1597_snow-white-ha-helm_team-4.mp4",
+  "original": "2026-12-27_11-49-28.mp4",
+  "durationSec": 226.7,
+  "frames": 13599,
+  "fps": 60,
+  "sizeMB": 274.4,
+  "sha256": "fa7b9e780959",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 281,
+      "name": "モラン",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 2,
+      "rid": 471,
+      "name": "スノーホワイト：ヘビーアームズ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 352,
+      "name": "ヘルム",
+      "controlled": true,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 4,
+      "rid": 502,
+      "name": "エレグ：ブーム・アンド・ショック",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 223,
+      "name": "ナユタ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、灼熱・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-27T17:58+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

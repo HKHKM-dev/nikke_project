@@ -104,6 +104,8 @@ export const SPRITE_NAMES: Readonly<Record<string, 'monochrome' | 'color'>> = {
   ui_redo: 'monochrome',
   ui_classic: 'monochrome',
   ui_modern: 'monochrome',
+  ui_dynamic: 'monochrome',
+  ui_stats: 'monochrome',
 };
 
 const groupOf = (name: string): string => name.slice(0, name.indexOf('_'));

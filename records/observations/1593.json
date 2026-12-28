@@ -1,0 +1,352 @@
+[
+  {
+    "id": "1593-01",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "total",
+    "value": 1565456806,
+    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読んだ。5 人の和）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-02",
+    "recording": "1593",
+    "use": "record",
+    "kind": "total",
+    "value": [407768365, 261256498, 161997626, 551372719, 183061598],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読んだ。5 人の和）"
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-03",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 284,
+    "description": "クラウンの最大装弾数の表示。フルバーストの中（プリバティの▼）で、リターの▲もある間。K の▼が付いていても、プリバティの▼だけの値",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 30f おきの並べ画で全編を目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 2600
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-04",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 148,
+    "description": "クラウンの最大装弾数の表示。フルバーストの中（プリバティの▼）で、リターの▲が切れた後。プリバティの▼だけの値",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 30f おきの並べ画で全編を目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 2900
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-05",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 147,
+    "description": "クラウンの最大装弾数の表示。フルバーストの外で、K の▼だけの間の値",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 30f おきの並べ画で全編を目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 3350
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-06",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 57,
+    "description": "プリバティの最大装弾数の表示。フルバーストの中（プリバティの▼）で、リターの▲もある間。K の▼が付いていても、プリバティの▼だけの値",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 30f おきの並べ画で全編を目で読んだ"
+    },
+    "scope": {
+      "slot": 5,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 5,
+        "frame": 2600
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-07",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 30,
+    "description": "プリバティの最大装弾数の表示。フルバーストの中（プリバティの▼）で、リターの▲が切れた後。プリバティの▼だけの値",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 30f おきの並べ画で全編を目で読んだ"
+    },
+    "scope": {
+      "slot": 5,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 5,
+        "frame": 2900
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-08",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 29,
+    "description": "プリバティの最大装弾数の表示。フルバーストの外で、K の▼だけの間の値",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 30f おきの並べ画で全編を目で読んだ"
+    },
+    "scope": {
+      "slot": 5,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 5,
+        "frame": 3350
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-09",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 208,
+    "description": "モダニアの最大装弾数の表示。フルバーストの中で、リターの▲もある間。自分の▼（5 スタック）とプリバティの▼を足した値で、K の▼は入らない",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 30f おきの並べ画で全編を目で読んだ"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 2600
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-10",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 72,
+    "description": "モダニアの最大装弾数の表示。フルバーストの中で、リターの▲が切れた後。自分の▼（5 スタック）とプリバティの▼を足した値で、K の▼は入らない",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 30f おきの並べ画で全編を目で読んだ"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 2900
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-11",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 224,
+    "description": "モダニアの最大装弾数の表示。フルバーストの外で、ほかの味方に K の▼が付いている間。自分の▼（5 スタック）だけの値で、K の▼は入らない",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 30f おきの並べ画で全編を目で読んだ"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 3350
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-12",
+    "recording": "1593",
+    "use": "record",
+    "kind": "count",
+    "value": [283, 376, 269],
+    "description": "端数の出る重なりの表示: クラウン（リターの▲ + K の▼）、モダニア（リターの▲ + 自分の▼4 スタック）、モダニア（リターの▲ + プリバティの▼ + 自分の▼1 スタック）。比率を足してから四捨五入すると 282・375・268 で、効果ごとに四捨五入した発数を足すと 3 つとも合う",
+    "method": {
+      "note": "枠アイコンの上の表示を 4 倍に拡大して目で読んだ（動画の 37.0 秒と 20.75 秒）。283 は 73.0・73.5・110.0・110.5・146.5 秒などでも同じ"
+    },
+    "source": "V-1008",
+    "readAt": "2026-12-26"
+  }
+]

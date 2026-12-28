@@ -1,0 +1,59 @@
+{
+  "id": "1588",
+  "date": "2026-12-26",
+  "folder": "range",
+  "file": "20261226-1588_privaty-k_optimal-1.mp4",
+  "original": "2026-12-26_17-13-58.mp4",
+  "durationSec": 251.7,
+  "frames": 15102,
+  "fps": 60,
+  "sizeMB": 304.1,
+  "sha256": "56afc742144b",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 170,
+      "name": "プリバティ",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 2,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 470,
+      "name": "レッドフード",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 41,
+      "name": "K",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 233,
+      "name": "ドロシー",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "最適編成計算が出した編成 1 の実機の確かめ。編成・枠順は戦闘履歴、灼熱・スペック固定 ON・3 分は出撃画面で確かめた",
+  "backup": {
+    "at": "2026-12-26T17:52+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

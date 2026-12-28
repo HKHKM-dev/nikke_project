@@ -435,7 +435,7 @@ function parseStateContentItem(
   if (item.maxStacksUp !== undefined) return parseMaxStacksUpItem(item, grant, path, onEnemy);
   // 「スキル N クールタイム X%▼」（維持の付いた形。plan/design-arcana-magician.md 2.1 節）
   if (item.skillCooldownDown !== undefined) return parseSkillCooldownDownItem(item, grant, path, onEnemy);
-  rejectUnknownKeys(item, ['stat', 'ref', 'value', 'scaling', 'decrease', 'claims'], path);
+  rejectUnknownKeys(item, ['stat', 'ref', 'value', 'scaling', 'decrease', 'noOverlap', 'claims'], path);
   const timed = parseTimedEffect(contentAsTimed(grant, item), path);
   rejectTimedOnlyScaling(timed.scaling, path);
   // 味方の状態の中身に敵の件（受けるダメージ▲）は書けない（plan/design-holder-effects.md 2.8 節）。
@@ -456,6 +456,11 @@ function parseStateContentItem(
   if (timed.value !== undefined) out.value = timed.value;
   if (timed.scaling !== undefined) out.scaling = timed.scaling;
   if (timed.decrease) out.decrease = true;
+  if (item.noOverlap !== undefined) {
+    out.noOverlap = parseTrue(item.noOverlap, `${path}.noOverlap`);
+    if (timed.stat !== 'maxAmmo' || !timed.decrease || timed.scaling === 'flat')
+      fail(`${path}.noOverlap`, 'noOverlap is only allowed on a maxAmmo decrease in ratio');
+  }
   if (item.claims !== undefined) out.claims = parseClaimRefs(item.claims, `${path}.claims`);
   return out;
 }
@@ -532,7 +537,7 @@ export function contentAsTimed(grant: Record<string, Json>, item: Record<string,
     stackRefresh: _refresh,
     ...fields
   } = grant;
-  const { claims: _itemClaims, ...value } = item;
+  const { claims: _itemClaims, noOverlap: _noOverlap, ...value } = item;
   // 確率の付与の中身は、スタックの段ごとの期待値の小片になる（段の数は付与が持つ）ので、スタックの欄を中身の規則に渡さない
   if (isRecord(fields.trigger) && isChanceTrigger(fields.trigger as EffectTrigger)) {
     delete fields.maxStacks;

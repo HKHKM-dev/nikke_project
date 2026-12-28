@@ -5,6 +5,7 @@ import {
   framesToGameSeconds,
   runSimulation,
   simTeamResult,
+  simTotalDamage,
   type ModelNote,
   type TeamInput,
   type TeamResult,
@@ -51,15 +52,14 @@ export function errorMessage(e: unknown): string {
 }
 
 /**
- * totalOnly: 総ダメージだけを出す（最適編成計算。plan/design-modern-ui.md の経過 2026-11-29）。simTeamResult（内訳のまとめ）を作らず、
- * スロットと注記は空にする。総ダメージは SimResult.totalDamage で、TeamResult.totalDamage と同じ足し方（枠 0 から順。空の枠は飛ばす）。
+ * totalOnly: 総ダメージだけを出す（最適編成計算。plan/design-modern-ui.md の経過 2026-11-29）。内訳のまとめと
+ * 集計を作らず（simTotalDamage）、スロットと注記は空にする。値は SimResult.totalDamage・TeamResult.totalDamage とビット単位で同じ。
  * ComputeCache には入れない（内訳を読む画面が引く）
  */
 export function compute(input: TeamInput, totalOnly = false): Computed {
   try {
-    const sim = runSimulation(input);
-    if (totalOnly) return { ok: true, result: { totalDamage: sim.totalDamage, slots: [], enemyNotes: [] } };
-    return { ok: true, result: screenResult(simTeamResult(input, sim)) };
+    if (totalOnly) return { ok: true, result: { totalDamage: simTotalDamage(input), slots: [], enemyNotes: [] } };
+    return { ok: true, result: screenResult(simTeamResult(input, runSimulation(input))) };
   } catch (e) {
     return { ok: false, error: errorMessage(e) };
   }

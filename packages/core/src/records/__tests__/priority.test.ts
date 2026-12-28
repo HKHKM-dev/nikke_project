@@ -377,8 +377,7 @@ describe('validatePriority（3.1・3.2 節）', () => {
     const backlog = [
       { name: 'a', section: '2', priority: { tier: 'G', until: '12/24', extra: 1 } },
       { name: 'b', section: '2', priority: {} },
-      { name: 'c', section: '2', priority: { dependsOn: ['c', 'C-0002', 'z', 'closed'] } },
-      { name: 'closed', section: '8.2' },
+      { name: 'c', section: '2', priority: { dependsOn: ['c', 'C-0002', 'z'] } },
       { name: 'd', section: '2', priority: { dependsOn: ['e'] } },
       { name: 'e', section: '2', priority: { dependsOn: ['d'] } },
     ] as unknown as PriorityBacklogItem[];
@@ -400,8 +399,7 @@ describe('validatePriority（3.1・3.2 節）', () => {
       'records/backlog/b.json の priority: 欄が 1 つも無い（空の {} は書かない）',
       'records/backlog/c.json の priority: dependsOn の c は自分自身',
       'records/backlog/c.json の priority: dependsOn の C-0002 は確定の結論（仮説でなくなった）。消す',
-      'records/backlog/c.json の priority: dependsOn の z は無い課題',
-      'records/backlog/c.json の priority: dependsOn の closed は閉じた課題（消す）',
+      'records/backlog/c.json の priority: dependsOn の z は無い課題（閉じたなら消す）',
       'records/priority/claims.json: C-0002 は確定の結論（仮説でなくなった）。行を消す',
       'records/priority/claims.json の C-0001: 知らない欄 until（tier・reason・dependsOn・alternative）',
       'priority の dependsOn が循環している: c → c',
@@ -454,12 +452,5 @@ describe('見直しで足した検査', () => {
       'records/backlog/a.json の priority: until は YYYY-MM-DD の日付',
       'records/priority/config.json: prerequisite は A ≥ B の件数（1 以上の整数）',
     ]);
-  });
-
-  it('does not report the until of a closed item', () => {
-    const backlog: PriorityBacklogItem[] = [
-      { name: 'a', section: '8.2', order: 1, text: 't', priority: { until: '2026-01-01' } },
-    ];
-    expect(expiredUntilNotices(backlog, '2026-12-07')).toEqual([]);
   });
 });

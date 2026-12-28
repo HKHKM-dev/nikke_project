@@ -18,7 +18,10 @@ import type { CounterFullTrigger, EffectTrigger, EndedTrigger } from './trigger.
 export type StateContentItem = StatContentItem | MaxStacksUpContentItem | SkillCooldownDownContentItem;
 
 /** stat の▲▼の中身の項目 */
-export type StatContentItem = Pick<TimedEffect, 'stat' | 'ref' | 'value' | 'scaling' | 'decrease'> & ClaimRefs;
+export type StatContentItem = Pick<TimedEffect, 'stat' | 'ref' | 'value' | 'scaling' | 'decrease'> & {
+  /** 「（同一効果は重複不可）」。ほかのスキルの最大装弾数▼が付いている間は働かない。maxAmmo の▼だけに書ける（C-1746） */
+  noOverlap?: true;
+} & ClaimRefs;
 
 /**
  * 「〈状態〉の最大スタック数 N▲」（セブンスドワーフ・フルアクティブの効果 3「オートファイア準備 最大装填数

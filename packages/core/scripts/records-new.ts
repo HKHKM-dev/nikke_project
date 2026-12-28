@@ -46,7 +46,7 @@
 // backlog: records/backlog/<名前>.json を作る（plan/backlog.md の冒頭の書き方）。2 節など # の列のある節は、名前を次の番号（2-NN。ほかの
 //   ブランチが使った番号も避ける）にし、ほかの節は --name の名前で、order を節の末尾（--first なら先頭）にする。箇条の節は --text、表の節は
 //   列ごとの --cell。records:check と同じ課題の検査を通ったら書く。
-// verification・claim（--update と --dry-run を除く）・backlog は、作ったファイルだけを commit して git push -u origin HEAD する（番号を
+// verification・claim（--update と --dry-run を除く）・backlog の番号の列のある節は、作ったファイルだけを commit して git push -u origin HEAD する（番号を
 //   ほかのブランチから見えるようにする。reserve.ts）。--no-push でしない。
 // claim（--dry-run を除く）は、作った（--update なら書き直した）結論の ID を --from の検証記録の冒頭の「結論」に足す（保留・打ち切りの記録には足さない）。
 //   observation（追加）は、観測値の録画を検証記録の冒頭の「録画」に足す（tools/captures/records-io.ts の writeObservations）。どちらも
@@ -768,8 +768,9 @@ if (kind === 'verification') {
   const items = loadBacklog();
   // ほかのブランチが使った番号を見るのは、番号の列のある節だけ（git を回すので）
   const columns = slot.columns?.filter((c) => !GENERATED_COLUMNS.includes(c));
+  const numbered = slot.columns?.includes('#') === true;
   let taken: readonly string[] = [];
-  if (slot.columns?.includes('#') === true) {
+  if (numbered) {
     const branches = idsInBranches();
     if (branches.note !== '') console.log(`注意: ${branches.note}`);
     taken = branches.ids;
@@ -821,7 +822,9 @@ if (kind === 'verification') {
   console.log(
     `${path} を作った（節 ${section}${placed.order === undefined ? '' : `・order ${placed.order}`}）。plan/backlog.md は npm run records:check が作り直す（生成物なので commit しない）`,
   );
-  reserve([path], placed.name, !values['no-push']);
+  // 番号の無い名前は押さえるものが無い（plan/design-workflow-simplification-25.md 5 節）
+  if (numbered) reserve([path], placed.name, !values['no-push']);
+  else console.log('commit はしない。ほかの変更と一緒に commit する');
 } else {
   fail('verification・claim・observation・backlog のどれかを指定する');
 }

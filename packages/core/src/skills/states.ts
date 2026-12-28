@@ -423,7 +423,15 @@ export function stateMatches(conditionId: NamedStateId, state: NamedStateId): bo
   return state === conditionId || namedStateFamily(state) === conditionId;
 }
 
-/** 条件・きっかけの id が指す状態の一覧（家族の根なら家族のどれも） */
-export function statesMatching(conditionId: NamedStateId): NamedStateId[] {
-  return NAMED_STATE_IDS.filter((s) => stateMatches(conditionId, s));
+/** statesMatching の答え（目録は動かないので、id ごとに 1 回だけ作る） */
+const MATCHING = new Map<NamedStateId, readonly NamedStateId[]>();
+
+/** 条件・きっかけの id が指す状態の一覧（家族の根なら家族のどれも）。呼び出しで同じ配列を返すので、書き換えない */
+export function statesMatching(conditionId: NamedStateId): readonly NamedStateId[] {
+  let matching = MATCHING.get(conditionId);
+  if (matching === undefined) {
+    matching = NAMED_STATE_IDS.filter((s) => stateMatches(conditionId, s));
+    MATCHING.set(conditionId, matching);
+  }
+  return matching;
 }

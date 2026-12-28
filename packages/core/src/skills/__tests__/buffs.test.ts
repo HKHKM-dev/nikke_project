@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   ZERO_BUFFS,
-  addFlatAttack,
   addRatioBuff,
   applyAttackBuffs,
   applyAttackDamageBuffs,
@@ -38,6 +37,8 @@ const buffs: BuffTotals = {
   accumulateRatio: 0,
   burstCooldown: 0,
   maxAmmoRatio: 0,
+  maxAmmoDown: 0,
+  maxAmmoNoOverlap: 0,
   maxHpRatio: 0,
   healDealt: 0,
   defenseRatio: 0,
@@ -230,10 +231,10 @@ describe('scaleBasisPoints と applyChargeBuffs（実測）', () => {
   });
 });
 
-describe('addRatioBuff / addFlatAttack', () => {
+describe('addRatioBuff / applyResolvedEffect', () => {
   it('route each stat to its field without mutating the input', () => {
     const a = addRatioBuff(ZERO_BUFFS, 'attack', 0.1);
-    const b = addFlatAttack(a, 250);
+    const b = applyResolvedEffect(a, { stat: 'attack', scaling: 'casterAttack', value: 1 }, 250).totals;
     const c = addRatioBuff(b, 'critDamage', 0.3);
     const d = addRatioBuff(c, 'chargeDamage', 0.4);
     const e = addRatioBuff(addRatioBuff(d, 'distributedDamage', 0.9001), 'burstGaugeSpeed', 0.704);
@@ -262,6 +263,8 @@ describe('addRatioBuff / addFlatAttack', () => {
       accumulateRatio: 0,
       burstCooldown: 0,
       maxAmmoRatio: 0,
+      maxAmmoDown: 0,
+      maxAmmoNoOverlap: 0,
       maxHpRatio: 0,
       healDealt: 0,
       defenseRatio: 0,
@@ -299,7 +302,7 @@ describe('addRatioBuff / addFlatAttack', () => {
       attackFlat: 250,
       attackParts: [
         { source: 'build', ratio: 0.1, flat: 0 },
-        { source: 'build', ratio: 0, flat: 250 },
+        { source: 'build', ratio: 0, flat: 250, caster: true },
       ],
       critRate: 0,
       critDamage: 0.3,
@@ -322,6 +325,8 @@ describe('addRatioBuff / addFlatAttack', () => {
       accumulateRatio: 0,
       burstCooldown: 0,
       maxAmmoRatio: 0,
+      maxAmmoDown: 0,
+      maxAmmoNoOverlap: 0,
       maxHpRatio: 0,
       healDealt: 0,
       defenseRatio: 0,

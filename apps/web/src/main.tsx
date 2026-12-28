@@ -2,13 +2,16 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+// 書体のライセンスの注釈は、束の CSS の先頭でないと圧縮で消えるので、最初に読む
+import './cockpitFont.css';
 import './styles.css';
 import './modern.css';
+import './cockpit.css';
 import { applyTheme, readTheme } from './theme.ts';
 import { installOperationLog } from './operationLog.ts';
 import { applyUiMode, readUiMode } from './uiMode.ts';
 
-// 保存してある表示（モダン・クラシック）とテーマは、最初の描画の前に当てる。React の useEffect は描画の後に動くので、
+// 保存してある表示とテーマは、最初の描画の前に当てる。React の useEffect は描画の後に動くので、
 // そこで当てると、最初の一瞬はクラシックの見た目で描かれ、ボタンの枠の色の transition でちらつく
 applyUiMode(readUiMode());
 applyTheme(readTheme());

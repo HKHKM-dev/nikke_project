@@ -1,0 +1,273 @@
+[
+  {
+    "id": "1591-01",
+    "recording": "1591",
+    "use": "compare",
+    "kind": "total",
+    "value": 1635632912,
+    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が結果画面の TOTAL DAMAGE と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1591-02",
+    "recording": "1591",
+    "use": "record",
+    "kind": "total",
+    "value": [310443116, 364463284, 530097932, 309794606, 120833974],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が結果画面の TOTAL DAMAGE と同じ）"
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1591-03",
+    "recording": "1591",
+    "use": "compare",
+    "kind": "count",
+    "value": 1,
+    "description": "マクスウェルのバーストの変更後の武器の最大装弾数（表示は 1/1。同じ時の基礎の武器の表示は 10〜12 発）。モデルの 300f を含むバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 40f おきの並べ画で目で読んだ。見えた回はどれも 1/1 で、1 発撃つと 12/12 に戻る"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 1,
+        "frame": 300
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1591-04",
+    "recording": "1591",
+    "use": "compare",
+    "kind": "count",
+    "value": 1,
+    "description": "マクスウェルのバーストの変更後の武器の最大装弾数（表示は 1/1。同じ時の基礎の武器の表示は 10〜12 発）。モデルの 1890f を含むバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 40f おきの並べ画で目で読んだ。見えた回はどれも 1/1 で、1 発撃つと 12/12 に戻る"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 1,
+        "frame": 1890
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1591-05",
+    "recording": "1591",
+    "use": "compare",
+    "kind": "count",
+    "value": 1,
+    "description": "マクスウェルのバーストの変更後の武器の最大装弾数（表示は 1/1。同じ時の基礎の武器の表示は 10〜12 発）。モデルの 3500f を含むバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 40f おきの並べ画で目で読んだ。見えた回はどれも 1/1 で、1 発撃つと 12/12 に戻る"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 1,
+        "frame": 3500
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1591-06",
+    "recording": "1591",
+    "use": "compare",
+    "kind": "count",
+    "value": 1,
+    "description": "マクスウェル：オーディナリーメカニックのバーストの変更後の武器の最大装弾数（表示は 1/1。同じ時の基礎の武器の表示は 10〜12 発）。モデルの 300f を含むバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 40f おきの並べ画で目で読んだ。見えた回はどれも 1/1 で、1 発撃つと 12/12 に戻る"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 300
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1591-07",
+    "recording": "1591",
+    "use": "compare",
+    "kind": "count",
+    "value": 1,
+    "description": "マクスウェル：オーディナリーメカニックのバーストの変更後の武器の最大装弾数（表示は 1/1。同じ時の基礎の武器の表示は 10〜12 発）。モデルの 1090f を含むバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 40f おきの並べ画で目で読んだ。見えた回はどれも 1/1 で、1 発撃つと 12/12 に戻る"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 1090
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1591-08",
+    "recording": "1591",
+    "use": "compare",
+    "kind": "count",
+    "value": 1,
+    "description": "マクスウェル：オーディナリーメカニックのバーストの変更後の武器の最大装弾数（表示は 1/1。同じ時の基礎の武器の表示は 10〜12 発）。モデルの 1890f を含むバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 40f おきの並べ画で目で読んだ。見えた回はどれも 1/1 で、1 発撃つと 12/12 に戻る"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 1890
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  },
+  {
+    "id": "1591-09",
+    "recording": "1591",
+    "use": "compare",
+    "kind": "count",
+    "value": 1,
+    "description": "マクスウェル：オーディナリーメカニックのバーストの変更後の武器の最大装弾数（表示は 1/1。同じ時の基礎の武器の表示は 10〜12 発）。モデルの 2690f を含むバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を 40f おきの並べ画で目で読んだ。見えた回はどれも 1/1 で、1 発撃つと 12/12 に戻る"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 2690
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1007",
+    "readAt": "2026-12-26"
+  }
+]
