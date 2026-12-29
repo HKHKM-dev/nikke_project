@@ -1,0 +1,46 @@
+{
+  "id": "1601",
+  "date": "2026-12-30",
+  "folder": "range",
+  "file": "20261230-1601_mg_quiry-br_team-3.mp4",
+  "original": "2026-12-30_01-12-18.mp4",
+  "durationSec": 201.8,
+  "frames": 12109,
+  "fps": 60,
+  "sizeMB": 244.4,
+  "sha256": "95bb90d2d10a",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 34,
+      "name": "キリ：ブラインドルドルフ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 20,
+      "name": "デルタ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 302,
+      "name": "プロダクト08",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Iron"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "V-1012 の撮影 C。プロダクト08 は撃たない操作枠（オート射撃 OFF）。属性（鉄甲）・スペック固定・3 分は出撃画面、編成と枠順は戦闘履歴、オート射撃・オートバーストは戦闘中の画で確かめた。",
+  "backup": {
+    "at": "2026-12-30T01:21+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

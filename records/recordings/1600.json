@@ -1,0 +1,35 @@
+{
+  "id": "1600",
+  "date": "2026-12-30",
+  "folder": "range",
+  "file": "20261230-1600_mg_quiry-br_spec-off.mp4",
+  "original": "2026-12-30_01-08-28.mp4",
+  "durationSec": 204.6,
+  "frames": 12273,
+  "fps": 60,
+  "sizeMB": 247.7,
+  "sha256": "5315770cddfd",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 34,
+      "name": "キリ：ブラインドルドルフ",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Iron"
+  },
+  "mode": "range-3min",
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-29",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1012 の撮影 B。単騎。属性（鉄甲）・スペック固定・3 分は出撃画面、編成と枠順は戦闘履歴、オート射撃・オートバーストは戦闘中の画で確かめた。 オートバースト ON（段階 I の味方がいないので発動しない）。キャラ画面と装備の画面は写っていない",
+  "backup": {
+    "at": "2026-12-30T01:20+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
