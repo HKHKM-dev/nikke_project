@@ -736,6 +736,13 @@
       "key": "f4fb5d0151decdbe",
       "ratio": 0.23602201131465086,
       "rid": 223
+    },
+    {
+      "claim": "C-1755",
+      "key": "e583c4b347d5902c",
+      "ratio": null,
+      "rid": null,
+      "unknown": "代表の編成で効かない"
     }
   ]
 }
