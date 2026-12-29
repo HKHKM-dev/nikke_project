@@ -1,0 +1,22 @@
+{
+  "id": "C-1750",
+  "text": "キリ：ブラインドルドルフの視界の「クリティカル確率 X% に固定」（鮮明な視界は 30%、超鮮明な視界は 100%）の間、会心率はその値になり、味方からのクリティカル確率▲も装備のクリティカル確率▲も足さない。通常攻撃にもスキルの倍率ダメージにも同じ値が効く。超鮮明な視界はバーストの使用から、フルバーストの終わりに鮮明な視界に戻るまで続く",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1599-11`・`1600-01`・`1600-02`・`1601-01`・`1601-02`・`1601-03`・`1601-04`。V-1012",
+  "model": "反映（data/skills/34.json の状態 clearVision・clearerVision の中身 fixedCritRate。skills/buffs.ts の effectiveCritRate）",
+  "replaces": [],
+  "updated": "2026-12-30",
+  "subject": {
+    "places": [
+      "data/skills/34.json の skill1 の effects[0]",
+      "data/skills/34.json の skill1 の effects[1]",
+      "data/skills/34.json の skill1 の effects[2]",
+      "data/skills/34.json の burst の effects[1]",
+      "data/skills/34.json の burst の effects[2]"
+    ]
+  },
+  "decidedOn": [],
+  "parameterFree": "説明文の値（30%・100%）と、固定は▲を足さないという読みだけ"
+}

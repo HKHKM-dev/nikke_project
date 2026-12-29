@@ -1,0 +1,39 @@
+[
+  {
+    "id": "1600-01",
+    "recording": "1600",
+    "use": "record",
+    "kind": "count",
+    "value": [1849, 6065],
+    "unit": "発",
+    "description": "通常攻撃の会心の数と、数えた発の数（スペック固定 OFF。装備にクリティカル確率▲のある条件）。割合 0.305（1σ 0.006）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "1 発だけの増分のうち、会心の有無が 1 通りに決まるもの"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1600-02",
+    "recording": "1600",
+    "use": "record",
+    "kind": "count",
+    "value": [19, 67],
+    "unit": "回",
+    "description": "通常攻撃 100 回ごとのダメージの会心の数と、数えた回の数（同じ条件）",
+    "method": {
+      "tool": "recipe:hud-jumps@3"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  }
+]
