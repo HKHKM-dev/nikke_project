@@ -387,7 +387,7 @@
       "args": {
         "slot": 1,
         "skill": "skill1",
-        "n": 5,
+        "n": 6,
         "crit": true
       },
       "tolerance": {

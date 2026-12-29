@@ -295,7 +295,7 @@ const KIND_INFO: Record<string, Info> = {
   'stat:fixed': [
     '値の固定（〜に固定）',
     'check',
-    'チャージ時間は fixedChargeTime。リロード速度の増加状態の固定は timed の lock（plan/design-stat-lock.md 3.1 節。ジルは値に効かないので計算に無関係の notes）。ほかはなし',
+    'チャージ時間は fixedChargeTime。クリティカル確率は状態の中身の fixedCritRate。リロード速度の増加状態の固定は timed の lock（plan/design-stat-lock.md 3.1 節。ジルは値に効かないので計算に無関係の notes）。ほかはなし',
   ],
   'stat:overflowConvert': ['超過した値の変換', 'gap', 'なし'],
   // 目録（skills/counters.ts）のカウンタの増減・値の条件・上限のきっかけと、値の数だけの攻撃
@@ -632,7 +632,9 @@ function effectStatus(e: CatalogEffect): readonly [Status, string] {
         ? ['ok', 'fixedChargeTime']
         : e.stat!.canon === 'reloadSpeed'
           ? ['ok', 'timed の lock']
-          : ['gap', 'なし（〜に固定）'];
+          : e.stat!.canon === 'critRate'
+            ? ['ok', '状態の中身の fixedCritRate']
+            : ['gap', 'なし（〜に固定）'];
     return statStatus(e);
   }
   const k = effectKind(e);

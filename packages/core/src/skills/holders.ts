@@ -93,6 +93,7 @@ export function createHolderLists(slots: readonly TimelineSlot[], options: Holde
     enemyStateSources,
     extendSources,
     firingBuffsAt,
+    fixedCritAt,
     gaugeSpeedAt,
     gaugeViews,
     hasFiring,
@@ -146,6 +147,7 @@ export function createHolderLists(slots: readonly TimelineSlot[], options: Holde
     hitRateAt,
     hasHitTracks: [...hitViews, ...singlePelletViews].some((views) => views.length > 0),
     critUpAt,
+    fixedCritAt,
     pelletsAt: (holder, frame) => ({
       pelletCount: pelletCountAt(holder, frame),
       singlePellet: singlePelletAt(holder, frame),

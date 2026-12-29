@@ -233,6 +233,8 @@ const BUFF_FIELDS = [
   'normalAttackDamage',
   // 通常攻撃のクリティカル確率
   'normalCritRate',
+  // クリティカル確率の固定
+  'fixedCritRate',
   // 貫通特化と貫通ダメージ▲（適正最小射程距離▲ は条件が自動の枠だけ keyOf で足す）
   'pierce',
   'pierceDamage',

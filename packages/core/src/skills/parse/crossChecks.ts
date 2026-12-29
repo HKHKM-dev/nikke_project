@@ -149,6 +149,13 @@ function validateFixedChargeTimeCount(entries: Partial<Record<SkillSlot, SkillEn
   if (contents > 1) fail(root, 'at most one fixedChargeTime state content per definition');
 }
 
+/** クリティカル確率の固定は、自分に付く状態の中身にだけ書ける（plan/design-fixed-crit-rate.md 2 節。timed の使い手がいない） */
+function validateFixedCritRate(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
+  const effects = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []);
+  if (effects.some((e) => e.kind === 'timed' && e.stat === 'fixedCritRate'))
+    fail(root, 'fixedCritRate is only allowed in the contents of a state');
+}
+
 /**
  * 値の固定（timed の lock）は、1 つの定義に同じ stat で 1 つまで（plan/design-stat-lock.md 3.1 節）。持ち主は 1 つの定義しか
  * 持たず、固定は自分にだけ付くので、同じ持ち主に同じ stat の固定が重なることは無い
@@ -812,6 +819,7 @@ export function validateCrossChecks(entries: Partial<Record<SkillSlot, SkillEntr
   for (const check of [
     validateCycles,
     validateFixedChargeTimeCount,
+    validateFixedCritRate,
     validateLockCount,
     validateLockReaders,
     validateWeaponChangeStages,

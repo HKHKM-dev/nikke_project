@@ -44,6 +44,8 @@
  * fireStanceScale = 射撃の姿勢の長さの倍率（plan/design-a2-bmode-stance.md 3.1 節）。射撃姿勢維持型の武器の姿勢（満ちてから 100% に
  * 戻るまで）と満ちてから撃つまでを、丸める前の長さに倍率を掛けて縮める（frame/firing.ts の stanceFrames）。説明文に無い値なので ref の
  * 代わりに定数 value（0 より大きく 1 以下）を書く。timed の self と、自分に付く状態の中身にだけ書ける。重なれば掛け合わせる。射撃に効く
+ * fixedCritRate = 「クリティカル確率 X% に固定」（比率。plan/design-fixed-crit-rate.md 2 節）。効いている間、会心率は素の値と
+ * クリティカル確率▲（装備・味方・通常攻撃だけの分も）を足さずこの値になる（skills/buffs.ts の effectiveCritRate）。自分に付く状態の中身にだけ書ける
  * attackSpeed = 攻撃速度▲（比率。plan/design-skill-stage9.md 1.2 節）。レートを蓄積して撃つ武器（AR・SMG・SG）の
  * マガジンの中の発と発の間を、レート × (1 + Σ) にする（V-0458。C-0600）。リロード・リロード明けの 1 発目の待ち・構えは変えない。射撃に効く
  * chargeSpeedOverflow = 「チャージ速度 100% を超えた場合、超過した値をチャージダメージに
@@ -150,6 +152,8 @@ export const BUFF_STATS = [
   'singlePellet',
   // 射撃の姿勢の長さの倍率（説明文に無い定数 value。plan/design-a2-bmode-stance.md 3.1 節）
   'fireStanceScale',
+  // クリティカル確率の固定（比率。plan/design-fixed-crit-rate.md 2 節）
+  'fixedCritRate',
 ] as const;
 
 /** 何が上がるか（BUFF_STATS の値。stat ごとの決まりは BUFF_STATS の注記） */
@@ -218,10 +222,14 @@ export function isPelletStat(stat: BuffStat | 'weapon'): boolean {
 }
 
 /**
- * timed（と自分に付く状態の中身）にだけ書ける、自分にだけ・重ねない・条件なしの stat。チャージ時間の固定（秒）と射撃の姿勢の長さの
- * 倍率（plan/design-a2-bmode-stance.md 3.1 節）は、足し合わせると意味が無くなる（skills/parse/timed.ts の validateSelfOnlyStat）
+ * timed（と自分に付く状態の中身）にだけ書ける、自分にだけ・重ねない・条件なしの stat。チャージ時間の固定（秒）・射撃の姿勢の長さの
+ * 倍率（plan/design-a2-bmode-stance.md 3.1 節）・クリティカル確率の固定（状態の中身だけ）は、足し合わせると意味が無くなる（skills/parse/timed.ts の validateSelfOnlyStat）
  */
-export const SELF_ONLY_TIMED_STATS = ['fixedChargeTime', 'fireStanceScale'] as const satisfies readonly BuffStat[];
+export const SELF_ONLY_TIMED_STATS = [
+  'fixedChargeTime',
+  'fireStanceScale',
+  'fixedCritRate',
+] as const satisfies readonly BuffStat[];
 
 export function isSelfOnlyTimedStat(stat: BuffStat): boolean {
   return (SELF_ONLY_TIMED_STATS as readonly string[]).includes(stat);
@@ -362,6 +370,7 @@ export function noBuffStateReason(stat: BuffStat): string | undefined {
   if (isFlagStat(stat)) return `${stat} is not a buff state`;
   if (stat === 'damageTaken') return 'damageTaken is held by the enemy, not by the caster';
   if (stat === 'fireStanceScale') return 'fireStanceScale is a multiplier, not a buff state';
+  if (stat === 'fixedCritRate') return 'fixedCritRate is a fixed value, not a buff state';
   return undefined;
 }
 

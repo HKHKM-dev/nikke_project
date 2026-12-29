@@ -87,6 +87,7 @@ const STAT_CLASS: Record<BuffStat, ElementClass> = {
   coreDamage: 'damageValue',
   normalAttackDamage: 'damageValue',
   normalCritRate: 'critRate',
+  fixedCritRate: 'critRate',
   chargeDamageMultiplier: 'damageValue',
   damageTaken: 'damageValue',
   enemyDefenseDown: 'damageValue',

@@ -213,6 +213,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   const singlePelletViews = hitStageViewsOf('singlePellet');
   const hasPellets = slots.map((_, h) => pelletCountViews[h]!.length > 0 || singlePelletViews[h]!.length > 0);
   const critUpAt = spanSumsOf(critViews);
+  const fixedCritAt = spanSumsOf(hitStageViewsOf('fixedCritRate'));
   const pelletCountAt = spanSumsOf(pelletCountViews);
   const singlePelletAt = spanSumsOf(singlePelletViews);
   // 条件 selfBuffed: 段 1 の件
@@ -384,6 +385,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     cooldownViews,
     counterEmptyTracks,
     critUpAt,
+    fixedCritAt,
     damageBuffsAt,
     enemyStateAt,
     finalAttacksAtFrame,

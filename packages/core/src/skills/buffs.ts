@@ -247,6 +247,8 @@ export type BuffTotals = {
   normalAttackDamage: number;
   /** 通常攻撃のクリティカル確率の加算。通常攻撃の会心率にだけ足す（倍率ダメージ・バーストスキルには足さない。damage.ts） */
   normalCritRate: number;
+  /** クリティカル確率の固定（0 は固定なし。effectiveCritRate） */
+  fixedCritRate: number;
   /**
    * 防御力無視ダメージ▲の加算。防御力無視ダメージの発（trueDamageConversion の窓の通常攻撃・trueDamage の
    * 使用武器の変更）にだけ掛ける（式の中の置き場所は damage.ts の TRUE_DAMAGE_BUCKET。plan/design-true-damage-element.md 3.1 節）
@@ -340,6 +342,7 @@ export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
   coreDamage: 0,
   normalAttackDamage: 0,
   normalCritRate: 0,
+  fixedCritRate: 0,
   trueDamage: 0,
   trueDamageConversion: 0,
   minEffectiveRange: 0,
@@ -574,6 +577,12 @@ export function applyResolvedEffectTo(
     if (effect.whileState !== undefined || totals.fixedChargeTime === 0) totals.fixedChargeTime = effect.value;
     return effect.value;
   }
+  // クリティカル確率の固定は足し合わせず、後から当てた方で上書きする。2 つ当たるのは、発動の直前のバフに同じ発動の▲を足す
+  // バーストのヒット（burst/landing.ts の sameActivationBuffsOnHit）だけ
+  if (effect.stat === 'fixedCritRate') {
+    totals.fixedCritRate = effect.value;
+    return effect.value;
+  }
   // 「バーストスキルクールタイム X 秒▼」（burstCooldown の flat。値は秒）と、ペレット数▲
   // （pelletCount の flat。値は個の数）。どちらも同じ名前の欄に足す
   if (effect.scaling === 'flat' && (effect.stat === 'burstCooldown' || effect.stat === 'pelletCount')) {
@@ -649,12 +658,22 @@ export function roundedAttack(
   );
 }
 
-/**
- * { rate: min(1, crit.rate + critRate), damage: crit.damage + critDamage }。
- * 会心率は確率なので 1 で頭打ち（plan/design-ranked-shot-duration.md 7 節の論点 2）
- */
+/** 会心率と会心ダメージ倍率。会心率は通常攻撃のクリティカル確率▲を入れない（effectiveCritRate） */
 export function applyCritBuffs(crit: CharacterData['crit'], buffs: BuffTotals): CharacterData['crit'] {
-  return { rate: capCritRate(crit.rate + buffs.critRate), damage: crit.damage + buffs.critDamage };
+  return { rate: effectiveCritRate(crit.rate, buffs), damage: crit.damage + buffs.critDamage };
+}
+
+/**
+ * 会心率: min(1, 素 + クリティカル確率▲)。normal なら通常攻撃のクリティカル確率▲も足す。固定（fixedCritRate）が効いていれば、
+ * どれも足さず固定の値
+ */
+export function effectiveCritRate(
+  base: number,
+  buffs: Pick<BuffTotals, 'critRate' | 'normalCritRate' | 'fixedCritRate'>,
+  normal = false,
+): number {
+  if (buffs.fixedCritRate > 0) return capCritRate(buffs.fixedCritRate);
+  return capCritRate(base + buffs.critRate + (normal ? buffs.normalCritRate : 0));
 }
 
 /** 会心率（確率）の上限 1 */

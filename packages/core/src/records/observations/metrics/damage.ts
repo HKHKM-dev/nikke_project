@@ -13,7 +13,7 @@ import {
 } from '../../../hitValue.ts';
 import type { SimResult, SimSlotSegment } from '../../../sim/engine.ts';
 import type { TeamSlotInput } from '../../../team.ts';
-import { applyCritBuffs, capCritRate, pelletsPerShot } from '../../../skills/buffs.ts';
+import { applyCritBuffs, effectiveCritRate, pelletsPerShot } from '../../../skills/buffs.ts';
 import { oneHitValue, type BurstHitResult } from '../../../skills/burstDamage.ts';
 import {
   atShotFrame,
@@ -173,7 +173,7 @@ export const damageMetrics: Readonly<Record<string, Metric>> = {
 
 /**
  * ウンファ：TU S2 の撮影計画: そのフレームの区間の、通常攻撃の会心率（素の会心率 + クリティカル確率▲ + 通常攻撃のクリティカル
- * 確率▲）。録画では、その枠の通常攻撃のヒットのうち会心だった割合と比べる
+ * 確率▲。固定があれば固定の値）。録画では、その枠の通常攻撃のヒットのうち会心だった割合と比べる
  */
 function critRateAt(result: SimResult, ctx: MetricContext): number {
   const slot = slotOf(result.slots, ctx);
@@ -181,9 +181,7 @@ function critRateAt(result: SimResult, ctx: MetricContext): number {
   const frame = Number(ctx.args.frame);
   const segment = slot.segments.find((s) => s.start <= frame && frame < s.end);
   if (!segment) throw new Error(`フレーム ${frame} の区間が無い`);
-  return capCritRate(
-    applyCritBuffs(input.character.crit, segment.trigger.buffs).rate + segment.trigger.buffs.normalCritRate,
-  );
+  return effectiveCritRate(input.character.crit.rate, segment.trigger.buffs, true);
 }
 
 /**
