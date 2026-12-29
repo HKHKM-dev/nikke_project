@@ -192,7 +192,7 @@ export type BuffTotals = {
   reloadRatio: number;
   /** チャージ速度の加算 */
   chargeSpeed: number;
-  /** チャージ速度▲の内訳（足した順）。chargeSpeed と同じものを 1 件ずつ持つ。超過分の変換（chargeSpeedOverflowDamage）だけが読む */
+  /** チャージ速度▲の内訳（足した順）。chargeSpeed と同じものを 1 件ずつ持つ。超過分の変換（chargeSpeedOverflowDamage）と、値 0 の固定（applyStatLocks。source が build で始まる件を残す）が読む */
   chargeSpeedParts: readonly ChargeSpeedPart[];
   /**
    * チャージ速度の超過分の変換の割合の加算（「超過した値の X% のチャージダメージ▲」の X。plan/design-red-hood.md 2.4 節）。
