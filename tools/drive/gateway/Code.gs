@@ -1,7 +1,7 @@
 // Apps Script の受け口（plan/design-cloud-environment.md 5 節）。オーナーとして動き、決めた 3 つのフォルダの中だけを読み書きする。
 // 公開: デプロイ → ウェブアプリ（実行するユーザー: 自分、アクセスできるユーザー: 全員）。手順は plan/cloud-guide.md「準備」。
 // スクリプトのプロパティ: KEY（合言葉）、ROOT_SYNC（nikke_sync）・ROOT_CAPTURES（nikke_project_captures）・
-//   ROOT_RECORD（マイ コンピュータ/record）のフォルダ ID。KEY_INBOX（無くてよい）は、INBOX_PATH の新しいファイルを作ることだけができる合言葉（設計書 5.4 節）。
+//   ROOT_RECORD（マイ コンピュータ/record）のフォルダ ID。
 // 要求は POST の JSON（{ key, op, ... }）。合言葉はクエリ文字列の key でもよい（ネットワークシークレットの Body parameter 型）。
 // 書けるのは nikke_sync の下と nikke_project_captures/frames/ の下だけ。消すのはごみ箱への移動だけ（完全には消さない）。
 
@@ -9,23 +9,18 @@ var MAX_BYTES = 10 * 1024 * 1024;
 // 鍵を待つ長さの限りと、呼ぶ側の打ち切り（req.timeoutMs）までに起動と書き込みのために残す長さ（設計書 5.3 節）
 var LOCK_WAIT_MS = 30 * 1000;
 var WRITE_MS = 15 * 1000;
-// KEY_INBOX で書ける唯一の場所と、大きさの上限
-var INBOX_PATH = /^scratch\/seeds\/inbox\/[0-9]{4}-[0-9]{2}-[0-9]{2}-grok\.md$/;
-var INBOX_MAX_BYTES = 200 * 1024;
 
 function doPost(e) {
   try {
     var req = JSON.parse(e.postData.contents);
     var props = PropertiesService.getScriptProperties();
     var key = (e.parameter && e.parameter.key) || req.key;
-    var full = key === props.getProperty('KEY');
-    if (!key || (!full && key !== props.getProperty('KEY_INBOX'))) return reply({ ok: false, error: '合言葉が違う' });
+    if (!key || key !== props.getProperty('KEY')) return reply({ ok: false, error: '合言葉が違う' });
     var roots = {
       sync: props.getProperty('ROOT_SYNC'),
       captures: props.getProperty('ROOT_CAPTURES'),
       record: props.getProperty('ROOT_RECORD'),
     };
-    if (!full) return reply(inbox(req, roots));
     var op = OPS[req.op];
     if (!op) return reply({ ok: false, error: '知らない操作: ' + req.op });
     return reply(op(req, roots));
@@ -126,29 +121,6 @@ function locked(op) {
     }
   };
 }
-
-/** KEY_INBOX の要求。例外の文にはフォルダ ID などが入りうるので、決まった文だけを返す */
-function inbox(req, roots) {
-  try {
-    // 型も見る（配列は正規表現に渡すと文字列になって通る）
-    if (req.op !== 'put' || req.root !== 'sync' || typeof req.path !== 'string' || !INBOX_PATH.test(req.path))
-      return { ok: false, error: 'この合言葉ではできない' };
-    // 空のファイルを作ると、その日の名前がふさがって置き直せない
-    if (typeof req.content !== 'string' || req.content === '') return { ok: false, error: '中身（content）が無い' };
-    var bytes = Utilities.base64Decode(req.content);
-    if (bytes.length > INBOX_MAX_BYTES) return { ok: false, error: '大きすぎる' };
-    return createInbox({ path: req.path, bytes: bytes, timeoutMs: req.timeoutMs }, roots);
-  } catch (err) {
-    return { ok: false, error: '書けなかった' };
-  }
-}
-
-var createInbox = locked(function (req, roots) {
-  var at = locate(roots, 'sync', req.path, true);
-  if (at.file) return { ok: false, error: 'もうある' };
-  at.folder.createFile(Utilities.newBlob(req.bytes, 'application/octet-stream', at.name));
-  return { ok: true, md5: md5(req.bytes), path: req.path };
-});
 
 var OPS = {
   /** 根の下の prefix の一覧（相対パス・大きさ・md5・更新時刻）。maxBytes 以下のものは中身（base64）も返す */
