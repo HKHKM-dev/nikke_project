@@ -44,9 +44,7 @@
       "recording": "1550",
       "setup": {
         "enemy": "range-bigarms-fire",
-        "events": [
-          "range-3min-jump"
-        ],
+        "events": ["range-3min-jump"],
         "burst": true
       },
       "metric": "buffWindowShotIntervalMean",
@@ -69,9 +67,7 @@
       "recording": "1550",
       "setup": {
         "enemy": "range-bigarms-fire",
-        "events": [
-          "range-3min-jump"
-        ],
+        "events": ["range-3min-jump"],
         "burst": true
       },
       "metric": "buffWindowShotIntervalMean",
@@ -94,9 +90,7 @@
       "recording": "1550",
       "setup": {
         "enemy": "range-bigarms-fire",
-        "events": [
-          "range-3min-jump"
-        ],
+        "events": ["range-3min-jump"],
         "burst": true
       },
       "metric": "shotCount",

@@ -220,5 +220,90 @@
     },
     "source": "V-0969",
     "readAt": "2026-12-15"
+  },
+  {
+    "id": "1550-13",
+    "recording": "1550",
+    "kind": "interval",
+    "use": "compare",
+    "unit": "f",
+    "value": 76.02,
+    "description": "リバーレリオ（操作しない枠）の、フルバーストの間のマガジンの中の発の間の平均（9 回ぶんの 44 個。73〜79f）",
+    "method": {
+      "tool": "tools/captures/ammo.ts --card 4 --max 10,11,12 --mode series（顔のカードの上の「残弾/最大」）",
+      "note": "残弾が 1 減ったフレームを発とし、続いた 2 発の間を取った。前のフレームが読めない発・残弾が 1 ずつ減っていない所（リロード・読めない間）を挟む間は使わない。窓は 1550-03 から 1550-04。回ごとの個数と平均: 1 回目 5・76.0、2 回目 2・75.5、3 回目 6・76.17、4 回目 2・76.0、5 回目 7・76.14、6 回目 6・76.0、7 回目 2・76.0、8 回目 7・76.0、9 回目 7・76.0。4 回目の 4963 → 5026 → 5115（63・89f。和は 76f × 2）は、間の発の残弾の読み違いで、HUD の増分では発の本体が 4963・5039・5115 に出る（76f × 2）。この 2 つの間は平均に入れていない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffWindowShotIntervalMean",
+      "args": {
+        "slot": 4,
+        "skill": "skill1",
+        "stat": "attack",
+        "effect": 0,
+        "inside": true,
+        "maxGap": 100
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1014",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1550-14",
+    "recording": "1550",
+    "kind": "interval",
+    "use": "compare",
+    "unit": "f",
+    "value": 76.3,
+    "description": "リバーレリオ（操作しない枠）の、フルバーストの外のマガジンの中の発の間の平均（44 個。75〜81f）",
+    "method": {
+      "tool": "tools/captures/ammo.ts --card 4 --max 10,11,12 --mode series（顔のカードの上の「残弾/最大」）",
+      "note": "残弾が 1 減ったフレームを発とし、続いた 2 発の間を取った。前のフレームが読めない発・残弾が 1 ずつ減っていない所（リロード・読めない間）を挟む間は使わない。窓は 1550-03 から 1550-04。フルバーストの始まりをまたぐ間（94〜98f の 3 個。入りの止まりを含む）は使わない"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffWindowShotIntervalMean",
+      "args": {
+        "slot": 4,
+        "skill": "skill1",
+        "stat": "attack",
+        "effect": 0,
+        "inside": false,
+        "maxGap": 100
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1014",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1550-15",
+    "recording": "1550",
+    "kind": "interval",
+    "use": "record",
+    "unit": "f",
+    "value": 76.02,
+    "description": "リバーレリオの発の間の平均を、残弾を使わずに HUD の総ダメージの増分だけで読んだもの（フルバーストの中と外を合わせた 70〜82f の間 90 個）",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "12・18・24・30・36f 後（±1f）のどれにも 900,000 より大きい増分（S1 の追加ダメージ。C-1238）があり、自分の増分がその最小の 4 倍より大きいフレームを発とした（112 発）。続いた発の間は 76f が 82 個・77f が 5 個・75f が 3 個で、86〜92f の間は 0 個。ほかはリロード・読めない発・止まりを挟む間と、二重に拾った所。残弾で読んだ 114 発のうち 105 発が、この発の ±2f にある。追加ダメージはフルチャージの発でだけ出るので、76f の発はフルチャージ"
+    },
+    "source": "V-1014",
+    "readAt": "2026-12-30"
   }
 ]
