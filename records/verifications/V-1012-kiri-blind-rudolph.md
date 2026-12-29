@@ -6,7 +6,7 @@
 - Stage: [plan/design-fixed-crit-rate.md](../../plan/design-fixed-crit-rate.md)（語彙と定義の案）
 - 録画: `1599`、`1600`、`1601`
 - 結論: `C-1750`、`C-1751`、`C-1752`、`C-1753`
-- 状態: 調査中
+- 状態: 完了
 
 ## 条件
 
