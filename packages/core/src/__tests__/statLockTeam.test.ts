@@ -16,7 +16,6 @@ const COCOA = 311;
 const YUNI = 160;
 const RAPUNZEL_S = 473;
 const LIBERALIO = 262;
-const SOLDIER_FA = 301;
 const rangeEnemy: EnemyInput = rangeEnemyWithEvents();
 
 type Raw = { skills: Record<string, { effects: Record<string, unknown>[] }>; treasureSkills?: Raw['skills'] };
@@ -137,17 +136,22 @@ describe('チャージ速度▲▼の無効（ココア + ユニ + ラプンツ�
   });
 });
 
-describe('チャージ速度▲▼の無効は、キューブのチャージ速度▲も止める（論点 2b）', () => {
-  it('keeps Liberalio’s intervals at 89 f with a charge speed cube and no other charge speed effect', () => {
-    const input = team([COCOA, SOLDIER_FA, LIBERALIO], 2);
-    input.slots[2] = {
-      ...input.slots[2]!,
-      buildEffects: [
-        { source: { kind: 'cube', name: { ja: 'ブースト', en: 'Boost' }, level: 1 }, stat: 'chargeSpeed', value: 0.1 },
-      ],
+describe('チャージ速度▲▼の無効は、装備・キューブのチャージ速度▲を止めない（設計書 8 節）', () => {
+  // ユニの▲（8.97%）は無効のまま、装備・キューブの 10% だけが効く: リバーレリオ ⌈1.5 × 0.9 ÷ 0.017⌉ = 80f、
+  // ラプンツェル：サンクチュアリは無い時の 82f から ⌈1 ÷ 0.017⌉ − ⌈0.9 ÷ 0.017⌉ = 6f 短い
+  it.each([
+    ['cube', 3, 80],
+    ['overload', 3, 80],
+    ['cube', 2, 76],
+    ['overload', 2, 76],
+  ] as const)('applies only the %s charge speed to slot %i under Yuni’s charge speed up', (kind, slot, expected) => {
+    const input = team([COCOA, YUNI, RAPUNZEL_S, LIBERALIO], slot);
+    input.slots[slot] = {
+      ...input.slots[slot]!,
+      buildEffects: [{ source: { kind, name: { ja: '▲', en: 'up' }, level: 1 }, stat: 'chargeSpeed', value: 0.1 }],
     };
-    const intervals = fullBurstIntervals(input, 2);
+    const intervals = fullBurstIntervals(input, slot);
     expect(intervals.length).toBeGreaterThan(10);
-    for (const d of intervals) expect(d).toBe(89);
+    for (const d of intervals) expect(d).toBe(expected);
   });
 });

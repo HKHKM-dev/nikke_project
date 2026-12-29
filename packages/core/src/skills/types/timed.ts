@@ -256,7 +256,7 @@ export type TimedEffect = TargetCountFields &
     /**
      * 値の固定（plan/design-stat-lock.md 3.1 節）。効いている間、持ち主のこの stat の値はこの効果の値だけになり、ほかの効果（自分の
      * ものも味方のものも、常時の値も）を足さない。「〈stat〉 X% 増加状態で固定」は ref の値で固定し、「〈stat〉増加効果無効」
-     * 「〈stat〉減少効果無効」の組は ref を書かない（値 0 の固定）。stat は LOCK_STATS だけで、自分にだけ・scaling・decrease・スタック・
+     * 「〈stat〉減少効果無効」の組は ref を書かない（値 0 の固定。チャージ速度は装備・キューブの分を残す）。stat は LOCK_STATS だけで、自分にだけ・scaling・decrease・スタック・
      * 条件・確率・発数の維持・perCount・amplifies なし。1 つの定義に同じ stat の固定は 1 つまで（parse/crossChecks.ts）
      */
     lock?: true;
