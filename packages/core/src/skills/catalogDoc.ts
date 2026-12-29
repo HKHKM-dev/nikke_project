@@ -201,7 +201,7 @@ const KIND_INFO: Record<string, Info> = {
   'buffOp:nullify': [
     '増減効果の無効',
     'ok',
-    'timed の lock（値なし = 値 0 の固定。チャージ速度の▲▼の無効。plan/design-stat-lock.md 3.1 節）',
+    'timed の lock（値なし = 値 0 の固定。チャージ速度の▲▼の無効。装備・キューブの分は残す。plan/design-stat-lock.md 3.1・8 節）',
   ],
   'buffOp:nullifyStack': [
     'スタック量の増減効果の無効',

@@ -98,7 +98,7 @@ export function createShooterStates({ lists, model, passive, slots }: FirstPassB
     const buffs = lists.firingBuffsAt(i, f, passiveFiring[i]!);
     const last = lastFiring[i];
     if (last !== undefined && last.buffs === buffs) return last.params;
-    // 和が 0 でも、常時の値が 0 でなければ基礎の実効値と違う（値の固定が常時のチャージ速度を 0 にした時など。plan/design-stat-lock.md）
+    // 和が 0 でも、常時の値が 0 でなければ基礎の実効値と違う（値の固定がスキルの常時のチャージ速度を 0 にした時など。plan/design-stat-lock.md）
     const params =
       buffs === null || (isZeroFiring(buffs) && isZeroFiring(passiveFiring[i]!))
         ? baseParams[i]!

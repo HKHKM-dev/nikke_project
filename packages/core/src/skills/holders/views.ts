@@ -98,7 +98,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   const firingBuffs = spanMemosOf(firingViews, (views, frame, base: BuffTotals): BuffTotals | null => {
     let buffs = base;
     let changed = false;
-    // 値の固定は、ほかの件を全部足した後に和を上書きする（常時の値も。plan/design-stat-lock.md 3.4 節）
+    // 値の固定は、ほかの件を全部足した後に和を上書きする（スキルの常時の値も。plan/design-stat-lock.md 3.4・8 節）
     const locks: StatLock[] = [];
     for (const v of views) {
       // 和集合の窓は重ならないので効いているのは多くて 1 つ。スタックする効果は効いている段の数だけ足す。件の scale（perCount の

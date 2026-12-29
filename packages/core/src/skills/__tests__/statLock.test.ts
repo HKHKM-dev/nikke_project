@@ -80,6 +80,17 @@ describe('applyStatLocks', () => {
     expect(locked.reloadSpeed).toBe(0.3);
   });
 
+  it('keeps the build parts under a lock at 0 (nullify), but not under a fixed value', () => {
+    let totals = addRatioBuff(ZERO_BUFFS, 'chargeSpeed', 0.05, '262.skill1');
+    totals = addRatioBuff(totals, 'chargeSpeed', 0.058, 'build:overload:body:2');
+    totals = addRatioBuff(totals, 'chargeSpeed', 0.0212, 'build:cube::4011011');
+    totals = addRatioBuff(totals, 'chargeSpeed', 0.0897, '160.skill1');
+    const nullified = applyStatLocks(totals, [{ stat: 'chargeSpeed', value: 0, source }]);
+    expect(nullified.chargeSpeed).toBeCloseTo(0.0792, 12);
+    expect(nullified.chargeSpeedParts.map((p) => p.source)).toEqual(['build:overload:body:2', 'build:cube::4011011']);
+    expect(applyStatLocks(totals, [{ stat: 'chargeSpeed', value: 0.6, source }]).chargeSpeed).toBe(0.6);
+  });
+
   it('overwrites the reload speed sum with the fixed value', () => {
     const totals = { ...ZERO_BUFFS, reloadSpeed: 0.95 + 0.4435 };
     expect(applyStatLocks(totals, [{ stat: 'reloadSpeed', value: 0.95, source }]).reloadSpeed).toBe(0.95);

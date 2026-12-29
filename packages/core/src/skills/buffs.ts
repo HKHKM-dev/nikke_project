@@ -192,7 +192,7 @@ export type BuffTotals = {
   reloadRatio: number;
   /** チャージ速度の加算 */
   chargeSpeed: number;
-  /** チャージ速度▲の内訳（足した順）。chargeSpeed と同じものを 1 件ずつ持つ。超過分の変換（chargeSpeedOverflowDamage）だけが読む */
+  /** チャージ速度▲の内訳（足した順）。chargeSpeed と同じものを 1 件ずつ持つ。超過分の変換（chargeSpeedOverflowDamage）と、値 0 の固定（applyStatLocks。source が build で始まる件を残す）が読む */
   chargeSpeedParts: readonly ChargeSpeedPart[];
   /**
    * チャージ速度の超過分の変換の割合の加算（「超過した値の X% のチャージダメージ▲」の X。plan/design-red-hood.md 2.4 節）。
@@ -461,7 +461,7 @@ export function statLockOf(effect: Pick<ResolvedEffect, 'stat' | 'value' | 'sour
 /**
  * 値の固定を持ち主の和に当てる（plan/design-stat-lock.md 3.1・3.4 節）。ほかの効果（常時の値・装備・キューブを含む）を全部足した後に
  * 呼ぶ。チャージ速度の固定は、比率の和と内訳を固定の値にし、秒で引く分（発動者基準のチャージ速度とチャージ時間▼。chargeTimeFlat）を
- * 0 にする。チャージ時間の固定（fixedChargeTime）は別の量なので触らない。リロード速度の固定は、和を固定の値にする。
+ * 0 にする。値 0（増減効果の無効）なら、装備・キューブの分だけは残す（同 8 節の決定）。チャージ時間の固定（fixedChargeTime）は別の量なので触らない。リロード速度の固定は、和を固定の値にする。
  * 同じ持ち主の同じ stat の固定は 1 つまで（parse/crossChecks.ts の validateLockCount）
  */
 export function applyStatLocks(totals: BuffTotals, locks: readonly StatLock[]): BuffTotals {
@@ -469,8 +469,11 @@ export function applyStatLocks(totals: BuffTotals, locks: readonly StatLock[]): 
   const next: BuffTotals = { ...totals };
   for (const lock of locks) {
     if (lock.stat === 'chargeSpeed') {
-      next.chargeSpeed = lock.value;
-      next.chargeSpeedParts = lock.value === 0 ? [] : [{ source: sourceKeyOf(lock), ratio: lock.value }];
+      next.chargeSpeedParts =
+        lock.value === 0
+          ? totals.chargeSpeedParts.filter((p) => p.source.startsWith('build'))
+          : [{ source: sourceKeyOf(lock), ratio: lock.value }];
+      next.chargeSpeed = next.chargeSpeedParts.reduce((sum, p) => sum + p.ratio, 0);
       next.chargeTimeFlat = 0;
     } else {
       next.reloadSpeed = lock.value;
