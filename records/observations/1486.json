@@ -66,5 +66,65 @@
     },
     "source": "V-0999",
     "readAt": "2026-12-24"
+  },
+  {
+    "id": "1486-04",
+    "recording": "1486",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [
+      {
+        "lastAmmo": 3691,
+        "firstAmmo": 4307,
+        "firstShot": 4317,
+        "settled": 4351,
+        "ammoX": [1192, 715]
+      },
+      {
+        "lastAmmo": 6744,
+        "firstAmmo": 7358,
+        "firstShot": 7369,
+        "settled": 7385,
+        "ammoX": [999, 795]
+      },
+      {
+        "lastAmmo": 9648,
+        "firstAmmo": 10262,
+        "firstShot": 10273,
+        "settled": 10277,
+        "ammoX": [573, 702]
+      }
+    ],
+    "description": "マスト：ロマンチックメイド（3 枠・操作・AUTO）の 3 回の気絶（3・6・9 回目のフルバーストの終わりから）ごとの、照準の横の残弾が気絶の前に読めた最後のフレーム（lastAmmo）・明けて読めた最初のフレーム（firstAmmo）・明けの 1 発目（firstShot。残弾が 1 減ったフレーム）・照準が的に着いて的の動きに付いていくだけになったフレーム（settled）と、firstAmmo と settled の残弾の表示の x（ammoX。1920×1080。照準の中心はその約 62px 右）",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series",
+      "note": "残弾の表示は照準と一緒に動くので、その x・y を照準の動きとして読んだ。"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "target",
+      "frames": [3691, 10372]
+    },
+    "source": "V-1013",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1486-05",
+    "recording": "1486",
+    "use": "record",
+    "kind": "count",
+    "value": ["×○○○○○", "×××××○", "×○○○○○"],
+    "description": "同じ 3 回の気絶の明けの、マスト：ロマンチックメイドの 1〜6 発目の当たり（○）・外れ（×）",
+    "method": {
+      "note": "発のフレームと 2f 後の照準の周りを切り出し、輪の中に斜め 4 本の当たりの印（白・赤・水色）が新しく出たかを目で読んだ。印は約 15f かけて薄れるので、薄れた印だけのものは外れにした"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "target",
+      "frames": [3691, 10372]
+    },
+    "source": "V-1013",
+    "readAt": "2026-12-30"
   }
 ]
