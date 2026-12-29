@@ -18,7 +18,7 @@ const LINE3 = {
   target: 'topAttack',
   targetCountRef: 7,
   excludeSelf: 'unlessShort',
-  stat: 'critRate',
+  stat: 'normalCritRate',
   ref: 8,
   durationShotsRef: 9,
 };
@@ -27,7 +27,7 @@ const miranda = characterOf(32);
 const delta = characterOf(20);
 const sun = characterOf(308);
 
-/** 宝物版のミランダ（S2 の 3 行目は C-0334） */
+/** 宝物版のミランダ（S2 の 3 行目は C-0334・C-1756） */
 function mirandaWithLine3() {
   return applyTreasure(miranda, parseSkillDefinition(rawDefinition(32)), 3);
 }
@@ -46,7 +46,7 @@ function team(deltaAttack: number, sunAttack: number): TimelineSlot[] {
 /** S2 の 3 行目の件（持ち主ごとの一覧編: 1 パス目の履歴。plan/design-holder-effects.md 段 B） */
 function line3Items(slots: TimelineSlot[]) {
   const { first: pass, timeline } = firstPassTimeline(slots, { frames: FRAMES, burst: true });
-  const items = itemsOf(pass.history, { kind: 'timed', skill: 'skill2', stat: 'critRate' }).filter(
+  const items = itemsOf(pass.history, { kind: 'timed', skill: 'skill2', stat: 'normalCritRate' }).filter(
     (i) => i.origin.kind === 'timed' && i.origin.effect.target === 'topAttack',
   );
   return { pass, timeline, items };
@@ -101,7 +101,7 @@ describe('topAttack × durationShots', () => {
     const { timeline, items } = line3Items(team(1000, 2000));
     const i = items[0]!;
     const at = (frame: number) =>
-      timeline.segments.find((s) => s.start <= frame && frame < s.end)!.slots[2]!.buffs.critRate;
+      timeline.segments.find((s) => s.start <= frame && frame < s.end)!.slots[2]!.buffs.normalCritRate;
     expect(at(i.end - 1)).toBeCloseTo(0.8542, 12);
     expect(at(i.end)).toBe(0);
   });
