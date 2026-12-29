@@ -2,7 +2,7 @@
 // 宝物版 S1 の自分の攻撃力▲（50.06%・5 秒）の解決（V-0114）。バースト「パワーアップ！」は自分を除く最終攻撃力の上位 N 機
 // （足りなければ自分。宝物版 2 機 C-0322・基礎版 1 機 C-0325）、S2「ウェイクアップ！」はフルバーストタイムの発動時の
 // クリティカルダメージ▲（味方全体）と、宝物版の自分のクリティカル確率▲・攻撃ダメージ▲（C-0323・C-0324・C-0326。V-0216〜V-0218）、
-// 宝物版の自分を除く 1 位の味方の 1 発間のクリティカル確率▲（C-0334。V-0229）。
+// 宝物版の自分を除く 1 位の味方の 1 発間のクリティカル確率▲（通常攻撃にだけ乗る。C-0334・V-1015）。
 import { describe, expect, it } from 'vitest';
 import { gameSecondsToFrames } from '../../time.ts';
 import { MAX_SKILL_LEVELS, resolveInstant, resolveTimed } from '../resolve.ts';
@@ -62,7 +62,7 @@ describe('ミランダ（32）の定義', () => {
       ['critDamage', 'allies'],
       ['critRate', 'self'],
       ['attackDamage', 'self'],
-      ['critRate', 'topAttack'],
+      ['normalCritRate', 'topAttack'],
     ]);
     expect(s2.map((e) => e.value)).toEqual([0.3299, 0.301, 0.237, 0.8542].map((v) => expect.closeTo(v, 12)));
     for (const e of s2.slice(0, 3)) expect(e.durationFrames).toBe(TEN_SECONDS);

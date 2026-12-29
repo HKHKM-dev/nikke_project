@@ -3,7 +3,7 @@
 // V-0114。宝物版のバーストの対象（自分を除く上位 2 機、足りなければ自分。C-0322）と、宝物版 S2 の
 // フルバーストタイムの発動時の効果（C-0323・C-0324）を、録画 0244・0245 と同じ編成で見る（V-0216〜V-0218）。
 // 宝物版 S2 の 3 行目（自分を除く 1 位に「1 発間」のクリティカル確率▲。topAttack × durationShots。C-0334）は、録画 0262 と
-// 同じ編成で見る（V-0229。plan/design-ranked-shot-duration.md）。
+// 同じ編成で見る（V-0229。plan/design-ranked-shot-duration.md）。倍率ダメージに乗らないことは、録画 1602 と同じ編成で見る（V-1015）。
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../damage.ts';
 import { coreHitRateWithHitRateUp, exponentSumHitRateUp, landingPartsWith } from '../frame/landing.ts';
@@ -67,6 +67,19 @@ const TRIO_LINE3: TeamInput = {
   durationSeconds: 180,
   burst: true,
   controlledSlot: 0,
+};
+
+// V-1015 の撮影（録画 1602）と同じ: ミランダ（宝物 3 段階）+ クラウン + 紅蓮：神殺（操作）
+const WITH_472: TeamInput = {
+  slots: [
+    fixedSlot(32, { conditionMode: 'auto', treasurePhase: 3 }),
+    fixedSlot(330, { conditionMode: 'auto' }),
+    fixedSlot(472, { conditionMode: 'auto' }),
+  ],
+  enemy: rangeEnemy,
+  durationSeconds: 180,
+  burst: true,
+  controlledSlot: 2,
 };
 
 /** フルバーストに入らなかったミランダのバースト（fullBurst false）か、フルバーストの始まり（true）から 2 秒後の区間 */
@@ -134,12 +147,28 @@ describe('ウェイクアップ！（宝物版）の 3 行目', () => {
     for (const fb of fbs) {
       const first = sunShots.find((f) => f >= fb.start);
       if (first === undefined) continue;
-      expect(segmentAt(first).slots[2]!.buffs.critRate).toBeCloseTo(0.8542, 12);
+      expect(segmentAt(first).slots[2]!.buffs.normalCritRate).toBeCloseTo(0.8542, 12);
       const second = sunShots.find((f) => f > first)!;
-      expect(segmentAt(second).slots[2]!.buffs.critRate).toBe(0);
+      expect(segmentAt(second).slots[2]!.buffs.normalCritRate).toBe(0);
       // デルタとミランダには付かない
-      expect(segmentAt(first).slots[1]!.buffs.critRate).toBe(0);
+      expect(segmentAt(first).slots[1]!.buffs.normalCritRate).toBe(0);
+      expect(segmentAt(first).slots[0]!.buffs.normalCritRate).toBe(0);
       expect(segmentAt(first).slots[0]!.buffs.critRate).toBeCloseTo(0.301, 12);
+    }
+  });
+});
+
+describe('ウェイクアップ！（宝物版）の 3 行目と倍率ダメージ（紅蓮：神殺。V-1015）', () => {
+  const sim = runSimulation(WITH_472);
+
+  it('does not raise the crit chance of the burst additional damage that lands before the first shot', () => {
+    const hits = sim.skillHits.filter((h) => h.slotIndex === 2 && h.effect.source.skill === 'burst');
+    expect(hits).toHaveLength(5);
+    for (const { frame, hit } of hits) {
+      const { buffs } = sim.timeline.segments.find((s) => s.start <= frame && frame < s.end)!.slots[2]!;
+      // ▲はヒットの時に付いている（2 行目までのクリティカルダメージ▲も）が、会心の期待値は素の 15%
+      expect(buffs.normalCritRate).toBeGreaterThan(0.85);
+      expect(hit.boost.crit).toBeCloseTo(0.15 * (0.5 + 0.6 + 0.3299 + 0.5623), 12);
     }
   });
 });
