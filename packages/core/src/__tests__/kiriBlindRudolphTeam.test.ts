@@ -28,6 +28,24 @@ describe('キリ：ブラインドルドルフ・デルタ・プロダクト08',
     expect(outside.some((s) => s.trigger.buffs.critRate > 0.2)).toBe(true);
   });
 
+  it('uses the same fixed rate for the crit hits counted in the first pass', () => {
+    const { hits, critHits } = sim.shots[0]!;
+    const rates = hits!.flatMap((h, i) => (h > 0 ? [Number((critHits![i]! / h).toFixed(9))] : []));
+    expect(new Set(rates)).toEqual(new Set([0.3, 1]));
+  });
+
+  it('makes every burst hit a crit with the Attack Damage increase and no Full Burst bonus', () => {
+    const repeated = sim.skillHits.filter((h) => h.slotIndex === 0 && h.effect.source.skill === 'burst');
+    const uses = sim.slots[0]!.burst!.hits;
+    expect(uses.length).toBeGreaterThan(1);
+    expect(repeated.length).toBe(10 * uses.length);
+    for (const hit of [...uses, ...repeated.map((h) => h.hit)]) {
+      expect(hit.boost.crit).toBe(0.5);
+      expect(hit.boost.fullBurst).toBe(0);
+      expect(hit.attackDamageMultiplier).toBeCloseTo(1.7, 12);
+    }
+  });
+
   it('keeps one Elemental Advantage increase through every Full Burst', () => {
     const later = segments.filter((s) => s.start > 60);
     expect(new Set(later.map((s) => s.trigger.buffs.elementDamage))).toEqual(new Set([0.66]));

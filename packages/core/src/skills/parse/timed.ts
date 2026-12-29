@@ -841,8 +841,6 @@ function validateSelfOnlyStat(effect: TimedEffect, path: string): void {
   if (!isSelfOnlyTimedStat(stat)) return;
   if (stat === 'fixedChargeTime' && effect.scaling !== undefined)
     fail(`${path}.scaling`, 'fixedChargeTime is in seconds (do not write scaling)');
-  if (stat === 'fixedCritRate' && effect.scaling !== undefined && effect.scaling !== 'ratio')
-    fail(`${path}.scaling`, 'fixedCritRate is a ratio (do not write scaling)');
   validateSelfOnlyShape(effect, path, stat);
 }
 
