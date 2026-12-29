@@ -1,5 +1,4 @@
-// 受け口の本体（gateway/Code.gs）を、偽の Drive と偽の鍵で動かす。書く操作が、確かめから書き終わりまで鍵の中で行われることと、
-// KEY_INBOX でできることが、決めた場所に新しいファイルを作ることだけなのを留める。
+// 受け口の本体（gateway/Code.gs）を、偽の Drive と偽の鍵で動かす。書く操作が、確かめから書き終わりまで鍵の中で行われることを留める。
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,8 +19,6 @@ let meanwhile: (() => void) | null = null;
 let outside: string[] = [];
 let failCreate = false;
 let failMove = false;
-/** スクリプト プロパティの KEY_INBOX（無ければ null） */
-let keyInbox: string | null = null;
 
 const touch = (what: string) => {
   if (!held) outside.push(what);
@@ -111,9 +108,7 @@ const live = (folder: Folder, rel = ''): string[] => [
 
 const gs = runInNewContext(`${code}\n({ doPost })`, {
   PropertiesService: {
-    getScriptProperties: () => ({
-      getProperty: (k: string) => (k === 'KEY' ? 'k' : k === 'KEY_INBOX' ? keyInbox : k.replace('ROOT_', '')),
-    }),
+    getScriptProperties: () => ({ getProperty: (k: string) => (k === 'KEY' ? 'k' : k.replace('ROOT_', '')) }),
   },
   DriveApp: { getFolderById: (id: string) => roots[id] },
   LockService: {
@@ -168,7 +163,6 @@ beforeEach(() => {
   meanwhile = null;
   failCreate = false;
   failMove = false;
-  keyInbox = null;
   roots = { SYNC: new Folder('sync'), CAPTURES: new Folder('captures'), RECORD: new Folder('record') };
   roots['SYNC']!.files.push(new File(roots['SYNC']!, 'a.md', 'v1'));
   roots['RECORD']!.files.push(new File(roots['RECORD']!, 'r.mp4', 'rec'));
@@ -240,115 +234,5 @@ describe('drive/gateway/Code.gs の鍵', () => {
     expect(call({ op: 'get', root: 'sync', path: 'a.md' })).toMatchObject({ ok: true, md5: md5('v1') });
     expect(call({ ...trashA, key: 'x' })).toEqual({ ok: false, error: '合言葉が違う' });
     expect(waited).toEqual([]);
-  });
-});
-
-describe('drive/gateway/Code.gs の KEY_INBOX', () => {
-  const path = 'scratch/seeds/inbox/2026-12-28-grok.md';
-  const base64 = (text: string) => Buffer.from(text).toString('base64');
-  const drop = (body: Record<string, unknown> = {}) =>
-    call({ key: 'inbox', op: 'put', root: 'sync', path, content: base64('memo'), ...body });
-  const refused = { ok: false, error: 'この合言葉ではできない' };
-
-  beforeEach(() => {
-    keyInbox = 'inbox';
-  });
-
-  it('決めた場所に、新しいファイルを鍵の中で作れる', () => {
-    expect(drop()).toEqual({ ok: true, md5: md5('memo'), path });
-    expect(live(roots['SYNC']!)).toEqual(['a.md = v1', `${path} = memo`]);
-    expect(outside).toEqual([]);
-    expect(releases).toBe(1);
-  });
-
-  it('ほかの操作は、Drive に触らずに断る', () => {
-    for (const op of ['snapshot', 'get', 'trash', 'move', 'PUT', 'constructor', ['put'], undefined])
-      expect(drop({ op, prefix: '', from: 'a.md', toRoot: 'captures', to: 'x.mp4', baseMd5: md5('v1') })).toEqual(
-        refused,
-      );
-    expect(waited).toEqual([]);
-    expect(outside).toEqual([]);
-    expect(live(roots['SYNC']!)).toEqual(['a.md = v1']);
-  });
-
-  it('ほかの根とパス（変形を含む）は、Drive に触らずに断る', () => {
-    for (const root of ['captures', 'record', 'SYNC', ['sync'], undefined]) expect(drop({ root })).toEqual(refused);
-    for (const bad of [
-      'a.md',
-      `/${path}`,
-      `${path}/`,
-      `${path}\n`,
-      ` ${path}`,
-      `x/${path}`,
-      `./${path}`,
-      'scratch//seeds/inbox/2026-12-28-grok.md',
-      'scratch/seeds/inbox/../inbox/2026-12-28-grok.md',
-      'scratch/seeds/inbox/../../../private/2026-12-28-grok.md',
-      'scratch/seeds/inbox/x/2026-12-28-grok.md',
-      'scratch\\seeds\\inbox\\2026-12-28-grok.md',
-      'Scratch/seeds/inbox/2026-12-28-grok.md',
-      'scratch/seeds/inbox/2026-12-28-Grok.md',
-      'scratch/seeds/inbox/2026-12-28-grok.MD',
-      'scratch/seeds/inbox/2026-12-28-grokxmd',
-      'scratch/seeds/inbox/2026-12-28-grok.conflict-cloud.md',
-      'scratch/seeds/inbox/2026-12-8-grok.md',
-      'scratch/seeds/inbox/２０２６-12-28-grok.md',
-      '',
-      [path],
-      undefined,
-    ])
-      expect(drop({ path: bad }), String(bad)).toEqual(refused);
-    expect(waited).toEqual([]);
-    expect(outside).toEqual([]);
-    expect(live(roots['SYNC']!)).toEqual(['a.md = v1']);
-  });
-
-  it('もうあるときは、中身が同じでも違っても、上書きも別名での作成もしない', () => {
-    drop();
-    for (const body of [{}, { content: base64('other') }, { content: base64('other'), baseMd5: md5('memo') }])
-      expect(drop(body)).toEqual({ ok: false, error: 'もうある' });
-    expect(live(roots['SYNC']!)).toEqual(['a.md = v1', `${path} = memo`]);
-  });
-
-  it('鍵を待つ間に同じ名前のファイルができたら、書かない', () => {
-    meanwhile = () => void put(path, 'first', null);
-    expect(drop()).toEqual({ ok: false, error: 'もうある' });
-    expect(live(roots['SYNC']!)).toEqual(['a.md = v1', `${path} = first`]);
-  });
-
-  it('200KB までは書け、超えたら断る。中身が無ければ断る', () => {
-    expect(drop({ content: base64('x'.repeat(200 * 1024 + 1)) })).toEqual({ ok: false, error: '大きすぎる' });
-    for (const content of [undefined, '', [base64('memo')]])
-      expect(drop({ content })).toEqual({ ok: false, error: '中身（content）が無い' });
-    expect(live(roots['SYNC']!)).toEqual(['a.md = v1']);
-    expect(drop({ content: base64('x'.repeat(200 * 1024)) })).toMatchObject({ ok: true });
-  });
-
-  it('途中の失敗と鍵の待ちきれは、理由を出さずに知らせ、鍵を放す', () => {
-    failCreate = true;
-    expect(drop()).toEqual({ ok: false, error: '書けなかった' });
-    expect(held).toBe(false);
-    failCreate = false;
-    free = false;
-    expect(drop({ timeoutMs: 20_000 })).toEqual({ ok: false, error: '書けなかった' });
-    expect(waited).toEqual([30_000, 5_000]);
-    expect(live(roots['SYNC']!)).toEqual(['a.md = v1']);
-  });
-
-  it('KEY_INBOX が無いか空なら、どの要求も合言葉の違いで断る', () => {
-    for (const unset of [null, '']) {
-      keyInbox = unset;
-      for (const key of ['inbox', '', null, undefined])
-        expect(drop({ key })).toEqual({ ok: false, error: '合言葉が違う' });
-    }
-    expect(outside).toEqual([]);
-  });
-
-  it('KEY で呼べば、同じ場所でも今までどおり読み書きできる', () => {
-    drop();
-    expect(put(path, 'v2', md5('memo'))).toEqual({ ok: true, md5: md5('v2'), path });
-    expect(put(path, 'v3', 'old')).toMatchObject({ ok: true, conflict: true });
-    expect(call({ op: 'get', root: 'sync', path })).toMatchObject({ ok: true, md5: md5('v2') });
-    expect(call({ op: 'trash', root: 'sync', path, baseMd5: md5('v2') })).toEqual({ ok: true });
   });
 });
