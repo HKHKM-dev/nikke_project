@@ -166,7 +166,7 @@ describe('ウェイクアップ！（宝物版）の 3 行目と倍率ダメー�
     expect(hits).toHaveLength(5);
     for (const { frame, hit } of hits) {
       const { buffs } = sim.timeline.segments.find((s) => s.start <= frame && frame < s.end)!.slots[2]!;
-      // ▲はヒットの時に付いている（2 行目までのクリティカルダメージ▲も）が、会心の期待値は素の 15%
+      // ▲はヒットの時に付いている（S2 の 1 行目・バースト・紅蓮：神殺の S1 のクリティカルダメージ▲も）が、会心の期待値は素の 15%
       expect(buffs.normalCritRate).toBeGreaterThan(0.85);
       expect(hit.boost.crit).toBeCloseTo(0.15 * (0.5 + 0.6 + 0.3299 + 0.5623), 12);
     }
