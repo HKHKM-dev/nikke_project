@@ -1,0 +1,15 @@
+{
+  "id": "C-1755",
+  "text": "「チャージ速度増加効果無効」「チャージ速度減少効果無効」は、ハーモニーキューブのスキルのチャージ速度▲も止めない。ラプンツェル：サンクチュアリの S1 の無効も、装備のオーバーロードとキューブのチャージ速度▲を止めない",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1550-13`。V-1014",
+  "model": "反映（値 0 の lock は、装備・キューブの分を残す。skills/buffs.ts の applyStatLocks。plan/design-stat-lock.md 8 節）",
+  "replaces": [],
+  "updated": "2026-12-30",
+  "subject": {
+    "places": ["data/skills/473.json の skill1 の effects[2]", "data/skills/262.json の skill2 の effects[1]"]
+  },
+  "decidedOn": []
+}
