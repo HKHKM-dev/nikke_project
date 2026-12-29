@@ -137,6 +137,7 @@ describe('computeTriggerDamage', () => {
       coreDamage: 0,
       normalAttackDamage: 0,
       normalCritRate: 0,
+      fixedCritRate: 0,
       trueDamage: 0,
       trueDamageConversion: 0,
       minEffectiveRange: 0,

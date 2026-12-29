@@ -288,6 +288,8 @@ export const MEASURED_BURST_DELAYS: readonly MeasuredBurstDelayRow[] = [
   },
   // アニス: 効果（防御力▼）の遅れの根拠は C-1617
   { resourceIds: [12], delays: { hitFrames: 93, effectFrames: 93 }, claim: 'C-1615' },
+  // キリ：ブラインドルドルフ
+  { resourceIds: [34], sameActivationBuffsOnHit: true, delays: { hitFrames: 8, effectFrames: 0 }, claim: 'C-1753' },
   // ネロ: 効果（挑発・受ける HP 回復量▲）の遅れは未測定
   { resourceIds: [380], delays: { hitFrames: 51, effectFrames: 0 }, claim: 'C-1616' },
 ];
