@@ -189,6 +189,12 @@ export const burstMetrics: Readonly<Record<string, Metric>> = {
     sim: fullBurstCrossingShotGauge,
   },
   shotGauge: { description: '枠の n 発目（1 始まり）が溜めたゲージ（%）', args: ['slot', 'n'], sim: shotGauge },
+  // SG の発の、当たったペレットの数で割って比べる読み（V-1020）。ゲージは命中の期待値なので、pelletHits の設定とは組まない
+  shotGaugeAllPellets: {
+    description: 'SG の枠の n 発目（1 始まり）の、ペレットが全部当たったときのゲージ（%）',
+    args: ['slot', 'n'],
+    sim: shotGaugeAllPellets,
+  },
   // フルバーストの終わりから frames の間に撃った発の 1 発のゲージの、ほかの時の 1 発に対する比（V-0638。n で n 回目の窓だけ。V-0881）
   shotGaugeRatioAfterFullBurst: {
     description: 'フルバーストの終わりから frames の間の 1 発のゲージの、ほかの時に対する比',
@@ -481,6 +487,15 @@ function shotGauge(result: SimResult, ctx: MetricContext): number {
       .reduce((a, g) => a + g.energy, 0),
   );
   return Math.round((energy / BURST_GAUGE_MAX) * 10_000) / 100;
+}
+
+/** SG の枠の n 発目（1 始まり）のゲージを、その発のペレットの命中の期待値で割った、全部のペレットが当たったときの量（%）（V-1020） */
+function shotGaugeAllPellets(result: SimResult, ctx: MetricContext): number {
+  const slot = result.slots[slotIndexOf(ctx)]!;
+  const hits = slotOf(result.shots, ctx).pelletHits?.[Number(ctx.args.n) - 1];
+  if (slot.character.weaponType !== 'SG' || hits === undefined || hits <= 0)
+    throw new Error('SG の枠の、ペレットの命中の記録のある発でない');
+  return Math.round(((shotGauge(result, ctx) * slot.character.shot.shotCount) / hits) * 10) / 10;
 }
 
 /**

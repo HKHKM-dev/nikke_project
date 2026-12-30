@@ -1644,6 +1644,8 @@ export type ChangedWeaponOverrides = {
   chargeTime?: number;
   /** フルチャージダメージ（倍率。3 = 300%） */
   fullChargeDamage?: number;
+  /** フルチャージの発のゲージの倍率（操作キャラだけ。V-1020） */
+  fullChargeBurstEnergy?: number;
   maxAmmo?: number;
   /** コアの倍率（2 = ×2.0。plan/design-eh.md 8.1 節） */
   coreDamageRate?: number;
@@ -1656,7 +1658,7 @@ export type ChangedWeaponOverrides = {
    * 組む。plan/design-nayuta.md 2.6 節）にする。発と発の間はチャージ時間だけで、
    * 持ち替えの後の最初の発だけ解放の分を足す（記憶燃焼の 106f おきの発と、持ち替えから 129f の
    * 最初の発。V-0666）。敵のジャンプの始まりには、入力が UP のチャージ武器と同じく部分チャージで撃つ（jumpPartialCharge。V-0840）。
-   * フルチャージのゲージの倍率（fullChargeBurstEnergy）・精度・弾は基礎の武器のまま
+   * フルチャージのゲージの倍率（fullChargeBurstEnergy を書かない変更）・精度・弾は基礎の武器のまま
    */
   chargeInput?: boolean;
 };
@@ -1677,6 +1679,9 @@ export function changedWeaponShot(
     rateOfFireChangePerShot: 0,
     ...(overrides.chargeTime !== undefined ? { chargeTime: overrides.chargeTime } : {}),
     ...(overrides.fullChargeDamage !== undefined ? { fullChargeDamage: overrides.fullChargeDamage } : {}),
+    ...(overrides.fullChargeBurstEnergy !== undefined
+      ? { fullChargeBurstEnergy: overrides.fullChargeBurstEnergy }
+      : {}),
     ...(overrides.maxAmmo !== undefined ? { maxAmmo: overrides.maxAmmo } : {}),
     ...(overrides.coreDamageRate !== undefined ? { coreDamageRate: overrides.coreDamageRate } : {}),
     ...(overrides.shotCount !== undefined ? { shotCount: overrides.shotCount } : {}),
@@ -1758,6 +1763,7 @@ function resolveWeaponChange(
     overrides.maxAmmo = n;
   }
   if (effect.maxAmmo !== undefined) overrides.maxAmmo = effect.maxAmmo;
+  if (effect.fullChargeBurstEnergy !== undefined) overrides.fullChargeBurstEnergy = effect.fullChargeBurstEnergy;
   if (effect.coreDamageRate !== undefined) overrides.coreDamageRate = effect.coreDamageRate;
   if (effect.instantFire === true) overrides.instantFire = true;
   if (effect.shotCount !== undefined) overrides.shotCount = effect.shotCount;

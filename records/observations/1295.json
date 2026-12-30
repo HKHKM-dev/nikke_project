@@ -760,5 +760,77 @@
     },
     "source": "V-0954",
     "readAt": "2026-12-12"
+  },
+  {
+    "id": "1295-32",
+    "recording": "1295",
+    "use": "compare",
+    "kind": "gauge",
+    "unit": "%",
+    "value": 15.1,
+    "description": "ドレイク：グレイトヴィランのオーバーオーバードライブの発（操作・フルバーストの外）の、15 ペレットが全部当たったときに直したバーストゲージ。4 回目のフルバーストの 5 発目（フルバーストの終わりの 3f 後の、0 から溜まった最初のヒット）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "当たったペレットの数は、その発の HUD の増分を 1 ペレットの値（モデルの hitDamage。最大HP のみ▲ 4 スタック・攻撃ダメージ▲の中・胴体・会心なし・距離ボーナスなしで 231,390）で割って決めた（距離ボーナス 0.3・会心 0.5・コア 1）。f9660 の増分 4,558,385 = 19.7 倍 = 14 ペレット。バーは 0 → 2.00px で、映り始めの約 12.6%（C-0084）に足すと約 14.1%。÷ 14 × 15。許容は 1px。比べるモデルの発は、4 回目のフルバーストの後の 6 発目（ペレットの当たりの割合は割り戻すので、条件は自動にしない）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGaugeAllPellets",
+      "args": {
+        "slot": 3,
+        "n": 156
+      },
+      "tolerance": {
+        "abs": 0.75
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [9657, 9660]
+    },
+    "source": "V-1020",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1295-33",
+    "recording": "1295",
+    "use": "compare",
+    "kind": "gauge",
+    "unit": "%",
+    "value": 14.8,
+    "description": "ドレイク：グレイトヴィランのオーバーオーバードライブの発（操作・フルバーストの外）の、15 ペレットが全部当たったときに直したバーストゲージ。4 回目のフルバーストの 6 発目",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "当たったペレットの数は、その発の HUD の増分を 1 ペレットの値（モデルの hitDamage。最大HP のみ▲ 4 スタック・攻撃ダメージ▲の中・胴体・会心なし・距離ボーナスなしで 231,390）で割って決めた（距離ボーナス 0.3・会心 0.5・コア 1）。f9749 の増分 4,859,193 = 21.0 倍 = 15 ペレット。バーは 13.00 → 33.00px（+20.00px）× 0.74%（C-0084）= 14.8%。÷ 15 × 15。許容は 1px。比べるモデルの発は、4 回目のフルバーストの後の 6 発目（ペレットの当たりの割合は割り戻すので、条件は自動にしない）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGaugeAllPellets",
+      "args": {
+        "slot": 3,
+        "n": 156
+      },
+      "tolerance": {
+        "abs": 0.75
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [9748, 9749]
+    },
+    "source": "V-1020",
+    "readAt": "2026-12-30"
   }
 ]

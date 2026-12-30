@@ -1,0 +1,20 @@
+{
+  "id": "C-1759",
+  "text": "ドレイク：グレイトヴィランの S1 の変更後の武器（オーバーオーバードライブ）の 1 発は、当たったペレットの数 × 4,000（0.4%）のバーストゲージを溜める。操作の枠では、フルチャージ倍率 2.5 が掛かる（15 ペレットが全部当たると 15%）",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1295-32`・`1295-33`・`1296-33`・`1296-34`。V-1020",
+  "model": "`data/skills/104.json` の skill1 の effects[0]（weaponChange の gaugePerShot 4000・fullChargeBurstEnergy 2.5）と `frame/firstPass/shooters.ts` の shotGauge",
+  "replaces": [],
+  "updated": "2026-12-30",
+  "subject": {
+    "places": ["data/skills/104.json の skill1 の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1295",
+      "role": "値を合わせた"
+    }
+  ]
+}
