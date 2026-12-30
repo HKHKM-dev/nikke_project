@@ -45,7 +45,12 @@ const NOIR = 271;
 const MAST = 350;
 const OCEAN = 305;
 const DRAKE = 101;
-const characters = new Map([LAPI, CROWN, LAPLACE, NOIR, MAST, OCEAN, DRAKE].map((id) => [id, character(id)]));
+// レッドフード（全段階）、ラピ：レッドフード（III。編成の条件で I に替わる）
+const RED_HOOD = 470;
+const RAPI_RED_HOOD = 16;
+const characters = new Map(
+  [LAPI, CROWN, LAPLACE, NOIR, MAST, OCEAN, DRAKE, RED_HOOD, RAPI_RED_HOOD].map((id) => [id, character(id)]),
+);
 const definitionOf = (id: number) =>
   parseSkillDefinition(readJson<unknown>(`../../../packages/core/data/skills/${id}.json`));
 const ready = (id: number): SlotSkillsStatus => ({ kind: 'ready', definition: definitionOf(id) });
@@ -437,6 +442,17 @@ describe('buildInputView: burst order (plan/design-burst-order.md 4 節)', () =>
     expect(buildInputView(ordered, deps()).input.burstOrder).toEqual({ Step2: [0, 0, 1] });
     const swapped = teamReducer(ordered, { type: 'swapSlots', fromIndex: 0, toIndex: 4 });
     expect(buildInputView(swapped, deps()).input.burstOrder).toEqual({ Step2: [4, 4, 1] });
+  });
+
+  it('lists a Nikke of every step in each step, and decides the step after the condition of the team', () => {
+    // 基本の段が I の味方がいない（全段階は数えない）ので、ラピ：レッドフードは III から I に替わる
+    const ids = [CROWN, RED_HOOD, LAPI, RAPI_RED_HOOD];
+    const view = buildInputView(withCharacters(ids), deps({ skillsStatuses: [...ids.map(ready), null] }));
+    expect(names(view)).toEqual([
+      ['Step1', [RED_HOOD, RAPI_RED_HOOD], [], false],
+      ['Step2', [CROWN, RED_HOOD], [], false],
+      ['Step3', [RED_HOOD, LAPI], [], false],
+    ]);
   });
 
   it('does not use an order with a Nikke that cannot fire at the step, and uses it again when the Nikke is back', () => {

@@ -372,6 +372,18 @@ describe('OptimalPartyButton', () => {
     expect(onAdoptParties).not.toHaveBeenCalled();
   });
 
+  it('drops the search when the burst order changes while it runs', async () => {
+    const base = BASE();
+    const { onAdoptParties, rerender } = renderScreen(base);
+    await start();
+    rerender({ ...base, team: teamReducer(base.team, { type: 'setBurstOrder', step: 'Step2', order: [II] }) });
+    expect(build.getPartyBuild().kind).toBe('idle');
+    expect(label()).toBe('最適編成計算');
+    act(() => answerAll());
+    await pause(20);
+    expect(onAdoptParties).not.toHaveBeenCalled();
+  });
+
   it('drops the search when the excluded characters change while it runs', async () => {
     const { onAdoptParties } = renderScreen(BASE());
     await start();
