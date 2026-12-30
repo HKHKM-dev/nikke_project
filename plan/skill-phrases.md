@@ -148,7 +148,7 @@
 | 自分の右隣の味方 1 機 | `target: "allies"` と `targetAdjacent: "right"` | ベロータ：パンプキンウィッチの S1・S2・バースト | [design-belorta-pw.md](design-belorta-pw.md) 2.1 節 |
 | 自分と両隣にいる味方 2 機・両隣の味方 | `target: "allies"` と `targetAdjacent: true`（自分も付けるなら `includeSelf: true`） | ルージュの S2 のソードコイン | [design-rouge.md](design-rouge.md) 2.1 節 |
 | 〈きっかけ〉時、p% の確率で（攻撃した時・通常攻撃をした時は `normalShot`、命中した時は `normalHit`） | 回数のきっかけの `chance`・`chanceRef` | ソルジャーE.G. の S1 | [design-soldier-eg.md](design-soldier-eg.md) 3.1 節・[design-chance-dot-damage.md](design-chance-dot-damage.md) 3.1・3.2 節 |
-| 付け直すと刻みを付けた時から数え直す持続ダメージ（説明文に出ない。録画で読む） | dot の `restartOnReapply: true` | ハランの S1・ブレッディの S2 のあと味（発火の条件つき。確率のきっかけでは条件を書けない） のウイルス転移 | [design-chance-dot-damage.md](design-chance-dot-damage.md) 9 節 |
+| 付け直すと刻みを付けた時から数え直す持続ダメージ（説明文に出ない。録画で読む） | dot の `restartOnReapply: true` | ハランの S1 のウイルス転移・ブレッディの S2 のあと味（発火の条件つき。確率のきっかけでは条件を書けない） | [design-chance-dot-damage.md](design-chance-dot-damage.md) 9 節 |
 | 通常攻撃 1 回でペレットが N 個以上命中した時 | 回数のきっかけ `{ "count": "normalShot", "minPelletsRef": N }` | プリバティ：アンカインド・メイドの S2 のリロード速度▲ | [design-privaty-um-s2.md](design-privaty-um-s2.md) 2.1 節 |
 | フルバーストタイムの持続時間中、ペレットが N 回命中した時、自分に弾丸チャージ | `ammoRefill` の回数のきっかけ `{ "count": "pelletHit", "everyRef": N, "firesDuring": "fullBurst" }` | プリバティ：アンカインド・メイドの S2 | [design-privaty-um-s2-full-burst.md](design-privaty-um-s2-full-burst.md) 2.1・2.2 節 |
 | 味方がバーストスキルを使用した時（自分を含む編成のどの枠のバースト） | 文字列のきっかけ `allyBurstUse` | ルピー：ウィンターショッパーの S2 のショッピング | [design-rupee-ws.md](design-rupee-ws.md) 2.1 節 |
