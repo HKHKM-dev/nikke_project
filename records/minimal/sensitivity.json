@@ -14084,7 +14084,7 @@
     {
       "observation": "0721-09",
       "element": "たきな burst.effects[0]",
-      "key": "6d58c84b8380f862",
+      "key": "851eba4d20ba21b2",
       "effective": true,
       "minus": 18,
       "plus": null
@@ -14092,7 +14092,7 @@
     {
       "observation": "0721-10",
       "element": "たきな burst.effects[0]",
-      "key": "68676f3d494112aa",
+      "key": "152b358b3a92c41a",
       "effective": true,
       "minus": -19,
       "plus": null
@@ -14100,7 +14100,7 @@
     {
       "observation": "0721-11",
       "element": "たきな burst.effects[0]",
-      "key": "8d78e3c4b138491f",
+      "key": "006a1afce476708b",
       "effective": true,
       "minus": 117.46666666666667,
       "plus": null
@@ -14108,7 +14108,7 @@
     {
       "observation": "0721-12",
       "element": "たきな burst.effects[0]",
-      "key": "e56d335fee5930d2",
+      "key": "e4ec7089cd21f282",
       "effective": true,
       "minus": null,
       "plus": null
@@ -14116,7 +14116,7 @@
     {
       "observation": "0721-14",
       "element": "たきな burst.effects[0]",
-      "key": "b784a3ac1c7d1e27",
+      "key": "a80f45b4610213b3",
       "effective": true,
       "minus": -70026,
       "plus": null
@@ -14124,7 +14124,7 @@
     {
       "observation": "0721-15",
       "element": "たきな burst.effects[0]",
-      "key": "6b9f6f7d1cd70328",
+      "key": "8b1d0f4b10af3640",
       "effective": true,
       "minus": -172226,
       "plus": null
@@ -14132,7 +14132,7 @@
     {
       "observation": "0721-16",
       "element": "たきな burst.effects[0]",
-      "key": "ae34ae6cbed15d3b",
+      "key": "443197f481d72ce7",
       "effective": true,
       "minus": -287043,
       "plus": null
@@ -14140,7 +14140,7 @@
     {
       "observation": "0721-17",
       "element": "たきな burst.effects[0]",
-      "key": "0a0c08336f55d406",
+      "key": "9c8c5e853c6cf2a6",
       "effective": true,
       "minus": -677779,
       "plus": null
@@ -14148,7 +14148,7 @@
     {
       "observation": "0721-18",
       "element": "たきな burst.effects[0]",
-      "key": "ea71e5124fb41c8d",
+      "key": "c9f1031eef30d261",
       "effective": true,
       "minus": -1129632,
       "plus": null
@@ -14156,7 +14156,7 @@
     {
       "observation": "0721-19",
       "element": "たきな burst.effects[0]",
-      "key": "c2404f6d4ec72274",
+      "key": "58c7a1fb927f48fc",
       "effective": true,
       "minus": -66787,
       "plus": null
@@ -14164,7 +14164,7 @@
     {
       "observation": "0721-20",
       "element": "たきな burst.effects[0]",
-      "key": "70a6c21060d6f6b5",
+      "key": "0ea61fb03c3008e9",
       "effective": true,
       "minus": -370246,
       "plus": null
@@ -14172,7 +14172,7 @@
     {
       "observation": "0721-21",
       "element": "たきな burst.effects[0]",
-      "key": "baa4ff6d5bc99b54",
+      "key": "66edb1fbbd2b8c9c",
       "effective": true,
       "minus": -440676,
       "plus": null
@@ -14180,7 +14180,7 @@
     {
       "observation": "0721-22",
       "element": "たきな burst.effects[0]",
-      "key": "0c3f22cc3f9b8d41",
+      "key": "6019e054855f8415",
       "effective": true,
       "minus": -37490,
       "plus": null
@@ -14188,7 +14188,7 @@
     {
       "observation": "0721-23",
       "element": "たきな burst.effects[0]",
-      "key": "f28e8588cc51f35f",
+      "key": "c03262d8c2288ecb",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -14196,7 +14196,7 @@
     {
       "observation": "0721-24",
       "element": "たきな burst.effects[0]",
-      "key": "36ec351339c45268",
+      "key": "bffab6e5e245dc80",
       "effective": true,
       "minus": -1136,
       "plus": null
@@ -14204,7 +14204,7 @@
     {
       "observation": "0721-25",
       "element": "たきな burst.effects[0]",
-      "key": "5ceece2bb486a1b4",
+      "key": "6eee18ad4e660a3c",
       "effective": true,
       "minus": -685,
       "plus": null
@@ -14212,7 +14212,7 @@
     {
       "observation": "0721-26",
       "element": "たきな burst.effects[0]",
-      "key": "ebf6947e0f6ff8f1",
+      "key": "681f46227e78f925",
       "effective": true,
       "minus": -684,
       "plus": null
@@ -14220,7 +14220,7 @@
     {
       "observation": "0722-09",
       "element": "たきな burst.effects[0]",
-      "key": "7391fa147bd38005",
+      "key": "a0b96a8c49bb7299",
       "effective": true,
       "minus": 18,
       "plus": null
@@ -14228,7 +14228,7 @@
     {
       "observation": "0722-10",
       "element": "たきな burst.effects[0]",
-      "key": "08b75d523c8d9273",
+      "key": "f5908fde4c9bc47f",
       "effective": true,
       "minus": -19,
       "plus": null
@@ -14236,7 +14236,7 @@
     {
       "observation": "0722-11",
       "element": "たきな burst.effects[0]",
-      "key": "116bbab9ca443a3c",
+      "key": "a10d897f259a3704",
       "effective": true,
       "minus": 97.77777777777777,
       "plus": null
@@ -14244,7 +14244,7 @@
     {
       "observation": "0722-12",
       "element": "たきな burst.effects[0]",
-      "key": "d983f71c08a12d5b",
+      "key": "b0bc532478627a47",
       "effective": true,
       "minus": null,
       "plus": null
@@ -14252,7 +14252,7 @@
     {
       "observation": "0722-14",
       "element": "たきな burst.effects[0]",
-      "key": "0c2582a11ca33ac4",
+      "key": "7b9a725776f92bac",
       "effective": true,
       "minus": -93368,
       "plus": null
@@ -14260,7 +14260,7 @@
     {
       "observation": "0722-15",
       "element": "たきな burst.effects[0]",
-      "key": "a6cfdcfa5852a10f",
+      "key": "ec64883670f2785b",
       "effective": true,
       "minus": -172226,
       "plus": null
@@ -14268,7 +14268,7 @@
     {
       "observation": "0722-16",
       "element": "たきな burst.effects[0]",
-      "key": "78c584a5d9a1bff8",
+      "key": "4630500332c6f0f0",
       "effective": true,
       "minus": -287043,
       "plus": null
@@ -14276,7 +14276,7 @@
     {
       "observation": "0722-17",
       "element": "たきな burst.effects[0]",
-      "key": "6bd53120a77c76e1",
+      "key": "47133b008ada3175",
       "effective": true,
       "minus": -677779,
       "plus": null
@@ -14284,7 +14284,7 @@
     {
       "observation": "0722-18",
       "element": "たきな burst.effects[0]",
-      "key": "178d67f3dc6ecc06",
+      "key": "92c5b1c52563caa6",
       "effective": true,
       "minus": -1129632,
       "plus": null
@@ -14292,7 +14292,7 @@
     {
       "observation": "0722-19",
       "element": "たきな burst.effects[0]",
-      "key": "a9fe18c4868fd8e7",
+      "key": "126a39fcad8a3d73",
       "effective": true,
       "minus": -66787,
       "plus": null
@@ -14300,7 +14300,7 @@
     {
       "observation": "0722-20",
       "element": "たきな burst.effects[0]",
-      "key": "6c8234bfd170ce60",
+      "key": "8486db6924b2ec58",
       "effective": true,
       "minus": -133572,
       "plus": null
@@ -14308,7 +14308,7 @@
     {
       "observation": "0722-21",
       "element": "たきな burst.effects[0]",
-      "key": "330dd998112fdd2d",
+      "key": "47455e28de751441",
       "effective": true,
       "minus": -740492,
       "plus": null
@@ -14316,7 +14316,7 @@
     {
       "observation": "0722-22",
       "element": "たきな burst.effects[0]",
-      "key": "ab5513565d4b340b",
+      "key": "f02841cadca1cf97",
       "effective": true,
       "minus": -440676,
       "plus": null
@@ -14324,7 +14324,7 @@
     {
       "observation": "0722-23",
       "element": "たきな burst.effects[0]",
-      "key": "0fc68f9b0fa4b4e0",
+      "key": "3651501d0f474cd8",
       "effective": true,
       "minus": -46862,
       "plus": null
@@ -14332,7 +14332,7 @@
     {
       "observation": "0722-24",
       "element": "たきな burst.effects[0]",
-      "key": "86f7d9eb3b55f240",
+      "key": "07861ded508bf178",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -14340,7 +14340,7 @@
     {
       "observation": "0722-25",
       "element": "たきな burst.effects[0]",
-      "key": "4e598f204f85e7b7",
+      "key": "e9935500579c7463",
       "effective": true,
       "minus": -1136,
       "plus": null
@@ -14348,7 +14348,7 @@
     {
       "observation": "0722-26",
       "element": "たきな burst.effects[0]",
-      "key": "e571f35cc09ef16b",
+      "key": "946203e48bfe2f37",
       "effective": true,
       "minus": -685,
       "plus": null
@@ -14356,7 +14356,7 @@
     {
       "observation": "0722-27",
       "element": "たきな burst.effects[0]",
-      "key": "2a0d8db545c402f6",
+      "key": "4d87e553698cd2f6",
       "effective": true,
       "minus": -684,
       "plus": null
@@ -20102,7 +20102,7 @@
     {
       "observation": "0890-12",
       "element": "イサベル skill2.effects[1]",
-      "key": "c38f50912b51a126",
+      "key": "62b86819ee606f02",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20110,7 +20110,7 @@
     {
       "observation": "0890-12",
       "element": "たきな burst.effects[0]",
-      "key": "c38f50912b51a126",
+      "key": "62b86819ee606f02",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20119,7 +20119,7 @@
     {
       "observation": "0890-13",
       "element": "イサベル skill2.effects[1]",
-      "key": "9fbc166260bff3a3",
+      "key": "95f02a14a10f5eb3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20127,7 +20127,7 @@
     {
       "observation": "0890-13",
       "element": "たきな burst.effects[0]",
-      "key": "9fbc166260bff3a3",
+      "key": "95f02a14a10f5eb3",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20136,7 +20136,7 @@
     {
       "observation": "0890-14",
       "element": "イサベル skill2.effects[1]",
-      "key": "59b3bb2d5ea36984",
+      "key": "d14fb35f4334ea44",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20144,7 +20144,7 @@
     {
       "observation": "0890-14",
       "element": "たきな burst.effects[0]",
-      "key": "59b3bb2d5ea36984",
+      "key": "d14fb35f4334ea44",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20153,7 +20153,7 @@
     {
       "observation": "0890-15",
       "element": "イサベル skill2.effects[1]",
-      "key": "bb49ae3e6a2c7c39",
+      "key": "fb78bfca8c57a66d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20161,7 +20161,7 @@
     {
       "observation": "0890-15",
       "element": "たきな burst.effects[0]",
-      "key": "bb49ae3e6a2c7c39",
+      "key": "fb78bfca8c57a66d",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20170,7 +20170,7 @@
     {
       "observation": "0890-16",
       "element": "イサベル skill2.effects[1]",
-      "key": "0acf97d479e77151",
+      "key": "f3fc0a524be7beb9",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20178,7 +20178,7 @@
     {
       "observation": "0890-16",
       "element": "たきな burst.effects[0]",
-      "key": "0acf97d479e77151",
+      "key": "f3fc0a524be7beb9",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20187,7 +20187,7 @@
     {
       "observation": "0890-17",
       "element": "イサベル skill2.effects[1]",
-      "key": "a6a2298b6701e8d4",
+      "key": "09d2325f4ea33c48",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20195,7 +20195,7 @@
     {
       "observation": "0890-17",
       "element": "たきな burst.effects[0]",
-      "key": "a6a2298b6701e8d4",
+      "key": "09d2325f4ea33c48",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20204,7 +20204,7 @@
     {
       "observation": "0891-11",
       "element": "イサベル skill2.effects[1]",
-      "key": "137c9716d463839d",
+      "key": "0bba7e9aef78cb31",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20212,7 +20212,7 @@
     {
       "observation": "0891-11",
       "element": "たきな burst.effects[0]",
-      "key": "137c9716d463839d",
+      "key": "0bba7e9aef78cb31",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20221,7 +20221,7 @@
     {
       "observation": "0891-12",
       "element": "イサベル skill2.effects[1]",
-      "key": "4924b00d7e09ea3e",
+      "key": "96c986858a8b3242",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20229,7 +20229,7 @@
     {
       "observation": "0891-12",
       "element": "たきな burst.effects[0]",
-      "key": "4924b00d7e09ea3e",
+      "key": "96c986858a8b3242",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20238,7 +20238,7 @@
     {
       "observation": "0891-13",
       "element": "イサベル skill2.effects[1]",
-      "key": "5ea05ff0aba4460f",
+      "key": "c6d7cc264272313f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20246,7 +20246,7 @@
     {
       "observation": "0891-13",
       "element": "たきな burst.effects[0]",
-      "key": "5ea05ff0aba4460f",
+      "key": "c6d7cc264272313f",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20255,7 +20255,7 @@
     {
       "observation": "0891-15",
       "element": "イサベル skill2.effects[1]",
-      "key": "8883bfd34439c59c",
+      "key": "c6a0db571eac0728",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20263,7 +20263,7 @@
     {
       "observation": "0891-15",
       "element": "たきな burst.effects[0]",
-      "key": "8883bfd34439c59c",
+      "key": "c6a0db571eac0728",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20272,7 +20272,7 @@
     {
       "observation": "0891-16",
       "element": "イサベル skill2.effects[1]",
-      "key": "ebc07097ff524500",
+      "key": "d10b9ea33e1da59c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20280,7 +20280,7 @@
     {
       "observation": "0891-16",
       "element": "たきな burst.effects[0]",
-      "key": "ebc07097ff524500",
+      "key": "d10b9ea33e1da59c",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20289,7 +20289,7 @@
     {
       "observation": "0891-17",
       "element": "イサベル skill2.effects[1]",
-      "key": "9f2f7bd35219fd36",
+      "key": "4c0a0f573d5d20da",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20297,7 +20297,7 @@
     {
       "observation": "0891-17",
       "element": "たきな burst.effects[0]",
-      "key": "9f2f7bd35219fd36",
+      "key": "4c0a0f573d5d20da",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20306,7 +20306,7 @@
     {
       "observation": "0891-18",
       "element": "イサベル skill2.effects[1]",
-      "key": "5cfc951d7424904c",
+      "key": "55b6b8d5da35c9b8",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20314,7 +20314,7 @@
     {
       "observation": "0891-18",
       "element": "たきな burst.effects[0]",
-      "key": "5cfc951d7424904c",
+      "key": "55b6b8d5da35c9b8",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20323,7 +20323,7 @@
     {
       "observation": "0892-13",
       "element": "イサベル skill2.effects[1]",
-      "key": "7aca5b9819363737",
+      "key": "a94a67fad1de52df",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20331,7 +20331,7 @@
     {
       "observation": "0892-13",
       "element": "たきな burst.effects[0]",
-      "key": "7aca5b9819363737",
+      "key": "a94a67fad1de52df",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20340,7 +20340,7 @@
     {
       "observation": "0892-14",
       "element": "イサベル skill2.effects[1]",
-      "key": "b6433d7fdb3b1b6a",
+      "key": "9f54d93b020e8b56",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20348,7 +20348,7 @@
     {
       "observation": "0892-14",
       "element": "たきな burst.effects[0]",
-      "key": "b6433d7fdb3b1b6a",
+      "key": "9f54d93b020e8b56",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20357,7 +20357,7 @@
     {
       "observation": "0892-15",
       "element": "イサベル skill2.effects[1]",
-      "key": "714bc7ec85fd64c3",
+      "key": "9376414a00804663",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20365,7 +20365,7 @@
     {
       "observation": "0892-15",
       "element": "たきな burst.effects[0]",
-      "key": "714bc7ec85fd64c3",
+      "key": "9376414a00804663",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20374,7 +20374,7 @@
     {
       "observation": "0892-16",
       "element": "イサベル skill2.effects[1]",
-      "key": "692be6a72dc32e5e",
+      "key": "ea1d6b4b9d2f3e92",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20382,7 +20382,7 @@
     {
       "observation": "0892-16",
       "element": "たきな burst.effects[0]",
-      "key": "692be6a72dc32e5e",
+      "key": "ea1d6b4b9d2f3e92",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20391,7 +20391,7 @@
     {
       "observation": "0892-17",
       "element": "イサベル skill2.effects[1]",
-      "key": "bf49a0b55ffd88d0",
+      "key": "414caddd18695ba4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20399,7 +20399,7 @@
     {
       "observation": "0892-17",
       "element": "たきな burst.effects[0]",
-      "key": "bf49a0b55ffd88d0",
+      "key": "414caddd18695ba4",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20408,7 +20408,7 @@
     {
       "observation": "0892-18",
       "element": "イサベル skill2.effects[1]",
-      "key": "001057dc6948d4a9",
+      "key": "3390fb666697f659",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20416,7 +20416,7 @@
     {
       "observation": "0892-18",
       "element": "たきな burst.effects[0]",
-      "key": "001057dc6948d4a9",
+      "key": "3390fb666697f659",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20425,7 +20425,7 @@
     {
       "observation": "0892-19",
       "element": "イサベル skill2.effects[1]",
-      "key": "1fed9377f8ca1942",
+      "key": "e251c1fbac47ed1e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20433,7 +20433,7 @@
     {
       "observation": "0892-19",
       "element": "たきな burst.effects[0]",
-      "key": "1fed9377f8ca1942",
+      "key": "e251c1fbac47ed1e",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20442,7 +20442,7 @@
     {
       "observation": "0892-20",
       "element": "イサベル skill2.effects[1]",
-      "key": "abc619deea6bde7b",
+      "key": "0ba16774c7ac15f3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20450,7 +20450,7 @@
     {
       "observation": "0892-20",
       "element": "たきな burst.effects[0]",
-      "key": "abc619deea6bde7b",
+      "key": "0ba16774c7ac15f3",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20459,7 +20459,7 @@
     {
       "observation": "0892-21",
       "element": "イサベル skill2.effects[1]",
-      "key": "14d4ed09491c8e64",
+      "key": "168fbf39c42322e8",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20467,7 +20467,7 @@
     {
       "observation": "0892-21",
       "element": "たきな burst.effects[0]",
-      "key": "14d4ed09491c8e64",
+      "key": "168fbf39c42322e8",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20476,7 +20476,7 @@
     {
       "observation": "0892-22",
       "element": "イサベル skill2.effects[1]",
-      "key": "0abfb89002769d7d",
+      "key": "42d73fe2939c67fd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20484,7 +20484,7 @@
     {
       "observation": "0892-22",
       "element": "たきな burst.effects[0]",
-      "key": "0abfb89002769d7d",
+      "key": "42d73fe2939c67fd",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20493,7 +20493,7 @@
     {
       "observation": "0892-23",
       "element": "イサベル skill2.effects[1]",
-      "key": "ca7043db30dee5f6",
+      "key": "348577e7667eca82",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20501,7 +20501,7 @@
     {
       "observation": "0892-23",
       "element": "たきな burst.effects[0]",
-      "key": "ca7043db30dee5f6",
+      "key": "348577e7667eca82",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20510,7 +20510,7 @@
     {
       "observation": "0892-24",
       "element": "イサベル skill2.effects[1]",
-      "key": "bb5a886297f1db4f",
+      "key": "18f962e00280d7f7",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20518,7 +20518,7 @@
     {
       "observation": "0892-24",
       "element": "たきな burst.effects[0]",
-      "key": "bb5a886297f1db4f",
+      "key": "18f962e00280d7f7",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20527,7 +20527,7 @@
     {
       "observation": "0892-25",
       "element": "イサベル skill2.effects[1]",
-      "key": "f3ef119d928562d8",
+      "key": "660f1175d079180c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20535,7 +20535,7 @@
     {
       "observation": "0892-25",
       "element": "たきな burst.effects[0]",
-      "key": "f3ef119d928562d8",
+      "key": "660f1175d079180c",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20544,7 +20544,7 @@
     {
       "observation": "0892-26",
       "element": "イサベル skill2.effects[1]",
-      "key": "005293e4a89d5f31",
+      "key": "9296583e3a4ca341",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20552,7 +20552,7 @@
     {
       "observation": "0892-26",
       "element": "たきな burst.effects[0]",
-      "key": "005293e4a89d5f31",
+      "key": "9296583e3a4ca341",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20561,7 +20561,7 @@
     {
       "observation": "0892-27",
       "element": "イサベル skill2.effects[1]",
-      "key": "6b4145ccf7a219dd",
+      "key": "fcf849968b8d831d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20569,7 +20569,7 @@
     {
       "observation": "0892-27",
       "element": "たきな burst.effects[0]",
-      "key": "6b4145ccf7a219dd",
+      "key": "fcf849968b8d831d",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20578,7 +20578,7 @@
     {
       "observation": "0893-14",
       "element": "イサベル skill2.effects[1]",
-      "key": "025b6d51ff5e8df6",
+      "key": "77e0a679a3cbc7e2",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20586,7 +20586,7 @@
     {
       "observation": "0893-14",
       "element": "たきな burst.effects[0]",
-      "key": "025b6d51ff5e8df6",
+      "key": "77e0a679a3cbc7e2",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20595,7 +20595,7 @@
     {
       "observation": "0893-15",
       "element": "イサベル skill2.effects[1]",
-      "key": "06236974ceaafd1d",
+      "key": "6ac1bd4ef2429cb5",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20603,7 +20603,7 @@
     {
       "observation": "0893-15",
       "element": "たきな burst.effects[0]",
-      "key": "06236974ceaafd1d",
+      "key": "6ac1bd4ef2429cb5",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20612,7 +20612,7 @@
     {
       "observation": "0893-16",
       "element": "イサベル skill2.effects[1]",
-      "key": "779161a68fd8a725",
+      "key": "c858fde26b35b4b1",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20620,7 +20620,7 @@
     {
       "observation": "0893-16",
       "element": "たきな burst.effects[0]",
-      "key": "779161a68fd8a725",
+      "key": "c858fde26b35b4b1",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20629,7 +20629,7 @@
     {
       "observation": "0893-17",
       "element": "イサベル skill2.effects[1]",
-      "key": "812cd19be17d31a0",
+      "key": "e5a212df211b2ec4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20637,7 +20637,7 @@
     {
       "observation": "0893-17",
       "element": "たきな burst.effects[0]",
-      "key": "812cd19be17d31a0",
+      "key": "e5a212df211b2ec4",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20646,7 +20646,7 @@
     {
       "observation": "0893-18",
       "element": "イサベル skill2.effects[1]",
-      "key": "1f162e72d36f948d",
+      "key": "3b0dfe38b7f5756d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20654,7 +20654,7 @@
     {
       "observation": "0893-18",
       "element": "たきな burst.effects[0]",
-      "key": "1f162e72d36f948d",
+      "key": "3b0dfe38b7f5756d",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20663,7 +20663,7 @@
     {
       "observation": "0893-19",
       "element": "イサベル skill2.effects[1]",
-      "key": "f6777320da954f9b",
+      "key": "7bc9fcdabf467003",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20671,7 +20671,7 @@
     {
       "observation": "0893-19",
       "element": "たきな burst.effects[0]",
-      "key": "f6777320da954f9b",
+      "key": "7bc9fcdabf467003",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20680,7 +20680,7 @@
     {
       "observation": "0893-20",
       "element": "イサベル skill2.effects[1]",
-      "key": "3556ad1867681e37",
+      "key": "3280fc228955e90f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20688,7 +20688,7 @@
     {
       "observation": "0893-20",
       "element": "たきな burst.effects[0]",
-      "key": "3556ad1867681e37",
+      "key": "3280fc228955e90f",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20697,7 +20697,7 @@
     {
       "observation": "0893-21",
       "element": "イサベル skill2.effects[1]",
-      "key": "efcf5ed3181dbe92",
+      "key": "ff23f3e733ff7b3e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20705,7 +20705,7 @@
     {
       "observation": "0893-21",
       "element": "たきな burst.effects[0]",
-      "key": "efcf5ed3181dbe92",
+      "key": "ff23f3e733ff7b3e",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20714,7 +20714,7 @@
     {
       "observation": "0893-22",
       "element": "イサベル skill2.effects[1]",
-      "key": "878ab53e7463deb9",
+      "key": "b117ca1cee3723a9",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20722,7 +20722,7 @@
     {
       "observation": "0893-22",
       "element": "たきな burst.effects[0]",
-      "key": "878ab53e7463deb9",
+      "key": "b117ca1cee3723a9",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20731,7 +20731,7 @@
     {
       "observation": "0893-23",
       "element": "イサベル skill2.effects[1]",
-      "key": "c0d418f918efb3f4",
+      "key": "3f0be69180c2fa28",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20739,7 +20739,7 @@
     {
       "observation": "0893-23",
       "element": "たきな burst.effects[0]",
-      "key": "c0d418f918efb3f4",
+      "key": "3f0be69180c2fa28",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20748,7 +20748,7 @@
     {
       "observation": "0893-24",
       "element": "イサベル skill2.effects[1]",
-      "key": "fcbd821f84ca99de",
+      "key": "417014abaf1bcd4a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20756,7 +20756,7 @@
     {
       "observation": "0893-24",
       "element": "たきな burst.effects[0]",
-      "key": "fcbd821f84ca99de",
+      "key": "417014abaf1bcd4a",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20765,7 +20765,7 @@
     {
       "observation": "0893-25",
       "element": "イサベル skill2.effects[1]",
-      "key": "ba69beaad9450725",
+      "key": "74aa1000dc5ae845",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20773,7 +20773,7 @@
     {
       "observation": "0893-25",
       "element": "たきな burst.effects[0]",
-      "key": "ba69beaad9450725",
+      "key": "74aa1000dc5ae845",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20782,7 +20782,7 @@
     {
       "observation": "0893-26",
       "element": "イサベル skill2.effects[1]",
-      "key": "3f3e47582a3cd4c3",
+      "key": "1181b4e2e7599c8b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20790,7 +20790,7 @@
     {
       "observation": "0893-26",
       "element": "たきな burst.effects[0]",
-      "key": "3f3e47582a3cd4c3",
+      "key": "1181b4e2e7599c8b",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -20799,7 +20799,7 @@
     {
       "observation": "0893-27",
       "element": "イサベル skill2.effects[1]",
-      "key": "c558506de130ed3c",
+      "key": "249d049d1010eeb0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -20807,7 +20807,7 @@
     {
       "observation": "0893-27",
       "element": "たきな burst.effects[0]",
-      "key": "c558506de130ed3c",
+      "key": "249d049d1010eeb0",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21530,7 +21530,7 @@
     {
       "observation": "0914-03",
       "element": "イサベル skill2.effects[1]",
-      "key": "5046d640b5d995f3",
+      "key": "1349cb4c8b40c8e7",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21538,7 +21538,7 @@
     {
       "observation": "0914-03",
       "element": "たきな burst.effects[0]",
-      "key": "5046d640b5d995f3",
+      "key": "1349cb4c8b40c8e7",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21547,7 +21547,7 @@
     {
       "observation": "0914-04",
       "element": "イサベル skill2.effects[1]",
-      "key": "5b165baf20019d8e",
+      "key": "f5a287b1eb507976",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21555,7 +21555,7 @@
     {
       "observation": "0914-04",
       "element": "たきな burst.effects[0]",
-      "key": "5b165baf20019d8e",
+      "key": "f5a287b1eb507976",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21564,7 +21564,7 @@
     {
       "observation": "0914-06",
       "element": "イサベル skill2.effects[1]",
-      "key": "4137e972638942c9",
+      "key": "822c4c02fc2ecdd5",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21572,7 +21572,7 @@
     {
       "observation": "0914-06",
       "element": "たきな burst.effects[0]",
-      "key": "4137e972638942c9",
+      "key": "822c4c02fc2ecdd5",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21581,7 +21581,7 @@
     {
       "observation": "0914-09",
       "element": "イサベル skill2.effects[1]",
-      "key": "6b1677e97f6ad2a4",
+      "key": "1b713627ed89e924",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21589,7 +21589,7 @@
     {
       "observation": "0914-09",
       "element": "たきな burst.effects[0]",
-      "key": "6b1677e97f6ad2a4",
+      "key": "1b713627ed89e924",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21598,7 +21598,7 @@
     {
       "observation": "0915-03",
       "element": "イサベル skill2.effects[1]",
-      "key": "e90ae64dfba2e948",
+      "key": "98b81dd51130e4d4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21606,7 +21606,7 @@
     {
       "observation": "0915-03",
       "element": "たきな burst.effects[0]",
-      "key": "e90ae64dfba2e948",
+      "key": "98b81dd51130e4d4",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21615,7 +21615,7 @@
     {
       "observation": "0915-04",
       "element": "イサベル skill2.effects[1]",
-      "key": "a99b6a1a1776ecad",
+      "key": "09053ef0d3549d3d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21623,7 +21623,7 @@
     {
       "observation": "0915-04",
       "element": "たきな burst.effects[0]",
-      "key": "a99b6a1a1776ecad",
+      "key": "09053ef0d3549d3d",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21632,7 +21632,7 @@
     {
       "observation": "0915-06",
       "element": "イサベル skill2.effects[1]",
-      "key": "32e7aff3b5429a42",
+      "key": "e887e6172b625fe6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21640,7 +21640,7 @@
     {
       "observation": "0915-06",
       "element": "たきな burst.effects[0]",
-      "key": "32e7aff3b5429a42",
+      "key": "e887e6172b625fe6",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21649,7 +21649,7 @@
     {
       "observation": "0915-07",
       "element": "イサベル skill2.effects[1]",
-      "key": "1fe245171b2c9fbe",
+      "key": "5b202c6334b4d292",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21657,7 +21657,7 @@
     {
       "observation": "0915-07",
       "element": "たきな burst.effects[0]",
-      "key": "1fe245171b2c9fbe",
+      "key": "5b202c6334b4d292",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21666,7 +21666,7 @@
     {
       "observation": "0915-09",
       "element": "イサベル skill2.effects[1]",
-      "key": "6a1894e0c5085b87",
+      "key": "670bfcfa6e71610f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21674,7 +21674,7 @@
     {
       "observation": "0915-09",
       "element": "たきな burst.effects[0]",
-      "key": "6a1894e0c5085b87",
+      "key": "670bfcfa6e71610f",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21683,7 +21683,7 @@
     {
       "observation": "0915-10",
       "element": "イサベル skill2.effects[1]",
-      "key": "7e6a7fc4cad93933",
+      "key": "cee0999680595d2b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21691,7 +21691,7 @@
     {
       "observation": "0915-10",
       "element": "たきな burst.effects[0]",
-      "key": "7e6a7fc4cad93933",
+      "key": "cee0999680595d2b",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -21700,7 +21700,7 @@
     {
       "observation": "0915-11",
       "element": "イサベル skill2.effects[1]",
-      "key": "e1a95231f30d7e04",
+      "key": "d5e262c163e7a320",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -21708,7 +21708,7 @@
     {
       "observation": "0915-11",
       "element": "たきな burst.effects[0]",
-      "key": "e1a95231f30d7e04",
+      "key": "d5e262c163e7a320",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -28212,7 +28212,7 @@
     {
       "observation": "1134-03",
       "element": "ベルベット skill2.effects[0]",
-      "key": "592fb665f0c4f2e2",
+      "key": "bc200fdc6677d12b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28220,7 +28220,7 @@
     {
       "observation": "1134-03",
       "element": "ベルベット skill2.effects[3]",
-      "key": "592fb665f0c4f2e2",
+      "key": "bc200fdc6677d12b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28228,7 +28228,7 @@
     {
       "observation": "1134-04",
       "element": "ベルベット skill2.effects[0]",
-      "key": "d44d2ea2dae20c5b",
+      "key": "f828b4c34058a622",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28236,7 +28236,7 @@
     {
       "observation": "1134-04",
       "element": "ベルベット skill2.effects[3]",
-      "key": "d44d2ea2dae20c5b",
+      "key": "f828b4c34058a622",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28244,7 +28244,7 @@
     {
       "observation": "1134-05",
       "element": "ベルベット skill2.effects[0]",
-      "key": "c944a5d6389f43a5",
+      "key": "e2dcc227ced87e0c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28252,7 +28252,7 @@
     {
       "observation": "1134-05",
       "element": "ベルベット skill2.effects[3]",
-      "key": "c944a5d6389f43a5",
+      "key": "e2dcc227ced87e0c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28260,7 +28260,7 @@
     {
       "observation": "1135-11",
       "element": "ベルベット skill1.effects[1]",
-      "key": "cc7e6ff2d5094d09",
+      "key": "83ca34c3e5e05e90",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28268,7 +28268,7 @@
     {
       "observation": "1135-11",
       "element": "ベルベット skill2.effects[0]",
-      "key": "cc7e6ff2d5094d09",
+      "key": "83ca34c3e5e05e90",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28276,7 +28276,7 @@
     {
       "observation": "1135-11",
       "element": "ベルベット skill2.effects[3]",
-      "key": "cc7e6ff2d5094d09",
+      "key": "83ca34c3e5e05e90",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28284,7 +28284,7 @@
     {
       "observation": "1135-12",
       "element": "ベルベット skill1.effects[1]",
-      "key": "0d3219d70e8005aa",
+      "key": "0c85db36df8a94d3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28292,7 +28292,7 @@
     {
       "observation": "1135-12",
       "element": "ベルベット skill2.effects[0]",
-      "key": "0d3219d70e8005aa",
+      "key": "0c85db36df8a94d3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28300,7 +28300,7 @@
     {
       "observation": "1135-12",
       "element": "ベルベット skill2.effects[3]",
-      "key": "0d3219d70e8005aa",
+      "key": "0c85db36df8a94d3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28308,7 +28308,7 @@
     {
       "observation": "1135-13",
       "element": "ベルベット skill1.effects[1]",
-      "key": "7a3127d37cea1ef6",
+      "key": "dbbb4d429f1270bf",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28316,7 +28316,7 @@
     {
       "observation": "1135-13",
       "element": "ベルベット skill2.effects[0]",
-      "key": "7a3127d37cea1ef6",
+      "key": "dbbb4d429f1270bf",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28324,7 +28324,7 @@
     {
       "observation": "1135-13",
       "element": "ベルベット skill2.effects[3]",
-      "key": "7a3127d37cea1ef6",
+      "key": "dbbb4d429f1270bf",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28332,7 +28332,7 @@
     {
       "observation": "1135-14",
       "element": "ベルベット skill1.effects[1]",
-      "key": "10f3978e94e7169f",
+      "key": "a9c1647f0d0d1fc6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28340,7 +28340,7 @@
     {
       "observation": "1135-14",
       "element": "ベルベット skill2.effects[0]",
-      "key": "10f3978e94e7169f",
+      "key": "a9c1647f0d0d1fc6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28348,7 +28348,7 @@
     {
       "observation": "1135-14",
       "element": "ベルベット skill2.effects[3]",
-      "key": "10f3978e94e7169f",
+      "key": "a9c1647f0d0d1fc6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28356,7 +28356,7 @@
     {
       "observation": "1135-17",
       "element": "ベルベット skill1.effects[1]",
-      "key": "be7f3bb017b5a327",
+      "key": "3e945c01d80dff8e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28364,7 +28364,7 @@
     {
       "observation": "1135-17",
       "element": "ベルベット skill2.effects[0]",
-      "key": "be7f3bb017b5a327",
+      "key": "3e945c01d80dff8e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28372,7 +28372,7 @@
     {
       "observation": "1135-17",
       "element": "ベルベット skill2.effects[3]",
-      "key": "be7f3bb017b5a327",
+      "key": "3e945c01d80dff8e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28380,7 +28380,7 @@
     {
       "observation": "1135-18",
       "element": "ベルベット skill1.effects[1]",
-      "key": "c917b7ce69225ced",
+      "key": "23ce1bbfa768c9f4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28388,7 +28388,7 @@
     {
       "observation": "1135-18",
       "element": "ベルベット skill2.effects[0]",
-      "key": "c917b7ce69225ced",
+      "key": "23ce1bbfa768c9f4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28396,7 +28396,7 @@
     {
       "observation": "1135-18",
       "element": "ベルベット skill2.effects[3]",
-      "key": "c917b7ce69225ced",
+      "key": "23ce1bbfa768c9f4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28404,7 +28404,7 @@
     {
       "observation": "1135-19",
       "element": "ベルベット skill1.effects[1]",
-      "key": "1dc9afc9604b005a",
+      "key": "66f191e85ba9d8c3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28412,7 +28412,7 @@
     {
       "observation": "1135-19",
       "element": "ベルベット skill2.effects[0]",
-      "key": "1dc9afc9604b005a",
+      "key": "66f191e85ba9d8c3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28420,7 +28420,7 @@
     {
       "observation": "1135-19",
       "element": "ベルベット skill2.effects[3]",
-      "key": "1dc9afc9604b005a",
+      "key": "66f191e85ba9d8c3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28428,7 +28428,7 @@
     {
       "observation": "1136-11",
       "element": "ベルベット skill1.effects[1]",
-      "key": "68ecfb4778bdaa0e",
+      "key": "6b09b99cff6e0ecb",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28436,7 +28436,7 @@
     {
       "observation": "1136-11",
       "element": "ベルベット skill2.effects[0]",
-      "key": "68ecfb4778bdaa0e",
+      "key": "6b09b99cff6e0ecb",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28444,7 +28444,7 @@
     {
       "observation": "1136-11",
       "element": "ベルベット skill2.effects[3]",
-      "key": "68ecfb4778bdaa0e",
+      "key": "6b09b99cff6e0ecb",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28452,7 +28452,7 @@
     {
       "observation": "1136-12",
       "element": "ベルベット skill1.effects[1]",
-      "key": "ae74eeedac9609a6",
+      "key": "3086730a66b16103",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28460,7 +28460,7 @@
     {
       "observation": "1136-12",
       "element": "ベルベット skill2.effects[0]",
-      "key": "ae74eeedac9609a6",
+      "key": "3086730a66b16103",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28468,7 +28468,7 @@
     {
       "observation": "1136-12",
       "element": "ベルベット skill2.effects[3]",
-      "key": "ae74eeedac9609a6",
+      "key": "3086730a66b16103",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28476,7 +28476,7 @@
     {
       "observation": "1136-13",
       "element": "ベルベット skill1.effects[1]",
-      "key": "4c8e0a6458aeb985",
+      "key": "d182c8ff05bc5258",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28484,7 +28484,7 @@
     {
       "observation": "1136-13",
       "element": "ベルベット skill2.effects[0]",
-      "key": "4c8e0a6458aeb985",
+      "key": "d182c8ff05bc5258",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28492,7 +28492,7 @@
     {
       "observation": "1136-13",
       "element": "ベルベット skill2.effects[3]",
-      "key": "4c8e0a6458aeb985",
+      "key": "d182c8ff05bc5258",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28500,7 +28500,7 @@
     {
       "observation": "1136-15",
       "element": "ベルベット skill1.effects[1]",
-      "key": "ab3ccf6ee3a098dd",
+      "key": "c6ff4601728bda50",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28508,7 +28508,7 @@
     {
       "observation": "1136-15",
       "element": "ベルベット skill2.effects[0]",
-      "key": "ab3ccf6ee3a098dd",
+      "key": "c6ff4601728bda50",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28516,7 +28516,7 @@
     {
       "observation": "1136-15",
       "element": "ベルベット skill2.effects[3]",
-      "key": "ab3ccf6ee3a098dd",
+      "key": "c6ff4601728bda50",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28524,7 +28524,7 @@
     {
       "observation": "1136-16",
       "element": "ベルベット skill1.effects[1]",
-      "key": "666c22a0984ca951",
+      "key": "82c4921bc922a824",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28532,7 +28532,7 @@
     {
       "observation": "1136-16",
       "element": "ベルベット skill2.effects[0]",
-      "key": "666c22a0984ca951",
+      "key": "82c4921bc922a824",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28540,7 +28540,7 @@
     {
       "observation": "1136-16",
       "element": "ベルベット skill2.effects[3]",
-      "key": "666c22a0984ca951",
+      "key": "82c4921bc922a824",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28548,7 +28548,7 @@
     {
       "observation": "1136-17",
       "element": "ベルベット skill1.effects[1]",
-      "key": "3221310e953f3067",
+      "key": "4ea14721dacf4e1a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28556,7 +28556,7 @@
     {
       "observation": "1136-17",
       "element": "ベルベット skill2.effects[0]",
-      "key": "3221310e953f3067",
+      "key": "4ea14721dacf4e1a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28564,7 +28564,7 @@
     {
       "observation": "1136-17",
       "element": "ベルベット skill2.effects[3]",
-      "key": "3221310e953f3067",
+      "key": "4ea14721dacf4e1a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38261,6 +38261,136 @@
       "effective": false,
       "minus": 0,
       "plus": 0
+    },
+    {
+      "observation": "1613-04",
+      "element": "ベルベット skill1.effects[1]",
+      "key": "d7726453ab6320f4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-04",
+      "element": "ベルベット skill2.effects[0]",
+      "key": "d7726453ab6320f4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-04",
+      "element": "ベルベット skill2.effects[3]",
+      "key": "d7726453ab6320f4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-05",
+      "element": "ベルベット skill1.effects[1]",
+      "key": "d144e1797ea7430e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-05",
+      "element": "ベルベット skill2.effects[0]",
+      "key": "d144e1797ea7430e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-05",
+      "element": "ベルベット skill2.effects[3]",
+      "key": "d144e1797ea7430e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-06",
+      "element": "ベルベット skill1.effects[1]",
+      "key": "6c1093ed8b8d5308",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-06",
+      "element": "ベルベット skill2.effects[0]",
+      "key": "6c1093ed8b8d5308",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-06",
+      "element": "ベルベット skill2.effects[3]",
+      "key": "6c1093ed8b8d5308",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-07",
+      "element": "ベルベット skill1.effects[1]",
+      "key": "51e8d07807a12ea5",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-07",
+      "element": "ベルベット skill2.effects[0]",
+      "key": "51e8d07807a12ea5",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1613-07",
+      "element": "ベルベット skill2.effects[3]",
+      "key": "51e8d07807a12ea5",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1614-04",
+      "element": "たきな burst.effects[0]",
+      "key": "6c6bced15225686c",
+      "effective": true,
+      "minus": 3.3999999999999995,
+      "plus": null
+    },
+    {
+      "observation": "1614-05",
+      "element": "たきな burst.effects[0]",
+      "key": "104f06cdb617600e",
+      "effective": true,
+      "minus": 3.3999999999999995,
+      "plus": null
+    },
+    {
+      "observation": "1614-06",
+      "element": "たきな burst.effects[0]",
+      "key": "e5517fe4f8cca6ed",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 154 発目が無い"
+    },
+    {
+      "observation": "1614-07",
+      "element": "たきな burst.effects[0]",
+      "key": "2531c7ee1ef8f187",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 219 発目が無い"
     }
   ]
 }
