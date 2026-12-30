@@ -35,12 +35,7 @@ export function PartyBoard({ teams, active, selected, characters, totals, enemie
         const total = totals[party];
         const enemy = enemies?.[party];
         return (
-          <div
-            key={party}
-            className="classic-row"
-            role="group"
-            aria-label={partyLabel(party)}
-          >
+          <div key={party} className="classic-row" role="group" aria-label={partyLabel(party)}>
             <div className="classic-row-head">
               <strong className="classic-row-name">編成 {partyNumber(party)}</strong>
               {enemy && <PartyEnemyTag enemy={enemy} />}
