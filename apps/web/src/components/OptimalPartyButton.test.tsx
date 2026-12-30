@@ -4,7 +4,7 @@
 // その間はボタンを「止める」にし、右に印（準備中か、探索の進み具合）を出すこと。進み具合は、段階と調べた件数
 // （plan/design-optimal-party-build-progress.md 2 節）。「止める」で、準備をやめる・探索を止めてそこまでのいちばん良い組を置くこと。
 // 条件の見張り（PartySearchWatch.tsx）: 探索の間に編成の編集・共通の設定・候補から除くニケが変わると、探索を消す（何も置かない）こと。
-// 始められない訳と探索の失敗を、ボタンの下に出すこと。
+// 始められない訳と探索の失敗と、データを読めずに候補から外したニケの数を、ボタンの下に出すこと。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、計算は偽の Worker が答える（編成のニケごとの値の合計）。
 // ファイルごとに隔離しないので、モジュールを読み直す。押した状態（OptimalPartyButton.tsx の request）はページに 1 つで、テストの間に
 // 残るので、テストごとに読み直す
@@ -421,6 +421,7 @@ describe('OptimalPartyButton', () => {
 
   it.each([
     ['the data of a party', `characters/${III2}.json`],
+    ['the skill definition of a party', `skills/${III2}.json`],
     ['the list of the skill definitions', 'skills/support.json'],
   ])('says that %s could not be loaded, and loads it again on the next press', async (_, file) => {
     const baseUrl = `/optimal-party-button-fail-test/${file}/`;
@@ -442,6 +443,24 @@ describe('OptimalPartyButton', () => {
     await start();
     expect(screen.queryByRole('status')).toBeNull();
   });
+
+  it.each([`characters/${II2}.json`, `skills/${II2}.json`])(
+    'builds without a candidate outside the parties whose %s could not be loaded, and says so',
+    async (file) => {
+      const baseUrl = `/optimal-party-button-candidate-fail-test/${file}/`;
+      const failFetch = coreDataFetch(baseUrl);
+      vi.stubGlobal('fetch', async (url: string | URL | Request) =>
+        String(url).endsWith(file) ? new Response('', { status: 503 }) : failFetch(url),
+      );
+      const { onAdoptParties } = renderScreen({ ...BASE(), baseUrl });
+      await start();
+      await finish();
+      expect([...onAdoptParties.mock.calls[0]![0]].flatMap(([, ids]) => ids)).not.toContain(II2);
+      expect(screen.getByRole('status').textContent).toBe(
+        'ニケ 1 体のデータを読み込めなかったので、候補から外しました。',
+      );
+    },
+  );
 
   it('says that the build masters could not be loaded', async () => {
     renderScreen({ ...BASE(), mastersError: 'HTTP 503' });

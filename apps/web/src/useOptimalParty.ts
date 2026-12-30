@@ -27,8 +27,10 @@ export type CandidateLoadStatus = {
   loading: number;
   /** 編成のニケ（teamIds）に、読み込み中のものがある */
   teamLoading: boolean;
-  /** 編成のニケ（teamIds）のキャラか、スキル定義の一覧を読めなかった */
+  /** 編成のニケ（teamIds）のキャラかスキル定義、またはスキル定義の一覧を読めなかった */
   failed: boolean;
+  /** キャラかスキル定義を読めず、候補から除いたニケの数 */
+  unreadable: number;
 };
 
 /**
@@ -132,18 +134,21 @@ export function candidateLoadStatus(data: OptimalPartyData): CandidateLoadStatus
     (id) =>
       id !== null && ((!characters.has(id) && !errors.has(id)) || slotSkillsStatus(skills, id).kind === 'loading'),
   );
-  const failed = skills.indexError !== null || teamIds.some((id) => id !== null && errors.has(id));
+  const unread = (id: number) => errors.has(id) || slotSkillsStatus(skills, id).kind === 'error';
+  const failed = skills.indexError !== null || teamIds.some((id) => id !== null && unread(id));
   const ready: CharacterIndexEntry[] = [];
   let loading = 0;
+  let unreadable = 0;
   for (const c of candidates) {
     const id = c.resourceId;
     const skill = slotSkillsStatus(skills, id);
     // スキル定義が無い・読めない候補は除く
-    if (errors.has(id) || skill.kind === 'undefined' || skill.kind === 'error') continue;
+    if (unread(id)) unreadable++;
+    if (unread(id) || skill.kind === 'undefined') continue;
     if (!characters.has(id) || skill.kind === 'loading') loading++;
     else ready.push(c);
   }
-  return { ready, loading, teamLoading, failed };
+  return { ready, loading, teamLoading, failed, unreadable };
 }
 
 /** 計算を始められるか（候補と編成のニケの読み込みが済み、育成のデータがある） */
