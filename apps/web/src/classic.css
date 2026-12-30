@@ -326,18 +326,20 @@
 }
 .classic-cell-foot {
   display: flex;
+  /* 「BⅢ・バーストしない」とダメージが 1 行に入らない幅では、ダメージを次の行に送る */
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 4px;
+  gap: 0 4px;
   color: var(--classic-muted);
   font-size: 12px;
-  white-space: nowrap;
 }
 .classic-cell-foot > b {
   margin-left: auto;
   color: var(--app-fg);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .classic-cell-empty {
   border: 1px dashed var(--app-border);
@@ -448,11 +450,9 @@
     align-items: stretch;
     gap: 0;
     font-size: 10px;
-    white-space: normal;
   }
   .classic-cell-foot > b {
     font-size: 11px;
-    white-space: nowrap;
   }
   .classic-bar-actions {
     margin-left: 0;
