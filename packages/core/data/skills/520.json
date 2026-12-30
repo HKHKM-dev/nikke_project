@@ -122,12 +122,13 @@
           "intervalSeconds": 1,
           "durationRef": 4,
           "firstTick": "atApplication",
+          "restartOnReapply": true,
           "assumes": {
-            "ja": "あと味。敵 1 体。同じきっかけで付き、付いた瞬間と、その 1.5 秒後から 1 秒ごとに 5 回の tick を出す。3 発ごとの付け直しは前のあと味の最後の tick の後に来る",
-            "en": "Aftertaste. One enemy. Applied on the same trigger; ticks on application and every second from 1.5 s after (5 ticks). Each reapplication every 3 shots comes after the last tick of the previous one"
+            "ja": "あと味。敵 1 体。同じきっかけで付き、付いた瞬間と、その 1.5 秒後から 1 秒ごとに 5 回の tick を出す。維持の途中の付け直し（3 発ごと。発の間が 94f なら 282f）は、付けた発のフレームに 1 回目の tick を出し、刻みをそこから数え直す",
+            "en": "Aftertaste. One enemy. Applied on the same trigger; ticks on application and every second from 1.5 s after (5 ticks). A reapplication while active (every 3 shots; 282 frames at 94 frames per shot) ticks on that shot and restarts the ticks from it"
           },
           "claims": [
-            "C-1281"
+            "C-1281", "C-1773"
           ]
         },
         {

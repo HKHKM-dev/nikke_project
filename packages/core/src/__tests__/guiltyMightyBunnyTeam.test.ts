@@ -68,6 +68,14 @@ describe.each([
   });
 });
 
+describe('追加ダメージのゲージ（V-1028）', () => {
+  // 操作のフルチャージの 1 発は 14.0% + 5.6%。5 発で 98%、6 発目で満タン（録画 1435・1436）
+  it('fills the burst gauge on the 6th shot of Guilty alone', () => {
+    const plan = planTeamRun(SOLO);
+    expect(plan.schedule!.gaugeFullFrames[0]).toBe(plan.shots[0]!.frames[5]);
+  });
+});
+
 describe('マイティストンプ（撮影 B）', () => {
   const plan = planTeamRun(CHAIN);
   const log = plan.shots[2]!;

@@ -71,6 +71,21 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     expect(distributed.length > 0).toBe(recommended.length > 0);
   });
 
+  // 維持（5 秒 = 294f）の途中の付け直しは、付けた発から刻みを数え直す（V-1029。録画 1203・1204）
+  it('restarts the Aftertaste ticks from the shot that reapplies it', () => {
+    if (!hasRosanna) return;
+    const ticks = new Set(hits.filter((h) => h.effect.dot !== undefined).map((h) => h.frame));
+    const applies = shots.filter((f, i) => (i + 1) % 3 === 0 && inAny(lingering, f));
+    const again = applies.filter((f, i) => i > 0 && f - applies[i - 1]! === 282);
+    expect(again.length).toBeGreaterThan(0);
+    for (const f of again)
+      if (f + 264 < plan.history.frames)
+        expect(
+          [0, 88, 147, 205, 264].filter((d) => !ticks.has(f + d)),
+          `reapplied at ${f}`,
+        ).toEqual([]);
+  });
+
   // 味の間はチャージが 1 秒 × (1 + 0.2)。マガジンの中の発の間が、味の外（82f）より 12f 延びる
   it('lengthens the shot interval in a taste by the 20% Charge Speed down', () => {
     const tastes = [...lingering, ...recommended];

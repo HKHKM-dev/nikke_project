@@ -136,7 +136,7 @@
       "metric": "hitWithPerShot",
       "args": {
         "slot": 3,
-        "frame": 496,
+        "frame": 414,
         "core": true,
         "crit": false,
         "distance": false,

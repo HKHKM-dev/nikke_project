@@ -101,7 +101,7 @@
     "id": "1617-06",
     "recording": "1617",
     "kind": "timing",
-    "use": "compare",
+    "use": "record",
     "unit": "フレーム（動画）",
     "value": [
       3838, 3927, 3986, 4044, 4103, 4120, 4209, 4268, 4326, 4385, 5413, 5502, 5561, 5619, 5678, 5695, 5784, 5843, 5901,
@@ -116,23 +116,6 @@
     "scope": {
       "slot": 2,
       "source": "dot"
-    },
-    "compare": {
-      "model": "sim",
-      "metric": "dotTicksFromApplications",
-      "args": {
-        "slot": 2,
-        "skill": "skill2",
-        "applications": "3839,4121,5414,5696,6120,6402,8988,9270",
-        "until": 9536
-      },
-      "tolerance": {
-        "abs": 1
-      },
-      "setup": {
-        "enemy": "range-bigarms-electric",
-        "events": ["range-3min-jump"]
-      }
     },
     "source": "V-1029",
     "readAt": "2026-12-31"
