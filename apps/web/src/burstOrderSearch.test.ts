@@ -143,6 +143,26 @@ describe('searchBurstOrder', () => {
     expect(result!.short).toBe(result!.best);
   });
 
+  it('counts a short order that is found only while it changes a longer one', async () => {
+    // II は 3 人で 4 発（4 個のくり返しは数が多く、初めには試さない）、III は 6 発で、長い順がいちばん高い
+    const totals = (two: string, three: string) =>
+      100 + (two === '0112' ? 20 : two === '0110' ? 10 : 0) + (three === '344433' ? (two === '0112' ? -15 : 30) : 0);
+    const both = async (orders: readonly BurstOrder[]) =>
+      orders.map((o) => {
+        const of = (seq: readonly number[], n: number) => Array.from({ length: n }, (_, i) => seq[i % seq.length]!);
+        const fired = { Step1: [], Step2: of(o.Step2 ?? [0, 1, 2], 4), Step3: of(o.Step3 ?? [3, 4], 6) };
+        const total = totals(fired.Step2.join(''), fired.Step3.join(''));
+        return { total, fullBursts: 6, chainTimeouts: 0, fired };
+      });
+    const steps = [
+      { step: 'Step2' as const, slots: [0, 1, 2] },
+      { step: 'Step3' as const, slots: [3, 4] },
+    ];
+    const result = await searchBurstOrder(steps, { Step3: [3, 4, 4, 4, 3, 3] }, both, nothing);
+    expect(result!.best.order.Step3).toEqual([3, 4, 4, 4, 3]);
+    expect(result!.short.outcome.total).toBe(120);
+  });
+
   it('returns what it has when it is stopped, and null when even auto is unknown', async () => {
     let calls = 0;
     const stopping = async (orders: readonly BurstOrder[]) => (++calls > 3 ? null : orders.map(outcomeOf));

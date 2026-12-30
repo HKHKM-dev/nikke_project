@@ -90,9 +90,7 @@ export function useSkillDefinitions(resourceIds: readonly (number | null)[], bas
     for (const text of wantedKey.split(',')) {
       const id = Number(text);
       if (!index.has(id)) continue;
-      // 読めなかったものは、ほかの所で読み終えていれば取り直す（共有の表から。fetch はしない）
-      const elsewhere = loaded.get(loadKey(baseUrl, id));
-      if (requested.current.has(id) && !(elsewhere !== undefined && errors.has(id))) continue;
+      if (requested.current.has(id)) continue;
       requested.current.add(id);
       loaded
         .load(loadKey(baseUrl, id), () => loadSkillDefinition(id, { baseUrl }))
@@ -101,17 +99,19 @@ export function useSkillDefinitions(resourceIds: readonly (number | null)[], bas
           (e: unknown) => setErrors((m) => new Map(m).set(id, e instanceof Error ? e.message : String(e))),
         );
     }
-  }, [wantedKey, baseUrl, index, errors, store]);
+  }, [wantedKey, baseUrl, index, store]);
 
-  // 読めなかったものを、ほかの所（最適編成計算）が読み終えたら、描き直しを待たずに入れる
+  // 読めなかったものを、ほかの所（最適編成計算）が読み終えたら、描き直しを待たずに入れる（共有の表から。fetch はしない）
   useEffect(() => {
     if (errors.size === 0) return;
-    return loaded.subscribe(() => {
+    const take = () => {
       for (const id of errors.keys()) {
         const def = loaded.get(loadKey(baseUrl, id));
         if (def !== undefined) store(id, def);
       }
-    });
+    };
+    take();
+    return loaded.subscribe(take);
   }, [errors, baseUrl, store]);
 
   // 返す物は中身が変わるまで同じにする。App.tsx の計算の入力（teamInput）がこれに依存し、毎回作り直すと、計算の結果が

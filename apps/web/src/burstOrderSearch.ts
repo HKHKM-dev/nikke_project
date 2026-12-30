@@ -135,17 +135,16 @@ export async function searchBurstOrder(
   if (now !== null && now.total > auto.total) keep({ best: result.current! });
 
   /** 順の結果を、計算できたものだけ高い順に返す。やめたら null */
-  const ranked = async (orders: readonly BurstOrder[], short: boolean): Promise<FoundOrder[] | null> => {
+  const ranked = async (orders: readonly BurstOrder[]): Promise<FoundOrder[] | null> => {
     const outcomes = await evaluate(orders);
     if (outcomes === null) return null;
     const found = orders
       .flatMap((order, i) => (outcomes[i] ? [{ order, outcome: outcomes[i] }] : []))
       .sort((a, b) => b.outcome.total - a.outcome.total);
     const top = found[0];
-    if (top !== undefined) {
-      if (top.outcome.total > result.best.outcome.total) keep({ best: top });
-      if (short && top.outcome.total > result.short.outcome.total) keep({ short: top });
-    }
+    if (top !== undefined && top.outcome.total > result.best.outcome.total) keep({ best: top });
+    const short = found.find(({ order }) => isShort(order));
+    if (short !== undefined && short.outcome.total > result.short.outcome.total) keep({ short });
     return found;
   };
 
@@ -164,7 +163,7 @@ export async function searchBurstOrder(
         combined.flatMap((o) => [o, ...orders.filter((q) => q.length <= 2).map((q) => ({ ...o, [step]: q }))]),
       [{}],
     );
-    const found = await ranked(pairs, true);
+    const found = await ranked(pairs);
     if (found === null) return result;
     seeds.push(...found);
   }
@@ -173,7 +172,7 @@ export async function searchBurstOrder(
     for (const { step, orders } of cycles) {
       const base = result.short.order;
       const { [step]: _, ...others } = base;
-      const found = await ranked([others, ...orders.map((q) => ({ ...others, [step]: q }))], true);
+      const found = await ranked([others, ...orders.map((q) => ({ ...others, [step]: q }))]);
       if (found === null) return result;
       seeds.push(...found);
     }
@@ -202,7 +201,6 @@ export async function searchBurstOrder(
             [step]: q,
           })),
         ),
-        false,
       );
       if (next === null) return result;
       if (next[0] === undefined || next[0].outcome.total <= at.outcome.total) break;
