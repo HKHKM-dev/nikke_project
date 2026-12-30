@@ -108,6 +108,12 @@ export type WeaponChangeEffect = {
    */
   firstShotDelayFrames?: number;
   /**
+   * 変更の窓と、その状態（state）の付与を遅らせるフレーム（1 以上の整数・即値。録画で読む。きっかけは burstUse だけ）。その間は
+   * 基礎の武器を撃つ。firstShotDelayFrames は遅れた窓から数える。変更後の武器を持つ最初のフレームは、発動の delayFrames + 1 後
+   * （III のタイマーの 00.00 なら 5、六角形の替わり目なら 4。C-1765・C-1766）。省略は発動の次のフレームから
+   */
+  delayFrames?: number;
+  /**
    * 持ち替え（この変更を起こした発動がフルバーストに入るなら窓の始まり、ほかは変更の窓が射手に見える最初の
    * フレーム）から変更後の武器の最初の発までのフレーム（即値。録画で読む。plan/design-red-hood.md 7.1 節の論点 13。
    * V-0639）。持ち替えの時の

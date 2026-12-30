@@ -167,7 +167,8 @@
             "en": "Mighty Stomp (one shot, then back to the base SR on the next frame). Its charge time ignores Charge Speed up (not checked with an ally giving Charge Speed up). The changed weapon's first shot and the base SR's first shot after returning match the recordings within 2 frames with the default waits (V-0896). The CDN rate of the changed weapon is not used for the interval of a charge weapon. The burst gauge of the Mighty Stomp shot equals one base SR shot (unverified)"
           },
           "claims": [
-            "C-1609"
+            "C-1609",
+            "C-1771"
           ]
         },
         {

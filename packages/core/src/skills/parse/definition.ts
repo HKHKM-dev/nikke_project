@@ -55,6 +55,8 @@ function weaponChangeGrantsOf(
     const parsed = parseEffect(grant, `${path}.effects[${i}].state`, slot);
     if (parsed.kind !== 'state') throw new Error('unreachable: a state grant parsed to another kind');
     parsed.weaponChangeOf = true;
+    // 持ち替えの遅れ（V-1025）は、状態の付与の欄としては burstUse に書けないので、ここで写す
+    if (e.delayFrames !== undefined) parsed.delayFrames = e.delayFrames;
     out.push(parsed);
   });
   return out;

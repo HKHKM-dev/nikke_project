@@ -59,6 +59,10 @@ describe('語彙の検証', () => {
     );
   });
 
+  it('accepts delayFrames only with the trigger burstUse', () => {
+    expect(() => parseSkillDefinition(withSkill1(warmUp, { ...change, delayFrames: 5 }))).toThrow(/burstUse/);
+  });
+
   it('accepts gaugePerShot only as a positive integer with instantFire', () => {
     const { instantFire: _instant, ...charged } = change;
     expect(() => parseSkillDefinition(withSkill1(warmUp, { ...change, gaugePerShot: 2000 }))).not.toThrow();

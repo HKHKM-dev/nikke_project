@@ -48,12 +48,12 @@ import { ENEMY, type HeldItem, type HeldOrigin, type HeldStage, type HeldTrack, 
  * 窓の始まり。射撃の回数のきっかけは次のフレームから。timed の delayFrames があれば、きっかけの delayFrames 後から（ナガ S2 は 6。
  * C-0593・C-0653。plan/design-shot-count-trigger-frame.md 6 節）。時間の周期のきっかけの付与の delayFrames は、周期の発火の
  * delayFrames 後から（C-0736。plan/design-new-chars-1029.md 10.2 節の e）。{ skillFired } は、出来事のフレーム（発動の次のフレーム）から。
- * delayFrames があれば発動の delayFrames 後から（クールタイムの印のある周期の timed の遅れ。plan/design-cooldown-timed-delay.md 1 節の案 A）
+ * delayFrames があれば発動の delayFrames 後から（クールタイムの印のある周期の timed の遅れ。plan/design-cooldown-timed-delay.md 1 節の案 A）。
+ * burstUse の使用武器変更とその状態の付与も、発動の delayFrames 後から（C-1765・C-1766）
  */
 export function startOfFire(trigger: ResolvedTrigger, frame: number, delayFrames?: number): number {
-  if (isResolvedTimer(trigger)) return frame + (delayFrames ?? 0);
   if (isResolvedSkillFired(trigger)) return frame - 1 + (delayFrames ?? 1);
-  if (!isResolvedShotCount(trigger)) return frame;
+  if (!isResolvedShotCount(trigger)) return frame + (delayFrames ?? 0);
   return frame + (delayFrames ?? 1);
 }
 

@@ -882,5 +882,24 @@
     },
     "source": "V-0907",
     "readAt": "2026-11-29"
+  },
+  {
+    "id": "1272-38",
+    "recording": "1272",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [[-5, -2], [-5, -1], [-2], [-4, -2]],
+    "description": "E.H.の番の回ごとの、基礎の SMG の残弾が減ったフレームの、III のタイマーの 00.00からの差（−5〜−1 の間に減ったものだけ。読めなかった回は null）",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts（短い切り出し）と、照準の残弾を 1 フレームずつ並べた一覧",
+      "note": "起点は f1450・3871・6498・9140。どの回も発動まで撃ち続けていた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-1025",
+    "readAt": "2026-12-30"
   }
 ]

@@ -87,7 +87,9 @@
               "ref": 1,
               "decrease": true,
               "noOverlap": true,
-              "claims": ["C-1746"]
+              "claims": [
+                "C-1746"
+              ]
             },
             {
               "stat": "attackDamage",
@@ -128,7 +130,8 @@
           },
           "claims": [
             "C-1500",
-            "C-1510"
+            "C-1510",
+            "C-1770"
           ]
         },
         {

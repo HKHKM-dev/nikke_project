@@ -43,6 +43,7 @@ export function parseWeaponChangeEffect(v: Record<string, Json>, path: string): 
       'instantFire',
       'gaugePerShot',
       'fullChargeBurstEnergy',
+      'delayFrames',
       'firstShotDelayFrames',
       'firstShotAfterSwapFrames',
       'aimedSwapNoAimOut',
@@ -154,6 +155,11 @@ export function parseWeaponChangeEffect(v: Record<string, Json>, path: string): 
       fail(`${path}.fullChargeBurstEnergy`, 'fullChargeBurstEnergy needs gaugePerShot and fullChargeDamage');
     assertPositiveFinite(v.fullChargeBurstEnergy, `${path}.fullChargeBurstEnergy`);
     effect.fullChargeBurstEnergy = v.fullChargeBurstEnergy;
+  }
+  if (v.delayFrames !== undefined) {
+    if (effect.trigger !== 'burstUse')
+      fail(`${path}.delayFrames`, 'delayFrames of a weapon change needs the trigger burstUse');
+    effect.delayFrames = parsePositiveInt(v.delayFrames, `${path}.delayFrames`);
   }
   if (v.firstShotDelayFrames !== undefined) {
     effect.firstShotDelayFrames = parseNonNegativeInt(v.firstShotDelayFrames, `${path}.firstShotDelayFrames`);
