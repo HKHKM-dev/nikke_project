@@ -66,6 +66,13 @@ describe('語彙の検証', () => {
     expect(() => parseSkillDefinition(withSkill1(warmUp, { ...charged, gaugePerShot: 2000 }))).toThrow(
       /gaugePerShot needs instantFire/,
     );
+    // チャージする変更は、フルチャージの倍率と組で書く（V-1020）
+    const { firstShotDelayFrames: _delay, ...rest } = charged;
+    const full = { ...rest, chargeTimeSeconds: 1.5, fullChargeDamage: 300, gaugePerShot: 4000 };
+    expect(() => parseSkillDefinition(withSkill1(warmUp, { ...full, fullChargeBurstEnergy: 2.5 }))).not.toThrow();
+    expect(() =>
+      parseSkillDefinition(withSkill1(warmUp, { ...change, gaugePerShot: 2000, fullChargeBurstEnergy: 2.5 })),
+    ).toThrow(/fullChargeBurstEnergy needs/);
   });
 
   it.each(['aimedSwapNoAimOut', 'swapAtActivation'])('accepts %s only as true with firstShotAfterSwapFrames', (key) => {

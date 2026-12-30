@@ -26,6 +26,8 @@ export type ChangedWeapon = {
   firstShotDelayFrames?: number;
   /** 変更後の武器の 1 発のゲージ（WeaponChangeEffect.gaugePerShot）。省略は基礎の武器の 1 発の量 */
   gaugePerShot?: number;
+  /** 変更後の武器のフルチャージの発のゲージの倍率（WeaponChangeEffect.fullChargeBurstEnergy。操作キャラだけ） */
+  fullChargeBurstEnergy?: number;
   /** 持ち替えから最初の発まで（WeaponChangeEffect.firstShotAfterSwapFrames） */
   firstShotAfterSwapFrames?: number;
   /** 構えたままの持ち替えで構え解除 1 回分を待たない（WeaponChangeEffect.aimedSwapNoAimOut） */

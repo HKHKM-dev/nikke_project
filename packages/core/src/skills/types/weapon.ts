@@ -94,9 +94,14 @@ export type WeaponChangeEffect = {
   instantFire?: true;
   /**
    * 変更後の武器の 1 ヒット（SG は 1 ペレット、二丁持ちは 1 銃口）が溜めるバーストゲージ（即値。録画で読む。CharacterData.shot.targetBurstEnergyPerShot と同じ単位で、満タンは
-   * 1,000,000。ラプラス：アルティメットヒーローの S1。V-1018）。省略は基礎の武器の量。instantFire が要る
+   * 1,000,000。ラプラス：アルティメットヒーローの S1。V-1018）。省略は基礎の武器の量。instantFire か fullChargeBurstEnergy が要る
    */
   gaugePerShot?: number;
+  /**
+   * チャージする変更後の武器の、フルチャージの発のゲージの倍率（即値。録画で読む。CharacterData.shot.fullChargeBurstEnergy と同じで、
+   * 操作キャラにだけ掛かる。C-0007。ドレイク：グレイトヴィランの S1。V-1020）。gaugePerShot と組で書く
+   */
+  fullChargeBurstEnergy?: number;
   /**
    * 同: 変更の窓が射手に見える最初のフレーム（窓の始まりの次のフレーム）から、変更後の武器の最初の発までの待ち（フレーム・即値。
    * 録画で読む）。省略はいままでどおり（skills/../frame/shooter.ts の weaponChangeShooter の待ち）

@@ -1777,6 +1777,7 @@ function resolveWeaponChange(
       ...(effect.pierce ? { pierce: true as const } : {}),
       ...(effect.firstShotDelayFrames !== undefined ? { firstShotDelayFrames: effect.firstShotDelayFrames } : {}),
       ...(effect.gaugePerShot !== undefined ? { gaugePerShot: effect.gaugePerShot } : {}),
+      ...(effect.fullChargeBurstEnergy !== undefined ? { fullChargeBurstEnergy: effect.fullChargeBurstEnergy } : {}),
       ...(effect.firstShotAfterSwapFrames !== undefined
         ? { firstShotAfterSwapFrames: effect.firstShotAfterSwapFrames }
         : {}),

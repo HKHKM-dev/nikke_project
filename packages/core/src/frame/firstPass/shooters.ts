@@ -390,12 +390,17 @@ export function createShooters({
     weapon: FiringParams['weapon'],
     weight: number,
   ): number => {
-    const shotEnergy = energyAt(i, f) * weight;
-    // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない。1 発のゲージは録画で読んだ値（gaugePerShot。V-1018）で、
-    // 無い変更は基礎の武器の量のまま（確かめていない）。ヒットの数（gaugeHitsOf）は 1 発 1 ヒットのまま
+    const base = slot.character.shot;
+    // 読んだ値のある変更は、変更後のペレット数で数える（ドレイク：グレイトヴィランの S1 は 10 → 15。V-1020）
+    const pelletScale = weapon?.gaugePerShot !== undefined ? weapon.shot.shotCount / base.shotCount : 1;
+    const shotEnergy = energyAt(i, f) * weight * pelletScale;
+    // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない。1 ヒットのゲージは録画で読んだ値（gaugePerShot。V-1018）で、
+    // 無い変更は基礎の武器の量のまま（確かめていない）。チャージする変更後の武器のフルチャージ倍率（fullChargeBurstEnergy）は
+    // 操作キャラだけに掛かる（C-0007）
     const gainEnergy =
       weapon?.gaugePerShot !== undefined
-        ? (shotEnergy * weapon.gaugePerShot) / (chargeGaugeOf(i) * slot.character.shot.targetBurstEnergyPerShot)
+        ? ((shotEnergy * weapon.gaugePerShot) / (chargeGaugeOf(i) * base.targetBurstEnergyPerShot)) *
+          (i === controlledSlot ? (weapon.fullChargeBurstEnergy ?? 1) : 1)
         : uncharged
           ? shotEnergy / chargeGaugeOf(i)
           : shotEnergy;

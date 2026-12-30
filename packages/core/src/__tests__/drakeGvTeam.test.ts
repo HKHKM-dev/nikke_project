@@ -87,3 +87,22 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     for (const a of mine) expect(hitFramesOf(a)).toHaveLength(1);
   });
 });
+
+it.each([
+  [2, 2.5],
+  [0, 1],
+])(
+  'gives an Over Overdrive shot 15 pellets of gauge, times 2.5 only when controlled (操作の枠 %i、V-1020)',
+  (controlled, full) => {
+    const { character, ...slot } = fixedSlot(DRAKE_GV, { conditionMode: 'auto' });
+    const slots = [fixedSlot(311), fixedSlot(301), { character, ...slot }];
+    const r = runSimulation(fixedTeam(slots, controlled, { enemy: rangeEnemyWithEvents() }));
+    const log = r.shots[2]!;
+    const gaugePerPellet = (f: number) =>
+      r.shotGauges.find((g) => g.slotIndex === 2 && g.shotFrame === f)!.energy /
+      log.pelletHits![log.frames.indexOf(f)]!;
+    expect(gaugePerPellet(log.frames[0]!)).toBeCloseTo(4000, 6);
+    // pelletHits は変更前の武器の 10 ペレットで数えた当たりなので、15 ペレットの発は 1.5 倍になる
+    expect(gaugePerPellet(log.weaponChangeShotFrames![0]!)).toBeCloseTo(4000 * 1.5 * full, 6);
+  },
+);
