@@ -1805,6 +1805,7 @@ function resolveWeaponChange(
     durationFrames: untilEmpty ? 0 : gameSecondsToFrames(durationSecondsOf(effect, skill, level)),
     effectIndex,
   };
+  if (effect.delayFrames !== undefined) r.delayFrames = effect.delayFrames;
   // 撃ち切りで終わる変更は、窓の終わりを 1 パス目の最後の弾丸の発で決める（論点 8）
   if (untilEmpty) r.durationUntil = 'ammoSpent';
   // 使った段階の条件（件を見ないので段 1 のまま。plan/design-red-hood.md 2.1 節）と、自分の状態のスタック数の条件（段 1.5。

@@ -5,7 +5,7 @@
   "topic": "スキル・キャラ固有",
   "grade": "厳密一致",
   "basis": "`1271-16`・`1271-21`・`1271-22`・`1271-23`・`1271-24`・`1272-15`・`1272-21`・`1272-22`・`1272-23`・`1272-24`。V-0907。`1465-18`・`1465-19`・`1465-20`・`1465-21`・`1466-18`・`1466-19`・`1466-20`・`1466-21`",
-  "model": "data/skills/113.json（burst の weaponChange の firstShotDelayFrames）",
+  "model": "data/skills/113.json（burst の weaponChange の delayFrames と firstShotDelayFrames。文の 50f は発動の次のフレームから数えた値で、持ち替えの 00.00 からは 45f。C-1765）",
   "replaces": ["C-1390"],
   "updated": "2026-11-29",
   "subject": {

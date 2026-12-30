@@ -1,6 +1,7 @@
 // ナユタ編（plan/design-nayuta.md）: ナユタ（223）を含む編成で、S2 の記憶吸収（3 秒ごとのスタック）とスタック量別の効果、S1 の
 // 「記憶吸収が適用される時」の味方全体の▲、バーストの攻撃ダメージ▲と記憶燃焼（使用武器変更）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
+import { hexagonFrameOf } from '../burst/schedule.ts';
 import { planTeamRun } from '../frame/plan.ts';
 import { itemsOf } from '../skills/holders.ts';
 import { appliedFrames, timerFrames } from '../skills/timeline.ts';
@@ -108,6 +109,15 @@ describe('記憶燃焼（リター・ナユタ・アリス）', () => {
   // 同じ）。前の 1 フレームは基礎の武器（SMG）の発で、フルチャージに数えないので S1 は出ない
   it('holds Memory Incineration over the weapon change windows, from one frame earlier', () => {
     expect(incineration.map((i) => [i.start + 1, i.end])).toEqual(weapon.map((w) => [w.start, w.end]));
+  });
+
+  // V-1025: 発動から持ち替え（六角形の替わり目）までの間も SMG を撃つ
+  it('keeps firing the SMG after the activation until the hexagon change (C-1766)', () => {
+    const changed = new Set(plan.shots[1]!.weaponChangeShotFrames);
+    const smg = plan.shots[1]!.frames.filter((f) => !changed.has(f));
+    const uses = plan.schedule!.activations.filter((a) => a.slotIndex === 1);
+    expect(weapon.map((w) => w.start)).toEqual(uses.map(hexagonFrameOf));
+    expect(uses.some((a) => smg.some((f) => f > a.frame && f < hexagonFrameOf(a)))).toBe(true);
   });
 
   // 的のジャンプの入りでは部分チャージの発が出て間が縮む（C-1001。録画 0951 にも同じ並びがある）ので、いちばん多い間で見る

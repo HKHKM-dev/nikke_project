@@ -51,9 +51,8 @@ import { ENEMY, type HeldItem, type HeldOrigin, type HeldStage, type HeldTrack, 
  * delayFrames があれば発動の delayFrames 後から（クールタイムの印のある周期の timed の遅れ。plan/design-cooldown-timed-delay.md 1 節の案 A）
  */
 export function startOfFire(trigger: ResolvedTrigger, frame: number, delayFrames?: number): number {
-  if (isResolvedTimer(trigger)) return frame + (delayFrames ?? 0);
   if (isResolvedSkillFired(trigger)) return frame - 1 + (delayFrames ?? 1);
-  if (!isResolvedShotCount(trigger)) return frame;
+  if (!isResolvedShotCount(trigger)) return frame + (delayFrames ?? 0);
   return frame + (delayFrames ?? 1);
 }
 

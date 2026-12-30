@@ -4,7 +4,7 @@
 // C-1641）の後に着き、SMG の発は撃ったフレームに着く
 import { describe, expect, it } from 'vitest';
 import { planTeamRun } from '../frame/plan.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
+import { effectFrameOf, hexagonFrameOf } from '../burst/schedule.ts';
 import { itemsOf } from '../skills/holders.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { slotFlightsOf } from '../frame/landing.ts';
@@ -54,6 +54,17 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, eh: E }) => 
   it('applies the Elemental Advantage Attack Damage buff for 15 s from the start of battle', () => {
     const buff = windows({ holder: E, kind: 'timed', skill: 'skill2', stat: 'elementDamage' });
     expect(buff.map((w) => [w.start, w.end])).toEqual([[0, gameSecondsToFrames(15)]]);
+  });
+
+  // V-1025: 発動から持ち替え（III のタイマーの 00.00）までの間も SMG を撃つ
+  it('keeps firing the SMG after the activation until 00.00 (C-1765)', () => {
+    const changed = new Set(plan.shots[E]!.weaponChangeShotFrames);
+    const smg = plan.shots[E]!.frames.filter((f) => !changed.has(f));
+    const uses = plan.schedule!.activations.filter((a) => a.slotIndex === E);
+    expect(windows({ holder: E, kind: 'timed', skill: 'burst', stat: 'weapon' }).map((w) => w.start)).toEqual(
+      uses.map(hexagonFrameOf),
+    );
+    expect(uses.some((a) => smg.some((f) => f > a.frame && f < hexagonFrameOf(a)))).toBe(true);
   });
 
   it('fires exactly one changed-weapon shot per Burst and returns to the SMG', () => {

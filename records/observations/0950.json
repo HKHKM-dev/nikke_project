@@ -171,7 +171,7 @@
       "args": {
         "slot": 3,
         "burst": 3,
-        "from": 1,
+        "from": 6,
         "to": 588
       },
       "tolerance": {
