@@ -306,6 +306,11 @@
   color: #fff;
   text-align: left;
 }
+.cockpit-slot-label > .growth-marks {
+  justify-content: flex-start;
+  --growth-star-w: 14px;
+  --growth-core-w: 22px;
+}
 .cockpit-slot-selected .cockpit-slot-label {
   padding-top: 6px;
   background: #1a0509;
@@ -558,6 +563,10 @@
   .cockpit-slot .char-visual-badges {
     left: 28px;
     top: 5px;
+  }
+  .cockpit-slot-label > .growth-marks {
+    --growth-star-w: 10px;
+    --growth-core-w: 16px;
   }
   .cockpit-slot-label {
     padding: 22px 2px 5px 5px;

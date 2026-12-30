@@ -21,6 +21,7 @@ import { useAwaitingPlacement } from '../components/modern/useAwaitingPlacement.
 import { useSlotDrag } from '../components/modern/useSlotDrag.ts';
 import { FavoritesContext, useFavorites } from '../favorites.ts';
 import { formatDamage } from '../format.ts';
+import { slotCollectionBadge, slotGrowthMarks } from '../components/modern/slotBadges.ts';
 import { knownMissingSteps } from '../missingBurstSteps.ts';
 import { BURST_STEP_LABEL } from '../skillLabels.ts';
 import { partyLabel, partyNumber } from '../parties.ts';
@@ -241,6 +242,8 @@ export function CockpitView({
                     slotIndex={i}
                     character={members[i]}
                     result={slotResults[i] ?? null}
+                    growthMarks={slotGrowthMarks(inputView, team, roster, i)}
+                    collectionBadge={slotCollectionBadge(inputView, i)}
                     selected={i === selected}
                     controlled={team.controlledSlot === i}
                     awaiting={awaiting}
