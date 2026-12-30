@@ -47,6 +47,7 @@ import {
   type Recipe,
   type RecipeContext,
   type RecipeObservation,
+  intOption,
   numOption,
 } from './types.ts';
 
@@ -655,8 +656,8 @@ export const buffEdge: Recipe = {
     }
     if (ctx.options.grid !== undefined) return runGrids(this, ctx, m, { setup, tol, from, to, what, nameOf });
 
-    const slot = Number(ctx.options.slot);
-    if (!Number.isInteger(slot) || slot < 1) throw new Error('--opt slot=<枠> か --opt grid が要る');
+    const slot = intOption(ctx, 'slot', undefined, 1);
+    if (slot === undefined) throw new Error('--opt slot=<枠> か --opt grid が要る');
     const edge = (ctx.options.edge ?? 'start') as Edge;
     if (edge !== 'start' && edge !== 'end') throw new Error('--opt edge は start か end');
     const offFrames = parseNumbers(ctx.options.off, 'off');

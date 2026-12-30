@@ -15,7 +15,7 @@
 import { readDualIncrement, type DualGrid } from './dual-smg-cores.ts';
 import { loadHudJumps } from './hud-jumps.ts';
 import { groupIncrements } from './triggers.ts';
-import { observation, parseRanges, roundTo, type Recipe, intOption, numOption } from './types.ts';
+import { observation, parseRanges, roundTo, type Recipe, intOption, numOption, requiredPositive } from './types.ts';
 
 /** 2 ヒットの格子の候補（k はコアの数、j は会心の数） */
 export type RlCandidate = { cores: number; crits: number };
@@ -97,8 +97,7 @@ export const dualRlCores: Recipe = {
     skipFirst: '区間の最初の発（着地の後の 1 発目）を除く（既定 1。0 で含める）',
   },
   async run(ctx) {
-    if (ctx.options.body === undefined) throw new Error('--opt body=<1 ヒットの胴体> が要る');
-    const body = numOption(ctx, 'body', 0);
+    const body = requiredPositive(ctx, 'body', '1 ヒットの胴体');
     if (ctx.options.ranges === undefined) throw new Error('--opt ranges=a-b,... が要る');
     const ranges = parseRanges(ctx.options.ranges);
     const names = (ctx.options.names ?? '').split(',').filter((s) => s !== '');

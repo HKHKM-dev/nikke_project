@@ -14,7 +14,7 @@
 import { loadHudJumps } from './hud-jumps.ts';
 import { BAND_JA, BAND_ORDER, BANDS, inSkip, longGaps, parseList, parseSkip, type Band } from './smg-cores.ts';
 import { detectCuts, estimateInterval, segmentOf, type HudIncrement } from './smg-hits.ts';
-import { observation, roundTo, type Recipe, numOption } from './types.ts';
+import { observation, roundTo, type Recipe, numOption, requiredPositive } from './types.ts';
 
 export type DualGrid = {
   body: number;
@@ -253,8 +253,7 @@ export const dualSmgCores: Recipe = {
     mag: '装弾数（detectCuts に使う。既定 120）',
   },
   async run(ctx) {
-    const body = Number(ctx.options.body);
-    if (!Number.isFinite(body) || body <= 0) throw new Error('--opt body=<胴体> が要る');
+    const body = requiredPositive(ctx, 'body', '胴体');
     const crits = parseList(ctx.options.crit, 'crit');
     const grid: DualGrid = {
       body,

@@ -84,24 +84,40 @@ export function parseRanges(text: string): { from: number; to: number }[] {
     });
 }
 
+/** --opt の文字を数にする。空の値は 0 でなく NaN（Number('') は 0） */
+const toNumber = (raw: string): number => (raw.trim() === '' ? NaN : Number(raw));
+
 /** --opt の有限の数（無ければ fallback） */
-export function numOption(ctx: Pick<RecipeContext, 'options'>, key: string, fallback: number): number {
+export function numOption<T extends number | undefined>(
+  ctx: Pick<RecipeContext, 'options'>,
+  key: string,
+  fallback: T,
+): number | T {
   const raw = ctx.options[key];
   if (raw === undefined) return fallback;
-  const v = Number(raw);
+  const v = toNumber(raw);
   if (!Number.isFinite(v)) throw new Error(`--opt ${key} は数: ${raw}`);
   return v;
 }
 
-/** --opt の 0 以上の整数（無ければ fallback） */
+/** --opt の必須の正の数。what は、無いときの誤りに出す値の説明 */
+export function requiredPositive(ctx: Pick<RecipeContext, 'options'>, key: string, what: string): number {
+  const v = numOption(ctx, key, undefined);
+  if (v === undefined) throw new Error(`--opt ${key}=<${what}> が要る`);
+  if (v <= 0) throw new Error(`--opt ${key} は正の数: ${ctx.options[key]}`);
+  return v;
+}
+
+/** --opt の min 以上の整数（無ければ fallback） */
 export function intOption(
   ctx: Pick<RecipeContext, 'options'>,
   key: string,
   fallback: number | undefined,
+  min = 0,
 ): number | undefined {
   const raw = ctx.options[key];
   if (raw === undefined) return fallback;
-  const v = Number(raw);
-  if (!Number.isInteger(v) || v < 0) throw new Error(`--opt ${key} は 0 以上の整数: ${raw}`);
+  const v = toNumber(raw);
+  if (!Number.isInteger(v) || v < min) throw new Error(`--opt ${key} は ${min} 以上の整数: ${raw}`);
   return v;
 }

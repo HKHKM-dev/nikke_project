@@ -24,8 +24,9 @@ import {
   splitGroupHits,
   type ExactValues,
 } from './pellets.ts';
+import { parseList } from './smg-cores.ts';
 import { findJumpBoundaries, intervalName, splitIntervals, type Interval, type TriggerGroup } from './triggers.ts';
-import { observation, roundTo, type Recipe, type RecipeContext, type RecipeObservation } from './types.ts';
+import { numOption, observation, roundTo, type Recipe, type RecipeContext, type RecipeObservation } from './types.ts';
 import { isNumberArray, type Observation } from '../../../packages/core/src/records/observations/types.ts';
 
 const OBSERVATIONS_DIR = new URL('../../../records/observations/', import.meta.url);
@@ -98,8 +99,9 @@ export const sgPellets: Recipe = {
   },
   async run(ctx) {
     const { mode, exact, body, bodySource, bodyOf, found, intervals } = await sgIntervals(ctx);
-    const critRate = Number(ctx.options.critRate ?? '0.154');
-    const coreRates = (ctx.options.coreRates ?? '0.026,0.006,0.016').split(',').map(Number) as [number, number, number];
+    const critRate = numOption(ctx, 'critRate', 0.154);
+    const coreRates = parseList(ctx.options.coreRates ?? '0.026,0.006,0.016', 'coreRates') as [number, number, number];
+    if (coreRates.length !== 3) throw new Error(`--opt coreRates は 3 つの数: ${ctx.options.coreRates}`);
     const coreRateOf = (label: Interval['label']): number =>
       label === '中近' ? coreRates[0] : label === '遠' ? coreRates[1] : coreRates[2];
 
@@ -226,29 +228,28 @@ export async function sgIntervals(ctx: RecipeContext): Promise<{
   const fixed = ctx.recording.fixedSpec;
   if (fixed === null) throw new Error('録画の fixedSpec が無い');
   const fromObs = pelletFromObservations(ctx.recording.id);
-  const body = ctx.options.pellet !== undefined ? Number(ctx.options.pellet) : fromObs?.body;
+  const body = numOption(ctx, 'pellet', fromObs?.body);
   if (body === undefined) throw new Error('1 ペレットの胴体が分からない。--opt pellet=<胴体> を与える');
   const bodySource = ctx.options.pellet !== undefined ? '--opt pellet' : `観測値 ${fromObs!.id}`;
   const until = parseUntil(ctx.options.pelletUntil);
   const bodyOf = (g: TriggerGroup): number => (until !== undefined && g.frame < until.frame ? until.body : body);
   const { groups } = await loadHudJumps(ctx);
-  const cuts = ctx.options.cuts?.split(',').map((s) => Number(s.trim()));
+  const cuts = ctx.options.cuts === undefined ? undefined : parseList(ctx.options.cuts, 'cuts');
 
   const mode = fixed ? 'units' : 'exact';
   let exact: ExactCalibration | undefined;
   if (mode === 'exact') {
-    const crit = ctx.options.crit !== undefined ? Number(ctx.options.crit) : fromObs?.crit;
-    const core = ctx.options.core !== undefined ? Number(ctx.options.core) : fromObs?.core;
+    const crit = numOption(ctx, 'crit', fromObs?.crit);
+    const core = numOption(ctx, 'core', fromObs?.core);
     if (crit === undefined || core === undefined) {
       throw new Error('スペック固定 OFF は会心・コアの 1 ペレットの値が要る（--opt crit= core=）');
     }
-    const slack = Number(ctx.options.slack ?? '2');
+    const slack = numOption(ctx, 'slack', 2);
     const samples = groups.map((g) => ({ increment: g.increment, maxPellets: g.shots * 10 }));
     const far = calibrateExact(samples, [body], crit - body, core - body, slack);
+    const nearBody = numOption(ctx, 'nearBody', undefined);
     const nearBodies =
-      ctx.options.nearBody !== undefined
-        ? [Number(ctx.options.nearBody)]
-        : [...new Set([Math.floor(body * 1.3), Math.ceil(body * 1.3)])];
+      nearBody !== undefined ? [nearBody] : [...new Set([Math.floor(body * 1.3), Math.ceil(body * 1.3)])];
     const near = calibrateExact(samples, nearBodies, crit - body, core - body, slack);
     exact = {
       near,

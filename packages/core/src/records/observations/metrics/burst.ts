@@ -14,10 +14,12 @@ import { countShotsInRanges } from '../../../frame/shots.ts';
 import { unionRanges } from '../../../frame/events.ts';
 import { landingFrameSpans } from '../../../frame/landing.ts';
 import type { SimResult } from '../../../sim/engine.ts';
+import { pelletsPerShot } from '../../../skills/buffs.ts';
 import { itemsOf } from '../../../skills/holders.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import { gameSecondsToFrame, gameSecondsToFrames } from '../../../time.ts';
 import { eachOrOne, type Metric, type MetricContext, nthActivationOf, slotIndexOf, slotOf } from './context.ts';
+import { shotTriggerAt } from './damage.ts';
 
 export const burstMetrics: Readonly<Record<string, Metric>> = {
   fullBurstCount: {
@@ -489,13 +491,22 @@ function shotGauge(result: SimResult, ctx: MetricContext): number {
   return Math.round((energy / BURST_GAUGE_MAX) * 10_000) / 100;
 }
 
-/** SG の枠の n 発目（1 始まり）のゲージを、その発のペレットの命中の期待値で割った、全部のペレットが当たったときの量（%）（V-1020） */
+/**
+ * SG の枠の n 発目（1 始まり）のゲージを、その発のペレットの命中の期待値で割った、全部のペレットが当たったときの量（%）（V-1020）。
+ * pelletHits は使用武器変更の発も基礎の武器のペレット（ペレット数▲・固定を入れた数）で数えるので、掛ける数も基礎の武器の数にする
+ * （変更後のペレット数の比は、ゲージの側に入っている）。
+ * shortcut: ▲が付くのと同じフレームの発は、1 パス目が▲の前の数で数えるのに▲の後の数を掛ける。その発を比べるときは、数を射撃の列に残す
+ */
 function shotGaugeAllPellets(result: SimResult, ctx: MetricContext): number {
   const slot = result.slots[slotIndexOf(ctx)]!;
-  const hits = slotOf(result.shots, ctx).pelletHits?.[Number(ctx.args.n) - 1];
+  const n = Number(ctx.args.n);
+  const log = slotOf(result.shots, ctx);
+  const hits = log.pelletHits?.[n - 1];
   if (slot.character.weaponType !== 'SG' || hits === undefined || hits <= 0)
     throw new Error('SG の枠の、ペレットの命中の記録のある発でない');
-  return Math.round(((shotGauge(result, ctx) * slot.character.shot.shotCount) / hits) * 10) / 10;
+  const { buffs } = shotTriggerAt(result, ctx, log.frames[n - 1]!);
+  const pellets = pelletsPerShot(slot.character.shot.shotCount, buffs);
+  return Math.round(((shotGauge(result, ctx) * pellets) / hits) * 10) / 10;
 }
 
 /**

@@ -24,7 +24,7 @@ import {
 } from '../aim-lib.ts';
 import { derived } from './cache.ts';
 import { FB_OPTIONS, NEAR_BANDS, fbBands, fbSetup } from './fb-window-cores.ts';
-import { observation, type Recipe } from './types.ts';
+import { intOption, observation, type Recipe } from './types.ts';
 
 /** 近 A・近 B の幅の群（0354-12） */
 export const NEAR_A_WIDTH = [300, 370] as const;
@@ -102,8 +102,8 @@ export const fbNearWidth: Recipe = {
   },
   async run(ctx) {
     const { hitMax, rows, jumps, given } = await fbSetup(ctx);
-    const step = Number(ctx.options.step ?? '30');
-    const poolStep = Number(ctx.options.pool ?? '20');
+    const step = intOption(ctx, 'step', 30, 1)!;
+    const poolStep = intOption(ctx, 'pool', 20, 1)!;
     const bands = fbBands(rows, jumps, hitMax);
     const nearBands = NEAR_BANDS.map((i) => bands[i]!);
     const crop = { y: FIELD.y0, h: FIELD.y1 - FIELD.y0 };

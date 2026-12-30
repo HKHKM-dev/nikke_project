@@ -27,7 +27,15 @@ import {
   type DistanceMode,
   type SplitIncrement,
 } from './smg-hits.ts';
-import { observation, roundTo, type Recipe, type RecipeContext, type RecipeObservation, numOption } from './types.ts';
+import {
+  observation,
+  roundTo,
+  type Recipe,
+  type RecipeContext,
+  type RecipeObservation,
+  numOption,
+  requiredPositive,
+} from './types.ts';
 
 const AMMO_CACHE_KEY = 'reticle-ammo-series@1';
 const BANDS = ['midNear', 'near', 'far', 'midFar', 'near', 'far'] as const;
@@ -73,8 +81,7 @@ export const smgMags: Recipe = {
     windows: 'off でバーストの効果の窓を探さない（@1 と同じ読み）',
   },
   async run(ctx) {
-    const body = Number(ctx.options.body);
-    if (!Number.isFinite(body) || body <= 0) throw new Error('--opt body=<胴体> が要る');
+    const body = requiredPositive(ctx, 'body', '胴体');
     const mag = numOption(ctx, 'mag', 120);
     const grid = fixedSpecGrid(body);
     const rows = (await loadHudJumps(ctx)).rows.map((r) => ({ ...r, readGap: r.readGap ?? 1 }));

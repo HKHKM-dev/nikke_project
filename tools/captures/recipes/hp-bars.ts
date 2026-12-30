@@ -28,7 +28,15 @@ import {
   STRIP,
   WHITE_ROWS,
 } from './hp-bars-lib.ts';
-import { observation, parseRanges, roundTo, type Recipe, type RecipeObservation } from './types.ts';
+import {
+  intOption,
+  observation,
+  parseRanges,
+  requiredPositive,
+  roundTo,
+  type Recipe,
+  type RecipeObservation,
+} from './types.ts';
 
 const VERSION = 1;
 const CACHE_KEY = `hp-bars@${VERSION}`;
@@ -84,8 +92,7 @@ export const hpBars: Recipe = {
       throw new Error(
         `カードの置き場所（${positions.map((p) => p + 1).join('・')}）と編成の人数（${team.length}）が合わない。--opt cards で指定する`,
       );
-    const step = Number(ctx.options.step ?? 5);
-    if (!Number.isInteger(step) || step < 1) throw new Error(`--opt step は 1 以上の整数: ${ctx.options.step}`);
+    const step = intOption(ctx, 'step', 5, 1)!;
     const withShield = ctx.options.shield === '1';
     const geometry: CardGeometry[] = positions.map((p) => geometryOf(rows, p));
     const cards = team.map((m, i) => {
@@ -143,8 +150,7 @@ export const hpBars: Recipe = {
     }
 
     if (ctx.options.changes !== undefined) {
-      const threshold = Number(ctx.options.changes);
-      if (!(threshold > 0)) throw new Error(`--opt changes は正の数（%）: ${ctx.options.changes}`);
+      const threshold = requiredPositive(ctx, 'changes', '%');
       for (const c of cards) {
         for (const [sign, verb] of [
           [1, '伸び'],
