@@ -1,0 +1,59 @@
+{
+  "id": "1617",
+  "date": "2026-12-31",
+  "folder": "range",
+  "file": "20261231-1617_bready-chisato_team-3.mp4",
+  "original": "2026-12-31_00-19-08.mp4",
+  "durationSec": 221,
+  "frames": 13258,
+  "fps": 60,
+  "sizeMB": 267.5,
+  "sha256": "6c7ec75f70e2",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 63,
+      "name": "ベロータ：パンプキンウィッチ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 520,
+      "name": "ブレッディ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 142,
+      "name": "プリム",
+      "controlled": true,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 4,
+      "rid": 23,
+      "name": "デルタ：ニンジャシーフ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 860,
+      "name": "千束",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Electronic"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-31T00:32+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
