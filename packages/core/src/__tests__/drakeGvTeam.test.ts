@@ -112,10 +112,10 @@ it.each([
 );
 
 it('counts pellet count increases once on Over Overdrive shots (V-1020)', () => {
-  // レオナ（382）のペレット数▲ 5 個は 10 秒、イサベル（583）のフルバーストは 5 秒
+  // レオナ（382）のペレット数▲ 5 個は 10 秒、イサベル（231）のフルバーストは 5 秒
   const r = runSimulation(
     fixedTeam(
-      [82, 382, 583, DRAKE_GV].map((id) => fixedSlot(id)),
+      [82, 382, 231, DRAKE_GV].map((id) => fixedSlot(id)),
       3,
     ),
   );
@@ -130,8 +130,8 @@ it('counts pellet count increases once on Over Overdrive shots (V-1020)', () => 
 });
 
 it('counts the ally gauge of Over Overdrive shots by 15 pellets (C-0627)', () => {
-  // アニス：スター（17）の味方のゲージは、SG の味方の当たったペレットごとに足す。フルバーストの間は足さないので、
-  // フルバーストが 5 秒のイサベル（583）と組み、窓の外の変更後の発で見る
+  // アニス：スター（17）の味方のゲージは、SG の味方の当たったペレットごとに足す。バースト II は
+  // アルカナ：フォーチュンメイト（583。ペレット数▲は自分だけ）
   const r = runSimulation(
     fixedTeam(
       [82, 17, 583, DRAKE_GV].map((id) => fixedSlot(id)),
