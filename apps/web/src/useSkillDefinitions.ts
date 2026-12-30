@@ -73,6 +73,19 @@ export function useSkillDefinitions(resourceIds: readonly (number | null)[], bas
       .then(setSupport, (e: unknown) => setIndexError(e instanceof Error ? e.message : String(e)));
   }, [baseUrl]);
 
+  // 一覧を読めなかった後に、ほかの所（最適編成計算）が読み終えたら、描き直しを待たずに入れる（共有の表から。fetch はしない）
+  useEffect(() => {
+    if (indexError === null) return;
+    const take = () => {
+      const read = supports.get(baseUrl);
+      if (read === undefined) return;
+      setSupport(read);
+      setIndexError(null);
+    };
+    take();
+    return supports.subscribe(take);
+  }, [indexError, baseUrl]);
+
   const index = support?.defined ?? null;
 
   const store = useCallback((id: number, def: SkillDefinition) => {

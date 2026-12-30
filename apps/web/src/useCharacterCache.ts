@@ -1,5 +1,5 @@
 import { loadCharacter, type CharacterData } from '@nikke/core';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { loadKey, SharedLoads } from './sharedLoads.ts';
 
 export type CharacterCache = {
@@ -39,33 +39,46 @@ export function useCharacterCache(resourceIds: readonly (number | null)[], baseU
   const [errors, setErrors] = useState<ReadonlyMap<number, string>>(() => new Map());
   const inflight = useRef(new Set<number>());
 
+  const store = useCallback((id: number, character: CharacterData) => {
+    setCharacters((m) => (m.get(id) === character ? m : new Map(m).set(id, character)));
+    setErrors((m) => {
+      if (!m.has(id)) return m;
+      const next = new Map(m);
+      next.delete(id);
+      return next;
+    });
+  }, []);
+
   useEffect(() => {
     if (wantedKey === '') return;
     for (const text of wantedKey.split(',')) {
       const id = Number(text);
-      // 読めなかったものは、ほかの所で読み終えたときだけ取り直す（共有のキャッシュから。fetch はしない）
-      if (characters.has(id) || inflight.current.has(id)) continue;
-      if (errors.has(id) && !loaded.has(loadKey(baseUrl, id))) continue;
+      // 読めなかったものは、ここでは読み直さない（下の知らせで取り直す）
+      if (characters.has(id) || errors.has(id) || inflight.current.has(id)) continue;
       inflight.current.add(id);
       loadShared(id, baseUrl)
         .then(
-          (character) => {
-            setCharacters((m) => new Map(m).set(id, character));
-            setErrors((m) => {
-              if (!m.has(id)) return m;
-              const next = new Map(m);
-              next.delete(id);
-              return next;
-            });
-          },
+          (character) => store(id, character),
           (e: unknown) => setErrors((m) => new Map(m).set(id, e instanceof Error ? e.message : String(e))),
         )
         .finally(() => inflight.current.delete(id));
     }
-  }, [wantedKey, baseUrl, characters, errors]);
+  }, [wantedKey, baseUrl, characters, errors, store]);
+
+  // 読めなかったものを、ほかの所（最適編成計算・育成状況の編集の窓）が読み終えたら、描き直しを待たずに入れる（共有の表から。fetch はしない）
+  useEffect(() => {
+    if (errors.size === 0) return;
+    const take = () => {
+      for (const id of errors.keys()) {
+        const character = loaded.get(loadKey(baseUrl, id));
+        if (character !== undefined) store(id, character);
+      }
+    };
+    take();
+    return loaded.subscribe(take);
+  }, [errors, baseUrl, store]);
 
   // 画面全体で読み終えているもの（ほかの所で読んだ・先に読んだ）は、表に入る前のこの描画から出す（上の読み込みはすぐ済み、次の描画で表に入る）。
-  // ここで読めなかったものも、ほかの所で読み終えていれば、データを出してエラーは出さない（上の読み込みは依存が変わるまで回らない）。
   // 足すものが無ければ、持っている表をそのまま返す。足した表は、足すものが変わるまで同じ表を返す（呼び手は表を計算の入力の依存にする。
   // 描くたびに作り直すと、表に入るまでの描画ごとに入力を作り直す）
   const extraKey =
@@ -81,12 +94,5 @@ export function useCharacterCache(resourceIds: readonly (number | null)[], baseU
     for (const id of extraKey.split(',').map(Number)) next.set(id, loaded.get(loadKey(baseUrl, id))!);
     return next;
   }, [characters, extraKey, baseUrl]);
-  if (extraKey === '') return { characters, errors };
-  const extra = extraKey.split(',').map(Number);
-  if (!extra.some((id) => errors.has(id))) return { characters: merged, errors };
-  // エラーの表は持っている状態から消す（描画のたびに新しい表を返さない。React はすぐ描き直し、次の描画ではここに来ない）
-  const remaining = new Map(errors);
-  for (const id of extra) remaining.delete(id);
-  setErrors(remaining);
-  return { characters: merged, errors: remaining };
+  return { characters: merged, errors };
 }

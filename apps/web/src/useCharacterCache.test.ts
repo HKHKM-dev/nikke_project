@@ -54,12 +54,10 @@ describe('useCharacterCache', () => {
     await waitFor(() => expect(a.result.current.errors.get(5)).toBe('network'));
     a.rerender({ ids: [5] });
     expect(loadCharacter).toHaveBeenCalledTimes(1);
-    // ほかの所（先読み）で読み終えた後の描き直しでは、データを出し、エラーは出さない
+    // ほかの所（先読み）で読み終えたら、a を描き直さなくても、データを出してエラーを消す
     prefetchCharacters([5], base);
-    await waitFor(() => expect(loadCharacter).toHaveBeenCalledTimes(2));
-    await act(() => Promise.resolve());
-    a.rerender({ ids: [5] });
-    expect(a.result.current.characters.get(5)).toEqual(character(5));
+    await waitFor(() => expect(a.result.current.characters.get(5)).toEqual(character(5)));
+    expect(loadCharacter).toHaveBeenCalledTimes(2);
     expect(a.result.current.errors.has(5)).toBe(false);
   });
 
