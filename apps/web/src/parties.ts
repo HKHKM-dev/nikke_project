@@ -256,18 +256,6 @@ export function updateOtherParty(state: PartiesState, team: TeamState, to: numbe
   return { ...state, parties };
 }
 
-/**
- * 編成 targets（選んでいる編成も含む）のニケを全部外す。1 人ずつ外したときと同じで、枠に付く値・敵・バーストの撃つ順は残す。
- * 選んでいる編成は変えない
- */
-export function clearParties(state: PartiesState, team: TeamState, targets: readonly number[]): PartiesChange {
-  const clear: TeamAction = { type: 'setMembers', members: team.slots.map(() => null) };
-  return {
-    parties: targets.reduce((s, party) => updateOtherParty(s, team, party, clear), state),
-    team: targets.includes(state.active) ? teamReducer(team, clear) : team,
-  };
-}
-
 /** 編成 party のスロット index（選んでいる編成も含む） */
 export type PartySlotRef = { party: number; index: number };
 

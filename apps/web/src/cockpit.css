@@ -195,7 +195,7 @@
 }
 .cockpit-stage .party-optimize-button,
 .cockpit-stage-footer > button,
-.cockpit-stage-actions > * > .popover > button {
+.cockpit-stage-footer > .burst-order > .popover > button {
   min-height: 36px;
   padding: 4px 14px;
   border: none;
@@ -221,13 +221,8 @@
   min-height: 36px;
   font-weight: 700;
 }
-.cockpit-stage-actions {
-  display: flex;
-  gap: 8px;
-  margin-left: auto;
-}
-.cockpit-stage-actions > * {
-  margin: 0;
+.cockpit-stage-footer > .burst-order {
+  margin: 0 0 0 auto;
 }
 .cockpit-slots {
   flex: 1;

@@ -3,7 +3,6 @@
 import { DndContext } from '@dnd-kit/core';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { BurstOrderButton } from '../components/BurstOrderButton.tsx';
-import { ClearPartiesButton } from '../components/ClearPartiesButton.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
 import { OptimalPartyButton } from '../components/OptimalPartyButton.tsx';
@@ -61,7 +60,6 @@ export function CockpitView({
   enemyPartyLabel,
   otherPartyIds,
   selectParty,
-  applyParties,
   adoptBuiltParties,
   placeInParty,
   clearPartySlot,
@@ -280,23 +278,7 @@ export function CockpitView({
                     <BurstPips missing={activeMissing} />
                     {activeMissing !== null && activeMissing.length > 0 && <span>{missingText(activeMissing)}</span>}
                     {burst && <span>フルバースト {burst.fullBursts} 回</span>}
-                    <div className="cockpit-stage-actions">
-                      <BurstOrderButton
-                        party={parties.active}
-                        inputView={inputView}
-                        shown={shown}
-                        dispatch={dispatch}
-                      />
-                      <ClearPartiesButton
-                        parties={parties}
-                        team={team}
-                        // 空にした編成の左端から置き直せるようにする
-                        onClear={(next) => {
-                          applyParties(next);
-                          setSelected(0);
-                        }}
-                      />
-                    </div>
+                    <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
                   </>
                 )}
               </div>

@@ -46,7 +46,7 @@ export type ViewProps = {
   exchangeSlots: (a: PartySlotRef, b: PartySlotRef) => void;
   /** 編成 a と b の中身を入れ替える（選んでいる編成の番号は変えない） */
   swapPartyContents: (a: number, b: number) => void;
-  /** 直した編成の組を、1 回で入れる（クラシックの components/classic/classicEdit.ts と、編成を空にするボタン） */
+  /** 直した編成の組を、1 回で入れる（クラシックの components/classic/classicEdit.ts） */
   applyParties: (next: PartiesChange) => void;
   /** 組み直した全部の編成（編成の番号 → 枠の順のニケ）を、まとめて置く（最適編成計算。parties.ts の withBuiltParties） */
   adoptBuiltParties: (built: ReadonlyMap<number, readonly (number | null)[]>) => void;

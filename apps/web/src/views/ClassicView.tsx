@@ -5,7 +5,6 @@ import type { CharacterIndexEntry } from '@nikke/core';
 import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BurstOrderButton } from '../components/BurstOrderButton.tsx';
-import { ClearPartiesButton } from '../components/ClearPartiesButton.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
 import { OptimalPartyButton } from '../components/OptimalPartyButton.tsx';
@@ -92,7 +91,7 @@ export function ClassicView({
     setSwapping(false);
     setPane('list');
   }
-  // 直前の「置く・外す・入れ替え・空にする」の前の組と、後の中身の鍵。後から中身が変わったら戻せない（ほかの変更まで戻さない）。
+  // 直前の「置く・外す・入れ替え」の前の組と、後の中身の鍵。後から中身が変わったら戻せない（ほかの変更まで戻さない）。
   // 差し替えたニケは編成にいないので、その育成を変えたことは、育成状況が替わったかで見る
   const [last, setLast] = useState<{ before: ClassicState; after: string; roster: typeof roster } | null>(null);
   const undoable = useMemo(
@@ -291,14 +290,6 @@ export function ClassicView({
               onUndo={undoable && (() => show(undoable))}
               burstOrder={
                 <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
-              }
-              clearParties={
-                <ClearPartiesButton
-                  parties={parties}
-                  team={team}
-                  // 空にした編成の左端から置き直せるようにする
-                  onClear={(next) => edit({ ...next, selected: 0 })}
-                />
               }
               dispatch={dispatch}
             />
