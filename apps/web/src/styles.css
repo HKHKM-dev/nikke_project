@@ -408,6 +408,24 @@ svg.roster-revert-icon {
   border-radius: 999px;
   cursor: pointer;
 }
+/* 撃つ順を自動で探す欄（BurstOrderSearch.tsx） */
+.burst-order-search {
+  padding-top: 10px;
+  border-top: 1px solid var(--app-border);
+}
+.burst-order-search > button {
+  margin-bottom: 6px;
+}
+.burst-order-found {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--app-border);
+}
+.burst-order-found ul {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
 
 /* 共通のパネルとフォーム */
 /* パネルとポップアップの枠は、同じ 1px の線 */
