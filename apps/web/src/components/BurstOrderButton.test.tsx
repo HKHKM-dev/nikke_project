@@ -1,12 +1,22 @@
 // @vitest-environment happy-dom
-// バーストの撃つ順の欄（BurstOrderButton.tsx）: 足す・消す・オートに戻すと、待った時間の表示
-import type { CharacterData } from '@nikke/core';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+// バーストの撃つ順の欄（BurstOrderButton.tsx）: 足す・消す・オートに戻すと、待った時間の表示。自動で探す欄（BurstOrderSearch.tsx）:
+// 押したときだけ入れること、見つからないとき、編成が変わったとき
+import type { CharacterData, TeamInput } from '@nikke/core';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { FakeWorker, installFakeWorker } from '../__tests__/fakeWorker.ts';
+import { resetOptimalPartyWorkers } from '../batchWorkers.ts';
+import { clearOrderSearch } from '../burstOrderStore.ts';
 import type { InputView } from '../inputView.ts';
 import { BurstOrderButton } from './BurstOrderButton.tsx';
+import { orderText } from './BurstOrderSearch.tsx';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  clearOrderSearch();
+  resetOptimalPartyWorkers();
+  vi.unstubAllGlobals();
+});
 
 const nikke = (resourceId: number, ja: string) => ({ resourceId, name: { ja } }) as CharacterData;
 const A = nikke(1, 'ア');
@@ -15,7 +25,12 @@ const B = nikke(2, 'イ');
 function open(order: CharacterData[], unused = false) {
   const dispatch = vi.fn();
   const inputView = { burstOrder: [{ step: 'Step2', candidates: [A, B], order, unused }] } as unknown as InputView;
-  const burst = { fullBursts: 10, chainTimeouts: 1, orderWaitSeconds: 10.44 };
+  const burst = {
+    fullBursts: 10,
+    chainTimeouts: 1,
+    orderWaitSeconds: 10.44,
+    fired: { Step1: [], Step2: [], Step3: [] },
+  };
   const shown = {
     source: inputView,
     computed: { ok: true as const, result: { totalDamage: 1, slots: [], enemyNotes: [], burst } },
@@ -41,4 +56,79 @@ it('使っていない指定は知らせ、足すと新しく作り直す', () =
   expect(screen.getByText(/使っていません/)).toBeTruthy();
   expect(screen.getByRole('status').textContent).toBe('フルバースト 10 回・時間切れ 1 回');
   expect(press(/アを足す/)).toEqual({ type: 'setBurstOrder', step: 'Step2', order: [1] });
+});
+
+/** 自動で探す欄を開く。枠 0・1 が ア・イ。rate: イを撃った回の割合 → 総ダメージ */
+async function search(rate: (share: number) => number) {
+  installFakeWorker();
+  const viewOf = (durationSeconds: number) =>
+    ({
+      slots: [{ character: A }, { character: B }],
+      burstOrder: [{ step: 'Step2', candidates: [A, B], order: [A], unused: false }],
+      input: { slots: [], enemy: {}, durationSeconds, burstOrder: { Step2: [0] } } as unknown as TeamInput,
+    }) as unknown as InputView;
+  const dispatch = vi.fn();
+  const button = (inputView: InputView) => (
+    <BurstOrderButton
+      party={0}
+      inputView={inputView}
+      shown={{ source: inputView, computed: { ok: true, result: { totalDamage: 1, slots: [], enemyNotes: [] } } }}
+      dispatch={dispatch}
+    />
+  );
+  const { rerender } = render(button(viewOf(180)));
+  fireEvent.click(screen.getByRole('button'));
+  fireEvent.click(screen.getByRole('button', { name: 'いちばん高い順を探す' }));
+  const answered = new Set<unknown>();
+  await act(async () => {
+    for (let idle = 0; idle < 20; idle++) {
+      for (const worker of FakeWorker.instances)
+        for (const request of worker.posted.filter((r) => !answered.has(r))) {
+          answered.add(request);
+          idle = 0;
+          const seq = request.input.burstOrder?.Step2 ?? [0, 1];
+          const fired = Array.from({ length: 4 }, (_, i) => seq[i % seq.length]!);
+          const burst = {
+            fullBursts: 4,
+            chainTimeouts: 0,
+            orderWaitSeconds: 0,
+            fired: { Step1: [], Step2: fired, Step3: [] },
+          };
+          const totalDamage = rate(fired.filter((s) => s === 1).length / 4);
+          worker.reply({ ok: true, result: { totalDamage, slots: [], enemyNotes: [], burst } }, request);
+        }
+      await Promise.resolve();
+    }
+  });
+  return { dispatch, change: () => rerender(button(viewOf(90))) };
+}
+
+it('見つけた順は、押したときだけ入れる', async () => {
+  const { dispatch } = await search((share) => 100 + 100 * share);
+  expect(screen.getByRole('region', { name: 'いちばん高い順' }).textContent).toContain('オートより +33.33%');
+  expect(screen.getByText(/始めた時の指定は、オートより −33.33%/)).toBeTruthy();
+  expect(dispatch).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'いちばん高い順を入れる' }));
+  expect(dispatch.mock.calls).toEqual([[{ type: 'setBurstOrder', step: 'Step2', order: [2] }]]);
+});
+
+it('オートがいちばん高ければ、そう出して、入れるボタンを出さない', async () => {
+  const { dispatch } = await search((share) => (share === 0.5 ? 100 : 90));
+  expect(screen.getByText(/オートより高い順は見つかりませんでした/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /を入れる/ })).toBeNull();
+  expect(dispatch).not.toHaveBeenCalled();
+});
+
+it('編成や設定が変わったら、結果を消す', async () => {
+  const { change } = await search((share) => 100 + share);
+  expect(screen.getByRole('button', { name: 'いちばん高い順を入れる' })).toBeTruthy();
+  change();
+  expect(screen.queryByRole('button', { name: /を入れる/ })).toBeNull();
+  expect(screen.getByRole('button', { name: 'いちばん高い順を探す' })).toBeTruthy();
+});
+
+it('順の書き方', () => {
+  expect(orderText(['ア'])).toBe('アだけ');
+  expect(orderText(['ア', 'ア', 'イ'])).toBe('くり返し: ア → ア → イ');
+  expect(orderText(['ア', 'ア', 'イ', 'ア', 'ア', 'イ'])).toBe('イは 3・6 回目、ほかはア（6 回でひと回り）');
 });

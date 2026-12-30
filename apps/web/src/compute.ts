@@ -6,6 +6,7 @@ import {
   runSimulation,
   simTeamResult,
   simTotalDamage,
+  type BurstStepKey,
   type ModelNote,
   type TeamInput,
   type TeamResult,
@@ -22,11 +23,18 @@ export type ScreenResult = {
   /** バーストの回り方（撃つ順の欄に出す） */
   burst?: ScreenBurst;
 };
-/** フルバーストの回数・チェーンの時間切れの回数・撃つ順の次のニケを待った秒 */
-export type ScreenBurst = { fullBursts: number; chainTimeouts: number; orderWaitSeconds: number };
+/** フルバーストの回数・チェーンの時間切れの回数・撃つ順の次のニケを待った秒・段ごとの撃った枠の並び */
+export type ScreenBurst = {
+  fullBursts: number;
+  chainTimeouts: number;
+  orderWaitSeconds: number;
+  fired: Record<BurstStepKey, number[]>;
+};
 
 export function screenResult(result: TeamResult): ScreenResult {
   const { schedule } = result;
+  const firedAt = (step: BurstStepKey) =>
+    schedule === null ? [] : schedule.activations.filter((a) => a.step === step).map((a) => a.slotIndex);
   return {
     totalDamage: result.totalDamage,
     slots: result.slots.map((s) =>
@@ -40,6 +48,7 @@ export function screenResult(result: TeamResult): ScreenResult {
             fullBursts: schedule.fullBurstWindows.length,
             chainTimeouts: schedule.chainTimeouts.length,
             orderWaitSeconds: framesToGameSeconds(schedule.orderWaitFrames ?? 0),
+            fired: { Step1: firedAt('Step1'), Step2: firedAt('Step2'), Step3: firedAt('Step3') },
           },
         }),
   };

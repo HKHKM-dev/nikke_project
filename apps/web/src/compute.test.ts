@@ -10,6 +10,7 @@ import {
   parseSkillDefinition,
   runSimulation,
   simTeamResult,
+  type BurstOrder,
   type CharacterData,
   type TeamInput,
   type TeamSlotInput,
@@ -64,6 +65,33 @@ const MAIN: TeamInput = {
   burst: true,
   controlledSlot: 2,
 };
+
+// マスト：ロマンチックメイド・クラウンの撃つ順（plan/design-burst-order.md 2 節の編成。スペック固定の敵）
+const orderedBurst = (burstOrder?: BurstOrder) => {
+  const slots = [354, 330, 513, 870, 871].map(fixedSpecSlot);
+  const computed = compute({ ...MAIN, slots, ...(burstOrder && { burstOrder }) });
+  if (!computed.ok) throw new Error(computed.error);
+  return { total: computed.result.totalDamage, ...computed.result.burst! };
+};
+
+describe('screenResult のバーストの回り方', () => {
+  it('counts the full bursts and the waited seconds, and lists the fired slots of each step', () => {
+    const waiting = orderedBurst({ Step2: [0] });
+    const free = orderedBurst({ Step2: [1] });
+    expect(free.orderWaitSeconds).toBe(0);
+    expect(free.fired.Step2.length).toBe(free.fullBursts);
+    expect(new Set(free.fired.Step2)).toEqual(new Set([1]));
+    expect(new Set(free.fired.Step3)).toEqual(new Set([3, 4]));
+    // マストだけだと、クラウンを撃てるのに待ち、フルバーストが減る
+    expect(waiting.orderWaitSeconds).toBeGreaterThan(10);
+    expect(waiting.fullBursts).toBeLessThan(free.fullBursts);
+  });
+
+  it('gives the same result when the slots that auto fired are given as the order', () => {
+    const auto = orderedBurst();
+    expect(orderedBurst({ Step2: auto.fired.Step2, Step3: auto.fired.Step3 })).toEqual(auto);
+  });
+});
 
 describe('compute (B-2)', () => {
   const direct = compute(MAIN);

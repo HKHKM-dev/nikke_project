@@ -6,6 +6,7 @@ import type { BurstOrderView, InputView } from '../inputView.ts';
 import { partyLabel } from '../parties.ts';
 import { BURST_STEP_LABEL } from '../skillLabels.ts';
 import { MAX_BURST_ORDER, type TeamAction } from '../team.ts';
+import { BurstOrderSearch, useOrderSearchWatch } from './BurstOrderSearch.tsx';
 import { Popover } from './Popover.tsx';
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 
 export function BurstOrderButton({ party, inputView, shown, dispatch }: Props) {
   const views = inputView.burstOrder;
+  useOrderSearchWatch(inputView);
   const ordered = views.some((v) => v.order.length > 0);
   const label = `バースト順: ${ordered ? '指定あり' : 'オート'}`;
   return (
@@ -35,6 +37,7 @@ export function BurstOrderButton({ party, inputView, shown, dispatch }: Props) {
               <p className="hint">
                 最後まで撃ったら、初めに戻ってくり返します。次のニケがクールタイムか気絶で撃てない間は、撃てるまで待ちます。
               </p>
+              <BurstOrderSearch inputView={inputView} shown={shown} dispatch={dispatch} />
             </>
           )}
         </div>
