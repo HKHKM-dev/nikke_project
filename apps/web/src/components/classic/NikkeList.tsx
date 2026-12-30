@@ -43,8 +43,8 @@ export function NikkeList({ index, located, fullySupported, listOrder, onPress }
   );
   // 名前を打って Enter: 先頭の、編成にいないニケを置く
   const onSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    // 日本語の変換を確定する Enter では置かない（Safari は isComposing が偽で、keyCode が 229）
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.keyCode === 229 || name.trim() === '') return;
+    // 日本語の変換を確定する Enter（Safari は isComposing が偽で、keyCode が 229）と、押し続けたときの繰り返しでは置かない
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.keyCode === 229 || e.repeat || name.trim() === '') return;
     const first = shown.find((c) => !located.has(c.resourceId));
     if (first === undefined) return;
     onPress(first.resourceId);

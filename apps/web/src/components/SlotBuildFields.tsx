@@ -1,4 +1,4 @@
-// 1 スロットのニケの詳細設定と育成の入力（モダン UI の育成・設定の窓の中身）
+// 1 スロットのニケの詳細設定と育成の入力（モダン UI の育成・設定の窓と、クラシックとコックピットの育成の欄の中身）
 import type { BuildMasters, CharacterData } from '@nikke/core';
 import type { Dispatch } from 'react';
 import { growthFieldsActions, type ManualConditionFields, type SlotState, type TeamAction } from '../team.ts';

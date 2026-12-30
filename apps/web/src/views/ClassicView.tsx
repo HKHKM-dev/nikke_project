@@ -26,7 +26,7 @@ import { SlotActionBar } from '../components/classic/SlotActionBar.tsx';
 import { formatDamage } from '../format.ts';
 import { allPartyTeams, partyLabel, type PartySlotRef } from '../parties.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
-import { growthFieldsActions } from '../team.ts';
+import { growthFieldsActions, type TeamState } from '../team.ts';
 import type { ViewProps } from './ViewProps.ts';
 
 /** 一覧を表の下に置く幅（classic.css の境と同じ） */
@@ -34,6 +34,13 @@ const NARROW = '(max-width: 820px)';
 
 const PANES = { list: 'ニケ一覧', growth: 'ニケの育成' } as const;
 type Pane = keyof typeof PANES;
+
+/** 初めに選ぶマス: 最初の空き。無ければ左端 */
+const firstSelected = (team: TeamState) =>
+  Math.max(
+    0,
+    team.slots.findIndex((s) => s.resourceId === null),
+  );
 
 export function ClassicView({
   team,
@@ -65,20 +72,25 @@ export function ClassicView({
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const located = useMemo(() => locateNikkes({ parties, team }), [parties, team]);
 
-  // 選んでいるマス（選んでいる編成のスロット。いつも 1 つ）。初めは最初の空き、無ければ左端
-  const [selected, setSelected] = useState(() =>
-    Math.max(
-      0,
-      team.slots.findIndex((s) => s.resourceId === null),
-    ),
-  );
+  // 選んでいるマス（選んでいる編成のスロット。いつも 1 つ）
+  const [selected, setSelected] = useState(() => firstSelected(team));
   const [pane, setPane] = useState<Pane>('list');
   const [swapping, setSwapping] = useState(false);
-  // 直前の「置く・外す・入れ替え」の前の組と、後の中身の鍵。後から中身が変わったら戻せない（ほかの変更まで戻さない）
-  const [last, setLast] = useState<{ before: ClassicState; after: string } | null>(null);
+  // モードを切り替えたら、選び直す（前のモードの番号のままだと、埋まったマスを差し替えうる）
+  const [lastMode, setLastMode] = useState(parties.mode);
+  if (lastMode !== parties.mode) {
+    setLastMode(parties.mode);
+    setSelected(firstSelected(team));
+    setSwapping(false);
+    setPane('list');
+  }
+  // 直前の「置く・外す・入れ替え」の前の組と、後の中身の鍵。後から中身が変わったら戻せない（ほかの変更まで戻さない）。
+  // 差し替えたニケは編成にいないので、その育成を変えたことは、育成状況が替わったかで見る
+  const [last, setLast] = useState<{ before: ClassicState; after: string; roster: typeof roster } | null>(null);
   const undoable = useMemo(
-    () => (last !== null && last.after === contentKey({ parties, team }) ? last.before : null),
-    [last, parties, team],
+    () =>
+      last !== null && last.roster === roster && last.after === contentKey({ parties, team }) ? last.before : null,
+    [last, roster, parties, team],
   );
   const barRef = useRef<HTMLElement>(null);
 
@@ -91,7 +103,7 @@ export function ClassicView({
     if (next.team.slots[next.selected]!.resourceId === null) setPane('list');
   };
   const edit = (next: ClassicState) => {
-    setLast({ before: current, after: contentKey(next) });
+    setLast({ before: current, after: contentKey(next), roster });
     show(next);
   };
   const pressSlot = (to: PartySlotRef) => {
@@ -149,14 +161,7 @@ export function ClassicView({
           headerSlot,
         )}
       <div className="classic-settings">
-        <RaidModeSwitch
-          mode={parties.mode}
-          onSelect={(mode) => {
-            setSwapping(false);
-            setPane('list');
-            selectRaidMode(mode);
-          }}
-        />
+        <RaidModeSwitch mode={parties.mode} onSelect={selectRaidMode} />
         <TeamSettingsForm
           enemy={inputView.enemy}
           bossGroup={bossGroup}

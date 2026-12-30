@@ -778,12 +778,9 @@ svg.roster-revert-icon {
 }
 /* 編成の番号のボタンと、その編成のダメージの枠（モダン UI の行の左） */
 .party-tab-cell {
-  flex: 1 1 0;
-  max-width: 6.5em;
   min-width: 0;
   display: grid;
   gap: 2px;
-  container-type: inline-size;
 }
 /* 選んでいるトグル（編成のタブ・スロットの切り替え）は、システムの強調色（Highlight）で塗る */
 .toggle-button[aria-pressed='true'] {
@@ -800,8 +797,6 @@ svg.roster-revert-icon {
   height: 1.3em;
   line-height: 1.3;
   overflow: hidden;
-  /* 狭い画面では、「2201.38万」が枠の幅に収まるまで小さくする（cqi は枠の幅の 1%） */
-  font-size: min(0.9rem, 19cqi);
   text-align: center;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -993,9 +988,6 @@ svg.roster-revert-icon {
   min-width: 0;
 }
 .modern-party-row-label {
-  flex: none;
-  max-width: none;
-  container-type: normal;
   grid-template-columns: 4em;
   align-items: center;
 }
@@ -1043,7 +1035,7 @@ svg.roster-revert-icon {
   aspect-ratio: 1 / 1;
   padding: 0;
 }
-/* 番号の下のダメージ。番号の枠は container-type を持たない（幅が潰れるため）ので、cqi ではなく画面の幅で小さくする */
+/* 番号の下のダメージ。狭い画面では、画面の幅に合わせて小さくする */
 .modern-party-row-label .party-tab-total {
   font-size: min(0.75rem, 2.6vw);
 }
