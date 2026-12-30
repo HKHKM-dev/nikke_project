@@ -1,0 +1,16 @@
+{
+  "id": "C-1774",
+  "text": "A2 の S2 のフルチャージの発ごとの追加ダメージのヒットは、射手の target_burst_energy_pershot（26,000。フルチャージ倍率なし）のバーストゲージを溜める。操作のフルチャージの 1 発は、通常攻撃の 6.5% と合わせて 9.1% になる",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`0123-40`・`0123-41`・`0864-26`・`0864-27`・`0865-26`・`0865-27`・`0940-11`・`0940-12`。V-1030",
+  "model": "data/skills/811.json の skill2 の effects[0] の gaugeHits [0]",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/811.json の skill2 の effects[0]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "量は射手の target_burst_energy_pershot（CDN のデータ）で、同じ形の追加ダメージの確定の結論（C-0104・C-0604・C-0995・C-1772）と同じ式。合わせた値は無い"
+}
