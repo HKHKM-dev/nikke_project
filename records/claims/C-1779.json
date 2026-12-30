@@ -1,0 +1,16 @@
+{
+  "id": "C-1779",
+  "text": "アスカ：WILLE の S1 の、通常攻撃の命中の回数ごとの追加ダメージのヒットは、1 回で射手の target_burst_energy_pershot（1,000）のバーストゲージを溜める",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1237-09`・`1237-10`・`1237-11`。V-1030",
+  "model": "data/skills/835.json の skill1 の effects[0] の gaugeHits [0]",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/835.json の skill1 の effects[0]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "量は射手の target_burst_energy_pershot（CDN のデータ）で、同じ形の追加ダメージの確定の結論（C-0104・C-0604・C-0995・C-1772）と同じ式。合わせた値は無い"
+}
