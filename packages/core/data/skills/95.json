@@ -172,6 +172,7 @@
           "chargeTimeSeconds": 0.3,
           "fullChargeDamage": 300,
           "maxAmmoRef": 2,
+          "returnFirstShotFrames": 134,
           "claims": [
             "C-0313",
             "C-0376",

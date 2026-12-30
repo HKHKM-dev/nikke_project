@@ -46,7 +46,7 @@ export type MeasuredBurstDelayRow = {
    * （射手を進めない。リロードも進まず、込め終わりも書かない）。使用武器変更が効果の発火の次のフレームから撃つキャラに書く。
    * 確かめたのはチャージしない基礎の武器（モダニアの MG）だけで、狙えない窓の入りに撃つチャージ武器の発は止めない
    */
-  holdFireUntilEffect?: true;
+  holdFireUntilEffect?: true | 'activation';
   delays: BurstDelays;
   claim: string;
 };
@@ -227,6 +227,7 @@ export const MEASURED_BURST_DELAYS: readonly MeasuredBurstDelayRow[] = [
     treasure: true,
     delays: { hitFrames: 7, effectFrames: 5 },
     windowFromActivation: true,
+    holdFireUntilEffect: 'activation',
     claim: 'C-1204',
   },
   // ヘルム：アクアマリン: 電撃の敵への追加ダメージ（burst の effects[1]。burstUse）もヒットと同じフレームに出る
@@ -329,8 +330,8 @@ export function burstWindowTrimOf(character: DelayKey): number {
 }
 
 /** 発動の印から効果の発火まで基礎の武器を撃たないか（MeasuredBurstDelayRow.holdFireUntilEffect）。表に無ければ false */
-export function holdsFireUntilEffect(character: DelayKey): boolean {
-  return measuredBurstDelayRow(character)?.holdFireUntilEffect === true;
+export function holdsFireUntilEffect(character: DelayKey): true | 'activation' | undefined {
+  return measuredBurstDelayRow(character)?.holdFireUntilEffect;
 }
 
 /** 同じ発動の▲がヒットに乗るか（plan/design-burst-landing.md 10 節）。表に無ければ false */
