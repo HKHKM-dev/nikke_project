@@ -81,6 +81,8 @@ describe('遅れの表', () => {
     const row = { hitFrames: 0, effectFrames: 7, windowFromActivation: true as const };
     const kept = burstDelayOverrideOf({ rid: 260, row: { ...row, holdFireUntilEffect: true } });
     expect(holdsFireUntilEffect({ ...characterOf(260), burstDelayOverride: kept })).toBe(true);
+    const early = burstDelayOverrideOf({ rid: 260, row: { ...row, holdFireUntilEffect: 'activation' } });
+    expect(holdsFireUntilEffect({ ...characterOf(260), burstDelayOverride: early })).toBe('activation');
     const dropped = burstDelayOverrideOf({ rid: 260, row });
     expect(holdsFireUntilEffect({ ...characterOf(260), burstDelayOverride: dropped })).toBeUndefined();
   });

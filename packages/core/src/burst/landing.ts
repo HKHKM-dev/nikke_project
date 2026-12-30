@@ -45,7 +45,7 @@ export type MeasuredBurstDelayRow = {
    * 持ち替えの空き: 書いた行のキャラは、効果の発火（effectFrames）のフレームまで基礎の武器を撃たない（射手を進めない。リロードも進まず、
    * 込め終わりも書かない）。使用武器変更が効果の発火の次のフレームから撃つキャラに書く。止める始まりは、true なら発動の印
    * （hexagonFrameOf。モダニア）、'activation' なら本当の発動（ラプラス。溜めている途中の発も出ない）。
-   * 狙えない窓の入りに撃つチャージ武器の発は止めない
+   * 狙えない窓の入りに撃つ発も出ない
    */
   holdFireUntilEffect?: true | 'activation';
   delays: BurstDelays;
