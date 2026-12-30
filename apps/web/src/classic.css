@@ -454,6 +454,10 @@
     bottom: 18px;
     line-height: 14px;
   }
+  /* 「バーストしない」の文字に、上のバッジを重ねない */
+  .classic-cell-name:has(> .classic-cell-controlled) + .classic-cell-foot > span {
+    padding-right: 17px;
+  }
   .classic-cell-name {
     font-size: 11px;
   }
