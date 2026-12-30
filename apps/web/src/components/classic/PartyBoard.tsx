@@ -1,6 +1,6 @@
 // クラシックの表（plan/design-classic-layout.md 4.1 節）: 1 行が 1 編成。左端の番号と合計は表示だけ（灰色の地）、
 // マスは押すと選ぶボタン（白い面）で、一覧・ほかのマスとの間でドラッグできる
-import type { CharacterIndexEntry } from '@nikke/core';
+import { ELEMENT_LABEL, type CharacterIndexEntry } from '@nikke/core';
 import { formatDamage } from '../../format.ts';
 import { partyLabel, partyNumber, type PartySlotRef } from '../../parties.ts';
 import type { PartyTotal } from '../../partyTotals.ts';
@@ -117,7 +117,8 @@ function Cell({
       </button>
     );
   }
-  const step = `B${STEP_TEXT[character.burstStep]}${noBurst ? '・バーストしない' : ''}`;
+  // 属性は頭の 1 文字（灼・風・鉄・電・水）
+  const traits = `${STEP_TEXT[character.burstStep]} ${ELEMENT_LABEL[character.element].ja[0]}${noBurst ? '・バーストしない' : ''}`;
   const damageText = formatDamage(damage);
   return (
     <button
@@ -126,7 +127,7 @@ function Cell({
       className={`classic-cell ${state}`}
       {...listeners}
       aria-pressed={selected}
-      aria-label={`${label} ${character.name.ja} ${step}${controlled ? ' 操作キャラ' : ''} ダメージ ${damageText}`}
+      aria-label={`${label} ${character.name.ja} ${traits}${controlled ? ' 操作キャラ' : ''} ダメージ ${damageText}`}
       onClick={onPress}
     >
       <span className="classic-cell-name">
@@ -134,7 +135,7 @@ function Cell({
         <NikkeName name={character.name.ja} />
       </span>
       <span className="classic-cell-foot">
-        <span>{step}</span>
+        <span>{traits}</span>
         <b data-computing={computing}>{damageText}</b>
       </span>
     </button>

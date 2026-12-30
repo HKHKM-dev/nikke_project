@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 it('結果のニケがいまのニケと違うマスは、ダメージを出さない', () => {
   const nikke = (resourceId: number, ja: string) =>
-    ({ resourceId, name: { ja }, burstStep: 'Step1' }) as CharacterIndexEntry;
+    ({ resourceId, name: { ja }, burstStep: 'Step1', element: 'Water' }) as CharacterIndexEntry;
   const slotOf = (resourceId: number, totalDamage: number) => ({ resourceId, totalDamage, notes: [] });
   const total: PartyTotal = {
     kind: 'ready',
@@ -30,6 +30,6 @@ it('結果のニケがいまのニケと違うマスは、ダメージを出さ�
       onPress={() => {}}
     />,
   );
-  expect(screen.getByRole('button', { name: /スロット 1 ア .*ダメージ 1000$/ })).toBeTruthy();
+  expect(screen.getByRole('button', { name: /スロット 1 ア Ⅰ 水 ダメージ 1000$/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: /スロット 2 イ .*ダメージ —$/ })).toBeTruthy();
 });

@@ -326,7 +326,7 @@
 }
 .classic-cell-foot {
   display: flex;
-  /* 「BⅢ・バーストしない」とダメージが 1 行に入らない幅では、ダメージを次の行に送る */
+  /* 「Ⅲ 水・バーストしない」とダメージが 1 行に入らない幅では、ダメージを次の行に送る */
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
