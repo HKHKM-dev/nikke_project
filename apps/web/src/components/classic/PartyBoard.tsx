@@ -115,7 +115,6 @@ function Cell({
         onClick={onPress}
       >
         <span className="classic-cell-name">S{index + 1} 空き</span>
-        <span className="classic-cell-foot">一覧から選んで配置</span>
       </button>
     );
   }
