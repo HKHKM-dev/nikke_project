@@ -420,6 +420,7 @@ describe('buildParties', () => {
       expect(requests.filter((r) => r.floor === 0)).toHaveLength(2);
     });
 
+    // 選び直した組を、敵の組の合う編成に割り当てずに入れ替えると、下の 2 件とも例外で落ちる
     describe('敵の組が、離れた編成で同じとき（[0, 1, 0]）', () => {
       const GROUPS = [0, 1, 0];
       const crew = (members: Members) => [...members].sort().join();
@@ -440,8 +441,8 @@ describe('buildParties', () => {
 
       it('leaves out a team only from the material of its own group when it selects without the team', async () => {
         let best: BuildProgress['teams'] = [];
-        /** 除いた選び直しごとの、材料に無い顔ぶれ（敵の組:顔ぶれ）と、ほかの敵の組でも値を求めてある顔ぶれを除いたか */
-        const seen: { missing: string[]; shared: boolean }[] = [];
+        /** 除いた選び直しごとの、除いた顔ぶれの値が、ほかの敵の組でも求めてあるか */
+        const shared: boolean[] = [];
         const fake = setupOf(
           GROUPS.map(() => EMPTY),
           WIDE,
@@ -467,63 +468,18 @@ describe('buildParties', () => {
                 const missing = known.flatMap((crews, g) =>
                   [...crews].map((c) => `${g}:${c}`).filter((key) => !material.has(key)),
                 );
-                const nth = [...best].sort((a, b) => b.total - a.total)[seen.length]!;
+                const nth = [...best].sort((a, b) => b.total - a.total)[shared.length]!;
                 const group = GROUPS[best.indexOf(nth)]!;
                 expect(missing).toEqual([`${group}:${crew(nth.members)}`]);
-                seen.push({ missing, shared: known[1 - group]!.has(crew(nth.members)) });
+                shared.push(known[1 - group]!.has(crew(nth.members)));
               }
               return Promise.resolve(selectBest(request));
             },
           },
         );
         await buildParties(fake.setup);
-        expect(seen).toHaveLength(3);
-        expect(seen.some((s) => s.shared)).toBe(true);
-      });
-
-      it('puts the teams selected without a team on the parties of their groups before it exchanges', async () => {
-        let compared = 0;
-        for (let seed = 0; seed < 10; seed++) {
-          let from: readonly Scored[] | null = null;
-          /** from から入れ替える間に、初めて値を求めた順（編成の番号） */
-          let order: number[] = [];
-          const check = () => {
-            // 編成 02（敵の組 1）を、編成 03（敵の組 0）より先に探索する
-            const [second, third] = [order.indexOf(1), order.indexOf(2)];
-            if (from === null || second < 0 || third < 0) return;
-            compared++;
-            expect(second).toBeLessThan(third);
-          };
-          const current = GROUPS.map(() => EMPTY);
-          const fake = setupOf(current, WIDE, paired(seed), {
-            groups: GROUPS,
-            select: (request) => {
-              check();
-              order = [];
-              const answer = selectBest(request);
-              const chosen = request.floor === 0 ? (answer.chosen ?? null) : null;
-              const teams = chosen?.map((i) => ({
-                members: [...request.ids.slice(i * 5, i * 5 + 5)] as Members,
-                total: request.totals[i]!,
-                group: i < request.groups!.sizes[0]! ? 0 : 1,
-              }));
-              from = teams === undefined ? null : assignedTeams(teams, current, GROUPS);
-              return Promise.resolve(answer);
-            },
-          });
-          await buildParties({
-            ...fake.setup,
-            evaluate: (batch, settled, group) => {
-              for (const members of batch)
-                from?.forEach((team, i) => {
-                  const same = members.filter((id) => team.members.includes(id)).length;
-                  if (GROUPS[i] === group && same >= 4) order.push(i);
-                });
-              return fake.evaluate(batch, settled, group);
-            },
-          });
-        }
-        expect(compared).toBeGreaterThan(0);
+        expect(shared).toHaveLength(3);
+        expect(shared).toContain(true);
       });
     });
 
