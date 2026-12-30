@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 240,
+  "text": "画面（`App.tsx`）が、編成のニケのキャラのデータか、スキル定義の一覧（`support.json`）を 1 度読めないと、「最適編成計算」がそれを読み終えても、画面はすぐには取り直さない（スキル定義そのものは `useSkillDefinitions.ts` の知らせで直した。同じ形が残っている）。その間に始まる探索には、読めないままの低い値が「いまの合計」として渡る（どちらも、画面全体のテスト `apps/web/src/skillRetry.isolated.test.tsx` の失敗させるファイルを替えて確かめた）。原因: キャラのデータ（`useCharacterCache.ts` の `extraKey`）は、描き直したときだけ共有の表から取り込み、ほかの所が読み終えたことでは描き直さない。一覧の失敗（`indexError`）は、読み直す所も消す所も無い。直し方の案: どちらも `SharedLoads` の `subscribe` で知らせを受ける"
+}

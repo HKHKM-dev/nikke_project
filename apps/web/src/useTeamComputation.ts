@@ -54,5 +54,7 @@ export function useTeamComputation<T extends ComputeSource>(
 
   // 覚えている結果がある入力は、描くときにその場で出す（effect で出すと、切り替えた直後の描画に前の入力の結果が混ざる）
   const hit = useMemo(() => (shown?.source === source ? undefined : cache.get(source.input)), [shown, source, cache]);
-  return hit === undefined ? { shown, computing } : { shown: { computed: hit, source }, computing: false };
+  if (hit !== undefined) return { shown: { computed: hit, source }, computing: false };
+  // 入力が変わった直後の描画から計算中にする（effect が立てる印は 1 回遅れ、その間に最適編成計算が前の入力の値で始まる）
+  return { shown, computing: computing || shown?.source !== source };
 }

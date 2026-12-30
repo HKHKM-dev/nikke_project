@@ -3,6 +3,13 @@
 export class SharedLoads<T> {
   readonly #loaded = new Map<string, T>();
   readonly #pending = new Map<string, Promise<T>>();
+  readonly #listeners = new Set<() => void>();
+
+  /** 何かを読み終えるたびに知らせる。返す関数でやめる */
+  subscribe(listener: () => void): () => void {
+    this.#listeners.add(listener);
+    return () => void this.#listeners.delete(listener);
+  }
 
   /** 読み終えたもの（無ければ undefined） */
   get(key: string): T | undefined {
@@ -21,6 +28,7 @@ export class SharedLoads<T> {
     if (!p) {
       p = load().then((value) => {
         this.#loaded.set(key, value);
+        for (const listener of this.#listeners) listener();
         return value;
       });
       p.finally(() => this.#pending.delete(key)).catch(() => {});

@@ -101,6 +101,68 @@ describe('searchBurstOrder', () => {
     expect(result!.best.order).toEqual(current);
   });
 
+  /** 撃った並びの値が表にあればその値、無ければ 100 の模型。撃つ回数は shots 回 */
+  const tableOf = (shots: number, totals: Record<string, number>) => async (orders: readonly BurstOrder[]) =>
+    orders.map((o) => {
+      const seq = o.Step2 ?? [0, 1];
+      const fired = Array.from({ length: shots }, (_, i) => seq[i % seq.length]!);
+      return { ...outcomeOf(o), total: totals[fired.join('')] ?? 100, fired: { Step1: [], Step2: fired, Step3: [] } };
+    });
+
+  it('tries the cycles that differ only after the shots that auto fired', async () => {
+    // オートは 2 発。001 は 3 発撃てて、いちばん高い
+    const more = async (orders: readonly BurstOrder[]) =>
+      orders.map((o) => {
+        const best = o.Step2?.join('') === '001';
+        const fired = best ? [0, 0, 1] : (o.Step2 ?? [0, 1]).slice(0, 2);
+        const steps = { Step1: [], Step2: fired, Step3: [] };
+        return { total: best ? 200 : 100, fullBursts: fired.length, chainTimeouts: 0, fired: steps };
+      });
+    expect((await searchBurstOrder(STEPS, {}, more, nothing))!.best.order).toEqual({ Step2: [0, 0, 1] });
+  });
+
+  it('takes the short order when a longer one has the same total', async () => {
+    const current = { Step2: [0, 1, 1, 0, 0, 1] };
+    const result = await searchBurstOrder(STEPS, current, tableOf(6, { '011001': 200, '111111': 200 }), nothing);
+    expect(result!.best.order).toEqual({ Step2: [1] });
+    expect(result!.short).toBe(result!.best);
+  });
+
+  it('counts the order as short when the last step rewrites it as a short cycle', async () => {
+    // 5 個のくり返し（いまの指定）が、4 発しか撃たないので 4 個に縮む。0 は続けられないので、1 では試さない
+    const current = { Step2: [0, 0, 1, 1, 1] };
+    const lost = async (orders: readonly BurstOrder[]) =>
+      (await tableOf(4, { '0011': 200, '1111': 150 })(orders)).map((o) => ({
+        ...o,
+        chainTimeouts: o.fired.Step2.join('') === '0000' ? 1 : 0,
+      }));
+    const seen: number[] = [];
+    const result = await searchBurstOrder(STEPS, current, lost, (r) => seen.push(r.short.outcome.total));
+    expect(seen[0]).toBe(100);
+    expect(result!.best.order).toEqual({ Step2: [0, 0, 1, 1] });
+    expect(result!.short).toBe(result!.best);
+  });
+
+  it('counts a short order that is found only while it changes a longer one', async () => {
+    // II は 3 人で 4 発（4 個のくり返しは数が多く、初めには試さない）、III は 6 発で、長い順がいちばん高い
+    const totals = (two: string, three: string) =>
+      100 + (two === '0112' ? 20 : two === '0110' ? 10 : 0) + (three === '344433' ? (two === '0112' ? -15 : 30) : 0);
+    const both = async (orders: readonly BurstOrder[]) =>
+      orders.map((o) => {
+        const of = (seq: readonly number[], n: number) => Array.from({ length: n }, (_, i) => seq[i % seq.length]!);
+        const fired = { Step1: [], Step2: of(o.Step2 ?? [0, 1, 2], 4), Step3: of(o.Step3 ?? [3, 4], 6) };
+        const total = totals(fired.Step2.join(''), fired.Step3.join(''));
+        return { total, fullBursts: 6, chainTimeouts: 0, fired };
+      });
+    const steps = [
+      { step: 'Step2' as const, slots: [0, 1, 2] },
+      { step: 'Step3' as const, slots: [3, 4] },
+    ];
+    const result = await searchBurstOrder(steps, { Step3: [3, 4, 4, 4, 3, 3] }, both, nothing);
+    expect(result!.best.order.Step3).toEqual([3, 4, 4, 4, 3]);
+    expect(result!.short.outcome.total).toBe(120);
+  });
+
   it('returns what it has when it is stopped, and null when even auto is unknown', async () => {
     let calls = 0;
     const stopping = async (orders: readonly BurstOrder[]) => (++calls > 3 ? null : orders.map(outcomeOf));
@@ -118,8 +180,14 @@ describe('searchBurstOrder', () => {
 
 describe('順の作り方', () => {
   it('cyclesOf: 続けられないニケの連続だけを省く（つなぎ目も）', () => {
-    const cycles = cyclesOf([0, 1], new Set([0]), 12).map((q) => q.join(''));
+    const cycles = cyclesOf([0, 1], new Set([0])).map((q) => q.join(''));
     expect(cycles).toEqual(['0', '1', '01', '10', '011', '101', '110', '0111', '1011', '1101', '1110']);
+  });
+
+  it('cyclesOf: 初めの数発だけが同じくり返しは、別のものとして残す', () => {
+    const cycles = cyclesOf([0, 1], new Set()).map((q) => q.join(''));
+    expect(cycles).toEqual(expect.arrayContaining(['0', '001', '0001', '01', '011', '010']));
+    expect(cycles).not.toContain('0101');
   });
 
   it('neighborsOf: 長さを変えずに 1 か所だけ変える', () => {

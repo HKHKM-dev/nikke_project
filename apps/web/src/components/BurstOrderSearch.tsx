@@ -33,7 +33,7 @@ function gainText(found: FoundOrder, auto: number): string {
 
 /** 順の書き方。短い並びは並びのまま、長い並びは、いちばん多く撃つニケのほかの番号だけを書く（「イは 3・6 回目、ほかはア」） */
 export function orderText(names: readonly string[]): string {
-  if (names.length === 1) return `${names[0]}だけ`;
+  if (new Set(names).size === 1) return `${names[0]}だけ`;
   if (names.length <= SHORT_CYCLE) return `くり返し: ${names.join(' → ')}`;
   const at = new Map<string, number[]>();
   names.forEach((name, i) => at.set(name, [...(at.get(name) ?? []), i + 1]));
