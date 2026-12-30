@@ -113,6 +113,7 @@ describe('computeTriggerDamage', () => {
       accumulateRatio: 0,
       burstCooldown: 0,
       maxAmmoRatio: 0,
+      maxAmmoParts: [],
       maxAmmoDown: 0,
       maxAmmoNoOverlap: 0,
       maxHpRatio: 0,

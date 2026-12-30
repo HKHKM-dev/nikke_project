@@ -518,7 +518,7 @@ function partialChargeProgressIn(result: SimResult, ctx: MetricContext): number 
 }
 
 /**
- * そのフレームの区間の最大装弾数（最大装弾数▲▼を足して丸めた値。C-0017。V-0179）。録画ではリロードを終えた直後の
+ * そのフレームの区間の最大装弾数（最大装弾数▲▼を足した値。C-1757。V-0179）。録画ではリロードを終えた直後の
  * 照準の横の残弾と比べる。使用武器の変更の間は変更後の武器の装弾数
  */
 function maxAmmoAt(result: SimResult, ctx: MetricContext): number {

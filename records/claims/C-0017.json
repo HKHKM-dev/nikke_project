@@ -1,14 +1,14 @@
 {
   "id": "C-0017",
   "text": "最大装弾数▲は加算して四捨五入し、効果が切れたら削る",
-  "state": "確定",
+  "state": "棄却",
   "topic": "射撃（間隔・リロード・チャージ）",
   "grade": "厳密一致",
-  "basis": "verification.md Stage 10（録画 0037・0039）",
-  "model": "`frame/firing.ts`",
+  "basis": "verification.md Stage 10（録画 0037・0039）。2026-12-30 棄却（V-1016。オーナーの判断）: 端数の丸めは「加算して四捨五入」でなく、効果ごとに四捨五入した発数を足す。2 つの読みで発数が分かれる録画 6 本が、どれも効果ごとと合った。根拠の録画 0037・0039 は、どちらの読みでも同じ値だった。切れたら削ることは変わらず、C-1757（確定）に置き換えた",
+  "model": "C-1757 に置き換え",
   "replaces": [],
-  "updated": "2026-09-23",
+  "updated": "2026-12-30",
   "subject": {
-    "places": ["data/skills/300.json の skill2 の effects[0]", "data/skills/308.json の burst の effects[0]"]
+    "mechanism": "firing"
   }
 }

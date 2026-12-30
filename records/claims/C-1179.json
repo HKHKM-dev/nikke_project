@@ -12,7 +12,7 @@
     "places": ["data/skills/72.json の treasureSkills.skill2 の effects[0]"]
   },
   "decidedOn": [],
-  "parameterFree": "説明文の値（命中 70 回・最大装弾数 56.7%・10 スタック）と、最大装弾数▲の丸め・切れた時の削り（C-0017・録画 0039）",
+  "parameterFree": "説明文の値（命中 70 回・最大装弾数 56.7%・10 スタック）と、最大装弾数▲の丸め・切れた時の削り（C-1757・録画 0039）",
   "minimal": [
     {
       "observations": [

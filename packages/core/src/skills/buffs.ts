@@ -79,6 +79,9 @@ export type AttackPart = { source: string; ratio: number; flat: number; self?: t
 /** チャージ速度▲の 1 件（超過分の変換の丸め用。V-0640）。source は出どころ（`<resourceId>.<スロット>`。育成の効果層は `build`） */
 export type ChargeSpeedPart = Pick<AttackPart, 'source' | 'ratio'>;
 
+/** 最大装弾数▲▼の比率の 1 件（効果ごとの丸め用）。noOverlap は「同一効果は重複不可」の▼ */
+export type MaxAmmoPart = Pick<AttackPart, 'source' | 'ratio'> & { noOverlap?: true };
+
 /** 1 体が受けるバフの合計。attackFlat 以外はすべて比率の加算（0.2 = +20%） */
 export type BuffTotals = {
   /** 攻撃力の比率加算。Σ(stat attack, scaling ratio) */
@@ -163,8 +166,10 @@ export type BuffTotals = {
    * 1 パス目が発動のフレームに件の一覧から読む（frame/firstPass.ts）。区間の合計は表示だけで、ダメージの式は読まない
    */
   burstCooldown: number;
-  /** 最大装弾数の比率の加算（frame/firing.ts の effectiveMaxAmmo）。ダメージの式は読まない */
+  /** 最大装弾数の比率の加算（増加状態の判定と区間の鍵だけが読む。発数は maxAmmoParts から作る） */
   maxAmmoRatio: number;
+  /** 最大装弾数▲▼の比率の内訳（働いていない重複不可の▼も入る）。発数への丸め（maxAmmoRoundsOf）が読む */
+  maxAmmoParts: readonly MaxAmmoPart[];
   /** 最大装弾数▼（重複不可でないもの）の和。0 でない間は、重複不可の▼が働かない（addRatioTo） */
   maxAmmoDown: number;
   /** 「同一効果は重複不可」の最大装弾数▼の和（StatContentItem.noOverlap。働いているかは問わない） */
@@ -318,6 +323,7 @@ export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
   accumulateRatio: 0,
   burstCooldown: 0,
   maxAmmoRatio: 0,
+  maxAmmoParts: Object.freeze([]) as readonly MaxAmmoPart[],
   maxAmmoDown: 0,
   maxAmmoNoOverlap: 0,
   maxHpRatio: 0,
@@ -355,7 +361,7 @@ export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
 });
 
 /** 比率を足す BuffTotals の欄（数の欄） */
-type RatioField = Exclude<keyof BuffTotals, 'weapon' | 'attackParts' | 'chargeSpeedParts'>;
+type RatioField = Exclude<keyof BuffTotals, 'weapon' | 'attackParts' | 'chargeSpeedParts' | 'maxAmmoParts'>;
 
 /**
  * stat に対応する BuffTotals の比率フィールド。名前の違う 5 つのほかは、stat と同じ名前の欄。同じ名前の数の欄が BuffTotals に無い
@@ -390,7 +396,7 @@ export function addRatioBuff(totals: BuffTotals, stat: BuffStat, ratio: number, 
   return next;
 }
 
-/** 比率を totals に書き込んで足す。攻撃力とチャージ速度は内訳にも出どころ source で足す（内訳の配列は作り直す） */
+/** 比率を totals に書き込んで足す。攻撃力・チャージ速度・最大装弾数は内訳にも出どころ source で足す（内訳の配列は作り直す） */
 function addRatioTo(
   totals: BuffTotals,
   stat: BuffStat,
@@ -404,6 +410,8 @@ function addRatioTo(
   totals[field] = before + ratio;
   if (stat === 'hitRate' && ratio > 0) totals.hitRateUp += ratio;
   if (stat === 'chargeSpeed') totals.chargeSpeedParts = [...totals.chargeSpeedParts, { source, ratio }];
+  if (stat === 'maxAmmo')
+    totals.maxAmmoParts = [...totals.maxAmmoParts, { source, ratio, ...(noOverlap ? { noOverlap } : {}) }];
   // 重複不可の▼は、ほかの▼が無いときだけ和に入れる（足す順によらない。C-1746）
   if (stat === 'maxAmmo' && ratio < 0) {
     if (noOverlap) {
@@ -419,7 +427,7 @@ function addRatioTo(
   }
 }
 
-/** 内訳を key ごとに足し、まとめた値ごとに四捨五入してから足した和（攻撃力▲・チャージ速度▲の丸め） */
+/** 内訳を key ごとに足し、まとめた値ごとに四捨五入してから足した和（攻撃力▲・チャージ速度▲・最大装弾数▲▼の丸め） */
 function sumRoundedGroups<T>(parts: readonly T[], keyOf: (part: T) => string, amountOf: (part: T) => number): number {
   const groups = new Map<string, number>();
   for (const part of parts) {
@@ -429,6 +437,19 @@ function sumRoundedGroups<T>(parts: readonly T[], keyOf: (part: T) => string, am
   let sum = 0;
   for (const amount of groups.values()) sum += Math.round(amount);
   return sum;
+}
+
+/**
+ * 最大装弾数▲▼の比率で増減する発数。効果ごとに四捨五入してから足す（同じスキルの同じ値＝スタックと、OL の同じ Lv の行は 1 つに
+ * まとめる。C-1757）。重複不可の▼は、ほかの▼が無いときだけ入れる（C-1746）
+ */
+export function maxAmmoRoundsOf(base: number, buffs: Pick<BuffTotals, 'maxAmmoParts' | 'maxAmmoDown'>): number {
+  return sumRoundedGroups(
+    buffs.maxAmmoDown === 0 ? buffs.maxAmmoParts : buffs.maxAmmoParts.filter((p) => !p.noOverlap),
+    (part) => `${part.source.startsWith('build:overload:') ? 'overload' : part.source}|${part.ratio}`,
+    // 1e-9 は、ちょうど 0.5 の端数（切り上げ）が浮動小数の誤差で下に落ちないため
+    (part) => base * part.ratio + 1e-9,
+  );
 }
 
 /** 攻撃力▲の 1 件の「効果」の鍵（同じスキルの同じ値の効果＝スタックは 1 つにまとめる） */

@@ -1,9 +1,9 @@
 // 射撃に効くバフ（最大装弾数・リロード速度・チャージ速度・攻撃速度）と装弾数無限・使用武器の変更から、射手が使う実効値
 // （FiringParams）を作る（plan/design-stage10.md 3 節、plan/design-stage11-modernia.md 3.4 節）。
-// 最大装弾数は録画 0037・0039（比率は加算、端数は四捨五入）、速度の式は録画 0040（時間 × (1 − 速度)）で確定した。
+// 最大装弾数は効果ごとに四捨五入した発数を足し（C-1757）、速度の式は録画 0040（時間 × (1 − 速度)）で確定した。
 // 攻撃速度▲は、レートの蓄積の倍率（rateScale）として掛ける（plan/design-skill-stage9.md 1.2 節。V-0458）。
 // 射撃姿勢維持型（maintainFireStance > 0）の刻みも、CDN の項目からここで作る（plan/design-fire-stance-cadence.md）。
-import type { BuffTotals, ChangedWeapon } from '../skills/buffs.ts';
+import { maxAmmoRoundsOf, type BuffTotals, type ChangedWeapon } from '../skills/buffs.ts';
 import { GAME_SECONDS_PER_FRAME } from '../time.ts';
 import type { ShotParams } from '../types.ts';
 import {
@@ -17,7 +17,8 @@ import {
 /** 射撃に効くバフの合計（BuffTotals のうち射撃に効くフィールド） */
 export type FiringBuffs = Pick<
   BuffTotals,
-  | 'maxAmmoRatio'
+  | 'maxAmmoParts'
+  | 'maxAmmoDown'
   | 'maxAmmoFlat'
   | 'reloadSpeed'
   | 'reloadRatio'
@@ -32,7 +33,8 @@ export type FiringBuffs = Pick<
 >;
 
 export const ZERO_FIRING_BUFFS: Readonly<FiringBuffs> = Object.freeze({
-  maxAmmoRatio: 0,
+  maxAmmoParts: Object.freeze([]),
+  maxAmmoDown: 0,
   maxAmmoFlat: 0,
   reloadSpeed: 0,
   reloadRatio: 0,
@@ -95,13 +97,6 @@ export type FiringParams = {
 };
 
 /**
- * 最大装弾数の比率の端数の扱い。**録画 0039（録画 A）で四捨五入と確定**:
- * リターの最大装弾数 45.17% でデルタ（SR 6 発）が 6 × 1.4517 = 8.71 → **9**（切り捨てなら 8）、
- * リター自身（SMG 120 発）が 174.2 → **174**（切り上げなら 175）、ドレイクは 3 つ重ねて 9 × 2.6749 = 24.07 → 24
- */
-export const MAX_AMMO_ROUNDING: 'floor' | 'round' = 'round';
-
-/**
  * リロード速度・チャージ速度の式。'subtract' = 時間 × max(0, 1 − 速度)、'divide' = 時間 ÷ (1 + 速度)。
  * **録画 0040（録画 B）で subtract と確定**: アドミのリロード速度 50.91% の間のラム（SR・リロード 2 秒）の
  * リロードが 66f（窓の外は 126f。表示の遅れ 6f を引いて 60f ≒ 120 × 0.4909 = 59f。divide なら 80f）、
@@ -111,7 +106,7 @@ export const SPEED_FORMULA: 'subtract' | 'divide' = 'subtract';
 
 export function isZeroFiring(buffs: FiringBuffs): boolean {
   return (
-    buffs.maxAmmoRatio === 0 &&
+    buffs.maxAmmoParts.length === 0 &&
     buffs.maxAmmoFlat === 0 &&
     buffs.reloadSpeed === 0 &&
     buffs.reloadRatio === 0 &&
@@ -157,13 +152,10 @@ export function speedScaledSeconds(seconds: number, speed: number): number {
   return SPEED_FORMULA === 'subtract' ? seconds * Math.max(0, 1 - speed) : seconds / (1 + Math.max(0, speed));
 }
 
-/** max(1, 丸め(基礎 × (1 + Σ比率)) + Σ固定)。比率は加算（録画 0037。OL の行とキューブも同じ和に入る: C-0328・C-0329） */
+/** max(1, 基礎 + 効果ごとに四捨五入した発数の和 + Σ固定)（C-1757）。OL の行・キューブ・コレクションも同じ形 */
 export function effectiveMaxAmmo(baseMaxAmmo: number, buffs: FiringBuffs): number {
-  if (buffs.maxAmmoRatio === 0 && buffs.maxAmmoFlat === 0) return baseMaxAmmo;
-  const scaled = baseMaxAmmo * (1 + buffs.maxAmmoRatio);
-  // 1e-9 は 9 × 2.2232 のような積の浮動小数の誤差で 1 つ下に落ちないため
-  const rounded = MAX_AMMO_ROUNDING === 'floor' ? Math.floor(scaled + 1e-9) : Math.round(scaled);
-  return Math.max(1, rounded + buffs.maxAmmoFlat);
+  if (buffs.maxAmmoParts.length === 0 && buffs.maxAmmoFlat === 0) return baseMaxAmmo;
+  return Math.max(1, baseMaxAmmo + maxAmmoRoundsOf(baseMaxAmmo, buffs) + buffs.maxAmmoFlat);
 }
 
 /**
