@@ -84,7 +84,7 @@ function validateAppliedDot(
  * 確率のきっかけの dot（plan/design-chance-dot-damage.md 3.1 節）は、付いた記録の無い 1 つの持続ダメージとして、起点ごとの tick に
  * 出る確率の重みを持たせる（frame/dot.ts の chanceDotTicks）。名前の付いた状態・スタック・付け直しの形の違う刻み・数・遅れ・ゲージ・条件とは
  * 組まない（使い手がいない。ゲージの期待値はバーストの時刻表を動かす。同 3.3 節）。restartOnReapply の dot（同 9 節）も同じ専用の道を通るので、
- * 同じ欄を書けない（ほかの欄より先に見る）
+ * condition のほかは同じ欄を書けない（ほかの欄より先に見る）
  */
 function validatePlainDot(v: Record<string, Json>, trigger: EffectTrigger, path: string): void {
   if (isChanceTrigger(trigger)) rejectPlainOnlyKeys(v, path, 'a dot on a chance trigger');
