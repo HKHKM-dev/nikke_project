@@ -421,6 +421,7 @@ describe('OptimalPartyButton', () => {
 
   it.each([
     ['the data of a party', `characters/${III2}.json`],
+    ['the skill definition of a party', `skills/${III2}.json`],
     ['the list of the skill definitions', 'skills/support.json'],
   ])('says that %s could not be loaded, and loads it again on the next press', async (_, file) => {
     const baseUrl = `/optimal-party-button-fail-test/${file}/`;
@@ -442,6 +443,24 @@ describe('OptimalPartyButton', () => {
     await start();
     expect(screen.queryByRole('status')).toBeNull();
   });
+
+  it.each([`characters/${II2}.json`, `skills/${II2}.json`])(
+    'builds without a candidate outside the parties whose %s could not be loaded, and says so',
+    async (file) => {
+      const baseUrl = `/optimal-party-button-candidate-fail-test/${file}/`;
+      const failFetch = coreDataFetch(baseUrl);
+      vi.stubGlobal('fetch', async (url: string | URL | Request) =>
+        String(url).endsWith(file) ? new Response('', { status: 503 }) : failFetch(url),
+      );
+      const { onAdoptParties } = renderScreen({ ...BASE(), baseUrl });
+      await start();
+      await finish();
+      expect([...onAdoptParties.mock.calls[0]![0]].flatMap(([, ids]) => ids)).not.toContain(II2);
+      expect(screen.getByRole('status').textContent).toBe(
+        'ニケ 1 体のデータを読み込めなかったので、候補から外しました。',
+      );
+    },
+  );
 
   it('says that the build masters could not be loaded', async () => {
     renderScreen({ ...BASE(), mastersError: 'HTTP 503' });

@@ -6,7 +6,7 @@
 // 候補は、スキルレベルの合計の絞りから、設定の「候補から除くニケ」を引いたもの（optimalParty.ts の buildCandidatePool。
 // useOptimalParty.ts の usePartyBuildData が読む）。
 // 押してから、候補のスキル定義と編成のダメージを読み終えるまで待って、探索を始める。
-// 始められない訳と探索の失敗は、ボタンの下に出す。押した状態と出す文はページに 1 つで、UI を切り替えても続く。
+// 始められない訳と探索の失敗と、データを読めずに候補から外したニケの数は、ボタンの下に出す。押した状態と出す文はページに 1 つで、UI を切り替えても続く。
 // 探索はページに 1 つで、条件（編成・設定・育成状況）が変わると、止めて結果を消す（PartySearchWatch.tsx）
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useEffect, useMemo } from 'react';
@@ -43,7 +43,7 @@ type Props = {
   onAdoptParties: (built: ReadonlyMap<number, Members>) => void;
 };
 
-/** 押して、探索を始めるのを待っているか（requested）と、ボタンの下に出す文（始められない訳・探索の失敗） */
+/** 押して、探索を始めるのを待っているか（requested）と、ボタンの下に出す文（始められない訳・探索の失敗・候補から外したニケの数） */
 const request = createValueStore<{ requested: boolean; message: string | null }>({ requested: false, message: null });
 
 /** 押した後に置き、読み込みが済んだら探索を始める（候補の読み込みは、押すまでしない）。始めるか、始められないと分かったら、押した状態を戻す */
@@ -94,7 +94,9 @@ function BuildLauncher({
       excluded,
       currentTotals: teams.map((_, i) => totals[i]?.total ?? null),
     });
-    request.set({ requested: false, message: null });
+    const message =
+      status.unreadable > 0 ? `ニケ ${status.unreadable} 体のデータを読み込めなかったので、候補から外しました。` : null;
+    request.set({ requested: false, message });
   }, [stuck, ready, parties, team, roster, masters, enemyMaster, data, status, excluded, teams, totals]);
   return null;
 }
