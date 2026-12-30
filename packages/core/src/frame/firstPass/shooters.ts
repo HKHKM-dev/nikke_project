@@ -359,28 +359,34 @@ export function createShooters({
     return partial !== null && fired === 0 ? 1 : fired;
   };
   /**
+   * 使用武器変更の発の、変更後と基礎のペレット数の比。当たったペレットの数とゲージ（energyAt）はペレット数▲・固定を入れた基礎の武器の
+   * 量なので、比もどちらも▲・固定を入れた数で取る
+   */
+  const changedPelletRatio = (i: number, slot: Slot, f: number, weapon: ChangedWeapon): number => {
+    const buffs = lists.pelletsAt(i, f);
+    return pelletsPerShot(weapon.shot.shotCount, buffs) / pelletsPerShot(slot.character.shot.shotCount, buffs);
+  };
+  /**
    * 発のクリティカルのペレット（plan/design-k.md 2.2 節。V-0848）。ペレット数を替える使用武器変更の発は、変更後のペレット数で
    * 数える。SG でない基礎の武器は変更後のペレット数 × 1 銃口の命中の期待値（二丁持ちの銃口の数を掛けない）、SG の基礎の武器は当たった
-   * ペレットの数を変更後のペレット数の比で直す。ほかは当たったペレットの数
+   * ペレットの数を変更後のペレット数の比（changedPelletRatio）で直す。ほかは当たったペレットの数
    */
   const critPelletsOf = (
     i: number,
     slot: Slot,
-    shot: ShotParams,
-    params: FiringParams,
+    f: number,
+    weapon: FiringParams['weapon'],
     critRate: number,
     hits: number,
     pelletCount: number,
   ): number => {
-    const base = slot.character.shot;
-    const changedPellets = params.weapon !== null && shot.shotCount !== base.shotCount;
     return (
       critRate *
-      (!changedPellets
+      (weapon === null || weapon.shot.shotCount === slot.character.shot.shotCount
         ? pelletCount
         : slot.character.weaponType === 'SG'
-          ? (pelletCount * shot.shotCount) / base.shotCount
-          : (shot.shotCount * hits) / muzzleHits[i]!)
+          ? pelletCount * changedPelletRatio(i, slot, f, weapon)
+          : (weapon.shot.shotCount * hits) / muzzleHits[i]!)
     );
   };
   /**
@@ -397,13 +403,8 @@ export function createShooters({
     weight: number,
   ): number => {
     const base = slot.character.shot;
-    // 読んだ値のある変更は、変更後のペレット数で数える（ドレイク：グレイトヴィランの S1 は 10 → 15。V-1020）。energyAt は
-    // ペレット数▲を入れた基礎の武器の量なので、比も▲を入れた数で取る
-    const buffs = lists.pelletsAt(i, f);
-    const pelletScale =
-      weapon?.gaugePerShot !== undefined
-        ? pelletsPerShot(weapon.shot.shotCount, buffs) / pelletsPerShot(base.shotCount, buffs)
-        : 1;
+    // 読んだ値のある変更は、変更後のペレット数で数える（ドレイク：グレイトヴィランの S1 は 10 → 15。V-1020）
+    const pelletScale = weapon?.gaugePerShot !== undefined ? changedPelletRatio(i, slot, f, weapon) : 1;
     const shotEnergy = energyAt(i, f) * weight * pelletScale;
     // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない。1 ヒットのゲージは録画で読んだ値（gaugePerShot。V-1018）で、
     // 無い変更は基礎の武器の量のまま（確かめていない）。チャージする変更後の武器には、その武器の
@@ -486,7 +487,7 @@ export function createShooters({
     });
     const critHits = hits * critRate;
     log.critHits!.push(critHits);
-    const critPellets = critPelletsOf(i, slot, shot, params, critRate, hits, pelletCount);
+    const critPellets = critPelletsOf(i, slot, f, params.weapon, critRate, hits, pelletCount);
     log.critPellets!.push(critPellets);
     log.pelletHits!.push(pelletCount);
     // 「最後の弾丸」が最後の 1 発でない武器（二丁持ち）は、撃った後の残弾がその発の数より少ない発がきっかけ

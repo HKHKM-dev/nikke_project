@@ -129,6 +129,38 @@ it('counts pellet count increases once on Over Overdrive shots (V-1020)', () => 
   for (const x of ratios) expect(x).toBeCloseTo((4000 * 2.5 * 20) / 15, 6);
 });
 
+// 発の critPellets ÷ 会心率 ÷ pelletHits（基礎の武器のペレットの当たり）= 変更後と基礎のペレットの数の比。レオナ（382）のペレット数▲ 5 個は、
+// 変更後と基礎のそれぞれに足す。固定（どちらも 1 個）は使用武器変更を持つキャラに無いので、S1 に書き足した定義で見る
+const ZWEI = 390;
+it.each<[string, number, readonly number[], boolean, number]>([
+  ['ドレイク：グレイトヴィラン、▲なし', DRAKE_GV, [82, 330, 231], false, 15 / 10],
+  ['ドレイク：グレイトヴィラン、▲5', DRAKE_GV, [82, 382, 231], false, 20 / 15],
+  ['ドレイク：グレイトヴィラン、固定', DRAKE_GV, [82, 330, 231], true, 1],
+  ['ドレイク：グレイトヴィラン、▲5 と固定', DRAKE_GV, [82, 382, 231], true, 1],
+  ['ツバイ、▲なし', ZWEI, [330, 231], false, 1 / 5],
+])('counts critical pellets of a changed weapon by its own pellet count (%s)', (_name, id, allies, single, ratio) => {
+  const changer = fixedSlot(id, {
+    edit: (raw) => {
+      if (single)
+        raw.skills.skill1!.effects.push({
+          kind: 'timed',
+          trigger: 'battleStart',
+          target: 'self',
+          stat: 'singlePellet',
+          durationSeconds: 180,
+        });
+    },
+  });
+  const r = runSimulation(fixedTeam([...allies.map((a) => fixedSlot(a)), changer], allies.length));
+  const log = r.shots[allies.length]!;
+  const ratios = log.weaponChangeShotFrames!.map((f) => {
+    const k = log.frames.indexOf(f);
+    return log.critPellets![k]! / (log.critHits![k]! / log.hits![k]!) / log.pelletHits![k]!;
+  });
+  expect(ratios.length).toBeGreaterThan(0);
+  for (const x of ratios) expect(x).toBeCloseTo(ratio, 9);
+});
+
 it('counts the ally gauge of Over Overdrive shots by 15 pellets (C-0627)', () => {
   // アニス：スター（17）の味方のゲージは、SG の味方の当たったペレットごとに足す。バースト II は
   // アルカナ：フォーチュンメイト（583。ペレット数▲は自分だけ）
