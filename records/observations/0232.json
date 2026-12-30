@@ -494,5 +494,35 @@
       "slot": 2,
       "source": "burst"
     }
+  },
+  {
+    "id": "0232-19",
+    "recording": "0232",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [137, 132, 138],
+    "description": "ウンファ：TU の炸裂弾の増分から、次の基礎の SR の増分までの動画のフレーム（1・2・4 回目のバースト）",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "炸裂弾は f2704・5192・7603・10027（0232-18）、次の SR は f2841・5324・7737・10165。II の替わり目から数えると 4 回とも 160f。3 回目は 134f だが比べない（代表の時刻のモデルでは、3 回目の途中に的のジャンプが来て、窓の入りに早く撃つ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "weaponChangeShotToNextShot",
+      "args": {
+        "slot": 2,
+        "n": "0,1,3"
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1023",
+    "readAt": "2026-12-30"
   }
 ]

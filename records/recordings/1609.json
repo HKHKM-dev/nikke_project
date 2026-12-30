@@ -1,0 +1,59 @@
+{
+  "id": "1609",
+  "date": "2026-12-30",
+  "folder": "range",
+  "file": "20261230-1609_laplace-ada_team-2.mp4",
+  "original": "2026-12-30_21-51-02.mp4",
+  "durationSec": 205.3,
+  "frames": 12317,
+  "fps": 60,
+  "sizeMB": 248.8,
+  "sha256": "21961f4c0383",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 93,
+      "name": "エマ：タクティカル・アップ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 95,
+      "name": "ウンファ：タクティカル・アップ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 100,
+      "name": "ラプラス",
+      "controlled": true,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 4,
+      "rid": 840,
+      "name": "エイダ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 316,
+      "name": "ベルベット",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Water"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-30T21:57+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

@@ -42,11 +42,12 @@ export type MeasuredBurstDelayRow = {
    */
   sameActivationBuffsOnHit?: true;
   /**
-   * 持ち替えの空き: true なら、そのキャラの発動の印（hexagonFrameOf）から効果の発火（effectFrames）のフレームまで、基礎の武器を撃たない
-   * （射手を進めない。リロードも進まず、込め終わりも書かない）。使用武器変更が効果の発火の次のフレームから撃つキャラに書く。
-   * 確かめたのはチャージしない基礎の武器（モダニアの MG）だけで、狙えない窓の入りに撃つチャージ武器の発は止めない
+   * 持ち替えの空き: 書いた行のキャラは、効果の発火（effectFrames）のフレームまで基礎の武器を撃たない（射手を進めない。リロードも進まず、
+   * 込め終わりも書かない）。使用武器変更が効果の発火の次のフレームから撃つキャラに書く。止める始まりは、true なら発動の印
+   * （hexagonFrameOf。モダニア）、'activation' なら本当の発動（ラプラス。溜めている途中の発も出ない）。
+   * 狙えない窓の入りに撃つ発も出ない
    */
-  holdFireUntilEffect?: true;
+  holdFireUntilEffect?: true | 'activation';
   delays: BurstDelays;
   claim: string;
 };
@@ -221,12 +222,14 @@ export const MEASURED_BURST_DELAYS: readonly MeasuredBurstDelayRow[] = [
     delays: { hitFrames: 22, effectFrames: 0, hitOffsets: [0, 12, 24, 35, 47, 59] },
     claim: 'C-1323',
   },
-  // ラプラス（宝物あり）: 使用武器変更（ビーム）は効果の発火の次のフレームから撃つので、効果は最初の発の 1f 前にした。宝物なしは未測定
+  // ラプラス（宝物あり）: 使用武器変更（ビーム）は効果の発火の次のフレームから撃つので、効果は最初の発の 1f 前にした。宝物なしは未測定。
+  // 基礎の RL は発動で止まる（C-1764）
   {
     resourceIds: [100],
     treasure: true,
     delays: { hitFrames: 7, effectFrames: 5 },
     windowFromActivation: true,
+    holdFireUntilEffect: 'activation',
     claim: 'C-1204',
   },
   // ヘルム：アクアマリン: 電撃の敵への追加ダメージ（burst の effects[1]。burstUse）もヒットと同じフレームに出る
@@ -328,9 +331,9 @@ export function burstWindowTrimOf(character: DelayKey): number {
   return row?.windowFromActivation === true ? row.delays.effectFrames : 0;
 }
 
-/** 発動の印から効果の発火まで基礎の武器を撃たないか（MeasuredBurstDelayRow.holdFireUntilEffect）。表に無ければ false */
-export function holdsFireUntilEffect(character: DelayKey): boolean {
-  return measuredBurstDelayRow(character)?.holdFireUntilEffect === true;
+/** 効果の発火まで基礎の武器を撃たない区間の始まり（MeasuredBurstDelayRow.holdFireUntilEffect）。書いていなければ undefined */
+export function holdsFireUntilEffect(character: DelayKey): true | 'activation' | undefined {
+  return measuredBurstDelayRow(character)?.holdFireUntilEffect;
 }
 
 /** 同じ発動の▲がヒットに乗るか（plan/design-burst-landing.md 10 節）。表に無ければ false */

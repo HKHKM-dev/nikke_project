@@ -189,6 +189,11 @@ describe('録画 0232 の編成（フラワー + ウンファ：TU）', () => {
     }
   });
 
+  it('fires the first base SR shot 134 frames after the round (C-1763)', () => {
+    const waits = windows.map((w) => shots.frames.find((f) => f >= w.end)! - (w.end - 1));
+    expect(waits).toEqual(windows.map(() => 134));
+  });
+
   it('keeps the weapon items of the loop from the frame after the burst until the round is spent', () => {
     const items = itemsOf(plan.history, { holder: 1, stat: 'weapon' });
     expect(items.map((i) => i.start)).toEqual(uses.map((f) => f + 1));

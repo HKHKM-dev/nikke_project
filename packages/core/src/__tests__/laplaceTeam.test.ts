@@ -84,6 +84,14 @@ describe.each(Object.entries(CASES))('編成: %s', (name, { input, treasure }) =
     });
   });
 
+  it('does not fire the base RL between the Burst activation and the beam (treasure version. V-1024)', () => {
+    if (!treasure) return;
+    for (const a of activations) {
+      const first = changed.find((f) => f > a.frame)!;
+      expect(plan.shots[L]!.frames.filter((f) => f > a.frame && f < first)).toEqual([]);
+    }
+  });
+
   it('makes the beam true damage only when Hero Vision is at max stacks at the Burst (judged once)', () => {
     for (const w of weapon) {
       const effect = w.origin.kind === 'timed' ? w.origin.effect : null;

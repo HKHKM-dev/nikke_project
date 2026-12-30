@@ -246,7 +246,8 @@
             "en": "The changed weapon (beam) is not in CDN, so it was read from recordings (V-0772): instant hit, no charge, one shot every 2.5 frames (2/3-frame steps; 1412 rpm), no reload during the duration. The window ends with the Full Burst (the last recorded shot is 582 frames after 00.00, 4 frames before the model's last shot; V-0772). Core hits follow the base RL row (when the crosshair is on the core; body hits in a Burst without shooting input). The additional Pierce makes allies' Pierce Damage ups apply to the changed shots. Burst gauge per changed shot is unverified (the model uses one base weapon shot). \"Normal damage is applied as true damage at max Hero Vision stacks\" is judged once when the Burst is used (if Hero Vision ends midway, the later shots stay true damage)"
           },
           "claims": [
-            "C-1200"
+            "C-1200",
+            "C-1764"
           ]
         },
         {
@@ -269,7 +270,8 @@
             "en": "The change when Hero Vision is not at max stacks (normal damage is not true damage). Same shape as effects[0]"
           },
           "claims": [
-            "C-1200"
+            "C-1200",
+            "C-1764"
           ]
         },
         {

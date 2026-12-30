@@ -196,7 +196,7 @@ export type BurstDelayOverrideSetup = {
     hitOffsets?: number[];
     windowFromActivation?: true;
     sameActivationBuffsOnHit?: true;
-    holdFireUntilEffect?: true;
+    holdFireUntilEffect?: true | 'activation';
     origin?: 'mark' | 'activation';
   };
 };
@@ -213,7 +213,7 @@ export function burstDelayOverrideOf(o: BurstDelayOverrideSetup): BurstDelayOver
             resourceIds: [o.rid],
             ...(r.windowFromActivation === true ? { windowFromActivation: true as const } : {}),
             ...(r.sameActivationBuffsOnHit === true ? { sameActivationBuffsOnHit: true as const } : {}),
-            ...(r.holdFireUntilEffect === true ? { holdFireUntilEffect: true as const } : {}),
+            ...(r.holdFireUntilEffect === undefined ? {} : { holdFireUntilEffect: r.holdFireUntilEffect }),
             delays: {
               hitFrames: r.hitFrames,
               effectFrames: r.effectFrames,
