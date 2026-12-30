@@ -195,6 +195,8 @@ export function ClassicView({
       <DndContext
         sensors={sensors}
         collisionDetection={pointerWithin}
+        // 左の欄は画面に貼り付くので、持ち上げたままスクロールすると、始めに測った位置とずれる。動かしている間も測り直す
+        measuring={{ droppable: { frequency: 100 } }}
         // 画面端の自動スクロールと、離した後にフォーカスを戻す動きは、モダンと同じく使わない（ModernView）
         autoScroll={false}
         accessibility={{ restoreFocus: false }}

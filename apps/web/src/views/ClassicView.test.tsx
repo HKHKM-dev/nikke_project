@@ -140,3 +140,20 @@ it('計算できない編成の訳を、編成の名前を付けて出す', asyn
     expect(screen.getByText('編成01: だめ')).toBeTruthy();
   });
 });
+
+it('一覧のニケをドラッグして別の編成のマスに置き、元に戻す', async () => {
+  // happy-dom は位置を持たないので、落とす先のマスだけに位置を付ける
+  const target = cell(2, 4);
+  target.getBoundingClientRect = () => new DOMRect(200, 100, 50, 50);
+  const row = within(list()).getByText('アニス').closest('button')!;
+  fireEvent.mouseDown(row, { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.mouseMove(document, { clientX: 30, clientY: 30 });
+  fireEvent.mouseMove(document, { clientX: 220, clientY: 120 });
+  await waitFor(() => expect(target.className).toContain('classic-cell-over'));
+  fireEvent.mouseUp(document);
+  await waitFor(() => expect(nameAt(2, 4)).toBe('アニス'));
+  // 離した直後のクリックは 1 回止まる（suppressNextClick）。外れるまで待つ
+  await new Promise((resolve) => setTimeout(resolve));
+  press('元に戻す');
+  expect(nameAt(2, 4)).toBe('空き');
+});
