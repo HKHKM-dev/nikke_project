@@ -110,14 +110,16 @@
           "durationRef": 2,
           "trueDamage": true,
           "instantFire": true,
+          "gaugePerShot": 22000,
           "firstShotDelayFrames": 12,
           "infiniteAmmo": true,
           "assumes": {
-            "ja": "変更後の武器はチャージしない即着弾の連射で、発射レートは CDN の 150rpm（23・24f ごと）。最初の発は II の発動の替わり目の 8f 後（窓が射手に見えてから 12f）。10 秒の維持の間リロードしない（説明文に装弾数無限の行は無く、録画で読んだ）。1 発は最終攻撃力 × X% の防御力無視ダメージ（防御力を引かない）で、フルチャージ倍率は乗らず、コア・会心・距離ボーナス・フルバーストの和に、防御力無視ダメージ▲の和と受けるダメージ▲の和がそれぞれ別の乗数で掛かる。射撃場の的でコアに当たる割合は的の表の行（coreHitRate.weaponChanges の 861:burst）。発がときどき総ダメージに出ない回がある（モデルは弾丸命中率 1）。終わると基礎の SR に満タンのマガジンで戻り、リロードの後の 1 発目と同じ待ちで撃つ",
-            "en": "The changed weapon is a hitscan rapid fire without charging, at the CDN rate of 150 rpm (every 23-24 frames). The first shot comes 8 frames after the Burst II hexagon change (12 frames after the window becomes visible to the shooter). It does not reload during the 10 s (the description has no unlimited ammo line; read from recordings). One shot is true damage of final ATK × X% (no defence subtracted) without the full charge multiplier; the core/crit/range bonus/full burst sum is multiplied by the True Damage up sum and the Damage Taken up sum as separate multipliers. On the range target the share of core hits is the target table row (coreHitRate.weaponChanges 861:burst). Some shots now and then do not show in the total damage (the model uses a bullet hit rate of 1). Afterwards the base SR comes back with a full magazine and fires after the same wait as the first shot after a reload"
+            "ja": "変更後の武器はチャージしない即着弾の連射で、発射レートは CDN の 150rpm（23・24f ごと）。最初の発は II の発動の替わり目の 8f 後（窓が射手に見えてから 12f）。10 秒の維持の間リロードしない（説明文に装弾数無限の行は無く、録画で読んだ）。1 発は最終攻撃力 × X% の防御力無視ダメージ（防御力を引かない）で、フルチャージ倍率は乗らず、コア・会心・距離ボーナス・フルバーストの和に、防御力無視ダメージ▲の和と受けるダメージ▲の和がそれぞれ別の乗数で掛かる。射撃場の的でコアに当たる割合は的の表の行（coreHitRate.weaponChanges の 861:burst）。発がときどき総ダメージに出ない回がある（モデルは弾丸命中率 1）。終わると基礎の SR に満タンのマガジンで戻り、リロードの後の 1 発目と同じ待ちで撃つ。1 発のゲージは 22,000（2.2%。録画のバーの段。C-1762）",
+            "en": "The changed weapon is a hitscan rapid fire without charging, at the CDN rate of 150 rpm (every 23-24 frames). The first shot comes 8 frames after the Burst II hexagon change (12 frames after the window becomes visible to the shooter). It does not reload during the 10 s (the description has no unlimited ammo line; read from recordings). One shot is true damage of final ATK × X% (no defence subtracted) without the full charge multiplier; the core/crit/range bonus/full burst sum is multiplied by the True Damage up sum and the Damage Taken up sum as separate multipliers. On the range target the share of core hits is the target table row (coreHitRate.weaponChanges 861:burst). Some shots now and then do not show in the total damage (the model uses a bullet hit rate of 1). Afterwards the base SR comes back with a full magazine and fires after the same wait as the first shot after a reload. One shot fills 22,000 burst gauge (2.2%, read from the steps of the bar; C-1762)"
           },
           "claims": [
-            "C-0708"
+            "C-0708",
+            "C-1762"
           ]
         },
         {
