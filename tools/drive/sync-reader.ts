@@ -4,7 +4,7 @@
 // plan/design-cloud-environment.md 2.1 節）。
 // nikke_sync のフォルダは NIKKE_DRIVE_SYNC_FOLDER_ID、無ければサービスアカウントから見える nikke_sync という名前のフォルダ（1 つだけのとき）。
 // サービスアカウントの 1 回の呼び出しは CALL_MS で打ち切る（受け口は呼ぶたびに渡された長さ）。
-import { Drive, driveQueryString, FOLDER_MIME } from '../captures/drive.ts';
+import { Drive, driveQueryString, FOLDER_MIME, isRateLimitError } from '../captures/drive.ts';
 import { CALL_MS, md5, reason } from './cloud-lib.ts';
 import { get, snapshot, type SnapshotFile } from './gateway.ts';
 
@@ -16,20 +16,22 @@ export type SyncReader = {
 };
 
 const SHARE_HINT = 'Drive で nikke_sync をサービスアカウントに閲覧者で共有しているかと、NIKKE_DRIVE_SA_KEY を確かめる';
+/** 待つ読み手が、利用上限で再試行する前に待つ長さ。最後は、1 分あたりの枠が空くまで待つ */
+const PATIENT_WAITS_MS: readonly number[] = [2_000, 5_000, 65_000];
 
 const gatewayReader: SyncReader = {
   list: async (top, timeoutMs) => (await snapshot('sync', top, timeoutMs)).files,
   get: (path, timeoutMs) => get('sync', path, timeoutMs),
 };
 
-function serviceAccountReader(): SyncReader {
+function serviceAccountReader(patient: boolean): SyncReader {
   /** 一覧で見たファイルの ID（パス → ID） */
   const ids = new Map<string, string>();
   let ready: Promise<{ drive: Drive; root: string }> | undefined;
   /** つなぐのは 1 回だけ（失敗したら、次に読むときにつなぎ直す） */
   const connect = () =>
     (ready ??= (async () => {
-      const drive = await Drive.connect(CALL_MS);
+      const drive = await Drive.connect(CALL_MS, patient ? PATIENT_WAITS_MS : undefined);
       return { drive, root: process.env['NIKKE_DRIVE_SYNC_FOLDER_ID'] || (await findRoot(drive)) };
     })().catch((e: unknown) => {
       ready = undefined;
@@ -37,6 +39,11 @@ function serviceAccountReader(): SyncReader {
     }));
   const guarded = <T>(f: () => Promise<T>) =>
     f().catch((e: unknown) => {
+      if (isRateLimitError(e))
+        throw new Error(
+          'Drive の 1 分あたりの利用上限に当たった。1 分ほどおいて取り直す（node tools/drive/cloud-sync.ts --pull）',
+          { cause: e },
+        );
       throw new Error(`サービスアカウントで読めなかった: ${reason(e)}。${SHARE_HINT}`, { cause: e });
     });
   return {
@@ -71,6 +78,6 @@ async function findRoot(drive: Drive): Promise<string> {
   );
 }
 
-/** サービスアカウントの鍵があればサービスアカウント、無ければ受け口 */
-export const syncReader = (): SyncReader =>
-  process.env['NIKKE_DRIVE_SA_KEY']?.trim() ? serviceAccountReader() : gatewayReader;
+/** サービスアカウントの鍵があればサービスアカウント、無ければ受け口。patient なら、Drive API の利用上限で枠が空くまで待つ */
+export const syncReader = (patient: boolean): SyncReader =>
+  process.env['NIKKE_DRIVE_SA_KEY']?.trim() ? serviceAccountReader(patient) : gatewayReader;
