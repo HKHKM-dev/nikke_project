@@ -93,8 +93,8 @@ export type WeaponChangeEffect = {
    */
   instantFire?: true;
   /**
-   * 変更後の武器の 1 発が溜めるバーストゲージ（即値。録画で読む。CharacterData.shot.targetBurstEnergyPerShot と同じ単位で、満タンは
-   * 1,000,000。ラプラス：アルティメットヒーローの S1。V-1018）。省略は基礎の武器の 1 発の量。instantFire が要る
+   * 変更後の武器の 1 ヒット（SG は 1 ペレット、二丁持ちは 1 銃口）が溜めるバーストゲージ（即値。録画で読む。CharacterData.shot.targetBurstEnergyPerShot と同じ単位で、満タンは
+   * 1,000,000。ラプラス：アルティメットヒーローの S1。V-1018）。省略は基礎の武器の量。instantFire が要る
    */
   gaugePerShot?: number;
   /**
