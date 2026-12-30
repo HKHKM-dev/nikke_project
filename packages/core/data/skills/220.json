@@ -13,12 +13,16 @@
           },
           "ref": 2,
           "damageType": "additional",
+          "gaugeHits": [
+            0
+          ],
           "assumes": {
             "ja": "命中 値 01（30）回ごと（通算 30・60…回目）に、対象（敵 1 体の前提で的）に 1 ヒット。きっかけの発と同じフレームに出る。バーストで持ち替えた武器の 1 発も命中に数える",
             "en": "Every 30 hits (value 01; the 30th, 60th, ... cumulative hit), one hit on the target (the range target, as there is one enemy), on the same frame as the triggering shot. The single shot of the Burst weapon also counts as a hit"
           },
           "claims": [
-            "C-1415"
+            "C-1415",
+            "C-1775"
           ]
         },
         {
@@ -82,6 +86,17 @@
           },
           "claims": [
             "C-1418"
+          ]
+        },
+        {
+          "kind": "burstGaugeHit",
+          "trigger": {
+            "everySeconds": 15,
+            "cooldown": true
+          },
+          "delayFrames": 34,
+          "claims": [
+            "C-1775"
           ]
         }
       ]

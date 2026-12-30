@@ -177,5 +177,58 @@
     },
     "source": "V-0815",
     "readAt": "2026-11-21"
+  },
+  {
+    "id": "1277-06",
+    "recording": "1277",
+    "kind": "count",
+    "use": "compare",
+    "unit": "発",
+    "value": 193,
+    "description": "スノーホワイトの最初の満タン（BURST バーの消失）までに的に当たった通常攻撃の数",
+    "method": {
+      "tool": "gauge.ts（--mode series --subpixel）と hud-jumps",
+      "note": "満タンは f2066。それまでの総ダメージの増分から、発の無いフレームの S2 のヒット（f1700）を除いて数えた。S1 の追加ダメージは 30・60・90・120・150・180 命中目の 6 回で、193 + 6 + 1 = 200 ヒットぶん（1 ヒット 0.5%）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullShotIndex",
+      "args": {
+        "slot": 1,
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge"
+    },
+    "source": "V-1030",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1277-07",
+    "recording": "1277",
+    "kind": "gauge",
+    "use": "record",
+    "unit": "px",
+    "value": [80, 81],
+    "description": "スノーホワイトの S2（15 秒ごと）のヒットのフレーム（f1700。通常攻撃の発の無いフレーム）の前と後の BURST バーの長さ",
+    "method": {
+      "tool": "gauge.ts --mode series",
+      "note": "1 ヒットぶん（0.5%）は約 0.7px"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge"
+    },
+    "source": "V-1030",
+    "readAt": "2026-12-31"
   }
 ]

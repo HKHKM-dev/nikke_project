@@ -65,6 +65,7 @@ export function createShotGaugeTrackers({ logs, slots }: FirstPassBase) {
     slotIndex: number;
     count: ShotCountKind;
     every: number;
+    chance: number | undefined;
     gaugeHits: number[];
     n: number;
   }[] = [];
@@ -76,6 +77,7 @@ export function createShotGaugeTrackers({ logs, slots }: FirstPassBase) {
         slotIndex: i,
         count: g.trigger.count,
         every: g.trigger.every,
+        chance: g.trigger.chance,
         gaugeHits: g.gaugeHits,
         n: 0,
       });
@@ -161,7 +163,8 @@ export function createShotCountGauges({
       // 射撃ごとの倍率ダメージのヒット（S1 の追加ダメージなど）も、発の着弾から数える（飛ぶ時間。plan/design-anis-star-gauge-timing.md 3.1 節）。
       // 同じフレームの発で何回も発火したら、回数だけ（ShotEvent.shots）
       const flight = shotFlightAt(t.slotIndex, f);
-      const energy = hitGaugeEnergy(t.slotIndex);
+      // 確率のきっかけは、1 発ごとに確率 × 命中の期待値（外れた発には出ない。C-1544）
+      const energy = hitGaugeEnergy(t.slotIndex) * (t.chance === undefined ? 1 : t.chance * Math.min(1, shot.hits));
       for (let k = 0; k < counted.fires; k++)
         for (const d of t.gaugeHits) gauge += landingGauge(t.slotIndex, f + flight + d, f, energy, 1);
     }

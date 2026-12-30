@@ -316,5 +316,39 @@
     },
     "source": "V-0863",
     "readAt": "2026-11-22"
+  },
+  {
+    "id": "1385-11",
+    "recording": "1385",
+    "kind": "count",
+    "use": "compare",
+    "unit": "発",
+    "value": 452,
+    "description": "ソルジャーO.W. の最初の満タン（BURST バーの消失）までに的に当たった通常攻撃の数",
+    "method": {
+      "tool": "gauge.ts（--mode series --subpixel）と hud-jumps",
+      "note": "満タンは f2456。追加ダメージは 47 回で、合わせて 499 ヒットぶん（1 ヒット 0.2%。500 で満タン）。追加ダメージは確率なので、発の数は標準偏差で約 6 発揺れる。許容はその 2 倍"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullShotIndex",
+      "args": {
+        "slot": 1,
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 12
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge"
+    },
+    "source": "V-1030",
+    "readAt": "2026-12-31"
   }
 ]

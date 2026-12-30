@@ -27,12 +27,16 @@
           },
           "damageType": "additional",
           "ref": 1,
+          "gaugeHits": [
+            0
+          ],
           "assumes": {
             "ja": "フルチャージの通常攻撃 1 発ごとに 1 回（全弾命中の前提）",
             "en": "Once per full-charge normal shot (every shot is assumed to hit)"
           },
           "claims": [
-            "C-0407"
+            "C-0407",
+            "C-1774"
           ]
         }
       ],

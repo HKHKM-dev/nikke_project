@@ -959,5 +959,39 @@
       "source": "normal",
       "frames": [9803, 10100]
     }
+  },
+  {
+    "id": "0938-40",
+    "recording": "0938",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 0.87,
+    "description": "プリバティのマガジンの最後の弾の発（通常攻撃と S1 の追加ダメージ）が溜めたゲージ",
+    "method": {
+      "tool": "gauge.ts（--mode series --subpixel）と hud-jumps",
+      "note": "f1136（1 発目から 290f）。同じフレームのリターの 1 発（0.2%）と合わせたバーの伸びは 1.45px。1px = 0.738%（C-0084）で直し、0.2% を引いた。追加ダメージの無いプリバティ + リターの発の伸びは 0.75〜0.81px"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 60
+      },
+      "tolerance": {
+        "abs": 0.15
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge"
+    },
+    "source": "V-1030",
+    "readAt": "2026-12-31"
   }
 ]

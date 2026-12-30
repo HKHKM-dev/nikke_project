@@ -782,5 +782,62 @@
     },
     "source": "V-0665",
     "readAt": "2026-11-03"
+  },
+  {
+    "id": "0939-33",
+    "recording": "0939",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 0.88,
+    "description": "プリバティのマガジンの最後の弾の発（通常攻撃と S1 の追加ダメージ）が溜めたゲージ",
+    "method": {
+      "tool": "gauge.ts（--mode series --subpixel）と hud-jumps",
+      "note": "f1130（1 発目から 290f）。同じフレームのリターの 1 発（0.2%）と合わせたバーの伸びは 1.47px。1px = 0.738%（C-0084）で直し、0.2% を引いた。追加ダメージの無いプリバティ + リターの発の伸びは 0.75〜0.81px"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 60
+      },
+      "tolerance": {
+        "abs": 0.15
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge"
+    },
+    "source": "V-1030",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "0939-34",
+    "recording": "0939",
+    "kind": "gauge",
+    "use": "record",
+    "unit": "%",
+    "value": {
+      "溜める（満タンの発）": 100.2,
+      "溜める（その前）": 99.6,
+      "溜めない（満タンの発）": 99.8
+    },
+    "description": "最初の満タンのフレームまでの、総ダメージの増分から数えた全員のゲージの合計（プリバティの追加ダメージが溜める場合と溜めない場合）",
+    "method": {
+      "tool": "hud-jumps と格子の当てはめ",
+      "note": "溜めない場合は 99.8% で、バーが消えたこのフレームに満タンにならない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "gauge"
+    },
+    "source": "V-1030",
+    "readAt": "2026-12-31"
   }
 ]

@@ -74,6 +74,7 @@ describe('定義', () => {
     expect(withS1(HARAN, { trigger: { count: 'normalShot' }, restartOnReapply: false })).toThrow(/expected true/);
     expect(withS1(HARAN, { state: 'hacked' })).toThrow(/a dot on a chance trigger cannot have state/);
     expect(withS1(SOLDIER_OW, { delayFrames: 2 })).toThrow(/not allowed with a chance trigger/);
+    expect(withS1(SOLDIER_OW, { gaugeHits: [2] })).toThrow(/a chance trigger takes only gaugeHits \[0\]/);
     expect(withS1(SOLDIER_OW, { damageType: 'true' })).toThrow(/cannot be used with the damageType "true"/);
   });
 });
@@ -123,5 +124,14 @@ describe('ソルジャーO.W. 単騎: 確率の追加ダメージ', () => {
       expect(s.trigger.perShot).toBeCloseTo(full[i]!.trigger.perShot * 0.1, 6);
       expect(s.trigger.normal).toBeCloseTo(full[i]!.trigger.normal, 6);
     });
+  });
+
+  // C-1777: 追加ダメージも射手の 1 ヒットぶんを、確率 × 命中の期待値で溜める
+  it('fills the gauge by one hit times the chance on every shot', () => {
+    const plan = planTeamRun(team([fixedSlot(SOLDIER_OW)]));
+    const first = plan.shots[0]!.frames[0]!;
+    const energies = plan.shotGauges.filter((g) => g.shotFrame === first).map((g) => g.energy);
+    const hit = plan.shots[0]!.hits![0]! * 2000;
+    expect(energies.reduce((a, b) => a + b, 0)).toBeCloseTo(hit * 1.1, 6);
   });
 });

@@ -129,15 +129,21 @@ function parseFixedShareDamage(v: Record<string, Json>, effect: DamageEffect, pa
 
 /**
  * 確率のきっかけの倍率ダメージ（plan/design-chance-dot-damage.md 3.2 節）は、射撃ごとの倍率ダメージ（perShot）に確率を掛けて畳み込むので、
- * 畳み込めない欄（条件・遅れ・数のヒット・ゲージ・値の時点）と防御力無視とは組まない。SG は畳み込みと同じく解決で落とす
+ * 畳み込めない欄（条件・遅れ・数のヒット・値の時点）と防御力無視とは組まない。SG は畳み込みと同じく解決で落とす。ゲージは gaugeHits の
+ * [0] だけ（畳み込むヒットは発と同じフレームに出る）で、1 パス目が確率を掛けた期待値を溜める
  */
 function parseChanceDamage(v: Record<string, Json>, effect: DamageEffect, path: string): DamageEffect {
   rejectUnknownKeys(
     v,
-    ['kind', 'trigger', 'ref', 'damageType', 'assumes', 'claims', 'reads'],
+    ['kind', 'trigger', 'ref', 'damageType', 'gaugeHits', 'assumes', 'claims', 'reads'],
     path,
     'not allowed with a chance trigger',
   );
+  if (v.gaugeHits !== undefined) {
+    const hits = parseGaugeHits(v.gaugeHits, `${path}.gaugeHits`, 0);
+    if (hits.length !== 1 || hits[0] !== 0) fail(`${path}.gaugeHits`, 'a chance trigger takes only gaugeHits [0]');
+    effect.gaugeHits = hits;
+  }
   if (effect.damageType === 'true')
     fail(`${path}.damageType`, 'a chance trigger cannot be used with the damageType "true"');
   parseAssumes(v, effect, path);
@@ -222,9 +228,6 @@ function parseGaugeHitsAndCondition(v: Record<string, Json>, effect: DamageEffec
     if (trigger.stacksRef !== undefined) fail(`${path}.gaugeHits`, 'gaugeHits cannot be used with stacksRef');
     // 1 パス目のゲージの予約は自分の発だけを数える（味方が消費した弾の合計とは数え方が違う）
     if (trigger.count === 'teamAmmo') fail(`${path}.gaugeHits`, 'gaugeHits cannot be used with a teamAmmo count');
-    // 1 パス目のゲージの予約は 1 発で 1 回だけ数える（plan/design-k.md 2.2 節）
-    if (trigger.count === 'critPelletHit')
-      fail(`${path}.gaugeHits`, 'gaugeHits cannot be used with a critPelletHit count');
     effect.gaugeHits = parseGaugeHits(v.gaugeHits, `${path}.gaugeHits`, 0);
   }
   // 発火の条件。timed と同じ型（鍵は inFullBurst・enemyState）

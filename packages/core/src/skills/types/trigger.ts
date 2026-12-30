@@ -111,7 +111,7 @@ export const SHOT_COUNT_KINDS = [
   // critPelletHit = 当たったペレットのクリティカルの期待値（1 発ごとに当たったペレットの数 × その発の会心率。二丁持ちの基礎の武器は
   // ヒットごとに 1 ペレットで critHit と同じ量、使用武器変更の shotCount の武器は shotCount × 弾丸命中率で銃口の数を掛けない。
   // plan/design-k.md 2.2 節。V-0848）。1 発の量が N を超えてよく、累計が N の倍数をまたいだ数だけその発で発火する。damage にだけ書け、
-  // every か everyRef が要り、数える窓・発火の窓・スタック・確率・ゲージとは組まない
+  // every か everyRef が要り、数える窓・発火の窓・スタック・確率とは組まない
   'critPelletHit',
   'teamAmmo',
   'teamHit',

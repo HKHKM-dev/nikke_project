@@ -62,12 +62,16 @@
           },
           "damageType": "additional",
           "ref": 1,
+          "gaugeHits": [
+            0
+          ],
           "assumes": {
             "ja": "「最後の弾丸が命中した時」は、残弾を 0 にした射撃で起こす（最後の弾丸はいつも命中する前提）。基礎版は撮れない（スペック固定でも宝物版が出る）ので、根拠は宝物版の同じ行の録画",
             "en": "\"When the last bullet hits\" fires on the shot that empties the magazine (the last bullet is assumed to hit). The base version cannot be recorded (the treasure version shows even with fixed spec), so the evidence is the recordings of the same line in the treasure version"
           },
           "claims": [
-            "C-0921"
+            "C-0921",
+            "C-1778"
           ]
         }
       ],
@@ -195,8 +199,12 @@
           },
           "damageType": "additional",
           "ref": 1,
+          "gaugeHits": [
+            0
+          ],
           "claims": [
-            "C-0921"
+            "C-0921",
+            "C-1778"
           ]
         },
         {
