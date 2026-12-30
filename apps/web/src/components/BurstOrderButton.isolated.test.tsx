@@ -22,6 +22,7 @@ afterEach(() => {
 const nikke = (resourceId: number, ja: string) => ({ resourceId, name: { ja } }) as CharacterData;
 const A = nikke(1, 'ア');
 const B = nikke(2, 'イ');
+const C = nikke(3, 'ウ');
 
 function open(order: CharacterData[], unused = false) {
   const dispatch = vi.fn();
@@ -101,11 +102,20 @@ async function search(rate: (share: number) => number) {
       await Promise.resolve();
     }
   });
-  return { dispatch, change: () => rerender(button(viewOf(90))) };
+  /** 枠 1 のイを外しても、同じ段に撃てるニケが 2 人残る編成 */
+  const removed = {
+    ...viewOf(180),
+    slots: [{ character: A }, { character: undefined }, { character: C }],
+    burstOrder: [{ step: 'Step2', candidates: [A, C], order: [], unused: false }],
+    input: { slots: [null], enemy: {}, durationSeconds: 180 },
+  } as unknown as InputView;
+  return { dispatch, change: () => rerender(button(viewOf(90))), remove: () => rerender(button(removed)) };
 }
 
 it('見つけた順は、押したときだけ入れる', async () => {
   const { dispatch } = await search((share) => 100 + 100 * share);
+  // 短いくり返しと同じ順なので、1 つだけ出す
+  expect(screen.getAllByRole('region')).toHaveLength(1);
   expect(screen.getByRole('region', { name: 'いちばん高い順' }).textContent).toContain('オートより +33.33%');
   expect(screen.getByText(/始めた時の指定は、オートより −33.33%/)).toBeTruthy();
   expect(dispatch).not.toHaveBeenCalled();
@@ -126,6 +136,13 @@ it('編成や設定が変わったら、結果を消す', async () => {
   change();
   expect(screen.queryByRole('button', { name: /を入れる/ })).toBeNull();
   expect(screen.getByRole('button', { name: 'いちばん高い順を探す' })).toBeTruthy();
+});
+
+it('結果に入っているニケを外しても落ちず、結果を消す', async () => {
+  const { remove } = await search((share) => 100 + share);
+  // 結果の順を新しい編成で描くと、枠 1 のニケが無くて落ちる
+  remove();
+  expect(screen.queryByRole('region')).toBeNull();
 });
 
 it('順の書き方', () => {

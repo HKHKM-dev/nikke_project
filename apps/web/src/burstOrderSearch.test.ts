@@ -58,6 +58,32 @@ describe('searchBurstOrder', () => {
     expect(outcomeOf(result!.best.order).total).toBe(top);
   });
 
+  it('keeps trying repeated slots when auto itself times out (another step is the cause)', async () => {
+    const slow = async (orders: readonly BurstOrder[]) =>
+      orders.map((o) => {
+        const fired = Array.from({ length: CHAINS }, (_, i) => (o.Step2 ?? [0, 1])[i % (o.Step2 ?? [0, 1]).length]!);
+        const total = 100 + (fired.join('').startsWith('110110110110') ? 10 : 0);
+        return { total, fullBursts: 5, chainTimeouts: 5, fired: { Step1: [], Step2: fired, Step3: [] } };
+      });
+    expect((await searchBurstOrder(STEPS, {}, slow, nothing))!.best.order).toEqual({ Step2: [1, 1, 0] });
+  });
+
+  it('finds an order that is higher only when two steps change together', async () => {
+    const both = async (orders: readonly BurstOrder[]) =>
+      orders.map((o) => {
+        const of = (seq: readonly number[]) => Array.from({ length: CHAINS }, (_, i) => seq[i % seq.length]!);
+        const fired = { Step1: of(o.Step1 ?? [0, 1]), Step2: [], Step3: of(o.Step3 ?? [2, 3]) };
+        const [one, three] = [fired.Step1.every((s) => s === 1), fired.Step3.join('').startsWith('3232')];
+        return { total: one && three ? 120 : one || three ? 90 : 100, fullBursts: 12, chainTimeouts: 0, fired };
+      });
+    const steps = [
+      { step: 'Step1' as const, slots: [0, 1] },
+      { step: 'Step3' as const, slots: [2, 3] },
+    ];
+    const result = await searchBurstOrder(steps, {}, both, nothing);
+    expect(result!.best.order).toEqual({ Step1: [1], Step3: [3, 2] });
+  });
+
   it('keeps auto when no order is higher', async () => {
     const flat = async (orders: readonly BurstOrder[]) =>
       orders.map((o) => ({ ...outcomeOf(o), total: o.Step2 === undefined ? 100 : 99 }));

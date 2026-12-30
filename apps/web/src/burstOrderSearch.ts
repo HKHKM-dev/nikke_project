@@ -3,7 +3,7 @@
 //      そこまでのいちばん良い順のまま。段が 2 つ以上なら、もう 1 回りする）
 //   2. 直し: 良かったくり返し（撃った並びの離れたもの STARTS 個）から、実際に撃った並びを 1 か所ずつ変え（替える・隣と入れ替える・差し込む・抜く）、上がらなくなるまで続ける
 //   3. 短く: 値の下がらない短い書き方があれば、それに替える
-// 省くのは、1 人だけで回すと CT が明けずにチェーンが時間切れになるニケの連続だけ（CT の短いニケの連続は試す）
+// 省くのは、1 人だけで回すと、CT が明けずにチェーンの時間切れがオートより増えるニケの連続だけ（CT の短いニケの連続は試す）
 import { BURST_STEP_KEYS, type BurstOrder, type BurstStepKey } from '@nikke/core';
 import { MAX_BURST_ORDER } from './team.ts';
 
@@ -147,7 +147,7 @@ export async function searchBurstOrder(
   for (const { step, slots } of steps) {
     const alone = await evaluate(slots.map((s) => ({ [step]: [s] })));
     if (alone === null) return result;
-    const noRepeat = new Set(slots.filter((_, i) => (alone[i]?.chainTimeouts ?? 0) > 0));
+    const noRepeat = new Set(slots.filter((_, i) => (alone[i]?.chainTimeouts ?? 0) > auto.chainTimeouts));
     const n = Math.min(auto.fired[step].length, MAX_BURST_ORDER) || 1;
     cycles.push({ step, slots, noRepeat, orders: cyclesOf(slots, noRepeat, n) });
   }

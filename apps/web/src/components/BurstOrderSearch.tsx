@@ -12,14 +12,17 @@ import type { TeamAction } from '../team.ts';
 
 type Props = { inputView: InputView; shown: Shown<InputView> | null; dispatch: Dispatch<TeamAction> };
 
-/** 編成や設定が、探し始めた時から変わったら、探索と結果を消す（ポップアップを閉じていても見張るので、ボタンの側で呼ぶ） */
-export function useOrderSearchWatch(inputView: InputView): void {
+/** 編成や設定が、探し始めた時から変わったら、探索と結果を消す（ポップアップを閉じていても見張るので、ボタンの側で呼ぶ）。
+ * 返すのは、変わっていてまだ消していないか（その間に古い結果を描くと、枠から消えたニケを読んで落ちる）
+ */
+export function useOrderSearchWatch(inputView: InputView): boolean {
   const search = useOrderSearch();
   const key = search.kind === 'idle' ? null : search.key;
   const stale = useMemo(() => key !== null && key !== searchKey(inputView.input), [key, inputView]);
   useEffect(() => {
     if (stale) clearOrderSearch();
   }, [stale]);
+  return stale;
 }
 
 /** オートとの差（「オートより +1.62%」） */
@@ -120,7 +123,7 @@ function Results({
     );
   const rows = [
     { title: stopped ? 'ここまででいちばん高い順' : 'いちばん高い順', found: best },
-    ...(short.order === best.order ? [] : [{ title: '短いくり返しでいちばん高い順', found: short }]),
+    ...(short.outcome.total === best.outcome.total ? [] : [{ title: '短いくり返しでいちばん高い順', found: short }]),
   ].filter(({ found }) => found.outcome.total > auto);
   return (
     <>
