@@ -1776,6 +1776,7 @@ function resolveWeaponChange(
       ...(effect.projectileExplosion ? { projectileExplosion: true as const } : {}),
       ...(effect.pierce ? { pierce: true as const } : {}),
       ...(effect.firstShotDelayFrames !== undefined ? { firstShotDelayFrames: effect.firstShotDelayFrames } : {}),
+      ...(effect.gaugePerShot !== undefined ? { gaugePerShot: effect.gaugePerShot } : {}),
       ...(effect.firstShotAfterSwapFrames !== undefined
         ? { firstShotAfterSwapFrames: effect.firstShotAfterSwapFrames }
         : {}),

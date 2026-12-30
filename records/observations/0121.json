@@ -958,14 +958,14 @@
   {
     "id": "0121-36",
     "recording": "0121",
-    "use": "record",
+    "use": "compare",
     "kind": "gauge",
-    "unit": "px",
-    "value": 0.2731,
-    "description": "S1 の変更後の武器の 1 発で BURST バーが伸びる px（1 回目の連射の中の傾き × 2.5f）",
+    "unit": "%",
+    "value": 0.2021,
+    "description": "S1 の変更後の武器の 1 発が溜めるバーストゲージ（1 回目の連射の中の平均）",
     "method": {
       "tool": "gauge.ts --mode series --subpixel",
-      "note": "f1041〜1290 の全フレームの px に直線を当てた傾き × 1 発の 2.5f（1440rpm）。直線からのずれの幅は 0.62px。バーにカットインが重なる前までを使った"
+      "note": "f1041〜1290 の全フレームの px に直線を当てた傾き × 1 発の 2.5f（1440rpm）。直線からのずれの幅は 0.62px。バーにカットインが重なる前までを使った。1 発 0.2731px に、1px ≈ 0.74%（C-0084）を掛けた。許容は換算の誤差（約 2.5%）。比べるモデルの発は、変更前の武器の 5 発の後の 5 発目"
     },
     "scope": {
       "slot": 1,
@@ -973,6 +973,22 @@
       "frames": [1041, 1290]
     },
     "source": "V-1018",
-    "readAt": "2026-12-30"
+    "readAt": "2026-12-30",
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 1,
+        "n": 10
+      },
+      "tolerance": {
+        "abs": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    }
   }
 ]

@@ -41,6 +41,7 @@ export function parseWeaponChangeEffect(v: Record<string, Json>, path: string): 
       'durationSeconds',
       'rateOfFire',
       'instantFire',
+      'gaugePerShot',
       'firstShotDelayFrames',
       'firstShotAfterSwapFrames',
       'aimedSwapNoAimOut',
@@ -141,6 +142,10 @@ export function parseWeaponChangeEffect(v: Record<string, Json>, path: string): 
       );
     }
     effect.instantFire = true;
+  }
+  if (v.gaugePerShot !== undefined) {
+    if (effect.instantFire === undefined) fail(`${path}.gaugePerShot`, 'gaugePerShot needs instantFire');
+    effect.gaugePerShot = parsePositiveInt(v.gaugePerShot, `${path}.gaugePerShot`);
   }
   if (v.firstShotDelayFrames !== undefined) {
     effect.firstShotDelayFrames = parseNonNegativeInt(v.firstShotDelayFrames, `${path}.firstShotDelayFrames`);
