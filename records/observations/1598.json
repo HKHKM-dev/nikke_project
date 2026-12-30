@@ -68,5 +68,104 @@
     },
     "source": "V-1009",
     "readAt": "2026-12-27"
+  },
+  {
+    "id": "1598-05",
+    "recording": "1598",
+    "use": "compare",
+    "kind": "count",
+    "value": 13,
+    "description": "紅蓮：神殺の最大装弾数の表示。リターの▲だけの間",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を、動画の 300〜2300 は 20f おき、その後の終わりまでは 94f おきの並べ画で目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 205
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1016",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1598-06",
+    "recording": "1598",
+    "use": "compare",
+    "kind": "count",
+    "value": 8,
+    "description": "紅蓮：神殺の最大装弾数の表示。リターの▲とプリバティの▼が重なる間。戦闘の終わりまで、重なりの 7 回の全部で 8（13 → 8 → 4 → 9 と替わる）",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を、動画の 300〜2300 は 20f おき、その後の終わりまでは 94f おきの並べ画で目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 300
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1016",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1598-07",
+    "recording": "1598",
+    "use": "compare",
+    "kind": "count",
+    "value": 4,
+    "description": "紅蓮：神殺の最大装弾数の表示。プリバティの▼だけの間",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を、動画の 300〜2300 は 20f おき、その後の終わりまでは 94f おきの並べ画で目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 600
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1016",
+    "readAt": "2026-12-30"
   }
 ]
