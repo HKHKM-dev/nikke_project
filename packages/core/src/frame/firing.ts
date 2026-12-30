@@ -152,7 +152,7 @@ export function speedScaledSeconds(seconds: number, speed: number): number {
   return SPEED_FORMULA === 'subtract' ? seconds * Math.max(0, 1 - speed) : seconds / (1 + Math.max(0, speed));
 }
 
-/** max(1, 基礎 + 効果ごとに四捨五入した発数の和 + Σ固定)（C-1757）。OL の行・キューブ・コレクションも同じ形 */
+/** max(1, 基礎 + 効果ごとに四捨五入した発数の和 + Σ固定)（C-1757）。OL の行・キューブ・コレクションも同じ形（キューブを OL と別に丸めるのは未確認） */
 export function effectiveMaxAmmo(baseMaxAmmo: number, buffs: FiringBuffs): number {
   if (buffs.maxAmmoParts.length === 0 && buffs.maxAmmoFlat === 0) return baseMaxAmmo;
   return Math.max(1, baseMaxAmmo + maxAmmoRoundsOf(baseMaxAmmo, buffs) + buffs.maxAmmoFlat);
