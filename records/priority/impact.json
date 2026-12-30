@@ -3,743 +3,743 @@
   "entries": [
     {
       "claim": "C-0098",
-      "key": "62a739ed9ce0e2c2",
+      "key": "cfc667ae13f4482d",
       "ratio": 0.07852936375429258,
       "rid": 352
     },
     {
       "claim": "C-0184",
-      "key": "e6604d62eb8fbc6d",
+      "key": "799781110ecb2822",
       "ratio": 0.0032434731803138617,
       "rid": 833
     },
     {
       "claim": "C-0235",
-      "key": "fceeb8076f7e1fd4",
+      "key": "dbe48b94bde4b81b",
       "ratio": 0.017582706155123,
       "rid": 822
     },
     {
       "claim": "C-0325",
-      "key": "861d3ce275f5ffb5",
+      "key": "19547091b5cac9fa",
       "ratio": 0.04238592872058705,
       "rid": 32
     },
     {
       "claim": "C-0326",
-      "key": "683dca3f5d2d8382",
+      "key": "1eb4775cf5586bed",
       "ratio": 0.01758517840918753,
       "rid": 32
     },
     {
       "claim": "C-0336",
-      "key": "2a27e078a4871215",
+      "key": "86a33d2b5f61695a",
       "ratio": 0.019761541383279502,
       "rid": 93
     },
     {
       "claim": "C-0346",
-      "key": "df15d965d1d2e518",
+      "key": "45e6d8f627031a27",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-0363",
-      "key": "da73ad7d92eddf96",
+      "key": "3d1d21bed6365309",
       "ratio": 0.05801797908269438,
       "rid": 830
     },
     {
       "claim": "C-0396",
-      "key": "7b39063926cb7f62",
-      "ratio": 0.001676244801592687,
+      "key": "a7f8ccb28a08cacd",
+      "ratio": 0.0016771871277665234,
       "rid": 271
     },
     {
       "claim": "C-0404",
-      "key": "c72c39cad6460507",
-      "ratio": 0.00012867796161963722,
+      "key": "58a1fb097f663fb8",
+      "ratio": 0.00009660380825813552,
       "rid": 231
     },
     {
       "claim": "C-0409",
-      "key": "c3dd08d85a49c111",
-      "ratio": 0.00034292622195181117,
+      "key": "a87be58bdf6e79be",
+      "ratio": 0.00012127268627580803,
       "rid": 291
     },
     {
       "claim": "C-0441",
-      "key": "72d844effd3744f4",
+      "key": "fc39fa4c5872873b",
       "ratio": 0.009424909717911024,
       "rid": 32
     },
     {
       "claim": "C-0442",
-      "key": "e2d39ee29fa11fa1",
-      "ratio": 0.008444978572484965,
+      "key": "760ad291d1dac10e",
+      "ratio": 0.009573881972623896,
       "rid": 271
     },
     {
       "claim": "C-0486",
-      "key": "755df0d2d5c7642b",
+      "key": "85c45f01c3ead234",
       "ratio": 0.06035472168789249,
       "rid": 260
     },
     {
       "claim": "C-0513",
-      "key": "bef8431a813dc865",
+      "key": "c2271b99fe84556a",
       "ratio": 0.00012162611031220246,
       "rid": 10
     },
     {
       "claim": "C-0514",
-      "key": "ef81dd19e203c5c0",
+      "key": "38a72f927a7079df",
       "ratio": 0.0010044460357502161,
       "rid": 830
     },
     {
       "claim": "C-0520",
-      "key": "3fdaae04476115f7",
+      "key": "83eac60fbae09f28",
       "ratio": 0.0005686475245170165,
       "rid": 17
     },
     {
       "claim": "C-0521",
-      "key": "c6c86ee7a7436528",
+      "key": "99fca1f49db8d9f7",
       "ratio": 0.16711886267834447,
       "rid": 17
     },
     {
       "claim": "C-0522",
-      "key": "866073c996078b02",
-      "ratio": 0.00028395083021294997,
+      "key": "98b489422e32736d",
+      "ratio": 0.0008052557989535581,
       "rid": 870
     },
     {
       "claim": "C-0524",
-      "key": "c9652eee7327fc53",
+      "key": "b2835e7512fe6c8c",
       "ratio": 0.0008189645345507129,
       "rid": 225
     },
     {
       "claim": "C-0554",
-      "key": "5e0d2b57b37059a0",
+      "key": "ef349da4191d993f",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-0585",
-      "key": "eb1422e11bfb663a",
+      "key": "4f35b1ea4c63c715",
       "ratio": 0.2744131692065634,
       "rid": 511
     },
     {
       "claim": "C-0598",
-      "key": "28b8ce0ed76ccf1d",
+      "key": "4e65f6150da25f52",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-0619",
-      "key": "99efc69c7375b31d",
+      "key": "505e1eb7a9ab4352",
       "ratio": 0.019761541383279502,
       "rid": 93
     },
     {
       "claim": "C-0641",
-      "key": "ed34ca24eaa41f5d",
-      "ratio": 0.014161906529064136,
+      "key": "7c202caf90bde492",
+      "ratio": 0.014174678724350827,
       "rid": 101
     },
     {
       "claim": "C-0646",
-      "key": "8edc9b5dae3c4862",
+      "key": "15e47d1e117993cd",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-0687",
-      "key": "b366634d1ea4e7a2",
+      "key": "ac4d580ec5e77e0d",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-0763",
-      "key": "0d1877db89b86076",
+      "key": "4c9193a0da460be9",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-0800",
-      "key": "b2f1e4dd71ff6974",
+      "key": "39f9c69ecd3aabbb",
       "ratio": 0.030360649295910376,
       "rid": 860
     },
     {
       "claim": "C-0819",
-      "key": "6a06d40acc8964fb",
+      "key": "c22a0d49f71c29c4",
       "ratio": 0.019761541383279502,
       "rid": 93
     },
     {
       "claim": "C-0852",
-      "key": "18602f59d5b7294c",
+      "key": "b4232bd2d093eb23",
       "ratio": 0.04702416743527379,
       "rid": 501
     },
     {
       "claim": "C-0871",
-      "key": "66ea1a49466e5eea",
+      "key": "793e2fc240b54845",
       "ratio": 0.01717575798583607,
       "rid": 391
     },
     {
       "claim": "C-0890",
-      "key": "d46e9be554c1f48a",
+      "key": "3b3f9b76c740ebe5",
       "ratio": 0.18189763907286963,
       "rid": 391
     },
     {
       "claim": "C-0902",
-      "key": "6ceb83e91b8118d8",
+      "key": "bd87b062780beee7",
       "ratio": 0.14789955633941723,
       "rid": 233
     },
     {
       "claim": "C-0904",
-      "key": "ab2d004bd078eff4",
+      "key": "d90f14902bb4323b",
       "ratio": 0.07546291687162594,
       "rid": 501
     },
     {
       "claim": "C-0916",
-      "key": "e349913c9ec66607",
+      "key": "723208d747e6a0b8",
       "ratio": 0.07546291687162594,
       "rid": 501
     },
     {
       "claim": "C-0927",
-      "key": "81890654aaf4ae31",
+      "key": "d592a05f4a0ca25e",
       "ratio": 0.07546291687162594,
       "rid": 501
     },
     {
       "claim": "C-0939",
-      "key": "221d580f62f36608",
+      "key": "ea92756c744882d7",
       "ratio": 0.41353275099502973,
       "rid": 223
     },
     {
       "claim": "C-0963",
-      "key": "5959ac702ae13573",
+      "key": "051976730ab3d32c",
       "ratio": 0.010775298271977748,
       "rid": 40
     },
     {
       "claim": "C-0987",
-      "key": "f4bd9ee111ae1de8",
+      "key": "58df2dea90413fb7",
       "ratio": 0.03197475219443062,
       "rid": 192
     },
     {
       "claim": "C-0988",
-      "key": "35f17fac4967e6a1",
+      "key": "9f0f6a877ba1880e",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1006",
-      "key": "c3fe672a4df9da9b",
+      "key": "5977f869aa42eae4",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1007",
-      "key": "e3f006567047dcf7",
-      "ratio": 0.05310941801208634,
+      "key": "6dd33a0de3c76628",
+      "ratio": 0.05616590165972241,
       "rid": 140
     },
     {
       "claim": "C-1024",
-      "key": "48359530ec7d1c49",
+      "key": "fb4d51333da1e386",
       "ratio": 0.32285739992707135,
       "rid": 403
     },
     {
       "claim": "C-1029",
-      "key": "72782419514a0f6c",
+      "key": "bb9d7692cadf6e43",
       "ratio": 0.32285739992707135,
       "rid": 403
     },
     {
       "claim": "C-1040",
-      "key": "a7f03ba8e8d3a7c5",
-      "ratio": 0.04950047412531122,
+      "key": "110c201b3c50724a",
+      "ratio": 0.048760794652623674,
       "rid": 73
     },
     {
       "claim": "C-1055",
-      "key": "b381309d9cde24c2",
+      "key": "49cd7a5e13f18a2d",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1075",
-      "key": "9ab840c68d0cd60d",
-      "ratio": 0.12693989379652423,
+      "key": "db65e8fd9ad13542",
+      "ratio": 0.1255463177197356,
       "rid": 234
     },
     {
       "claim": "C-1079",
-      "key": "5c434323a7e95a96",
-      "ratio": 0.01343480936466037,
+      "key": "f2d614f8eb31ce09",
+      "ratio": 0.010096739101143597,
       "rid": 234
     },
     {
       "claim": "C-1085",
-      "key": "ea2a4c4d7ded41c6",
+      "key": "e311410e712f38f9",
       "ratio": 0.002074931184258037,
       "rid": 43
     },
     {
       "claim": "C-1115",
-      "key": "58e6d8eb56b3b46c",
+      "key": "27fa5c30d0491343",
       "ratio": 0.09158691891901764,
       "rid": 71
     },
     {
       "claim": "C-1134",
-      "key": "0438da08d089ee3d",
+      "key": "af85eefbf784cef2",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1135",
-      "key": "2c237bc27d5fd781",
+      "key": "3cd892f153e2b06e",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1145",
-      "key": "6d0c399a49cea4ff",
+      "key": "703b1219796c0e20",
       "ratio": 0.32285739992707135,
       "rid": 403
     },
     {
       "claim": "C-1164",
-      "key": "743ea157052a74f8",
+      "key": "056613a4f63aec87",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1165",
-      "key": "e878665b4e8bdc78",
+      "key": "27f182203f9c5407",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1168",
-      "key": "81dbefce544d0e3b",
+      "key": "542cbbd550db5504",
       "ratio": 0.03037708262474609,
       "rid": 195
     },
     {
       "claim": "C-1170",
-      "key": "06d1f00f0bba3b6e",
+      "key": "cf470d6cea750571",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1178",
-      "key": "18bcd5cec6f44d65",
+      "key": "eb0da1d5443ada6a",
       "ratio": 0.053265135091690154,
       "rid": 240
     },
     {
       "claim": "C-1184",
-      "key": "33181c45c159f40e",
+      "key": "ef82cf5682682511",
       "ratio": 0.012088701125691595,
       "rid": 72
     },
     {
       "claim": "C-1193",
-      "key": "4f16b60a86d3e509",
+      "key": "a739ef4907959146",
       "ratio": null,
       "rid": null,
       "unknown": "射撃場の的の防御では測れない"
     },
     {
       "claim": "C-1194",
-      "key": "4d611d94d59da32f",
+      "key": "02d68c9fec92cf50",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1203",
-      "key": "edc99d35868d52fc",
+      "key": "5e34924630774c93",
       "ratio": 0.003043210395292101,
       "rid": 100
     },
     {
       "claim": "C-1210",
-      "key": "6ce9c7df00bf0460",
+      "key": "18fee2fcb65883ff",
       "ratio": 0.07719375803662394,
       "rid": 280
     },
     {
       "claim": "C-1216",
-      "key": "d0d41a3d6a60ab44",
+      "key": "e2b8a47e93d1cfcb",
       "ratio": 0.003382727002569865,
       "rid": 202
     },
     {
       "claim": "C-1224",
-      "key": "05d357422e423b51",
+      "key": "16886e71f76d68fe",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1225",
-      "key": "1b54af3f05b42aba",
+      "key": "d1cb5c5c361c8b95",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1230",
-      "key": "f10cb06d1c2a9bf8",
+      "key": "5e2bde2e0d3b1387",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1234",
-      "key": "348347286f5c2549",
+      "key": "9d9f2b9bc080ec86",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1235",
-      "key": "575f964bbbd2242a",
+      "key": "8541aa90d4ea3285",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1236",
-      "key": "73929d654585e08e",
+      "key": "da639cf606941191",
       "ratio": 0.006144268600498209,
       "rid": 411
     },
     {
       "claim": "C-1242",
-      "key": "7094693e6f94783f",
+      "key": "4f58c2c5dc61c360",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1246",
-      "key": "963f112ae631eee5",
+      "key": "2bb8a26963787bea",
       "ratio": 0.12738254882096983,
       "rid": 143
     },
     {
       "claim": "C-1278",
-      "key": "428a86fd53bfdaec",
+      "key": "a533fb3ecd5539c3",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1280",
-      "key": "b540fae46ca7f087",
+      "key": "50dfe66f15c82b38",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1296",
-      "key": "cbdb796e61fbdf3b",
+      "key": "b4f9a8f55e8a2604",
       "ratio": 0.14313323028374345,
       "rid": 834
     },
     {
       "claim": "C-1301",
-      "key": "f73f38df740b712c",
+      "key": "a35453fcc2e9e003",
       "ratio": 0.2896543277461456,
       "rid": 322
     },
     {
       "claim": "C-1308",
-      "key": "b8c620acaf7bab2b",
+      "key": "21e40b879d9f1934",
       "ratio": 0.0557445119411764,
       "rid": 412
     },
     {
       "claim": "C-1311",
-      "key": "3b426acadd448abd",
+      "key": "ccb82c09043f6b72",
       "ratio": 0.00700778379025346,
       "rid": 412
     },
     {
       "claim": "C-1330",
-      "key": "2ffae99a308abc31",
+      "key": "3329c219cfa2b05e",
       "ratio": 0.03995643903606398,
       "rid": 150
     },
     {
       "claim": "C-1331",
-      "key": "42325564240754fd",
+      "key": "ddd140efa18072b2",
       "ratio": 0.03388652402357603,
       "rid": 150
     },
     {
       "claim": "C-1395",
-      "key": "566fe58b8349ecec",
+      "key": "ad1fbbd0fcdf4bc3",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1413",
-      "key": "013e215eb82ffbc3",
+      "key": "89f81be5cbbb40bc",
       "ratio": 0.0005640131825116575,
       "rid": 14
     },
     {
       "claim": "C-1414",
-      "key": "2dd0b78f9b4ed840",
+      "key": "f645d4ec33bb8c5f",
       "ratio": 0.0005640131825116575,
       "rid": 14
     },
     {
       "claim": "C-1417",
-      "key": "971c9f79b4e1236a",
+      "key": "650995f2af280cc5",
       "ratio": 0.0060004568462494745,
       "rid": 220
     },
     {
       "claim": "C-1451",
-      "key": "232ced7a4fa6eac5",
-      "ratio": 0.002448578508983469,
+      "key": "5f85b179a323b54a",
+      "ratio": 0.002450608677556642,
       "rid": 382
     },
     {
       "claim": "C-1461",
-      "key": "e196415cc701440f",
+      "key": "41711c77b49b87b0",
       "ratio": null,
       "rid": null,
       "unknown": "射撃場の的の防御では測れない"
     },
     {
       "claim": "C-1465",
-      "key": "02beb0d4e9ce2255",
+      "key": "56c84adfa6ab049a",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1466",
-      "key": "1af72f5818193ee3",
-      "ratio": 0.02321119699499798,
+      "key": "ff960c0bc9eec75c",
+      "ratio": 0.023238502029875645,
       "rid": 382
     },
     {
       "claim": "C-1467",
-      "key": "c362f6446aa34575",
+      "key": "a60a5f4f3f31c2ba",
       "ratio": 0.0018106703358453473,
       "rid": 200
     },
     {
       "claim": "C-1473",
-      "key": "42a69617de0f51f6",
+      "key": "4e836c642e9cfd69",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1474",
-      "key": "6e3650e60375d45b",
+      "key": "2f22469d7937f3a4",
       "ratio": 1.6952583383208593e-16,
       "rid": 312
     },
     {
       "claim": "C-1480",
-      "key": "e8b7c9d77ec2387a",
+      "key": "79df3c2462430955",
       "ratio": 0.23008459050371413,
       "rid": 580,
       "unknown": "射撃場の的の防御では測れない"
     },
     {
       "claim": "C-1491",
-      "key": "96796816151ef4dd",
+      "key": "93967ccdbb38ba12",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1495",
-      "key": "52b8ba68ccdca8b5",
-      "ratio": 0.017161968554178363,
+      "key": "5b277bdb0cb172fa",
+      "ratio": 0.017207494499230508,
       "rid": 193
     },
     {
       "claim": "C-1501",
-      "key": "1ce149882056be2f",
+      "key": "c82e5e7b374bea50",
       "ratio": 0.057701598261649716,
       "rid": 41
     },
     {
       "claim": "C-1507",
-      "key": "ee66f54bfc863dbc",
-      "ratio": 0.002165728122541467,
+      "key": "1c4909905c535a53",
+      "ratio": 0.0021683110432573808,
       "rid": 400,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1510",
-      "key": "4dbef9def6ae97af",
+      "key": "d678f4650da3c3d0",
       "ratio": 0.14579505458828718,
       "rid": 41
     },
     {
       "claim": "C-1525",
-      "key": "b238c4ecfd7a6f69",
+      "key": "30b961c7b73b2926",
       "ratio": 0.003742424479746586,
       "rid": 303
     },
     {
       "claim": "C-1534",
-      "key": "bf3d2d197e56ee66",
+      "key": "08627f92125fa399",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1541",
-      "key": "3b091183ccfe89dc",
+      "key": "cf86d6581cef4a73",
       "ratio": 0.0012060388483840236,
       "rid": 230
     },
     {
       "claim": "C-1548",
-      "key": "e1ac07b1e706e4f0",
-      "ratio": 0.000009867887136628625,
+      "key": "aa5dc67af720380f",
+      "ratio": 0.00027586280432829584,
       "rid": 193
     },
     {
       "claim": "C-1571",
-      "key": "79b3cfd820c872fd",
+      "key": "5e52ac8b9e4190b2",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1579",
-      "key": "d8df740264c7bb23",
+      "key": "357d44316bafb39c",
       "ratio": 0.004873494229545434,
       "rid": 33
     },
     {
       "claim": "C-1590",
-      "key": "0e929d8a094f2dd7",
+      "key": "66b5d6c9b8f4a088",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1610",
-      "key": "5c2e46f61ddf8159",
+      "key": "1e9a3aad6843b796",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1611",
-      "key": "1cf3cf5a2a5aa623",
+      "key": "13897bd931429e9c",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1612",
-      "key": "1eddb8c8bb508149",
+      "key": "a19b43bb0c754886",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1614",
-      "key": "1838e06b6b122160",
-      "ratio": 0.0017854115217305327,
+      "key": "e74c63b020aba0ff",
+      "ratio": 0.0017863755766126296,
       "rid": 112,
       "unknown": "射撃場の的の防御では測れない"
     },
     {
       "claim": "C-1622",
-      "key": "93edfb89dd6be2f8",
+      "key": "f99e6d02ce7c5a87",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1625",
-      "key": "0eed6b412ff513a4",
+      "key": "a73ee14a9457852b",
       "ratio": 0.019245208259372582,
       "rid": 852
     },
     {
       "claim": "C-1658",
-      "key": "b87233d0206d5c2f",
+      "key": "13dbdfd337628850",
       "ratio": null,
       "rid": null,
       "unknown": "計算できない"
     },
     {
       "claim": "C-1727",
-      "key": "a52380fc4dbe1f67",
+      "key": "6967dd971697b498",
       "ratio": 0.025251306464663097,
       "rid": 500
     },
     {
       "claim": "C-1731",
-      "key": "c384fac351dc741a",
+      "key": "bffdd1986d7b89f5",
       "ratio": 0.3300390887748098,
       "rid": 861
     },
     {
       "claim": "C-1740",
-      "key": "05fc0fd5ffffa2f0",
+      "key": "3b2e56e61018f60f",
       "ratio": 0.16711886267834447,
       "rid": 17
     },
     {
       "claim": "C-1748",
-      "key": "f4fb5d0151decdbe",
+      "key": "9feaea0addbaba41",
       "ratio": 0.23602201131465086,
       "rid": 223
     },
     {
       "claim": "C-1755",
-      "key": "e583c4b347d5902c",
+      "key": "6ef5a98896b3ff03",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
