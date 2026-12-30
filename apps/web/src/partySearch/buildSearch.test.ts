@@ -420,6 +420,69 @@ describe('buildParties', () => {
       expect(requests.filter((r) => r.floor === 0)).toHaveLength(2);
     });
 
+    // 選び直した組を、敵の組の合う編成に割り当てずに入れ替えると、下の 2 件とも例外で落ちる
+    describe('敵の組が、離れた編成で同じとき（[0, 1, 0]）', () => {
+      const GROUPS = [0, 1, 0];
+      const crew = (members: Members) => [...members].sort().join();
+      /** ニケの強さの和。敵の組 0 では 10 倍なので、敵の組 0 の 2 編成を先に組む順（2 通り目）だけが、いちばん良い組になる */
+      const weighted = (members: Members, group: number) => valueOf()(members) * (group === 0 ? 10 : 1);
+
+      it('starts from the best of the teams built one by one', async () => {
+        const phases: BuildProgress['phase'][] = [];
+        const current = GROUPS.map(() => EMPTY);
+        const onProgress = (p: BuildProgress) => phases.at(-1) !== p.phase && phases.push(p.phase);
+        const result = await buildParties(setupOf(current, WIDE, weighted, { groups: GROUPS, onProgress }).setup);
+        expect(result.end).toBe('settled');
+        // いちばん良い組から始めれば、1 周目に良くなる所が無く、すぐ選び直しに移る
+        const first = phases.findIndex((p) => p.kind === 'exchange' && p.from === 'refine');
+        expect(phases[first]).toMatchObject({ pass: 1 });
+        expect(phases[first + 1]!.kind).toBe('select');
+      });
+
+      it('leaves out a team only from the material of its own group when it selects without the team', async () => {
+        let best: BuildProgress['teams'] = [];
+        /** 除いた選び直しごとの、除いた顔ぶれの値が、ほかの敵の組でも求めてあるか */
+        const shared: boolean[] = [];
+        const fake = setupOf(
+          GROUPS.map(() => EMPTY),
+          WIDE,
+          weighted,
+          {
+            groups: GROUPS,
+            onProgress: (p) => (best = p.teams),
+            select: (request) => {
+              if (request.floor === 0) {
+                const material = new Set<string>();
+                const { sizes } = request.groups!;
+                for (let i = 0; i < request.totals.length; i++)
+                  material.add(`${i < sizes[0]! ? 0 : 1}:${crew([...request.ids.slice(i * 5, i * 5 + 5)])}`);
+                const known = [0, 1].map(
+                  (g) =>
+                    new Set(
+                      fake
+                        .knownOf(g)
+                        .filter((t) => !t.members.includes(null) && canFullBurst(t.members))
+                        .map((t) => crew(t.members)),
+                    ),
+                );
+                const missing = known.flatMap((crews, g) =>
+                  [...crews].map((c) => `${g}:${c}`).filter((key) => !material.has(key)),
+                );
+                const nth = [...best].sort((a, b) => b.total - a.total)[shared.length]!;
+                const group = GROUPS[best.indexOf(nth)]!;
+                expect(missing).toEqual([`${group}:${crew(nth.members)}`]);
+                shared.push(known[1 - group]!.has(crew(nth.members)));
+              }
+              return Promise.resolve(selectBest(request));
+            },
+          },
+        );
+        await buildParties(fake.setup);
+        expect(shared).toHaveLength(3);
+        expect(shared).toContain(true);
+      });
+    });
+
     it('goes no further when it is stopped while it selects without a team', async () => {
       let stopped = false;
       const requestsSeen: SelectRequest[] = [];
