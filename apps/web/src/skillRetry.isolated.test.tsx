@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
-// 画面（App.tsx）が 1 度読めなかったスキル定義を、「最適編成計算」が読み直したら、画面の計算にも入れること。
+// 画面（App.tsx）が 1 度読めなかったデータ（スキル定義・その一覧・キャラのデータ）を、「最適編成計算」が読み直したら、画面の計算にも入れること。
 // 探索は、読み直した後の値を「いまの合計」にして始めること
-import { skillDefinitionPath, type TeamInput } from '@nikke/core';
+import { characterDataPath, skillDefinitionPath, type TeamInput } from '@nikke/core';
 import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { coreDataFetch } from './__tests__/coreData.ts';
 import { installFakeWorker, liveWorkers } from './__tests__/fakeWorker.ts';
-import { App } from './App.tsx';
+import type * as AppModule from './App.tsx';
 import type { PartyBuildStart } from './partySearch/buildStore.ts';
 
 const startPartyBuild = vi.hoisted(() => vi.fn<(start: PartyBuildStart) => void>());
@@ -16,21 +16,29 @@ const ANIS = 12;
 configure({ asyncUtilTimeout: 10_000 });
 
 const dataFetch = coreDataFetch(import.meta.env.BASE_URL);
-/** アニスのスキル定義を読んだ回数 */
+let App: typeof AppModule.App;
+/** 1 回目に読めないファイル */
+let broken = '';
+/** broken を読んだ回数 */
 let tries = 0;
 /** 2 回目の読み込みを、ほかのニケより後に済ませる */
 let answer: () => void;
 /** 答えていない読み込みの数 */
 let pending = 0;
 
-beforeEach(() => {
+beforeEach(async () => {
+  // 読んだデータの表と押した状態はページに 1 つなので、テストごとに読み直す
+  vi.resetModules();
+  ({ App } = await import('./App.tsx'));
+  tries = 0;
+  startPartyBuild.mockClear();
   localStorage.clear();
   installFakeWorker();
   const gate = new Promise<void>((resolve) => (answer = resolve));
   vi.stubGlobal('fetch', async (url: string) => {
     pending++;
     try {
-      if (url.endsWith(skillDefinitionPath(ANIS))) {
+      if (url.endsWith(broken)) {
         tries++;
         if (tries === 1) return new Response('', { status: 500 });
         await gate;
@@ -60,7 +68,12 @@ const reply = () =>
       }
   });
 
-it('画面が読めなかったスキル定義を、最適編成計算が読み直したら、その値で計算してから探索を始める', async () => {
+it.each([
+  ['スキル定義', skillDefinitionPath(ANIS)],
+  ['スキル定義の一覧', 'skills/support.json'],
+  ['キャラのデータ', characterDataPath(ANIS)],
+])('画面が読めなかった%sを、最適編成計算が読み直したら、その値で計算してから探索を始める', async (_, path) => {
+  broken = path;
   render(<App />);
   const list = await screen.findByRole('group', { name: 'ニケ' });
   fireEvent.click(within(list).getByText(/^アニス(（未）)?$/));

@@ -84,4 +84,14 @@ describe('useSkillDefinitions', () => {
     expect(a.result.current.errors.has(1)).toBe(false);
     expect(loadSkillDefinition.mock.calls.filter(([id]) => id === 1)).toHaveLength(2);
   });
+
+  it('drops the index error once the index is loaded elsewhere, and then loads the definitions', async () => {
+    loadSkillSupportIndex.mockRejectedValueOnce(new Error('network'));
+    const a = renderHook(() => useSkillDefinitions([1], base));
+    await waitFor(() => expect(a.result.current.indexError).toBe('network'));
+    renderHook(() => useSkillDefinitions([], base));
+    await waitFor(() => expect(a.result.current.definitions.has(1)).toBe(true));
+    expect(a.result.current.indexError).toBeNull();
+    expect(loadSkillSupportIndex).toHaveBeenCalledTimes(2);
+  });
 });
