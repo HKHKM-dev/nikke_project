@@ -338,45 +338,10 @@
   transform: skewX(var(--cockpit-skew));
 }
 
-/* バーストの段階のバッジ */
-.cockpit-pips {
-  display: inline-flex;
-  gap: 3px;
-}
-.cockpit-pip {
-  box-sizing: border-box;
-  width: 22px;
-  border: 2px solid var(--app-fg);
-  border-radius: 4px;
-  background: var(--app-fg);
-  color: var(--m-surface);
-  font-size: 0.8rem;
-  font-weight: 900;
-  line-height: 18px;
-  text-align: center;
-}
-.cockpit-pip-missing {
-  border-color: var(--m-accent);
-  background: none;
-  color: var(--m-accent);
-}
-.cockpit-pips-unknown {
-  opacity: 0.25;
-}
-.cockpit-stage .cockpit-pip {
-  border-color: #fff;
-  background: #fff;
-  color: #1a0d11;
-}
-.cockpit-stage .cockpit-pip-missing {
-  background: none;
-  color: #fff;
-}
-
 /* 編成の行 */
 .cockpit-row {
   display: grid;
-  grid-template-columns: 46px 72px 236px minmax(0, 1fr) 92px;
+  grid-template-columns: 46px 236px minmax(0, 1fr) 92px;
   align-items: center;
   gap: 12px;
   padding: 5px 8px;
@@ -614,7 +579,7 @@
     left: 12px;
   }
   .cockpit-row {
-    grid-template-columns: 40px 72px minmax(0, 1fr) 74px;
+    grid-template-columns: 40px minmax(0, 1fr) 74px;
     gap: 8px;
     padding: 5px 2px;
   }

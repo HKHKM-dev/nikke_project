@@ -8,7 +8,6 @@ import { NotesSummary } from '../components/NotesSummary.tsx';
 import { OptimalPartyButton } from '../components/OptimalPartyButton.tsx';
 import { RaidModeSwitch } from '../components/RaidModeSwitch.tsx';
 import { TeamSettingsForm } from '../components/TeamSettingsForm.tsx';
-import { BurstPips, missingText } from '../components/cockpit/BurstPips.tsx';
 import { PartyRow } from '../components/cockpit/PartyRow.tsx';
 import { ContributionPane, GrowthPane } from '../components/cockpit/SidePane.tsx';
 import { cockpitCollision } from '../components/cockpit/stageCollision.ts';
@@ -23,6 +22,7 @@ import { useSlotDrag } from '../components/modern/useSlotDrag.ts';
 import { FavoritesContext, useFavorites } from '../favorites.ts';
 import { formatDamage } from '../format.ts';
 import { knownMissingSteps } from '../missingBurstSteps.ts';
+import { BURST_STEP_LABEL } from '../skillLabels.ts';
 import { partyLabel, partyNumber } from '../parties.ts';
 import { commonGrowthOf } from '../roster.ts';
 import { placeCharacterAction, type TeamAction } from '../team.ts';
@@ -67,7 +67,6 @@ export function CockpitView({
   swapPartyContents,
   totals,
   totalsPending,
-  partyInputs,
   skills,
   summarySlots,
   roster,
@@ -146,14 +145,10 @@ export function CockpitView({
     setPendingId(null);
   };
 
-  const missingSteps = useMemo(
-    () =>
-      partySlots.map((slots, p) => {
-        const party = partyInputs[p];
-        const input = p === parties.active ? inputView.input : party?.kind === 'ready' ? party.input : null;
-        return knownMissingSteps(input, slots, characterCache.characters, skills);
-      }),
-    [partySlots, partyInputs, parties.active, inputView.input, characterCache.characters, skills],
+  // 選んでいる編成で足りないバーストの段階（ニケがいない・読み込み中は null）
+  const activeMissing = useMemo(
+    () => knownMissingSteps(inputView.input, team.slots, characterCache.characters, skills),
+    [inputView.input, team.slots, characterCache.characters, skills],
   );
   const takenIds = useMemo(
     () => new Set(team.slots.map((s) => s.resourceId).filter((id): id is number => id !== null)),
@@ -172,7 +167,6 @@ export function CockpitView({
     return id === null ? undefined : characterCache.errors.get(id);
   };
   const activeTotal = totals.parties[parties.active];
-  const activeMissing = missingSteps[parties.active] ?? null;
   const burst = shown?.source === inputView && shown.computed.ok ? shown.computed.result.burst : undefined;
   const maxTotal = Math.max(0, ...totals.parties.map((t) => t.total ?? 0));
 
@@ -275,8 +269,9 @@ export function CockpitView({
                   </>
                 ) : (
                   <>
-                    <BurstPips missing={activeMissing} />
-                    {activeMissing !== null && activeMissing.length > 0 && <span>{missingText(activeMissing)}</span>}
+                    {activeMissing !== null && activeMissing.length > 0 && (
+                      <span>{`バースト ${activeMissing.map((step) => BURST_STEP_LABEL[step]).join('・')} が足りません`}</span>
+                    )}
                     {burst && <span>フルバースト {burst.fullBursts} 回</span>}
                     <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
                   </>
@@ -306,7 +301,6 @@ export function CockpitView({
                   partyIndex={p}
                   active={p === parties.active}
                   members={membersOf(p)}
-                  missing={missingSteps[p] ?? null}
                   total={totals.parties[p]}
                   maxTotal={maxTotal}
                   enemy={partyEnemies?.[p]}

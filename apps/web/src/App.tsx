@@ -146,11 +146,7 @@ export function App() {
   );
 
   // 全編成の合計ダメージ（usePartyTotals.ts）
-  const {
-    totals,
-    totalsPending,
-    inputs: allPartyInputs,
-  } = usePartyTotals({
+  const { totals, totalsPending } = usePartyTotals({
     team,
     parties,
     cache,
@@ -217,7 +213,6 @@ export function App() {
         adoptBuiltParties,
         totals,
         totalsPending,
-        partyInputs: allPartyInputs,
         skills,
         summarySlots,
         roster: rosterControls.roster,
