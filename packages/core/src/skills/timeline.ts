@@ -559,7 +559,8 @@ export function cooldownTimer(
 /**
  * 使用武器の変更の窓の頭を何フレーム削るか。バースト系の発火（f）で付く窓 [f, f + d) を、射手が持ち替えるフレーム
  * （f + 1。frame/firstPass.ts の射手が見る窓の規則）から始める。発火のフレームの射撃は基礎の武器で撃たれるので、その 1 発を
- * 変更後の武器のダメージで数えないため。終わりは変えない（同じ発動の装弾数無限と同じフレームに切れる）。
+ * 変更後の武器のダメージで数えないため。終わりは変えない（同じ発動の装弾数無限と同じフレームに切れる。
+ * delayFrames のある変更は、その分だけ後に切れる）。
  * 射撃の回数トリガー（窓がもともと f + 1 から）と戦闘開始時（ループの前に登録）は削らない
  */
 export function weaponStartTrim(effect: Pick<ResolvedTimedEffect, 'trigger'> & { stat?: BuffStat | 'weapon' }): number {

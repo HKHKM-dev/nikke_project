@@ -171,3 +171,4 @@
 | 自分が発動した効果でない回復効果が適用された時／自分が〈状態〉でない時のみ（回復） | きっかけ `healedByOthers`／`heal` の `condition.selfState: { "state": 〈状態〉, "present": false }` | シラツルの S1 の誓約違反立証・S2 | 同 2.2〜2.4 節 |
 | HP が X% 以上の味方ニケ数に応じて自分に〈状態〉（最大 N 個） | 状態の付与の `stacksFrom: { "allies": { "hpAtLeastRef": X } }` | ブレッディ：サンタシュトーレンの S1 のギフト | [design-bready-santa-stollen.md](design-bready-santa-stollen.md) 2.1 節 |
 | （バーストの）〈名前〉の個数分の追加ダメージ・〈名前〉消去（同じバーストの攻撃力▲と〈名前〉の▲が乗る） | damage の `perCount: { state }`・`delayFrames` と、自分の消去 `cancelState` の同じ `delayFrames`（きっかけ `burstUse`） | ブレッディ：サンタシュトーレンのバースト | 同 2.2 節 |
+| （説明文に無い。録画で読む）バーストの使用武器変更で、発動の後も持ち替えまで基礎の武器を撃つ | `weaponChange` の `delayFrames`（`firstShotDelayFrames` は遅れた窓から数える） | E.H. のバースト・ナユタの記憶燃焼 | V-1025 |
