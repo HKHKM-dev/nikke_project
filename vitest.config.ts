@@ -17,6 +17,16 @@ export default defineConfig({
           testTimeout: 15000,
         },
       },
+      // 画面を App ごと描くテスト。web も隔離を外して回すので、App が読んだモジュールが残ると、後のファイルの vi.mock が効かない
+      {
+        test: {
+          name: 'calc-isolated',
+          root: './apps/web',
+          environment: 'node',
+          include: ['src/**/*.isolated.test.tsx'],
+          testTimeout: 15000,
+        },
+      },
     ],
   },
 });

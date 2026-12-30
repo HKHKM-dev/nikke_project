@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // クラシック表示（ClassicView.tsx）を App ごと動かす: 一覧から置く・差し替えて元に戻す・別の編成の育成・検索の Enter
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { coreDataFetch } from '../__tests__/coreData.ts';
 import { installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
@@ -9,6 +9,8 @@ import { App } from '../App.tsx';
 import { ROSTER_STORAGE_KEY } from '../roster.ts';
 
 const ANIS = 12;
+// App ごと描くので、ほかのテストと並んで走ると、データを読み終えるまでが既定の 1 秒を超えうる
+configure({ asyncUtilTimeout: 5000 });
 
 beforeEach(async () => {
   localStorage.clear();
