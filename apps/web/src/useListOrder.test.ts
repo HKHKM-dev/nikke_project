@@ -227,4 +227,16 @@ describe('useListOrder', () => {
     const offline = render().result;
     await waitFor(() => expect(offline.current.controls.tableError).toBe('offline'));
   });
+
+  it('clears the load error once a later load succeeds', async () => {
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 404 }));
+    const { result } = render({ roster: null });
+    act(() => result.current.controls.select('combatPower'));
+    await waitFor(() => expect(result.current.controls.tableError).not.toBeNull());
+    // 並びを変えて戻すと読み直す
+    act(() => result.current.controls.select('name'));
+    act(() => result.current.controls.select('combatPower'));
+    await waitFor(() => expect(result.current.state.values).toEqual(FIXED.powers));
+    expect(result.current.controls.tableError).toBeNull();
+  });
 });
