@@ -136,7 +136,7 @@
       "metric": "hitWithPerShot",
       "args": {
         "slot": 3,
-        "frame": 496,
+        "frame": 414,
         "core": true,
         "crit": false,
         "distance": false,
@@ -292,5 +292,41 @@
     },
     "source": "V-1025",
     "readAt": "2026-12-30"
+  },
+  {
+    "id": "1437-15",
+    "recording": "1437",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": 251,
+    "description": "ギルティ：マイティバニーの最初の発から、1 回目のフルバーストの III のタイマーの 00.00 までの動画のフレーム",
+    "method": {
+      "tool": "recipe:hud-jumps@3・recipe:burst-panel@6",
+      "note": "最初の発 f904（通常攻撃と追加ダメージの和の増分）、00.00 は f1155"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [904, 1155]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstStartFromFirstShot",
+      "args": {
+        "slot": 3,
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1028",
+    "readAt": "2026-12-31"
   }
 ]

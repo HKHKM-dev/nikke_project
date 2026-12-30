@@ -31,9 +31,13 @@ describe('専用の道の dot が書けない欄', () => {
     expect(parseS1(patchOf(key))).toThrow(`a dot on a chance trigger cannot have ${key}`);
   });
 
-  it.each(PLAIN_DOT_REJECTED_KEYS.map((k) => [k]))('rejects %s on a dot with restartOnReapply', (key) => {
-    expect(parseS1({ trigger: { count: 'normalShot' }, ...patchOf(key) })).toThrow(
-      `a dot with restartOnReapply cannot have ${key}`,
-    );
-  });
+  // 発火の条件だけは組める（ブレッディのあと味）
+  it.each(PLAIN_DOT_REJECTED_KEYS.filter((k) => k !== 'condition').map((k) => [k]))(
+    'rejects %s on a dot with restartOnReapply',
+    (key) => {
+      expect(parseS1({ trigger: { count: 'normalShot' }, ...patchOf(key) })).toThrow(
+        `a dot with restartOnReapply cannot have ${key}`,
+      );
+    },
+  );
 });

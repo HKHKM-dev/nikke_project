@@ -5,7 +5,7 @@
   "topic": "スキル・キャラ固有",
   "grade": "反復実測",
   "basis": "`1435-01`・`1435-02`・`1435-03`・`1436-01`・`1436-02`。V-0896",
-  "model": "反映（data/skills/404.json の skill1 の effects[0]（timed・battleStart・attack）・effects[1]（bunnyModeStance の付与。静的な状態）、skill2 の effects[0]・[1]（timed・battleStart・条件 selfState）・effects[2]（damage・fullChargeShot・additional・条件 selfState））",
+  "model": "反映（data/skills/404.json の skill1 の effects[0]（timed・battleStart・attack）・effects[1]（bunnyModeStance の付与。静的な状態）、skill2 の effects[0]・[1]（timed・battleStart・条件 selfState）・effects[2]（damage・fullChargeShot・additional））",
   "replaces": [],
   "updated": "2026-11-28",
   "subject": {

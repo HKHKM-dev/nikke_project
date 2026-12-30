@@ -107,16 +107,14 @@
           },
           "damageType": "additional",
           "ref": 4,
-          "condition": {
-            "selfState": "bunnyModeStance"
-          },
+          "gaugeHits": [0],
           "assumes": {
-            "ja": "チェーンエンハンスの効果 3。フルチャージの発ごとに、対象（敵 1 体の前提で的）に 1 回（命中を仮定）。マイティストンプ（チャージする使用武器の変更の発）もフルチャージの発に数える",
-            "en": "Chain Enhance Effect 3. Once per Full Charge shot on the target (the single enemy; a hit is assumed). Mighty Stomp (a charging weapon-change shot) also counts as a Full Charge shot"
+            "ja": "チェーンエンハンスの効果 3。フルチャージの発ごとに、対象（敵 1 体の前提で的）に 1 回（命中を仮定）。マイティストンプ（チャージする使用武器の変更の発）もフルチャージの発に数える。スタンスは戦闘の終わりまで続くので、条件は書かない（1 パス目のゲージは条件と組めない）",
+            "en": "Chain Enhance Effect 3. Once per Full Charge shot on the target (the single enemy; a hit is assumed). Mighty Stomp (a charging weapon-change shot) also counts as a Full Charge shot. Stance lasts the whole battle, so no condition is written (first-pass gauge cannot be combined with one)"
           },
           "claims": [
             "C-1608",
-            "C-1609"
+            "C-1609", "C-1772"
           ]
         }
       ],

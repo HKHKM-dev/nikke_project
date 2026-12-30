@@ -84,11 +84,13 @@ function validateAppliedDot(
  * 確率のきっかけの dot（plan/design-chance-dot-damage.md 3.1 節）は、付いた記録の無い 1 つの持続ダメージとして、起点ごとの tick に
  * 出る確率の重みを持たせる（frame/dot.ts の chanceDotTicks）。名前の付いた状態・スタック・付け直しの形の違う刻み・数・遅れ・ゲージ・条件とは
  * 組まない（使い手がいない。ゲージの期待値はバーストの時刻表を動かす。同 3.3 節）。restartOnReapply の dot（同 9 節）も同じ専用の道を通るので、
- * 同じ欄を書けない（ほかの欄より先に見る）
+ * condition のほかは同じ欄を書けない（ほかの欄より先に見る）
  */
 function validatePlainDot(v: Record<string, Json>, trigger: EffectTrigger, path: string): void {
   if (isChanceTrigger(trigger)) rejectPlainOnlyKeys(v, path, 'a dot on a chance trigger');
-  else if (v.restartOnReapply === true) rejectPlainOnlyKeys(v, path, 'a dot with restartOnReapply');
+  else if (v.restartOnReapply === true)
+    // 条件は発火のフレームで先に見る（frame/plan.ts の dotApplicationFrames）ので、確率のきっかけでなければ組める（V-1029）
+    rejectPlainOnlyKeys({ ...v, condition: undefined }, path, 'a dot with restartOnReapply');
 }
 
 /**
@@ -112,7 +114,7 @@ const PLAIN_DOT_KEYS = [
 
 /**
  * 確率のきっかけの dot と restartOnReapply の dot が書けない欄（付いている間・スタック・刻みの形・数・遅れ・ゲージ・条件を追う欄）。
- * 専用の道はこれらを読まない（plan/design-chance-dot-damage.md 3.1・9 節）
+ * 専用の道はこれらを読まない（plan/design-chance-dot-damage.md 3.1・9 節）。condition だけは restartOnReapply の dot に書ける（validatePlainDot）
  */
 export const PLAIN_DOT_REJECTED_KEYS = [
   'state',
@@ -133,7 +135,7 @@ export const PLAIN_DOT_REJECTED_KEYS = [
   'perBurstHit',
 ] as const;
 
-function rejectPlainOnlyKeys(v: Record<string, Json>, path: string, what: string): void {
+function rejectPlainOnlyKeys(v: Record<string, Json | undefined>, path: string, what: string): void {
   for (const key of PLAIN_DOT_REJECTED_KEYS)
     if (v[key] !== undefined) fail(`${path}.${key}`, `${what} cannot have ${key}`);
 }

@@ -28,7 +28,11 @@ describe('バニーモード：スタンス', () => {
       while: { selfState: 'bunnyModeStance' },
     };
     expect(() => parseSkillDefinition(copy)).toThrow(/needs a grant of the same state on self/);
-    for (const e of raw.skills.skill2.effects) expect(e.condition).toEqual({ selfState: 'bunnyModeStance' });
+    // 追加ダメージはゲージを溜め（V-1028）、1 パス目のゲージは条件と組めないので、条件を書かない
+    const [attackDamage, chargeDamage, additional] = raw.skills.skill2.effects;
+    for (const e of [attackDamage!, chargeDamage!]) expect(e.condition).toEqual({ selfState: 'bunnyModeStance' });
+    expect(additional).toMatchObject({ gaugeHits: [0] });
+    expect(additional!.condition).toBeUndefined();
   });
 });
 

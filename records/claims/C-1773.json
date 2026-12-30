@@ -1,0 +1,20 @@
+{
+  "id": "C-1773",
+  "text": "ブレッディの S2 のあと味は、維持の途中で付け直すと（やみつきの味の間は 3 発 = 282f ごと）、付け直した発のフレームに 1 回目の tick が出て、刻みをそこから数え直す（0・88・147・205・264f 後）。C-0129 のクルミのハッキングと違い、前の刻みは続かない。ハランのウイルス転移（C-1540）と同じ形",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1203-11`・`1204-04`。V-1029",
+  "model": "data/skills/520.json の skill2 の effects[1] の restartOnReapply（frame/dot.ts の chanceDotTicks の restart）",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/520.json の skill2 の effects[1]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1617",
+      "role": "仮説の出どころ"
+    }
+  ]
+}

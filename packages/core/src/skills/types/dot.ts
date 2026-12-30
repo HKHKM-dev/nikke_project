@@ -50,7 +50,7 @@ export type DotEffect = {
   /**
    * 付け直しのたびに、付けた時から刻みを数え直す（前の付与の残りの tick は出ない。付けた時の tick は firstTick のとおり）。
    * 省略は C-0129 の形（刻みを変えずに終わりを延ばす）。ハランのウイルス転移（plan/design-chance-dot-damage.md 9 節）。firstTick は
-   * atApplication か afterInterval で、名前の付いた状態・スタック・持続の維持・刻みの遅れ・数・遅れ・ゲージ・条件とは組まない
+   * atApplication か afterInterval で、名前の付いた状態・スタック・持続の維持・刻みの遅れ・数・遅れ・ゲージとは組まない（条件は組める。ブレッディのあと味。V-1029）
    */
   restartOnReapply?: true;
   /**

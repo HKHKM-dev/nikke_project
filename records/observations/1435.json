@@ -93,5 +93,77 @@
     },
     "source": "V-0896",
     "readAt": "2026-11-28"
+  },
+  {
+    "id": "1435-04",
+    "recording": "1435",
+    "use": "compare",
+    "kind": "gauge",
+    "unit": "%",
+    "value": 19.7,
+    "description": "ギルティ：マイティバニー（操作・フルチャージ）の 1 発が溜めるバーストゲージ（通常攻撃と、同じフレームの追加ダメージの和）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "発は f872 から 82f おき。発の後のバーは 9・36・62・89px（5 発目は端の 113px）。1〜4 発目の 1 発の平均 26.7px に、1px ≈ 0.74%（C-0084）を掛けた。許容は 1px の読みの誤差"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge",
+      "frames": [872, 1119]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 1,
+        "n": 2
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1028",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1435-05",
+    "recording": "1435",
+    "use": "compare",
+    "kind": "count",
+    "unit": "発",
+    "value": 6,
+    "description": "戦闘の最初の発から数えて、1 回目に BURST バーが消えた（本当の満タン）発の番号",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "バーが消えたのは f1283（6 発目 f1282 の次のフレーム）。5 発目の後は端の 113px のまま消えない"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge",
+      "frames": [872, 1283]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullShotIndex",
+      "args": {
+        "slot": 1,
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1028",
+    "readAt": "2026-12-31"
   }
 ]

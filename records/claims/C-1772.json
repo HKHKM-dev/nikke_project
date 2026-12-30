@@ -1,0 +1,16 @@
+{
+  "id": "C-1772",
+  "text": "ギルティ：マイティバニーの S2 のフルチャージの発ごとの追加ダメージのヒットは、射手の target_burst_energy_pershot（56,000。フルチャージ倍率なし）のバーストゲージを溜める。操作のフルチャージの 1 発は、通常攻撃の 14.0% と合わせて 19.6% になる",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1435-04`・`1435-05`・`1436-03`・`1436-04`・`1437-15`・`1438-14`。V-1028",
+  "model": "data/skills/404.json の skill2 の effects[2] の gaugeHits [0]",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/404.json の skill2 の effects[2]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "量は射手の target_burst_energy_pershot（CDN のデータ）で、同じ形の追加ダメージの確定の結論（C-0104・C-0198・C-0604・C-0995）と同じ式。仮説の出どころは 1615 のチェーンの時刻で、合わせた値は無い"
+}

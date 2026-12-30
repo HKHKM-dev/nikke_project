@@ -1,0 +1,60 @@
+{
+  "id": "1616",
+  "date": "2026-12-31",
+  "folder": "range",
+  "file": "20261231-1616_jill-rosanna_team-2.mp4",
+  "original": "2026-12-31_00-22-54.mp4",
+  "durationSec": 204.7,
+  "frames": 12284,
+  "fps": 60,
+  "sizeMB": 248.1,
+  "sha256": "1bc6d581f266",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 280,
+      "name": "ロザンナ",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 2,
+      "rid": 210,
+      "name": "エクシア",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 3,
+      "rid": 841,
+      "name": "ジル",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 500,
+      "name": "エレグ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 834,
+      "name": "レイ（仮称）",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Water"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-31T00:31+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
