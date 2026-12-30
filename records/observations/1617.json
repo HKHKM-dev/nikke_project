@@ -1,0 +1,140 @@
+[
+  {
+    "id": "1617-01",
+    "recording": "1617",
+    "use": "compare",
+    "kind": "total",
+    "value": 1234964146,
+    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1026",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1617-02",
+    "recording": "1617",
+    "use": "record",
+    "kind": "total",
+    "value": [41272681, 518963800, 92417336, 74851490, 507458839],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "source": "V-1026",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1617-03",
+    "recording": "1617",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [28.855, 30.855, 65.065, 67.065, 104.624, 106.624, 140.987, 142.987, 174.137, 176.137],
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "1603-03 と同じ読み方で、窓の終わりは着地の後の最初の通常攻撃の増分の 12f 前、始まりは終わりの 2 秒前（V-1027）。着地の後の最初の増分は f2766、f4920、f7295、f9482、f11480"
+    },
+    "source": "V-1026",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1617-04",
+    "recording": "1617",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [294, 1472, 2649, 3826, 5004, 6272, 7449, 8626, 9803],
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "1603-04 と同じ数え方（戦闘開始 f891）"
+    },
+    "source": "V-1026",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1617-05",
+    "recording": "1617",
+    "use": "compare",
+    "kind": "count",
+    "value": 9,
+    "description": "フルバーストの回数",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "III のタイマーの 00.00 の数"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstCount",
+      "args": {},
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1026",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1617-06",
+    "recording": "1617",
+    "kind": "timing",
+    "use": "compare",
+    "unit": "フレーム（動画）",
+    "value": [
+      3838, 3927, 3986, 4044, 4103, 4120, 4209, 4268, 4326, 4385, 5413, 5502, 5561, 5619, 5678, 5695, 5784, 5843, 5901,
+      5960, 6119, 6208, 6267, 6325, 6384, 6401, 6490, 6549, 6607, 6666, 8987, 9076, 9135, 9193, 9252, 9269, 9358, 9417,
+      9475, 9534
+    ],
+    "description": "ブレッディのあと味の tick のフレーム（維持の途中で付け直した 4 組。組ごとに、付けた時の 5 回と、3 発後に付け直した時の 5 回）。付け直した発と同じフレームに 1 回目が出て、刻みはそこから数え直す",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "総ダメージの増分のうち 20 万以上（あと味の会心なしの 1 tick は約 22 万）のものを、付けた発から 0・88・147・205・264f 後（±1f）で拾った。前の刻みが続く形（C-0129）で出るはずの、最初に付けた発から 323・382・441・499f 後（±1f）には、どの組でもその大きさの増分が無い。フルバーストの入りの止まりを挟む組は除いた（V-1029「読み方」）。ほかに、ほかの枠の大きい増分が 441f 後に重なって形を分けられない 1 組（f7599）も除いた"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "dot"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "dotTicksFromApplications",
+      "args": {
+        "slot": 2,
+        "skill": "skill2",
+        "applications": "3839,4121,5414,5696,6120,6402,8988,9270",
+        "until": 9536
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1029",
+    "readAt": "2026-12-31"
+  }
+]
