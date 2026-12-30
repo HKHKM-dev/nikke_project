@@ -584,15 +584,6 @@ export function placeCharacterAction(state: TeamState, resourceId: number, index
   return { type: 'selectCharacter', index, resourceId };
 }
 
-/** 他の枠で選択中のニケ（index の枠自身は除く） */
-export function takenResourceIds(state: TeamState, index: number): Set<number> {
-  const ids = new Set<number>();
-  state.slots.forEach((s, i) => {
-    if (i !== index && s.resourceId !== null) ids.add(s.resourceId);
-  });
-  return ids;
-}
-
 /** ON にした出来事のセットのうち、プリセットが持つもの */
 function ownEventSets(preset: EnemyPreset, setIds: readonly string[]): string[] {
   return setIds.filter((id) => preset.eventSets.includes(id));

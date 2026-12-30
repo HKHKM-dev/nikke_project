@@ -109,7 +109,7 @@ const weightOf = (ids: readonly (number | null)[]) =>
 function totalsOf(c: Conditions): PartyTotal[] {
   return allPartyTeams(c.parties, c.team).map((t) => {
     const total = weightOf(t.slots.map((s) => s.resourceId));
-    return { kind: 'ready', total: total > 0 ? total : null, computing: false };
+    return { kind: 'ready', total: total > 0 ? total : null, slots: null, computing: false };
   });
 }
 

@@ -143,7 +143,7 @@ export function partyHasCharacters(party: Party): boolean {
 export type OtherParties = ReadonlyMap<number, readonly number[]>;
 /**
  * ほかの編成（選んでいる編成のほか）で選んでいるニケ。このニケはいまの編成に入れられない（App の dispatch が止める）。
- * キャラの選択肢とトレイでは選べなくし、「ほかの編成で使用中」と出す（同じニケは、同じモードの 2 つの編成に入れられない）
+ * モダンのトレイでは選べなくし、ほかの表示モードの一覧では、押すとそのニケのいるスロットを選ぶ（同じニケは、同じモードの 2 つの編成に入れられない）
  */
 export function otherPartyResourceIds(state: PartiesState): OtherParties {
   const ids = new Map<number, number[]>();

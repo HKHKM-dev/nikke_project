@@ -1,5 +1,5 @@
 // 編成ごとの敵（ユニオンレイド。team.ts の enemyLabelOf）を、編成のダメージの下に小さく出す。敵の名前と属性。
-// 幅が足りない所では属性だけを出す（名前は styles.css が隠し、読み上げとツールチップには残す）
+// モダンの行では属性だけを出す（名前は styles.css が隠し、読み上げには残す）
 import { ELEMENT_LABEL } from '@nikke/core';
 import type { EnemyLabel } from '../team.ts';
 import { BadgeIcon } from './modern/BadgeIcon.tsx';

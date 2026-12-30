@@ -1,37 +1,27 @@
-// クラシックのキャラの選択肢の絞り込み。スロットの上に、「絞り込み」のボタンで開くポップアップ（クラス・属性・武器種・企業と、
+// クラシックのニケ一覧の絞り込み（components/classic/NikkeList.tsx）。「絞り込み」のボタンで開くポップアップ（クラス・属性・武器種・企業と、
 // 宝物のあるニケのボタン。バッジの絵は使わず文字で出す）と、それとは別に並べるバースト段階の Ⅰ・Ⅱ・Ⅲ のボタン。押しているボタンは編成のタブと同じ色で塗る。
 // 同じ種類は OR、種類どうしと宝物は AND（matchesBadgeFilters。全段階のニケは、どの段階で絞っても出す）
-import type { CharacterIndexEntry } from '@nikke/core';
-import { useMemo } from 'react';
 import { InertButton } from './InertButton.tsx';
-import { useCharacterFilter } from './useCharacterFilter.ts';
+import type { useCharacterFilter } from './useCharacterFilter.ts';
 import { BURST_STEP_LABEL } from '../skillLabels.ts';
 import { BURST_STEP_BADGE_KIND, CLASSIC_FILTER_KINDS, filterButtonValues, toggleBadgeFilter } from './modern/badges.ts';
 import { Popover } from './Popover.tsx';
 
-/** 絞り込みの状態と、合うニケ（絞り込んでいなければ null） */
-export function useClassicFilter(index: readonly CharacterIndexEntry[]) {
-  const { filtering, filtered, ...filter } = useCharacterFilter(index);
-  const visibleIds = useMemo(
-    () => (filtering ? new Set(filtered.map((c) => c.resourceId)) : null),
-    [filtering, filtered],
-  );
-  return { ...filter, visibleIds };
-}
+type FilterState = ReturnType<typeof useCharacterFilter>;
 
 export function ClassicFilter({
   filters,
   setFilters,
   treasureOnly,
   setTreasureOnly,
-}: Omit<ReturnType<typeof useClassicFilter>, 'visibleIds'>) {
+}: Omit<FilterState, 'filtering' | 'filtered'>) {
   // ポップアップの中で押しているボタンがあるか（ボタンを塗る。バースト段階は別のボタンなので見ない）
   const active = treasureOnly || CLASSIC_FILTER_KINDS.some((kind) => (filters[kind.key]?.length ?? 0) > 0);
   return (
     <Popover
       button="絞り込み"
       buttonClassName={`classic-list-order-button ${active ? 'classic-filter-active' : ''}`}
-      label="キャラの選択肢の絞り込み"
+      label="ニケ一覧の絞り込み"
       align="left"
     >
       <div className="classic-filter-panel">
@@ -80,10 +70,7 @@ export function ClassicFilter({
 }
 
 /** バースト段階の絞り込み（Ⅰ・Ⅱ・Ⅲ のボタン。「絞り込み」のポップアップとは別に並べる） */
-export function ClassicBurstFilter({
-  filters,
-  setFilters,
-}: Pick<ReturnType<typeof useClassicFilter>, 'filters' | 'setFilters'>) {
+export function ClassicBurstFilter({ filters, setFilters }: Pick<FilterState, 'filters' | 'setFilters'>) {
   return (
     <div className="classic-burst-filter" role="group" aria-label="バースト段階で絞り込み">
       {filterButtonValues(BURST_STEP_BADGE_KIND).map((v) => (

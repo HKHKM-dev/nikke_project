@@ -83,7 +83,10 @@ describe('partyInputs（ユニオンレイド）', () => {
 });
 
 describe('partyTotals', () => {
-  const ok = (totalDamage: number) => ({ ok: true as const, result: { totalDamage } as ScreenResult });
+  const ok = (totalDamage: number) => ({
+    ok: true as const,
+    result: { totalDamage, slots: [{ resourceId: LAPI, totalDamage, notes: [] }] } as unknown as ScreenResult,
+  });
 
   it('adds the active party and the computed other parties', () => {
     const inputs = partyInputs(parties, sharedSettingsOf(team, 'solo'), deps());
@@ -95,13 +98,14 @@ describe('partyTotals', () => {
     expect(totals.parties.map((p) => p.total)).toEqual([100, 20, null, null, null]);
     expect(totals.parties.map((p) => p.computing)).toEqual([false, true, false, false, false]);
     expect(totals.parties[3]).toMatchObject({ kind: 'ready', error: 'x' });
+    expect(totals.parties.map((p) => p.slots?.[0]?.totalDamage)).toEqual([100, 20, undefined, undefined, undefined]);
     expect(totals.total).toBe(120);
   });
 
   it('leaves out the parties without results yet', () => {
     const inputs = partyInputs(parties, sharedSettingsOf(team, 'solo'), deps());
     expect(partyTotals(inputs, { computed: null, computing: true }, { results: null, pending: [] })).toEqual({
-      parties: inputs.map((p) => ({ kind: p.kind, total: null, computing: p.kind === 'active' })),
+      parties: inputs.map((p) => ({ kind: p.kind, total: null, slots: null, computing: p.kind === 'active' })),
       total: null,
     });
   });

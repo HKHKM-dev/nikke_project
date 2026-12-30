@@ -2,7 +2,7 @@
 // buildInputView で作る（共通の設定はいまの画面のもの。敵は、ソロレイドでは共通の設定、ユニオンレイドでは編成のもの）。計算は useBatchComputation、選んでいる編成の値は画面の計算の結果
 import type { TeamInput } from '@nikke/core';
 import { buildInputView, type InputDeps } from './inputView.ts';
-import type { Computed } from './compute.ts';
+import type { Computed, ScreenResult } from './compute.ts';
 import { partyHasCharacters, withParty, type PartiesState, type SharedSettings } from './parties.ts';
 import { slotSkillsStatus, type SkillDefinitionCache } from './useSkillDefinitions.ts';
 
@@ -42,6 +42,8 @@ export function partyInputs(state: PartiesState, shared: SharedSettings, deps: P
 export type PartyTotal = {
   kind: PartyInput['kind'];
   total: number | null;
+  /** スロットごとの結果（値が無ければ null）。前の入力のもののことがあるので、いまのニケの結果かを resourceId で確かめる */
+  slots: ScreenResult['slots'] | null;
   computing: boolean;
   error?: string;
 };
@@ -65,10 +67,10 @@ export function partyTotals(
         : p.kind === 'ready'
           ? { computed: batch.results?.[i] ?? null, computing: batch.pending[i] ?? false }
           : { computed: null, computing: false };
-    if (computed === null) return { kind: p.kind, total: null, computing };
+    if (computed === null) return { kind: p.kind, total: null, slots: null, computing };
     return computed.ok
-      ? { kind: p.kind, total: computed.result.totalDamage, computing }
-      : { kind: p.kind, total: null, computing, error: computed.error };
+      ? { kind: p.kind, total: computed.result.totalDamage, slots: computed.result.slots, computing }
+      : { kind: p.kind, total: null, slots: null, computing, error: computed.error };
   });
   const values = parties.flatMap((p) => (p.total === null ? [] : [p.total]));
   return { parties, total: values.length === 0 ? null : values.reduce((sum, v) => sum + v, 0) };

@@ -1,4 +1,4 @@
-// クラシックのスロットの上の「並べ替え」で開く「一覧の並び」の欄（ClassicView）: 並びと向き（plan/design-combat-power-sort.md 6 節）
+// クラシックのニケ一覧の「並べ替え」で開く「一覧の並び」の欄（NikkeList）: 並びと向き（plan/design-combat-power-sort.md 6 節）
 import { LIST_DIRECTION_MARK, LIST_ORDERS, LIST_ORDER_LABEL, OVERLOAD_WITHOUT_ROSTER_HINT } from '../listOrder.ts';
 import type { ListOrderControls } from '../useListOrder.ts';
 

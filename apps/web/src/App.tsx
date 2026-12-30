@@ -46,6 +46,8 @@ const BASE_URL = import.meta.env.BASE_URL;
 
 export function App() {
   const [uiMode, setUiMode] = useUiMode();
+  // 見出しの行の、画面ごとの中身を差し込む所（クラシックの合計ダメージと最適編成計算）
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
   const [team, dispatch] = useReducer(teamReducer, INITIAL_TEAM_STATE);
   // モードと、そのモードの編成の組（parties.ts。ソロレイドは 01〜05、ユニオンレイドは 01〜03）。選んでいる編成の中身は team
   const [parties, setParties] = useState<PartiesState>(INITIAL_PARTIES);
@@ -211,6 +213,7 @@ export function App() {
         clearPartySlot,
         exchangeSlots,
         swapPartyContents,
+        applyParties: applyPartiesChange,
         adoptBuiltParties,
         totals,
         totalsPending,
@@ -219,6 +222,7 @@ export function App() {
         summarySlots,
         roster: rosterControls.roster,
         listOrder: listOrderControls,
+        headerSlot,
       }
     : null;
 
@@ -229,6 +233,7 @@ export function App() {
         <BadgeSprite />
         <header className="app-header">
           <h1>NIKKE ダメージ計算</h1>
+          {uiMode === 'classic' && <div ref={setHeaderSlot} className="app-header-slot" />}
           <div className="app-header-actions">
             <AccountMenu uiMode={uiMode} roster={rosterControls} onEditRoster={() => setRosterEditing(true)} />
             <SettingsMenu uiMode={uiMode} onSelectUiMode={setUiMode} index={orderedIndex} />
