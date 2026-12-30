@@ -184,8 +184,10 @@ describe('蓄積爆破（トロニー単騎）', () => {
     const slot = fixedSlot(TRONY, {
       ...SLOT_OPTIONS,
       edit: (raw) =>
-        (raw.skills.skill1.effects as unknown[]).push(
+        raw.skills.skill1!.effects.push(
           { kind: 'passive', target: 'self', stat: 'chargeSpeedOverflow', ref: 1 },
+          // 無効が止めるスキルの▲
+          { kind: 'passive', target: 'self', stat: 'chargeSpeed', ref: 2 },
           {
             kind: 'timed',
             trigger: 'battleStart',
