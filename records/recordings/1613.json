@@ -1,0 +1,46 @@
+{
+  "id": "1613",
+  "date": "2026-12-30",
+  "folder": "range",
+  "file": "20261230-1613_sr+sr+ar_cocoa+velvet+mihara.mp4",
+  "original": "2026-12-30_21-59-41.mp4",
+  "durationSec": 212.4,
+  "frames": 12741,
+  "fps": 60,
+  "sizeMB": 257,
+  "sha256": "189256d7e17f",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 316,
+      "name": "ベルベット",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 161,
+      "name": "ミハラ",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "V-1022 の撮影の依頼。左上のボタンでオート射撃 OFF（操作枠のミハラは撃たない）・オートバースト ON、出撃画面で灼熱・スペック固定 ON、戦闘履歴のパネルで枠順と名前・Lv.400・交戦時間 03:00 を確かめた",
+  "backup": {
+    "at": "2026-12-30T22:08+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
