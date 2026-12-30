@@ -375,5 +375,24 @@
         "events": ["range-3min-jump"]
       }
     }
+  },
+  {
+    "id": "0951-16",
+    "recording": "0951",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [[-3], null, [-5, -2], [-5, -1], [-3]],
+    "description": "ナユタの番の回ごとの、基礎の SMG の残弾が減ったフレームの、バースト欄の六角形の替わり目からの差（−5〜−1 の間に減ったものだけ。読めなかった回は null）",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts（短い切り出し）と、照準の残弾を 1 フレームずつ並べた一覧",
+      "note": "起点は f1476・3960・5324・6583・9111。変更後の ∞ に替わるのは起点のフレーム。2 回目は残弾が読めない"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-1025",
+    "readAt": "2026-12-30"
   }
 ]
