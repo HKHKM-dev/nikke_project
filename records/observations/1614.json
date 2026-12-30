@@ -1,0 +1,210 @@
+[
+  {
+    "id": "1614-01",
+    "recording": "1614",
+    "kind": "timing",
+    "use": "record",
+    "value": [1818, 3190, 4804, 6130, 7629, 8895, 10521],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 0・0・26・0・26・0・26f"
+    },
+    "source": "V-1022",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1614-02",
+    "recording": "1614",
+    "kind": "timing",
+    "use": "record",
+    "value": [1876, 4862, 7687, 10579],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレームか、その前に III の六角形が消えたフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ 40・B − G ≥ 25）の画素が 300 以上になったフレームでもよい）。字のある III の六角形の最後から 40f 以内で、間がどれも六角形の字の無いフレームなら、字のある III の最後の次（CT 待ちの回は、六角形が消えてから入りの止まりの後まで紫が出ない）"
+    },
+    "source": "V-1022",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1614-03",
+    "recording": "1614",
+    "kind": "timing",
+    "use": "record",
+    "value": [2191, 5177, 8002, 10894],
+    "unit": "f",
+    "description": "右のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム"
+    },
+    "source": "V-1022",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1614-04",
+    "recording": "1614",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 2.17,
+    "description": "たきなの変更後の武器の 1 発が溜めるバーストゲージ（1 回目のフルバーストの後の平均）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "f2279〜2369 の段の高さの差から、ココアの 1 発の分（1 発 7.52px = 5.6%。同じ録画の段で測った）を引き、たきなの 3 発で割った。許容は 1px を発の数で割った幅の見込み"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [2279, 2369]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 27
+      },
+      "tolerance": {
+        "abs": 0.1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1022",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1614-05",
+    "recording": "1614",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 2.22,
+    "description": "たきなの変更後の武器の 1 発が溜めるバーストゲージ（2 回目のフルバーストの後の平均）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "f5336〜5445 の段の高さの差から、ココアの 1 発の分（1 発 7.52px = 5.6%。同じ録画の段で測った）を引き、たきなの 3 発で割った。許容は 1px を発の数で割った幅の見込み"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [5336, 5445]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 92
+      },
+      "tolerance": {
+        "abs": 0.1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1022",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1614-06",
+    "recording": "1614",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 2.2,
+    "description": "たきなの変更後の武器の 1 発が溜めるバーストゲージ（3 回目のフルバーストの後の平均）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "f8089〜8250 の段の高さの差から、ココアの 2 発の分（1 発 7.52px = 5.6%。同じ録画の段で測った）を引き、たきなの 6 発で割った。許容は 1px を発の数で割った幅の見込み"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [8089, 8250]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 154
+      },
+      "tolerance": {
+        "abs": 0.1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1022",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1614-07",
+    "recording": "1614",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 2.18,
+    "description": "たきなの変更後の武器の 1 発が溜めるバーストゲージ（4 回目のフルバーストの後の平均）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "f11005〜11142 の段の高さの差から、ココアの 2 発の分（1 発 7.52px = 5.6%。同じ録画の段で測った）を引き、たきなの 5 発で割った。許容は 1px を発の数で割った幅の見込み"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [11005, 11142]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 219
+      },
+      "tolerance": {
+        "abs": 0.1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1022",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1614-08",
+    "recording": "1614",
+    "kind": "gauge",
+    "use": "record",
+    "unit": "px",
+    "value": [2.4, 5.4, 2.5, 2.5],
+    "description": "4 回のフルバーストの後に、BURST バーが見え始めた高さ",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel・hud.ts --mode jumps",
+      "note": "見え始めまでの HUD のヒットは、1・3・4 回目がたきな 4 発とココア 1 発、2 回目がたきな 5 発とココア 1 発。たきな 2.2%・ココア 5.6% なら 14.4%・16.6%・14.4%・14.4% で、映り始めの 12.6%（C-0084）を引くと 2.4・5.4・2.4・2.4px。段の差を使わない確かめ。HUD に出ない発（2 回目の f5287 ごろ・4 回目の f10980 ごろ）はゲージも溜めない"
+    },
+    "source": "V-1022",
+    "readAt": "2026-12-30"
+  }
+]

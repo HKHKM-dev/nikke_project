@@ -1,0 +1,28 @@
+{
+  "id": "C-1761",
+  "text": "ベルベットのバーストの変更後の武器は、的に当たった 1 発ごとに 1,000（0.1%）のバーストゲージを溜める（変更前の SR の 1 発の量 56,000 ではない）",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1613-04`・`1613-05`・`1613-06`・`1613-07`。V-1022",
+  "model": "`data/skills/316.json` の burst の effects[0]（weaponChange の gaugePerShot 1000）",
+  "replaces": [],
+  "updated": "2026-12-30",
+  "subject": {
+    "places": ["data/skills/316.json の burst の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1613",
+      "role": "値を合わせた"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1613",
+      "decided": "1 回目のフルバーストの後",
+      "reproduced": "2・3・4 回目のフルバーストの後",
+      "observations": ["1613-05", "1613-06", "1613-07"]
+    }
+  ]
+}

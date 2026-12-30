@@ -1,0 +1,28 @@
+{
+  "id": "C-1762",
+  "text": "たきなのバーストの変更後の武器は、的に当たった 1 発ごとに 22,000（2.2%）のバーストゲージを溜める（変更前の SR の 1 発の量 56,000 ではない）",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1614-04`・`1614-05`・`1614-06`・`1614-07`。V-1022",
+  "model": "`data/skills/861.json` の burst の effects[0]（weaponChange の gaugePerShot 22000）",
+  "replaces": [],
+  "updated": "2026-12-30",
+  "subject": {
+    "places": ["data/skills/861.json の burst の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1614",
+      "role": "値を合わせた"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1614",
+      "decided": "1 回目のフルバーストの後",
+      "reproduced": "2・3・4 回目のフルバーストの後",
+      "observations": ["1614-05", "1614-06", "1614-07"]
+    }
+  ]
+}
