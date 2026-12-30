@@ -40,10 +40,7 @@ function serviceAccountReader(patient: boolean): SyncReader {
   const guarded = <T>(f: () => Promise<T>) =>
     f().catch((e: unknown) => {
       if (isRateLimitError(e))
-        throw new Error(
-          'Drive の 1 分あたりの利用上限に当たった。1 分ほどおいて取り直す（node tools/drive/cloud-sync.ts --pull）',
-          { cause: e },
-        );
+        throw new Error('Drive の 1 分あたりの利用上限に当たった。1 分ほどおいて取り直す', { cause: e });
       throw new Error(`サービスアカウントで読めなかった: ${reason(e)}。${SHARE_HINT}`, { cause: e });
     });
   return {
@@ -79,5 +76,5 @@ async function findRoot(drive: Drive): Promise<string> {
 }
 
 /** サービスアカウントの鍵があればサービスアカウント、無ければ受け口。patient なら、Drive API の利用上限で枠が空くまで待つ */
-export const syncReader = (patient: boolean): SyncReader =>
+export const syncReader = (patient = false): SyncReader =>
   process.env['NIKKE_DRIVE_SA_KEY']?.trim() ? serviceAccountReader(patient) : gatewayReader;
