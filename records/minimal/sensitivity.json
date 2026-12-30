@@ -37251,6 +37251,54 @@
       }
     },
     {
+      "observation": "1550-16",
+      "element": "リバーレリオ skill2.effects[1]",
+      "key": "5525211ea43b503f",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1550-16",
+      "element": "紅蓮：ブラックシャドウ burst.effects[1]",
+      "key": "5525211ea43b503f",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 4],
+          "end": [0, 4]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1550-17",
+      "element": "リバーレリオ skill2.effects[1]",
+      "key": "121c4eca5c09e7b3",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1550-17",
+      "element": "紅蓮：ブラックシャドウ burst.effects[1]",
+      "key": "121c4eca5c09e7b3",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 4],
+          "end": [0, 4]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
       "observation": "1551-07",
       "element": "シラツル burst.effects[0]",
       "key": "52b601c7728e5aca",
@@ -37970,6 +38018,129 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1593-13",
+      "element": "K burst.effects[0]",
+      "key": "c990038fa09beb02",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1593-13",
+      "element": "K skill1.effects[0]",
+      "key": "c990038fa09beb02",
+      "effective": true,
+      "minus": null,
+      "plus": -136,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1593-13",
+      "element": "K skill1.effects[2]",
+      "key": "c990038fa09beb02",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1593-13",
+      "element": "K skill1.effects[3]",
+      "key": "c990038fa09beb02",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1593-14",
+      "element": "K burst.effects[0]",
+      "key": "37b80831dfed6bdc",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1593-14",
+      "element": "K skill1.effects[0]",
+      "key": "37b80831dfed6bdc",
+      "effective": true,
+      "minus": null,
+      "plus": -121,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1593-14",
+      "element": "K skill1.effects[2]",
+      "key": "37b80831dfed6bdc",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1593-14",
+      "element": "K skill1.effects[3]",
+      "key": "37b80831dfed6bdc",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1593-15",
+      "element": "K burst.effects[0]",
+      "key": "8b6571eea136afd7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1593-15",
+      "element": "K skill1.effects[0]",
+      "key": "8b6571eea136afd7",
+      "effective": true,
+      "minus": null,
+      "plus": 15,
+      "error": "minus: no state track for tiltedScale on slot 0 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1593-15",
+      "element": "K skill1.effects[2]",
+      "key": "8b6571eea136afd7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1593-15",
+      "element": "K skill1.effects[3]",
+      "key": "8b6571eea136afd7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1598-05",
+      "element": "紅蓮：神殺 skill1.effects[0]",
+      "key": "ae3f6ab8b0b5014f",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1598-06",
+      "element": "紅蓮：神殺 skill1.effects[0]",
+      "key": "62707eccb2e1443b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1598-07",
+      "element": "紅蓮：神殺 skill1.effects[0]",
+      "key": "00fedfdd2ef986b6",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
     },
     {
       "observation": "1602-09",
