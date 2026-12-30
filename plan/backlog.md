@@ -100,7 +100,7 @@
 - 読み取りのレシピ（`tools/captures/recipes/`）に、数の --opt を `Number(...)` で直に読んで検査しない所が残っている（`fb-near-width.ts` の step・pool、`hp-bars.ts` の step・changes、`near-landing.ts` の step、`sg-pellets.ts` の critRate・pellet・crit・core・slack・nearBody、各レシピの必須の body・slot）。数でない値が NaN のまま通る。既定の渡し方（`?? '30'`）や観測値からの戻し方がまちまちなので、`types.ts` の `numOption`・`intOption` に寄せるときは形をそろえる。次にこれらのレシピの引数を変えるときに直す
 - 確率で付くスタック（`skills/chance.ts` の `chanceStackPieces`）は、前に付いてからちょうど維持の長さの後のフレームの機会を、窓を落としてから扱う（段 1 から数え直す）。必ず付くスタック（`skills/stacks.ts` の `refreshAll`・`foldAllStart`）は、同じフレームの発火を続きとみなす（段を上げる）。トーブの確率の状態（C-0559）で境目に当たると、2 つの決まりで段が違う。C-0559 は付き直すことだけを決め、ちょうどのフレームの扱いは決めていない。テストの比べる側（`chanceStack.test.ts`）も確率の側と同じ決まりなので、食い違いはテストに出ない。境目の扱いを確かめる撮り方か根拠が出たら、どちらかに揃え、q = 1 の機会で `refreshAll` と比べるテストを足す（コードの監査で起票）
 - ノスタルジアの 5 体編成の録画 1548・1549 で、アニス：スターの育成の版が、台帳の 2026-12-15 と 2026-12-15-2 のどちらに合うか確かめていない（途中で全滅し、V-0999 の比べには使っていない）。ほかの 5 体編成のレイドの録画の版は V-1002・V-1003 で決めた。次の 1 手: 1 ヒットの値が合う版を選ぶ（読み方は V-1003）。違えば、違う枠にだけ枠の `buildSnapshot` を書く（plan/design-build-snapshot.md 17 節）
-- 使用武器変更でペレット数が替わる SG の発の、クリティカルのペレットの数（`frame/firstPass/shooters.ts` の `critPelletsOf`）は、当たったペレットを変更後と変更前の基礎の数の比で直すので、ペレット数▲（レオナなど）が付いていると▲の分まで比が掛かる（ドレイク：グレイトヴィランの S1 で、15 + 5 = 20 のところを 22.5 で数える）。ゲージの側は V-1020 の PR で、▲を入れた数の比に直した。次の 1 手は、同じ比（`skills/buffs.ts` の `pelletsPerShot`）に揃えて、合計が動く編成があるかを見る
+- 照合の指標 `shotGaugeAllPellets`（`packages/core/src/records/observations/metrics/burst.ts`。SG の発のペレットが全部当たったときのゲージ）は、当たったペレットの数（`pelletHits`。ペレット数▲・固定を入れた数）で割って基礎のペレット数を掛けるので、ペレット数▲（レオナなど）か固定（ドロシー：セレンディピティ）の付いた発では、全部当たったときの量にならない（10 ペレットの SG に▲5 が付くと、15 ペレット分のところを 10 ペレット分で出す）。いま使う観測値（V-1020）はどれも▲の付かない編成なので、影響は無い。次の 1 手は、掛ける数を `packages/core/src/skills/buffs.ts` の `pelletsPerShot` にする
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
