@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadHudJumps } from './hud-jumps.ts';
 import { groupMagazines, segmentOf, type HudIncrement } from './smg-hits.ts';
-import { observation, roundTo, type Recipe, type RecipeObservation, numOption } from './types.ts';
+import { observation, roundTo, type Recipe, type RecipeObservation, numOption, requiredPositive } from './types.ts';
 
 /** 1 ヒットの格子。bodies は攻撃力▲の段ごとの胴体（最初が▲なし） */
 export type ArGrid = { bodies: readonly number[]; core: number; crit: number; distance: number };
@@ -215,8 +215,7 @@ export const arCores: Recipe = {
     cuts: '区間の切れ目（ジャンプの前の最後の増分のフレーム）をカンマ区切りで（5 つ）。省けば arCuts（満タンに届かない連射の終わりか、180f を超える空き）',
   },
   async run(ctx) {
-    const body = Number(ctx.options.body);
-    if (!Number.isFinite(body) || body <= 0) throw new Error('--opt body=<胴体> が要る');
+    const body = requiredPositive(ctx, 'body', '胴体');
     const grid: ArGrid = {
       bodies: [body, ...parseList(ctx.options.atkBody, 'atkBody')],
       core: numOption(ctx, 'core', 1),

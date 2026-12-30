@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 140,
-  "text": "照合の指標 `shotGaugeAllPellets`（`packages/core/src/records/observations/metrics/burst.ts`。SG の発のペレットが全部当たったときのゲージ）は、当たったペレットの数（`pelletHits`。ペレット数▲・固定を入れた数）で割って基礎のペレット数を掛けるので、ペレット数▲（レオナなど）か固定（ドロシー：セレンディピティ）の付いた発では、全部当たったときの量にならない（10 ペレットの SG に▲5 が付くと、15 ペレット分のところを 10 ペレット分で出す）。いま使う観測値（V-1020）はどれも▲の付かない編成なので、影響は無い。次の 1 手は、掛ける数を `packages/core/src/skills/buffs.ts` の `pelletsPerShot` にする"
-}

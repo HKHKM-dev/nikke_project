@@ -23,7 +23,7 @@ import {
   type LandingSummary,
 } from './landing.ts';
 import { sgIntervals } from './sg-pellets.ts';
-import { observation, type Recipe, type RecipeContext } from './types.ts';
+import { intOption, observation, type Recipe, type RecipeContext } from './types.ts';
 
 /** 背景の作り方（aim.ts の既定） */
 const BG_STEP = 120;
@@ -114,7 +114,7 @@ export const nearLanding: Recipe = {
     pellet: 'ほかは sg-pellets の --opt（pellet・crit・core・nearBody・slack・pelletUntil・cuts）',
   },
   async run(ctx) {
-    const step = Number(ctx.options.step ?? '20');
+    const step = intOption(ctx, 'step', 20, 1)!;
     const { list, how } = await nearIntervals(ctx);
     if (list.length === 0) throw new Error('近の区間が無い');
     let bg: Promise<Uint8Array> | undefined;

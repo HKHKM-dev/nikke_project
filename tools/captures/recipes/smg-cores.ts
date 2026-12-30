@@ -12,7 +12,7 @@
 // - --opt skip の範囲の増分は数えない（V-0114 のミランダの中近 → 近の切れ目の、2 つの候補の間の 1 マガジン）。
 import { loadHudJumps } from './hud-jumps.ts';
 import { detectCuts, estimateInterval, segmentOf, type HudIncrement } from './smg-hits.ts';
-import { observation, roundTo, type Recipe, type RecipeObservation, numOption } from './types.ts';
+import { observation, roundTo, type Recipe, type RecipeObservation, numOption, requiredPositive } from './types.ts';
 
 /** 1 ヒットの格子。atk は攻撃力▲の倍率（1 を含む） */
 export type CoreGrid = { body: number; core: number; crit: number; distance: number; atk: readonly number[] };
@@ -210,8 +210,7 @@ export const smgCores: Recipe = {
     mag: '装弾数（detectCuts に使う。既定 120）',
   },
   async run(ctx) {
-    const body = Number(ctx.options.body);
-    if (!Number.isFinite(body) || body <= 0) throw new Error('--opt body=<胴体> が要る');
+    const body = requiredPositive(ctx, 'body', '胴体');
     const grid: CoreGrid = {
       body,
       core: numOption(ctx, 'core', 1),
