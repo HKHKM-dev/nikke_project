@@ -1,6 +1,6 @@
 // クラシックの表（plan/design-classic-layout.md 4.1 節）: 1 行が 1 編成。左端の番号と合計は表示だけ（灰色の地）、
 // マスは押すと選ぶボタン（白い面）で、一覧・ほかのマスとの間でドラッグできる
-import { ELEMENT_LABEL, type CharacterIndexEntry } from '@nikke/core';
+import type { CharacterIndexEntry, Element } from '@nikke/core';
 import { formatDamage } from '../../format.ts';
 import { partyLabel, partyNumber, type PartySlotRef } from '../../parties.ts';
 import type { PartyTotal } from '../../partyTotals.ts';
@@ -13,6 +13,8 @@ import { NikkeName } from './NikkeName.tsx';
 
 /** バースト段階の短い表記（全段階のニケは「全」） */
 export const STEP_TEXT = { ...BURST_STEP_LABEL, AllStep: '全' } as const;
+/** 属性の 1 文字の表記 */
+const ELEMENT_TEXT: Record<Element, string> = { Fire: '火', Wind: '風', Iron: '鉄', Electronic: '電', Water: '水' };
 
 type Props = {
   /** 編成の中身（番号の順。parties.ts の allPartyTeams） */
@@ -117,8 +119,7 @@ function Cell({
       </button>
     );
   }
-  // 属性は頭の 1 文字（灼・風・鉄・電・水）
-  const traits = `${STEP_TEXT[character.burstStep]} ${ELEMENT_LABEL[character.element].ja[0]}${noBurst ? '・バーストしない' : ''}`;
+  const traits = `${STEP_TEXT[character.burstStep]} ${ELEMENT_TEXT[character.element]}${noBurst ? '・バーストしない' : ''}`;
   const damageText = formatDamage(damage);
   return (
     <button
