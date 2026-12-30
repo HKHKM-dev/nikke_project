@@ -16,7 +16,6 @@ import { BadgeIcon } from './BadgeIcon.tsx';
 import { InertButton } from '../InertButton.tsx';
 import { CharacterTrayItem } from './CharacterTrayItem.tsx';
 import { activeDragData, type OverDragData } from './dropIntent.ts';
-import { trayGrowthMarks } from './GrowthMarks.tsx';
 import {
   LIST_DIRECTION_LABEL,
   LIST_DIRECTION_MARK,
@@ -212,7 +211,6 @@ const TrayList = memo(function TrayList({
               otherPartySelectable={otherPartySelectable}
               partyNumbers={isTaken ? activeParties : otherParties}
               isPending={pendingId === char.resourceId}
-              growthMarks={trayGrowthMarks(char, roster, fixedSpec)}
               // コレクションのバッジは縦長の絵にだけ出す
               collectionBadge={shape === 'tall' ? trayCollectionBadge(char, roster, fixedSpec) : null}
               shape={shape}

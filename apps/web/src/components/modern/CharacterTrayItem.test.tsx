@@ -26,7 +26,6 @@ function renderItem(otherPartySelectable?: boolean) {
         otherPartySelectable={otherPartySelectable}
         partyNumbers={[2]}
         isPending={false}
-        growthMarks={null}
         collectionBadge={null}
         shape="square"
         onClick={() => undefined}

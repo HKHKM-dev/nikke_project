@@ -5,7 +5,6 @@ import { maskIconStyle } from '../maskIcon.ts';
 import type { CharacterIndexEntry } from '@nikke/core';
 import type { Badge } from './badges.ts';
 import { CharacterVisual } from './CharacterVisual.tsx';
-import type { GrowthMarks } from './GrowthMarks.tsx';
 import type { TrayShape } from '../../trayShape.ts';
 import { SlotCharName } from './ModernSlotCard.tsx';
 import type { ActiveDragData } from './dropIntent.ts';
@@ -19,12 +18,10 @@ type Props = {
   inOtherParty: boolean;
   /** ほかの編成で使っていても押せるか（暗くしない） */
   otherPartySelectable?: boolean;
-  /** 右上（限界突破・コア強化の下）に P1・P2 と出す編成の番号（1 から。いまの編成にいればいまの編成、ほかは otherParties） */
+  /** 右上に P1・P2 と出す編成の番号（1 から。いまの編成にいればいまの編成、ほかは otherParties） */
   partyNumbers: readonly number[];
   /** 置くスロットのクリックを待っている */
   isPending: boolean;
-  /** 右上に出す限界突破・コア強化（育成状況に無ければ null） */
-  growthMarks: GrowthMarks | null;
   /** 縦長の絵のバッジの列の最後に出すコレクション（trayCollectionBadge。無ければ null） */
   collectionBadge: Badge | null;
   /** 立ち絵の形（四角・縦長） */
@@ -35,32 +32,30 @@ type Props = {
 
 /**
  * ニケ一覧の絵（一覧の項目と、一覧から持ち上げた絵）。四角（顔の絵）も縦長（立ち絵）もスロットと同じ見た目
- * （左上に属性・武器種・バースト段階のバッジを縦に、下部に名前と限界突破・コア強化を重ねる）を一覧の幅に縮めたもの
+ * （左上に属性・武器種・バースト段階のバッジを縦に、下部に名前を重ねる）を一覧の幅に縮めたもの
  */
 function TrayVisual({
   character,
-  growthMarks,
   collectionBadge,
   shape,
 }: {
   character: CharacterIndexEntry;
-  growthMarks: GrowthMarks | null;
   collectionBadge: Badge | null;
   shape: TrayShape;
 }) {
   if (shape === 'tall') {
     return (
       <div className="modern-slot-char-area char-tray-tall-area">
-        <CharacterVisual character={character} size="tall" extraBadge={collectionBadge} />
-        <SlotCharName name={character.name.ja} marks={growthMarks} />
+        <CharacterVisual character={character} size="tall" extraBadge={collectionBadge} small />
+        <SlotCharName name={character.name.ja} marks={null} />
       </div>
     );
   }
-  // 四角も縦長と同じく、名前と限界突破・コア強化を絵の下部に重ねる（名前の背景は縦長より暗くする。styles.css の .char-tray-square-area）
+  // 四角も縦長と同じく、名前を絵の下部に重ねる（名前の背景は縦長より暗くする。styles.css の .char-tray-square-area）
   return (
     <div className="modern-slot-char-area char-tray-tall-area char-tray-square-area">
-      <CharacterVisual character={character} size="compact" />
-      <SlotCharName name={character.name.ja} marks={growthMarks} />
+      <CharacterVisual character={character} size="compact" small />
+      <SlotCharName name={character.name.ja} marks={null} />
     </div>
   );
 }
@@ -71,13 +66,11 @@ function TrayVisual({
  */
 export function TrayItemFace({
   character,
-  growthMarks,
   collectionBadge,
   shape,
   overlay,
 }: {
   character: CharacterIndexEntry;
-  growthMarks: GrowthMarks | null;
   collectionBadge: Badge | null;
   shape: TrayShape;
   overlay?: ReactNode;
@@ -85,7 +78,7 @@ export function TrayItemFace({
   return (
     <>
       <span className="char-tray-item-visual">
-        <TrayVisual character={character} growthMarks={growthMarks} collectionBadge={collectionBadge} shape={shape} />
+        <TrayVisual character={character} collectionBadge={collectionBadge} shape={shape} />
         {overlay}
       </span>
     </>
@@ -99,7 +92,6 @@ export function CharacterTrayItem({
   otherPartySelectable = false,
   partyNumbers,
   isPending,
-  growthMarks,
   collectionBadge,
   shape,
   onClick,
@@ -134,7 +126,6 @@ export function CharacterTrayItem({
         character={character}
         isTaken={isTaken}
         partyNumbers={partyNumbers}
-        growthMarks={growthMarks}
         collectionBadge={collectionBadge}
         shape={shape}
       />
@@ -150,14 +141,12 @@ const TrayItemContent = memo(function TrayItemContent({
   character,
   isTaken,
   partyNumbers,
-  growthMarks,
   collectionBadge,
   shape,
 }: Omit<Props, 'isPending' | 'onClick' | 'inOtherParty' | 'otherPartySelectable'>) {
   return (
     <TrayItemFace
       character={character}
-      growthMarks={growthMarks}
       collectionBadge={collectionBadge}
       shape={shape}
       overlay={

@@ -239,8 +239,6 @@ export function ModernView({
                         partyIndex={p}
                         party={party}
                         indexMap={indexMap}
-                        roster={roster}
-                        fixedSpec={team.fixedSpec}
                         onSelect={() => switchParty(p)}
                       />
                     )}

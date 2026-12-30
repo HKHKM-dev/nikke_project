@@ -17,6 +17,8 @@ type Props = {
   overlay?: ReactNode;
   /** 絵の上のバッジ（属性・武器種・バースト段階）を出すか。既定は出す。小さい絵（育成状況の編集の一覧の行）では出さない */
   badges?: boolean;
+  /** 小さい立ち絵（ニケ一覧・選んでいない編成の行）。武器種のバッジを出さない（オーナーの指示） */
+  small?: boolean;
 };
 
 const BASE_URL = import.meta.env.BASE_URL;
@@ -76,6 +78,7 @@ export function CharacterVisual({
   extraBadge = null,
   overlay = null,
   badges = true,
+  small = false,
 }: Props) {
   const imageSrc = characterImageSrc(character.resourceId, size === 'tall' || size === 'portrait-tall');
   // 画像が読めなかったキャラ（画像の無い配信・CDN に無いキャラ）は、絵の枠とバッジだけを出す。名前は絵の外（ニケ一覧の四角は絵の下、
@@ -102,7 +105,7 @@ export function CharacterVisual({
       )}
       {badges && (
         <div className="char-visual-badges">
-          {VISUAL_BADGE_KINDS.map(({ key, badges: kindBadges }) => {
+          {VISUAL_BADGE_KINDS.filter(({ key }) => !small || key !== 'weaponType').map(({ key, badges: kindBadges }) => {
             const badge = kindBadges[character[key]];
             return badge && <CharBadge key={key} badge={badge} />;
           })}
