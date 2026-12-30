@@ -1,0 +1,16 @@
+{
+  "id": "C-1777",
+  "text": "ソルジャーO.W. の S1 の、命中ごとに確率で出る追加ダメージのヒットは、1 回で射手の target_burst_energy_pershot（2,000）のバーストゲージを溜める",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1385-11`・`1386-11`。V-1030",
+  "model": "data/skills/306.json の skill1 の effects[0] の gaugeHits [0]。1 発ごとに確率 × 命中の期待値を溜める（1 パス目の gaugeEffects/shotCount.ts）",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/306.json の skill1 の effects[0]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "量は射手の target_burst_energy_pershot（CDN のデータ）で、同じ形の追加ダメージの確定の結論（C-0104・C-0604・C-0995・C-1772）と同じ式。合わせた値は無い"
+}
