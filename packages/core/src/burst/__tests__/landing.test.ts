@@ -74,14 +74,15 @@ describe('遅れの表', () => {
     ]);
   });
 
-  it('holds the base weapon from the mark until the effect only for Modernia (C-0452), and follows an override row', () => {
+  it('holds the base weapon until the effect only for Modernia (from the mark. C-0452) and Laplace (from the activation), and follows an override row', () => {
     expect(holdsFireUntilEffect(characterOf(260))).toBe(true);
-    for (const id of [ISABEL, 100, 862]) expect(holdsFireUntilEffect(characterOf(id))).toBe(false);
+    expect(holdsFireUntilEffect(withTreasure(100))).toBe('activation');
+    for (const id of [ISABEL, 100, 862]) expect(holdsFireUntilEffect(characterOf(id))).toBeUndefined();
     const row = { hitFrames: 0, effectFrames: 7, windowFromActivation: true as const };
     const kept = burstDelayOverrideOf({ rid: 260, row: { ...row, holdFireUntilEffect: true } });
     expect(holdsFireUntilEffect({ ...characterOf(260), burstDelayOverride: kept })).toBe(true);
     const dropped = burstDelayOverrideOf({ rid: 260, row });
-    expect(holdsFireUntilEffect({ ...characterOf(260), burstDelayOverride: dropped })).toBe(false);
+    expect(holdsFireUntilEffect({ ...characterOf(260), burstDelayOverride: dropped })).toBeUndefined();
   });
 
   // 分かれたヒット編（plan/design-burst-split-hits.md 4.5 節）: 宝物の印のある行は、burst が宝物版のときだけ当てる

@@ -1,0 +1,100 @@
+[
+  {
+    "id": "1608-01",
+    "recording": "1608",
+    "use": "compare",
+    "kind": "total",
+    "value": 1691282096,
+    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1608-02",
+    "recording": "1608",
+    "use": "record",
+    "kind": "total",
+    "value": [590138449, 401687157, 72947337, 216769472, 409739681],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1608-03",
+    "recording": "1608",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [29.114, 30.625, 65.44, 67.134, 104.83, 106.658, 141.272, 143.117, 174.8, 176.461],
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "hud.ts",
+      "note": "1603-03 と同じ読み方。通常攻撃の増分の空き（f2813→2917、f5066→5181、f7479→7602、f9739→9863、f11800→11913）。この録画は動画がゲーム内の時計より約 2% 長い（1 秒が約 60.04f）ので、フレームの差を 60.04 ÷ 58.8235 で割った（V-1021）"
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1608-04",
+    "recording": "1608",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [251, 1143, 2067, 2909, 3755, 4590, 5419, 6357, 7241, 8193, 9088, 10014],
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "1603-04 と同じ数え方（戦闘開始 f1018）。この録画は動画がゲーム内の時計より約 2% 長い（1 秒が約 60.04f）ので、フレームの差を 60.04 ÷ 58.8235 で割った（V-1021）"
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1608-05",
+    "recording": "1608",
+    "use": "compare",
+    "kind": "count",
+    "value": 12,
+    "description": "フルバーストの回数",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "III のタイマーの 00.00 の数"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstCount",
+      "args": {},
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  }
+]

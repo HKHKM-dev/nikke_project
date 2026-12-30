@@ -1,0 +1,176 @@
+[
+  {
+    "id": "1609-01",
+    "recording": "1609",
+    "use": "compare",
+    "kind": "total",
+    "value": 1722538707,
+    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1609-02",
+    "recording": "1609",
+    "use": "record",
+    "kind": "total",
+    "value": [120189602, 313079194, 660307016, 517133002, 111829893],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1609-03",
+    "recording": "1609",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [32.453, 34.272, 69.434, 71.434, 108.919, 110.228, 144.925, 146.642, 177.446, 179.446],
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "hud.ts",
+      "note": "1603-03 と同じ読み方。通常攻撃の増分の空き（f2873→2993、f5071→5227、f7467→7557、f9609→9723、5 回目は f11570 の後に戦闘の終わりまで無い（終わりは始まりの 2 秒後と置いた））。戦闘開始はタイマーの 02:59 の変わり目で決めた。最初の増分の 12f 前（f940）は、MG の撃ち始めの外れのぶん遅い"
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1609-04",
+    "recording": "1609",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [341, 1519, 2696, 3873, 5051, 6228, 7405, 8625, 9802],
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "1603-04 と同じ数え方（戦闘開始 f917）。戦闘開始はタイマーの 02:59 の変わり目で決めた。最初の増分の 12f 前（f940）は、MG の撃ち始めの外れのぶん遅い"
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1609-05",
+    "recording": "1609",
+    "use": "compare",
+    "kind": "count",
+    "value": 9,
+    "description": "フルバーストの回数",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "III のタイマーの 00.00 の数"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstCount",
+      "args": {},
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1021",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1609-06",
+    "recording": "1609",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [133, 133, 136, 118, null, null, 131, 136, 136],
+    "description": "ウンファ：TU の炸裂弾の増分から、次の SR とみた増分までの、入りの止まり 24f を引いたフレーム（バーストの 1〜9 回目）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "炸裂弾は III の 00.00 の 2〜8f 前の増分。5 回目は炸裂弾が、6 回目は次の SR が、ほかの増分と分けられない（null）。4 回目だけ短く、理由は分からない"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "source": "V-1023",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1609-07",
+    "recording": "1609",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 193493,
+    "description": "ラプラスの 1 回目のフルバーストの始まりから 100f（ゲーム内）の後の、ビームの 1 発の増分。防御力無視でない（ヒーロービジョンが 5 スタックでない）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 と burst-panel の 00.00（f1323）",
+      "note": "f1435〜1459 の増分が 193,493 で、会心は 232,192（(1 + コア 1.0 + フルバースト 0.5 + 会心 0.5) ÷ 2.5 = 1.2 倍）。11.9% の防御力無視ダメージのヒットは無い"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitWithSkillHits",
+      "args": {
+        "slot": 3,
+        "fullBurst": 0,
+        "frame": 100,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.001
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1024",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1609-08",
+    "recording": "1609",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [-4, -4, -5, -4, -4],
+    "description": "ラプラスの番の照準の残弾とチャージの表示が、基礎の RL からビーム（999）に替わったフレームの、III の 00.00 からの差（ラプラスの番の 1・2・3・4・5 回目）",
+    "method": {
+      "tool": "照準の横を 1 フレームずつ切り出した一覧（crop=230:130:900:420）",
+      "note": "00.00 は f1323・3725・6128・8530・10976。1 回目はチャージ 286%（満タンは 292%）、4 回目は 123% で表示が消え、その後に基礎の RL の発は無い。1 回目はヒーロービジョンの数の表示が 4 のままビームに入る。残弾が画の外の回は、チャージの表示が消えたフレームで読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-1024",
+    "readAt": "2026-12-30"
+  }
+]
