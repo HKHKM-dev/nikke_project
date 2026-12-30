@@ -1,5 +1,5 @@
 // キャラの絞り込み（バッジと、宝物のあるニケ）の状態と、合うニケ。モダンのニケ一覧（CharacterTray）と、
-// クラシックのキャラの選択肢（ClassicFilter）が使う。同じ種類は OR、種類どうしと宝物は AND（matchesBadgeFilters）。保存しない
+// クラシックのニケ一覧（NikkeList）が使う。同じ種類は OR、種類どうしと宝物は AND（matchesBadgeFilters）。保存しない
 import type { CharacterIndexEntry } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import { matchesBadgeFilters, type BadgeFilters } from './modern/badges.ts';

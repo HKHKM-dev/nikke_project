@@ -14,7 +14,7 @@ export type SkillDefinitionCache = {
   index: ReadonlySet<number> | null;
   indexError: string | null;
   /**
-   * すべてのスロットに未実装が無いキャラ（data/skills/support.json の fullySupported）。キャラの選択肢の印に使う。読み込み前と、
+   * すべてのスロットに未実装が無いキャラ（data/skills/support.json の fullySupported）。クラシックのニケ一覧の「（未）」に使う。読み込み前と、
    * 読めなかったときは null（印を付けない。計算には使わない）
    */
   fullySupported: ReadonlySet<number> | null;

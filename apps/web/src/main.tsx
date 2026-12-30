@@ -7,6 +7,7 @@ import './cockpitFont.css';
 import './styles.css';
 import './modern.css';
 import './cockpit.css';
+import './classic.css';
 import { applyTheme, readTheme } from './theme.ts';
 import { installOperationLog } from './operationLog.ts';
 import { applyUiMode, readUiMode } from './uiMode.ts';

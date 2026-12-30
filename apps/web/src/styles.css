@@ -96,14 +96,6 @@ header h1 {
   z-index: 19;
   background: rgb(0 0 0 / 0.5);
 }
-/* クラシックのスロットの上の絞り込みと並べ替え（ClassicView）。左右の中央に置く */
-.classic-list-order {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin: 8px 0;
-}
 /* バースト段階の Ⅰ・Ⅱ・Ⅲ のボタン（「絞り込み」のポップアップの外） */
 .classic-burst-filter {
   display: flex;
@@ -333,7 +325,6 @@ svg.roster-revert-icon {
 /* 使えないとき（育成状況が無いときの「書き出す」「消す」など）は色を変えて、押せないと分かるようにする */
 .advanced-settings-button[aria-disabled='true'],
 .advanced-settings-button[aria-disabled='true']:hover,
-.slot-button[aria-disabled='true'],
 .classic-filter-button[aria-disabled='true'],
 .classic-filter-clear[aria-disabled='true'],
 .optimal-excluded-remove[aria-disabled='true'] {
@@ -531,50 +522,6 @@ svg.roster-revert-icon {
   white-space: nowrap;
 }
 
-/* 枠カード */
-/* 枠は幅を --slot-w までにして、収まるだけ横に並べ、並びを中央に寄せる（auto-fit で空の列を詰める） */
-.slots {
-  --slot-w: 12rem;
-  display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(0, var(--slot-w)));
-  justify-content: center;
-  margin: 12px 0;
-}
-.slot {
-  padding: 8px 10px;
-}
-.slot .field {
-  grid-template-columns: 5.5em minmax(0, 1fr);
-}
-.picker {
-  display: grid;
-  gap: 4px;
-  margin: 2px 0 6px;
-}
-.picker input,
-.picker select {
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 3px 6px;
-  font: inherit;
-  font-size: 0.85rem;
-}
-.slot-damage-display {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 1.5rem;
-  padding: 6px 8px;
-  white-space: nowrap;
-  margin: 6px 0;
-}
-.slot-damage-val {
-  line-height: 1;
-  font-size: 1.05rem;
-  font-variant-numeric: tabular-nums;
-}
 .growth-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -672,10 +619,6 @@ svg.roster-revert-icon {
   font-size: 0.85rem;
   margin: 4px 0;
 }
-.slot .field.checkbox {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
 /* Stage 12: 育成入力・射撃条件（折り畳み） */
 .build {
   margin: 5px 0 0;
@@ -755,37 +698,6 @@ svg.roster-revert-icon {
   align-items: center;
 }
 
-/* スロットの見出しと詳細設定（フォーカス・撃たない） */
-.slot-legend {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-/* キャラの選択の下のボタン（外す・育成・詳細）。3 つを同じ幅で並べる（育成・詳細はポップアップを開く） */
-.slot-buttons {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-}
-.slot-buttons > .popover > .slot-button {
-  width: 100%;
-}
-.slot-button {
-  padding: 3px 4px;
-  font: inherit;
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-/* スロットの見出しの右の「操作」のラジオボタン（操作キャラにする。SlotCard） */
-.slot-controlled-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 6px;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
 .slot-toggles {
   display: flex;
   flex-wrap: wrap;
@@ -806,7 +718,7 @@ svg.roster-revert-icon {
   font-size: 0.85rem;
   cursor: pointer;
 }
-/* 「最適編成計算」のボタン（クラシックは編成の切り替えの上、モダン UI は左の列の「合計ダメージ」の下）。3 列の真ん中に置き、左右の列を
+/* 「最適編成計算」のボタン（クラシックは見出しの行、モダン UI は左の列の「合計ダメージ」の下）。3 列の真ん中に置き、左右の列を
    同じ幅にして、右の列に出す印と「止める」のボタンで動かないようにする。下の段に出す文（始められない訳・失敗）は横いっぱい */
 .party-optimize {
   display: grid;
@@ -864,17 +776,7 @@ svg.roster-revert-icon {
   justify-content: center;
   margin-bottom: 8px;
 }
-/* 編成の切り替え（PartyTabs。ソロレイドは 01〜05、ユニオンレイドは 01〜03） */
-.party-tabs {
-  display: flex;
-  gap: 4px;
-  justify-content: center;
-  margin-top: 8px;
-}
-.party-tabs + .slots {
-  margin-top: 8px;
-}
-/* スマホの幅でも全部を 1 行に並べる。各ボタンの下に、その編成のダメージを小さく出す */
+/* 編成の番号のボタンと、その編成のダメージの枠（モダン UI の行の左） */
 .party-tab-cell {
   flex: 1 1 0;
   max-width: 6.5em;
@@ -904,11 +806,7 @@ svg.roster-revert-icon {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-/* 編成の敵（PartyEnemyTag。ユニオンレイド）。ダメージの下に、名前と属性を小さく 1 行で出す。敵を出す編成のタブは、名前が入る幅まで広げ、
-   それでも足りない幅（スマホ）では名前を隠して属性だけにする。長い名前は末尾を省く */
-.party-tabs-with-enemies .party-tab-cell {
-  max-width: 11em;
-}
+/* 編成の敵（PartyEnemyTag。ユニオンレイド）。ダメージの下に、名前と属性を小さく 1 行で出す。長い名前は末尾を省く */
 .party-enemy-tag {
   display: flex;
   gap: 0.4em;
@@ -925,11 +823,6 @@ svg.roster-revert-icon {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-@container (max-width: 8.5rem) {
-  .party-enemy-name {
-    display: none;
-  }
 }
 /* モダン UI の行の左の番号の下は 4em しかないので、属性のバッジだけを出す */
 .modern-party-row-label .party-enemy-name {
@@ -2371,9 +2264,6 @@ html:has(.modern-view-container) {
 /* スロットの育成のモーダルの「育成状況の値に戻す」は左へ寄せる */
 .modal-footer .roster-revert-button {
   margin-right: auto;
-}
-.slot-growth-panel .roster-revert-button {
-  margin-top: 6px;
 }
 /* 育成のメニューの「全部を読み込んだ値に戻す」の行 */
 .roster-revert-all-row {

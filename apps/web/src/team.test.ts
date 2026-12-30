@@ -28,7 +28,6 @@ import {
   placeCharacterAction,
   readTeamJson,
   serializeTeamState,
-  takenResourceIds,
   teamReducer,
   DEFAULT_CONTROLLED_SLOT,
   bossPresets,
@@ -129,12 +128,6 @@ describe('teamReducer', () => {
     expect(s.enemy).toEqual({ defence: 100, element: 'Wind', hasCore: true });
     expect(s.durationSeconds).toBe(120);
     expect(teamReducer(s, { type: 'setFixedSpec', fixedSpec: false }).fixedSpec).toBe(false);
-  });
-
-  it('takenResourceIds excludes the slot itself', () => {
-    const s = withCharacters([10, 20, null, 30]);
-    expect([...takenResourceIds(s, 1)].sort()).toEqual([10, 30]);
-    expect([...takenResourceIds(s, 2)].sort()).toEqual([10, 20, 30]);
   });
 });
 
