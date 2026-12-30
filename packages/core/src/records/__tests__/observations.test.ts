@@ -748,6 +748,7 @@ describe('照合の部品', () => {
           { option: 'attack' as const, level: 15 },
           { option: 'maxAmmo' as const, level: 11 },
         ],
+        leg: [{ option: 'maxAmmo' as const, level: 11 }],
       },
       cube: { id: 1000303, level: 15 },
       collection: { rarity: 'SR' as const, level: 5 },
@@ -761,6 +762,7 @@ describe('照合の部品', () => {
     expect(slot.skills!.levels).toEqual({ skill1: 7, skill2: 10, burst: 10 });
     expect(slot.buildEffects!.map((e) => `${e.source.kind}:${e.stat}`)).toEqual([
       'overload:attack',
+      'overload:maxAmmo',
       'overload:maxAmmo',
       'cube:reloadSpeed',
       'cube:elementDamage',
@@ -782,8 +784,9 @@ describe('照合の部品', () => {
     const gaps = shots.lastShotFrames!.slice(0, -1).map((f) => shots.frames[shots.frames.indexOf(f) + 1]! - f);
     expect(gaps.length).toBeGreaterThan(1);
     expect(new Set(gaps)).toEqual(new Set([93]));
+    // OL の同じ Lv の 2 行は 1 つにまとめて丸める（C-1757。行ごとに丸めると 1 発少ない）
     const olAmmo = data.buildMasters!.overload.options.find((o) => o.option === 'maxAmmo')!.values[10]! / 100;
-    expect(METRICS.maxAmmoAt!.sim(runSimulation(input), ctx(input))).toBe(Math.round(60 * (1 + olAmmo)));
+    expect(METRICS.maxAmmoAt!.sim(runSimulation(input), ctx(input))).toBe(60 + Math.round(60 * olAmmo * 2));
 
     expect(() => buildTeamInput({ ...rec, team: [{ ...rec.team[0]!, build: undefined }] }, setup, withMana)).toThrow(
       /枠 1 の育成/,

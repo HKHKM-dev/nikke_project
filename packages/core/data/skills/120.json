@@ -17,8 +17,8 @@
           "ref": 2,
           "durationRef": 3,
           "assumes": {
-            "ja": "フルチャージの発ごとに、発のフレームの最終攻撃力が最も高い味方 1 機（自分も候補）に付け直す。最大だけを上げ、残弾は足さない（次のリロードで最大まで込め、切れたら残弾を削る。C-0017 の形）。単騎では 1 本目のマガジンが 6 発、2 本目から 9 発",
-            "en": "Reapplied on every Full Charge shot to the 1 ally with the highest final ATK at the shot frame (self included). It raises only the maximum and does not add ammo (the next reload fills to the new maximum, and expiry trims the ammo; the form of C-0017). Solo, the first magazine has 6 shots and the later ones 9"
+            "ja": "フルチャージの発ごとに、発のフレームの最終攻撃力が最も高い味方 1 機（自分も候補）に付け直す。最大だけを上げ、残弾は足さない（次のリロードで最大まで込め、切れたら残弾を削る。C-1757 の形）。単騎では 1 本目のマガジンが 6 発、2 本目から 9 発",
+            "en": "Reapplied on every Full Charge shot to the 1 ally with the highest final ATK at the shot frame (self included). It raises only the maximum and does not add ammo (the next reload fills to the new maximum, and expiry trims the ammo; the form of C-1757). Solo, the first magazine has 6 shots and the later ones 9"
           },
           "claims": [
             "C-1512"

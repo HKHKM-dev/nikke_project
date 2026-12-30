@@ -1,13 +1,13 @@
 {
   "id": "C-0328",
   "text": "OL の「最大装弾数増加」は、行の値を足して、最大装弾数 = round(CDN の最大装弾数 × (1 + Σ))（スキルの最大装弾数▲と同じ C-0017 の形）。行ごとに掛け合わせるのではない",
-  "state": "確定",
+  "state": "棄却",
   "topic": "射撃（間隔・リロード・チャージ）",
   "grade": "厳密一致",
-  "basis": "`0250-05`。V-0222",
-  "model": "frame/firing.ts の effectiveMaxAmmo（maxAmmoRatio の和で四捨五入）。OL の行は buildEffects.ts の OVERLOAD_OPTION_STAT（Stage 13）",
+  "basis": "`0250-05`。V-0222。2026-12-30 棄却（V-1016。オーナーの判断）: OL の違う Lv の行は、足してからでなく別々に四捨五入する（`0048-17`・`0051-02`・`0053-03`）。根拠の `0250-05` は、どちらの読みでも同じ値だった。C-1757（確定）に置き換えた",
+  "model": "C-1757 に置き換え",
   "replaces": [],
-  "updated": "2026-10-06",
+  "updated": "2026-12-30",
   "subject": {
     "mechanism": "firing"
   }

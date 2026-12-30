@@ -35,8 +35,8 @@
             }
           },
           "assumes": {
-            "ja": "自分の整理整頓がフルスタックの間、味方全体の最大装弾数に足す（C-0017 の形。加算して四捨五入）。付いた時に残弾は増やさず、次のリロードで新しい最大まで込める",
-            "en": "While her own Tidying Up is at full stacks, adds to all allies' max ammo (the C-0017 form: additive, rounded). Ammo is not added when it starts; the next reload loads the new maximum"
+            "ja": "自分の整理整頓がフルスタックの間、味方全体の最大装弾数に足す（C-1757 の形。効果ごとに四捨五入）。付いた時に残弾は増やさず、次のリロードで新しい最大まで込める",
+            "en": "While her own Tidying Up is at full stacks, adds to all allies' max ammo (the C-1757 form: each effect rounded on its own). Ammo is not added when it starts; the next reload loads the new maximum"
           },
           "claims": [
             "C-1599"

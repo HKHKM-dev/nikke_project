@@ -348,5 +348,104 @@
     },
     "source": "V-1008",
     "readAt": "2026-12-26"
+  },
+  {
+    "id": "1593-13",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 283,
+    "description": "クラウンの最大装弾数の表示。リターの▲と K の▼が重なる間（`1593-12` の 1 つ目を比べる形にしたもの）",
+    "method": {
+      "note": "1593-12 と同じ読み"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 1310
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1016",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1593-14",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 376,
+    "description": "モダニアの最大装弾数の表示。リターの▲と自分の▼4 スタックが重なる間（`1593-12` の 2 つ目を比べる形にしたもの）",
+    "method": {
+      "note": "1593-12 と同じ読み"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 1310
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1016",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1593-15",
+    "recording": "1593",
+    "use": "compare",
+    "kind": "count",
+    "value": 269,
+    "description": "モダニアの最大装弾数の表示。リターの▲・プリバティの▼・自分の▼1 スタックが重なる間（`1593-12` の 3 つ目を比べる形にしたもの）",
+    "method": {
+      "note": "1593-12 と同じ読み"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 400
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1016",
+    "readAt": "2026-12-30"
   }
 ]

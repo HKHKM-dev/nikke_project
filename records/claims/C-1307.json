@@ -12,5 +12,5 @@
     "places": ["data/skills/412.json の burst の effects[4]"]
   },
   "decidedOn": [],
-  "parameterFree": "説明文の値（バーストの値 06・07）と、最大装弾数の式 max(1, 丸め(基礎 × (1 + Σ比率)) + Σ固定)（frame/firing.ts の effectiveMaxAmmo。比率の和は C-0017・C-0328）"
+  "parameterFree": "説明文の値（バーストの値 06・07）と、最大装弾数の式 max(1, 基礎 + Σ丸め(基礎 × 比率) + Σ固定)（frame/firing.ts の effectiveMaxAmmo。C-1757）"
 }

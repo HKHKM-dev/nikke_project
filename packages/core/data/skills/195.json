@@ -102,8 +102,8 @@
           "ref": 3,
           "durationRef": 4,
           "assumes": {
-            "ja": "最大装弾数は C-0017 の形（加算して四捨五入）",
-            "en": "Max ammo follows C-0017 (additive ratio, rounded)"
+            "ja": "最大装弾数は C-1757 の形（効果ごとに四捨五入）",
+            "en": "Max ammo follows C-1757 (each effect rounded on its own)"
           },
           "claims": [
             "C-1167"

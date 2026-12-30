@@ -66,8 +66,8 @@
           "ref": 3,
           "durationRef": 4,
           "assumes": {
-            "ja": "SG を持つ味方全体に自分も入る（シュガーの S2 と同じ）。最大装弾数だけを上げ、付いた時に残弾は足さない（窓の中のリロードで上げた最大装弾数まで込め、切れた時に残弾が多ければ削る。C-0017 の形。レムのバーストと同じ）",
-            "en": "\"All allies with shotguns\" includes self (as Sugar's S2). Only the max ammo is raised and no rounds are added when it is applied (a reload inside the window fills up to the raised max, and when it ends the remaining ammo is clipped if above the max; the form of C-0017, as Rem's Burst)"
+            "ja": "SG を持つ味方全体に自分も入る（シュガーの S2 と同じ）。最大装弾数だけを上げ、付いた時に残弾は足さない（窓の中のリロードで上げた最大装弾数まで込め、切れた時に残弾が多ければ削る。C-1757 の形。レムのバーストと同じ）",
+            "en": "\"All allies with shotguns\" includes self (as Sugar's S2). Only the max ammo is raised and no rounds are added when it is applied (a reload inside the window fills up to the raised max, and when it ends the remaining ammo is clipped if above the max; the form of C-1757, as Rem's Burst)"
           },
           "claims": [
             "C-1521"

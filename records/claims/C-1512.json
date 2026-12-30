@@ -12,5 +12,5 @@
     "places": ["data/skills/120.json の skill1 の effects[0]"]
   },
   "decidedOn": [],
-  "parameterFree": "最大装弾数 +3 は説明文の値、付いた時に残弾を足さない形は C-0017・C-1488"
+  "parameterFree": "最大装弾数 +3 は説明文の値、付いた時に残弾を足さない形は C-1757・C-1488"
 }

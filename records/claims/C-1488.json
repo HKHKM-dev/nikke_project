@@ -12,5 +12,5 @@
     "places": ["data/skills/820.json の burst の effects[2]"]
   },
   "decidedOn": [],
-  "parameterFree": "説明文の値（バーストの値 05・06）と、最大装弾数▲の形（加算して丸め、切れたら削る。C-0017・C-1307）"
+  "parameterFree": "説明文の値（バーストの値 05・06）と、最大装弾数▲の形（効果ごとに丸め、切れたら削る。C-1757・C-1307）"
 }

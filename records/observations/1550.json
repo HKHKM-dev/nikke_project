@@ -305,5 +305,71 @@
     },
     "source": "V-1014",
     "readAt": "2026-12-30"
+  },
+  {
+    "id": "1550-16",
+    "recording": "1550",
+    "use": "compare",
+    "kind": "count",
+    "value": 19,
+    "description": "紅蓮：ブラックシャドウ（操作）の最大装弾数。OL の 2 行だけの間",
+    "method": {
+      "note": "照準の左の残弾（reticle-ammo.ts --mode mags --max 260）が、リロードの明けか装弾数の付いた後に戻った値。表示は残弾だけなので、満タンに戻った値を最大とみなす"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 3,
+        "frame": 200
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1016",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1550-17",
+    "recording": "1550",
+    "use": "compare",
+    "kind": "count",
+    "value": 24,
+    "description": "紅蓮：ブラックシャドウ（操作）の最大装弾数。OL の 2 行と自分の S2 の▲が重なる間。25 は一度も出ない",
+    "method": {
+      "note": "照準の左の残弾（reticle-ammo.ts --mode mags --max 260）が、リロードの明けか装弾数の付いた後に戻った値。表示は残弾だけなので、満タンに戻った値を最大とみなす"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 3,
+        "frame": 600
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1016",
+    "readAt": "2026-12-30"
   }
 ]

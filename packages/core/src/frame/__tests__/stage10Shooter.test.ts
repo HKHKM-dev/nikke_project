@@ -172,19 +172,51 @@ describe('stage 10 shooter: degeneration (8.2)', () => {
   });
 });
 
+/** 違うスキルの最大装弾数▲▼を 1 件ずつ持つ */
+const ammoBuffs = (...ratios: number[]): FiringBuffs => ({
+  ...ZERO_FIRING_BUFFS,
+  maxAmmoParts: ratios.map((ratio, i) => ({ source: `${i}.skill1`, ratio })),
+});
+
 describe('stage 10 shooter: firing buffs (8.2)', () => {
-  it('computes the effective max ammo additively (recording 37: 9 × (1 + 0.7218 + 0.5014) = 20)', () => {
-    expect(effectiveMaxAmmo(9, { ...ZERO_FIRING_BUFFS, maxAmmoRatio: 0.7218 + 0.5014 })).toBe(20);
+  it('rounds each max-ammo effect on its own, then adds the rounds (V-1016)', () => {
+    expect(effectiveMaxAmmo(9, ammoBuffs(0.7218, 0.5014))).toBe(20); // 録画 0037: 9 + 6 + 5
     expect(effectiveMaxAmmo(9, { ...ZERO_FIRING_BUFFS, maxAmmoFlat: 5 })).toBe(14);
-    expect(effectiveMaxAmmo(120, { ...ZERO_FIRING_BUFFS, maxAmmoRatio: 0.4517 })).toBe(174);
-    // 録画 0039: デルタ 6 × 1.4517 = 8.71 → 9（四捨五入）、ドレイク 9 × 2.6749 = 24.07 → 24
-    expect(effectiveMaxAmmo(6, { ...ZERO_FIRING_BUFFS, maxAmmoRatio: 0.4517 })).toBe(9);
-    expect(effectiveMaxAmmo(9, { ...ZERO_FIRING_BUFFS, maxAmmoRatio: 0.4517 + 0.7218 + 0.5014 })).toBe(24);
+    expect(effectiveMaxAmmo(120, ammoBuffs(0.4517))).toBe(174);
+    // 録画 0039: デルタ 6 + 2.71 → 9、ドレイク 9 + 4 + 6 + 5 = 24
+    expect(effectiveMaxAmmo(6, ammoBuffs(0.4517))).toBe(9);
+    expect(effectiveMaxAmmo(9, ammoBuffs(0.4517, 0.7218, 0.5014))).toBe(24);
+    // 録画 1598: 紅蓮：神殺にリターの▲とプリバティの▼（9 + 4 − 5。比率を足してから丸めると 9）
+    expect(effectiveMaxAmmo(9, ammoBuffs(0.4517, -0.5066))).toBe(8);
+  });
+
+  it('rounds the stacks of one effect as one, and an exact half up even with floating-point error', () => {
+    const stacks = (n: number, ratio: number) => ({
+      ...ZERO_FIRING_BUFFS,
+      maxAmmoParts: Array.from({ length: n }, () => ({ source: '260.skill1', ratio })),
+    });
+    // 300 × −5.06% × 5 = −75.9 → −76（1 段ずつ丸めると −75）
+    expect(effectiveMaxAmmo(300, stacks(5, -0.0506))).toBe(224);
+    // 6 × 35% × 5 = 10.5 → 11（浮動小数の和は 10.5 より小さい）
+    expect(effectiveMaxAmmo(6, stacks(5, 0.35))).toBe(17);
+  });
+
+  it('merges Overload lines of the same level only, apart from the collection item', () => {
+    const lines = (...ratios: number[]) => ({
+      ...ZERO_FIRING_BUFFS,
+      maxAmmoParts: ratios.map((ratio, i) => ({ source: `build:overload:body:${i}`, ratio })),
+    });
+    // 9 × 20% = 1.8、9 × 25% = 2.25: 同じ Lv の 2 行は 4.5 → 5、違う Lv は 2 + 2
+    expect(effectiveMaxAmmo(9, lines(0.25, 0.25))).toBe(14);
+    expect(effectiveMaxAmmo(9, lines(0.2, 0.25))).toBe(13);
+    const collection = { source: 'build:collection::1', ratio: 0.25 };
+    const both = { ...ZERO_FIRING_BUFFS, maxAmmoParts: [...lines(0.25).maxAmmoParts, collection] };
+    expect(effectiveMaxAmmo(9, both)).toBe(13);
   });
 
   it('ignores max-ammo buffs on a changed weapon that ends when its magazine is empty (recording 1591)', () => {
     const base = makeCharacter(DRAKE).shot;
-    const buffs = { ...ZERO_FIRING_BUFFS, maxAmmoFlat: 6, maxAmmoRatio: 0.5 };
+    const buffs = { ...ammoBuffs(0.5), maxAmmoFlat: 6 };
     const weapon = { shot: { ...base, maxAmmo: 1 } } as NonNullable<FiringBuffs['weapon']>;
     expect(firingParams(base, { ...buffs, weapon: { ...weapon, untilEmpty: true } }).maxAmmo).toBe(1);
     expect(
@@ -203,7 +235,7 @@ describe('stage 10 shooter: firing buffs (8.2)', () => {
     const run = runWithWindow(shot, 700, {
       start: L + 62,
       end: 10_000,
-      buffs: { ...ZERO_FIRING_BUFFS, maxAmmoRatio: 0.7218 + 0.5014 },
+      buffs: ammoBuffs(0.7218, 0.5014),
     });
     // C-0154: 段は 0.5 秒 ÷ 0.017 = 29.4f を切り上げた 30f。込めない 1 段（L → L + 30）の後、L から +60・+90・+120・+150 に込め、
     // +150 で満タン → 24f 後に 1 発目（C-0148）。（基礎値なら +60・+90・+120 で 9 になり +144 に撃つ）
