@@ -155,14 +155,22 @@ describe('的の表の coreHitRate.autoAttacks（3.2 節）', () => {
   });
 
   it('rejects a broken row or a non-true core', () => {
-    const bad = (coreHitRate: unknown) => () =>
+    const bad = (coreHitRate: unknown, bulletHitRate?: object) => () =>
       parseEnemyPresets({
         ...rawMaster,
-        targetProfiles: (rawMaster.targetProfiles as Record<string, unknown>[]).map((p) => ({ ...p, coreHitRate })),
+        targetProfiles: (rawMaster.targetProfiles as Record<string, unknown>[]).map((p) => ({
+          ...p,
+          coreHitRate,
+          bulletHitRate: { ...(p.bulletHitRate as object), ...bulletHitRate },
+        })),
       });
     const table = (rawMaster.targetProfiles as Record<string, Record<string, unknown>>[])[0]!.coreHitRate;
     expect(bad({ ...table, autoAttacks: { shootingStar: { all: 1 } } })).toThrow(/resourceId/);
     expect(bad({ ...table, autoAttacks: { '17:burst': { all: 1.5 } } })).toThrow(/\[0, 1\]/);
+    // AI の枠の行（:ai）を書けるのは、コア命中率の使用武器の変更の行だけ（ほかの表に書いても読まれない）
+    expect(bad({ ...table, weaponChanges: { '17:burst:ai': { all: 1 } } })).not.toThrow();
+    expect(bad({ ...table, autoAttacks: { '17:burst:ai': { all: 1 } } })).toThrow(/autoAttacks.17:burst:ai: key must/);
+    expect(bad(table, { weaponChanges: { '17:burst:ai': { all: 1 } } })).toThrow(/bulletHitRate.*:ai: key must/);
     expect(bad({ ...table, autoAttacks: { '17:burst': null } })).not.toThrow();
     const copy = structuredClone(raw);
     copy.skills.burst.effects[0]!.core = 'yes';

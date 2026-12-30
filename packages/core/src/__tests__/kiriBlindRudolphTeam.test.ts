@@ -68,4 +68,13 @@ describe('fixedCritRate', () => {
     ];
     expect(() => parseSkillDefinition(copy)).toThrow(/only allowed in the contents of a state/);
   });
+
+  it.each([
+    ['a grant on allies', { target: 'allies' }, /fixedCritRate is only allowed with target "self"/],
+    ['a stacking grant', { maxStacks: 2 }, /fixedCritRate cannot stack/],
+  ])('is rejected in the contents of %s', (_name, patch, message) => {
+    const copy = structuredClone(rawDefinition(KIRI)) as { skills: { skill1: { effects: object[] } } };
+    Object.assign(copy.skills.skill1.effects[0]!, patch);
+    expect(() => parseSkillDefinition(copy)).toThrow(message);
+  });
 });

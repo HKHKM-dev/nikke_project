@@ -106,4 +106,17 @@ describe('ペレットの数を 1 個に固定した発（C-1074）', () => {
     expect(fixed.length).toBeGreaterThan(0);
     expect(fixed.every((p) => p === 1)).toBe(true);
   });
+
+  it('counts one full pellet in the first pass also when the shot has no hit rate up', () => {
+    const only = fixedSlot(234, {
+      ...auto,
+      edit: (raw) => {
+        for (const entry of Object.values(raw.skills) as { effects: { stat?: string }[] }[])
+          entry.effects = entry.effects.filter((e) => e.stat !== 'hitRate');
+      },
+    });
+    const fixed = planTeamRun(fixedTeam([only], 0, { enemy })).shots[0]!.pelletHits!.filter((p) => p <= 1);
+    expect(fixed.length).toBeGreaterThan(0);
+    expect(fixed.every((p) => p === 1)).toBe(true);
+  });
 });

@@ -5,8 +5,9 @@ import { effectiveMaxAmmo } from '../frame/firing.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { itemsOf } from '../skills/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
+import { MAX_SKILL_LEVELS, resolvePassives } from '../skills/resolve.ts';
 import type { TeamInput } from '../team.ts';
-import { rawDefinition } from './data.ts';
+import { characterOf, rawDefinition } from './data.ts';
 import { fixedTeam } from './teamHelpers.ts';
 
 const K = 41;
@@ -132,6 +133,15 @@ describe('正義の実現の最大装弾数▼（同一効果は重複不可。C
       )?.appliedAmount;
     expect(amountAt(2540)).toBeCloseTo(-0.5113, 4);
     expect(amountAt(2560)).toBe(0);
+  });
+
+  it('keeps noOverlap in the contents of a static state', () => {
+    // 使い手はいないので、正義の実現を戦闘開始時から自分に付く状態に書き換えた定義で見る
+    const raw = structuredClone(rawDefinition(K)) as { skills: { skill2: { effects: Record<string, unknown>[] } } };
+    const { durationRef: _duration, ...grant } = raw.skills.skill2.effects[0]!;
+    raw.skills.skill2.effects = [{ ...grant, trigger: 'battleStart', target: 'self', durationUntil: 'battleEnd' }];
+    const passives = resolvePassives(parseSkillDefinition(raw), characterOf(K), MAX_SKILL_LEVELS);
+    expect(passives.find((e) => e.stat === 'maxAmmo')).toMatchObject({ noOverlap: true });
   });
 
   it('accepts noOverlap only as true on a Max Ammo ▼', () => {
