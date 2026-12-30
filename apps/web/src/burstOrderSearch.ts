@@ -48,12 +48,16 @@ export function shortestCycle(seq: Seq): Seq {
   return seq;
 }
 
+/** どの段も、オートか SHORT_CYCLE 個までのくり返しか */
+const isShort = (order: BurstOrder): boolean =>
+  BURST_STEP_KEYS.every((step) => (order[step]?.length ?? 0) <= SHORT_CYCLE);
+
 /** 順の鍵。30 個までのくり返しどうしは、60 個目までが同じなら、その先も同じ */
 const orderKey = (order: BurstOrder): string =>
   BURST_STEP_KEYS.map((step) => (order[step]?.length ? repeat(order[step], 2 * MAX_BURST_ORDER).join() : '')).join('/');
 
-/** 短い順のくり返し。n 個目までが同じものは 1 つにする。noRepeat の枠は続けない（くり返しのつなぎ目も） */
-export function cyclesOf(slots: Seq, noRepeat: ReadonlySet<number>, n: number): Seq[] {
+/** 短い順のくり返し。同じ並びが続くもの（AB と ABAB。2 * SHORT_CYCLE 個目までが同じなら、その先も同じ）は 1 つにする。noRepeat の枠は続けない（くり返しのつなぎ目も） */
+export function cyclesOf(slots: Seq, noRepeat: ReadonlySet<number>): Seq[] {
   const seen = new Set<string>();
   const cycles: Seq[] = [];
   let seqs: Seq[] = [[]];
@@ -61,7 +65,7 @@ export function cyclesOf(slots: Seq, noRepeat: ReadonlySet<number>, n: number): 
     seqs = seqs.flatMap((q) => slots.filter((s) => !(q.at(-1) === s && noRepeat.has(s))).map((s) => [...q, s]));
     const added = seqs.filter((q) => {
       if (length > 1 && q[0] === q.at(-1) && noRepeat.has(q[0]!)) return false;
-      const key = repeat(q, n).join();
+      const key = repeat(q, 2 * SHORT_CYCLE).join();
       return !seen.has(key) && seen.add(key);
     });
     if (cycles.length + added.length > MAX_CYCLES) break;
@@ -121,8 +125,11 @@ export async function searchBurstOrder(
     best: start,
     short: start,
   };
+  // best が短い順なら、short も同じ順にする。同じ値なら、短い順を best にする
   const keep = (next: Partial<OrderSearchResult>) => {
     result = { ...result, ...next };
+    if (isShort(result.best.order)) result.short = result.best;
+    else if (result.short.outcome.total >= result.best.outcome.total) result.best = result.short;
     onProgress(result);
   };
   if (now !== null && now.total > auto.total) keep({ best: result.current! });
@@ -136,8 +143,8 @@ export async function searchBurstOrder(
       .sort((a, b) => b.outcome.total - a.outcome.total);
     const top = found[0];
     if (top !== undefined) {
-      if (short && top.outcome.total > result.short.outcome.total) keep({ short: top });
       if (top.outcome.total > result.best.outcome.total) keep({ best: top });
+      if (short && top.outcome.total > result.short.outcome.total) keep({ short: top });
     }
     return found;
   };
@@ -148,8 +155,7 @@ export async function searchBurstOrder(
     const alone = await evaluate(slots.map((s) => ({ [step]: [s] })));
     if (alone === null) return result;
     const noRepeat = new Set(slots.filter((_, i) => (alone[i]?.chainTimeouts ?? 0) > auto.chainTimeouts));
-    const n = Math.min(auto.fired[step].length, MAX_BURST_ORDER) || 1;
-    cycles.push({ step, slots, noRepeat, orders: cyclesOf(slots, noRepeat, n) });
+    cycles.push({ step, slots, noRepeat, orders: cyclesOf(slots, noRepeat) });
   }
   const seeds: FoundOrder[] = [start];
   if (steps.length > 1) {

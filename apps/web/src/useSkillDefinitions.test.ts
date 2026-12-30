@@ -77,10 +77,9 @@ describe('useSkillDefinitions', () => {
     await waitFor(() => expect(a.result.current.errors.get(1)).toBe('network'));
     a.rerender({ ids: [1] });
     expect(loadSkillDefinition).toHaveBeenCalledTimes(1);
-    // ほかの所で読み終えた後、a が読み直すと（読む id が変わったとき）、共有の表から取ってエラーを消す
+    // ほかの所で読み終えたら、a を描き直さなくても、共有の表から取ってエラーを消す
     const b = renderHook(() => useSkillDefinitions([1], base));
     await waitFor(() => expect(b.result.current.definitions.has(1)).toBe(true));
-    a.rerender({ ids: [1, 2] });
     await waitFor(() => expect(a.result.current.definitions.has(1)).toBe(true));
     expect(a.result.current.errors.has(1)).toBe(false);
     expect(loadSkillDefinition.mock.calls.filter(([id]) => id === 1)).toHaveLength(2);
