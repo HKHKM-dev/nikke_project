@@ -334,9 +334,9 @@
 }
 .classic-cell-empty {
   border: 1px dashed var(--app-border);
-  background: repeating-linear-gradient(-45deg, var(--app-bg) 0 4px, var(--classic-line) 4px 8px);
 }
 .classic-cell-empty > .classic-cell-name {
+  color: var(--classic-muted);
   font-weight: 400;
 }
 /* 選んでいるマスは白黒を反転する */
