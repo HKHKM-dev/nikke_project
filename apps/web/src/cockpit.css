@@ -587,3 +587,9 @@
     display: none;
   }
 }
+
+/* コックピットの小さい立ち絵（ニケ一覧と持ち上げた絵）は、武器種（バッジの列の 2 番目。VISUAL_BADGE_KINDS）と限界突破・コア強化を出さない
+   （オーナーの指示。モダンは出す） */
+.cockpit :is(.char-tray-item, .char-drag-overlay) :is(.char-visual-badges > :nth-child(2), .growth-marks) {
+  display: none;
+}

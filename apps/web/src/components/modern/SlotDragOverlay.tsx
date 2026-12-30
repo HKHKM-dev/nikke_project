@@ -102,7 +102,6 @@ export function SlotDragOverlay({
                     character={draggedCharacter}
                     size={draggedPortrait.square ? 'portrait' : 'portrait-tall'}
                     extraBadge={draggedCollection}
-                    small={draggedPortrait.square}
                   />
                   <SlotCharName name={draggedCharacter.name.ja} marks={draggedMarks} />
                 </div>
@@ -114,7 +113,12 @@ export function SlotDragOverlay({
         ) : draggedCharacter ? (
           <div className="char-drag-overlay">
             {/* 一覧の項目と同じ入れ物で包み、絵の大きさを一覧とそろえる */}
-            <TrayItemFace character={draggedCharacter} collectionBadge={draggedCollection} shape={trayShape} />
+            <TrayItemFace
+              character={draggedCharacter}
+              growthMarks={draggedMarks}
+              collectionBadge={draggedCollection}
+              shape={trayShape}
+            />
           </div>
         ) : null}
       </DragOverlay>

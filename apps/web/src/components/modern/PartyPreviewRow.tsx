@@ -1,6 +1,6 @@
 // モダン UI の、選んでいない編成の行（スロット 5 枚。四角の絵）。✕・⚙ はない。ニケは持ち上げて、ほかのスロット（どの行でも）・一覧へ移せ、
 // 一覧のニケ・ほかの行のニケを落とせる（どれも選んでいる編成は変えない。useSlotDrag）。行を押すと、その編成を選ぶ（ModernView の selectParty）
-import { TEAM_SIZE, type CharacterIndexEntry } from '@nikke/core';
+import { TEAM_SIZE, type BuildSnapshot, type CharacterIndexEntry } from '@nikke/core';
 import { memo, type ReactNode } from 'react';
 import type { Party } from '../../parties.ts';
 import { partyLabel } from '../../parties.ts';
@@ -11,6 +11,7 @@ import { PartyTabButton, PartyTabTotal } from '../PartyTabs.tsx';
 import { BadgeIcon } from './BadgeIcon.tsx';
 import { BUILD_BADGE } from './badges.ts';
 import { CharacterVisual } from './CharacterVisual.tsx';
+import { trayGrowthMarks } from './GrowthMarks.tsx';
 import { EmptySlotFace, SlotCharName } from './ModernSlotCard.tsx';
 import { useDropAndDrag } from './useDropAndDrag.ts';
 import { usePressSelect } from './usePressSelect.ts';
@@ -19,10 +20,12 @@ type Props = {
   partyIndex: number;
   party: Party | null;
   indexMap: ReadonlyMap<number, CharacterIndexEntry>;
+  roster: BuildSnapshot | null;
+  fixedSpec: boolean;
   onSelect: () => void;
 };
 
-export function PartyPreviewRow({ partyIndex, party, indexMap, onSelect }: Props) {
+export function PartyPreviewRow({ partyIndex, party, indexMap, roster, fixedSpec, onSelect }: Props) {
   const press = usePressSelect(onSelect);
   return (
     <button
@@ -36,7 +39,7 @@ export function PartyPreviewRow({ partyIndex, party, indexMap, onSelect }: Props
         const entry = resourceId === null ? undefined : indexMap.get(resourceId);
         return (
           <PreviewCard key={i} partyIndex={partyIndex} slotIndex={i} character={entry}>
-            <PreviewFace entry={entry} />
+            <PreviewFace entry={entry} roster={roster} fixedSpec={fixedSpec} />
           </PreviewCard>
         );
       })}
@@ -48,12 +51,20 @@ export function PartyPreviewRow({ partyIndex, party, indexMap, onSelect }: Props
  * スロットの中身（絵と名前、空の枠）。持ち上げている間は、ドラッグの状態（useDroppable・useDraggable）が動くたびに PreviewCard が
  * 描き直されるので、memo で中身まで描き直さないようにする（持ち上がるまでの時間を縮める）
  */
-export const PreviewFace = memo(function PreviewFace({ entry }: { entry: CharacterIndexEntry | undefined }) {
+export const PreviewFace = memo(function PreviewFace({
+  entry,
+  roster,
+  fixedSpec,
+}: {
+  entry: CharacterIndexEntry | undefined;
+  roster: BuildSnapshot | null;
+  fixedSpec: boolean;
+}) {
   if (!entry) return <EmptySlotFace />;
   return (
     <>
-      <CharacterVisual character={entry} size="portrait" small />
-      <SlotCharName name={entry.name.ja} marks={null} />
+      <CharacterVisual character={entry} size="portrait" />
+      <SlotCharName name={entry.name.ja} marks={trayGrowthMarks(entry, roster, fixedSpec)} />
       {/* 持ち上げている間・戻る間と、ニケが動いてくる間は、絵の代わりに空のスロットの枠を出す（選んでいる編成のスロットと同じ） */}
       <div className="modern-slot-arrival-face" aria-hidden="true">
         <EmptySlotFace />

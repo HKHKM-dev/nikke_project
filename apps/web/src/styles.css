@@ -1322,7 +1322,7 @@ svg.roster-revert-icon {
 .scrolling-name-track {
   display: inline-block;
 }
-/* 限界突破（星）とコア強化（01〜07）。GrowthMarks.tsx。スロットの名前の上に右詰め */
+/* 限界突破（星）とコア強化（01〜07）。GrowthMarks.tsx。スロットは名前の上に右詰め、ニケ一覧は絵の右上 */
 .growth-marks {
   display: flex;
   justify-content: flex-end;

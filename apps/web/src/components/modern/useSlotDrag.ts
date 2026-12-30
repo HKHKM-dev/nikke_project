@@ -38,7 +38,7 @@ import {
   type PartyDropActions,
   type SlotRef,
 } from './dropIntent.ts';
-import type { GrowthMarks } from './GrowthMarks.tsx';
+import { trayGrowthMarks, type GrowthMarks } from './GrowthMarks.tsx';
 import { slotCollectionBadge, slotGrowthMarks } from './slotBadges.ts';
 import { slotSizeVars } from './useSlotFit.ts';
 import { TrackedTouchSensor } from './touchSensor.ts';
@@ -238,11 +238,12 @@ export function useSlotDrag({
         collection: slotCollectionBadge(inputView, fromSlot.slotIndex),
       });
     } else if (fromParty) {
-      // 小さい立ち絵（選んでいない編成の行・一覧）には、限界突破・コア強化もコレクションも出さない
-      setDraggedExtras({ marks: null, collection: null });
+      // 選んでいない編成の行と同じく、限界突破・コア強化は育成状況の値（コレクションは出さない。PartyPreviewRow）
+      const marks = fromParty.character ? trayGrowthMarks(fromParty.character, roster, team.fixedSpec) : null;
+      setDraggedExtras({ marks, collection: null });
     } else if (data?.type === 'tray-character') {
       setDraggedExtras({
-        marks: null,
+        marks: trayGrowthMarks(data.character, roster, team.fixedSpec),
         collection: trayCollectionBadge(data.character, roster, team.fixedSpec),
       });
     } else {
