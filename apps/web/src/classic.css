@@ -268,10 +268,6 @@
   background: var(--classic-gray);
   border-right: 1px solid var(--app-border);
 }
-.classic-row-active > .classic-row-head {
-  box-shadow: inset 4px 0 var(--app-fg);
-  padding-left: 10px;
-}
 .classic-row-name {
   font-size: 0.85rem;
   white-space: nowrap;
