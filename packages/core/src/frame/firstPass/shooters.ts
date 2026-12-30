@@ -387,18 +387,23 @@ export function createShooters({
     f: number,
     uncharged: boolean,
     partialProgress: number | null,
-    rowKey: string | undefined,
+    weapon: FiringParams['weapon'],
     weight: number,
   ): number => {
     const shotEnergy = energyAt(i, f) * weight;
-    // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない（変更後の武器の発のゲージは確かめていない。
-    // V-0528）。ヒットの数（gaugeHitsOf）は 1 発 1 ヒットのまま
-    const gainEnergy = uncharged ? shotEnergy / chargeGaugeOf(i) : shotEnergy;
+    // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない。1 発のゲージは録画で読んだ値（gaugePerShot。V-1018）で、
+    // 無い変更は基礎の武器の量のまま（確かめていない）。ヒットの数（gaugeHitsOf）は 1 発 1 ヒットのまま
+    const gainEnergy =
+      weapon?.gaugePerShot !== undefined
+        ? (shotEnergy * weapon.gaugePerShot) / (chargeGaugeOf(i) * slot.character.shot.targetBurstEnergyPerShot)
+        : uncharged
+          ? shotEnergy / chargeGaugeOf(i)
+          : shotEnergy;
     const energy =
       gainEnergy *
         (partialProgress !== null ? partialGaugeRatio(slot.character.shot, i === controlledSlot, partialProgress) : 1) +
       (obstacles[i]!.get(shotCounts[i]!) ?? 0) * obstacleEnergyAt(i);
-    return landingGauge(i, f + shotFlightAt(i, f, rowKey), f, energy, gaugeHitsOf(i, shotEnergy));
+    return landingGauge(i, f + shotFlightAt(i, f, weapon?.targetRowKey), f, energy, gaugeHitsOf(i, shotEnergy));
   };
   /**
    * 撃った発を記録し（射撃の列・命中・クリティカル・ペレット・出来事）、発のゲージを返す。同じフレームに続けて撃った発（MG の撃ち始めの
@@ -490,7 +495,7 @@ export function createShooters({
     const prev = shotEvents[i];
     shotEvents[i] = prev ? addSameFrameShot(prev, event) : event;
     shotCounts[i]! += 1;
-    return shotGauge(i, slot, f, uncharged, isPartial ? partial : null, params.weapon?.targetRowKey, weight);
+    return shotGauge(i, slot, f, uncharged, isPartial ? partial : null, params.weapon, weight);
   };
   /** 枠の順に射手を進め、発を記録し、発のゲージを足す（手順 1） */
   const stepShooters = (gauge: number, f: number): number => {

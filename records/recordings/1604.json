@@ -1,0 +1,58 @@
+{
+  "id": "1604",
+  "date": "2026-12-30",
+  "folder": "range",
+  "file": "20261230-1604_scarlet-bs-anis-star_team-2.mp4",
+  "original": "2026-12-30_17-55-32.mp4",
+  "durationSec": 210.4,
+  "frames": 12622,
+  "fps": 60,
+  "sizeMB": 254.8,
+  "sha256": "f2d510797d35",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 600,
+      "name": "ミント",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 262,
+      "name": "リバーレリオ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 225,
+      "name": "紅蓮：ブラックシャドウ",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 17,
+      "name": "アニス：スター",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 353,
+      "name": "ヘルム：アクアマリン",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Electronic"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-30T18:15+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

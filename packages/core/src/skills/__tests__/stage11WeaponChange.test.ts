@@ -59,6 +59,15 @@ describe('語彙の検証', () => {
     );
   });
 
+  it('accepts gaugePerShot only as a positive integer with instantFire', () => {
+    const { instantFire: _instant, ...charged } = change;
+    expect(() => parseSkillDefinition(withSkill1(warmUp, { ...change, gaugePerShot: 2000 }))).not.toThrow();
+    expect(() => parseSkillDefinition(withSkill1(warmUp, { ...change, gaugePerShot: 0 }))).toThrow(/gaugePerShot/);
+    expect(() => parseSkillDefinition(withSkill1(warmUp, { ...charged, gaugePerShot: 2000 }))).toThrow(
+      /gaugePerShot needs instantFire/,
+    );
+  });
+
   it.each(['aimedSwapNoAimOut', 'swapAtActivation'])('accepts %s only as true with firstShotAfterSwapFrames', (key) => {
     const { firstShotDelayFrames: _delay, ...base } = change;
     const swap = { ...base, firstShotAfterSwapFrames: 119 };
@@ -161,12 +170,20 @@ describe('ラプラス：アルティメットヒーローの S1（V-0528）', (
     ).toEqual([53, 48, 42, 36]);
   });
 
-  it('gives a changed shot the gauge of one base shot without the full-charge multiplier (2026-10-27 owner decision)', () => {
+  it('gives a changed shot its own gauge (gaugePerShot, V-1018), or one base shot without the full-charge multiplier', () => {
     const gaugeAt = new Map(r.shotGauges.map((g) => [g.shotFrame, g.energy]));
     const base = log.frames.find((f) => !changed.has(f))!;
     const changedShot = log.weaponChangeShotFrames![0]!;
     expect(c.shot.fullChargeBurstEnergy).toBeGreaterThan(1);
-    expect(gaugeAt.get(changedShot)! * c.shot.fullChargeBurstEnergy).toBeCloseTo(gaugeAt.get(base)!, 9);
+    expect(gaugeAt.get(changedShot)!).toBeCloseTo(2000, 9);
+    // 1 発の量の無い変更は、基礎の武器の 1 発の量のまま
+    const raw = rawDefinition<{ skills: { skill1: { effects: Record<string, unknown>[] } } }>(LAPLACE);
+    const plain = structuredClone(raw);
+    for (const e of plain.skills.skill1.effects) delete e.gaugePerShot;
+    const skills = { definition: parseSkillDefinition(plain), levels: MAX_SKILL_LEVELS };
+    const unset = runSimulation(fixedTeam([{ ...slot, skills }], 0, { enemy, burst: false }));
+    const energy = unset.shotGauges.find((g) => g.shotFrame === changedShot)!.energy;
+    expect(energy * c.shot.fullChargeBurstEnergy).toBeCloseTo(gaugeAt.get(base)!, 9);
   });
 
   it('records the ammo decrease when each change ends', () => {
