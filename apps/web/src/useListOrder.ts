@@ -131,7 +131,8 @@ export function useListOrder(
       fixedSpecPowers,
       failedCount: computed?.failures.length ?? 0,
       overloadWithoutRoster: overloadOptions !== undefined && roster === null,
-      tableError,
+      // 読み直せたら、前に読めなかった理由は出さない
+      tableError: table === null ? tableError : null,
     },
     state,
   };
