@@ -45,5 +45,8 @@ describe('レシピの数の --opt', () => {
     await expect(nearLanding.run(recipeCtx({ step: 'x' }))).rejects.toThrow('--opt step は 1 以上の整数: x');
     await expect(smgCores.run(recipeCtx({ body: 'x' }))).rejects.toThrow('--opt body は数: x');
     await expect(sgIntervals(recipeCtx({ pellet: 'x' }))).rejects.toThrow('--opt pellet は数: x');
+    await expect(sgIntervals(recipeCtx({ pellet: '100', cuts: '' }))).rejects.toThrow(
+      '--opt cuts=<f>,<f>,... の値が無い',
+    );
   });
 });

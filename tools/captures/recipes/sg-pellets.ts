@@ -233,8 +233,9 @@ export async function sgIntervals(ctx: RecipeContext): Promise<{
   const bodySource = ctx.options.pellet !== undefined ? '--opt pellet' : `観測値 ${fromObs!.id}`;
   const until = parseUntil(ctx.options.pelletUntil);
   const bodyOf = (g: TriggerGroup): number => (until !== undefined && g.frame < until.frame ? until.body : body);
-  const { groups } = await loadHudJumps(ctx);
   const cuts = ctx.options.cuts === undefined ? undefined : parseList(ctx.options.cuts, 'cuts');
+  if (cuts?.length === 0) throw new Error('--opt cuts=<f>,<f>,... の値が無い');
+  const { groups } = await loadHudJumps(ctx);
 
   const mode = fixed ? 'units' : 'exact';
   let exact: ExactCalibration | undefined;
