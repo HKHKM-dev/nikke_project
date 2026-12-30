@@ -166,6 +166,7 @@
     },
     {
       "id": "stomp-sum-crit",
+      "observations": ["1437-09"],
       "model": "sim",
       "metric": "hitWithPerShot",
       "args": {
@@ -187,6 +188,7 @@
     },
     {
       "id": "stomp-sum",
+      "observations": ["1438-09"],
       "model": "sim",
       "metric": "hitWithPerShot",
       "args": {
