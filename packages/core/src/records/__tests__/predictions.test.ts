@@ -227,7 +227,7 @@ describe('records/predictions', () => {
       model: 'sim' as const,
       metric: 'slotTotalDamage',
       args: { slot: 1 },
-      setup: { ...SETUP, nearLanding: ['A', 'B'] as ['A', 'B'], jumpWindows: '0101-19' },
+      setup: { ...SETUP, nearLanding: ['A', 'B'] as ['A', 'B'], farLanding: ['A'] as ['A'], jumpWindows: '0101-19' },
     };
     expect(observationsOfTarget(f, auto, observations).map((o) => o.id)).toEqual(['0101-01']);
     const other = { ...f, verification: 'V-0001' };

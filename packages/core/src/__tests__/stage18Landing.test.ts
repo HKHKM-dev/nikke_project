@@ -621,7 +621,7 @@ describe('命中率▲と弾丸命中率（C-0192。plan/design-hit-rate-up-bull
       bulletHitRateWithHitRateUp(0.951, 0.0509),
     );
     expect(autoConditionAt(profile, midNear, SG, upOnly(0.0509), MANUAL).hitRate).toBe(0.778);
-    expect(autoConditionAt(profile, far, SG, upOnly(0.0509), MANUAL).hitRate).toBe(0.668);
+    expect(autoConditionAt(profile, far, SG, upOnly(0.0509), MANUAL).hitRate).toBe(0.678);
     expect(autoConditionAt(profile, far, SR, upOnly(0.1512), MANUAL).hitRate).toBe(1);
     // 表が null（未測定）なら手入力の値のまま
     const unmeasured = { ...profile, bulletHitRate: { ...profile.bulletHitRate, SMG: null } };

@@ -116,5 +116,44 @@
     },
     "source": "V-1017",
     "readAt": "2026-12-30"
+  },
+  {
+    "id": "1607-07",
+    "recording": "1607",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [2998, 3038, 3192],
+    "description": "枠 5（アニス：スパークリングサマー）の、1 回目の的のジャンプの前後の射撃のフレーム（残弾 3→2・2→1・1→0）。次の発の番（3038 の 39f 後）が来ても撃たず、残弾 1 のままジャンプに入り、明けの直後に撃ってリロードした",
+    "method": {
+      "tool": "tools/captures/still.ts",
+      "note": "枠アイコンの上の残弾を 2f おきに読んだ（±1f）"
+    },
+    "scope": {
+      "slot": 5,
+      "source": "normal",
+      "frames": [2990, 3340]
+    },
+    "source": "V-1019",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1607-08",
+    "recording": "1607",
+    "use": "record",
+    "kind": "count",
+    "unit": "発",
+    "value": [39, 37, 46, 43, 37],
+    "description": "枠 5 の、的のジャンプで分けた区間（中近 → 近 → 遠 → 中遠 → 近）ごとの射撃の数（計 202）",
+    "method": {
+      "tool": "tools/captures/ammo.ts --card 5 --max 5,8 --mode series",
+      "note": "残弾が減ったフレームを 30f より離れたものだけ数えた。バーストの演出で表示が隠れた間の発は数えられないことがある（数発少なめ）"
+    },
+    "scope": {
+      "slot": 5,
+      "source": "normal"
+    },
+    "source": "V-1019",
+    "readAt": "2026-12-30"
   }
 ]

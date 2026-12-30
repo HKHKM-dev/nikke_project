@@ -198,5 +198,25 @@
       "source": "normal",
       "frames": [7211, 9610]
     }
+  },
+  {
+    "id": "1458-12",
+    "recording": "1458",
+    "use": "record",
+    "kind": "position",
+    "unit": "px",
+    "value": 537,
+    "description": "遠（3 区間目）の的の足元の y（1920×1080）。遠 B（C-1715）",
+    "method": {
+      "tool": "目視（静止画）",
+      "note": "ffmpeg の静止画（92〜114 秒の 2 秒おき）を、的の外の背景（x 1180〜1500・y 330〜470）の相関で縦のずれを合わせて並べ、いちばん下の足先を目で読んだ（±2px。カメラが上下に動くので、レシピ far-landing は使えるコマが足りない）。"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [5520, 6840]
+    },
+    "source": "V-1019",
+    "readAt": "2026-12-30"
   }
 ]
