@@ -189,7 +189,7 @@ export const burstMetrics: Readonly<Record<string, Metric>> = {
     sim: fullBurstCrossingShotGauge,
   },
   shotGauge: { description: '枠の n 発目（1 始まり）が溜めたゲージ（%）', args: ['slot', 'n'], sim: shotGauge },
-  // SG の発の、当たったペレットの数で割って比べる読み（V-1020）
+  // SG の発の、当たったペレットの数で割って比べる読み（V-1020）。ゲージは命中の期待値なので、pelletHits の設定とは組まない
   shotGaugeAllPellets: {
     description: 'SG の枠の n 発目（1 始まり）の、ペレットが全部当たったときのゲージ（%）',
     args: ['slot', 'n'],

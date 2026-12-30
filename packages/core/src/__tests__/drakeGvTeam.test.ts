@@ -110,3 +110,46 @@ it.each([
       expect(gaugePerPellet(p.frame)).toBeCloseTo(4000 * 1.5 * (1 + (full - 1) * p.progress), 6);
   },
 );
+
+it('counts pellet count increases once on Over Overdrive shots (V-1020)', () => {
+  // レオナ（382）のペレット数▲ 5 個は 10 秒、イサベル（583）のフルバーストは 5 秒
+  const r = runSimulation(
+    fixedTeam(
+      [82, 382, 583, DRAKE_GV].map((id) => fixedSlot(id)),
+      3,
+    ),
+  );
+  const log = r.shots[3]!;
+  const ratios = log.weaponChangeShotFrames!.map((f) => {
+    const energy = r.shotGauges.find((g) => g.slotIndex === 3 && g.shotFrame === f)!.energy;
+    return energy / log.pelletHits![log.frames.indexOf(f)]!;
+  });
+  // pelletHits は▲を入れた基礎の武器の 15 ペレットで数えた当たり。変更後は 15 + 5 = 20 ペレット
+  expect(ratios.length).toBeGreaterThan(0);
+  for (const x of ratios) expect(x).toBeCloseTo((4000 * 2.5 * 20) / 15, 6);
+});
+
+it('counts the ally gauge of Over Overdrive shots by 15 pellets (C-0627)', () => {
+  // アニス：スター（17）の味方のゲージは、SG の味方の当たったペレットごとに足す。フルバーストの間は足さないので、
+  // フルバーストが 5 秒のイサベル（583）と組み、窓の外の変更後の発で見る
+  const r = runSimulation(
+    fixedTeam(
+      [82, 17, 583, DRAKE_GV].map((id) => fixedSlot(id)),
+      2,
+    ),
+  );
+  const log = r.shots[3]!;
+  const changed = new Set(log.weaponChangeShotFrames);
+  // 味方のゲージは着弾のフレームに足す
+  const perPellet = (f: number) => {
+    const at = r.shotGauges.find((x) => x.slotIndex === 3 && x.shotFrame === f)?.frame;
+    const g = r.allyGauges.find((x) => x.slotIndex === 3 && x.frame === at);
+    return g === undefined ? [] : [g.energy / log.pelletHits![log.frames.indexOf(f)]!];
+  };
+  const base = log.frames.filter((f) => !changed.has(f)).flatMap(perPellet);
+  const over = [...changed].flatMap(perPellet);
+  expect(base.length).toBeGreaterThan(0);
+  expect(over.length).toBeGreaterThan(0);
+  // 最初の数発は、アニス：スターの最初の発が着く前の量（C-0620）なので、最後の発を基準にする
+  for (const x of over) expect(x / base.at(-1)!).toBeCloseTo(1.5, 6);
+});

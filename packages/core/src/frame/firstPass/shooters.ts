@@ -4,7 +4,13 @@ import { stunSlot } from '../../burst/controller.ts';
 import { fullChargeGaugeOf, partialGaugeRatio } from '../../burst/dynamic.ts';
 import { holdsFireUntilEffect } from '../../burst/landing.ts';
 import { effectFrameOf, hexagonFrameOf } from '../../burst/schedule.ts';
-import { effectiveCritRate, ZERO_BUFFS, type BuffTotals, type ChangedWeapon } from '../../skills/buffs.ts';
+import {
+  effectiveCritRate,
+  pelletsPerShot,
+  ZERO_BUFFS,
+  type BuffTotals,
+  type ChangedWeapon,
+} from '../../skills/buffs.ts';
 import { isChargeWeapon, lastBulletShotsOf } from '../../weapons.ts';
 import { firingParams, isZeroFiring, type FiringParams } from '../firing.ts';
 import {
@@ -391,8 +397,13 @@ export function createShooters({
     weight: number,
   ): number => {
     const base = slot.character.shot;
-    // 読んだ値のある変更は、変更後のペレット数で数える（ドレイク：グレイトヴィランの S1 は 10 → 15。V-1020）
-    const pelletScale = weapon?.gaugePerShot !== undefined ? weapon.shot.shotCount / base.shotCount : 1;
+    // 読んだ値のある変更は、変更後のペレット数で数える（ドレイク：グレイトヴィランの S1 は 10 → 15。V-1020）。energyAt は
+    // ペレット数▲を入れた基礎の武器の量なので、比も▲を入れた数で取る
+    const buffs = lists.pelletsAt(i, f);
+    const pelletScale =
+      weapon?.gaugePerShot !== undefined
+        ? pelletsPerShot(weapon.shot.shotCount, buffs) / pelletsPerShot(base.shotCount, buffs)
+        : 1;
     const shotEnergy = energyAt(i, f) * weight * pelletScale;
     // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない。1 ヒットのゲージは録画で読んだ値（gaugePerShot。V-1018）で、
     // 無い変更は基礎の武器の量のまま（確かめていない）。チャージする変更後の武器には、その武器の

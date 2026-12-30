@@ -24,7 +24,7 @@ export type ChangedWeapon = {
    * （WeaponChangeEffect.firstShotDelayFrames。plan/design-skill-stage11.md 2.1 節）。省略は weaponChangeShooter の待ち
    */
   firstShotDelayFrames?: number;
-  /** 変更後の武器の 1 発のゲージ（WeaponChangeEffect.gaugePerShot）。省略は基礎の武器の 1 発の量 */
+  /** 変更後の武器の 1 ヒット（SG は 1 ペレット）のゲージ（WeaponChangeEffect.gaugePerShot）。省略は基礎の武器の 1 発の量 */
   gaugePerShot?: number;
   /** 持ち替えから最初の発まで（WeaponChangeEffect.firstShotAfterSwapFrames） */
   firstShotAfterSwapFrames?: number;
