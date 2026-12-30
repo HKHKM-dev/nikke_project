@@ -102,6 +102,8 @@
 - スタックする dot の `atApplication`（付けるたびに刻みを数え直す。`frame/dot.ts` の `stackingApplicationTicks`）は 2 パス目の tick だけが持ち、付いている区間（`dotActiveSpans`）と 1 パス目のゲージ（`dotTickTracker`）は前の刻みの規則のままなので、名前の付いた状態・ゲージとは組ませていない（`skills/parse/dot.ts`）。使い手が出たら、ゲージの予約を次の付与で取り消せる形にして 3 か所の刻みを揃える（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.4 節）
 - 確率で付くスタック（`skills/chance.ts` の `chanceStackPieces`）は、前に付いてからちょうど維持の長さの後のフレームの機会を、窓を落としてから扱う（段 1 から数え直す）。必ず付くスタック（`skills/stacks.ts` の `refreshAll`・`foldAllStart`）は、同じフレームの発火を続きとみなす（段を上げる）。トーブの確率の状態（C-0559）で境目に当たると、2 つの決まりで段が違う。C-0559 は付き直すことだけを決め、ちょうどのフレームの扱いは決めていない。テストの比べる側（`chanceStack.test.ts`）も確率の側と同じ決まりなので、食い違いはテストに出ない。境目の扱いを確かめる撮り方か根拠が出たら、どちらかに揃え、q = 1 の機会で `refreshAll` と比べるテストを足す（コードの監査で起票）
 - ノスタルジアの 5 体編成の録画 1548・1549 で、アニス：スターの育成の版が、台帳の 2026-12-15 と 2026-12-15-2 のどちらに合うか確かめていない（途中で全滅し、V-0999 の比べには使っていない）。ほかの 5 体編成のレイドの録画の版は V-1002・V-1003 で決めた。次の 1 手: 1 ヒットの値が合う版を選ぶ（読み方は V-1003）。違えば、違う枠にだけ枠の `buildSnapshot` を書く（plan/design-build-snapshot.md 17 節）
+- クラシック表示（#1754・#1755）と撃つ順の探索（#1759）に、壊しても `apps/web` のテストが全部通る所がある（1 か所ずつ壊して確かめた。いまの不具合は見つけていない）。パスは `apps/web/src/` から。順の探索のボタンの `building`・`!ready` の無効化（`components/BurstOrderSearch.tsx`）、読み込みに失敗したニケの訳の表示と、空きのマスを選んだら左を一覧に戻す処理と、ドラッグを始めたら入れ替え待ちをやめる処理（`views/ClassicView.tsx`）、一覧への drop（マスから外す）と「未配置のみ」（`components/classic/NikkeList.tsx`）、「操作キャラ」のチェック（`components/classic/SlotActionBar.tsx`）、探索の前の `remakeDead()`（`burstOrderStore.ts`）。画面のテストを足す（日次のコードの見直しで起票）
+- 最大装弾数の効果ごとの丸め（`skills/buffs.ts` の `maxAmmoRoundsOf`、`Math.round(x + 1e-9)`）は、▼の発数の端数がちょうど 0.5 のとき 0 の側に丸める（−1.5 → −1）。C-1757 が決めているのは▲の切り上げで、▼の向きの根拠は無い。いまのデータに当たる組があるかを調べ、あれば撮り方を決める。無ければ、根拠が無いことをコードのコメントに残す（日次のコードの見直しで起票）
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
