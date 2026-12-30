@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+// 隔離して回す: ボタンが useCharacterCache.ts などまで読むので、隔離しないと、後のファイルの vi.mock が効かない
 // バーストの撃つ順の欄（BurstOrderButton.tsx）: 足す・消す・オートに戻すと、待った時間の表示。自動で探す欄（BurstOrderSearch.tsx）:
 // 押したときだけ入れること、見つからないとき、編成が変わったとき
 import type { CharacterData, TeamInput } from '@nikke/core';
