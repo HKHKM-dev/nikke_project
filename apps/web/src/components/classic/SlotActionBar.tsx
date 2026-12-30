@@ -1,4 +1,4 @@
-// クラシックの操作バー（表の下。plan/design-classic-layout.md 4.2 節）: 選んでいるマスのニケへの操作と、選んでいる編成のバースト順
+// クラシックの操作バー（表の下。plan/design-classic-layout.md 4.2 節）: 選んでいるマスのニケへの操作と、選んでいる編成のバースト順、編成を空にするボタン
 import type { CharacterIndexEntry } from '@nikke/core';
 import type { Dispatch, ReactNode, Ref } from 'react';
 import { partyNumber } from '../../parties.ts';
@@ -18,10 +18,12 @@ type Props = {
   swapping: boolean;
   onSwap: () => void;
   onClear: () => void;
-  /** 直前の「置く・外す・入れ替え」を戻す（戻せないときは null） */
+  /** 直前の「置く・外す・入れ替え・空にする」を戻す（戻せないときは null） */
   onUndo: (() => void) | null;
   /** バースト順のボタン */
   burstOrder: ReactNode;
+  /** 編成を空にするボタン */
+  clearParties: ReactNode;
   dispatch: Dispatch<TeamAction>;
 };
 
@@ -37,6 +39,7 @@ export function SlotActionBar({
   onClear,
   onUndo,
   burstOrder,
+  clearParties,
   dispatch,
 }: Props) {
   // 空きのマスでも操作は消さず、押せない形で残す（「外す」を押した後に、フォーカスを失わない）
@@ -75,6 +78,7 @@ export function SlotActionBar({
           外す
         </InertButton>
         {burstOrder}
+        {clearParties}
         <InertButton enabled={onUndo !== null} onPress={() => onUndo?.()}>
           元に戻す
         </InertButton>

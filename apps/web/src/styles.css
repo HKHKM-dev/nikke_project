@@ -372,8 +372,9 @@ svg.roster-revert-icon {
   margin-left: auto;
 }
 
-/* バーストの撃つ順（BurstOrderButton.tsx） */
-.burst-order {
+/* バーストの撃つ順（BurstOrderButton.tsx）と、編成を空にするボタン（ClearPartiesButton.tsx） */
+.burst-order,
+.clear-parties {
   display: flex;
   justify-content: center;
   margin-top: 8px;

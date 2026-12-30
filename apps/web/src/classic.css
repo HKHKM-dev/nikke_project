@@ -395,7 +395,7 @@
   gap: 6px 12px;
   margin-left: auto;
 }
-.classic-bar .burst-order {
+.classic-bar :is(.burst-order, .clear-parties) {
   margin: 0;
 }
 

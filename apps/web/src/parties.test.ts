@@ -4,6 +4,7 @@ import type { CharacterIndexEntry } from '@nikke/core';
 import {
   INITIAL_PARTIES,
   allPartyTeams,
+  clearParties,
   customNikkeFieldsKey,
   bossGroupOf,
   enemyMasterForMode,
@@ -18,6 +19,7 @@ import {
   partyOf,
   placesOtherPartyNikke,
   readParties,
+  type PartiesChange,
   type PartiesState,
   serializeParties,
   switchParty,
@@ -209,6 +211,25 @@ describe('parties', () => {
     const next = withoutCrossPartyDuplicates(state, team);
     expect(next.parties).toBe(state);
     expect(next.team).toBe(team);
+  });
+});
+
+describe('clearParties（編成を空にする）', () => {
+  const ids = ({ parties, team }: PartiesChange) =>
+    allPartyTeams(parties, team).map((t) => t.slots.map((s) => s.resourceId));
+  const EMPTY = [null, null, null, null, null];
+  const withDefence = (team: TeamState, defence: number) => withEnemy(team, { ...team.enemy, defence });
+  const team = withDefence(withCharacters([11, null, 12, null, null]), 777);
+  const first = partyOf(withDefence(withCharacters([1, 2, 3, 4, 5]), 555), 'union');
+  const state: PartiesState = { mode: 'union', active: 1, parties: [first, null, null] };
+
+  it('選んでいる編成だけ、ほかの編成だけ、全部を空にする。選んでいる編成と敵は変えない', () => {
+    expect(ids(clearParties(state, team, [1]))).toEqual([[1, 2, 3, 4, 5], EMPTY, EMPTY]);
+    expect(ids(clearParties(state, team, [0]))).toEqual([EMPTY, [11, null, 12, null, null], EMPTY]);
+    const all = clearParties(state, team, [0, 1, 2]);
+    expect(ids(all)).toEqual([EMPTY, EMPTY, EMPTY]);
+    expect(all.parties.active).toBe(1);
+    expect(partyEnemies(all.parties, all.team)).toEqual(partyEnemies(state, team));
   });
 });
 

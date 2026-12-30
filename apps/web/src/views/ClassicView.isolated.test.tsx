@@ -55,6 +55,29 @@ it('空きに続けて置き、差し替えて元に戻す。ほかを変えた�
   expect(nameAt(1, 1)).toBe('ドロシー');
 });
 
+it('編成を空にする。全編成は確かめてから。どちらも元に戻せる', () => {
+  const names = () => [nameAt(1, 1), nameAt(2, 3)];
+  pick('アニス');
+  fireEvent.click(cell(2, 3));
+  pick('アリス');
+  press('編成を空にする');
+  press('編成02を空にする');
+  expect(names()).toEqual(['アニス', '空き']);
+  expect(cell(2, 1).getAttribute('aria-pressed')).toBe('true');
+  press('元に戻す');
+  expect(names()).toEqual(['アニス', 'アリス']);
+
+  press('編成を空にする');
+  press('全編成を空にする');
+  press('やめる');
+  expect(names()).toEqual(['アニス', 'アリス']);
+  press('全編成を空にする');
+  press('全部外す');
+  expect(names()).toEqual(['空き', '空き']);
+  press('元に戻す');
+  expect(names()).toEqual(['アニス', 'アリス']);
+});
+
 it('編成にいるニケを一覧で押すと、そのマスを選ぶ。入れ替えは次に押したマスと', () => {
   pick('アニス');
   fireEvent.click(cell(2, 3));
