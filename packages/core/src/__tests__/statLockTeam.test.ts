@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../damage.ts';
 import { planTeamRun } from '../frame/plan.ts';
+import { runSimulation } from '../sim/engine.ts';
 import type { TeamInput } from '../team.ts';
 import { fixedSlot, rawDefinition, rangeEnemyWithEvents } from './teamHelpers.ts';
 
@@ -153,5 +154,8 @@ describe('チャージ速度▲▼の無効は、装備・キューブのチャ�
     const intervals = fullBurstIntervals(input, slot);
     expect(intervals.length).toBeGreaterThan(10);
     for (const d of intervals) expect(d).toBe(expected);
+    // 2 パス目の区間の値も、装備・キューブの分だけ
+    const { segments } = runSimulation(input).slots[slot]!;
+    expect(new Set(segments.map((s) => s.buffs.chargeSpeed))).toEqual(new Set([0.1]));
   });
 });

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../../damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
 import { drainAmmo, initialShooter } from '../../frame/shooter.ts';
-import { firingParams } from '../../frame/firing.ts';
+import { effectiveMaxAmmo, firingParams } from '../../frame/firing.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { MAX_SKILL_LEVELS, resolveTimed } from '../resolve.ts';
@@ -173,5 +173,18 @@ describe('ラプラス：アルティメットヒーローの S1（V-0528）', (
     const decreases = r.instants.filter((x) => x.effect.kind === 'ammoDecrease');
     expect(decreases.map((x) => x.frame)).toEqual(log.weaponChangeEnds);
     for (const x of decreases) expect(x.amount).toBe(-c.shot.maxAmmo);
+  });
+
+  it('empties a changed magazine raised by an ally’s Max Ammo ▲ (maxAmmoBuffed, C-1745)', () => {
+    const LITER = 82;
+    const team = runSimulation(fixedTeam([LITER, slot], 1, { enemy }));
+    const { weaponChangeShotFrames, weaponChangeEnds } = team.shots[1]!;
+    const magazines = weaponChangeEnds!.map((end, i) =>
+      weaponChangeShotFrames!.filter((f) => f <= end && f > (weaponChangeEnds![i - 1] ?? -1)),
+    );
+    const raised = Math.max(...team.slots[1]!.segments.map((s) => effectiveMaxAmmo(120, s.trigger.buffs)));
+    expect(raised).toBeGreaterThan(120);
+    // ▲の効いている間に始まって終わるマガジンは、▲を入れた数を撃ち切る
+    expect(Math.max(...magazines.map((m) => m.length))).toBe(raised);
   });
 });

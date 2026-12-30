@@ -179,6 +179,35 @@ describe('蓄積爆破（トロニー単騎）', () => {
     });
   });
 
+  it('keeps the cube charge speed under a charge speed lock at 0 in the first pass too (plan/design-stat-lock.md 8 節)', () => {
+    // 使い手はいないので、チャージ速度の無効（262）と超過分の変換（470）を足した定義で、変換が読む 1 パス目の値を見る
+    const slot = fixedSlot(TRONY, {
+      ...SLOT_OPTIONS,
+      edit: (raw) =>
+        (raw.skills.skill1.effects as unknown[]).push(
+          { kind: 'passive', target: 'self', stat: 'chargeSpeedOverflow', ref: 1 },
+          {
+            kind: 'timed',
+            trigger: 'battleStart',
+            target: 'self',
+            stat: 'chargeSpeed',
+            lock: true,
+            durationUntil: 'battleEnd',
+          },
+        ),
+      extra: {
+        buildEffects: [
+          { source: { kind: 'cube', name: { ja: '▲', en: 'up' }, level: 1 }, stat: 'chargeSpeed', value: 1.5 },
+        ],
+      },
+    });
+    const locked = inputOf([slot]);
+    const hits = explosionsOf(runSimulation(locked));
+    expect(hits.length).toBeGreaterThan(0);
+    const stored = planTeamRun(locked).accumulateReleases.map((x) => (x.capped ? x.cap : x.stored));
+    hits.forEach((h, k) => expect(stored[k]!).toBeCloseTo(h.hit.perActivation, 4));
+  });
+
   it('does not store shots fired in the last 13 frames before the expiry (C-0927)', () => {
     // 1 回目の切れる時の 15f 前から 2 秒ジャンプさせ、入りの部分チャージの発を切れる前の 13f に撃たせる
     const expiry = explosions[0]!.frame;

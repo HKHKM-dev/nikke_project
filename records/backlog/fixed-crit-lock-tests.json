@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 220,
-  "text": "クリティカル確率の固定（#1750。設計書 plan/design-fixed-crit-rate.md 2 節）と、チャージ速度の無効が装備・キューブの分を残す直し（#1751。設計書 plan/design-stat-lock.md 8 節）に、壊してもテストが通る所がある。1 か所ずつ壊して core のテストを全部回して確かめた。(1) `packages/core/src/skills/types/stat.ts` の `SELF_ONLY_TIMED_STATS` から `fixedCritRate` を外す: 味方全体に付く状態や、スタックする状態の中身に固定を書いた定義が、読み込みで落ちなくなる。(2) `packages/core/src/skills/timeline.ts` の `slotStateOf`（区間の値）と `packages/core/src/skills/holders/views.ts` の `damageBuffsAt`（倍率ダメージの値）で、装備・キューブの分まで 0 に戻す: いまのテストは、発の間（射手の実効値）と `applyStatLocks` だけを見る。いまの計算の誤りは見つけていない。(2) の 2 か所の値をダメージで読むのはチャージ速度の超過分の変換だけで、無効を持つリバーレリオとラプンツェル：サンクチュアリはこの変換を持たない。直し方の案: (1) は、`kiriBlindRudolphTeam.test.ts` の読み込みの検査に、`target: \"allies\"` と `maxStacks` を書いた定義が落ちる場合を足す。(2) は、`statLockTeam.test.ts` のキューブの場合に、区間の `buffs.chargeSpeed` が装備・キューブの分だけになることを足し、`damageBuffsAt` は両方を持つキャラが出た時に足す（日次のコードの見直しで起票）"
-}
