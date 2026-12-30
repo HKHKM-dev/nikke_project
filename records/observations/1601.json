@@ -1,0 +1,627 @@
+[
+  {
+    "id": "1601-01",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "rate",
+    "value": 0.298,
+    "description": "フルバーストの外で、プロダクト08 の S2 のクリティカル確率▲（17 秒ごとに 5 秒）の窓の中の、キリ：ブラインドルドルフの通常攻撃の会心の割合（1,027 発のうち 306 発。1σ 0.014）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "critRateAt",
+      "args": {
+        "slot": 1,
+        "frame": 2100
+      },
+      "tolerance": {
+        "abs": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-02",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "rate",
+    "value": 0.3063,
+    "description": "同じく、窓の外の会心の割合（2,922 発のうち 895 発。1σ 0.009）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "critRateAt",
+      "args": {
+        "slot": 1,
+        "frame": 2600
+      },
+      "tolerance": {
+        "abs": 0.03
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-03",
+    "recording": "1601",
+    "use": "record",
+    "kind": "count",
+    "value": [575, 0],
+    "unit": "個",
+    "description": "3 回のフルバーストの中の増分のうち、会心だけで説明できる増分の数と、会心なしでしか説明できない増分の数（どちらでも説明できる 147 個と、分けられなかった 82 個は除く）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "フルバーストの中は、攻撃力 193,500（攻撃力 42%▲とプロダクト08 のバーストの 19.39%▲）・攻撃ダメージ 1.7・フルバースト補正 0.5 の格子に当てた。切れた後は、切れた▲を外した格子"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-04",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "rate",
+    "value": 1,
+    "description": "フルバーストの中の通常攻撃の会心の割合（上の 575 個から）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "フルバーストの中は、攻撃力 193,500（攻撃力 42%▲とプロダクト08 のバーストの 19.39%▲）・攻撃ダメージ 1.7・フルバースト補正 0.5 の格子に当てた。切れた後は、切れた▲を外した格子"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "critRateAt",
+      "args": {
+        "slot": 1,
+        "frame": 1200
+      },
+      "tolerance": {
+        "abs": 0.01
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-05",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "hit",
+    "value": 33361,
+    "unit": "ダメージ",
+    "description": "3 回目のフルバーストの後（f9162〜）の通常攻撃の 1 ヒット（コア・距離ボーナスなし）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 7600,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-06",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "hit",
+    "value": 41701,
+    "unit": "ダメージ",
+    "description": "3 回目のフルバーストの後（f9162〜）の通常攻撃の 1 ヒット（コアの会心・距離ボーナスなし）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 7600,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-07",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "hit",
+    "value": 96693,
+    "unit": "ダメージ",
+    "description": "フルバーストの中の通常攻撃の 1 ヒット（コアの会心・距離ボーナスなし。攻撃ダメージ▲とプロダクト08 のバーストの攻撃力▲あり）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "フルバーストの中は、攻撃力 193,500（攻撃力 42%▲とプロダクト08 のバーストの 19.39%▲）・攻撃ダメージ 1.7・フルバースト補正 0.5 の格子に当てた。切れた後は、切れた▲を外した格子"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 1200,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-08",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "hit",
+    "value": 4339896,
+    "unit": "ダメージ",
+    "description": "1 回目のバーストスキルダメージの 1 ヒット（会心）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "1 つの増分がそのままこの値"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "burstHitDamage",
+      "args": {
+        "slot": 1,
+        "n": 0,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-09",
+    "recording": "1601",
+    "use": "record",
+    "kind": "hit",
+    "value": 4339896,
+    "unit": "ダメージ",
+    "description": "2 回目のバーストスキルダメージの 1 ヒット（会心。同じフレームの通常攻撃を除いた値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分 4,520,389 から、同じフレームの通常攻撃の 2 発（距離ボーナスつきの胴体の会心 74,131 とコアの会心 106,362）を引いた。モデルの 2 回目のチェーンは録画と違う回なので（録画では、その前にデルタの CT 待ちで時間切れのチェーンが 1 回ある）比べない"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-10",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "hit",
+    "value": 4339896,
+    "unit": "ダメージ",
+    "description": "3 回目のバーストスキルダメージの 1 ヒット（会心）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "1 つの増分がそのままこの値"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "burstHitDamage",
+      "args": {
+        "slot": 1,
+        "n": 2,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-11",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "hit",
+    "value": 1735958,
+    "unit": "ダメージ",
+    "description": "バーストの 10 回連続攻撃の 1 ヒット（会心。1 回目と 3 回目のバーストの 20 ヒットの増分がどれもこの値。2 回目は通常攻撃との和で同じ値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "フルバーストの中は、攻撃力 193,500（攻撃力 42%▲とプロダクト08 のバーストの 19.39%▲）・攻撃ダメージ 1.7・フルバースト補正 0.5 の格子に当てた。切れた後は、切れた▲を外した格子"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 1,
+        "skill": "burst",
+        "n": 1,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-12",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "hit",
+    "value": 2314610,
+    "unit": "ダメージ",
+    "description": "フルバーストの中の、通常攻撃 100 回ごとのダメージの 1 ヒット（会心。f2050 の増分 2,379,073 から通常攻撃の胴体の会心 64,462 を引いた値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "フルバーストの中は、攻撃力 193,500（攻撃力 42%▲とプロダクト08 のバーストの 19.39%▲）・攻撃ダメージ 1.7・フルバースト補正 0.5 の格子に当てた。切れた後は、切れた▲を外した格子"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 1,
+        "skill": "skill1",
+        "n": 6,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-13",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "timing",
+    "value": [30],
+    "unit": "f",
+    "description": "1 回目の III のタイマーの 00.00 から、バーストスキルダメージの増分まで（動画のフレーム）",
+    "method": {
+      "tool": "hud-jumps@3・burst-panel@6"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 1,
+        "event": "burstHit",
+        "anchor": "fullBurst:0",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-14",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "timing",
+    "value": [34, 46, 58, 69, 80, 92, 104, 116, 127],
+    "unit": "f",
+    "description": "1 回目の III のタイマーの 00.00 から、10 回連続攻撃の 2〜10 ヒット目の増分まで（動画のフレーム）。1 ヒット目は、00.00 の後の HUD が読めない 26f の中",
+    "method": {
+      "tool": "hud-jumps@3・burst-panel@6"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 1,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "fullBurst:0",
+        "skip": 1,
+        "count": 9
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-15",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "timing",
+    "value": [30],
+    "unit": "f",
+    "description": "2 回目の III のタイマーの 00.00 から、バーストスキルダメージの増分まで（動画のフレーム）",
+    "method": {
+      "tool": "hud-jumps@3・burst-panel@6"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 1,
+        "event": "burstHit",
+        "anchor": "fullBurst:1",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-16",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "timing",
+    "value": [34, 46, 57, 69, 80, 92, 105, 116, 128],
+    "unit": "f",
+    "description": "2 回目の III のタイマーの 00.00 から、10 回連続攻撃の 2〜10 ヒット目の増分まで（動画のフレーム）。1 ヒット目は、00.00 の後の HUD が読めない 26f の中",
+    "method": {
+      "tool": "hud-jumps@3・burst-panel@6"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 1,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "fullBurst:1",
+        "skip": 1,
+        "count": 9
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-17",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "timing",
+    "value": [31],
+    "unit": "f",
+    "description": "3 回目の III のタイマーの 00.00 から、バーストスキルダメージの増分まで（動画のフレーム）",
+    "method": {
+      "tool": "hud-jumps@3・burst-panel@6"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 1,
+        "event": "burstHit",
+        "anchor": "fullBurst:2",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1601-18",
+    "recording": "1601",
+    "use": "compare",
+    "kind": "timing",
+    "value": [34, 46, 58, 69, 80, 92, 104, 116, 127],
+    "unit": "f",
+    "description": "3 回目の III のタイマーの 00.00 から、10 回連続攻撃の 2〜10 ヒット目の増分まで（動画のフレーム）。1 ヒット目は、00.00 の後の HUD が読めない 26f の中",
+    "method": {
+      "tool": "hud-jumps@3・burst-panel@6"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 1,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "fullBurst:2",
+        "skip": 1,
+        "count": 9
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  }
+]

@@ -187,12 +187,17 @@
           "target": "topAttack",
           "targetCountRef": 7,
           "excludeSelf": "unlessShort",
-          "stat": "critRate",
+          "stat": "normalCritRate",
           "ref": 8,
           "durationShotsRef": 9,
           "claims": [
-            "C-0334"
-          ]
+            "C-0334",
+            "C-1756"
+          ],
+          "assumes": {
+            "ja": "説明文は「クリティカル確率」だが、紅蓮：神殺のバーストの追加ダメージと居合に乗らないので、通常攻撃のクリティカル確率▲で書く。追加ダメージのほかの倍率ダメージ（順番の攻撃など）にも乗らないと読む（確かめていない）",
+            "en": "The description says Critical Rate, but it does not apply to the additional damage of Scarlet: Goddeath's burst or Iai, so it is written as normal attack Critical Rate. It is read as not applying to other skill damage (sequential attacks and so on) either (unchecked)"
+          }
         }
       ]
     },

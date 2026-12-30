@@ -98,7 +98,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   const firingBuffs = spanMemosOf(firingViews, (views, frame, base: BuffTotals): BuffTotals | null => {
     let buffs = base;
     let changed = false;
-    // 値の固定は、ほかの件を全部足した後に和を上書きする（常時の値も。plan/design-stat-lock.md 3.4 節）
+    // 値の固定は、ほかの件を全部足した後に和を上書きする（スキルの常時の値も。plan/design-stat-lock.md 3.4・8 節）
     const locks: StatLock[] = [];
     for (const v of views) {
       // 和集合の窓は重ならないので効いているのは多くて 1 つ。スタックする効果は効いている段の数だけ足す。件の scale（perCount の
@@ -187,7 +187,10 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     }
     return n === 0 && up === 0 ? ZERO_HIT_RATE : { n, up };
   });
-  const hitRateAt: HolderLists['hitRateAt'] = (holder, frame) => hitRates[holder]?.(frame, null) ?? ZERO_HIT_RATE;
+  const hitRateAt: HolderLists['hitRateAt'] = (holder, frame) => {
+    const rate = hitRates[holder]?.(frame, null) ?? ZERO_HIT_RATE;
+    return singlePelletAt(holder, frame) > 0 ? { ...rate, singlePellet: true } : rate;
+  };
   /** 持ち主ごとの views の、フレーム frame に効いている値の和（sumAt）を件の境目まで使い回す */
   const spanSumsOf = (viewsByHolder: readonly View[][]) => {
     const memos = spanMemosOf(viewsByHolder, (views, frame, _base: null) => sumAt(views, frame));
@@ -210,6 +213,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   const singlePelletViews = hitStageViewsOf('singlePellet');
   const hasPellets = slots.map((_, h) => pelletCountViews[h]!.length > 0 || singlePelletViews[h]!.length > 0);
   const critUpAt = spanSumsOf(critViews);
+  const fixedCritAt = spanSumsOf(hitStageViewsOf('fixedCritRate'));
   const pelletCountAt = spanSumsOf(pelletCountViews);
   const singlePelletAt = spanSumsOf(singlePelletViews);
   // 条件 selfBuffed: 段 1 の件
@@ -381,6 +385,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     cooldownViews,
     counterEmptyTracks,
     critUpAt,
+    fixedCritAt,
     damageBuffsAt,
     enemyStateAt,
     finalAttacksAtFrame,
@@ -405,6 +410,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     selfStackCountAt,
     selfStateItemsAt,
     singlePelletAt,
+    singlePelletViews,
     stackLevelAt,
     stateEndTracks,
     staticStates,

@@ -1,0 +1,465 @@
+[
+  {
+    "id": "1599-01",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 16680,
+    "unit": "ダメージ",
+    "description": "通常攻撃の 1 ヒット（胴体・距離ボーナスなし。戦闘の前半）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1000,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-02",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 25021,
+    "unit": "ダメージ",
+    "description": "通常攻撃の 1 ヒット（胴体の会心・距離ボーナスなし。戦闘の前半）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1000,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-03",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 33361,
+    "unit": "ダメージ",
+    "description": "通常攻撃の 1 ヒット（コア・距離ボーナスなし。戦闘の前半）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1000,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-04",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 41701,
+    "unit": "ダメージ",
+    "description": "通常攻撃の 1 ヒット（コアの会心・距離ボーナスなし。戦闘の前半）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1000,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-05",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 16680,
+    "unit": "ダメージ",
+    "description": "通常攻撃の 1 ヒット（胴体・距離ボーナスなし。戦闘の終わり近く）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9000,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-06",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 25021,
+    "unit": "ダメージ",
+    "description": "通常攻撃の 1 ヒット（胴体の会心・距離ボーナスなし。戦闘の終わり近く）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9000,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-07",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 33361,
+    "unit": "ダメージ",
+    "description": "通常攻撃の 1 ヒット（コア・距離ボーナスなし。戦闘の終わり近く）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9000,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-08",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 41701,
+    "unit": "ダメージ",
+    "description": "通常攻撃の 1 ヒット（コアの会心・距離ボーナスなし。戦闘の終わり近く）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 9000,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-09",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 598935,
+    "unit": "ダメージ",
+    "description": "通常攻撃 100 回ごとのダメージの 1 ヒット（会心なし。f1394）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "skill1",
+        "n": 2,
+        "crit": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-10",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "hit",
+    "value": 898403,
+    "unit": "ダメージ",
+    "description": "通常攻撃 100 回ごとのダメージの 1 ヒット（会心）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "skill1",
+        "n": 2,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-11",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "rate",
+    "value": 0.3106,
+    "description": "通常攻撃の会心の割合（1 発だけの増分で 1 通りに決まる 5,036 発のうち 1,564 発。1σ 0.0065）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分を、攻撃力 170,252・防御 100・有利コードの 1.76・距離ボーナス 0.3・会心 0.5・コア 1 の格子に当てた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "critRateAt",
+      "args": {
+        "slot": 3,
+        "frame": 1000
+      },
+      "tolerance": {
+        "abs": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-12",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "timing",
+    "value": [206, 306],
+    "unit": "f",
+    "description": "通常攻撃 100 回ごとのダメージの最初の 2 回の、戦闘開始（タイマーの 02:59 が出た f796）からの動画のフレーム",
+    "method": {
+      "tool": "hud-jumps@3 の増分",
+      "note": "戦闘開始は timer.ts --mode changes の WARNING の演出の次の変わり目"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitVideoFrameList",
+      "args": {
+        "slot": 3,
+        "skill": "skill1",
+        "count": 2
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-13",
+    "recording": "1599",
+    "use": "record",
+    "kind": "interval",
+    "value": [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
+    "unit": "f",
+    "description": "100 の倍数回目に当たった発の増分から、100 回ごとのダメージの増分まで（1〜14 回目）。1 マガジン目は 298 ヒット（300 発のうち 2 発が外れ）で、3 回目は 2 マガジン目の 2 ヒット目の 6f 後に出た",
+    "method": {
+      "tool": "hud-jumps@3 の増分",
+      "note": "増分を発に分けて、当たった発を通しで数えた（途中の HUD が読めない 19f は 1f に 1 発とみた）。15 回目からは、読めなかった増分の分だけ数がずれる"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1012",
+    "readAt": "2026-12-30"
+  }
+]

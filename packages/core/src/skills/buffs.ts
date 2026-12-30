@@ -192,7 +192,7 @@ export type BuffTotals = {
   reloadRatio: number;
   /** チャージ速度の加算 */
   chargeSpeed: number;
-  /** チャージ速度▲の内訳（足した順）。chargeSpeed と同じものを 1 件ずつ持つ。超過分の変換（chargeSpeedOverflowDamage）だけが読む */
+  /** チャージ速度▲の内訳（足した順）。chargeSpeed と同じものを 1 件ずつ持つ。超過分の変換（chargeSpeedOverflowDamage）と、値 0 の固定（applyStatLocks。source が build で始まる件を残す）が読む */
   chargeSpeedParts: readonly ChargeSpeedPart[];
   /**
    * チャージ速度の超過分の変換の割合の加算（「超過した値の X% のチャージダメージ▲」の X。plan/design-red-hood.md 2.4 節）。
@@ -247,6 +247,8 @@ export type BuffTotals = {
   normalAttackDamage: number;
   /** 通常攻撃のクリティカル確率の加算。通常攻撃の会心率にだけ足す（倍率ダメージ・バーストスキルには足さない。damage.ts） */
   normalCritRate: number;
+  /** クリティカル確率の固定（0 は固定なし。effectiveCritRate） */
+  fixedCritRate: number;
   /**
    * 防御力無視ダメージ▲の加算。防御力無視ダメージの発（trueDamageConversion の窓の通常攻撃・trueDamage の
    * 使用武器の変更）にだけ掛ける（式の中の置き場所は damage.ts の TRUE_DAMAGE_BUCKET。plan/design-true-damage-element.md 3.1 節）
@@ -278,15 +280,17 @@ export type BuffTotals = {
 
 /**
  * 命中率の和（plan/design-maids.md 8.4 節）。n は▲▼を足した符号つきの和 N（BuffTotals.hitRate）、up はそのうちの▲の側（正の値）の和
- * （BuffTotals.hitRateUp）。的の▼の表は、▼だけが効く N（up = 0 で n < 0）にだけ使う（frame/landing.ts の coreHitRateAt）
+ * （BuffTotals.hitRateUp）。的の▼の表は、▼だけが効く N（up = 0 で n < 0）にだけ使う（frame/landing.ts の coreHitRateAt）。
+ * singlePellet はペレットの数の固定が効いているか（C-1074: その発は外れない。frame/landing.ts の landingPartsWith）
  */
-export type HitRateN = { readonly n: number; readonly up: number };
+export type HitRateN = { readonly n: number; readonly up: number; readonly singlePellet?: true };
 
 export const ZERO_HIT_RATE: HitRateN = Object.freeze({ n: 0, up: 0 });
 
 /** 状態の合計の命中率の和 */
-export function hitRateNOf(buffs: Pick<BuffTotals, 'hitRate' | 'hitRateUp'>): HitRateN {
-  return { n: buffs.hitRate, up: buffs.hitRateUp };
+export function hitRateNOf(buffs: Pick<BuffTotals, 'hitRate' | 'hitRateUp' | 'singlePellet'>): HitRateN {
+  const rate = { n: buffs.hitRate, up: buffs.hitRateUp };
+  return buffs.singlePellet > 0 ? { ...rate, singlePellet: true } : rate;
 }
 
 export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
@@ -338,6 +342,7 @@ export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
   coreDamage: 0,
   normalAttackDamage: 0,
   normalCritRate: 0,
+  fixedCritRate: 0,
   trueDamage: 0,
   trueDamageConversion: 0,
   minEffectiveRange: 0,
@@ -456,7 +461,7 @@ export function statLockOf(effect: Pick<ResolvedEffect, 'stat' | 'value' | 'sour
 /**
  * 値の固定を持ち主の和に当てる（plan/design-stat-lock.md 3.1・3.4 節）。ほかの効果（常時の値・装備・キューブを含む）を全部足した後に
  * 呼ぶ。チャージ速度の固定は、比率の和と内訳を固定の値にし、秒で引く分（発動者基準のチャージ速度とチャージ時間▼。chargeTimeFlat）を
- * 0 にする。チャージ時間の固定（fixedChargeTime）は別の量なので触らない。リロード速度の固定は、和を固定の値にする。
+ * 0 にする。値 0（増減効果の無効）なら、装備・キューブの分だけは残す（同 8 節の決定）。チャージ時間の固定（fixedChargeTime）は別の量なので触らない。リロード速度の固定は、和を固定の値にする。
  * 同じ持ち主の同じ stat の固定は 1 つまで（parse/crossChecks.ts の validateLockCount）
  */
 export function applyStatLocks(totals: BuffTotals, locks: readonly StatLock[]): BuffTotals {
@@ -464,8 +469,11 @@ export function applyStatLocks(totals: BuffTotals, locks: readonly StatLock[]): 
   const next: BuffTotals = { ...totals };
   for (const lock of locks) {
     if (lock.stat === 'chargeSpeed') {
-      next.chargeSpeed = lock.value;
-      next.chargeSpeedParts = lock.value === 0 ? [] : [{ source: sourceKeyOf(lock), ratio: lock.value }];
+      next.chargeSpeedParts =
+        lock.value === 0
+          ? totals.chargeSpeedParts.filter((p) => p.source.startsWith('build'))
+          : [{ source: sourceKeyOf(lock), ratio: lock.value }];
+      next.chargeSpeed = next.chargeSpeedParts.reduce((sum, p) => sum + p.ratio, 0);
       next.chargeTimeFlat = 0;
     } else {
       next.reloadSpeed = lock.value;
@@ -572,6 +580,12 @@ export function applyResolvedEffectTo(
     if (effect.whileState !== undefined || totals.fixedChargeTime === 0) totals.fixedChargeTime = effect.value;
     return effect.value;
   }
+  // クリティカル確率の固定は足し合わせず、後から当てた方で上書きする。2 つ当たるのは、発動の直前のバフに同じ発動の▲を足す
+  // バーストのヒット（burst/landing.ts の sameActivationBuffsOnHit）だけ
+  if (effect.stat === 'fixedCritRate') {
+    totals.fixedCritRate = effect.value;
+    return effect.value;
+  }
   // 「バーストスキルクールタイム X 秒▼」（burstCooldown の flat。値は秒）と、ペレット数▲
   // （pelletCount の flat。値は個の数）。どちらも同じ名前の欄に足す
   if (effect.scaling === 'flat' && (effect.stat === 'burstCooldown' || effect.stat === 'pelletCount')) {
@@ -647,12 +661,22 @@ export function roundedAttack(
   );
 }
 
-/**
- * { rate: min(1, crit.rate + critRate), damage: crit.damage + critDamage }。
- * 会心率は確率なので 1 で頭打ち（plan/design-ranked-shot-duration.md 7 節の論点 2）
- */
+/** 会心率と会心ダメージ倍率。会心率は通常攻撃のクリティカル確率▲を入れない（effectiveCritRate） */
 export function applyCritBuffs(crit: CharacterData['crit'], buffs: BuffTotals): CharacterData['crit'] {
-  return { rate: capCritRate(crit.rate + buffs.critRate), damage: crit.damage + buffs.critDamage };
+  return { rate: effectiveCritRate(crit.rate, buffs), damage: crit.damage + buffs.critDamage };
+}
+
+/**
+ * 会心率: min(1, 素 + クリティカル確率▲)。normal なら通常攻撃のクリティカル確率▲も足す。固定（fixedCritRate）が効いていれば、
+ * どれも足さず固定の値
+ */
+export function effectiveCritRate(
+  base: number,
+  buffs: Pick<BuffTotals, 'critRate' | 'normalCritRate' | 'fixedCritRate'>,
+  normal = false,
+): number {
+  if (buffs.fixedCritRate > 0) return capCritRate(buffs.fixedCritRate);
+  return capCritRate(base + buffs.critRate + (normal ? buffs.normalCritRate : 0));
 }
 
 /** 会心率（確率）の上限 1 */

@@ -4,40 +4,71 @@
   "checkedAt": "2026-12-09",
   "skills": {
     "skill1": {
-      "effects": [],
+      "effects": [
+        {
+          "kind": "state",
+          "state": "clearVision",
+          "trigger": "battleStart",
+          "target": "self",
+          "durationUntil": "battleEnd",
+          "undispellable": true,
+          "contents": [
+            {
+              "stat": "fixedCritRate",
+              "ref": 2
+            }
+          ],
+          "assumes": {
+            "ja": "鮮明な視界。「ターゲットが出現した時」は、的が始めからいる前提で戦闘開始時",
+            "en": "Clear Vision. \"When the stage target appears\" is the start of battle, with the target present from the start"
+          },
+          "claims": [
+            "C-1750"
+          ]
+        },
+        {
+          "kind": "cancelState",
+          "state": "clearerVision",
+          "trigger": "fullBurstEnd",
+          "target": "self",
+          "claims": [
+            "C-1750"
+          ]
+        },
+        {
+          "kind": "state",
+          "state": "clearVision",
+          "trigger": "fullBurstEnd",
+          "target": "self",
+          "durationUntil": "battleEnd",
+          "undispellable": true,
+          "claims": [
+            "C-1750"
+          ]
+        },
+        {
+          "kind": "damage",
+          "trigger": {
+            "count": "normalHit",
+            "everyRef": 5
+          },
+          "delayFrames": 6,
+          "damageType": "skill",
+          "ref": 6,
+          "assumes": {
+            "ja": "ぼやけた視界状態でない時の、照準線に最も近い敵へのダメージ。敵 1 体の前提で的に当たる。当たった発を戦闘を通して数え、100 の倍数回目に当たった発の 6f 後に出る。バーストゲージを溜めるかは確かめていない（溜めない扱い）",
+            "en": "Damage on the enemy nearest the crosshair while not in Blurry Vision; with a single enemy it hits the target. Hits are counted over the whole battle and it lands 6 frames after the shot that reaches a multiple of 100. Whether it charges the burst gauge is unverified (treated as not charging)"
+          },
+          "claims": [
+            "C-1751"
+          ]
+        }
+      ],
       "notes": [
         {
-          "ja": "戦闘開始時の、自分へのぼやけた視界（クリティカル確率を固定・持続・解除不可）は未対応（撮影の機会が無い）",
-          "en": "Blurred Vision on self at battle start (fixes crit rate, permanent, cannot be removed) is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "timed",
-            "stat": "critRate",
-            "target": "self",
-            "trigger": "battleStart"
-          }
-        },
-        {
-          "ja": "ターゲットが出現した時の、ぼやけた視界の消去と、自分への鮮明な視界（クリティカル確率を固定・持続・解除不可）は未対応（撮影の機会が無い）",
-          "en": "Removing Blurred Vision and applying Clear Vision on self (fixes crit rate, permanent, cannot be removed) when a target appears is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "timed",
-            "stat": "critRate",
-            "target": "self",
-            "trigger": "battleStart"
-          }
-        },
-        {
-          "ja": "フルバーストタイム終了時の、ぼやけた視界・超鮮明な視界の消去と、自分への鮮明な視界（クリティカル確率を固定・持続・解除不可）は未対応（撮影の機会が無い）",
-          "en": "Removing Blurred Vision and Super Clear Vision and applying Clear Vision on self (fixes crit rate, permanent, cannot be removed) at the end of Full Burst is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "timed",
-            "stat": "critRate",
-            "target": "self",
-            "trigger": "fullBurstEnd"
-          }
+          "ja": "戦闘開始時の、自分へのぼやけた視界（クリティカル確率を 15% に固定）は、的が始めからいる前提では、すぐ鮮明な視界に替わるものとして入れていない（通常攻撃が 100 回命中した時の、ぼやけた視界状態のランダムな敵へのダメージも起きない）",
+          "en": "Blurry Vision on self at battle start (fixes crit rate at 15%) is not modeled: with the target present from the start it is replaced by Clear Vision at once (so the damage on a random enemy after 100 normal attack hits while in Blurry Vision does not occur either)",
+          "kind": "modeling"
         },
         {
           "ja": "自分が復活した時の、同じ鮮明な視界の付け直しは、味方が倒れない前提なので起きない（要件 4.2 節）",
@@ -49,100 +80,105 @@
             "target": "self",
             "trigger": "unknown"
           }
-        },
-        {
-          "ja": "通常攻撃が 100 回命中した時、自分がぼやけた視界状態なら出る、ランダムな敵 1 機へのダメージは未対応（撮影の機会が無い）",
-          "en": "The damage on a random enemy after 100 normal attack hits while self is in Blurred Vision is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "damage",
-            "target": "enemy",
-            "trigger": "normalHit"
-          }
-        },
-        {
-          "ja": "通常攻撃が 100 回命中した時、自分がぼやけた視界状態でなければ出る、照準線に最も近い敵 1 機へのダメージは未対応（撮影の機会が無い）",
-          "en": "The damage on the enemy closest to the crosshair after 100 normal attack hits while self is not in Blurred Vision is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "damage",
-            "target": "enemy",
-            "trigger": "normalHit"
-          }
         }
       ]
     },
     "skill2": {
-      "effects": [],
-      "notes": [
+      "effects": [
         {
-          "ja": "戦闘開始時の、自分への攻撃力▲（持続）は未対応（撮影の機会が無い）",
-          "en": "The ATK up on self (permanent) at battle start is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "timed",
-            "stat": "attack",
-            "target": "self",
-            "trigger": "battleStart"
-          }
+          "kind": "timed",
+          "stat": "attack",
+          "ref": 1,
+          "trigger": "battleStart",
+          "target": "self",
+          "durationUntil": "battleEnd",
+          "claims": [
+            "C-1752"
+          ]
         },
         {
-          "ja": "鮮明な視界の適用時の、自分への有利コードの攻撃ダメージ▲（持続）は未対応（撮影の機会が無い）",
-          "en": "The advantageous code attack damage up on self (permanent) when Clear Vision is applied is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "timed",
-            "stat": "elementDamage",
-            "target": "self",
-            "trigger": "applied"
-          }
+          "kind": "timed",
+          "stat": "elementDamage",
+          "ref": 2,
+          "trigger": {
+            "applied": "clearVision"
+          },
+          "target": "self",
+          "durationUntil": "battleEnd",
+          "claims": [
+            "C-1752"
+          ]
         }
       ]
     },
     "burst": {
-      "effects": [],
-      "notes": [
+      "effects": [
         {
-          "ja": "自分への攻撃ダメージ▲（10 秒）は未対応（撮影の機会が無い）",
-          "en": "The attack damage up on self (10 s) is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "timed",
-            "stat": "attackDamage",
-            "target": "self",
-            "trigger": "burstUse"
-          }
+          "kind": "timed",
+          "stat": "attackDamage",
+          "ref": 1,
+          "trigger": "burstUse",
+          "target": "self",
+          "durationRef": 2,
+          "claims": [
+            "C-1753"
+          ]
         },
         {
-          "ja": "自分が鮮明な視界状態の時の、鮮明な視界の消去と、自分への超鮮明な視界（クリティカル確率を固定・持続・解除不可）は未対応（撮影の機会が無い）",
-          "en": "Removing Clear Vision and applying Super Clear Vision on self (fixes crit rate, permanent, cannot be removed) while self is in Clear Vision is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "timed",
-            "stat": "critRate",
-            "target": "self",
-            "trigger": "burstUse"
-          }
+          "kind": "cancelState",
+          "state": "clearVision",
+          "trigger": "burstUse",
+          "target": "self",
+          "claims": [
+            "C-1750"
+          ]
         },
         {
-          "ja": "敵全体へのバーストスキルダメージは未対応（撮影の機会が無い）",
-          "en": "The burst skill damage on all enemies is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "burstDamage",
-            "target": "enemy",
-            "trigger": "burstUse"
-          }
+          "kind": "state",
+          "state": "clearerVision",
+          "trigger": "burstUse",
+          "target": "self",
+          "condition": {
+            "selfState": "clearVision"
+          },
+          "durationUntil": "battleEnd",
+          "undispellable": true,
+          "contents": [
+            {
+              "stat": "fixedCritRate",
+              "ref": 3
+            }
+          ],
+          "claims": [
+            "C-1750"
+          ]
         },
         {
-          "ja": "自分が超鮮明な視界状態の時の、照準線に最も近い敵 1 機へのダメージ（10 回連続攻撃）は未対応（撮影の機会が無い）",
-          "en": "The damage on the enemy closest to the crosshair (10 consecutive hits) while self is in Super Clear Vision is not modeled (there has been no chance to record it)",
-          "kind": "unimplemented",
-          "effect": {
-            "kind": "damage",
-            "target": "enemy",
-            "trigger": "burstUse"
-          }
+          "kind": "burstDamage",
+          "ref": 5,
+          "damageType": "skill",
+          "claims": [
+            "C-1753"
+          ]
+        },
+        {
+          "kind": "damage",
+          "trigger": "burstUse",
+          "condition": {
+            "selfState": "clearVision"
+          },
+          "delayFrames": 6,
+          "damageType": "skill",
+          "ref": 6,
+          "hitsRef": 7,
+          "hitIntervalFrames": 12,
+          "assumes": {
+            "ja": "10 回連続攻撃。「超鮮明な視界状態なら」は、同じ発動で鮮明な視界から替わって付くので、発動の直前の鮮明な視界で見る。敵 1 体の前提で 10 回とも的に当たる。10 ヒットとも発動の時点の値で、フルバースト補正は乗らない。録画の間隔は 11〜13f（0.2 秒に近い）で、12f おきにした（10 ヒット目で 2〜3f 遅い）",
+            "en": "10 repeated attacks. \"While in Clearer Vision\" is checked as Clear Vision just before activation, since the same activation replaces it with Clearer Vision. With a single enemy all 10 hit the target. All 10 use the values at activation, without the Full Burst bonus. The recorded spacing is 11 to 13 frames (close to 0.2 s), written as 12 frames (2 to 3 frames late at the 10th hit)"
+          },
+          "claims": [
+            "C-1753"
+          ]
         }
       ]
     }

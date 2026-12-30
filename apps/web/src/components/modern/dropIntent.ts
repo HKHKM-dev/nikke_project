@@ -17,12 +17,12 @@ export type ActiveDragData =
   | { type: 'slot-character'; slotIndex: number; character: CharacterIndexEntry | undefined }
   /** 一覧のニケ（CharacterTrayItem） */
   | { type: 'tray-character'; character: CharacterIndexEntry }
-  /** 選んでいない編成の行のスロット（PartyPreviewRow）。空のスロットも持ち上げられ、character が無い */
+  /** 選んでいない編成の行のスロット（PartyPreviewRow。クラシックの表は、選んでいる編成のマスもこの形）。空のスロットも持ち上げられ、character が無い */
   | { type: 'party-character'; partyIndex: number; slotIndex: number; character: CharacterIndexEntry | undefined }
   /** 行の左の編成の番号（PartyRowLabel） */
   | { type: 'party-label'; partyIndex: number };
 
-/** 離す所の data（useDroppable の data）: スロット（ModernSlotCard）・選んでいない編成のスロット（PartyPreviewRow）・ニケ一覧（CharacterTray） */
+/** 離す所の data（useDroppable の data）: スロット（ModernSlotCard）・選んでいない編成のスロット（PartyPreviewRow。クラシックの表は、どの編成のマスも）・ニケ一覧（CharacterTray・クラシックの NikkeList） */
 export type OverDragData =
   | { type: 'slot'; slotIndex: number }
   | { type: 'party-slot'; partyIndex: number; slotIndex: number }

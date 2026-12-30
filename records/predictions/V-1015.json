@@ -1,0 +1,309 @@
+{
+  "verification": "V-1015",
+  "note": "撮る前の予測。ミランダ（宝物の段階 3。1 枠目・I）・クラウン（2 枠目・II）・紅蓮：神殺（3 枠目・III・操作）、スペック固定 ON・オート射撃 ON・オートバースト ON。このファイルが分けるのは 1 ヒットの値（フルバースト開始時の▲がヒットより前に付いているか）。1 発間のクリティカル確率▲が乗るか乗らないかは会心の回数で分け、V-1015 の「予測」に書く",
+  "team": [
+    {
+      "rid": 32,
+      "treasurePhase": 3
+    },
+    {
+      "rid": 330
+    },
+    {
+      "rid": 472,
+      "controlled": true
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "H-start",
+      "note": "いまの定義。フルバースト開始時に付く▲（クラウンの S1 の攻撃力▲、ミランダの S2 と紅蓮：神殺の S1 のクリティカルダメージ▲）が、追加ダメージのヒットより前に付いている",
+      "override": {}
+    },
+    {
+      "id": "H-late-allies",
+      "note": "味方からのフルバースト開始時の▲（クラウンの S1 の攻撃力▲・ミランダの S2 のクリティカルダメージ▲）が、ヒットに間に合わない",
+      "override": {
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill1",
+            "index": 0
+          },
+          {
+            "rid": 32,
+            "skill": "skill2",
+            "index": 0,
+            "treasure": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "H-late-miranda",
+      "note": "ミランダの S2 のクリティカルダメージ▲だけが、ヒットに間に合わない（会心の値でだけ分かれる）",
+      "override": {
+        "dropEffects": [
+          {
+            "rid": 32,
+            "skill": "skill2",
+            "index": 0,
+            "treasure": true
+          }
+        ]
+      }
+    }
+  ],
+  "targets": [
+    {
+      "id": "burst-add-1-plain",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 0,
+        "crit": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 1 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心なし）"
+    },
+    {
+      "id": "burst-add-1-crit",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 0,
+        "crit": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 1 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心あり）"
+    },
+    {
+      "id": "burst-add-2-plain",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 1,
+        "crit": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 2 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心なし）"
+    },
+    {
+      "id": "burst-add-2-crit",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 1,
+        "crit": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 2 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心あり）"
+    },
+    {
+      "id": "burst-add-3-plain",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 2,
+        "crit": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 3 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心なし）"
+    },
+    {
+      "id": "burst-add-3-crit",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 2,
+        "crit": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 3 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心あり）"
+    },
+    {
+      "id": "burst-add-4-plain",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 3,
+        "crit": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 4 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心なし）"
+    },
+    {
+      "id": "burst-add-4-crit",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 3,
+        "crit": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 4 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心あり）"
+    },
+    {
+      "id": "burst-add-5-plain",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 4,
+        "crit": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 5 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心なし）"
+    },
+    {
+      "id": "burst-add-5-crit",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 4,
+        "crit": true
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 20
+      },
+      "note": "紅蓮：神殺の 5 回目のバースト使用時の追加ダメージ（3000%）の 1 回の値（会心あり）"
+    },
+    {
+      "id": "first-shot-crit-rate",
+      "model": "sim",
+      "metric": "critRateAt",
+      "args": {
+        "slot": 3,
+        "frame": 353
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      },
+      "note": "1 回目のフルバーストの、紅蓮：神殺の 1 発目の直前の通常攻撃の会心率。身剣合一で▲が無くても 1（発数を使い切ったかは会心では見分けられない）"
+    }
+  ],
+  "predicted": {
+    "at": "2026-12-30",
+    "commit": "0e52ed60a256f091555b760626da7384d8d8f79d",
+    "values": {
+      "H-start": {
+        "burst-add-1-plain": 41556186.864,
+        "burst-add-1-crit": 96748343.8443072,
+        "burst-add-2-plain": 41556186.864,
+        "burst-add-2-crit": 96748343.8443072,
+        "burst-add-3-plain": 45014259.978,
+        "burst-add-3-crit": 104799199.13011439,
+        "burst-add-4-plain": 41556186.864,
+        "burst-add-4-crit": 96748343.8443072,
+        "burst-add-5-plain": 41556186.864,
+        "burst-add-5-crit": 96748343.8443072,
+        "first-shot-crit-rate": 1
+      },
+      "H-late-allies": {
+        "burst-add-1-plain": 35662737.99600001,
+        "burst-add-1-crit": 75184184.24316722,
+        "burst-add-2-plain": 35662737.99600001,
+        "burst-add-2-crit": 75184184.24316722,
+        "burst-add-3-plain": 38630391.3045,
+        "burst-add-3-crit": 81440590.9481469,
+        "burst-add-4-plain": 35662737.99600001,
+        "burst-add-4-crit": 75184184.24316722,
+        "burst-add-5-plain": 35662737.99600001,
+        "burst-add-5-crit": 75184184.24316722,
+        "first-shot-crit-rate": 1
+      },
+      "H-late-miranda": {
+        "burst-add-1-plain": 41556186.864,
+        "burst-add-1-crit": 87608753.14668481,
+        "burst-add-2-plain": 41556186.864,
+        "burst-add-2-crit": 87608753.14668481,
+        "burst-add-3-plain": 45014259.978,
+        "burst-add-3-crit": 94899062.8856196,
+        "burst-add-4-plain": 41556186.864,
+        "burst-add-4-crit": 87608753.14668481,
+        "burst-add-5-plain": 41556186.864,
+        "burst-add-5-crit": 87608753.14668481,
+        "first-shot-crit-rate": 1
+      }
+    }
+  }
+}

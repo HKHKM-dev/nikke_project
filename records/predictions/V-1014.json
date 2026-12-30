@@ -1,0 +1,122 @@
+{
+  "verification": "V-1014",
+  "note": "録画 1550 の読み直しの、値を読む前の予測。H-skill（スキルの▲だけを止める読み）は、固定（262 の skill2 の effects[1]）を落として書く。この録画でリバーレリオに付くチャージ速度▲は装備の OL だけ（クラウン・ココア・紅蓮：ブラックシャドウは付けず、S1 の▲は紅蓮：ブラックシャドウに付く。C-1706）なので、落としても OL だけが戻る",
+  "team": [
+    {
+      "rid": 311
+    },
+    {
+      "rid": 330
+    },
+    {
+      "rid": 225,
+      "controlled": true
+    },
+    {
+      "rid": 262
+    }
+  ],
+  "fixedSpec": false,
+  "hypotheses": [
+    {
+      "id": "H-all",
+      "note": "OL の▲も止める（いまのモデル）",
+      "override": {}
+    },
+    {
+      "id": "H-skill",
+      "note": "止めるのはスキルの▲だけで、OL の▲は効く",
+      "override": {
+        "dropEffects": [
+          {
+            "rid": 262,
+            "skill": "skill2",
+            "index": 1
+          }
+        ]
+      }
+    }
+  ],
+  "targets": [
+    {
+      "id": "gap-outside",
+      "model": "sim",
+      "recording": "1550",
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "metric": "buffWindowShotIntervalMean",
+      "args": {
+        "slot": 4,
+        "skill": "skill1",
+        "stat": "attack",
+        "effect": 0,
+        "inside": false,
+        "maxGap": 100
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "note": "フルバーストの外の、マガジンの中の発の間の平均"
+    },
+    {
+      "id": "gap-inside",
+      "model": "sim",
+      "recording": "1550",
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "metric": "buffWindowShotIntervalMean",
+      "args": {
+        "slot": 4,
+        "skill": "skill1",
+        "stat": "attack",
+        "effect": 0,
+        "inside": true,
+        "maxGap": 100
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "note": "フルバーストの間の、マガジンの中の発の間の平均"
+    },
+    {
+      "id": "shots",
+      "model": "sim",
+      "recording": "1550",
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "metric": "shotCount",
+      "args": {
+        "slot": 4
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "note": "補助。戦闘の間の発の数"
+    }
+  ],
+  "predicted": {
+    "at": "2026-12-30",
+    "commit": "c057dcd1a38daa99ed254380a79b0486a5da0474",
+    "values": {
+      "H-all": {
+        "gap-outside": 89,
+        "gap-inside": 89,
+        "shots": 102
+      },
+      "H-skill": {
+        "gap-outside": 76,
+        "gap-inside": 76,
+        "shots": 118
+      }
+    }
+  }
+}

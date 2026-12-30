@@ -109,13 +109,23 @@ type Params = PartyDropActions & {
  * ドラッグを離した直後のクリックを 1 回だけ止める。選んでいない編成の行は、押すとその編成を選ぶボタンで、同じ行の中で持ち上げて
  * 離すと、離した後にそのボタンのクリックが届く（押した所と離した所の共通の親）。クリックは離した直後に届くので、次のタスクで外す
  */
-function suppressNextClick(): void {
+export function suppressNextClick(): void {
   const stop = (event: MouseEvent) => {
     event.stopPropagation();
     event.preventDefault();
   };
   window.addEventListener('click', stop, { capture: true, once: true });
   setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 0);
+}
+
+/** 持ち上げ始めの決まり（マウスとタッチ）。3 つの表示モードで同じ */
+export function useDragSensors() {
+  // マウスは DRAG_START_DISTANCE 動かして初めてドラッグと判定（通常のクリック操作との共存。時間の条件は無く、動かしたらすぐ持ち上がる。オーナーの指示）。タッチは 250ms の長押しで持ち上げ、
+  // それまでに 8px より動いたらスクロールにする（すぐ持ち上げると、トレイの上でページをスクロールできない）。タッチは持ち上げた指を追う自前のセンサー（touchSensor.ts）
+  return useSensors(
+    useSensor(LeftButtonMouseSensor, { activationConstraint: { distance: DRAG_START_DISTANCE } }),
+    useSensor(TrackedTouchSensor, { delay: 250, tolerance: 8 }),
+  );
 }
 
 export function useSlotDrag({
@@ -141,12 +151,7 @@ export function useSlotDrag({
     collection: null,
   });
 
-  // マウスは DRAG_START_DISTANCE 動かして初めてドラッグと判定（通常のクリック操作との共存。時間の条件は無く、動かしたらすぐ持ち上がる。オーナーの指示）。タッチは 250ms の長押しで持ち上げ、
-  // それまでに 8px より動いたらスクロールにする（すぐ持ち上げると、トレイの上でページをスクロールできない）。タッチは持ち上げた指を追う自前のセンサー（touchSensor.ts）
-  const sensors = useSensors(
-    useSensor(LeftButtonMouseSensor, { activationConstraint: { distance: DRAG_START_DISTANCE } }),
-    useSensor(TrackedTouchSensor, { delay: 250, tolerance: 8 }),
-  );
+  const sensors = useDragSensors();
 
   // 離したときのアニメーション（DragOverlay）は、ドラッグ元が画面の外にあると、ドラッグ元の要素に scrollIntoView して画面を動かす（dnd-kit の既定）。
   // アニメーションは残し、画面を動かすのだけ止めるため、持ち上げたドラッグ元の scrollIntoView を何もしない関数で隠す

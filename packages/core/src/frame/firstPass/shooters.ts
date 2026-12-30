@@ -4,7 +4,7 @@ import { stunSlot } from '../../burst/controller.ts';
 import { partialGaugeRatio } from '../../burst/dynamic.ts';
 import { holdsFireUntilEffect } from '../../burst/landing.ts';
 import { effectFrameOf, hexagonFrameOf } from '../../burst/schedule.ts';
-import { capCritRate, ZERO_BUFFS, type BuffTotals, type ChangedWeapon } from '../../skills/buffs.ts';
+import { effectiveCritRate, ZERO_BUFFS, type BuffTotals, type ChangedWeapon } from '../../skills/buffs.ts';
 import { isChargeWeapon, lastBulletShotsOf } from '../../weapons.ts';
 import { firingParams, isZeroFiring, type FiringParams } from '../firing.ts';
 import {
@@ -98,7 +98,7 @@ export function createShooterStates({ lists, model, passive, slots }: FirstPassB
     const buffs = lists.firingBuffsAt(i, f, passiveFiring[i]!);
     const last = lastFiring[i];
     if (last !== undefined && last.buffs === buffs) return last.params;
-    // 和が 0 でも、常時の値が 0 でなければ基礎の実効値と違う（値の固定が常時のチャージ速度を 0 にした時など。plan/design-stat-lock.md）
+    // 和が 0 でも、常時の値が 0 でなければ基礎の実効値と違う（値の固定がスキルの常時のチャージ速度を 0 にした時など。plan/design-stat-lock.md）
     const params =
       buffs === null || (isZeroFiring(buffs) && isZeroFiring(passiveFiring[i]!))
         ? baseParams[i]!
@@ -450,10 +450,13 @@ export function createShooters({
     log.hits!.push(hits);
     log.coreHits!.push(coreHits);
     // 発のクリティカルの命中の期待値（plan/design-new-chars-1029.md 5.7 節）。会心率は基礎 + 常時の▲ +
-    // 時間で変わる▲（f − 1 までに付いた件）で、通常攻撃のクリティカル確率▲も足す（上限 1）
-    const critRate = capCritRate(
-      slot.character.crit.rate + passiveFiring[i]!.critRate + passiveFiring[i]!.normalCritRate + lists.critUpAt(i, f),
-    );
+    // 時間で変わる▲（f − 1 までに付いた件）で、通常攻撃のクリティカル確率▲も足す（上限 1。固定があれば固定の値）
+    const passive = passiveFiring[i]!;
+    const critRate = effectiveCritRate(slot.character.crit.rate, {
+      critRate: passive.critRate + passive.normalCritRate + lists.critUpAt(i, f),
+      normalCritRate: 0,
+      fixedCritRate: lists.fixedCritAt(i, f),
+    });
     const critHits = hits * critRate;
     log.critHits!.push(critHits);
     const critPellets = critPelletsOf(i, slot, shot, params, critRate, hits, pelletCount);

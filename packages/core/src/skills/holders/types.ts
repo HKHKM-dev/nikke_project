@@ -443,6 +443,8 @@ export type HolderLists = {
    * 通常攻撃のクリティカル確率▲の和（timed・状態の中身。常時の値は含まない。plan/design-new-chars-1029.md 5.7 節）。critHit の回数の量に使う
    */
   critUpAt(holder: number, frame: number): number;
+  /** 同じく、効いているクリティカル確率の固定（状態の中身。0 は固定なし。plan/design-fixed-crit-rate.md 2 節） */
+  fixedCritAt(holder: number, frame: number): number;
   /**
    * 枠 holder にフレーム frame に効いている、ペレット数▲の和とペレットの数の固定の窓の数（timed。常時の値は無い）。
    * ペレットの命中の量とゲージが読む（skills/buffs.ts の pelletsPerShot。plan/design-dorothy-serendipity.md 2.1・2.2 節）

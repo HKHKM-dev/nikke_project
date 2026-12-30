@@ -2,7 +2,7 @@ import type { BuildMasters, BuildSnapshot, CharacterData, CharacterIndexEntry, E
 import type { Dispatch } from 'react';
 import type { InputView, NotesSummarySlot, SlotResultView } from '../inputView.ts';
 import type { Shown } from '../compute.ts';
-import type { BossGroup, OtherParties, PartiesState, PartySlotRef, RaidMode } from '../parties.ts';
+import type { BossGroup, OtherParties, PartiesChange, PartiesState, PartySlotRef, RaidMode } from '../parties.ts';
 import type { PartyInput, PartyTotal } from '../partyTotals.ts';
 import type { EnemyLabel, TeamAction, TeamState } from '../team.ts';
 import type { ListOrderControls } from '../useListOrder.ts';
@@ -46,6 +46,8 @@ export type ViewProps = {
   exchangeSlots: (a: PartySlotRef, b: PartySlotRef) => void;
   /** 編成 a と b の中身を入れ替える（選んでいる編成の番号は変えない） */
   swapPartyContents: (a: number, b: number) => void;
+  /** 直した編成の組を、1 回で入れる（クラシックの components/classic/classicEdit.ts） */
+  applyParties: (next: PartiesChange) => void;
   /** 組み直した全部の編成（編成の番号 → 枠の順のニケ）を、まとめて置く（最適編成計算。parties.ts の withBuiltParties） */
   adoptBuiltParties: (built: ReadonlyMap<number, readonly (number | null)[]>) => void;
   totals: { parties: PartyTotal[]; total: number | null };
@@ -58,4 +60,6 @@ export type ViewProps = {
   roster: BuildSnapshot | null;
   /** 一覧の並び（設定のメニューと同じ。useListOrder.ts） */
   listOrder: ListOrderControls;
+  /** 見出しの行の、画面ごとの中身を差し込む所（クラシックだけが使う。描く前は null） */
+  headerSlot: HTMLElement | null;
 };

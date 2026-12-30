@@ -178,7 +178,7 @@ export const BADGE_KINDS: readonly BadgeKind[] = [
 
 const kindOf = (key: BadgeKey): BadgeKind => BADGE_KINDS.find((kind) => kind.key === key)!;
 
-/** クラシックのキャラの選択肢の絞り込みに出すバッジの種類と順（クラス・属性・武器種・企業。ClassicView） */
+/** クラシックのニケ一覧の絞り込みに出すバッジの種類と順（クラス・属性・武器種・企業。ClassicFilter） */
 export const CLASSIC_FILTER_KINDS: readonly BadgeKind[] = [
   kindOf('class'),
   kindOf('element'),

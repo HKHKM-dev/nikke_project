@@ -14,7 +14,7 @@ import type { DragOverlayState } from './useSlotDrag.ts';
  * 持ち上げている間に動く状態（over など）では描き直さないよう、始まりと終わりの知らせだけで出し入れする（知らせが届かないときの外し方は下）。
  * タッチで持ち上げたときは敷かない（カーソルが無い。膜に触れたほかの指の下で膜が消えると、その指の離した知らせが届かないことがある）
  */
-function DragCursorShield() {
+export function DragCursorShield() {
   const [dragging, setDragging] = useState(false);
   useDndMonitor({
     onDragStart: ({ activatorEvent }) => setDragging(!activatorEvent?.type.startsWith('touch')),

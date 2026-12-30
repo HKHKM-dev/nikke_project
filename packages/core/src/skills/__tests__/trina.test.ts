@@ -107,6 +107,7 @@ describe('data: which burstDamage get the allEnemies mark', () => {
       [
         "19",
         "23",
+        "34",
         "40",
         "61",
         "103",

@@ -65,7 +65,7 @@ type Props = {
   roster: BuildSnapshot | null;
   /** スペック固定（各ニケの限界突破・コア強化は、計算に使う固定の値を出す） */
   fixedSpec: boolean;
-  /** 一覧の並び（名前順・戦闘力順。クラシックのスロットの上の「並べ替え」と同じもの） */
+  /** 一覧の並び（名前順・戦闘力順。クラシックの「並べ替え」と同じもの） */
   listOrder: ListOrderControls;
   /** 立ち絵の形（四角・縦長）と、切り替え */
   shape: TrayShape;

@@ -1,13 +1,13 @@
 {
   "id": "C-1748",
-  "text": "ナユタのバーストの記憶燃焼の発は、ナユタが操作枠でない（AI の）とき、遠では胴体に当たることがあり、中遠でもまれに胴体に当たる。近・中近では胴体の発は見つかっていない。操作枠のときにどの帯でも全部コアに当たること（C-0936）とは違う",
+  "text": "ナユタのバーストの記憶燃焼の発は、ナユタが操作枠でない（AI の）とき、遠では胴体に当たることがあり、中遠でもまれに胴体に当たる。近・中近では胴体の発は見つかっていない。操作枠のときにどの帯でも全部コアに当たること（C-1749）とは違う",
   "state": "仮説",
   "topic": "命中率・距離",
   "grade": "単独実測",
   "basis": "`1589-05`・`1589-06`・`1597-05`・`1597-06`。V-1010",
-  "model": "未反映（モデルは操作枠・AI のどちらでもコア命中率 1。data/enemies.json の coreHitRate.weaponChanges の 223:burst）",
+  "model": "反映（data/enemies.json の coreHitRate.weaponChanges の 223:burst:ai。遠と中遠は 2 本の合計のコアの数 ÷ 発の数、近・中近は 1。操作枠でない枠だけが引く。`frame/landing.ts` の weaponChangeParts）",
   "replaces": [],
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "subject": {
     "places": ["data/skills/223.json の burst の effects[2]"]
   },

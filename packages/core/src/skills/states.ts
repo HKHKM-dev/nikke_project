@@ -184,6 +184,10 @@ export const NAMED_STATES = {
   designatedTarget: { name: { ja: 'ターゲット指定', en: 'Designated Target' }, holder: 'enemy', withoutContents: true },
   /** 暴風（マストのバースト）。持続ダメージではない（plan/design-mast.md 2.3 節） */
   storm: { name: { ja: '暴風', en: 'Storm' }, holder: 'enemy' },
+  /** 鮮明な視界（キリ：ブラインドルドルフの S1） */
+  clearVision: { name: { ja: '鮮明な視界', en: 'Clear Vision' }, holder: 'ally' },
+  /** 超鮮明な視界（キリ：ブラインドルドルフのバースト） */
+  clearerVision: { name: { ja: '超鮮明な視界', en: 'Clearer Vision' }, holder: 'ally' },
   /** 変身（アークレンジャー・ブラックの S1） */
   transformation: { name: { ja: '変身', en: 'Transformation' }, holder: 'ally' },
   /** 借りていくよぉ…（ギルティの S1） */

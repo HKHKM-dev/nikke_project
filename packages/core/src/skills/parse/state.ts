@@ -566,6 +566,8 @@ export function contentAsTimed(grant: Record<string, Json>, item: Record<string,
     delete fields.maxStacks;
     delete fields.maxStacksRef;
   }
+  // クリティカル確率の固定は条件なしの stat。付与の条件は付与が発火の時に見る
+  if (value.stat === 'fixedCritRate') delete fields.condition;
   return { ...fields, ...value, kind: 'timed' };
 }
 
