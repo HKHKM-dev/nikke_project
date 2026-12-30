@@ -8,6 +8,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -22,6 +23,9 @@ const setDrive = (path: string, text: string | Buffer) =>
 let refuse = false;
 /** Drive API が全体の CLAUDE.md を探す呼び出しだけを断る */
 let refuseClaudeMd = false;
+/** Drive API が、ファイルごとに中身の読み取りを初めの何回か、1 分あたりの利用上限で断る */
+let limitMedia = 0;
+const mediaTries = new Map<string, number>();
 /** true なら、受け口が鍵を取れなかったときと同じく、書く操作だけ断る */
 let busy = false;
 /**
@@ -86,7 +90,12 @@ function driveApi(url: URL, res: ServerResponse): void {
   const media = /^\/drive\/v3\/files\/(.+)$/.exec(url.pathname);
   if (media !== null) {
     calls['media'] = (calls['media'] ?? 0) + 1;
-    const f = drive.get(decodeURIComponent(media[1]!).slice(2));
+    const path = decodeURIComponent(media[1]!).slice(2);
+    const tries = (mediaTries.get(path) ?? 0) + 1;
+    mediaTries.set(path, tries);
+    if (tries <= limitMedia)
+      return send(403, { error: { errors: [{ domain: 'usageLimits', reason: 'rateLimitExceeded' }] } });
+    const f = drive.get(path);
     if (f === undefined) return send(404, { error: 'notFound' });
     res.writeHead(200);
     return void res.end(f.buf);
@@ -192,6 +201,8 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     for (const k of Object.keys(calls)) delete calls[k];
     refuse = false;
     refuseClaudeMd = false;
+    limitMedia = 0;
+    mediaTries.clear();
     busy = false;
     holdScratch = null;
     tmp = mkdtempSync(join(tmpdir(), 'cloud-sync-'));
@@ -356,6 +367,41 @@ describe.each(['受け口', 'サービスアカウント'] as const)('drive/clou
     } finally {
       refuse = false;
     }
+  });
+
+  describe.runIf(via === 'サービスアカウント')('Drive の 1 分あたりの利用上限（待ちは 1/1000 に縮めて回す）', () => {
+    const shortWaits = `import t from 'node:timers/promises'; import { syncBuiltinESMExports } from 'node:module';
+      const wait = t.setTimeout; t.setTimeout = (ms) => wait(ms / 1000); syncBuiltinESMExports();`;
+    const runShort = (flag: string) =>
+      promisify(execFile)(process.execPath, [script, flag], {
+        env: { ...env, NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(shortWaits)}` },
+      });
+
+    it('--pull-rest は、枠が空くまで待って全部取る', async () => {
+      limitMedia = 3;
+      const { stdout, stderr } = await runShort('--pull-rest');
+      expect(stderr).toContain('65 秒待って再試行する');
+      expect(stdout).toContain('3 件置いた（取るものは 3 件）');
+      expect(stdout).not.toContain('失敗');
+    });
+
+    it('待っても取れなければ、共有や鍵でなく、取り直しを案内する', async () => {
+      limitMedia = Infinity;
+      const { stdout } = await runShort('--pull-rest');
+      expect(stdout).toContain('3 件が失敗した');
+      expect(stdout).toContain('利用上限に当たった。1 分ほどおいて取り直す');
+      expect(stdout).not.toContain('NIKKE_DRIVE_SA_KEY');
+    });
+
+    it('始めのフックの --pull は、枠が空くまで待たない', async () => {
+      limitMedia = Infinity;
+      const { stdout, stderr } = await runShort('--pull');
+      expect(stderr).toContain('5 秒待って再試行する');
+      expect(stderr).not.toContain('65 秒');
+      expect(stdout).toContain('利用上限に当たった。1 分ほどおいて取り直す');
+      // 裏の --pull-rest が終わってから、仮の置き場所を片付ける
+      await expect.poll(restLog, { timeout: 10_000 }).toContain('裏の取り寄せ');
+    });
   });
 
   it('受け口が鍵を取れずに断ったら、基準を進めず、次の応答の終わりに同じものを送る', async () => {

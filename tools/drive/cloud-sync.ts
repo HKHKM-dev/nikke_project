@@ -89,7 +89,8 @@ const restLog = join(stateDir, 'pull-rest.log');
 /** 書きかけのファイルの名前の終わり（手元のファイルを数えるときに外す） */
 const TMP = '.nikke-sync-tmp';
 const header = 'Drive との往復';
-const reader = syncReader();
+// 始めのフック（--pull）は待たせない
+const reader = syncReader(values['pull-rest']);
 const retryRest = 'node tools/drive/cloud-sync.ts --pull-rest で残りを取る';
 
 // conflicts: 衝突を返された手元の版の md5。同じ版のままなら次の応答の終わりに送り直さない
@@ -400,7 +401,7 @@ async function pull(until: number): Promise<string[]> {
 
 /** scratch/ と、--pull が取り切れなかったものを Drive に合わせる（1 つだけ動かす） */
 async function pullRest(): Promise<string[]> {
-  if (!(await acquire(restPid, REST_BUDGET_MS + 60_000, 0)))
+  if (!(await acquire(restPid, REST_BUDGET_MS + 3 * 60_000, 0)))
     return [`裏で取っている途中（pid ${readJson<Lock>(restPid)?.pid}）。終わるのを待つ`];
   try {
     const until = Date.now() + REST_BUDGET_MS;
