@@ -242,7 +242,6 @@
   container-type: inline-size;
 }
 .cockpit-slot-selected {
-  flex-grow: 1.38;
   background: light-dark(#ffffff, #ffb9c3);
 }
 .cockpit-slot-dragging {
