@@ -272,11 +272,6 @@
   font-size: 0.85rem;
   white-space: nowrap;
 }
-.classic-row-active .classic-row-name {
-  padding: 0 4px;
-  background: var(--app-fg);
-  color: var(--app-bg);
-}
 .classic-row-head .party-tab-total {
   height: auto;
   font-size: 1.1rem;

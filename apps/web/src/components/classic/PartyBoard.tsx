@@ -37,7 +37,7 @@ export function PartyBoard({ teams, active, selected, characters, totals, enemie
         return (
           <div
             key={party}
-            className={`classic-row ${party === active ? 'classic-row-active' : ''}`}
+            className="classic-row"
             role="group"
             aria-label={partyLabel(party)}
           >
