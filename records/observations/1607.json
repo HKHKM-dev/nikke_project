@@ -1,0 +1,120 @@
+[
+  {
+    "id": "1607-01",
+    "recording": "1607",
+    "use": "compare",
+    "kind": "total",
+    "value": 2445686597,
+    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が結果画面の TOTAL DAMAGE と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1017",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1607-02",
+    "recording": "1607",
+    "use": "record",
+    "kind": "total",
+    "value": [202016620, 1152486954, 627496492, 224704678, 238981853],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が結果画面の TOTAL DAMAGE と同じ）"
+    },
+    "source": "V-1017",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1607-03",
+    "recording": "1607",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [32.725, 34.391, 68.952, 70.788, 108.698, 110.16, 145.061, 146.574, 177.854, 179.854],
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "hud.ts",
+      "note": "1598-03 と同じ読み方。通常攻撃の増分の空き（f3081→3192、f5284→5405、f7694→7793、f9881→9983、5 回目は f11882 の後に戦闘の終わりまで無い（終わりは始まりの 2 秒後と置いた）。空きの中に出る増分はスキルの倍率ダメージと持続ダメージ）。終わりは着地の後の最初の増分の 12f 前、始まりは終わりの 2 秒前と最後の増分の 1f 後の遅いほう"
+    },
+    "source": "V-1017",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1607-04",
+    "recording": "1607",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [232, 1109, 1904, 2750, 3669, 4440, 5246, 6075, 6863, 7725, 8621, 9399, 10192],
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "1598-04 と同じ数え方（戦闘開始 f1109）"
+    },
+    "source": "V-1017",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1607-05",
+    "recording": "1607",
+    "use": "compare",
+    "kind": "count",
+    "value": 13,
+    "description": "フルバーストの回数",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "III のタイマーの 00.00 の数"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstCount",
+      "args": {},
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-water",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1017",
+    "readAt": "2026-12-30"
+  },
+  {
+    "id": "1607-06",
+    "recording": "1607",
+    "kind": "position",
+    "use": "record",
+    "value": [534, 384, 150, 152],
+    "unit": "px",
+    "description": "遠（遠）の的の、足元の y・上端の y・高さ・幅（1920×1080。外接矩形。的だけが取れたコマの中央値）。足元で分けると遠 B（C-1715。540 以上が遠 A、536 以下が遠 B）",
+    "method": {
+      "tool": "recipe:far-landing@1",
+      "note": "aim.ts の部品で f5410〜7690 を 30f ごとに測った（背景は録画の全体の 120f ごとの、戦闘中のフレームの中央値）。コマの選び方は V-0228「読み方」の 3（探す範囲の端に接していない・fx 0.3 未満・高さ 110〜190px・幅 80〜170px・足元の y 515〜552）。使えたコマ 9 / 77。足元の四分位 534〜536。使えたコマが 8 未満なら着地点を決めない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [5410, 7690]
+    },
+    "source": "V-1017",
+    "readAt": "2026-12-30"
+  }
+]

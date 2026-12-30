@@ -826,5 +826,25 @@
       "slot": 1,
       "source": "firing"
     }
+  },
+  {
+    "id": "0130-31",
+    "recording": "0130",
+    "use": "record",
+    "kind": "gauge",
+    "unit": "px",
+    "value": 0.2735,
+    "description": "S1 の変更後の武器の 1 発で BURST バーが伸びる px（1 回目の連射の中の傾き × 2.5f）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "f1106〜1395 の全フレームの px に直線を当てた傾き × 1 発の 2.5f（1440rpm）。直線からのずれの幅は 0.83px。バーにカットインが重なる前までを使った"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge",
+      "frames": [1106, 1395]
+    },
+    "source": "V-1018",
+    "readAt": "2026-12-30"
   }
 ]
