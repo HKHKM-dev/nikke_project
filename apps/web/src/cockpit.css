@@ -242,7 +242,6 @@
   container-type: inline-size;
 }
 .cockpit-slot-selected {
-  flex-grow: 1.38;
   background: light-dark(#ffffff, #ffb9c3);
 }
 .cockpit-slot-dragging {
@@ -327,6 +326,8 @@
 }
 .cockpit-slot-vacant {
   display: block;
+  /* 「一覧から選ぶ」（6 文字）を 1 行に収める */
+  font-size: min(1rem, 15cqi);
   transform: skewX(var(--cockpit-skew));
 }
 .cockpit-slot-controller {
@@ -603,6 +604,8 @@
     font-size: min(11px, 16cqi);
   }
   .cockpit-slot-vacant {
+    /* 2 行に折れても、上の操作キャラのアイコンに重ねない */
+    padding-top: 28px;
     font-size: 0.75rem;
   }
   .cockpit-slot-controller {

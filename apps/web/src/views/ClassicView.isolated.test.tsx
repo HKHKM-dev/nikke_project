@@ -35,7 +35,7 @@ const nameAt = (party: number, slot: number) =>
   cell(party, slot)
     .getAttribute('aria-label')!
     .replace(/^編成\d+ スロット \d /, '')
-    .replace(/ B[ⅠⅡⅢ全].*$/, '');
+    .replace(/ [ⅠⅡⅢ全] .*$/, '');
 
 it('空きに続けて置き、差し替えて元に戻す。ほかを変えたら戻せない', () => {
   pick('アニス');

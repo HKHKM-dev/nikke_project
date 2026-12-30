@@ -268,18 +268,9 @@
   background: var(--classic-gray);
   border-right: 1px solid var(--app-border);
 }
-.classic-row-active > .classic-row-head {
-  box-shadow: inset 4px 0 var(--app-fg);
-  padding-left: 10px;
-}
 .classic-row-name {
   font-size: 0.85rem;
   white-space: nowrap;
-}
-.classic-row-active .classic-row-name {
-  padding: 0 4px;
-  background: var(--app-fg);
-  color: var(--app-bg);
 }
 .classic-row-head .party-tab-total {
   height: auto;
@@ -326,7 +317,7 @@
 }
 .classic-cell-foot {
   display: flex;
-  /* 「BⅢ・バーストしない」とダメージが 1 行に入らない幅では、ダメージを次の行に送る */
+  /* 「Ⅲ 水・バーストしない」とダメージが 1 行に入らない幅では、ダメージを次の行に送る */
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
@@ -343,7 +334,6 @@
 }
 .classic-cell-empty {
   border: 1px dashed var(--app-border);
-  background: repeating-linear-gradient(-45deg, var(--app-bg) 0 4px, var(--classic-gray) 4px 8px);
 }
 .classic-cell-empty > .classic-cell-name {
   color: var(--classic-muted);
@@ -463,6 +453,10 @@
     right: 4px;
     bottom: 18px;
     line-height: 14px;
+  }
+  /* 「バーストしない」の文字に、上のバッジを重ねない */
+  .classic-cell-name:has(> .classic-cell-controlled) + .classic-cell-foot > span {
+    padding-right: 17px;
   }
   .classic-cell-name {
     font-size: 11px;
