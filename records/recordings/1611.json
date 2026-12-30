@@ -1,0 +1,59 @@
+{
+  "id": "1611",
+  "date": "2026-12-30",
+  "folder": "range",
+  "file": "20261230-1611_arcranger-black-diesel-ws_team-4.mp4",
+  "original": "2026-12-30_21-41-13.mp4",
+  "durationSec": 206.1,
+  "frames": 12366,
+  "fps": 60,
+  "sizeMB": 249.7,
+  "sha256": "4bc0443307a8",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 32,
+      "name": "ミランダ",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 2,
+      "rid": 283,
+      "name": "ロザンナ：シックオーシャン",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 202,
+      "name": "ドラー",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 570,
+      "name": "アークレンジャー・ブラック",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 75,
+      "name": "ディーゼル：ウィンタースイーツ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Iron"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-30T21:59+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
