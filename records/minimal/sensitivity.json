@@ -30725,7 +30725,7 @@
     {
       "observation": "1203-01",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "5cb7b3281c630463",
+      "key": "eaa695c72ad5e3ea",
       "effective": true,
       "minus": 0,
       "plus": null
@@ -30733,7 +30733,7 @@
     {
       "observation": "1203-02",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "3e5fcfc025ea2fa5",
+      "key": "c749861f087ae7e4",
       "effective": true,
       "minus": 0,
       "plus": null
@@ -30741,7 +30741,7 @@
     {
       "observation": "1203-03",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "d1632379ea7fa388",
+      "key": "1441240296a0a4a9",
       "effective": true,
       "minus": 0,
       "plus": 5
@@ -30749,7 +30749,7 @@
     {
       "observation": "1203-04",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "5339ae4313cc138a",
+      "key": "22e97f9426237afb",
       "effective": true,
       "minus": 0,
       "plus": 0.33244695584732115
@@ -30757,7 +30757,7 @@
     {
       "observation": "1203-05",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "46fe92a18a77b59a",
+      "key": "d0f3752a2724572b",
       "effective": true,
       "minus": 0,
       "plus": 0.33244695584732115
@@ -30765,7 +30765,7 @@
     {
       "observation": "1203-06",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "a985496e9c51daef",
+      "key": "55fed2dd9b4efc3e",
       "effective": true,
       "minus": 0,
       "plus": 17.381012822510776
@@ -30773,7 +30773,7 @@
     {
       "observation": "1203-07",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "13887f74f754443f",
+      "key": "5f10759b0eca44ee",
       "effective": true,
       "minus": 0,
       "plus": 0.37461767694126447
@@ -30781,7 +30781,7 @@
     {
       "observation": "1203-08",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "ce7a270dfa3ac85a",
+      "key": "febeb22efa8277eb",
       "effective": true,
       "minus": 0,
       "plus": 0.07713844709282504
@@ -30789,7 +30789,7 @@
     {
       "observation": "1203-09",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "f5f796d1a036b086",
+      "key": "1cf710fa7c8ce94f",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30797,15 +30797,23 @@
     {
       "observation": "1203-10",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "954ceefbf61c1dd6",
+      "key": "685a6d8c1300e77f",
       "effective": true,
       "minus": 0,
       "plus": -0.07161412623744992
     },
     {
+      "observation": "1203-11",
+      "element": "ブレッディ skill1.effects[2]",
+      "key": "2831be4f3258e100",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
       "observation": "1204-01",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "f70c1928bb772c1b",
+      "key": "81773bc7eb0d4902",
       "effective": true,
       "minus": 0,
       "plus": 5
@@ -30813,7 +30821,7 @@
     {
       "observation": "1204-02",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "635db3364a80f279",
+      "key": "25ba9745c0d2ba30",
       "effective": true,
       "minus": 0,
       "plus": 0.33244695584732115
@@ -30821,15 +30829,23 @@
     {
       "observation": "1204-03",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "720e7fc489eb71b3",
+      "key": "2d30fc4b72e7ab1a",
       "effective": true,
       "minus": 0,
       "plus": 15.338678064454022
     },
     {
+      "observation": "1204-04",
+      "element": "ブレッディ skill1.effects[2]",
+      "key": "9d0aba68e19fc77b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
       "observation": "1205-01",
       "element": "エレグ skill1.effects[0]",
-      "key": "bba514831282bac8",
+      "key": "0df58fe06e60fa19",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30837,7 +30853,7 @@
     {
       "observation": "1205-01",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "bba514831282bac8",
+      "key": "0df58fe06e60fa19",
       "effective": true,
       "minus": -12,
       "plus": null
@@ -30845,7 +30861,7 @@
     {
       "observation": "1205-02",
       "element": "エレグ skill1.effects[0]",
-      "key": "8b00ab122106b77d",
+      "key": "3a717d8d3ae715bc",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30853,7 +30869,7 @@
     {
       "observation": "1205-02",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "8b00ab122106b77d",
+      "key": "3a717d8d3ae715bc",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -30862,7 +30878,7 @@
     {
       "observation": "1205-03",
       "element": "エレグ skill1.effects[0]",
-      "key": "126da6755aad7160",
+      "key": "8239412abad6f631",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30870,7 +30886,7 @@
     {
       "observation": "1205-03",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "126da6755aad7160",
+      "key": "8239412abad6f631",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -30879,7 +30895,7 @@
     {
       "observation": "1205-04",
       "element": "エレグ skill1.effects[0]",
-      "key": "324b21b0feeece97",
+      "key": "dae5aedb8a744326",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30887,7 +30903,7 @@
     {
       "observation": "1205-04",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "324b21b0feeece97",
+      "key": "dae5aedb8a744326",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -30896,7 +30912,7 @@
     {
       "observation": "1205-05",
       "element": "エレグ skill1.effects[0]",
-      "key": "e52a43f64a1f30ed",
+      "key": "32a31579f8fe510c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30904,7 +30920,7 @@
     {
       "observation": "1205-05",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "e52a43f64a1f30ed",
+      "key": "32a31579f8fe510c",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -30913,7 +30929,7 @@
     {
       "observation": "1205-06",
       "element": "エレグ skill1.effects[0]",
-      "key": "63381cf9e3b845aa",
+      "key": "248a515695d4156b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30921,7 +30937,7 @@
     {
       "observation": "1205-06",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "63381cf9e3b845aa",
+      "key": "248a515695d4156b",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -30930,7 +30946,7 @@
     {
       "observation": "1205-07",
       "element": "エレグ skill1.effects[0]",
-      "key": "a001b7e452f3ffdf",
+      "key": "efa27c27d237f9ee",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30938,7 +30954,7 @@
     {
       "observation": "1205-07",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "a001b7e452f3ffdf",
+      "key": "efa27c27d237f9ee",
       "effective": true,
       "minus": -0.37503915545126315,
       "plus": 0
@@ -30946,7 +30962,7 @@
     {
       "observation": "1205-08",
       "element": "エレグ skill1.effects[0]",
-      "key": "dcfe7db0b502fadd",
+      "key": "7f978adbfedce51c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30954,7 +30970,7 @@
     {
       "observation": "1205-08",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "dcfe7db0b502fadd",
+      "key": "7f978adbfedce51c",
       "effective": true,
       "minus": -0.475702898659024,
       "plus": 0
@@ -30962,7 +30978,7 @@
     {
       "observation": "1205-09",
       "element": "エレグ skill1.effects[0]",
-      "key": "fad1e5f3692b7e58",
+      "key": "50e536f0431fcac9",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30970,7 +30986,7 @@
     {
       "observation": "1205-09",
       "element": "ブレッディ skill1.effects[2]",
-      "key": "fad1e5f3692b7e58",
+      "key": "50e536f0431fcac9",
       "effective": true,
       "minus": null,
       "plus": 0,
