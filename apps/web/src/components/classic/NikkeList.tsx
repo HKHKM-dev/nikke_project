@@ -1,5 +1,6 @@
 // クラシックのニケ一覧（左の欄。plan/design-classic-layout.md 4.1・4.2 節）: 名前の検索・絞り込み・並べ替えと、文字だけの一覧。
-// 編成にいるニケには、編成の番号のバッジを付ける
+// 編成にいるニケには、編成の番号のバッジを付ける。マスのニケを一覧に落とすと、外す
+import { useDraggable, useDroppable } from '@dnd-kit/core';
 import type { CharacterIndexEntry } from '@nikke/core';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import {
@@ -14,6 +15,7 @@ import { applyTrayFilter, EMPTY_TRAY_FILTER } from '../../trayFilter.ts';
 import type { ListOrderControls } from '../../useListOrder.ts';
 import { ClassicBurstFilter, ClassicFilter } from '../ClassicFilter.tsx';
 import { ListOrderSettings } from '../ListOrderSettings.tsx';
+import { activeDragData, type ActiveDragData, type OverDragData } from '../modern/dropIntent.ts';
 import { Popover } from '../Popover.tsx';
 import { useCharacterFilter } from '../useCharacterFilter.ts';
 import { NikkeName } from './NikkeName.tsx';
@@ -32,6 +34,11 @@ type Props = {
 
 export function NikkeList({ index, located, fullySupported, listOrder, onPress }: Props) {
   const { filtering: _filtering, filtered, ...filter } = useCharacterFilter(index);
+  const { isOver, active, setNodeRef } = useDroppable({
+    id: 'tray-drop',
+    data: { type: 'tray' } satisfies OverDragData,
+  });
+  const returning = isOver && activeDragData(active?.data.current)?.type === 'party-character';
   const [name, setName] = useState('');
   const [unplacedOnly, setUnplacedOnly] = useState(false);
   const shown = useMemo(
@@ -97,32 +104,67 @@ export function NikkeList({ index, located, fullySupported, listOrder, onPress }
           </button>
         </div>
       </div>
-      <div className="classic-list" role="group" aria-label="ニケ">
+      <div
+        ref={setNodeRef}
+        className={`classic-list ${returning ? 'classic-list-over' : ''}`}
+        role="group"
+        aria-label="ニケ"
+      >
         {shown.length === 0 && <p className="hint">該当するニケが見つかりませんでした。</p>}
         {shown.map((c) => {
           const at = located.get(c.resourceId);
           return (
-            <button
+            <NikkeRow
               key={c.resourceId}
-              type="button"
-              className={`classic-nikke ${at ? 'classic-nikke-placed' : ''}`}
-              onClick={() => onPress(c.resourceId)}
-            >
-              <span className="classic-nikke-step">{STEP_TEXT[c.burstStep]}</span>
-              <span>
-                <NikkeName name={c.name.ja} />
-                {fullySupported !== null && !fullySupported.has(c.resourceId) && '（未）'}
-              </span>
-              {at && (
-                <span className="classic-nikke-party">
-                  <span className="visually-hidden">編成</span>
-                  {partyNumber(at.party)}
-                </span>
-              )}
-            </button>
+              character={c}
+              party={at?.party ?? null}
+              unsupported={fullySupported !== null && !fullySupported.has(c.resourceId)}
+              onPress={() => onPress(c.resourceId)}
+            />
           );
         })}
       </div>
     </>
+  );
+}
+
+/** 一覧の 1 行。押すと選んでいるマスに置く。編成にいないニケは、持ち上げてマスに落とせる */
+function NikkeRow({
+  character,
+  party,
+  unsupported,
+  onPress,
+}: {
+  character: CharacterIndexEntry;
+  /** いる編成（いなければ null） */
+  party: number | null;
+  unsupported: boolean;
+  onPress: () => void;
+}) {
+  const { listeners, setNodeRef, isDragging } = useDraggable({
+    id: `tray-${character.resourceId}`,
+    data: { type: 'tray-character', character } satisfies ActiveDragData,
+    disabled: party !== null,
+  });
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      className={`classic-nikke ${party !== null ? 'classic-nikke-placed' : ''} ${isDragging ? 'classic-dragging' : ''}`}
+      onClick={onPress}
+      {...listeners}
+    >
+      <span className="classic-nikke-step">{STEP_TEXT[character.burstStep]}</span>
+      <span>
+        <NikkeName name={character.name.ja} />
+        {unsupported && '（未）'}
+      </span>
+      {party !== null && (
+        <span className="classic-nikke-party">
+          <span className="visually-hidden">編成</span>
+          {partyNumber(party)}
+        </span>
+      )}
+    </button>
   );
 }

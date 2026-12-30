@@ -361,6 +361,28 @@
   color: var(--app-fg);
 }
 
+/* ドラッグ: 持ち上げている元は薄くし、落とす先には枠を出す。持ち上げた絵は名前だけ */
+.classic-dragging {
+  opacity: 0.3;
+}
+.classic-cell-over,
+.classic-list-over {
+  outline: 3px solid Highlight;
+  outline-offset: -3px;
+}
+.classic-drag-overlay {
+  display: grid;
+  place-items: center;
+}
+.classic-drag-overlay > span {
+  padding: 4px 8px;
+  border: 1px solid var(--app-fg);
+  background: var(--app-bg);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 /* 操作バー */
 .classic-bar {
   display: flex;

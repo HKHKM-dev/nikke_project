@@ -12,6 +12,7 @@ import {
 } from '../../parties.ts';
 import { withRosterFields } from '../../roster.ts';
 import { teamReducer } from '../../team.ts';
+import type { DropIntent, SlotRef } from '../modern/dropIntent.ts';
 
 /** 編成の組と、選んでいるマス（選んでいる編成の selected 番目のスロット） */
 export type ClassicState = PartiesChange & { selected: number };
@@ -62,6 +63,24 @@ export function clearSelected(state: ClassicState): ClassicState {
 /** 選んでいるマスと to の中身を入れ替えて、to を選ぶ（選んでいたニケに付いていく） */
 export function swapSelected({ parties, team, selected }: ClassicState, to: PartySlotRef): ClassicState {
   return selectSlot(exchangePartySlots(parties, team, { party: parties.active, index: selected }, to), to);
+}
+
+/**
+ * ドラッグを離した結果。落とした先（外すときは、持ち上げたマス）を選んでから、押したときと同じ操作をする（選ぶマスの決まりもそろう）。
+ * 変えるものが無ければ null。クラシックのマスは、どの編成のものも編成の番号を持つので、ほかの種類の結果は来ない
+ */
+export function applyDrop(state: ClassicState, intent: DropIntent, roster: BuildSnapshot | null): ClassicState | null {
+  const at = ({ party, index }: SlotRef): PartySlotRef => ({ party: party ?? state.parties.active, index });
+  switch (intent.kind) {
+    case 'place-party':
+      return placeNikke(selectSlot(state, at(intent)), intent.character.resourceId, roster);
+    case 'exchange':
+      return swapSelected(selectSlot(state, at(intent.from)), at(intent.to));
+    case 'unplace-party':
+      return clearSelected(selectSlot(state, at(intent)));
+    default:
+      return null;
+  }
 }
 
 /**

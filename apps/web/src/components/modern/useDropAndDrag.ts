@@ -16,7 +16,7 @@ export function useDropAndDrag(
   const { attributes, listeners, setNodeRef: setDragRef, isDragging } = useDraggable(drag);
   // 描き直しのたびに ref が変わると、付け直しのたびに落とす先の大きさの見張りもやり直すので、同じ関数を保つ
   const setNodeRef = useCallback(
-    (node: HTMLDivElement | null) => {
+    (node: HTMLElement | null) => {
       setDropRef(node);
       setDragRef(node);
     },

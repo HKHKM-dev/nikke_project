@@ -1,9 +1,19 @@
 // クラシックの表の操作（classicEdit.ts）: 置く・外す・入れ替え・次の空き・元に戻せるか
+import type { CharacterIndexEntry } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
 import { rosterOf, withCharacters, withCustomEnemy } from '../../__tests__/team.ts';
 import { allPartyTeams, initialParties, partyOf, switchParty, type RaidMode } from '../../parties.ts';
 import { teamReducer, type TeamState } from '../../team.ts';
-import { clearSelected, contentKey, placeNikke, selectSlot, swapSelected, type ClassicState } from './classicEdit.ts';
+import { dropIntentOf, type ActiveDragData, type OverDragData } from '../modern/dropIntent.ts';
+import {
+  applyDrop,
+  clearSelected,
+  contentKey,
+  placeNikke,
+  selectSlot,
+  swapSelected,
+  type ClassicState,
+} from './classicEdit.ts';
 
 type Ids = readonly (number | null)[];
 const FULL = (from: number): Ids => [0, 1, 2, 3, 4].map((i) => from + i);
@@ -100,6 +110,55 @@ describe('clearSelected・swapSelected', () => {
     expect(idsOf(next)[1]![0]).toBe(1);
     expect(enemies(state)[0]).not.toEqual(enemies(state)[1]);
     expect(enemies(next)).toEqual(enemies(state));
+  });
+});
+
+describe('applyDrop', () => {
+  const nikke = (resourceId: number) => ({ resourceId }) as CharacterIndexEntry;
+  const from = (partyIndex: number, slotIndex: number, id: number): ActiveDragData => ({
+    type: 'party-character',
+    partyIndex,
+    slotIndex,
+    character: nikke(id),
+  });
+  const cell = (partyIndex: number, slotIndex: number): OverDragData => ({ type: 'party-slot', partyIndex, slotIndex });
+  const drop = (state: ClassicState, active: ActiveDragData, over: OverDragData | undefined) =>
+    applyDrop(state, dropIntentOf(active, over), null);
+  const state = stateOf([[1, 2], [11, 12, 13, 14, null], [21]], 0);
+
+  it('一覧から、選んでいない編成のマスに置く。空きなら次の空きを選び、埋まっていれば差し替えてそのマスを選ぶ', () => {
+    const tray: ActiveDragData = { type: 'tray-character', character: nikke(9) };
+    const placed = drop(state, tray, cell(1, 4))!;
+    expect(idsOf(placed)[1]).toEqual([11, 12, 13, 14, 9]);
+    expect(at(placed)).toEqual([2, 1]);
+    const replaced = drop(state, tray, cell(1, 0))!;
+    expect([idsOf(replaced)[1], at(replaced)]).toEqual([
+      [9, 12, 13, 14, null],
+      [1, 0],
+    ]);
+  });
+
+  it('選んでいない編成どうしのマスを入れ替え、落とした先を選ぶ', () => {
+    const next = drop(state, from(1, 0, 11), cell(2, 0))!;
+    expect(idsOf(next).slice(0, 3)).toEqual([
+      [1, 2, null, null, null],
+      [21, 12, 13, 14, null],
+      [11, null, null, null, null],
+    ]);
+    expect(at(next)).toEqual([2, 0]);
+  });
+
+  it('一覧に落とすと外し、空いたマスを選ぶ', () => {
+    const next = drop(state, from(1, 2, 13), { type: 'tray' })!;
+    expect([idsOf(next)[1], at(next)]).toEqual([
+      [11, 12, null, 14, null],
+      [1, 2],
+    ]);
+  });
+
+  it('マスの外と、同じマスに落としたら何もしない', () => {
+    expect(drop(state, from(0, 0, 1), undefined)).toBeNull();
+    expect(drop(state, from(0, 0, 1), cell(0, 0))).toBeNull();
   });
 });
 

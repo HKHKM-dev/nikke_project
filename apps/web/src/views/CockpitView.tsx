@@ -1,6 +1,6 @@
 // コックピット表示: 一覧・選んでいる編成（舞台）・全部の編成の行・育成と分析を 1 画面に並べる（plan/design-cockpit-ui.md 4 節）。
 // 部品と操作はモダンと共用し、このモードだけの部品は components/cockpit、見た目は cockpit.css。絵が飛ぶ動きは付けない
-import { DndContext, type Modifier } from '@dnd-kit/core';
+import { DndContext } from '@dnd-kit/core';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { BurstOrderButton } from '../components/BurstOrderButton.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
@@ -14,6 +14,7 @@ import { ContributionPane, GrowthPane } from '../components/cockpit/SidePane.tsx
 import { cockpitCollision } from '../components/cockpit/stageCollision.ts';
 import { StageSlot } from '../components/cockpit/StageSlot.tsx';
 import { trayPress } from '../components/cockpit/trayPress.ts';
+import { centerOnPointer } from '../components/modern/centerOnPointer.ts';
 import { CharacterTray } from '../components/modern/CharacterTray.tsx';
 import { preloadCharacterImages } from '../components/modern/CharacterVisual.tsx';
 import { SlotDragOverlay } from '../components/modern/SlotDragOverlay.tsx';
@@ -39,18 +40,6 @@ const isNarrow = () => window.matchMedia(NARROW).matches;
 
 const PANES = { list: '一覧', growth: '育成', analysis: '分析' } as const;
 type Pane = keyof typeof PANES;
-
-/** 持ち上げた絵は元の枠（縦長の舞台のスロットなど）と大きさが違うので、枠の中央をカーソル（指）に合わせる */
-const centerOnPointer: Modifier = ({ activatorEvent, draggingNodeRect, transform }) => {
-  if (!activatorEvent || !draggingNodeRect) return transform;
-  const { clientX, clientY } =
-    'touches' in activatorEvent ? (activatorEvent as TouchEvent).touches[0]! : (activatorEvent as MouseEvent);
-  return {
-    ...transform,
-    x: transform.x + clientX - draggingNodeRect.left - draggingNodeRect.width / 2,
-    y: transform.y + clientY - draggingNodeRect.top - draggingNodeRect.height / 2,
-  };
-};
 
 export function CockpitView({
   team,
