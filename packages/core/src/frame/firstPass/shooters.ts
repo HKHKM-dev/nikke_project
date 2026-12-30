@@ -1,7 +1,7 @@
 // 1 パス目（../firstPass.ts の runFirstPassOnce）の射手（plan/design-split-first-pass.md 3.4 節・9.4 節）:
 // 射手の実効値と状態（createShooterStates）と、フレームごとに枠の射手を進めて発を記録する手順（createShooters）。
 import { stunSlot } from '../../burst/controller.ts';
-import { partialGaugeRatio } from '../../burst/dynamic.ts';
+import { fullChargeGaugeOf, partialGaugeRatio } from '../../burst/dynamic.ts';
 import { holdsFireUntilEffect } from '../../burst/landing.ts';
 import { effectFrameOf, hexagonFrameOf } from '../../burst/schedule.ts';
 import { effectiveCritRate, ZERO_BUFFS, type BuffTotals, type ChangedWeapon } from '../../skills/buffs.ts';
@@ -395,18 +395,24 @@ export function createShooters({
     const pelletScale = weapon?.gaugePerShot !== undefined ? weapon.shot.shotCount / base.shotCount : 1;
     const shotEnergy = energyAt(i, f) * weight * pelletScale;
     // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない。1 ヒットのゲージは録画で読んだ値（gaugePerShot。V-1018）で、
-    // 無い変更は基礎の武器の量のまま（確かめていない）。チャージする変更後の武器のフルチャージ倍率（fullChargeBurstEnergy）は
-    // 操作キャラだけに掛かる（C-0007）
+    // 無い変更は基礎の武器の量のまま（確かめていない）。チャージする変更後の武器には、その武器の
+    // フルチャージ倍率を掛ける（操作キャラだけ。C-0007。部分チャージの発の比も同じ武器で出す）
     const gainEnergy =
       weapon?.gaugePerShot !== undefined
         ? ((shotEnergy * weapon.gaugePerShot) / (chargeGaugeOf(i) * base.targetBurstEnergyPerShot)) *
-          (i === controlledSlot ? (weapon.fullChargeBurstEnergy ?? 1) : 1)
+          fullChargeGaugeOf(weapon.shot, i === controlledSlot)
         : uncharged
           ? shotEnergy / chargeGaugeOf(i)
           : shotEnergy;
     const energy =
       gainEnergy *
-        (partialProgress !== null ? partialGaugeRatio(slot.character.shot, i === controlledSlot, partialProgress) : 1) +
+        (partialProgress !== null
+          ? partialGaugeRatio(
+              weapon?.gaugePerShot !== undefined ? weapon.shot : base,
+              i === controlledSlot,
+              partialProgress,
+            )
+          : 1) +
       (obstacles[i]!.get(shotCounts[i]!) ?? 0) * obstacleEnergyAt(i);
     return landingGauge(i, f + shotFlightAt(i, f, weapon?.targetRowKey), f, energy, gaugeHitsOf(i, shotEnergy));
   };
