@@ -1,11 +1,12 @@
 // クラシックの表（plan/design-classic-layout.md 4.1 節）: 1 行が 1 編成。左端の番号と合計は表示だけ（灰色の地）、
-// マスは押すと選ぶボタン（白い面）
+// マスは押すと選ぶボタン（白い面）で、一覧・ほかのマスとの間でドラッグできる
 import type { CharacterIndexEntry } from '@nikke/core';
 import { formatDamage } from '../../format.ts';
 import { partyLabel, partyNumber, type PartySlotRef } from '../../parties.ts';
 import type { PartyTotal } from '../../partyTotals.ts';
 import { BURST_STEP_LABEL } from '../../skillLabels.ts';
 import type { EnemyLabel, TeamState } from '../../team.ts';
+import { useDropAndDrag } from '../modern/useDropAndDrag.ts';
 import { PartyEnemyTag } from '../PartyEnemyTag.tsx';
 import { PartyTabTotal } from '../PartyTabs.tsx';
 import { NikkeName } from './NikkeName.tsx';
@@ -50,7 +51,7 @@ export function PartyBoard({ teams, active, selected, characters, totals, enemie
               return (
                 <Cell
                   key={index}
-                  label={`${partyLabel(party)} スロット ${index + 1}`}
+                  party={party}
                   index={index}
                   character={character}
                   controlled={team.controlledSlot === index}
@@ -70,7 +71,7 @@ export function PartyBoard({ teams, active, selected, characters, totals, enemie
 }
 
 function Cell({
-  label,
+  party,
   index,
   character,
   controlled,
@@ -80,7 +81,7 @@ function Cell({
   selected,
   onPress,
 }: {
-  label: string;
+  party: number;
   index: number;
   character: CharacterIndexEntry | undefined;
   controlled: boolean;
@@ -90,11 +91,23 @@ function Cell({
   selected: boolean;
   onPress: () => void;
 }) {
+  const { setNodeRef, isOver, isDragging, listeners } = useDropAndDrag(
+    { id: `slot-drop-${party}-${index}`, data: { type: 'party-slot', partyIndex: party, slotIndex: index } },
+    {
+      id: `slot-drag-${party}-${index}`,
+      data: { type: 'party-character', partyIndex: party, slotIndex: index, character },
+      disabled: !character,
+    },
+    () => true,
+  );
+  const state = isDragging ? 'classic-dragging' : isOver ? 'classic-cell-over' : '';
+  const label = `${partyLabel(party)} スロット ${index + 1}`;
   if (character === undefined) {
     return (
       <button
+        ref={setNodeRef}
         type="button"
-        className="classic-cell classic-cell-empty"
+        className={`classic-cell classic-cell-empty ${state}`}
         aria-pressed={selected}
         aria-label={`${label} 空き`}
         onClick={onPress}
@@ -108,8 +121,10 @@ function Cell({
   const damageText = formatDamage(damage);
   return (
     <button
+      ref={setNodeRef}
       type="button"
-      className="classic-cell"
+      className={`classic-cell ${state}`}
+      {...listeners}
       aria-pressed={selected}
       aria-label={`${label} ${character.name.ja} ${step}${controlled ? ' 操作キャラ' : ''} ダメージ ${damageText}`}
       onClick={onPress}

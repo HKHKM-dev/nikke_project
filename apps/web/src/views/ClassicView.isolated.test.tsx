@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // クラシック表示（ClassicView.tsx）を App ごと動かす: 一覧から置く・差し替えて元に戻す・別の編成の育成・検索の Enter
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { coreDataFetch } from '../__tests__/coreData.ts';
 import { installFakeWorker, liveWorkers } from '../__tests__/fakeWorker.ts';
@@ -9,6 +9,8 @@ import { App } from '../App.tsx';
 import { ROSTER_STORAGE_KEY } from '../roster.ts';
 
 const ANIS = 12;
+// App ごと描くので、ほかのテストと並んで走ると、データを読み終えるまでが既定の 1 秒を超えうる
+configure({ asyncUtilTimeout: 5000 });
 
 beforeEach(async () => {
   localStorage.clear();
@@ -139,4 +141,21 @@ it('計算できない編成の訳を、編成の名前を付けて出す', asyn
     });
     expect(screen.getByText('編成01: だめ')).toBeTruthy();
   });
+});
+
+it('一覧のニケをドラッグして別の編成のマスに置き、元に戻す', async () => {
+  // happy-dom は位置を持たないので、落とす先のマスだけに位置を付ける
+  const target = cell(2, 4);
+  target.getBoundingClientRect = () => new DOMRect(200, 100, 50, 50);
+  const row = within(list()).getByText('アニス').closest('button')!;
+  fireEvent.mouseDown(row, { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.mouseMove(document, { clientX: 30, clientY: 30 });
+  fireEvent.mouseMove(document, { clientX: 220, clientY: 120 });
+  await waitFor(() => expect(target.className).toContain('classic-cell-over'));
+  fireEvent.mouseUp(document);
+  await waitFor(() => expect(nameAt(2, 4)).toBe('アニス'));
+  // 離した直後のクリックは 1 回止まる（suppressNextClick）。外れるまで待つ
+  await new Promise((resolve) => setTimeout(resolve));
+  press('元に戻す');
+  expect(nameAt(2, 4)).toBe('空き');
 });
