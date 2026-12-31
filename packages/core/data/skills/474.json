@@ -1,0 +1,251 @@
+{
+  "formatVersion": 1,
+  "resourceId": 474,
+  "checkedAt": "2026-12-31",
+  "skills": {
+    "skill1": {
+      "effects": [
+        {
+          "kind": "passive",
+          "target": "self",
+          "stat": "hitRate",
+          "ref": 1,
+          "claims": [
+            "C-1783"
+          ]
+        },
+        {
+          "kind": "passive",
+          "target": "self",
+          "stat": "attack",
+          "ref": 2,
+          "claims": [
+            "C-1782"
+          ]
+        },
+        {
+          "kind": "passive",
+          "target": "self",
+          "stat": "elementAdvantage",
+          "enemyElement": "Wind",
+          "assumes": {
+            "ja": "風圧コードの敵を、自分のコード（水冷）の有利として扱う（通常攻撃も倍率ダメージも有利の 1.1 倍。有利コードの攻撃ダメージ▲も有利の時と同じに乗る。ラピ：レッドフードの S2 と同じ読み）",
+            "en": "Wind Code enemies are treated as weak to her code (Water): both normal attacks and skill hits get the 1.1 advantage multiplier, and Elemental Advantage damage buffs apply as for an advantage (same reading as Rapi: Red Hood S2)"
+          },
+          "claims": [
+            "C-1782"
+          ]
+        },
+        {
+          "kind": "passive",
+          "target": "allies",
+          "stat": "attack",
+          "scaling": "casterAttack",
+          "ref": 3,
+          "while": {
+            "selfState": "expansiveArmament"
+          },
+          "assumes": {
+            "ja": "自分に拡張武装展開が付いている間（バーストの使用から 10 秒）だけ、自分を含む味方全体に、自分のバフ前攻撃力の {03}% を足す。付く・切れる時刻は拡張武装展開と同じとみる（撮影で未確認）",
+            "en": "Only while this unit has Expansive Armament (10 s from Burst use), adds {03}% of this unit's pre-buff ATK to all allies, including this unit. Taken to start and end together with Expansive Armament (not verified by capture)"
+          },
+          "claims": [
+            "C-1784"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "ja": "自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "en": "Max HP up on self does not change damage by itself (it matters only with an effect reading HP in the team)",
+          "kind": "indirect",
+          "path": "hp",
+          "effect": {
+            "kind": "passive",
+            "stat": "maxHp",
+            "target": "self"
+          }
+        }
+      ]
+    },
+    "skill2": {
+      "effects": [
+        {
+          "kind": "heal",
+          "trigger": {
+            "everySeconds": 10
+          },
+          "target": "allies",
+          "ref": 1,
+          "durationRef": 7,
+          "assumes": {
+            "ja": "味方全体への持続回復（1 秒間隔・5 秒）。1 回目は戦闘開始の 10 秒後で、付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさないとみる（エマ：タクティカル・アップの S1 と同じ読み。撮影で未確認）。満タンの味方にも付く。回復量はダメージに関係しない",
+            "en": "Heal over time on all allies (every 1 s for 5 s). Taken to come first 10 s after the start of battle and to trigger \"when healed\" once on application, not on each 1 s tick (same reading as Emma: Tactical Upgrade S1; not verified by capture). It applies to allies at full HP too. The amount does not affect damage"
+          },
+          "claims": [
+            "C-1787"
+          ]
+        }
+      ],
+      "notes": [
+        {
+          "ja": "味方全体の超過HP回復量の保存（スキル発動者基準の最大HP の {03}% まで・{04} スタック・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "en": "Storing excess healing on all allies (up to {03}% of the caster's max HP, {04} stacks, continuous) does not change damage by itself (it matters only with an effect reading HP in the team)",
+          "kind": "indirect",
+          "path": "hp"
+        },
+        {
+          "ja": "遮蔽物が破壊されている味方全体の遮蔽物の復活（20 秒ごと）は、被弾なしの前提では遮蔽物が壊れないので起きない（要件 4.2 節）",
+          "en": "Rebuilding destroyed cover of allies (every 20 s) never happens, since cover is not destroyed without damage taken (requirements 4.2)",
+          "kind": "outOfScope",
+          "effect": {
+            "kind": "coverHeal",
+            "target": "allies",
+            "trigger": "unknown"
+          }
+        }
+      ]
+    },
+    "burst": {
+      "effects": [
+        {
+          "kind": "state",
+          "state": "expansiveArmament",
+          "trigger": "burstUse",
+          "target": "self",
+          "durationRef": 2,
+          "undispellable": true,
+          "contents": [
+            {
+              "stat": "attackDamage",
+              "ref": 1
+            }
+          ],
+          "assumes": {
+            "ja": "効果1（自分の攻撃ダメージ▲・10 秒・解除不可）を中身に持つ状態。1 秒ごとの攻撃（効果2）と S1 の味方全体の攻撃力▲も、この状態の 10 秒の間だけとみる",
+            "en": "A state holding effect 1 (Attack Damage up on self, 10 s, cannot be removed). The attack every second (effect 2) and the S1 ATK up on all allies are also taken to last only these 10 s"
+          },
+          "claims": [
+            "C-1784"
+          ]
+        },
+        {
+          "kind": "damage",
+          "trigger": {
+            "everySeconds": 1,
+            "carry": true
+          },
+          "condition": {
+            "selfState": "expansiveArmament"
+          },
+          "delayFrames": 6,
+          "valueBeforeFire": true,
+          "damageType": "skill",
+          "ref": 5,
+          "assumes": {
+            "ja": "「1 秒ごとに…5 回攻撃」の 1 ヒット目（2〜5 ヒット目は effects[2]〜[5]。5 は説明文の即値で値の番号が無いので、ヒットごとに 1 つの効果で書く）。周期は戦闘開始から 1 秒ごと（端数を持ち越す）に数え続け、拡張武装展開の間の回だけ出し、周期の 6f 後から 12f おきに 5 ヒット、どれも発動の時の値で、1 ヒットが説明文の倍率とみる（リトルマーメイドの S2・マリアン：クイーンの S1 と同じ形とみた仮定。撮影で未確認）。ランダムな敵は敵 1 体の前提で的。コアには当たらず、「順番に攻撃」ではないので順番攻撃ダメージ▲は乗せず、バーストゲージは溜めないとみる",
+            "en": "The first hit of the 5 attacks every second (hits 2 to 5 are effects[2] to [5]; the 5 is a literal in the description without a value number, so each hit is its own effect). The period is taken to count every 1 s from the start of battle (carrying the fraction) and to fire only during Expansive Armament, with 5 hits 12 frames apart from 6 frames after the period, all with the values at activation and each at the full multiplier (assumed to be the same form as Little Mermaid S2 and Marian: Queen S1; not verified by capture). The random enemy is the target (one enemy). Taken as no core, no sequential attack damage buff (the text does not say sequential), and no burst gauge"
+          },
+          "claims": [
+            "C-1785"
+          ]
+        },
+        {
+          "kind": "damage",
+          "trigger": {
+            "everySeconds": 1,
+            "carry": true
+          },
+          "condition": {
+            "selfState": "expansiveArmament"
+          },
+          "delayFrames": 18,
+          "valueBeforeFire": true,
+          "damageType": "skill",
+          "ref": 5,
+          "assumes": {
+            "ja": "2 ヒット目（effects[1] と同じ仮定）",
+            "en": "Hit 2 (same assumptions as effects[1])"
+          },
+          "claims": [
+            "C-1785"
+          ]
+        },
+        {
+          "kind": "damage",
+          "trigger": {
+            "everySeconds": 1,
+            "carry": true
+          },
+          "condition": {
+            "selfState": "expansiveArmament"
+          },
+          "delayFrames": 30,
+          "valueBeforeFire": true,
+          "damageType": "skill",
+          "ref": 5,
+          "assumes": {
+            "ja": "3 ヒット目（effects[1] と同じ仮定）",
+            "en": "Hit 3 (same assumptions as effects[1])"
+          },
+          "claims": [
+            "C-1785"
+          ]
+        },
+        {
+          "kind": "damage",
+          "trigger": {
+            "everySeconds": 1,
+            "carry": true
+          },
+          "condition": {
+            "selfState": "expansiveArmament"
+          },
+          "delayFrames": 42,
+          "valueBeforeFire": true,
+          "damageType": "skill",
+          "ref": 5,
+          "assumes": {
+            "ja": "4 ヒット目（effects[1] と同じ仮定）",
+            "en": "Hit 4 (same assumptions as effects[1])"
+          },
+          "claims": [
+            "C-1785"
+          ]
+        },
+        {
+          "kind": "damage",
+          "trigger": {
+            "everySeconds": 1,
+            "carry": true
+          },
+          "condition": {
+            "selfState": "expansiveArmament"
+          },
+          "delayFrames": 54,
+          "valueBeforeFire": true,
+          "damageType": "skill",
+          "ref": 5,
+          "assumes": {
+            "ja": "5 ヒット目（effects[1] と同じ仮定）",
+            "en": "Hit 5 (same assumptions as effects[1])"
+          },
+          "claims": [
+            "C-1785"
+          ]
+        },
+        {
+          "kind": "timed",
+          "trigger": "burstUse",
+          "target": "allies",
+          "stat": "attackDamage",
+          "ref": 6,
+          "durationRef": 7,
+          "claims": [
+            "C-1786"
+          ]
+        }
+      ]
+    }
+  }
+}

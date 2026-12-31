@@ -386,6 +386,8 @@ export const NAMED_STATES = {
   aftershow: { name: { ja: 'アフターショー', en: 'Aftershow' }, holder: 'ally' },
   /** バニーモード：スタンス（ギルティ：マイティバニーの S1） */
   bunnyModeStance: { name: { ja: 'バニーモード：スタンス', en: 'Bunny Mode: Stance' }, holder: 'ally' },
+  /** 拡張武装展開（ドロシー：ゴッデスのバースト）。1 秒ごとの攻撃はバーストの damage が条件で読む */
+  expansiveArmament: { name: { ja: '拡張武装展開', en: 'Expansive Armament' }, holder: 'ally' },
 } as const satisfies Record<string, NamedStateInfo>;
 
 export type NamedStateId = keyof typeof NAMED_STATES;
