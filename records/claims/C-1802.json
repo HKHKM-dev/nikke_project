@@ -1,0 +1,21 @@
+{
+  "id": "C-1802",
+  "text": "ジルの S2 の硫酸弾（持続ダメージ）は、刻み 1 回ごとに射手の `target_burst_energy_pershot`（22,000。通常攻撃 1 ヒットと同じ）のバーストゲージを溜める。付けたときには溜めない",
+  "state": "確定",
+  "topic": "バーストゲージ",
+  "grade": "厳密一致",
+  "basis": "`0849-20`・`0850-20`。V-1040",
+  "model": "`data/skills/841.json` の skill2 の effects[2]（`dot`）の `gaugeOnTick`。1 パス目（`frame/firstPass/gaugeEffects/dot.ts`）が、条件 `selfState` を付くフレームで見て、刻みのフレームに 1 ヒットぶんを予約する",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/841.json の skill2 の effects[2]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1654",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "溜める量は CDN の target_burst_energy_pershot、刻みの時刻は C-0824 の形。値を合わせた定数は無い"
+}
