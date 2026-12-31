@@ -1,5 +1,5 @@
 // シン：スウィフトバニー（405）の S1（攻撃力▲・スタンス・フルチャージした時の 1 発間の▲）・S2（エンハンスバレット・スウィフトキャロット）・
-// バーストを、撮影（V-1038）と同じ編成で見る
+// バーストを、撮影（V-1038）と同じ部隊で見る
 import { describe, expect, it } from 'vitest';
 import { hexagonFrameOf, hitFrameOf } from '../burst/schedule.ts';
 import type { EnemyInput } from '../damage.ts';
