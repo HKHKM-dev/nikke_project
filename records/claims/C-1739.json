@@ -4,10 +4,10 @@
   "state": "仮説",
   "topic": "敵・的・場面",
   "grade": "単独実測",
-  "basis": "`1250-09`・`1251-09`・`1539-10`・`1494-08`。V-1000",
+  "basis": "`1250-09`・`1251-09`・`1539-10`・`1494-08`。V-1000。`1647-04`・`1649-04`。V-1039",
   "model": "利用者が敵の詳細設定に「撃っても入らない」の時間を入れたときだけ、全員のダメージを 0 にする（`frame/events.ts` の `damageBlocksOf`）。時刻は既定では持たない（plan/design-boss-downtime-input.md）",
   "replaces": [],
-  "updated": "2026-12-24",
+  "updated": "2027-01-01",
   "subject": {
     "mechanism": "target"
   },

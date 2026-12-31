@@ -1,0 +1,15 @@
+{
+  "id": "C-1800",
+  "text": "勝利の女神の第 2 形態（内部の段の後）では、オートの通常攻撃のコアに当たる割合が、第 1 形態（C-1354。ほぼ全部）より下がり、MG で約 0.8〜1、AR で約 0.75〜0.87、SMG で約 0.84 になる。距離ボーナスは、第 1 形態と逆に、MG にはあまり乗らず、SR には乗らず、AR・SMG には約 4〜6 割に乗る。5 体編成で 1 ヒットの値が 1 人にだけ合った分から数えた値",
+  "state": "仮説",
+  "topic": "命中率・距離",
+  "grade": "単独実測",
+  "basis": "`1250-17`・`1251-15`・`1647-05`。V-1039",
+  "model": "傾向を、敵のプリセット `solo-challenge-goddess-of-victory`（`data/enemies.json`）の `notes` に載せた。計算には入れない（射撃条件は手入力。plan/design-solo-raid-presets.md 6 節）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "mechanism": "targetTable"
+  },
+  "decidedOn": []
+}
