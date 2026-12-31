@@ -345,7 +345,7 @@
         "slot": 2,
         "skill": "skill2",
         "stat": "attackDamage",
-        "count": 16
+        "count": 17
       },
       "tolerance": {
         "abs": 0.2

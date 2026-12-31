@@ -71,6 +71,12 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     });
   });
 
+  it('heals every 10 s from the start of battle, carrying the fraction of a frame', () => {
+    const heals = plan.history.heals.filter((h) => h.sourceSlotIndex === d).map((h) => h.frame);
+    const expected = Array.from({ length: 17 }, (_, k) => Math.ceil(((k + 1) * 10) / 0.017));
+    expect([...new Set(heals)]).toEqual(expected);
+  });
+
   it('fires 5 hits 1 s apart from each Burst, not one set per second', () => {
     const hits = result.skillHits.filter((h) => h.slotIndex === d).map((h) => h.frame);
     const expected = starts.flatMap((f) => [98, 157, 216, 275, 334].map((x) => f + x)).filter((f) => f < plan.frames);
