@@ -12,7 +12,7 @@
 
 ## 編成と条件の選び方
 
-- キャラを候補に挙げるときは、**実装済みで所持しているか**を確かめる。Blablalink のデータにはゲーム未実装のキャラが混ざる（例: シン：スウィフトバニー（405））。所持の一覧は `private/roster.md`（`npm run build:fetch` が作る。[../design-build-snapshot.md](../design-build-snapshot.md) 8 節）。
+- キャラを候補に挙げるときは、**実装済みで所持しているか**を確かめる。Blablalink のデータにはゲーム未実装のキャラが混ざる。所持の一覧は `private/roster.md`（`npm run build:fetch` が作る。[../design-build-snapshot.md](../design-build-snapshot.md) 8 節）。
 - スペック固定 OFF で撮る日は、撮る前に `npm run build:fetch` で育成データを取り直す（ログインが切れていれば、開いた Chrome の窓でログインする。[../design-build-snapshot.md](../design-build-snapshot.md) 7・14 節。前回との差に研究の Lv などの変化が出る）。
 - HP を比べる効果（「残りの HP の割合が最も低い味方」）を見るときは、満タンのままにしたい枠を撃たない操作枠（オート射撃 OFF）にする（[guide/range.md](guide/range.md)。`0113-06`・`0125-16`。V-0438）。
 - **キューブを測る撮影はスペック固定 OFF で撮る**（C-0029）。

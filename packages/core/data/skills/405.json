@@ -11,7 +11,10 @@
           "target": "self",
           "stat": "attack",
           "ref": 1,
-          "durationUntil": "battleEnd"
+          "durationUntil": "battleEnd",
+          "claims": [
+            "C-1794"
+          ]
         },
         {
           "kind": "state",
@@ -22,7 +25,10 @@
           "assumes": {
             "ja": "バニーモード：スタンス（持続・解除不可）。戦闘開始時はスタンス状態でないのでスタンスが付く。もう一つのきっかけ（フルチャージ状態の維持）は起きない（notes[0]）ので、戦闘の終わりまでスタンスのまま（静的な状態）",
             "en": "Bunny Mode: Stance (continuous, cannot be removed). At battle start the unit is not in Stance, so Stance is applied. The other trigger (holding Full Charge) never happens (notes[0]), so Stance lasts until the end of battle (a static state)"
-          }
+          },
+          "claims": [
+            "C-1794"
+          ]
         },
         {
           "kind": "timed",
@@ -42,7 +48,10 @@
           "assumes": {
             "ja": "「フルチャージした時」は溜めが満ちたフレーム（撃つ 1f 前。スノーホワイト：ヘビーアームズの S2 と同じ読み）で、その溜めで撃つ発自身に乗る。通常攻撃の武器倍率に (1 + 値) を掛ける。スウィフトキャロットの間に満ちた溜めでは付かない",
             "en": "\"On full charge\" is the frame the charge fills (1 frame before the shot; same reading as Snow White: Heavy Arms S2), so it applies to the shot of that charge itself. It multiplies the normal attack weapon ratio by (1 + value). It is not applied by charges filled during Swift Carrot"
-          }
+          },
+          "claims": [
+            "C-1795"
+          ]
         },
         {
           "kind": "timed",
@@ -62,7 +71,10 @@
           "assumes": {
             "ja": "effects[2] と同じきっかけ・条件・維持",
             "en": "Same trigger, condition and duration as effects[2]"
-          }
+          },
+          "claims": [
+            "C-1795"
+          ]
         }
       ],
       "notes": [
@@ -76,7 +88,8 @@
             "trigger": "unknown"
           },
           "claims": [
-            "C-0839"
+            "C-0839",
+            "C-1794"
           ]
         },
         {
@@ -89,7 +102,8 @@
             "trigger": "applied"
           },
           "claims": [
-            "C-0839"
+            "C-0839",
+            "C-1794"
           ]
         }
       ]
@@ -109,7 +123,10 @@
           "assumes": {
             "ja": "エンハンスバレット（スタンス状態の時に限り。持続・解除不可）。スタンスは戦闘の間続く静的な状態なので、戦闘開始時から戦闘の終わりまでの効果に条件を付けて書く",
             "en": "Enhance Bullet (only in Stance; continuous, cannot be removed). Stance is a static state lasting the whole battle, so it is written as a start-to-end effect with the condition"
-          }
+          },
+          "claims": [
+            "C-1794"
+          ]
         },
         {
           "kind": "timed",
@@ -124,7 +141,10 @@
           "assumes": {
             "ja": "effects[0] と同じ書き方",
             "en": "Written like effects[0]"
-          }
+          },
+          "claims": [
+            "C-1794"
+          ]
         },
         {
           "kind": "weaponChange",
@@ -139,7 +159,10 @@
           "assumes": {
             "ja": "スウィフトキャロット。発の間は基礎の SR と同じ解放の長さ、最大装弾数・リロードは基礎の SR のまま、最初の発と戻った後の 1 発目は既定の待ちとみなす（説明文にもデータにも無く、確かめていない）。レート（rateOfFire）は基礎の SR の値で、チャージ武器の発の間隔には使わない。1 発のバーストゲージも基礎の SR のまま（確かめていない）",
             "en": "Swift Carrot. The shot interval uses the base SR release length, max ammo and reload stay those of the base SR, and the first shot and the first shot after returning use the default waits (neither the description nor the data gives them; unverified). rateOfFire is the base SR value and is not used for the interval of a charge weapon. The burst gauge per shot also stays that of the base SR (unverified)"
-          }
+          },
+          "claims": [
+            "C-1796"
+          ]
         }
       ],
       "notes": [
@@ -153,7 +176,8 @@
             "target": "self"
           },
           "claims": [
-            "C-0839"
+            "C-0839",
+            "C-1794"
           ]
         }
       ]
@@ -166,7 +190,10 @@
           "target": "self",
           "stat": "attack",
           "ref": 1,
-          "durationRef": 2
+          "durationRef": 2,
+          "claims": [
+            "C-1796"
+          ]
         },
         {
           "kind": "burstDamage",
@@ -175,7 +202,10 @@
           "assumes": {
             "ja": "敵全体は敵 1 体。同じバーストの攻撃力▲（effects[0]）は乗らないとみなす（発動の時点の値）。ヒットの時刻は確かめていない",
             "en": "All enemies are the lone enemy. The ATK up of the same Burst (effects[0]) is taken not to apply (values at the activation). The hit timing is unverified"
-          }
+          },
+          "claims": [
+            "C-1797"
+          ]
         },
         {
           "kind": "damage",
@@ -188,7 +218,10 @@
           "assumes": {
             "ja": "バーストスキルダメージと同じフレームに 1 ヒット。同じバーストの攻撃力▲（effects[0]）は乗らないとみなす（確かめていない）",
             "en": "One hit on the same frame as the Burst skill damage. The ATK up of the same Burst (effects[0]) is taken not to apply (unverified)"
-          }
+          },
+          "claims": [
+            "C-1797"
+          ]
         }
       ],
       "notes": [
@@ -202,7 +235,8 @@
             "trigger": "burstUse"
           },
           "claims": [
-            "C-0839"
+            "C-0839",
+            "C-1794"
           ]
         }
       ]
