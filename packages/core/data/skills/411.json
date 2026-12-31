@@ -41,7 +41,7 @@
       ],
       "notes": [
         {
-          "ja": "自分と両隣の味方の受けるHP回復量▲（5 スタック・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "自分と両隣の味方の受けるHP回復量▲（5 スタック・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The Incoming Healing increase on self and both adjacent allies (5 stacks, continuous) does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -201,7 +201,7 @@
       ],
       "notes": [
         {
-          "ja": "自分と両隣の味方の受けるHP回復量▲（5 スタック・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "自分と両隣の味方の受けるHP回復量▲（5 スタック・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The Incoming Healing increase on self and both adjacent allies (5 stacks, continuous) does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -258,7 +258,7 @@
             "barrier"
           ],
           "assumes": {
-            "ja": "「バリア適用時」は、編成のどの枠の付与でも、フローラにバリア（家族 barrier）が付いたフレームで発火する（ナガの S1 と同じ読み。C-0671。英語の説明文は「自分の前にバリアが張られた時」）。対象は心の平和の味方",
+            "ja": "「バリア適用時」は、部隊のどの枠の付与でも、フローラにバリア（家族 barrier）が付いたフレームで発火する（ナガの S1 と同じ読み。C-0671。英語の説明文は「自分の前にバリアが張られた時」）。対象は心の平和の味方",
             "en": "\"When a shield is placed\" fires on the frame a barrier (family barrier) lands on Flora, from any slot (same reading as Naga S1, C-0671; the English text says \"in front of this unit\"). Targets are the Peace of Mind allies"
           },
           "claims": [

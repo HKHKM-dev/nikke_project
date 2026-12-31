@@ -24,7 +24,7 @@
       ],
       "notes": [
         {
-          "ja": "防御力▲（ペルソナ - パラディオンのラクカジャ）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "防御力▲（ペルソナ - パラディオンのラクカジャ）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "DEF up (Rakukaja of Persona - Palladion) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"
@@ -52,7 +52,7 @@
       ],
       "notes": [
         {
-          "ja": "防御力▲（パピヨンハートのマハラクカジャ）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "防御力▲（パピヨンハートのマハラクカジャ）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "DEF up (Marakukaja of Papillon Heart) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"

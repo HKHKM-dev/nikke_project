@@ -17,7 +17,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "戦闘補助でない ⇔ 基本バースト段階 I の味方がいる（戦闘補助は編成だけで決まり、戦闘中に付き外れしない）",
+            "ja": "戦闘補助でない ⇔ 基本バースト段階 I の味方がいる（戦闘補助は部隊だけで決まり、戦闘中に付き外れしない）",
             "en": "Not in Combat Assist ⇔ an ally with base burst stage I is present (Combat Assist depends only on the squad and does not change during battle)"
           },
           "claims": [
@@ -36,7 +36,7 @@
             "present": false
           },
           "assumes": {
-            "ja": "基本バースト段階 I の味方がいなければ、戦闘補助としてバースト I に変わる（戦闘開始時とフルバーストタイムの終了時の付け直しは、編成が変わらないので同じ結果）。バースト I を使った後は II に進む。差し替えた段はバーストのチェーン（どの枠が I を使うか）にだけ効き、ほかのキャラの「基本バースト段階が〜の味方」は差し替える前の III で数える（確かめていない）",
+            "ja": "基本バースト段階 I の味方がいなければ、戦闘補助としてバースト I に変わる（戦闘開始時とフルバーストタイムの終了時の付け直しは、部隊が変わらないので同じ結果）。バースト I を使った後は II に進む。差し替えた段はバーストのチェーン（どの枠が I を使うか）にだけ効き、ほかのキャラの「基本バースト段階が〜の味方」は差し替える前の III で数える（確かめていない）",
             "en": "With no base burst stage I ally she switches to burst I as Combat Assist (re-applying it at battle start and at the end of Full Burst gives the same result, since the squad does not change). After her burst I the chain moves to II. The changed stage only affects the burst chain (which slot uses I); other characters' \"allies with base burst stage ...\" still count her as III (not verified)"
           },
           "claims": [
@@ -53,7 +53,7 @@
             "present": false
           },
           "assumes": {
-            "ja": "戦闘補助 ⇔ 基本バースト段階 I の味方がいない（戦闘補助は編成だけで決まり、戦闘中に付き外れしない）",
+            "ja": "戦闘補助 ⇔ 基本バースト段階 I の味方がいない（戦闘補助は部隊だけで決まり、戦闘中に付き外れしない）",
             "en": "In Combat Assist ⇔ no ally with base burst stage I is present (Combat Assist depends only on the squad and does not change during battle)"
           },
           "claims": [
@@ -72,7 +72,7 @@
             "present": false
           },
           "assumes": {
-            "ja": "戦闘補助 ⇔ 基本バースト段階 I の味方がいない（戦闘補助は編成だけで決まり、戦闘中に付き外れしない）",
+            "ja": "戦闘補助 ⇔ 基本バースト段階 I の味方がいない（戦闘補助は部隊だけで決まり、戦闘中に付き外れしない）",
             "en": "In Combat Assist ⇔ no ally with base burst stage I is present (Combat Assist depends only on the squad and does not change during battle)"
           },
           "claims": [
@@ -263,7 +263,7 @@
           },
           "delayFrames": 11,
           "assumes": {
-            "ja": "使った段は編成で決まる（基本バースト段階 I の味方がいれば戦闘補助でなく、バーストは III のまま）。対象「照準線に最も近い敵 1 機」は、敵 1 体の前提ではその敵。フルバーストの入りの止まりの後の最初のフレーム（発動の 11f 後）に、その時のバフとフルバースト補正で出る",
+            "ja": "使った段は部隊で決まる（基本バースト段階 I の味方がいれば戦闘補助でなく、バーストは III のまま）。対象「照準線に最も近い敵 1 機」は、敵 1 体の前提ではその敵。フルバーストの入りの止まりの後の最初のフレーム（発動の 11f 後）に、その時のバフとフルバースト補正で出る",
             "en": "The stage used is fixed by the squad (with a base burst stage I ally she is not in Combat Assist and stays burst III). The target (the enemy nearest the crosshair) is that enemy under the single-enemy assumption. Lands on the first frame after the Full Burst entry stop (11 frames after activation), with the buffs and Full Burst bonus at that frame"
           },
           "claims": [
@@ -282,7 +282,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "使った段は編成で決まる（基本バースト段階 I の味方がいれば戦闘補助でなく、バーストは III のまま）。S2 の常時の▲と 1 つの和で掛かる",
+            "ja": "使った段は部隊で決まる（基本バースト段階 I の味方がいれば戦闘補助でなく、バーストは III のまま）。S2 の常時の▲と 1 つの和で掛かる",
             "en": "The stage used is fixed by the squad (with a base burst stage I ally she is not in Combat Assist and stays burst III). Adds to the permanent S2 increase in one sum"
           },
           "claims": [
@@ -300,7 +300,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "使った段は編成で決まる（同上）。窓の間は、S2 の 120 回が 60 回になる（通算の回数の 60 の倍数の発で粘着榴弾を撃つ。窓の始まりで数え直さない）",
+            "ja": "使った段は部隊で決まる（同上）。窓の間は、S2 の 120 回が 60 回になる（通算の回数の 60 の倍数の発で粘着榴弾を撃つ。窓の始まりで数え直さない）",
             "en": "The stage used is fixed by the squad (as above). During the window the S2 count of 120 becomes 60 (she fires a grenade on shots whose running count is a multiple of 60; the count is not reset at the window start)"
           },
           "claims": [
@@ -317,7 +317,7 @@
             "present": false
           },
           "assumes": {
-            "ja": "使った段は編成で決まる（基本バースト段階 I の味方がいなければ戦闘補助で、バーストは I）。同じフレームに始まった自分のバーストの CT（40 秒）を 20 秒縮める",
+            "ja": "使った段は部隊で決まる（基本バースト段階 I の味方がいなければ戦闘補助で、バーストは I）。同じフレームに始まった自分のバーストの CT（40 秒）を 20 秒縮める",
             "en": "The stage used is fixed by the squad (with no base burst stage I ally she is in Combat Assist and uses burst I). Shortens her own burst cooldown (40 s) that started on the same frame by 20 s"
           },
           "claims": [
@@ -337,7 +337,7 @@
             "present": false
           },
           "assumes": {
-            "ja": "使った段は編成で決まる（基本バースト段階 I の味方がいなければ戦闘補助で、バーストは I）。値は発動者（ラピ：レッドフード）のバフ前攻撃力の割合",
+            "ja": "使った段は部隊で決まる（基本バースト段階 I の味方がいなければ戦闘補助で、バーストは I）。値は発動者（ラピ：レッドフード）のバフ前攻撃力の割合",
             "en": "The stage used is fixed by the squad (with no base burst stage I ally she is in Combat Assist and uses burst I). The value is a share of the caster's (Rapi: Red Hood) pre-buff ATK"
           },
           "claims": [

@@ -79,7 +79,7 @@
       ],
       "notes": [
         {
-          "ja": "オススメの味の間にやみつきの味が付いた時のオススメの味の消去は撮っていない（オススメの味が付くのはやみつきの味の外だけで、その後に持続ダメージ▲が付く編成）。説明文どおり、切り替えの組で書いた",
+          "ja": "オススメの味の間にやみつきの味が付いた時のオススメの味の消去は撮っていない（オススメの味が付くのはやみつきの味の外だけで、その後に持続ダメージ▲が付く部隊）。説明文どおり、切り替えの組で書いた",
           "en": "Cancelling Recommended Taste when Lingering Taste is applied during it is not recorded (Recommended Taste only comes outside Lingering Taste, followed by a Sustained Damage up). Written by the description as a switch group",
           "kind": "modeling",
           "refers": "effects[1]"

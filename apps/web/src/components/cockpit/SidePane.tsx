@@ -156,7 +156,7 @@ export function ContributionPane({
   return (
     <>
       <h2>{partyLabel(partyIndex)}の貢献度</h2>
-      {rows.length === 0 && <p>編成にニケがいません。</p>}
+      {rows.length === 0 && <p>部隊にニケがいません。</p>}
       <ol className="cockpit-contributions">
         {rows.map(({ slotIndex, damage, share }, rank) => {
           const character = members[slotIndex]!;

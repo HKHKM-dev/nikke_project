@@ -29,7 +29,7 @@
           "ref": 1,
           "durationRef": 2,
           "assumes": {
-            "ja": "開始回数別の効果（下位効果のスタック適用）の 1 回目の段。編成がバースト 3 段階に突入するたび（II → III の替わり目。II で切れたチェーンも数える）に付く。段ごとに別の▲で、2・3 回目の段（effects[1]・[2]）と足す。有利コード（灼熱）の敵にだけ効く",
+            "ja": "開始回数別の効果（下位効果のスタック適用）の 1 回目の段。部隊がバースト 3 段階に突入するたび（II → III の替わり目。II で切れたチェーンも数える）に付く。段ごとに別の▲で、2・3 回目の段（effects[1]・[2]）と足す。有利コード（灼熱）の敵にだけ効く",
             "en": "The first tier of the effects by entry count (lower tiers stack). Applied each time the squad enters Burst Stage 3 (the II-to-III switch; chains cut at II also count). Each tier is a separate buff added to the second and third tiers (effects[1], [2]). Applies only against an enemy of the disadvantaged code (Fire)"
           },
           "claims": [

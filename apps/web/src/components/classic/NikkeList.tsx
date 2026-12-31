@@ -161,7 +161,7 @@ function NikkeRow({
       </span>
       {party !== null && (
         <span className="classic-nikke-party">
-          <span className="visually-hidden">編成</span>
+          <span className="visually-hidden">部隊</span>
           {partyNumber(party)}
         </span>
       )}

@@ -208,13 +208,13 @@ export function CockpitView({
                   {partyNumber(parties.active)}
                 </span>
                 <p>
-                  この編成のダメージ
+                  この部隊のダメージ
                   <strong className="cockpit-number" data-computing={activeTotal?.computing ?? false}>
                     {formatDamage(activeTotal?.total ?? null)}
                   </strong>
                 </p>
                 <p className="cockpit-stage-all">
-                  {parties.parties.length} 編成の合計
+                  {parties.parties.length} 部隊の合計
                   <strong className="cockpit-number" data-computing={totalsPending}>
                     {formatDamage(totals.total)}
                   </strong>
@@ -297,7 +297,7 @@ export function CockpitView({
                 otherPartySelectable
               />
             </div>
-            <section className="cockpit-rows" aria-label="編成の一覧">
+            <section className="cockpit-rows" aria-label="部隊の一覧">
               {parties.parties.map((_, p) => (
                 <PartyRow
                   key={p}

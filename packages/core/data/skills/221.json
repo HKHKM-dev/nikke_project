@@ -27,7 +27,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "最終攻撃力が最も高い味方 2 機への最大HP▲と受けるHP回復量▲（どちらも 15 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）。説明文にきっかけが無い",
+          "ja": "最終攻撃力が最も高い味方 2 機への最大HP▲と受けるHP回復量▲（どちらも 15 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）。説明文にきっかけが無い",
           "en": "The Max HP increase and the Incoming Healing increase (both 15 s) on the two allies with the highest final ATK do not change damage by themselves (they matter only with an effect reading HP in the team). The description gives no trigger",
           "kind": "indirect",
           "path": "hp"

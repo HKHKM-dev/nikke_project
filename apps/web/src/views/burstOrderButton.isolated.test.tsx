@@ -20,5 +20,5 @@ it.each(Object.keys(UI_MODE_LABEL))('%s', async (mode) => {
   vi.stubGlobal('fetch', coreDataFetch(import.meta.env.BASE_URL));
   render(<App />);
   fireEvent.click(await screen.findByRole('button', { name: 'バースト順: オート' }));
-  expect(screen.getByText('編成01のバースト順')).toBeTruthy();
+  expect(screen.getByText('部隊01のバースト順')).toBeTruthy();
 });

@@ -42,7 +42,7 @@
       ],
       "notes": [
         {
-          "ja": "リフレッシュハートの中身の、味方全体の受けるHP回復量▲（5 スタック・15 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く。受けるHP回復量▲は語彙に無い。plan/design-heal-amount-up.md 2.3 節）",
+          "ja": "リフレッシュハートの中身の、味方全体の受けるHP回復量▲（5 スタック・15 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く。受けるHP回復量▲は語彙に無い。plan/design-heal-amount-up.md 2.3 節）",
           "en": "The contents of Refresh Heart, Incoming Healing up for all allies (5 stacks, 15 s), do not change damage by themselves (they matter only with an effect reading HP in the team; Incoming Healing up has no vocabulary; plan/design-heal-amount-up.md 2.3)",
           "kind": "indirect",
           "path": "hp"

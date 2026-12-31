@@ -105,7 +105,7 @@
       ],
       "notes": [
         {
-          "ja": "フルバーストタイムの発動の時、自分の HP が 25% 以上でスターゲイザー状態なら自分に付く現在の HP 20%▼は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く。アビスタに HP を読む効果は無く、S1 の回復で戻る）",
+          "ja": "フルバーストタイムの発動の時、自分の HP が 25% 以上でスターゲイザー状態なら自分に付く現在の HP 20%▼は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く。アビスタに HP を読む効果は無く、S1 の回復で戻る）",
           "en": "The current HP 20% decrease on herself when entering Full Burst while in Stargazer with 25% HP or more does not change damage by itself (it matters only with an effect reading HP in the team; Avistar has no effect reading HP, and her S1 heal restores it)",
           "kind": "indirect",
           "path": "hp"
@@ -138,7 +138,7 @@
             }
           ],
           "assumes": {
-            "ja": "「持続」は、フルバーストタイムの終わりの解除（skill1 の effects[2]）まで続く読み（戦闘の終わりまでの維持と、解除で書く）。中身の最大HP▲（自分なのでスキル発動者基準と同じ量）はそれ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）。S2 の「スターゲイザー状態なら」が読む",
+            "ja": "「持続」は、フルバーストタイムの終わりの解除（skill1 の effects[2]）まで続く読み（戦闘の終わりまでの維持と、解除で書く）。中身の最大HP▲（自分なのでスキル発動者基準と同じ量）はそれ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）。S2 の「スターゲイザー状態なら」が読む",
             "en": "\"Continuously\" is read as lasting until the removal at the end of Full Burst (skill1 effects[2]) (written as lasting until the end of battle plus the removal). The Max HP increase inside (on herself, so the same as based on the skill user) does not change damage by itself (it matters only with an effect reading HP in the team). Read by S2 (\"while in Stargazer\")"
           },
           "claims": [

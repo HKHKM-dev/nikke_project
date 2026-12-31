@@ -7,7 +7,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "フルチャージ攻撃が命中した時の自分の S2 のクールタイム▼は、S2 のバリアの間隔を縮めるだけで、それ自体は与ダメージを変えない（基礎版の S2 はバリアだけ。バリアを読む効果のある編成でだけ効く。宝物版では S2 の攻撃力▲の回数を通して効くので効果として書く）",
+          "ja": "フルチャージ攻撃が命中した時の自分の S2 のクールタイム▼は、S2 のバリアの間隔を縮めるだけで、それ自体は与ダメージを変えない（基礎版の S2 はバリアだけ。バリアを読む効果のある部隊でだけ効く。宝物版では S2 の攻撃力▲の回数を通して効くので効果として書く）",
           "en": "The Skill 2 cooldown decrease on landing a Full Charge attack only shortens the interval of the Skill 2 barrier and does not change damage by itself (the base Skill 2 is only a barrier; it matters only with an effect reading barriers in the team. In the treasure version it acts through the number of Skill 2 ATK ups, so it is written as an effect)",
           "kind": "indirect",
           "path": "barrier",
@@ -23,7 +23,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "クールタイムごとの味方共用バリアは、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
+          "ja": "クールタイムごとの味方共用バリアは、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
           "en": "The shared barrier on every cooldown does not change damage by itself (it matters only with an effect reading barriers in the team; this barrier is not defined, so the model does not put allies in a barrier state; the barrier amount is out of scope, requirements 5.2)",
           "kind": "indirect",
           "path": "barrier",
@@ -171,7 +171,7 @@
       ],
       "notes": [
         {
-          "ja": "クールタイムごとの味方共用バリアは、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
+          "ja": "クールタイムごとの味方共用バリアは、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
           "en": "The shared barrier on every cooldown does not change damage by itself (it matters only with an effect reading barriers in the team; this barrier is not defined, so the model does not put allies in a barrier state; the barrier amount is out of scope, requirements 5.2)",
           "kind": "indirect",
           "path": "barrier",

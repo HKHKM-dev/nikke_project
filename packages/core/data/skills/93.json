@@ -20,7 +20,7 @@
             "present": false
           },
           "assumes": {
-            "ja": "敵 1 体。戦闘開始時（フレーム 0）と、そこから 30 秒ごと（発動の時刻から数える）に付き、10 秒続く。味方全体の与ダメージに、ほかのどの群とも別の乗数 (1 + 3.9%) で掛かる。編成にウンファ：タクティカル・アップがいないとき（いるときは S2 のフォーメーションAS で周期が 10 秒になる。下の効果）",
+            "ja": "敵 1 体。戦闘開始時（フレーム 0）と、そこから 30 秒ごと（発動の時刻から数える）に付き、10 秒続く。味方全体の与ダメージに、ほかのどの群とも別の乗数 (1 + 3.9%) で掛かる。部隊にウンファ：タクティカル・アップがいないとき（いるときは S2 のフォーメーションAS で周期が 10 秒になる。下の効果）",
             "en": "One enemy. Applied at battle start (frame 0) and every 30 s after (counted from each application) for 10 s. Applies to all allies' damage as a multiplier separate from every other group (1 + 3.9%). Only when Eunhwa: Tactical Upgrade is not in the team (with her, S2's AS Formation makes the interval 10 s; next effect)"
           },
           "claims": [
@@ -42,7 +42,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "S2 の「自分にフォーメーションAS 適用中」の効果 4（再発動周期 20 秒▼）を、編成にウンファ：タクティカル・アップがいることと読み、周期を 30 − 20 = 10 秒にした。10 秒ごとに 10 秒付くので切れ目なく続く。掛かり方は上の効果と同じ",
+            "ja": "S2 の「自分にフォーメーションAS 適用中」の効果 4（再発動周期 20 秒▼）を、部隊にウンファ：タクティカル・アップがいることと読み、周期を 30 − 20 = 10 秒にした。10 秒ごとに 10 秒付くので切れ目なく続く。掛かり方は上の効果と同じ",
             "en": "Reads S2's \"while this unit is in the AS Formation state\" Effect 4 (recurring interval −20 s) as Eunhwa: Tactical Upgrade being in the team, so the interval is 30 − 20 = 10 s. Applied for 10 s every 10 s, so it never lapses. Applies the same way as the previous effect"
           },
           "claims": [
@@ -64,7 +64,7 @@
             "present": false
           },
           "assumes": {
-            "ja": "環境コントロールの効果 2（持続回復・1 秒間隔）。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（ゲーム内の用語のツールチップの読み）。付く時刻は効果 1（受けるダメージ▲）と同じで、戦闘開始時と、そこから 30 秒ごと。編成にウンファ：タクティカル・アップがいないとき",
+            "ja": "環境コントロールの効果 2（持続回復・1 秒間隔）。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（ゲーム内の用語のツールチップの読み）。付く時刻は効果 1（受けるダメージ▲）と同じで、戦闘開始時と、そこから 30 秒ごと。部隊にウンファ：タクティカル・アップがいないとき",
             "en": "Environment Setup Effect 2 (heal over time, every second). Triggers \"when recovery is applied\" only once when applied, not on each 1-second tick (reading of the in-game term tooltip). Applied at the same times as Effect 1 (Damage Taken up): at battle start and every 30 s after. Only when Eunhwa: Tactical Upgrade is not in the team"
           },
           "claims": [
@@ -85,7 +85,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "上の効果と同じ持続回復で、編成にウンファ：タクティカル・アップがいるとき。S2 のフォーメーションAS で再発動周期が 10 秒になる（効果 1 と同じ読み）",
+            "ja": "上の効果と同じ持続回復で、部隊にウンファ：タクティカル・アップがいるとき。S2 のフォーメーションAS で再発動周期が 10 秒になる（効果 1 と同じ読み）",
             "en": "Same heal over time as the previous effect, with Eunhwa: Tactical Upgrade in the team. S2's AS Formation makes the recurring interval 10 s (same reading as Effect 1)"
           },
           "claims": [
@@ -134,7 +134,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "フォーメーションAS 適用中の効果 1。「自分にフォーメーションAS 適用中」を、編成にウンファ：タクティカル・アップがいることと読んだ（C-0306）。防御力無視ダメージの発（カモフラージュの通常攻撃・炸裂弾）にだけ乗り、ほかの防御力無視ダメージ▲と同じ stat の和",
+            "ja": "フォーメーションAS 適用中の効果 1。「自分にフォーメーションAS 適用中」を、部隊にウンファ：タクティカル・アップがいることと読んだ（C-0306）。防御力無視ダメージの発（カモフラージュの通常攻撃・炸裂弾）にだけ乗り、ほかの防御力無視ダメージ▲と同じ stat の和",
             "en": "AS Formation bonus Effect 1. \"While this unit is in the AS Formation state\" is read as Eunhwa: Tactical Upgrade being in the team (C-0306). Applies only to true-damage shots (Camouflage normal attacks and the Explosive Round), summed with other True Damage up"
           },
           "claims": [
@@ -217,7 +217,7 @@
       ],
       "notes": [
         {
-          "ja": "味方全体の受ける HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "味方全体の受ける HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "HP recovery taken up for all allies does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"

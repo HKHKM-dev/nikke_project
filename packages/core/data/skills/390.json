@@ -46,7 +46,7 @@
       ],
       "notes": [
         {
-          "ja": "通常攻撃で 5 回攻撃した時の、味方全体の遮蔽物 HP 回復は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある編成でだけ効く）",
+          "ja": "通常攻撃で 5 回攻撃した時の、味方全体の遮蔽物 HP 回復は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある部隊でだけ効く）",
           "en": "Restoring all allies’ cover HP after 5 normal attacks does not change damage by itself (it matters only with an effect reading cover in the team)",
           "kind": "indirect",
           "path": "cover"
@@ -162,7 +162,7 @@
       ],
       "notes": [
         {
-          "ja": "通常攻撃で 5 回攻撃した時の、味方全体の遮蔽物 HP 回復は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある編成でだけ効く）",
+          "ja": "通常攻撃で 5 回攻撃した時の、味方全体の遮蔽物 HP 回復は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある部隊でだけ効く）",
           "en": "Restoring all allies’ cover HP after 5 normal attacks does not change damage by itself (it matters only with an effect reading cover in the team)",
           "kind": "indirect",
           "path": "cover"

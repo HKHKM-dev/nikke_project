@@ -39,7 +39,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "戦闘開始時の、防御型の味方 2 機への最大HP▲（持続）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "戦闘開始時の、防御型の味方 2 機への最大HP▲（持続）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The max HP up on 2 Defender allies at the start of battle (permanent) does not change damage by itself (it matters only in squads with effects that read HP)",
           "kind": "indirect",
           "path": "hp"

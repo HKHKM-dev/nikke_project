@@ -213,7 +213,7 @@ export function ModernView({
                       onSelect={() => switchParty(p)}
                     />
                     {p === parties.active ? (
-                      <section ref={slotsGridRef} className="modern-slots-grid" aria-label="編成スロット一覧">
+                      <section ref={slotsGridRef} className="modern-slots-grid" aria-label="部隊スロット一覧">
                         {team.slots.map((slot, i) => {
                           const characterEntry = slot.resourceId !== null ? indexMap.get(slot.resourceId) : undefined;
 

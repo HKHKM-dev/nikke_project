@@ -30,7 +30,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "バースト I 段階突入時の、残りの HP の値が最も低い味方 3 機への受けるHP回復量▲（10 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "バースト I 段階突入時の、残りの HP の値が最も低い味方 3 機への受けるHP回復量▲（10 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The Incoming Healing increase (10 s) on the three allies with the lowest remaining HP on entering Burst Stage 1 does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"

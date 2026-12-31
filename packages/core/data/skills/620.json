@@ -30,7 +30,7 @@
       ],
       "notes": [
         {
-          "ja": "自分が誓約解除状態でない時の、味方全体の回復独占誓約（発動者基準の最大HP▲・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "自分が誓約解除状態でない時の、味方全体の回復独占誓約（発動者基準の最大HP▲・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Healing Monopoly Oath on all allies while this unit is not in Terminated Contract (caster-based Max HP up, continuous) does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp",
@@ -115,7 +115,7 @@
       ],
       "notes": [
         {
-          "ja": "フルバーストタイムが発動した時の味方全体のバリア（10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
+          "ja": "フルバーストタイムが発動した時の味方全体のバリア（10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
           "en": "The barrier on all allies when Full Burst starts (10 s) does not change damage by itself (it matters only with an effect reading barriers in the team; it is not defined, so the model does not put allies in a barrier state; the barrier amount is out of scope, requirements 5.2)",
           "kind": "indirect",
           "path": "barrier",

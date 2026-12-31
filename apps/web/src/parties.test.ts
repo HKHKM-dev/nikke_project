@@ -103,10 +103,10 @@ describe('parties', () => {
     const { parties } = switchParty(INITIAL_PARTIES, withCharacter(INITIAL_TEAM_STATE, 0, 10), 1);
     const raw = JSON.parse(serializeParties(parties));
     expect(readParties('{', index, 'solo')).toEqual({ ok: false, error: 'JSON として読めません' });
-    expect(readParties('[]', index, 'solo')).toEqual({ ok: false, error: '編成の一覧の JSON ではありません' });
+    expect(readParties('[]', index, 'solo')).toEqual({ ok: false, error: '部隊の一覧の JSON ではありません' });
     expect(readParties(JSON.stringify({ ...raw, formatVersion: undefined }), index, 'solo')).toEqual({
       ok: false,
-      error: 'この版の編成の一覧は読めません（formatVersion undefined）',
+      error: 'この版の部隊の一覧は読めません（formatVersion undefined）',
     });
     expect(readParties(JSON.stringify({ ...raw, active: 5 }), index, 'solo').ok).toBe(false);
     expect(readParties(JSON.stringify({ ...raw, parties: [] }), index, 'solo').ok).toBe(false);

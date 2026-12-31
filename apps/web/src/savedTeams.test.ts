@@ -56,9 +56,9 @@ describe('restoreSaves', () => {
 
   it('backs up an unreadable team before the screen overwrites it, with the reason', () => {
     for (const [raw, error] of [
-      [LEGACY, 'この版の編成は読めません（formatVersion undefined）'],
+      [LEGACY, 'この版の部隊は読めません（formatVersion undefined）'],
       ['{', 'JSON として読めません'],
-      [JSON.stringify({ formatVersion: 99 }), 'この版の編成は読めません（formatVersion 99）'],
+      [JSON.stringify({ formatVersion: 99 }), 'この版の部隊は読めません（formatVersion 99）'],
       [serializeTeamState(teamReducer(TEAM, { type: 'selectCharacter', index: 1, resourceId: 999 })), TEAM_SHAPE_ERROR],
     ] as const) {
       const store = memoryStore({ [STORAGE_KEY]: raw });
@@ -203,10 +203,10 @@ describe('ユニオンレイドの保存（モードごとに別のキー）', (
   it('知らせの文とファイルの名前に、モードが分かるものを入れる', () => {
     const save = { kind: 'unionTeam', raw: LEGACY, error: 'e', key: 'k', savedAt: NOW } as const;
     expect(unreadableMessage(save)).toBe(
-      '2026-11-09 12:34 に、ブラウザに保存したユニオンレイドの編成を読めなかったので、選んでいた編成と共通の設定（敵・コンソールなど）を初期値に戻しました。',
+      '2026-11-09 12:34 に、ブラウザに保存したユニオンレイドの部隊を読めなかったので、選んでいた部隊と共通の設定（敵・コンソールなど）を初期値に戻しました。',
     );
     expect(unreadableMessage({ ...save, kind: 'unionParties', dropped: [1] })).toBe(
-      '2026-11-09 12:34 に、ブラウザに保存したユニオンレイドの編成02 を読めなかったので、空にしました。',
+      '2026-11-09 12:34 に、ブラウザに保存したユニオンレイドの部隊02 を読めなかったので、空にしました。',
     );
     expect(unreadableFileName(save)).toBe('nikke-calc-unreadable-unionTeam-20261109-1234.json');
   });
@@ -217,13 +217,13 @@ describe('the notice', () => {
 
   it('says what was reset, in JST', () => {
     expect(unreadableMessage(save)).toBe(
-      '2026-11-09 12:34 に、ブラウザに保存した編成を読めなかったので、選んでいた編成と共通の設定（敵・コンソールなど）を初期値に戻しました。',
+      '2026-11-09 12:34 に、ブラウザに保存した部隊を読めなかったので、選んでいた部隊と共通の設定（敵・コンソールなど）を初期値に戻しました。',
     );
     expect(unreadableMessage({ ...save, kind: 'parties' })).toBe(
-      '2026-11-09 12:34 に、ブラウザに保存した編成の一覧を読めなかったので、選んでいる編成のほかを空にしました。',
+      '2026-11-09 12:34 に、ブラウザに保存した部隊の一覧を読めなかったので、選んでいる部隊のほかを空にしました。',
     );
     expect(unreadableMessage({ ...save, kind: 'parties', dropped: [2, 4] })).toBe(
-      '2026-11-09 12:34 に、ブラウザに保存した編成03・編成05 を読めなかったので、空にしました。',
+      '2026-11-09 12:34 に、ブラウザに保存した部隊03・部隊05 を読めなかったので、空にしました。',
     );
     expect(unreadableMessage({ ...save, savedAt: null, broken: true })).toBe(
       '以前に退避した、読めなかった編成の保存の中身を読めません（壊れています）。',

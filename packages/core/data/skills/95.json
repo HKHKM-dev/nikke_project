@@ -72,7 +72,7 @@
           "stat": "critRate",
           "ref": 1,
           "assumes": {
-            "ja": "「同じ部隊の味方全体」は、ゲームのデータの部隊（アブソルート）が同じ枠（自分を含む）と読んだ。自分に乗ることは単騎で確かめた（C-0317）。同じ部隊でない味方に付かないことは、エマ：タクティカル・アップの S2 の同じ言い回しで確かめた読み（C-0266）を当てた仮説（C-0268）",
+            "ja": "「同じ部隊の味方全体」は、ゲームのデータの所属部隊（アブソルート）が同じ枠（自分を含む）と読んだ。自分に乗ることは単騎で確かめた（C-0317）。同じ部隊でない味方に付かないことは、エマ：タクティカル・アップの S2 の同じ言い回しで確かめた読み（C-0266）を当てた仮説（C-0268）",
             "en": "\"All allies in the same squad\" is read as the slots whose game squad (Absolute) matches, the user included. That it applies to the user was confirmed solo (C-0317). That it does not reach allies from other squads is a hypothesis carried over from the same wording on Emma: Tactical Upgrade's S2 (C-0266) (C-0268)"
           },
           "claims": [
@@ -109,7 +109,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "フォーメーションLT 適用中の効果 1。「自分にフォーメーションLT 適用中」を、編成にエマ：タクティカル・アップがいることと読んだ（エマの S2 の同じ言い回しの C-0306 と同じ読み）。RL の通常攻撃にだけ掛かり、ほかの発射体爆発ダメージ▲と同じ stat の和",
+            "ja": "フォーメーションLT 適用中の効果 1。「自分にフォーメーションLT 適用中」を、部隊にエマ：タクティカル・アップがいることと読んだ（エマの S2 の同じ言い回しの C-0306 と同じ読み）。RL の通常攻撃にだけ掛かり、ほかの発射体爆発ダメージ▲と同じ stat の和",
             "en": "LT Formation bonus Effect 1. \"While this unit is in the LT Formation state\" is read as Emma: Tactical Upgrade being in the team (same reading as C-0306 for the same wording on Emma S2). Applies only to RL normal attacks, summed with other Projectile Explosion Damage up"
           },
           "claims": [

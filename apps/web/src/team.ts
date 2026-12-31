@@ -802,14 +802,14 @@ export function readVersionedJson(
 }
 
 /** 編成の中身の形が合わないときの理由（保存した編成の一覧の 1 つの編成にも使う。parties.ts） */
-export const TEAM_SHAPE_ERROR = '編成の JSON の形が合いません（範囲外の値・未知のニケ・同じニケが 2 スロットなど）';
+export const TEAM_SHAPE_ERROR = '部隊の JSON の形が合いません（範囲外の値・未知のニケ・同じニケが 2 スロットなど）';
 
 /**
  * 編成の JSON（localStorage・書き出したファイル・貼り付け）を検証して復元する。失敗の理由を返す（取り込み欄に出す）。
  * 未知の formatVersion（新しい版で書き出したもの）・形が合わない・index に存在しないニケ・同じニケが 2 枠は失敗
  */
 export function readTeamJson(json: string, index: readonly CharacterIndexEntry[]): ReadResult<TeamState> {
-  const raw = readVersionedJson(json, '編成');
+  const raw = readVersionedJson(json, '部隊');
   if (!raw.ok) return raw;
   const state = parseTeamFields(raw.value.fields, index, raw.value.version);
   return state === null ? { ok: false, error: TEAM_SHAPE_ERROR } : { ok: true, value: state };

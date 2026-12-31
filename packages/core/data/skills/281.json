@@ -25,7 +25,7 @@
       ],
       "notes": [
         {
-          "ja": "戦闘開始時の、自分の失った HP に応じた防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "戦闘開始時の、自分の失った HP に応じた防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF increase on self by HP lost (from the start of battle) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"
@@ -56,7 +56,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "HP 20% 以下の時の、自分への使用回数別の最大 HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "HP 20% 以下の時の、自分への使用回数別の最大 HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The max HP increases on self by number of uses when HP falls to 20% or below does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -103,7 +103,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "味方全体への発動者基準の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "味方全体への発動者基準の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The caster-based DEF increase on all allies does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"
@@ -155,7 +155,7 @@
       ],
       "notes": [
         {
-          "ja": "戦闘開始時の、自分の失った HP に応じた防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "戦闘開始時の、自分の失った HP に応じた防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF increase on self by HP lost (from the start of battle) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"
@@ -202,7 +202,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "HP 20% 以下の時の、自分への使用回数別の最大 HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "HP 20% 以下の時の、自分への使用回数別の最大 HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The max HP increases on self by number of uses when HP falls to 20% or below does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -265,7 +265,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "味方全体への発動者基準の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "味方全体への発動者基準の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The caster-based DEF increase on all allies does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"

@@ -66,7 +66,7 @@
           "ref": 3,
           "durationRef": 4,
           "assumes": {
-            "ja": "バースト 3 段階突入時は、II の発動でバースト 3 段階に進んだ時（III の自分の発動の前）。III の自分だけの編成では起きない。灼熱コードの味方全体に自分も入る",
+            "ja": "バースト 3 段階突入時は、II の発動でバースト 3 段階に進んだ時（III の自分の発動の前）。III の自分だけの部隊では起きない。灼熱コードの味方全体に自分も入る",
             "en": "Entering Burst Stage 3 is when a Burst II activation advances the chain to Stage 3 (before her own Burst III). It does not occur with no Burst I/II allies. All Fire Code allies include herself"
           },
           "claims": [
@@ -116,7 +116,7 @@
       ],
       "notes": [
         {
-          "ja": "灼熱コードの味方全体へのバリア（最終最大HP の X%）は、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
+          "ja": "灼熱コードの味方全体へのバリア（最終最大HP の X%）は、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
           "en": "The barrier on all Fire Code allies (X% of final max HP) does not change damage by itself (it matters only with an effect reading barriers in the team; this barrier is not defined, so the model does not put allies in a barrier state; the barrier amount is out of scope, requirements 5.2)",
           "kind": "indirect",
           "path": "barrier",

@@ -53,14 +53,14 @@ describe('UnreadableSavesNotice', () => {
     expect(JSON.parse(localStorage.getItem(key!)!).raw).toBe(LEGACY);
 
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('ブラウザに保存した編成を読めなかったので');
-    expect(alert.textContent).toContain('理由: この版の編成は読めません（formatVersion undefined）');
+    expect(alert.textContent).toContain('ブラウザに保存した部隊を読めなかったので');
+    expect(alert.textContent).toContain('理由: この版の部隊は読めません（formatVersion undefined）');
     expect(alert.textContent).toContain('元の保存は残してあります。');
 
     // 次の起動: 保存は読めるが、退避がある間は知らせる
     cleanup();
     render(<Harness />);
-    expect(screen.getByRole('alert').textContent).toContain('ブラウザに保存した編成を読めなかったので');
+    expect(screen.getByRole('alert').textContent).toContain('ブラウザに保存した部隊を読めなかったので');
     expect(unreadableKeys()).toHaveLength(1);
   });
 

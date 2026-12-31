@@ -39,7 +39,7 @@ describe('間接の行', () => {
       slotNoteItems(slot, paths).filter((item) => item.level === 'indirect');
     // デルタの HP の notes だけが出る（デコイは、読む側がいない）
     expect(indirect(delta)).toHaveLength(1);
-    expect(indirect(delta)[0]!.text).toContain('（HP を読む効果が編成にあるので、ダメージが変わりえます）');
+    expect(indirect(delta)[0]!.text).toContain('（HP を読む効果が部隊にあるので、ダメージが変わりえます）');
     expect(indirect(poli)).toEqual([]);
     expect(indirect(delta, NO_READS)).toEqual([]);
   });

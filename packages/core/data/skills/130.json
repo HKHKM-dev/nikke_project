@@ -27,7 +27,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "フルバーストタイムが発動した時の、味方全体の受けるHP回復量▲（15 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "フルバーストタイムが発動した時の、味方全体の受けるHP回復量▲（15 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The Incoming Healing increase on all allies (15 s) when Full Burst Time begins does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -51,7 +51,7 @@
       ],
       "notes": [
         {
-          "ja": "自分の HP が 50% 以上の時の、味方全体の防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）。被弾なしの前提では、条件はいつも満たす",
+          "ja": "自分の HP が 50% 以上の時の、味方全体の防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）。被弾なしの前提では、条件はいつも満たす",
           "en": "The DEF increase on all allies (10 s) while own HP is 50% or more does not change damage by itself (it matters only with an effect reading DEF in the team). With no damage taken, the condition always holds",
           "kind": "indirect",
           "path": "defense"

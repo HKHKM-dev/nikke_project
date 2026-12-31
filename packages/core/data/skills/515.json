@@ -42,7 +42,7 @@
           "target": "allies",
           "ref": 9,
           "assumes": {
-            "ja": "味方が消費した弾の合計は、自分を含む編成の全員の発で減った残弾（1 発 1。装弾数無限の発は数えない）。合計が 200 の倍数に届いた発で、編成の 1 本のゲージに足す",
+            "ja": "味方が消費した弾の合計は、自分を含む部隊の全員の発で減った残弾（1 発 1。装弾数無限の発は数えない）。合計が 200 の倍数に届いた発で、部隊の 1 本のゲージに足す",
             "en": "Total ammo consumed by allies counts the rounds spent by every member including self (one per shot; shots under infinite ammo do not count). When the total reaches a multiple of 200, the charge is added to the team's single gauge on that shot"
           },
           "claims": [
@@ -123,7 +123,7 @@
       ],
       "notes": [
         {
-          "ja": "戦闘開始時とバースト使用時のデコイ（分身）は、それ自体は与ダメージを変えない（デコイを読む効果のある編成でだけ効く）",
+          "ja": "戦闘開始時とバースト使用時のデコイ（分身）は、それ自体は与ダメージを変えない（デコイを読む効果のある部隊でだけ効く）",
           "en": "The decoy (clone) at the start of battle and on Burst use does not change damage by itself (it matters only with an effect reading decoys in the team)",
           "kind": "indirect",
           "path": "decoy"

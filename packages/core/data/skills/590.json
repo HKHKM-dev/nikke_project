@@ -38,7 +38,7 @@
           ]
         },
         {
-          "ja": "必死の抵抗が終了した時の自分の最大HP▲（5 スタック・持続）は、被弾で必死の抵抗が切れたときだけ起きるので、被弾を扱わないモデルでは起きない（要件 4.2 節）。起きても、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "必死の抵抗が終了した時の自分の最大HP▲（5 スタック・持続）は、被弾で必死の抵抗が切れたときだけ起きるので、被弾を扱わないモデルでは起きない（要件 4.2 節）。起きても、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The Max HP up on self when Struggle ends (5 stacks, continuous) happens only after hits have broken Struggle, so it never happens in the model, which has no damage taken (requirements 4.2). Even then it would not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "outOfScope",
           "reads": [

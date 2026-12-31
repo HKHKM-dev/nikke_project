@@ -170,7 +170,7 @@ export function createPartyEvaluator(
     // 投げると fail になる
     request: ({ members, target }) => {
       const input = target.inputOf(members);
-      if (input === null) throw new Error('計算しない編成です');
+      if (input === null) throw new Error('計算しない部隊です');
       return { input, totalOnly: true };
     },
     answer: (job, computed) =>

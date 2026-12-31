@@ -7,7 +7,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "最後の弾丸で攻撃した時の、自分への最大HP が最も高い味方 1 機の最大HP のコピーは、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "最後の弾丸で攻撃した時の、自分への最大HP が最も高い味方 1 機の最大HP のコピーは、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Duplicating the max HP of the ally with the highest max HP onto self when firing the last bullet does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -47,13 +47,13 @@
           "kind": "noDamage"
         },
         {
-          "ja": "バーストスキルを使用した時の 2 回目からの自分の受ける HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "バーストスキルを使用した時の 2 回目からの自分の受ける HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The incoming healing increase on self from the second Burst use does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
         },
         {
-          "ja": "バーストスキルを使用した時の 3 回目からの自分の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "バーストスキルを使用した時の 3 回目からの自分の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF increase on self from the third Burst use does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"

@@ -35,7 +35,7 @@
       ],
       "notes": [
         {
-          "ja": "直前にバーストスキルを使用していない味方への防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "直前にバーストスキルを使用していない味方への防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF buff on allies who did not just use their Burst does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense",
@@ -56,7 +56,7 @@
           "ref": 6,
           "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "編成の外（定義の無いヒーラーなど）からの回復は数えない。HP が満タンでも回復は適用されたとみなす",
+            "ja": "部隊の外（定義の無いヒーラーなど）からの回復は数えない。HP が満タンでも回復は適用されたとみなす",
             "en": "Healing from outside the modeled skills (e.g. undefined healers) is not counted; a heal at full HP still counts as applied"
           },
           "claims": [
@@ -98,7 +98,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "リラックス（受ける HP 回復量▲）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "リラックス（受ける HP 回復量▲）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Relax (Incoming Healing up) does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -122,7 +122,7 @@
       ],
       "notes": [
         {
-          "ja": "バリアは、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
+          "ja": "バリアは、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
           "en": "Shields does not change damage by itself (it matters only with an effect reading barriers in the team; this barrier is not defined, so the model does not put allies in a barrier state; the barrier amount is out of scope, requirements 5.2)",
           "kind": "indirect",
           "path": "barrier",

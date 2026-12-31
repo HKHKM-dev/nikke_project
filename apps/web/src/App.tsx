@@ -3,6 +3,7 @@ import { BUILD_LABEL } from './buildLabel.ts';
 import { ComputeCache } from './compute.ts';
 import { buildInputView, notesSummarySlots, slotResultFor } from './inputView.ts';
 import { AccountMenu } from './components/AccountMenu.tsx';
+import { FormationMenu } from './components/FormationMenu.tsx';
 import { BadgeSprite } from './components/modern/BadgeIcon.tsx';
 import { PartySearchWatch } from './components/PartySearchWatch.tsx';
 import { RosterEditModal } from './components/RosterEditModal.tsx';
@@ -230,6 +231,15 @@ export function App() {
           <h1>NIKKE ダメージ計算</h1>
           {uiMode === 'classic' && <div ref={setHeaderSlot} className="app-header-slot" />}
           <div className="app-header-actions">
+            {index !== null && (
+              <FormationMenu
+                team={team}
+                parties={parties}
+                index={index}
+                roster={rosterControls.roster}
+                onApply={applyPartiesChange}
+              />
+            )}
             <AccountMenu uiMode={uiMode} roster={rosterControls} onEditRoster={() => setRosterEditing(true)} />
             <SettingsMenu uiMode={uiMode} onSelectUiMode={setUiMode} index={orderedIndex} />
           </div>

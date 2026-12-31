@@ -142,7 +142,7 @@
       ],
       "notes": [
         {
-          "ja": "オートファイア準備の中身の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く。装填数は effects[0]）",
+          "ja": "オートファイア準備の中身の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く。装填数は effects[0]）",
           "en": "The DEF increase inside Auto Fire Ready does not change damage by itself (it matters only with an effect reading DEF in the team; the loads are effects[0])",
           "kind": "indirect",
           "path": "defense"
@@ -159,7 +159,7 @@
           "ref": 1,
           "durationUntil": "battleEnd",
           "assumes": {
-            "ja": "武器の基礎のチャージ時間も 1.2 秒なので、チャージ速度の効果の無い編成では変わらない。固定は味方のチャージ速度▲に勝つ（チャージ時間は 1.2 秒のまま。C-0849）。チャージ時間▼（秒）にも勝つとみる（C-0850。▼の相手を確かめていないので仮説）",
+            "ja": "武器の基礎のチャージ時間も 1.2 秒なので、チャージ速度の効果の無い部隊では変わらない。固定は味方のチャージ速度▲に勝つ（チャージ時間は 1.2 秒のまま。C-0849）。チャージ時間▼（秒）にも勝つとみる（C-0850。▼の相手を確かめていないので仮説）",
             "en": "The weapon base charge time is also 1.2 s, so nothing changes in a team without charge speed effects. The fix wins over allies charge speed increases (the charge time stays 1.2 s; C-0849). It is taken to win over charge time reductions (seconds) too (C-0850; a hypothesis, since the target of the reduction was not confirmed)"
           },
           "claims": [

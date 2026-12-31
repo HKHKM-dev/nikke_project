@@ -39,7 +39,7 @@
           "claims": ["C-0264", "C-0316"]
         },
         {
-          "ja": "味方全体の防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "味方全体の防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF increase on all allies (10 s) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"

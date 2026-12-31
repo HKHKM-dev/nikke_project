@@ -183,7 +183,7 @@
       ],
       "notes": [
         {
-          "ja": "暴風は説明文で「持続ダメージ」でなく「ダメージ」なので、持続ダメージ▲を掛けない。確かめた編成は無い（持続ダメージ▲の使い手を混ぜていない。plan/design-mast.md 2.3 節）",
+          "ja": "暴風は説明文で「持続ダメージ」でなく「ダメージ」なので、持続ダメージ▲を掛けない。確かめた部隊は無い（持続ダメージ▲の使い手を混ぜていない。plan/design-mast.md 2.3 節）",
           "en": "Storm is described as \"damage\", not \"sustained damage\", so sustained damage up is not applied. No team has confirmed it (no sustained damage up user was mixed in. plan/design-mast.md 2.3)",
           "kind": "modeling",
           "refers": "effects[2]"

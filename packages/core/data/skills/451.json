@@ -81,7 +81,7 @@
       ],
       "notes": [
         {
-          "ja": "通常攻撃が 5 回命中した時の、自分の遮蔽物の最大 HP▲は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある編成でだけ効く）",
+          "ja": "通常攻撃が 5 回命中した時の、自分の遮蔽物の最大 HP▲は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある部隊でだけ効く）",
           "en": "The cover max HP increase on self after 5 normal attack hits does not change damage by itself (it matters only with an effect reading cover in the team)",
           "kind": "indirect",
           "path": "cover"
@@ -112,7 +112,7 @@
       ],
       "notes": [
         {
-          "ja": "自分と、自分を除く味方全体へのバリア（10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く）",
+          "ja": "自分と、自分を除く味方全体へのバリア（10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く）",
           "en": "The barriers on self and on all other allies (10 s) do not change damage by themselves (they matter only with an effect reading barriers in the team)",
           "kind": "indirect",
           "path": "barrier"

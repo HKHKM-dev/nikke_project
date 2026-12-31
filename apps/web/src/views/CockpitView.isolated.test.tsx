@@ -24,7 +24,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const stage = () => screen.getByRole('region', { name: '編成01' });
+const stage = () => screen.getByRole('region', { name: '部隊01' });
 const slot = (n: number) => within(stage()).getByRole('button', { name: new RegExp(`^スロット ${n}`) });
 const pick = (name: string) => {
   const list = document.querySelector<HTMLElement>('.cockpit-list')!;

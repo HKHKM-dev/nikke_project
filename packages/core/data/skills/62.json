@@ -102,7 +102,7 @@
       ],
       "notes": [
         {
-          "ja": "味方全体の「デバフ効果解除 1 個」は、それ自体は与ダメージを変えない（味方にデバフ（ほろ酔い・時間の▼）を付ける効果のいる編成でだけ効く。ミカ：スノーバディでは外す数え方・時刻を確かめていないので、モデルでは外さない）",
+          "ja": "味方全体の「デバフ効果解除 1 個」は、それ自体は与ダメージを変えない（味方にデバフ（ほろ酔い・時間の▼）を付ける効果のいる部隊でだけ効く。ミカ：スノーバディでは外す数え方・時刻を確かめていないので、モデルでは外さない）",
           "en": "\"Removes 1 debuff\" on all allies does not change damage by itself (it matters only with an effect that puts a debuff (Drunken, a timed debuff) on allies; how many and when it removes are not verified for Mica: Snow Buddy, so the model does not remove)",
           "kind": "indirect",
           "path": "debuff"
