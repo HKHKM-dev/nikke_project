@@ -600,6 +600,25 @@ function validateSummons(entries: Partial<Record<SkillSlot, SkillEntry>>, root: 
 }
 
 /**
+ * 条件のある持続ダメージの刻みのゲージ: 条件の状態が「〈状態〉解除まで」だと、終わりがそのフレームの登録で決まるので、登録の前に見る
+ * 1 パス目が外れたフレームの発を「状態あり」と読み、2 パス目とずれる
+ */
+function validateDotGaugeCondition(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
+  const effects = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []);
+  for (const slot of SKILL_SLOTS) {
+    entries[slot]?.effects.forEach((e, i) => {
+      if (e.kind !== 'dot' || e.gaugeOnTick !== true || e.condition?.selfState === undefined) return;
+      const { state } = e.condition.selfState;
+      if (effects.some((g) => g.kind === 'state' && g.state === state && isStateEndUntil(g.durationUntil)))
+        fail(
+          `${root}.${slot}.effects[${i}].gaugeOnTick`,
+          `the condition state "${state}" cannot last until another state ends ({ stateEnd })`,
+        );
+    });
+  }
+}
+
+/**
  * 消去（cancelState）と敵のスタック量▲（stackChange の target
  * enemy。同じ定義にその状態の dot が無ければ、編成のどの枠の付与が敵に付けた状態にも足せる）は、同じ定義の firstTick halfAfterLatest の dot の state を指す（消去で tick を止めるのは、付けるたびに刻みを付け直す形だけ。frame/dot.ts の latestDotTicks。plan/design-skill-stage13.md 2.4・2.5 節）。dot の stacksFrom の
  * enemyState も、同じ定義の dot の state を指す。消去は、敵にスタックで付ける付与の状態も指せ、damage の perCount の enemyState は
@@ -834,6 +853,7 @@ export function validateCrossChecks(entries: Partial<Record<SkillSlot, SkillEntr
     validateWhileEffects,
     validateChanceStates,
     validateDotStateRefs,
+    validateDotGaugeCondition,
     validateSummons,
     validateCooldownTimers,
     validateDotEffect,

@@ -269,5 +269,20 @@
         "events": ["range-3min-jump"]
       }
     }
+  },
+  {
+    "id": "1149-11",
+    "recording": "1149",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [355],
+    "description": "戦闘開始から 1 回目の I の発動までの動画のフレーム",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps（戦闘開始）と、I → II の替わり目の観測値",
+      "note": "戦闘開始 f843（硫酸弾の 1 回目の刻み − 71f）。発動は I → II の替わり目 f1203 の 5f 前。モデルは 361f（刻みがゲージを溜めなければ 443f）。ルマニに未実装の notes があるので、結論の根拠にはしない"
+    },
+    "source": "V-1040",
+    "readAt": "2027-01-01"
   }
 ]

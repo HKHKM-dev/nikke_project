@@ -4,6 +4,7 @@ import type { BurstActivation } from '../../../burst/schedule.ts';
 import { isResolvedShotCount, isResolvedTimer } from '../../../skills/resolve.ts';
 import { timerFramesOf } from '../../../skills/timeline.ts';
 import { countShotEvent } from '../../../skills/triggers.ts';
+import type { NamedStateId } from '../../../skills/states.ts';
 import { isCounterFullTrigger, type ShotCountKind } from '../../../skills/types.ts';
 import { dotTickTracker, groupDotsByState, type DotTickTracker } from '../../dot.ts';
 import { flightFramesAt, type FlightFrameSpan } from '../../landing.ts';
@@ -12,11 +13,21 @@ import type { FirstPassBase } from '../base.ts';
 import type { Gauge } from '../gauge.ts';
 import type { GaugeReserve } from './reserve.ts';
 
+type DotGaugeShotCount = {
+  count: ShotCountKind;
+  every: number;
+  n: number;
+  onApply: boolean;
+  /** 付くのに要る自分の状態（dot の条件 selfState。段数なしの「なら」だけ。skills/parse/dot.ts の parseDotCondition） */
+  whileState: NamedStateId | undefined;
+};
+
 /** ゲージを溜める持続ダメージを追い、付けたときと tick のゲージを足すか予約する */
 export function createDotGauges({
   flights,
   frames,
   hitGaugeEnergy,
+  lists,
   logs,
   pendingGauge,
   reserveGauge,
@@ -28,7 +39,7 @@ export function createDotGauges({
   // V-0113（10 節）: バースト使用時に付く効果（burstUse。クルミのハッキング）も同じまとまりの発火として、手順 3 の出来事で追う
   const dotGaugeTrackers: {
     slotIndex: number;
-    effects: { count: ShotCountKind; every: number; n: number; onApply: boolean }[];
+    effects: DotGaugeShotCount[];
     /** 付けたときのゲージを発火の何フレーム後に足すか（0 は発火のフレーム。C-0181） */
     applyDelay: number;
     /** tick の刻みを発火の何フレーム後から数えるか（skills/types/dot.ts の DotEffect.tickDelayFrames。0 は発火のフレーム） */
@@ -78,11 +89,17 @@ export function createDotGauges({
         }
         continue;
       }
-      const effects: { count: ShotCountKind; every: number; n: number; onApply: boolean }[] = [];
+      const effects: DotGaugeShotCount[] = [];
       let onBurstUse = false;
       for (const e of group) {
         if (isResolvedShotCount(e.trigger)) {
-          effects.push({ count: e.trigger.count, every: e.trigger.every, n: 0, onApply: e.dot!.gaugeOnApply === true });
+          effects.push({
+            count: e.trigger.count,
+            every: e.trigger.every,
+            n: 0,
+            onApply: e.dot!.gaugeOnApply === true,
+            whileState: e.condition?.selfState?.state,
+          });
         } else if (e.trigger === 'burstUse' && e.dot!.gaugeOnApply !== true) {
           onBurstUse = true;
         } else {
@@ -132,6 +149,7 @@ export function createDotGauges({
         const counted = countShotEvent(e.n, e.count, shot, e.every);
         e.n = counted.count;
         if (counted.fires === 0) continue;
+        if (e.whileState !== undefined && !lists.selfStateAt(t.slotIndex, e.whileState, f)) continue;
         fired = true;
         if (e.onApply) apply = true;
       }

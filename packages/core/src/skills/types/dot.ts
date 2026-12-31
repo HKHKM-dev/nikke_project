@@ -137,7 +137,7 @@ export type DotEffect = {
    * tick ごとに、射手の 1 ヒットぶんのバーストゲージを tick のフレームに足す。スタックの数によらない
    * （C-0181）。firstTick: afterInterval で、維持が間隔の整数倍のときだけ（8 節の 2。解決のときに見る）。トリガーは射撃の回数トリガーか、
    * burstUse（クルミのハッキング。C-0196。plan/design-raven-s1.md 10 節）か、gaugeOnApply と同じ周期のトリガー（firstTick は atApplication も
-   * 書ける。C-1504。plan/design-rosanna-co.md 7 節）。同じ state の効果は、どれも同じ値にする（tick は持続ダメージ 1 つの性質なので）
+   * 書ける。C-1504。plan/design-rosanna-co.md 7 節）。条件のある dot は、射撃の回数トリガーと段数なしの selfState だけ（ジルの硫酸弾。C-1802）。同じ state の効果は、どれも同じ値にする（tick は持続ダメージ 1 つの性質なので）
    */
   gaugeOnTick?: true;
   assumes?: LocalizedText;

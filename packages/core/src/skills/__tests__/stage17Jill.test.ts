@@ -7,6 +7,7 @@ import { planTeamRun } from '../../frame/plan.ts';
 import type { TeamInput } from '../../team.ts';
 import { itemsOf } from '../holders.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
+import { rawDefinition } from '../../__tests__/data.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam } from '../../__tests__/teamHelpers.ts';
 
 const JILL = 841;
@@ -24,6 +25,58 @@ const plan = (rids: number[]) => {
   );
   return planTeamRun(input);
 };
+
+describe('硫酸弾の刻みのゲージ（C-1802）', () => {
+  // 維持 1 秒なら、付き直し 1 回ごとに刻みの列が変わるので、1 パス目と 2 パス目の条件（acidRound）の見え方のずれが出る
+  const shortDot = () => {
+    const raw = structuredClone(rawDefinition(JILL)) as {
+      skills: { skill2: { effects: { kind: string; durationRef?: number; durationSeconds?: number }[] } };
+    };
+    const dot = raw.skills.skill2.effects.find((e) => e.kind === 'dot')!;
+    delete dot.durationRef;
+    dot.durationSeconds = 1;
+    return parseSkillDefinition(raw as never);
+  };
+  it.each([
+    [[JILL], undefined],
+    [[LITER, DELTA, JILL], undefined],
+    [[JILL], shortDot()],
+    [[LITER, DELTA, JILL], shortDot()],
+  ])('reserves one hit of gauge on every tick of the damage over time: %j', (rids, parsed) => {
+    const p = planTeamRun(
+      fixedTeam(
+        rids.map((id) => fixedSlot(id, id === JILL && parsed ? { ...SLOT_OPTIONS, parsed } : SLOT_OPTIONS)),
+        rids.length - 1,
+        { enemy },
+      ),
+    );
+    const slotIndex = rids.length - 1;
+    const ticks = p.skillHits.filter((h) => h.slotIndex === slotIndex && h.effect.dot !== undefined);
+    const gauges = p.dotGauges.filter((g) => g.slotIndex === slotIndex);
+    expect(gauges.length).toBeGreaterThan(parsed ? 30 : 100);
+    expect(gauges.map((g) => [g.kind, g.frame])).toEqual(ticks.map((h) => ['tick', h.frame]));
+    for (const g of gauges) expect(g.energy).toBe(22_000);
+  });
+
+  it('rejects a condition state that lasts until another state ends', () => {
+    const raw = structuredClone(rawDefinition(JILL)) as {
+      skills: { skill2: { effects: { kind: string; durationUntil?: unknown }[] } };
+    };
+    const grants = raw.skills.skill2.effects.filter((e) => e.kind === 'state');
+    for (const grant of grants) grant.durationUntil = { stateEnd: 'prediction' };
+    raw.skills.skill2.effects.push({ ...grants[0]!, state: 'prediction', durationUntil: 'battleEnd' } as never);
+    expect(() => parseSkillDefinition(raw as never)).toThrow(/cannot last until another state ends/);
+  });
+
+  it('charges only while the condition holds', () => {
+    const raw = structuredClone(rawDefinition(JILL)) as { skills: { skill2: { effects: { kind: string }[] } } };
+    raw.skills.skill2.effects = raw.skills.skill2.effects.filter((e) => e.kind !== 'state');
+    const p = planTeamRun(
+      fixedTeam([fixedSlot(JILL, { ...SLOT_OPTIONS, parsed: parseSkillDefinition(raw as never) })], 0, { enemy }),
+    );
+    expect(p.dotGauges).toEqual([]);
+  });
+});
 
 describe('ジル単騎（バーストなし）', () => {
   const p = plan([JILL]);
@@ -118,14 +171,20 @@ describe('読み込み', () => {
     ).toThrow(/weaponChangeEnd: true \}, \{ ended \} or "burstUse"/);
   });
 
-  it('allows only selfState as a dot condition, and not with a gauge', () => {
+  it('allows only selfState as a dot condition, and only the tick gauge with a plain selfState on a shot count', () => {
     const dot = { kind: 'dot', trigger: { count: 'normalShot' }, ref: 1, intervalSeconds: 1, durationRef: 2 };
     const cond = { selfState: { state: 'acidRound', present: true } };
     expect(() => parseSkillDefinition(def([{ ...dot, condition: cond }]))).not.toThrow();
     expect(() => parseSkillDefinition(def([{ ...dot, condition: { inFullBurst: true } }]))).toThrow();
-    expect(() => parseSkillDefinition(def([{ ...dot, condition: cond, gaugeOnTick: true }]))).toThrow(
-      /cannot charge the gauge/,
-    );
+    const ticking = { ...dot, condition: cond, firstTick: 'afterInterval', gaugeOnTick: true };
+    expect(() => parseSkillDefinition(def([ticking]))).not.toThrow();
+    expect(() => parseSkillDefinition(def([{ ...ticking, gaugeOnApply: true }]))).toThrow(/cannot charge the gauge/);
+    expect(() => parseSkillDefinition(def([{ ...ticking, trigger: 'burstUse' }]))).toThrow(/plain selfState/);
+    for (const selfState of [
+      { state: 'acidRound', present: false },
+      { state: 'acidRound', present: true, stacks: 2 },
+    ])
+      expect(() => parseSkillDefinition(def([{ ...ticking, condition: { selfState } }]))).toThrow(/plain selfState/);
     expect(() => parseSkillDefinition(def([{ ...dot, condition: cond, state: 'acidRound' }]))).toThrow(
       /cannot apply a state/,
     );

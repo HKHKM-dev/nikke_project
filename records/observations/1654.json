@@ -476,7 +476,7 @@
     "description": "2 回目の発動（フルバーストなし）の 1 ヒット（会心なし）。予測 T-hit-no-fb と同じ指定",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "f3181 の増分"
+      "note": "f3181 の増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（2800 → 2272）に移した"
     },
     "scope": {
       "slot": 3,
@@ -489,7 +489,7 @@
         "slot": 3,
         "n": 0,
         "crit": false,
-        "frame": 2800
+        "frame": 2272
       },
       "tolerance": {
         "abs": 1
@@ -514,7 +514,7 @@
     "description": "ジルの 1 ヒット（2 回目の発動の前。会心なし・胴体）",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "ジルの通常攻撃だけの増分"
+      "note": "ジルの通常攻撃だけの増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（2700 → 2172）に移した"
     },
     "scope": {
       "slot": 2,
@@ -525,7 +525,7 @@
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 2700,
+        "frame": 2172,
         "core": false,
         "crit": false,
         "distance": false
@@ -553,7 +553,7 @@
     "description": "ジルの 1 ヒット（2 回目の発動から 10 秒の間。会心なし・胴体）",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "ジルの通常攻撃だけの増分"
+      "note": "ジルの通常攻撃だけの増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（3000 → 2472）に移した"
     },
     "scope": {
       "slot": 2,
@@ -564,7 +564,7 @@
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 3000,
+        "frame": 2472,
         "core": false,
         "crit": false,
         "distance": false
@@ -592,7 +592,7 @@
     "description": "ジルの 1 ヒット（2 回目の発動の 10〜15 秒。会心なし・胴体）",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "ジルの通常攻撃だけの増分"
+      "note": "ジルの通常攻撃だけの増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（3400 → 2872）に移した"
     },
     "scope": {
       "slot": 2,
@@ -603,7 +603,7 @@
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 3400,
+        "frame": 2872,
         "core": false,
         "crit": false,
         "distance": false
@@ -631,7 +631,7 @@
     "description": "ジルの 1 ヒット（2 回目の発動の 15 秒後より後。会心なし・胴体）",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "ジルの通常攻撃だけの増分"
+      "note": "ジルの通常攻撃だけの増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（3750 → 3222）に移した"
     },
     "scope": {
       "slot": 2,
@@ -642,7 +642,7 @@
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 3750,
+        "frame": 3222,
         "core": false,
         "crit": false,
         "distance": false
@@ -670,7 +670,7 @@
     "description": "ジルの 1 ヒット（4 回目の発動から 10 秒の間。会心なし・胴体）",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "ジルの通常攻撃だけの増分"
+      "note": "ジルの通常攻撃だけの増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（6400 → 5254）に移した"
     },
     "scope": {
       "slot": 2,
@@ -681,7 +681,7 @@
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 6400,
+        "frame": 5254,
         "core": false,
         "crit": false,
         "distance": false
@@ -709,7 +709,7 @@
     "description": "ジルの 1 ヒット（4 回目の発動の 10〜15 秒。会心なし・胴体）",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "ジルの通常攻撃だけの増分"
+      "note": "ジルの通常攻撃だけの増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（6850 → 5673）に移した"
     },
     "scope": {
       "slot": 2,
@@ -720,7 +720,7 @@
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 6850,
+        "frame": 5673,
         "core": false,
         "crit": false,
         "distance": false
@@ -748,7 +748,7 @@
     "description": "ジルの 1 ヒット（4 回目の発動の 15 秒後より後。会心なし・胴体）",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "ジルの通常攻撃だけの増分"
+      "note": "ジルの通常攻撃だけの増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（7200 → 5900）に移した"
     },
     "scope": {
       "slot": 2,
@@ -759,7 +759,7 @@
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 7200,
+        "frame": 5900,
         "core": false,
         "crit": false,
         "distance": false
@@ -787,7 +787,7 @@
     "description": "ジルの 1 ヒット（6 回目の発動から 10 秒の間。距離ボーナスあり。会心なし・胴体）",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "ジルの通常攻撃だけの増分"
+      "note": "ジルの通常攻撃だけの増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（9800 → 8168）に移した"
     },
     "scope": {
       "slot": 2,
@@ -798,7 +798,7 @@
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 9800,
+        "frame": 8168,
         "core": false,
         "crit": false,
         "distance": true
@@ -826,7 +826,7 @@
     "description": "ジルの 1 ヒット（6 回目の発動の 10〜15 秒。距離ボーナスあり。会心なし・胴体）",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "ジルの通常攻撃だけの増分"
+      "note": "ジルの通常攻撃だけの増分。比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（10250 → 8618）に移した"
     },
     "scope": {
       "slot": 2,
@@ -837,7 +837,7 @@
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 10250,
+        "frame": 8618,
         "core": false,
         "crit": false,
         "distance": true
