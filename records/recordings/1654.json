@@ -1,0 +1,46 @@
+{
+  "id": "1654",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1654_anchor+jill+dorothy-goddess_wind.mp4",
+  "original": "2027-01-01_01-15-04.mp4",
+  "durationSec": 200.7,
+  "frames": 12044,
+  "fps": 60,
+  "sizeMB": 243.3,
+  "sha256": "39d6b15fe8bc",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 351,
+      "name": "アンカー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 841,
+      "name": "ジル",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 474,
+      "name": "ドロシー：ゴッデス",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Wind"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "撮影 T。操作のドロシー：ゴッデスは撃たない。V-1035",
+  "backup": {
+    "at": "2027-01-01T01:23+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

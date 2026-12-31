@@ -1,0 +1,40 @@
+{
+  "id": "1655",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1655_dorothy-goddess+crown_wind.mp4",
+  "original": "2027-01-01_01-18-41.mp4",
+  "durationSec": 199.3,
+  "frames": 11957,
+  "fps": 60,
+  "sizeMB": 241.9,
+  "sha256": "78508439d1b0",
+  "team": [
+    {
+      "slot": 2,
+      "rid": 474,
+      "name": "ドロシー：ゴッデス",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Wind"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "撮影 U。操作のクラウンは撃たない。オートバーストは ON（依頼は OFF。I がいないのでバーストは起きない）。V-1035",
+  "backup": {
+    "at": "2027-01-01T01:24+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

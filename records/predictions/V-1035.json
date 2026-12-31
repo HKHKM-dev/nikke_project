@@ -1,0 +1,563 @@
+{
+  "verification": "V-1035",
+  "note": "撮影 T（アンカー（1 枠目・I）+ ジル（2 枠目・III）+ ドロシー：ゴッデス（3 枠目・II・操作・オート射撃 OFF）・オートバースト ON）と撮影 U（ドロシー：ゴッデス（2 枠目・AI）+ クラウン（3 枠目・操作・オート射撃 OFF）・オートバースト OFF）の予測。風圧の BigArms・3 分モード・スペック固定 ON（スキル Lv10）",
+  "team": [
+    {
+      "rid": 351,
+      "slot": 1
+    },
+    {
+      "rid": 841,
+      "slot": 2
+    },
+    {
+      "rid": 474,
+      "slot": 3,
+      "controlled": true
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "note": "いまの定義（戦闘開始からの 1 秒の周期・拡張武装展開の間・1 ヒットが 243%・5 ヒット）"
+    },
+    {
+      "id": "H-split",
+      "note": "243% を 5 ヒットで等分する（1 ヒットは 48.6%）",
+      "override": {
+        "dropEffects": [
+          {
+            "rid": 474,
+            "skill": "burst",
+            "index": 2
+          },
+          {
+            "rid": 474,
+            "skill": "burst",
+            "index": 3
+          },
+          {
+            "rid": 474,
+            "skill": "burst",
+            "index": 4
+          },
+          {
+            "rid": 474,
+            "skill": "burst",
+            "index": 5
+          }
+        ],
+        "addEffects": [
+          {
+            "rid": 474,
+            "skill": "burst",
+            "effect": {
+              "kind": "damage",
+              "trigger": {
+                "everySeconds": 1,
+                "carry": true
+              },
+              "condition": {
+                "selfState": "expansiveArmament"
+              },
+              "delayFrames": 6,
+              "damageType": "skill",
+              "ref": 5,
+              "hitOffsetFrames": [0, 12, 24, 36, 48]
+            },
+            "replace": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "H-noAdv",
+      "note": "有利コードのダメージ適用が乗らない（対照）",
+      "override": {
+        "dropEffects": [
+          {
+            "rid": 474,
+            "skill": "skill1",
+            "index": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "H-noAlly",
+      "note": "拡張武装展開の間の味方全体の攻撃力▲が乗らない（対照）",
+      "override": {
+        "dropEffects": [
+          {
+            "rid": 474,
+            "skill": "skill1",
+            "index": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "H-healTick",
+      "note": "持続回復が 1 秒ごとの刻みでも「回復を受けた時」を起こす（刻みのある 5 秒を、維持の無い 5 回の回復で書く代わりに、維持を外して 1 秒ごとの回復にした近似）",
+      "override": {
+        "addEffects": [
+          {
+            "rid": 474,
+            "skill": "skill2",
+            "effect": {
+              "kind": "heal",
+              "trigger": {
+                "everySeconds": 1
+              },
+              "target": "allies",
+              "ref": 1
+            },
+            "replace": 0
+          }
+        ]
+      }
+    }
+  ],
+  "targets": [
+    {
+      "id": "T-hit-no-fb",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 0,
+        "crit": false,
+        "frame": 2800
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "2 回目のチェーン（III の CT でフルバーストにならない）の、拡張武装展開の間の 1 ヒット（会心なし）"
+    },
+    {
+      "id": "T-hit-fb",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 0,
+        "crit": false,
+        "frame": 1100
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "1 回目のチェーンの、フルバーストの中で発動した 1 ヒット（会心なし）"
+    },
+    {
+      "id": "T-hits-1st",
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:0",
+        "count": 10
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "1 回目の発動からの、最初の 10 ヒットの動画のフレーム"
+    },
+    {
+      "id": "T-hits-2nd",
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:1",
+        "count": 10
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "2 回目の発動からの、最初の 10 ヒットの動画のフレーム"
+    },
+    {
+      "id": "T-hits-3rd",
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:2",
+        "count": 10
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "3 回目の発動からの、最初の 10 ヒットの動画のフレーム"
+    },
+    {
+      "id": "T-hits-per-burst",
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:1",
+        "within": "untilNext"
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "note": "2 回目の発動の間のヒットの数"
+    },
+    {
+      "id": "T-jill-base",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 2700,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "ジルの 1 ヒット（1 回目のバーストの前）"
+    },
+    {
+      "id": "T-jill-armament",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 3000,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "ジルの 1 ヒット（2 回目の拡張武装展開の間。攻撃力▲と攻撃ダメージ▲）"
+    },
+    {
+      "id": "T-jill-after-10s",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 3400,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "ジルの 1 ヒット（拡張武装展開が切れた後、攻撃ダメージ▲ 15 秒の間）"
+    },
+    {
+      "id": "T-jill-after-15s",
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 3750,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "ジルの 1 ヒット（どちらも切れた後）"
+    },
+    {
+      "id": "U-base",
+      "model": "sim",
+      "metric": "hitDamage",
+      "team": [
+        {
+          "rid": 474,
+          "slot": 2
+        },
+        {
+          "rid": 330,
+          "slot": 3,
+          "controlled": true
+        }
+      ],
+      "args": {
+        "slot": 2,
+        "frame": 400,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "撮影 U。1 回目の持続回復（10 秒）の前のドロシー：ゴッデスの 1 ヒット"
+    },
+    {
+      "id": "U-healed",
+      "model": "sim",
+      "metric": "hitDamage",
+      "team": [
+        {
+          "rid": 474,
+          "slot": 2
+        },
+        {
+          "rid": 330,
+          "slot": 3,
+          "controlled": true
+        }
+      ],
+      "args": {
+        "slot": 2,
+        "frame": 700,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "撮影 U。1 回目の持続回復から 7 秒の間（クラウンの S2 の攻撃ダメージ▲）"
+    },
+    {
+      "id": "U-gap",
+      "model": "sim",
+      "metric": "hitDamage",
+      "team": [
+        {
+          "rid": 474,
+          "slot": 2
+        },
+        {
+          "rid": 330,
+          "slot": 3,
+          "controlled": true
+        }
+      ],
+      "args": {
+        "slot": 2,
+        "frame": 1100,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "撮影 U。7 秒が切れてから 2 回目の持続回復（20 秒）まで。刻みでも発動するなら▲が残る"
+    },
+    {
+      "id": "U-buff-starts",
+      "model": "sim",
+      "metric": "buffWindowStarts",
+      "team": [
+        {
+          "rid": 474,
+          "slot": 2
+        },
+        {
+          "rid": 330,
+          "slot": 3,
+          "controlled": true
+        }
+      ],
+      "args": {
+        "slot": 2,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "count": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "note": "撮影 U。クラウンの S2 の攻撃ダメージ▲の窓の始まり"
+    }
+  ],
+  "predicted": {
+    "at": "2026-12-31",
+    "commit": "8a6e5bafa3f2f3eeb9be73c97ce29860ac1ba76e",
+    "values": {
+      "H1": {
+        "T-hit-no-fb": 1072311.6393000002,
+        "T-hit-fb": 1608467.4589500003,
+        "T-hits-1st": [7, 19, 53, 65, 77, 88, 100, 112, 124, 136],
+        "T-hits-2nd": [7, 19, 31, 43, 55, 66, 78, 90, 102, 114],
+        "T-hits-3rd": [61, 73, 85, 97, 109, 120, 132, 144, 156, 168],
+        "T-hits-per-burst": 50,
+        "T-jill-base": 110715,
+        "T-jill-armament": 277632,
+        "T-jill-after-10s": 166073,
+        "T-jill-after-15s": 110715,
+        "U-base": 14546,
+        "U-healed": 17599,
+        "U-gap": 14546,
+        "U-buff-starts": [589, 1178, 1767]
+      },
+      "H-split": {
+        "T-hit-no-fb": 214462.32786000002,
+        "T-hit-fb": 321693.49179,
+        "T-hits-1st": [7, 19, 53, 65, 77, 88, 100, 112, 124, 136],
+        "T-hits-2nd": [7, 19, 31, 43, 55, 66, 78, 90, 102, 114],
+        "T-hits-3rd": [61, 73, 85, 97, 109, 120, 132, 144, 156, 168],
+        "T-hits-per-burst": 50,
+        "T-jill-base": 110715,
+        "T-jill-armament": 277632,
+        "T-jill-after-10s": 166073,
+        "T-jill-after-15s": 110715,
+        "U-base": 14546,
+        "U-healed": 17599,
+        "U-gap": 14546,
+        "U-buff-starts": [589, 1178, 1767]
+      },
+      "H-noAdv": {
+        "T-hit-no-fb": 974828.763,
+        "T-hit-fb": 1462243.1445,
+        "T-hits-1st": [7, 19, 53, 65, 77, 88, 100, 112, 124, 136],
+        "T-hits-2nd": [7, 19, 31, 43, 55, 66, 78, 90, 102, 114],
+        "T-hits-3rd": [61, 73, 85, 97, 109, 120, 132, 144, 156, 168],
+        "T-hits-per-burst": 50,
+        "T-jill-base": 110715,
+        "T-jill-armament": 277632,
+        "T-jill-after-10s": 166073,
+        "T-jill-after-15s": 110715,
+        "U-base": 13224,
+        "U-healed": 15999,
+        "U-gap": 13224,
+        "U-buff-starts": [589, 1178, 1767]
+      },
+      "H-noAlly": {
+        "T-hit-no-fb": 663618.4929000002,
+        "T-hit-fb": 995427.7393500002,
+        "T-hits-1st": [7, 19, 53, 65, 77, 88, 100, 112, 124, 136],
+        "T-hits-2nd": [7, 19, 31, 43, 55, 66, 78, 90, 102, 114],
+        "T-hits-3rd": [61, 73, 85, 97, 109, 120, 132, 144, 156, 168],
+        "T-hits-per-burst": 50,
+        "T-jill-base": 110715,
+        "T-jill-armament": 166073,
+        "T-jill-after-10s": 166073,
+        "T-jill-after-15s": 110715,
+        "U-base": 14546,
+        "U-healed": 17599,
+        "U-gap": 14546,
+        "U-buff-starts": [589, 1178, 1767]
+      },
+      "H-healTick": {
+        "T-hit-no-fb": 1072311.6393000002,
+        "T-hit-fb": 1608467.4589500003,
+        "T-hits-1st": [7, 19, 53, 65, 77, 88, 100, 112, 124, 136],
+        "T-hits-2nd": [7, 19, 31, 43, 55, 66, 78, 90, 102, 114],
+        "T-hits-3rd": [61, 73, 85, 97, 109, 120, 132, 144, 156, 168],
+        "T-hits-per-burst": 50,
+        "T-jill-base": 110715,
+        "T-jill-armament": 277632,
+        "T-jill-after-10s": 166073,
+        "T-jill-after-15s": 110715,
+        "U-base": 17599,
+        "U-healed": 17599,
+        "U-gap": 17599,
+        "U-buff-starts": [59]
+      }
+    }
+  }
+}
