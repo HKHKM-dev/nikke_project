@@ -27,19 +27,46 @@ const plan = (rids: number[]) => {
 };
 
 describe('硫酸弾の刻みのゲージ（C-1802）', () => {
-  it.each([[[JILL]], [[LITER, DELTA, JILL]]])(
-    'reserves one hit of gauge on every tick of the damage over time: %j',
-    (rids) => {
-      const p = plan(rids);
-      const slotIndex = rids.length - 1;
-      const ticks = p.skillHits.filter((h) => h.slotIndex === slotIndex && h.effect.dot !== undefined);
-      const gauges = p.dotGauges.filter((g) => g.slotIndex === slotIndex);
-      expect(gauges.length).toBeGreaterThan(100);
-      // 1 パス目の条件（acidRound）の見え方が 2 パス目とずれると、付き直しが欠けて列が変わる
-      expect(gauges.map((g) => [g.kind, g.frame])).toEqual(ticks.map((h) => ['tick', h.frame]));
-      for (const g of gauges) expect(g.energy).toBe(22_000);
-    },
-  );
+  // 維持 1 秒なら、付き直し 1 回ごとに刻みの列が変わるので、1 パス目と 2 パス目の条件（acidRound）の見え方のずれが出る
+  const shortDot = () => {
+    const raw = structuredClone(rawDefinition(JILL)) as {
+      skills: { skill2: { effects: { kind: string; durationRef?: number; durationSeconds?: number }[] } };
+    };
+    const dot = raw.skills.skill2.effects.find((e) => e.kind === 'dot')!;
+    delete dot.durationRef;
+    dot.durationSeconds = 1;
+    return parseSkillDefinition(raw as never);
+  };
+  it.each([
+    [[JILL], undefined],
+    [[LITER, DELTA, JILL], undefined],
+    [[JILL], shortDot()],
+    [[LITER, DELTA, JILL], shortDot()],
+  ])('reserves one hit of gauge on every tick of the damage over time: %j', (rids, parsed) => {
+    const p = planTeamRun(
+      fixedTeam(
+        rids.map((id) => fixedSlot(id, id === JILL && parsed ? { ...SLOT_OPTIONS, parsed } : SLOT_OPTIONS)),
+        rids.length - 1,
+        { enemy },
+      ),
+    );
+    const slotIndex = rids.length - 1;
+    const ticks = p.skillHits.filter((h) => h.slotIndex === slotIndex && h.effect.dot !== undefined);
+    const gauges = p.dotGauges.filter((g) => g.slotIndex === slotIndex);
+    expect(gauges.length).toBeGreaterThan(parsed ? 30 : 100);
+    expect(gauges.map((g) => [g.kind, g.frame])).toEqual(ticks.map((h) => ['tick', h.frame]));
+    for (const g of gauges) expect(g.energy).toBe(22_000);
+  });
+
+  it('rejects a condition state that lasts until another state ends', () => {
+    const raw = structuredClone(rawDefinition(JILL)) as {
+      skills: { skill2: { effects: { kind: string; durationUntil?: unknown }[] } };
+    };
+    const grants = raw.skills.skill2.effects.filter((e) => e.kind === 'state');
+    for (const grant of grants) grant.durationUntil = { stateEnd: 'prediction' };
+    raw.skills.skill2.effects.push({ ...grants[0]!, state: 'prediction', durationUntil: 'battleEnd' } as never);
+    expect(() => parseSkillDefinition(raw as never)).toThrow(/cannot last until another state ends/);
+  });
 
   it('charges only while the condition holds', () => {
     const raw = structuredClone(rawDefinition(JILL)) as { skills: { skill2: { effects: { kind: string }[] } } };

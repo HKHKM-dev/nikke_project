@@ -413,7 +413,7 @@ function validateTimerDotGauge(effect: DotEffect, path: string): void {
   const trigger = effect.trigger;
   if (!isTimerTrigger(trigger)) return;
   // 1 パス目は発火を timerFramesOf で前もって出すので、ループの中で追う周期（クールタイムの印・since）は組まない
-  // （条件のある dot はゲージを書けない。parseDotCondition）。状態の名前は、同じ状態のほかの dot とのまとまり・解除・スタック量▲を
+  // （条件のある dot のゲージは射撃の回数のきっかけだけ。parseDotCondition）。状態の名前は、同じ状態のほかの dot とのまとまり・解除・スタック量▲を
   // 1 パス目が追わないので組まない
   if (trigger.cooldown === true || trigger.since !== undefined)
     fail(path, 'a dot with gauge on a timer needs a timer without cooldown or since');
