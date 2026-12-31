@@ -682,6 +682,26 @@ export function weaponChangeParts(
 }
 
 /**
+ * AI の枠（操作していない枠）の、フルバーストの窓の中のコア命中率（TargetProfile.aiFullBurstCoreHitRate）。的の表のコア命中率に対する
+ * 比を掛けるので、命中率▲▼は表の値と同じ割合で残る。行の無い武器種・着地点と、手入力・未測定の部分はそのまま（C-1781。仮説）。
+ * shortcut: 通常攻撃のダメージにだけ効き、1 パス目のコアの命中の回数（コアヒットのきっかけ）と autoConditionSummary の平均は表の値のまま。
+ * 使い手のいる録画で差が見えたら 1 パス目にも渡す
+ */
+export function aiFullBurstCoreParts(
+  enemy: EnemyInput,
+  parts: readonly LandingPart[],
+  character: CharacterData,
+): readonly LandingPart[] {
+  const table = enemy.target?.aiFullBurstCoreHitRate;
+  if (table === undefined) return parts;
+  return parts.map((p) => {
+    const rate = p.landing === null ? null : targetRateOf(table, character, p.landing);
+    if (rate === null || !p.tableCoreHitRate) return p;
+    return { ...p, condition: { ...p.condition, coreHitRate: (p.condition.coreHitRate * rate) / p.tableCoreHitRate } };
+  });
+}
+
+/**
  * 録画で読んだコア命中率（TeamSlotInput.observedCoreHitRates。plan/design-observed-core-rates.md 3 節）で、配分の部分のうち着地点の距離帯と
  * フルバーストの有無が合う部分のコア命中率を置き換える。着地点の無い部分（手入力・未測定）と、合う組の無い部分はそのまま。
  * 命中率▲▼は掛けない（録画の割合はそれを含んだ結果）

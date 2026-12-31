@@ -9,6 +9,7 @@ import type { EnemyInput } from '../damage.ts';
 import { enemyEventsOf, enemyLandingsOf, parseEnemyPresets, rangeEnemyPreset, targetProfileOf } from '../enemies.ts';
 import { runFirstPass } from '../frame/firstPass.ts';
 import {
+  aiFullBurstCoreParts,
   autoConditionAt,
   bulletHitRateAt,
   coreHitRateAt,
@@ -40,6 +41,8 @@ import type { TimelineSlot } from '../skills/timeline.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { SlotCondition, TeamInput, TeamSlotInput } from '../team.ts';
 import type { CharacterData, ShotParams, WeaponType } from '../types.ts';
+import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../scripts/records-data.ts';
+import { buildTeamInput } from '../records/observations/teamInput.ts';
 import { makeCharacter } from './fixtures.ts';
 import { battleSecondsToFrames, gameSecondsToFrame } from '../time.ts';
 import { readData } from './data.ts';
@@ -703,6 +706,66 @@ describe('編成（自動の条件）', () => {
     }
     const note = landingNotes(plan, slots[0]!, 0, enemy()).find((x) => x.code === 'auto-condition')!;
     expect(note.message.ja).toContain('C-1554');
+  });
+
+  describe('AI の枠の MG の、フルバーストの窓の中のコア命中率（C-1781）', () => {
+    const mg = slot(weapon('MG', { min: 35, max: 55 }, 3, mgShot), true);
+    const rate = (profile.aiFullBurstCoreHitRate!.MG as Record<string, number>).far!;
+    const plan = planLandings([mg], enemy(), battleSecondsToFrames(180), [null])!;
+    const cores = (landing: string, n: HitRateN, s = mg) =>
+      aiFullBurstCoreParts(enemy(), landingPartsWith(plan, mg, 0, landing, n), s.character).map(
+        (p) => p.condition.coreHitRate,
+      );
+
+    it('lowers only the far landing of MG, and scales the hit-rate-down value by the same ratio', () => {
+      expect(cores('far', upOnly(0))[0]).toBeCloseTo(rate, 12);
+      const table = (l: string, n: HitRateN) => landingPartsWith(plan, mg, 0, l, n).map((p) => p.condition.coreHitRate);
+      for (const l of ['near', 'midNear', 'midFar']) expect(cores(l, upOnly(0))).toEqual(table(l, upOnly(0)));
+      const down = table('far', downOnly(-0.2))[0]!;
+      expect(cores('far', downOnly(-0.2))[0]).toBeCloseTo((down * rate) / table('far', upOnly(0))[0]!, 12);
+      const ar = slot(weapon('AR', { min: 25, max: 45 }, 3, mgShot), true);
+      expect(cores('far', upOnly(0), ar)).toEqual(table('far', upOnly(0)));
+    });
+
+    it('applies to the damage of an uncontrolled slot inside full burst only', () => {
+      const file = loadRecordingsFile();
+      const input = buildTeamInput(
+        recordingMap(file).get('1470')!,
+        { enemy: 'range-bigarms-fire', events: ['range-3min-jump'], condition: 'auto', burst: true },
+        loadRecordsData(file),
+      );
+      const mgSlot = input.slots.findIndex((s) => s?.character.weaponType === 'MG');
+      const run = (controlledSlot: number, target: typeof profile) =>
+        runSimulation({ ...input, controlledSlot, enemy: { ...input.enemy, target } }).slots[mgSlot]!.segments;
+      const { aiFullBurstCoreHitRate: _, ...without } = profile;
+      const other = mgSlot === 0 ? 1 : 0;
+      const before = run(other, without);
+      const changed = run(other, profile).filter((s, i) => s.damage !== before[i]!.damage);
+      expect(changed.length).toBeGreaterThan(0);
+      expect(changed.every((s) => s.fullBurst)).toBe(true);
+      expect(run(mgSlot, profile).map((s) => s.damage)).toEqual(run(mgSlot, without).map((s) => s.damage));
+    });
+
+    it('keeps the damage while a weapon change is active (モダニア as an uncontrolled slot)', () => {
+      const file = loadRecordingsFile();
+      const input = buildTeamInput(
+        recordingMap(file).get('1593')!,
+        { enemy: 'range-bigarms-fire', events: ['range-3min-jump'], condition: 'auto', burst: true },
+        loadRecordsData(file),
+      );
+      const index = input.slots.findIndex((s) => s?.character.resourceId === 260);
+      const { aiFullBurstCoreHitRate: _, ...without } = profile;
+      const result = (target: typeof profile) => runSimulation({ ...input, enemy: { ...input.enemy, target } });
+      const [after, before] = [result(profile), result(without)];
+      const far = after.landings!.filter((l) => l.band === 'far');
+      const changing = after.slots[index]!.segments.flatMap((s, i) =>
+        s.fullBurst && s.trigger.buffs.weapon !== null && far.some((l) => l.start <= s.start && s.start < l.end)
+          ? [[s.damage, before.slots[index]!.segments[i]!.damage]]
+          : [],
+      );
+      expect(changing.some(([d]) => d! > 0)).toBe(true);
+      for (const [d, b] of changing) expect(d).toBe(b);
+    });
   });
 
   describe('MG の撃ち始めの外れ（C-0780。plan/design-mg-start-misses.md 3 節）', () => {

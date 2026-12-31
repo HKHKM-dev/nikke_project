@@ -496,6 +496,11 @@ function parseTargetProfile(v: unknown, path: string): TargetProfile {
             FRAMES,
           ),
         }),
+    ...(v.aiFullBurstCoreHitRate === undefined
+      ? {}
+      : {
+          aiFullBurstCoreHitRate: parseRateTable(v.aiFullBurstCoreHitRate, `${path}.aiFullBurstCoreHitRate`, keys),
+        }),
     ...(v.hitRateDown === undefined
       ? {}
       : { hitRateDown: parseHitRateDown(v.hitRateDown, `${path}.hitRateDown`, keys) }),
