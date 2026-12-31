@@ -2346,3 +2346,27 @@ label:has([aria-disabled='true']) {
   color: var(--app-border);
   user-select: none;
 }
+
+/* 編成の保存の欄。開いた後に一覧が伸びても位置がずれないよう、幅を決めておく */
+.formation-panel {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+}
+.app-header-actions .header-menu-button {
+  white-space: nowrap;
+}
+.formation-panel input {
+  flex: 1;
+  min-width: 0;
+}
+.formation-list {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding: 0;
+  list-style: none;
+}
+.formation-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

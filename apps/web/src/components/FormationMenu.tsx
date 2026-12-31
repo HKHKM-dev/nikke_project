@@ -1,0 +1,143 @@
+// 右上の「編成」のメニュー。いまの部隊一式に名前を付けて残し、読み込み・削除する（savedFormations.ts）
+import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
+import { useState } from 'react';
+import type { PartiesChange, PartiesState } from '../parties.ts';
+import {
+  FORMATION_KEYS,
+  applyFormation,
+  formationOf,
+  formationParties,
+  readFormations,
+  withSaved,
+  type StoredFormation,
+} from '../savedFormations.ts';
+import { readStorage, writeStorage } from '../storage.ts';
+import type { TeamState } from '../team.ts';
+import { InlineConfirm } from './InlineConfirm.tsx';
+import { Popover } from './Popover.tsx';
+
+type Props = {
+  team: TeamState;
+  parties: PartiesState;
+  index: readonly CharacterIndexEntry[];
+  roster: BuildSnapshot | null;
+  onApply: (next: PartiesChange) => void;
+};
+
+export function FormationMenu(props: Props) {
+  return (
+    <Popover
+      button="編成"
+      buttonClassName="header-menu-button"
+      label="編成の保存"
+      align="right"
+      panelClassName="formation-panel"
+    >
+      {(close) => <FormationList {...props} onDone={close} />}
+    </Popover>
+  );
+}
+
+type Pending = { type: 'load' | 'delete' | 'overwrite'; name: string };
+
+function FormationList({ team, parties, index, roster, onApply, onDone }: Props & { onDone: () => void }) {
+  const key = FORMATION_KEYS[parties.mode];
+  const [list, setList] = useState(() => readFormations(readStorage(key)));
+  const [name, setName] = useState('');
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  if (list === null) return <p className="error">保存した編成を読めません（壊れています）。上書きはしません。</p>;
+
+  /** ほかのタブの保存を消さないように、書く直前に読み直す */
+  const update = (change: (now: StoredFormation[]) => StoredFormation[]) => {
+    const now = readFormations(readStorage(key));
+    const next = now === null ? null : change(now);
+    const ok = next !== null && writeStorage(key, JSON.stringify(next));
+    if (ok) setList(next);
+    setError(ok ? null : '保存できませんでした（ブラウザの保存が使えないか、いっぱいです）。');
+    setPending(null);
+    return ok;
+  };
+  const save = () => {
+    if (update((now) => withSaved(now, formationOf(name.trim(), parties, team)))) setName('');
+  };
+  const confirm = ({ type, name: target }: Pending) => {
+    if (type === 'overwrite') return save();
+    if (type === 'delete') return update((now) => now.filter((f) => f.name !== target));
+    const item = list.find((f) => f.name === target);
+    const formation = item && formationParties(item, index, parties.mode);
+    if (!formation) return;
+    onApply(applyFormation(parties, team, formation, roster));
+    onDone();
+  };
+  const PROMPTS = {
+    load: ['いまの部隊を、この編成に置き換えます。', '読み込む'],
+    delete: ['この編成を消します。', '消す'],
+    overwrite: ['同じ名前の編成を上書きします。', '上書き'],
+  } as const;
+
+  return (
+    <div>
+      <form
+        className="button-row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (list.some((f) => f.name === name.trim())) setPending({ type: 'overwrite', name: name.trim() });
+          else save();
+        }}
+      >
+        <input
+          aria-label="編成の名前"
+          placeholder="編成の名前"
+          maxLength={40}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <button type="submit" className="advanced-settings-button" disabled={name.trim() === ''}>
+          保存
+        </button>
+      </form>
+      {list.length === 0 && <p className="note">保存した編成はありません。</p>}
+      <ul className="formation-list">
+        {list.map((f) => {
+          const readable = formationParties(f, index, parties.mode) !== null;
+          return (
+            <li key={f.name} className="button-row">
+              <span className="formation-name">
+                {f.name}
+                {!readable && '（読めません）'}
+              </span>
+              <button
+                type="button"
+                className="advanced-settings-button"
+                aria-label={`${f.name} を読み込む`}
+                disabled={!readable}
+                onClick={() => setPending({ type: 'load', name: f.name })}
+              >
+                読み込む
+              </button>
+              <button
+                type="button"
+                className="advanced-settings-button"
+                aria-label={`${f.name} を削除`}
+                onClick={() => setPending({ type: 'delete', name: f.name })}
+              >
+                削除
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {pending && (
+        <InlineConfirm
+          prompt={`${PROMPTS[pending.type][0]}（${pending.name}）`}
+          confirmLabel={PROMPTS[pending.type][1]}
+          onConfirm={() => confirm(pending)}
+          onCancel={() => setPending(null)}
+        />
+      )}
+      {error && <p className="error">{error}</p>}
+    </div>
+  );
+}
