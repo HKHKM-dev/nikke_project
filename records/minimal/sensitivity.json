@@ -28820,7 +28820,7 @@
     {
       "observation": "1149-06",
       "element": "ルマニ burst.effects[0]",
-      "key": "646770abeff4ade2",
+      "key": "4dd148f61cc6dce3",
       "effective": true,
       "minus": -8554,
       "plus": 0
@@ -28828,7 +28828,7 @@
     {
       "observation": "1149-07",
       "element": "ルマニ burst.effects[0]",
-      "key": "a7c020c4b214d0bd",
+      "key": "d5738c0bd6e888c8",
       "effective": true,
       "minus": -11120,
       "plus": 0
@@ -28836,7 +28836,7 @@
     {
       "observation": "1149-08",
       "element": "ルマニ burst.effects[0]",
-      "key": "a50b9828a09ac709",
+      "key": "56ac1f5fc32d504c",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -38849,7 +38849,7 @@
     {
       "observation": "1654-01",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "abd47467a24b49a4",
+      "key": "79b8d544c2c77cc9",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38857,7 +38857,7 @@
     {
       "observation": "1654-02",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "484c5f2e65c82555",
+      "key": "09859c379473d764",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38865,7 +38865,7 @@
     {
       "observation": "1654-03",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "b66c3a151b2716e6",
+      "key": "b5b42f1eb0c07de3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38873,7 +38873,7 @@
     {
       "observation": "1654-04",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "64a13c2c166512f7",
+      "key": "1d517689ce272a5e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38881,7 +38881,7 @@
     {
       "observation": "1654-06",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "d6ecb1fbec8764b2",
+      "key": "264105789028d1e7",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38889,7 +38889,7 @@
     {
       "observation": "1654-07",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "a6741eb9da0cfabc",
+      "key": "e092f0e2d80c44a1",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38897,7 +38897,7 @@
     {
       "observation": "1654-08",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "c63e609ce035fde3",
+      "key": "08e29d19c98e8312",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38905,7 +38905,7 @@
     {
       "observation": "1654-09",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "d3c13aeafcacc1eb",
+      "key": "1f0d0ae3fd699eda",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38913,7 +38913,7 @@
     {
       "observation": "1654-10",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "0b5e315c18ce307b",
+      "key": "7f02ddd9038b4b2a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38921,7 +38921,7 @@
     {
       "observation": "1654-11",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "b333bfbbd96df8aa",
+      "key": "76037938716dbfbf",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38929,7 +38929,7 @@
     {
       "observation": "1654-12",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "53584268fb51bfc9",
+      "key": "12db33253be7cac0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38937,7 +38937,7 @@
     {
       "observation": "1654-13",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "9bb85a6e8f46f99d",
+      "key": "22285e7703484b2c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38945,7 +38945,7 @@
     {
       "observation": "1654-16",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "8be77be3773cc152",
+      "key": "8a4e1df4629c7d37",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38953,7 +38953,7 @@
     {
       "observation": "1654-17",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "80d904bf69817c96",
+      "key": "bd1254a0860c1343",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38961,7 +38961,7 @@
     {
       "observation": "1654-18",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "c0325397144fdbb4",
+      "key": "78315b3e955846e5",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38969,7 +38969,7 @@
     {
       "observation": "1654-19",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "800a413c94dfa86f",
+      "key": "d144fb81777015fa",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38977,7 +38977,7 @@
     {
       "observation": "1654-20",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "ae2e08d3f64bbcd2",
+      "key": "ba37d1660bcfafcf",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38985,7 +38985,7 @@
     {
       "observation": "1654-21",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "30816d254ddf39dc",
+      "key": "4128c66d58e84094",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38993,7 +38993,7 @@
     {
       "observation": "1654-22",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "42164c2eb7b4bf37",
+      "key": "b13e6eff34cb2d5c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39001,7 +39001,7 @@
     {
       "observation": "1654-23",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "37101ff11e6a266c",
+      "key": "2a47d13d4d4cec78",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39009,7 +39009,7 @@
     {
       "observation": "1654-26",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "38d6f081f74dd730",
+      "key": "11a6633a381921ed",
       "effective": false,
       "minus": 0,
       "plus": null
