@@ -50,6 +50,14 @@ export function formationOf(name: string, state: PartiesState, team: TeamState):
   return { name, formatVersion: TEAM_FORMAT_VERSION, parties };
 }
 
+/** 名前を付けずに保存するときの名前: まだ使っていない「編成N」の、いちばん小さい番号 */
+export function defaultName(list: readonly StoredFormation[]): string {
+  const used = new Set(list.map((f) => f.name));
+  let n = 1;
+  while (used.has(`編成${n}`)) n++;
+  return `編成${n}`;
+}
+
 /** 同じ名前があれば置き換え、無ければ末尾に足す */
 export function withSaved(list: readonly StoredFormation[], item: StoredFormation): StoredFormation[] {
   return list.some((f) => f.name === item.name) ? list.map((f) => (f.name === item.name ? item : f)) : [...list, item];

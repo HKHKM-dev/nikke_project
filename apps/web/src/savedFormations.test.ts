@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { applyFormation, formationOf, formationParties, readFormations, withSaved } from './savedFormations.ts';
+import {
+  applyFormation,
+  defaultName,
+  formationOf,
+  formationParties,
+  readFormations,
+  withSaved,
+} from './savedFormations.ts';
 import { INITIAL_PARTIES, type PartiesState } from './parties.ts';
 import { INITIAL_TEAM_STATE, teamReducer, type TeamState } from './team.ts';
 
@@ -25,6 +32,16 @@ describe('savedFormations', () => {
     expect(formationParties(restored[0]!, [], 'solo')).toBeNull();
     expect(formationParties(restored[0]!, index, 'union')).toBeNull();
     expect(readFormations('{')).toBeNull();
+  });
+
+  it('名前が無ければ、空いている番号を付ける', () => {
+    expect(defaultName([])).toBe('編成1');
+    expect(
+      defaultName([
+        { ...saved, name: '編成1' },
+        { ...saved, name: '編成3' },
+      ]),
+    ).toBe('編成2');
   });
 
   it('同じ名前は置き換える', () => {

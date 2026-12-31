@@ -5,6 +5,7 @@ import type { PartiesChange, PartiesState } from '../parties.ts';
 import {
   FORMATION_KEYS,
   applyFormation,
+  defaultName,
   formationOf,
   formationParties,
   readFormations,
@@ -60,7 +61,7 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
     return ok;
   };
   const save = () => {
-    if (update((now) => withSaved(now, formationOf(name.trim(), parties, team)))) setName('');
+    if (update((now) => withSaved(now, formationOf(name.trim() || defaultName(now), parties, team)))) setName('');
   };
   const confirm = ({ type, name: target }: Pending) => {
     if (type === 'overwrite') return save();
@@ -89,12 +90,12 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
       >
         <input
           aria-label="編成の名前"
-          placeholder="編成の名前"
+          placeholder="編成の名前（空でも可）"
           maxLength={40}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <button type="submit" className="advanced-settings-button" disabled={name.trim() === ''}>
+        <button type="submit" className="advanced-settings-button">
           保存
         </button>
       </form>
