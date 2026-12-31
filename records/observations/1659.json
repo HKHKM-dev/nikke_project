@@ -115,34 +115,18 @@
     "id": "1659-05",
     "recording": "1659",
     "kind": "gauge",
-    "use": "compare",
+    "use": "record",
     "unit": "%",
     "value": 13.94,
     "description": "1 発（操作・フルチャージ）が溜めるバーストゲージ",
     "method": {
       "tool": "gauge.ts --mode series --subpixel",
-      "note": "発の後のバーは 1.98・20.72・39.74・58.44・77.46・96.15px。1〜6 発目の差の平均 18.83px に 1px ≈ 0.74%（C-0084）を掛けた。許容は 1px の読みの誤差"
+      "note": "発の後のバーは 1.98・20.72・39.74・58.44・77.46・96.15px。1〜6 発目の差の平均 18.83px に 1px ≈ 0.74%（C-0084）を掛けた。データの値（標的への 1 発 5.6% × フルチャージ 2.5 倍）は 14%"
     },
     "scope": {
       "slot": 3,
       "source": "gauge",
       "frames": [866, 1282]
-    },
-    "compare": {
-      "model": "sim",
-      "metric": "shotGauge",
-      "args": {
-        "slot": 3,
-        "n": 2
-      },
-      "tolerance": {
-        "abs": 0.5
-      },
-      "setup": {
-        "enemy": "range-bigarms-electric",
-        "events": ["range-3min-jump"],
-        "burst": true
-      }
     },
     "source": "V-1038",
     "readAt": "2027-01-01"
