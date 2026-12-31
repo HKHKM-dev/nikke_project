@@ -745,6 +745,27 @@ describe('編成（自動の条件）', () => {
       expect(changed.every((s) => s.fullBurst)).toBe(true);
       expect(run(mgSlot, profile).map((s) => s.damage)).toEqual(run(mgSlot, without).map((s) => s.damage));
     });
+
+    it('keeps the damage while a weapon change is active (モダニア as an uncontrolled slot)', () => {
+      const file = loadRecordingsFile();
+      const input = buildTeamInput(
+        recordingMap(file).get('1593')!,
+        { enemy: 'range-bigarms-fire', events: ['range-3min-jump'], condition: 'auto', burst: true },
+        loadRecordsData(file),
+      );
+      const index = input.slots.findIndex((s) => s?.character.resourceId === 260);
+      const { aiFullBurstCoreHitRate: _, ...without } = profile;
+      const result = (target: typeof profile) => runSimulation({ ...input, enemy: { ...input.enemy, target } });
+      const [after, before] = [result(profile), result(without)];
+      const far = after.landings!.filter((l) => l.band === 'far');
+      const changing = after.slots[index]!.segments.flatMap((s, i) =>
+        s.fullBurst && s.trigger.buffs.weapon !== null && far.some((l) => l.start <= s.start && s.start < l.end)
+          ? [[s.damage, before.slots[index]!.segments[i]!.damage]]
+          : [],
+      );
+      expect(changing.some(([d]) => d! > 0)).toBe(true);
+      for (const [d, b] of changing) expect(d).toBe(b);
+    });
   });
 
   describe('MG の撃ち始めの外れ（C-0780。plan/design-mg-start-misses.md 3 節）', () => {
