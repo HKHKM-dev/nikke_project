@@ -18,8 +18,8 @@
     }
   ],
   "target": {
-    "name": "レイドラッシュ",
-    "element": null,
+    "name": "エゴビスタ",
+    "element": "Water",
     "level": 400
   },
   "mode": null,

@@ -18,8 +18,8 @@
     }
   ],
   "target": {
-    "name": "レイドラッシュ",
-    "element": null,
+    "name": "オンリーワン",
+    "element": "Fire",
     "level": 400
   },
   "mode": null,

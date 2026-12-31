@@ -18,8 +18,8 @@
     }
   ],
   "target": {
-    "name": "レイドラッシュ",
-    "element": null,
+    "name": "アルトルイア",
+    "element": "Water",
     "level": 400
   },
   "mode": null,
