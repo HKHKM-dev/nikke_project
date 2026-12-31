@@ -306,11 +306,16 @@
   color: #fff;
   text-align: left;
 }
+.cockpit-slot-label > .growth-marks {
+  justify-content: flex-start;
+  --growth-star-w: 14px;
+  --growth-core-w: 22px;
+}
 .cockpit-slot-selected .cockpit-slot-label {
   padding-top: 6px;
   background: #1a0509;
 }
-.cockpit-slot-label > span {
+.cockpit-slot-label > :is(span, .growth-marks) {
   transform: skewX(var(--cockpit-skew));
   white-space: nowrap;
 }
@@ -338,45 +343,10 @@
   transform: skewX(var(--cockpit-skew));
 }
 
-/* バーストの段階のバッジ */
-.cockpit-pips {
-  display: inline-flex;
-  gap: 3px;
-}
-.cockpit-pip {
-  box-sizing: border-box;
-  width: 22px;
-  border: 2px solid var(--app-fg);
-  border-radius: 4px;
-  background: var(--app-fg);
-  color: var(--m-surface);
-  font-size: 0.8rem;
-  font-weight: 900;
-  line-height: 18px;
-  text-align: center;
-}
-.cockpit-pip-missing {
-  border-color: var(--m-accent);
-  background: none;
-  color: var(--m-accent);
-}
-.cockpit-pips-unknown {
-  opacity: 0.25;
-}
-.cockpit-stage .cockpit-pip {
-  border-color: #fff;
-  background: #fff;
-  color: #1a0d11;
-}
-.cockpit-stage .cockpit-pip-missing {
-  background: none;
-  color: #fff;
-}
-
 /* 編成の行 */
 .cockpit-row {
   display: grid;
-  grid-template-columns: 46px 72px 236px minmax(0, 1fr) 92px;
+  grid-template-columns: 46px 236px minmax(0, 1fr) 92px;
   align-items: center;
   gap: 12px;
   padding: 5px 8px;
@@ -594,6 +564,10 @@
     left: 28px;
     top: 5px;
   }
+  .cockpit-slot-label > .growth-marks {
+    --growth-star-w: 10px;
+    --growth-core-w: 16px;
+  }
   .cockpit-slot-label {
     padding: 22px 2px 5px 5px;
   }
@@ -613,12 +587,30 @@
     right: auto;
     left: 12px;
   }
+  /* コレクションのバッジ（左上の 4 個目）の下に置く */
+  .cockpit-slot:has(.char-visual) > .cockpit-slot-controller {
+    top: 98px;
+  }
   .cockpit-row {
-    grid-template-columns: 40px 72px minmax(0, 1fr) 74px;
+    grid-template-columns: 40px minmax(0, 1fr) 74px;
     gap: 8px;
     padding: 5px 2px;
   }
   .cockpit-row > .cockpit-bar {
     display: none;
+  }
+}
+
+/* コックピットの小さい立ち絵（ニケ一覧と持ち上げた絵）は限界突破・コア強化を出さず、四角の絵は武器種も
+   出さない（オーナーの指示。モダンは出す） */
+.cockpit :is(.char-tray-item, .char-drag-overlay) :is(.char-visual-compact .badge-group-weaponType, .growth-marks) {
+  display: none;
+}
+
+/* 幅の狭いスマホは舞台の枠が細いので、コア強化の印まで収める */
+@media (max-width: 360px) {
+  .cockpit-slot-label > .growth-marks {
+    --growth-star-w: 7px;
+    --growth-core-w: 12px;
   }
 }

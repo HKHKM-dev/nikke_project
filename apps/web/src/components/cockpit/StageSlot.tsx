@@ -2,7 +2,9 @@
 import type { CharacterIndexEntry } from '@nikke/core';
 import { formatDamage } from '../../format.ts';
 import type { SlotResultView } from '../../inputView.ts';
+import type { Badge } from '../modern/badges.ts';
 import { CharacterVisual } from '../modern/CharacterVisual.tsx';
+import { GrowthMarksView, type GrowthMarks } from '../modern/GrowthMarks.tsx';
 import { DraggableControllerIcon } from '../modern/ModernSlotCard.tsx';
 import { useDropAndDrag } from '../modern/useDropAndDrag.ts';
 
@@ -10,6 +12,9 @@ type Props = {
   slotIndex: number;
   character: CharacterIndexEntry | undefined;
   result: SlotResultView | null;
+  /** 限界突破・コア強化と、コレクション（宝物）のバッジ（モダンのスロットと同じ。slotBadges.ts） */
+  growthMarks: GrowthMarks | null;
+  collectionBadge: Badge | null;
   selected: boolean;
   controlled: boolean;
   /** 一覧で押したニケの置き先を待っている */
@@ -19,7 +24,19 @@ type Props = {
   onPress: () => void;
 };
 
-export function StageSlot({ slotIndex, character, result, selected, controlled, awaiting, narrow, onPress }: Props) {
+export function StageSlot(props: Props) {
+  const {
+    slotIndex,
+    character,
+    result,
+    growthMarks,
+    collectionBadge,
+    selected,
+    controlled,
+    awaiting,
+    narrow,
+    onPress,
+  } = props;
   const { setNodeRef, isOver, isDragging, listeners } = useDropAndDrag(
     { id: `slot-drop-${slotIndex}`, data: { type: 'slot', slotIndex } },
     { id: `slot-drag-${slotIndex}`, data: { type: 'slot-character', slotIndex, character }, disabled: !character },
@@ -40,8 +57,9 @@ export function StageSlot({ slotIndex, character, result, selected, controlled, 
         <span className="visually-hidden">スロット {slotIndex + 1}</span>
         {character ? (
           <>
-            <CharacterVisual character={character} size="tall" />
+            <CharacterVisual character={character} size="tall" extraBadge={collectionBadge} />
             <span className="cockpit-slot-label">
+              {growthMarks && <GrowthMarksView {...growthMarks} className="cockpit-slot-growth" />}
               <span className="cockpit-slot-name">{character.name.ja}</span>
               <span className="cockpit-slot-damage" data-computing={result?.stale ?? false}>
                 {narrow && damage.length > 5 ? damage.replace(/\.\d+/, '') : damage}

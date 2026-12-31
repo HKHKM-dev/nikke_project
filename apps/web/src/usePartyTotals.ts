@@ -55,5 +55,5 @@ export function usePartyTotals({
   const totals = partyTotals(allPartyInputs, { computed: shown?.computed ?? null, computing }, batch);
   const totalsPending =
     computing || batch.computing || shown === null || allPartyInputs.some((p) => p.kind === 'loading');
-  return { totals, totalsPending, inputs: allPartyInputs };
+  return { totals, totalsPending };
 }

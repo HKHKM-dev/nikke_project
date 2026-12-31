@@ -1,6 +1,6 @@
-// コックピットの編成の行（番号・バーストの段階・顔 5 枚・ダメージの棒と値）。選んでいる編成の顔は、押すと舞台のスロットを選ぶ
+// コックピットの編成の行（番号・顔 5 枚・ダメージの棒と値）。選んでいる編成の顔は、押すと舞台のスロットを選ぶ
 // （ドラッグは舞台で受ける）。ほかの編成の顔は、押すとその編成を選び、ドラッグでニケを出し入れできる
-import { TEAM_SIZE, type BurstStepKey, type CharacterIndexEntry } from '@nikke/core';
+import { TEAM_SIZE, type CharacterIndexEntry } from '@nikke/core';
 import { partyLabel } from '../../parties.ts';
 import type { PartyTotal } from '../../partyTotals.ts';
 import type { EnemyLabel } from '../../team.ts';
@@ -8,14 +8,12 @@ import { PartyEnemyTag } from '../PartyEnemyTag.tsx';
 import { PartyTabButton, PartyTabTotal } from '../PartyTabs.tsx';
 import { CharacterVisual } from '../modern/CharacterVisual.tsx';
 import { useDropAndDrag } from '../modern/useDropAndDrag.ts';
-import { BurstPips } from './BurstPips.tsx';
 
 type Props = {
   partyIndex: number;
   active: boolean;
   /** スロットの順のニケ（空は undefined） */
   members: readonly (CharacterIndexEntry | undefined)[];
-  missing: readonly BurstStepKey[] | null;
   total: PartyTotal | undefined;
   /** 棒の長さの基準（いちばん大きい編成のダメージ） */
   maxTotal: number;
@@ -25,12 +23,11 @@ type Props = {
 };
 
 export function PartyRow(props: Props) {
-  const { partyIndex, active, members, missing, total, maxTotal, enemy, onSelectParty, onSelectSlot } = props;
+  const { partyIndex, active, members, total, maxTotal, enemy, onSelectParty, onSelectSlot } = props;
   const slots = Array.from({ length: TEAM_SIZE }, (_, i) => members[i]);
   return (
     <div className={`cockpit-row ${active ? 'cockpit-row-active' : ''}`}>
       <PartyNumber partyIndex={partyIndex} active={active} onSelect={onSelectParty} />
-      <BurstPips missing={missing} />
       {active ? (
         <div className="cockpit-faces">
           {slots.map((character, i) => (
