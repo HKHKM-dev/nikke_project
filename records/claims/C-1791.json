@@ -5,7 +5,7 @@
   "topic": "敵・的・場面",
   "grade": "単独実測",
   "basis": "`1636-01`・`1636-02`。V-1036",
-  "model": "未反映。敵のプリセットの注記に書く",
+  "model": "未反映。敵のプリセット（`solo-challenge-liberalio-body`）の注記に、計算に入れていないと書く",
   "replaces": [],
   "updated": "2026-12-31",
   "subject": {
