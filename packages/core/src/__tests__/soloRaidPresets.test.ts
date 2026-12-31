@@ -64,6 +64,7 @@ describe('solo raid boss presets', () => {
     expect(hit('solo-challenge-altruia-water', 'Electronic', 77502, AR, 1.3)).toBe(9331); // 1628-01
     // 有利コードが乗らない組のコア
     expect(hit('solo-challenge-ultra', 'Electronic', 77502, AR, 2)).toBe(13051); // 1637-01
+    expect(hit('solo-challenge-annihilio', 'Electronic', 77502, AR, 2.3)).toBe(15009); // 1656-01
   });
 
   it('rejects a malformed fixed level', () => {

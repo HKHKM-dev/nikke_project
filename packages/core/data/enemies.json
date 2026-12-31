@@ -769,6 +769,23 @@
       ]
     },
     {
+      "id": "solo-challenge-annihilio",
+      "name": { "ja": "アニヒリオ（鉄甲）", "en": "Annihilio (Iron)" },
+      "content": "soloRaid",
+      "element": "Iron",
+      "hasCore": true,
+      "defence": 30925,
+      "level": null,
+      "fixedLevel": 400,
+      "measuredAt": "2027-01-01",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036。英語の名前は確かめていない",
+      "eventSets": [],
+      "notes": [
+        { "level": "assumed", "ja": "コアは胸の中央にある。単騎の録画（AR の手動の 3 本、それぞれ約 4 秒）で胸の中央を狙うと、約 1〜2 割のヒットがコアに当たった" },
+        { "level": "assumed", "ja": "距離ボーナスは、胸の中央を狙った AR の射撃には約 1〜2 割だけ乗った" }
+      ]
+    },
+    {
       "id": "solo-challenge-island-eater",
       "name": { "ja": "アイランドイーター（電撃）", "en": "Island Eater (Electric)" },
       "content": "soloRaid",
