@@ -424,7 +424,7 @@ export type PartiesRead =
  * 画面は読めなかった保存を退避してから、読めたものを書き戻す（savedTeams.ts・App.tsx）
  */
 export function readParties(json: string, index: readonly CharacterIndexEntry[], mode: RaidMode): PartiesRead {
-  const raw = readVersionedJson(json, '編成の一覧');
+  const raw = readVersionedJson(json, '部隊の一覧');
   if (!raw.ok) return raw;
   const { fields, version } = raw.value;
   const { active, parties } = fields;
@@ -437,7 +437,7 @@ export function readParties(json: string, index: readonly CharacterIndexEntry[],
     !Array.isArray(parties) ||
     parties.length !== count
   ) {
-    return { ok: false, error: '編成の一覧の形が合いません（選んでいる編成の番号・編成の数）' };
+    return { ok: false, error: '部隊の一覧の形が合いません（選んでいる部隊の番号・部隊の数）' };
   }
   const readParty = (p: unknown): Party | null => {
     if (!isRecord(p)) return null;
@@ -484,5 +484,5 @@ export function partyNumber(i: number): string {
 
 /** 画面に出す編成の名前（編成01〜05） */
 export function partyLabel(i: number): string {
-  return `編成${partyNumber(i)}`;
+  return `部隊${partyNumber(i)}`;
 }

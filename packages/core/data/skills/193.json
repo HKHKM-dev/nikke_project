@@ -50,7 +50,7 @@
           "stat": "pierce",
           "durationShotsRef": 1,
           "assumes": {
-            "ja": "フルバーストの始まりのフレームから、自分の 2 発目の通常攻撃まで付く。それ自体は射撃場の的 1 体への与ダメージを変えず（C-0076）、味方の貫通ダメージ▲を読む編成でだけ効く",
+            "ja": "フルバーストの始まりのフレームから、自分の 2 発目の通常攻撃まで付く。それ自体は射撃場の的 1 体への与ダメージを変えず（C-0076）、味方の貫通ダメージ▲を読む部隊でだけ効く",
             "en": "Applies from the Full Burst start frame through her 2nd normal attack. By itself it does not change damage on the single range target (C-0076); it matters only with allies' Pierce Damage ups in the team"
           },
           "claims": [

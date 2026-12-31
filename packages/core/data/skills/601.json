@@ -62,7 +62,7 @@
       ],
       "notes": [
         {
-          "ja": "パフォーマンスの間の自分の与える HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "パフォーマンスの間の自分の与える HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Outgoing healing up on self while in Performance does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -151,7 +151,7 @@
       ],
       "notes": [
         {
-          "ja": "フルバーストタイムが発動した時の自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "フルバーストタイムが発動した時の自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Max HP up on self when Full Burst starts does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp",

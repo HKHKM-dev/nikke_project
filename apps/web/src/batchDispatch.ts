@@ -73,7 +73,7 @@ export class BatchDispatcher<J> {
     const stops = (this.#stops.get(job) ?? 0) + 1;
     this.#stops.set(job, stops);
     if (stops > BATCH_MAX_RETRIES)
-      this.#run!.fail(job, `この編成の計算で Worker が ${stops} 回止まりました: ${reason}`);
+      this.#run!.fail(job, `この部隊の計算で Worker が ${stops} 回止まりました: ${reason}`);
     else this.#retry.push(job);
   }
 

@@ -38,7 +38,7 @@
           "target": "allies",
           "ref": 5,
           "assumes": {
-            "ja": "味方が消費した弾の合計は、自分を含む編成の全員の発（1 発 1）を数え、合計が 400 の倍数に届いた発で、編成の 1 本のゲージに足す（シンデレラ：クリスタルウェーブの S1 と同じ数え方）",
+            "ja": "味方が消費した弾の合計は、自分を含む部隊の全員の発（1 発 1）を数え、合計が 400 の倍数に届いた発で、部隊の 1 本のゲージに足す（シンデレラ：クリスタルウェーブの S1 と同じ数え方）",
             "en": "The total ammo expended by allies counts every shot of the whole team including self (1 per round), and on the shot where the total reaches a multiple of 400 it adds to the team gauge (same counting as Cinderella: Crystal Wave S1)"
           },
           "claims": [

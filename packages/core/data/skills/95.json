@@ -109,7 +109,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "フォーメーションLT 適用中の効果 1。「自分にフォーメーションLT 適用中」を、編成にエマ：タクティカル・アップがいることと読んだ（エマの S2 の同じ言い回しの C-0306 と同じ読み）。RL の通常攻撃にだけ掛かり、ほかの発射体爆発ダメージ▲と同じ stat の和",
+            "ja": "フォーメーションLT 適用中の効果 1。「自分にフォーメーションLT 適用中」を、部隊にエマ：タクティカル・アップがいることと読んだ（エマの S2 の同じ言い回しの C-0306 と同じ読み）。RL の通常攻撃にだけ掛かり、ほかの発射体爆発ダメージ▲と同じ stat の和",
             "en": "LT Formation bonus Effect 1. \"While this unit is in the LT Formation state\" is read as Emma: Tactical Upgrade being in the team (same reading as C-0306 for the same wording on Emma S2). Applies only to RL normal attacks, summed with other Projectile Explosion Damage up"
           },
           "claims": [

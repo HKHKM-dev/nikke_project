@@ -43,7 +43,7 @@
       ],
       "notes": [
         {
-          "ja": "最終攻撃力が最も高い味方 2 機の防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "最終攻撃力が最も高い味方 2 機の防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF up on the 2 allies with the highest final ATK (10 s) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"

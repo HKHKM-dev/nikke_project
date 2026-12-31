@@ -39,7 +39,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Max HP up on self does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp",

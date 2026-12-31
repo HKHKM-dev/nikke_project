@@ -23,7 +23,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "バーストスキルを使用した時の、味方全体へのブルーハーブ（スキル発動者の最終最大HP の X% のバリア・10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない）",
+          "ja": "バーストスキルを使用した時の、味方全体へのブルーハーブ（スキル発動者の最終最大HP の X% のバリア・10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない）",
           "en": "Blue Herb on all allies when she uses her Burst (a barrier of X% of her final max HP, 10 s) does not change damage by itself (it matters only with an effect reading barriers in the team; this grant is not defined, so allies never have a barrier in the model)",
           "kind": "indirect",
           "path": "barrier"

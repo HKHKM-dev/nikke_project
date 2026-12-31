@@ -83,7 +83,7 @@
           "target": "allies",
           "ref": 7,
           "assumes": {
-            "ja": "フルチャージの発（バーストの使用武器の変更の発を含む）ごとに、編成の 1 本のゲージに足す",
+            "ja": "フルチャージの発（バーストの使用武器の変更の発を含む）ごとに、部隊の 1 本のゲージに足す",
             "en": "Added to the team's single gauge on each fully charged shot (including the burst's changed-weapon shot)"
           },
           "claims": [

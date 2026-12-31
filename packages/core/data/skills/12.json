@@ -23,7 +23,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "自分と、自分を除く最終攻撃力が最も高い味方 2 機への防御力▲（5 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く。説明文にきっかけが無く、この付与は定義していない）",
+          "ja": "自分と、自分を除く最終攻撃力が最も高い味方 2 機への防御力▲（5 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く。説明文にきっかけが無く、この付与は定義していない）",
           "en": "The DEF increase on self and the 2 allies with the highest final ATK (excluding self, 5 s) does not change damage by itself (it matters only with an effect reading DEF in the team; the description has no trigger, and this buff is not defined)",
           "kind": "indirect",
           "path": "defense"

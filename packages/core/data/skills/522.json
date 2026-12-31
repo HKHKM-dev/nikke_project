@@ -90,7 +90,7 @@
       ],
       "notes": [
         {
-          "ja": "HP が 50% 以上ではない味方の数だけ付くギフト（ヒーリングプレゼント。攻撃ダメージの 2.12% の回復）と、フルバーストタイムが発動した時の緑のフレーバー（発動者の最終最大HP の 10.81% × ヒーリングプレゼント数の回復）は定義していない。味方の HP が 50% を下回るのは現在の HP▼ を持つ味方のいる編成だけで、撮っていない。回復は、回復を受けた時の効果を持つ味方の発動を変えうる",
+          "ja": "HP が 50% 以上ではない味方の数だけ付くギフト（ヒーリングプレゼント。攻撃ダメージの 2.12% の回復）と、フルバーストタイムが発動した時の緑のフレーバー（発動者の最終最大HP の 10.81% × ヒーリングプレゼント数の回復）は定義していない。味方の HP が 50% を下回るのは現在の HP▼ を持つ味方のいる部隊だけで、撮っていない。回復は、回復を受けた時の効果を持つ味方の発動を変えうる",
           "en": "The Gift (Healing Present) applied per ally below 50% HP (heals 2.12% of attack damage) and Green Flavor when Full Burst starts (heals 10.81% of the caster's final max HP times the Healing Present count) are not defined. Allies drop below 50% HP only in teams with an ally that lowers current HP, which is not recorded. The heals could change the activation of allies' effects triggered on being healed",
           "kind": "unimplemented",
           "effect": {
@@ -150,7 +150,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "バーストを使った時にジンジャーブレッドクッキーが最大数（10 個）なら味方全体に付くバースト再突入 2 段階は定義していない。10 個に届くには、自分のバーストを使わずにバースト 2 段階突入を 10 回（25 秒の中で付け直しながら）重ねる必要があり、そうなる編成を撮っていない",
+          "ja": "バーストを使った時にジンジャーブレッドクッキーが最大数（10 個）なら味方全体に付くバースト再突入 2 段階は定義していない。10 個に届くには、自分のバーストを使わずにバースト 2 段階突入を 10 回（25 秒の中で付け直しながら）重ねる必要があり、そうなる部隊を撮っていない",
           "en": "Re-entering Burst Stage 2 for all allies when she uses her Burst with the max number (10) of Gingerbread Cookies is not defined. Reaching 10 needs 10 entries into Burst Stage 2 (each within 25 s of the last) without using her own Burst, and no such team is recorded",
           "kind": "unimplemented",
           "effect": {

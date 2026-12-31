@@ -23,7 +23,7 @@
             }
           ],
           "assumes": {
-            "ja": "「攻撃力が最も高い味方 1 機」の順位も写す値も、最終の付かない攻撃力（バフ前）で読む（自分も候補）。撮影ではギルティが最も高く（単騎と、リターとの 2 体）、ほかの味方のほうが高い編成は確かめていない。付くたびに全部のスタックの維持を付け直す",
+            "ja": "「攻撃力が最も高い味方 1 機」の順位も写す値も、最終の付かない攻撃力（バフ前）で読む（自分も候補）。撮影ではギルティが最も高く（単騎と、リターとの 2 体）、ほかの味方のほうが高い部隊は確かめていない。付くたびに全部のスタックの維持を付け直す",
             "en": "Both the ranking of \"the ally with the highest ATK\" and the copied value use ATK without \"final\" (before buffs; self is a candidate). In the recordings Guilty had the highest ATK (solo, and with Liter); a team where another ally is higher was not checked. Each application refreshes the duration of all stacks"
           },
           "claims": [

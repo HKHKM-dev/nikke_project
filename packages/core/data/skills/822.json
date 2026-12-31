@@ -14,7 +14,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "同じ部隊の味方は、ゲームのデータの部隊（エミリア陣営: レム・エミリア）が同じキャラと読んだ（仮説。同じ部隊の味方がいる編成は未実測）",
+            "ja": "同じ部隊の味方は、ゲームのデータの部隊（エミリア陣営: レム・エミリア）が同じキャラと読んだ（仮説。同じ部隊の味方がいる部隊は未実測）",
             "en": "An ally from the same squad is read as a unit whose squad in the game data is the same (Emilia's Faction: Rem, Emilia). Hypothesis, not measured with such an ally"
           },
           "claims": [
@@ -39,7 +39,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Max HP up on self does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp",
@@ -48,7 +48,7 @@
           ]
         },
         {
-          "ja": "残りの HP が最も低い味方 2 機の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "残りの HP が最も低い味方 2 機の防御力▲は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "DEF up on the 2 allies with the lowest HP does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense",

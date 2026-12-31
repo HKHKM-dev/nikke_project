@@ -12,7 +12,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "バーストスキル使用時の、味方全体のスキル発動者基準の防御力▲（自分が生存している限り持続）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "バーストスキル使用時の、味方全体のスキル発動者基準の防御力▲（自分が生存している限り持続）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF increase on all allies based on the caster's DEF on Burst use (continuous while this unit is alive) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"
@@ -28,7 +28,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "フルバーストタイムが終了した時の、自分の遮蔽物の HP 持続回復（1 秒間隔・5 秒）は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある編成でだけ効く）",
+          "ja": "フルバーストタイムが終了した時の、自分の遮蔽物の HP 持続回復（1 秒間隔・5 秒）は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある部隊でだけ効く）",
           "en": "The cover HP heal over time on this unit (every 1 s for 5 s) when Full Burst Time ends does not change damage by itself (it matters only with an effect reading cover in the team)",
           "kind": "indirect",
           "path": "cover"
@@ -39,7 +39,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "自分の遮蔽物の最大 HP▲（20 秒）は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある編成でだけ効く）",
+          "ja": "自分の遮蔽物の最大 HP▲（20 秒）は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある部隊でだけ効く）",
           "en": "The cover max HP increase on this unit (20 s) does not change damage by itself (it matters only with an effect reading cover in the team)",
           "kind": "indirect",
           "path": "cover"
@@ -80,7 +80,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "バーストスキル使用時の、味方全体のスキル発動者基準の防御力▲（自分が生存している限り持続）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "バーストスキル使用時の、味方全体のスキル発動者基準の防御力▲（自分が生存している限り持続）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF increase on all allies based on the caster's DEF on Burst use (continuous while this unit is alive) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"
@@ -96,7 +96,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "フルバーストタイムが終了した時の、自分の遮蔽物の HP 持続回復（1 秒間隔・5 秒）は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある編成でだけ効く）",
+          "ja": "フルバーストタイムが終了した時の、自分の遮蔽物の HP 持続回復（1 秒間隔・5 秒）は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある部隊でだけ効く）",
           "en": "The cover HP heal over time on this unit (every 1 s for 5 s) when Full Burst Time ends does not change damage by itself (it matters only with an effect reading cover in the team)",
           "kind": "indirect",
           "path": "cover"
@@ -125,7 +125,7 @@
           }
         },
         {
-          "ja": "自分の遮蔽物の最大 HP▲（20 秒）は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある編成でだけ効く）",
+          "ja": "自分の遮蔽物の最大 HP▲（20 秒）は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある部隊でだけ効く）",
           "en": "The cover max HP increase on this unit (20 s) does not change damage by itself (it matters only with an effect reading cover in the team)",
           "kind": "indirect",
           "path": "cover"

@@ -29,7 +29,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "自分と、自分を除く残りの HP の値が最も低い味方 2 機への防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "自分と、自分を除く残りの HP の値が最も低い味方 2 機への防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF increase on self and the 2 allies with the lowest remaining HP (excluding self, 10 s) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"
@@ -61,7 +61,7 @@
       ],
       "notes": [
         {
-          "ja": "自分に張る味方共用バリア（最終最大HP の X%・10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
+          "ja": "自分に張る味方共用バリア（最終最大HP の X%・10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
           "en": "The shared barrier for allies placed on self (X% of final max HP, 10 s) does not change damage by itself (it matters only with an effect reading barriers in the team; this barrier is not defined, so the model does not put allies in a barrier state; the barrier amount is out of scope, requirements 5.2)",
           "kind": "indirect",
           "path": "barrier",
@@ -99,7 +99,7 @@
       ],
       "notes": [
         {
-          "ja": "戦闘開始時に自分に付くポリスバッジ（最終最大HP の X% のバリア・10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く。この付与は定義していないので、モデルでは自分がバリア適用状態にならない。バリアの量は要件 5.2 節の外）。ポリスバッジを読むのは、バーストの不屈と、S2 の終了時の持続回復だけ（どちらもダメージに関係しない）",
+          "ja": "戦闘開始時に自分に付くポリスバッジ（最終最大HP の X% のバリア・10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは自分がバリア適用状態にならない。バリアの量は要件 5.2 節の外）。ポリスバッジを読むのは、バーストの不屈と、S2 の終了時の持続回復だけ（どちらもダメージに関係しない）",
           "en": "Police Badge on self at the start of battle (a barrier of X% of final max HP, 10 s) does not change damage by itself (it matters only with an effect reading barriers in the team; this grant is not defined, so the model does not put self in a barrier state; the barrier amount is out of scope, requirements 5.2). Only the Burst's Indomitability and the Skill 2 heal over time when it ends read Police Badge (neither affects damage)",
           "kind": "indirect",
           "path": "barrier",
@@ -115,7 +115,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "20 秒ごとの、自分と、自分を除く HP が最も低い味方 2 機への防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く）",
+          "ja": "20 秒ごとの、自分と、自分を除く HP が最も低い味方 2 機への防御力▲（10 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）",
           "en": "The DEF increase every 20 s on self and the 2 allies with the lowest HP (excluding self, 10 s) does not change damage by itself (it matters only with an effect reading DEF in the team)",
           "kind": "indirect",
           "path": "defense"
@@ -153,7 +153,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "自分に張る味方共用バリア（最終最大HP の X%・10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある編成でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
+          "ja": "自分に張る味方共用バリア（最終最大HP の X%・10 秒）は、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
           "en": "The shared barrier for allies placed on self (X% of final max HP, 10 s) does not change damage by itself (it matters only with an effect reading barriers in the team; this barrier is not defined, so the model does not put allies in a barrier state; the barrier amount is out of scope, requirements 5.2)",
           "kind": "indirect",
           "path": "barrier",

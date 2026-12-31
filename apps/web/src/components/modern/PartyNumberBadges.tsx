@@ -8,7 +8,7 @@ export const NO_PARTIES: readonly number[] = [];
 export function PartyNumberBadges({ parties, className }: { parties: readonly number[]; className: string }) {
   if (parties.length === 0) return null;
   return (
-    <span className={className} aria-label={`使用中の編成: ${parties.map((n) => `P${n}`).join('・')}`}>
+    <span className={className} aria-label={`使用中の部隊: ${parties.map((n) => `P${n}`).join('・')}`}>
       {parties.map((n) => (
         <span key={n} className="party-number-badge">
           P{n}

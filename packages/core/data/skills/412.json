@@ -85,7 +85,7 @@
           "ref": 2,
           "durationRef": 3,
           "assumes": {
-            "ja": "「部隊の一番左側にいる電撃コードのアサルトライフルを使用する味方 1 機」は、電撃コードの AR の枠のうち、編成の枠の順でいちばん左の 1 機（1 枠目が電撃 AR でなくても付く。機数は値 06 の 1）",
+            "ja": "「部隊の一番左側にいる電撃コードのアサルトライフルを使用する味方 1 機」は、電撃コードの AR の枠のうち、部隊の枠の順でいちばん左の 1 機（1 枠目が電撃 AR でなくても付く。機数は値 06 の 1）",
             "en": "\"The 1 ally using an Electric AR on the far left of the squad\" is the leftmost Electric AR slot in formation order (it applies even when slot 1 is not an Electric AR; the count is value 06, 1)"
           },
           "claims": [

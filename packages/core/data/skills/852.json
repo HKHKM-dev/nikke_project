@@ -33,7 +33,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "味方全体への遮蔽物 HP 回復は、それ自体は与ダメージを変えない（遮蔽物の HP の回復を読む効果のある編成でだけ効く。きっかけが説明文に無く、時刻を撮っていない）",
+          "ja": "味方全体への遮蔽物 HP 回復は、それ自体は与ダメージを変えない（遮蔽物の HP の回復を読む効果のある部隊でだけ効く。きっかけが説明文に無く、時刻を撮っていない）",
           "en": "Restoring the cover HP of all allies does not change damage by itself (it matters only in squads with effects that read cover HP restoration; the trigger is not in its description and its timing has not been recorded)",
           "kind": "indirect",
           "path": "cover"

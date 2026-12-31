@@ -168,10 +168,10 @@ export function unreadableMessage(save: UnreadableSave): string {
   const slot = saveSlotOf(save.kind) ?? { mode: 'solo', part: 'team' };
   const head = `${when}、ブラウザに保存した${slot.mode === 'solo' ? '' : `${RAID_MODE_DEFS[slot.mode].label}の`}`;
   if (slot.part === 'team') {
-    return `${head}編成を読めなかったので、選んでいた編成と共通の設定（敵・コンソールなど）を初期値に戻しました。`;
+    return `${head}部隊を読めなかったので、選んでいた部隊と共通の設定（敵・コンソールなど）を初期値に戻しました。`;
   }
   if (save.dropped === undefined) {
-    return `${head}編成の一覧を読めなかったので、選んでいる編成のほかを空にしました。`;
+    return `${head}部隊の一覧を読めなかったので、選んでいる部隊のほかを空にしました。`;
   }
   return `${head}${save.dropped.map(partyLabel).join('・')} を読めなかったので、空にしました。`;
 }

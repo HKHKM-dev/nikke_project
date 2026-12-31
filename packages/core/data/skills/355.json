@@ -16,7 +16,7 @@
           "ref": 3,
           "durationRef": 4,
           "assumes": {
-            "ja": "使用回数別の効果（下位効果のスタック適用）の 2 回目から。回数はフルバーストの回数（編成全体）で数える",
+            "ja": "使用回数別の効果（下位効果のスタック適用）の 2 回目から。回数はフルバーストの回数（部隊全体）で数える",
             "en": "From the second use of the per-use effects (lower effects stack). Uses are counted as full bursts (team-wide)"
           }
         },
@@ -37,7 +37,7 @@
       ],
       "notes": [
         {
-          "ja": "使用回数別の効果の 1 回目からの HP 回復量▲（5 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "使用回数別の効果の 1 回目からの HP 回復量▲（5 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The Healing increase (5 s) from the first use of the per-use effects does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -67,7 +67,7 @@
           "ref": 1,
           "durationRef": 2,
           "assumes": {
-            "ja": "使用回数別の効果（下位効果のスタック適用）の 1 回目から。回数はフルバーストの終わりの回数（編成全体）で数える",
+            "ja": "使用回数別の効果（下位効果のスタック適用）の 1 回目から。回数はフルバーストの終わりの回数（部隊全体）で数える",
             "en": "From the first use of the per-use effects (lower effects stack). Uses are counted as full burst ends (team-wide)"
           }
         },
@@ -134,7 +134,7 @@
       ],
       "notes": [
         {
-          "ja": "保存（超過した回復量を発動者の最大HP の X% まで保存・25 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "保存（超過した回復量を発動者の最大HP の X% まで保存・25 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Storage (stores excess healing up to X% of the caster's max HP for 25 s) does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"

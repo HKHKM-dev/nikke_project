@@ -204,7 +204,7 @@ export function clearRosterFromTeam(
 export function clearConfirmText(slotCount: number, edited = false): string {
   return (
     `育成状況${edited ? '（編集した値も）' : ''}を消し、シンクロ LV・リサイクルルーム` +
-    (slotCount > 0 ? `と、育成状況にいるキャラの ${slotCount} スロット（全部の編成）の育成` : '') +
+    (slotCount > 0 ? `と、育成状況にいるキャラの ${slotCount} スロット（全部の部隊）の育成` : '') +
     'を既定に戻します。'
   );
 }

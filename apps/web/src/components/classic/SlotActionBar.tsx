@@ -45,7 +45,7 @@ export function SlotActionBar({
   return (
     <section ref={ref} className="classic-bar" aria-label="選んでいるマス">
       <span className="classic-bar-place">
-        編成 {partyNumber(party)} / S{slotIndex + 1}
+        部隊 {partyNumber(party)} / S{slotIndex + 1}
       </span>
       <h2>{character ? <NikkeName name={character.name.ja} /> : '空き'}</h2>
       <span role="status">{swapping && '相手のマスを押してください'}</span>

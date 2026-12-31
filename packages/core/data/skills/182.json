@@ -60,7 +60,7 @@
           "ref": 3,
           "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "勇者レベルが上がった次のフレームに、自分の最終最大HP の 2.44% を回復する（HP が満タンでも回復を受けたとみなす）。回復を受けた時の効果を持つ味方のいない編成では与ダメージに効かない。射撃場では HP が満タンで量が見えず、確かめていない",
+            "ja": "勇者レベルが上がった次のフレームに、自分の最終最大HP の 2.44% を回復する（HP が満タンでも回復を受けたとみなす）。回復を受けた時の効果を持つ味方のいない部隊では与ダメージに効かない。射撃場では HP が満タンで量が見えず、確かめていない",
             "en": "On the frame after Hero Level rises, heals 2.44% of own final max HP (treated as healed even at full HP). It does not change damage unless an ally has an effect on being healed. At the range HP is full and the amount is not visible, so it is not checked"
           },
           "claims": [

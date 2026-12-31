@@ -37,7 +37,7 @@
             "present": false
           },
           "assumes": {
-            "ja": "私だけの星（自分を除く基本バースト段階 1 の味方がいないとき）。持続・解除不可。編成で決まるので静的な状態（S2・バーストの「私だけの星状態なら」は編成の段で決まる）。バーストの後に I へ再突入するキャラ（アビスタなど）と、バースト段階が可変（AllStep）のキャラは段階 1 に数えない",
+            "ja": "私だけの星（自分を除く基本バースト段階 1 の味方がいないとき）。持続・解除不可。部隊で決まるので静的な状態（S2・バーストの「私だけの星状態なら」は部隊の段で決まる）。バーストの後に I へ再突入するキャラ（アビスタなど）と、バースト段階が可変（AllStep）のキャラは段階 1 に数えない",
             "en": "My Own Star (no other standard Burst I ally). Continuous and cannot be removed. Fixed by the squad, so it is a static state (the 'if in My Own Star' of S2 and the Burst is settled with the squad). Allies that re-enter Burst I after their Burst (e.g. Avistar) and allies with a variable Burst stage (AllStep) are not counted as Burst I"
           },
           "claims": [
@@ -177,7 +177,7 @@
           ]
         },
         {
-          "ja": "部隊構成による効果の「みんなの星消去」「私だけの星消去」と、フルバーストタイム終了時の付け直しは書かない。編成で決まる入れ替えで、戦闘中は片方しか付かず、付け直しは持続の状態を延ばすだけなので、値は変わらない（plan/design-skill-stage1.md 2.1 節）",
+          "ja": "部隊構成による効果の「みんなの星消去」「私だけの星消去」と、フルバーストタイム終了時の付け直しは書かない。部隊で決まる入れ替えで、戦闘中は片方しか付かず、付け直しは持続の状態を延ばすだけなので、値は変わらない（plan/design-skill-stage1.md 2.1 節）",
           "en": "The 'Cancels Everyone's Star / My Own Star' of the squad effects and the re-application when Full Burst ends are not written. The swap is fixed by the squad, only one of them is ever on during a battle, and re-applying only extends a continuous state, so the values do not change (plan/design-skill-stage1.md 2.1)",
           "kind": "modeling",
           "refers": "effects[1]",
@@ -201,7 +201,7 @@
             "selfState": "myOwnStar"
           },
           "assumes": {
-            "ja": "私だけの星状態のとき（静的な状態なので編成で決まる）。値は発動者（アニス：スター）のバフ前攻撃力の割合",
+            "ja": "私だけの星状態のとき（静的な状態なので部隊で決まる）。値は発動者（アニス：スター）のバフ前攻撃力の割合",
             "en": "In My Own Star (a static state, so it is settled with the squad). The value is a share of the caster's (Anis: Star) pre-buff ATK"
           },
           "claims": [
@@ -251,7 +251,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "みんなの星状態のとき（自分を除く基本バースト段階 1 の味方がいるとき。S1 の everyonesStar と同じ編成の条件）。フルチャージの発ごとに味方全体が回復を受け、そのたびに「回復効果が適用された時」を起こす（1 回の回復。HP が満タンでも適用とみなす。ヘルムの宝物版 S1 の C-0345 と同じ読み）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は掛けない。plan/design-hp-heal-restore.md 2.2 節）",
+            "ja": "みんなの星状態のとき（自分を除く基本バースト段階 1 の味方がいるとき。S1 の everyonesStar と同じ部隊の条件）。フルチャージの発ごとに味方全体が回復を受け、そのたびに「回復効果が適用された時」を起こす（1 回の回復。HP が満タンでも適用とみなす。ヘルムの宝物版 S1 の C-0345 と同じ読み）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は掛けない。plan/design-hp-heal-restore.md 2.2 節）",
             "en": "With Everyone's Star (another standard Burst I ally is present; the same squad condition as everyonesStar in S1). Each Full Charge shot heals all allies and triggers \"when healed\" each time (a one-off heal; it counts as applied even at full HP, read the same way as Helm's treasure S1, C-0345). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups are not applied; plan/design-hp-heal-restore.md 2.2)"
           },
           "claims": [
@@ -310,7 +310,7 @@
             "selfState": "myOwnStar"
           },
           "assumes": {
-            "ja": "私だけの星状態のとき（静的な状態なので編成で決まる）",
+            "ja": "私だけの星状態のとき（静的な状態なので部隊で決まる）",
             "en": "In My Own Star (a static state, so it is settled with the squad)"
           },
           "claims": [
@@ -367,7 +367,7 @@
           ]
         },
         {
-          "ja": "みんなの星のときの味方全体の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "みんなの星のときの味方全体の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Max HP up on all allies with Everyone's Star does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"

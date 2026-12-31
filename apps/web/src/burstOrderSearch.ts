@@ -116,7 +116,7 @@ export async function searchBurstOrder(
   const first = await evaluate(hasCurrent ? [{}, current] : [{}]);
   if (first === null) return null;
   const auto = first[0] ?? null;
-  if (auto === null) throw new Error('この編成を計算できませんでした');
+  if (auto === null) throw new Error('この部隊を計算できませんでした');
   const start: FoundOrder = { order: {}, outcome: auto };
   const now = first[1] ?? null;
   let result: OrderSearchResult = {

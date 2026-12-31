@@ -43,7 +43,7 @@
           }
         },
         {
-          "ja": "戦闘開始時の、自分の最大HP▲（持続）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "戦闘開始時の、自分の最大HP▲（持続）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The max HP increase on self at the start of battle (continuous) does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -72,7 +72,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "自分がネコの恩返しのフルスタック状態の時の、自分への大きなネコ（受ける HP 回復量▲・15 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く。ネコの恩返しは回復を受けた時に付くので、回復の無い編成では付かない）",
+          "ja": "自分がネコの恩返しのフルスタック状態の時の、自分への大きなネコ（受ける HP 回復量▲・15 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く。ネコの恩返しは回復を受けた時に付くので、回復の無い部隊では付かない）",
           "en": "Big Cat on self (HP recovery taken increase, 15 s) when she has Cat's Repayment at max stacks does not change damage by itself (it matters only with an effect reading HP in the team; Cat's Repayment is applied on being healed, so it is not applied in a team without heals)",
           "kind": "indirect",
           "path": "hp"

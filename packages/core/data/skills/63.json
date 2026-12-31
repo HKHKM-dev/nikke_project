@@ -29,7 +29,7 @@
           "ref": 4,
           "durationRef": 5,
           "assumes": {
-            "ja": "右隣は、編成の枠の順で自分の次の枠（枠の番号の若い方が左）。右端（最後の枠）か、次の枠が空なら、誰にも付かない（その先の枠には飛ばない）",
+            "ja": "右隣は、部隊の枠の順で自分の次の枠（枠の番号の若い方が左）。右端（最後の枠）か、次の枠が空なら、誰にも付かない（その先の枠には飛ばない）",
             "en": "The ally to the right is the next slot in team order (lower slot numbers are on the left). In the last slot, or when the next slot is empty, nobody gets it (it does not skip to a farther slot)"
           },
           "claims": [
@@ -50,7 +50,7 @@
           }
         },
         {
-          "ja": "フルバーストタイムが発動した時の自分の最大HP▲（イタズラ準備）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "フルバーストタイムが発動した時の自分の最大HP▲（イタズラ準備）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Max HP up on self when Full Burst starts (Prank Preparation) does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp",

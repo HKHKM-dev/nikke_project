@@ -31,7 +31,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "最終攻撃力が最も高い味方 3 機への遮蔽物防御力▲は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある編成でだけ効く）",
+          "ja": "最終攻撃力が最も高い味方 3 機への遮蔽物防御力▲は、それ自体は与ダメージを変えない（遮蔽物を読む効果のある部隊でだけ効く）",
           "en": "Cover DEF up for the 3 allies with the highest final ATK does not change damage by itself (it matters only with an effect reading cover in the team)",
           "kind": "indirect",
           "path": "cover"

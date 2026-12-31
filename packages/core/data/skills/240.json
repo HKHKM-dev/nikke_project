@@ -7,7 +7,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "フルチャージして攻撃した時の、自分へのマッスルアップ（最大HP▲・5 スタック・2 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）。フルスタックかを読むのは、バーストの受けるダメージ▼の条件だけ",
+          "ja": "フルチャージして攻撃した時の、自分へのマッスルアップ（最大HP▲・5 スタック・2 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）。フルスタックかを読むのは、バーストの受けるダメージ▼の条件だけ",
           "en": "Muscle Up on self after a Full Charge attack (max HP up, 5 stacks, 2 s) does not change damage by itself (it matters only with an effect reading HP in the team). Only the Burst's damage-taken decrease reads whether it is at max stacks",
           "kind": "indirect",
           "path": "hp"
@@ -54,7 +54,7 @@
       ],
       "notes": [
         {
-          "ja": "自分の最大HP▲（10 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "自分の最大HP▲（10 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The max HP increase on self (10 s) does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"

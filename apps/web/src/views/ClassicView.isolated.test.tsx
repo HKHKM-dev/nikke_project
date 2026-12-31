@@ -30,11 +30,11 @@ const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('butto
 /** 一覧の、名前がこれのニケを押す（未対応のスキルがあれば「（未）」が付く） */
 const pick = (name: string) => fireEvent.click(within(list()).getByText(new RegExp(`^${name}(（未）)?$`)));
 const cell = (party: number, slot: number) =>
-  screen.getByRole('button', { name: new RegExp(`^編成0${party} スロット ${slot} `) });
+  screen.getByRole('button', { name: new RegExp(`^部隊0${party} スロット ${slot} `) });
 const nameAt = (party: number, slot: number) =>
   cell(party, slot)
     .getAttribute('aria-label')!
-    .replace(/^編成\d+ スロット \d /, '')
+    .replace(/^部隊\d+ スロット \d /, '')
     .replace(/ [ⅠⅡⅢ全] .*$/, '');
 
 it('空きに続けて置き、差し替えて元に戻す。ほかを変えたら戻せない', () => {
@@ -139,7 +139,7 @@ it('計算できない編成の訳を、編成の名前を付けて出す', asyn
     act(() => {
       for (const w of liveWorkers()) if (w.last) w.reply({ ok: false, error: 'だめ' });
     });
-    expect(screen.getByText('編成01: だめ')).toBeTruthy();
+    expect(screen.getByText('部隊01: だめ')).toBeTruthy();
   });
 });
 

@@ -14,7 +14,7 @@
           "target": "allies",
           "ref": 2,
           "assumes": {
-            "ja": "通常攻撃で 60 回攻撃した時は、撃った発（外れも 1 回）の 60 の倍数の発。チェーンをまたいで数え続け、届いた発と同じフレームに、編成の 1 本のゲージに足す。リロードをまたいでも数え続けるとみなす（撃ち切りのリロードしか起きない編成では、120 発が 60 の倍数なので結果は同じ。弾が残ったままのリロードの後は確かめていない）",
+            "ja": "通常攻撃で 60 回攻撃した時は、撃った発（外れも 1 回）の 60 の倍数の発。チェーンをまたいで数え続け、届いた発と同じフレームに、部隊の 1 本のゲージに足す。リロードをまたいでも数え続けるとみなす（撃ち切りのリロードしか起きない部隊では、120 発が 60 の倍数なので結果は同じ。弾が残ったままのリロードの後は確かめていない）",
             "en": "Attacking 60 times with normal attacks means every shot fired (misses count, one per shot) that reaches a multiple of 60. The count carries over chains, and the charge is added to the team's single gauge on the frame of that shot. The count is assumed to carry over reloads too (the result is the same when reloads happen only on an empty magazine, as 120 is a multiple of 60; reloads with rounds left are not verified)"
           },
           "claims": [
@@ -34,7 +34,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "戦闘開始時のデコイ（分身）は、それ自体は与ダメージを変えない（デコイを読む効果のある編成でだけ効く）",
+          "ja": "戦闘開始時のデコイ（分身）は、それ自体は与ダメージを変えない（デコイを読む効果のある部隊でだけ効く）",
           "en": "The decoy (clone) at the start of battle does not change damage by itself (it matters only with an effect reading decoys in the team)",
           "kind": "indirect",
           "path": "decoy"

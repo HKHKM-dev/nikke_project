@@ -30,14 +30,14 @@ type Props = {
 
 export function PartyBoard({ teams, active, selected, characters, totals, enemies, onPress }: Props) {
   return (
-    <section className="classic-board" aria-label="編成">
+    <section className="classic-board" aria-label="部隊">
       {teams.map((team, party) => {
         const total = totals[party];
         const enemy = enemies?.[party];
         return (
           <div key={party} className="classic-row" role="group" aria-label={partyLabel(party)}>
             <div className="classic-row-head">
-              <strong className="classic-row-name">編成 {partyNumber(party)}</strong>
+              <strong className="classic-row-name">部隊 {partyNumber(party)}</strong>
               {enemy && <PartyEnemyTag enemy={enemy} />}
               <PartyTabTotal total={total} />
             </div>

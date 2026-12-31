@@ -75,7 +75,7 @@
           "kind": "noDamage"
         },
         {
-          "ja": "放熱の時に限り、自分に最終最大HP の 2% を 1 秒ごとに回復するのは、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "放熱の時に限り、自分に最終最大HP の 2% を 1 秒ごとに回復するのは、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "The heal of 2% of final max HP on self every second while in Heat Emission does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
@@ -266,7 +266,7 @@
       ],
       "notes": [
         {
-          "ja": "完全計算の、自分の現在の HP 1%▼（1 秒間隔・10 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く。グレイブに HP を読む効果は無く、S1 の放熱の回復で戻る）",
+          "ja": "完全計算の、自分の現在の HP 1%▼（1 秒間隔・10 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く。グレイブに HP を読む効果は無く、S1 の放熱の回復で戻る）",
           "en": "Prediction's Current HP down 1% on self every second for 10 sec does not change damage by itself (it matters only with an effect reading HP in the team; Grave has no effect reading HP, and S1's Heat Emission heal restores it)",
           "kind": "indirect",
           "path": "hp"

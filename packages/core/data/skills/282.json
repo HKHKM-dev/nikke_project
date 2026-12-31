@@ -7,7 +7,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "通常攻撃 3 回ごとの、味方全体への桜茶（防御力▲・10 スタック・15 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある編成でだけ効く。フルスタックはバーストの阻止部位の行の条件で、その行は前提の外）",
+          "ja": "通常攻撃 3 回ごとの、味方全体への桜茶（防御力▲・10 スタック・15 秒）は、それ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く。フルスタックはバーストの阻止部位の行の条件で、その行は前提の外）",
           "en": "Sakura Tea on all allies every 3 normal attacks (DEF up, 10 stacks, 15 s) does not change damage by itself (it matters only with an effect reading DEF in the team; full stacks are the condition of the burst's blocking-part line, which is out of scope)",
           "kind": "indirect",
           "path": "defense"

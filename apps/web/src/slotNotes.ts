@@ -68,7 +68,7 @@ export function slotNoteItems(slot: NotesSummarySlot, reads: ReadonlySet<Indirec
           const path = INDIRECT_PATH_NAMES[n.path].ja.replace(/(?<=[A-Za-z])$/, ' ');
           items.push({
             level: 'indirect',
-            text: `${name}: ${n.ja}（${path}を読む効果が編成にあるので、ダメージが変わりえます）`,
+            text: `${name}: ${n.ja}（${path}を読む効果が部隊にあるので、ダメージが変わりえます）`,
           });
         }
       }
