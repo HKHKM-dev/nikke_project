@@ -1,0 +1,45 @@
+[
+  {
+    "id": "1652-01",
+    "recording": "1652",
+    "use": "record",
+    "kind": "total",
+    "value": {
+      "fixedPoints": 49,
+      "pointsBefore": 0,
+      "stageDamage": 7244621072,
+      "pointsAfter": 1618
+    },
+    "unit": "点・ダメージ",
+    "description": "アルトルイア（水冷）の戦闘の始めに点の右に出る「+49」（固定点）と、戦闘前の点、リザルト画面の STAGE DAMAGE と TOTAL RUSH POINT",
+    "method": {
+      "tool": "目視（静止画）",
+      "note": "リザルト画面の数字の動きが止まってから読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1652-02",
+    "recording": "1652",
+    "use": "record",
+    "kind": "total",
+    "value": [4619649, 4619663],
+    "unit": "ダメージ/点",
+    "description": "アルトルイア（水冷）の 1 点あたりのダメージ k の幅。戦闘中の累計ダメージ D と点が「戦闘前の点 + 固定点 + ceil(D ÷ k)」に合う k",
+    "method": {
+      "tool": "hud.ts --screen raid --fallback --mode series（累計ダメージ）と hud.ts --screen union --crop 890,124,140,24 --mode series（点）",
+      "note": "同じフレームの組のうち、累計ダメージが前のフレームから動いていないもの（重なりを除く）946 組のうち 946 組が合う。合わない組は無い"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
+  }
+]

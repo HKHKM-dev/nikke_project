@@ -1,0 +1,45 @@
+[
+  {
+    "id": "1647-01",
+    "recording": "1647",
+    "use": "record",
+    "kind": "total",
+    "value": {
+      "fixedPoints": 37,
+      "pointsBefore": 0,
+      "stageDamage": 3624230804,
+      "pointsAfter": 628
+    },
+    "unit": "点・ダメージ",
+    "description": "勝利の女神の戦闘の始めに点の右に出る「+37」（固定点）と、戦闘前の点、リザルト画面の STAGE DAMAGE と TOTAL RUSH POINT",
+    "method": {
+      "tool": "目視（静止画）",
+      "note": "リザルト画面の数字の動きが止まってから読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1647-02",
+    "recording": "1647",
+    "use": "record",
+    "kind": "total",
+    "value": [6139697, 6139703],
+    "unit": "ダメージ/点",
+    "description": "勝利の女神の 1 点あたりのダメージ k の幅。戦闘中の累計ダメージ D と点が「戦闘前の点 + 固定点 + ceil(D ÷ k)」に合う k",
+    "method": {
+      "tool": "hud.ts --screen raid --fallback --mode series（累計ダメージ）と hud.ts --screen union --crop 890,124,140,24 --mode series（点）",
+      "note": "同じフレームの組のうち、累計ダメージが前のフレームから動いていないもの（重なりを除く）1968 組のうち 1966 組が合う。合わない組は、点とダメージの表示が 1〜2 フレームずれたもので、4 フレーム以上止まっている組は全部合う"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
+  }
+]

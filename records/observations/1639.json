@@ -18,5 +18,29 @@
     },
     "source": "V-1036",
     "readAt": "2026-12-31"
+  },
+  {
+    "id": "1639-02",
+    "recording": "1639",
+    "use": "record",
+    "kind": "total",
+    "value": {
+      "fixedPoints": 79,
+      "pointsBefore": 80,
+      "stageDamage": 460141,
+      "pointsAfter": 160
+    },
+    "unit": "点・ダメージ",
+    "description": "オンリーワンの同じ挑戦の 2 戦目（1 戦目は 1630）の、戦闘前の点・STAGE DAMAGE・戦闘後の点",
+    "method": {
+      "tool": "目視（静止画）",
+      "note": "点は 80 増えた。2 戦の合計ダメージを 1 回だけ切り上げる式では、合計は 159 点になり合わない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
   }
 ]
