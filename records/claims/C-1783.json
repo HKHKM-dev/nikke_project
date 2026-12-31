@@ -1,0 +1,15 @@
+{
+  "id": "C-1783",
+  "text": "ドロシー：ゴッデスの S1 の自分の命中率▲（持続）は、戦闘の始めから終わりまで、ほかの SMG の命中率▲と同じ形で自分の弾丸命中率とコア命中率を上げる",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "V-1035",
+  "model": "data/skills/474.json",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/474.json の skill1 の effects[0]"]
+  },
+  "decidedOn": []
+}
