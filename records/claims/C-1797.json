@@ -1,0 +1,15 @@
+{
+  "id": "C-1797",
+  "text": "シン：スウィフトバニー（405）のバーストは、敵に最終攻撃力の 516.6%（スペック固定の Lv10）のバーストスキルダメージと、スタンス状態の時の 958.9% の追加ダメージを 1 回ずつ出し、どちらも発動の時点の値で計算する（同じバーストの攻撃力▲ 110% は乗らない）",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "V-1038",
+  "model": "反映（data/skills/405.json）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/405.json の burst の effects[1]", "data/skills/405.json の burst の effects[2]"]
+  },
+  "decidedOn": []
+}
