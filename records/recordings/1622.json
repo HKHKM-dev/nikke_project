@@ -1,0 +1,58 @@
+{
+  "id": "1622",
+  "date": "2026-12-31",
+  "folder": "range",
+  "file": "20261231-1622_eh-guilty_team-4.mp4",
+  "original": "2026-12-31_19-48-30.mp4",
+  "durationSec": 204,
+  "frames": 12242,
+  "fps": 60,
+  "sizeMB": 247.5,
+  "sha256": "3667d102372d",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 131,
+      "name": "ペッパー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 382,
+      "name": "レオナ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 113,
+      "name": "E.H.",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 400,
+      "name": "ギルティ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 40,
+      "name": "D",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Iron"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-31T20:03+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
