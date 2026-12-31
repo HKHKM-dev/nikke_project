@@ -708,7 +708,7 @@ describe('編成（自動の条件）', () => {
     expect(note.message.ja).toContain('C-1554');
   });
 
-  describe('AI の枠の MG の、フルバーストの窓の中のコア命中率（CLAIM）', () => {
+  describe('AI の枠の MG の、フルバーストの窓の中のコア命中率（C-1781）', () => {
     const mg = slot(weapon('MG', { min: 35, max: 55 }, 3, mgShot), true);
     const rate = (profile.aiFullBurstCoreHitRate!.MG as Record<string, number>).far!;
     const plan = planLandings([mg], enemy(), battleSecondsToFrames(180), [null])!;

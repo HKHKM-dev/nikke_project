@@ -219,7 +219,7 @@ export function slotTriggerDamage(
       perShot: shotSkills.perShot,
       fixedShare: shotSkills.fixedShare,
     },
-    // AI の枠のフルバーストの窓の中の下がり（CLAIM）は、測っていない使用武器の変更の区間には当てない。
+    // AI の枠のフルバーストの窓の中の下がり（C-1781）は、測っていない使用武器の変更の区間には当てない。
     // 録画で読んだコア命中率を比べの入力で渡した枠は、距離帯とフルバーストの有無が合う部分をその値にする（plan/design-observed-core-rates.md）
     observedCoreParts(
       fullBurst && index !== landing?.controlledSlot && buffs.weapon === null
