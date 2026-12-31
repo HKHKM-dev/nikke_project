@@ -45,6 +45,12 @@ it('選んでいる編成の、足りないバーストの段階を出す', asyn
   await waitFor(() => expect(within(stage()).getByText('バースト Ⅰ・Ⅱ が足りません')).toBeTruthy());
 });
 
+it('スペック固定では、舞台の立ち絵に限界突破を出す', async () => {
+  pick('アニス');
+  fireEvent.click(screen.getByRole('checkbox', { name: /スペック固定/ }));
+  await waitFor(() => expect(within(stage()).getByLabelText(/^限界突破 /)).toBeTruthy());
+});
+
 it('育成の欄の打ちかけの値を、次のニケへ持ち越さない', async () => {
   pick('アニス');
   pick('アリス');
