@@ -43,6 +43,32 @@ describe('solo raid boss presets', () => {
     ]);
   });
 
+  it('reproduces the measured single hits of the raid rush bosses (V-1036)', () => {
+    const hit = (
+      presetId: string,
+      element: 'Water' | 'Iron' | 'Electronic',
+      attack: number,
+      ratio: number,
+      boost: number,
+    ) => {
+      const r = computeTriggerDamage({
+        character: makeCharacter({}, { element }),
+        growth: { level: 1, grade: 0, core: 0 },
+        attackOverride: attack,
+        enemy: enemyInputOf(enemyPresetById(ENEMY_PRESETS.enemies, presetId)!),
+        condition: { coreHitRate: 1, distanceBonus: false },
+      });
+      return Math.round(r.baseHit * ratio * r.elementMultiplier * boost);
+    };
+    // 有利コード 1.1 が乗る組。コア 2・コア会心 2.5・距離ボーナス +0.3（1633-01・1627-01・1629-01・1636-01）
+    expect(hit('solo-challenge-egovista', 'Electronic', 77502, 0.1401, 2)).toBe(14356);
+    expect(hit('solo-challenge-ultra', 'Water', 86311, 0.6595 * 2.5, 1.3)).toBe(130584);
+    expect(hit('solo-challenge-island-eater', 'Iron', 74198, 0.6904 * 2.5, 2.3)).toBe(188964);
+    expect(hit('solo-challenge-liberalio-body', 'Water', 86311, 0.6595 * 2.5, 2.5)).toBe(251124);
+    // 有利コードが乗らない組のコア（1637-01）
+    expect(hit('solo-challenge-ultra', 'Electronic', 77502, 0.1401, 2)).toBe(13051);
+  });
+
   it('rejects a malformed fixed level', () => {
     const withLevel = (fixedLevel: unknown) => ({
       formatVersion: 1,
