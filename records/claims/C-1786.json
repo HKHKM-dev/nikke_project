@@ -1,0 +1,15 @@
+{
+  "id": "C-1786",
+  "text": "ドロシー：ゴッデスのバーストの味方全体への攻撃ダメージ 50%▲は、バーストの使用から 15 秒の間、自分を含む味方全体に乗る",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "V-1035",
+  "model": "data/skills/474.json",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/474.json の burst の effects[6]"]
+  },
+  "decidedOn": []
+}
