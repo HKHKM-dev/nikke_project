@@ -1,0 +1,15 @@
+{
+  "id": "C-1795",
+  "text": "シン：スウィフトバニー（405）の S1 の「フルチャージした時」の通常攻撃ダメージ倍率▲ 100%・チャージダメージ▲ 52.12%（スペック固定の Lv10。1 発間維持）は、溜めが満ちた時に付き、その溜めで撃つ発自身に乗る（戦闘の最初の発から乗る）。スウィフトキャロットの間の発には乗らない",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "V-1038",
+  "model": "反映（data/skills/405.json）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/405.json の skill1 の effects[2]", "data/skills/405.json の skill1 の effects[3]"]
+  },
+  "decidedOn": []
+}
