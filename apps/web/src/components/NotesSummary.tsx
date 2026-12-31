@@ -81,7 +81,7 @@ const enemyKindItems = (downtimes: readonly Downtime[]): Record<EnemyKind, reado
     wholeBattleTarget(downtimes),
     {
       level: 'outOfScope',
-      text: '出す値は、戦闘の画面の TOTAL DAMAGE（ボスの HP の減り）に合わせる。パーツへのダメージは入れない。コアのあるボスは、戦闘の間ずっとコアがある前提で計算する',
+      text: '出す値は、戦闘の画面の TOTAL DAMAGE（ソロレイドではリザルトの STAGE DAMAGE。ボスの HP の減り）に合わせる。パーツへのダメージは入れない。コアのあるボスは、戦闘の間ずっとコアがある前提で計算する',
     },
     MANUAL_CONDITION,
   ],
@@ -96,6 +96,10 @@ const PRESET_VALUES: Partial<Record<EnemyContent, Item>> = {
   unionRaid: {
     level: 'modeling',
     text: '敵の値（防御力・属性・コアの有無）は、ユニオンレイドのハードで測った値。ノーマルやほかの回では違いうる',
+  },
+  soloRaid: {
+    level: 'modeling',
+    text: '敵の値（防御力・属性・コアの有無）とニケの LV の固定は、ソロレイドのチャレンジモードで確かめた値。ほかの難易度やほかの催しでは違いうる',
   },
 };
 function enemyItems(enemy: ResolvedEnemy): Item[] {

@@ -43,11 +43,14 @@ const ENEMY_KINDS = ['range', 'boss', 'custom'] as const;
 export type EnemyKind = (typeof ENEMY_KINDS)[number];
 /** 敵の名前（選択欄と、編成ごとの敵）。ボスは、敵のデータが読めていればプリセットの名前を出す（resolveEnemy） */
 export const ENEMY_KIND_LABEL: Record<EnemyKind, string> = { range: '射撃場BigArms', boss: 'ボス', custom: 'カスタム' };
-/** 選んだボス: プリセットの id と、選んだ時の値（防御力・属性・コアの有無）の写し。写しを使う場面は resolveEnemy */
-export type EnemyBoss = { id: string; values: EnemyInput };
+/** 選んだボス: プリセットの id と、選んだ時の値（防御力・属性・コアの有無・ニケの Lv の固定）の写し。写しを使う場面は resolveEnemy */
+export type EnemyBoss = { id: string; values: EnemyInput; fixedLevel?: number };
 /** プリセットを選んだときの EnemyBoss（写しは、そのときのプリセットの値） */
 export function enemyBossOf(preset: EnemyPreset): EnemyBoss {
-  return { id: preset.id, values: enemyInputOf(preset) };
+  return { id: preset.id, values: enemyInputOf(preset), ...fixedLevelPart(preset.fixedLevel) };
+}
+function fixedLevelPart(fixedLevel: number | undefined): Pick<EnemyBoss, 'fixedLevel'> {
+  return fixedLevel === undefined ? {} : { fixedLevel };
 }
 /** ボスにダメージが入らない時間の種類（並びは画面の選択肢の順） */
 export const DOWNTIME_KINDS = ['untargetable', 'invulnerable', 'barrier'] as const;
@@ -210,8 +213,9 @@ export function enemyPartOf(team: TeamEnemyPart): TeamEnemyPart {
  * 同じ間）。画面の入力（enemyPartOf）は、選んでいない種類の欄の値を持ったままなので、決めた後の敵（resolveEnemy）から作る
  */
 export function enemyKeyOf(team: TeamEnemyPart, master: EnemyPresetMaster | null): string {
-  const { kind, values, preset, downtimes } = resolveEnemy(team, master);
-  return JSON.stringify([kind, values.defence, values.element, values.hasCore, preset?.id ?? null, downtimes]);
+  const { kind, values, fixedLevel, preset, downtimes } = resolveEnemy(team, master);
+  const { defence, element, hasCore } = values;
+  return JSON.stringify([kind, defence, element, hasCore, fixedLevel, preset?.id ?? null, downtimes]);
 }
 /** 敵の部分を除く（enemyPartOf の残り） */
 export function withoutEnemyPart<T extends TeamEnemyPart>(team: T): Omit<T, keyof TeamEnemyPart> {
@@ -419,6 +423,8 @@ export type ResolvedEnemy = {
   values: EnemyInput;
   /** 敵の欄に出す値。欄を書き換えるときは、これに書き換えた欄を入れて送る（setEnemy） */
   fields: EnemyInput;
+  /** この敵との戦闘で固定されるニケの Lv（シンクロ LV の代わりに使う）。固定しなければ null */
+  fixedLevel: number | null;
   /** 的の条件の表と出来事のセットを引くプリセット（plan/design-union-raid.md 8.3 節）。射撃場の敵は属性から選ぶ。カスタムの敵と、敵のデータの読み込み前は無い */
   preset: EnemyPreset | undefined;
   manualCondition: ManualConditionFields;
@@ -445,6 +451,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
     name: ENEMY_KIND_LABEL.custom,
     values,
     fields: values,
+    fixedLevel: null,
     preset: undefined,
     manualCondition: { hasCore: values.hasCore },
     downtimes: team.downtimes,
@@ -457,6 +464,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
         name: ENEMY_KIND_LABEL.range,
         values: { ...SHOOTING_RANGE_ENEMY, element: team.enemy.element },
         fields: team.enemy,
+        fixedLevel: null,
         preset: master === null ? undefined : rangeEnemyPreset(master.enemies, team.enemy.element),
         manualCondition: null,
         downtimes: [],
@@ -475,6 +483,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
         name: preset?.name.ja ?? ENEMY_KIND_LABEL.boss,
         values,
         fields: values,
+        fixedLevel: (preset ?? boss).fixedLevel ?? null,
         preset,
         manualCondition: { hasCore: values.hasCore },
         downtimes: team.downtimes,
@@ -725,7 +734,9 @@ function parseEnemyValues(v: Json): EnemyInput | null {
 function parseEnemyBoss(v: Json): EnemyBoss | null {
   if (!isRecord(v) || typeof v.id !== 'string' || v.id === '') return null;
   const values = parseEnemyValues(v.values);
-  return values === null ? null : { id: v.id, values };
+  const { id, fixedLevel } = v;
+  if (values === null || (fixedLevel !== undefined && !isInt(fixedLevel, 1))) return null;
+  return { id, values, ...fixedLevelPart(fixedLevel) };
 }
 
 /** ダメージが入らない時間。古い保存データには無いので、欠落は空。種類の欄の無い行は「撃てない」 */

@@ -122,6 +122,44 @@ describe('敵情報の枠のボス', () => {
   });
 });
 
+describe('ニケの Lv を固定するボス（plan/design-solo-raid-presets.md 2 節）', () => {
+  const all = loadEnemyMaster();
+  const synchro = () => screen.getByLabelText<HTMLInputElement>('シンクロ LV');
+  const show = (id: string, fixedSpec = false) => {
+    const team = withBoss({ ...initialTeamState(), fixedSpec }, all, id);
+    render(
+      <TeamSettingsForm
+        enemy={resolveEnemy(team, all)}
+        bossGroup={bossGroupOf(all, 'solo')}
+        fixedSpec={team.fixedSpec}
+        consoleInput={team.console}
+        synchroLevel={team.synchroLevel}
+        durationSeconds={team.durationSeconds}
+        rangeJump={team.rangeJump}
+        rosterCommon={null}
+        dispatch={vi.fn()}
+      />,
+    );
+  };
+
+  it('シンクロ LV の欄に固定の LV を出して押せなくし、固定中であることを知らせる', () => {
+    show('solo-challenge-goddess-of-victory');
+    expect(synchro().value).toBe('400');
+    expect(synchro().readOnly).toBe(true);
+    expect(screen.getByText(/このボスでは LV400 に固定して計算します/)).toBeTruthy();
+    expect(screen.getByRole('option', { name: '勝利の女神（風圧）' })).toBeTruthy();
+  });
+
+  it('スペック固定が優先し、Lv を固定しないボスではシンクロ LV を出す', () => {
+    show('solo-challenge-goddess-of-victory', true);
+    expect(screen.queryByText(/に固定して計算します/)).toBeNull();
+    cleanup();
+    show('union-hard-sinister');
+    expect(synchro().value).toBe(String(initialTeamState().synchroLevel));
+    expect(synchro().readOnly).toBe(false);
+  });
+});
+
 describe('ダメージが入らない時間の欄（plan/design-boss-downtime-input.md 7.1 節）', () => {
   const row: Downtime = { start: 56, seconds: 2, kind: 'untargetable' };
   const late: Downtime = { start: 200, seconds: 9, kind: 'untargetable' };

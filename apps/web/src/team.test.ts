@@ -950,13 +950,7 @@ describe('boss enemy (plan/design-union-raid-presets.md 3・4 節)', () => {
   const sinisterValues = enemyInputOf(sinister);
 
   it('lists the bosses of the enemy data, apart from the shooting-range presets', () => {
-    expect(bossPresets(master).map((p) => p.content)).toEqual([
-      'unionRaid',
-      'unionRaid',
-      'unionRaid',
-      'unionRaid',
-      'unionRaid',
-    ]);
+    expect(new Set(bossPresets(master).map((p) => p.content))).toEqual(new Set(['unionRaid', 'soloRaid']));
     expect(bossPresets(null)).toEqual([]);
   });
 
@@ -1040,6 +1034,21 @@ describe('boss enemy (plan/design-union-raid-presets.md 3・4 節)', () => {
     expect(bad({ enemyBoss: { id: 'gone', values: sinisterValues } })?.enemyBoss?.id).toBe('gone');
     // 射撃場とカスタムの保存にあるボスは読み捨てる
     expect(bad({ enemyKind: 'range' })).toMatchObject({ enemyKind: 'range', enemyBoss: null });
+  });
+
+  it('keeps the fixed level of a solo raid boss in the saved copy, and drops it with the boss', () => {
+    const s = withBoss(withCharacters([10]), master, 'solo-challenge-nostalgia');
+    expect(s.enemyBoss?.fixedLevel).toBe(400);
+    expect(parseTeamState(serializeTeamState(s), index)).toEqual(s);
+    // 敵のデータの読み込み前は写し、読み込みの後はデータの値
+    expect(resolveEnemy(s, null).fixedLevel).toBe(400);
+    const stale = { ...s, enemyBoss: { ...s.enemyBoss!, fixedLevel: 200 } };
+    expect(resolveEnemy(stale, master).fixedLevel).toBe(400);
+    expect(resolveEnemy(withBoss(s, master, SINISTER), master).fixedLevel).toBeNull();
+    const edited = teamReducer(s, { type: 'setEnemy', enemy: { ...s.enemyBoss!.values, defence: 31784 } });
+    expect(resolveEnemy(edited, master)).toMatchObject({ kind: 'custom', fixedLevel: null });
+    const bad = { ...s, enemyBoss: { ...s.enemyBoss!, fixedLevel: 0 } };
+    expect(parseTeamState(versioned(bad), index)).toBeNull();
   });
 
   it('reads a version 5 save (no boss field) as before', () => {

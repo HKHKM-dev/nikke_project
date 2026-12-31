@@ -116,7 +116,7 @@ const { values } = cliArgs(import.meta.url, {
     build: { type: 'string' },
     // 手入力の命中率（射撃場 = 1 の相対値。全枠共通。省略 1）。指定すると条件は manual
     'hit-rate': { type: 'string' },
-    // 敵のプリセット（data/enemies.json の id）。一緒に書いた --defence・--element がプリセットの値と違えば止まる
+    // 敵のプリセット（data/enemies.json の id）。fixedLevel を持つプリセットでは、ニケの Lv をその値にする（--fixed-spec を除く）。一緒に書いた --defence・--element がプリセットの値と違えば止まる
     enemy: { type: 'string' },
     // 出来事のセット（data/enemies.json。カンマ区切り）。敵のプリセット（--enemy か、射撃場の敵のプリセット）が持つものだけ効く。
     // 省略は、そのプリセットの出来事のセットを全部入れる（射撃場の敵ではジャンプあり。画面の既定と同じ。
@@ -352,7 +352,8 @@ function withBuild(
   },
   entry: BuildFile[string] | undefined,
 ): TeamSlotInput {
-  const growth = entry?.growth ?? DEFAULT_GROWTH;
+  const ownGrowth = entry?.growth ?? DEFAULT_GROWTH;
+  const growth = { ...ownGrowth, level: enemyPreset?.fixedLevel ?? ownGrowth.level };
   if (entry === undefined) return { character, growth, condition, skills };
   // 宝物の無いキャラの treasure（読み込みの index は宝物の有無を持たないので、ここでキャラのデータと突き合わせる）。段階が未確定（null）だと
   // 段階 0 で回り、runSimulation の検査を通ってしまう。--treasure で段階を指定したら、それに任せる

@@ -20,8 +20,8 @@ export type ViewProps = {
   masters: BuildMasters | null;
   /** 選んでいるモードで使う敵のプリセット（最適編成計算が編成の入力を作るのに使う。parties.ts の enemyMasterForMode） */
   enemyMaster: EnemyPresetMaster | null;
-  /** 敵の選択欄に出すボスのグループ（ボスを出さないモードは null） */
-  bossGroup: BossGroup | null;
+  /** 敵の選択欄に出すボスのグループ */
+  bossGroup: BossGroup;
   /** データの置き場所（最適編成計算が候補のキャラを読む） */
   baseUrl: string;
   mastersError: string | null;

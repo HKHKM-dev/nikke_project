@@ -430,16 +430,21 @@ describe('ボスのプリセット（plan/design-union-raid-presets.md 4 節）'
     const contents = (mode: 'solo' | 'union') => [
       ...new Set(enemyMasterForMode(master, mode)!.enemies.map((p) => p.content)),
     ];
-    expect(contents('solo')).toEqual(['range']);
+    expect(contents('solo')).toEqual(['range', 'soloRaid']);
     expect(contents('union')).toEqual(['range', 'unionRaid']);
     expect(enemyMasterForMode(master, 'union')!.eventSets).toBe(master.eventSets);
   });
 
-  it('敵の選択欄のボスのグループは、ボスを出すモードにだけある', () => {
-    expect(bossGroupOf(master, 'solo')).toBeNull();
+  it('敵の選択欄のボスのグループは、そのモードのボスだけ', () => {
+    const solo = bossGroupOf(master, 'solo');
+    expect(solo.label).toBe('ソロレイド（チャレンジモード）');
+    expect(solo.bosses.map((p) => p.name.ja)).toEqual(
+      expect.arrayContaining(['勝利の女神（風圧）', 'ノスタルジア（鉄甲）']),
+    );
+    expect(solo.bosses.every((p) => p.content === 'soloRaid')).toBe(true);
     const group = bossGroupOf(enemyMasterForMode(master, 'union'), 'union');
-    expect(group?.label).toBe('ユニオンレイド（ハード）');
-    expect(group?.bosses.map((p) => p.name.ja)).toEqual([
+    expect(group.label).toBe('ユニオンレイド（ハード）');
+    expect(group.bosses.map((p) => p.name.ja)).toEqual([
       'シニスター',
       'リビルドスプーキー',
       'モダニア',

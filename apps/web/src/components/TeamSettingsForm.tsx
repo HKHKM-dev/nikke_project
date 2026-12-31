@@ -32,14 +32,14 @@ const bossOption = (id: string) => `${BOSS_OPTION_PREFIX}${id}`;
 type Props = {
   /** 編成の敵（inputView.ts の InputView.enemy）。射撃場の敵では属性だけを出す */
   enemy: ResolvedEnemy;
-  /** 敵の選択欄に出すボス（ボスを出さないモードは null） */
-  bossGroup: BossGroup | null;
+  /** 敵の選択欄に出すボス */
+  bossGroup: BossGroup;
   /** 敵が編成ごとのとき（ユニオンレイド）の、選んでいる編成の名前（見出しに添える。parties.ts の partyLabel） */
   enemyPartyLabel?: string | null;
   fixedSpec: boolean;
   /** コンソール（リサイクルルームの研究 Lv）。スペック固定の間は使わない */
   consoleInput: ConsoleInput;
-  /** シンクロレベル（編成共通）。スペック固定の間は使わない */
+  /** シンクロレベル（編成共通）。スペック固定の間と、ニケの Lv を固定するボスの間は使わない */
   synchroLevel: number;
   /** 詳細設定（ポップアップ）の欄 */
   durationSeconds: number;
@@ -80,10 +80,12 @@ export function TeamSettingsForm({
   const { fields } = enemy;
   const { element } = fields;
   const range = enemy.kind === 'range';
+  // 計算に使う、固定された LV（スペック固定が、ボスの固定より優先）。固定の間は、シンクロ LV の欄に出して押せなくする
+  const fixedLevel = fixedSpec ? FIXED_SPEC_LEVEL : enemy.fixedLevel;
   // 閉じたままでも、ダメージが入らない時間を入れてあることが分かるようにする
   const downtimeText = downtimeSummary(enemy.downtimes, durationSeconds);
   const advancedLabel = downtimeText === '' ? '詳細設定' : `詳細設定（${downtimeText}）`;
-  const bosses = bossGroup?.bosses ?? [];
+  const { bosses } = bossGroup;
   const setEnemy = (patch: Partial<EnemyInput>) => dispatch({ type: 'setEnemy', enemy: { ...fields, ...patch } });
   const selected = enemy.bossId === null ? enemy.kind : bossOption(enemy.bossId);
   const selectEnemy = (value: string) => {
@@ -106,7 +108,7 @@ export function TeamSettingsForm({
           <label className="field">
             <select value={selected} aria-label="敵" onChange={(e) => selectEnemy(e.target.value)}>
               <option value="range">{ENEMY_KIND_LABEL.range}</option>
-              {bossGroup !== null && bosses.length > 0 && (
+              {bosses.length > 0 && (
                 <optgroup label={bossGroup.label}>
                   {bosses.map((p) => (
                     <option key={p.id} value={bossOption(p.id)}>
@@ -205,9 +207,9 @@ export function TeamSettingsForm({
           <label className="field">
             <span>シンクロ LV</span>
             <IntInput
-              value={fixedSpec ? FIXED_SPEC_LEVEL : synchroLevel}
+              value={fixedLevel ?? synchroLevel}
               min={1}
-              disabled={fixedSpec}
+              disabled={fixedLevel !== null}
               onCommit={(lv) => dispatch({ type: 'setSynchroLevel', synchroLevel: lv })}
             />
           </label>
@@ -247,6 +249,12 @@ export function TeamSettingsForm({
             </InertButton>
           )}
         </div>
+        {!fixedSpec && enemy.fixedLevel !== null && (
+          <p className="hint settings-condition-hint">
+            このボスでは LV{enemy.fixedLevel} に固定して計算します。入れてあるシンクロ LV
+            は変わりません。敵の欄を書き換えると、カスタムの敵になり、固定も外れます。
+          </p>
+        )}
       </fieldset>
     </div>
   );

@@ -77,6 +77,10 @@ function parseEnemy(v: unknown, path: string): EnemyPreset {
   if (level !== null && !(typeof level === 'number' && Number.isInteger(level) && level > 0)) {
     throw new TypeError(`${path}.level: must be a positive integer or null`);
   }
+  const fixedLevel = v.fixedLevel;
+  if (fixedLevel !== undefined && !(typeof fixedLevel === 'number' && Number.isInteger(fixedLevel) && fixedLevel > 0)) {
+    throw new TypeError(`${path}.fixedLevel: must be a positive integer`);
+  }
   const measuredAt = str('measuredAt');
   if (!DATE.test(measuredAt)) throw new TypeError(`${path}.measuredAt: must be YYYY-MM-DD`);
   const eventSets = v.eventSets ?? [];
@@ -99,6 +103,7 @@ function parseEnemy(v: unknown, path: string): EnemyPreset {
     source: str('source'),
     eventSets: eventSets as string[],
   };
+  if (fixedLevel !== undefined) preset.fixedLevel = fixedLevel;
   if (targetProfile !== undefined) preset.targetProfile = targetProfile;
   if (v.notes !== undefined) {
     if (!Array.isArray(v.notes) || v.notes.length === 0)

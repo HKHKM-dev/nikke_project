@@ -3,7 +3,7 @@
 //
 // 画面に欄の無い入力は、ここで既定値にする（未対応の一覧の「画面に無い入力の既定」に出す。components/NotesSummary.tsx）。
 // - スロット: 想定 HP（欄の無いスロットは満タン）・その他攻撃加算（0）。リサイクルルームは編成共通のコンソールから取り、
-//   LV は編成共通のシンクロレベル。好感度はキャラごとの上限に収める
+//   LV は編成共通のシンクロレベル（Lv を固定するボスでは、その Lv）。好感度はキャラごとの上限に収める
 // - 編成: バースト（回す。使わないスロットはスロットの詳細設定の noBurst）・撃つ順（既定はオート。撃つ順の欄 components/BurstOrderButton.tsx）・操作キャラ（既定はスロット 3。クラシックは表の下の「操作キャラ」、モダン UI は操作の印のドラッグで変える）。
 // 敵と射撃条件（plan/design-union-raid.md 10.3 節。未対応の一覧の「敵と射撃条件」に出す）:
 // - 射撃場の敵は、属性からプリセットを選んで的の条件の表を付け、ジャンプ移動（rangeJump）が ON ならそのプリセットの出来事のセットを
@@ -60,7 +60,7 @@ import { toSlotSkills, type SlotSkillsStatus } from './useSkillDefinitions.ts';
 export type InputSlot = {
   /** 選んだキャラ（未選択・読み込み中・読み込めないときは undefined） */
   character: CharacterData | undefined;
-  /** 育成値（スペック固定はプリセット、ほかはシンクロレベルを入れてキャラの上限に収めたもの） */
+  /** 育成値（スペック固定はプリセット、ほかはシンクロレベルか敵が固定する Lv を入れてキャラの上限に収めたもの） */
   growth: GrowthInput;
   /** 育成入力（スペック固定はプリセット。キャラが無いときは保存している値） */
   build: BuildInput;
@@ -182,18 +182,18 @@ function fixedSpecOverrides(character: CharacterData): StatOverrides {
   };
 }
 
-/** manualCondition: 射撃条件の欄を出す敵（ボス・カスタム）か。その欄の値で計算する */
+/** 敵が射撃条件の欄を出す（ボス・カスタム）なら、その欄の値で計算する。敵がニケの Lv を固定するなら、シンクロレベルの代わりにその Lv を使う */
 function inputSlot(
   team: TeamState,
   slot: SlotState,
   index: number,
   deps: InputDeps,
-  manualCondition: boolean,
+  { manualCondition, fixedLevel }: ResolvedEnemy,
 ): InputSlot {
   const character = slot.resourceId === null ? undefined : deps.characters.get(slot.resourceId);
   const skillLevels = team.fixedSpec ? MAX_SKILL_LEVELS : slot.skillLevels;
   const skillsStatus = deps.skillsStatuses[index] ?? null;
-  const synchroGrowth = { ...slot.growth, level: team.synchroLevel };
+  const synchroGrowth = { ...slot.growth, level: fixedLevel ?? team.synchroLevel };
   if (character === undefined) {
     return {
       character,
@@ -230,8 +230,8 @@ function inputSlot(
       ? {
           character,
           growth,
-          conditionMode: manualCondition ? 'manual' : 'auto',
-          condition: manualCondition ? slot.condition : DEFAULT_SLOT_CONDITION,
+          conditionMode: manualCondition !== null ? 'manual' : 'auto',
+          condition: manualCondition !== null ? slot.condition : DEFAULT_SLOT_CONDITION,
           hpRatio: DEFAULT_HP_RATIO,
           ...(team.fixedSpec ? fixedSpecOverrides(character) : layer.overrides),
           skills,
@@ -287,7 +287,7 @@ export function buildInputView(team: TeamState, deps: InputDeps): InputView {
   const enemy = resolveEnemy(team, deps.enemyMaster);
   const slots = withHpRatios(
     team,
-    team.slots.map((slot, i) => inputSlot(team, slot, i, deps, enemy.manualCondition !== null)),
+    team.slots.map((slot, i) => inputSlot(team, slot, i, deps, enemy)),
   );
   const { preset, values } = enemy;
   const eventSets = team.rangeJump ? (preset?.eventSets ?? []) : [];
