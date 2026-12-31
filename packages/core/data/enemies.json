@@ -683,6 +683,58 @@
       ]
     },
     {
+      "id": "solo-challenge-only-one",
+      "name": { "ja": "オンリーワン（灼熱）", "en": "Only One (Fire)" },
+      "content": "soloRaid",
+      "element": "Fire",
+      "hasCore": false,
+      "defence": 30925,
+      "level": null,
+      "fixedLevel": 400,
+      "measuredAt": "2026-12-31",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-CORE）。英語の名前は確かめていない",
+      "eventSets": [],
+      "notes": [
+        { "level": "assumed", "ja": "コアなしとして計算する。単騎の録画（始めの約 8 秒）で、手動で上部・幹・根元を撃ったヒットに、コアの倍率は乗らなかった。後の段で出るコアは確かめていない" },
+        { "level": "assumed", "ja": "距離ボーナスは、SR の射撃には全部乗り、AR の射撃には一部だけ乗った" }
+      ]
+    },
+    {
+      "id": "solo-challenge-altruia-electric",
+      "name": { "ja": "アルトルイア（電撃）", "en": "Altruia (Electric)" },
+      "content": "soloRaid",
+      "element": "Electronic",
+      "hasCore": false,
+      "defence": 30925,
+      "level": null,
+      "fixedLevel": 400,
+      "measuredAt": "2026-12-31",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-CORE）。英語の名前は確かめていない",
+      "eventSets": [],
+      "notes": [
+        { "level": "assumed", "ja": "コアなしとして計算する。単騎の録画（始めの約 22 秒）で、手動で頭・胸・下の方・左右の盾の緑の玉を撃ったヒットに、コアの倍率は乗らなかった。後の段で出るコアは確かめていない" },
+        { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には乗らず、AR の手動の射撃には全部乗った" },
+        { "level": "outOfScope", "ja": "紫のバリアが出た後、有利コードの乗らないニケ（電撃）の射撃では、ダメージが入らなかった" }
+      ]
+    },
+    {
+      "id": "solo-challenge-crystal-chamber",
+      "name": { "ja": "クリスタルチャンバー（風圧）", "en": "Crystal Chamber (Wind)" },
+      "content": "soloRaid",
+      "element": "Wind",
+      "hasCore": false,
+      "defence": 30925,
+      "level": null,
+      "fixedLevel": 400,
+      "measuredAt": "2026-12-31",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-CORE）。英語の名前は確かめていない",
+      "eventSets": [],
+      "notes": [
+        { "level": "assumed", "ja": "コアなしとして計算する。単騎の録画（始めの約 15 秒）で、手動で頭・胸の中央・左右の緑の結晶・下の方を撃ったヒットに、コアの倍率は乗らなかった。後の段で出るコアは確かめていない" },
+        { "level": "outOfScope", "ja": "ニケに弱体のアイコンが付いている間、攻撃力が 30% 下がったとみられる。計算には入れていない" }
+      ]
+    },
+    {
       "id": "solo-challenge-egovista",
       "name": { "ja": "エゴビスタ（水冷）", "en": "Egovista (Water)" },
       "content": "soloRaid",
@@ -732,6 +784,23 @@
       ]
     },
     {
+      "id": "solo-challenge-luxurious-spider",
+      "name": { "ja": "ラグジュリアス・スパイダー（風圧）", "en": "Luxurious Spider (Wind)" },
+      "content": "soloRaid",
+      "element": "Wind",
+      "hasCore": false,
+      "defence": 30925,
+      "level": null,
+      "fixedLevel": 400,
+      "measuredAt": "2026-12-31",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-CORE）。英語の名前は確かめていない",
+      "eventSets": [],
+      "notes": [
+        { "level": "assumed", "ja": "コアなしとして計算する。単騎の録画（始めの約 20 秒）で、手動で頭・腹・腹の先・脚を撃ったヒットに、コアの倍率は乗らなかった。後の段で出るコアは確かめていない" },
+        { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には乗らず、AR の手動の射撃にはほとんど乗った" }
+      ]
+    },
+    {
       "id": "solo-challenge-liberalio-body",
       "name": { "ja": "リバーレリオ・ボディ（灼熱）", "en": "Liberalio Body (Fire)" },
       "content": "soloRaid",
@@ -746,6 +815,23 @@
       "notes": [
         { "level": "outOfScope", "ja": "紫のドームが出ている間、受けるダメージが 0.4 倍になったとみられる。計算には入れていない（始まりと終わりの決まりが分からない）" },
         { "level": "assumed", "ja": "単騎の録画（SR の 1 本、約 17 秒）では、オートの射撃の全部がコアに当たり、距離ボーナスは乗らなかった" }
+      ]
+    },
+    {
+      "id": "solo-challenge-altruia-water",
+      "name": { "ja": "アルトルイア（水冷）", "en": "Altruia (Water)" },
+      "content": "soloRaid",
+      "element": "Water",
+      "hasCore": false,
+      "defence": 30925,
+      "level": null,
+      "fixedLevel": 400,
+      "measuredAt": "2026-12-31",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-CORE）。英語の名前は確かめていない",
+      "eventSets": [],
+      "notes": [
+        { "level": "assumed", "ja": "コアなしとして計算する。単騎の録画（始めの約 9 秒）で、手動で胸・下の方・左右の盾を撃ったヒットに、コアの倍率は乗らなかった。後の段で出るコアは確かめていない。頭は撃っていない" },
+        { "level": "assumed", "ja": "距離ボーナスは、AR の射撃には全部乗った" }
       ]
     },
     {

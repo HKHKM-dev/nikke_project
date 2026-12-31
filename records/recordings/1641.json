@@ -18,8 +18,8 @@
     }
   ],
   "target": {
-    "name": "レイドラッシュ",
-    "element": null,
+    "name": "クリスタルチャンバー",
+    "element": "Wind",
     "level": 400
   },
   "mode": null,
