@@ -309,6 +309,8 @@ function enemyOf(): { values: EnemyInput; preset?: EnemyPreset; label?: string }
   };
 }
 const { values: plainEnemy, preset: enemyPreset, label: enemyLabel } = enemyOf();
+if (enemyPreset?.fixedLevel !== undefined && !fixedSpec)
+  console.warn(`--enemy ${enemyPreset.id}: ニケの Lv を ${enemyPreset.fixedLevel} に固定した`);
 
 const slots: TeamSlotInput[] = ids.map((id) => {
   const character = readJson(join(DATA_DIR, `characters/${id}.json`)) as CharacterData;

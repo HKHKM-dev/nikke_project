@@ -97,12 +97,16 @@ describe('sim-run.ts', () => {
     expect(both.stdout).toBe(fire.stdout);
   });
 
-  it('uses the fixed level of a solo raid boss', () => {
-    const level = (id: string) => run(...ENEMY_BASE, '--enemy', id).stdout;
-    const boss = level('solo-challenge-nostalgia');
-    expect(boss).toMatch(/, enemy solo-challenge-nostalgia defence 30925, element Iron, /);
-    // 既定の Lv200 のままなら、攻撃力が防御力に届かず、最低ダメージになる
-    expect(boss).not.toBe(run(...ENEMY_BASE, '--defence', '30925', '--element', 'Iron').stdout);
+  it('uses the fixed level of a solo raid boss, and says so', () => {
+    // --fixed-spec では Lv を固定しないので、付けずに回す
+    const own = ['--ids', '82', '--duration', '40'];
+    const totalOf = (stdout: string) => /^TOTAL .+$/m.exec(stdout)![0];
+    const boss = run(...own, '--enemy', 'solo-challenge-nostalgia');
+    expect(boss.status).toBe(0);
+    expect(boss.stderr).toContain('--enemy solo-challenge-nostalgia: ニケの Lv を 400 に固定した');
+    const unfixed = run(...own, '--defence', '30925', '--element', 'Iron');
+    expect(unfixed.stderr).not.toContain('固定した');
+    expect(totalOf(boss.stdout)).not.toBe(totalOf(unfixed.stdout));
   });
 
   it('takes an enemy without a preset from --defence: no table and no jumps, even with the shooting-range values', () => {
