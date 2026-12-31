@@ -1,0 +1,36 @@
+{
+  "id": "1630",
+  "date": "2026-12-31",
+  "folder": "raid",
+  "file": "20261231-1630_solo_rush-only-one_mary-bg.mp4",
+  "original": "2026-12-31_21-28-48.mp4",
+  "durationSec": 36.2,
+  "frames": 2173,
+  "fps": 60,
+  "sizeMB": 43.8,
+  "sha256": "250ede232b35",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 132,
+      "name": "メアリー：ベイゴッデス",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "レイドラッシュ",
+    "element": null,
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-31-2",
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "レイドラッシュ「オンリーワン」。手動のフルチャージ。出撃画面に Lv.400[固定]。単騎（3 枠目）・本番の挑戦。戦闘不能で終わる。V-1036",
+  "backup": {
+    "at": "2026-12-31T21:34+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
