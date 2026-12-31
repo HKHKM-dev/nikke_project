@@ -101,12 +101,14 @@
           "intervalSeconds": 1,
           "durationRef": 2,
           "firstTick": "afterInterval",
+          "gaugeOnTick": true,
           "assumes": {
             "ja": "硫酸弾の状態で撃った通常攻撃が、対象に最終攻撃力の 値 01（192）% の持続ダメージ（1 秒間隔・値 02（30）秒）を付ける。tick は付いた 1 間隔後から（C-0130 の形）。マガジンごとの付き直しは維持を延ばすだけで、tick は重ならず刻みも変わらない（C-0129 の形）",
             "en": "A normal attack fired in the Acid Round state applies damage over time of value 01 (192)% of final ATK to the target (every 1 s, value 02 (30) s). Ticks start one interval after it is applied (the C-0130 form). Reapplying it every magazine only extends it; ticks do not stack and keep their phase (the C-0129 form)"
           },
           "claims": [
-            "C-0824"
+            "C-0824",
+            "C-1802"
           ]
         },
         {

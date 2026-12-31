@@ -182,13 +182,23 @@ export function parseDotEffect(v: Record<string, Json>, path: string): DotEffect
 
 /**
  * 付くフレームの条件（自分の状態だけ）。絞るのは frame/plan.ts の付くフレーム（damage と同じ判定）だけなので、
- * 付くフレームをほかで追うもの（ゲージを溜める dot は 1 パス目、敵の状態を付ける dot は件の一覧、{ counterFull } はカウンタの経路）とは組まない
+ * 付くフレームをほかで追うもの（敵の状態を付ける dot は件の一覧、{ counterFull } はカウンタの経路）とは組まない。刻みのゲージ（gaugeOnTick）だけは、
+ * 射撃の回数のきっかけで、条件が「自分が〈状態〉なら」（段数なし）のとき、1 パス目も同じ条件で絞る（ジルの硫酸弾。C-1802）
  */
 function parseDotCondition(v: Record<string, Json>, effect: DotEffect, path: string): void {
   if (v.condition === undefined) return;
   effect.condition = parseCondition(v.condition, `${path}.condition`, CONDITION_KEYS_OF.dot);
-  for (const key of ['gaugeOnApply', 'gaugeOnTick', 'gaugeOnApplyDelayFrames'])
-    if (v[key] !== undefined) fail(`${path}.${key}`, 'a dot with a condition cannot charge the gauge');
+  for (const key of ['gaugeOnApply', 'gaugeOnApplyDelayFrames'])
+    if (v[key] !== undefined) fail(`${path}.${key}`, 'a dot with a condition cannot charge the gauge when applied');
+  const { state: _, present, ...stacks } = effect.condition.selfState!;
+  if (
+    v.gaugeOnTick !== undefined &&
+    !(isShotCountTrigger(effect.trigger) && present && Object.keys(stacks).length === 0)
+  )
+    fail(
+      `${path}.gaugeOnTick`,
+      'a dot with a condition needs a shot count trigger and a plain selfState (present, no stacks) to charge the gauge',
+    );
   if (v.state !== undefined) fail(`${path}.state`, 'a dot with a condition cannot apply a state');
   if (isCounterFullTrigger(effect.trigger))
     fail(`${path}.trigger`, 'a dot with a condition cannot use { counterFull }');

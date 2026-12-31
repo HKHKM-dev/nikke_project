@@ -4,7 +4,7 @@
   "state": "確定",
   "topic": "バーストゲージ",
   "grade": "厳密一致",
-  "basis": "`0849-20`・`0850-20`。V-1040",
+  "basis": "`0849-20`・`0850-20`。V-1040。`0851-27`・`0852-27`・`1432-24`・`1446-29`",
   "model": "`data/skills/841.json` の skill2 の effects[2]（`dot`）の `gaugeOnTick`。1 パス目（`frame/firstPass/gaugeEffects/dot.ts`）が、条件 `selfState` を付くフレームで見て、刻みのフレームに 1 ヒットぶんを予約する",
   "replaces": [],
   "updated": "2027-01-01",

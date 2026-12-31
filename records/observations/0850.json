@@ -471,5 +471,34 @@
         "burst": false
       }
     }
+  },
+  {
+    "id": "0850-20",
+    "recording": "0850",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": 896,
+    "description": "ジル（操作・バーストなし）の 1 回目の、戦闘開始から BURST のバーが消える（本当の満タン）までの動画のフレーム",
+    "method": {
+      "tool": "tools/captures/gauge.ts・tools/captures/hud.ts --mode jumps",
+      "note": "戦闘開始 f844（硫酸弾の 1 回目の刻み f915 − 71f）。バーが消えたのは f1740。最初の発からは 884f"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullFrame",
+      "args": {
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1040",
+    "readAt": "2027-01-01"
   }
 ]

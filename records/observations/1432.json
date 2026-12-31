@@ -197,14 +197,15 @@
     "value": 14797,
     "description": "クレイのバーストの使用からフルバーストの入りまでの、防御無視の通常攻撃の胴体・距離ボーナスあり・非会心の 1 ヒット（f1346〜f1374）",
     "method": {
-      "tool": "tools/captures/hud.ts --mode jumps"
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（545 → 472）に移した"
     },
     "compare": {
       "model": "sim",
       "metric": "hitDamage",
       "args": {
         "slot": 3,
-        "frame": 545,
+        "frame": 472,
         "core": false,
         "crit": false,
         "distance": true
@@ -228,14 +229,15 @@
     "value": 20489,
     "description": "1 回目のフルバーストの中・ヴィクトリークライの付く前の、クレイの防御無視の通常攻撃の胴体・距離ボーナスあり・非会心の 1 ヒット（f1405〜f1434）",
     "method": {
-      "tool": "tools/captures/hud.ts --mode jumps"
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（600 → 527）に移した"
     },
     "compare": {
       "model": "sim",
       "metric": "hitDamage",
       "args": {
         "slot": 3,
-        "frame": 600,
+        "frame": 527,
         "core": false,
         "crit": false,
         "distance": true
@@ -259,14 +261,15 @@
     "value": 26010,
     "description": "1 回目のフルバーストの中・ヴィクトリークライ 1 スタック（と S2 の攻撃力▲）の、クレイの防御無視の通常攻撃の胴体・距離ボーナスあり・非会心の 1 ヒット（f1439〜f1581）",
     "method": {
-      "tool": "tools/captures/hud.ts --mode jumps"
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（800 → 636）に移した"
     },
     "compare": {
       "model": "sim",
       "metric": "hitDamage",
       "args": {
         "slot": 3,
-        "frame": 800,
+        "frame": 636,
         "core": false,
         "crit": false,
         "distance": true
@@ -290,14 +293,15 @@
     "value": 27420,
     "description": "1 回目のフルバーストの中・ヴィクトリークライ 2 スタックの、クレイの防御無視の通常攻撃の胴体・距離ボーナスあり・非会心の 1 ヒット（f1663〜f1808）",
     "method": {
-      "tool": "tools/captures/hud.ts --mode jumps"
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（950 → 877）に移した"
     },
     "compare": {
       "model": "sim",
       "metric": "hitDamage",
       "args": {
         "slot": 3,
-        "frame": 950,
+        "frame": 877,
         "core": false,
         "crit": false,
         "distance": true
@@ -321,14 +325,15 @@
     "value": 28830,
     "description": "1 回目のフルバーストの中・ヴィクトリークライ 3 スタックの、クレイの防御無視の通常攻撃の胴体・距離ボーナスあり・非会心の 1 ヒット（f1813〜f1953）",
     "method": {
-      "tool": "tools/captures/hud.ts --mode jumps"
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（1100 → 1027）に移した"
     },
     "compare": {
       "model": "sim",
       "metric": "hitDamage",
       "args": {
         "slot": 3,
-        "frame": 1100,
+        "frame": 1027,
         "core": false,
         "crit": false,
         "distance": true
@@ -414,14 +419,15 @@
     "value": 1113756,
     "description": "1 回目のフルバーストの中・ヴィクトリークライ 1 スタックの、ジルの防御無視の通常攻撃のコア・距離ボーナスあり・非会心の 1 ヒット（f1503・f1550）",
     "method": {
-      "tool": "tools/captures/hud.ts --mode jumps"
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（800 → 636）に移した"
     },
     "compare": {
       "model": "sim",
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 800,
+        "frame": 636,
         "core": true,
         "crit": false,
         "distance": true
@@ -445,14 +451,15 @@
     "value": 1145126,
     "description": "1 回目のフルバーストの中・ヴィクトリークライ 2 スタックの、ジルの防御無視の通常攻撃のコア・距離ボーナスあり・非会心の 1 ヒット（f1621・f1645）",
     "method": {
-      "tool": "tools/captures/hud.ts --mode jumps"
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（950 → 877）に移した"
     },
     "compare": {
       "model": "sim",
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 950,
+        "frame": 877,
         "core": true,
         "crit": false,
         "distance": true
@@ -476,14 +483,15 @@
     "value": 736153,
     "description": "1 回目のフルバーストの中・ヴィクトリークライ 2 スタックの、ジルの防御無視の通常攻撃の胴体・距離ボーナスあり・非会心の 1 ヒット（f1597）",
     "method": {
-      "tool": "tools/captures/hud.ts --mode jumps"
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（950 → 877）に移した"
     },
     "compare": {
       "model": "sim",
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 950,
+        "frame": 877,
         "core": false,
         "crit": false,
         "distance": true
@@ -507,14 +515,15 @@
     "value": 1176496,
     "description": "1 回目のフルバーストの中・ヴィクトリークライ 3 スタックの、ジルの防御無視の通常攻撃のコア・距離ボーナスあり・非会心の 1 ヒット（f1809・f1856・f1880・f1951）",
     "method": {
-      "tool": "tools/captures/hud.ts --mode jumps"
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "比べるモデルのフレームは、硫酸弾の刻みのゲージ（V-1040）で発動が早まったので、同じ発動の後の同じ段のフレーム（1100 → 1027）に移した"
     },
     "compare": {
       "model": "sim",
       "metric": "hitDamage",
       "args": {
         "slot": 2,
-        "frame": 1100,
+        "frame": 1027,
         "core": true,
         "crit": false,
         "distance": true
@@ -554,5 +563,49 @@
     },
     "source": "V-0893",
     "readAt": "2026-11-28"
+  },
+  {
+    "id": "1432-23",
+    "recording": "1432",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [28.736, 30.736, 65.133, 67.133, 104.777, 106.777, 136.703, 138.703, 170.04, 172.04],
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "1616-03 と同じ読み方で、窓の終わりは着地の後の最初の通常攻撃の増分の 12f 前、始まりは終わりの 2 秒前（V-1027）。フルバーストの入りの止まり（22f）を除いて秒にした。着地の後の最初の増分は f2718・f4881・f7235・f9135・f11118（戦闘開始 f876 = 硫酸弾の 1 回目の刻み f947 − 71f）"
+    },
+    "source": "V-1040",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1432-24",
+    "recording": "1432",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [435],
+    "description": "戦闘開始から 1 回目の I の発動までの動画のフレーム",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps（戦闘開始）と、I → II の替わり目の観測値",
+      "note": "戦闘開始 f876（硫酸弾の 1 回目の刻み − 71f）。発動は I → II の替わり目 f1316 の 5f 前"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "burstActivationVideoFrames",
+      "args": {
+        "n": 1
+      },
+      "tolerance": {
+        "abs": 8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1040",
+    "readAt": "2027-01-01"
   }
 ]

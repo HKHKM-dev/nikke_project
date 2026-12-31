@@ -656,5 +656,34 @@
     },
     "source": "V-0900",
     "readAt": "2026-11-28"
+  },
+  {
+    "id": "1446-29",
+    "recording": "1446",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [468],
+    "description": "戦闘開始から 1 回目の I の発動までの動画のフレーム",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps（戦闘開始）と、I → II の替わり目の観測値",
+      "note": "戦闘開始 f823（硫酸弾の 1 回目の刻み − 71f）。発動は I → II の替わり目 f1296 の 5f 前"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "burstActivationVideoFrames",
+      "args": {
+        "n": 1
+      },
+      "tolerance": {
+        "abs": 8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1040",
+    "readAt": "2027-01-01"
   }
 ]
