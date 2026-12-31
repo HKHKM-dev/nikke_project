@@ -1,0 +1,129 @@
+[
+  {
+    "id": "1621-01",
+    "recording": "1621",
+    "use": "compare",
+    "kind": "total",
+    "value": 502069295,
+    "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1031",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1621-02",
+    "recording": "1621",
+    "use": "record",
+    "kind": "total",
+    "value": [172210642, 40392627, 133683132, 106948875, 48834019],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "source": "V-1031",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1621-03",
+    "recording": "1621",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [32.255, 34.255, 68.703, 70.703, 108.228, 110.228, 144.625, 146.625, 177.973, 179.973],
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "窓の終わりは着地の後の最初の通常攻撃の 12f 前、始まりは終わりの 2 秒前（V-1027）。着地の後の最初の発は、増分と残弾の減りの両方で決めた（f2967・f5159・f7532・f9697。戦闘開始は f892）。5 回目は戦闘の終わりの直前で、始まりは最後の増分（f11585）の 8f 前。的が跳ぶ所は画で確かめた"
+    },
+    "source": "V-1031",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1621-04",
+    "recording": "1621",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [355, 1533, 2710, 3888, 5064, 6242, 7419, 8624, 9801],
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "1603-04 と同じ数え方（戦闘開始 f892）"
+    },
+    "source": "V-1031",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1621-05",
+    "recording": "1621",
+    "use": "compare",
+    "kind": "count",
+    "value": 9,
+    "description": "フルバーストの回数",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "III のタイマーの 00.00 の数"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstCount",
+      "args": {},
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1031",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1621-06",
+    "recording": "1621",
+    "use": "record",
+    "kind": "hit",
+    "value": [3952646, 1988144, 1398730, 3992461],
+    "description": "エミリア（枠 4。AI）の 4 回のバーストの、氷結の魔女の発の着弾とみた増分（f2791・f5043・f7441・f9956。ほかの枠のヒットの混ざりを含む）。1 回目と 4 回目は胴体（モデルの胴体 3,935,809 に小さいヒットが足されたもの）、3 回目はコア、2 回目は決められない",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "モデルの同じ発の、胴体・会心の胴体・コア・会心のコアの値に当てた"
+    },
+    "source": "V-1031",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "1621-07",
+    "recording": "1621",
+    "use": "record",
+    "kind": "count",
+    "unit": "発",
+    "value": [80, 26, 7],
+    "description": "エミリア（枠 4。AI）の通常攻撃の、コアに当たった発・胴体に当たった発・決められない発の数",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "着弾までのフレーム（中近 16・近 9〜11・遠 27・中遠 25）の ±5f の増分を、モデルの同じ発の、胴体・会心の胴体・コア・会心のコアの値に当てた（ほかの枠のヒットの混ざりは 60,000 まで許す）。4 回目の氷結の魔女の発は、録画の時刻に合わせた試しのモデルで当てた"
+    },
+    "source": "V-1031",
+    "readAt": "2026-12-31"
+  }
+]
