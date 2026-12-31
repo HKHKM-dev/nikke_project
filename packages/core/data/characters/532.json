@@ -112,8 +112,8 @@
         "en": "Secret Carry-On"
       },
       "description": {
-        "ja": "■自分を含む味方の誰かが\n<word_group=10052>パーツを破壊した時</word_group>味方全体に\n<color=#00AEFF>「保存：スキル発動者基準で\n最大HP{description_value_01}％まで超過するHP回復量保存」\n「{description_value_05}スタック」「{description_value_02}秒間維持」\n「スキル発動者基準で攻撃力{description_value_03}％▲」「{description_value_04}秒間維持」</color>",
-        "en": "■ Activates when an ally or self <word_group=10052>destroys an enemy's part</word_group>. Affects all allies.\n<color=#00AEFF>Storage: Stores excess incoming healing, up to {description_value_01}% of the skill user's max HP. Stacks up to {description_value_05} times and lasts for {description_value_02} sec.\nATK ▲ {description_value_03}% of the skill user's ATK for {description_value_04} sec.</color>"
+        "ja": "■自分を含む味方の誰かが\n<word_group=10052>パーツを破壊した時</word_group>味方全体に\n<color=#00AEFF>「スキル発動者基準で最大HP{description_value_01}％まで<word_group=10113>超過するHP回復量保存</word_group>」「{description_value_05}スタック」「{description_value_02}秒間維持」\n「スキル発動者基準で攻撃力{description_value_03}％▲」「{description_value_04}秒間維持」</color>",
+        "en": "■ Activates when an ally or this unit <word_group=10052>destroys an enemy's part</word_group>. Affects all allies.\n<color=#00AEFF><word_group=10113>Stores excess healing</word_group>, up to {description_value_01}% of the skill user's max HP. Stacks up to {description_value_05} times and lasts for {description_value_02} sec.\nATK ▲ {description_value_03}% of the skill user's ATK for {description_value_04} sec.</color>"
       },
       "values": [
         ["3.17", "3.41", "3.66", "3.9", "4.14", "4.39", "4.63", "4.88", "5.12", "5.36"],

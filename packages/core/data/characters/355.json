@@ -88,8 +88,8 @@
         "en": "Starfish (Shaped) Omurice"
       },
       "description": {
-        "ja": "■フルバーストタイムが発動した時、\n味方全体に\n<color=#00AEFF>「使用回数別の効果」「<word_group=10028>下位効果のスタック適用</word_group>」\n1回：「HP回復量{description_value_01}％▲」\n「{description_value_02}秒間維持」\n2回：「<word_group=10019>分配ダメージ</word_group>{description_value_03}％▲」「{description_value_04}秒間維持」\n3回：「<word_group=10068>スタック可能デバフ効果のスタック量</word_group>{description_value_05}個▼」</color>\n■フルバーストタイムが発動した時、\n同じ部隊の味方がいれば味方全体に\n<color=#00AEFF>「スキル発動者の最大HPの{description_value_06}％の回復」「1秒間隔」「{description_value_07}秒間維持」</color>",
-        "en": "■ Activates when entering Full Burst. Affects all allies.\n<color=#00AEFF>Effects vary according to the number of times used. <word_group=10028>Each subsequent effect triggers all effects before it</word_group>:\nOnce: Healing ▲ {description_value_01}% for {description_value_02} sec.\nTwice: <word_group=10019>Distributed Damage</word_group> ▲ {description_value_03}% for {description_value_04} sec.\nThree times: Decreases the <word_group=10068>stack count of stackable debuffs</word_group> by {description_value_05}.</color>\n■ Activates when entering Full Burst if an ally from the same squad is present. Affects all allies.\n<color=#00AEFF>Restores HP equal to {description_value_06}% of the skill user's max HP every second for {description_value_07} sec.</color>"
+        "ja": "■フルバーストタイムが発動した時、味方全体に\n<color=#00AEFF>「使用回数別の効果」「<word_group=10028>下位効果のスタック適用</word_group>」\n1回：「HP回復量{description_value_01}％▲」「{description_value_02}秒間維持」\n2回：「<word_group=10019>分配ダメージ</word_group>{description_value_03}％▲」「{description_value_04}秒間維持」\n3回：「<word_group=10068>スタック可能デバフ効果のスタック量</word_group>{description_value_05}個▼」</color>\n■フルバーストタイムが発動した時、同じ部隊の味方がいれば味方全体に\n<color=#00AEFF>「スキル発動者の<word_group=10025>最終</word_group>最大HPの{description_value_06}％の回復」「1秒間隔」「{description_value_07}秒間維持」</color>",
+        "en": "■ Activates when entering Full Burst. Affects all allies.\n<color=#00AEFF>Effects vary according to the number of times used. <word_group=10028>Each subsequent effect triggers all effects before it</word_group>:\nOnce: Healing ▲ {description_value_01}% for {description_value_02} sec.\nTwice: <word_group=10019>Distributed Damage</word_group> ▲ {description_value_03}% for {description_value_04} sec.\nThree times: Decreases the <word_group=10068>stack count of stackable debuffs</word_group> by {description_value_05}.</color>\n■ Activates when entering Full Burst if an ally from the same squad is present. Affects all allies.\n<color=#00AEFF>Restores HP equal to {description_value_06}% of the skill user's <word_group=10025>final</word_group> max HP every second for {description_value_07} sec.</color>"
       },
       "values": [
         ["18.29", "19.7", "21.11", "22.51", "23.92", "25.33", "26.74", "28.14", "29.55", "30.96"],
@@ -136,8 +136,8 @@
         "en": "Seaside Stroll"
       },
       "description": {
-        "ja": "■味方全体に\n<color=#00AEFF>「保存：スキル発動者基準で最大HPの{description_value_01}％まで超過HP回復量を保存」「{description_value_02}秒間維持」\n「スキル発動者の最大HPの{description_value_03}％の回復」\n「スキル発動者基準で攻撃力{description_value_04}％▲」「{description_value_05}秒間維持」</color>",
-        "en": "■ Affects all allies.\n<color=#00AEFF>Storage: Stores excess incoming healing, up to {description_value_01}% of the skill user's max HP. Lasts for {description_value_02} sec.\nRestores HP equal to {description_value_03}% of the skill user's max HP.\nATK ▲ {description_value_04}% of the skill user's ATK for {description_value_05} sec.</color>"
+        "ja": "■味方全体に\n<color=#00AEFF>「スキル発動者基準で最大HPの{description_value_01}％まで<word_group=10113>超過HP回復量を保存</word_group>」「{description_value_02}秒間維持」\n「スキル発動者の<word_group=10025>最終</word_group>最大HPの\n{description_value_03}％回復」\n「スキル発動者基準で攻撃力{description_value_04}％▲」\n「{description_value_05}秒間維持」</color>",
+        "en": "■ Affects all allies.\n<color=#00AEFF><word_group=10113>Stores excess healing</word_group>, up to {description_value_01}% of the skill user's max HP. Lasts for {description_value_02} sec.\nRestores HP equal to {description_value_03}% of the skill user's <word_group=10025>final</word_group> max HP.\nATK ▲ {description_value_04}% of the skill user's ATK for {description_value_05} sec.</color>"
       },
       "values": [
         ["35.56", "38.3", "41.04", "43.77", "46.51", "49.24", "51.98", "54.72", "57.45", "60.19"],
