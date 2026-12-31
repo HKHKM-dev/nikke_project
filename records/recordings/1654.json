@@ -31,8 +31,7 @@
   ],
   "target": {
     "name": "BigArms",
-    "element": "Wind",
-    "level": 400
+    "element": "Wind"
   },
   "mode": "range-3min",
   "fixedSpec": true,

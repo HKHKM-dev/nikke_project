@@ -25,14 +25,13 @@
   ],
   "target": {
     "name": "BigArms",
-    "element": "Wind",
-    "level": 400
+    "element": "Wind"
   },
   "mode": "range-3min",
   "fixedSpec": true,
   "autoFire": false,
   "autoBurst": true,
-  "conditionNote": "撮影 U。操作のクラウンは撃たない。オートバーストの点灯は画で確かめる。V-1035",
+  "conditionNote": "撮影 U。操作のクラウンは撃たない。オートバーストは ON（依頼は OFF。I がいないのでバーストは起きない）。V-1035",
   "backup": {
     "at": "2027-01-01T01:24+09:00",
     "via": "cloud-move",

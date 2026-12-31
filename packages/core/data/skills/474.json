@@ -46,8 +46,8 @@
             "selfState": "expansiveArmament"
           },
           "assumes": {
-            "ja": "自分に拡張武装展開が付いている間（バーストの使用から 10 秒）だけ、自分を含む味方全体に、自分のバフ前攻撃力の {03}% を足す。付く・切れる時刻は拡張武装展開と同じとみる（撮影で未確認）",
-            "en": "Only while this unit has Expansive Armament (10 s from Burst use), adds {03}% of this unit's pre-buff ATK to all allies, including this unit. Taken to start and end together with Expansive Armament (not verified by capture)"
+            "ja": "自分に拡張武装展開が付いている間（バーストの使用から 10 秒）だけ、自分を含む味方全体に、自分のバフ前攻撃力の {03}% を足す。付く・切れる時刻は拡張武装展開と同じ",
+            "en": "Only while this unit has Expansive Armament (10 s from Burst use), adds {03}% of this unit's pre-buff ATK to all allies, including this unit. It starts and ends together with Expansive Armament"
           },
           "claims": [
             "C-1784"
@@ -73,14 +73,15 @@
         {
           "kind": "heal",
           "trigger": {
-            "everySeconds": 10
+            "everySeconds": 10,
+            "carry": true
           },
           "target": "allies",
           "ref": 1,
           "durationRef": 7,
           "assumes": {
-            "ja": "味方全体への持続回復（1 秒間隔・5 秒）。1 回目は戦闘開始の 10 秒後で、付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさないとみる（エマ：タクティカル・アップの S1 と同じ読み。撮影で未確認）。満タンの味方にも付く。回復量はダメージに関係しない",
-            "en": "Heal over time on all allies (every 1 s for 5 s). Taken to come first 10 s after the start of battle and to trigger \"when healed\" once on application, not on each 1 s tick (same reading as Emma: Tactical Upgrade S1; not verified by capture). It applies to allies at full HP too. The amount does not affect damage"
+            "ja": "味方全体への持続回復（1 秒間隔・5 秒）。1 回目は戦闘開始の 10 秒後で、周期の端数は持ち越す。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない。満タンの味方にも付く。回復量はダメージに関係しない",
+            "en": "Heal over time on all allies (every 1 s for 5 s). It first comes 10 s after the start of battle, and the fraction of a frame is carried to the next period. It triggers \"when healed\" once on application, not on each 1 s tick. It applies to allies at full HP too. The amount does not affect damage"
           },
           "claims": [
             "C-1787"
@@ -122,8 +123,8 @@
             }
           ],
           "assumes": {
-            "ja": "効果1（自分の攻撃ダメージ▲・10 秒・解除不可）を中身に持つ状態。1 秒ごとの攻撃（効果2）と S1 の味方全体の攻撃力▲も、この状態の 10 秒の間だけとみる",
-            "en": "A state holding effect 1 (Attack Damage up on self, 10 s, cannot be removed). The attack every second (effect 2) and the S1 ATK up on all allies are also taken to last only these 10 s"
+            "ja": "効果1（自分の攻撃ダメージ▲・10 秒・解除不可）を中身に持つ状態。S1 の味方全体の攻撃力▲も、この状態の 10 秒の間だけ乗る",
+            "en": "A state holding effect 1 (Attack Damage up on self, 10 s, cannot be removed). The S1 ATK up on all allies also lasts only these 10 s"
           },
           "claims": [
             "C-1784"
@@ -131,107 +132,72 @@
         },
         {
           "kind": "damage",
-          "trigger": {
-            "everySeconds": 1,
-            "carry": true
-          },
-          "condition": {
-            "selfState": "expansiveArmament"
-          },
-          "delayFrames": 6,
-          "valueBeforeFire": true,
+          "trigger": "burstUse",
+          "delayFrames": 98,
           "damageType": "skill",
           "ref": 5,
           "assumes": {
-            "ja": "「1 秒ごとに…5 回攻撃」の 1 ヒット目（2〜5 ヒット目は effects[2]〜[5]。5 は説明文の即値で値の番号が無いので、ヒットごとに 1 つの効果で書く）。周期は戦闘開始から 1 秒ごと（端数を持ち越す）に数え続け、拡張武装展開の間の回だけ出し、周期の 6f 後から 12f おきに 5 ヒット、どれも発動の時の値で、1 ヒットが説明文の倍率とみる（リトルマーメイドの S2・マリアン：クイーンの S1 と同じ形とみた仮定。撮影で未確認）。ランダムな敵は敵 1 体の前提で的。コアには当たらず、「順番に攻撃」ではないので順番攻撃ダメージ▲は乗せず、バーストゲージは溜めないとみる",
-            "en": "The first hit of the 5 attacks every second (hits 2 to 5 are effects[2] to [5]; the 5 is a literal in the description without a value number, so each hit is its own effect). The period is taken to count every 1 s from the start of battle (carrying the fraction) and to fire only during Expansive Armament, with 5 hits 12 frames apart from 6 frames after the period, all with the values at activation and each at the full multiplier (assumed to be the same form as Little Mermaid S2 and Marian: Queen S1; not verified by capture). The random enemy is the target (one enemy). Taken as no core, no sequential attack damage buff (the text does not say sequential), and no burst gauge"
+            "ja": "効果2 の 1 ヒット目（2〜5 ヒット目は effects[2]〜[5]。回数の 5 は説明文の即値で値の番号が無いので、ヒットごとに 1 つの効果で書く）。「1 秒ごとに…5回攻撃」は、1 秒ごとに 1 ヒットを全部で 5 回と読む（1 秒ごとに 5 ヒットではない）。1 ヒット目は発動の 98f 後（バースト欄の II → III の替わり目の 93f 後）、以後 59f おき（録画の値）。値はヒットの時のバフとフルバースト補正で決まる。ランダムな敵は敵 1 体の前提で的。コアには当たらない",
+            "en": "The first hit of effect 2 (hits 2 to 5 are effects[2] to [5]; the count 5 is a literal in the description without a value number, so each hit is its own effect). \"Every 1 sec ... attacks 5 times\" is one hit per second, 5 hits in total (not 5 hits every second). The first hit is 98 frames after activation (93 frames after the II to III change on the Burst panel), then 59 frames apart (recorded). The values use the buffs and the Full Burst bonus at each hit. The random enemy is the target (one enemy). No core"
           },
           "claims": [
-            "C-1785"
+            "C-1798"
           ]
         },
         {
           "kind": "damage",
-          "trigger": {
-            "everySeconds": 1,
-            "carry": true
-          },
-          "condition": {
-            "selfState": "expansiveArmament"
-          },
-          "delayFrames": 18,
-          "valueBeforeFire": true,
+          "trigger": "burstUse",
+          "delayFrames": 157,
           "damageType": "skill",
           "ref": 5,
           "assumes": {
-            "ja": "2 ヒット目（effects[1] と同じ仮定）",
-            "en": "Hit 2 (same assumptions as effects[1])"
+            "ja": "2 ヒット目（effects[1] と同じ読み）",
+            "en": "Hit 2 (same reading as effects[1])"
           },
           "claims": [
-            "C-1785"
+            "C-1798"
           ]
         },
         {
           "kind": "damage",
-          "trigger": {
-            "everySeconds": 1,
-            "carry": true
-          },
-          "condition": {
-            "selfState": "expansiveArmament"
-          },
-          "delayFrames": 30,
-          "valueBeforeFire": true,
+          "trigger": "burstUse",
+          "delayFrames": 216,
           "damageType": "skill",
           "ref": 5,
           "assumes": {
-            "ja": "3 ヒット目（effects[1] と同じ仮定）",
-            "en": "Hit 3 (same assumptions as effects[1])"
+            "ja": "3 ヒット目（effects[1] と同じ読み）",
+            "en": "Hit 3 (same reading as effects[1])"
           },
           "claims": [
-            "C-1785"
+            "C-1798"
           ]
         },
         {
           "kind": "damage",
-          "trigger": {
-            "everySeconds": 1,
-            "carry": true
-          },
-          "condition": {
-            "selfState": "expansiveArmament"
-          },
-          "delayFrames": 42,
-          "valueBeforeFire": true,
+          "trigger": "burstUse",
+          "delayFrames": 275,
           "damageType": "skill",
           "ref": 5,
           "assumes": {
-            "ja": "4 ヒット目（effects[1] と同じ仮定）",
-            "en": "Hit 4 (same assumptions as effects[1])"
+            "ja": "4 ヒット目（effects[1] と同じ読み）",
+            "en": "Hit 4 (same reading as effects[1])"
           },
           "claims": [
-            "C-1785"
+            "C-1798"
           ]
         },
         {
           "kind": "damage",
-          "trigger": {
-            "everySeconds": 1,
-            "carry": true
-          },
-          "condition": {
-            "selfState": "expansiveArmament"
-          },
-          "delayFrames": 54,
-          "valueBeforeFire": true,
+          "trigger": "burstUse",
+          "delayFrames": 334,
           "damageType": "skill",
           "ref": 5,
           "assumes": {
-            "ja": "5 ヒット目（effects[1] と同じ仮定）",
-            "en": "Hit 5 (same assumptions as effects[1])"
+            "ja": "5 ヒット目（effects[1] と同じ読み）",
+            "en": "Hit 5 (same reading as effects[1])"
           },
           "claims": [
-            "C-1785"
+            "C-1798"
           ]
         },
         {

@@ -1,0 +1,570 @@
+[
+  {
+    "id": "1655-01",
+    "recording": "1655",
+    "kind": "hit",
+    "use": "compare",
+    "value": 14546,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスの通常攻撃の 1 ヒット（1 回目の持続回復の前。会心なし・胴体・距離ボーナスなし）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 3209 個とも、2 段（14546・17598.7）× (1 + コア 1.5 + 会心 0.5 + 距離ボーナス 0.3) の格子のどれかに合う"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 400,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-02",
+    "recording": "1655",
+    "kind": "hit",
+    "use": "compare",
+    "value": 17599,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスの通常攻撃の 1 ヒット（1 回目の持続回復から 7 秒の間。会心なし・胴体・距離ボーナスなし）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 3209 個とも、2 段（14546・17598.7）× (1 + コア 1.5 + 会心 0.5 + 距離ボーナス 0.3) の格子のどれかに合う"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 700,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-03",
+    "recording": "1655",
+    "kind": "hit",
+    "use": "compare",
+    "value": 14546,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスの通常攻撃の 1 ヒット（1 回目の▲が切れてから 2 回目の持続回復まで。会心なし・胴体・距離ボーナスなし）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 3209 個とも、2 段（14546・17598.7）× (1 + コア 1.5 + 会心 0.5 + 距離ボーナス 0.3) の格子のどれかに合う"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 1100,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-04",
+    "recording": "1655",
+    "kind": "hit",
+    "use": "compare",
+    "value": 17599,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスの通常攻撃の 1 ヒット（8 回目の持続回復から 7 秒の間。会心なし・胴体・距離ボーナスなし）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 3209 個とも、2 段（14546・17598.7）× (1 + コア 1.5 + 会心 0.5 + 距離ボーナス 0.3) の格子のどれかに合う"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 4800,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-05",
+    "recording": "1655",
+    "kind": "hit",
+    "use": "compare",
+    "value": 14546,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスの通常攻撃の 1 ヒット（8 回目の▲が切れてから 9 回目の持続回復まで。会心なし・胴体・距離ボーナスなし）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 3209 個とも、2 段（14546・17598.7）× (1 + コア 1.5 + 会心 0.5 + 距離ボーナス 0.3) の格子のどれかに合う"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 5200,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-06",
+    "recording": "1655",
+    "kind": "hit",
+    "use": "compare",
+    "value": 17599,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスの通常攻撃の 1 ヒット（16 回目の持続回復から 7 秒の間。会心なし・胴体・距離ボーナスなし）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 3209 個とも、2 段（14546・17598.7）× (1 + コア 1.5 + 会心 0.5 + 距離ボーナス 0.3) の格子のどれかに合う"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 9500,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-07",
+    "recording": "1655",
+    "kind": "hit",
+    "use": "compare",
+    "value": 14546,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスの通常攻撃の 1 ヒット（16 回目の▲が切れてから 17 回目の持続回復まで。会心なし・胴体・距離ボーナスなし）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 3209 個とも、2 段（14546・17598.7）× (1 + コア 1.5 + 会心 0.5 + 距離ボーナス 0.3) の格子のどれかに合う"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 9900,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-08",
+    "recording": "1655",
+    "kind": "timing",
+    "use": "record",
+    "value": [1478, 2066, 3243, 3831, 4419, 5007, 6183, 6772, 7360, 7949, 8537, 9126, 9713, 10302, 10890, 11478],
+    "unit": "f",
+    "description": "クラウンの S2 の攻撃ダメージ▲がドロシー：ゴッデスの 1 ヒットに付き始めた動画のフレーム（持続回復の 1・2・4〜7・9〜18 回目）",
+    "method": {
+      "tool": "recipe:buff-edge@9",
+      "note": "レシピ buff-edge@9 の --opt grid（▲なし・ありの 2 段。setup は V-1035:U-base）。どの回も、前後の発の間は 1〜3f。3 回目と 8 回目は的のジャンプの間で読めない"
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01",
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    }
+  },
+  {
+    "id": "1655-09",
+    "recording": "1655",
+    "kind": "timing",
+    "use": "record",
+    "value": 412,
+    "unit": "f",
+    "description": "同じ▲が、付き始めから切れるまでの動画のフレーム（7 秒。読めた回のどれも、411〜413f の間）。切れた後、次の持続回復まで付き直さない",
+    "method": {
+      "tool": "recipe:buff-edge@9",
+      "note": "レシピ buff-edge@9 の --opt grid（▲なし・ありの 2 段。setup は V-1035:U-base）。どの回も、前後の発の間は 1〜3f。3 回目と 8 回目は的のジャンプの間で読めない"
+    },
+    "spread": {
+      "kind": "range",
+      "low": 411,
+      "high": 413
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01",
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    }
+  },
+  {
+    "id": "1655-10",
+    "recording": "1655",
+    "kind": "interval",
+    "use": "compare",
+    "value": 588.25,
+    "unit": "f",
+    "description": "同じ▲の付き始めの間隔の平均（1 回目 f1478 から 17 回目 f10890 までの 16 回分）",
+    "method": {
+      "tool": "recipe:buff-edge@9",
+      "note": "レシピ buff-edge@9 の --opt grid（▲なし・ありの 2 段。setup は V-1035:U-base）。どの回も、前後の発の間は 1〜3f。3 回目と 8 回目は的のジャンプの間で読めない"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffWindowStartIntervalMean",
+      "args": {
+        "slot": 2,
+        "skill": "skill2",
+        "stat": "attackDamage",
+        "count": 16
+      },
+      "tolerance": {
+        "abs": 0.2
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "dropEffects": [
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 0
+          },
+          {
+            "rid": 330,
+            "skill": "skill2",
+            "index": 2
+          }
+        ]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-11",
+    "recording": "1655",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.1823,
+    "description": "ドロシー：ゴッデスのコア命中率。中近（1 区間目）101 / 554",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "レシピ smg-cores と同じ格子（14546 × 1・1.20986、コア 1.5・会心 0.5・距離 0.3）で数えた。区間の切れ目は f2582・4721・7040・9193・11109。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 2,
+        "frame": 1000
+      },
+      "tolerance": {
+        "abs": 0.033
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-12",
+    "recording": "1655",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.3714,
+    "description": "ドロシー：ゴッデスのコア命中率。近（2 区間目）244 / 657",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "レシピ smg-cores と同じ格子（14546 × 1・1.20986、コア 1.5・会心 0.5・距離 0.3）で数えた。区間の切れ目は f2582・4721・7040・9193・11109。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 2,
+        "frame": 2500
+      },
+      "tolerance": {
+        "abs": 0.038
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-13",
+    "recording": "1655",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.0619,
+    "description": "ドロシー：ゴッデスのコア命中率。遠（3 区間目）42 / 678",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "レシピ smg-cores と同じ格子（14546 × 1・1.20986、コア 1.5・会心 0.5・距離 0.3）で数えた。区間の切れ目は f2582・4721・7040・9193・11109。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 2,
+        "frame": 5000
+      },
+      "tolerance": {
+        "abs": 0.019
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-14",
+    "recording": "1655",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.0512,
+    "description": "ドロシー：ゴッデスのコア命中率。中遠（4 区間目）33 / 645。着地点は読めない（レシピ midfar-landing が足元を見つけられない）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "レシピ smg-cores と同じ格子（14546 × 1・1.20986、コア 1.5・会心 0.5・距離 0.3）で数えた。区間の切れ目は f2582・4721・7040・9193・11109。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 2,
+        "frame": 7000
+      },
+      "tolerance": {
+        "abs": 0.018
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-15",
+    "recording": "1655",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.3417,
+    "description": "ドロシー：ゴッデスのコア命中率。近（5 区間目）205 / 600",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "レシピ smg-cores と同じ格子（14546 × 1・1.20986、コア 1.5・会心 0.5・距離 0.3）で数えた。区間の切れ目は f2582・4721・7040・9193・11109。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 2,
+        "frame": 9000
+      },
+      "tolerance": {
+        "abs": 0.039
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "burst": false,
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1655-16",
+    "recording": "1655",
+    "kind": "count",
+    "use": "record",
+    "value": 500,
+    "unit": "ヒット",
+    "description": "バーストゲージの満タン（BURST のバーが消えた f2450）までの、ドロシー：ゴッデスのヒットの数。500 × 2,000 = 1,000,000 で、ほかにゲージを溜めるものは無い",
+    "method": {
+      "tool": "gauge.ts",
+      "note": "gauge.ts --mode events と hud-jumps@3 の増分の数"
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  }
+]

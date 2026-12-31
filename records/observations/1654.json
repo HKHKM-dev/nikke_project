@@ -1,0 +1,1043 @@
+[
+  {
+    "id": "1654-01",
+    "recording": "1654",
+    "kind": "timing",
+    "use": "compare",
+    "value": [115, 174, 233, 292, 351],
+    "unit": "f",
+    "description": "1 回目の発動の印から、バーストの効果2 のヒットの増分まで（動画のフレーム。フルバーストに入る回。入りの止まり 22f を含む）。次の発動まで、ほかにヒットは無い",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "発動の印は右のバースト欄の II → III の替わり目（f1631・3088・4443・5847・7189・8639・10077。レシピ burst-panel@6）。ヒットは 1 ヒットの値（フルバースト補正と会心の有無の 3 通り）に ±2 で当たる増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:0",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-02",
+    "recording": "1654",
+    "kind": "timing",
+    "use": "compare",
+    "value": [93, 152, 211, 270, 329],
+    "unit": "f",
+    "description": "2 回目の発動の印から、バーストの効果2 のヒットの増分まで（動画のフレーム。フルバーストにならない回）。次の発動まで、ほかにヒットは無い",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "発動の印は右のバースト欄の II → III の替わり目（f1631・3088・4443・5847・7189・8639・10077。レシピ burst-panel@6）。ヒットは 1 ヒットの値（フルバースト補正と会心の有無の 3 通り）に ±2 で当たる増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:1",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-03",
+    "recording": "1654",
+    "kind": "timing",
+    "use": "compare",
+    "value": [115, 174, 233, 292, 351],
+    "unit": "f",
+    "description": "3 回目の発動の印から、バーストの効果2 のヒットの増分まで（動画のフレーム。フルバーストに入る回）。次の発動まで、ほかにヒットは無い",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "発動の印は右のバースト欄の II → III の替わり目（f1631・3088・4443・5847・7189・8639・10077。レシピ burst-panel@6）。ヒットは 1 ヒットの値（フルバースト補正と会心の有無の 3 通り）に ±2 で当たる増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:2",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-04",
+    "recording": "1654",
+    "kind": "timing",
+    "use": "compare",
+    "value": [92, 151, 210, 269, 328],
+    "unit": "f",
+    "description": "4 回目の発動の印から、バーストの効果2 のヒットの増分まで（動画のフレーム。フルバーストにならない回）。次の発動まで、ほかにヒットは無い",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "発動の印は右のバースト欄の II → III の替わり目（f1631・3088・4443・5847・7189・8639・10077。レシピ burst-panel@6）。ヒットは 1 ヒットの値（フルバースト補正と会心の有無の 3 通り）に ±2 で当たる増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:3",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-05",
+    "recording": "1654",
+    "kind": "count",
+    "use": "record",
+    "value": [5, 5, 5, 5, 5, 5, 5],
+    "unit": "ヒット",
+    "description": "1〜7 回目の発動ごとの、バーストの効果2 のヒットの数",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "発動の印は右のバースト欄の II → III の替わり目（f1631・3088・4443・5847・7189・8639・10077。レシピ burst-panel@6）。5・6 回目の 5 ヒットのうち 6 ヒットは、ジルのヒットとの和（1649084 = 1072312 + 576772、2010005 = 1072312 + 360921 + 576772、3577811 = 1608467 + 1969344 など）で読んだ"
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    }
+  },
+  {
+    "id": "1654-06",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1608467,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスのバーストの効果2 の 1 ヒット（1 回目（フルバーストの中）の 1 ヒット目）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "撃たないドロシー：ゴッデスのヒットだけの増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 0,
+        "crit": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-07",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 2144623,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスのバーストの効果2 の 1 ヒット（1 回目（フルバーストの中）の 2 ヒット目。会心）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "撃たないドロシー：ゴッデスのヒットだけの増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 1,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-08",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1072312,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスのバーストの効果2 の 1 ヒット（2 回目（フルバーストなし）の 1 ヒット目）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "撃たないドロシー：ゴッデスのヒットだけの増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 5,
+        "crit": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-09",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1608467,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスのバーストの効果2 の 1 ヒット（2 回目（フルバーストなし）の 2 ヒット目。会心）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "撃たないドロシー：ゴッデスのヒットだけの増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 6,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-10",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1608467,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスのバーストの効果2 の 1 ヒット（3 回目（フルバーストの中）の 1 ヒット目）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "撃たないドロシー：ゴッデスのヒットだけの増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 10,
+        "crit": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-11",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1072312,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスのバーストの効果2 の 1 ヒット（4 回目（フルバーストなし）の 1 ヒット目）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "撃たないドロシー：ゴッデスのヒットだけの増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 15,
+        "crit": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-12",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1608467,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスのバーストの効果2 の 1 ヒット（4 回目（フルバーストなし）の 5 ヒット目。会心）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "撃たないドロシー：ゴッデスのヒットだけの増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 19,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-13",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 2144623,
+    "unit": "ダメージ",
+    "description": "ドロシー：ゴッデスのバーストの効果2 の 1 ヒット（5 回目（フルバーストの中）の 3 ヒット目。会心）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "撃たないドロシー：ゴッデスのヒットだけの増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 22,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-14",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 1072312,
+    "unit": "ダメージ",
+    "description": "2 回目の発動（フルバーストなし）の 1 ヒット（会心なし）。予測 T-hit-no-fb と同じ指定",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f3181 の増分"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 0,
+        "crit": false,
+        "frame": 2800
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-15",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 110715,
+    "unit": "ダメージ",
+    "description": "ジルの 1 ヒット（2 回目の発動の前。会心なし・胴体）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "ジルの通常攻撃だけの増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 2700,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-16",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 277632,
+    "unit": "ダメージ",
+    "description": "ジルの 1 ヒット（2 回目の発動から 10 秒の間。会心なし・胴体）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "ジルの通常攻撃だけの増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 3000,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-17",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 166073,
+    "unit": "ダメージ",
+    "description": "ジルの 1 ヒット（2 回目の発動の 10〜15 秒。会心なし・胴体）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "ジルの通常攻撃だけの増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 3400,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-18",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 110715,
+    "unit": "ダメージ",
+    "description": "ジルの 1 ヒット（2 回目の発動の 15 秒後より後。会心なし・胴体）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "ジルの通常攻撃だけの増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 3750,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-19",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 277632,
+    "unit": "ダメージ",
+    "description": "ジルの 1 ヒット（4 回目の発動から 10 秒の間。会心なし・胴体）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "ジルの通常攻撃だけの増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 6400,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-20",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 166073,
+    "unit": "ダメージ",
+    "description": "ジルの 1 ヒット（4 回目の発動の 10〜15 秒。会心なし・胴体）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "ジルの通常攻撃だけの増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 6850,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-21",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 110715,
+    "unit": "ダメージ",
+    "description": "ジルの 1 ヒット（4 回目の発動の 15 秒後より後。会心なし・胴体）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "ジルの通常攻撃だけの増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 7200,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-22",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 360921,
+    "unit": "ダメージ",
+    "description": "ジルの 1 ヒット（6 回目の発動から 10 秒の間。距離ボーナスあり。会心なし・胴体）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "ジルの通常攻撃だけの増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 9800,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-23",
+    "recording": "1654",
+    "kind": "hit",
+    "use": "compare",
+    "value": 215895,
+    "unit": "ダメージ",
+    "description": "ジルの 1 ヒット（6 回目の発動の 10〜15 秒。距離ボーナスあり。会心なし・胴体）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "ジルの通常攻撃だけの増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 10250,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-24",
+    "recording": "1654",
+    "kind": "timing",
+    "use": "record",
+    "value": -5.5,
+    "unit": "f",
+    "description": "ジルの 1 ヒットが▲の無い段から、攻撃力▲と攻撃ダメージ▲の乗った段に替わるまでの、発動の印から数えた動画のフレーム（フルバーストにならない 3 回の共通部分）",
+    "method": {
+      "tool": "recipe:buff-edge@9",
+      "note": "レシピ buff-edge@9 の --opt grid（ジルの 1 ヒットの 3 段の格子。setup は V-1035:T-jill-base、事象は f3088・5847・8639）。値は幅の真ん中"
+    },
+    "spread": {
+      "kind": "range",
+      "low": -10,
+      "high": -1
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01",
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    }
+  },
+  {
+    "id": "1654-25",
+    "recording": "1654",
+    "kind": "timing",
+    "use": "record",
+    "value": 613.5,
+    "unit": "f",
+    "description": "ジルの 1 ヒットから味方への攻撃力▲が消える時の、発動の印から数えた動画のフレーム（フルバーストにならない 3 回の共通部分）。最後に乗った発は 579f、最初に乗らない発は 647f",
+    "method": {
+      "tool": "recipe:buff-edge@9",
+      "note": "レシピ buff-edge@9 の --opt grid（ジルの 1 ヒットの 3 段の格子。setup は V-1035:T-jill-base、事象は f3088・5847・8639）。値は幅の真ん中。10 秒は印から 583f"
+    },
+    "spread": {
+      "kind": "range",
+      "low": 580,
+      "high": 647
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01",
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    }
+  },
+  {
+    "id": "1654-26",
+    "recording": "1654",
+    "kind": "timing",
+    "use": "compare",
+    "value": 873,
+    "unit": "f",
+    "description": "ジルの 1 ヒットから味方全体の攻撃ダメージ▲が消える時の、発動の印から数えた動画のフレーム（フルバーストにならない 3 回の共通部分）。最後に乗った発は 850f、最初に乗らない発は 895f",
+    "method": {
+      "tool": "recipe:buff-edge@9",
+      "note": "レシピ buff-edge@9 の --opt grid（ジルの 1 ヒットの 3 段の格子。setup は V-1035:T-jill-base、事象は f3088・5847・8639）。値は幅の真ん中"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffEdgeFromActivation",
+      "args": {
+        "slot": 2,
+        "skill": "burst",
+        "stat": "attackDamage",
+        "from": 3,
+        "n": 1,
+        "edge": "end"
+      },
+      "tolerance": {
+        "abs": 22
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3]
+      }
+    },
+    "spread": {
+      "kind": "range",
+      "low": 851,
+      "high": 895
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-27",
+    "recording": "1654",
+    "kind": "timing",
+    "use": "record",
+    "value": [722, 12],
+    "unit": "f",
+    "description": "戦闘開始（f875）から 1 回目の I の発動までと、そこまでのジルの硫酸弾の刻みの数",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "戦闘開始は、硫酸弾の 1 回目の刻み f946 とモデルの同じ刻み 71f の差。発動は I → II の替わり目 f1602 の 5f 前。f1595 までのヒットは、ジルの通常攻撃 26・アンカー 7・硫酸弾の刻み 12。モデルの 1 回目の発動は 966f"
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-28",
+    "recording": "1654",
+    "kind": "timing",
+    "use": "compare",
+    "value": [93, 152, 211, 270, 329],
+    "unit": "f",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "2 回目の発動の印から、バーストの効果2 のヒットまで（動画のフレーム。最初の 10 ヒットまで数えて 5 つだけ）。予測 T-hits-2nd と同じ指定",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "1654-02・1654-05 と同じ読み"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:1",
+        "count": 10
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1654-29",
+    "recording": "1654",
+    "kind": "count",
+    "use": "compare",
+    "value": 5,
+    "unit": "ヒット",
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "description": "2 回目の発動の間の、バーストの効果2 のヒットの数。予測 T-hits-per-burst と同じ指定",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "1654-02・1654-05 と同じ読み"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 3,
+        "event": "skillHit",
+        "skill": "burst",
+        "anchor": "activation:1",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-wind",
+        "events": ["range-3min-jump"],
+        "noFireSlots": [3],
+        "condition": "auto"
+      }
+    },
+    "source": "V-1035",
+    "readAt": "2027-01-01"
+  }
+]

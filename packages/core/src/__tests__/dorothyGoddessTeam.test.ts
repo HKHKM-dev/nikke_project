@@ -1,5 +1,5 @@
-// ドロシー：ゴッデス（474）を含む編成で、バーストの拡張武装展開（10 秒）と同じ窓に S1 の味方全体の攻撃力▲が乗り、その間の 1 秒の周期ごとに
-// 5 ヒットの攻撃が出るか。味方全体の攻撃ダメージ▲は 15 秒、S2 の持続回復は 10 秒ごと
+// ドロシー：ゴッデス（474）を含む編成で、バーストの拡張武装展開（10 秒）と同じ窓に S1 の味方全体の攻撃力▲が乗り、バーストの使用から
+// 1 秒おきに 5 ヒットが出るか。味方全体の攻撃ダメージ▲は 15 秒、S2 の持続回復は 10 秒ごと
 import { describe, expect, it } from 'vitest';
 import { effectFrameOf } from '../burst/schedule.ts';
 import { planTeamRun } from '../frame/plan.ts';
@@ -71,13 +71,9 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     });
   });
 
-  // 窓（588f）は周期 10 回分（588.2f）より短いので、周期が付いたフレームに重なる窓だけ 9 回になる
-  it('fires 5 hits per 1 s period counted from the start of battle, only during Expansive Armament', () => {
+  it('fires 5 hits 1 s apart from each Burst, not one set per second', () => {
     const hits = result.skillHits.filter((h) => h.slotIndex === d).map((h) => h.frame);
-    const fires = Array.from({ length: 180 }, (_, k) => Math.ceil((k + 1) / 0.017)).filter((f) =>
-      armament.some((w) => f > w.start && f < w.end),
-    );
-    const expected = fires.flatMap((f) => [6, 18, 30, 42, 54].map((x) => f + x)).filter((f) => f < plan.frames);
+    const expected = starts.flatMap((f) => [98, 157, 216, 275, 334].map((x) => f + x)).filter((f) => f < plan.frames);
     expect(hits).toEqual(expected);
   });
 });
