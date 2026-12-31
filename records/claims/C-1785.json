@@ -1,0 +1,21 @@
+{
+  "id": "C-1785",
+  "text": "ドロシー：ゴッデスのバーストの効果2「1 秒ごとにランダムな敵 1 機に最終攻撃力の 243% のダメージ・5 回攻撃」は、戦闘開始から 1 秒ごと（端数を持ち越す）に数える周期のうち拡張武装展開の間の回に、周期の 6f 後から 12f おきに 5 ヒット（1 ヒットが最終攻撃力の 243%。コアなし。値は発動の時のもの）を出す",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "V-1035",
+  "model": "data/skills/474.json",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": [
+      "data/skills/474.json の burst の effects[1]",
+      "data/skills/474.json の burst の effects[2]",
+      "data/skills/474.json の burst の effects[3]",
+      "data/skills/474.json の burst の effects[4]",
+      "data/skills/474.json の burst の effects[5]"
+    ]
+  },
+  "decidedOn": []
+}
