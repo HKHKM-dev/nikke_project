@@ -293,6 +293,8 @@ export const MEASURED_BURST_DELAYS: readonly MeasuredBurstDelayRow[] = [
   { resourceIds: [12], delays: { hitFrames: 93, effectFrames: 93 }, claim: 'C-1615' },
   // キリ：ブラインドルドルフ
   { resourceIds: [34], sameActivationBuffsOnHit: true, delays: { hitFrames: 8, effectFrames: 0 }, claim: 'C-1753' },
+  // シン：スウィフトバニー: 追加ダメージ（burst の effects[2]）はフルバーストの始まり（damage の delayFrames）
+  { resourceIds: [405], sameActivationBuffsOnHit: true, delays: { hitFrames: -1, effectFrames: 0 }, claim: 'C-1797' },
   // ネロ: 効果（挑発・受ける HP 回復量▲）の遅れは未測定
   { resourceIds: [380], delays: { hitFrames: 51, effectFrames: 0 }, claim: 'C-1616' },
 ];

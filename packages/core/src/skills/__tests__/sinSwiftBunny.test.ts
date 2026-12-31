@@ -28,6 +28,6 @@ describe('シン：スウィフトバニーの定義', () => {
     const [carrot, ...rest] = timedAt(MAX_SKILL_LEVELS).filter((t) => t.stat === 'weapon');
     expect(rest).toEqual([]);
     expect(carrot!.weapon!.shot).toMatchObject({ chargeTime: 0.5, fullChargeDamage: 3, damage: 7322 });
-    expect(carrot!.weapon!.fixedChargeTime).toBe(true);
+    expect(carrot!.weapon).toMatchObject({ fixedChargeTime: true, infiniteAmmo: true, chargeReleaseFrames: 0 });
   });
 });

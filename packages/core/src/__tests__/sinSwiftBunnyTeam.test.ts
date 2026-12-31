@@ -1,6 +1,7 @@
 // シン：スウィフトバニー（405）の S1（攻撃力▲・スタンス・フルチャージした時の 1 発間の▲）・S2（エンハンスバレット・スウィフトキャロット）・
 // バーストを、撮影（V-1038）と同じ編成で見る
 import { describe, expect, it } from 'vitest';
+import { hexagonFrameOf, hitFrameOf } from '../burst/schedule.ts';
 import type { EnemyInput } from '../damage.ts';
 import { planTeamRun } from '../frame/plan.ts';
 import { itemsOf } from '../skills/holders.ts';
@@ -62,8 +63,9 @@ describe('チェーン（撮影 B）', () => {
     expect(weapon).toHaveLength(uses.length);
     for (const w of weapon) {
       expect(w.end - w.start).toBe(gameSecondsToFrames(5) - 1);
-      if (w.end < plan.history.frames)
-        expect([...carrots].filter((f) => w.start <= f && f < w.end).length).toBeGreaterThan(1);
+      if (w.end >= plan.history.frames) continue;
+      const shots = [...carrots].filter((f) => w.start <= f && f < w.end);
+      expect(shots.slice(1).map((f, i) => f - shots[i]!)).toEqual(Array(8).fill(30));
     }
   });
 
@@ -74,6 +76,17 @@ describe('チェーン（撮影 B）', () => {
       expect(valueOf(u)).toBeCloseTo(1.1, 12);
       expect(u.end - u.start).toBe(gameSecondsToFrames(5));
     }
+  });
+});
+
+describe('バーストのダメージ', () => {
+  const run = planTeamRun({ ...CHAIN, durationSeconds: 20 });
+  const burst = run.schedule!.activations.find((a) => a.slotIndex === 2)!;
+  const additional = run.skillHits.filter((h) => h.slotIndex === 2 && h.effect.source.skill === 'burst');
+
+  it('lands the burst skill damage before Full Burst and the additional damage at its start', () => {
+    expect(hitFrameOf(burst)).toBe(hexagonFrameOf(burst) - 1);
+    expect(additional.map((h) => h.frame)).toEqual([hexagonFrameOf(burst)]);
   });
 });
 

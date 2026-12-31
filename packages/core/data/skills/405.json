@@ -156,9 +156,13 @@
           "fullChargeDamage": 300,
           "durationRef": 4,
           "rateOfFire": 60,
+          "chargeReleaseSeconds": 0,
+          "infiniteAmmo": true,
+          "delayFrames": 11,
+          "firstShotAfterSwapFrames": 39,
           "assumes": {
-            "ja": "スウィフトキャロット。発の間は基礎の SR と同じ解放の長さ、最大装弾数・リロードは基礎の SR のまま、最初の発と戻った後の 1 発目は既定の待ちとみなす（説明文にもデータにも無く、確かめていない）。レート（rateOfFire）は基礎の SR の値で、チャージ武器の発の間隔には使わない。1 発のバーストゲージも基礎の SR のまま（確かめていない）",
-            "en": "Swift Carrot. The shot interval uses the base SR release length, max ammo and reload stay those of the base SR, and the first shot and the first shot after returning use the default waits (neither the description nor the data gives them; unverified). rateOfFire is the base SR value and is not used for the interval of a charge weapon. The burst gauge per shot also stays that of the base SR (unverified)"
+            "ja": "スウィフトキャロット。発の間はチャージの 0.5 秒だけ（解放なし）、リロードなし（装弾数無限）、持ち替えは III のタイマーの 00.00 の 6f 後で、基礎の SR の構え解除の終わりの 39f 後に最初の発。どれも説明文に無く、録画で読んだ（V-1038）。レート（rateOfFire）は基礎の SR の値で、チャージ武器の発の間隔には使わない。1 発のバーストゲージは基礎の SR のまま（窓がフルバーストの中に収まるので、結果に効かない）",
+            "en": "Swift Carrot. The shot interval is the 0.5 s charge alone (no release), it never reloads (infinite ammo), the swap is 6 f after the stage III timer hits 00.00, and the first shot comes 39 f after the base SR finishes lowering its aim. None of these is in the description; they were read from recordings (V-1038). rateOfFire is the base SR value and is not used for the interval of a charge weapon. The burst gauge per shot stays that of the base SR (it has no effect because the window fits inside Full Burst)"
           },
           "claims": [
             "C-1796"
@@ -200,8 +204,8 @@
           "ref": 3,
           "damageType": "skill",
           "assumes": {
-            "ja": "敵全体は敵 1 体。同じバーストの攻撃力▲（effects[0]）は乗らないとみなす（発動の時点の値）。ヒットの時刻は確かめていない",
-            "en": "All enemies are the lone enemy. The ATK up of the same Burst (effects[0]) is taken not to apply (values at the activation). The hit timing is unverified"
+            "ja": "敵全体は敵 1 体。同じバーストの攻撃力▲（effects[0]）が乗り、フルバースト補正は乗らない（フルバーストの始まりより前のヒット）",
+            "en": "All enemies are the lone enemy. The ATK up of the same Burst (effects[0]) applies and the Full Burst bonus does not (the hit lands before Full Burst starts)"
           },
           "claims": [
             "C-1797"
@@ -212,12 +216,13 @@
           "trigger": "burstUse",
           "ref": 4,
           "damageType": "additional",
+          "delayFrames": 6,
           "condition": {
             "selfState": "bunnyModeStance"
           },
           "assumes": {
-            "ja": "バーストスキルダメージと同じフレームに 1 ヒット。同じバーストの攻撃力▲（effects[0]）は乗らないとみなす（確かめていない）",
-            "en": "One hit on the same frame as the Burst skill damage. The ATK up of the same Burst (effects[0]) is taken not to apply (unverified)"
+            "ja": "1 ヒット。同じバーストの攻撃力▲（effects[0]）とフルバースト補正が乗る（フルバーストの始まりから後のヒット）。ヒットのフレームは入りの演出で読めないので、フルバーストの始まり（発動の 6f 後）に置く",
+            "en": "One hit. The ATK up of the same Burst (effects[0]) and the Full Burst bonus apply (the hit lands at or after the start of Full Burst). The exact frame is hidden by the entry animation, so it is placed at the start of Full Burst (6 f after the activation)"
           },
           "claims": [
             "C-1797"

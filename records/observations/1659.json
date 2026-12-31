@@ -1,0 +1,150 @@
+[
+  {
+    "id": "1659-01",
+    "recording": "1659",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 1874399,
+    "description": "戦闘の最初の発（コア・会心）。S1 の攻撃力▲・1 発間の▲ 2 つ・クリティカルダメージ▲が乗る",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "f866。1 つの増分がそのままこの値"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 1,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1659-02",
+    "recording": "1659",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 1153050,
+    "description": "コア・会心なしの 1 発。30 発がこの値",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "増分 100 個のうち、1,153,050 が 30・会心 1,874,399 が 35・距離ボーナスつき 1,326,008 が 14・その会心 2,047,356 が 17。残りの 4 個は的のジャンプの入りの部分チャージの発"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 2,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1659-03",
+    "recording": "1659",
+    "kind": "rate",
+    "use": "record",
+    "unit": "割合",
+    "value": 0.5416666666666666,
+    "description": "フルチャージの発の会心の割合（96 発のうち 52 発）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "クリティカル確率▲ 35.14% が乗れば 50.14%、乗らなければ 15%"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1659-04",
+    "recording": "1659",
+    "kind": "hit",
+    "use": "record",
+    "unit": "ダメージ",
+    "value": [229755, 779482, 587068, 318118],
+    "description": "的のジャンプの入りの部分チャージの発（f2281・6751・8408・10376）",
+    "method": {
+      "tool": "recipe:burst-panel@6・recipe:hud-jumps@3 の増分",
+      "note": "チャージの進みが分からないので、S1 の 1 発間の▲の有無は決めていない"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1659-05",
+    "recording": "1659",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 13.94,
+    "description": "1 発（操作・フルチャージ）が溜めるバーストゲージ",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "発の後のバーは 1.98・20.72・39.74・58.44・77.46・96.15px。1〜6 発目の差の平均 18.83px に 1px ≈ 0.74%（C-0084）を掛けた。許容は 1px の読みの誤差"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [866, 1282]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 2
+      },
+      "tolerance": {
+        "abs": 0.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  }
+]
