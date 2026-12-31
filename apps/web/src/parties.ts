@@ -482,7 +482,7 @@ export function partyNumber(i: number): string {
   return String(i + 1).padStart(2, '0');
 }
 
-/** 画面に出す編成の名前（編成01〜05） */
+/** 画面に出す部隊の名前（部隊01〜05） */
 export function partyLabel(i: number): string {
   return `部隊${partyNumber(i)}`;
 }

@@ -14,7 +14,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "同じ部隊の味方は、ゲームのデータの部隊（エミリア陣営: レム・エミリア）が同じキャラと読んだ（仮説。同じ部隊の味方がいる部隊は未実測）",
+            "ja": "同じ部隊の味方は、ゲームのデータの所属部隊（エミリア陣営: レム・エミリア）が同じキャラと読んだ（仮説。同じ部隊の味方がいる部隊は未実測）",
             "en": "An ally from the same squad is read as a unit whose squad in the game data is the same (Emilia's Faction: Rem, Emilia). Hypothesis, not measured with such an ally"
           },
           "claims": [

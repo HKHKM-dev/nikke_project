@@ -4,7 +4,6 @@ import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
 import {
   RAID_MODE_DEFS,
   allPartyTeams,
-  partyOf,
   withBuiltParties,
   withoutCrossPartyDuplicates,
   type PartiesChange,
@@ -87,7 +86,7 @@ export function applyFormation(
   const parties = built.parties.parties.slice();
   formation.forEach(({ controlledSlot, burstOrder }, i) => {
     if (i === state.active) nextTeam = { ...nextTeam, controlledSlot, burstOrder };
-    else parties[i] = { ...(parties[i] ?? partyOf(built.team, state.mode)), controlledSlot, burstOrder };
+    else parties[i] = { ...parties[i]!, controlledSlot, burstOrder };
   });
   return withoutCrossPartyDuplicates({ ...built.parties, parties }, nextTeam);
 }

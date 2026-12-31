@@ -34,7 +34,8 @@ export function FormationMenu(props: Props) {
       align="right"
       panelClassName="formation-panel"
     >
-      {(close) => <FormationList {...props} onDone={close} />}
+      {/* モードを変えたら、前のモードの一覧と確かめを捨てる */}
+      {(close) => <FormationList key={props.parties.mode} {...props} onDone={close} />}
     </Popover>
   );
 }
@@ -60,11 +61,11 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
     setPending(null);
     return ok;
   };
-  const save = () => {
-    if (update((now) => withSaved(now, formationOf(name.trim() || defaultName(now), parties, team)))) setName('');
+  const save = (as: string) => {
+    if (update((now) => withSaved(now, formationOf(as || defaultName(now), parties, team)))) setName('');
   };
   const confirm = ({ type, name: target }: Pending) => {
-    if (type === 'overwrite') return save();
+    if (type === 'overwrite') return save(target);
     if (type === 'delete') return update((now) => now.filter((f) => f.name !== target));
     const item = list.find((f) => f.name === target);
     const formation = item && formationParties(item, index, parties.mode);
@@ -84,8 +85,10 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
         className="button-row"
         onSubmit={(e) => {
           e.preventDefault();
-          if (list.some((f) => f.name === name.trim())) setPending({ type: 'overwrite', name: name.trim() });
-          else save();
+          // ほかのタブが足した名前も確かめる
+          const now = readFormations(readStorage(key)) ?? list;
+          if (now.some((f) => f.name === name.trim())) setPending({ type: 'overwrite', name: name.trim() });
+          else save(name.trim());
         }}
       >
         <input

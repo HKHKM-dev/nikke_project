@@ -47,7 +47,7 @@
             "present": true
           },
           "assumes": {
-            "ja": "同じ部隊の味方は、ゲームのデータの部隊（777: ノワール・ルージュ）が同じキャラ（ルージュのいる部隊で確かめた）",
+            "ja": "同じ部隊の味方は、ゲームのデータの所属部隊（777: ノワール・ルージュ）が同じキャラ（ルージュのいる部隊で確かめた）",
             "en": "An ally from the same squad is a unit whose squad in the game data is the same (777: Noir, Rouge). Checked with Rouge"
           },
           "claims": [
