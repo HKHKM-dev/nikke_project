@@ -131,7 +131,7 @@ describe('正義の実現の最大装弾数▼（同一効果は重複不可。C
       sim.slots[1]!.segments.find((s) => s.start <= f && f < s.end)!.timedEffects.find(
         (e) => e.stat === 'maxAmmo' && e.source.resourceId === K,
       )?.appliedAmount;
-    expect(amountAt(2540)).toBeCloseTo(-0.5113, 4);
+    expect(amountAt(2530)).toBeCloseTo(-0.5113, 4);
     expect(amountAt(2560)).toBe(0);
   });
 

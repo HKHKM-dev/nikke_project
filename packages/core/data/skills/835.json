@@ -13,8 +13,12 @@
           },
           "damageType": "additional",
           "ref": 2,
+          "gaugeHits": [
+            0
+          ],
           "claims": [
-            "C-1264"
+            "C-1264",
+            "C-1779"
           ]
         },
         {

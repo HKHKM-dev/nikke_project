@@ -13,12 +13,16 @@
           },
           "damageType": "additional",
           "ref": 2,
+          "gaugeHits": [
+            0
+          ],
           "assumes": {
             "ja": "確率で出る追加ダメージを期待値で持つ（plan/design-chance-dot-damage.md 3.2 節）。射撃ごとの倍率ダメージとして、通常攻撃の 1 トリガーの値に、弾丸命中率 × 値 1 の % を掛けて足す（外れた発には出ない。C-1544）。ヒットは発と同じフレーム、会心は期待値、フルバースト補正はその発の区間の値で、コアは乗せない",
             "en": "The chance-based additional damage is modelled as an expectation (plan/design-chance-dot-damage.md 3.2). As per-shot skill damage it is added to the normal attack's per-trigger value, multiplied by the bullet hit rate × value 1 % (it does not occur on misses; C-1544). The hit lands on the shot frame, crit is an expectation, the Full Burst bonus is the shot's segment value, and no core bonus applies"
           },
           "claims": [
-            "C-1544"
+            "C-1544",
+            "C-1777"
           ]
         }
       ]

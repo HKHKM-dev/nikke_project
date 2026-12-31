@@ -1,0 +1,16 @@
+{
+  "id": "C-1775",
+  "text": "スノーホワイトの S1（通常攻撃の命中 30 回ごと）と S2（15 秒ごと）の追加ダメージのヒットは、どちらも 1 回で射手の target_burst_energy_pershot（5,000）のバーストゲージを溜める。S2 の分は、ヒットのフレームに溜まる",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1277-06`・`1278-06`。V-1030",
+  "model": "data/skills/220.json の skill1 の effects[0] の gaugeHits [0] と、skill2 の effects[2]（burstGaugeHit。15 秒ごと・34f 後）",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/220.json の skill1 の effects[0]", "data/skills/220.json の skill2 の effects[2]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "量は射手の target_burst_energy_pershot（CDN のデータ）で、同じ形の追加ダメージの確定の結論（C-0104・C-0604・C-0995・C-1772）と同じ式。合わせた値は無い"
+}

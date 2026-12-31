@@ -315,14 +315,19 @@ export function advanceShotCount(
   return { count: count + weight, fires: crossedMultiples(count, weight, every) };
 }
 
-/** 射撃の出来事 shot を、回数の種類 kind で数える advanceShotCount（量は shotCountWeight、同じフレームの発の数は shotsOf） */
+/**
+ * 射撃の出来事 shot を、回数の種類 kind で数える advanceShotCount（量は shotCountWeight、同じフレームの発の数は shotsOf）。
+ * 当たったペレットのクリティカルは、1 発で N の倍数をまたいだ数だけ発火する（plan/design-k.md 2.2 節）
+ */
 export function countShotEvent(
   count: number,
   kind: ShotCountKind,
   shot: ShotEvent,
   every: number,
 ): { count: number; fires: number } {
-  return advanceShotCount(count, shotCountWeight(kind, shot), every, shotsOf(shot));
+  const weight = shotCountWeight(kind, shot);
+  if (kind === 'critPelletHit') return { count: count + weight, fires: crossedMultiples(count, weight, every) };
+  return advanceShotCount(count, weight, every, shotsOf(shot));
 }
 
 /** 累計 count に weight を足すと、N（every）の倍数をいくつまたぐか（端数の誤差は COUNT_EPSILON で許す） */
@@ -611,13 +616,6 @@ function trackerBody(
       // 確率のきっかけは、回数の量が正の射撃のたびに引く（同じフレームの発は発の数だけ。付く確率は skills/chance.ts。
       // plan/design-soldier-eg.md 3.1 節）
       if (t.chance !== undefined) return oneShotWeight(t.count, shot) > 0 ? shotsOf(shot) : 0;
-      // 当たったペレットのクリティカルは、1 発で N の倍数をまたいだ数だけ発火する（plan/design-k.md 2.2 節。窓は組まない）
-      if (t.count === 'critPelletHit') {
-        const weight = shotCountWeight(t.count, shot);
-        const fires = crossedMultiples(count, weight, everyAt?.(ev.frame) ?? t.every);
-        count += weight;
-        return fires;
-      }
       const next = countShotEvent(count, t.count, shot, everyAt?.(ev.frame) ?? t.every);
       count = next.count;
       // ソーダ：トゥインクルバニー S1 の数え方（V-0443）: 窓の外の発も数え、窓の外で届いた回は発火せずに過ぎる

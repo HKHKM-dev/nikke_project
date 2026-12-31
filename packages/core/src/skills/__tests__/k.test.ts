@@ -15,12 +15,11 @@ const parse = (effects: Record<string, unknown>[]) =>
     checkedAt: '2026-11-21',
     skills: { skill1: { effects }, skill2: empty, burst: empty },
   });
-const damage = (trigger: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+const damage = (trigger: Record<string, unknown>) => ({
   kind: 'damage',
   trigger,
   damageType: 'additional',
   ref: 1,
-  ...extra,
 });
 const ev = (frame: number, shot: ShotEvent | null): FrameEvents => ({
   frame,
@@ -49,7 +48,7 @@ describe('critPelletHit の読み込み', () => {
     });
   });
 
-  it('rejects it outside damage, without every, with a window or a chance, and with gauge hits', () => {
+  it('rejects it outside damage, without every, and with a window or a chance', () => {
     const timed = { kind: 'timed', target: 'self', stat: 'attack', ref: 1, durationSeconds: 1 };
     expect(() => parse([{ ...timed, trigger: { count: 'critPelletHit', every: 4 } }])).toThrow(
       /only allowed in damage/,
@@ -59,9 +58,6 @@ describe('critPelletHit の読み込み', () => {
       /firesDuring cannot be used with critPelletHit/,
     );
     expect(() => parse([damage({ count: 'critPelletHit', every: 4, chance: 50 })])).toThrow(/chance cannot be used/);
-    expect(() => parse([damage({ count: 'critPelletHit', every: 4 }, { gaugeHits: [0] })])).toThrow(
-      /gaugeHits cannot be used with a critPelletHit count/,
-    );
   });
 });
 
@@ -116,12 +112,16 @@ describe('変更後の武器の発の命中の期待値（1 パス目）', () =>
   const k = on.shots[2]!;
   const kOff = off.shots[2]!;
   const changed = new Set(k.weaponChangeShotFrames);
+  // 追加ダメージの数が変わるとゲージ（C-1776）が動き、2 回目からのバーストの時刻がずれるので、1 回目のフルバーストの終わりまでで比べる
+  const end = on.schedule!.fullBurstWindows[0]!.end;
+  const until = (frames: readonly number[]) => frames.filter((f) => f < end);
 
   it('takes the hits and core hits of the changed weapon from the row, and leaves the base weapon as it was', () => {
-    expect(k.frames).toEqual(kOff.frames);
+    expect(until(k.frames)).toEqual(until(kOff.frames));
     expect(changed.size).toBeGreaterThan(0);
     const changedAt = k.frames.flatMap((f, i) => (changed.has(f) ? [i] : []));
-    const baseAt = k.frames.flatMap((f, i) => (changed.has(f) ? [] : [i]));
+    const baseAt = until(k.frames).flatMap((f, i) => (changed.has(f) ? [] : [i]));
+    expect(baseAt.length).toBeGreaterThan(0);
     // 中近の 1 回目のフルバースト: 行の中近の値（二丁持ちで 2 ヒット）
     const first = changedAt[0]!;
     const bullet = target.bulletHitRate.weaponChanges!['41:burst']!.midNear!;

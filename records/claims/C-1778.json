@@ -1,0 +1,16 @@
+{
+  "id": "C-1778",
+  "text": "プリバティの S2 の、最後の弾の命中の追加ダメージのヒットは、1 回で射手の target_burst_energy_pershot（4,000）のバーストゲージを溜める",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`0938-40`・`0939-33`・`0939-34`。V-1030",
+  "model": "data/skills/170.json の treasureSkills.skill2 の effects[1] と、基礎版の skill2 の effects[0] の gaugeHits [0]（基礎版は撮れないが、同じ文の行）",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/170.json の treasureSkills.skill2 の effects[1]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "量は射手の target_burst_energy_pershot（CDN のデータ）で、同じ形の追加ダメージの確定の結論（C-0104・C-0604・C-0995・C-1772）と同じ式。合わせた値は無い"
+}

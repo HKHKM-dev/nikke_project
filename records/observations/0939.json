@@ -567,7 +567,7 @@
     "description": "戦闘開始から最初のゲージの満タン（BURST バーの消失）までのゲーム内のフレーム。的のジャンプもフルバーストも絡まない区間",
     "method": {
       "tool": "tools/captures/gauge.ts --mode events",
-      "note": "バー消失の動画の f1350 − 戦闘開始 f828（この前に止まりは無い）。timer.ts --mode ticks のティックに直すと約 24 小さく出る（V-0664「読み方」）"
+      "note": "バー消失の動画の f1350 − 戦闘開始 f828（この前に止まりは無い）。timer.ts --mode ticks のティックに直すと約 24 小さく出る（V-0664「読み方」）。許容 ±3f は、録画で満タンまでにリターの発が 2 発外れているぶん（モデルは全弾命中）を見込む（前は ±2f。2026-12-31。V-1030）"
     },
     "compare": {
       "model": "sim",
@@ -576,7 +576,7 @@
         "n": 0
       },
       "tolerance": {
-        "abs": 2
+        "abs": 3
       },
       "setup": {
         "enemy": "range-bigarms-fire",
@@ -782,5 +782,62 @@
     },
     "source": "V-0665",
     "readAt": "2026-11-03"
+  },
+  {
+    "id": "0939-33",
+    "recording": "0939",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 0.88,
+    "description": "プリバティのマガジンの最後の弾の発（通常攻撃と S1 の追加ダメージ）が溜めたゲージ",
+    "method": {
+      "tool": "gauge.ts（--mode series --subpixel）と hud-jumps",
+      "note": "f1130（1 発目から 290f）。同じフレームのリターの 1 発（0.2%）と合わせたバーの伸びは 1.47px。1px = 0.738%（C-0084）で直し、0.2% を引いた。追加ダメージの無いプリバティ + リターの発の伸びは 0.75〜0.81px"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 60
+      },
+      "tolerance": {
+        "abs": 0.15
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge"
+    },
+    "source": "V-1030",
+    "readAt": "2026-12-31"
+  },
+  {
+    "id": "0939-34",
+    "recording": "0939",
+    "kind": "gauge",
+    "use": "record",
+    "unit": "%",
+    "value": {
+      "溜める（満タンの発）": 100.2,
+      "溜める（その前）": 99.6,
+      "溜めない（満タンの発）": 99.8
+    },
+    "description": "最初の満タンのフレームまでの、総ダメージの増分から数えた全員のゲージの合計（プリバティの追加ダメージが溜める場合と溜めない場合）",
+    "method": {
+      "tool": "hud-jumps と格子の当てはめ",
+      "note": "溜めない場合は 99.8% で、バーが消えたこのフレームに満タンにならない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "gauge"
+    },
+    "source": "V-1030",
+    "readAt": "2026-12-31"
   }
 ]

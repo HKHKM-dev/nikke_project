@@ -274,5 +274,39 @@
     },
     "source": "V-0848",
     "readAt": "2026-11-21"
+  },
+  {
+    "id": "1360-08",
+    "recording": "1360",
+    "kind": "count",
+    "use": "compare",
+    "unit": "発",
+    "value": 234,
+    "description": "K の最初の満タン（BURST バーの消失）までに撃った発の数（1 発で 2 ヒット）",
+    "method": {
+      "tool": "gauge.ts（--mode series --subpixel）と hud-jumps",
+      "note": "満タンは f1584。通常攻撃は 464 ヒット、追加ダメージは 37 回。直前で 498 ヒットぶん、この発で 501（1 ヒット 0.2%）。会心の回数で追加ダメージの数が揺れる（標準偏差で約 1 発）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullShotIndex",
+      "args": {
+        "slot": 1,
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "gauge"
+    },
+    "source": "V-1030",
+    "readAt": "2026-12-31"
   }
 ]
