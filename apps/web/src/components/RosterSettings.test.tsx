@@ -4,6 +4,7 @@
 import { BUILD_SNAPSHOT_FORMAT_VERSION, type BuildSnapshot } from '@nikke/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { bossGroupOf } from '../parties.ts';
 import { commonGrowthOf } from '../roster.ts';
 import { emptySlot, initialTeamState, resolveEnemy, type SlotGrowthFields } from '../team.ts';
 import type { ConfirmedAction, RosterControls, RosterEditor } from '../useRoster.ts';
@@ -128,7 +129,7 @@ describe('TeamSettingsForm の「育成状況の値に戻す」（共通育成�
     render(
       <TeamSettingsForm
         enemy={resolveEnemy(team, null)}
-        bossGroup={null}
+        bossGroup={bossGroupOf(null, 'solo')}
         fixedSpec={fixedSpec}
         consoleInput={withRoster && synchroLevel === 300 ? commonGrowthOf(ROSTER).console : team.console}
         synchroLevel={synchroLevel}
@@ -152,7 +153,7 @@ describe('TeamSettingsForm の「育成状況の値に戻す」（共通育成�
     render(
       <TeamSettingsForm
         enemy={resolveEnemy(team, null)}
-        bossGroup={null}
+        bossGroup={bossGroupOf(null, 'solo')}
         fixedSpec={false}
         consoleInput={team.console}
         synchroLevel={200}

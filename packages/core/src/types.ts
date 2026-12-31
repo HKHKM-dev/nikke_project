@@ -331,6 +331,8 @@ export type EnemyPreset = {
   defence: number;
   /** 敵のレベル。レベルで値が変わらない敵（射撃場・ユニオンレイドのボス。C-1660）は null */
   level: number | null;
+  /** ニケの Lv を固定する戦闘での、その Lv（ソロレイドのチャレンジモード。C-1357）。固定しない敵は省く */
+  fixedLevel?: number;
   /** 防御力を確かめた日（YYYY-MM-DD） */
   measuredAt: string;
   /** 防御力・属性・コアの有無の出どころ（結論・検証記録の ID など） */

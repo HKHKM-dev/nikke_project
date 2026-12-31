@@ -35,11 +35,16 @@ import {
 
 /**
  * モードの定義。違うのは、編成の数（partyCount）と、編成が敵を持つか（partyOwnsEnemy。持たなければ、敵は全編成で共通）と、
- * 敵の選択欄に出すボス（bosses。敵のプリセットの content と、選択欄のグループの見出し。出さないモードは null）。
+ * 敵の選択欄に出すボス（bosses。敵のプリセットの content と、選択欄のグループの見出し）。
  * 保存のキーは savedTeams.ts の SAVE_SLOTS
  */
 export const RAID_MODE_DEFS = {
-  solo: { label: 'ソロレイド', partyCount: 5, partyOwnsEnemy: false, bosses: null },
+  solo: {
+    label: 'ソロレイド',
+    partyCount: 5,
+    partyOwnsEnemy: false,
+    bosses: { content: 'soloRaid', label: 'ソロレイド（チャレンジモード）' },
+  },
   union: {
     label: 'ユニオンレイド',
     partyCount: 3,
@@ -52,7 +57,7 @@ export const RAID_MODE_DEFS = {
     label: string;
     partyCount: number;
     partyOwnsEnemy: boolean;
-    bosses: { content: EnemyContent; label: string } | null;
+    bosses: { content: EnemyContent; label: string };
   }
 >;
 export type RaidMode = keyof typeof RAID_MODE_DEFS;
@@ -66,16 +71,15 @@ export const RAID_MODE_STORAGE_KEY = 'nikke-calc.raid-mode';
  */
 export function enemyMasterForMode(master: EnemyPresetMaster | null, mode: RaidMode): EnemyPresetMaster | null {
   if (master === null) return null;
-  const bossContent: EnemyContent | undefined = RAID_MODE_DEFS[mode].bosses?.content;
-  return { ...master, enemies: master.enemies.filter((p) => p.content === 'range' || p.content === bossContent) };
+  const { content } = RAID_MODE_DEFS[mode].bosses;
+  return { ...master, enemies: master.enemies.filter((p) => p.content === 'range' || p.content === content) };
 }
 
-/** 敵の選択欄に出すボスのグループ（見出しと、そのモードのボス）。ボスを出さないモードは null */
+/** 敵の選択欄に出すボスのグループ（見出しと、そのモードのボス） */
 export type BossGroup = { label: string; bosses: readonly EnemyPreset[] };
-export function bossGroupOf(master: EnemyPresetMaster | null, mode: RaidMode): BossGroup | null {
-  const def = RAID_MODE_DEFS[mode].bosses;
-  if (def === null) return null;
-  return { label: def.label, bosses: master?.enemies.filter((p) => p.content === def.content) ?? [] };
+export function bossGroupOf(master: EnemyPresetMaster | null, mode: RaidMode): BossGroup {
+  const { label, content } = RAID_MODE_DEFS[mode].bosses;
+  return { label, bosses: master?.enemies.filter((p) => p.content === content) ?? [] };
 }
 
 /** 保存したモード（無い・知らない値はソロレイド） */

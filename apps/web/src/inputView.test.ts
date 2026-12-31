@@ -255,6 +255,23 @@ describe('buildInputView: team settings', () => {
     });
   });
 
+  it('uses the fixed level of a solo raid boss instead of the synchro level, which stays as it is', () => {
+    const levelOf = (team: TeamState, master: typeof enemyMaster | null = enemyMaster) =>
+      buildInputView(team, deps({ enemyMaster: master })).input.slots[0]!.growth.level;
+    for (const synchroLevel of [200, 600]) {
+      const own = teamReducer(withCharacters([LAPI]), { type: 'setSynchroLevel', synchroLevel });
+      const s = withBoss(own, enemyMaster, 'solo-challenge-goddess-of-victory');
+      expect(levelOf(s)).toBe(400);
+      expect(levelOf(s, null)).toBe(400);
+      expect(s.synchroLevel).toBe(synchroLevel);
+      expect(levelOf(teamReducer(s, { type: 'setEnemyKind', enemyKind: 'range' }))).toBe(synchroLevel);
+      expect(levelOf(withBoss(s, enemyMaster, 'union-hard-sinister'))).toBe(synchroLevel);
+      // スペック固定が優先
+      const fixed = teamReducer(s, { type: 'setFixedSpec', fixedSpec: true });
+      expect(levelOf(fixed)).toBe(levelOf(teamReducer(own, { type: 'setFixedSpec', fixedSpec: true })));
+    }
+  });
+
   it('passes the downtimes of a boss as enemy events, and leaves the enemy as it is without them', () => {
     const boss = withBoss(withCharacters([LAPI]), enemyMaster, 'union-hard-mother-whale');
     expect(buildInputView(boss, deps({ enemyMaster })).input.enemy.events).toBeUndefined();
