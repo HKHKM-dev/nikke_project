@@ -1,0 +1,58 @@
+{
+  "id": "1621",
+  "date": "2026-12-31",
+  "folder": "range",
+  "file": "20261231-1621_bestie-tu-rem_team-5.mp4",
+  "original": "2026-12-31_19-44-58.mp4",
+  "durationSec": 205.4,
+  "frames": 12323,
+  "fps": 60,
+  "sizeMB": 248.8,
+  "sha256": "8f4d82bbdc29",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 94,
+      "name": "ベスティー：タクティカル・アップ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 392,
+      "name": "ライ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 820,
+      "name": "レム",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 821,
+      "name": "エミリア",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 355,
+      "name": "アンカー：イノセントメイド",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Wind"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-31T20:03+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
