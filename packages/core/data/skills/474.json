@@ -56,7 +56,7 @@
       ],
       "notes": [
         {
-          "ja": "自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Max HP up on self does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp",
@@ -90,7 +90,7 @@
       ],
       "notes": [
         {
-          "ja": "味方全体の超過HP回復量の保存（スキル発動者基準の最大HP の {03}% まで・{04} スタック・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある編成でだけ効く）",
+          "ja": "味方全体の超過HP回復量の保存（スキル発動者基準の最大HP の {03}% まで・{04} スタック・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
           "en": "Storing excess healing on all allies (up to {03}% of the caster's max HP, {04} stacks, continuous) does not change damage by itself (it matters only with an effect reading HP in the team)",
           "kind": "indirect",
           "path": "hp"
