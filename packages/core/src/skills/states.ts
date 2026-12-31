@@ -384,10 +384,12 @@ export const NAMED_STATES = {
   stargazer: { name: { ja: 'スターゲイザー', en: 'Stargazer' }, holder: 'ally' },
   /** アフターショー（アビスタの S1） */
   aftershow: { name: { ja: 'アフターショー', en: 'Aftershow' }, holder: 'ally' },
-  /** バニーモード：スタンス（ギルティ：マイティバニーの S1） */
+  /** バニーモード：スタンス（ギルティ：マイティバニー・シン：スウィフトバニーの S1） */
   bunnyModeStance: { name: { ja: 'バニーモード：スタンス', en: 'Bunny Mode: Stance' }, holder: 'ally' },
   /** 拡張武装展開（ドロシー：ゴッデスのバースト）。S1 の味方全体の攻撃力▲が while で読む */
   expansiveArmament: { name: { ja: '拡張武装展開', en: 'Expansive Armament' }, holder: 'ally' },
+  /** スウィフトキャロット（シン：スウィフトバニーの S2 の使用武器変更） */
+  swiftCarrot: { name: { ja: 'スウィフトキャロット', en: 'Swift Carrot' }, holder: 'ally' },
 } as const satisfies Record<string, NamedStateInfo>;
 
 export type NamedStateId = keyof typeof NAMED_STATES;
