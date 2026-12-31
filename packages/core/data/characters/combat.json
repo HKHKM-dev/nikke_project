@@ -3664,6 +3664,28 @@
       "levelCurve": 12,
       "treasure": false
     },
+    "474": {
+      "rarity": "SSR",
+      "class": "Supporter",
+      "corporation": "PILGRIM",
+      "corporationSubType": "OVERSPEC",
+      "weaponType": "SMG",
+      "statEnhance": {
+        "gradeRatio": 200,
+        "gradeAttack": 20,
+        "gradeHp": 3000,
+        "gradeDefence": 100,
+        "coreAttack": 200,
+        "coreHp": 200,
+        "coreDefence": 200
+      },
+      "crit": {
+        "rate": 0.15,
+        "damage": 1.5
+      },
+      "levelCurve": 11,
+      "treasure": false
+    },
     "500": {
       "rarity": "SSR",
       "class": "Supporter",

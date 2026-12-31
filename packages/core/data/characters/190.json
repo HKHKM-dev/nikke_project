@@ -109,8 +109,8 @@
         "en": "Queenly Disposition"
       },
       "description": {
-        "ja": "■フルバーストタイムが発動した時、\n敵全体に\n<color=#00AEFF>「ヘイト：敵全体を挑発」\n「{description_value_01}秒間維持」</color>\n■フルバーストタイムが発動した時、自分に\n<color=#00AEFF>「受けるダメージ{description_value_02}％▼」\n「{description_value_03}秒間維持」</color>",
-        "en": "■ Activates when entering Full Burst. Affects all enemies. \n<color=#00AEFF>Attract: Taunt all enemies for {description_value_01} sec.</color> \n■ Activates when entering Full Burst. Affects self. \n<color=#00AEFF>Damage Taken ▼ {description_value_02}% for {description_value_03} sec.</color>"
+        "ja": "■フルバーストタイムが発動した時、自分に\n<color=#00AEFF>「ヘイト：敵全体を挑発」「{description_value_01}秒間維持」\n「受けるダメージ{description_value_02}％▼」\n「{description_value_03}秒間維持」</color>",
+        "en": "■ Activates when entering Full Burst. Affects self.\n<color=#00AEFF>Attract: Taunt all enemies for {description_value_01} sec.\nDamage Taken ▼ {description_value_02}% for {description_value_03} sec.</color>"
       },
       "values": [
         ["15.09", "15.09", "15.09", "15.09", "15.09", "15.09", "15.09", "15.09", "15.09", "15.09"],

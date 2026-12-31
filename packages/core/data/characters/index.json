@@ -2372,6 +2372,21 @@
       "hasTreasure": false
     },
     {
+      "resourceId": 474,
+      "nameCode": 5191,
+      "name": {
+        "ja": "ドロシー：ゴッデス",
+        "en": "Dorothy: Goddess"
+      },
+      "rarity": "SSR",
+      "class": "Supporter",
+      "corporation": "PILGRIM",
+      "element": "Water",
+      "weaponType": "SMG",
+      "burstStep": "Step2",
+      "hasTreasure": false
+    },
+    {
       "resourceId": 500,
       "nameCode": 5107,
       "name": {
