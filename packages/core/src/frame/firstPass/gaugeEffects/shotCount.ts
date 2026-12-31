@@ -164,9 +164,10 @@ export function createShotCountGauges({
       // 同じフレームの発で何回も発火したら、回数だけ（ShotEvent.shots）
       const flight = shotFlightAt(t.slotIndex, f);
       // 確率のきっかけは、1 発ごとに確率 × 命中の期待値（外れた発には出ない。C-1544）
-      const energy = hitGaugeEnergy(t.slotIndex) * (t.chance === undefined ? 1 : t.chance * Math.min(1, shot.hits));
+      const hits = t.chance === undefined ? 1 : t.chance * Math.min(1, shot.hits);
+      const energy = hitGaugeEnergy(t.slotIndex) * hits;
       for (let k = 0; k < counted.fires; k++)
-        for (const d of t.gaugeHits) gauge += landingGauge(t.slotIndex, f + flight + d, f, energy, 1);
+        for (const d of t.gaugeHits) gauge += landingGauge(t.slotIndex, f + flight + d, f, energy, hits);
     }
     // 射撃の回数でゲージだけを溜める効果。発火した射撃のフレームのゲージに足す（遅れがあれば、そのフレームに予約する）
     for (const t of shotGaugeTrackers) {

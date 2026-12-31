@@ -130,7 +130,7 @@ function parseFixedShareDamage(v: Record<string, Json>, effect: DamageEffect, pa
 /**
  * 確率のきっかけの倍率ダメージ（plan/design-chance-dot-damage.md 3.2 節）は、射撃ごとの倍率ダメージ（perShot）に確率を掛けて畳み込むので、
  * 畳み込めない欄（条件・遅れ・数のヒット・値の時点）と防御力無視とは組まない。SG は畳み込みと同じく解決で落とす。ゲージは gaugeHits の
- * [0] だけ（畳み込むヒットは発と同じフレームに出る）で、1 パス目が確率を掛けた期待値を溜める
+ * [0] だけ（畳み込むヒットは発と同じフレームに出る）で、1 パス目が確率を掛けた期待値を溜める（同 9 節の決定 9.3）
  */
 function parseChanceDamage(v: Record<string, Json>, effect: DamageEffect, path: string): DamageEffect {
   rejectUnknownKeys(

@@ -31,6 +31,11 @@ describe('語彙の検証', () => {
     expect(() => parseSkillDefinition(raw)).not.toThrow();
   });
 
+  // C-1779 はモデルの指標で比べられない（観測値のテストが守らない）ので、定義の欄を見る
+  it('fills the gauge with the S1 additional damage', () => {
+    expect(raw.skills.skill1.effects[0]).toMatchObject({ kind: 'damage', gaugeHits: [0] });
+  });
+
   it('takes { ended } on damage, timed and an enemy cancel only for an own state', () => {
     for (const [slot, index] of [
       ['burst', ANNIHILATION],

@@ -15,12 +15,11 @@ const parse = (effects: Record<string, unknown>[]) =>
     checkedAt: '2026-11-21',
     skills: { skill1: { effects }, skill2: empty, burst: empty },
   });
-const damage = (trigger: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+const damage = (trigger: Record<string, unknown>) => ({
   kind: 'damage',
   trigger,
   damageType: 'additional',
   ref: 1,
-  ...extra,
 });
 const ev = (frame: number, shot: ShotEvent | null): FrameEvents => ({
   frame,

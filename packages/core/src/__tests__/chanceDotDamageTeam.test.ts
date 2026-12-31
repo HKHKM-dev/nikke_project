@@ -134,4 +134,12 @@ describe('ソルジャーO.W. 単騎: 確率の追加ダメージ', () => {
     const hit = plan.shots[0]!.hits![0]! * 2000;
     expect(energies.reduce((a, b) => a + b, 0)).toBeCloseTo(hit * 1.1, 6);
   });
+
+  it('counts the chance hit as a fraction of a gauge event for the gauge an ally adds (allyGaugeAdd)', () => {
+    const plan = planTeamRun(team([fixedSlot(17), fixedSlot(SOLDIER_OW)]));
+    const shots = plan.shots[1]!;
+    const added = plan.allyGauges.find((g) => g.slotIndex === 1 && g.frame > plan.shots[0]!.frames[0]! + 60)!;
+    // アニス：スターの最初の発の着弾の後は 1 回 1,680（C-0244）
+    expect(added.energy).toBeCloseTo(1680 * shots.hits![shots.frames.indexOf(added.frame)]! * 1.1, 6);
+  });
 });
