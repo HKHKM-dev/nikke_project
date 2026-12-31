@@ -1,0 +1,58 @@
+{
+  "id": "1623",
+  "date": "2026-12-31",
+  "folder": "range",
+  "file": "20261231-1623_sakura-bis-soline_team-3.mp4",
+  "original": "2026-12-31_19-52-00.mp4",
+  "durationSec": 205.8,
+  "frames": 12350,
+  "fps": 60,
+  "sizeMB": 249.6,
+  "sha256": "27525c9f3db8",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 284,
+      "name": "サクラ：ブルーム・イン・サマー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 71,
+      "name": "ソリン",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 282,
+      "name": "サクラ",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 90,
+      "name": "エマ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 872,
+      "name": "アイギス",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Electronic"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2026-12-31T20:04+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
