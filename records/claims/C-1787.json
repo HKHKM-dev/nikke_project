@@ -1,0 +1,15 @@
+{
+  "id": "C-1787",
+  "text": "ドロシー：ゴッデスの S2 の味方全体への持続回復（1 秒間隔・5 秒）は、戦闘開始の 10 秒後から 10 秒ごとに付き、付いた時に 1 回だけ「回復効果が適用された時」を起こす（1 秒ごとの刻みでは起こさない）",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "V-1035",
+  "model": "data/skills/474.json",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/474.json の skill2 の effects[0]"]
+  },
+  "decidedOn": []
+}
