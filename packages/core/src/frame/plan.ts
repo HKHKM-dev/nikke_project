@@ -129,6 +129,7 @@ import { chanceDotTicks, dotStacksAt, dotTicks, groupDotsByState } from './dot.t
 export { DOT_LATER_TICK_DELAY_SECONDS, dotTickFrames, dotTickTracker, dotTicks, groupDotsByState } from './dot.ts';
 import { runFirstPass, type FirstPassResult, type InstantApplication } from './firstPass.ts';
 import {
+  aiFullBurstCoreParts,
   flightFramesAt,
   hitRateSpanWith,
   hitRateSpansOf,
@@ -218,8 +219,15 @@ export function slotTriggerDamage(
       perShot: shotSkills.perShot,
       fixedShare: shotSkills.fixedShare,
     },
+    // AI の枠のフルバーストの窓の中の下がり（CLAIM）は、測っていない使用武器の変更の区間には当てない。
     // 録画で読んだコア命中率を比べの入力で渡した枠は、距離帯とフルバーストの有無が合う部分をその値にする（plan/design-observed-core-rates.md）
-    observedCoreParts(parts, slot.observedCoreHitRates, fullBurst),
+    observedCoreParts(
+      fullBurst && index !== landing?.controlledSlot && buffs.weapon === null
+        ? aiFullBurstCoreParts(enemy, parts, slot.character)
+        : parts,
+      slot.observedCoreHitRates,
+      fullBurst,
+    ),
     fullBurst,
   );
 }

@@ -482,6 +482,11 @@ export type TargetProfile = {
    * チャージ武器の最初の発の待ち（frame/shooter.ts の weaponChangeShooter）
    */
   weaponChangeFirstHitFrames?: Readonly<Record<string, TargetRateRow | null>>;
+  /**
+   * 武器種ごとの、AI の枠（操作していない枠）のフルバーストの窓の中のコア命中率（frame/landing.ts の aiFullBurstCoreParts）。省略・行の無い
+   * 武器種・着地点は、窓の中も coreHitRate のまま
+   */
+  aiFullBurstCoreHitRate?: TargetRateTable;
   /** 命中率▼の表（省略・表に無い武器種は▼を効かせない） */
   hitRateDown?: HitRateDownTable;
   /**
