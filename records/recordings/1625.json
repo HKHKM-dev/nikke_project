@@ -1,0 +1,60 @@
+{
+  "id": "1625",
+  "date": "2026-12-31",
+  "folder": "raid",
+  "file": "20261231-1625_solo_rush-liberalio-body_team-a.mp4",
+  "original": "2026-12-31_20-39-26.mp4",
+  "durationSec": 208.4,
+  "frames": 12505,
+  "fps": 60,
+  "sizeMB": 252.6,
+  "sha256": "6bd6202cc4d3",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 262,
+      "name": "リバーレリオ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 354,
+      "name": "マスト：ロマンチックメイド",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 355,
+      "name": "アンカー：イノセントメイド",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 225,
+      "name": "紅蓮：ブラックシャドウ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 17,
+      "name": "アニス：スター",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "レイドラッシュ",
+    "element": "Fire",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-31-2",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「リバーレリオ・ボディ」（出撃画面に Lv.400[固定]・弱点は水冷）。5 体編成で 180 秒の最後まで（戦闘履歴の合計交戦時間 03:00）。V-1036",
+  "backup": {
+    "at": "2026-12-31T21:16+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
