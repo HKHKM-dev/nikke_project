@@ -18,8 +18,8 @@
     }
   ],
   "target": {
-    "name": "レイドラッシュ",
-    "element": null,
+    "name": "アイランドイーター",
+    "element": "Electronic",
     "level": 400
   },
   "mode": null,

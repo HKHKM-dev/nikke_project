@@ -18,14 +18,14 @@
     }
   ],
   "target": {
-    "name": "レイドラッシュ",
-    "element": null,
+    "name": "オンリーワン",
+    "element": "Fire",
     "level": 400
   },
   "mode": null,
   "fixedSpec": false,
   "buildSnapshot": "2026-12-31-2",
-  "autoFire": true,
+  "autoFire": false,
   "autoBurst": false,
   "conditionNote": "レイドラッシュ「オンリーワン」。手動のフルチャージ。出撃画面に Lv.400[固定]。単騎（3 枠目）・本番の挑戦。戦闘不能で終わる。V-1036",
   "backup": {
