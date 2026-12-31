@@ -1,0 +1,15 @@
+{
+  "id": "C-1782",
+  "text": "ドロシー：ゴッデスの S1 の「戦闘開始時、自分に攻撃力 30%▲・風圧コードの敵に有利コードのダメージ適用（持続）」は、戦闘の始めから終わりまで、風圧の敵への自分の通常攻撃と倍率ダメージを、攻撃力▲と属性有利の 1.1 倍の乗った値にする",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "V-1035",
+  "model": "data/skills/474.json",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/474.json の skill1 の effects[1]", "data/skills/474.json の skill1 の effects[2]"]
+  },
+  "decidedOn": []
+}
