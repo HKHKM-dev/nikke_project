@@ -1,0 +1,15 @@
+{
+  "id": "C-1784",
+  "text": "ドロシー：ゴッデスの S1 の「拡張武装展開状態の時のみ、味方全体にスキル発動者基準で攻撃力 80%▲」は、バーストの使用から 10 秒の拡張武装展開と同じ窓で、自分を含む味方全体に、ドロシー：ゴッデスのバフ前攻撃力の 80% として乗る。バーストの効果1（自分の攻撃ダメージ 40%▲）も同じ 10 秒に乗る",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "V-1035",
+  "model": "data/skills/474.json",
+  "replaces": [],
+  "updated": "2026-12-31",
+  "subject": {
+    "places": ["data/skills/474.json の skill1 の effects[3]", "data/skills/474.json の burst の effects[0]"]
+  },
+  "decidedOn": []
+}
