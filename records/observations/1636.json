@@ -38,5 +38,29 @@
     },
     "source": "V-1036",
     "readAt": "2026-12-31"
+  },
+  {
+    "id": "1636-03",
+    "recording": "1636",
+    "use": "record",
+    "kind": "total",
+    "value": {
+      "fixedPoints": 58,
+      "pointsBefore": 1078,
+      "stageDamage": 1225488,
+      "pointsAfter": 1137
+    },
+    "unit": "点・ダメージ",
+    "description": "リバーレリオ・ボディの同じ挑戦の 2 戦目（1 戦目は 1625）の、戦闘前の点・STAGE DAMAGE・戦闘後の点",
+    "method": {
+      "tool": "目視（静止画）",
+      "note": "点は 59 増えた。2 戦の合計ダメージを 1 回だけ切り上げる式では、合計は 1136 点になり合わない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
   }
 ]

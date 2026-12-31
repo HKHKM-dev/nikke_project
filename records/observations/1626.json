@@ -18,5 +18,48 @@
     },
     "source": "V-1036",
     "readAt": "2026-12-31"
+  },
+  {
+    "id": "1626-02",
+    "recording": "1626",
+    "use": "record",
+    "kind": "total",
+    "value": {
+      "fixedPoints": 79,
+      "pointsBefore": 0,
+      "stageDamage": 4164430481,
+      "pointsAfter": 1401
+    },
+    "unit": "点・ダメージ",
+    "description": "オンリーワンの戦闘の始めに点の右に出る「+79」（固定点）と、戦闘前の点、リザルト画面の STAGE DAMAGE と TOTAL RUSH POINT",
+    "method": {
+      "tool": "目視（静止画）",
+      "note": "リザルト画面の数字の動きが止まってから読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1626-03",
+    "recording": "1626",
+    "use": "record",
+    "kind": "total",
+    "value": [3150792, 3150796],
+    "unit": "ダメージ/点",
+    "description": "オンリーワンの 1 点あたりのダメージ k の幅。戦闘中の累計ダメージ D と点が「戦闘前の点 + 固定点 + ceil(D ÷ k)」に合う k",
+    "method": {
+      "tool": "hud.ts --screen raid --fallback --mode series（累計ダメージ）と hud.ts --screen union --crop 890,124,140,24 --mode series（点）",
+      "note": "同じフレームの組のうち、累計ダメージが前のフレームから動いていないもの（重なりを除く）310 組のうち 310 組が合う。合わない組は無い"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
   }
 ]

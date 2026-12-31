@@ -1,0 +1,45 @@
+[
+  {
+    "id": "1650-01",
+    "recording": "1650",
+    "use": "record",
+    "kind": "total",
+    "value": {
+      "fixedPoints": 46,
+      "pointsBefore": 0,
+      "stageDamage": 3178524904,
+      "pointsAfter": 684
+    },
+    "unit": "点・ダメージ",
+    "description": "アイランドイーターの戦闘の始めに点の右に出る「+46」（固定点）と、戦闘前の点、リザルト画面の STAGE DAMAGE と TOTAL RUSH POINT",
+    "method": {
+      "tool": "目視（静止画）",
+      "note": "リザルト画面の数字の動きが止まってから読んだ"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1650-02",
+    "recording": "1650",
+    "use": "record",
+    "kind": "total",
+    "value": [4982492, 4982497],
+    "unit": "ダメージ/点",
+    "description": "アイランドイーターの 1 点あたりのダメージ k の幅。戦闘中の累計ダメージ D と点が「戦闘前の点 + 固定点 + ceil(D ÷ k)」に合う k",
+    "method": {
+      "tool": "hud.ts --screen raid --fallback --mode series（累計ダメージ）と hud.ts --screen union --crop 890,124,140,24 --mode series（点）",
+      "note": "同じフレームの組のうち、累計ダメージが前のフレームから動いていないもの（重なりを除く）2155 組のうち 2149 組が合う。合わない組は、点とダメージの表示が 1〜2 フレームずれたもので、4 フレーム以上止まっている組は全部合う"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
+  }
+]
