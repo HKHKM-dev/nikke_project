@@ -1,0 +1,36 @@
+{
+  "id": "1638",
+  "date": "2026-12-31",
+  "folder": "raid",
+  "file": "20261231-1638_solo_rush-altruia-water_soldier-eg-manual.mp4",
+  "original": "2026-12-31_21-54-28.mp4",
+  "durationSec": 27,
+  "frames": 1621,
+  "fps": 60,
+  "sizeMB": 32.7,
+  "sha256": "ccf32db2d67d",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 300,
+      "name": "ソルジャーE.G.",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "レイドラッシュ",
+    "element": null,
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2026-12-31-2",
+  "autoFire": false,
+  "autoBurst": false,
+  "conditionNote": "レイドラッシュ「アルトルイア」（水冷）。手動で照準を動かす。出撃画面に Lv.400[固定]。単騎（3 枠目）・本番の挑戦。戦闘不能で終わる。V-1036",
+  "backup": {
+    "at": "2026-12-31T22:05+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
