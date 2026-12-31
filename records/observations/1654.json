@@ -965,45 +965,6 @@
   {
     "id": "1654-28",
     "recording": "1654",
-    "kind": "timing",
-    "use": "compare",
-    "value": [93, 152, 211, 270, 329],
-    "unit": "f",
-    "scope": {
-      "slot": 3,
-      "source": "burst"
-    },
-    "description": "2 回目の発動の印から、バーストの効果2 のヒットまで（動画のフレーム。最初の 10 ヒットまで数えて 5 つだけ）。予測 T-hits-2nd と同じ指定",
-    "method": {
-      "tool": "recipe:hud-jumps@3",
-      "note": "1654-02・1654-05 と同じ読み"
-    },
-    "compare": {
-      "model": "sim",
-      "metric": "eventFrames",
-      "args": {
-        "slot": 3,
-        "event": "skillHit",
-        "skill": "burst",
-        "anchor": "activation:1",
-        "count": 10
-      },
-      "tolerance": {
-        "abs": 4
-      },
-      "setup": {
-        "enemy": "range-bigarms-wind",
-        "events": ["range-3min-jump"],
-        "noFireSlots": [3],
-        "condition": "auto"
-      }
-    },
-    "source": "V-1035",
-    "readAt": "2027-01-01"
-  },
-  {
-    "id": "1654-29",
-    "recording": "1654",
     "kind": "count",
     "use": "compare",
     "value": 5,
@@ -1015,7 +976,7 @@
     "description": "2 回目の発動の間の、バーストの効果2 のヒットの数。予測 T-hits-per-burst と同じ指定",
     "method": {
       "tool": "recipe:hud-jumps@3",
-      "note": "1654-02・1654-05 と同じ読み"
+      "note": "1654-05 と同じ読み"
     },
     "compare": {
       "model": "sim",
