@@ -294,7 +294,7 @@
   cursor: pointer;
 }
 .classic-cell + .classic-cell {
-  border-left: 1px solid var(--classic-line);
+  border-left: 1px solid light-dark(#9a9a9a, #6e6e6e);
 }
 .classic-cell-name {
   font-size: clamp(12px, 0.97vw, 17px);
