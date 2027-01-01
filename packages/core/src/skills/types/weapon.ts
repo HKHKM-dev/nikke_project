@@ -141,6 +141,12 @@ export type WeaponChangeEffect = {
    */
   returnFirstShotFrames?: number;
   /**
+   * 撃ち切りで終わる変更の後、基礎の武器を満タンでなく、持ち替えの時の残弾で戻す（C-1807）。終わりの残弾数減少は、終わった時の最大装弾数の
+   * 割合を引く。残弾が残れば、持ち替えの時の次の発までの残りと returnFirstShotFrames の長いほうの後に撃つ。returnFirstShotFrames と
+   * 一緒にだけ書ける
+   */
+  returnKeepsAmmo?: true;
+  /**
    * 同 8.3 節の論点 7: 撃ち切りで終わる変更（maxAmmoRef）の、変更後の武器の最後の弾丸を撃ったフレームから、同じ枠のクールタイムの印のある
    * 周期（TimerTrigger の cooldown）の発動の待ちが明けるまでのフレーム（即値。録画で読む）。その間に予定の来た発動は明けたフレームに
    * 発動し、周期はそこから数え直す（frame/firstPass/gaugeEffects.ts の countCooldownTimers）。チャージの間（撃つ前）は待たせない。

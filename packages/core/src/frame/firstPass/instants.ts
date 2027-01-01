@@ -298,7 +298,7 @@ export function createInstants({
           // 始まる（V-0695 のラプラス）。始まりを最後の発のフレームに戻し、その発の蓄積の余りのぶん前にする
           drainAmmo(
             state,
-            Math.ceil(state.ammo * src.effect.value - 1e-9),
+            Math.ceil((state.keptAmmo ? params.maxAmmo : state.ammo) * src.effect.value - 1e-9),
             params.weapon?.shot ?? slot.character.shot,
             model,
             params,
@@ -319,6 +319,8 @@ export function createInstants({
           });
           continue;
         }
+        // 変更の間の弾丸チャージは、残しておく元の武器の残弾に入れない（ラプラスの録画 1692 からの仮定。ドレイク本人では未確認。V-1054）
+        if (paramsAt(target, f).weapon?.returnKeepsAmmo) continue;
         // 射撃の回数のきっかけの弾丸チャージは、同じ発のきっかけで付く件（f + 1 から。`{ applied }` の
         // 付与で付く応急改造を含む。C-0561。仮説）を入れた最大装弾数で数える。フルスタックの消費のきっかけの弾丸チャージは、
         // 外したスタック（f + 1 で閉じる）を除いた最大装弾数で数え、残弾もそこで止める（「スタック解除後」。plan/design-diesel.md

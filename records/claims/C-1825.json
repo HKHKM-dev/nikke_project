@@ -1,0 +1,24 @@
+{
+  "id": "C-1825",
+  "text": "ドレイク：グレイトヴィランの S1 の変更が終わって残弾が残った時（C-1807）、元の SG の最初の発は、変更後の武器の最後の発から、持ち替えの時の次の発までの残り（発の間隔 − 最後の発からの経過）と 23f の長いほうの後に出る（録画 1692 の 7 回で ±1f。残りが 23f より短い 3 回は 22〜23f、長い 4 回は 24〜38f）",
+  "state": "仮説",
+  "topic": "射撃（間隔・リロード・チャージ）",
+  "grade": "単独実測",
+  "basis": "`1667-16`・`1667-17`・`1692-09`。V-1054",
+  "model": "frame/shooter.ts の resumeKeptShooter。data/skills/104.json の skill1 の effects[0]（returnFirstShotFrames 23）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/104.json の skill1 の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1667",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "1692",
+      "role": "値を合わせた"
+    }
+  ]
+}
