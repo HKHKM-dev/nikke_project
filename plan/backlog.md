@@ -128,4 +128,3 @@
 - 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 段 4 とモダン UI の入口まで実装済み: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
 - core のフォルダを役割で分け直す（案 B。2026-12-21 起票）→ 承認済み。残りは B-4 の 5〜6: [design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 9.3 節
 - 射撃条件の既定値を決める調査（2027-01-01）→ 状態: 未着手: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 4 節・8 節。アニヒリオの SMG・AR など、録画の足りない組の既定値を、録画が増えたら決める。武器や弾の種類が変わるニケの値を分けるかも、そこで見る。
-- バフと状態の扱いをゲームに合わせる（2027-01-01 起票）→ 承認済み。1 本目（`buffType` の欄）・2 本目（計算の中）・3 本目（定義の種類）は実装した。残りは 4 本目（注記の文）: [design-buff-state-alignment.md](design-buff-state-alignment.md) 4.4 節
