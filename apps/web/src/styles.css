@@ -2335,7 +2335,14 @@ label:has([aria-disabled='true']) {
       .cockpit-slot-controller,
       .modern-slot-char-area,
       .modern-slot-empty-area
-    ):where(:not(:disabled, [aria-disabled='true'], :has([aria-disabled='true'], input:disabled))):hover {
+    ):where(
+      :not(
+        :disabled,
+        [aria-disabled='true'],
+        :has([aria-disabled='true'], input:disabled),
+        :is(button, [role='button']) .modern-slot-char-area
+      )
+    ):hover {
     filter: contrast(0.85);
   }
 }
