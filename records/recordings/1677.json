@@ -1,0 +1,36 @@
+{
+  "id": "1677",
+  "date": "2027-01-01",
+  "folder": "raid",
+  "file": "20270101-1677_solo_rush-luxurious-spider_product-08-idle.mp4",
+  "original": "2027-01-01_12-50-50.mp4",
+  "durationSec": 13.9,
+  "frames": 834,
+  "fps": 60,
+  "sizeMB": 16.8,
+  "sha256": "d621cce544d6",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 302,
+      "name": "プロダクト08",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "ラグジュリアス・スパイダー",
+    "element": "Wind",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-01",
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「ラグジュリアス・スパイダー」。単騎・本番の挑戦の 1 戦目。一度も撃たず、戦闘の始めの点だけを見て一時停止で終える。V-1037",
+  "backup": {
+    "at": "2027-01-01T13:02+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

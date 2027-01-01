@@ -1,0 +1,36 @@
+{
+  "id": "1685",
+  "date": "2027-01-01",
+  "folder": "raid",
+  "file": "20270101-1685_solo_rush-egovista_product-08-idle.mp4",
+  "original": "2027-01-01_12-55-25.mp4",
+  "durationSec": 15.1,
+  "frames": 908,
+  "fps": 60,
+  "sizeMB": 18.3,
+  "sha256": "5950981b341c",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 302,
+      "name": "プロダクト08",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "エゴビスタ",
+    "element": "Water",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-01",
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「エゴビスタ」。単騎・本番の挑戦の 1 戦目。一度も撃たず、戦闘の始めの点だけを見て一時停止で終える。V-1037",
+  "backup": {
+    "at": "2027-01-01T13:07+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

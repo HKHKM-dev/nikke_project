@@ -1,0 +1,36 @@
+{
+  "id": "1682",
+  "date": "2027-01-01",
+  "folder": "raid",
+  "file": "20270101-1682_solo_rush-island-eater_product-08-idle.mp4",
+  "original": "2027-01-01_12-53-48.mp4",
+  "durationSec": 15.1,
+  "frames": 907,
+  "fps": 60,
+  "sizeMB": 18.2,
+  "sha256": "65ae1457ed8a",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 302,
+      "name": "プロダクト08",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "アイランドイーター",
+    "element": "Electronic",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-01",
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「アイランドイーター」。単騎・本番の挑戦の 1 戦目。一度も撃たず、戦闘の始めの点だけを見て一時停止で終える。V-1037",
+  "backup": {
+    "at": "2027-01-01T13:05+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
