@@ -2395,6 +2395,10 @@ label:has([aria-disabled='true']) {
   padding: 0;
   list-style: none;
 }
+/* 名前が 2 行（ダメージ）でも、ボタンの高さは伸ばさない */
+.formation-list .button-row {
+  align-items: center;
+}
 .formation-name {
   flex: 1;
   min-width: 0;
