@@ -1,0 +1,58 @@
+{
+  "id": "1687",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1687_blanc-rapi_team-5.mp4",
+  "original": "2027-01-01_13-11-53.mp4",
+  "durationSec": 203.2,
+  "frames": 12192,
+  "fps": 60,
+  "sizeMB": 246.6,
+  "sha256": "99ce25674c2d",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 270,
+      "name": "ブラン",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 261,
+      "name": "ニヒリスター",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 10,
+      "name": "ラピ",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 91,
+      "name": "ベスティー",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 201,
+      "name": "ヤン",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Wind"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "",
+  "backup": {
+    "at": "2027-01-01T13:27+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
