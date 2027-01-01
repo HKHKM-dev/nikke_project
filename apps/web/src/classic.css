@@ -5,7 +5,7 @@
 :root:not([data-app-ui]) {
   --app-bg: light-dark(#f0f0f0, #000);
   --app-fg: light-dark(#000, #fff);
-  --slot-bg: light-dark(#eaeaea, #141414);
+  --slot-bg: light-dark(#e3e3e3, #141414);
   --control-bg: light-dark(#d8d8d8, #2a2a2a);
 }
 :root[data-app-theme='light']:not([data-app-ui]) {
