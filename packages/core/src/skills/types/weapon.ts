@@ -52,7 +52,7 @@ export type WeaponChangeEffect = {
   /**
    * 説明文の「チャージ時間：N 秒固定」（plan/design-nayuta.md 2.4 節。V-0666）。変更後の武器のチャージ時間を、チャージ速度▲を受けずに
    * chargeTimeSeconds（chargeTimeRef）のままにする（stat fixedChargeTime と同じ読み。C-0214）。chargeTimeSeconds か chargeTimeRef と組む。
-   * ナユタの記憶燃焼では確かめていない（C-0939）
+   * ナユタの記憶燃焼では確かめていない（C-0939）。チャージしない基礎の武器から替えたときは、敵のジャンプの始まりに部分チャージで撃たない（C-1814）
    */
   chargeTimeFixed?: true;
   /**

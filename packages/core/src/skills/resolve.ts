@@ -1658,9 +1658,12 @@ export type ChangedWeaponOverrides = {
    * 組む。plan/design-nayuta.md 2.6 節）にする。発と発の間はチャージ時間だけで、
    * 持ち替えの後の最初の発だけ解放の分を足す（記憶燃焼の 106f おきの発と、持ち替えから 129f の
    * 最初の発。V-0666）。敵のジャンプの始まりには、入力が UP のチャージ武器と同じく部分チャージで撃つ（jumpPartialCharge。V-0840）。
+   * チャージ時間が固定の武器（chargeTimeFixed。ナユタ・ドレイク：グレイトヴィラン）は撃たない（C-1814）。
    * フルチャージのゲージの倍率（fullChargeBurstEnergy を書かない変更）・精度・弾は基礎の武器のまま
    */
   chargeInput?: boolean;
+  /** チャージ時間の固定（WeaponChangeEffect.chargeTimeFixed） */
+  chargeTimeFixed?: boolean;
 };
 
 /** 変更後の武器の ShotParams（WEAPON_CHANGE_CORE と、スピンアップなし = rateOfFire と endRateOfFire を同じにする） */
@@ -1685,7 +1688,9 @@ export function changedWeaponShot(
     ...(overrides.maxAmmo !== undefined ? { maxAmmo: overrides.maxAmmo } : {}),
     ...(overrides.coreDamageRate !== undefined ? { coreDamageRate: overrides.coreDamageRate } : {}),
     ...(overrides.shotCount !== undefined ? { shotCount: overrides.shotCount } : {}),
-    ...(overrides.chargeInput === true ? { inputType: 'DOWN_Charge', jumpPartialCharge: true } : {}),
+    ...(overrides.chargeInput === true
+      ? { inputType: 'DOWN_Charge', ...(overrides.chargeTimeFixed ? {} : { jumpPartialCharge: true }) }
+      : {}),
     // 即着弾でチャージしない（チャージ時間 0・押下型・Instant。飛ぶ弾の欄は外す）
     ...(overrides.instantFire === true
       ? { chargeTime: 0, fullChargeDamage: 1, inputType: 'DOWN', fireType: 'Instant', projectile: undefined }
@@ -1746,6 +1751,7 @@ function resolveWeaponChange(
       );
     }
     if (toChargeWeapon) overrides.chargeInput = true;
+    if (effect.chargeTimeFixed) overrides.chargeTimeFixed = true;
     // 説明文の値（chargeTimeRef）は Lv の値（plan/design-maxwell-om.md 2.1 節）
     if (effect.chargeTimeSeconds !== undefined) overrides.chargeTime = effect.chargeTimeSeconds;
     else if (effect.chargeTimeRef !== undefined) {

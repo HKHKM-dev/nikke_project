@@ -104,10 +104,8 @@ it.each([
     expect(gaugePerPellet(log.frames[0]!)).toBeCloseTo(4000, 6);
     // pelletHits は変更前の武器の 10 ペレットで数えた当たりなので、15 ペレットの発は 1.5 倍になる
     expect(gaugePerPellet(log.weaponChangeShotFrames![0]!)).toBeCloseTo(4000 * 1.5 * full, 6);
-    // 的のジャンプの始まりの部分チャージの発は、チャージの進みに比例した倍率だけ
-    if (controlled === 2) expect(log.partialShots).toBeDefined();
-    for (const p of log.partialShots ?? [])
-      expect(gaugePerPellet(p.frame)).toBeCloseTo(4000 * 1.5 * (1 + (full - 1) * p.progress), 6);
+    // 的のジャンプの始まりにチャージの途中でも撃たない（C-1814）
+    expect(log.partialShots).toBeUndefined();
   },
 );
 

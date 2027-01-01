@@ -139,6 +139,13 @@ describe('チャージ武器への変更（SMG の記憶燃焼）', () => {
     );
   });
 
+  it('fires with partial charge at an enemy jump only when the charge time is not fixed (C-1813・C-1814)', () => {
+    expect(weapon.shot.jumpPartialCharge).toBeUndefined();
+    const unfixed = parseSkillDefinition(JSON.parse(JSON.stringify(withIncineration({ chargeTimeFixed: undefined }))));
+    const shot = resolveTimed(unfixed, character, MAX_SKILL_LEVELS).find((t) => t.stat === 'weapon')!.weapon!.shot;
+    expect(shot.jumpPartialCharge).toBe(true);
+  });
+
   it('still rejects a full charge damage without the charge time on a non-charge weapon', () => {
     const bad = withIncineration({ chargeTimeSeconds: undefined, chargeTimeFixed: undefined, rateOfFire: 60 });
     expect(() =>
