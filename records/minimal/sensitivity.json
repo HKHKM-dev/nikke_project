@@ -39923,6 +39923,390 @@
       "plus": 0
     },
     {
+      "observation": "1693-11",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "721ef54ddac14ff6",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-11",
+      "element": "アンカー：イノセントメイド skill1.effects[0]",
+      "key": "721ef54ddac14ff6",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-11",
+      "element": "アンカー：イノセントメイド skill1.effects[1]",
+      "key": "721ef54ddac14ff6",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-11",
+      "element": "アンカー：イノセントメイド skill2.effects[0]",
+      "key": "721ef54ddac14ff6",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-11",
+      "element": "アンカー：イノセントメイド skill2.effects[2]",
+      "key": "721ef54ddac14ff6",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-11",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "721ef54ddac14ff6",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-11",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "721ef54ddac14ff6",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-11",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "721ef54ddac14ff6",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-12",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "2ec2d375393a9da0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-12",
+      "element": "アンカー：イノセントメイド skill1.effects[0]",
+      "key": "2ec2d375393a9da0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-12",
+      "element": "アンカー：イノセントメイド skill1.effects[1]",
+      "key": "2ec2d375393a9da0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-12",
+      "element": "アンカー：イノセントメイド skill2.effects[0]",
+      "key": "2ec2d375393a9da0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-12",
+      "element": "アンカー：イノセントメイド skill2.effects[2]",
+      "key": "2ec2d375393a9da0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-12",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "2ec2d375393a9da0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-12",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "2ec2d375393a9da0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-12",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "2ec2d375393a9da0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-13",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "1d022bd91288455e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-13",
+      "element": "アンカー：イノセントメイド skill1.effects[0]",
+      "key": "1d022bd91288455e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-13",
+      "element": "アンカー：イノセントメイド skill1.effects[1]",
+      "key": "1d022bd91288455e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-13",
+      "element": "アンカー：イノセントメイド skill2.effects[0]",
+      "key": "1d022bd91288455e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-13",
+      "element": "アンカー：イノセントメイド skill2.effects[2]",
+      "key": "1d022bd91288455e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-13",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "1d022bd91288455e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-13",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "1d022bd91288455e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-13",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "1d022bd91288455e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-14",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "cc82f301a9232ad0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-14",
+      "element": "アンカー：イノセントメイド skill1.effects[0]",
+      "key": "cc82f301a9232ad0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-14",
+      "element": "アンカー：イノセントメイド skill1.effects[1]",
+      "key": "cc82f301a9232ad0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-14",
+      "element": "アンカー：イノセントメイド skill2.effects[0]",
+      "key": "cc82f301a9232ad0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-14",
+      "element": "アンカー：イノセントメイド skill2.effects[2]",
+      "key": "cc82f301a9232ad0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-14",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "cc82f301a9232ad0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-14",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "cc82f301a9232ad0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-14",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "cc82f301a9232ad0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-15",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "f568dd7872f0fcd1",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-15",
+      "element": "アンカー：イノセントメイド skill1.effects[0]",
+      "key": "f568dd7872f0fcd1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-15",
+      "element": "アンカー：イノセントメイド skill1.effects[1]",
+      "key": "f568dd7872f0fcd1",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-15",
+      "element": "アンカー：イノセントメイド skill2.effects[0]",
+      "key": "f568dd7872f0fcd1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-15",
+      "element": "アンカー：イノセントメイド skill2.effects[2]",
+      "key": "f568dd7872f0fcd1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-15",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "f568dd7872f0fcd1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-15",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "f568dd7872f0fcd1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-15",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "f568dd7872f0fcd1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-16",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "f9fbc995af806ace",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-16",
+      "element": "アンカー：イノセントメイド skill1.effects[0]",
+      "key": "f9fbc995af806ace",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-16",
+      "element": "アンカー：イノセントメイド skill1.effects[1]",
+      "key": "f9fbc995af806ace",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-16",
+      "element": "アンカー：イノセントメイド skill2.effects[0]",
+      "key": "f9fbc995af806ace",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-16",
+      "element": "アンカー：イノセントメイド skill2.effects[2]",
+      "key": "f9fbc995af806ace",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-16",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "f9fbc995af806ace",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-16",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "f9fbc995af806ace",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1693-16",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "f9fbc995af806ace",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
       "observation": "1694-01",
       "element": "ラプンツェル：サンクチュアリ skill1.effects[2]",
       "key": "719efdc22d9c9c9d",
@@ -39955,6 +40339,206 @@
       "minus": null,
       "plus": 0,
       "error": "minus: 枠 2 に chargeSpeed の窓が無い"
+    },
+    {
+      "observation": "1700-13",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "42679f5a1e37f161",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-13",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "42679f5a1e37f161",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-13",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "42679f5a1e37f161",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-13",
+      "element": "レオナ skill1.effects[1]",
+      "key": "42679f5a1e37f161",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-13",
+      "element": "レオナ skill2.effects[0]",
+      "key": "42679f5a1e37f161",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-14",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "59a1e5a8f779ab75",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-14",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "59a1e5a8f779ab75",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-14",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "59a1e5a8f779ab75",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-14",
+      "element": "レオナ skill1.effects[1]",
+      "key": "59a1e5a8f779ab75",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-14",
+      "element": "レオナ skill2.effects[0]",
+      "key": "59a1e5a8f779ab75",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-15",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "175b54f2de32d09d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-15",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "175b54f2de32d09d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-15",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "175b54f2de32d09d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-15",
+      "element": "レオナ skill1.effects[1]",
+      "key": "175b54f2de32d09d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-15",
+      "element": "レオナ skill2.effects[0]",
+      "key": "175b54f2de32d09d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-17",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "64c484e1c5692108",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-17",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "64c484e1c5692108",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-17",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "64c484e1c5692108",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-17",
+      "element": "レオナ skill1.effects[1]",
+      "key": "64c484e1c5692108",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-17",
+      "element": "レオナ skill2.effects[0]",
+      "key": "64c484e1c5692108",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-18",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "b5b085afc8a949e2",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-18",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "b5b085afc8a949e2",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-18",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "b5b085afc8a949e2",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-18",
+      "element": "レオナ skill1.effects[1]",
+      "key": "b5b085afc8a949e2",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1700-18",
+      "element": "レオナ skill2.effects[0]",
+      "key": "b5b085afc8a949e2",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
     }
   ]
 }
