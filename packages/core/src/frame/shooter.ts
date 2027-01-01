@@ -844,13 +844,14 @@ export function reaimShooter(
   }
   // チャージは狙えない間には進まないので、込め終えて 1 発目を待っていた枠も明けからチャージする（入力が UP のチャージ武器は、
   // リロードの完了が窓の終わりに近く、残りの待ちのほうが長ければそちら。C-0537。押下チャージ型は確かめていない）
+  const left = framesToNextShot(state, params, model);
   delete state.chargeElapsed;
   // 入力が UP の RL は、明けの構えが戦闘開始より 1f 短い（C-0229。V-0143）。チャージの無い武器は構え（C-0114）
   const first = Math.max(0, windowEndFirstShotFrames(shot, model, params) - shorterFrames);
   const keep = isChargeWeapon(shot)
     ? state.phase === 'priming' && shot.inputType !== 'DOWN_Charge'
     : state.phase !== 'ready';
-  state.wait = keep ? Math.max(state.wait, first) : first;
+  state.wait = keep ? Math.max(left, first) : first;
   // 入力が UP のチャージ武器は、明けの 1 発目の待ちも、溜めの途中でチャージ時間が変われば決め直す（V-1058。押下チャージ型は確かめていない）
   if (isChargeWeapon(shot) && !params.downCharge) state.chargeElapsed = elapsedForWait(params, model, state.wait);
 }

@@ -123,7 +123,7 @@ describe('UP charge weapons carry the charge elapsed over a mid-charge charge sp
     expect(secondShotAfter(buffed, base, fast - 10)).toBe(slow);
   });
 
-  /** 切り替え無しの 1 発目の待ちが plain のときの、switchAt フレーム目から after に切り替えた 1 発目（始まりから数える） */
+  /** switchAt フレーム目から after に切り替えたときの、1 発目のフレーム（始まりから数える） */
   const firstShotFrom = (
     start: () => ReturnType<typeof initialShooter>,
     after: FiringParams,
@@ -161,6 +161,27 @@ describe('UP charge weapons carry the charge elapsed over a mid-charge charge sp
     // 遅くなる: 新しい待ちまで溜める
     expect(firstShotFrom(start(buffed), base, fastFirst - 10, buffed)).toBe(slowFirst);
   });
+
+  it.each([
+    ['faster', base, buffed],
+    ['slower', buffed, base],
+  ])(
+    'does not lose a change on the very frame the window ends while waiting for the first shot (%s)',
+    (_name, before, after) => {
+      // 込め終わりの 3f 後に窓が明ける。switchAt は明けから数える
+      const firstShot = (switchAt: number) => {
+        const state = primed(before)();
+        for (let f = -3; f < 1000; f++) {
+          const params = f >= switchAt ? after : before;
+          if (f === 0) unhideShooter(state, alice, 118, DEFAULT_WEAPON_MODEL, params);
+          if (stepShooter(state, alice, DEFAULT_WEAPON_MODEL, params, f < 0) > 0) return f;
+        }
+        throw new Error('撃たない');
+      };
+      expect(firstShot(0)).toBe(firstShot(1));
+      expect(firstShot(-1)).toBe(firstShot(1));
+    },
+  );
 
   it('keeps the first shot of the battle on the wait decided at the start (not measured)', () => {
     const start = (params: FiringParams) => () => initialShooter(alice, DEFAULT_WEAPON_MODEL, params);
