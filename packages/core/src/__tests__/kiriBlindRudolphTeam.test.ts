@@ -1,5 +1,5 @@
-// キリ：ブラインドルドルフ（34。V-1012）を含む編成で、会心率の固定（C-1750）・S2 の有利コードの▲（C-1752）・バーストのヒット（C-1753）が
-// 意図どおりに出るか。相手のプロダクト08（302）は S2 でクリティカル確率▲を付ける
+// キリ：ブラインドルドルフ（34。V-1012）を含む編成で、会心率の固定（C-1750）・S2 の有利コードの▲（C-1752）・バーストのヒット（C-1753）・
+// 100 回命中した時のダメージのゲージ（C-1855）が意図どおりに出るか。相手のプロダクト08（302）は S2 でクリティカル確率▲を付ける
 import { describe, expect, it } from 'vitest';
 import { effectiveCritRate, ZERO_BUFFS } from '../sim/effects/buffs.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
@@ -49,6 +49,14 @@ describe('キリ：ブラインドルドルフ・デルタ・プロダクト08',
   it('keeps one Elemental Advantage increase through every Full Burst', () => {
     const later = segments.filter((s) => s.start > 60);
     expect(new Set(later.map((s) => s.trigger.buffs.elementDamage))).toEqual(new Set([0.66]));
+  });
+});
+
+describe('キリ：ブラインドルドルフ 単騎のゲージ', () => {
+  it('charges one hit worth of gauge for each of the 9 hundred-hit damages before the first full gauge', () => {
+    const sim = runSimulation(fixedTeam([KIRI], 0, { enemy }));
+    const full = sim.schedule!.gaugeFullFrames[0]!;
+    expect(sim.shots[0]!.frames.filter((f) => f <= full).length).toBe(1000 - 9);
   });
 });
 

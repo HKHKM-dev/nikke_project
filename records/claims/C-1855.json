@@ -1,9 +1,9 @@
 {
   "id": "C-1855",
   "text": "キリ：ブラインドルドルフの S1 の、通常攻撃が 100 回命中した時のダメージのヒットは、射手の 1 ヒットぶん（target_burst_energy_pershot。1,000）のバーストゲージを、ダメージと同じヒットのフレームに溜める",
-  "state": "仮説",
+  "state": "確定",
   "topic": "スキル・キャラ固有",
-  "grade": "単独実測",
+  "grade": "反復実測",
   "basis": "`1599-14`・`1599-15`・`1600-05`。V-1071",
   "model": "反映（data/skills/34.json の skill1 の effects[3] の gaugePerHit）",
   "replaces": [],
@@ -12,5 +12,14 @@
     "places": ["data/skills/34.json の skill1 の effects[3]"]
   },
   "decidedOn": [],
-  "parameterFree": "ほかのスキルのヒットが射手の 1 ヒットぶんを溜めること（C-0085・C-0104・C-0105・C-1486・C-1503）と、CDN の target_burst_energy_pershot だけ"
+  "parameterFree": "ほかのスキルのヒットが射手の 1 ヒットぶんを溜めること（C-0085・C-0104・C-0105・C-1486・C-1503）と、CDN の target_burst_energy_pershot だけ",
+  "gradeReason": "録画 1600 はスペック固定 OFF で、公開の環境には育成が無くモデルで回せないので、観測値を記録にした。機械の候補には入らないが、1599 と 1600 の 2 本とも、満タンまでに撃った発の全部が 1,000 に届かず、足りない分が 100 回ごとのダメージ 9 回の 1 ヒットぶんずつと合う",
+  "minimal": [
+    {
+      "observations": "*",
+      "element": ["キリ：ブラインドルドルフ skill1.notes[0]"],
+      "reason": "ぼやけた視界は、ターゲットが出現した時に消えて鮮明な視界に替わる。射撃場の的は戦闘の始めからいるので、付いていても発を撃ち始める前まで",
+      "decided": "2027-01-02"
+    }
+  ]
 }
