@@ -66,6 +66,8 @@ export function createShotGaugeTrackers({ logs, slots }: FirstPassBase) {
     count: ShotCountKind;
     every: number;
     chance: number | undefined;
+    /** 使用武器の変更の発で届いた回だけ（firesDuring。C-0705） */
+    changedOnly: boolean;
     gaugeHits: number[];
     n: number;
   }[] = [];
@@ -78,6 +80,7 @@ export function createShotGaugeTrackers({ logs, slots }: FirstPassBase) {
         count: g.trigger.count,
         every: g.trigger.every,
         chance: g.trigger.chance,
+        changedOnly: g.trigger.firesDuring === 'weaponChange',
         gaugeHits: g.gaugeHits,
         n: 0,
       });
@@ -116,6 +119,7 @@ export function createShotCountGauges({
   cycleTrackers,
   damageGaugeTrackers,
   frames,
+  heldHitGaugeEnergy,
   hitGaugeEnergy,
   landingGauge,
   lists,
@@ -159,15 +163,17 @@ export function createShotCountGauges({
       if (shot === null || shot === undefined) continue;
       const counted = countShotEvent(t.n, t.count, shot, t.every);
       t.n = counted.count;
-      if (counted.fires === 0) continue;
+      if (counted.fires === 0 || (t.changedOnly && shot.weaponChange !== true)) continue;
       // 射撃ごとの倍率ダメージのヒット（S1 の追加ダメージなど）も、発の着弾から数える（飛ぶ時間。plan/design-anis-star-gauge-timing.md 3.1 節）。
       // 同じフレームの発で何回も発火したら、回数だけ（ShotEvent.shots）
       const flight = shotFlightAt(t.slotIndex, f);
       // 確率のきっかけは、1 発ごとに確率 × 命中の期待値（外れた発には出ない。C-1544）
       const hits = t.chance === undefined ? 1 : t.chance * Math.min(1, shot.hits);
-      const energy = hitGaugeEnergy(t.slotIndex) * hits;
       for (let k = 0; k < counted.fires; k++)
-        for (const d of t.gaugeHits) gauge += landingGauge(t.slotIndex, f + flight + d, f, energy, hits);
+        for (const d of t.gaugeHits) {
+          const at = f + flight + d;
+          gauge += landingGauge(t.slotIndex, at, f, heldHitGaugeEnergy(t.slotIndex, at) * hits, hits);
+        }
     }
     // 射撃の回数でゲージだけを溜める効果。発火した射撃のフレームのゲージに足す（遅れがあれば、そのフレームに予約する）
     for (const t of shotGaugeTrackers) {

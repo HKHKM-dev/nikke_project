@@ -1,0 +1,56 @@
+{
+  "id": "C-1838",
+  "text": "ナユタの記憶燃焼の変更後の武器は、攻撃 1 回ごとに 56,000（5.6%。操作キャラならフルチャージ倍率 2.5 が掛かって 14%）のバーストゲージを溜め、37f 後の S1 の 2 ヒットも 1 ヒットごとに 56,000（操作キャラでも倍率は掛からない）を溜める",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1712-06`・`1712-07`・`1712-08`・`1712-09`・`1713-01`・`1713-02`・`1713-03`・`1713-04`。V-1064",
+  "model": "`data/skills/223.json` の burst の effects[2]（weaponChange の gaugePerShot 56000・fullChargeBurstEnergy 2.5）、skill1 の effects[2]・[3]（gaugePerHit）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": [
+      "data/skills/223.json の burst の effects[2]",
+      "data/skills/223.json の skill1 の effects[2]",
+      "data/skills/223.json の skill1 の effects[3]"
+    ]
+  },
+  "decidedOn": [
+    {
+      "recording": "1712",
+      "role": "値を合わせた"
+    },
+    {
+      "recording": "1713",
+      "role": "値を合わせた"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1712",
+      "decided": "1 回目のフルバーストの後",
+      "reproduced": "2・3・4 回目のフルバーストの後",
+      "observations": ["1712-07", "1712-08", "1712-09"]
+    },
+    {
+      "recording": "1713",
+      "decided": "1 回目のフルバーストの後",
+      "reproduced": "2・3・4 回目のフルバーストの後",
+      "observations": ["1713-02", "1713-03", "1713-04"]
+    }
+  ],
+  "minimal": [
+    {
+      "observations": "*",
+      "element": "ナユタ burst.effects[4]",
+      "reason": "記憶燃焼のチャージ時間の固定（C-0939）は、チャージ速度▲を受けないことだけを決める。チャージ速度▲を持つ味方のいないこの部隊では効かず、1 回の攻撃が溜める量にも触れない。AI の枠のコア命中率（C-1809）も、溜める量には効かない",
+      "decided": "2027-01-01"
+    },
+    {
+      "observations": ["1713-01", "1713-02", "1713-03", "1713-04"],
+      "element": "ベスティー skill1.notes[0]",
+      "reason": "ベスティーの爆発範囲▲は自分の弾の当たる範囲だけを変える。ナユタの攻撃と S1 の段は、ベスティーの攻撃の段と分けて読んだ",
+      "decided": "2027-01-01"
+    }
+  ]
+}

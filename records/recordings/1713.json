@@ -1,0 +1,46 @@
+{
+  "id": "1713",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1713_sr+rl+smg_cocoa+bestie+nayuta.mp4",
+  "original": "2027-01-01_18-44-09.mp4",
+  "durationSec": 200.9,
+  "frames": 12052,
+  "fps": 60,
+  "sizeMB": 243.5,
+  "sha256": "6906e39bb21f",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 91,
+      "name": "ベスティー",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 223,
+      "name": "ナユタ",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1064 の撮影の依頼の 3 本目。バーストの欄を左に出した。左上のボタンでオート射撃 ON・オートバースト ON、出撃画面で灼熱・3 分モード・スペック固定 ON、戦闘履歴のパネルで枠順と名前・Lv.400・交戦時間 03:00 を確かめた",
+  "backup": {
+    "at": "2027-01-01T18:49+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

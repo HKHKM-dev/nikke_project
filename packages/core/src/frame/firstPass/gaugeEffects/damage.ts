@@ -6,6 +6,7 @@ import {
   resolveDamageEffects,
 } from '../../../skills/burstDamage.ts';
 import { isResolvedShotCount, isResolvedTimer } from '../../../skills/resolve.ts';
+import type { NamedStateId } from '../../../skills/states.ts';
 import { shortenedTimer } from '../../../skills/timeline.ts';
 import { countShotEvent, type ShotCountEveryAt } from '../../../skills/triggers.ts';
 import {
@@ -23,6 +24,7 @@ import type { GaugeReserve } from './reserve.ts';
 /** 倍率ダメージのヒットごとのゲージを追って予約する */
 export function createDamageGauges({
   frames,
+  heldHitGaugeEnergy,
   hitGaugeEnergy,
   landingGauge,
   lists,
@@ -53,6 +55,8 @@ export function createDamageGauges({
     n: number;
     /** エレグの S1（C-0773）: 条件 enemyState（発火のフレームに敵がその状態なら予約する） */
     enemyState?: EnemyStateCheck;
+    /** ナユタの S1（C-0937）: 条件 selfState（発火のフレームに自分がその状態なら予約する） */
+    selfState?: NamedStateId;
   }[] = [];
   /** 枠ごとの倍率ダメージ（ヒットごとのゲージ・蓄積爆破・召喚の攻撃が読む。枠ごとに 1 回だけ解く） */
   const damageEffects = slots.map((slot) =>
@@ -72,6 +76,7 @@ export function createDamageGauges({
       } else if (isResolvedShotCount(trigger)) {
         if (trigger.count === 'fullChargeShot' && !logs[i]!.fullCharge) continue;
         const enemyState = enemyStateOf(effect.condition);
+        const selfState = effect.condition?.selfState?.state;
         shotDamageGauges.push({
           slotIndex: i,
           effect,
@@ -80,6 +85,7 @@ export function createDamageGauges({
           everyAt: lists.shotCountEveryOf(i, effect.source.skill),
           n: 0,
           ...(enemyState === undefined ? {} : { enemyState }),
+          ...(selfState === undefined ? {} : { selfState }),
         });
       }
     }
@@ -97,12 +103,14 @@ export function createDamageGauges({
       t.n = counted.count;
       if (counted.fires === 0) continue;
       if (!enemyStateHolds(t.enemyState, f, lists.enemyStateAt)) continue;
+      if (t.selfState !== undefined && !lists.selfStateAt(t.slotIndex, t.selfState, f)) continue;
       const per = t.effect.perCount;
       const count = per !== undefined && 'state' in per ? lists.selfStackCountAt(t.slotIndex, per.state, f) : undefined;
-      const energy = hitGaugeEnergy(t.slotIndex) * t.effect.gaugePerHit!;
       // 同じフレームの発で何回も発火したら、回数だけ（ShotEvent.shots）
       const hits = effectHitFrames(t.effect, f, count, frames);
-      for (let k = 0; k < counted.fires; k++) for (const hit of hits) landingGauge(t.slotIndex, hit, f, energy, 1);
+      for (let k = 0; k < counted.fires; k++)
+        for (const hit of hits)
+          landingGauge(t.slotIndex, hit, f, heldHitGaugeEnergy(t.slotIndex, hit) * t.effect.gaugePerHit!, 1);
     }
   };
   return { countDamageHitGauges, damageEffects };

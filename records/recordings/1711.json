@@ -1,0 +1,47 @@
+{
+  "id": "1711",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1711_ar+sr+ar_moran+delta+mihara.mp4",
+  "original": "2027-01-01_18-36-04.mp4",
+  "durationSec": 215,
+  "frames": 12897,
+  "fps": 60,
+  "sizeMB": 260.1,
+  "sha256": "f5c8ee7d9072",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 281,
+      "name": "モラン",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 2,
+      "rid": 20,
+      "name": "デルタ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 161,
+      "name": "ミハラ",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "V-1064 の撮影の依頼の 1 本目。バーストの欄を左に出した。左上のボタンでオート射撃 OFF（操作枠のミハラは撃たない）・オートバースト ON、出撃画面で灼熱・3 分モード・スペック固定 ON を確かめた",
+  "backup": {
+    "at": "2027-01-01T18:41+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

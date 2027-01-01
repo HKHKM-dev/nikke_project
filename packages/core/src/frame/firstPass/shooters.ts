@@ -408,7 +408,11 @@ export function createShooters({
     const base = slot.character.shot;
     // 読んだ値のある変更は、変更後のペレット数で数える（ドレイク：グレイトヴィランの S1 は 10 → 15。V-1020）
     const pelletScale = weapon?.gaugePerShot !== undefined ? changedPelletRatio(i, slot, f, weapon) : 1;
-    const shotEnergy = energyAt(i, f) * weight * pelletScale;
+    // energyAt は基礎の武器の弾丸命中率を掛けるので、読んだ値のある変更は、的の表の変更後の武器の行の命中率に掛け替える（行が無ければ 1 倍）
+    const baseHits = hitsAt(i, f).hits;
+    const hitScale =
+      weapon?.gaugePerShot !== undefined && baseHits > 0 ? hitsAt(i, f, weapon.targetRowKey).hits / baseHits : 1;
+    const shotEnergy = energyAt(i, f) * weight * pelletScale * hitScale;
     // チャージしない変更後の武器の発には、基礎の武器のフルチャージ倍率を掛けない。1 ヒットのゲージは録画で読んだ値（gaugePerShot。V-1018）で、
     // 無い変更は基礎の武器の量のまま（確かめていない）。チャージする変更後の武器には、その武器の
     // フルチャージ倍率を掛ける（操作キャラだけ。C-0007。部分チャージの発の比も同じ武器で出す）

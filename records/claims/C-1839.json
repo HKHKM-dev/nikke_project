@@ -1,0 +1,35 @@
+{
+  "id": "C-1839",
+  "text": "使用武器の変更の攻撃で出る倍率ダメージが溜めるバーストゲージは、ヒットの時に持っている武器の 1 回分になる。ナユタの S1 のうち、使用武器の変更が終わった後に当たるヒットは、変更前の武器の 2,000（0.2%）ずつ溜める",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1712-10`・`1712-11`・`1713-05`・`1713-06`。V-1064",
+  "model": "`frame/firstPass/gauge.ts` の heldHitGaugeEnergy",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/223.json の skill1 の effects[2]", "data/skills/223.json の skill1 の effects[3]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1712",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "変更前の武器の 1 回の量（CDN の 2,000）× S1 の 2 ヒット（C-0937）",
+  "minimal": [
+    {
+      "observations": "*",
+      "element": ["ナユタ burst.effects[2]", "ナユタ burst.effects[4]"],
+      "reason": "記憶燃焼のチャージ時間の固定（C-0939）は、チャージ速度▲を受けないことだけを決める。チャージ速度▲を持つ味方のいないこの部隊では効かず、1 回の攻撃が溜める量にも触れない。AI の枠のコア命中率（C-1809）も、溜める量には効かない",
+      "decided": "2027-01-01"
+    },
+    {
+      "observations": ["1713-05", "1713-06"],
+      "element": "ベスティー skill1.notes[0]",
+      "reason": "ベスティーの爆発範囲▲は自分の弾の当たる範囲だけを変える。ナユタの攻撃と S1 の段は、ベスティーの攻撃の段と分けて読んだ",
+      "decided": "2027-01-01"
+    }
+  ]
+}
