@@ -505,7 +505,8 @@ export function resumeKeptShooter(
   wait: number,
 ): void {
   const { ammo, acc, phase } = state;
-  if (phase !== 'ready') resumeShooter(state, shot, model, params);
+  // 撃っている途中でなかった枠の待ちは、録画で確かめていない
+  if (phase !== 'ready') resumeShooter(state, shot, model, params, wait);
   else {
     const rate = rateAfterShots(shot, state.spunShots, params.rateScale) / MAX_RPM;
     state.acc = Math.min(acc + wait * rate, 1 - rate);

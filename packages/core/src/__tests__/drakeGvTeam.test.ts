@@ -236,6 +236,23 @@ describe('元の SG の残弾（returnKeepsAmmo。C-1807）', () => {
     expect(gaps.some((g) => g > 80)).toBe(true);
   });
 
+  it('keeps the rounds of the base SG when an ally refills ammo during the change', () => {
+    const slots = [82, 72, DRAKE_GV, 103, 195].map((id): TeamSlotInput => fixedSlot(id, { conditionMode: 'auto' }));
+    const plan = planTeamRun(fixedTeam(slots, 2, { enemy: rangeEnemyWithEvents() }));
+    const log = plan.shots[2]!;
+    const changed = log.weaponChangeShotFrames!;
+    const runs = log.weaponChangeEnds!.map((end, k, ends) => ({
+      start: changed.find((f) => f >= (ends[k - 1] ?? 0))!,
+      end,
+    }));
+    const refills = plan.instants.filter((a) => a.slotIndex === 2 && a.effect.kind === 'ammoRefill' && a.amount !== 0);
+    expect(refills.length).toBeGreaterThan(0);
+    expect(refills.filter((a) => runs.some((r) => a.frame >= r.start && a.frame < r.end))).toEqual([]);
+    // ディーゼルの弾丸チャージが変更の途中に来る回も、残弾が残ってリロードせずに撃つ
+    const gaps = runs.map((r) => log.frames.find((f) => f >= r.end)! - r.end);
+    expect(gaps.some((g) => g < 45)).toBe(true);
+  });
+
   it('accepts the field only with returnFirstShotFrames', () => {
     const raw = structuredClone(rawDefinition(DRAKE_GV)) as {
       skills: { skill1: { effects: Record<string, unknown>[] } };
