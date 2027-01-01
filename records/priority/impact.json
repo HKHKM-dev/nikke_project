@@ -789,6 +789,20 @@
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
+    },
+    {
+      "claim": "C-1866",
+      "key": "fe36ef71a10c94fe",
+      "ratio": null,
+      "rid": null,
+      "unknown": "代表の編成で効かない"
+    },
+    {
+      "claim": "C-1867",
+      "key": "069185c4b6d2a5bb",
+      "ratio": null,
+      "rid": null,
+      "unknown": "代表の編成で効かない"
     }
   ]
 }

@@ -26670,6 +26670,198 @@
       "plus": 0
     },
     {
+      "observation": "1017-02",
+      "element": "エード skill1.effects[1]",
+      "key": "12f9e6034de5123e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1017-02",
+      "element": "エード skill2.effects[1]",
+      "key": "12f9e6034de5123e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1017-03",
+      "element": "エード skill1.effects[1]",
+      "key": "9112f6d445e0926d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1017-03",
+      "element": "エード skill2.effects[1]",
+      "key": "9112f6d445e0926d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1018-02",
+      "element": "エード skill1.effects[1]",
+      "key": "9df73a8ce7052133",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1018-02",
+      "element": "エード skill2.effects[1]",
+      "key": "9df73a8ce7052133",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1018-03",
+      "element": "エード skill1.effects[1]",
+      "key": "f23c29eb3e694bd0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1018-03",
+      "element": "エード skill2.effects[1]",
+      "key": "f23c29eb3e694bd0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1019-02",
+      "element": "エード skill1.effects[1]",
+      "key": "c679984b6a4c582c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1019-02",
+      "element": "エード skill2.effects[1]",
+      "key": "c679984b6a4c582c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1019-03",
+      "element": "エード skill1.effects[1]",
+      "key": "e2d81150568da405",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1019-03",
+      "element": "エード skill2.effects[1]",
+      "key": "e2d81150568da405",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1019-04",
+      "element": "エード skill1.effects[1]",
+      "key": "f20d26aab75a2ef1",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1019-04",
+      "element": "エード skill2.effects[1]",
+      "key": "f20d26aab75a2ef1",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1019-05",
+      "element": "エード skill1.effects[1]",
+      "key": "05adb86b6176694e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1019-05",
+      "element": "エード skill2.effects[1]",
+      "key": "05adb86b6176694e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1020-02",
+      "element": "エード skill1.effects[1]",
+      "key": "b0170f6370e81bda",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1020-02",
+      "element": "エード skill2.effects[1]",
+      "key": "b0170f6370e81bda",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1020-03",
+      "element": "エード skill1.effects[1]",
+      "key": "89a58ea8689f151b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1020-03",
+      "element": "エード skill2.effects[1]",
+      "key": "89a58ea8689f151b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1020-04",
+      "element": "エード skill1.effects[1]",
+      "key": "a8ac01d24d19d277",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1020-04",
+      "element": "エード skill2.effects[1]",
+      "key": "a8ac01d24d19d277",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1020-05",
+      "element": "エード skill1.effects[1]",
+      "key": "4a2008037d6867c0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1020-05",
+      "element": "エード skill2.effects[1]",
+      "key": "4a2008037d6867c0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
       "observation": "1025-01",
       "element": "ブリッド：サイレントトラック skill2.effects[1]",
       "key": "4b5418c6a53abe37",
@@ -28393,6 +28585,22 @@
     },
     {
       "observation": "1090-02",
+      "element": "エード skill1.effects[1]",
+      "key": "423189e3a584e322",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-02",
+      "element": "エード skill2.effects[1]",
+      "key": "423189e3a584e322",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-02",
       "element": "ノワール burst.effects[1]",
       "key": "423189e3a584e322",
       "effective": false,
@@ -28417,6 +28625,22 @@
     },
     {
       "observation": "1090-03",
+      "element": "エード skill1.effects[1]",
+      "key": "ab148d4ae7b0ec65",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-03",
+      "element": "エード skill2.effects[1]",
+      "key": "ab148d4ae7b0ec65",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-03",
       "element": "ノワール burst.effects[1]",
       "key": "ab148d4ae7b0ec65",
       "effective": false,
@@ -28441,6 +28665,22 @@
     },
     {
       "observation": "1090-04",
+      "element": "エード skill1.effects[1]",
+      "key": "5df55d002b8ba233",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-04",
+      "element": "エード skill2.effects[1]",
+      "key": "5df55d002b8ba233",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-04",
       "element": "ノワール burst.effects[1]",
       "key": "5df55d002b8ba233",
       "effective": false,
@@ -28465,6 +28705,22 @@
     },
     {
       "observation": "1090-05",
+      "element": "エード skill1.effects[1]",
+      "key": "7239099238d8c513",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-05",
+      "element": "エード skill2.effects[1]",
+      "key": "7239099238d8c513",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-05",
       "element": "ノワール burst.effects[1]",
       "key": "7239099238d8c513",
       "effective": false,
@@ -28489,6 +28745,22 @@
     },
     {
       "observation": "1090-06",
+      "element": "エード skill1.effects[1]",
+      "key": "2369e5e353990db0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-06",
+      "element": "エード skill2.effects[1]",
+      "key": "2369e5e353990db0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1090-06",
       "element": "ノワール burst.effects[1]",
       "key": "2369e5e353990db0",
       "effective": false,
@@ -28513,6 +28785,22 @@
     },
     {
       "observation": "1091-02",
+      "element": "エード skill1.effects[1]",
+      "key": "0f15cb099b14ff1a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1091-02",
+      "element": "エード skill2.effects[1]",
+      "key": "0f15cb099b14ff1a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1091-02",
       "element": "ノワール burst.effects[1]",
       "key": "0f15cb099b14ff1a",
       "effective": false,
@@ -28537,6 +28825,22 @@
     },
     {
       "observation": "1091-03",
+      "element": "エード skill1.effects[1]",
+      "key": "273aaeace694e52d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1091-03",
+      "element": "エード skill2.effects[1]",
+      "key": "273aaeace694e52d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1091-03",
       "element": "ノワール burst.effects[1]",
       "key": "273aaeace694e52d",
       "effective": false,
@@ -28561,6 +28865,22 @@
     },
     {
       "observation": "1091-04",
+      "element": "エード skill1.effects[1]",
+      "key": "3cfaa93a4082c07b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1091-04",
+      "element": "エード skill2.effects[1]",
+      "key": "3cfaa93a4082c07b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1091-04",
       "element": "ノワール burst.effects[1]",
       "key": "3cfaa93a4082c07b",
       "effective": false,
@@ -28585,6 +28905,22 @@
     },
     {
       "observation": "1091-05",
+      "element": "エード skill1.effects[1]",
+      "key": "3f030eb84ffbe45b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1091-05",
+      "element": "エード skill2.effects[1]",
+      "key": "3f030eb84ffbe45b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1091-05",
       "element": "ノワール burst.effects[1]",
       "key": "3f030eb84ffbe45b",
       "effective": false,
@@ -28606,6 +28942,22 @@
       "effective": false,
       "minus": 0,
       "plus": 0
+    },
+    {
+      "observation": "1091-06",
+      "element": "エード skill1.effects[1]",
+      "key": "814c6209b96c4f48",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1091-06",
+      "element": "エード skill2.effects[1]",
+      "key": "814c6209b96c4f48",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     },
     {
       "observation": "1091-06",
@@ -34123,6 +34475,22 @@
     },
     {
       "observation": "1234-01",
+      "element": "エード skill1.effects[1]",
+      "key": "101f668c337f7b21",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1234-01",
+      "element": "エード skill2.effects[1]",
+      "key": "101f668c337f7b21",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1234-01",
       "element": "ミサト burst.effects[0]",
       "key": "101f668c337f7b21",
       "effective": false,
@@ -34136,6 +34504,22 @@
       "effective": false,
       "minus": 0,
       "plus": 0
+    },
+    {
+      "observation": "1234-02",
+      "element": "エード skill1.effects[1]",
+      "key": "4416f528565bd88d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1234-02",
+      "element": "エード skill2.effects[1]",
+      "key": "4416f528565bd88d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     },
     {
       "observation": "1234-02",
@@ -37987,6 +38371,118 @@
       }
     },
     {
+      "observation": "1432-09",
+      "element": "クレイ skill2.effects[1]",
+      "key": "76015a8d6fcb3470",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-10",
+      "element": "クレイ skill2.effects[1]",
+      "key": "d85d09fbcc5b5e2a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-11",
+      "element": "クレイ skill2.effects[1]",
+      "key": "f5e77d3e20be5b9f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-12",
+      "element": "クレイ skill2.effects[1]",
+      "key": "4b8f25dbab8fcc66",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-13",
+      "element": "クレイ skill2.effects[1]",
+      "key": "b5c311307f5682ed",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-14",
+      "element": "クレイ skill2.effects[1]",
+      "key": "606c33894315ca82",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-15",
+      "element": "クレイ skill2.effects[1]",
+      "key": "f3e306a70c6b01c6",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-16",
+      "element": "クレイ skill2.effects[1]",
+      "key": "199f3bd130a610a0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-17",
+      "element": "クレイ skill2.effects[1]",
+      "key": "e565c6cb21e6d2e6",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-18",
+      "element": "クレイ skill2.effects[1]",
+      "key": "9e18aeaee7557ccb",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-19",
+      "element": "クレイ skill2.effects[1]",
+      "key": "b6bff5f5775ec608",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-20",
+      "element": "クレイ skill2.effects[1]",
+      "key": "c9f100e66d699ff7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-21",
+      "element": "クレイ skill2.effects[1]",
+      "key": "1dde3a41726245d0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1432-24",
+      "element": "クレイ skill2.effects[1]",
+      "key": "b0f94c0061815ac3",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
       "observation": "1439-25",
       "element": "バイパー skill1.effects[1]",
       "key": "29645d7d417bf1f2",
@@ -38862,6 +39358,22 @@
     },
     {
       "observation": "1463-03",
+      "element": "エード skill1.effects[1]",
+      "key": "9682885a650b174d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1463-03",
+      "element": "エード skill2.effects[1]",
+      "key": "9682885a650b174d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1463-03",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "9682885a650b174d",
       "effective": false,
@@ -38886,6 +39398,22 @@
     },
     {
       "observation": "1463-04",
+      "element": "エード skill1.effects[1]",
+      "key": "52622e954d4456fa",
+      "effective": true,
+      "minus": 3880,
+      "plus": null
+    },
+    {
+      "observation": "1463-04",
+      "element": "エード skill2.effects[1]",
+      "key": "52622e954d4456fa",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1463-04",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "52622e954d4456fa",
       "effective": false,
@@ -38910,6 +39438,22 @@
     },
     {
       "observation": "1463-05",
+      "element": "エード skill1.effects[1]",
+      "key": "d6151f566ec8bb53",
+      "effective": true,
+      "minus": 2144,
+      "plus": null
+    },
+    {
+      "observation": "1463-05",
+      "element": "エード skill2.effects[1]",
+      "key": "d6151f566ec8bb53",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1463-05",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "d6151f566ec8bb53",
       "effective": false,
@@ -38934,6 +39478,22 @@
     },
     {
       "observation": "1463-06",
+      "element": "エード skill1.effects[1]",
+      "key": "f8354ff00d773485",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1463-06",
+      "element": "エード skill2.effects[1]",
+      "key": "f8354ff00d773485",
+      "effective": true,
+      "minus": 2144,
+      "plus": null
+    },
+    {
+      "observation": "1463-06",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "f8354ff00d773485",
       "effective": false,
@@ -38958,6 +39518,22 @@
     },
     {
       "observation": "1463-07",
+      "element": "エード skill1.effects[1]",
+      "key": "bdef22ff532322f4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1463-07",
+      "element": "エード skill2.effects[1]",
+      "key": "bdef22ff532322f4",
+      "effective": true,
+      "minus": 1412,
+      "plus": null
+    },
+    {
+      "observation": "1463-07",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "bdef22ff532322f4",
       "effective": false,
@@ -38982,6 +39558,22 @@
     },
     {
       "observation": "1463-08",
+      "element": "エード skill1.effects[1]",
+      "key": "14eac403159872c0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1463-08",
+      "element": "エード skill2.effects[1]",
+      "key": "14eac403159872c0",
+      "effective": true,
+      "minus": 2144,
+      "plus": null
+    },
+    {
+      "observation": "1463-08",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "14eac403159872c0",
       "effective": false,
@@ -39006,6 +39598,22 @@
     },
     {
       "observation": "1463-09",
+      "element": "エード skill1.effects[1]",
+      "key": "57e6532a7c8e0e45",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1463-09",
+      "element": "エード skill2.effects[1]",
+      "key": "57e6532a7c8e0e45",
+      "effective": true,
+      "minus": 2825,
+      "plus": null
+    },
+    {
+      "observation": "1463-09",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "57e6532a7c8e0e45",
       "effective": false,
@@ -39030,6 +39638,22 @@
     },
     {
       "observation": "1464-03",
+      "element": "エード skill1.effects[1]",
+      "key": "49eb4953fd69770e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1464-03",
+      "element": "エード skill2.effects[1]",
+      "key": "49eb4953fd69770e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1464-03",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "49eb4953fd69770e",
       "effective": false,
@@ -39054,6 +39678,22 @@
     },
     {
       "observation": "1464-04",
+      "element": "エード skill1.effects[1]",
+      "key": "66654bdef935dbed",
+      "effective": true,
+      "minus": 3880,
+      "plus": null
+    },
+    {
+      "observation": "1464-04",
+      "element": "エード skill2.effects[1]",
+      "key": "66654bdef935dbed",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1464-04",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "66654bdef935dbed",
       "effective": false,
@@ -39078,6 +39718,22 @@
     },
     {
       "observation": "1464-05",
+      "element": "エード skill1.effects[1]",
+      "key": "4b08b45de2d1cafc",
+      "effective": true,
+      "minus": 2144,
+      "plus": null
+    },
+    {
+      "observation": "1464-05",
+      "element": "エード skill2.effects[1]",
+      "key": "4b08b45de2d1cafc",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1464-05",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "4b08b45de2d1cafc",
       "effective": false,
@@ -39102,6 +39758,22 @@
     },
     {
       "observation": "1464-06",
+      "element": "エード skill1.effects[1]",
+      "key": "44b6eea308db7a42",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1464-06",
+      "element": "エード skill2.effects[1]",
+      "key": "44b6eea308db7a42",
+      "effective": true,
+      "minus": 2144,
+      "plus": null
+    },
+    {
+      "observation": "1464-06",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "44b6eea308db7a42",
       "effective": false,
@@ -39126,6 +39798,22 @@
     },
     {
       "observation": "1464-07",
+      "element": "エード skill1.effects[1]",
+      "key": "143cf54c546a38db",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1464-07",
+      "element": "エード skill2.effects[1]",
+      "key": "143cf54c546a38db",
+      "effective": true,
+      "minus": 1412,
+      "plus": null
+    },
+    {
+      "observation": "1464-07",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
       "key": "143cf54c546a38db",
       "effective": false,
@@ -39147,6 +39835,22 @@
       "effective": false,
       "minus": 0,
       "plus": 0
+    },
+    {
+      "observation": "1464-08",
+      "element": "エード skill1.effects[1]",
+      "key": "37d75491db71b682",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1464-08",
+      "element": "エード skill2.effects[1]",
+      "key": "37d75491db71b682",
+      "effective": true,
+      "minus": 2825,
+      "plus": null
     },
     {
       "observation": "1464-08",
@@ -42384,8 +43088,16 @@
     },
     {
       "observation": "1701-06",
+      "element": "クレイ skill2.effects[1]",
+      "key": "7eda5df9c363394c",
+      "effective": true,
+      "minus": 3880,
+      "plus": null
+    },
+    {
+      "observation": "1701-06",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "01155021fe143302",
+      "key": "7eda5df9c363394c",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -42393,7 +43105,7 @@
     {
       "observation": "1701-06",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "01155021fe143302",
+      "key": "7eda5df9c363394c",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -42401,15 +43113,23 @@
     {
       "observation": "1701-06",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "01155021fe143302",
+      "key": "7eda5df9c363394c",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1701-07",
+      "element": "クレイ skill2.effects[1]",
+      "key": "5a3a9c358c33b850",
+      "effective": true,
+      "minus": 2144,
+      "plus": null
+    },
+    {
+      "observation": "1701-07",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "bdeb3e9df85cd4f6",
+      "key": "5a3a9c358c33b850",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -42417,7 +43137,7 @@
     {
       "observation": "1701-07",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "bdeb3e9df85cd4f6",
+      "key": "5a3a9c358c33b850",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -42425,15 +43145,23 @@
     {
       "observation": "1701-07",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "bdeb3e9df85cd4f6",
+      "key": "5a3a9c358c33b850",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1702-06",
+      "element": "クレイ skill2.effects[1]",
+      "key": "4900dbc38ce5d4a2",
+      "effective": true,
+      "minus": 5292,
+      "plus": null
+    },
+    {
+      "observation": "1702-06",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "2f124bab3489092c",
+      "key": "4900dbc38ce5d4a2",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -42441,7 +43169,7 @@
     {
       "observation": "1702-06",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "2f124bab3489092c",
+      "key": "4900dbc38ce5d4a2",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -42449,15 +43177,23 @@
     {
       "observation": "1702-06",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "2f124bab3489092c",
+      "key": "4900dbc38ce5d4a2",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1702-07",
+      "element": "クレイ skill2.effects[1]",
+      "key": "09f082e5449f9ae2",
+      "effective": true,
+      "minus": 2144,
+      "plus": null
+    },
+    {
+      "observation": "1702-07",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "e7936c51f217e7ec",
+      "key": "09f082e5449f9ae2",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -42465,7 +43201,7 @@
     {
       "observation": "1702-07",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "e7936c51f217e7ec",
+      "key": "09f082e5449f9ae2",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -42473,7 +43209,7 @@
     {
       "observation": "1702-07",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "e7936c51f217e7ec",
+      "key": "09f082e5449f9ae2",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -43304,6 +44040,134 @@
       "key": "a06efeb5b55b24b4",
       "effective": false,
       "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1724-10",
+      "element": "エイダ skill1.effects[2]",
+      "key": "318d563e89b869cf",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1724-10",
+      "element": "クレイ skill2.effects[1]",
+      "key": "318d563e89b869cf",
+      "effective": true,
+      "minus": 12,
+      "plus": null
+    },
+    {
+      "observation": "1724-11",
+      "element": "エイダ skill1.effects[2]",
+      "key": "873305f6a827237b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1724-11",
+      "element": "クレイ skill2.effects[1]",
+      "key": "873305f6a827237b",
+      "effective": true,
+      "minus": 12,
+      "plus": null
+    },
+    {
+      "observation": "1724-12",
+      "element": "エイダ skill1.effects[2]",
+      "key": "aaf588c99cdd8b38",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1724-12",
+      "element": "クレイ skill2.effects[1]",
+      "key": "aaf588c99cdd8b38",
+      "effective": true,
+      "minus": 6,
+      "plus": null
+    },
+    {
+      "observation": "1724-13",
+      "element": "エイダ skill1.effects[2]",
+      "key": "a7a2e6b07e4ab4cd",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1724-13",
+      "element": "クレイ skill2.effects[1]",
+      "key": "a7a2e6b07e4ab4cd",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1725-12",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "40d1c243a74e09de",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1725-12",
+      "element": "クレイ skill2.effects[1]",
+      "key": "40d1c243a74e09de",
+      "effective": true,
+      "minus": -15,
+      "plus": null
+    },
+    {
+      "observation": "1725-13",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "61708dee3f2d68cd",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1725-13",
+      "element": "クレイ skill2.effects[1]",
+      "key": "61708dee3f2d68cd",
+      "effective": true,
+      "minus": -61,
+      "plus": null
+    },
+    {
+      "observation": "1725-14",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "6d58a9cd95e3fee0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1725-14",
+      "element": "クレイ skill2.effects[1]",
+      "key": "6d58a9cd95e3fee0",
+      "effective": true,
+      "minus": -30,
+      "plus": null
+    },
+    {
+      "observation": "1725-15",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "c22b7020ff7e90e3",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1725-15",
+      "element": "クレイ skill2.effects[1]",
+      "key": "c22b7020ff7e90e3",
+      "effective": true,
+      "minus": -152,
       "plus": null
     }
   ]
