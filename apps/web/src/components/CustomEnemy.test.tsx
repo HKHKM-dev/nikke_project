@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // 敵情報の枠の敵の選び方（射撃場・ボス・カスタム。plan/design-union-raid.md 10.2 節・plan/design-union-raid-presets.md 3 節）と、
-// スロットの詳細設定の射撃条件の欄
+// 敵の詳細設定の射撃条件の欄
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadEnemyMaster, withBoss } from '../__tests__/team.ts';
@@ -15,14 +15,14 @@ const master = enemyMasterForMode(loadEnemyMaster(), 'union')!;
 const SINISTER = { defence: 11607, element: 'Water' as const, hasCore: true };
 
 /** ユニオンレイドのモードの敵情報の枠。loaded = false は、敵のデータの読み込み前 */
-function form(over: Partial<TeamEnemyPart> = {}, loaded = true) {
+function form(over: Partial<TeamEnemyPart> = {}, loaded = true, from = master) {
   const team = { ...initialTeamState(), ...over };
   const dispatch = vi.fn();
-  const enemies = loaded ? master : null;
+  const enemies = loaded ? from : null;
   render(
     <TeamSettingsForm
       enemy={resolveEnemy(team, enemies)}
-      bossGroup={bossGroupOf(enemies, 'union')}
+      bossGroup={bossGroupOf(enemies, from === master ? 'union' : 'solo')}
       fixedSpec={team.fixedSpec}
       consoleInput={team.console}
       synchroLevel={team.synchroLevel}
@@ -81,6 +81,14 @@ describe('敵情報の枠のボス', () => {
     expect(dispatch).toHaveBeenCalledWith({
       type: 'selectBoss',
       boss: { id: 'union-hard-sinister', values: SINISTER },
+    });
+  });
+
+  it('既定の時間を持つボスを選ぶと、その時間も一緒に送る', () => {
+    const dispatch = form({}, true, enemyMasterForMode(loadEnemyMaster(), 'solo')!);
+    fireEvent.change(screen.getByLabelText('敵'), { target: { value: 'boss:solo-challenge-nostalgia' } });
+    expect(dispatch.mock.lastCall?.[0]).toMatchObject({
+      downtimes: [{ kind: 'untargetable', start: 111, seconds: 13 }],
     });
   });
 

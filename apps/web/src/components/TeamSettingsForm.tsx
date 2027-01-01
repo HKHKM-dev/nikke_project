@@ -198,7 +198,9 @@ export function TeamSettingsForm({
         {/* 表の無い敵（ボス・カスタム）は、射撃条件が決まらない。既定が高く出ることと、直せる場所を知らせる */}
         {!range && (
           <p className="hint settings-condition-hint">
-            射撃条件は既定の値で計算するので、実戦より高く出ます。「詳細設定」で直せます。
+            {Object.keys(enemy.conditions).length === 0
+              ? '射撃条件は既定の値で計算するので、実戦より高く出ます。「詳細設定」で直せます。'
+              : '射撃条件は、直した値（直していない武器種は既定の値）で計算します。'}
           </p>
         )}
       </fieldset>

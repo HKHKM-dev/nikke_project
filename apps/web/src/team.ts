@@ -38,8 +38,8 @@ import {
 export const SHOOTING_RANGE_ENEMY: EnemyInput = { defence: 100, element: null, hasCore: true };
 /**
  * 敵の選び方（plan/design-union-raid.md 10.3 節・plan/design-union-raid-presets.md 4 節）。
- * range = 射撃場の敵（属性だけを選び、的の条件は表から自動）、boss = ボスのプリセット（値は敵のデータ。射撃条件はスロットの手入力）、
- * custom = 手入力の敵（防御力・属性・コアの有無を入れ、射撃条件はスロットの手入力）
+ * range = 射撃場の敵（属性だけを選び、的の条件は表から自動）、boss = ボスのプリセット（値は敵のデータ。射撃条件は敵の詳細設定）、
+ * custom = 手入力の敵（防御力・属性・コアの有無を入れ、射撃条件は敵の詳細設定）
  */
 const ENEMY_KINDS = ['range', 'boss', 'custom'] as const;
 export type EnemyKind = (typeof ENEMY_KINDS)[number];
@@ -113,9 +113,9 @@ export function emptySlotBuild(): SlotBuild {
   const { recycleRoom: _recycleRoom, extraAttack: _extraAttack, ...build } = emptyBuild();
   return build;
 }
-/** 射撃条件の既定値。hitRate は弾丸命中率（射撃場 = 1）。条件が手入力の枠でだけ使う */
 export const WEAPON_TYPES = ['AR', 'SMG', 'SG', 'SR', 'RL', 'MG'] as const satisfies readonly WeaponType[];
 export type WeaponConditions = Partial<Record<WeaponType, SlotCondition>>;
+/** 射撃条件の既定値。hitRate は弾丸命中率（射撃場 = 1）。敵の詳細設定で直していない武器種に使う */
 export const DEFAULT_SLOT_CONDITION: SlotCondition = {
   coreHitRate: 1,
   distanceBonus: true,
@@ -138,7 +138,7 @@ export const DEFAULT_HP_RATIO = 1;
 export type SlotState = {
   resourceId: number | null;
   growth: SlotGrowth;
-  /** 射撃条件の手入力の値。ボスとカスタムの敵で計算に使う（欄はスロットの詳細設定）。射撃場の敵でも残す */
+  /** 計算には使わない（射撃条件は敵の conditions）。保存の形を変えないために残す */
   condition: SlotCondition;
   skillLevels: SkillLevels;
   /** 宝物の段階。キャラを選び直すと 0 に戻る。スペック固定でも上書きしない */
@@ -427,10 +427,7 @@ export function initialTeamState(): TeamState {
 
 export const INITIAL_TEAM_STATE: TeamState = initialTeamState();
 
-/**
- * スロットの詳細設定に出す射撃条件の欄（components/SlotOptions.tsx）。的の条件の表の無い敵（ボス・カスタム）でだけ出し
- * （射撃場の敵は表から自動で決める）、コアの無い敵ではコア命中率の欄を出さない。null は出さない
- */
+/** 敵の詳細設定に射撃条件の欄を出すか。的の条件の表の無い敵（ボス・カスタム）でだけ出し、コアの無い敵ではコア命中率の欄を出さない */
 export type ManualConditionFields = { hasCore: boolean } | null;
 
 /**

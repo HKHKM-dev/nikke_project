@@ -321,7 +321,6 @@ export type EnemyPresetNoteLevel = 'outOfScope' | 'assumed';
 /** その敵にあると分かっている仕掛け（画面の未対応の一覧に出す文。計算には入れない。plan/design-union-raid-presets.md 2 節） */
 export type EnemyPresetNote = { level: EnemyPresetNoteLevel; ja: string };
 
-/** 敵 1 体。防御力は 1 ヒットの逆算で確かめた値だけ載せる（measuredAt・source を添える） */
 /**
  * ボスにダメージが入らない・減る時間 1 つ（開始からの秒と長さ。整数。plan/design-boss-downtime-input.md）。passes はコードバリアを通る属性、
  * percent は防御率の増加（%。1〜99 の整数）
@@ -332,6 +331,7 @@ export type EnemyDowntime = { start: number; seconds: number } & (
   | { kind: 'damageReduction'; percent: number }
 );
 
+/** 敵 1 体。防御力は 1 ヒットの逆算で確かめた値だけ載せる（measuredAt・source を添える） */
 export type EnemyPreset = {
   id: string;
   name: LocalizedText;

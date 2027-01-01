@@ -1113,4 +1113,25 @@ describe('ボスの既定の「ダメージが入らない・減る時間」（p
       expect(parseTeamState(serializeTeamState(s), index)?.downtimes, boss.id).toEqual(boss.defaultDowntimes);
     }
   });
+
+  it('rejects a broken default row in the enemy data', () => {
+    const boss = {
+      ...defaults[0]!,
+      defaultDowntimes: [{ kind: 'damageReduction', start: 0, seconds: 1, percent: 100 }],
+    };
+    expect(() => parseEnemyPresets({ ...master, enemies: [boss] })).toThrow();
+  });
+});
+
+describe('敵の射撃条件の保存', () => {
+  const condition = { coreHitRate: 0.1, distanceBonus: false, hitRate: 0.5 };
+  const edited = teamReducer(initialTeamState(), { type: 'setCondition', weaponType: 'SMG', condition });
+
+  it('round-trips, rejects broken values, and is cleared when the enemy is selected again', () => {
+    expect(parseTeamState(serializeTeamState(edited), index)?.conditions).toEqual({ SMG: condition });
+    const raw = JSON.parse(serializeTeamState(edited)) as { conditions: { SMG: { hitRate: number } } };
+    raw.conditions.SMG.hitRate = 2;
+    expect(parseTeamState(JSON.stringify(raw), index)).toBeNull();
+    expect(teamReducer(edited, { type: 'setEnemyKind', enemyKind: 'custom' }).conditions).toEqual({});
+  });
 });

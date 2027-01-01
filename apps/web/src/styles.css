@@ -734,13 +734,6 @@ svg.roster-revert-icon {
   flex-wrap: wrap;
   gap: 6px;
 }
-/* スロットの詳細設定の射撃条件の欄（カスタムの敵。SlotOptions）。名前を折り返さず、数の欄は 3 桁が見える幅 */
-.slot-condition .field:not(.checkbox) {
-  grid-template-columns: max-content 6em;
-}
-.slot-condition .field > span {
-  white-space: nowrap;
-}
 .toggle-button {
   padding: 4px 12px;
   white-space: nowrap;
