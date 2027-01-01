@@ -29250,378 +29250,6 @@
       }
     },
     {
-      "observation": "1160-09",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "cfd2c8c92df25d38",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: フレーム 489 の後に発が無い"
-    },
-    {
-      "observation": "1160-09",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "cfd2c8c92df25d38",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-10",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "a6ef64cbf646412a",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: フレーム 5195 の後に発が無い"
-    },
-    {
-      "observation": "1160-10",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "a6ef64cbf646412a",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-11",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "edbc7031252a5274",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-11",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "edbc7031252a5274",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-12",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "343e1caf3fe16434",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-12",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "343e1caf3fe16434",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-13",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "34f284ae2adc23cd",
-      "effective": true,
-      "minus": 622581.267,
-      "plus": null
-    },
-    {
-      "observation": "1160-13",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "34f284ae2adc23cd",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-14",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "242b412e1c3fa69d",
-      "effective": true,
-      "minus": 622581.267,
-      "plus": null
-    },
-    {
-      "observation": "1160-14",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "242b412e1c3fa69d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-16",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "f6196a0359d1d818",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-16",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "f6196a0359d1d818",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-17",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "1dc9a2bf07520c2e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1160-17",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "1dc9a2bf07520c2e",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-09",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "809df3e2af4a728d",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: フレーム 489 の後に発が無い"
-    },
-    {
-      "observation": "1161-09",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "809df3e2af4a728d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-10",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "d59396859e1ec7ce",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: フレーム 7556 の後に発が無い"
-    },
-    {
-      "observation": "1161-10",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "d59396859e1ec7ce",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-11",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "6eefbf35031807d4",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-11",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "6eefbf35031807d4",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-12",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "09379c227074a211",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-12",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "09379c227074a211",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-13",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "c4c025c43ec01ddb",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-13",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "c4c025c43ec01ddb",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-14",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "2a9275f75cb8dfea",
-      "effective": true,
-      "minus": 622581.267,
-      "plus": null
-    },
-    {
-      "observation": "1161-14",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "2a9275f75cb8dfea",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-15",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "9fc7e224a16f6799",
-      "effective": true,
-      "minus": 622581.267,
-      "plus": null
-    },
-    {
-      "observation": "1161-15",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "9fc7e224a16f6799",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-17",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "54a70148bb1f1db5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-17",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "54a70148bb1f1db5",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-18",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "6d37496ef15021bf",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1161-18",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "6d37496ef15021bf",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1162-07",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "2506c2c1b9a363de",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1162-07",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "2506c2c1b9a363de",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1162-08",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "049cf542d2bbeff7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1162-08",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "049cf542d2bbeff7",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1163-08",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "daaeb2c3dec5378a",
-      "effective": true,
-      "minus": 622581.267,
-      "plus": null
-    },
-    {
-      "observation": "1163-08",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "daaeb2c3dec5378a",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1163-09",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "db2e2bf588e79610",
-      "effective": true,
-      "minus": 470143.8019999999,
-      "plus": null
-    },
-    {
-      "observation": "1163-09",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "db2e2bf588e79610",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1163-10",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "afc0708aad5df52b",
-      "effective": true,
-      "minus": 643982.703,
-      "plus": null
-    },
-    {
-      "observation": "1163-10",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "afc0708aad5df52b",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1163-11",
-      "element": "ラプラス treasureSkills.burst.effects[0]",
-      "key": "ce08082cbbdb0509",
-      "effective": true,
-      "minus": 470143.8019999999,
-      "plus": null
-    },
-    {
-      "observation": "1163-11",
-      "element": "ラプラス treasureSkills.burst.effects[1]",
-      "key": "ce08082cbbdb0509",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
       "observation": "1164-01",
       "element": "センチ treasureSkills.skill1.effects[2]",
       "key": "c1ee8cf33e5ec8ac",
@@ -39954,6 +39582,62 @@
       "effective": false,
       "minus": 0,
       "plus": 0
+    },
+    {
+      "observation": "1609-07",
+      "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
+      "key": "aaba46c5d2f00304",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1609-07",
+      "element": "エイダ skill1.effects[2]",
+      "key": "aaba46c5d2f00304",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1609-07",
+      "element": "エマ：タクティカル・アップ burst.effects[1]",
+      "key": "aaba46c5d2f00304",
+      "effective": true,
+      "minus": -0.028747305909168436,
+      "plus": 0
+    },
+    {
+      "observation": "1609-07",
+      "element": "エマ：タクティカル・アップ skill2.effects[0]",
+      "key": "aaba46c5d2f00304",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1609-07",
+      "element": "ベルベット skill1.effects[1]",
+      "key": "aaba46c5d2f00304",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1609-07",
+      "element": "ベルベット skill2.effects[0]",
+      "key": "aaba46c5d2f00304",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1609-07",
+      "element": "ベルベット skill2.effects[3]",
+      "key": "aaba46c5d2f00304",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     },
     {
       "observation": "1613-04",
