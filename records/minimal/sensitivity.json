@@ -33300,8 +33300,24 @@
     },
     {
       "observation": "1295-10",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "8d255cde08778aa9",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-10",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "37c47de512644800",
+      "key": "8d255cde08778aa9",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-11",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "2b4f5d8da4322d60",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33309,7 +33325,15 @@
     {
       "observation": "1295-11",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "9e005782b72fd591",
+      "key": "2b4f5d8da4322d60",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-12",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "9da178413f28352e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33317,7 +33341,15 @@
     {
       "observation": "1295-12",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "af4c311ea63c9767",
+      "key": "9da178413f28352e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-13",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "00541690f3e81043",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33325,7 +33357,15 @@
     {
       "observation": "1295-13",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "d3888dc7edd04dda",
+      "key": "00541690f3e81043",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-14",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "d31b206923cdc7d0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33333,7 +33373,15 @@
     {
       "observation": "1295-14",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "fccffca617422101",
+      "key": "d31b206923cdc7d0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-15",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "bde16a2df8c4ead0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33341,15 +33389,31 @@
     {
       "observation": "1295-15",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "dff85362dd521c01",
+      "key": "bde16a2df8c4ead0",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1295-16",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "0ae23f684ce1dbfb",
+      "effective": true,
+      "minus": -156316,
+      "plus": null
+    },
+    {
+      "observation": "1295-16",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "5aa9d09fc3c8ef12",
+      "key": "0ae23f684ce1dbfb",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-17",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "608cade0e825e5af",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33357,7 +33421,15 @@
     {
       "observation": "1295-17",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "a7f2f9d73b36fe1e",
+      "key": "608cade0e825e5af",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-18",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "e13620eb52151dea",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33365,7 +33437,15 @@
     {
       "observation": "1295-18",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "2ceed40034e990fb",
+      "key": "e13620eb52151dea",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-19",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "9962493a9d057f45",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33373,7 +33453,15 @@
     {
       "observation": "1295-19",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "9417e4f95158c654",
+      "key": "9962493a9d057f45",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-20",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "e5c0895d5de672c0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33381,7 +33469,15 @@
     {
       "observation": "1295-20",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "689881527aaeaf31",
+      "key": "e5c0895d5de672c0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1295-21",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "2587e4a9c776103c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33389,47 +33485,97 @@
     {
       "observation": "1295-21",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "7fd50ce6c7162155",
+      "key": "2587e4a9c776103c",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1295-22",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "b17dc3fb23b087be",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 0 回目の起点の後に変更後の武器の発が無い"
+    },
+    {
+      "observation": "1295-22",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "98c06d90240de277",
+      "key": "b17dc3fb23b087be",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1295-24",
-      "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "f886328329ec09ac",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "685b36a4f6e330fd",
       "effective": true,
-      "minus": -56,
+      "minus": 17,
+      "plus": null
+    },
+    {
+      "observation": "1295-24",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
+      "key": "685b36a4f6e330fd",
+      "effective": true,
+      "minus": -80,
       "plus": null
     },
     {
       "observation": "1295-27",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "848050eb1650ac26",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 1 回目の起点の後に変更後の武器の発が無い"
+    },
+    {
+      "observation": "1295-27",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "069d8400f8cb3dff",
+      "key": "848050eb1650ac26",
       "effective": true,
       "minus": 5,
       "plus": null
     },
     {
       "observation": "1295-32",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "f2926473d275990a",
+      "effective": true,
+      "minus": -11,
+      "plus": null
+    },
+    {
+      "observation": "1295-32",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "6eef8c68bd516edb",
+      "key": "f2926473d275990a",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1295-33",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "f2926473d275990a",
+      "effective": true,
+      "minus": -11,
+      "plus": null
+    },
+    {
+      "observation": "1295-33",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "6eef8c68bd516edb",
+      "key": "f2926473d275990a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1296-11",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "b4ca86f02397ea9d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33437,7 +33583,15 @@
     {
       "observation": "1296-11",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "403373e785c9d00c",
+      "key": "b4ca86f02397ea9d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1296-12",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "c7343203bce3b5c4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33445,7 +33599,15 @@
     {
       "observation": "1296-12",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "4a056638349fd2fd",
+      "key": "c7343203bce3b5c4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1296-13",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "7306386f16f1c22a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33453,7 +33615,15 @@
     {
       "observation": "1296-13",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "f926cc0cf2d7933b",
+      "key": "7306386f16f1c22a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1296-14",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "dd10b0224ce1df2f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33461,7 +33631,15 @@
     {
       "observation": "1296-14",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "de20d2613164a39e",
+      "key": "dd10b0224ce1df2f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1296-15",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "5ed6ee6fa7bc6944",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33469,7 +33647,15 @@
     {
       "observation": "1296-15",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "d526920c30d0827d",
+      "key": "5ed6ee6fa7bc6944",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1296-16",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "83efc8638d75dfd4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33477,15 +33663,31 @@
     {
       "observation": "1296-16",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "b1416cd863a0b74d",
+      "key": "83efc8638d75dfd4",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1296-17",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "6f855736c96c889f",
+      "effective": true,
+      "minus": -156316,
+      "plus": null
+    },
+    {
+      "observation": "1296-17",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "6a5f06dda1b6340e",
+      "key": "6f855736c96c889f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1296-18",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "974255ba8c3acd23",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33493,7 +33695,15 @@
     {
       "observation": "1296-18",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "c4639d79f6d75a7a",
+      "key": "974255ba8c3acd23",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1296-19",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "5e6cba6091d318d9",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33501,7 +33711,15 @@
     {
       "observation": "1296-19",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "d83eb257cb40e870",
+      "key": "5e6cba6091d318d9",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1296-20",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "df162d6bdc865bf4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -33509,47 +33727,89 @@
     {
       "observation": "1296-20",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "5d3a8c80e69b64ad",
+      "key": "df162d6bdc865bf4",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1296-23",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "9c981f9dfb06cdaa",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 0 回目の起点の後に変更後の武器の発が無い"
+    },
+    {
+      "observation": "1296-23",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "ea02399294355abb",
+      "key": "9c981f9dfb06cdaa",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1296-25",
-      "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "c64fc2fdbfd124c8",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "f38b7316c4d10031",
       "effective": true,
-      "minus": -56,
+      "minus": 17,
+      "plus": null
+    },
+    {
+      "observation": "1296-25",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
+      "key": "f38b7316c4d10031",
+      "effective": true,
+      "minus": -80,
       "plus": null
     },
     {
       "observation": "1296-28",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "6809ca5cf1444291",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 1 回目の起点の後に変更後の武器の発が無い"
+    },
+    {
+      "observation": "1296-28",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "65b244bbde590de8",
+      "key": "6809ca5cf1444291",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1296-33",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "15c8efe5115da8de",
+      "effective": true,
+      "minus": -11,
+      "plus": null
+    },
+    {
+      "observation": "1296-33",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "b00a9e5a2debc257",
+      "key": "15c8efe5115da8de",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1296-34",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "15c8efe5115da8de",
+      "effective": true,
+      "minus": -11,
+      "plus": null
+    },
+    {
+      "observation": "1296-34",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "b00a9e5a2debc257",
+      "key": "15c8efe5115da8de",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39697,7 +39957,7 @@
     {
       "observation": "1667-08",
       "element": "アリス：ワンダーランドバニー burst.effects[1]",
-      "key": "9e2fdcbf435a8838",
+      "key": "d06ca55a71a8addd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39705,7 +39965,7 @@
     {
       "observation": "1667-08",
       "element": "アリス：ワンダーランドバニー skill1.effects[2]",
-      "key": "9e2fdcbf435a8838",
+      "key": "d06ca55a71a8addd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39713,15 +39973,23 @@
     {
       "observation": "1667-08",
       "element": "アリス：ワンダーランドバニー skill2.effects[0]",
-      "key": "9e2fdcbf435a8838",
+      "key": "d06ca55a71a8addd",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1667-08",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "d06ca55a71a8addd",
+      "effective": true,
+      "minus": 7,
+      "plus": null
+    },
+    {
+      "observation": "1667-08",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "9e2fdcbf435a8838",
+      "key": "d06ca55a71a8addd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39729,7 +39997,7 @@
     {
       "observation": "1667-09",
       "element": "アリス：ワンダーランドバニー burst.effects[1]",
-      "key": "cac72c29a26c1f54",
+      "key": "baadc0ac1e9ca511",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39737,7 +40005,7 @@
     {
       "observation": "1667-09",
       "element": "アリス：ワンダーランドバニー skill1.effects[2]",
-      "key": "cac72c29a26c1f54",
+      "key": "baadc0ac1e9ca511",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39745,15 +40013,23 @@
     {
       "observation": "1667-09",
       "element": "アリス：ワンダーランドバニー skill2.effects[0]",
-      "key": "cac72c29a26c1f54",
+      "key": "baadc0ac1e9ca511",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1667-09",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "baadc0ac1e9ca511",
+      "effective": true,
+      "minus": 7,
+      "plus": null
+    },
+    {
+      "observation": "1667-09",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "cac72c29a26c1f54",
+      "key": "baadc0ac1e9ca511",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39761,7 +40037,7 @@
     {
       "observation": "1667-10",
       "element": "アリス：ワンダーランドバニー burst.effects[1]",
-      "key": "9234df853d4440b0",
+      "key": "ce943ab066806df5",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39769,7 +40045,7 @@
     {
       "observation": "1667-10",
       "element": "アリス：ワンダーランドバニー skill1.effects[2]",
-      "key": "9234df853d4440b0",
+      "key": "ce943ab066806df5",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39777,15 +40053,23 @@
     {
       "observation": "1667-10",
       "element": "アリス：ワンダーランドバニー skill2.effects[0]",
-      "key": "9234df853d4440b0",
+      "key": "ce943ab066806df5",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1667-10",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "ce943ab066806df5",
+      "effective": true,
+      "minus": 7,
+      "plus": null
+    },
+    {
+      "observation": "1667-10",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "9234df853d4440b0",
+      "key": "ce943ab066806df5",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39793,7 +40077,7 @@
     {
       "observation": "1667-11",
       "element": "アリス：ワンダーランドバニー burst.effects[1]",
-      "key": "4609804e1c1f391d",
+      "key": "9391ea87ee08f6a0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39801,7 +40085,7 @@
     {
       "observation": "1667-11",
       "element": "アリス：ワンダーランドバニー skill1.effects[2]",
-      "key": "4609804e1c1f391d",
+      "key": "9391ea87ee08f6a0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39809,15 +40093,23 @@
     {
       "observation": "1667-11",
       "element": "アリス：ワンダーランドバニー skill2.effects[0]",
-      "key": "4609804e1c1f391d",
+      "key": "9391ea87ee08f6a0",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1667-11",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "9391ea87ee08f6a0",
+      "effective": true,
+      "minus": 7,
+      "plus": null
+    },
+    {
+      "observation": "1667-11",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "4609804e1c1f391d",
+      "key": "9391ea87ee08f6a0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39825,7 +40117,7 @@
     {
       "observation": "1667-12",
       "element": "アリス：ワンダーランドバニー burst.effects[1]",
-      "key": "3463d5e959dbc56a",
+      "key": "6841636c7be05ecf",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39833,7 +40125,7 @@
     {
       "observation": "1667-12",
       "element": "アリス：ワンダーランドバニー skill1.effects[2]",
-      "key": "3463d5e959dbc56a",
+      "key": "6841636c7be05ecf",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39841,15 +40133,23 @@
     {
       "observation": "1667-12",
       "element": "アリス：ワンダーランドバニー skill2.effects[0]",
-      "key": "3463d5e959dbc56a",
+      "key": "6841636c7be05ecf",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1667-12",
+      "element": "ドレイク：グレイトヴィラン skill1.effects[0]",
+      "key": "6841636c7be05ecf",
+      "effective": true,
+      "minus": 7,
+      "plus": null
+    },
+    {
+      "observation": "1667-12",
       "element": "ドレイク：グレイトヴィラン skill1.effects[1]",
-      "key": "3463d5e959dbc56a",
+      "key": "6841636c7be05ecf",
       "effective": false,
       "minus": 0,
       "plus": null
