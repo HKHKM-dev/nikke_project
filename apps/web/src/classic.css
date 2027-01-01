@@ -483,6 +483,6 @@
 }
 @supports (text-box: trim-both cap alphabetic) {
   .classic-cell-controlled {
-    padding-block: 0.25em;
+    padding-block: 0.3em;
   }
 }
