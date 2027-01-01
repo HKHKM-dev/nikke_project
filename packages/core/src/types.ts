@@ -97,7 +97,7 @@ export type ShotParams = {
   burstEnergyPerShot: number;
   /** フルチャージ時のゲージ倍率（2.5 = ×2.5）。チャージなし武器は 1 */
   fullChargeBurstEnergy: number;
-  /** 照準円（CDN の *_accuracy_circle_scale 等の生値）。データとして持つだけで、計算にはまだ使わない */
+  /** 照準円（CDN の *_accuracy_circle_scale 等の生値）。計算では、縮む SG の行を選ぶのにだけ使う（frame/landing.ts の rateRowOf） */
   accuracy?: AccuracyCircle;
   /** 飛ぶ弾（fireType が Instant 以外）の弾速・誘導・爆発の範囲。データとして持つだけで、計算にはまだ使わない */
   projectile?: ProjectileSpec;
@@ -415,6 +415,8 @@ export type FlightFramesTable = {
  * （plan/design-nayuta.md 2.6 節）。コア命中率は、操作でない枠だけの行を `<resourceId>:<スキルのスロット>:ai` に書ける（C-1808）。変更の窓の通常攻撃の値をこの行から引く（行が無い・null は基礎の武器の行のまま。frame/landing.ts の weaponChangeParts）
  */
 export type RateTableWithWeaponChanges = TargetRateTable & {
+  /** 撃つたびに照準円が縮む SG（CDN の auto_end が auto_start より小さい）の行。武器種の行より先に引く（V-1059） */
+  shrinkingSg?: TargetRateRow;
   weaponChanges?: Readonly<Record<string, TargetRateRow | null>>;
 };
 

@@ -76,6 +76,19 @@ const MG = weapon('MG', { min: 35, max: 55 });
 const SR = weapon('SR', { min: 45, max: 100 });
 const SR_NEAR = weapon('SR', { min: 25, max: 45 });
 const SG = weapon('SG', { min: 0, max: 25 });
+/** 撃つたびに照準円が縮む SG（プリバティ：アンカインド・メイド。的の表は shrinkingSg の行） */
+const SHRINKING_SG = weapon('SG', { min: 0, max: 25 }, 1, {
+  accuracy: {
+    start: 250,
+    end: 75,
+    changePerShot: 18,
+    changeSpeed: 105,
+    autoStart: 250,
+    autoEnd: 75,
+    autoChangePerShot: 18,
+    autoChangeSpeed: 105,
+  },
+});
 /** 弾の種類（plan/design-rl-core-by-projectile.md）を持つ RL。既定は紅蓮：ブラックシャドウと同じ直進弾・弾速 400 */
 function rl(fireType = 'ProjectileDirect', speed: number | null = 400): CharacterData {
   return weapon('RL', null, 1, {
@@ -144,6 +157,12 @@ describe('データ（data/enemies.json の的の条件の表）', () => {
     expect(targetRateOf(profile.coreHitRate, AR, at('nearA'))).toBe(0.4244);
     expect(targetRateOf(profile.coreHitRate, AR, at('nearB'))).toBe(0.4244);
     expect(targetRateOf(profile.bulletHitRate, SG, at('midFarB'))).toBe(0.77);
+    // V-1059: 照準円の縮む SG だけ別の行。円が一定の SG は武器種の行のまま
+    expect(targetRateOf(profile.coreHitRate, SHRINKING_SG, at('midNear'))).toBe(0.065);
+    expect(targetRateOf(profile.bulletHitRate, SHRINKING_SG, at('nearA'))).toBe(0.94);
+    expect(targetRateOf(profile.bulletHitRate, SHRINKING_SG, at('farB'))).toBe(0.751);
+    const fixed = weapon('SG', null, 1, { accuracy: { ...SHRINKING_SG.shot.accuracy!, autoEnd: 250 } });
+    expect(targetRateOf(profile.coreHitRate, fixed, at('midNear'))).toBe(0.026);
     // C-0168: SR・RL の弾丸命中率は 1（距離帯によらない）
     expect(targetRateOf(profile.bulletHitRate, SR, at('farB'))).toBe(1);
     expect(targetRateOf(profile.bulletHitRate, RL, at('nearA'))).toBe(1);

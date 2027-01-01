@@ -337,10 +337,11 @@ function parseRateTableWithWeaponChanges(
   changeKey?: { pattern: RegExp; label: string },
 ): RateTableWithWeaponChanges {
   if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
-  const { weaponChanges, ...weapons } = v;
+  const { weaponChanges, shrinkingSg, ...weapons } = v;
   const table: RateTableWithWeaponChanges = parseRateTable(weapons, path, keys);
   if (weaponChanges !== undefined)
     table.weaponChanges = parseAutoAttackRows(weaponChanges, `${path}.weaponChanges`, keys, RATE, changeKey);
+  if (shrinkingSg !== undefined) table.shrinkingSg = parseRateRow(shrinkingSg, `${path}.shrinkingSg`, keys, RATE);
   return table;
 }
 
