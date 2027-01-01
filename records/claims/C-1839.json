@@ -1,0 +1,21 @@
+{
+  "id": "C-1839",
+  "text": "使用武器の変更の攻撃で出る倍率ダメージが溜めるバーストゲージは、ヒットの時に持っている武器の 1 回分になる。ナユタの S1 のうち、使用武器の変更が終わった後に当たるヒットは、変更前の武器の 2,000（0.2%）ずつ溜める",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1712-10`・`1712-11`・`1713-05`・`1713-06`。V-1064",
+  "model": "`frame/firstPass/gauge.ts` の heldHitGaugeEnergy",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/223.json の skill1 の effects[2]", "data/skills/223.json の skill1 の effects[3]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1712",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "変更前の武器の 1 回の量（CDN の 2,000）× S1 の 2 ヒット（C-0937）"
+}
