@@ -57,12 +57,14 @@
           "delayFrames": 6,
           "damageType": "skill",
           "ref": 6,
+          "gaugePerHit": true,
           "assumes": {
-            "ja": "ぼやけた視界状態でない時の、照準線に最も近い敵へのダメージ。敵 1 体の前提で的に当たる。当たった発を戦闘を通して数え、100 の倍数回目に当たった発の 6f 後に出る。バーストゲージを溜めるかは確かめていない（溜めない扱い）",
-            "en": "Damage on the enemy nearest the crosshair while not in Blurry Vision; with a single enemy it hits the target. Hits are counted over the whole battle and it lands 6 frames after the shot that reaches a multiple of 100. Whether it charges the burst gauge is unverified (treated as not charging)"
+            "ja": "ぼやけた視界状態でない時の、照準線に最も近い敵へのダメージ。敵 1 体の前提で的に当たる。当たった発を戦闘を通して数え、100 の倍数回目に当たった発の 6f 後に出て、射手の 1 ヒットぶん（target_burst_energy_pershot）のバーストゲージを溜める",
+            "en": "Damage on the enemy nearest the crosshair while not in Blurry Vision; with a single enemy it hits the target. Hits are counted over the whole battle and it lands 6 frames after the shot that reaches a multiple of 100, charging one of the shooter's hits worth of Burst gauge (target_burst_energy_pershot)"
           },
           "claims": [
-            "C-1751"
+            "C-1751",
+            "C-1855"
           ]
         }
       ],

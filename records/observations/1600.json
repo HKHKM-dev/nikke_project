@@ -71,5 +71,24 @@
       "slot": 3,
       "source": "firing"
     }
+  },
+  {
+    "id": "1600-05",
+    "recording": "1600",
+    "use": "record",
+    "kind": "count",
+    "unit": "ヒット",
+    "value": 990,
+    "description": "1 回目のゲージの満タン（BURST バーが消えた f2122）までに、的に当たった通常攻撃の数。同じフレームまでに撃った発は 995（外れは 5）",
+    "method": {
+      "tool": "recipe:hud-jumps@3・gauge.ts・reticle-ammo.ts --max 999",
+      "note": "10 回目の 100 回ごとのダメージが f2138 に出たので、その 6f 前（C-1751）の f2132 が 1,000 ヒット目。f2123〜f2132 は 1 フレームに 1 ヒットずつ（増分 10 個）なので、f2122 までは 990。撃った発は照準の左の残弾の減り（マガジン 1 つと、2 つ目の途中まで）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1071",
+    "readAt": "2027-01-02"
   }
 ]

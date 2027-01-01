@@ -461,5 +461,58 @@
     },
     "source": "V-1012",
     "readAt": "2026-12-30"
+  },
+  {
+    "id": "1599-14",
+    "recording": "1599",
+    "use": "compare",
+    "kind": "count",
+    "unit": "ヒット",
+    "value": 989,
+    "description": "1 回目のゲージの満タン（BURST バーが消えた f2794）までに、的に当たった通常攻撃の数。同じフレームまでに撃った発は 997（外れは 8）",
+    "method": {
+      "tool": "recipe:hud-jumps@3・gauge.ts・reticle-ammo.ts",
+      "note": "10 回目の 100 回ごとのダメージが f2811 に出たので、その 6f 前（C-1751）の f2805 が 1,000 ヒット目。f2795〜f2805 は 1 フレームに 1 ヒットずつ（増分 11 個）なので、f2794 までは 989。撃った発は照準の左の残弾（300 発のマガジン 3 つと、4 つ目の残り 203）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "gaugeFullShotIndex",
+      "args": {
+        "slot": 3,
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1071",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1599-15",
+    "recording": "1599",
+    "use": "record",
+    "kind": "gauge",
+    "unit": "px",
+    "value": [0.26, 0.28, 0.36],
+    "description": "HUD の増分が 100 回ごとのダメージだけのフレーム（f1394・f1988・f2683）で、BURST バーが伸びた量。1 回目の満タンの前に、通常攻撃と重ならずに出たのはこの 3 回で、3 回とも伸びた",
+    "method": {
+      "tool": "gauge.ts --subpixel",
+      "note": "前のフレームとの差。近くの通常攻撃 1 発のフレームの伸びは、0 か 0.15〜0.37px（バーの表示の刻みで、およそ 2 発に 1 回伸びる）。通常攻撃 1 発ぶんは平均で約 0.14px"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge"
+    },
+    "source": "V-1071",
+    "readAt": "2027-01-02"
   }
 ]
