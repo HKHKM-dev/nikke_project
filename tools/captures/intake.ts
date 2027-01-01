@@ -435,7 +435,7 @@ async function fetchVersion(part: string): Promise<Fetched & { path: string; pre
   const version = await localVersion(path, want);
   // 取り寄せる間に版が替わっていれば、終えていないとみて取り寄せ直す
   const finished = version === (await driveVersion(id)) && (values.unfinished || mp4Finished(path));
-  if (values.unfinished) ffprobe(path); // 読めないファイルは、置き場所へ移す前に止める
+  if (values.unfinished && finished) ffprobe(path); // 読めないファイルは、置き場所へ移す前に止める
   return { path, preview, version, finished };
 }
 

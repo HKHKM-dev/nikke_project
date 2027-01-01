@@ -58,7 +58,7 @@ export function ffprobe(file: string): Probe {
 }
 
 /**
- * 撮影を終えた mp4 か: いちばん外の箱に moov があり、断片（moof）が無く、どの箱も終わりまである。OBS は撮影中は断片の並びで書き、
+ * 撮影を終えた mp4 か: いちばん外の箱に moov と mdat があり（撮り始めは moov だけがある）、断片（moof）が無く、どの箱も終わりまである。OBS は撮影中は断片の並びで書き、
  * 終えると 1 つの mdat と moov に直す
  */
 export function mp4Finished(file: string): boolean {
@@ -66,13 +66,13 @@ export function mp4Finished(file: string): boolean {
   const fd = openSync(file, 'r');
   try {
     const head = Buffer.alloc(16);
-    let moov = false;
+    const types = new Set<string>();
     for (let at = 0; at < total;) {
       const n = readSync(fd, head, 0, 16, at);
       if (n < 8) return false;
       const type = head.toString('latin1', 4, 8);
       if (type === 'moof') return false;
-      if (type === 'moov') moov = true;
+      types.add(type);
       // 大きさの 1 は後ろの 8 バイトに書くしるし、0 はファイルの終わりまで
       const short = head.readUInt32BE(0);
       if (short === 1 && n < 16) return false;
@@ -80,7 +80,7 @@ export function mp4Finished(file: string): boolean {
       if (size < 8 || at + size > total) return false;
       at += size;
     }
-    return moov;
+    return types.has('moov') && types.has('mdat');
   } finally {
     closeSync(fd);
   }
