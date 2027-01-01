@@ -231,5 +231,29 @@
     },
     "source": "V-1048",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1651-11",
+    "recording": "1651",
+    "use": "record",
+    "kind": "timing",
+    "unit": "フレーム（動画）",
+    "value": {
+      "shieldBroken": [6706, 10720],
+      "defenceEnd1": 6826,
+      "defenceEnd2": [10716, 10858]
+    },
+    "description": "最強の盾の 2 枚目が壊れてから、防御力が 30,925 に戻るまで。1 回目は約 2.0 秒。2 回目は、間に型の決まる値が無く、幅だけ読める",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series --fallback",
+      "note": "防御力 216,475 と 30,925 のどちらか一方だけに合う増分を並べた。1 回目は 6,825 フレームまでリターの値が 216,475 に合い、6,826 から 30,925 に合う"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [6680, 10900]
+    },
+    "source": "V-1048",
+    "readAt": "2027-01-01"
   }
 ]
