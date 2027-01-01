@@ -201,8 +201,6 @@ export type MinimalElement = {
     targetClass?: string;
     /** 対象の絞り込み「自分より最終防御力が低い味方」（防御力▲ の読む側） */
     targetDefense?: string;
-    /** 味方のスタック可能デバフのスタック量▼（stackChange の allStackable と decrease） */
-    reducesDebuffs?: true;
   };
   /** 効果のスロット */
   skillSlot?: SkillSlot;
@@ -265,7 +263,6 @@ function shapeOfEffect(e: SkillEffect, def: SkillDefinition): NonNullable<Minima
     ...(typeof v.targetElement === 'string' ? { targetElement: v.targetElement } : {}),
     ...(typeof v.targetClass === 'string' ? { targetClass: v.targetClass } : {}),
     ...(typeof v.targetDefense === 'string' ? { targetDefense: v.targetDefense } : {}),
-    ...(e.kind === 'stackChange' && isAllStackableChange(e) && e.decrease ? { reducesDebuffs: true as const } : {}),
   };
 }
 
@@ -621,11 +618,11 @@ function elementsOfTeam(recording: RecordingEntry, ctx: RelevanceContext): Minim
 /** 防御力▲ だけの効果（状態の中身が防御力▲ だけの付与も）。与ダメージの式を読まない */
 /**
  * 効果の要素が間接の経路を動かす側なら、その経路（notes の path と違い、未確定の判定は効果の結論で見る）。防御力▲ だけの効果は defense
- * （plan/design-skill-stage7.md 1.2 節）、デバフ解除とスタック可能デバフのスタック量▼は debuff（plan/design-debuff-removal.md 2.0 節）
+ * （plan/design-skill-stage7.md 1.2 節）、デバフ解除は debuff（plan/design-debuff-removal.md 2.0 節）
  */
 function effectMoverPathOf(element: MinimalElement): IndirectPath | undefined {
   if (isDefenseOnly(element)) return 'defense';
-  return element.shape?.kind === 'removeDebuff' || element.shape?.reducesDebuffs ? 'debuff' : undefined;
+  return element.shape?.kind === 'removeDebuff' ? 'debuff' : undefined;
 }
 
 /** 効果の読む側の印（skills/indirect.ts の effectReads。無ければ欄を持たない） */

@@ -495,7 +495,7 @@ export function createRegister({
       }
       for (let k = 0; k < times; k++) fireStackChange(x, battleStartOnly ? 0 : startOfFire(x.effect.trigger, f));
     }
-    // 味方の全部のスタック可能バフへのスタック量▲（足す先の件を読むので段 1.5。plan/design-adjacent-allies.md 2.5 節）
+    // 味方の全部のスタック可能バフへのスタック量▲・スタック可能デバフのスタック量▼（件を読むので段 1.5。plan/design-adjacent-allies.md 2.5 節）
     for (const x of seen.allStacks) {
       const times = timesOf(x.effect.trigger, x.fires);
       if (times === 0) continue;

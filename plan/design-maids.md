@@ -194,7 +194,7 @@
 - 語彙: いまある `stackChange` の `allStackable: true`（スタック可能バフ効果のスタック量▲。フローラの S1）に、`decrease: true` を書けるようにする。新しい種類は足さない。
 - 355 の S1: notes の 1 件を、効果 `{ "kind": "stackChange", "allStackable": true, "decrease": true, "trigger": { "count": "fullBurstStart", "atLeast": 3 }, "target": "allies", "amountRef": 5 }` に替える。354 の定義は変えない（フルバーストの終わりに 3 スタックでないので、二日酔いの条件が自然に外れる）。
 - 減らす先: デバフの印（`skills/states.ts` の `debuff`）があり、スタックする状態。いまはほろ酔いだけ。発火のフレームに効いている段の上から N 段を、次のフレームで切る。最後の 1 段は残す（〈名前〉のスタック量▼と同じ。V-0437）。ほろ酔いが 1 のときにどうなるかは録画に無いので、assumes に仮の扱いと書く。
-- コード: `skills/types/state.ts`・`parse/state.ts`・`resolve.ts`・`holders/fire.ts`・`holders/items.ts` に合わせて 20 行ほど。ほかに、効果の名前の表示（`records/skills.ts`・`scripts/sim-run/labels.ts`）と、最小構成の検査で「デバフを付ける味方がいる部隊でだけ効く」とみる所（`records/relevance.ts`）。
+- コード: `skills/types/state.ts`・`parse/state.ts`・`resolve.ts`・`holders/fire.ts`・`holders/items.ts` に合わせて 20 行ほど。ほかに、効果の名前の表示（`records/skills.ts`）。
 
 ### 9.3 計算への影響（手元の試作）
 

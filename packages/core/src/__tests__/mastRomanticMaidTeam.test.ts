@@ -310,7 +310,6 @@ describe('アンカー：イノセントメイドのスタック可能デバフ�
     const levelAt = (f: number) =>
       Math.max(0, ...drunken.filter((s) => s.start < f && f <= s.end).map((s) => s.stack ?? 1));
     return {
-      plan,
       windows: plan.schedule!.fullBurstWindows.map((w) => ({
         before: levelAt(w.start),
         after: levelAt(w.start + 2),
@@ -320,16 +319,23 @@ describe('アンカー：イノセントメイドのスタック可能デバフ�
     };
   };
 
-  it('takes one stack at each Full Burst start from the third, and keeps the last one', () => {
+  it('takes one stack at each Full Burst start from the third', () => {
     const { windows, hangovers } = run([82, ANCHOR, MAST, 308]);
     expect(windows.length).toBeGreaterThanOrEqual(5);
     windows.forEach(({ before, after, end }, n) => {
-      expect(after).toBe(n < 2 ? before : Math.max(1, before - 1));
+      expect(after).toBe(n < 2 ? before : before - 1);
       expect(end).toBe(after);
     });
     // 3 から減った回があり、二日酔いは 3 のまま終わった 1・2 回目の分だけ
     expect(windows.slice(2).some((w) => w.before === 3)).toBe(true);
     expect(hangovers).toBe(windows.slice(0, 2).filter((w) => w.end === 3).length);
+  });
+
+  it('keeps the last stack (the first Full Burst starts at one stack; the trigger changed to every Full Burst)', () => {
+    const raw = rawDefinition<{ skills: { skill1: { effects: Record<string, unknown>[] } } }>(ANCHOR);
+    const change = raw.skills.skill1.effects.find((e) => e['kind'] === 'stackChange')!;
+    change['trigger'] = { count: 'fullBurstStart', atLeast: 1 };
+    expect(run([82, ANCHOR, MAST, 308], raw).windows[0]).toEqual({ before: 1, after: 1, end: 1 });
   });
 
   it('changes nothing without a stackable debuff on the team (the effect removed from the definition)', () => {

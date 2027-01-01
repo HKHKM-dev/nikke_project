@@ -1504,7 +1504,7 @@ export type ResolvedAllStackableChange = {
   condition?: EffectCondition;
 } & Pick<TargetFields, (typeof TARGET_KEYS.filter)[number]>;
 
-/** 定義の、味方の全部のスタック可能バフへのスタック量▲を Lv の数値に解く */
+/** 定義の、味方の全部のスタック可能バフへのスタック量▲・スタック可能デバフのスタック量▼を Lv の数値に解く */
 export function resolveAllStackableChanges(
   def: SkillDefinition,
   character: CharacterData,

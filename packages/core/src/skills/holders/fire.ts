@@ -383,8 +383,9 @@ export function createFire({
   /**
    * 味方の全部のスタック可能バフへのスタック量▲（plan/design-adjacent-allies.md 2.5 節）。対象の枠の、上限のある状態の付与（敵に付く
    * 状態・スタック量増減効果無効を除く）と上限のある timed（確率のきっかけを除く）の件の列のうち、start に件が付いているものに
-   * 始まりを足す（付与と同じに数える）。decrease は、上限のあるデバフの状態の件の列から段を減らす（記録は作らない）。状態には記録を足す（{ applied } が読む。fireStackChange と同じ）。足す先の件の列は、件の列が
-   * 出そろった後の最初の発火で 1 回だけ選ぶ（fireExtend と同じ）
+   * 始まりを足す（付与と同じに数える）。状態には記録を足す（{ applied } が読む。fireStackChange と同じ）。足す先の件の列は、件の列が
+   * 出そろった後の最初の発火で 1 回だけ選ぶ（fireExtend と同じ）。decrease は、上限のあるデバフの状態の件の列から段を減らし、記録は
+   * 作らない（plan/design-maids.md 9.2 節）
    */
   const fireAllStackable = (src: AllStackSource, start: number): void => {
     if (start >= frames) return;
