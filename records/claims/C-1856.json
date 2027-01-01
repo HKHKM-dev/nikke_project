@@ -1,0 +1,21 @@
+{
+  "id": "C-1856",
+  "text": "持続回復（スキル発動者の最終最大HP の X%・1 秒間隔・N 秒間維持）は、付いた瞬間・1.5 秒後・以後 1 秒ごと（持続ダメージの刻みと同じ形）に、発動者の最終最大HP × X% を対象の現在の HP に足し、下がった HP の割合を戻す",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`0866-09`・`0866-10`・`0867-09`・`0867-10`。V-1072",
+  "model": "反映（`sim/effects/holders/hpViews.ts` の applyHeal。定義は `heal` の `scaling: casterFinalMaxHp` と維持）。維持の途中の付け直しで刻みを変えないこと、量を付いた時に決めることは、確かめていない仮定",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/93.json の skill1 の effects[2]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "0866",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "刻みは持続ダメージと同じ形（C-0101・C-1683）。量は説明文の値（S1 の値 03）とスペック固定のバフ前の最大HP"
+}
