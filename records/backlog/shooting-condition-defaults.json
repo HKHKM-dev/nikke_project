@@ -1,5 +1,5 @@
 {
   "section": "8",
   "order": 180,
-  "text": "射撃条件の既定値を決める調査（2027-01-01）→ 状態: 撮影待ち（V-1066。レイドラッシュは 2027-01-28 04:59 まで）: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 4 節・6 節。録画の足りないボスのコア命中率・距離ボーナスの既定値を、撮り足した録画で決める。武器や弾の種類が変わるニケの値を分けるかも、そこで見る。"
+  "text": "射撃条件の既定値を決める調査（2027-01-01）→ 状態: 撮影待ち: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 4 節・6 節。レイドラッシュは 2027-01-28 04:59 まで。録画の足りないボスのコア命中率・距離ボーナスの既定値を、撮り足した録画で決める。武器や弾の種類が変わるニケの値を分けるかも、そこで見る。"
 }
