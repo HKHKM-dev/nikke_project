@@ -25500,6 +25500,302 @@
       "plus": 0
     },
     {
+      "observation": "1007-04",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "dd8e26ab766a92ba",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1007-05",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "bc0a1450a904f4a1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1007-06",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "6281d5f401eb080d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1007-07",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "bc9ba2ab45ba6030",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1007-08",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "4e84ac26ec019081",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1007-09",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "fe84457f91a0b52a",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1007-10",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "a0eb97ee1cf56da9",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1007-12",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "1f50699ed6b756cf",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1007-13",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "d69505e8a8b9d545",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1008-07",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "6a8d6659bf5e96f8",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1008-08",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "635fe70598b3ec02",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1008-09",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "dd5b07b89f6c50a1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1008-10",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "3732e5ecc595450b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1008-11",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "5f32ee2be8fb5298",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1008-12",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "89959997c202c394",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1008-13",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "270c2d5d70647570",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-07",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "f43b221a6ca3d991",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-08",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "de682b3809a1c763",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-09",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "ee1be7bcc86a38ef",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-10",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "eda1eff1196eefa0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-11",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "ce8edd96dfcbf49b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-12",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "b3d07b1c7cfde82b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-13",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "1d3931be6487d773",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-14",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "0f738fed1c3346aa",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-15",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "e307fe88390176c1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-17",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "908202ce549a3eed",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-18",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "a50b806845f13207",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-19",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "a2d896684b6104d7",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1009-20",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "08dc295e54ea46c1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1010-06",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "3eeb0148c895d411",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1010-07",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "314d539b62674d74",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1010-08",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "ea6ec4c8692476d1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1010-09",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "f84404e4aea6dbf3",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1010-10",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "a3db25782bcb8eaf",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1010-11",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "4c671130a87f4017",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1010-12",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "8b66d3ac33d84ee1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1010-13",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "7214c4a0fcc1e22d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
       "observation": "1025-01",
       "element": "ブリッド：サイレントトラック skill2.effects[1]",
       "key": "4b5418c6a53abe37",
@@ -28684,7 +28980,7 @@
     {
       "observation": "1136-11",
       "element": "ベルベット skill1.effects[1]",
-      "key": "f34e1ca8c432300d",
+      "key": "09d702005b8af0b9",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28692,7 +28988,7 @@
     {
       "observation": "1136-11",
       "element": "ベルベット skill2.effects[0]",
-      "key": "f34e1ca8c432300d",
+      "key": "09d702005b8af0b9",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28700,7 +28996,7 @@
     {
       "observation": "1136-11",
       "element": "ベルベット skill2.effects[3]",
-      "key": "f34e1ca8c432300d",
+      "key": "09d702005b8af0b9",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28708,7 +29004,7 @@
     {
       "observation": "1136-12",
       "element": "ベルベット skill1.effects[1]",
-      "key": "b8f049da563715d5",
+      "key": "a81bb092ac1b7e41",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28716,7 +29012,7 @@
     {
       "observation": "1136-12",
       "element": "ベルベット skill2.effects[0]",
-      "key": "b8f049da563715d5",
+      "key": "a81bb092ac1b7e41",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28724,7 +29020,7 @@
     {
       "observation": "1136-12",
       "element": "ベルベット skill2.effects[3]",
-      "key": "b8f049da563715d5",
+      "key": "a81bb092ac1b7e41",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28732,7 +29028,7 @@
     {
       "observation": "1136-13",
       "element": "ベルベット skill1.effects[1]",
-      "key": "ce97805b150b66a6",
+      "key": "2ab584c7fdef1ef2",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28740,7 +29036,7 @@
     {
       "observation": "1136-13",
       "element": "ベルベット skill2.effects[0]",
-      "key": "ce97805b150b66a6",
+      "key": "2ab584c7fdef1ef2",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28748,7 +29044,7 @@
     {
       "observation": "1136-13",
       "element": "ベルベット skill2.effects[3]",
-      "key": "ce97805b150b66a6",
+      "key": "2ab584c7fdef1ef2",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28756,7 +29052,7 @@
     {
       "observation": "1136-15",
       "element": "ベルベット skill1.effects[1]",
-      "key": "22473041f3840a0e",
+      "key": "bf33bfc5f4a9f87a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28764,7 +29060,7 @@
     {
       "observation": "1136-15",
       "element": "ベルベット skill2.effects[0]",
-      "key": "22473041f3840a0e",
+      "key": "bf33bfc5f4a9f87a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28772,7 +29068,7 @@
     {
       "observation": "1136-15",
       "element": "ベルベット skill2.effects[3]",
-      "key": "22473041f3840a0e",
+      "key": "bf33bfc5f4a9f87a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28780,7 +29076,7 @@
     {
       "observation": "1136-16",
       "element": "ベルベット skill1.effects[1]",
-      "key": "43a0935700b72522",
+      "key": "fb7a144bfdc757c6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28788,7 +29084,7 @@
     {
       "observation": "1136-16",
       "element": "ベルベット skill2.effects[0]",
-      "key": "43a0935700b72522",
+      "key": "fb7a144bfdc757c6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28796,7 +29092,7 @@
     {
       "observation": "1136-16",
       "element": "ベルベット skill2.effects[3]",
-      "key": "43a0935700b72522",
+      "key": "fb7a144bfdc757c6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28804,7 +29100,7 @@
     {
       "observation": "1136-17",
       "element": "ベルベット skill1.effects[1]",
-      "key": "6aa6f361ba88d944",
+      "key": "b602ede5b490a760",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28812,7 +29108,7 @@
     {
       "observation": "1136-17",
       "element": "ベルベット skill2.effects[0]",
-      "key": "6aa6f361ba88d944",
+      "key": "b602ede5b490a760",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28820,7 +29116,7 @@
     {
       "observation": "1136-17",
       "element": "ベルベット skill2.effects[3]",
-      "key": "6aa6f361ba88d944",
+      "key": "b602ede5b490a760",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -29084,7 +29380,7 @@
     {
       "observation": "1153-06",
       "element": "アニス：スター burst.effects[0]",
-      "key": "fed7ab6949f53954",
+      "key": "c358e28d3af53fa0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -29092,7 +29388,7 @@
     {
       "observation": "1153-06",
       "element": "アニス：スター burst.effects[1]",
-      "key": "fed7ab6949f53954",
+      "key": "c358e28d3af53fa0",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -29108,7 +29404,7 @@
     {
       "observation": "1153-07",
       "element": "アニス：スター burst.effects[0]",
-      "key": "b4b1483cb6199e7d",
+      "key": "7e91b61c7ae879b9",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -29116,7 +29412,7 @@
     {
       "observation": "1153-07",
       "element": "アニス：スター burst.effects[1]",
-      "key": "b4b1483cb6199e7d",
+      "key": "7e91b61c7ae879b9",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -29132,7 +29428,7 @@
     {
       "observation": "1153-08",
       "element": "アニス：スター burst.effects[0]",
-      "key": "8e539dff1c5b9d06",
+      "key": "c2d143333d977462",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -29140,7 +29436,7 @@
     {
       "observation": "1153-08",
       "element": "アニス：スター burst.effects[1]",
-      "key": "8e539dff1c5b9d06",
+      "key": "c2d143333d977462",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -29156,7 +29452,7 @@
     {
       "observation": "1153-09",
       "element": "アニス：スター burst.effects[0]",
-      "key": "02c12ae210d92e2f",
+      "key": "e437863aa91db0db",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -29164,7 +29460,7 @@
     {
       "observation": "1153-09",
       "element": "アニス：スター burst.effects[1]",
-      "key": "02c12ae210d92e2f",
+      "key": "e437863aa91db0db",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -30963,6 +31259,416 @@
       "plus": 0
     },
     {
+      "observation": "1196-01",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "5a84a3cb543608f6",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1196-02",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "9c01e0349b16f85d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1196-03",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "9961106c56368285",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1196-04",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "a1b868fb6da739d6",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1196-05",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "4b3a88979baa69ea",
+      "effective": true,
+      "minus": 0,
+      "plus": null,
+      "error": "plus: 4 回目の倍率ダメージが無い"
+    },
+    {
+      "observation": "1196-06",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "b5239a22211539ff",
+      "effective": true,
+      "minus": 0.008098351058639743,
+      "plus": -0.024295053175919665
+    },
+    {
+      "observation": "1196-07",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "d89a574b141d0a74",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.9707800111281123
+    },
+    {
+      "observation": "1196-08",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "32bd98ecd60e49a7",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.9707800111281123
+    },
+    {
+      "observation": "1196-09",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "065f44f6dc126aff",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1196-10",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "314907b9f8c2b74a",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1196-11",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "6145fb986e0d9315",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1196-12",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "0cba408b358d3940",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1196-13",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "eb177e5f2d626a48",
+      "effective": true,
+      "minus": -113,
+      "plus": 681
+    },
+    {
+      "observation": "1196-15",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "0712efac457e2553",
+      "effective": true,
+      "minus": 0,
+      "plus": null,
+      "error": "plus: 出来事（skillHit）が 3 回しか無い"
+    },
+    {
+      "observation": "1197-01",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "e44f5a9a57437f4d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1197-02",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "e1d75e7bf78b406c",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1197-03",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "8f4a9866ace8302b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1197-04",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "d33d1687cf7df5fa",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.9707800111281124
+    },
+    {
+      "observation": "1197-05",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "b7285f4379f43c5a",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1197-06",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "4f97eed02955520f",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1197-07",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "dc498231284ad290",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1197-08",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "3c3a096e1a3c6e25",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1197-09",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "5d29cb566812d37d",
+      "effective": true,
+      "minus": -113,
+      "plus": 681
+    },
+    {
+      "observation": "1198-07",
+      "element": "エミリア burst.effects[0]",
+      "key": "1eed9a87a845b3de",
+      "effective": true,
+      "minus": 0,
+      "plus": 3340532.5304
+    },
+    {
+      "observation": "1198-08",
+      "element": "エミリア burst.effects[0]",
+      "key": "b99fa18bc852906a",
+      "effective": true,
+      "minus": 0,
+      "plus": 3309554.9188
+    },
+    {
+      "observation": "1198-09",
+      "element": "エミリア burst.effects[0]",
+      "key": "b882f95f2bf9b05e",
+      "effective": true,
+      "minus": 0,
+      "plus": 2870181.2841
+    },
+    {
+      "observation": "1198-10",
+      "element": "エミリア burst.effects[0]",
+      "key": "61be782cbc88c57d",
+      "effective": true,
+      "minus": 0,
+      "plus": 4175665.6629999997
+    },
+    {
+      "observation": "1198-11",
+      "element": "エミリア burst.effects[0]",
+      "key": "6d1e1a63a0cfc37a",
+      "effective": true,
+      "minus": -4175665.6629999997,
+      "plus": 0
+    },
+    {
+      "observation": "1198-12",
+      "element": "エミリア burst.effects[0]",
+      "key": "2c092328ab30e9b5",
+      "effective": true,
+      "minus": -7536526.6548,
+      "plus": -4088609.0986
+    },
+    {
+      "observation": "1198-13",
+      "element": "エミリア burst.effects[0]",
+      "key": "5bd2aff392247e82",
+      "effective": true,
+      "minus": 0,
+      "plus": 3340532.5304
+    },
+    {
+      "observation": "1198-14",
+      "element": "エミリア burst.effects[0]",
+      "key": "3d24b787324f649e",
+      "effective": true,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1198-18",
+      "element": "エミリア burst.effects[0]",
+      "key": "d41077d6ccac411f",
+      "effective": true,
+      "minus": 2,
+      "plus": -3
+    },
+    {
+      "observation": "1198-21",
+      "element": "エミリア burst.effects[0]",
+      "key": "3be4ceda8dbcd9ef",
+      "effective": true,
+      "minus": 49,
+      "plus": 1177
+    },
+    {
+      "observation": "1198-22",
+      "element": "エミリア burst.effects[0]",
+      "key": "a8fb5929d666a428",
+      "effective": true,
+      "minus": 0,
+      "plus": 245
+    },
+    {
+      "observation": "1198-23",
+      "element": "エミリア burst.effects[0]",
+      "key": "e3adf8faea212c37",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1198-24",
+      "element": "エミリア burst.effects[0]",
+      "key": "efe501e79f8e4074",
+      "effective": true,
+      "minus": null,
+      "plus": null
+    },
+    {
+      "observation": "1198-25",
+      "element": "エミリア burst.effects[0]",
+      "key": "ca573f640ed4d073",
+      "effective": true,
+      "minus": null,
+      "plus": null
+    },
+    {
+      "observation": "1199-07",
+      "element": "エミリア burst.effects[0]",
+      "key": "78960e82fa9c7d07",
+      "effective": true,
+      "minus": 0,
+      "plus": 3340532.5304
+    },
+    {
+      "observation": "1199-08",
+      "element": "エミリア burst.effects[0]",
+      "key": "bb037210b9656cff",
+      "effective": true,
+      "minus": 0,
+      "plus": 3309554.9188
+    },
+    {
+      "observation": "1199-09",
+      "element": "エミリア burst.effects[0]",
+      "key": "981021b2bf99103f",
+      "effective": true,
+      "minus": 0,
+      "plus": 2870181.2841
+    },
+    {
+      "observation": "1199-10",
+      "element": "エミリア burst.effects[0]",
+      "key": "5a78265b55fd2a20",
+      "effective": true,
+      "minus": 0,
+      "plus": 4175665.6629999997
+    },
+    {
+      "observation": "1199-11",
+      "element": "エミリア burst.effects[0]",
+      "key": "3009cf00ff2b1a1f",
+      "effective": true,
+      "minus": -4175665.6629999997,
+      "plus": 0
+    },
+    {
+      "observation": "1199-12",
+      "element": "エミリア burst.effects[0]",
+      "key": "1f79580ba766f672",
+      "effective": true,
+      "minus": -7536526.6548,
+      "plus": 0
+    },
+    {
+      "observation": "1199-13",
+      "element": "エミリア burst.effects[0]",
+      "key": "0bde92e1abdbc49c",
+      "effective": true,
+      "minus": 0,
+      "plus": 4175664.0731
+    },
+    {
+      "observation": "1199-14",
+      "element": "エミリア burst.effects[0]",
+      "key": "9c7c1b68ec23b213",
+      "effective": true,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1199-18",
+      "element": "エミリア burst.effects[0]",
+      "key": "47356381bd3b4282",
+      "effective": true,
+      "minus": 2,
+      "plus": -3
+    },
+    {
+      "observation": "1199-21",
+      "element": "エミリア burst.effects[0]",
+      "key": "c09088bb3f3f1c96",
+      "effective": true,
+      "minus": 49,
+      "plus": 1177
+    },
+    {
+      "observation": "1199-22",
+      "element": "エミリア burst.effects[0]",
+      "key": "b5060782c6798bf5",
+      "effective": true,
+      "minus": 0,
+      "plus": 245
+    },
+    {
+      "observation": "1199-23",
+      "element": "エミリア burst.effects[0]",
+      "key": "b0431d619e86a412",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1199-24",
+      "element": "エミリア burst.effects[0]",
+      "key": "7893456454a0e729",
+      "effective": true,
+      "minus": null,
+      "plus": null
+    },
+    {
+      "observation": "1199-25",
+      "element": "エミリア burst.effects[0]",
+      "key": "c70d2d195fb279f2",
+      "effective": true,
+      "minus": null,
+      "plus": null
+    },
+    {
       "observation": "1203-01",
       "element": "ブレッディ skill1.effects[2]",
       "key": "498df2731e4c6cc2",
@@ -31633,6 +32339,14 @@
     },
     {
       "observation": "1213-01",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "299fddc3fc4d025c",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1213-01",
       "element": "レイ（仮称） skill1.effects[0]",
       "key": "299fddc3fc4d025c",
       "effective": false,
@@ -31654,6 +32368,14 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1213-02",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "5941a57fd12e3e6a",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.008033294618660551
     },
     {
       "observation": "1213-02",
@@ -31682,6 +32404,14 @@
     },
     {
       "observation": "1213-04",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "bec920e9da5fc9d8",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1213-04",
       "element": "レイ（仮称） skill1.effects[0]",
       "key": "bec920e9da5fc9d8",
       "effective": false,
@@ -31706,6 +32436,14 @@
     },
     {
       "observation": "1213-05",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "f52f9c7b74c94932",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1213-05",
       "element": "レイ（仮称） skill1.effects[0]",
       "key": "f52f9c7b74c94932",
       "effective": false,
@@ -31730,6 +32468,14 @@
     },
     {
       "observation": "1213-06",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "85e62403a588c1f6",
+      "effective": true,
+      "minus": -39,
+      "plus": 12
+    },
+    {
+      "observation": "1213-06",
       "element": "レイ（仮称） skill1.effects[0]",
       "key": "85e62403a588c1f6",
       "effective": false,
@@ -31754,6 +32500,14 @@
     },
     {
       "observation": "1214-01",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "f8859950a250149f",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1214-01",
       "element": "レイ（仮称） skill1.effects[0]",
       "key": "f8859950a250149f",
       "effective": false,
@@ -31775,6 +32529,14 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1214-02",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "178057ecd01a8ab9",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.008033294618660551
     },
     {
       "observation": "1214-02",
@@ -31803,6 +32565,14 @@
     },
     {
       "observation": "1214-04",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "04e518502c98fb91",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1214-04",
       "element": "レイ（仮称） skill1.effects[0]",
       "key": "04e518502c98fb91",
       "effective": false,
@@ -31824,6 +32594,14 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1214-05",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "69a053ceb1577711",
+      "effective": true,
+      "minus": -39,
+      "plus": 12
     },
     {
       "observation": "1214-05",
@@ -32496,6 +33274,15 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1237-06",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "3826171916fa08b8",
+      "effective": true,
+      "minus": 0,
+      "plus": null,
+      "error": "plus: 枠 3 のフレーム 1366 の区間にリロードが無い"
     },
     {
       "observation": "1238-09",
@@ -35498,6 +36285,134 @@
       "plus": 0
     },
     {
+      "observation": "1399-07",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "e25a049b136d59e4",
+      "effective": true,
+      "minus": 0.185295,
+      "plus": 0
+    },
+    {
+      "observation": "1399-08",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "065e2e2566404520",
+      "effective": false,
+      "minus": 0.088425,
+      "plus": 0
+    },
+    {
+      "observation": "1399-09",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "11168658d7fde66f",
+      "effective": true,
+      "minus": 0.3183,
+      "plus": 0
+    },
+    {
+      "observation": "1399-10",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "c87acda95ec946ba",
+      "effective": true,
+      "minus": 0.171075,
+      "plus": 0
+    },
+    {
+      "observation": "1400-07",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "7802c09cd7d1416f",
+      "effective": true,
+      "minus": 0.185295,
+      "plus": 0
+    },
+    {
+      "observation": "1400-08",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "9013f6101d217a35",
+      "effective": false,
+      "minus": 0.088425,
+      "plus": 0
+    },
+    {
+      "observation": "1400-09",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "6bd779012c0df87a",
+      "effective": true,
+      "minus": 0.3183,
+      "plus": 0
+    },
+    {
+      "observation": "1400-10",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "c6c541f4578071f7",
+      "effective": true,
+      "minus": 0.171075,
+      "plus": 0
+    },
+    {
+      "observation": "1401-06",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "e533bc6bc7463f44",
+      "effective": true,
+      "minus": 0.185295,
+      "plus": 0
+    },
+    {
+      "observation": "1401-07",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "818b54fd5517aabe",
+      "effective": false,
+      "minus": 0.088425,
+      "plus": 0
+    },
+    {
+      "observation": "1401-08",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "50c537dd06565170",
+      "effective": true,
+      "minus": 0.3183,
+      "plus": 0
+    },
+    {
+      "observation": "1401-09",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "8913cbe4fbeb8f05",
+      "effective": true,
+      "minus": 0.171075,
+      "plus": 0
+    },
+    {
+      "observation": "1402-07",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "ad6fef177dcba174",
+      "effective": true,
+      "minus": 0.185295,
+      "plus": 0
+    },
+    {
+      "observation": "1402-08",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "149f2b2aac5e47ad",
+      "effective": false,
+      "minus": 0.088425,
+      "plus": 0
+    },
+    {
+      "observation": "1402-09",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "fb9992dff77e54c2",
+      "effective": true,
+      "minus": 0.3183,
+      "plus": 0
+    },
+    {
+      "observation": "1402-10",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "b451231ac2921d1f",
+      "effective": true,
+      "minus": 0.171075,
+      "plus": 0
+    },
+    {
       "observation": "1411-01",
       "element": "キリ burst.effects[0]",
       "key": "0348546ab063b32b",
@@ -35723,8 +36638,24 @@
     },
     {
       "observation": "1416-09",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "736c5d68178cddc5",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1416-09",
       "element": "リバーレリオ skill2.effects[1]",
       "key": "736c5d68178cddc5",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1416-10",
+      "element": "ディーゼル：ウィンタースイーツ burst.effects[3]",
+      "key": "b61f2fbfae110c8c",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41195,6 +42126,266 @@
       "effective": true,
       "minus": 0,
       "plus": 0.1
+    },
+    {
+      "observation": "1719-05",
+      "element": "K burst.effects[0]",
+      "key": "bac584454ae00c1e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1719-05",
+      "element": "K skill1.effects[0]",
+      "key": "bac584454ae00c1e",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1719-05",
+      "element": "K skill1.effects[2]",
+      "key": "bac584454ae00c1e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1719-05",
+      "element": "K skill1.effects[3]",
+      "key": "bac584454ae00c1e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1719-06",
+      "element": "K burst.effects[0]",
+      "key": "91bdf1a1b51a41d6",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1719-06",
+      "element": "K skill1.effects[0]",
+      "key": "91bdf1a1b51a41d6",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1719-06",
+      "element": "K skill1.effects[2]",
+      "key": "91bdf1a1b51a41d6",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1719-06",
+      "element": "K skill1.effects[3]",
+      "key": "91bdf1a1b51a41d6",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1719-07",
+      "element": "K burst.effects[0]",
+      "key": "568c1463970831ca",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1719-07",
+      "element": "K skill1.effects[0]",
+      "key": "568c1463970831ca",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: no state track for tiltedScale on slot 2 (stackChange needs a grant on self)"
+    },
+    {
+      "observation": "1719-07",
+      "element": "K skill1.effects[2]",
+      "key": "568c1463970831ca",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1719-07",
+      "element": "K skill1.effects[3]",
+      "key": "568c1463970831ca",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-16",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "0775b09b4166e3b2",
+      "effective": true,
+      "minus": 0,
+      "plus": -140
+    },
+    {
+      "observation": "1720-16",
+      "element": "エイダ skill1.effects[2]",
+      "key": "0775b09b4166e3b2",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-17",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "72f77977b781bc6e",
+      "effective": true,
+      "minus": 0,
+      "plus": 391
+    },
+    {
+      "observation": "1720-17",
+      "element": "エイダ skill1.effects[2]",
+      "key": "72f77977b781bc6e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-18",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "efe513318597962c",
+      "effective": true,
+      "minus": 0,
+      "plus": -412
+    },
+    {
+      "observation": "1720-18",
+      "element": "エイダ skill1.effects[2]",
+      "key": "efe513318597962c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-19",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "a809e575d868e71c",
+      "effective": true,
+      "minus": 0,
+      "plus": null,
+      "error": "plus: 出来事（stateEnd）が 0 回しか無い"
+    },
+    {
+      "observation": "1720-19",
+      "element": "エイダ skill1.effects[2]",
+      "key": "a809e575d868e71c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-20",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "8528b608f58d3927",
+      "effective": true,
+      "minus": 0,
+      "plus": -117
+    },
+    {
+      "observation": "1720-20",
+      "element": "エイダ skill1.effects[2]",
+      "key": "8528b608f58d3927",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-21",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "db289cc4a5f1d327",
+      "effective": true,
+      "minus": 0,
+      "plus": -39
+    },
+    {
+      "observation": "1720-21",
+      "element": "エイダ skill1.effects[2]",
+      "key": "db289cc4a5f1d327",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-22",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "17e99b96d0718479",
+      "effective": true,
+      "minus": 0,
+      "plus": 54
+    },
+    {
+      "observation": "1720-22",
+      "element": "エイダ skill1.effects[2]",
+      "key": "17e99b96d0718479",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-23",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "066559dd5322423c",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.1774818493021856
+    },
+    {
+      "observation": "1720-23",
+      "element": "エイダ skill1.effects[2]",
+      "key": "066559dd5322423c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-24",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "b2b93a9b34e4fb46",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.1762880923389989
+    },
+    {
+      "observation": "1720-24",
+      "element": "エイダ skill1.effects[2]",
+      "key": "b2b93a9b34e4fb46",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1720-25",
+      "element": "アスカ：WILLE skill2.effects[1]",
+      "key": "a06efeb5b55b24b4",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.1873086923608597
+    },
+    {
+      "observation": "1720-25",
+      "element": "エイダ skill1.effects[2]",
+      "key": "a06efeb5b55b24b4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     }
   ]
 }
