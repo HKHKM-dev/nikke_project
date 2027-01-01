@@ -3,9 +3,9 @@
   /* 画面の背景と文字の色。システムは Canvas・CanvasText（color-scheme に従い、アーティファクトの表示枠では閲覧側のテーマ）。
      ライト・ダークは色を直接決める（下）。表示枠がルート要素の color-scheme を閲覧側のテーマに書き換えても、画面の色がずれない */
   /* 色の分け方: 操作できない場所（地・見出し）は一番濃い白黒（--app-bg）、操作できる場所は一段だけ薄い白黒（--control-bg） */
-  --app-bg: light-dark(#fff, #000);
+  --app-bg: light-dark(#f0f0f0, #000);
   --app-fg: light-dark(#000, #fff);
-  --control-bg: light-dark(#f2f2f2, #1c1c1c);
+  --control-bg: light-dark(#e3e3e3, #1c1c1c);
   /* 枠線の色（入力欄のブラウザ既定の灰色と同じ値。パネル・入力欄で共通。ポップアップは --popover-border） */
   --app-border: light-dark(#767676, #858585);
   /* ポップアップの枠線の色。開くと後ろの画面が暗くなり、--app-border では見分けにくいので、ライトは濃く・ダークは明るくする */
@@ -27,7 +27,7 @@
 /* 右上の設定のテーマ（theme.ts）。値は各テーマの Canvas・CanvasText。入力欄などの部品の色はルート要素の style の
    color-scheme（theme.ts）で決め、body にも当てて表示枠のテーマより強くする */
 :root[data-app-theme='light'] {
-  --app-bg: #fff;
+  --app-bg: #f0f0f0;
   --app-fg: #000;
 }
 :root[data-app-theme='dark'] {

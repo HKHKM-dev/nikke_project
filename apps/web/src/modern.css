@@ -3,7 +3,7 @@
    styles.css のモダンの規則（素の見た目）の上に、色と形を重ねる。色は light-dark(ライト, ダーク) で書き、テーマの切り替え
    （theme.ts の color-scheme）に従う。入力欄・ボタンの全体の規則は :where で詳細度を下げ、部品のクラスがそのまま勝つようにする */
 :root[data-app-ui='modern'] {
-  --app-bg: light-dark(#fff, #000);
+  --app-bg: light-dark(#f0f0f0, #000);
   --app-fg: light-dark(#141a24, #e6eaf2);
   --app-border: light-dark(#c8d0dd, #2a3448);
   /* スロットとニケ一覧の絵の枠の線の色（空のスロットの枠・ニケがいるときの立ち絵の枠・ニケ一覧の四角と縦長の絵の枠） */
