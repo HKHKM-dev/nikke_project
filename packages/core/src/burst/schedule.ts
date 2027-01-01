@@ -28,7 +28,7 @@ export type BurstActivation = {
   enteredStep: BurstStepKey | null;
   /**
    * III の起点（plan/design-burst-hit-origin.md 8 節）: フルバーストに入る発動の、フルバーストの窓の始まり（III のタイマーの 00.00）の
-   * フレーム。動的サイクルは発動の FULL_BURST_AFTER_ACTIVATION_FRAMES 後、固定サイクルは発動と同じフレーム。省略は発動の
+   * フレーム。動的サイクルは発動の FULL_BURST_AFTER_ACTIVATION_FRAMES 後、固定サイクルは発動と同じフレーム（遅れが負のニケでは発動より後）。省略は発動の
    * FULL_BURST_AFTER_ACTIVATION_FRAMES 後（hexagonFrameOf）
    */
   fullBurstStart?: number;
