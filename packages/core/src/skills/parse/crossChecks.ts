@@ -1,6 +1,8 @@
 // スキル定義の読み込みの検査のうち、定義 1 件の中の、スロットや効果をまたぐ検査。型は ../types.ts
 import { type NamedStateId, namedStateWithoutContents, stateMatches } from '../states.ts';
 import {
+  isStateGrant,
+  isUnnamedTimed,
   type ClaimRefs,
   type CounterChangeEffect,
   type CycleEffect,
@@ -47,8 +49,7 @@ export function validateBurstHitTriggers(effects: readonly SkillEffect[], slot: 
   effects.forEach((e, i) => {
     if (!('trigger' in e) || e.trigger !== 'burstHit') return;
     const at = `${path}.effects[${i}].trigger`;
-    if (e.kind !== 'timed' && e.kind !== 'state')
-      fail(at, `burstHit is allowed only in timed and state grants, not in ${e.kind}`);
+    if (e.kind !== 'timed') fail(at, `burstHit is allowed only in timed, not in ${e.kind}`);
     if (slot !== 'burst') fail(at, 'burstHit is allowed only in the burst slot');
     if (!effects.some((x) => x.kind === 'burstDamage')) fail(at, 'burstHit needs a burstDamage in the same slot');
   });
@@ -141,10 +142,10 @@ function validateCountTriggersEvery(effects: readonly SkillEffect[], e: CycleEve
  */
 function validateFixedChargeTimeCount(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
   const effects = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []);
-  const timed = effects.filter((e) => e.kind === 'timed' && e.stat === 'fixedChargeTime').length;
+  const timed = effects.filter((e) => isUnnamedTimed(e) && e.stat === 'fixedChargeTime').length;
   if (timed > 1) fail(root, 'at most one fixedChargeTime effect per definition');
   const contents = effects
-    .flatMap((e) => (e.kind === 'state' ? statContentsOf(e.contents) : []))
+    .flatMap((e) => (isStateGrant(e) ? statContentsOf(e.contents) : []))
     .filter((c) => c.stat === 'fixedChargeTime').length;
   if (contents > 1) fail(root, 'at most one fixedChargeTime state content per definition');
 }
@@ -152,7 +153,7 @@ function validateFixedChargeTimeCount(entries: Partial<Record<SkillSlot, SkillEn
 /** クリティカル確率の固定は、自分に付く状態の中身にだけ書ける（plan/design-fixed-crit-rate.md 2 節。timed の使い手がいない） */
 function validateFixedCritRate(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
   const effects = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []);
-  if (effects.some((e) => e.kind === 'timed' && e.stat === 'fixedCritRate'))
+  if (effects.some((e) => isUnnamedTimed(e) && e.stat === 'fixedCritRate'))
     fail(root, 'fixedCritRate is only allowed in the contents of a state');
 }
 
@@ -162,7 +163,7 @@ function validateFixedCritRate(entries: Partial<Record<SkillSlot, SkillEntry>>, 
  */
 function validateLockCount(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
   const stats = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).flatMap((e) =>
-    e.kind === 'timed' && e.lock === true ? [e.stat] : [],
+    isUnnamedTimed(e) && e.lock === true ? [e.stat] : [],
   );
   const dup = stats.find((s, i) => stats.indexOf(s) !== i);
   if (dup !== undefined) fail(root, `at most one lock of "${dup}" per definition`);
@@ -176,7 +177,7 @@ function validateLockCount(entries: Partial<Record<SkillSlot, SkillEntry>>, root
 function validateLockReaders(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
   const locked = new Set<string>(
     SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).flatMap((e) =>
-      e.kind === 'timed' && e.lock === true ? [e.stat] : [],
+      isUnnamedTimed(e) && e.lock === true ? [e.stat] : [],
     ),
   );
   if (locked.size === 0) return;
@@ -209,7 +210,7 @@ function hasSelfStackingGrant(
 ): boolean {
   return SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).some(
     (g) =>
-      g.kind === 'state' &&
+      isStateGrant(g) &&
       g.state === state &&
       (holder === 'enemy' ? g.enemy === true : g.target === 'self') &&
       (!stacking || g.maxStacks !== undefined || g.maxStacksRef !== undefined),
@@ -255,9 +256,7 @@ function validateWeaponChangeStages(entries: Partial<Record<SkillSlot, SkillEntr
  * 要り、その状態の付与はどれも射撃の回数のきっかけ（フルスタックになる件が、回復を当てる前のフレームまでに登録される。plan/design-skill-stage3.md 1.3 節）
  */
 function validateFullStackTriggers(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
-  const grants = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).filter(
-    (e): e is StateGrantEffect & ClaimRefs => e.kind === 'state',
-  );
+  const grants = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).filter(isStateGrant);
   for (const slot of SKILL_SLOTS) {
     entries[slot]?.effects.forEach((e, i) => {
       if (!('trigger' in e) || !isFullStackTrigger(e.trigger)) return;
@@ -283,7 +282,7 @@ function validateEnemyRemoves(entries: Partial<Record<SkillSlot, SkillEntry>>, r
     entries[slot]?.effects.forEach((e, i) => {
       if (e.kind === 'removeState' && e.target === 'allies') {
         const granted = SKILL_SLOTS.flatMap((s) => entries[s]?.effects ?? []).some(
-          (g) => g.kind === 'state' && g.state === e.state && g.target === 'allies' && g.enemy !== true,
+          (g) => isStateGrant(g) && g.state === e.state && g.target === 'allies' && g.enemy !== true,
         );
         if (!granted)
           fail(
@@ -313,13 +312,13 @@ function validateAppliedTriggers(entries: Partial<Record<SkillSlot, SkillEntry>>
   const onHealed = new Set<NamedStateId>();
   for (const slot of SKILL_SLOTS) {
     for (const e of entries[slot]?.effects ?? []) {
-      if (e.kind === 'state' && isAppliedTrigger(e.trigger)) chained.add(e.state);
-      if (e.kind === 'state' && (e.trigger === 'healed' || e.trigger === 'healedByOthers')) onHealed.add(e.state);
+      if (isStateGrant(e) && isAppliedTrigger(e.trigger)) chained.add(e.state);
+      if (isStateGrant(e) && (e.trigger === 'healed' || e.trigger === 'healedByOthers')) onHealed.add(e.state);
     }
   }
   for (const slot of SKILL_SLOTS) {
     entries[slot]?.effects.forEach((e, i) => {
-      const kinds = ['timed', 'state', 'cooldownReduction', 'heal', 'removeState'];
+      const kinds = ['timed', 'cooldownReduction', 'heal', 'removeState'];
       if (!kinds.includes(e.kind) || !('trigger' in e) || !isAppliedTrigger(e.trigger)) return;
       if (e.kind === 'heal' && onHealed.has(e.trigger.applied)) {
         fail(
@@ -343,7 +342,7 @@ function validateAppliedTriggers(entries: Partial<Record<SkillSlot, SkillEntry>>
  */
 function validateDotEffect(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
   const all = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []);
-  const ups = all.filter((e) => (e.kind === 'timed' || e.kind === 'passive') && e.stat === 'dotEffect');
+  const ups = all.filter((e) => (isUnnamedTimed(e) || e.kind === 'passive') && e.stat === 'dotEffect');
   if (ups.length === 0) return;
   const dots = all.filter((e) => e.kind === 'dot' && e.sustained !== false).length;
   if (dots !== 1) fail(root, `dotEffect needs exactly one sustained dot in the definition, got ${dots}`);
@@ -364,18 +363,18 @@ function validateSameFiring(entries: Partial<Record<SkillSlot, SkillEntry>>, roo
         fail(`${path}.while.selfState.sameFiring`, 'sameFiring is not allowed in while');
       // 敵の状態の sameFiring は、射撃の回数のきっかけの timed だけ（plan/design-phantom.md 2.6 節）
       const enemy = 'condition' in e ? e.condition?.enemyState : undefined;
-      if (typeof enemy === 'object' && 'sameFiring' in enemy && (e.kind !== 'timed' || !isShotCountTrigger(e.trigger)))
+      if (typeof enemy === 'object' && 'sameFiring' in enemy && (!isUnnamedTimed(e) || !isShotCountTrigger(e.trigger)))
         fail(
           `${path}.condition.enemyState.sameFiring`,
           'sameFiring of enemyState is allowed only in timed with a shot count trigger',
         );
       const self = 'condition' in e ? e.condition?.selfState : undefined;
       if (self?.sameFiring !== true) return;
-      if (e.kind === 'timed') {
+      if (isUnnamedTimed(e)) {
         validateTimedSameFiring(entries, e.trigger, self, `${path}.condition.selfState.sameFiring`);
         return;
       }
-      if (e.kind !== 'state')
+      if (!isStateGrant(e))
         fail(`${path}.condition.selfState.sameFiring`, 'sameFiring is allowed only in a state grant or timed');
       if (!isStacksCondition(self))
         fail(
@@ -385,18 +384,16 @@ function validateSameFiring(entries: Partial<Record<SkillSlot, SkillEntry>>, roo
       const trigger = JSON.stringify(e.trigger);
       const lower = effects
         .slice(0, i)
-        .some((g) => g.kind === 'state' && g.state === self.state && JSON.stringify(g.trigger) === trigger);
+        .some((g) => isStateGrant(g) && g.state === self.state && JSON.stringify(g.trigger) === trigger);
       if (!lower)
         fail(
           `${path}.condition.selfState.sameFiring`,
           `needs an earlier grant of "${self.state}" with the same trigger in the same slot`,
         );
       const others = SKILL_SLOTS.flatMap((x) => entries[x]?.effects ?? []).filter(
-        (g) => g.kind === 'state' && g.state === self.state,
+        (g) => isStateGrant(g) && g.state === self.state,
       );
-      if (
-        others.some((g) => g.kind === 'state' && (JSON.stringify(g.trigger) !== trigger || g.stackRefresh === 'each'))
-      )
+      if (others.some((g) => isStateGrant(g) && (JSON.stringify(g.trigger) !== trigger || g.stackRefresh === 'each')))
         fail(
           `${path}.condition.selfState.sameFiring`,
           `every grant of "${self.state}" must have the same trigger and refresh all stacks`,
@@ -420,7 +417,7 @@ function validateTimedSameFiring(
     fail(at, 'sameFiring in timed is only for a presence condition or stacksBelow');
   if (!isShotCountTrigger(trigger)) fail(at, 'sameFiring in timed needs a shot count trigger');
   const grants = SKILL_SLOTS.flatMap((x) => entries[x]?.effects ?? []).filter(
-    (g): g is StateGrantEffect => g.kind === 'state' && g.state === self.state && g.target === 'self',
+    (g): g is StateGrantEffect => isStateGrant(g) && g.state === self.state && g.target === 'self',
   );
   if (!grants.some((g) => isShotCountTrigger(g.trigger) && g.trigger.count === trigger.count))
     fail(at, `needs a grant of "${self.state}" on self with a "${trigger.count}" trigger in the same definition`);
@@ -433,7 +430,7 @@ function validateTimedSameFiring(
 function validateOwnStateTriggers(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
   const effects = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []);
   const needGrant = (state: NamedStateId, at: string, kind: string) => {
-    if (!effects.some((g) => g.kind === 'state' && g.state === state && g.target === 'self'))
+    if (!effects.some((g) => isStateGrant(g) && g.state === state && g.target === 'self'))
       fail(at, `a ${kind} on "${state}" needs a grant of the same state on self in the definition`);
   };
   for (const slot of SKILL_SLOTS) {
@@ -452,8 +449,8 @@ function validateOwnStateTriggers(entries: Partial<Record<SkillSlot, SkillEntry>
       )
         needGrant(e.trigger.during.state, `${at}.trigger.during`, e.kind);
       // ほかの状態の終わりまでの維持（plan/design-grave.md 2.5 節）
-      if (e.kind === 'ammoDecrease' || e.kind === 'state' || e.kind === 'ammoRefill') {
-        const until = e.kind === 'state' ? e.durationUntil : undefined;
+      if (e.kind === 'ammoDecrease' || isStateGrant(e) || e.kind === 'ammoRefill') {
+        const until = isStateGrant(e) ? e.durationUntil : undefined;
         if (isStateEndUntil(until)) needGrant(until.stateEnd, `${at}.durationUntil`, e.kind);
         return;
       }
@@ -483,7 +480,7 @@ function validateStackChanges(entries: Partial<Record<SkillSlot, SkillEntry>>, r
   // スタック量増減効果無効の状態（同じ状態の付与で揃う。validateStateGrants。plan/design-nayuta.md 2.5 節）
   const immutable = new Set(
     SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).flatMap((g) =>
-      g.kind === 'state' && g.stackImmutable === true ? [g.state] : [],
+      isStateGrant(g) && g.stackImmutable === true ? [g.state] : [],
     ),
   );
   for (const slot of SKILL_SLOTS) {
@@ -514,7 +511,7 @@ function validateStackChanges(entries: Partial<Record<SkillSlot, SkillEntry>>, r
 function validateStateContentKinds(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
   for (const slot of SKILL_SLOTS) {
     entries[slot]?.effects.forEach((e, i) => {
-      if (e.kind !== 'state') return;
+      if (!isStateGrant(e)) return;
       e.contents?.forEach((item, j) => {
         if (!isMaxStacksUpContent(item)) return;
         const target = item.maxStacksUp.state;
@@ -545,7 +542,7 @@ function validateCooldownTimers(entries: Partial<Record<SkillSlot, SkillEntry>>,
     entries[slot]?.effects.forEach((e, i) => {
       if (!('trigger' in e) || !isTimerTrigger(e.trigger) || e.trigger.cooldown !== true) return;
       const path = `${root}.${slot}.effects[${i}].trigger.cooldown`;
-      if (e.kind !== 'damage' && e.kind !== 'burstGaugeHit' && e.kind !== 'timed' && e.kind !== 'dot')
+      if (e.kind !== 'damage' && e.kind !== 'burstGaugeHit' && !isUnnamedTimed(e) && e.kind !== 'dot')
         fail(path, `cooldown is only allowed in damage, burstGaugeHit, timed and dot, got ${e.kind}`);
       if (e.trigger.carry === true || e.trigger.atStart === true)
         fail(path, 'cooldown cannot be used with carry or atStart');
@@ -609,7 +606,7 @@ function validateDotGaugeCondition(entries: Partial<Record<SkillSlot, SkillEntry
     entries[slot]?.effects.forEach((e, i) => {
       if (e.kind !== 'dot' || e.gaugeOnTick !== true || e.condition?.selfState === undefined) return;
       const { state } = e.condition.selfState;
-      if (effects.some((g) => g.kind === 'state' && g.state === state && isStateEndUntil(g.durationUntil)))
+      if (effects.some((g) => isStateGrant(g) && g.state === state && isStateEndUntil(g.durationUntil)))
         fail(
           `${root}.${slot}.effects[${i}].gaugeOnTick`,
           `the condition state "${state}" cannot last until another state ends ({ stateEnd })`,
@@ -690,13 +687,13 @@ function validateChanceStates(entries: Partial<Record<SkillSlot, SkillEntry>>, r
   const all = SKILL_SLOTS.flatMap((slot) =>
     (entries[slot]?.effects ?? []).map((e, i) => ({ e, at: `${root}.${slot}.effects[${i}]` })),
   );
-  const chanceStates = all.flatMap(({ e }) => (e.kind === 'state' && isChanceTrigger(e.trigger) ? [e.state] : []));
+  const chanceStates = all.flatMap(({ e }) => (isStateGrant(e) && isChanceTrigger(e.trigger) ? [e.state] : []));
   for (const state of chanceStates) {
-    const grants = all.filter(({ e }) => e.kind === 'state' && e.state === state);
+    const grants = all.filter(({ e }) => isStateGrant(e) && e.state === state);
     if (grants.length !== 1)
       fail(grants[1]!.at, `"${state}" is granted by a chance trigger, so it cannot have another grant`);
     for (const { e, at } of all) {
-      if (e.kind === 'state' && e.state === state) continue;
+      if (isStateGrant(e) && e.state === state) continue;
       // 許す読み方（while の selfState・stacksFrom の state）を除いて、状態の名前がどこかに出れば誤り
       // 読む側の値も期待値（確率 × 値）になるので、確率の timed と同じく足し合わせて意味のある stat だけ
       const rest: Record<string, unknown> = { ...e, claims: undefined, assumes: undefined };
@@ -709,7 +706,7 @@ function validateChanceStates(entries: Partial<Record<SkillSlot, SkillEntry>>, r
         validateChanceStat(e.stat, `${at}.stat`);
         rest.while = undefined;
       }
-      if (e.kind === 'state' && e.stacksFrom !== undefined && 'state' in e.stacksFrom && e.stacksFrom.state === state) {
+      if (isStateGrant(e) && e.stacksFrom !== undefined && 'state' in e.stacksFrom && e.stacksFrom.state === state) {
         statContentsOf(e.contents).forEach((c, k) => validateChanceStat(c.stat, `${at}.contents[${k}].stat`));
         rest.stacksFrom = undefined;
       }
@@ -720,9 +717,7 @@ function validateChanceStates(entries: Partial<Record<SkillSlot, SkillEntry>>, r
 }
 
 function validateWhileEffects(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
-  const grants = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).filter(
-    (e): e is StateGrantEffect & ClaimRefs => e.kind === 'state',
-  );
+  const grants = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).filter(isStateGrant);
   const counterChanges = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []).filter(
     (e): e is CounterChangeEffect & ClaimRefs => e.kind === 'counterChange',
   );
@@ -765,7 +760,7 @@ function validateStateGrants(entries: Partial<Record<SkillSlot, SkillEntry>>, ro
   const byState = new Map<NamedStateId, { effect: StateGrantEffect; path: string }[]>();
   for (const slot of SKILL_SLOTS) {
     entries[slot]?.effects.forEach((e, i) => {
-      if (e.kind !== 'state') return;
+      if (!isStateGrant(e)) return;
       byState.set(e.state, [...(byState.get(e.state) ?? []), { effect: e, path: `${root}.${slot}.effects[${i}]` }]);
     });
   }

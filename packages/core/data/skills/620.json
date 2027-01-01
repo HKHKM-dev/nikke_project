@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "proofOfViolation",
           "trigger": "healedByOthers",
           "target": "self",
@@ -70,7 +70,7 @@
           }
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "terminatedContract",
           "trigger": {
             "applied": "proofOfViolation"

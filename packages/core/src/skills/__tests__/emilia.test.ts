@@ -11,6 +11,7 @@ import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 import { fixedEnemy } from '../../__tests__/teamHelpers.ts';
+import { isStateGrant } from '../types.ts';
 
 const none = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
 const def = (skill1: unknown[], skill2: unknown[] = []) => ({
@@ -53,7 +54,7 @@ describe('scaling perFinalMaxAmmo（plan/design-emilia.md 2.1 節）', () => {
       parseSkillDefinition(
         def([
           {
-            kind: 'state',
+            kind: 'timed',
             state: 'freezingWitch',
             trigger: 'burstUse',
             target: 'self',
@@ -194,7 +195,7 @@ describe('エミリア（821）の定義', () => {
     const d = parseSkillDefinition(rawDefinition(821));
     expect(d.skills.skill1.effects.map((e) => e.kind)).toEqual(['timed', 'timed']);
     expect(d.skills.skill2.effects.map((e) => e.kind)).toEqual(['damage', 'timed']);
-    expect(d.skills.burst.effects.map((e) => e.kind)).toEqual(['state']);
+    expect(d.skills.burst.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual(['state']);
     expect(d.skills.burst.support).toBe('supported');
   });
 });

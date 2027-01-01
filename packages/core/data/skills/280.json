@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "concealment",
           "trigger": {
             "count": "normalHit",
@@ -73,7 +73,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "concealment",
           "trigger": "battleStart",
           "target": "self",
@@ -153,7 +153,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "concealment",
           "trigger": {
             "count": "normalHit",
@@ -235,7 +235,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "concealment",
           "trigger": "battleStart",
           "target": "self",
@@ -246,7 +246,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "frenzy",
           "trigger": {
             "count": "normalHit",

@@ -455,7 +455,7 @@ describe('compositionRows', () => {
   it('adds the state id to a grant, and is empty for a slot without a definition', () => {
     // バースト I の味方の有無で付与が入れ替わるキャラ（17）
     const effects = compositionRows([fixedSlot(17)], null).map((r) => r.effect);
-    expect(effects.some((e) => /^skill1\[\d+\] state [A-Za-z]+$/.test(e))).toBe(true);
+    expect(effects.some((e) => /^skill1\[\d+\] timed [A-Za-z]+$/.test(e))).toBe(true);
     expect(compositionRows([fixedSlot(271, { definition: null })], null)).toEqual([]);
   });
 });

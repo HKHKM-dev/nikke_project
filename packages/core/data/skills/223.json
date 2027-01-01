@@ -124,7 +124,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "memoryAbsorption",
           "trigger": {
             "everySeconds": 3,

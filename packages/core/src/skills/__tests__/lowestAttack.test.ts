@@ -60,7 +60,7 @@ describe('読み込み', () => {
     ).toThrow(/lowestAttack is only allowed in timed/);
     expect(() =>
       parse({
-        kind: 'state',
+        kind: 'timed',
         state: 'ragingCurrent',
         trigger: 'fullBurstStart',
         target: 'lowestAttack',
@@ -138,7 +138,7 @@ describe('順位の対象の段階の絞り込みを書けない組', () => {
     ).toThrow(/is only allowed in timed/);
     expect(() =>
       parse({
-        kind: 'state',
+        kind: 'timed',
         state: 'ragingCurrent',
         trigger: 'fullBurstStart',
         target: 'topAttack',

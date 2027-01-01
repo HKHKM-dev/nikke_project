@@ -27,7 +27,7 @@ function withSkill1(...effects: unknown[]): unknown {
   };
 }
 const warmUp = {
-  kind: 'state',
+  kind: 'timed',
   state: 'warmUp',
   trigger: { count: 'fullChargeShot' },
   target: 'self',

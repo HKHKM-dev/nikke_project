@@ -13,7 +13,7 @@ const parse = (effects: Record<string, unknown>[]) =>
   });
 const trigger = { count: 'normalShot', every: 2 };
 const stage = (state: string, extra: Record<string, unknown> = {}) => ({
-  kind: 'state',
+  kind: 'timed',
   state,
   trigger,
   target: 'self',
@@ -31,7 +31,7 @@ describe('selfState.sameFiring', () => {
   it('reads on a grant after a grant of the looked-at state with the same trigger', () => {
     const def = parse([stage('exploreRouteStage1'), stage('exploreRouteStage2', onLower())]);
     const e = def.skills.skill1.effects[1]!;
-    expect(e.kind === 'state' && e.condition?.selfState?.sameFiring).toBe(true);
+    expect(e.kind === 'timed' && e.state !== undefined && e.condition?.selfState?.sameFiring).toBe(true);
   });
 
   it('rejects a value other than true and a condition without a stack count', () => {
@@ -65,7 +65,7 @@ describe('selfState.sameFiring', () => {
       parse([
         stage('exploreRouteStage1'),
         {
-          kind: 'state',
+          kind: 'timed',
           state: 'exploreRouteStage1',
           trigger: 'burstUse',
           target: 'self',

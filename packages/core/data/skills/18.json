@@ -110,7 +110,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "superFirepowerCharge",
           "trigger": "fullBurstEnd",
           "target": "self",
@@ -172,7 +172,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "firepowerCharge",
           "trigger": "burstUse",
           "target": "self",
@@ -206,7 +206,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "superFirepower",
           "trigger": "burstUse",
           "target": "self",

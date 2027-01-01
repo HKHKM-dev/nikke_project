@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "metalGamma",
           "trigger": "battleStart",
           "target": "self",
@@ -58,7 +58,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "metalSigma",
           "trigger": "battleStart",
           "target": "self",
@@ -137,7 +137,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "metalSigma",
           "trigger": "fullBurstEnd",
           "target": "self",

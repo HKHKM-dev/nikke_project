@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "drunken",
           "trigger": "burstStage1Enter",
           "target": "self",
@@ -104,7 +104,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "hangover",
           "trigger": "fullBurstEnd",
           "target": "self",

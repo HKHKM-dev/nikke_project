@@ -18,7 +18,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "lingeringTaste",
           "trigger": {
             "buffApplied": "sustainedDamage"
@@ -43,7 +43,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "recommendedTaste",
           "trigger": {
             "buffApplied": "distributedDamage"

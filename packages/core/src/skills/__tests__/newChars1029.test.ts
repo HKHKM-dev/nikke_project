@@ -41,7 +41,7 @@ describe('5.1 「自分と〈状態〉の味方」（includeSelf）', () => {
 
   it('also works on a state grant', () => {
     const grant = {
-      kind: 'state',
+      kind: 'timed',
       state: 'followUp',
       trigger: 'burstUse',
       target: 'allies',

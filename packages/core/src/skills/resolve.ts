@@ -10,6 +10,8 @@ import type { ChangedWeapon } from './changedWeapon.ts';
 import type { BuffType } from './buffType.ts';
 import type { CounterId } from './counters.ts';
 import {
+  isStateGrant,
+  isUnnamedTimed,
   SKILL_SLOTS,
   selfHpThreshold,
   isEndedTrigger,
@@ -506,7 +508,7 @@ export function resolvePassives(def: SkillDefinition, character: CharacterData, 
     for (const effect of entry.effects) {
       // 静的な付与の中身は常時パッシブ（効果の並びの位置で足す。plan/design-named-state.md 3.4 節）。
       // 静的かは状態ごと（staticStatesOf）
-      if (effect.kind === 'state') {
+      if (isStateGrant(effect)) {
         if (statics.has(effect.state)) resolved.push(...staticContentsOf(effect, character, slot, levels[slot]));
         continue;
       }
@@ -759,7 +761,7 @@ export function resolveTimed(
         resolved.push(resolveWeaponChange(effect, character, slot, levels[slot], effectIndex));
         return;
       }
-      if (effect.kind !== 'timed') return;
+      if (!isUnnamedTimed(effect)) return;
       const window = resolveItemFields(effect, character, slot, levels[slot], effectIndex);
       window.trigger = resolveTimedTrigger(effect, slot, window.trigger);
       const value =
@@ -940,7 +942,7 @@ export function resolveStateGrants(
   const untrimmed: ResolvedStateGrant[] = [];
   for (const slot of SKILL_SLOTS) {
     def.skills[slot].effects.forEach((effect, effectIndex) => {
-      if (effect.kind !== 'state') return;
+      if (!isStateGrant(effect)) return;
       const until = effect.durationUntil;
       const counterEmpty = typeof until === 'object' && 'counterEmpty' in until ? until.counterEmpty : undefined;
       // HP の割合で解除される付与も、閉じる（untilSelfHpAtMost）までは「持続」と同じ窓
@@ -1027,7 +1029,7 @@ export function resolveMaxStacksUps(
   const out: ResolvedMaxStacksUp[] = [];
   for (const slot of SKILL_SLOTS) {
     for (const effect of def.skills[slot].effects) {
-      if (effect.kind !== 'state' || statics.has(effect.state)) continue;
+      if (!isStateGrant(effect) || statics.has(effect.state)) continue;
       for (const item of effect.contents ?? []) {
         if (!isMaxStacksUpContent(item)) continue;
         const amount = amountOf(item.maxStacksUp, character.skills[slot], levels[slot]);
@@ -1057,7 +1059,7 @@ export function resolveSkillCooldownDowns(
   const out: ResolvedSkillCooldownDown[] = [];
   for (const slot of SKILL_SLOTS) {
     for (const effect of def.skills[slot].effects) {
-      if (effect.kind !== 'state') continue;
+      if (!isStateGrant(effect)) continue;
       for (const item of effect.contents ?? []) {
         if (!isSkillCooldownDownContent(item)) continue;
         if (statics.has(effect.state))
@@ -1116,7 +1118,7 @@ export function resolveStateContents(
   const out: ResolvedStateContent[] = [];
   for (const slot of SKILL_SLOTS) {
     def.skills[slot].effects.forEach((effect, effectIndex) => {
-      if (effect.kind !== 'state' || effect.contents === undefined || statics.has(effect.state)) return;
+      if (!isStateGrant(effect) || effect.contents === undefined || statics.has(effect.state)) return;
       const grant = grants.find((g) => g.source.skill === slot && g.effectIndex === effectIndex)!;
       effect.contents.forEach((item, subIndex) => {
         // 最大スタック数▲の項目は resolveMaxStacksUps（subIndex は JSON の並びのまま）

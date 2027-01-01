@@ -112,7 +112,7 @@ describe('美しさと S1 の攻撃力▲の読み直し（段 6 の PR 2）', (
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects).toMatchObject([
       {
-        kind: 'state',
+        kind: 'timed',
         state: 'decoy',
         trigger: 'battleStart',
         target: 'self',
@@ -120,7 +120,7 @@ describe('美しさと S1 の攻撃力▲の読み直し（段 6 の PR 2）', (
         durationUntil: 'battleEnd',
       },
       {
-        kind: 'state',
+        kind: 'timed',
         state: 'decoy',
         trigger: 'burstStage3Enter',
         target: 'self',
@@ -128,7 +128,7 @@ describe('美しさと S1 の攻撃力▲の読み直し（段 6 の PR 2）', (
         durationUntil: 'battleEnd',
       },
       {
-        kind: 'state',
+        kind: 'timed',
         buffType: 'buff',
         state: 'beauty',
         trigger: { everySeconds: 3 },

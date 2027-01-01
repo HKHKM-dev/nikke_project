@@ -16,7 +16,7 @@ const def = (skill1: unknown[], skill2: unknown[] = []) => ({
   },
 });
 const card = (item: unknown, extra: Record<string, unknown> = {}) => ({
-  kind: 'state',
+  kind: 'timed',
   state: 'magician',
   trigger: 'fullBurstEnd',
   target: 'burstUsers',

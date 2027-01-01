@@ -64,7 +64,7 @@ describe('トーブ（宝物版）のバースト（その場しのぎの奇跡�
     const copy = structuredClone(def);
     copy.treasureSkills.skill1!.effects = [
       {
-        kind: 'state',
+        kind: 'timed',
         state: 'temporaryModification',
         trigger: 'battleStart',
         target: 'self',

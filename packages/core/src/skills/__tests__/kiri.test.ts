@@ -88,7 +88,7 @@ describe('「〈絞り込み〉の味方 N 機」（allies と targetCount）', 
     };
     expect(() => effectOf(passive)).toThrow(/targetCount is not allowed in passive/);
     const grant = {
-      kind: 'state',
+      kind: 'timed',
       state: 'camouflage',
       trigger: 'burstUse',
       target: 'allies',

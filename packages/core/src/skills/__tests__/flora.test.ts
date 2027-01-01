@@ -16,6 +16,7 @@ import { applyTreasure } from '../treasure.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
+import { isStateGrant } from '../types.ts';
 
 type RawDefinition = {
   skills: Record<string, { effects: Record<string, unknown>[]; notes?: unknown[] }>;
@@ -42,10 +43,19 @@ function parseWith(slot: 'skills' | 'treasureSkills', skill: string, index: numb
 describe('読み込み', () => {
   it('reads the base and the treasure versions of all three slots', () => {
     expect(def.skills.skill1.effects.map((e) => e.kind)).toEqual(['heal', 'stackChange']);
-    expect(def.skills.skill2.effects.map((e) => e.kind)).toEqual(['state', 'timed']);
+    expect(def.skills.skill2.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual(['state', 'timed']);
     expect(def.skills.burst.effects.map((e) => e.kind)).toEqual(['heal', 'timed']);
-    expect(def.treasureSkills?.skill1?.effects.map((e) => e.kind)).toEqual(['state', 'heal', 'stackChange', 'timed']);
-    expect(def.treasureSkills?.skill2?.effects.map((e) => e.kind)).toEqual(['state', 'timed', 'timed']);
+    expect(def.treasureSkills?.skill1?.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual([
+      'state',
+      'heal',
+      'stackChange',
+      'timed',
+    ]);
+    expect(def.treasureSkills?.skill2?.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual([
+      'state',
+      'timed',
+      'timed',
+    ]);
     expect(def.treasureSkills?.burst?.effects.map((e) => e.kind)).toEqual(['heal', 'timed', 'timed']);
   });
 

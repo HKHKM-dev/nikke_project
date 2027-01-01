@@ -20,7 +20,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "myOwnStar",
           "trigger": "battleStart",
           "target": "self",
@@ -129,7 +129,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "everyonesStar",
           "trigger": "battleStart",
           "target": "self",
@@ -328,7 +328,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "shootingStar",
           "trigger": "burstUse",
           "target": "self",

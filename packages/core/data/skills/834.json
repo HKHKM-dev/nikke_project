@@ -132,7 +132,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "attackState",
           "trigger": "burstUse",
           "target": "self",

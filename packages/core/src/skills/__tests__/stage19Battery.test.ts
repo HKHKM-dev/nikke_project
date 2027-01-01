@@ -18,7 +18,7 @@ const character = characterOf(ARK_RANGER_BLACK);
 type Effect = Record<string, unknown>;
 
 const transform: Effect = {
-  kind: 'state',
+  kind: 'timed',
   state: 'transformation',
   trigger: { counterFull: 'battery' },
   target: 'self',

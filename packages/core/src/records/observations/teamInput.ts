@@ -12,7 +12,13 @@ import { isMaxHpOnlyEffect } from '../../skills/composition.ts';
 import { MAX_SKILL_LEVELS } from '../../skills/resolve.ts';
 import type { TreasurePhase } from '../../skills/treasure.ts';
 import { battleSecondsToFrames } from '../../time.ts';
-import { SKILL_SLOTS, type SkillDefinition, type SkillEntry, statContentsOf } from '../../skills/types.ts';
+import {
+  isStateGrant,
+  SKILL_SLOTS,
+  type SkillDefinition,
+  type SkillEntry,
+  statContentsOf,
+} from '../../skills/types.ts';
 import type { ObservedCoreHitRate, TeamInput, TeamSlotInput } from '../../team.ts';
 import type { BuildMasters, CharacterData, EnemyPresetMaster } from '../../types.ts';
 import { type RecordingBuild, type RecordingEntry, teamBySlot } from '../recordings.ts';
@@ -67,7 +73,7 @@ function readsCasterMaxHp(definition: SkillDefinition | null, teamHpMoves: boole
     entry.effects.some(
       (e) =>
         ('scaling' in e && e.scaling === 'casterFinalMaxHp' && (e.kind !== 'heal' || teamHpMoves)) ||
-        (e.kind === 'state' && statContentsOf(e.contents).some((c) => c.scaling === 'casterFinalMaxHp')),
+        (isStateGrant(e) && statContentsOf(e.contents).some((c) => c.scaling === 'casterFinalMaxHp')),
     ),
   );
 }

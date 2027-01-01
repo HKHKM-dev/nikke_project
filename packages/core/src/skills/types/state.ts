@@ -74,7 +74,7 @@ export function statContentsOf(contents: readonly StateContentItem[] | undefined
 }
 
 /**
- * 状態の付与（plan/design-named-state.md 5.2 節）。timed から値の欄（stat・ref・scaling・decrease）を除き、目録の id（state）を
+ * 状態の付与（名前 state のある timed。plan/design-named-state.md 5.2 節）。名前の無い timed から値の欄（stat・ref・scaling・decrease）を除き、目録の id（state）を
  * 足したもの。窓の作り方は timed と同じ（発火・対象・維持・上書き延長・スタック・条件・段）。同じ定義の同じ状態の付与は 1 つの状態
  * （発火をまとめて和集合・スタックの段にする）で、中身（contents）を持てるのはそのうち 1 つ、維持とスタックの上限は同じ（スタックしない
  * 状態の秒の維持は、付与ごとに値が違ってよい。窓は始まりごとの維持の和集合。plan/design-rosanna.md 2 節）。
@@ -85,9 +85,9 @@ export function statContentsOf(contents: readonly StateContentItem[] | undefined
  */
 export type StateGrantEffect = Omit<
   TimedEffect,
-  'kind' | 'stat' | 'ref' | 'scaling' | 'decrease' | 'amplifies' | 'durationUntil'
+  'kind' | 'state' | 'contents' | 'stat' | 'ref' | 'scaling' | 'decrease' | 'amplifies' | 'durationUntil'
 > & {
-  kind: 'state';
+  kind: 'timed';
   /**
    * timed と同じ維持の終わりの出来事と、カウンタが 0 になった時（CounterEmptyUntil）・HP が X% 以下の時（SelfHpAtMostUntil）・
    * ほかの状態が終わった時（StateEndUntil）

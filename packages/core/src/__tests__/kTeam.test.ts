@@ -9,6 +9,7 @@ import { MAX_SKILL_LEVELS, resolvePassives } from '../skills/resolve.ts';
 import type { TeamInput } from '../team.ts';
 import { characterOf, rawDefinition } from './data.ts';
 import { fixedTeam } from './teamHelpers.ts';
+import { isStateGrant } from '../skills/types.ts';
 
 const K = 41;
 
@@ -17,9 +18,17 @@ describe('K の定義', () => {
 
   it('defines every line of S1, S2 and the Burst', () => {
     expect(def.skills.skill1.support).toBe('supported');
-    expect(def.skills.skill1.effects.map((e) => e.kind)).toEqual(['state', 'stackChange', 'damage', 'removeState']);
+    expect(def.skills.skill1.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual([
+      'state',
+      'stackChange',
+      'damage',
+      'removeState',
+    ]);
     expect(def.skills.skill2.support).toBe('supported');
-    expect(def.skills.skill2.effects.map((e) => e.kind)).toEqual(['state', 'removeState']);
+    expect(def.skills.skill2.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual([
+      'state',
+      'removeState',
+    ]);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects.map((e) => e.kind)).toEqual(['weaponChange', 'timed', 'timed']);
   });

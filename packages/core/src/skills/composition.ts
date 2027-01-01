@@ -20,6 +20,8 @@ import { skillValue, type SkillLevels } from './resolve.ts';
 import { statesMatching, type NamedStateId } from './states.ts';
 import { adjacentSlotsOf, matchesTargetFilter, needsFixedTargets } from './targets.ts';
 import {
+  isStateGrant,
+  isUnnamedTimed,
   SKILL_SLOTS,
   burstStepChangeOf,
   isHealOnlyTarget,
@@ -210,19 +212,18 @@ export function fixedTargetsOf(
     return slots.sort((a, b) => ratio(a) - ratio(b) || a - b);
   }
   // heal の両隣と「基本バースト段階が N の」（エイダの S1 の吸収回復）は、timed と同じ枠の決め方
-  if (effect.kind !== 'passive' && effect.kind !== 'timed' && effect.kind !== 'state' && effect.kind !== 'heal')
-    return undefined;
+  if (effect.kind !== 'passive' && effect.kind !== 'timed' && effect.kind !== 'heal') return undefined;
   const squad = 'targetSquad' in effect && effect.targetSquad !== undefined;
   const rid = 'targetCharacter' in effect ? effect.targetCharacter : undefined;
   const longest = effect.target === 'longestChargeTime';
   if (!needsFixedTargets(effect)) return undefined;
   // 枠の決め方の無い組（読み込みが落とす。heal でない HP の割合・値と最終防御力の順位と、付与の targetLeftmost）には枠を書かない
   // （skills/targets.ts の守りが、枠の無い対象として落とす）
-  if (isHealOnlyTarget(effect.target) || (effect.kind === 'state' && effect.targetLeftmost !== undefined))
+  if (isHealOnlyTarget(effect.target) || (isStateGrant(effect) && effect.targetLeftmost !== undefined))
     return undefined;
   const self = characters[selfIndex];
   if (!self) throw new Error(`no character in slot ${selfIndex}`);
-  const windowed = effect.kind === 'timed' || effect.kind === 'state';
+  const windowed = effect.kind === 'timed';
   const persona = effect.kind === 'passive' ? undefined : effect;
   // 時間で変わる状態は、ここでは状態で絞らない（発火のフレームに絞る。plan/design-rei-tentative.md 2.2 節）
   const state = windowed && !held ? effect.targetState : undefined;
@@ -247,7 +248,7 @@ export function fixedTargetsOf(
     if (!matchesTargetFilter(effect, fullCharacter(c, i))) return;
     candidates.push(i);
   });
-  if (effect.kind === 'timed' && effect.targetLeftmost === true) return candidates.slice(0, 1);
+  if (isUnnamedTimed(effect) && effect.targetLeftmost === true) return candidates.slice(0, 1);
   if (!longest) return candidates;
   const seconds = (i: number) => fullCharacter(characters[i]!, i).shot.chargeTime;
   return candidates.sort((a, b) => seconds(b) - seconds(a) || a - b);
@@ -262,7 +263,7 @@ export function isHeldTargetState(
   states: readonly (readonly NamedStateId[] | undefined)[],
   granted: ReadonlySet<NamedStateId>,
 ): boolean {
-  if (effect.kind !== 'timed' || effect.targetState === undefined) return false;
+  if (!isUnnamedTimed(effect) || effect.targetState === undefined) return false;
   const matching = statesMatching(effect.targetState);
   if (states.some((held) => held?.some((s) => matching.includes(s)) === true)) return false;
   return matching.some((s) => granted.has(s));
@@ -277,7 +278,7 @@ export function grantedStatesOf(definition: SkillDefinition | null | undefined):
   const out = new Set<NamedStateId>();
   if (!definition) return out;
   for (const slot of SKILL_SLOTS)
-    for (const e of definition.skills[slot].effects) if (e.kind === 'state') out.add(e.state);
+    for (const e of definition.skills[slot].effects) if (isStateGrant(e)) out.add(e.state);
   return out;
 }
 
@@ -517,8 +518,8 @@ function applyCompositionToSlot(
 /** 最大HP のみ▲ の効果（常時・while・timed・状態の中身）か */
 export function isMaxHpOnlyEffect(e: SkillEffect): boolean {
   return (
-    ((e.kind === 'passive' || e.kind === 'timed') && e.stat === 'maxHpOnly') ||
-    (e.kind === 'state' && statContentsOf(e.contents).some((c) => c.stat === 'maxHpOnly'))
+    ((e.kind === 'passive' || isUnnamedTimed(e)) && e.stat === 'maxHpOnly') ||
+    (isStateGrant(e) && statContentsOf(e.contents).some((c) => c.stat === 'maxHpOnly'))
   );
 }
 
@@ -552,7 +553,7 @@ function withAdjacentStates(
     if (!definition) return;
     for (const slot of SKILL_SLOTS) {
       for (const e of definition.skills[slot].effects) {
-        if (e.kind !== 'state' || e.targetAdjacent === undefined || !isBattleLongGrant(e)) continue;
+        if (!isStateGrant(e) || e.targetAdjacent === undefined || !isBattleLongGrant(e)) continue;
         // 外す効果のある状態は戦闘中ずっと付いているとは限らない（staticStatesOf と同じ規則）
         if (removedStatesOf(definition).has(e.state)) continue;
         // 付与の対象と同じ枠（武器種・コード・クラスの絞り込みも。fixedTargetsOf）
@@ -630,10 +631,10 @@ function pinRandomTargets(slot: TeamSlotInput, pin: number): TeamSlotInput {
   const skills = { ...definition.skills };
   for (const key of SKILL_SLOTS) {
     const entry = definition.skills[key];
-    if (!entry.effects.some((e) => e.kind === 'timed' && e.targetRandom === true)) continue;
+    if (!entry.effects.some((e) => isUnnamedTimed(e) && e.targetRandom === true)) continue;
     changed = true;
     const effects = entry.effects.map((e) =>
-      e.kind === 'timed' && e.targetRandom === true
+      isUnnamedTimed(e) && e.targetRandom === true
         ? { ...e, fixedTargets: (e.fixedTargets ?? []).filter((i) => i === pin) }
         : e,
     );

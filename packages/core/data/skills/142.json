@@ -78,7 +78,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "sleepy",
           "trigger": {
             "count": "fullChargeShot"
@@ -102,7 +102,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "wakeUp",
           "trigger": {
             "count": "fullChargeShot",

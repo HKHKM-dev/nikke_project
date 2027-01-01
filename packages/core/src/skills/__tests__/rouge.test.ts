@@ -21,7 +21,7 @@ const effectOf = (effect: Record<string, unknown>) =>
   parseSkillDefinition(definitionWith(effect)).skills.skill1.effects[0]!;
 
 const grant = {
-  kind: 'state',
+  kind: 'timed',
   state: 'swordCoin',
   trigger: 'battleStart',
   target: 'allies',

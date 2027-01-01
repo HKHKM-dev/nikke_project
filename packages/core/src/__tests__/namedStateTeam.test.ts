@@ -1,4 +1,4 @@
-// 名前の付いた状態の語彙編（plan/design-named-state.md・plan/design-named-state-impl.md 2 節）: 状態の付与（kind: 'state'）の検証、
+// 名前の付いた状態の語彙編（plan/design-named-state.md・plan/design-named-state-impl.md 2 節）: 状態の付与（kind: 'timed'）の検証、
 // 同じ状態の中身の窓を付与をまたいで和集合にすること、条件つき・順位の対象の付与と「〈状態名〉が適用された時」、1 パス目の順位、
 // calc の射撃の数え方。定義は data/skills のもの（ウンファ：TU・クイーン（真）・雪子）と、それを書き換えたもの
 import { describe, expect, it } from 'vitest';
@@ -36,7 +36,7 @@ const definitionWith = (effects: Record<string, unknown>[]) => ({
   skills: { skill1: { effects }, skill2: empty, burst: empty },
 });
 const camouflage = {
-  kind: 'state',
+  kind: 'timed',
   state: 'camouflage',
   trigger: 'burstUse',
   target: 'self',
@@ -48,7 +48,7 @@ const parse = (effects: Record<string, unknown>[]): SkillDefinition => parseSkil
 
 describe('状態の付与の検証（parseSkillDefinition）', () => {
   it('checks each content item as a timed with the fields of the grant', () => {
-    expect(parse([camouflage]).skills.skill1.effects[0]).toMatchObject({ kind: 'state', state: 'camouflage' });
+    expect(parse([camouflage]).skills.skill1.effects[0]).toMatchObject({ kind: 'timed', state: 'camouflage' });
     const { durationSeconds: _, ...noSeconds } = camouflage;
     expect(() => parse([{ ...noSeconds, durationShots: 3, contents: [{ stat: 'attack', ref: 1 }] }])).toThrow(
       /a duration in shots is not supported for "attack"/,
@@ -102,7 +102,7 @@ describe('状態の付与の検証（parseSkillDefinition）', () => {
 
   it('rejects a grant that looks at its own state, and ids of the other side', () => {
     const baton = {
-      kind: 'state',
+      kind: 'timed',
       state: 'batonPass',
       trigger: 'burstUse',
       target: 'allies',
@@ -156,7 +156,7 @@ describe('calc の射撃の数え方（一本化の段 A-1。plan/design-unify-s
   // バーストの受けるダメージ▲（weaponChangeShot）を外し、自分の射撃の回数で開く窓をカモフラージュのフルチャージの付与だけにする
   const withoutBurstTaken = () => {
     const raw = structuredClone(rawDefinition<RawDefinition>(EUNHWA));
-    raw.skills.burst!.effects = raw.skills.burst!.effects.filter((x) => x.kind !== 'timed');
+    raw.skills.burst!.effects = raw.skills.burst!.effects.filter((x) => x.kind !== 'timed' || x.state !== undefined);
     // 炸裂弾（使用武器変更）を指す注記は、効果の番号が 1 つ詰まるので抜く
     raw.skills.burst!.notes = (raw.skills.burst!.notes ?? []).filter(
       (n) => (n as { refers?: string }).refers === undefined,
@@ -197,7 +197,7 @@ describe('条件つき・順位の対象の付与と「〈状態名〉が適用�
   it('applies a conditional grant only while the condition holds, and fires the damage at each application', () => {
     // 「自分が分配ダメージ増加状態なら」（S2 のバースト 3 段階突入時の▲。C-0391）、通常攻撃 10 回ごと
     const input = withGrant({
-      kind: 'state',
+      kind: 'timed',
       state: 'followUp',
       trigger: { count: 'normalShot', every: 10 },
       condition: { selfBuffed: 'distributedDamage' },
@@ -226,7 +226,7 @@ describe('条件つき・順位の対象の付与と「〈状態名〉が適用�
 
   it('applies a ranked grant to the slot chosen by the rank at each fire', () => {
     const input = withGrant({
-      kind: 'state',
+      kind: 'timed',
       state: 'followUp',
       trigger: 'fullBurstStart',
       target: 'topAttack',

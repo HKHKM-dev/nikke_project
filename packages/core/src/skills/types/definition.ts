@@ -73,7 +73,7 @@ export function staticStatesOf(definition: SkillDefinition | null | undefined): 
   const removed = new Set<NamedStateId>();
   for (const slot of SKILL_SLOTS) {
     for (const e of definition.skills[slot].effects) {
-      if (e.kind === 'state') allStatic.set(e.state, (allStatic.get(e.state) ?? true) && isStaticStateGrant(e));
+      if (isStateGrant(e)) allStatic.set(e.state, (allStatic.get(e.state) ?? true) && isStaticStateGrant(e));
       else if (e.kind === 'removeState') removed.add(e.state);
     }
   }
@@ -122,8 +122,7 @@ export function hasReloadEndEffect(definition: SkillDefinition): boolean {
   return SKILL_SLOTS.some((slot) =>
     definition.skills[slot].effects.some(
       (e) =>
-        ((e.kind === 'timed' || e.kind === 'state') && e.durationUntil === 'reloadEnd') ||
-        ('trigger' in e && isReloadEndTrigger(e.trigger)),
+        (e.kind === 'timed' && e.durationUntil === 'reloadEnd') || ('trigger' in e && isReloadEndTrigger(e.trigger)),
     ),
   );
 }
@@ -167,6 +166,16 @@ export type SkillEffect = (
   IndirectReads &
   BurstStepModeField;
 
+/** 名前のある状態の付与か（timed のうち、state の欄があるもの。値は中身 contents が持つ） */
+export function isStateGrant(e: SkillEffect): e is StateGrantEffect {
+  return e.kind === 'timed' && e.state !== undefined;
+}
+
+/** 名前の無い timed か（値は stat の欄が持つ） */
+export function isUnnamedTimed(e: SkillEffect): e is TimedEffect {
+  return e.kind === 'timed' && e.state === undefined;
+}
+
 /** 定義の、段を持つ静的な効果（burstReentry・burstStepChange。どちらも 1 つの定義に 1 つまで）の段。無ければ null */
 function stepEffectOf(
   definition: SkillDefinition | null | undefined,
@@ -207,7 +216,6 @@ export const SKILL_EFFECT_KINDS = [
   'coverHeal',
   'burstStepChange',
   'allyGaugeAdd',
-  'state',
   'removeState',
   'removeDebuff',
   'cancelState',

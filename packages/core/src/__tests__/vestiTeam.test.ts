@@ -45,7 +45,11 @@ function vestiRun(input: TeamInput) {
 describe('ベスティー（91）の定義', () => {
   it('grants Survival Instinct 1–3 from the 1st–3rd Burst uses, restarting the count after 45 s, and is not static', () => {
     const def = parseSkillDefinition(rawDefinition(VESTI));
-    expect(def.skills.skill2.effects.map((e) => (e.kind === 'state' ? [e.state, e.trigger] : e.kind))).toEqual([
+    expect(
+      def.skills.skill2.effects.map((e) =>
+        e.kind === 'timed' && e.state !== undefined ? [e.state, e.trigger] : e.kind,
+      ),
+    ).toEqual([
       ['survivalInstinct1', { count: 'burstUse', atLeast: 1, resetAfterSeconds: 45 }],
       ['survivalInstinct2', { count: 'burstUse', atLeast: 2, resetAfterSeconds: 45 }],
       ['survivalInstinct3', { count: 'burstUse', atLeast: 3, resetAfterSeconds: 45 }],

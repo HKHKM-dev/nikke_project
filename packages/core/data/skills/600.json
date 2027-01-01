@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "singingEffect",
           "trigger": {
             "count": "fullChargeShot"
@@ -29,7 +29,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "dancingEffect",
           "trigger": {
             "count": "fullChargeShot"
@@ -165,7 +165,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "assignedPartSinging",
           "trigger": "burstUse",
           "target": "self",
@@ -180,7 +180,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "assignedPartDancing",
           "trigger": "burstUse",
           "target": "self",
@@ -198,7 +198,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "singAlong",
           "trigger": "burstUse",
           "target": "allies",

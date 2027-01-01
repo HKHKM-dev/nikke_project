@@ -197,7 +197,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "vamp",
           "trigger": "fullBurstStart",
           "durationUntil": "battleEnd",

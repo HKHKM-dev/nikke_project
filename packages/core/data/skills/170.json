@@ -267,7 +267,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "designatedTarget",
           "trigger": "burstHit",
           "target": "enemy",

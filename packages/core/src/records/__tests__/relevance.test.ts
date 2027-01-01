@@ -158,7 +158,7 @@ describe('録画で起きうるか（2 節の 4）', () => {
       places: [],
       type: 'effect',
       claims: [],
-      shape: { kind: 'state', trigger: 'partialChargeShot' },
+      shape: { kind: 'timed', trigger: 'partialChargeShot' },
     };
     expect(impossibleReason(partial, { ...r, mode: 'range-3min' })).toBeUndefined();
     expect(impossibleReason(partial, { ...r, mode: 'range-normal' })).toBe('敵のジャンプが無い（C-1001）');

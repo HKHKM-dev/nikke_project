@@ -100,7 +100,7 @@ function manaWithoutFiring() {
   expect(skill1.effects[1]).toMatchObject({ kind: 'heal' });
   const skill2 = def.skills.skill2;
   expect(skill2.effects[0]).toMatchObject({
-    kind: 'state',
+    kind: 'timed',
     buffType: 'buff',
     state: 'metalSigma',
     trigger: 'battleStart',

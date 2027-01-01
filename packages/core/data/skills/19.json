@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "intoTheFraySharpenedResolve",
           "trigger": "battleStart",
           "target": "self",
@@ -45,7 +45,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "openWounds",
           "trigger": {
             "everySeconds": 4,
@@ -70,7 +70,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "openWounds",
           "trigger": "burstUse",
           "target": "enemy",
@@ -90,7 +90,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "intoTheFrayPenetrantWish",
           "trigger": "burstUse",
           "target": "self",

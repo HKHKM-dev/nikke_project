@@ -219,7 +219,7 @@ describe('特定のキャラ（targetCharacter。自分の王）', () => {
 
   it('narrows a state grant the same way', () => {
     const grant = {
-      kind: 'state',
+      kind: 'timed',
       state: 'persona',
       trigger: 'burstUse',
       target: 'allies',

@@ -30,7 +30,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "persona",
           "trigger": "battleStart",
           "target": "self",
@@ -127,7 +127,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "batonPass",
           "trigger": "burstUse",
           "enemyElement": "Wind",

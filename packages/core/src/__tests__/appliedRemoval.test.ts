@@ -24,7 +24,7 @@ const defOf = (effects: Record<string, unknown>[]) =>
 
 /** 自分の通常攻撃 every 回ごとに付く、10 秒のカモフラージュ */
 const grant = (every: number) => ({
-  kind: 'state',
+  kind: 'timed',
   state: 'camouflage',
   trigger: { count: 'normalShot', every },
   target: 'self',
@@ -52,7 +52,7 @@ describe('解除の { applied } の読み込み', () => {
 
   it('rejects a removal on a state granted on an applied trigger (applied triggers do not chain)', () => {
     const chained = {
-      kind: 'state',
+      kind: 'timed',
       state: 'batonPass',
       trigger: { applied: 'camouflage' },
       target: 'self',

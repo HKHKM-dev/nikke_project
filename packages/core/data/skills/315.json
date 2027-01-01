@@ -28,7 +28,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "spyLens",
           "trigger": {
             "count": "fullChargeShot"

@@ -106,11 +106,7 @@
           "en": "Police Badge on self at the start of battle (a barrier of X% of final max HP, 10 s) does not change damage by itself (it matters only with an effect reading barriers in the team; this grant is not defined, so the model does not put self in a barrier state; the barrier amount is out of scope, requirements 5.2). Only the Burst's Indomitability and the Skill 2 heal over time when it ends read Police Badge (neither affects damage)",
           "kind": "indirect",
           "path": "barrier",
-          "effect": {
-            "kind": "state",
-            "target": "self",
-            "trigger": "battleStart"
-          }
+          "effect": { "kind": "timed", "stat": "unknown", "target": "self", "trigger": "battleStart" }
         }
       ]
     },

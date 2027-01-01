@@ -67,9 +67,7 @@
           "ja": "最大弾数のリロードが完了した時の変更準備（リロード時間を 3 秒に固定・6 秒・最後の弾丸で攻撃時に解除）は、オートの射撃では効く回が無い（撃ち切りのリロードは最後の弾丸で外れるか 6 秒で切れた後に始まり、ハイドのリロードは込め終わらずに止まる）ので、モデルでは付けない（要件 4.2 節）",
           "en": "Preparation for Change on reloading to max ammo (reload time fixed at 3 s, 6 s, removed on firing the last bullet) never takes effect under auto fire (a reload from empty starts after it was removed by the last bullet or expired after 6 s, and a hide reload stops without finishing), so the model does not apply it (requirements 4.2)",
           "kind": "outOfScope",
-          "effect": {
-            "kind": "state"
-          },
+          "effect": { "kind": "timed", "stat": "unknown", "target": "unknown", "trigger": "unknown" },
           "claims": [
             "C-1253"
           ]

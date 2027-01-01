@@ -15,7 +15,7 @@ describe('語彙の検証', () => {
   it('accepts the definition, with inFullBurst false on the S1 attack up and true on the S2 attack up', () => {
     const def = parseSkillDefinition(raw);
     const attackOf = (slot: 'skill1' | 'skill2') =>
-      def.skills[slot].effects.find((e) => e.kind === 'timed' && e.stat === 'attack');
+      def.skills[slot].effects.find((e) => e.kind === 'timed' && e.state === undefined && e.stat === 'attack');
     expect(attackOf('skill1')).toMatchObject({ condition: { inFullBurst: false } });
     expect(attackOf('skill2')).toMatchObject({ condition: { inFullBurst: true } });
   });

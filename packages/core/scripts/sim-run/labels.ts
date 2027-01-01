@@ -6,7 +6,7 @@ import {
   type ItemEffect,
   type ResolvedTrigger,
 } from '../../src/skills/resolve.ts';
-import { isAllStackableChange, type SkillEffect } from '../../src/skills/types.ts';
+import { isStateGrant, isAllStackableChange, type SkillEffect } from '../../src/skills/types.ts';
 
 /** 効果の値（比は %、固定値はそのまま。発動者の防御力の比は、分かれば掛けた後の量も） */
 export function effectValueText(e: ItemEffect, appliedAmount?: number): string {
@@ -82,5 +82,5 @@ export function stateLabelOf(e: SkillEffect): string {
   if (e.kind === 'stackChange') return isAllStackableChange(e) ? ' allStackable' : ` ${e.state}`;
   // 敵の状態の解除は (enemy) を添える（plan/design-phantom.md 2.3 節）
   if (e.kind === 'removeState') return e.target === 'enemy' ? ` ${e.state}(enemy)` : ` ${e.state}`;
-  return e.kind === 'state' ? ` ${e.state}` : '';
+  return isStateGrant(e) ? ` ${e.state}` : '';
 }

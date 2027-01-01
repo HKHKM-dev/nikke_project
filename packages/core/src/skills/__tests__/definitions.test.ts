@@ -152,7 +152,9 @@ describe('data/skills', () => {
           // 自分に付く状態の中身も、付与の target で読み込みを通る（parse/state.ts）
           const speed =
             ('stat' in effect && effect.stat === 'attackSpeed') ||
-            (effect.kind === 'state' && statContentsOf(effect.contents).some((c) => c.stat === 'attackSpeed'));
+            (effect.kind === 'timed' &&
+              effect.state !== undefined &&
+              statContentsOf(effect.contents).some((c) => c.stat === 'attackSpeed'));
           if (!speed) continue;
           expect(ATTACK_SPEED_WEAPONS as readonly string[], `${slot}: attackSpeed on self`).toContain(
             character.weaponType,
@@ -180,7 +182,9 @@ describe('data/skills', () => {
         for (const effect of def.skills[slot].effects) {
           const scale =
             ('stat' in effect && effect.stat === 'fireStanceScale') ||
-            (effect.kind === 'state' && statContentsOf(effect.contents).some((c) => c.stat === 'fireStanceScale'));
+            (effect.kind === 'timed' &&
+              effect.state !== undefined &&
+              statContentsOf(effect.contents).some((c) => c.stat === 'fireStanceScale'));
           if (!scale) continue;
           expect(stanceFrames(character.shot), `${slot}: fireStanceScale needs a fire-stance weapon`).not.toBeNull();
         }
@@ -207,7 +211,7 @@ describe('data/skills', () => {
               ? [effect.damageRef, ...(effect.maxAmmoRef === undefined ? [] : [effect.maxAmmoRef])]
               : effect.kind === 'cycle'
                 ? effect.steps.map((s) => s.ref)
-                : effect.kind === 'state'
+                : effect.kind === 'timed' && effect.state !== undefined
                   ? // 2 段目の段 14 の PR 3: 最大スタック数▲の項目の amountRef と、1 回に付けるスタックの数の stacksPerFireRef も
                     [
                       ...(effect.contents ?? []).flatMap(contentRefsOf),
@@ -266,9 +270,9 @@ describe('data/skills', () => {
                 // ブレッディ: バーストのあと味効果▲は Lv10 で 349.8%（上限は 1000% で見る）
                 // トリナ: バーストの根張り（『敵全体に』で終わるバーストスキルダメージ▲）は Lv10 で 435.6%（上限は 1000% で見る）
                 const stat =
-                  effect.kind === 'timed' || effect.kind === 'passive'
+                  effect.kind === 'passive' || (effect.kind === 'timed' && effect.state === undefined)
                     ? effect.stat
-                    : effect.kind === 'state'
+                    : effect.kind === 'timed' && effect.state !== undefined
                       ? statContentsOf(effect.contents).find((c) => c.ref === ref)?.stat
                       : undefined;
                 // カウンタの増減の量は割合でなく、カウンタの上限で見る（ベルベットの弾丸ポーチは 6000 発）
@@ -289,7 +293,7 @@ describe('data/skills', () => {
       for (const slot of SKILL_SLOTS) {
         for (const effect of def.skills[slot].effects) {
           // 名前の付いた状態の語彙編: 付与（state）も timed と同じトリガー
-          if (effect.kind !== 'timed' && effect.kind !== 'damage' && effect.kind !== 'state') continue;
+          if (effect.kind !== 'timed' && effect.kind !== 'damage') continue;
           const t = effect.trigger;
           if (typeof t !== 'object' || !('everyRef' in t) || t.everyRef === undefined) continue;
           const counts = Array.from({ length: SKILL_LEVEL_MAX }, (_, i) =>
@@ -301,7 +305,8 @@ describe('data/skills', () => {
           ).toBe(true);
           // 2 段目の段 3: クラウンの S2（リラックスの付与）の回数は Lv で変わる（Lv1 で 65 回 → Lv10 で 43 回。Lv ごとに読む）。
           // それまで回復（この検査の外）に書いていたので見えていなかった。付与のほかは、どの Lv も同じ回数
-          if (effect.kind !== 'state') expect(new Set(counts).size, `${slot} everyRef ${t.everyRef}`).toBe(1);
+          if (effect.kind !== 'timed' || effect.state === undefined)
+            expect(new Set(counts).size, `${slot} everyRef ${t.everyRef}`).toBe(1);
         }
       }
     });
@@ -350,11 +355,7 @@ describe('data/skills', () => {
       for (const slot of SKILL_SLOTS) {
         for (const effect of def.skills[slot].effects) {
           // 名前の付いた状態の語彙編: 付与（state）の維持も同じ
-          if (
-            (effect.kind !== 'timed' && effect.kind !== 'cycleEvery' && effect.kind !== 'state') ||
-            effect.durationRef === undefined
-          )
-            continue;
+          if ((effect.kind !== 'timed' && effect.kind !== 'cycleEvery') || effect.durationRef === undefined) continue;
           const seconds = Array.from({ length: SKILL_LEVEL_MAX }, (_, i) =>
             skillValue(character.skills[slot], effect.durationRef!, i + 1),
           );
@@ -451,7 +452,7 @@ describe('data/skills', () => {
           def.skills[slot].effects.some(
             (e) =>
               ('stat' in e && e.stat === stat) ||
-              (e.kind === 'state' && statContentsOf(e.contents).some((c) => c.stat === stat)),
+              (e.kind === 'timed' && e.state !== undefined && statContentsOf(e.contents).some((c) => c.stat === stat)),
           );
         if (writes('maxHp')) expect(character.skills[slot].description.ja, slot).not.toMatch(/最大HPのみ/);
         if (writes('maxHpOnly')) expect(character.skills[slot].description.ja, slot).toMatch(/最大HPのみ/);

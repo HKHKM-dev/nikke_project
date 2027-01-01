@@ -173,7 +173,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "exospineMk2",
           "trigger": "burstUse",
           "target": "self",

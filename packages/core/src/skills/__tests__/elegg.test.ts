@@ -107,7 +107,7 @@ describe('エレグ（500）のバースト', () => {
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
       { kind: 'burstDamage', ref: 3, damageType: 'skill' },
-      { kind: 'state', state: 'boomInstall', trigger: 'burstHit', target: 'allies', buffType: 'debuff', enemy: true },
+      { kind: 'timed', state: 'boomInstall', trigger: 'burstHit', target: 'allies', buffType: 'debuff', enemy: true },
       { kind: 'timed', buffType: 'buff', trigger: 'burstUse', stat: 'distributedDamage' },
     ]);
   });
@@ -133,7 +133,7 @@ describe('エレグ（500）のバースト', () => {
 
   it('allows burstHit only in timed and state grants of a burst slot with burst damage', () => {
     const grant = {
-      kind: 'state',
+      kind: 'timed',
       state: 'boomInstall',
       trigger: 'burstHit',
       target: 'enemy',
@@ -154,7 +154,7 @@ describe('エレグ（500）のバースト', () => {
   it('holds only enemy-held stats in a state on the enemy, and only enemy states', () => {
     const damage = { kind: 'burstDamage', ref: 3, damageType: 'skill' };
     const grant = (extra: Record<string, unknown>) => ({
-      kind: 'state',
+      kind: 'timed',
       state: 'boomInstall',
       trigger: 'burstHit',
       target: 'enemy',

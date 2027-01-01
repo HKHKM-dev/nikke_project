@@ -22,7 +22,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "crescendo",
           "trigger": {
             "count": "lastShot"
@@ -183,7 +183,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "crescendo",
           "trigger": {
             "count": "critHit",

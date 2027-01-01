@@ -19,7 +19,9 @@ const character = characterOf(RED_HOOD);
 const def = parseSkillDefinition(raw);
 const burstIndex = (kind: string, step: string) =>
   raw.skills.burst.effects.findIndex(
-    (e) => e.kind === kind && (e.condition as { burstStep?: string } | undefined)?.burstStep === step,
+    (e) =>
+      (e.kind === 'timed' && e.state !== undefined ? 'state' : e.kind) === kind &&
+      (e.condition as { burstStep?: string } | undefined)?.burstStep === step,
   );
 const overflowIndex = raw.skills.skill1.effects.findIndex((e) => e.stat === 'chargeSpeedOverflow');
 

@@ -83,7 +83,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "beastCage",
           "trigger": "burstUse",
           "target": "self",
@@ -130,7 +130,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "theLastHowl",
           "trigger": "burstUse",
           "target": "self",
@@ -161,7 +161,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "redWolf",
           "trigger": "burstUse",
           "target": "self",

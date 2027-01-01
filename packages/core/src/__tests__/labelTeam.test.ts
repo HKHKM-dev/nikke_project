@@ -53,7 +53,7 @@ describe('レーベルの定義', () => {
       },
     ]);
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'state', state: 'sharedDelusion', trigger: 'burstUse', target: 'self', buffType: 'buff' },
+      { kind: 'timed', state: 'sharedDelusion', trigger: 'burstUse', target: 'self', buffType: 'buff' },
     ]);
     expect(def.skills.burst.notes?.map((n) => n.kind)).toEqual(['indirect']);
   });

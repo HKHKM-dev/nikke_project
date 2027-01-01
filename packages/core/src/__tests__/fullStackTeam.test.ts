@@ -25,7 +25,7 @@ const parse = (effects: Record<string, unknown>[]) =>
     skills: { skill1: { effects }, skill2: empty, burst: empty },
   });
 const relax = {
-  kind: 'state',
+  kind: 'timed',
   state: 'camouflage',
   trigger: { count: 'normalShot', every: 3 },
   target: 'self',

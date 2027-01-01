@@ -27,7 +27,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "strawberryCandy",
           "trigger": {
             "count": "normalHit",
@@ -136,7 +136,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "strawberryCandy",
           "trigger": {
             "count": "normalHit",
@@ -209,7 +209,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "attract",
           "trigger": "burstUse",
           "target": "self",

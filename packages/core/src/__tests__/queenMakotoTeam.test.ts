@@ -32,7 +32,7 @@ describe('クイーン（真）の S1 の有利コードの攻撃ダメージ▲
     const def = parseSkillDefinition(rawDefinition(QUEEN));
     expect(def.skills.skill1.effects).toContainEqual(
       expect.objectContaining({
-        kind: 'state',
+        kind: 'timed',
         state: 'persona',
         trigger: 'battleStart',
         target: 'self',

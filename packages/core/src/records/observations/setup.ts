@@ -234,13 +234,18 @@ export type AddedEffect = {
   replace?: number;
 };
 
+/** 古い記録の kind: "state"（名前のある付与）を、いまの timed に読み替える（plan/design-buff-state-alignment.md 4.4 節） */
+function withCurrentKind(add: AddedEffect): AddedEffect {
+  return add.effect.kind === 'state' ? { ...add, effect: { ...add.effect, kind: 'timed' } } : add;
+}
+
 /** buffType（skills/buffType.ts）の要る効果なのに、書いていない addEffects があるか。欄ができる前の記録にだけある */
 export function lacksBuffType(setup: Partial<CompareSetup> | undefined): boolean {
-  return (setup?.addEffects ?? []).some((a) => needsBuffType(a.effect));
+  return (setup?.addEffects ?? []).some((a) => needsBuffType(withCurrentKind(a).effect));
 }
 
 function needsBuffType(effect: Record<string, unknown>): boolean {
-  return (effect.kind === 'timed' || effect.kind === 'state') && effect.buffType === undefined;
+  return effect.kind === 'timed' && effect.buffType === undefined;
 }
 
 /**
@@ -284,13 +289,13 @@ export function withAddedEffects(definition: SkillDefinition, adds: readonly Add
       for (const effect of entry.effects as Record<string, unknown>[]) {
         // バースト段階の変更の側（burstStepMode）も読み込みで書く欄
         delete effect.burstStepMode;
-        if (effect.kind !== 'state' || effect.enemy !== true) continue;
+        if (effect.kind !== 'timed' || effect.enemy !== true) continue;
         delete effect.enemy;
         effect.target = 'enemy';
       }
     }
   }
-  for (const add of adds) {
+  for (const add of adds.map(withCurrentKind)) {
     const group = add.treasure === true ? json.treasureSkills : json.skills;
     const entry = group?.[add.skill];
     if (entry === undefined)

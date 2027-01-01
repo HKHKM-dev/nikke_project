@@ -77,7 +77,7 @@ describe('firesDuring: "weaponChange"（発火の窓）', () => {
 
 describe('stat burstCooldown（バーストスキルのクールタイム▼ の維持の付いた形）', () => {
   const fervor = (content: Record<string, unknown>) => ({
-    kind: 'state',
+    kind: 'timed',
     state: 'fervor',
     trigger: 'battleStart',
     target: 'self',
@@ -156,7 +156,7 @@ describe('モランのバースト・S1（V-0530）', () => {
       ...definition,
       treasureSkills: {
         ...definition.treasureSkills,
-        skill1: { ...s1, effects: s1.effects.filter((e) => e.kind !== 'state') },
+        skill1: { ...s1, effects: s1.effects.filter((e) => e.kind !== 'timed' || e.state === undefined) },
       },
     } as SkillDefinition;
     expect(run(3, withoutFervor).schedule!.activations.length).toBe(base.length);

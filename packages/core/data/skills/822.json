@@ -61,7 +61,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "barrier",
           "trigger": "burstUse",
           "target": "allies",

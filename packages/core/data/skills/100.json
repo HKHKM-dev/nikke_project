@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "heroVision",
           "trigger": {
             "count": "fullChargeShot"
@@ -170,7 +170,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "heroVision",
           "trigger": {
             "count": "fullChargeShot"

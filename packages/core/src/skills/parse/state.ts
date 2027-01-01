@@ -105,7 +105,7 @@ export function parseStateGrantEffect(v: Record<string, Json>, path: string): St
     fail(`${path}.targetBurstStep`, 'is only allowed in timed with target "topAttack"');
   if (fields.target === 'lowestAttack') fail(`${path}.target`, 'lowestAttack is only allowed in timed');
   const buffType = oneOf(BUFF_TYPES, v.buffType, `${path}.buffType`);
-  const effect: StateGrantEffect = { kind: 'state', state, ...fields, buffType };
+  const effect: StateGrantEffect = { kind: 'timed', state, ...fields, buffType };
   // 「〈stat〉増加効果が適用された時」の付与は自分にだけ（使い手はブレッディの味。plan/design-bready.md 2.1 節）
   if (isBuffAppliedTrigger(fields.trigger) && fields.target !== 'self')
     fail(`${path}.target`, 'a grant on a buff-applied trigger ({ buffApplied }) can only target "self"');

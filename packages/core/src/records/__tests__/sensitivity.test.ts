@@ -39,7 +39,7 @@ describe('定義の変え方', () => {
   });
 
   it('makes a timed effect last the whole battle from the start (plus), and skips other kinds', () => {
-    const timed = def.skills.skill2.effects.findIndex((e) => e.kind === 'timed');
+    const timed = def.skills.skill2.effects.findIndex((e) => e.kind === 'timed' && e.state === undefined);
     const v = variantDefinition(def, { rid: 17, root: 'skills', slot: 'skill2', index: timed }, 'plus', 180)!;
     const e = v.skills.skill2.effects[timed] as unknown as Record<string, unknown>;
     expect(e.trigger).toBe('battleStart');

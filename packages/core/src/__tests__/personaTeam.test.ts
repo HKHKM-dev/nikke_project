@@ -37,7 +37,7 @@ const yukikoDefinition = () => dataDefinition(YUKIKO);
 
 /** ペルソナの静的な付与（戦闘開始時・持続・自分） */
 const personaGrant = {
-  kind: 'state',
+  kind: 'timed',
   state: 'persona',
   trigger: 'battleStart',
   target: 'self',
@@ -143,7 +143,7 @@ describe('ペルソナの語彙の検証（parseSkillDefinition）', () => {
       parseSkillDefinition(definitionWith({ ...damage, trigger: 'fullBurstStart', delayFrames: 24 })),
     ).toThrow(/burstUse/);
     expect(() => parseSkillDefinition(definitionWith({ ...timed, name: 'followUp' }))).toThrow(
-      /name was replaced by a state grant/,
+      /name was replaced by state/,
     );
   });
 
@@ -165,7 +165,7 @@ describe('ペルソナ状態の味方への絞り込み（skills/composition.ts�
   const targetsOf = (input: TeamInput, slot: number, skill: 'skill2', state: string) => {
     const applied = applyCompositionToTeam(input);
     const effect = applied.slots[slot]!.skills!.definition!.skills[skill].effects.find(
-      (e) => e.kind === 'state' && e.state === state,
+      (e) => e.kind === 'timed' && e.state !== undefined && e.state === state,
     ) as StateGrantEffect;
     return effect.fixedTargets;
   };

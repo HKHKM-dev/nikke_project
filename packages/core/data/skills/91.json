@@ -22,7 +22,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "survivalInstinct1",
           "trigger": {
             "count": "burstUse",
@@ -47,7 +47,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "survivalInstinct2",
           "trigger": {
             "count": "burstUse",
@@ -68,7 +68,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "survivalInstinct3",
           "trigger": {
             "count": "burstUse",

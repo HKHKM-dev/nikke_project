@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "temporaryModification",
           "trigger": {
             "count": "normalShot",
@@ -115,7 +115,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "miracleOfMakeshifts",
           "trigger": "burstUse",
           "target": "allies",
@@ -145,7 +145,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "miracleOfMakeshiftsShotgun",
           "trigger": "burstUse",
           "target": "allies",
@@ -194,7 +194,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "emergencyCraftedBullets",
           "trigger": {
             "count": "normalShot",
@@ -212,7 +212,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "temporaryModification",
           "trigger": {
             "applied": "emergencyCraftedBullets"
@@ -290,7 +290,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "miracleOfMakeshifts",
           "trigger": "burstUse",
           "target": "allies",
@@ -318,7 +318,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "miracleOfMakeshiftsShotgun",
           "trigger": "burstUse",
           "target": "allies",

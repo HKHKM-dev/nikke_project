@@ -7,7 +7,7 @@ import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { staticStatesOf, type SkillDefinition } from '../skills/types.ts';
+import { isStateGrant, staticStatesOf, type SkillDefinition } from '../skills/types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import type { Element } from '../types.ts';
 import { rawDefinition } from './data.ts';
@@ -33,7 +33,7 @@ const parse = (effects: RawEffect[]): SkillDefinition =>
   });
 
 const forever = (state: string, extra: RawEffect = {}): RawEffect => ({
-  kind: 'state',
+  kind: 'timed',
   state,
   trigger: 'battleStart',
   target: 'self',
@@ -212,7 +212,7 @@ describe('マナ（2 段目の段 1 の 2.2 節）', () => {
   it('writes Metal γ as a static state and Metal σ as a state removed at the start of Full Burst', () => {
     const def = parseSkillDefinition(rawDefinition<RawDefinition>(MANA));
     expect(staticStatesOf(def)).toEqual(['metalGamma']);
-    expect(def.skills.skill2.effects.map((e) => e.kind)).toEqual([
+    expect(def.skills.skill2.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual([
       'state',
       'timed',
       'timed',

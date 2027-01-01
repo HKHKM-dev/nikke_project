@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "intoTheFraySereneMind",
           "trigger": "battleStart",
           "target": "self",
@@ -124,7 +124,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "intoTheFrayAtOneWithTheSword",
           "trigger": "burstUse",
           "target": "self",

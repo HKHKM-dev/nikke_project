@@ -32,7 +32,7 @@ describe('スタック量増減効果無効（stackImmutable）', () => {
   it('accepts the definition, with the mark on Memory Absorption', () => {
     const def = parseSkillDefinition(raw);
     const grant = def.skills.skill2.effects[absorption]!;
-    expect(grant).toMatchObject({ kind: 'state', state: 'memoryAbsorption', stackImmutable: true });
+    expect(grant).toMatchObject({ kind: 'timed', state: 'memoryAbsorption', stackImmutable: true });
   });
 
   it('needs stacks and true', () => {
@@ -76,7 +76,7 @@ describe('使用武器の変更の状態（weaponChange の state）', () => {
     const def = parseSkillDefinition(withIncineration());
     const effects = def.skills.burst.effects;
     expect(effects.at(-1)).toMatchObject({
-      kind: 'state',
+      kind: 'timed',
       state: 'memoryIncineration',
       trigger: 'burstUse',
       target: 'self',
@@ -102,7 +102,8 @@ describe('使用武器の変更の状態（weaponChange の state）', () => {
     const again = withAddedEffects(def, [
       { rid: NAYUTA, skill: 'skill2', effect: { kind: 'passive', target: 'self', stat: 'attack', ref: 6 } },
     ]);
-    const count = (d: typeof def) => d.skills.burst.effects.filter((e) => e.kind === 'state').length;
+    const count = (d: typeof def) =>
+      d.skills.burst.effects.filter((e) => e.kind === 'timed' && e.state !== undefined).length;
     expect(count(again)).toBe(1);
   });
 });

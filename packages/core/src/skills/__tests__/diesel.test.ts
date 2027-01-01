@@ -15,6 +15,7 @@ import {
 import { applyTreasure } from '../treasure.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
+import { isStateGrant } from '../types.ts';
 
 type RawDefinition = {
   skills: Record<string, { effects: Record<string, unknown>[]; notes?: unknown[] }>;
@@ -32,11 +33,18 @@ const treasure = applyTreasure(diesel, def, 3);
 describe('読み込み', () => {
   it('reads the base and the treasure versions of all three slots', () => {
     expect(def.skills.skill1.effects).toEqual([]);
-    expect(def.skills.skill2.effects.map((e) => e.kind)).toEqual(['state', 'ammoRefill']);
+    expect(def.skills.skill2.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual(['state', 'ammoRefill']);
     expect(def.skills.burst.effects.map((e) => e.kind)).toEqual(['burstDamage']);
     expect(def.treasureSkills?.skill1?.effects.map((e) => e.kind)).toEqual(['stackChange']);
-    expect(def.treasureSkills?.skill2?.effects.map((e) => e.kind)).toEqual(['state', 'ammoRefill', 'timed']);
-    expect(def.treasureSkills?.burst?.effects.map((e) => e.kind)).toEqual(['burstDamage', 'state']);
+    expect(def.treasureSkills?.skill2?.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual([
+      'state',
+      'ammoRefill',
+      'timed',
+    ]);
+    expect(def.treasureSkills?.burst?.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual([
+      'burstDamage',
+      'state',
+    ]);
   });
 
   it('takes existingOnly only on an increase on self', () => {

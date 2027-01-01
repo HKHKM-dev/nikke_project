@@ -49,7 +49,6 @@ export function parseEffect(v: Json, path: string, slot: SkillSlot): SkillEffect
     if (
       effect.kind !== 'passive' &&
       effect.kind !== 'timed' &&
-      effect.kind !== 'state' &&
       effect.kind !== 'cooldownReduction' &&
       effect.kind !== 'heal' &&
       effect.kind !== 'burstReentry' &&
@@ -59,7 +58,7 @@ export function parseEffect(v: Json, path: string, slot: SkillSlot): SkillEffect
     ) {
       fail(
         `${path}.${key}`,
-        `only allowed in passive, timed, state, cooldownReduction, heal, burstReentry and burstStepChange (burstStepMix also in damage and cycleEvery), found in ${effect.kind}`,
+        `only allowed in passive, timed, cooldownReduction, heal, burstReentry and burstStepChange (burstStepMix also in damage and cycleEvery), found in ${effect.kind}`,
       );
     }
     if (key === 'burstStepMix') effect.burstStepMix = parseBurstStepMixCondition(v[key], `${path}.${key}`);
@@ -80,10 +79,10 @@ export function parseEffect(v: Json, path: string, slot: SkillSlot): SkillEffect
       effect.enemyElement = oneOf(ELEMENTS, v[key], `${path}.${key}`);
       continue;
     }
-    if (effect.kind !== 'passive' && effect.kind !== 'timed' && effect.kind !== 'state' && effect.kind !== 'damage') {
+    if (effect.kind !== 'passive' && effect.kind !== 'timed' && effect.kind !== 'damage') {
       fail(
         `${path}.${key}`,
-        `only allowed in passive, timed, state and damage (withCharacter also in heal, enemyElement also in ammoRefill), found in ${effect.kind}`,
+        `only allowed in passive, timed and damage (withCharacter also in heal, enemyElement also in ammoRefill), found in ${effect.kind}`,
       );
     }
     if (key === 'withCharacter') effect.withCharacter = parseWithCharacterCondition(v[key], `${path}.${key}`);
@@ -91,13 +90,24 @@ export function parseEffect(v: Json, path: string, slot: SkillSlot): SkillEffect
   }
   // 「〈前列／後列〉に配置されている時」（passive・timed・付与。plan/design-rouge.md 2.2 節）
   if (v.row !== undefined) {
-    if (effect.kind !== 'passive' && effect.kind !== 'timed' && effect.kind !== 'state')
-      fail(`${path}.row`, `only allowed in passive, timed and state, found in ${effect.kind}`);
+    if (effect.kind !== 'passive' && effect.kind !== 'timed')
+      fail(`${path}.row`, `only allowed in passive and timed, found in ${effect.kind}`);
     effect.row = oneOf(FORMATION_ROWS, v.row, `${path}.row`);
   }
   if (v.claims !== undefined) effect.claims = parseClaimRefs(v.claims, `${path}.claims`);
   return effect;
 }
+
+/** 名前（state）のある timed だけに書ける欄。名前の無い timed には使うニケがいないので、計算していない */
+const NAMED_ONLY_KEYS = [
+  'contents',
+  'undispellable',
+  'stacksFrom',
+  'stacksPerFireRef',
+  'leadFrames',
+  'stackRefresh',
+  'stackImmutable',
+] as const;
 
 type EffectBodyParser = (v: Record<string, Json>, path: string, slot: SkillSlot) => SkillEffect;
 
@@ -114,7 +124,12 @@ const EFFECT_BODY_PARSERS = {
     if (slot !== 'burst') fail(`${path}.kind`, `burstDamage is only allowed in burst, found in ${slot}`);
     return parseBurstDamageEffect(v, path);
   },
-  timed: (v, path) => parseTimedEffect(v, path),
+  timed: (v, path) => {
+    if (v.state !== undefined) return parseStateGrantEffect(v, path);
+    for (const key of NAMED_ONLY_KEYS)
+      if (v[key] !== undefined) fail(`${path}.${key}`, `${key} is not supported in a timed without state`);
+    return parseTimedEffect(v, path);
+  },
   damage: (v, path) => parseDamageEffect(v, path),
   weaponChange: (v, path) => parseWeaponChangeEffect(v, path),
   cycle: (v, path) => parseCycleEffect(v, path),
@@ -127,7 +142,6 @@ const EFFECT_BODY_PARSERS = {
   coverHeal: (v, path) => parseCoverHealEffect(v, path),
   burstStepChange: (v, path) => parseBurstStepChangeEffect(v, path),
   allyGaugeAdd: (v, path) => parseAllyGaugeAddEffect(v, path),
-  state: (v, path) => parseStateGrantEffect(v, path),
   removeState: (v, path) => parseRemoveStateEffect(v, path),
   removeDebuff: (v, path) => parseRemoveDebuffEffect(v, path),
   cancelState: (v, path) => parseCancelStateEffect(v, path),

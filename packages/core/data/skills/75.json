@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "intro",
           "trigger": {
             "count": "fullBurstStart",
@@ -35,7 +35,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "highlight",
           "trigger": {
             "count": "fullBurstStart",
@@ -146,11 +146,7 @@
           "ja": "味方の誰かがパーツを破壊した時の、自分を除く味方全体への消音（騒音公害免疫・3 スタック・持続）は、射撃場の的にパーツが無いので起きない",
           "en": "Mute (immunity to Noise Pollution, 3 stacks, continuous) for all allies except self when an ally destroys a part does not occur (the training target has no parts)",
           "kind": "outOfScope",
-          "effect": {
-            "kind": "state",
-            "target": "allies",
-            "trigger": "unknown"
-          },
+          "effect": { "kind": "timed", "stat": "unknown", "target": "allies", "trigger": "unknown" },
           "claims": [
             "C-0443"
           ]
@@ -220,7 +216,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "noisePollution",
           "trigger": "burstUse",
           "condition": {

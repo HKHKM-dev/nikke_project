@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "nanoCoating",
           "trigger": "battleStart",
           "target": "self",
@@ -29,11 +29,7 @@
           "reads": [
             "barrier"
           ],
-          "effect": {
-            "kind": "state",
-            "target": "self",
-            "trigger": "burstUse"
-          },
+          "effect": { "kind": "timed", "stat": "unknown", "target": "self", "trigger": "burstUse" },
           "claims": [
             "C-1383"
           ]

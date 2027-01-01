@@ -172,7 +172,7 @@ export type WeaponChangeEffect = {
   condition?: EffectCondition;
   /**
    * 変更の窓の間だけ自分に付く状態の id（「記憶燃焼：使用武器変更」の記憶燃焼。plan/design-nayuta.md 2.5 節。論点 2）。
-   * 読み込み（parse/definition.ts の parseEntry）が、同じきっかけ・維持・条件の中身の無い付与（kind: 'state'・自分。weaponChangeOf の印）を
+   * 読み込み（parse/definition.ts の parseEntry）が、同じきっかけ・維持・条件の中身の無い付与（自分。weaponChangeOf の印）を
    * 同じスロットの効果の終わりに足す。付与は発火のフレームから、変更は次のフレームから効く。撃ち切りで終わる変更（maxAmmoRef）とは組まない
    */
   state?: NamedStateId;
