@@ -7,8 +7,10 @@ import {
   planFixedCycle,
   type BurstCandidate,
 } from '../fixedCycle.ts';
+import { runSimulation } from '../../sim/engine.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { slotsByStep, type BurstSchedule } from '../schedule.ts';
+import { effectWindows, fixedTeam } from '../../__tests__/teamHelpers.ts';
 
 const starts = (s: BurstSchedule): number[] => s.fullBurstWindows.map((w) => w.start);
 
@@ -50,6 +52,37 @@ describe('planFixedCycle', () => {
     expect(short.fullBurstFramesTotal).toBe(0);
     expect(starts(planFixedCycle([c('Step3')], H + 1))).toEqual([H]);
     expect(starts(planFixedCycle([c('Step3')], 0))).toEqual([]);
+  });
+
+  it('puts the chain before the window when the Burst III delay is negative', () => {
+    const s = planFixedCycle(
+      [c('Step1'), c('Step2'), { burstStep: 'Step3', delays: { hitFrames: -1, effectFrames: 0 } }],
+      H + 1,
+    );
+    expect(s.activations.map((a) => a.frame)).toEqual([H - 1, H - 1, H - 1]);
+    expect(s.activations[2]).toMatchObject({ fullBurstStart: H, hitFrame: H - 1 });
+    expect(starts(s)).toEqual([H]);
+  });
+
+  // 405: hitFrames -1、835・162: effectFrames -1
+  it.each([405, 835, 162])('runs Nikke %i, whose Burst III delay is negative', (id) => {
+    const result = runSimulation(fixedTeam([id], null, { burstModel: 'fixed' }));
+    const bursts = result.schedule!.activations;
+    expect(bursts).toHaveLength(9);
+    expect(bursts[0]).toMatchObject({ frame: H - 1, fullBurstStart: H });
+    expect(result.totalDamage).toBeGreaterThan(0);
+  });
+
+  // 354（マスト：ロマンチックメイド）の S2 は 3 段階突入時に、1 段階突入時に付いた酩酊の数を読む。1 段階突入が発動より遅れると 1 回目が抜ける
+  it('enters Burst stage 1 no later than the chain when the Burst III delay is negative', () => {
+    const first = (step3: number): number | undefined =>
+      effectWindows(runSimulation(fixedTeam([354, 514, step3], null, { burstModel: 'fixed' })), 2, {
+        resourceId: 354,
+        skill: 'skill2',
+        stat: 'distributedDamage',
+      })[0]?.start;
+    expect(first(103)).toBe(H);
+    expect(first(405)).toBe(H - 1);
   });
 
   it('rejects a non-integer or negative duration and an inconsistent cycle', () => {

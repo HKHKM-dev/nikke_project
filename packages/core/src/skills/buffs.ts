@@ -449,7 +449,7 @@ export function maxAmmoRoundsOf(base: number, buffs: Pick<BuffTotals, 'maxAmmoPa
   return sumRoundedGroups(
     buffs.maxAmmoDown === 0 ? buffs.maxAmmoParts : buffs.maxAmmoParts.filter((p) => !p.noOverlap),
     (part) => `${part.source.startsWith('build:overload:') ? 'overload' : part.source}|${part.ratio}`,
-    // 1e-9 は、ちょうど 0.5 の端数（切り上げ）が浮動小数の誤差で下に落ちないため
+    // 1e-9 は、ちょうど 0.5 の端数（切り上げ）が浮動小数の誤差で下に落ちないため。▼のちょうど 0.5 を 0 の側に丸める根拠は無い（いまのデータに当たる組は無い）
     (part) => base * part.ratio + 1e-9,
   );
 }
