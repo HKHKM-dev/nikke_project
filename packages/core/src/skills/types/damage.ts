@@ -96,20 +96,22 @@ export type DamageEffect = {
   /**
    * 1 回の発動のヒットのうちバーストゲージを溜めるものの、発動した射撃からの遅れ（フレーム。昇順。V-0034）。
    * 0 は発と同じフレーム（V-0035 のモダニア）。段の gaugeHits（V-0030、C-0085）と同じで、1 ヒットで射手の targetBurstEnergyPerShot（フルチャージ倍率なし）を溜める。
-   * 射撃の回数トリガーのときだけ書ける。省略は溜めない
+   * 量は、ヒットの時に持っている変更後の武器に gaugePerShot があればその値（V-1064）。
+   * 射撃の回数トリガーのときだけ書ける（窓は firesDuring: 'weaponChange' だけ）。省略は溜めない
    */
   gaugeHits?: number[];
   /**
    * V-0545（plan/design-new-chars-1029.md 11.2 節の b）: 時間の周期のきっかけの倍率ダメージの、どのヒット（hitsRef の N ヒット）も射手の
    * 1 ヒットぶんのバーストゲージ（targetBurstEnergyPerShot。フルチャージ倍率なし）をヒットのフレームに溜める。1 パス目
-   * （frame/firstPass.ts）が周期の発火（periodShorten の短縮も）を追って予約する。delayFrames と組み、condition とは組み合わせない。
+   * （frame/firstPass.ts）が周期の発火（periodShorten の短縮も）を追って予約する。delayFrames と組み、周期のきっかけでは condition とは組み合わせない。
    * 射撃の回数のきっかけ（数える窓・確率なし）にも書ける（plan/design-skill-stage14.md 2.5 節。C-0426）。1 パス目が
    * 射撃を数えて発火を追い、ヒット（perCount { state } の数だけ 1 つずつ出すヒットなら、発火のフレームのスタック数のヒット）のフレームの
    * ゲージに予約する（オートファイアのどのヒットも射手の target_burst_energy_pershot を溜める）。
    * 召喚の攻撃（{ summon }）のきっかけなら、射手の何ヒットぶん溜めるかの
    * 数（2 以上の整数）も書ける（true は 1 ヒットぶん。plan/design-ein-near-feather.md 1.2 節）
    * V-0692（ラピ：レッドフードの粘着榴弾の付着は 25。C-0991）: 射撃の回数のきっかけは、回数の間隔の変更（cycleEvery の shotCounts）の窓の
-   * 中は窓の間隔で数える（射撃の止まりと同じ。C-0727）
+   * 中は窓の間隔で数える（射撃の止まりと同じ。C-0727）。条件は enemyState と、付いていればの selfState だけ書け、量は gaugeHits と同じく
+   * ヒットの時に持っている武器で決まる（ナユタの S1。V-1064）
    */
   gaugePerHit?: true | number;
   /** 編成に特定のキャラがいる条件 */

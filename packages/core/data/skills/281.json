@@ -19,7 +19,11 @@
             "en": "Normal-attack hits are counted throughout the battle (base-weapon shots included), and the damage is dealt only when a multiple of 5 is reached on a weapon-change shot (firesDuring weaponChange; H1 of V-0530). A multiple reached on a base-weapon shot passes without damage. The additional damage gets no core or range bonus but can crit. The target is the range target (one enemy)"
           },
           "claims": [
-            "C-0705"
+            "C-0705",
+            "C-1837"
+          ],
+          "gaugeHits": [
+            0
           ]
         }
       ],
@@ -77,8 +81,11 @@
           },
           "claims": [
             "C-0703",
-            "C-1769"
-          ]
+            "C-1769",
+            "C-1836"
+          ],
+          "instantFire": true,
+          "gaugePerShot": 2000
         },
         {
           "kind": "timed",
@@ -128,7 +135,11 @@
             "en": "Normal-attack hits are counted throughout the battle (base-weapon shots included), and the damage is dealt only when a multiple of 5 is reached on a weapon-change shot (firesDuring weaponChange; H1 of V-0530). A multiple reached on a base-weapon shot passes without damage. The additional damage gets no core or range bonus but can crit. The target is the range target (one enemy)"
           },
           "claims": [
-            "C-0705"
+            "C-0705",
+            "C-1837"
+          ],
+          "gaugeHits": [
+            0
           ]
         },
         {
@@ -223,8 +234,11 @@
           },
           "claims": [
             "C-0703",
-            "C-1769"
-          ]
+            "C-1769",
+            "C-1836"
+          ],
+          "instantFire": true,
+          "gaugePerShot": 2000
         },
         {
           "kind": "timed",

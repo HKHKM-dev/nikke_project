@@ -5,9 +5,17 @@ import { ZERO_HIT_RATE, pelletsPerShot } from '../../skills/buffs.ts';
 import { muzzleHitsOf } from '../../weapons.ts';
 import { shotHitRateAt, type LandingHitRateSpan, type SpanHitRates } from '../landing.ts';
 import type { FirstPassBase } from './base.ts';
+import type { ShooterStates } from './shooters.ts';
 
 /** 枠ごとのゲージの量（速度・発・命中・ペレット・障害物）を作る */
-export function createGauge({ controlledSlot, lists, options, passive, slots }: FirstPassBase) {
+export function createGauge({
+  controlledSlot,
+  lists,
+  options,
+  paramsAt,
+  passive,
+  slots,
+}: FirstPassBase & Pick<ShooterStates, 'paramsAt'>) {
   // ---- バースト ----
   const gaugeSpeed = passive.map((s) => s?.buffs.burstGaugeSpeed ?? 0);
   // 時間で変わるゲージ速度（timed・状態の中身）の件を持ちうる枠は、フレームの頭で
@@ -156,10 +164,16 @@ export function createGauge({ controlledSlot, lists, options, passive, slots }: 
   };
   /** 枠 i のヒットごとのゲージ（射手の 1 ヒットぶん。targetBurstEnergyPerShot × (1 + ゲージ速度)）の、このフレームの量 */
   const hitGaugeEnergy = (i: number): number => (timedGauge[i] ? targetEnergies[i]! * gaugeScale[i]! : hitEnergies[i]!);
+  /** 同じ量の、フレーム at に当たるヒットの分。at に持っている変更後の武器に読んだ値（gaugePerShot）があれば、その値で出す */
+  const heldHitGaugeEnergy = (i: number, at: number): number => {
+    const perShot = paramsAt(i, at).weapon?.gaugePerShot;
+    return hitGaugeEnergy(i) * (perShot === undefined ? 1 : perShot / targetEnergies[i]!);
+  };
   return {
     chargeGaugeOf,
     energyAt,
     gaugeHitsOf,
+    heldHitGaugeEnergy,
     hitGaugeEnergy,
     hitWeightAt,
     hitsAt,

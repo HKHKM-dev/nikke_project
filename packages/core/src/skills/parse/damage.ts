@@ -12,6 +12,7 @@ import {
   isEndedTrigger,
   isFullStackTrigger,
   isShotCountTrigger,
+  isStacksCondition,
   isSummonAttackTrigger,
   isTimerTrigger,
   type PeriodShorten,
@@ -235,9 +236,17 @@ function parseGaugeHitsAndCondition(v: Record<string, Json>, effect: DamageEffec
     effect.condition = parseCondition(v.condition, `${path}.condition`, CONDITION_KEYS_OF.damage);
     validateUsedBurst(effect.condition, trigger, `${path}.condition`);
   }
-  // ゲージは 1 パス目で溜めるので、1 パス目の後に決まる窓・条件とは組み合わせない（plan/design-kurumi-s2.md 2.4 節）
-  if (effect.gaugeHits !== undefined && (effect.condition !== undefined || hasCountingWindow(trigger))) {
-    fail(`${path}.gaugeHits`, 'gaugeHits cannot be used with a condition or a counting window (during)');
+  // ゲージは 1 パス目で溜めるので、1 パス目の後に決まる窓・条件とは組み合わせない（plan/design-kurumi-s2.md 2.4 節）。
+  // 使用武器の変更の発だけの窓（firesDuring weaponChange）は、1 パス目が発の武器で見る（C-0705）
+  const onChangedShot = isShotCountTrigger(trigger) && trigger.firesDuring === 'weaponChange';
+  if (
+    effect.gaugeHits !== undefined &&
+    (effect.condition !== undefined || (hasCountingWindow(trigger) && !onChangedShot))
+  ) {
+    fail(
+      `${path}.gaugeHits`,
+      'gaugeHits cannot be used with a condition or a counting window (except firesDuring weaponChange)',
+    );
   }
 }
 
@@ -439,14 +448,17 @@ function parseDamageGaugePerHit(v: Record<string, Json>, effect: DamageEffect, p
   // 1 パス目は発火のフレームより後のゲージだけを予約できる。条件は 1 パス目の後に絞るので組み合わせない
   if (effect.delayFrames === undefined) fail(`${path}.gaugePerHit`, 'gaugePerHit needs delayFrames');
   // エレグの S1（C-0773）: 射撃の回数のきっかけなら、条件 enemyState だけは 1 パス目が発火のフレームで見る（skills/holders/views.ts の enemyStateAt）
-  const enemyOnly =
+  // ナユタの S1（C-0937）: 「自分が〈状態〉なら」だけの selfState も同じ（selfStateAt）
+  const firstPassOnly =
     isShotCountTrigger(trigger) &&
     effect.condition !== undefined &&
-    Object.keys(effect.condition).every((k) => k === 'enemyState');
-  if (effect.condition !== undefined && !enemyOnly)
+    Object.keys(effect.condition).every((k) => k === 'enemyState' || k === 'selfState') &&
+    (effect.condition.selfState === undefined ||
+      (effect.condition.selfState.present && !isStacksCondition(effect.condition.selfState)));
+  if (effect.condition !== undefined && !firstPassOnly)
     fail(
       `${path}.gaugePerHit`,
-      'gaugePerHit cannot be used with a condition (except enemyState with a shot count trigger)',
+      'gaugePerHit cannot be used with a condition (except enemyState or a present selfState with a shot count trigger)',
     );
   effect.gaugePerHit = scaled ? (v.gaugePerHit as number) : true;
 }

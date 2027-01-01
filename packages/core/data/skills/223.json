@@ -56,8 +56,11 @@
             "en": "Once per Full Charge shot of the Memory Incineration weapon (all enemies means one enemy). It lands 37 frames after the shot, in the same HUD increment as effects[3] (V-0666)"
           },
           "claims": [
-            "C-0937"
-          ]
+            "C-0937",
+            "C-1838",
+            "C-1839"
+          ],
+          "gaugePerHit": true
         },
         {
           "kind": "damage",
@@ -75,8 +78,11 @@
             "en": "The range target is taken as the stage target (as for Neon: Vision Eye Skill 1). 37 frames after the same shot as effects[2]"
           },
           "claims": [
-            "C-0937"
-          ]
+            "C-0937",
+            "C-1838",
+            "C-1839"
+          ],
+          "gaugePerHit": true
         },
         {
           "kind": "heal",
@@ -248,8 +254,11 @@
             "C-1808",
             "C-1809",
             "C-1766",
-            "C-1814"
-          ]
+            "C-1814",
+            "C-1838"
+          ],
+          "gaugePerShot": 56000,
+          "fullChargeBurstEnergy": 2.5
         },
         {
           "kind": "timed",

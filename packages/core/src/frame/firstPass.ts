@@ -331,7 +331,7 @@ function runFirstPassOnce(
     windowsOf,
   };
   const shooterStatesLayer = createShooterStates(layerBase);
-  const upToGauge = { ...layerBase, ...createGauge(layerBase) };
+  const upToGauge = { ...layerBase, ...createGauge({ ...layerBase, ...shooterStatesLayer }) };
   const { updateTimedGaugeSpeed } = upToGauge;
   const upToShotGauges = { ...upToGauge, ...createShotGaugeTrackers(upToGauge) };
   const shotPausesLayer = createShotPauses(layerBase);
