@@ -80,6 +80,7 @@ export const INTAKE_OPTIONS = {
   copy: { type: 'boolean', default: false },
   'no-backup': { type: 'boolean', default: false },
   'no-push': { type: 'boolean', default: false },
+  unfinished: { type: 'boolean', default: false },
   'list-record': { type: 'boolean', default: false },
   // 1 本ずつの取り込み（まとめて取り込む親が渡す。人は使わない）
   child: { type: 'boolean', default: false },
@@ -180,55 +181,63 @@ export function reservedLabel(ids: readonly string[]): string {
   return `録画 ${ids[0]}${ids.length > 1 ? `〜${ids[ids.length - 1]}` : ''}`;
 }
 
-/** drive: の取り込み元を取り寄せる前に待つ長さ。待った後にサイズが変わっていれば、また待つ（上げている途中の版を取り込まない） */
+/** drive: の取り込み元が撮影の途中までの版だったとき、次に Drive の版を見るまで待つ長さ */
 export const UPLOAD_POLL_MS = 30_000;
 
-/** サイズを読み直す回数の上限（UPLOAD_POLL_MS × これ。超えたら止まる） */
-export const UPLOAD_POLL_LIMIT = 10;
+/** Drive の版を見直す回数の上限（10 分。終わりまでの版は、撮り終わりの 9 分後に上がったことがある。録画 1127） */
+export const UPLOAD_POLL_LIMIT = 20;
 
-/** 待つ前と後のサイズ（Drive の size。文字列）が同じなら、上げ終えたと見なす（サイズが読めないうちは見なさない） */
-export function uploadSettled(before: string | undefined, after: string | undefined): boolean {
-  return before !== undefined && before === after;
-}
-
-/** 1 回の読み直し（i は 1 始まり）。now は読めたもの、error は待てば直りうる（retryable が true の）読み直しの失敗 */
-export type UploadPoll<T> = { i: number; before: T } & (
-  { now: T; settled: boolean; error?: undefined } | { now?: undefined; settled: false; error: unknown }
-);
+/** 取り寄せた版。version は中身のハッシュ、finished は撮影を終えた（取り込んでよい）版か */
+export type Fetched = { version: string; finished: boolean };
 
 /**
- * Drive for desktop が上げ終えるまで待つ（intake.ts の drive:）。UPLOAD_POLL_MS ごとに read で読み直し、サイズが変わらなくなったら
- * 読み直したものを返す。UPLOAD_POLL_LIMIT 回読んでも定まらなければ null。retryable が true の失敗（Drive なら drive.ts の
- * isTransientDriveError）は 1 回に数えて続け、ほかの失敗はそのまま投げる
+ * 撮影を終えた版が取れるまで待つ（intake.ts の drive:）。fetch で取り寄せ、終えていなければ UPLOAD_POLL_MS ごとに current（Drive の
+ * いまの版）を見て、替わっていたら取り寄せ直す。UPLOAD_POLL_LIMIT 回見ても取れなければ null。待つ間の retryable が true の失敗は
+ * 1 回に数えて続け、ほかの失敗はそのまま投げる
  */
-export async function waitUploadSettled<T extends { size?: string }>(
-  first: T,
-  read: () => Promise<T>,
+export async function waitFinished<T extends Fetched>(
+  fetch: () => Promise<T>,
+  current: () => Promise<string>,
   {
     sleep,
     retryable,
-    onPoll,
+    log,
   }: {
     sleep: (ms: number) => Promise<unknown>;
     retryable: (error: unknown) => boolean;
-    onPoll: (poll: UploadPoll<T>) => void;
+    log: (line: string) => void;
   },
 ): Promise<T | null> {
-  let before = first;
-  for (let i = 1; i <= UPLOAD_POLL_LIMIT; i++) {
+  let got = await fetch();
+  for (let i = 1; !got.finished; i++) {
+    if (i > UPLOAD_POLL_LIMIT) return null;
+    log(
+      `撮影の途中までの版なので、${UPLOAD_POLL_MS / 1000} 秒待って Drive の版を見直す（${i}/${UPLOAD_POLL_LIMIT} 回目）`,
+    );
     await sleep(UPLOAD_POLL_MS);
-    let now: T;
     try {
-      now = await read();
+      if ((await current()) !== got.version) got = await fetch();
     } catch (error) {
       if (!retryable(error)) throw error;
-      onPoll({ i, before, settled: false, error });
-      continue;
+      log(`Drive を読めなかった: ${(error as Error).message}`);
     }
-    const settled = uploadSettled(before.size, now.size);
-    onPoll({ i, before, now, settled });
-    if (settled) return now;
-    before = now;
   }
-  return null;
+  return got;
+}
+
+/**
+ * Drive の版が version のままなら move で移し、移した後も同じ版かを見る（移した後も Drive for desktop が新しい版を上げうる）。
+ * 違う版があれば、移す前（moved が null）か後かと、その版を返す
+ */
+export async function moveSameVersion<R>(
+  version: string,
+  before: () => Promise<string>,
+  move: () => Promise<R>,
+  after: (moved: R) => Promise<string>,
+): Promise<{ moved: R; other: null } | { moved: R | null; other: string }> {
+  const now = await before();
+  if (now !== version) return { moved: null, other: now };
+  const moved = await move();
+  const then = await after(moved);
+  return { moved, other: then === version ? null : then };
 }

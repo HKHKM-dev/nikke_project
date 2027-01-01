@@ -4,11 +4,11 @@
   "folder": "range",
   "file": "20261114-1127_marciana-burst.mp4",
   "original": "2026-11-14_00-55-40.mp4",
-  "durationSec": 166,
-  "frames": null,
+  "durationSec": 199.3,
+  "frames": 11957,
   "fps": 60,
-  "sizeMB": 201.4,
-  "sha256": "438b74d3a4a0",
+  "sizeMB": 241.4,
+  "sha256": "aafc08441e9a",
   "team": [
     {
       "slot": 1,

@@ -3,7 +3,7 @@
 //   node tools/captures/intake.ts <元ファイル>... --name <識別子>[,<識別子>...] [--id NNNN] [--folder range] [--date YYYY-MM-DD]
 //        [--rid 271,-,870] [--controlled 1] [--treasure 2:3] [--target BigArms --element Fire --level 1] [--mode range-3min]
 //        [--fixed-spec on|off] [--build-snapshot <名前>|-] [--auto-fire on|off] [--auto-burst on|off] [--note "..."]... [--copy]
-//        [--no-backup] [--no-push]
+//        [--no-backup] [--no-push] [--unfinished]
 // 1 回の撮影の録画をまとめて取り込む（plan/design-workflow-simplification-2.md 1 節）。--name は元ファイルと同じ数を , で並べ、--note は
 // 1 つ（全部に同じ）か元ファイルと同じ数を繰り返す。--rid・--controlled・--treasure は ; で区切って録画ごとに書ける（区切らなければ
 // 全部に同じ。plan/design-workflow-simplification-17.md 9 節）。ほかの引数は全部の録画に同じものを使う。番号は --id から順に、--id が無ければ
@@ -24,9 +24,12 @@
 // 置けなかったら終了コード 1。置けたら録画の JSON に backup（日時・経路・一致したハッシュ）を書き足す（backup-log.md には書かない。
 // plan/design-workflow-simplification.md 2 節）。JSON は置く前に書くので、backup の無い JSON は置けたと確かめていない。
 // クラウド環境では、元ファイルを drive:<record の中の相対パス> で指す（plan/design-cloud-environment.md 6.3 節）。サービスアカウントで
-// record から取り寄せ（Drive for desktop が上げ終えるまで待ってから。waitUploaded。Drive の sha256 と突き合わせる。下見の
-// fetch.ts drive: で落とした、大きさとハッシュが record の写しと同じものがあれば、落とし直さずにそれを使う）、受け口の
-// move で種別フォルダへ規約名で移す（移せなければコピーと元のごみ箱への移動）。PC を付けると Drive for desktop が F:/record の写しを消し、
+// record から取り寄せ（Drive の sha256 と突き合わせる。下見の fetch.ts drive: で落とした、大きさとハッシュが record の写しと同じものが
+// あれば、落とし直さずにそれを使う）、撮影を終えた版かを確かめる: OBS は撮影中は断片の形（moof の並び）で書き、
+// 終えると 1 つの moov に直す（ffmpeg.ts の mp4Finished）。Drive for desktop は撮影の途中から上げるので、途中までの版なら、版が替わるのを
+// 待って取り寄せ直し、上限（intake-lib.ts の waitFinished）で、何も移さず・書かずに止まる。途中で切れたまま終わった録画（0717・1378）は
+// --unfinished で取り込む（オーナーに確かめてから。record から移すので、上がっていない終わりまでの版は上がらなくなりうる）。その後、受け口の
+// move で種別フォルダへ規約名で移す（移せなければコピーと元のごみ箱への移動）、移した後も同じ版かをハッシュで確かめる。PC を付けると Drive for desktop が F:/record の写しを消し、
 // bisync が E: に降ろす。--copy は使えない。record の一覧は --list-record。
 // 環境変数: NIKKE_DRIVE_SA_KEY・NIKKE_DRIVE_RECORD_FOLDER_ID・NIKKE_DRIVE_FOLDER_ID（drive.ts・fetch.ts）と受け口（gateway.ts）。
 // --rid は枠の順に rid を並べ、空枠は - で書く（台帳の team には埋まった枠だけを、その枠の番号で書く）。--controlled・--treasure の枠も
@@ -42,6 +45,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   statSync,
   unlinkSync,
   utimesSync,
@@ -74,23 +78,23 @@ import {
   batchNamesAndNotes,
   checkRecordingId,
   childArgs,
+  type Fetched,
   INTAKE_OPTIONS,
   isRecordingName,
   nextRecordingIds,
   parseControlledArg,
   parseOnOff,
   parseRidArg,
+  moveSameVersion,
   parseTreasureArg,
   perRecording,
   PER_RECORDING_FLAGS,
   reservedLabel,
   sequentialRecordingIds,
-  UPLOAD_POLL_LIMIT,
-  UPLOAD_POLL_MS,
-  waitUploadSettled,
+  waitFinished,
 } from './intake-lib.ts';
 import { Drive, DRIVE_CALL_MS, isTransientDriveError, type DriveFile } from './drive.ts';
-import { ffprobe, sha256 } from './ffmpeg.ts';
+import { ffprobe, mp4Finished, sha256 } from './ffmpeg.ts';
 import { cliArgs, fail, orFail } from '../../packages/core/scripts/cli.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -124,6 +128,8 @@ function freeRecordingIds(n: number, branchIds: readonly string[]): string[] {
 }
 
 if (!values.child) {
+  // 切れていると確かめた録画にだけ付ける（ほかの録画の確かめを外さない）
+  if (values.unfinished && positionals.length > 1) fail('--unfinished は 1 本ずつ付ける');
   // まとめて取り込む（冒頭の説明）: 1 本ずつ子のプロセスで回し、終わりに一覧を作り直して番号を押さえる
   if (positionals.length === 0 || !values.name) fail('元ファイル・--name が要る');
   const { names, notes } = orFail(() => batchNamesAndNotes(positionals.length, values.name!, values.note));
@@ -153,7 +159,7 @@ if (!values.child) {
     ['--auto-fire', values['auto-fire']],
     ['--auto-burst', values['auto-burst']],
   ];
-  const flags = [...(values.copy ? ['--copy'] : []), ...(values['no-backup'] ? ['--no-backup'] : [])];
+  const flags = (['copy', 'no-backup', 'unfinished'] as const).filter((k) => values[k]).map((k) => `--${k}`);
   // 育成のスナップショットは 1 回の撮影で同じなので、初めの録画で決めたものを残りに渡す（聞くのは 1 回）
   let snapshot = values['build-snapshot'];
   const written: string[] = [];
@@ -209,6 +215,7 @@ if (!source || !values.id || !values.name) fail('元ファイル・--id・--name
 // drive:<相対パス> なら、Drive の record から取り込む（クラウド環境。冒頭の説明）
 const fromDrive = driveRecordPath(source);
 if (fromDrive === null && !existsSync(source)) fail(`${source} が無い`);
+if (fromDrive === null && values.unfinished) fail('--unfinished は drive: から取り込むときだけ使う');
 if (fromDrive !== null) {
   if (fromDrive === '') fail('drive: の後に record の中のパスが要る（--list-record で一覧）');
   if (values.copy) fail('drive: から取り込むときは --copy を使えない（record の写しは移す）');
@@ -264,45 +271,6 @@ if (drive !== null) {
     fail(`${(e as Error).message}（--list-record で一覧）`);
   }
   if (drive.isFolder(driveSource)) fail(`drive:${fromDrive} はフォルダ`);
-  driveSource = await waitUploaded(drive, driveSource);
-}
-
-/**
- * 取り込み元は、Drive for desktop が上げ終えるまで待つ（撮っている間から上げ、後で同じファイルに新しい版を上げる。途中までの版を
- * 台帳に書かない）。待ち方は intake-lib.ts の waitUploadSettled。待てば直らない読み直しの失敗と、回数の上限で止まる
- */
-async function waitUploaded(drive: Drive, file: DriveFile): Promise<DriveFile> {
-  const seconds = `${UPLOAD_POLL_MS / 1000} 秒`;
-  console.log(
-    `${file.name} を Drive for desktop が上げ終えるまで、${seconds}ごとに ${UPLOAD_POLL_LIMIT} 回までサイズを見る（いま ${file.size} バイト）`,
-  );
-  const uploaded = await waitUploadSettled(file, () => drive.file(file.id), {
-    sleep,
-    retryable: isTransientDriveError,
-    onPoll: (p) => {
-      const at = `${p.i}/${UPLOAD_POLL_LIMIT} 回目`;
-      if (p.now === undefined) {
-        console.error(`読み直しに失敗（${at}）。もう ${seconds}待つ: ${(p.error as Error).message}`);
-        return;
-      }
-      console.log(
-        `待っている（${at}）: ${p.now.name}（保存日時 ${jst(p.now.modifiedTime)}・サイズ ${p.before.size} → ${p.now.size} バイト）` +
-          (p.settled ? '。変わらないので取り込む' : `。変わったので、もう ${seconds}待つ`),
-      );
-    },
-  }).catch((e: unknown) => fail(`${file.name} のメタデータを読み直せない: ${(e as Error).message}`));
-  return (
-    uploaded ??
-    fail(
-      `${file.name} は ${UPLOAD_POLL_LIMIT} 回読み直してもサイズが定まらない（か、読み直せない）。Drive for desktop が上げ終えたのを確かめてから、もう一度回す`,
-    )
-  );
-}
-
-/** Drive の時刻（UTC の ISO）を日本時間で（クラウドの時計は UTC） */
-function jst(iso: string | undefined): string {
-  if (iso === undefined) return '不明';
-  return `${new Date(Date.parse(iso) + 9 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ')} JST`;
 }
 
 function dateOf(): string {
@@ -399,6 +367,8 @@ if (existsSync(dest)) fail(`${dest} が既にある`);
 const driveSkip = values['no-backup'] ? '--no-backup' : driveUnavailable();
 const remoteFile = `${driveCaptures()}/${folder}/${file}`;
 let serverCopied = false;
+/** クラウドで、受け口が種別フォルダへ移したか */
+let movedInDrive = false;
 if (drive !== null) {
   // 種別フォルダに同じ名前があれば止める（受け口の move も上書きしないが、取り寄せる前に分かる）
   const folderHit = await drive.children(envId('NIKKE_DRIVE_FOLDER_ID'), folder);
@@ -442,35 +412,60 @@ function moveFile(src: string, to: string): void {
   }
 }
 
-/** 下見（fetch.ts drive:）で落としたもののうち、大きさとハッシュが record の写しと同じもの。無ければ null（取り寄せる） */
-async function fetchedPreview(): Promise<string | null> {
-  const path = fetchedRecord(fromDrive!, driveSource!.size);
-  if (path === null) return null;
-  const sums = await drive!.checksums(driveSource!.id);
-  const same =
-    sums.sha256 !== undefined
-      ? sums.sha256 === (await sha256(path))
-      : sums.md5 !== undefined && sums.md5 === (await md5(path));
-  if (!same) console.log(`${path} は record の写しとハッシュが違う（か突き合わせられない）ので、取り寄せる`);
-  return same ? path : null;
+/** Drive のファイルの版（持っているハッシュ。<種類>:<値>） */
+async function driveVersion(fileId: string): Promise<string> {
+  const { sha256: s, md5: m } = await drive!.checksums(fileId);
+  if (s === undefined && m === undefined) throw new Error('Drive がハッシュを持っていないので、突き合わせられない');
+  return s !== undefined ? `sha256:${s}` : `md5:${m}`;
+}
+
+/** 手元のファイルの版を、like と同じ種類のハッシュで */
+async function localVersion(path: string, like: string): Promise<string> {
+  return like.startsWith('md5:') ? `md5:${await md5(path)}` : `sha256:${await sha256(path)}`;
+}
+
+/** Drive のいまの版を手元に置く。下見（fetch.ts drive:）で落とした同じものがあればそれ、無ければ part に取り寄せる */
+async function fetchVersion(part: string): Promise<Fetched & { path: string; preview: boolean }> {
+  const id = driveSource!.id;
+  const want = await driveVersion(id);
+  const found = fetchedRecord(fromDrive!, (await drive!.file(id)).size);
+  const preview = found !== null && (await localVersion(found, want)) === want;
+  const path = preview ? found : part;
+  if (!preview) await drive!.download(id, part);
+  const version = await localVersion(path, want);
+  // 取り寄せる間に版が替わっていれば、終えていないとみて取り寄せ直す
+  const finished = version === (await driveVersion(id)) && (values.unfinished || mp4Finished(path));
+  if (values.unfinished) ffprobe(path); // 読めないファイルは、置き場所へ移す前に止める
+  return { path, preview, version, finished };
 }
 
 mkdirSync(dir, { recursive: true });
-// 下見（fetch.ts drive:）で落とした同じものがあれば、取り寄せずに移す
-const fetched = drive === null ? null : await fetchedPreview();
-if (fetched !== null) moveFile(fetched, dest);
-else if (drive !== null) {
+let how = values.copy ? '複製' : '移動';
+/** 取り込む版（drive: のとき） */
+let sourceVersion = '';
+if (drive !== null) {
   // 取り寄せは .part に書いてから名前を変える（途中で止まったものを録画と見なさない。fetch.ts と同じ）
   const part = `${dest}.part`;
-  await drive.download(driveSource!.id, part);
-  renameSync(part, dest);
+  const got = await waitFinished(
+    () => fetchVersion(part),
+    () => driveVersion(driveSource!.id),
+    { sleep, retryable: isTransientDriveError, log: (line) => console.log(line) },
+  ).catch((e: unknown) => {
+    rmSync(part, { force: true });
+    return fail(`${fromDrive} を取り寄せられない（何も移していない・書いていない）: ${(e as Error).message}`);
+  });
+  if (got === null) {
+    rmSync(part, { force: true });
+    fail(
+      `${fromDrive} は撮影の途中までの版のまま（何も移していない・書いていない）。撮影を終えたか、PC の Drive for desktop が上げ終えたかを確かめて、もう一度回す。途中で切れたまま終わった録画なら、オーナーに確かめて --unfinished を付ける`,
+    );
+  }
+  moveFile(got.path, dest);
+  sourceVersion = got.version;
+  how = got.preview ? '下見で落としたものを移動' : '取り寄せ';
 } else if (values.copy) copyFileSync(source, dest);
 else moveFile(source, dest);
-console.error(
-  fetched !== null
-    ? `${fetched} → ${dest}（下見で落としたものを移動）`
-    : `${source} → ${dest}（${drive !== null ? '取り寄せ' : values.copy ? '複製' : '移動'}）`,
-);
+console.error(`${source} → ${dest}（${how}）`);
 
 const probe = ffprobe(dest);
 const fullDigest = await sha256(dest);
@@ -550,28 +545,47 @@ async function verifyDrive(): Promise<'sha256' | 'md5' | null> {
   return null;
 }
 
-/** クラウド: 取り寄せたものを record の写しのハッシュと突き合わせ、受け口で種別フォルダへ規約名で移す */
+/** クラウド: 移す前と後に Drive の版が取り寄せたものと同じかを確かめながら、受け口で種別フォルダへ規約名で移す */
 async function moveInDrive(): Promise<boolean> {
-  const sums = await drive!.checksums(driveSource!.id);
-  let matched: 'sha256' | 'md5';
-  if (sums.sha256 !== undefined) {
-    if (sums.sha256 !== fullDigest) {
-      console.error(`sha256 が一致しない（取り寄せたもの: ${digest}、record: ${sums.sha256.slice(0, 12)}）`);
+  try {
+    const { moved, other } = await moveSameVersion(
+      sourceVersion,
+      () => driveVersion(driveSource!.id),
+      async () => {
+        const r = await move('record', fromDrive!, `${folder}/${file}`);
+        movedInDrive = true;
+        return r;
+      },
+      // 移したものは同じ ID のまま、コピーしたものは別の ID になる
+      async (r) => {
+        for (let i = 1; ; i++) {
+          try {
+            const id =
+              r.how === 'move'
+                ? driveSource!.id
+                : (await drive!.resolve(envId('NIKKE_DRIVE_FOLDER_ID'), `${folder}/${file}`)).id;
+            return await driveVersion(id);
+          } catch (e) {
+            if (i === 3 || !isTransientDriveError(e)) throw e;
+            await sleep(5_000);
+          }
+        }
+      },
+    );
+    if (other !== null) {
+      console.error(
+        `${moved === null ? '移す前' : '移した後'}に Drive の版が替わった（取り寄せたもの: ${sourceVersion}、いま: ${other}）`,
+      );
       return false;
     }
-    matched = 'sha256';
-  } else if (sums.md5 !== undefined && sums.md5 === (await md5(dest))) matched = 'md5';
-  else {
-    console.error(`record の写しのハッシュを突き合わせられない（md5 ${sums.md5 ?? 'なし'}）`);
-    return false;
-  }
-  try {
-    const r = await move('record', fromDrive!, `${folder}/${file}`);
-    return r.how === 'move'
+    const matched = sourceVersion.startsWith('sha256:') ? 'sha256' : 'md5';
+    return moved.how === 'move'
       ? placed('クラウドで record から移した', 'cloud-move', matched)
       : placed('クラウドで record からコピーし、元をごみ箱へ移した', 'cloud-copy', matched);
   } catch (e) {
-    console.error(`Drive の中で移せなかった: ${(e as Error).message}`);
+    console.error(
+      `${movedInDrive ? '移した後の版を確かめられなかった' : 'Drive の中で移せなかった'}: ${(e as Error).message}`,
+    );
     return false;
   }
 }
@@ -616,7 +630,9 @@ function placed(how: string, via: BackupVia, matched: RecordingBackup['matched']
 if (!(await syncToDrive())) {
   if (drive !== null) {
     console.error(
-      `records/recordings/${values.id}.json と ${dest} は書いたが、Drive の record の写しは移していない。原因を直したら、その 2 つを消して回し直す`,
+      movedInDrive
+        ? `Drive では ${remoteFile} に移してある。${dest} を消して node tools/captures/fetch.ts ${folder}/${file} で取り寄せ直し、records/recordings/${values.id}.json の長さ・フレーム数・大きさ・sha256 を実体に合わせ、ほかの録画にならって backup を書く（sha256 が台帳と同じなら、backup だけでよい）`
+        : `records/recordings/${values.id}.json と ${dest} は書いたが、Drive の record の写しは移していない。原因を直したら、その 2 つを消して回し直す`,
     );
     process.exit(1);
   }

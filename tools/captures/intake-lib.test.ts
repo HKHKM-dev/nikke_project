@@ -5,6 +5,7 @@ import {
   childArgs,
   INTAKE_OPTIONS,
   isRecordingName,
+  moveSameVersion,
   nextRecordingIds,
   parseControlledArg,
   parseOnOff,
@@ -15,9 +16,7 @@ import {
   sequentialRecordingIds,
   UPLOAD_POLL_LIMIT,
   UPLOAD_POLL_MS,
-  uploadSettled,
-  waitUploadSettled,
-  type UploadPoll,
+  waitFinished,
 } from './intake-lib.ts';
 
 describe('番号の割り当て', () => {
@@ -187,84 +186,86 @@ describe('--rid と --controlled（空枠は -）', () => {
   });
 });
 
-describe('drive: の取り込み元を上げ終えるまで待つか', () => {
-  it('re-reads the size every 30 seconds and takes the upload as settled only when it did not change', () => {
-    expect(UPLOAD_POLL_MS).toBe(30_000);
-    expect(uploadSettled('245100000', '245100000')).toBe(true);
-    expect(uploadSettled('237600000', '245100000')).toBe(false);
-    expect(uploadSettled(undefined, '245100000')).toBe(false);
-    expect(uploadSettled(undefined, undefined)).toBe(false);
-  });
-
-  it('gives up after 10 polls (5 minutes)', () => {
-    expect(UPLOAD_POLL_LIMIT).toBe(10);
-  });
-
-  // read が返す（Error なら投げる）ものの列で、waitUploadSettled を回す。sleep は待たずに数え、待てば直る失敗は TypeError だけ
-  type File = { id: string; size?: string };
-  const run = async (first: File, reads: (File | Error)[]) => {
-    const queue = [...reads];
-    const slept: number[] = [];
-    const polls: UploadPoll<File>[] = [];
-    const result = await waitUploadSettled(
-      first,
+describe('drive: の取り込み元が撮影を終えた版になるまで待つか', () => {
+  /** version の列（Drive のいまの版。Error なら読めない）で waitFinished を回す。終えた版は full だけ。sleep は待たずに数える */
+  const run = async (versions: (string | Error)[]) => {
+    let at = 0;
+    const now = () => versions[Math.min(at, versions.length - 1)]!;
+    const fetched: string[] = [];
+    let slept = 0;
+    const read = async () => {
+      const v = now();
+      if (v instanceof Error) throw v;
+      return v;
+    };
+    const result = await waitFinished(
       async () => {
-        const next = queue.shift();
-        if (next === undefined) throw new Error('read が多すぎる');
-        if (next instanceof Error) throw next;
-        return next;
+        const version = await read();
+        fetched.push(version);
+        return { version, finished: version === 'full' };
       },
+      read,
       {
-        sleep: async (ms) => slept.push(ms),
+        sleep: async (ms) => {
+          expect(ms).toBe(UPLOAD_POLL_MS);
+          slept++;
+          at++;
+        },
         retryable: (e) => e instanceof TypeError,
-        onPoll: (p) => polls.push(p),
+        log: () => undefined,
       },
     );
-    return { result, slept, polls, left: queue.length };
+    return { result, fetched, slept };
   };
-  const at = (size: string): File => ({ id: 'f', size });
-  const offline = () => new TypeError('fetch failed');
 
-  it('returns the re-read file once the size stops changing', async () => {
-    const { result, slept, polls } = await run(at('1'), [at('2'), at('3'), at('3')]);
-    expect(result).toEqual(at('3'));
-    expect(slept).toEqual([UPLOAD_POLL_MS, UPLOAD_POLL_MS, UPLOAD_POLL_MS]);
-    expect(polls.map((p) => [p.i, p.before.size, p.now?.size, p.settled])).toEqual([
-      [1, '1', '2', false],
-      [2, '2', '3', false],
-      [3, '3', '3', true],
-    ]);
+  it('takes a finished recording at once', async () => {
+    expect(await run(['full'])).toEqual({ result: { version: 'full', finished: true }, fetched: ['full'], slept: 0 });
   });
 
-  it('gives null after UPLOAD_POLL_LIMIT reads that keep changing', async () => {
-    const reads = Array.from({ length: UPLOAD_POLL_LIMIT }, (_, i) => at(String(i + 2)));
-    const { result, slept, left } = await run(at('1'), reads);
-    expect(result).toBeNull();
-    expect(slept).toHaveLength(UPLOAD_POLL_LIMIT);
-    expect(left).toBe(0);
+  it('keeps waiting while the partial version stays, and fetches again only when the version changes', async () => {
+    const { result, fetched, slept } = await run(['part1', 'part1', 'part1', 'part2', 'part2', 'full']);
+    expect(result).toEqual({ version: 'full', finished: true });
+    expect(fetched).toEqual(['part1', 'part2', 'full']);
+    expect(slept).toBe(5);
   });
 
-  it('counts a network failure as one poll and compares the next read with the last size it read', async () => {
-    const { result, polls } = await run(at('5'), [offline(), at('5')]);
-    expect(result).toEqual(at('5'));
-    expect(polls[0]).toMatchObject({ i: 1, settled: false });
-    expect(polls[0]!.error).toBeInstanceOf(TypeError);
-    expect(polls[1]).toMatchObject({ i: 2, settled: true });
+  it('gives null at the limit when the finished version never comes', async () => {
+    expect(await run(['part1'])).toEqual({ result: null, fetched: ['part1'], slept: UPLOAD_POLL_LIMIT });
   });
 
-  it('gives null when every read fails with a network failure', async () => {
-    const { result, polls } = await run(at('5'), Array.from({ length: UPLOAD_POLL_LIMIT }, offline));
-    expect(result).toBeNull();
-    expect(polls).toHaveLength(UPLOAD_POLL_LIMIT);
-  });
-
-  it('throws a failure that is not retryable at once', async () => {
+  it('counts a network failure as one poll and throws other failures', async () => {
+    const offline = new TypeError('fetch failed');
+    expect((await run(['part1', offline, 'full'])).result).toEqual({ version: 'full', finished: true });
+    expect(await run(['part1', offline])).toEqual({ result: null, fetched: ['part1'], slept: UPLOAD_POLL_LIMIT });
     const denied = new Error('denied');
-    await expect(run(at('5'), [denied, at('5')])).rejects.toBe(denied);
+    await expect(run(['part1', denied])).rejects.toBe(denied);
+  });
+});
+
+describe('移す前後で Drive の版が替わっていないか', () => {
+  const run = async (before: string, after: string) => {
+    let moves = 0;
+    const r = await moveSameVersion(
+      'a',
+      async () => before,
+      async () => {
+        moves++;
+        return 'move';
+      },
+      async () => after,
+    );
+    return { ...r, moves };
+  };
+
+  it('moves when the version is the same before and after', async () => {
+    expect(await run('a', 'a')).toEqual({ moved: 'move', other: null, moves: 1 });
   });
 
-  it('does not take the upload as settled while the size is unknown', async () => {
-    const { result } = await run({ id: 'f' }, [{ id: 'f' }, at('7'), at('7')]);
-    expect(result).toEqual(at('7'));
+  it('does not move when the version changed before the move', async () => {
+    expect(await run('b', 'b')).toEqual({ moved: null, other: 'b', moves: 0 });
+  });
+
+  it('reports a version that changed after the move', async () => {
+    expect(await run('a', 'b')).toEqual({ moved: 'move', other: 'b', moves: 1 });
   });
 });

@@ -1,5 +1,8 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { croppedFramesArgs, selectExpr } from './ffmpeg.ts';
+import { croppedFramesArgs, mp4Finished, selectExpr } from './ffmpeg.ts';
 
 describe('selectExpr', () => {
   it('終わりがあれば between、無ければ gte', () => {
@@ -85,5 +88,44 @@ describe('croppedFramesArgs', () => {
   it('every が 1 未満か、終わりが始めより前なら止める', () => {
     expect(() => croppedFramesArgs('v.mp4', 0, 100, { crop, every: 0 })).toThrow();
     expect(() => croppedFramesArgs('v.mp4', 10, 9, { crop })).toThrow();
+  });
+});
+
+describe('mp4Finished', () => {
+  const box = (type: string, body = 8) => {
+    const b = Buffer.alloc(8 + body);
+    b.writeUInt32BE(b.length, 0);
+    b.write(type, 4, 'latin1');
+    return b;
+  };
+  /** 大きさを 64 ビットで書く箱（OBS が終えた録画の mdat） */
+  const large = (type: string, body: number) => {
+    const b = Buffer.alloc(16 + body);
+    b.writeUInt32BE(1, 0);
+    b.write(type, 4, 'latin1');
+    b.writeBigUInt64BE(BigInt(b.length), 8);
+    return b;
+  };
+  const check = (...parts: Buffer[]) => {
+    const dir = mkdtempSync(join(tmpdir(), 'mp4-'));
+    try {
+      writeFileSync(join(dir, 'a.mp4'), Buffer.concat(parts));
+      return mp4Finished(join(dir, 'a.mp4'));
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  };
+
+  it('撮影を終えた形（mdat と moov）は終えている', () => {
+    expect(check(box('ftyp'), box('mdat'), box('moov'))).toBe(true);
+    expect(check(box('ftyp'), large('mdat', 32), box('moov'))).toBe(true);
+  });
+
+  it('撮影中の断片の形と、moov の無いもの・箱の途中で切れたもの・空のものは終えていない', () => {
+    expect(check(box('ftyp'), box('free'), box('moov'), box('moof'), box('mdat'))).toBe(false);
+    expect(check(box('ftyp'), box('mdat'))).toBe(false);
+    expect(check(box('ftyp'), box('mdat'), box('moov').subarray(0, 12))).toBe(false);
+    expect(check(box('ftyp'), box('moov'), Buffer.alloc(4))).toBe(false);
+    expect(check()).toBe(false);
   });
 });
