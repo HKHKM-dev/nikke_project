@@ -1,0 +1,48 @@
+{
+  "id": "1722",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1722_milk-ade-drake.mp4",
+  "original": "2027-01-02_01-57-28.mp4",
+  "durationSec": 204.2,
+  "frames": 12253,
+  "fps": 60,
+  "sizeMB": 247.5,
+  "sha256": "28afd0d4e772",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 141,
+      "name": "ミルク",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 2,
+      "rid": 310,
+      "name": "エード",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 101,
+      "name": "ドレイク",
+      "controlled": true,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1073 の 1 本目。ミルクのバーストの吸収回復が、ドレイクのバーストとスキルのダメージでも HP を戻すか",
+  "backup": {
+    "at": "2027-01-02T02:12+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
