@@ -1,0 +1,23 @@
+{
+  "id": "C-1848",
+  "text": "ココアの S1 の「デバフ効果解除 1 個」は、エイダのバーストの特殊改造（チャージ速度▼とチャージダメージ▲）を丸ごと外す。溜めの途中で外れると、溜めの要る長さがその場で戻り、発が出る",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1720-11`・`1720-12`・`1720-21`・`1720-22`。V-1070",
+  "model": "反映（`skills/buffType.ts` の `REMOVED_STATES`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/840.json の burst の effects[2]"]
+  },
+  "decidedOn": [],
+  "runs": [
+    {
+      "recording": "1720",
+      "reproduced": "8 回目",
+      "observations": ["1720-22"]
+    }
+  ],
+  "parameterFree": "外れるか外れないかだけの仮説で、S1 の時刻（C-0822）と、効果の付き始め・値・長さは説明文と確定の結論。合わせた値は無い"
+}
