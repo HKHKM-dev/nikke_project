@@ -65,9 +65,20 @@ export function isStackable(e: Judged): boolean {
   return e.maxStacks !== undefined && e.enemy !== true && e.stackImmutable !== true && e.perCount === undefined;
 }
 
-/** スタック可能バフのスタック量▲が増やす効果か。none・unknown も増やす（課題 2-113） */
+/**
+ * 上限はあるが、スタック可能バフのスタック量▲では増えない状態: 説明文が「最大 N 個」（C-1842。クッキーと誓約違反立証は仮説の C-1844）と
+ * 「使用回数 N 回」（C-1843）。「最大 N 段階」の過電流は増える（C-1841）ので、書き方では決めずに名前で並べる
+ */
+const NOT_INCREASED_STATES: ReadonlySet<NamedStateId> = new Set([
+  'gingerbreadCookie',
+  'lovelyPresent',
+  'proofOfViolation',
+  'sevenDwarvesFullyActive',
+]);
+
+/** スタック可能バフのスタック量▲が増やす効果か。none・unknown も増やす。トーブのスタックコピーは確かめていない（課題 2-113） */
 export function isStackableBuff(e: Judged): boolean {
-  return isStackable(e) && !isAllyDebuff(e);
+  return isStackable(e) && !isAllyDebuff(e) && !(e.state !== undefined && NOT_INCREASED_STATES.has(e.state));
 }
 
 /** スタック可能デバフのスタック量▼が減らす効果か。名前の無い効果は減らさない（課題 2-113） */

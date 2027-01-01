@@ -50,10 +50,17 @@ describe('buffType の判定', () => {
   it('スタック可能バフは、デバフと敵の状態を除き、none・unknown も数える', () => {
     expect(isStackableBuff({ state: 'drunken', buffType: 'debuff', maxStacks: 5 })).toBe(false);
     expect(isStackableBuff({ state: 'autoFireReady', buffType: 'buff', maxStacks: 5 })).toBe(true);
-    expect(isStackableBuff({ state: 'sevenDwarvesFullyActive', buffType: 'unknown', maxStacks: 2 })).toBe(true);
-    expect(isStackableBuff({ state: 'proofOfViolation', buffType: 'debuff', maxStacks: 3 })).toBe(true);
+    expect(isStackableBuff({ state: 'overcurrent', buffType: 'buff', maxStacks: 5 })).toBe(true);
     expect(isStackableBuff({ stat: 'maxAmmo', buffType: 'debuff', maxStacks: 3 })).toBe(false);
     expect(isStackableBuff({ stat: 'attack', buffType: 'buff' })).toBe(false);
+  });
+
+  it('「最大 N 個」と「使用回数」の状態は、スタック量▲で増えない（C-1842〜C-1844）', () => {
+    for (const state of ['lovelyPresent', 'gingerbreadCookie'] as const) {
+      expect(isStackableBuff({ state, buffType: 'buff', maxStacks: 5 })).toBe(false);
+    }
+    expect(isStackableBuff({ state: 'proofOfViolation', buffType: 'debuff', maxStacks: 3 })).toBe(false);
+    expect(isStackableBuff({ state: 'sevenDwarvesFullyActive', buffType: 'unknown', maxStacks: 2 })).toBe(false);
   });
 });
 
