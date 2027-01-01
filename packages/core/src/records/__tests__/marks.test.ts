@@ -43,12 +43,6 @@ const claim = (minimal: MinimalMark[]): ClaimFile =>
 const asClaim = (c: ClaimFile): Claim => ({ ...c, observations: [] });
 
 describe('noteIndexMap', () => {
-  it('「編成」→「部隊」の言い換えだけの違いは、同じ文とみなす', () => {
-    expect(noteIndexMap([note('編成の'), note('データの部隊')], [note('部隊の'), note('データの所属部隊')])).toEqual([
-      0, 1,
-    ]);
-  });
-
   it('maps notes by their text, preferring the same index', () => {
     expect(noteIndexMap([note('a'), note('b'), note('c')], [note('a'), note('c')])).toEqual([0, undefined, 1]);
     expect(noteIndexMap([note('a'), note('a')], [note('a'), note('a')])).toEqual([0, 1]);

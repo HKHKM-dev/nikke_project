@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 170,
-  "text": "`packages/core/src/records/marks.ts` の `wording`（「編成」→「部隊」の言い換えだけの違いを、同じ notes とみなす）は、#1796 より前に main から分かれたブランチの印の付け替えにだけ要る。そのブランチが無くなったら、`wording` とそのテスト（`records/__tests__/marks.test.ts`）を消す（日次のコードの見直しで起票）"
-}
