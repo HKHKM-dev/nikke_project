@@ -126,7 +126,8 @@
             "en": "One stack each time Burst Stage 2 is entered (up to 10, 25 s, cannot be removed). Each new stack refreshes the duration"
           },
           "claims": [
-            "C-1667"
+            "C-1667",
+            "C-1844"
           ]
         },
         {

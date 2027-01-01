@@ -4,17 +4,12 @@
   "state": "確定",
   "topic": "スキル・キャラ固有",
   "grade": "厳密一致",
-  "basis": "`1718-02`。V-1069",
+  "basis": "同じニケの「最大 5 個」のギフトが増えないこと（C-1842。`1718-02`）からの類推（直接は測っていない）。V-1069",
   "model": "反映（`skills/buffType.ts` の `isStackableBuff`）",
   "replaces": [],
   "updated": "2027-01-02",
   "subject": {
-    "places": ["data/skills/62.json の skill2 の effects[0]"]
+    "places": ["data/skills/522.json の skill2 の effects[0]", "data/skills/620.json の skill1 の effects[0]"]
   },
-  "decidedOn": [
-    {
-      "recording": "1718",
-      "role": "仮説の出どころ"
-    }
-  ]
+  "decidedOn": []
 }

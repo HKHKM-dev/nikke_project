@@ -25,7 +25,8 @@
             "en": "One stack each time a heal from another ally is applied, stopping at 3 stacks; this unit's own heals (S2, Burst) do not add one. The Outgoing Healing down adds per stack and lowers the S2 heal (V-0931). On Terminated Contract the S2 removal (skill2 effects[2]) removes it, and it is not applied again (V-0963)"
           },
           "claims": [
-            "C-1657"
+            "C-1657",
+            "C-1844"
           ]
         }
       ],

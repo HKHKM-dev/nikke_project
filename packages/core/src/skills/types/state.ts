@@ -280,7 +280,7 @@ export function isAllStackableChange(effect: StackChangeEffect): effect is AllSt
  * targetWeapon・targetElement・targetClass で絞った枠。self なら自分の枠だけ。plan/design-diesel.md 9 節）が持つ、上限のある状態の付与の件の列（敵に付く状態・stackImmutable を除く）と、
  * 上限のある timed の件の列（確率のきっかけを除く）の全部に、足す段の始まりのフレーム（射撃の回数のきっかけは発の次のフレーム）に
  * 件が付いていれば始まりを amount 個足す（付いていなければ足さない。OwnStackChangeEffect の existingOnly と同じ。C-1182）。
- * 味方のデバフには足さない（plan/design-maids.md 11.2 節）。どの枠の定義から付いた件でもよい。段は 1.5（件を読む）
+ * 味方のデバフ（plan/design-maids.md 11.2 節）と、説明文が「最大 N 個」・使用回数の状態（skills/buffType.ts）には足さない。どの枠の定義から付いた件でもよい。段は 1.5（件を読む）
  */
 export type AllStackableChangeEffect = FixedTargetFields & {
   kind: 'stackChange';

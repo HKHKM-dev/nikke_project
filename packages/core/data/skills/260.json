@@ -54,8 +54,8 @@
           "maxStacksRef": 7,
           "durationRef": 8,
           "assumes": {
-            "ja": "味方の「スタック可能バフ効果のスタック量▲」は、デバフなのでこの▼には足さない（C-1835。仮説。確かめたのはマスト：ロマンチックメイドのほろ酔いだけ）",
-            "en": "Allies' \"stack count of stackable buffs ▲\" does not add to this decrease, as it is a debuff (C-1835; hypothesis; verified only for Mast: Romantic Maid's Drunken)"
+            "ja": "味方の「スタック可能バフ効果のスタック量▲」は、デバフなのでこの▼には足さない（C-1835）",
+            "en": "Allies' \"stack count of stackable buffs ▲\" does not add to this decrease, as it is a debuff (C-1835)"
           },
           "claims": [
             "C-0272",
