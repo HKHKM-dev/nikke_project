@@ -28,7 +28,7 @@
 
 ### 2.2 画面で見たこと（2026-12-05）
 
-スクリーンショット（`E:/nikke_project_captures/ui/` の `20261205_union-raid_*.png`。ロビーが `lobby`、ヘルプが `help-<番号>`、ボスの画面が `<ボス英名>_level<番号>`、攻撃の一覧が `<ボス英名>_attacks-<番号>`）と、オーナーが画面で確かめたこと。ボスの説明と攻撃の一覧の文面は [game-help.md](game-help.md)「ユニオンレイドのボスの情報」。
+スクリーンショット（`E:/nikke_project_captures/reference/boss-info/` の `20261205_union-raid_*.png`。ロビーが `lobby`、ヘルプが `help-<番号>`、ボスの画面が `<ボス英名>_level<番号>`、攻撃の一覧が `<ボス英名>_attacks-<番号>`）と、オーナーが画面で確かめたこと。ボスの説明と攻撃の一覧の文面は [game-help/union-raid-20261204.md](game-help/union-raid-20261204.md)。
 
 - 開催: 2026-12-04 05:00〜12-10 04:59 の回（期間は 2.3 節の資料）。
 - ボス（番号はボスの画面の I〜V。弱点は WEAK POINT、ボスの属性は名前の横のアイコン）:

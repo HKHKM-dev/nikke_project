@@ -1,7 +1,7 @@
 # 参考資料
 
 - 何のための文書か: 外の資料（類似 OSS・CDN・ダメージ計算式の解説）の目録と要約。既存 OSS はコードを流用せず、仕様・検証の参考にだけ使う（[requirements.md](requirements.md) 2 節）。
-- 関連: [game-help.md](game-help.md)（ゲーム内のヘルプの書き起こし）
+- 関連: [game-help.md](game-help.md)（ゲーム内のヘルプとボスの情報の書き起こし）
 
 ## 類似 OSS
 
