@@ -6,14 +6,6 @@
       "rid": 473,
       "build": {
         "attack": 400000,
-        "overload": {
-          "leg": [
-            {
-              "option": "chargeSpeed",
-              "level": 11
-            }
-          ]
-        },
         "cube": {
           "id": 1000305,
           "level": 8
@@ -210,15 +202,15 @@
   ],
   "predicted": {
     "at": "2027-01-01",
-    "commit": "caef02408957ea5cf02854d52dce130b23356c11",
+    "commit": "5f793cdbad9064417913ea98a72058f7623fad8d",
     "values": {
       "H-none": {
-        "gap-rapunzel": 78,
+        "gap-rapunzel": 81,
         "gap-liberalio": 74,
         "gap-cocoa": 82
       },
       "H-cube": {
-        "gap-rapunzel": 79,
+        "gap-rapunzel": 82,
         "gap-liberalio": 76,
         "gap-cocoa": 82
       },
