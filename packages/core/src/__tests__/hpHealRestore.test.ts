@@ -232,3 +232,17 @@ it('applies the healing received up of Emma: TU only for bursts used in the Envi
   expect(ups.length).toBeGreaterThan(0);
   for (const up of ups) expect(control.some((c) => c.start <= up.start && up.start <= c.end)).toBe(true);
 });
+
+it('drops the healing received up of N: Miracle Fairy while her own HP is below 90%, and puts it back after', () => {
+  // エードの最大HP のみ▲で、エヌの割合が 90% を下回る
+  const { history, frames } = planTeamRun(fixedTeam([MILK, 310, 101, N_MF], 2));
+  const ups = itemsOf(history, { sourceSlotIndex: 3, stat: 'healTaken', holder: 2 });
+  const upAt = (f: number) => ups.some((it) => it.start <= f && f < it.end);
+  const seen = new Set<string>();
+  for (let f = 2; f < frames; f++) {
+    const high = selfHpRatioOf(history, 3, f) >= 0.9;
+    if (high !== selfHpRatioOf(history, 3, f - 1) >= 0.9) continue;
+    seen.add(`${high}:${upAt(f)}`);
+  }
+  expect([...seen].sort()).toEqual(['false:false', 'true:true']);
+});
