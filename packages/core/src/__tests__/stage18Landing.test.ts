@@ -557,22 +557,28 @@ describe('命中率▼の表（C-1734・C-0975。plan/design-maids.md 8 節）',
       expect(d?.coreRatio ?? []).toEqual([]);
       expect(coreHitRateAt(0.5, downOnly(-1), d)).toBe(0.5);
     }
-    // ▲と同時の区間は表を使わない（和の N が −1 でも）
+    // 倍率だけの行（SMG・AR）は、▲と同時の区間に使わない（和の N が −1 でも、▼の側の和が −1 でも）
     const d = hitRateDownAt(profile, SMG, at('midNear'))!;
     expect(coreHitRateAt(0.1179, { n: 0.2 - 1.2, up: 0.2 }, d)).toBe(0.1179);
+    expect(coreHitRateAt(0.1179, { n: 0.2 - 1, up: 0.2 }, d)).toBe(0.1179);
   });
 
-  it('does not use the table while a Hit Rate increase is also active (8.4 節: the sum N goes through the ▲ formula)', () => {
-    // ▲ +20% と▼ 2 スタック（−40%）: 和の N = −0.2 は表のキーだが、▼だけの和でないので表を使わず、N ≤ 0 は表の値のまま
-    expect(coreHitRateAt(0.9626, { n: 0.2 - 0.4, up: 0.2 }, down('nearA'))).toBe(0.9626);
-    expect(bulletHitRateAt(0.9917, { n: 0.2 - 0.4, up: 0.2 }, down('farB'))).toBe(0.9917);
+  // 10 節（C-1828）
+  it('reads the MG table by the decrease side alone while a Hit Rate increase is also active and the sum is negative', () => {
+    // ▲ +20% と▼ 2 スタック（−40%）: 和の −0.2 ではなく、▼の側の −0.4 の値
+    expect(coreHitRateAt(0.9626, { n: 0.2 - 0.4, up: 0.2 }, down('nearA'))).toBeCloseTo(0.515 * 0.46, 12);
+    expect(bulletHitRateAt(0.9917, { n: 0.2 - 0.4, up: 0.2 }, down('farB'))).toBe(0.74);
+    // アンカー：イノセントメイドの S2 とほろ酔い 1 スタック（和は表のキーでない）
+    expect(coreHitRateAt(0.965, { n: 0.1013 - 0.2, up: 0.1013 }, down('midNear'))).toBeCloseTo(0.378, 12);
+    // 和が 0 なら表を使わず、表の値のまま
+    expect(coreHitRateAt(0.9626, { n: 0, up: 0.2 }, down('nearA'))).toBe(0.9626);
     // 和が正なら▲の式（和の N）
     expect(coreHitRateAt(0.9626, { n: 0.4 - 0.2, up: 0.4 }, down('nearA'))).toBe(
       coreHitRateWithHitRateUp(0.9626, 0.4 - 0.2),
     );
     const mg = autoConditionAt(profile, at('farA'), MG, { n: 0.2 - 0.6, up: 0.2 }, MANUAL);
-    expect(mg.coreHitRate).toBe(0.9588);
-    expect(mg.hitRate).toBe(0.9917);
+    expect(mg.coreHitRate).toBeCloseTo(0.086 * 0.2, 12);
+    expect(mg.hitRate).toBe(0.722);
   });
 
   it('rejects malformed Hit Rate decrease tables', () => {
@@ -816,6 +822,9 @@ describe('編成（自動の条件）', () => {
     it('drops the start-of-firing shape where the hit-rate-down table value is used, and keeps it where it is missing', () => {
       // 遠の −40% は▼の表の値がある（表が撃ち始めの外れを含む。案 4A）
       expect(startShotHitRates(parts('far', downOnly(-0.4)), downOnly(-0.4))).toBeUndefined();
+      // ▲と同時でも、和が負なら▼の表の値を使う（10 節）
+      const overlap = { n: 0.1013 - 0.4, up: 0.1013 };
+      expect(startShotHitRates(parts('far', overlap), overlap)).toBeUndefined();
       // 近の −40% は▼の表に値が無く、元の表の値に戻る
       const rates = startShotHitRates(parts('near', downOnly(-0.4)), downOnly(-0.4))!;
       rates.forEach((r, k) => expect(r).toBeCloseTo(expected(band('near'))[k]!, 12));

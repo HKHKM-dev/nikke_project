@@ -178,5 +178,316 @@
     },
     "source": "V-1057",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-11",
+    "recording": "1693",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.3073,
+    "description": "マスト：ロマンチックメイドのコア命中率。中近・ほろ酔い 1 スタック・アンカーの S2 の命中率▲と同時。コア 63 / 当たり 205（f2011〜2396）",
+    "method": {
+      "tool": "使い捨てのスクリプト（recipe:hud-jumps@3 の増分）",
+      "note": "前のフレームが読めた増分を、モデルの区間のマスト・リター・サンの 1 ヒットの値（コア × 会心 × 距離）の組み合わせに ±1 で当て、マストがコアか胴体かが一通りに決まるものだけを数えた（全 6,884 増分のうち、当たらないもの 345・決まらないもの 32）。▲の区間はフルバーストの終わり（1693-04）から、スタックの境目はモデルの 1 段階突入を録画の II の替わり目（1693-01）に合わせた時刻で、どちらも前後 25f を除いた。許容は、割合の標準誤差と、▼の表の値が録画の間で揺れる幅 0.035（C-1734）を合わせた 2 倍"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 3,
+        "frame": 1200
+      },
+      "tolerance": {
+        "abs": 0.095
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "midFarLanding": "A",
+        "nearLanding": ["A", "A"]
+      }
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-12",
+    "recording": "1693",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.0659,
+    "description": "マスト：ロマンチックメイドのコア命中率。遠・ほろ酔い 1 スタック・アンカーの S2 の命中率▲と同時。コア 11 / 当たり 167（f6776〜7153）",
+    "method": {
+      "tool": "使い捨てのスクリプト（recipe:hud-jumps@3 の増分）",
+      "note": "前のフレームが読めた増分を、モデルの区間のマスト・リター・サンの 1 ヒットの値（コア × 会心 × 距離）の組み合わせに ±1 で当て、マストがコアか胴体かが一通りに決まるものだけを数えた（全 6,884 増分のうち、当たらないもの 345・決まらないもの 32）。▲の区間はフルバーストの終わり（1693-04）から、スタックの境目はモデルの 1 段階突入を録画の II の替わり目（1693-01）に合わせた時刻で、どちらも前後 25f を除いた。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 3,
+        "frame": 6000
+      },
+      "tolerance": {
+        "abs": 0.038
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "midFarLanding": "A",
+        "nearLanding": ["A", "A"]
+      }
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-13",
+    "recording": "1693",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.0241,
+    "description": "マスト：ロマンチックメイドのコア命中率。遠・ほろ酔い 2 スタック・アンカーの S2 の命中率▲と同時。コア 2 / 当たり 83（f7203〜7318）",
+    "method": {
+      "tool": "使い捨てのスクリプト（recipe:hud-jumps@3 の増分）",
+      "note": "前のフレームが読めた増分を、モデルの区間のマスト・リター・サンの 1 ヒットの値（コア × 会心 × 距離）の組み合わせに ±1 で当て、マストがコアか胴体かが一通りに決まるものだけを数えた（全 6,884 増分のうち、当たらないもの 345・決まらないもの 32）。▲の区間はフルバーストの終わり（1693-04）から、スタックの境目はモデルの 1 段階突入を録画の II の替わり目（1693-01）に合わせた時刻で、どちらも前後 25f を除いた。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 3,
+        "frame": 6350
+      },
+      "tolerance": {
+        "abs": 0.034
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "midFarLanding": "A",
+        "nearLanding": ["A", "A"]
+      }
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-14",
+    "recording": "1693",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.0823,
+    "description": "マスト：ロマンチックメイドのコア命中率。中遠 A・ほろ酔い 2 スタック・アンカーの S2 の命中率▲と同時。コア 20 / 当たり 243（f9100〜9473）",
+    "method": {
+      "tool": "使い捨てのスクリプト（recipe:hud-jumps@3 の増分）",
+      "note": "前のフレームが読めた増分を、モデルの区間のマスト・リター・サンの 1 ヒットの値（コア × 会心 × 距離）の組み合わせに ±1 で当て、マストがコアか胴体かが一通りに決まるものだけを数えた（全 6,884 増分のうち、当たらないもの 345・決まらないもの 32）。▲の区間はフルバーストの終わり（1693-04）から、スタックの境目はモデルの 1 段階突入を録画の II の替わり目（1693-01）に合わせた時刻で、どちらも前後 25f を除いた。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "coreHitRate",
+      "args": {
+        "slot": 3,
+        "frame": 8300
+      },
+      "tolerance": {
+        "abs": 0.035
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "midFarLanding": "A",
+        "nearLanding": ["A", "A"]
+      }
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-15",
+    "recording": "1693",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.9663,
+    "description": "マスト：ロマンチックメイドの弾丸命中率。遠・ほろ酔い 1 スタック・アンカーの S2 の命中率▲と同時。当たり 201 / 撃った発 208（f6751〜7178）",
+    "method": {
+      "tool": "使い捨てのスクリプト（recipe:hud-jumps@3 の増分）",
+      "note": "C-0780 の拾い方。照準の左の残弾（reticle-ammo.ts --mode series）が続けて読めた 2 フレームで 1 発減った発を、後のフレームの増分にマストのヒットがあれば当たり、無ければ外れとした。増分を分けられないフレームは数えない。区間はコア命中率の観測値と同じ（端は除かない）。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "bulletHitRate",
+      "args": {
+        "slot": 3,
+        "frame": 6000
+      },
+      "tolerance": {
+        "abs": 0.025
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "midFarLanding": "A",
+        "nearLanding": ["A", "A"]
+      }
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-16",
+    "recording": "1693",
+    "kind": "rate",
+    "use": "compare",
+    "value": 0.7683,
+    "description": "マスト：ロマンチックメイドの弾丸命中率。遠・ほろ酔い 2 スタック・アンカーの S2 の命中率▲と同時。当たり 63 / 撃った発 82（f7178〜7343）",
+    "method": {
+      "tool": "使い捨てのスクリプト（recipe:hud-jumps@3 の増分）",
+      "note": "C-0780 の拾い方。照準の左の残弾（reticle-ammo.ts --mode series）が続けて読めた 2 フレームで 1 発減った発を、後のフレームの増分にマストのヒットがあれば当たり、無ければ外れとした。増分を分けられないフレームは数えない。区間はコア命中率の観測値と同じ（端は除かない）。許容は割合の標準誤差の 2 倍"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "bulletHitRate",
+      "args": {
+        "slot": 3,
+        "frame": 6350
+      },
+      "tolerance": {
+        "abs": 0.093
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "midFarLanding": "A",
+        "nearLanding": ["A", "A"]
+      }
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-17",
+    "recording": "1693",
+    "kind": "count",
+    "use": "record",
+    "value": [256, 118, 2, 48, 43, 26, 19, 30, 37, 53, 53],
+    "unit": "回",
+    "description": "▲の無い区間（対照）の、マスト：ロマンチックメイドのコアヒットの数。順に 中近 0・中近 1・中近 2・近（1 回目）2・近（1 回目）3・遠 1・遠 1（フルバースト中）・中遠 A 2・中遠 A 2（フルバースト中）・近（2 回目）3・近（2 回目）2（フルバースト中）。数字はほろ酔いのスタック数",
+    "method": {
+      "tool": "使い捨てのスクリプト（recipe:hud-jumps@3 の増分）",
+      "note": "前のフレームが読めた増分を、モデルの区間のマスト・リター・サンの 1 ヒットの値（コア × 会心 × 距離）の組み合わせに ±1 で当て、マストがコアか胴体かが一通りに決まるものだけを数えた（全 6,884 増分のうち、当たらないもの 345・決まらないもの 32）。▲の区間はフルバーストの終わり（1693-04）から、スタックの境目はモデルの 1 段階突入を録画の II の替わり目（1693-01）に合わせた時刻で、どちらも前後 25f を除いた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-18",
+    "recording": "1693",
+    "kind": "count",
+    "use": "record",
+    "value": [262, 314, 53, 265, 490, 299, 256, 509, 369, 667, 277],
+    "unit": "回",
+    "description": "同じ区間の、マスト：ロマンチックメイドの当たったヒットの数（順も同じ）",
+    "method": {
+      "tool": "使い捨てのスクリプト（recipe:hud-jumps@3 の増分）",
+      "note": "前のフレームが読めた増分を、モデルの区間のマスト・リター・サンの 1 ヒットの値（コア × 会心 × 距離）の組み合わせに ±1 で当て、マストがコアか胴体かが一通りに決まるものだけを数えた（全 6,884 増分のうち、当たらないもの 345・決まらないもの 32）。▲の区間はフルバーストの終わり（1693-04）から、スタックの境目はモデルの 1 段階突入を録画の II の替わり目（1693-01）に合わせた時刻で、どちらも前後 25f を除いた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-19",
+    "recording": "1693",
+    "kind": "count",
+    "use": "record",
+    "value": [457, 472, 232, 238, 220, 225],
+    "unit": "発",
+    "description": "▲の有無で分けた、中遠 A・ほろ酔い 2 スタックのマスト：ロマンチックメイドの弾丸命中率の数（当たり・撃った発）。順に ▲なし・▲なし（フルバースト中）・▲あり",
+    "method": {
+      "tool": "使い捨てのスクリプト（recipe:hud-jumps@3 の増分）",
+      "note": "C-0780 の拾い方。照準の左の残弾（reticle-ammo.ts --mode series）が続けて読めた 2 フレームで 1 発減った発を、後のフレームの増分にマストのヒットがあれば当たり、無ければ外れとした。増分を分けられないフレームは数えない。区間はコア命中率の観測値と同じ（端は除かない）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-20",
+    "recording": "1693",
+    "kind": "size",
+    "use": "record",
+    "value": [358, 360],
+    "unit": "px",
+    "description": "近の 2 区間（1 回目・2 回目）の、照準の高さ ±30px での的の幅（中央値）。どちらも近 A（C-0155）",
+    "method": {
+      "tool": "recipe:near-landing@1",
+      "note": "区間は f2952〜4319・f9622〜11485。使ったフレームは 35 / 69・29 / 94。近 A は幅 356〜372px"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-21",
+    "recording": "1693",
+    "kind": "position",
+    "use": "record",
+    "value": [584, 354, 230, 214],
+    "unit": "px",
+    "description": "中遠（4 区間目）の的の、足元の y・上端の y・高さ・幅（中央値）。足元で分けると中遠 A（C-0044）",
+    "method": {
+      "tool": "recipe:midfar-landing@1",
+      "note": "f6000〜9800 を 30f ごとに測った。使えたコマ 31 / 35"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1060",
+    "readAt": "2027-01-01"
   }
 ]

@@ -278,7 +278,7 @@ function keyOf(fullBurst: boolean, state: SlotBuffState, landing?: string | null
   }
   // 条件が自動の枠だけ、着地点も鍵に入れる（手入力の枠のグループは今と同じ）。
   // 持続の命中率▲（C-0170）もコア命中率を変えるので、自動の枠だけ命中率の合計を鍵に入れる。▲があれば▲の側の和も入れる（和が
-  // 同じでも▲と同時か▼だけかで▼の表を使うかが変わる。frame/landing.ts の coreHitRateAt）
+  // 同じでも▼の表を引く▼の側の和が変わる。frame/landing.ts の downValueAt）
   if (landing !== undefined) {
     parts.push(`L:${landing ?? '?'}`, `N:${state.buffs.hitRate.toFixed(KEY_DIGITS)}`);
     if (state.buffs.hitRateUp !== 0) parts.push(`U:${state.buffs.hitRateUp.toFixed(KEY_DIGITS)}`);
