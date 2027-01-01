@@ -1,0 +1,100 @@
+[
+  {
+    "id": "1671-01",
+    "recording": "1671",
+    "use": "compare",
+    "kind": "total",
+    "value": 507860694,
+    "description": "部隊の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1671-02",
+    "recording": "1671",
+    "use": "record",
+    "kind": "total",
+    "value": [189777112, 70767319, 124778948, 37987260, 84550055],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1671-03",
+    "recording": "1671",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [32.204, 34.204, 68.584, 70.584, 108.262, 110.262, 144.557, 146.557, 177.673, 179.673],
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "窓の終わりは着地の後の最初の通常攻撃の 12f 前、始まりは終わりの 2 秒前（V-1027）。着地の後の最初の発は f3010・f5198・f7580・f9739・f11735、戦闘開始は f938"
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1671-04",
+    "recording": "1671",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [251, 1429, 2606, 3783, 4960, 6136, 7313, 8491, 9668],
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "1603-04 と同じ数え方（戦闘開始 f938）"
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1671-05",
+    "recording": "1671",
+    "use": "compare",
+    "kind": "count",
+    "value": 9,
+    "description": "フルバーストの回数",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "III のタイマーの 00.00 の数"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstCount",
+      "args": {},
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  }
+]

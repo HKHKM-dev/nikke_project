@@ -839,5 +839,62 @@
     },
     "source": "V-1030",
     "readAt": "2026-12-31"
+  },
+  {
+    "id": "0939-35",
+    "recording": "0939",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 2816941.72,
+    "description": "3 回目のフルバーストの後の最後の弾丸（f7339。III の 00.00 の +615f）の、S2 とターゲット指定の追加ダメージの和（会心なし）。増分 2,842,666 から、受けるダメージ▲の乗ったプリバティの発（23,383.58 × 1.1001）を引いた",
+    "method": {
+      "tool": "recipe:hud-jumps@3 のキャッシュ",
+      "note": "V-1047「読み方」"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitsDamage",
+      "args": {
+        "slot": 3,
+        "n": 24,
+        "count": 2,
+        "crit": false
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "manualBursts": "0939-09",
+        "jumpWindows": "0939-19"
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1047",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0939-36",
+    "recording": "0939",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [615, 708],
+    "description": "ターゲット指定の追加ダメージの出た最後の最後の弾丸（3 回目のフルバーストの後）と、出なかった最初の最後の弾丸（4 回目のフルバーストの後。増分 403,611）の、III のタイマーの 00.00 からの動画のフレーム",
+    "method": {
+      "tool": "recipe:hud-jumps@3 のキャッシュ",
+      "note": "V-1047「読み方」"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1047",
+    "readAt": "2027-01-01"
   }
 ]
