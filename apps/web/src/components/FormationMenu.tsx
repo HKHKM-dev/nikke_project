@@ -1,4 +1,4 @@
-// 右上の「編成」のメニュー。いまの部隊一式に名前を付けて残し、読み込み・削除する（savedFormations.ts）。部隊を空にもする
+// 右上の「編成」のメニュー。いまの部隊一式に名前を付けて残し、読み込み・名前の変更・削除をする（savedFormations.ts）。部隊を空にもする
 import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
 import { useState } from 'react';
 import {
@@ -101,6 +101,8 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
   const [name, setName] = useState('');
   const [pending, setPending] = useState<Pending | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** 名前を変えている編成（from）と、入力中の名前（to） */
+  const [renaming, setRenaming] = useState<{ from: string; to: string } | null>(null);
 
   if (list === null) return <p className="error">保存した編成を読めません（壊れています）。上書きはしません。</p>;
 
@@ -125,6 +127,14 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
     if (!formation) return;
     onApply(applyFormation(parties, team, formation, roster));
     onDone();
+  };
+  const rename = ({ from, to }: { from: string; to: string }) => {
+    const as = to.trim();
+    if (!as) return;
+    // 同じ名前にすると 2 つになるので、止める（ほかのタブが足した名前も確かめる）
+    if (as !== from && (readFormations(readStorage(key)) ?? list).some((f) => f.name === as))
+      return setError('同じ名前の編成があります。');
+    if (update((now) => now.map((f) => (f.name === from ? { ...f, name: as } : f)))) setRenaming(null);
   };
   const PROMPTS = {
     load: ['いまの部隊を、この編成に置き換えます。', '読み込む'],
@@ -161,10 +171,55 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
           const readable = formationParties(f, index, parties.mode) !== null;
           return (
             <li key={f.name} className="button-row">
-              <span className="formation-name">
-                {f.name}
-                {!readable && '（読めません）'}
-              </span>
+              {renaming?.from === f.name ? (
+                <form
+                  className="button-row"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    rename(renaming);
+                  }}
+                >
+                  <input
+                    aria-label={`${f.name} の新しい名前`}
+                    maxLength={40}
+                    autoFocus
+                    value={renaming.to}
+                    onChange={(e) => setRenaming({ from: f.name, to: e.target.value })}
+                  />
+                  <button type="submit" className="advanced-settings-button">
+                    決定
+                  </button>
+                  <button
+                    type="button"
+                    className="advanced-settings-button"
+                    onClick={() => {
+                      setRenaming(null);
+                      setError(null);
+                    }}
+                  >
+                    やめる
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <span className="formation-name">
+                    {f.name}
+                    {!readable && '（読めません）'}
+                  </span>
+                  <button
+                    type="button"
+                    className="advanced-settings-button"
+                    aria-label={`${f.name} の名前を変える`}
+                    onClick={() => {
+                      setPending(null);
+                      setError(null);
+                      setRenaming({ from: f.name, to: f.name });
+                    }}
+                  >
+                    名前を変える
+                  </button>
+                </>
+              )}
               <button
                 type="button"
                 className="advanced-settings-button"

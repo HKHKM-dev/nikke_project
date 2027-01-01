@@ -180,3 +180,18 @@ describe('部隊を空にする', () => {
     expect(ids(onApply.mock.calls[0]![0])).toEqual([[], []]);
   });
 });
+
+it('名前を変えると順番と中身はそのままで、ほかの編成と同じ名前にはしない', () => {
+  store(formation('A'), formation('B'));
+  open();
+  const renameA = (to: string) => {
+    fireEvent.change(screen.getByLabelText('A の新しい名前'), { target: { value: to } });
+    press('決定');
+  };
+  press('A の名前を変える');
+  renameA('B');
+  expect(screen.getByText('同じ名前の編成があります。')).toBeTruthy();
+  renameA(' C ');
+  expect(storedNames()).toEqual(['C', 'B']);
+  expect(button('C を読み込む').disabled).toBe(false);
+});
