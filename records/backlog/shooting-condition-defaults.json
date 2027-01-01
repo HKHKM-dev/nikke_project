@@ -1,5 +1,5 @@
 {
   "section": "8",
   "order": 180,
-  "text": "射撃条件の既定値を決める調査（2027-01-01）→ 状態: 決定待ち: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 8 節。録画の足りないボスのコア命中率・距離ボーナスの既定値を、撮り足した録画で決める。武器や弾の種類が変わるニケの値を分けるかも、そこで見る。"
+  "text": "射撃条件の既定値を決める調査（2027-01-01）→ 状態: 未着手: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 4 節・8 節。後半まで読める録画が 1 本しか無いウルトラのコア（2 本目はレイドラッシュの 2027-01-28 04:59 までに撮れる）など、録画の足りない組の既定値を、録画が増えたら決める。武器や弾の種類が変わるニケの値を分けるかも、そこで見る。"
 }
