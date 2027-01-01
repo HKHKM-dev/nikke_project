@@ -1,0 +1,79 @@
+[
+  {
+    "id": "1721-01",
+    "recording": "1721",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [-5, -5, null, -5, -5, -5],
+    "description": "ラプラスの番の照準の残弾とチャージの表示が、基礎の RL からビーム（999）に替わったフレームの、III の 00.00 からの差（1〜6 回目のフルバースト）",
+    "method": {
+      "tool": "recipe:burst-panel と、照準の周りを 1 フレームずつ切り出した一覧（crop=420:260:800:380）",
+      "note": "00.00 は f1408・3509・5063・6618・8172・10279。替わる直前のチャージは、1 回目 245%（f1402）、2 回目は発射の直後、4 回目 212%、5 回目 154%、6 回目 205%（満タンは 250%）。3 回目は照準が的に無く読めない。5 回目は残弾が画の外で、チャージの表示が消えたフレーム。替わった後に基礎の RL の発は無い"
+    },
+    "evidence": ["f1402", "f1403"],
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-1076",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1721-02",
+    "recording": "1721",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1079, 1161, 1243, 1325],
+    "description": "1 回目のバーストの前の、ラプラスの基礎の RL のフルチャージのヒットの動画のフレーム。82f おきで、次は f1407（00.00 の 1f 前）に当たるはずだったが、そのヒットは無い",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 548,288・536,686・550,519・616,021（同じフレームのほかの人のヒットを含む）。f1403〜1435 の増分は、f1406 のルージュの 408,240 だけ。ヒーロービジョンの数の表示は 4 のままビームに入る"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-1076",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1721-03",
+    "recording": "1721",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 85564,
+    "description": "ラプラスの 1 回目のフルバーストの始まりから 100f（ゲーム内）の後の、ビームの 1 発の増分。ヒーロービジョンが 5 スタックでない値",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "1 回目のフルバーストの中でいちばん多い増分（81 回）。会心は 112,911（22 回）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitWithSkillHits",
+      "args": {
+        "slot": 3,
+        "fullBurst": 0,
+        "frame": 100,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.001
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1076",
+    "readAt": "2027-01-02"
+  }
+]
