@@ -1,0 +1,16 @@
+{
+  "id": "C-1850",
+  "text": "ココアの S1 の「デバフ効果解除 1 個」は、アスカ：WILLE の殲滅態勢の通常攻撃ダメージ▼を外さない。攻撃力▲・攻撃ダメージ▲も残る",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1720-10`・`1720-23`・`1720-24`・`1720-25`。V-1070",
+  "model": "反映（`skills/buffType.ts` の `isAllyDebuff`。名前の無い `unknown` は外さない）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/835.json の burst の effects[1]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "外れるか外れないかだけの仮説で、S1 の時刻（C-0822）と、効果の付き始め・値・長さは説明文と確定の結論。合わせた値は無い"
+}
