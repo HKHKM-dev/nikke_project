@@ -1,7 +1,8 @@
 // sim-run.ts の --trace の行
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from '../../src/__tests__/teamHelpers.ts';
-import { runSimulation, type SimEvent } from '../../src/sim/engine.ts';
+import { runSimulation } from '../../src/sim/engine.ts';
+import type { SimEvent } from '../../src/sim/traceEvents.ts';
 import { parseTraceKinds, TRACE_KINDS, traceKindOf, traceLines, traceText } from './trace.ts';
 
 const ALL = new Set(['all']);

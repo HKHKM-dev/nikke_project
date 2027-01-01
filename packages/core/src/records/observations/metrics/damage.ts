@@ -517,7 +517,7 @@ function skillHitsDamage(result: SimResult, ctx: MetricContext): number {
 }
 
 /**
- * フレーム frame の区間の 1 トリガーの値。frame が枠の部分チャージの発なら、2 パス目（sim/engine.ts の shotParts）と同じく、その発の
+ * フレーム frame の区間の 1 トリガーの値。frame が枠の部分チャージの発なら、2 パス目（sim/shotParts.ts の shotParts）と同じく、その発の
  * チャージの進みで出し直し、フルチャージの発にだけ乗る項を外した値（partialChargeTriggerDamage。plan/design-full-charge-fold.md 3.2 節）
  */
 export function shotTriggerAt(result: SimResult, ctx: MetricContext, frame: number): SimSlotSegment['trigger'] {

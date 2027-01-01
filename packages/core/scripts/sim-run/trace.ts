@@ -1,5 +1,5 @@
 // sim-run.ts の --trace: 出来事の列を 1 行ずつの文にする（plan/design-workflow-simplification-15.md 6 節）
-import type { SimEvent } from '../../src/sim/engine.ts';
+import type { SimEvent } from '../../src/sim/traceEvents.ts';
 import { framesToGameSeconds } from '../../src/time.ts';
 import { effectValueText, itemLabel } from './labels.ts';
 

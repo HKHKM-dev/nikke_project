@@ -93,4 +93,5 @@ export * from './sim/frame/landingNotes.ts';
 export * from './sim/frame/shooter.ts';
 export * from './sim/frame/shots.ts';
 export * from './sim/engine.ts';
+export type { SimEvent } from './sim/traceEvents.ts';
 export * from './sim/teamResult.ts';
