@@ -14,7 +14,6 @@ import { SlotBuildFields } from '../components/SlotBuildFields.tsx';
 import { TeamSettingsForm } from '../components/TeamSettingsForm.tsx';
 import {
   applyDrop,
-  clearSelected,
   contentKey,
   locateNikkes,
   placeNikke,
@@ -275,7 +274,6 @@ export function ClassicView({
               slot={slot}
               character={character}
               controlled={team.controlledSlot === selected}
-              onClear={() => edit(clearSelected(current))}
               onUndo={undoable && (() => show(undoable))}
               burstOrder={
                 <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />

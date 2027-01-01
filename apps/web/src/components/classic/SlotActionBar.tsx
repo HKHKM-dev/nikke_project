@@ -14,7 +14,6 @@ type Props = {
   slot: SlotState;
   character: CharacterIndexEntry | undefined;
   controlled: boolean;
-  onClear: () => void;
   /** 直前の「置く・外す・ドラッグでの入れ替え」を戻す（戻せないときは null） */
   onUndo: (() => void) | null;
   /** バースト順のボタン */
@@ -29,12 +28,11 @@ export function SlotActionBar({
   slot,
   character,
   controlled,
-  onClear,
   onUndo,
   burstOrder,
   dispatch,
 }: Props) {
-  // 空きのマスでも操作は消さず、押せない形で残す（「外す」を押した後に、フォーカスを失わない）
+  // 空きのマスでも操作は消さず、押せない形で残す（中身を外した後に、フォーカスを失わない）
   const empty = slot.resourceId === null;
   const controlFixed = empty || controlled;
   return (
@@ -60,9 +58,6 @@ export function SlotActionBar({
           />
           バーストしない
         </label>
-        <InertButton enabled={!empty} onPress={onClear}>
-          外す
-        </InertButton>
         {burstOrder}
         <InertButton enabled={onUndo !== null} onPress={() => onUndo?.()}>
           元に戻す
