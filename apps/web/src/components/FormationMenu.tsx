@@ -44,8 +44,8 @@ export function FormationMenu(props: Props) {
       {/* モードを変えたら、前のモードの一覧と確かめを捨てる */}
       {(close) => (
         <div key={props.parties.mode}>
-          <ClearButtons {...props} onDone={close} />
           <FormationList {...props} onDone={close} />
+          <ClearButtons {...props} onDone={close} />
         </div>
       )}
     </Popover>
