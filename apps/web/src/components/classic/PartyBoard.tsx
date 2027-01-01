@@ -1,4 +1,4 @@
-// クラシックの表（plan/design-classic-layout.md 4.1 節）: 1 行が 1 編成。左端の番号と合計は表示だけ（灰色の地）、
+// クラシックの表（plan/design-classic-layout.md 4.1 節）: 1 行が 1 編成。左端の番号と合計は表示だけ、
 // マスは押すと選ぶボタン（白い面）で、一覧・ほかのマスとの間でドラッグできる
 import type { CharacterIndexEntry, Element } from '@nikke/core';
 import { formatDamage } from '../../format.ts';

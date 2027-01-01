@@ -69,6 +69,8 @@ it('別の編成のマスを選んで育成を変えると、そのニケだけ�
   pick('アリス');
   fireEvent.click(cell(1, 1));
   fireEvent.click(screen.getByRole('radio', { name: 'ニケの育成' }));
+  // 「バーストしない」は下の操作の欄のチェックだけ（育成の欄には出さない）
+  expect(screen.queryByRole('button', { name: 'バーストしない' })).toBeNull();
   const skill1 = async () => (await screen.findByLabelText('スキル1LV')) as HTMLInputElement;
   const before = (await skill1()).value;
   // 入力の途中の値は、別のニケの欄に持ち越さない

@@ -194,6 +194,8 @@ export function ClassicView({
         onDragStart={({ active }) => {
           const data = activeDragData(active.data.current);
           setDragged((data && 'character' in data && data.character) || null);
+          // マスのニケは一覧に落として外すので、育成を開いていても一覧を出す
+          if (data?.type === 'party-character') setPane('list');
         }}
         onDragEnd={drop}
         onDragCancel={() => setDragged(null)}
