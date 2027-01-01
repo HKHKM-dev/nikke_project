@@ -1,0 +1,29 @@
+{
+  "id": "C-1859",
+  "text": "吸収回復（攻撃ダメージの X% 回復・N 秒間維持）は、バーストスキルのダメージと倍率ダメージでも、通常攻撃と同じく、1 ヒットごとに、当たったフレームで、そのヒットのダメージ × X% を自分の現在の HP に足す",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1722-01`・`1722-03`・`1723-01`。V-1073",
+  "model": "未反映（HP の割合を戻さない）。形は plan/design-hp-heal-over-time.md 2.3 節・5 節の論点 4",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/141.json の treasureSkills.burst の effects[1]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1722",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1722",
+      "decided": "1 回目のバースト（f1368）",
+      "reproduced": "2 回目と 3 回目のバースト（f3476・f5643）",
+      "observations": ["1722-01"]
+    }
+  ],
+  "parameterFree": "説明文の値（ミルクの宝物版バーストの 16.16%・75.5%、パスカルの S2 の 38.4%）と、録画の総ダメージの増分"
+}
