@@ -67,8 +67,8 @@
             "present": false
           },
           "assumes": {
-            "ja": "環境コントロールの効果 2（持続回復・1 秒間隔）。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（ゲーム内の用語のツールチップの読み）。付く時刻は効果 1（受けるダメージ▲）と同じで、戦闘開始時と、そこから 30 秒ごと。部隊にウンファ：タクティカル・アップがいないとき",
-            "en": "Environment Setup Effect 2 (heal over time, every second). Triggers \"when recovery is applied\" only once when applied, not on each 1-second tick (reading of the in-game term tooltip). Applied at the same times as Effect 1 (Damage Taken up): at battle start and every 30 s after. Only when Eunhwa: Tactical Upgrade is not in the team"
+            "ja": "環境コントロールの効果 2（持続回復・1 秒間隔）。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（ゲーム内の用語のツールチップの読み）。付く時刻は効果 1（受けるダメージ▲）と同じで、戦闘開始時と、そこから 30 秒ごと。部隊にウンファ：タクティカル・アップがいないとき。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
+            "en": "Environment Setup Effect 2 (heal over time, every second). Triggers \"when recovery is applied\" only once when applied, not on each 1-second tick (reading of the in-game term tooltip). Applied at the same times as Effect 1 (Damage Taken up): at battle start and every 30 s after. Only when Eunhwa: Tactical Upgrade is not in the team. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)"
           },
           "claims": [
             "C-0578",
@@ -95,6 +95,42 @@
           },
           "claims": [
             "C-0578"
+          ]
+        },
+        {
+          "kind": "timed",
+          "state": "environmentControl",
+          "trigger": {
+            "everySeconds": 30,
+            "atStart": true
+          },
+          "target": "self",
+          "buffType": "none",
+          "durationRef": 2,
+          "withCharacter": {
+            "rid": 95,
+            "present": false
+          },
+          "claims": [
+            "C-0335"
+          ]
+        },
+        {
+          "kind": "timed",
+          "state": "environmentControl",
+          "trigger": {
+            "everySeconds": 10,
+            "atStart": true
+          },
+          "target": "self",
+          "buffType": "none",
+          "durationRef": 2,
+          "withCharacter": {
+            "rid": 95,
+            "present": true
+          },
+          "claims": [
+            "C-0335"
           ]
         }
       ],
@@ -230,8 +266,11 @@
           "ref": 3,
           "durationSeconds": 10,
           "assumes": {
-            "ja": "環境コントロール強化の効果 2（維持時間 10 秒）。「自分が環境コントロール状態なら」の条件は書けず、いつも付くとする（既知の限界）。受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
-            "en": "Effect 2 of the enhanced Environment Setup (10 s). The condition \"if in Environment Setup\" cannot be written, so it is always applied (a known limit). Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
+            "ja": "環境コントロール強化の効果 2（維持時間 10 秒）。受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "Effect 2 of the enhanced Environment Setup (10 s). Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
+          },
+          "condition": {
+            "selfState": "environmentControl"
           }
         }
       ]

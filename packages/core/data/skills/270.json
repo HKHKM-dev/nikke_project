@@ -33,8 +33,8 @@
           "scaling": "casterFinalMaxHp",
           "durationRef": 2,
           "assumes": {
-            "ja": "味方全体の持続回復（1 秒間隔・5 秒）は、フルバーストの終わりに 1 回だけ「回復効果が適用された時」を起こす（1 秒ごとの回復では起こさない）。満タンの味方にも付く",
-            "en": "The heal over time on all allies (every 1 s for 5 s) triggers \"when healed\" once when Full Burst ends (not on each 1 s tick). It also lands on allies at full HP"
+            "ja": "味方全体の持続回復（1 秒間隔・5 秒）は、フルバーストの終わりに 1 回だけ「回復効果が適用された時」を起こす（1 秒ごとの回復では起こさない）。満タンの味方にも付く。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
+            "en": "The heal over time on all allies (every 1 s for 5 s) triggers \"when healed\" once when Full Burst ends (not on each 1 s tick). It also lands on allies at full HP. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)"
           },
           "claims": [
             "C-0694"

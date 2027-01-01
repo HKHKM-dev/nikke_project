@@ -7,6 +7,7 @@ import type {
   SquadCondition,
   WithCharacterCondition,
 } from './condition.ts';
+import type { NamedStateId } from '../states.ts';
 import type { BuffTarget, FixedTargetFields, TargetAdjacent, TargetCountFields } from './target.ts';
 import type { EffectTrigger, ShotCountTrigger } from './trigger.ts';
 
@@ -147,6 +148,8 @@ export type HealEffect = TargetCountFields &
     durationSeconds?: number;
     /** 「持続」の持続回復（scaling を書いたときだけ）。戦闘の終わりまで 1 秒ごとに回復する */
     durationUntil?: 'battleEnd';
+    /** この持続回復を中身に持つ状態（プリカのパフォーマンス）。その状態の維持の延長（stateExtend）で、回復の終わりも延びる */
+    ofState?: NamedStateId;
     /** バースト段階の構成の条件（アニス：スター S2 のみんなの星。plan/design-heal-vocabulary.md 2.1 節） */
     burstStepMix?: BurstStepMixCondition;
     /** 同じ部隊の味方の条件 */

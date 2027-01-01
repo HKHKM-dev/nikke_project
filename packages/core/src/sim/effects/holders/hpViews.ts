@@ -1,5 +1,6 @@
 // 件の一覧の層 5: 見る側（plan/design-split-first-pass.md 3.3 節・9.2 節）のうち、HP の系（最大 HP▲・現在の HP▼・回復・HP の割合）。
 // views.ts の createViews が作り、そこから返す。
+import type { NamedStateId } from '../../../skills/states.ts';
 import { dotTickTracker, type DotTickTracker } from '../../frame/dot.ts';
 import { lowerBound } from '../../frame/shots.ts';
 import { isMaxHpStat, isSelfHpAtMost, selfHpHolds, type SelfHpCondition } from '../../../skills/types.ts';
@@ -178,22 +179,45 @@ export function createHpViews({
     return e;
   };
   /** 持続回復の刻み（効果・発動者・対象ごと。刻みの形は持続ダメージと同じ。C-1856。plan/design-hp-heal-over-time.md 2.1 節） */
-  const regenTicks = new Map<string, DotTickTracker>();
-  const regenTicksOf = (effect: ResolvedInstantEffect, seconds: number, source: number, holder: number) => {
+  type Regen = {
+    effect: ResolvedInstantEffect;
+    source: number;
+    holder: number;
+    fireFrame: number;
+    ticks: DotTickTracker;
+  };
+  const regens = new Map<string, Regen>();
+  /** 刻みを HP に足す。付き直し・延長のフレームより前の刻み（最後の刻みから維持の終わりまでの間に付き直したとき）は、そのフレームに足す */
+  const restoreTicks = (r: Regen, ticks: readonly number[], frame: number): void => {
+    for (const tick of ticks) restoreHp(r.source, r.holder, Math.max(tick, frame), r.fireFrame, r.effect.value);
+  };
+  const fireRegen = (
+    effect: ResolvedInstantEffect,
+    seconds: number,
+    source: number,
+    holder: number,
+    frame: number,
+    fireFrame: number,
+  ): void => {
     const key = `${effect.source.skill}:${effect.effectIndex}:${source}:${holder}`;
-    let tracker = regenTicks.get(key);
-    if (tracker === undefined) regenTicks.set(key, (tracker = dotTickTracker(1, seconds, frames)));
-    return tracker;
+    let r = regens.get(key);
+    if (r === undefined)
+      regens.set(key, (r = { effect, source, holder, fireFrame, ticks: dotTickTracker(1, seconds, frames) }));
+    r.fireFrame = fireFrame;
+    restoreTicks(r, r.ticks.fire(frame).ticks, frame);
+  };
+  /** 状態 states の維持の延長（stateExtend）が枠 holder に付いたとき、その状態の中身の持続回復（heal の ofState）も延ばす */
+  const extendRegens = (states: readonly NamedStateId[], holder: number, frame: number, by: number): void => {
+    for (const r of regens.values())
+      if (r.holder === holder && r.effect.ofState !== undefined && states.includes(r.effect.ofState))
+        restoreTicks(r, r.ticks.extend(frame, by), frame);
   };
   /** 回復の記録（sim/effects/holders/read.ts）と、量で追う回復の HP（restoreHp） */
   const applyHeal: HolderLists['applyHeal'] = (effect, sourceSlotIndex, holder, frame, fireFrame) => {
     const opens = recordHeal(effect, sourceSlotIndex, holder, frame);
     if (effect.scaling === 'casterFinalMaxHp') {
-      const ticks =
-        effect.regenSeconds === undefined
-          ? [frame]
-          : regenTicksOf(effect, effect.regenSeconds, sourceSlotIndex, holder).fire(frame).ticks;
-      for (const tick of ticks) restoreHp(sourceSlotIndex, holder, tick, fireFrame, effect.value);
+      if (effect.regenSeconds === undefined) restoreHp(sourceSlotIndex, holder, frame, fireFrame, effect.value);
+      else fireRegen(effect, effect.regenSeconds, sourceSlotIndex, holder, frame, fireFrame);
     }
     return opens;
   };
@@ -230,5 +254,14 @@ export function createHpViews({
   /** 枠の HP の割合がフレーム frame に閾値 threshold（割合）以下か（きっかけ { selfHpAtMost } と維持 { selfHpAtMostRef } が読む） */
   const selfHpAtMostAt = (slotIndex: number, frame: number, threshold: number): boolean =>
     selfHpRatioAt(slotIndex, frame) <= threshold + HP_RATIO_EPS;
-  return { applyHeal, finalMaxHpAt, hpRatioStepsOf, lowerCurrentHp, selfHpAtMostAt, selfHpAtMostHolds, selfHpRatioAt };
+  return {
+    applyHeal,
+    extendRegens,
+    finalMaxHpAt,
+    hpRatioStepsOf,
+    lowerCurrentHp,
+    selfHpAtMostAt,
+    selfHpAtMostHolds,
+    selfHpRatioAt,
+  };
 }

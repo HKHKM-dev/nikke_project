@@ -1,12 +1,12 @@
 // 回復で現在の HP が戻り、HP の割合が上がる分（plan/design-hp-heal-restore.md）: 量で追う回復（scaling casterFinalMaxHp）が、
 // 最大HP のみ▲・現在の HP▼ で下がった割合を戻し、上限（想定の割合 × 最大HP）で止まり、読む側（並び・きっかけの維持）に届くか
 import { describe, expect, it } from 'vitest';
-import { dotTickFrames } from '../sim/frame/dot.ts';
+import { dotTickFrames, dotTickTracker } from '../sim/frame/dot.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf, selfHpRatioOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
-import { fixedSlot, fixedTeam, rawDefinition, skillValueOf } from './teamHelpers.ts';
+import { fixedEnemy, fixedSlot, fixedTeam, rawDefinition, skillValueOf } from './teamHelpers.ts';
 
 const FLOWER = 304;
 const MILK = 141;
@@ -18,6 +18,8 @@ const NAGA = 450;
 const EMMA_TU = 93;
 const LAPLACE_UH = 103;
 const N_MF = 121;
+const MINT = 600;
+const PRIKA = 601;
 
 type Json = { skills: Record<string, { effects: Record<string, unknown>[] }> };
 
@@ -162,14 +164,71 @@ describe('持続回復と受ける HP 回復量▲（plan/design-hp-heal-over-ti
   });
 
   it('multiplies the restored amount by (1 + healing received up) of the target (C-1857)', () => {
-    const [up] = risesOf(run(true));
-    const [base] = risesOf(run(false));
-    expect(up!.frame).toBe(base!.frame);
-    expect(up!.gain / base!.gain).toBeCloseTo(1 + skillValueOf(N_MF, 'skill2', 2) / 100, 9);
+    const ups = risesOf(run(true));
+    // どちらも満タンに届かず、エマのバーストの受ける▲も無い、最初の同じフレームの上がりを比べる
+    const base = risesOf(run(false)).find((r) => ups.some((u) => u.frame === r.frame))!;
+    const up = ups.find((u) => u.frame === base.frame)!;
+    expect(up.gain / base.gain).toBeCloseTo(1 + skillValueOf(N_MF, 'skill2', 2) / 100, 9);
   });
 });
 
 it('keeps the HP ratio of the team without HP-lowering effects at the assumed ratio (heals change nothing)', () => {
   const plan = planTeamRun(fixedTeam([MISATO, NOIR, FLOWER], 1));
   for (const steps of plan.history.hpRatios) expect(steps.ratios).toEqual([1]);
+});
+
+describe('持続回復の付き直しと延長', () => {
+  it('keeps every tick, and never returns one twice, when re-applied between the last tick and the end', () => {
+    // 3 秒維持（180f）の刻みは 0・88・147f。265f の付き直しは、前の終わり（280f）より前で、264f の刻みより後
+    const t = dotTickTracker(1, 3, 10_000);
+    const ticks = [0, 100, 265].map((f) => t.fire(f).ticks);
+    expect(ticks[2]![0]).toBe(264);
+    expect(ticks.flat()).toEqual([...new Set(ticks.flat())].sort((a, b) => a - b));
+  });
+
+  it('runs a team whose heal over time is re-applied that way (Mint S1, 3 s, with moments when the enemy cannot be hit)', () => {
+    const events = Array.from({ length: 21 }, (_, i) => ({
+      kind: 'untargetable' as const,
+      start: 23.02 + i * 7.3,
+      end: 24.02 + i * 7.3,
+    }));
+    const input = fixedTeam([MINT, MISATO, LAPLACE_UH, 351, 470], 2, { enemy: fixedEnemy({ events }) });
+    expect(() => planTeamRun(input)).not.toThrow();
+  });
+
+  it('extends the heal of Performance with Encore (the HP ratio keeps being restored)', () => {
+    const plan = planTeamRun(fixedTeam([PRIKA, MINT, 351, LAPLACE_UH], 2));
+    const spans = itemsOf(plan.history, { sourceSlotIndex: 0, named: true, state: 'performance', holder: 3 });
+    const long = spans.find((it) => it.end - it.start > 50 * 60)!;
+    expect(long).toBeDefined();
+    const mean = (a: number, b: number) => {
+      let sum = 0;
+      for (let f = a; f < b; f++) sum += selfHpRatioOf(plan.history, 3, f);
+      return sum / (b - a);
+    };
+    // 最初の 25 秒と、延びた後とで、戻り方が同じ
+    expect(mean(long.start + 30 * 60, long.start + 45 * 60)).toBeGreaterThan(0.99);
+  });
+});
+
+it('heals until the end of the battle with durationUntil "battleEnd", and rejects it without an amount or with another duration', () => {
+  const raw = rawDefinition(EMMA_TU) as unknown as Json;
+  const heal = raw.skills.skill1!.effects.find((e) => e.kind === 'heal')!;
+  delete heal.durationRef;
+  heal.durationUntil = 'battleEnd';
+  expect(() => parseSkillDefinition(raw)).not.toThrow();
+  heal.durationSeconds = 5;
+  expect(() => parseSkillDefinition(raw)).toThrow('without another duration');
+  delete heal.durationSeconds;
+  delete heal.scaling;
+  expect(() => parseSkillDefinition(raw)).toThrow('needs scaling');
+});
+
+it('applies the healing received up of Emma: TU only for bursts used in the Environment Setup window', () => {
+  const plan = planTeamRun(fixedTeam([EMMA_TU, LAPLACE_UH, 160], 1));
+  const control = itemsOf(plan.history, { sourceSlotIndex: 0, named: true, state: 'environmentControl', holder: 0 });
+  const ups = itemsOf(plan.history, { sourceSlotIndex: 0, stat: 'healTaken', holder: 1 });
+  expect(control.length).toBeGreaterThan(1);
+  expect(ups.length).toBeGreaterThan(0);
+  for (const up of ups) expect(control.some((c) => c.start <= up.start && up.start <= c.end)).toBe(true);
 });

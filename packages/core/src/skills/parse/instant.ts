@@ -25,6 +25,7 @@ import {
   oneOf,
   parseAssumes,
   parseDuration,
+  parseNamedStateId,
   parsePositiveInt,
   parseRef,
   rejectUnknownKeys,
@@ -101,6 +102,7 @@ const INSTANT_KIND_KEYS: Record<InstantKind, readonly string[]> = {
     'durationSeconds',
     // 「持続」（戦闘の終わりまで）の持続回復（plan/design-hp-heal-over-time.md 2.1 節）
     'durationUntil',
+    'ofState',
     'delayFrames',
     'burstStepMix',
     'squad',
@@ -270,6 +272,11 @@ function parseInstantKindFields(v: Record<string, Json>, effect: InstantEffect, 
       fail(`${path}.durationUntil`, 'heal only takes "battleEnd" without another duration');
     if (v.scaling === undefined) fail(`${path}.durationUntil`, 'needs scaling "casterFinalMaxHp"');
     (effect as HealEffect).durationUntil = 'battleEnd';
+  }
+  if (v.ofState !== undefined) {
+    if (v.scaling === undefined || (v.durationRef === undefined && v.durationSeconds === undefined))
+      fail(`${path}.ofState`, 'needs scaling "casterFinalMaxHp" and a duration');
+    (effect as HealEffect).ofState = parseNamedStateId(v.ofState, `${path}.ofState`, 'ally');
   }
   // 「自分を除く味方全体」（allies だけ・always だけ）と、対象の HP の割合の閾値（lowestHpRatio だけ）。heal だけ
   // （plan/design-heal-target-rank.md 2.1・2.4 節）

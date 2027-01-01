@@ -211,6 +211,11 @@
           "ref": 1,
           "scaling": "casterFinalMaxHp",
           "durationRef": 2,
+          "ofState": "performance",
+          "assumes": {
+            "ja": "アンコールの「パフォーマンス維持時間▲」で、パフォーマンスの中身のこの持続回復も延びるとする（説明文の読み。録画では確かめていない）",
+            "en": "Encore's Performance duration up is assumed to extend this heal over time too, as it is part of Performance (a reading of the description; not checked in a recording)"
+          },
           "claims": [
             "C-1135"
           ]
@@ -218,8 +223,8 @@
       ],
       "notes": [
         {
-          "ja": "パフォーマンスの持続回復（1 秒間隔・解除不可）は、付いた時に 1 回だけ「回復効果が適用された時」を起こす（C-0578 と同じ読み）。アンコールの延長は回復の出来事を起こさない。持続回復とチャージダメージ▲の維持はどちらも 25 秒なので、付与の維持は値 06 で持つ。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
-          "en": "The Performance heal over time (every second, cannot be removed) triggers 'when recovery takes effect' once when applied (as read in C-0578). Encore's extension does not trigger it. Both the heal and Charge Damage last 25 seconds, so the grant's duration is taken from value 06. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)",
+          "ja": "パフォーマンスの持続回復（1 秒間隔・解除不可）は、付いた時に 1 回だけ「回復効果が適用された時」を起こす（C-0578 と同じ読み）。アンコールの延長は回復を延ばすが、「回復効果が適用された時」は起こさない。持続回復とチャージダメージ▲の維持はどちらも 25 秒なので、付与の維持は値 06 で持つ。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
+          "en": "The Performance heal over time (every second, cannot be removed) triggers 'when recovery takes effect' once when applied (as read in C-0578). Encore's extension prolongs the heal but does not trigger it. Both the heal and Charge Damage last 25 seconds, so the grant's duration is taken from value 06. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)",
           "kind": "modeling",
           "refers": "effects[1]",
           "claims": [

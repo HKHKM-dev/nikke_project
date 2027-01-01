@@ -373,14 +373,19 @@ function restartChanceDotTicks(
 }
 
 /** 発火を 1 つずつ受けて、新しく決まった tick のフレームを返す（newGroup は新しいまとまりの最初の発火か） */
-export type DotTickTracker = { fire(frame: number): { ticks: number[]; newGroup: boolean } };
+export type DotTickTracker = {
+  fire(frame: number): { ticks: number[]; newGroup: boolean };
+  /** まとまりがフレーム frame に続いていれば、終わりを by フレーム延ばし、増えた tick を返す（持続回復だけが使う） */
+  extend(frame: number, by: number): number[];
+};
 
 /**
  * 持続ダメージのまとまりの規則を 1 か所に置いた追跡（plan/design-raven-s1.md 8 節の 2）。dotTicks（ループの後）と
  * 1 パス目のゲージの予約（sim/frame/firstPass.ts。ループの中）の両方が使う。発火は昇順に渡す。
  * 新しいまとまりなら起点から終わりまで、維持の途中の再発火（付け直し）なら延びた分だけの tick を返す。返した tick は変わらない
  * （終わりは延びるだけ）。返す tick が発火より前になることがある（atApplication で、最後の tick の位置が維持より短いとき）ので、
- * ループの中で後から予約する使い方は afterInterval で維持が間隔の整数倍のときだけ（skills/resolve/dot.ts の resolveDotEffects が見る）
+ * ループの中で後から予約する使い方は afterInterval で維持が間隔の整数倍のときだけ（skills/resolve/dot.ts の resolveDotEffects が見る）。
+ * 持続回復（sim/effects/holders/hpViews.ts）は、発火より前の tick を発火のフレームに当てる
  */
 export function dotTickTracker(
   intervalSeconds: number,
@@ -393,7 +398,24 @@ export function dotTickTracker(
   let anchor = 0;
   let last = 0;
   let k = 0;
+  const ticksToEnd = (): number[] => {
+    const end = last + lastOffset;
+    const ticks: number[] = [];
+    for (;;) {
+      // 1 回目の後は、k 回目の時刻を起点から数える（間隔の切り上げを積み重ねない）
+      const tick = anchor + offset(k);
+      if (tick > end || tick >= frames) break;
+      ticks.push(tick);
+      k += 1;
+    }
+    return ticks;
+  };
   return {
+    extend(frame, by) {
+      if (!active || frame >= last + durationFrames) return [];
+      last += by;
+      return ticksToEnd();
+    },
     fire(frame) {
       // 維持の途中の再発火は、まとまりの最初の発火を刻みの起点のまま、終わりだけを延ばす（C-0129）
       const newGroup = !active || frame >= last + durationFrames;
@@ -402,17 +424,9 @@ export function dotTickTracker(
         anchor = frame;
         k = 0;
       }
-      last = frame;
-      const end = last + lastOffset;
-      const ticks: number[] = [];
-      for (;;) {
-        // 1 回目の後は、k 回目の時刻を起点から数える（間隔の切り上げを積み重ねない）
-        const tick = anchor + offset(k);
-        if (tick > end || tick >= frames) break;
-        ticks.push(tick);
-        k += 1;
-      }
-      return { ticks, newGroup };
+      // 延ばした終わりは、付き直しで縮めない
+      last = newGroup ? frame : Math.max(last, frame);
+      return { ticks: ticksToEnd(), newGroup };
     },
   };
 }

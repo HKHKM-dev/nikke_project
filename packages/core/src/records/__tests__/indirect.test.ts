@@ -193,6 +193,18 @@ describe('2 段目の段 7: 防御力▲ の効果（plan/design-skill-stage7.md
   });
 });
 
+// HP 回復量▲ は回復の量だけを変える（plan/design-hp-heal-over-time.md 2.2 節）。0227 はエマ：タクティカル・アップとウンファ：タクティカル・アップ
+it('treats healing received up as irrelevant without an effect reading the HP ratio', () => {
+  const up = named(rec('0227'), 'エマ：タクティカル・アップ burst.effects[2]');
+  expect(up.shape?.stat).toBe('healTaken');
+  expect(notRelevantReason(up, obs({ recording: '0227', kind: 'hit' }), rec('0227'), ctx)).toBe(
+    'HP の割合を読む味方がいない',
+  );
+  // 1689 には HP の割合を読む A2 がいる
+  const withReader = named(rec('1689'), 'エヌ : ミラクルフェアリー skill2.effects[0]');
+  expect(notRelevantReason(withReader, obs({ recording: '1689', kind: 'total' }), rec('1689'), ctx)).toBeUndefined();
+});
+
 describe('キャラ単位の判定と表示', () => {
   const def = (kind: string, claimIds?: string[]): SkillDefinition =>
     ({

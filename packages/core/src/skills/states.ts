@@ -170,6 +170,12 @@ export const NAMED_STATES = {
   freezingWitch: { name: { ja: '氷結の魔女', en: 'Freezing Witch' }, holder: 'ally' },
   /** 戦場コントロール（エマ：タクティカル・アップのバースト） */
   battlefieldFormation: { name: { ja: '戦場コントロール', en: 'Battle Formation' }, holder: 'ally' },
+  /** 環境コントロール（エマ：タクティカル・アップの S1）。バーストの強化が「自分が環境コントロール状態なら」を見る */
+  environmentControl: {
+    name: { ja: '環境コントロール', en: 'Environment Setup' },
+    holder: 'ally',
+    withoutContents: true,
+  },
   /** 徹甲炸裂弾（ウンファ：タクティカル・アップのバースト） */
   explosiveRound: { name: { ja: '徹甲炸裂弾', en: 'Explosive Round' }, holder: 'enemy' },
   /** 硫酸弾（ジルの S2） */
