@@ -1,7 +1,36 @@
-/* クラシック表示の見た目（plan/design-classic-layout.md 4 節）。画像を使わず、白黒を基本にする。色は styles.css のテーマの変数から作る。
-   灰色の地は表示だけ、白い面は押せる */
+/* クラシック表示の見た目（plan/design-classic-layout.md 4 節）。画像を使わず、白黒を基本にする。色は styles.css のテーマの変数から作り、
+   地と操作できる場所の濃さはこのファイルで決める */
+/* クラシックの地と操作できる場所の色。地は一番白黒に近い色、ニケ一覧・スロット（--slot-bg）はその次、
+   ボタン・入力欄（--control-bg）は中間色寄り。ほかの表示（data-app-ui）には効かせない */
+:root:not([data-app-ui]) {
+  --app-bg: light-dark(#f0f0f0, #000);
+  --app-fg: light-dark(#000, #fff);
+  --slot-bg: light-dark(#e3e3e3, #141414);
+  --control-bg: light-dark(#d8d8d8, #2a2a2a);
+}
+:root[data-app-theme='light']:not([data-app-ui]) {
+  --app-bg: #f0f0f0;
+  --app-fg: #000;
+}
+:root[data-app-theme='dark']:not([data-app-ui]) {
+  --app-bg: #000;
+  --app-fg: #fff;
+}
+:where(:root:not([data-app-ui])) :is(input:not([type='radio'], [type='checkbox']), select, textarea) {
+  background-color: var(--control-bg);
+}
+/* ボタンは詳細度 0 にして、部品のクラスの色（選択中の青など）がそのまま勝つようにする */
+:where(:root:not([data-app-ui])) :where(button, summary) {
+  background-color: var(--control-bg);
+}
+:where(:root:not([data-app-ui])) :is(input, select, textarea, button):disabled,
+:where(:root:not([data-app-ui])) :is(input, select, textarea)[aria-disabled='true'],
+:where(:root:not([data-app-ui])) input:read-only:not([type='radio'], [type='checkbox'], [type='range']) {
+  background-color: var(--app-bg);
+}
+
 .classic-view {
-  --classic-gray: light-dark(#ededed, #2b2b2b);
+  --classic-gray: var(--app-bg);
   --classic-line: light-dark(#cfcfcf, #4a4a4a);
   --classic-muted: light-dark(#595959, #a8a8a8);
   display: flex;
@@ -191,7 +220,7 @@
   padding: 3px 8px;
   border: 0;
   border-bottom: 1px solid var(--classic-line);
-  background: var(--app-bg);
+  background: var(--slot-bg);
   color: var(--app-fg);
   font: inherit;
   font-size: 0.88rem;
@@ -286,7 +315,7 @@
   min-height: 72px;
   padding: 6px;
   border: 0;
-  background: var(--app-bg);
+  background: var(--slot-bg);
   color: var(--app-fg);
   font: inherit;
   line-height: 1.25;
@@ -294,7 +323,7 @@
   cursor: pointer;
 }
 .classic-cell + .classic-cell {
-  border-left: 1px solid var(--classic-line);
+  border-left: 1px solid light-dark(#9a9a9a, #6e6e6e);
 }
 .classic-cell-name {
   font-size: clamp(12px, 0.97vw, 17px);
@@ -303,10 +332,10 @@
 .classic-cell-controlled {
   float: right;
   margin-left: 4px;
-  padding: 0 3px;
+  padding: 0 2px;
   background: var(--app-fg);
   color: var(--app-bg);
-  font-size: 11px;
+  font-size: inherit;
   font-weight: 700;
   line-height: 16px;
 }
@@ -328,7 +357,7 @@
   white-space: nowrap;
 }
 .classic-cell-empty {
-  border: 1px dashed var(--app-border);
+  border: 1px dashed light-dark(#555555, #9a9a9a);
 }
 .classic-cell-empty > .classic-cell-name {
   color: var(--classic-muted);
@@ -379,9 +408,6 @@
   border: 2px solid var(--app-fg);
   background: var(--classic-gray);
   scroll-margin-top: 8px;
-}
-.classic-bar > [role='status'] {
-  font-size: 0.85rem;
 }
 .classic-bar-actions {
   display: flex;
@@ -467,5 +493,20 @@
   }
   .classic-bar-actions {
     margin-left: 0;
+  }
+}
+
+/* 囲みの中の文字（操・段階・部隊のバッジ）。端末のフォントで上下にずれないよう、文字の余白を切り詰めて上下の余白をそろえる */
+@supports (text-box: trim-both cap alphabetic) {
+  .classic-cell-controlled,
+  .classic-nikke-step,
+  .classic-nikke-party,
+  .classic-bar-place {
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.4em;
+    line-height: 1;
+  }
+  .classic-cell-controlled {
+    padding-block: 0.3em;
   }
 }

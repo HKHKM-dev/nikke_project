@@ -14,11 +14,7 @@ type Props = {
   slot: SlotState;
   character: CharacterIndexEntry | undefined;
   controlled: boolean;
-  /** 入れ替える相手のマスを待っている */
-  swapping: boolean;
-  onSwap: () => void;
-  onClear: () => void;
-  /** 直前の「置く・外す・入れ替え」を戻す（戻せないときは null） */
+  /** 直前の「置く・外す・ドラッグでの入れ替え」を戻す（戻せないときは null） */
   onUndo: (() => void) | null;
   /** バースト順のボタン */
   burstOrder: ReactNode;
@@ -32,23 +28,17 @@ export function SlotActionBar({
   slot,
   character,
   controlled,
-  swapping,
-  onSwap,
-  onClear,
   onUndo,
   burstOrder,
   dispatch,
 }: Props) {
-  // 空きのマスでも操作は消さず、押せない形で残す（「外す」を押した後に、フォーカスを失わない）
+  // 空きのマスでも操作は消さず、押せない形で残す（中身を外した後に、フォーカスを失わない）
   const empty = slot.resourceId === null;
   const controlFixed = empty || controlled;
   return (
     <section ref={ref} className="classic-bar" aria-label="選んでいるマス">
-      <span className="classic-bar-place">
-        部隊 {partyNumber(party)} / S{slotIndex + 1}
-      </span>
+      <span className="classic-bar-place">部隊 {partyNumber(party)}</span>
       <h2>{character ? <NikkeName name={character.name.ja} /> : '空き'}</h2>
-      <span role="status">{swapping && '相手のマスを押してください'}</span>
       <div className="classic-bar-actions">
         <label className="classic-check">
           <input
@@ -68,12 +58,6 @@ export function SlotActionBar({
           />
           バーストしない
         </label>
-        <InertButton enabled={!empty || swapping} onPress={onSwap}>
-          {swapping ? 'やめる' : '入れ替え'}
-        </InertButton>
-        <InertButton enabled={!empty} onPress={onClear}>
-          外す
-        </InertButton>
         {burstOrder}
         <InertButton enabled={onUndo !== null} onPress={() => onUndo?.()}>
           元に戻す

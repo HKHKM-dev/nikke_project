@@ -55,21 +55,12 @@ it('空きに続けて置き、差し替えて元に戻す。ほかを変えた�
   expect(nameAt(1, 1)).toBe('ドロシー');
 });
 
-it('編成にいるニケを一覧で押すと、そのマスを選ぶ。入れ替えは次に押したマスと', () => {
+it('編成にいるニケを一覧で押すと、そのマスを選ぶ', () => {
   pick('アニス');
   fireEvent.click(cell(2, 3));
   pick('アリス');
   pick('アニス');
   expect(cell(1, 1).getAttribute('aria-pressed')).toBe('true');
-  // 相手を待つ間に一覧を押すと、やめるだけ
-  press('入れ替え');
-  pick('アリス');
-  expect([nameAt(1, 1), nameAt(2, 3)]).toEqual(['アニス', 'アリス']);
-  expect(cell(1, 1).getAttribute('aria-pressed')).toBe('true');
-  press('入れ替え');
-  fireEvent.click(cell(2, 3));
-  expect([nameAt(1, 1), nameAt(2, 3)]).toEqual(['アリス', 'アニス']);
-  expect(cell(2, 3).getAttribute('aria-pressed')).toBe('true');
 });
 
 it('別の編成のマスを選んで育成を変えると、そのニケだけが変わる', async () => {
@@ -78,6 +69,8 @@ it('別の編成のマスを選んで育成を変えると、そのニケだけ�
   pick('アリス');
   fireEvent.click(cell(1, 1));
   fireEvent.click(screen.getByRole('radio', { name: 'ニケの育成' }));
+  // 「バーストしない」は下の操作の欄のチェックだけ（育成の欄には出さない）
+  expect(screen.queryByRole('button', { name: 'バーストしない' })).toBeNull();
   const skill1 = async () => (await screen.findByLabelText('スキル1LV')) as HTMLInputElement;
   const before = (await skill1()).value;
   // 入力の途中の値は、別のニケの欄に持ち越さない

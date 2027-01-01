@@ -15,6 +15,8 @@ export type SlotBuildFieldsProps = {
   masters: BuildMasters | null;
   mastersError: string | null;
   usesHpRatio: boolean;
+  /** 「バーストしない」を欄の外に置く表示（クラシックは下の操作の欄） */
+  noBurstElsewhere?: boolean;
   dispatch: Dispatch<TeamAction>;
 };
 
@@ -27,14 +29,23 @@ export function SlotBuildFields({
   masters,
   mastersError,
   usesHpRatio,
+  noBurstElsewhere = false,
   dispatch,
 }: SlotBuildFieldsProps) {
   return (
     <>
-      <fieldset className="popover-group">
-        <legend>スロット詳細設定</legend>
-        <SlotOptions slotIndex={slotIndex} slot={slot} usesHpRatio={usesHpRatio} dispatch={dispatch} />
-      </fieldset>
+      {(!noBurstElsewhere || usesHpRatio) && (
+        <fieldset className="popover-group">
+          <legend>スロット詳細設定</legend>
+          <SlotOptions
+            slotIndex={slotIndex}
+            slot={slot}
+            usesHpRatio={usesHpRatio}
+            hideNoBurst={noBurstElsewhere}
+            dispatch={dispatch}
+          />
+        </fieldset>
+      )}
 
       <GrowthEditor
         character={character}

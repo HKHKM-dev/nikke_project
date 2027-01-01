@@ -14,12 +14,10 @@ import { SlotBuildFields } from '../components/SlotBuildFields.tsx';
 import { TeamSettingsForm } from '../components/TeamSettingsForm.tsx';
 import {
   applyDrop,
-  clearSelected,
   contentKey,
   locateNikkes,
   placeNikke,
   selectSlot,
-  swapSelected,
   type ClassicState,
 } from '../components/classic/classicEdit.ts';
 import { NikkeList } from '../components/classic/NikkeList.tsx';
@@ -82,16 +80,14 @@ export function ClassicView({
   // 選んでいるマス（選んでいる編成のスロット。いつも 1 つ）
   const [selected, setSelected] = useState(() => firstSelected(team));
   const [pane, setPane] = useState<Pane>('list');
-  const [swapping, setSwapping] = useState(false);
   // モードを切り替えたら、選び直す（前のモードの番号のままだと、埋まったマスを差し替えうる）
   const [lastMode, setLastMode] = useState(parties.mode);
   if (lastMode !== parties.mode) {
     setLastMode(parties.mode);
     setSelected(firstSelected(team));
-    setSwapping(false);
     setPane('list');
   }
-  // 直前の「置く・外す・入れ替え」の前の組と、後の中身の鍵。後から中身が変わったら戻せない（ほかの変更まで戻さない）。
+  // 直前の「置く・外す・ドラッグでの入れ替え」の前の組と、後の中身の鍵。後から中身が変わったら戻せない（ほかの変更まで戻さない）。
   // 差し替えたニケは編成にいないので、その育成を変えたことは、育成状況が替わったかで見る
   const [last, setLast] = useState<{ before: ClassicState; after: string; roster: typeof roster } | null>(null);
   const undoable = useMemo(
@@ -106,7 +102,6 @@ export function ClassicView({
   const show = (next: ClassicState) => {
     applyParties(next);
     setSelected(next.selected);
-    setSwapping(false);
     if (next.team.slots[next.selected]!.resourceId === null) setPane('list');
   };
   const edit = (next: ClassicState) => {
@@ -114,16 +109,12 @@ export function ClassicView({
     show(next);
   };
   const pressSlot = (to: PartySlotRef) => {
-    const same = to.party === parties.active && to.index === selected;
-    if (swapping && !same) return edit(swapSelected(current, to));
     show(selectSlot(current, to));
     // 狭い画面では、すぐ下の一覧から置けるように、操作バーを画面の上へ出す
     if (teams[to.party]!.slots[to.index]!.resourceId === null && window.matchMedia(NARROW).matches)
       barRef.current?.scrollIntoView({ block: 'start' });
   };
   const pressNikke = (resourceId: number) => {
-    // 入れ替えの相手を待っている間は、やめるだけにする
-    if (swapping) return setSwapping(false);
     const at = located.get(resourceId);
     if (at) return show(selectSlot(current, at));
     const next = placeNikke(current, resourceId, roster);
@@ -203,7 +194,8 @@ export function ClassicView({
         onDragStart={({ active }) => {
           const data = activeDragData(active.data.current);
           setDragged((data && 'character' in data && data.character) || null);
-          setSwapping(false);
+          // マスのニケは一覧に落として外すので、育成を開いていても一覧を出す
+          if (data?.type === 'party-character') setPane('list');
         }}
         onDragEnd={drop}
         onDragCancel={() => setDragged(null)}
@@ -256,6 +248,7 @@ export function ClassicView({
                         masters={masters}
                         mastersError={mastersError}
                         usesHpRatio={inputView.slots[selected]!.usesHpRatio}
+                        noBurstElsewhere
                         dispatch={dispatch}
                       />
                     ) : (
@@ -283,9 +276,6 @@ export function ClassicView({
               slot={slot}
               character={character}
               controlled={team.controlledSlot === selected}
-              swapping={swapping}
-              onSwap={() => setSwapping((s) => !s)}
-              onClear={() => edit(clearSelected(current))}
               onUndo={undoable && (() => show(undoable))}
               burstOrder={
                 <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
