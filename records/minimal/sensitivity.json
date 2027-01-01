@@ -1362,206 +1362,6 @@
       }
     },
     {
-      "observation": "0044-08",
-      "element": "モダニア skill1.effects[2]",
-      "key": "d14aa5852410b184",
-      "effective": true,
-      "minus": 0,
-      "plus": 66
-    },
-    {
-      "observation": "0044-11",
-      "element": "モダニア skill1.effects[2]",
-      "key": "b5d7b5eadd261e2f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-12",
-      "element": "モダニア skill1.effects[2]",
-      "key": "2975038557598bd0",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-14",
-      "element": "モダニア skill1.effects[2]",
-      "key": "b126c5c0fe88372b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-15",
-      "element": "モダニア skill1.effects[2]",
-      "key": "4584a9b21b9a7fed",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-16",
-      "element": "モダニア skill1.effects[2]",
-      "key": "132802f53e724d86",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-18",
-      "element": "モダニア skill1.effects[2]",
-      "key": "98bf27faadaa0cd5",
-      "effective": false,
-      "minus": 6,
-      "plus": 6
-    },
-    {
-      "observation": "0045-03",
-      "element": "モダニア skill1.effects[2]",
-      "key": "cde7b1dceb6174b1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-09",
-      "element": "モダニア skill1.effects[2]",
-      "key": "f1237f01c0291abc",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-10",
-      "element": "モダニア skill1.effects[2]",
-      "key": "45f595d8be393097",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-11",
-      "element": "モダニア skill1.effects[2]",
-      "key": "96605305fa259c70",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-12",
-      "element": "モダニア skill1.effects[2]",
-      "key": "dbaed234c15947bb",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-13",
-      "element": "モダニア skill1.effects[2]",
-      "key": "6ad259fd635ac4e8",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-14",
-      "element": "モダニア skill1.effects[2]",
-      "key": "a942d7d368e4233a",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-15",
-      "element": "モダニア skill1.effects[2]",
-      "key": "5bef82423667c9a9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-16",
-      "element": "モダニア skill1.effects[2]",
-      "key": "54afd978b631d04b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-17",
-      "element": "モダニア skill1.effects[2]",
-      "key": "f4d54b53b6d21b8c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-18",
-      "element": "モダニア skill1.effects[2]",
-      "key": "b0749a21842b2680",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-19",
-      "element": "モダニア skill1.effects[2]",
-      "key": "e3904d700893ef2b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-20",
-      "element": "モダニア skill1.effects[2]",
-      "key": "ff1b983db646799c",
-      "effective": true,
-      "minus": 0,
-      "plus": -15
-    },
-    {
-      "observation": "0045-21",
-      "element": "モダニア skill1.effects[2]",
-      "key": "54958511f415e2c0",
-      "effective": true,
-      "minus": 15,
-      "plus": 0
-    },
-    {
-      "observation": "0045-22",
-      "element": "モダニア skill1.effects[2]",
-      "key": "6490c7950261f3b4",
-      "effective": true,
-      "minus": 30,
-      "plus": 15
-    },
-    {
-      "observation": "0045-23",
-      "element": "モダニア skill1.effects[2]",
-      "key": "40a0cca1bcac68e2",
-      "effective": true,
-      "minus": 60,
-      "plus": 45
-    },
-    {
-      "observation": "0045-24",
-      "element": "モダニア skill1.effects[2]",
-      "key": "59a7e76a92be3213",
-      "effective": true,
-      "minus": 76,
-      "plus": 61
-    },
-    {
-      "observation": "0045-27",
-      "element": "モダニア skill1.effects[2]",
-      "key": "98ff174d7269221e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "0047-01",
       "element": "紅蓮：ブラックシャドウ burst.effects[1]",
       "key": "24dd53c8f5927de5",
@@ -2024,22 +1824,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0114-08",
-      "element": "モダニア skill1.effects[2]",
-      "key": "8bf0a0222c4f6b29",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0115-06",
-      "element": "モダニア skill1.effects[2]",
-      "key": "b749431939729bf8",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "0137-05",
@@ -7494,82 +7278,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "0317-03",
-      "element": "モダニア skill1.effects[2]",
-      "key": "a3b12bf37252daf2",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-04",
-      "element": "モダニア skill1.effects[2]",
-      "key": "d6a17b2e7a4acfb3",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-05",
-      "element": "モダニア skill1.effects[2]",
-      "key": "b514a9d1fd2090f0",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-06",
-      "element": "モダニア skill1.effects[2]",
-      "key": "e7c2b47cafbfb5b1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-07",
-      "element": "モダニア skill1.effects[2]",
-      "key": "72db0fb334eb707c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-19",
-      "element": "モダニア skill1.effects[2]",
-      "key": "ac8848fab72a19d7",
-      "effective": true,
-      "minus": null,
-      "plus": 0,
-      "error": "minus: 枠 1 の 0 回目の発動のフレームに効いている窓が無い"
-    },
-    {
-      "observation": "0317-20",
-      "element": "モダニア skill1.effects[2]",
-      "key": "7d1ad13d3b01f392",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "plus: 枠 1 の 1 回目の発動のフレームに効いている窓が無い"
-    },
-    {
-      "observation": "0317-21",
-      "element": "モダニア skill1.effects[2]",
-      "key": "6b459fd81b42e46d",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "plus: 枠 1 の 2 回目の発動のフレームに効いている窓が無い"
-    },
-    {
-      "observation": "0317-22",
-      "element": "モダニア skill1.effects[2]",
-      "key": "6fb8e437bee82924",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "plus: 枠 1 の 7 回目の発動のフレームに効いている窓が無い"
     },
     {
       "observation": "0318-03",
@@ -38971,7 +38679,7 @@
     {
       "observation": "1593-03",
       "element": "K burst.effects[0]",
-      "key": "bbc5bd98fbba9111",
+      "key": "ac6e685944a245ce",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38979,7 +38687,7 @@
     {
       "observation": "1593-03",
       "element": "K skill1.effects[0]",
-      "key": "bbc5bd98fbba9111",
+      "key": "ac6e685944a245ce",
       "effective": true,
       "minus": null,
       "plus": -1,
@@ -38988,7 +38696,7 @@
     {
       "observation": "1593-03",
       "element": "K skill1.effects[2]",
-      "key": "bbc5bd98fbba9111",
+      "key": "ac6e685944a245ce",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -38996,7 +38704,7 @@
     {
       "observation": "1593-03",
       "element": "K skill1.effects[3]",
-      "key": "bbc5bd98fbba9111",
+      "key": "ac6e685944a245ce",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39004,15 +38712,7 @@
     {
       "observation": "1593-03",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "bbc5bd98fbba9111",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-03",
-      "element": "モダニア skill1.effects[2]",
-      "key": "bbc5bd98fbba9111",
+      "key": "ac6e685944a245ce",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -39020,7 +38720,7 @@
     {
       "observation": "1593-04",
       "element": "K burst.effects[0]",
-      "key": "9d42e85992d5b762",
+      "key": "f50f9bba6ad05581",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39028,7 +38728,7 @@
     {
       "observation": "1593-04",
       "element": "K skill1.effects[0]",
-      "key": "9d42e85992d5b762",
+      "key": "f50f9bba6ad05581",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -39037,7 +38737,7 @@
     {
       "observation": "1593-04",
       "element": "K skill1.effects[2]",
-      "key": "9d42e85992d5b762",
+      "key": "f50f9bba6ad05581",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39045,7 +38745,7 @@
     {
       "observation": "1593-04",
       "element": "K skill1.effects[3]",
-      "key": "9d42e85992d5b762",
+      "key": "f50f9bba6ad05581",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39053,15 +38753,7 @@
     {
       "observation": "1593-04",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "9d42e85992d5b762",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-04",
-      "element": "モダニア skill1.effects[2]",
-      "key": "9d42e85992d5b762",
+      "key": "f50f9bba6ad05581",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -39069,7 +38761,7 @@
     {
       "observation": "1593-05",
       "element": "K burst.effects[0]",
-      "key": "994c454bba83a38c",
+      "key": "a380f70c93eea94f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39077,7 +38769,7 @@
     {
       "observation": "1593-05",
       "element": "K skill1.effects[0]",
-      "key": "994c454bba83a38c",
+      "key": "a380f70c93eea94f",
       "effective": true,
       "minus": null,
       "plus": 153,
@@ -39086,7 +38778,7 @@
     {
       "observation": "1593-05",
       "element": "K skill1.effects[2]",
-      "key": "994c454bba83a38c",
+      "key": "a380f70c93eea94f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39094,7 +38786,7 @@
     {
       "observation": "1593-05",
       "element": "K skill1.effects[3]",
-      "key": "994c454bba83a38c",
+      "key": "a380f70c93eea94f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39102,15 +38794,7 @@
     {
       "observation": "1593-05",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "994c454bba83a38c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-05",
-      "element": "モダニア skill1.effects[2]",
-      "key": "994c454bba83a38c",
+      "key": "a380f70c93eea94f",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -39118,7 +38802,7 @@
     {
       "observation": "1593-06",
       "element": "K burst.effects[0]",
-      "key": "1f095457403544d6",
+      "key": "57507c183b9195dd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39126,7 +38810,7 @@
     {
       "observation": "1593-06",
       "element": "K skill1.effects[0]",
-      "key": "1f095457403544d6",
+      "key": "57507c183b9195dd",
       "effective": true,
       "minus": null,
       "plus": -1,
@@ -39135,7 +38819,7 @@
     {
       "observation": "1593-06",
       "element": "K skill1.effects[2]",
-      "key": "1f095457403544d6",
+      "key": "57507c183b9195dd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39143,7 +38827,7 @@
     {
       "observation": "1593-06",
       "element": "K skill1.effects[3]",
-      "key": "1f095457403544d6",
+      "key": "57507c183b9195dd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39151,15 +38835,7 @@
     {
       "observation": "1593-06",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "1f095457403544d6",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-06",
-      "element": "モダニア skill1.effects[2]",
-      "key": "1f095457403544d6",
+      "key": "57507c183b9195dd",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -39167,7 +38843,7 @@
     {
       "observation": "1593-07",
       "element": "K burst.effects[0]",
-      "key": "2ff6e01a2eee85fd",
+      "key": "922e49c39d8fb912",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39175,7 +38851,7 @@
     {
       "observation": "1593-07",
       "element": "K skill1.effects[0]",
-      "key": "2ff6e01a2eee85fd",
+      "key": "922e49c39d8fb912",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -39184,7 +38860,7 @@
     {
       "observation": "1593-07",
       "element": "K skill1.effects[2]",
-      "key": "2ff6e01a2eee85fd",
+      "key": "922e49c39d8fb912",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39192,7 +38868,7 @@
     {
       "observation": "1593-07",
       "element": "K skill1.effects[3]",
-      "key": "2ff6e01a2eee85fd",
+      "key": "922e49c39d8fb912",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39200,15 +38876,7 @@
     {
       "observation": "1593-07",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "2ff6e01a2eee85fd",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-07",
-      "element": "モダニア skill1.effects[2]",
-      "key": "2ff6e01a2eee85fd",
+      "key": "922e49c39d8fb912",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -39216,7 +38884,7 @@
     {
       "observation": "1593-08",
       "element": "K burst.effects[0]",
-      "key": "e3369d746ef91be3",
+      "key": "73ca5f554e1fa854",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39224,7 +38892,7 @@
     {
       "observation": "1593-08",
       "element": "K skill1.effects[0]",
-      "key": "e3369d746ef91be3",
+      "key": "73ca5f554e1fa854",
       "effective": true,
       "minus": null,
       "plus": 31,
@@ -39233,7 +38901,7 @@
     {
       "observation": "1593-08",
       "element": "K skill1.effects[2]",
-      "key": "e3369d746ef91be3",
+      "key": "73ca5f554e1fa854",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39241,7 +38909,7 @@
     {
       "observation": "1593-08",
       "element": "K skill1.effects[3]",
-      "key": "e3369d746ef91be3",
+      "key": "73ca5f554e1fa854",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39249,15 +38917,7 @@
     {
       "observation": "1593-08",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "e3369d746ef91be3",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-08",
-      "element": "モダニア skill1.effects[2]",
-      "key": "e3369d746ef91be3",
+      "key": "73ca5f554e1fa854",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -39265,7 +38925,7 @@
     {
       "observation": "1593-09",
       "element": "K burst.effects[0]",
-      "key": "72caf12a0d4848ef",
+      "key": "59b429139f846518",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39273,7 +38933,7 @@
     {
       "observation": "1593-09",
       "element": "K skill1.effects[0]",
-      "key": "72caf12a0d4848ef",
+      "key": "59b429139f846518",
       "effective": true,
       "minus": null,
       "plus": 152,
@@ -39282,7 +38942,7 @@
     {
       "observation": "1593-09",
       "element": "K skill1.effects[2]",
-      "key": "72caf12a0d4848ef",
+      "key": "59b429139f846518",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39290,7 +38950,7 @@
     {
       "observation": "1593-09",
       "element": "K skill1.effects[3]",
-      "key": "72caf12a0d4848ef",
+      "key": "59b429139f846518",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39298,23 +38958,15 @@
     {
       "observation": "1593-09",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "72caf12a0d4848ef",
+      "key": "59b429139f846518",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
-      "observation": "1593-09",
-      "element": "モダニア skill1.effects[2]",
-      "key": "72caf12a0d4848ef",
-      "effective": true,
-      "minus": 76,
-      "plus": 61
-    },
-    {
       "observation": "1593-10",
       "element": "K burst.effects[0]",
-      "key": "c313cf27b2530044",
+      "key": "e638ace8e93e8c57",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39322,7 +38974,7 @@
     {
       "observation": "1593-10",
       "element": "K skill1.effects[0]",
-      "key": "c313cf27b2530044",
+      "key": "e638ace8e93e8c57",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -39331,7 +38983,7 @@
     {
       "observation": "1593-10",
       "element": "K skill1.effects[2]",
-      "key": "c313cf27b2530044",
+      "key": "e638ace8e93e8c57",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39339,7 +38991,7 @@
     {
       "observation": "1593-10",
       "element": "K skill1.effects[3]",
-      "key": "c313cf27b2530044",
+      "key": "e638ace8e93e8c57",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39347,23 +38999,15 @@
     {
       "observation": "1593-10",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "c313cf27b2530044",
+      "key": "e638ace8e93e8c57",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
-      "observation": "1593-10",
-      "element": "モダニア skill1.effects[2]",
-      "key": "c313cf27b2530044",
-      "effective": true,
-      "minus": 76,
-      "plus": 61
-    },
-    {
       "observation": "1593-11",
       "element": "K burst.effects[0]",
-      "key": "72dfb2f50d571c4a",
+      "key": "f98e2db69cd2a359",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39371,7 +39015,7 @@
     {
       "observation": "1593-11",
       "element": "K skill1.effects[0]",
-      "key": "72dfb2f50d571c4a",
+      "key": "f98e2db69cd2a359",
       "effective": true,
       "minus": null,
       "plus": 0,
@@ -39380,7 +39024,7 @@
     {
       "observation": "1593-11",
       "element": "K skill1.effects[2]",
-      "key": "72dfb2f50d571c4a",
+      "key": "f98e2db69cd2a359",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39388,7 +39032,7 @@
     {
       "observation": "1593-11",
       "element": "K skill1.effects[3]",
-      "key": "72dfb2f50d571c4a",
+      "key": "f98e2db69cd2a359",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39396,23 +39040,15 @@
     {
       "observation": "1593-11",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "72dfb2f50d571c4a",
+      "key": "f98e2db69cd2a359",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
-      "observation": "1593-11",
-      "element": "モダニア skill1.effects[2]",
-      "key": "72dfb2f50d571c4a",
-      "effective": true,
-      "minus": -77,
-      "plus": 61
-    },
-    {
       "observation": "1593-13",
       "element": "K burst.effects[0]",
-      "key": "87d83f55c8ae3292",
+      "key": "9e0f2a160a774011",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39420,7 +39056,7 @@
     {
       "observation": "1593-13",
       "element": "K skill1.effects[0]",
-      "key": "87d83f55c8ae3292",
+      "key": "9e0f2a160a774011",
       "effective": true,
       "minus": null,
       "plus": -136,
@@ -39429,7 +39065,7 @@
     {
       "observation": "1593-13",
       "element": "K skill1.effects[2]",
-      "key": "87d83f55c8ae3292",
+      "key": "9e0f2a160a774011",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39437,7 +39073,7 @@
     {
       "observation": "1593-13",
       "element": "K skill1.effects[3]",
-      "key": "87d83f55c8ae3292",
+      "key": "9e0f2a160a774011",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39445,15 +39081,7 @@
     {
       "observation": "1593-13",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "87d83f55c8ae3292",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-13",
-      "element": "モダニア skill1.effects[2]",
-      "key": "87d83f55c8ae3292",
+      "key": "9e0f2a160a774011",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -39461,7 +39089,7 @@
     {
       "observation": "1593-14",
       "element": "K burst.effects[0]",
-      "key": "e79f7393925285a4",
+      "key": "b5f88ed480817af7",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39469,7 +39097,7 @@
     {
       "observation": "1593-14",
       "element": "K skill1.effects[0]",
-      "key": "e79f7393925285a4",
+      "key": "b5f88ed480817af7",
       "effective": true,
       "minus": null,
       "plus": -121,
@@ -39478,7 +39106,7 @@
     {
       "observation": "1593-14",
       "element": "K skill1.effects[2]",
-      "key": "e79f7393925285a4",
+      "key": "b5f88ed480817af7",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39486,7 +39114,7 @@
     {
       "observation": "1593-14",
       "element": "K skill1.effects[3]",
-      "key": "e79f7393925285a4",
+      "key": "b5f88ed480817af7",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39494,23 +39122,15 @@
     {
       "observation": "1593-14",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "e79f7393925285a4",
+      "key": "b5f88ed480817af7",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
-      "observation": "1593-14",
-      "element": "モダニア skill1.effects[2]",
-      "key": "e79f7393925285a4",
-      "effective": true,
-      "minus": -93,
-      "plus": 45
-    },
-    {
       "observation": "1593-15",
       "element": "K burst.effects[0]",
-      "key": "10a5dcc6e158c40b",
+      "key": "be10c56f61cbc04c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39518,7 +39138,7 @@
     {
       "observation": "1593-15",
       "element": "K skill1.effects[0]",
-      "key": "10a5dcc6e158c40b",
+      "key": "be10c56f61cbc04c",
       "effective": true,
       "minus": null,
       "plus": 15,
@@ -39527,7 +39147,7 @@
     {
       "observation": "1593-15",
       "element": "K skill1.effects[2]",
-      "key": "10a5dcc6e158c40b",
+      "key": "be10c56f61cbc04c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39535,7 +39155,7 @@
     {
       "observation": "1593-15",
       "element": "K skill1.effects[3]",
-      "key": "10a5dcc6e158c40b",
+      "key": "be10c56f61cbc04c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39543,17 +39163,9 @@
     {
       "observation": "1593-15",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "10a5dcc6e158c40b",
+      "key": "be10c56f61cbc04c",
       "effective": false,
       "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-15",
-      "element": "モダニア skill1.effects[2]",
-      "key": "10a5dcc6e158c40b",
-      "effective": true,
-      "minus": 15,
       "plus": 0
     },
     {
@@ -40924,30 +40536,6 @@
       "observation": "1700-18",
       "element": "レオナ skill2.effects[0]",
       "key": "aefcc07209481889",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1703-01",
-      "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "25eb2f14b6f11c17",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1703-01",
-      "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "25eb2f14b6f11c17",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1703-01",
-      "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "25eb2f14b6f11c17",
       "effective": false,
       "minus": 0,
       "plus": 0
