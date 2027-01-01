@@ -1,0 +1,36 @@
+{
+  "id": "1676",
+  "date": "2027-01-01",
+  "folder": "raid",
+  "file": "20270101-1676_solo_rush-ultra_product-08-idle.mp4",
+  "original": "2027-01-01_12-49-39.mp4",
+  "durationSec": 15.5,
+  "frames": 930,
+  "fps": 60,
+  "sizeMB": 18.6,
+  "sha256": "c4b3e4af6840",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 302,
+      "name": "プロダクト08",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "ウルトラ",
+    "element": "Fire",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-01",
+  "autoFire": false,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「ウルトラ」。単騎・本番の挑戦の 1 戦目。一度も撃たず、戦闘の始めの点だけを見て一時停止で終える。V-1037",
+  "backup": {
+    "at": "2027-01-01T13:02+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

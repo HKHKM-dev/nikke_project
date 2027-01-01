@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1685-01",
+    "recording": "1685",
+    "use": "record",
+    "kind": "total",
+    "value": {
+      "popup": 57,
+      "pointsBefore": 0,
+      "damage": 0,
+      "points": 57
+    },
+    "unit": "点・ダメージ",
+    "description": "エゴビスタに一度も撃たない戦闘の、始めに点の右に出るポップアップ「+N」と、累計ダメージ 0 のままの点",
+    "method": {
+      "tool": "目視（1 秒 3 枚の静止画）",
+      "note": "点は 0 から数え上がって「+N」と同じ数で止まり、一時停止のパネルを開くまで動かない。累計ダメージはその間ずっと 0"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1037",
+    "readAt": "2027-01-01"
+  }
+]
