@@ -1,0 +1,100 @@
+[
+  {
+    "id": "1698-01",
+    "recording": "1698",
+    "use": "compare",
+    "kind": "total",
+    "value": 469367932,
+    "description": "部隊の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1061",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1698-02",
+    "recording": "1698",
+    "use": "record",
+    "kind": "total",
+    "value": [25296043, 25576990, 241838880, 29681790, 146974229],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "source": "V-1061",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1698-03",
+    "recording": "1698",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [28.651, 30.651, 65.048, 67.048, 104.59, 106.59, 140.953, 142.953, 174.103, 176.103],
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series",
+      "note": "窓の終わりは操作枠の照準の動き出しの 1f 前（C-0193）、始まりは終わりの 2 秒前（V-1027）。照準の止まっている最後のフレームは f2783・f4948・f7322・f9509・f11507、戦闘開始はタイマーの 02:59 の f932"
+    },
+    "source": "V-1061",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1698-04",
+    "recording": "1698",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [300, 1314, 2654, 3668, 5007, 6057, 7361, 8503, 9714],
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "1603-04 と同じ数え方（戦闘開始 f932）"
+    },
+    "source": "V-1061",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1698-05",
+    "recording": "1698",
+    "use": "compare",
+    "kind": "count",
+    "value": 9,
+    "description": "フルバーストの回数",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "III のタイマーの 00.00 の数"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstCount",
+      "args": {},
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1061",
+    "readAt": "2027-01-01"
+  }
+]
