@@ -212,6 +212,10 @@ describe('ダメージの入らない時間', () => {
     ]).find((h) => h.accumulate!.start === start)!;
     expect(blocked.accumulate!.capped).toBeUndefined();
     expect(blocked.frame).toBeGreaterThan(full.frame);
+    // 受けるダメージが減る間の発も、減った値で溜めるので、最大量に届かない
+    const reduced = explosions([reduction(0, 180)]);
+    expect(reduced.length).toBeGreaterThan(0);
+    expect(reduced.some((h) => h.accumulate!.capped)).toBe(false);
   });
 
   it('着弾で出す射撃ごとの倍率ダメージは、着弾のフレームで見る', () => {
