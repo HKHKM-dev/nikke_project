@@ -314,7 +314,7 @@ export function createFire({
       return [...byState.values(), ...allyDecreases];
     });
     // 持ち主ごとに、at に効いているデバフと、その最も早い始まり。at に別の解除が閉じた件の列はもう外れているので数えない。removable は
-    // そのうちこの解除で外れるもの（閉じても付与が勝つ件の列と、閉じるフレームを読まない確率の件の列を除く）。外すのは removable から選び
+    // そのうちこの解除で外れるもの（閉じても付与が勝つ件の列（免疫は同じフレームの付与も外すので除かない）と、閉じるフレームを読まない確率の件の列を除く）。外すのは removable から選び
     // （外れない件で N 機・count 個の枠を使わない）、選び方を確かめていない所の注記は、ゲームが選ぶ元の、付いているデバフ全部で決める
     // （plan/design-debuff-removal.md 2.2 節）
     const { effect } = src;
@@ -323,6 +323,7 @@ export function createFire({
         debuffs.flatMap((ts) => {
           const starts = ts.flatMap((t) =>
             t.closes.includes(at) ||
+            t.consumes.includes(at) ||
             (removable && ((effect.immunity !== true && !closeTakesEffect(t.starts, at)) || t.opportunities !== null))
               ? []
               : activeAt(t, at).map((it) => it.start),
