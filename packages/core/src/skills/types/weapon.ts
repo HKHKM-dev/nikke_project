@@ -141,9 +141,9 @@ export type WeaponChangeEffect = {
    */
   returnFirstShotFrames?: number;
   /**
-   * 撃ち切りで終わる変更の後、基礎の武器を満タンでなく、持ち替えの時の残弾で戻す（C-1807）。終わりの残弾数減少は、終わった時の最大装弾数の
-   * 割合を引く。残弾が残れば、持ち替えの時の次の発までの残りと returnFirstShotFrames の長いほうの後に撃つ。returnFirstShotFrames と
-   * 一緒にだけ書ける
+   * 撃ち切りで終わる変更の後、基礎の武器を満タンでなく、持ち替えの時の残弾で戻す（C-1807・C-1830）。終わりの残弾数減少は、終わった時の最大装弾数の
+   * 割合を引く。残弾が残れば、持ち替えの時の次の発までの残りと returnFirstShotFrames の長いほう（チャージ武器は
+   * returnFirstShotFrames。C-1831）の後に撃つ。returnFirstShotFrames と一緒にだけ書ける
    */
   returnKeepsAmmo?: true;
   /**

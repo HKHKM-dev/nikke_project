@@ -1,0 +1,58 @@
+{
+  "id": "1705",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1705_weapon-return-ammo-mint.mp4",
+  "original": "2027-01-01_18-31-34.mp4",
+  "durationSec": 219.8,
+  "frames": 13186,
+  "fps": 60,
+  "sizeMB": 266,
+  "sha256": "29851f92bc51",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 82,
+      "name": "リター",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 600,
+      "name": "ミント",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 271,
+      "name": "ノワール",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 104,
+      "name": "ドレイク：グレイトヴィラン",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 103,
+      "name": "ラプラス：アルティメットヒーロー",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1065。編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2027-01-01T18:37+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

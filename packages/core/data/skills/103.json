@@ -55,6 +55,8 @@
           "instantFire": true,
           "gaugePerShot": 2000,
           "firstShotDelayFrames": 25,
+          "returnFirstShotFrames": 82,
+          "returnKeepsAmmo": true,
           "pierce": true,
           "assumes": {
             "ja": "変更後の武器の形は CDN に無いので実機で測った（V-0528）: 即着弾でチャージしない・1440rpm・満タン（最大装弾数）で始まり撃ち切りで終わる・最初の発はフルスタックになった 5 発目の 27f 後（窓が射手に見えるフレームから 25f）。コア命中率は的の表の coreHitRate.weaponChanges の行。変更後の武器の 1 発のバーストゲージは 2,000（0.2%。V-1018）。追加効果「貫通特化」は weaponChange の pierce（C-1069 の形）で、変更後の発に味方の貫通ダメージ▲が乗る。変更後の武器は即着弾で発射体を持たず、味方の発射体爆発ダメージ▲は変更後の発に乗らない（C-0836。変更前の武器の発には乗る）",
@@ -64,7 +66,9 @@
             "C-0699",
             "C-0836",
             "C-1097",
-            "C-1758"
+            "C-1758",
+            "C-1830",
+            "C-1831"
           ]
         },
         {
@@ -75,11 +79,13 @@
           "target": "self",
           "ref": 7,
           "assumes": {
-            "ja": "変更前の武器は、変更が終わると満タンで戻り（C-0273 のモダニアと同じ扱い）、この残弾数減少で 0 になってリロードする",
-            "en": "The base weapon comes back full when the change ends (as Modernia), and this ammo decrease empties it so it reloads"
+            "ja": "変更前の武器は、変更が終わると持ち替えの時の残弾で戻り、この残弾数減少で、終わった時の最大装弾数の 100% を引く。ふつうは 0 になってリロードする。味方の最大装弾数▲が変更の途中で切れて残弾が残れば、リロードせずに撃つ（C-1830）。変更の間に来た弾丸チャージは、変更前の武器に入らない（C-1832）",
+            "en": "When the change ends, the base weapon comes back with the rounds it had at the switch, and this ammo decrease removes 100% of the max ammo at that moment. Usually this empties it so it reloads; if an ally's Max Ammo increase expired during the change and rounds are left, it keeps firing without reloading (C-1830). Ammo refills that arrive during the change do not reach the base weapon (C-1832)"
           },
           "claims": [
-            "C-0700"
+            "C-0700",
+            "C-1830",
+            "C-1832"
           ]
         }
       ],
