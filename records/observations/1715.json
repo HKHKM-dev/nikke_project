@@ -1,0 +1,447 @@
+[
+  {
+    "id": "1715-01",
+    "recording": "1715",
+    "kind": "timing",
+    "use": "record",
+    "value": [1248, 2155, 3071, 4472, 5460, 7020, 7933, 9444, 10279],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 5・25・24・24・24・25・25・25・25f"
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-02",
+    "recording": "1715",
+    "kind": "timing",
+    "use": "record",
+    "value": [1277, 3634, 5990, 8347, 10704],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 0・24・25・25・25f"
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-03",
+    "recording": "1715",
+    "kind": "timing",
+    "use": "record",
+    "value": [3627, 5983, 8341, 10697],
+    "unit": "f",
+    "description": "右のバースト欄の II の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、II → III の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。II → III の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-04",
+    "recording": "1715",
+    "use": "record",
+    "kind": "count",
+    "unit": "スタック",
+    "value": [1, 1, 2, 1, 1, 2, 1, 2, 1],
+    "description": "1 段階突入（満タン）ごとの、突入の後・I のバーストの前のマスト：ロマンチックメイドのほろ酔いのスタック数",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1070）の、枠 3 の赤い画素を 1 フレームずつ数え、付いた・消えた・数字の替わった前後は切り出しの画で確かめた。1 スタックは数字なし"
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-05",
+    "recording": "1715",
+    "use": "record",
+    "kind": "count",
+    "unit": "スタック",
+    "value": [0, 1, 0, 0, 1, 0, 1, 0, 1],
+    "description": "I のバーストごとの、直後のマスト：ロマンチックメイドのほろ酔いのスタック数。0 はミカ：スノーバディの 5 回（1・3・4・6・8 回目）、1 は I-DOLL・フラワーの 4 回（2・5・7・9 回目）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1070）の、枠 3 の赤い画素を 1 フレームずつ数え、付いた・消えた・数字の替わった前後は切り出しの画で確かめた。1 スタックは数字なし"
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-06",
+    "recording": "1715",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1247, 3069, 4471, 7019, 9443],
+    "description": "ミカ：スノーバディのバーストで、ほろ酔いの赤いアイコンが消えた最初のフレーム。同じフレームに、ほろ酔いの▲のアイコンが 3 人から消え、同じバーストの攻撃力▲のアイコンが 3 人に付く",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1070）の、枠 3 の赤い画素を 1 フレームずつ数え、付いた・消えた・数字の替わった前後は切り出しの画で確かめた。1 スタックは数字なし"
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-07",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 8561,
+    "description": "1 回目のミカ：スノーバディのバースト（1 スタックから）の直後の、マスト：ロマンチックメイドの 1 ヒット。攻撃力▲だけで、ほろ酔いの▲の無い値（胴体・会心なし・距離なし）",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）",
+      "note": "HUD の増分（2 フレームに分かれない 1 ヒットのもの）を、ほろ酔いの▲の無い値と有る値の、コア・会心・距離ボーナスの 8 通り（1〜2.8 倍。±2）に当てて数えた。f1248〜1277 で、この値に合う増分は 14 個、ほろ酔いの▲の有る値（10,705）に合う増分は 0 個"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 285,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-08",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 9849,
+    "description": "1 回目のマスト：ロマンチックメイドのバーストの窓のうち、ミカ：スノーバディの攻撃力▲の間の 1 ヒット。ほろ酔いの▲も、バーストの攻撃力 × スタック数▲も無い値（胴体・会心なし・距離なし）",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）",
+      "note": "HUD の増分（2 フレームに分かれない 1 ヒットのもの）を、ほろ酔いの▲の無い値と有る値の、コア・会心・距離ボーナスの 8 通り（1〜2.8 倍。±2）に当てて数えた。f1282〜1540 で、この値に合う増分は 73 個、ほろ酔いの▲の有る値（13,728）に合う増分は 0 個"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 400,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-09",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 7036,
+    "description": "1 回目のマスト：ロマンチックメイドのバーストの窓の、ミカ：スノーバディの攻撃力▲が切れた後の 1 ヒット。ほろ酔いの▲も、スタック数▲も無い値（胴体・会心なし・距離なし）",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）",
+      "note": "HUD の増分（2 フレームに分かれない 1 ヒットのもの）を、ほろ酔いの▲の無い値と有る値の、コア・会心・距離ボーナスの 8 通り（1〜2.8 倍。±2）に当てて数えた。f1552〜1870 で、この値に合う増分は 158 個、ほろ酔いの▲の有る値（10,916）に合う増分は 0 個"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 700,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-10",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 8561,
+    "description": "2 回目のミカ：スノーバディのバースト（2 スタックから）の後の 1 ヒット。攻撃力▲だけで、ほろ酔いの▲の無い値（胴体・会心なし・距離なし）",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）",
+      "note": "HUD の増分（2 フレームに分かれない 1 ヒットのもの）を、ほろ酔いの▲の無い値と有る値の、コア・会心・距離ボーナスの 8 通り（1〜2.8 倍。±2）に当てて数えた。f3071〜3360 で、この値に合う増分は 92 個、ほろ酔いの▲の有る値（10,705）に合う増分は 0 個"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2300,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-11",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 6116,
+    "description": "2 回目のミカ：スノーバディのバースト（2 スタックから）の、攻撃力▲が切れた後の 1 ヒット。▲の無い値（胴体・会心なし・距離なし）",
+    "method": {
+      "tool": "hud-jumps@3（node tools/captures/hud.ts --mode jumps）",
+      "note": "HUD の増分（2 フレームに分かれない 1 ヒットのもの）を、ほろ酔いの▲の無い値と有る値の、コア・会心・距離ボーナスの 8 通り（1〜2.8 倍。±2）に当てて数えた。f3375〜3630 で、この値に合う増分は 150 個、ほろ酔いの▲の有る値（8,260）に合う増分は 0 個"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2550,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-12",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "interval",
+    "unit": "f",
+    "value": [-1],
+    "description": "ミカ：スノーバディの 1 回目のバーストの印（I → II の替わり目）から、ほろ酔いが外れたフレームまで",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "赤いアイコンが消えた最初のフレーム − burst-panel の替わり目。モデルは発動のフレーム（替わり目の 4f 前）で外す"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "drunken",
+        "anchor": "activation:0",
+        "from": 1,
+        "within": "untilNext",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-13",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "interval",
+    "unit": "f",
+    "value": [-2],
+    "description": "ミカ：スノーバディの 2 回目のバーストの印（I → II の替わり目）から、ほろ酔いが外れたフレームまで",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "赤いアイコンが消えた最初のフレーム − burst-panel の替わり目。モデルは発動のフレーム（替わり目の 4f 前）で外す"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "drunken",
+        "anchor": "activation:1",
+        "from": 1,
+        "within": "untilNext",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-14",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "interval",
+    "unit": "f",
+    "value": [-1],
+    "description": "ミカ：スノーバディの 3 回目のバーストの印（I → II の替わり目）から、ほろ酔いが外れたフレームまで",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "赤いアイコンが消えた最初のフレーム − burst-panel の替わり目。モデルは発動のフレーム（替わり目の 4f 前）で外す"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "drunken",
+        "anchor": "activation:2",
+        "from": 1,
+        "within": "untilNext",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-15",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "interval",
+    "unit": "f",
+    "value": [-1],
+    "description": "ミカ：スノーバディの 4 回目のバーストの印（I → II の替わり目）から、ほろ酔いが外れたフレームまで",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "赤いアイコンが消えた最初のフレーム − burst-panel の替わり目。モデルは発動のフレーム（替わり目の 4f 前）で外す"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "drunken",
+        "anchor": "activation:3",
+        "from": 1,
+        "within": "untilNext",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-16",
+    "recording": "1715",
+    "use": "compare",
+    "kind": "interval",
+    "unit": "f",
+    "value": [-1],
+    "description": "ミカ：スノーバディの 5 回目のバーストの印（I → II の替わり目）から、ほろ酔いが外れたフレームまで",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "赤いアイコンが消えた最初のフレーム − burst-panel の替わり目。モデルは発動のフレーム（替わり目の 4f 前）で外す"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "drunken",
+        "anchor": "activation:4",
+        "from": 1,
+        "within": "untilNext",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1715-17",
+    "recording": "1715",
+    "use": "record",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": [71179772, 27644741, 85937469],
+    "description": "戦闘履歴の、枠 1〜3 の与えたダメージ",
+    "method": {
+      "tool": "目視",
+      "note": "動画の最後の戦闘履歴の画面"
+    },
+    "source": "V-1068",
+    "readAt": "2027-01-01"
+  }
+]
