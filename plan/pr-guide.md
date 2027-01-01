@@ -1,6 +1,6 @@
 # PR と相互検証の手引き
 
-- 何のための文書か: PR を出すときの段取り（pr:prep・作成・自動マージの予約）、見直しの道具、自動マージを待つ間とマージの後にすること、相互検証の段取り。どのエージェントも毎回守る規則は [../AGENTS.md](../AGENTS.md)「コミット手順」「併用ルール」にあり、ここはその場面でだけ要る手順を置く。
+- 何のための文書か: PR を出すときの段取り（pr:prep・作成・自動マージの予約）、見直しの道具、コードの整理の時期、自動マージを待つ間とマージの後にすること、相互検証の段取り。どのエージェントも毎回守る規則は [../AGENTS.md](../AGENTS.md)「コミット手順」「併用ルール」にあり、ここはその場面でだけ要る手順を置く。
 - 関連: 見直しの段の要否・確実に回す仕組み・止めずに進める仕組みは [design-review-steps.md](design-review-steps.md)、相互検証の決まりの理由は [design-cross-review.md](design-cross-review.md)、クラウドでの PR の出し方は [cloud-guide.md](cloud-guide.md)「困ったとき」。
 
 ## 見直し
@@ -29,6 +29,14 @@ Claude Code では、次の順に行う。ほかの道具（Antigravity・Codex�
 
 Claude Code のクラウドでは 2・3 を REST で行う（[cloud-guide.md](cloud-guide.md)「困ったとき」）。
 
+## コードの整理をいつ行うか
+
+計算の結果を変えない整理は、次のように行う。
+
+- 中身を変えない小さい整理（名前・読む向き・重なり）は、気付いた時に 1 つの PR で行う。
+- ファイルを移す整理は、コードを触る開いている PR とブランチが無い時に行う。移すだけの段を先に入れ、中身を割る段と分ける。
+- どちらも、[design-split-first-pass.md](design-split-first-pass.md) 6.1 節の確かめ方（結果の一致）を通す。
+
 ## 撮影待ちのブランチ
 
 - Claude Code では、作業中の変更が無ければ、フック（`tools/git/sync-after-merge.ts` の `--catch-up` が呼ぶ `catch-up.ts`）がトピックブランチを origin/main へリベースする。衝突したら元に戻して知らせるので、`npm run pr:prep` で取り込んで直す。
@@ -44,7 +52,7 @@ Claude Code のクラウドでは 2・3 を REST で行う（[cloud-guide.md](cl
 
 ## 相互検証
 
-- 頼む価値が高いのは、Stage 規模の設計書、確定の結論を棄却・訂正する変更、`packages/core/src/frame/`・`packages/core/src/sim/` の機構の変更（[design-cross-review.md](design-cross-review.md) 3.2 節）。
+- 頼む価値が高いのは、Stage 規模の設計書、確定の結論を棄却・訂正する変更、`packages/core/src/sim/` の機構の変更（[design-cross-review.md](design-cross-review.md) 3.2 節）。
 - 見る側は、対象を作った道具とは別の道具にする。どれに頼むかはオーナーが決める。
 - 依頼の文面を書く側（受け渡しはオーナー）: 冒頭に「書いた側」の道具の名前を書く。未マージの対象は push し、パスにブランチ名（PR があれば番号）を添える。結論を誘導せず、対象と確かめたい問い・観点を渡す。設計は承認の前に、コードは PR の前の見直しを始める前に頼む（始めた後は止めずに進めるので、受け渡しを挟めない）。マージの後に頼まれたら、直しを新しい PR で出し、判断は元の設計書の節に残す。
 - 文書の置き場所: 依頼と返事は `scratch/cross-review/<題>/` に置く。依頼の文面にパスを書き、返事を書いた側も返事のパスを明記して渡す。デスクトップでは、worktree の中ではなく、メインのチェックアウトの直下の `scratch/cross-review/<題>/` を読み書きする（`scratch/` は追跡しないので worktree には無い。`private/` と同じ）。決まりの理由は [design-cross-review.md](design-cross-review.md) 3.6・9 節。

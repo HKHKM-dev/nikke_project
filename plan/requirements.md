@@ -19,7 +19,8 @@
 ## 3. 構成
 
 - core（`packages/core`）: データの取得と正規化、キャラと育成のマスタ、ダメージの式、共通のフレームループ（1 パス目）と 2 パス目の集計（sim）。ヘッドレス。メカニクスは 1 パス目に足す。
-  - 計算（sim）は 1 つのフォルダに収まらない。`sim/` は入口（`runSimulation`）と 2 パス目と画面の形への変換で、1 パス目は `frame/`、バーストは `burst/`、効果の件の一覧・バフの区間・倍率ダメージは `skills/` の実行時の部品、通常攻撃の式は `damage.ts` にある。`skills/` はスキル定義の語彙と読み込みも持つ（[design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 2 節）。
+  - 計算はすべて `src/sim/` にある。直下は入口（`runSimulation`）・2 パス目・画面の形への変換と、1 発の式（`damage.ts`）・発射の間隔（`cadence.ts`）。`sim/frame/` は 1 パス目、`sim/burst/` はバースト、`sim/effects/` は効果の発火・件の一覧・区間・倍率ダメージ・集計。
+  - `src/skills/` はスキル定義の語彙・読み込み・解決・対応状況で、計算は持たない。`src/` の直下は入力の型と検証・データの読み込み・育成・表（[design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 9.2 節）。
   - `src/records/` は検証の道具で、モデル（ほかの `src/`）からは読まない（ESLint が止める）。画面の「計算の入力」を作るのは `apps/web/src/inputView.ts`。
 - Web アプリ（`apps/web`）: 静的サイト（TypeScript + React + Vite）。計算は Web Worker で回す。キャラの画像（顔のアイコンと縦長の絵）は CDN から取って同梱する（`npm run fetch-images`）。
 - 検証の記録（`records/`）と道具（`tools/`・`packages/core/scripts/`）。
