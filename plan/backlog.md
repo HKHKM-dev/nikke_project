@@ -132,3 +132,4 @@
 - ユニオンレイドの計算（2026-12-05 起票）→ 進行中（今の回の 5 機は載せた）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2・10
 - 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 段 4 とモダン UI の入口まで実装済み: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
 - core のフォルダを役割で分け直す（案 B。2026-12-21 起票）→ 保留（開いている PR とコードに触るブランチが無い時に、移すだけの段から）: [design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 5.2・6 節
+- 射撃条件の既定値を決める調査（2027-01-01）→ 状態: 未着手: [design-union-raid.md](design-union-raid.md) 5 節・12 節。ボスと武器種ごとのコア命中率・弾丸命中率・距離ボーナスの既定値を、録画で調べて決める。
