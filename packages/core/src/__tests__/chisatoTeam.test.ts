@@ -4,9 +4,9 @@
 // S2: バースト使用から 10 秒の通常攻撃の変更（C-0799）と、通常攻撃 48 回命中ごとの防御力無視ダメージ（C-0814・C-0815）。
 // バースト: 超感覚 100 チャージと攻撃力▲（10 秒。C-0799）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { slotPieces } from './historyHelpers.ts';
 import { rawDefinition } from './data.ts';

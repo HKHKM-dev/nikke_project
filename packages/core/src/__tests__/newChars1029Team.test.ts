@@ -1,13 +1,13 @@
 // 2026-10-29 のアップデートのキャラの語彙（plan/design-new-chars-1029.md 5 節）を、仮のキャラの編成で回す。使い手（マリアン：クイーン
 // など）の定義は CDN に載ってから書く。ここでは 5.2（N 回順番に攻撃）・5.4（コア命中ダメージ）・5.5（順番攻撃ダメージ▲）の出方を見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { firingParams } from '../frame/firing.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { rateAfterShots } from '../cadence.ts';
-import { ZERO_BUFFS } from '../skills/buffs.ts';
-import { ENEMY, itemsOf } from '../skills/holders.ts';
-import { createTriggerTracker, fireCount, type FrameEvents, type ShotEvent } from '../skills/triggers.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { firingParams } from '../sim/frame/firing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { rateAfterShots } from '../sim/cadence.ts';
+import { ZERO_BUFFS } from '../sim/effects/buffs.ts';
+import { ENEMY, itemsOf } from '../sim/effects/holders.ts';
+import { createTriggerTracker, fireCount, type FrameEvents, type ShotEvent } from '../sim/effects/triggers.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';

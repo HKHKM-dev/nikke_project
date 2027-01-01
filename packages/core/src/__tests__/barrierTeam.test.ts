@@ -1,9 +1,9 @@
 // 2 段目の段 5 の PR 1（plan/design-skill-stage5.md 1.1・1.2・2.1 節）: バリアの状態（目録の家族 barrier）と、バリア適用状態の条件。
 // 使い手はラム（822）のバーストのバリアと、アスカ（830）の S2 の「自分がバリア適用状態なら有利コードの攻撃ダメージ▲」
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { stateMatches, statesMatching } from '../skills/states.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';

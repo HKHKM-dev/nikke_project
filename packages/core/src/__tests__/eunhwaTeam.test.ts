@@ -2,10 +2,10 @@
 // チャージ速度▲、S2 の最後の弾丸の後の敵の防御力▼（5 秒）、バーストの敵の防御力▼と味方全体のクリティカル確率▲（15 秒）が
 // 意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { hexagonFrameOf, hitFrameOf } from '../burst/schedule.ts';
-import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
+import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents, skillValueOf } from './teamHelpers.ts';

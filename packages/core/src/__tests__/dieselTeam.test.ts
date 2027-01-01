@@ -2,8 +2,8 @@
 // 弾丸チャージ・貫通ダメージ▲（フルスタックの消費のきっかけ。2.1 節）、宝物版のヘイトの窓と、ヘイトの間の 150 回ごとのスタック量▲が
 // 意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

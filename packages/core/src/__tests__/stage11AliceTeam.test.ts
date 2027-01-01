@@ -2,11 +2,11 @@
 // 録画 0042（I-DOLL・フラワー + アドミ + アリス（操作）+ I-DOLL・サン）・録画 0043（I-DOLL・フラワー + クラウン + アリス（操作）+ マナ + アドミ）の
 // 実測値を固定する。数値は plan/verification.md Stage 11 アリス節。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { runTeam } from './runTeam.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam } from './teamHelpers.ts';
 

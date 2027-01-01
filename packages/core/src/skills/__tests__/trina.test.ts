@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { characterOf, DEFINED_IDS, rawDefinition } from '../../__tests__/data.ts';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import type { CharacterData, SkillRaw } from '../../types.ts';
-import { computeBurstHit, resolveBurstDamage, type ResolvedSkillDamage } from '../burstDamage.ts';
+import { computeBurstHit, resolveBurstDamage, type ResolvedSkillDamage } from '../../sim/effects/burstDamage.ts';
 import { fixedTargetsOf } from '../composition.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';

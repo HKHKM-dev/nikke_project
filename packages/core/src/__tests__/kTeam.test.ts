@@ -1,9 +1,9 @@
 // K（41。V-0848）を含む編成で、S1 の傾く天秤（最後の弾丸ごと・1 マガジンに 1 回）と当たったペレットのクリティカルの追加ダメージ、
 // S2 の正義の実現（味方全体・最後の弾丸ごとに付き直す）、フルバーストの終わりの解除、バーストの使用武器変更が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { effectiveMaxAmmo } from '../frame/firing.ts';
+import { effectiveMaxAmmo } from '../sim/frame/firing.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolvePassives } from '../skills/resolve.ts';
 import type { TeamInput } from '../team.ts';

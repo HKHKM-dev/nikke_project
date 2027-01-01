@@ -2,10 +2,10 @@
 // 録画 0041（I-DOLL・フラワー + クラウン + デルタ（操作）+ ラピ）の実測値を固定する。数値は plan/verification.md Stage 11 節。
 import { describe, expect, it } from 'vitest';
 import { healsOf, slotPieces } from './historyHelpers.ts';
-import type { EnemyInput, TriggerDamage } from '../damage.ts';
+import type { EnemyInput, TriggerDamage } from '../sim/damage.ts';
 import { isTimedItem } from '../skills/resolve.ts';
 import { runTeam } from './runTeam.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput, SlotSegmentResult } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam, describeRuns } from './teamHelpers.ts';

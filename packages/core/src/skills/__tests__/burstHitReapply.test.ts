@@ -1,11 +1,11 @@
 // 分かれたバーストのヒットのそれぞれが、同じ発動の効果を付け直す（トリガー burstHit。plan/design-burst-hit-reapply.md 5 節）
 import { describe, expect, it } from 'vitest';
-import { withBurstDelays } from '../../burst/landing.ts';
-import { hexagonFrameOf, hitFramesOf, type BurstActivation, type BurstSchedule } from '../../burst/schedule.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { withBurstDelays } from '../../sim/burst/landing.ts';
+import { hexagonFrameOf, hitFramesOf, type BurstActivation, type BurstSchedule } from '../../sim/burst/schedule.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import { effectWindows, fixedSlot, fixedTeam } from '../../__tests__/teamHelpers.ts';
 import { gameSecondsToFrames } from '../../time.ts';
-import { createTriggerTracker, replayEvents } from '../triggers.ts';
+import { createTriggerTracker, replayEvents } from '../../sim/effects/triggers.ts';
 
 const activation: BurstActivation = {
   frame: 600,

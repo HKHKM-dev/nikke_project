@@ -1,10 +1,10 @@
 // 2 段目の段 4 の PR 1（plan/design-skill-stage4.md 1.1・1.2・2.1 節）: { applied } を timed・状態の付与に開く、維持 0 秒の付与（名前の
 // 付いた即時効果の付いた記録）、トーブ（192）の宝物版 S1（代用弾丸が適用される時、味方全体に応急改造とクリティカルダメージ▲）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf, valuePiecesOf } from '../skills/holders.ts';
-import { appliedFrames } from '../skills/timeline.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf, valuePiecesOf } from '../sim/effects/holders.ts';
+import { appliedFrames } from '../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedEnemy, fixedSlot, describeRuns } from './teamHelpers.ts';

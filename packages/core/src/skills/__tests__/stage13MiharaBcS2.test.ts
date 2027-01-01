@@ -1,7 +1,7 @@
 // 2 段目の段 13 の PR 3（plan/design-skill-stage13.md 2.6・3.3 節）: ミハラ：ボンディングチェーン（162）の S2 のフルバースト中の
 // チェーンバインドのスタック量▲（stackChange の target enemy。録画 0748・0749・0754・0755。V-0548、C-0754・C-0751）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamSlotInput } from '../../team.ts';

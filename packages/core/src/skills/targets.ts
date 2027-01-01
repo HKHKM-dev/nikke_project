@@ -1,10 +1,10 @@
 // 効果の対象判定。対象の種類を足すときはここに述語を増やし、計算の本体（runSimulation）側は触らない。
 //   - 発火のたびに対象が変わるもの（「直前にバーストスキルを使用した味方」）は、発火の文脈を受けて決める。
 //   - 「最終攻撃力が最も高い味方 N 機」（topAttack）・「最終攻撃力が一番低い味方 N 機」（lowestAttack）は、文脈（攻撃力の順位）で決める
-//     （skills/ranking.ts）。
+//     （sim/effects/ranking.ts）。
 //   - 「〈武器種〉の味方」「〈コード〉コードの味方」（targetElement）「〈クラス〉型の味方」（targetClass）は、対象の枠のキャラで絞る。
 //   - 編成で決まる対象は、最上位の skills/composition.ts が決めた枠（fixedTargets）で絞る（どれが編成で決まるかは needsFixedTargets）。
-//     それ以外の「自分を除く」（excludeSelf）は順位（skills/ranking.ts）で外す。
+//     それ以外の「自分を除く」（excludeSelf）は順位（sim/effects/ranking.ts）で外す。
 //   - 「残りの HP の割合が最も低い味方 N 機」（lowestHpRatio）は、fixedTargets（HP の割合の想定の低い順。同値は枠の若い順）の
 //     先頭 targetCount 枠に掛ける（plan/design-skill-stage8.md 1.1 節）。
 //   - 「残りの HP の値が最も低い味方 N 機」（lowestHp）と「最終防御力が最も高い味方 N 機」（topDefense）は、発火の文脈の並び
@@ -31,9 +31,9 @@ import {
  * 発火の文脈。
  * burstUsers = そのフルバーストを開いたチェーンでバーストを撃った枠（FullBurstWindow.burstUsers）。フルバーストの開始・終了のときだけ。
  * attackRank = 対象になりうる枠（効果の targetWeapon・fixedTargets で絞った後）を発火のフレームの最終攻撃力の順
- * （topAttack は高い順、lowestAttack は低い順）に並べたもの。順位の対象の効果のときだけ（skills/ranking.ts の attackRankFor）。
+ * （topAttack は高い順、lowestAttack は低い順）に並べたもの。順位の対象の効果のときだけ（sim/effects/ranking.ts の attackRankFor）。
  * lowerDefense = 発火のフレームの最終防御力が、発動者より低い枠と発動者自身
- * （同値は含まない。plan/design-skill-stage7.md 1.4 節）。targetDefense の効果のときだけ（skills/holders.ts）。
+ * （同値は含まない。plan/design-skill-stage7.md 1.4 節）。targetDefense の効果のときだけ（sim/effects/holders.ts）。
  * どれも無い発火では null
  */
 export type FireContext = {
@@ -50,7 +50,7 @@ export type FireContext = {
   targetRank?: readonly number[];
   /**
    * 時間で変わる targetState（targetStateHeld）の、発火のフレームにその状態の件を持つ枠（plan/design-rei-tentative.md 2.2 節。
-   * skills/holders/conditions.ts の stateHoldersAt）
+   * sim/effects/holders/conditions.ts の stateHoldersAt）
    */
   stateHolders?: readonly number[];
 } | null;
@@ -75,7 +75,7 @@ export type TargetFields = {
   targetCharacter?: number;
   /** 「自分を除く」（topAttack と、allies の always） */
   excludeSelf?: ExcludeSelf;
-  /** 順位の同値の向き（topAttack・lowestAttack。skills/ranking.ts の rankByFinalAttack） */
+  /** 順位の同値の向き（topAttack・lowestAttack。sim/effects/ranking.ts の rankByFinalAttack） */
   rankTie?: RankTie;
   /** 「〈名前〉状態の」（目録の id） */
   targetState?: NamedStateId;

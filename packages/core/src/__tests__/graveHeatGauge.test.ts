@@ -1,9 +1,9 @@
 // グレイブ（514）の S1 の放熱の味方のゲージ（allyGaugeAdd の while。plan/design-grave-heat-gauge.md）: 放熱の間に着いた味方のゲージ
 // 1 回ごとに、グレイブの target_burst_energy_pershot × 38.96% を足す（C-1154）。持つ枠が 2 つ以上なら足し合わせる（同 2.2 節）。
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { resolveAllyGaugeAdd } from '../skills/burstDamage.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { resolveAllyGaugeAdd } from '../sim/effects/burstDamage.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { METRICS } from '../records/observations/metrics/index.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { SimResult } from '../sim/engine.ts';

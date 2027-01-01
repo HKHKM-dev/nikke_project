@@ -1,11 +1,11 @@
 // レッドフード編（plan/design-red-hood.md）: レッドフード（470）を含む編成で、使った段階で分かれるバーストの効果（ビーストケージ・
 // ハウリングエンド・レッドウルフ）、I・II の CT▼（戦闘中 1 回）、S1 のチャージ速度のスタックと超過分の変換が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { countShotsInRanges } from '../frame/shots.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { chargeSpeedOverflowDamage } from '../skills/buffs.ts';
-import { instantSkipCount } from '../skills/summaries.ts';
-import { appliedFrames } from '../skills/timeline.ts';
+import { countShotsInRanges } from '../sim/frame/shots.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { chargeSpeedOverflowDamage } from '../sim/effects/buffs.ts';
+import { instantSkipCount } from '../sim/effects/summaries.ts';
+import { appliedFrames } from '../sim/effects/timeline.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { runTeam } from './runTeam.ts';

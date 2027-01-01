@@ -2,10 +2,10 @@
 // timed・状態の付与）、硫酸弾（状態 acidRound と、付くフレームの条件 selfState を持つ持続ダメージ）、バースト使用時の残弾数減少。1 回分が 0 フレームの
 // リロード（リロード速度 99.96%▲）も、最終弾の発の中で込め終えた込め終わりとして書く
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import type { TeamInput } from '../../team.ts';
-import { itemsOf } from '../holders.ts';
+import { itemsOf } from '../../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { rawDefinition } from '../../__tests__/data.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam } from '../../__tests__/teamHelpers.ts';

@@ -5,7 +5,7 @@ import { computeFixedSpecAttack } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput } from '../../team.ts';
 import type { CharacterData } from '../../types.ts';
-import { fixedAttackBaseOf } from '../buffs.ts';
+import { fixedAttackBaseOf } from '../../sim/effects/buffs.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';

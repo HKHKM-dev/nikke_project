@@ -2,7 +2,7 @@
 // 忍法ハイパーアシッドボム。C-1580）・バースト（味方全体の分配ダメージ▲と発動者基準の攻撃力▲。C-1581。分配ダメージのヒットは
 // 発動の印の 3f 後で、同じ発動の burst スロットの▲が乗る。C-1582）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { hexagonFrameOf, hitFrameOf } from '../burst/schedule.ts';
+import { hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
 import { METRICS } from '../records/observations/metrics/index.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

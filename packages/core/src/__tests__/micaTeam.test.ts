@@ -1,10 +1,10 @@
 // ミカ編（V-0852）: ミカ（61）を含む編成で、S2 の 20 秒ごとの最大装弾数▲（最終攻撃力が最も高い味方 2 機。自分も候補）と、
 // バーストの 2 ヒットと敵の防御力▼（5 秒）が意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { hexagonFrameOf, hitFrameOf, hitFramesOf } from '../burst/schedule.ts';
-import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { hexagonFrameOf, hitFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
+import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';

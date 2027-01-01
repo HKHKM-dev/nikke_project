@@ -1,7 +1,7 @@
-// スタックの件（skills/stacks.ts の stackItems の 'all'）を、前の呼び出しの続きから作っても、始まりの列の全部を一度に畳んだ件
+// スタックの件（sim/effects/stacks.ts の stackItems の 'all'）を、前の呼び出しの続きから作っても、始まりの列の全部を一度に畳んだ件
 // （refreshAll）と同じになること（plan/design-slow-candidates-speed.md 3.3 節）
 import { describe, expect, it } from 'vitest';
-import { refreshAll, stackItems, type StackItem } from '../stacks.ts';
+import { refreshAll, stackItems, type StackItem } from '../../sim/effects/stacks.ts';
 
 /** 始まりの列を並べ直して、refreshAll で一度に畳んだ件 */
 function folded(starts: readonly number[], duration: number, frames: number, maxStacks: number): StackItem[] {

@@ -1,7 +1,7 @@
 // メイド編（plan/design-maids.md 2 節）: timed の perCount（X% × 〈状態〉のスタック数）・shotPause の { applied }（気絶）・発動の回数の
 // 種類 fullBurstEnd の語彙の検証
 import { describe, expect, it } from 'vitest';
-import { resolveAppliedPauses } from '../burstDamage.ts';
+import { resolveAppliedPauses } from '../../sim/effects/burstDamage.ts';
 import { isRemovableDebuff } from '../buffType.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolveAllStackableChanges } from '../resolve.ts';

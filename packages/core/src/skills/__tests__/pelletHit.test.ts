@@ -2,10 +2,10 @@
 // プリバティ：アンカインド・メイド（313）の S1 の定義（C-0408）。
 import { describe, expect, it } from 'vitest';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import type { PelletHits, TeamInput } from '../../team.ts';
 import { MAX_SKILL_LEVELS, resolveTrigger } from '../resolve.ts';
-import { advanceShotCount, shotCountWeight } from '../triggers.ts';
+import { advanceShotCount, shotCountWeight } from '../../sim/effects/triggers.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

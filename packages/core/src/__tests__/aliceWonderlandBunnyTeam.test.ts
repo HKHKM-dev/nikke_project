@@ -1,7 +1,7 @@
 // アリス：ワンダーランドバニー（195）を含む編成（V-0766）: S1 の 60 発ごとの回復とニンジンパーティー、S2 のフルバーストの開始の最大装弾数▲・
 // 弾丸チャージと終わりのゲージのチャージ速度▲、バーストの再突入（I → I）と回復が意図どおりに出るか。撮影 A・B の編成と、水冷の実戦寄りの編成で見る
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { stateItemsOf } from './historyHelpers.ts';

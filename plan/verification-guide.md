@@ -87,7 +87,7 @@
 - `npm run records:check` で、生成物（AGENTS.md「記録の置き場所」の表で型が「生成」のもの）を全部作り直して検査する。生成物は PR に入れないので、終わりに HEAD の版へ戻す（回す前から書き換わっていたものは戻さない。中身を見たいときは `-- --keep-generated` か、感度も計算し直す `npm run records:minimal`。どちらも生成物を残す）。観測値のモデルの予測値は、モデルのコードとデータ（`packages/core/src`・`data`）が同じあいだ覚えておき（`node_modules/.cache/residuals/`。`npm test` も使う）、覚えていない観測値だけをモデルで回す。覚えを使わないときは `NIKKE_NO_RESIDUAL_CACHE=1`。
 - 残差の一覧には見る行（許容外・比べられない・失効）しか載らない。自分の観測値の残差は `npm run records:residual -- V-NNNN`（録画 id・観測値 ID でも引ける。許容内の行も同じ列で出す）。コード・データを変えた PR では `npm run records:residual -- --all --base origin/main` で、main の版と比べて予測か判定が変わった行だけを出す。振る舞いを変えないはずの作り替えでは `--exact` を足して予測を丸めずに比べ、変わった行が 0 件だったことを PR の本文に書く。
 - 最小構成の検査の感度と、優先度の影響の sim（仮説の効果を外した代表の編成の差。[design-priority.md](design-priority.md) 5 節）は `npm run records:minimal` が計算する。感度は、閉じるとき（9 節）に `records:close` が計算し直す。それより前に見たいときは手で回す。既定は、鍵（スキル定義・録画の台帳・比べる指定。影響の sim は代表の編成とその定義）の変わったものだけを計算し直す（数秒。影響の sim を全部回すと 20 秒ほど）。鍵はモデルのコードを含まないので、モデルを大きく組み直す PR と、定期の見直しでは `npm run records:minimal -- --all` で全部を計算し直し、差が出ないことを見る（差が出たら鍵に足りない入力を足す。[design-workflow-simplification-5.md](design-workflow-simplification-5.md) 7.2 節）。
-- 指標 `hitDamage`（とそれを使う指標）は、通常攻撃の 1 ヒットを表示の整数（C-1688 の形。`packages/core/src/hitValue.ts`）で出す。形で計算できないヒット（部分チャージの発など）と倍率ダメージの 1 ヒットは端数つきの値で、どちらが出たかは予測が整数かで分かる（[design-hit-value-form.md](design-hit-value-form.md) 3.4 節）。
+- 指標 `hitDamage`（とそれを使う指標）は、通常攻撃の 1 ヒットを表示の整数（C-1688 の形。`packages/core/src/sim/hitValue.ts`）で出す。形で計算できないヒット（部分チャージの発など）と倍率ダメージの 1 ヒットは端数つきの値で、どちらが出たかは予測が整数かで分かる（[design-hit-value-form.md](design-hit-value-form.md) 3.4 節）。
 - 通常攻撃の 1 ヒットの整数（指標 `hitDamage`・`hitDamageAtShot` の観測値）を、1 ヒットの計算の形の候補（定義の正は V-0946「条件」。モデルが使う C-1688 の形と、十進の倍精度の値も出す。コードは `packages/core/src/records/hitForm.ts`）ごとの整数と比べるには `npm run records:hit-form -- V-NNNN`。倍率ダメージの 1 ヒット（指標 `burstHitDamage`・`skillHitDamage`・`dotHitDamage`。因子の当てはめは V-0959「条件」）は `--skill` を付ける（使い方は `packages/core/scripts/records-hit-form.ts` の冒頭）。
 - 合わないときは、まず読み取りと条件を疑う。機構の話にするのは、未確定の要素を 1 つにした編成で切り分けてから。残差を係数で埋めない（AGENTS.md）。
 
@@ -118,11 +118,11 @@
 <!-- prettier-ignore -->
 | 機構 | 見るもの | モデル側の主な置き場所 | 代表の指標 | 読む道具 | 手引き（[captures/guide.md](captures/guide.md) の表のファイル） |
 | --- | --- | --- | --- | --- | --- |
-| `firing` | 発の間隔・リロード・チャージ・ハイドからの 1 発目 | `cadence.ts`・`weapons.ts`・`frame/shooter.ts`・`frame/firing.ts` | `shotCount`・`shotIntervals`・`shotIntervalMean`・`magazineShots`・`reloadFramesAt`・`reloadToNextShotAt` | レシピ `reload-segments`・`hud-jumps`、`reload.ts`・`ammo.ts`・`hud.ts` | screen-damage・screen-parts・video |
-| `gauge` | バーストゲージの溜まり方と満タン | `burst/controller.ts`・`frame/firstPass.ts` | `gaugeFullFrame`・`gaugeFullShotIndex`・`shotGauge` | `gauge.ts`（BURST バーの px） | screen-burst |
-| `burstChain` | バーストの段・CT・フルバーストの入り | `burst/schedule.ts`・`burst/controller.ts`・`burst/dynamic.ts` | `fullBurstStarts`・`fullBurstStartIntervals`・`burstActivationSlots`・`cooldownCutFrames` | `hud.ts`、レシピ `burst-panel`（右のバースト欄の替わり目・00.00・CT の明け） | screen-burst |
-| `clock` | ゲーム内の時計と動画のフレーム・止まり | `time.ts`・`burst/schedule.ts`（`videoFrameOf`） | `videoFramesBetween` | `timer.ts`・`timer-ticks.ts` | video |
-| `target` | 的のジャンプ・着地点・狙えない時間 | `data/enemies.json` の出来事・`frame/events.ts`・`frame/landing.ts` | （時刻は記録の観測値が多い） | レシピ `near-landing`・`midfar-landing`・`far-landing`・`smg-mags`（中遠の着地点の注記）、`aim.ts` | range |
+| `firing` | 発の間隔・リロード・チャージ・ハイドからの 1 発目 | `cadence.ts`・`weapons.ts`・`sim/frame/shooter.ts`・`sim/frame/firing.ts` | `shotCount`・`shotIntervals`・`shotIntervalMean`・`magazineShots`・`reloadFramesAt`・`reloadToNextShotAt` | レシピ `reload-segments`・`hud-jumps`、`reload.ts`・`ammo.ts`・`hud.ts` | screen-damage・screen-parts・video |
+| `gauge` | バーストゲージの溜まり方と満タン | `sim/burst/controller.ts`・`sim/frame/firstPass.ts` | `gaugeFullFrame`・`gaugeFullShotIndex`・`shotGauge` | `gauge.ts`（BURST バーの px） | screen-burst |
+| `burstChain` | バーストの段・CT・フルバーストの入り | `sim/burst/schedule.ts`・`sim/burst/controller.ts`・`sim/burst/dynamic.ts` | `fullBurstStarts`・`fullBurstStartIntervals`・`burstActivationSlots`・`cooldownCutFrames` | `hud.ts`、レシピ `burst-panel`（右のバースト欄の替わり目・00.00・CT の明け） | screen-burst |
+| `clock` | ゲーム内の時計と動画のフレーム・止まり | `time.ts`・`sim/burst/schedule.ts`（`videoFrameOf`） | `videoFramesBetween` | `timer.ts`・`timer-ticks.ts` | video |
+| `target` | 的のジャンプ・着地点・狙えない時間 | `data/enemies.json` の出来事・`sim/frame/events.ts`・`sim/frame/landing.ts` | （時刻は記録の観測値が多い） | レシピ `near-landing`・`midfar-landing`・`far-landing`・`smg-mags`（中遠の着地点の注記）、`aim.ts` | range |
 | `damageFormula` | 1 ヒットの値（バフの掛かり方・会心・コア・距離） | `damage.ts` | `hitDamage`・`hitSumDamage`・`perShotHitDamage`・`burstHitDamage`・`dotHitDamage`・`skillHitDamage` | レシピ `hud-jumps`・`buff-edge`、`hud.ts`。スキルの帯は `banner.ts` | screen-damage |
 | `targetTable` | 的の表のコア命中率・弾丸命中率 | `data/enemies.json` の `range-bigarms` | `coreHitRate`・`bulletHitRate` | レシピ `sg-pellets`・`smg-mags`・`smg-cores`・`ar-cores` | range |
 

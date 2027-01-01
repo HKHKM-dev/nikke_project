@@ -1,10 +1,10 @@
 // 2 段目の段 10 の PR 3（plan/design-skill-stage10.md 3.3 節）: トーブ（192・宝物の段階 3）のバースト（その場しのぎの奇跡）。
 // 自分の状態のスタック数を付与のスタック数にする stacksFrom: { state }（応急改造スタックコピー）。録画 0676〜0678（V-0523）
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { SkillDefinition } from '../skills/types.ts';
 import { gameSecondsToFrames } from '../time.ts';

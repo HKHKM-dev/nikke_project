@@ -1,9 +1,9 @@
 // ツバイ編（plan/design-zwei.md 2 節）: 使用武器変更の追加効果「貫通特化」（weaponChange の pierce）・変更後の武器の弾の数（shotCount）・
 // スタックする N 発間維持（timed の maxStacksRef と durationShotsRef）の語彙の検証と、件の作り方・式
 import { describe, expect, it } from 'vitest';
-import { normalAttackDamageGroup } from '../../damage.ts';
-import { ZERO_BUFFS } from '../buffs.ts';
-import { shotCountStackItems } from '../timeline.ts';
+import { normalAttackDamageGroup } from '../../sim/damage.ts';
+import { ZERO_BUFFS } from '../../sim/effects/buffs.ts';
+import { shotCountStackItems } from '../../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { rawDefinition } from '../../__tests__/teamHelpers.ts';
 

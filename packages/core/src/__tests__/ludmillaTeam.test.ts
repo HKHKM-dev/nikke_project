@@ -3,9 +3,9 @@
 // S2: コアの命中 60 回ごとに追加ダメージ、フルバースト開始時に自分のクリティカル確率▲。バースト: 自分の攻撃力▲・リロード速度▲。
 // 命中・コアの命中の回数は期待値で数える。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { SlotCondition, TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';
 import { rawDefinition } from './data.ts';

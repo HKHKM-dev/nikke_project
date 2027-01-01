@@ -1,8 +1,8 @@
 // AI の枠だけの変更後の武器の行（C-1808。plan/design-nayuta.md 2.7 節）と、ペレットの数を 1 個に固定した発の弾丸命中率
 // （C-1074。plan/design-hit-rate-up-bullet-h2.md 7 節の決定 4）
 import { describe, expect, it } from 'vitest';
-import { hitRateSpanWith, landingPartsWith, weaponChangeParts } from '../frame/landing.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { hitRateSpanWith, landingPartsWith, weaponChangeParts } from '../sim/frame/landing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { TeamInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';

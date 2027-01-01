@@ -1,9 +1,9 @@
 // アニス（12。V-0891）を含む編成で、バーストのダメージ（1 ヒット）と防御力▼（説明文の割合・5 秒）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { hexagonFrameOf, hitFramesOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

@@ -2,7 +2,7 @@
 // chargeTimeRef・使用武器の変更の条件の自分の状態のスタック数（上の端 stacksBelow）の語彙の検証と、Lv ごとの解決値
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { stacksHold } from '../holders.ts';
+import { stacksHold } from '../../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import {
   MAX_SKILL_LEVELS,

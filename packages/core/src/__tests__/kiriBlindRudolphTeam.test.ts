@@ -1,7 +1,7 @@
 // キリ：ブラインドルドルフ（34。V-1012）を含む編成で、会心率の固定（C-1750）・S2 の有利コードの▲（C-1752）・バーストのヒット（C-1753）が
 // 意図どおりに出るか。相手のプロダクト08（302）は S2 でクリティカル確率▲を付ける
 import { describe, expect, it } from 'vitest';
-import { effectiveCritRate, ZERO_BUFFS } from '../skills/buffs.ts';
+import { effectiveCritRate, ZERO_BUFFS } from '../sim/effects/buffs.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { rawDefinition } from './data.ts';

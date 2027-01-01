@@ -3,10 +3,10 @@
 // 終わる burstDamage（エレグ・ヘルム・I-DOLL・フラワー）にだけ乗り、「敵全体に」（紅蓮）には乗らないか。射撃場の 3 分モード
 // （条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

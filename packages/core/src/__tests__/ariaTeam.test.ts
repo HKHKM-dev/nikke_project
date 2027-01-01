@@ -2,9 +2,9 @@
 // 味方全体の会心率▲（5 秒）、バーストの自分の命中率▲（15 秒。MG のコア命中率は撃ち始めの外れを縮める形。C-1554）が意図どおりに出るか。
 // 味方へのバリアは間接（barrier）の notes
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { effectWindows, fixedTeam, rawDefinition, windowsFrom } from './teamHelpers.ts';

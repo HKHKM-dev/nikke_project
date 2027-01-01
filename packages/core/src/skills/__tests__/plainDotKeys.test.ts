@@ -1,4 +1,4 @@
-// 確率のきっかけの dot と restartOnReapply の dot（frame/plan.ts の専用の道）が読まない欄は、読み込みで止める
+// 確率のきっかけの dot と restartOnReapply の dot（sim/frame/plan.ts の専用の道）が読まない欄は、読み込みで止める
 // （skills/parse/dot.ts の PLAIN_DOT_REJECTED_KEYS。plan/design-chance-dot-damage.md 3.1・9 節）
 import { describe, expect, it } from 'vitest';
 import { rawDefinition } from '../../__tests__/data.ts';

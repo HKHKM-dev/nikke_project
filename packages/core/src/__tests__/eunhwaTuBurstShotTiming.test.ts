@@ -1,12 +1,12 @@
 // ウンファ：タクティカル・アップ（95）のバーストの炸裂弾の時刻（plan/design-eunhwa-tu-burst-shot-timing.md）: 的の表の
 // weaponChangeFirstHitFrames があれば、使用武器変更の最初の発を、発動の印（六角形の替わり目）+ 帯の値のフレームに撃つ（C-0509）
 import { describe, expect, it } from 'vitest';
-import { hexagonFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
+import { hexagonFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { enemyEventsOf, enemyLandingsOf, parseEnemyPresets } from '../enemies.ts';
 import { FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
-import { flightFramesAt, landingFrameSpans, slotWeaponChangeFirstHitsOf } from '../frame/landing.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { flightFramesAt, landingFrameSpans, slotWeaponChangeFirstHitsOf } from '../sim/frame/landing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { METRICS } from '../records/observations/metrics/index.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { TeamInput } from '../team.ts';

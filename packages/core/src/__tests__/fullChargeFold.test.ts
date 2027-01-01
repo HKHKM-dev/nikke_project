@@ -1,10 +1,10 @@
 // 畳み込んだフルチャージの発ごとの項（plan/design-full-charge-fold.md）: きっかけが fullChargeShot の射撃ごとの倍率ダメージと
 // 固定ダメージは、フルチャージでない発（部分チャージの発・チャージしない武器の発）に乗らず、ほかのきっかけの項は乗る
 import { describe, expect, it } from 'vitest';
-import { computeTriggerDamage, partialChargeTriggerDamage, type EnemyInput } from '../damage.ts';
+import { computeTriggerDamage, partialChargeTriggerDamage, type EnemyInput } from '../sim/damage.ts';
 import { METRICS } from '../records/observations/metrics/index.ts';
-import type { ResolvedSkillDamage } from '../skills/burstDamage.ts';
-import { ZERO_BUFFS } from '../skills/buffs.ts';
+import type { ResolvedSkillDamage } from '../sim/effects/burstDamage.ts';
+import { ZERO_BUFFS } from '../sim/effects/buffs.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { TargetProfile } from '../types.ts';
 import { isChargeWeapon } from '../weapons.ts';

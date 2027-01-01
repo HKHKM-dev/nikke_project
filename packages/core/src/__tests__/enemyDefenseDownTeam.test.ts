@@ -1,12 +1,12 @@
 // 2 段目の段 2（plan/design-skill-stage2.md）: 敵の防御力▼（enemyDefenseDown）。定義の検証、式（防御力 × (1 − Σ) を引く。Σ は 0〜1）、
 // 通常攻撃と倍率ダメージで同じ防御力を引くこと、敵の件として味方全員に写ること、ルドミラ（190）の S1（最後の弾丸の次のフレームから 10 秒）
 import { describe, expect, it } from 'vitest';
-import { computeTriggerDamage, defenceAfterDown, type EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { ZERO_BUFFS } from '../skills/buffs.ts';
-import { computeSkillHit } from '../skills/burstDamage.ts';
+import { computeTriggerDamage, defenceAfterDown, type EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { ZERO_BUFFS } from '../sim/effects/buffs.ts';
+import { computeSkillHit } from '../sim/effects/burstDamage.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { ENEMY, itemsOf, valuePiecesOf } from '../skills/holders.ts';
+import { ENEMY, itemsOf, valuePiecesOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

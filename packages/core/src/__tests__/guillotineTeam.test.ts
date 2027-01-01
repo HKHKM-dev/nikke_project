@@ -2,11 +2,11 @@
 // 下がった後の S2 の攻撃力▲（失った HP の 1% ごと。HP の割合の段ごとに付け直す）、バーストのヒットの時に 50% 以下ならの追加ダメージが
 // 意図どおりに出るか。攻撃力の順位（アリスの S1 の対象）も、そのフレームの失った HP の段で読む
 import { describe, expect, it } from 'vitest';
-import { hitFramesOf, isInFullBurst } from '../burst/schedule.ts';
+import { hitFramesOf, isInFullBurst } from '../sim/burst/schedule.ts';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { applyAttackBuffs, ZERO_BUFFS } from '../skills/buffs.ts';
-import { itemsOf, selfHpRatioOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { applyAttackBuffs, ZERO_BUFFS } from '../sim/effects/buffs.ts';
+import { itemsOf, selfHpRatioOf } from '../sim/effects/holders.ts';
 import { lostHpSteps } from '../skills/types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { slotPieces } from './historyHelpers.ts';

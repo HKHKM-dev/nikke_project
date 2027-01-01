@@ -56,7 +56,7 @@ export type WhileCondition =
  * selfHp = 自分の HP の割合が閾値以上なら（plan/design-skill-stage6.md 1.4 節。passive だけ。HP の割合は枠の想定で
  * 戦闘中一定なので、編成の段で決まる）。閾値以下なら（atMost の形。timed だけ。発火のフレームの
  * HP の割合で見る。件の一覧が発火の文脈の条件と同じ所で見る。plan/design-scarlet.md 2.2 節）。damage にも以上・以下の形を書ける
- * （発火のフレームの HP の割合を 2 パス目の frame/plan.ts が見る。編成の段では決めない。plan/design-soline.md 2.1 節・
+ * （発火のフレームの HP の割合を 2 パス目の sim/frame/plan.ts が見る。編成の段では決めない。plan/design-soline.md 2.1 節・
  * plan/design-guillotine.md 2.2 節）。
  * burstStep = この発動を撃った段階が N なら（plan/design-red-hood.md 2.1 節。『バーストⅠで使用時』など）。burstUse の
  * きっかけの timed・付与・cooldownReduction・weaponChange にだけ書ける。発火の文脈（このフレームの自分の発動の段階）だけで決まるので、
@@ -84,7 +84,7 @@ export type EffectCondition = {
 
 /**
  * 自分のカウンタの値の条件（plan/design-skill-stage10.md 2.3 節）。atLeast = 「N 以上（N の場合）なら」、below =
- * 「N 未満なら」（ちょうど片方）。発火のフレームの前のフレームの終わりの値を見る（同じフレームの増減は見ない。skills/holders.ts）
+ * 「N 未満なら」（ちょうど片方）。発火のフレームの前のフレームの終わりの値を見る（同じフレームの増減は見ない。sim/effects/holders.ts）
  */
 export type SelfCounterCondition = { counter: CounterId; atLeast?: number; below?: number };
 
@@ -94,7 +94,7 @@ export type SelfCounterCondition = { counter: CounterId; atLeast?: number; below
  * atLeast = 説明文に即値で書かれた X（% 表記。ミルクの基礎版の S2 の
  * 「自分の HP が 80% 以上の時のみ」。plan/design-skill-stage15.md 2.1 節）。atLeastRef とちょうど 1 つ。
  * atMostRef・atMost = 「自分の HP が X% 以下の場合」（timed だけ。発火のフレームの HP の割合
- * （skills/holders/hpViews.ts の selfHpRatioAt）で見る。付いた後は維持の終わりまで続く。編成の段では決めない。1 パス目で窓を追う stat には
+ * （sim/effects/holders/hpViews.ts の selfHpRatioAt）で見る。付いた後は維持の終わりまで続く。編成の段では決めない。1 パス目で窓を追う stat には
  * 書けない。plan/design-scarlet.md 2.2 節）。
  * passive は atLeast の形だけ、timed は atMost の形だけ書ける。
  * damage は両方の形を書ける（「自分の HP が最大の場合」は atLeast 100。発火のフレームで見る。plan/design-soline.md 2.1 節・
@@ -129,12 +129,12 @@ export function selfHpThreshold(hp: SelfHpCondition, valueOf: (ref: number) => n
 
 /**
  * 条件が、件を見る鍵（selfBuffed・inFullBurst・selfState・enemyState）を持つか（plan/design-skill-stage1.md 1.5 節）。
- * 持たない条件（usedBurst だけ）は発火の文脈だけで決まるので、効果の段を上げない（skills/holders.ts）
+ * 持たない条件（usedBurst だけ）は発火の文脈だけで決まるので、効果の段を上げない（sim/effects/holders.ts）
  */
 export function conditionReadsItems(condition: EffectCondition | undefined): boolean {
   if (condition === undefined) return false;
   // passive の selfHp は編成の段で決まる（件を見ない）。timed の selfHp（以下）は最大HP の件の列を読むが、発火のフレームより
-  // 前に始まった件だけなので段を上げない（skills/holders/conditions.ts の fireContextHolds）
+  // 前に始まった件だけなので段を上げない（sim/effects/holders/conditions.ts の fireContextHolds）
   // burstStep も発火の文脈だけで決まる
   return Object.keys(condition).some((key) => key !== 'usedBurst' && key !== 'selfHp' && key !== 'burstStep');
 }
@@ -143,7 +143,7 @@ export function conditionReadsItems(condition: EffectCondition | undefined): boo
  * 自分の状態の条件（plan/design-skill-stage1.md 1.1 節）。present: true は「自分が〈状態〉なら」、false は
  * 「自分が〈状態〉でなければ」。件の出どころは問わない。JSON は "selfState": "<id>"（付いていれば）か
  * { "state": "<id>", "present": false }。静的な状態を見るものは編成の段（skills/composition.ts の resolveSelfState）で決まり、
- * 時間で変わる状態は timed・付与なら段 1.5（skills/holders.ts）、damage なら frame/plan.ts で件を見る。
+ * 時間で変わる状態は timed・付与なら段 1.5（sim/effects/holders.ts）、damage なら sim/frame/plan.ts で件を見る。
  * stacks は「〈名前〉N スタック以上なら」（N）と「フルスタック状態なら」（'full'。plan/design-skill-stage3.md 1.4 節）。
  * そのフレームのその状態の件のスタックの段の最大を見る（静的な状態は 1 段）。stacksRef は N の description_value_NN（解決で stacks に
  * する）。present は true（「でなければ」とは組み合わせない）

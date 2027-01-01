@@ -1,10 +1,10 @@
 // オート射撃を手で ON に戻した明けの構えの短縮（C-1550・C-1564。WeaponModel.manualOnAimShorterFrames）は、使用武器の変更の間と、
-// バーストの発動の止まりの中で ON にした枠には効かせない（どちらも確かめていないので窓の明けと同じ待ち。frame/firstPass/shooters.ts の
+// バーストの発動の止まりの中で ON にした枠には効かせない（どちらも確かめていないので窓の明けと同じ待ち。sim/frame/firstPass/shooters.ts の
 // stepBlock・stepPause）
 import { describe, expect, it } from 'vitest';
-import { windowEndFirstShotFrames } from '../frame/shooter.ts';
+import { windowEndFirstShotFrames } from '../sim/frame/shooter.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { resolveBurstUsePause } from '../skills/burstDamage.ts';
+import { resolveBurstUsePause } from '../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { changedWeaponShot } from '../skills/resolve.ts';
 import type { TeamInput } from '../team.ts';

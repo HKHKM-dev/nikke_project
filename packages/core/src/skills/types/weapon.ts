@@ -105,7 +105,7 @@ export type WeaponChangeEffect = {
   fullChargeBurstEnergy?: number;
   /**
    * 同: 変更の窓が射手に見える最初のフレーム（窓の始まりの次のフレーム）から、変更後の武器の最初の発までの待ち（フレーム・即値。
-   * 録画で読む）。省略はいままでどおり（skills/../frame/shooter.ts の weaponChangeShooter の待ち）
+   * 録画で読む）。省略はいままでどおり（sim/frame/shooter.ts の weaponChangeShooter の待ち）
    */
   firstShotDelayFrames?: number;
   /**
@@ -118,7 +118,7 @@ export type WeaponChangeEffect = {
    * 持ち替え（この変更を起こした発動がフルバーストに入るなら窓の始まり、ほかは変更の窓が射手に見える最初の
    * フレーム）から変更後の武器の最初の発までのフレーム（即値。録画で読む。plan/design-red-hood.md 7.1 節の論点 13。
    * V-0639）。持ち替えの時の
-   * 基礎の武器の状態で武器が空くフレーム（frame/shooter.ts の weaponFreeFrameAtSwap。構え解除の途中なら構え解除の終わり、リロード中なら
+   * 基礎の武器の状態で武器が空くフレーム（sim/frame/shooter.ts の weaponFreeFrameAtSwap。構え解除の途中なら構え解除の終わり、リロード中なら
    * そのまま、構えたままなら構え解除 1 回分（aimOutFrames）の後。C-0897・C-1566）から数える。firstShotDelayFrames とは組まない
    */
   firstShotAfterSwapFrames?: number;
@@ -136,7 +136,7 @@ export type WeaponChangeEffect = {
   swapAtActivation?: true;
   /**
    * 撃ち切りで終わる変更（maxAmmoRef）の、変更後の武器の最後の弾丸を撃ったフレームから、基礎の武器の最初の発までのフレーム
-   * （即値。録画で読む。plan/design-snow-white.md 8.1 節の論点 4）。基礎の武器は満タンで戻る（frame/shooter.ts の resumeShooter）のは
+   * （即値。録画で読む。plan/design-snow-white.md 8.1 節の論点 4）。基礎の武器は満タンで戻る（sim/frame/shooter.ts の resumeShooter）のは
    * 同じで、待ちだけを替える。省略は resumeShooter の待ち（リロードの明けの 1 発目の遅延）。maxAmmoRef の変更にだけ書ける
    */
   returnFirstShotFrames?: number;
@@ -149,7 +149,7 @@ export type WeaponChangeEffect = {
   /**
    * 同 8.3 節の論点 7: 撃ち切りで終わる変更（maxAmmoRef）の、変更後の武器の最後の弾丸を撃ったフレームから、同じ枠のクールタイムの印のある
    * 周期（TimerTrigger の cooldown）の発動の待ちが明けるまでのフレーム（即値。録画で読む）。その間に予定の来た発動は明けたフレームに
-   * 発動し、周期はそこから数え直す（frame/firstPass/gaugeEffects.ts の countCooldownTimers）。チャージの間（撃つ前）は待たせない。
+   * 発動し、周期はそこから数え直す（sim/frame/firstPass/gaugeEffects.ts の countCooldownTimers）。チャージの間（撃つ前）は待たせない。
    * maxAmmoRef の変更にだけ書ける
    */
   returnCooldownFrames?: number;

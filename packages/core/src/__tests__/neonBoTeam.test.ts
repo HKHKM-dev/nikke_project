@@ -2,10 +2,10 @@
 // 段階 3 への突入（II で切れたチェーンも数える）の 1・2・3 回目から段ごとに足され、どれも突入から 10 秒続くこと、バーストの使用武器変更が
 // 7 秒で、灼熱コードの敵にだけ変更後の武器の発ごとに追加ダメージが出ることを見る。
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf, stageEnterFrameOf } from '../burst/schedule.ts';
+import { effectFrameOf, stageEnterFrameOf } from '../sim/burst/schedule.ts';
 import type { Element } from '../types.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';

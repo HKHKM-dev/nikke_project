@@ -2,9 +2,9 @@
 // S1: フルバーストの外のフルチャージだけで起き、S2: フルバーストの中のフルチャージと 50 回の命中だけで起きる。弾丸ポーチはバースト 2 段階
 // 突入時に満タンに戻る。バースト: 10 秒の使用武器変更（発動の 13f 後から 1 フレーム 1 発。V-0767）。
 import { describe, expect, it } from 'vitest';
-import { isInFullBurst } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { countShotsInRanges } from '../frame/shots.ts';
+import { isInFullBurst } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { countShotsInRanges } from '../sim/frame/shots.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { effectWindows, fixedTeam, rawDefinition, skillValueOf } from './teamHelpers.ts';
 

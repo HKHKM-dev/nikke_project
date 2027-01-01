@@ -3,9 +3,9 @@
 // アンチA.T.フィールドが付いている間だけ 18 回命中の追加ダメージが出てスタックが 10 増え（上限 30）、殲滅態勢の味方への攻撃力▲は
 // アスカ：WILLE だけに、立ち上げ速度▲は直前にバーストを使った MG の味方（アスカ：WILLE）だけに付く。
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { ENEMY } from '../skills/holders/types.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { ENEMY } from '../sim/effects/holders/types.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedTeam, skillValueOf } from './teamHelpers.ts';
 

@@ -1,10 +1,10 @@
 // マスト編（plan/design-mast.md）: マスト（350）を含む編成で、S1 の海風（敵に付くスタック・発動者基準の防御力▼）、S2 のクリティカル確率▲、
 // バーストのクリティカルダメージ▲と暴風（海風のスタックを写す 1 秒ごとのダメージ）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { defenceAfterDown, type EnemyInput } from '../damage.ts';
+import { defenceAfterDown, type EnemyInput } from '../sim/damage.ts';
 import { computeFixedSpecDefence, FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { ENEMY, itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { ENEMY, itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { runTeam } from './runTeam.ts';

@@ -2,8 +2,8 @@
 // （plan/design-unify-sim-calc.md 5.1・5.2 節）。下の describe は、trace の有無で値が変わらないことと、trace のフレームループの
 // 出来事を足すと 2 パス目の集計の値になることを固定する。
 import { describe, expect, it } from 'vitest';
-import type { EnemyEvent, EnemyInput } from '../damage.ts';
-import { countShotsInRanges } from '../frame/shots.ts';
+import type { EnemyEvent, EnemyInput } from '../sim/damage.ts';
+import { countShotsInRanges } from '../sim/frame/shots.ts';
 import { runSimulation, type SimResult } from '../sim/engine.ts';
 import { runTeam } from './runTeam.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

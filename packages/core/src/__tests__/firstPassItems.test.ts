@@ -3,9 +3,9 @@
 // （ループの後の履歴は作り直されるので）ため、1 パス目を verifyItems で回し、ループの中で読むたびに、いまの入力から作り直した件と比べる。
 // 編成は、定義にある件の列の種類と分かれ道（3.1 節の表）がそろうように選んだ（状態の N 発の間・フルバーストの終わりまでは定義に無い）
 import { describe, expect, it } from 'vitest';
-import { runFirstPass } from '../frame/firstPass.ts';
+import { runFirstPass } from '../sim/frame/firstPass.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import type { HeldTrack } from '../skills/holders.ts';
+import type { HeldTrack } from '../sim/effects/holders.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import { toTimelineSlots, type TeamInput, type TeamSlotInput } from '../team.ts';
 import { battleSecondsToFrames } from '../time.ts';
@@ -116,7 +116,7 @@ const POLL_TEAMS: [string, TeamInput][] = [
   ],
 ];
 
-/** frame/plan.ts の planTeamRun と同じ入力の 1 パス目（条件は手入力なので、着地点の区間は無い） */
+/** sim/frame/plan.ts の planTeamRun と同じ入力の 1 パス目（条件は手入力なので、着地点の区間は無い） */
 function firstPassOf(input: TeamInput, verifyItems: boolean) {
   const { slots } = applyCompositionToTeam(applyTreasureToTeam(input));
   return runFirstPass(toTimelineSlots(slots), {

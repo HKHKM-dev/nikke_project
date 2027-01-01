@@ -3,10 +3,10 @@
 // 付けた後、切れる 13f 前までの自分の発の値 × 割合を溜め、最大量に届いた発の 13f 後か、切れる時に出す（C-0903・C-0904・C-0927）。
 // 届いたかは 1 パス目が数える
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
-import { effectFrameOf } from '../../burst/schedule.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { effectFrameOf } from '../../sim/burst/schedule.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import { runSimulation, type SimInput, type SimResult } from '../../sim/engine.ts';
 import type { TeamSlotInput } from '../../team.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, rawDefinition } from '../../__tests__/teamHelpers.ts';

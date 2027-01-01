@@ -4,9 +4,9 @@
 // プリバティ：アンカインド・メイド（III）。ブランの▲は、II まで進んだ回は毎回ルドミラの発動の後・ヒットの前に付く。
 // 防御力▼の側は、ブランをエレグ（II。バーストのヒットから敵に付くブームインストールの防御力▼。C-0690）に替えた編成で見る
 import { describe, expect, it } from 'vitest';
-import { hitFrameOf } from '../burst/schedule.ts';
-import { computeTriggerDamage, defenceAfterDown } from '../damage.ts';
-import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../frame/plan.ts';
+import { hitFrameOf } from '../sim/burst/schedule.ts';
+import { computeTriggerDamage, defenceAfterDown } from '../sim/damage.ts';
+import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { fixedTeam, skillValueOf } from './teamHelpers.ts';
 

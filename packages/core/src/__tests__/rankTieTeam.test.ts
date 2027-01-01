@@ -1,7 +1,7 @@
 // 順位の対象の同値の向き（plan/design-rank-tie-break.md）: 録画（V-0901・V-0634）と同じ編成で、同値の味方のどちらに付くか。
 // ナガの S2 は枠の遅い方（C-1627）、プロダクト08 の S2 は枠の若い方（C-1628）、ソーダ：トゥインクルバニーの S1 は枠の遅い方（C-0882）
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { fixedSlot, rangeEnemyWithEvents } from './teamHelpers.ts';
 

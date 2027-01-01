@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { computeBurstHit, type BurstHitInput, type ResolvedSkillDamage } from '../../skills/burstDamage.ts';
-import { decimalHitValue, hitFormHit, type HitFactors } from '../../hitValue.ts';
+import { computeBurstHit, type BurstHitInput, type ResolvedSkillDamage } from '../../sim/effects/burstDamage.ts';
+import { decimalHitValue, hitFormHit, type HitFactors } from '../../sim/hitValue.ts';
 import {
   HIT_FORM_C1688,
   HIT_FORM_C1688_DECIMAL,

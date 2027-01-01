@@ -2,7 +2,7 @@
 // 発動ごとに付き、窓の中の持続ダメージの tick に乗るか。S2 の持続ダメージが 30 秒ごとの発動の 8f 後から 15 tick ずつ出るか
 import { describe, expect, it } from 'vitest';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFirstFrame, gameSecondsToFrames } from '../time.ts';
 import { fixedTeam } from './teamHelpers.ts';

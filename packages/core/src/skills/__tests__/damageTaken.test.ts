@@ -1,6 +1,6 @@
 // 受けるダメージ編: 敵の受けるダメージ▲（stat damageTaken）の検証と、倍率ダメージ・持続ダメージへの掛け方（plan/design-damage-taken.md）。
 import { describe, expect, it } from 'vitest';
-import { computeBurstHit, resolveDotEffects } from '../burstDamage.ts';
+import { computeBurstHit, resolveDotEffects } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

@@ -1,12 +1,12 @@
 // イサベル（231）を含む編成: バーストの段階 1 の受けるダメージ▲（2 回目の発動から 5 秒。V-0075）。
 // ▲の窓・掛かる先（C-0160〜C-0163）、着弾の遅れ（C-0165。plan/design-burst-landing.md）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { MEASURED_BURST_DELAYS } from '../burst/landing.ts';
-import { activationFramesOfSlot, effectFrameOf, hexagonFrameOf, hitFrameOf } from '../burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { MEASURED_BURST_DELAYS } from '../sim/burst/landing.ts';
+import { activationFramesOfSlot, effectFrameOf, hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { gameSecondsToFrame } from '../time.ts';
 import type { TeamInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';

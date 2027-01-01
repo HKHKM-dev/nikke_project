@@ -2,11 +2,11 @@
 // 6 回ごと・コアの命中 3 回ごと）、S1 の勇者レベル（1 から始まり、経験値 10 スタックごとに上がる・最大 11）と勇者レベルアップの効果（弾丸チャージ・
 // 水冷の味方への値 × 勇者レベルの▲の上書き）、S2 の勇者レベル 2 以上の▲、バーストの勇者レベル数分の持続ダメージが意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { counterEffectiveFrom } from '../skills/holders/types.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { counterEffectiveFrom } from '../sim/effects/holders/types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 

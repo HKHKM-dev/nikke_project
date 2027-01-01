@@ -1,7 +1,7 @@
 // Stage 11 紅蓮BS 編: 段の循環（cycle）と間隔の変更（cycleEvery）の DSL・解決・発動の規則（plan/design-stage11-scarlet-bs.md 7.1・7.2 節）。
 // 規則は録画 0046・0047 の読み直し（同 0.3 節）: 通算カウンタの every の倍数で段が進み、窓の中は窓の every。窓の中の段はカウンタを戻さない。
 import { describe, expect, it } from 'vitest';
-import { cycleFires, resolveCycleEvery, resolveCycles } from '../cycles.ts';
+import { cycleFires, resolveCycleEvery, resolveCycles } from '../../sim/effects/cycles.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { gameSecondsToFrames } from '../../time.ts';

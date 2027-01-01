@@ -2,7 +2,7 @@
 // 件の登録は、never の追い手を射撃のほかの出来事が無いフレームで呼ばず、ownShot の追い手を自分の枠が撃たないそのフレームで呼ばない。
 // 追い手を作る枝が返す見方で呼ぶフレームを絞っても、発火が毎フレーム呼ぶ追い手と同じになることを、作った出来事の列で見る
 import { describe, expect, it } from 'vitest';
-import type { BurstActivation, BurstStepKey } from '../../burst/schedule.ts';
+import type { BurstActivation, BurstStepKey } from '../../sim/burst/schedule.ts';
 import type { ResolvedTrigger } from '../resolve.ts';
 import { NAMED_STATE_IDS } from '../states.ts';
 import {
@@ -18,7 +18,7 @@ import {
   type FrameEvents,
   type ShotEvent,
   type ShotsOnlyPoll,
-} from '../triggers.ts';
+} from '../../sim/effects/triggers.ts';
 
 const STATE = NAMED_STATE_IDS[0]!;
 /** 射撃の回数のきっかけの間隔の変更（cycleEvery の shotCounts）の窓（間隔は 1 発の量の上限より大きく） */
@@ -242,7 +242,7 @@ describe('追い手の見方（createPolledTracker の poll）', () => {
   });
 });
 
-// テスト用の指定（verifyItems）で件の一覧の追い手（skills/holders/fires.ts の firesOf）が使う確かめ
+// テスト用の指定（verifyItems）で件の一覧の追い手（sim/effects/holders/fires.ts の firesOf）が使う確かめ
 describe('pollCheckedTracker', () => {
   const events = eventsOf(1);
   const checked = (trigger: ResolvedTrigger, poll: ShotsOnlyPoll) =>

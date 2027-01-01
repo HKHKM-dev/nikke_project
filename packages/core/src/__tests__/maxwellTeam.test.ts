@@ -1,9 +1,9 @@
 // マクスウェル編（V-0824）: マクスウェル（102）を含む編成で、S1 のフルバースト開始時の最終攻撃力の上位 2 機へのチャージ速度▲・攻撃力▲
 // （10 秒）と、バーストの使用武器の変更（チャージ 2 秒・フルチャージ 300% の 1 発で撃ち切り、基礎の SR に戻る）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';

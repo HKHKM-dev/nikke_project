@@ -1,7 +1,7 @@
 // ユニオンレイドのボスのプリセット（data/enemies.json。plan/design-union-raid-presets.md 2 節）。
 // プリセットの防御力と属性で、単騎の通常攻撃の 1 ヒットの実測（V-0934・V-0938）が出ることを見る。
 import { describe, expect, it } from 'vitest';
-import { computeTriggerDamage } from '../damage.ts';
+import { computeTriggerDamage } from '../sim/damage.ts';
 import { enemyInputOf, enemyPresetById, parseEnemyPresets, targetProfileOf } from '../enemies.ts';
 import { makeCharacter } from './fixtures.ts';
 import { ENEMY_PRESETS } from './teamHelpers.ts';

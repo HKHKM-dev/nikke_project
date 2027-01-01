@@ -96,7 +96,7 @@ function parseEntry(v: Json, slot: SkillSlot, root: 'skills' | 'treasureSkills' 
     if (slot === 'burst' && effects[0]?.kind !== 'burstDamage') {
       fail(`${path}.sequential`, 'the first effect of a sequential burst must be burstDamage');
     }
-    // 順番の効果は、射撃の回数の発火の次のフレームから窓を数える（frame/plan.ts）。遅れたヒットとの順は決めていない
+    // 順番の効果は、射撃の回数の発火の次のフレームから窓を数える（sim/frame/plan.ts）。遅れたヒットとの順は決めていない
     if (effects.some((e) => e.kind === 'damage' && e.delayFrames !== undefined && isShotCountTrigger(e.trigger))) {
       fail(`${path}.sequential`, 'a sequential skill cannot have a delayed shot count damage');
     }

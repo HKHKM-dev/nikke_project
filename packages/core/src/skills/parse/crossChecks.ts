@@ -137,7 +137,7 @@ function validateCountTriggersEvery(effects: readonly SkillEffect[], e: CycleEve
 /**
  * チャージ時間の固定は 1 つの定義に 1 つまで（重なると秒が足し合わされる）。状態の中身の固定も 1 つまで
  * （plan/design-skill-stage14.md 2.7 節。状態どうしの勝ち負けを決めていない。timed の固定との兼ね合いは
- * skills/buffs.ts の applyResolvedEffect）
+ * sim/effects/buffs.ts の applyResolvedEffect）
  */
 function validateFixedChargeTimeCount(entries: Partial<Record<SkillSlot, SkillEntry>>, root: string): void {
   const effects = SKILL_SLOTS.flatMap((slot) => entries[slot]?.effects ?? []);
@@ -551,7 +551,7 @@ function validateCooldownTimers(entries: Partial<Record<SkillSlot, SkillEntry>>,
         fail(path, 'cooldown cannot be used with carry or atStart');
       if (e.kind === 'damage' && (e.periodShorten !== undefined || e.gaugePerHit !== undefined))
         fail(path, 'cooldown cannot be used with periodShorten or gaugePerHit');
-      // dot の付くフレームは frame/plan.ts が 1 パス目の記録で決める。名前の付いた状態の件の一覧は別に追うので組まない
+      // dot の付くフレームは sim/frame/plan.ts が 1 パス目の記録で決める。名前の付いた状態の件の一覧は別に追うので組まない
       // （ゲージは parse/dot.ts の validateTimerDotGauge が弾く。plan/design-sakura-bis.md 2.1 節）
       if (e.kind === 'dot' && e.state !== undefined) fail(path, 'cooldown in dot cannot be used with state');
       if (e.kind === 'burstGaugeHit' && e.delayFrames === undefined)
@@ -620,7 +620,7 @@ function validateDotGaugeCondition(entries: Partial<Record<SkillSlot, SkillEntry
 
 /**
  * 消去（cancelState）と敵のスタック量▲（stackChange の target
- * enemy。同じ定義にその状態の dot が無ければ、編成のどの枠の付与が敵に付けた状態にも足せる）は、同じ定義の firstTick halfAfterLatest の dot の state を指す（消去で tick を止めるのは、付けるたびに刻みを付け直す形だけ。frame/dot.ts の latestDotTicks。plan/design-skill-stage13.md 2.4・2.5 節）。dot の stacksFrom の
+ * enemy。同じ定義にその状態の dot が無ければ、編成のどの枠の付与が敵に付けた状態にも足せる）は、同じ定義の firstTick halfAfterLatest の dot の state を指す（消去で tick を止めるのは、付けるたびに刻みを付け直す形だけ。sim/frame/dot.ts の latestDotTicks。plan/design-skill-stage13.md 2.4・2.5 節）。dot の stacksFrom の
  * enemyState も、同じ定義の dot の state を指す。消去は、敵にスタックで付ける付与の状態も指せ、damage の perCount の enemyState は
  * それを指す（plan/design-asuka-wille.md 2.2・2.3 節）
  */

@@ -1,12 +1,12 @@
 // 2 段目の段 13 の PR 1（plan/design-skill-stage13.md 2.1〜2.3 節）: ミハラ：ボンディングチェーン（162）の S1 の戦闘開始時の分
 // （キャプチャーチェーンの攻撃と、付けるたびに刻みを付け直すチェーンバインド。録画 0119・0490・0492。V-0546、C-0411・C-0745）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp, FIXED_SPEC_ENEMY_DEFENCE } from '../../fixedSpec.ts';
-import { latestDotTicks } from '../../frame/dot.ts';
+import { latestDotTicks } from '../../sim/frame/dot.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamSlotInput } from '../../team.ts';
-import { oneHitValue } from '../burstDamage.ts';
+import { oneHitValue } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, skillValue } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

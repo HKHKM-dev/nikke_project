@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolveInstant } from '../resolve.ts';
-import { advanceShotCount, shotCountWeight, type ShotEvent } from '../triggers.ts';
+import { advanceShotCount, shotCountWeight, type ShotEvent } from '../../sim/effects/triggers.ts';
 
 const none = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
 const definition = (effect: unknown) => ({
@@ -48,7 +48,7 @@ describe('resolveInstant: flat ammo refill', () => {
   });
 });
 
-describe('回数の数え（skills/triggers.ts）', () => {
+describe('回数の数え（sim/effects/triggers.ts）', () => {
   const shot = (patch: Partial<ShotEvent> = {}): ShotEvent => ({
     lastShot: false,
     fullCharge: false,

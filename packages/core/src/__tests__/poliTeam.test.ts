@@ -1,7 +1,7 @@
 // ポリ（30）を含む編成（V-0770）: S1 は 5 発ごとに味方全体へ攻撃力▲（10 秒・付くたびに付け直し）、バーストは使用時に味方全体へ
 // 攻撃力▲（10 秒）。基礎版と宝物版（段階 3）で、与ダメージに効く効果は同じ。ほかの行（防御力▲・均等分配・バリア・不屈・持続回復）は notes
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

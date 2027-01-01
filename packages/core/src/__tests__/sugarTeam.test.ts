@@ -5,9 +5,9 @@
 // （15 秒）。バースト: 使うたびに自分に攻撃速度▲・命中率▲・攻撃力▲、鉄甲の SG の味方に有利コードの攻撃ダメージ▲（15 秒）。
 // 基礎版は宝物版の部分集合（S1 は効果なし、S2 の最大装弾数▲は 10 秒）。
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { enemyEventsOf, enemyLandingsOf } from '../enemies.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { simTeamResult } from '../sim/teamResult.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
@@ -132,7 +132,7 @@ describe.each([
   });
 });
 
-// バーストの命中率▲は区間の状態でなく、条件が自動の枠の着地点の命中率に入る（frame/landing.ts）。録画と同じ射撃場の敵で、
+// バーストの命中率▲は区間の状態でなく、条件が自動の枠の着地点の命中率に入る（sim/frame/landing.ts）。録画と同じ射撃場の敵で、
 // 平均の命中率▲が自分にだけ乗ることを見る
 describe('バーストの命中率▲（射撃場の敵・条件は自動）', () => {
   const input = team(TRIO, SUGAR_SLOT, 'Fire', 3);

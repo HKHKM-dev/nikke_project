@@ -1,12 +1,12 @@
 // ペッパー（131。V-0835）を含む編成で、S1 の最後の弾丸ごとの回復とリフレッシュハート、S2 の CT ごとのダメージ、
 // バーストのバーストスキルダメージ・スタック可能バフのスタック量▲・フルスタックのときの回復が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { hexagonFrameOf, hitFramesOf } from '../burst/schedule.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { timerFramesOf } from '../skills/timeline.ts';
+import { timerFramesOf } from '../sim/effects/timeline.ts';
 import type { TeamInput } from '../team.ts';
 import { rawDefinition, type RawDefinition } from './data.ts';
 import { characterOf, fixedSlot, fixedTeam } from './teamHelpers.ts';

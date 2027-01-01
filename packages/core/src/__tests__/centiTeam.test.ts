@@ -3,12 +3,12 @@
 // 攻撃ダメージ▲、バーストの 2 ヒットと防御力▼が意図どおりに出るか。基礎版は S1・S2 がバリアだけで、バーストだけが効く。
 // 射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import { hitFramesOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { fullChargeFrameSet } from '../frame/shots.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { cooldownTimer } from '../skills/timeline.ts';
+import { hitFramesOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { fullChargeFrameSet } from '../sim/frame/shots.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { cooldownTimer } from '../sim/effects/timeline.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFirstFrame, gameSecondsToFrames } from '../time.ts';

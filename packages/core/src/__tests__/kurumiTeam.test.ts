@@ -1,11 +1,11 @@
 // クルミ（862）を含む編成: S1 のハッキング（持続ダメージ dot。付いた 1 秒後から 1 秒ごと・付き直しで延びる）。
 // ハッキングの tick（plan/design-kurumi.md）と、tick のゲージ（V-0113。plan/design-raven-s1.md 10 節）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { dotTickFrames, planTeamRun } from '../frame/plan.ts';
+import { dotTickFrames, planTeamRun } from '../sim/frame/plan.ts';
 import { gameSecondsToFrame } from '../time.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';

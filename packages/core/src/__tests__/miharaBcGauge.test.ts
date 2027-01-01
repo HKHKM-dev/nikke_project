@@ -2,7 +2,7 @@
 // S1 の攻撃・チェーンバインドの付けた時のヒット・刻みが、どれも射手の 1 ヒットぶんのゲージを溜める
 import { describe, expect, it } from 'vitest';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../scripts/records-data.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { buildTeamInput } from '../records/observations/teamInput.ts';
 import type { CompareSetup } from '../records/observations/setup.ts';
 import { runSimulation } from '../sim/engine.ts';

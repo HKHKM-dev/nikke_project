@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { computeCadence } from '../cadence.ts';
-import { computeTriggerDamage, type EnemyInput } from '../damage.ts';
-import { ZERO_BUFFS } from '../skills/buffs.ts';
+import { computeCadence } from '../sim/cadence.ts';
+import { computeTriggerDamage, type EnemyInput } from '../sim/damage.ts';
+import { ZERO_BUFFS } from '../sim/effects/buffs.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { SkillDefinition, SkillEntry } from '../skills/types.ts';
 import { runTeam } from './runTeam.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { TEAM_SIZE, type SlotCondition, type TeamSlotInput } from '../team.ts';
 import type { SkillRaw } from '../types.ts';
 import { DEFAULT_WEAPON_MODEL } from '../weapons.ts';

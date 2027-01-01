@@ -1,9 +1,9 @@
 // Stage 22-B: チャージの途中で攻撃できる的がいなくなると、その時点のチャージで撃つ（部分チャージ。C-0109、plan/design-stage22.md 3.2 節）。
 import { describe, expect, it } from 'vitest';
-import { partialGaugeRatio } from '../burst/dynamic.ts';
+import { partialGaugeRatio } from '../sim/burst/dynamic.ts';
 import { runTeam } from './runTeam.ts';
-import { firstShotFrames } from '../cadence.ts';
-import { computeTriggerDamage, partialChargeTriggerDamage, type EnemyEvent, type EnemyInput } from '../damage.ts';
+import { firstShotFrames } from '../sim/cadence.ts';
+import { computeTriggerDamage, partialChargeTriggerDamage, type EnemyEvent, type EnemyInput } from '../sim/damage.ts';
 import {
   beginHide,
   initialShooter,
@@ -12,12 +12,12 @@ import {
   stepShooter,
   unhideShooter,
   windowEndFirstShotFrames,
-} from '../frame/shooter.ts';
-import type { ShotLog } from '../frame/shots.ts';
+} from '../sim/frame/shooter.ts';
+import type { ShotLog } from '../sim/frame/shots.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { firingParams } from '../frame/firing.ts';
-import { cycleShotFrames } from '../skills/cycles.ts';
-import { replayEvents } from '../skills/triggers.ts';
+import { firingParams } from '../sim/frame/firing.ts';
+import { cycleShotFrames } from '../sim/effects/cycles.ts';
+import { replayEvents } from '../sim/effects/triggers.ts';
 import type { SlotCondition, TeamInput } from '../team.ts';
 import type { ShotParams } from '../types.ts';
 import { makeCharacter } from './fixtures.ts';

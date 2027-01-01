@@ -3,9 +3,9 @@
 // ギフト（ラブリープレゼント）が付き、フルバーストの始まりに消えて、その数の赤のフレーバー（攻撃力▲）が味方全体に付く。バースト 2 段階
 // 突入のたびにクッキーと風圧の味方への▲が 1 スタックずつ付き、バーストの 4f 後の追加ダメージがクッキーの数を掛けて出た後にクッキーが消える。
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { selfHpRatioOf } from '../skills/holders/types.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { selfHpRatioOf } from '../sim/effects/holders/types.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedTeam } from './teamHelpers.ts';
 

@@ -3,19 +3,19 @@
 // チャージ時間の固定・フルチャージした時の攻撃力▲）。きっかけ { chargeTick }・{ chargeFull }、状態 autoFireReady、perCount { state } の
 // 1 つずつのヒット（録画 0774。V-0552）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp, FIXED_SPEC_ENEMY_DEFENCE } from '../../fixedSpec.ts';
-import { isInFullBurst } from '../../burst/schedule.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { isInFullBurst } from '../../sim/burst/schedule.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import { DEFAULT_WEAPON_MODEL } from '../../weapons.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { framesToGameSeconds, gameSecondsToFrames } from '../../time.ts';
-import { oneHitValue, perCountFrames, resolveDamageEffects } from '../burstDamage.ts';
-import { applyResolvedEffect, ZERO_BUFFS } from '../buffs.ts';
+import { oneHitValue, perCountFrames, resolveDamageEffects } from '../../sim/effects/burstDamage.ts';
+import { applyResolvedEffect, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { runSimulation } from '../../sim/engine.ts';
-import { stackItems } from '../stacks.ts';
-import { itemsOf } from '../holders.ts';
-import { triggerFrames } from '../timeline.ts';
+import { stackItems } from '../../sim/effects/stacks.ts';
+import { itemsOf } from '../../sim/effects/holders.ts';
+import { triggerFrames } from '../../sim/effects/timeline.ts';
 import {
   MAX_SKILL_LEVELS,
   resolveMaxStacksUps,

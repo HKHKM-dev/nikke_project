@@ -2,11 +2,11 @@
 // スタック数の分布の期待値の小片で持ち、S2（フルスタックの時）にはフルスタックの確率を、バースト（応急改造スタックコピー）には
 // バーストの時のスタック数が各段以上の確率を掛ける（C-0986・C-0987）
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { chanceStackLevelsAt, chanceValueOf } from '../skills/chance.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { chanceStackLevelsAt, chanceValueOf } from '../sim/effects/chance.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { gameSecondsToFrames } from '../time.ts';

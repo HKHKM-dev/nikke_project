@@ -1,12 +1,12 @@
 // 2 段目の段 21 の PR 1（plan/design-skill-stage21.md 2.1・2.2 節）: フルバーストタイムの延長（fullBurstExtend）。窓の外の発火は次の窓に
 // 予約し、窓を作る時に burst_duration の秒に足す。使い手はソーダ：トゥインクルバニー（314）の S2 の時間延長 I・II（C-0877）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { gameSecondsToFrames } from '../../time.ts';
-import { itemsOf } from '../holders.ts';
+import { itemsOf } from '../../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS, resolveInstant } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
@@ -78,7 +78,7 @@ describe('ソーダ：トゥインクルバニーの時間延長（ラム + デ�
   });
 
   // 3 段階に入って延長を予約した後、ソーダが III を撃つ前に戦闘が終わると、予約は窓に足されないまま残る。その延長も即時効果の記録
-  // （画面と trace）に残さない（frame/firstPass.ts の戦闘の終わりの pendingExtensions）
+  // （画面と trace）に残さない（sim/frame/firstPass.ts の戦闘の終わりの pendingExtensions）
   it('戦闘の終わりまで窓に足されずに残った延長は、即時効果の記録に残さない', () => {
     const full = planTeamRun(team());
     const reserved = full.instants.find((x) => x.effect.kind === 'fullBurstExtend')!.frame;
@@ -92,7 +92,7 @@ describe('ソーダ：トゥインクルバニーの時間延長（ラム + デ�
     expect(short.instants.filter((x) => x.effect.kind === 'fullBurstExtend')).toEqual([]);
   });
 
-  // 3 段階に入ってもソーダの CT が明けずにチェーンが切れると、状態機械は予約を捨てる（burst/controller.ts の resetChain）。捨てた延長は
+  // 3 段階に入ってもソーダの CT が明けずにチェーンが切れると、状態機械は予約を捨てる（sim/burst/controller.ts の resetChain）。捨てた延長は
   // 即時効果の記録（画面と trace）に残さない
   it('窓を作らずにチェーンが切れて捨てた延長は、即時効果の記録に残さない', () => {
     const slow = characterOf(SODA);

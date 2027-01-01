@@ -2,10 +2,10 @@
 // 同じ部隊に絞る（targetSquad）・特定のキャラ（targetCharacter。plan/design-chime.md 2.1 節）と、「チャージ時間 X 秒▼」（chargeSpeed の scaling 'flat'）
 import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
-import { applyResolvedEffect, ZERO_BUFFS } from '../buffs.ts';
+import { applyResolvedEffect, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { applyComposition, fixedTargetsOf } from '../composition.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { attackRankFor, tiedAtCutoff, type RankSlot } from '../ranking.ts';
+import { attackRankFor, tiedAtCutoff, type RankSlot } from '../../sim/effects/ranking.ts';
 import { canEverTarget, isEffectTarget } from '../targets.ts';
 import type { SkillEffect } from '../types.ts';
 

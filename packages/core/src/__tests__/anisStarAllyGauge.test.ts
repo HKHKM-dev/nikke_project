@@ -1,10 +1,10 @@
 // アニス：スター（17）の S1 の味方のゲージ（allyGaugeAdd。plan/design-anis-star-ally-gauge.md）: 味方のゲージ 1 回ごとに、
 // 自分の最初の発の着弾の前は 840、着弾から 1,680 を足す（C-0244〜C-0246・C-0620）。自分の分は ×1.06 のまま（C-0198）。
 import { describe, expect, it } from 'vitest';
-import { SG_PELLET_GAUGE_HIT_RATE } from '../burst/dynamic.ts';
+import { SG_PELLET_GAUGE_HIT_RATE } from '../sim/burst/dynamic.ts';
 import type { BuildEffect } from '../buildEffects.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { rawDefinition } from './data.ts';

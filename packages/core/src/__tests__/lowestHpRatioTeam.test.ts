@@ -2,8 +2,8 @@
 // 想定（TeamSlotInput.hpRatio）の低い順・同値は枠の若い順（C-0567）。ミサト（833）の S1 の回復と、回復を受けた時のアスカ（830）の S1
 // （F4 の録画 0472・0473 の編成）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { fixedTargetsOf, type CompositionCharacter } from '../skills/composition.ts';
 import { isEffectTarget } from '../skills/targets.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';

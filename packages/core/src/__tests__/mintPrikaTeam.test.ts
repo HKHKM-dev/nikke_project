@@ -2,9 +2,9 @@
 // ダンス → ボーカル → …）・ほかの II のチェーンの 3 段階突入時の消去・アンコール（ミントにボーカル・パフォーマンスの延長・プリカの CT▲）が
 // 意図どおりに出るか。V-0736 の撮影 B・C・D の編成（射撃場の 3 分モード・風圧・条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';

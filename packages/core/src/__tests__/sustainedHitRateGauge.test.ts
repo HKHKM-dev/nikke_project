@@ -4,12 +4,12 @@
 //   3. アスカのバーストの▲は、フルバーストの窓に収まり、時刻表を変えない（設計書 0.1 節）
 //   4. 手入力の枠には持続の▲を効かせない
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { runFirstPass } from '../frame/firstPass.ts';
-import { bulletHitRateWithHitRateUp, hitRateSpanWith, hitRateSpansOf } from '../frame/landing.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { runFirstPass } from '../sim/frame/firstPass.ts';
+import { bulletHitRateWithHitRateUp, hitRateSpanWith, hitRateSpansOf } from '../sim/frame/landing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { toTimelineSlots, type TeamInput, type TeamSlotInput } from '../team.ts';
 import { battleSecondsToFrames } from '../time.ts';
 import { fixedSlot, type FixedSlotOptions, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';

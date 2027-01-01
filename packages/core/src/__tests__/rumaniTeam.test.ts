@@ -2,10 +2,10 @@
 // 通常攻撃の武器倍率に (1 + 値) を掛けて丸める（C-0121 の形。フルチャージ倍率とは別の乗数で、ジルのマグナム弾の
 // 通常攻撃ダメージ倍率▲とは 1 つの和。C-1176・C-1177）。V-0762 の撮影 A・B の編成と、実戦寄りの編成。
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { runSimulation, type SimResult } from '../sim/engine.ts';
 import { simTeamResult } from '../sim/teamResult.ts';
-import { scaleBasisPoints } from '../skills/buffs.ts';
+import { scaleBasisPoints } from '../sim/effects/buffs.ts';
 import type { TeamInput } from '../team.ts';
 import { characterOf, effectWindows, fixedTeam, skillValueOf, windowsFrom } from './teamHelpers.ts';
 

@@ -1,12 +1,12 @@
 // ヘルム（352）を含む編成: 宝物版（段階 3）の即時のゲージのチャージ・「10 発間維持」のチャージダメージ倍率▲
 // （plan/design-helm.md、V-0033）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
-import { hexagonFrameOf } from '../burst/schedule.ts';
+import { hexagonFrameOf } from '../sim/burst/schedule.ts';
 import { runTeam } from './runTeam.ts';
-import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../frame/plan.ts';
+import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';

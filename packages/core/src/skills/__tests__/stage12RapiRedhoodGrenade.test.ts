@@ -2,13 +2,13 @@
 // フルバーストの始まりに起爆・フルバーストの中はすぐ起爆）、S2 の常時の発射体付着・爆発ダメージ▲と電撃コードへの有利コード、
 // バースト III の付着▲・回数条件▼（録画 0116・0117・0733・0734。V-0537）
 import { describe, expect, it } from 'vitest';
-import { isInFullBurst } from '../../burst/schedule.ts';
-import type { EnemyInput } from '../../damage.ts';
+import { isInFullBurst } from '../../sim/burst/schedule.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput } from '../../team.ts';
 import { GAME_SECONDS_PER_FRAME } from '../../time.ts';
 import type { Element } from '../../types.ts';
-import { oneHitValue } from '../burstDamage.ts';
+import { oneHitValue } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, skillValue } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

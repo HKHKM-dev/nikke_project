@@ -1,6 +1,6 @@
 // ソロレイドのボスのプリセット（data/enemies.json。plan/design-solo-raid-presets.md 5 節）
 import { describe, expect, it } from 'vitest';
-import { computeTriggerDamage } from '../damage.ts';
+import { computeTriggerDamage } from '../sim/damage.ts';
 import { ELEMENT_LABEL } from '../element.ts';
 import { enemyInputOf, enemyPresetById, parseEnemyPresets, targetProfileOf } from '../enemies.ts';
 import type { Element } from '../types.ts';

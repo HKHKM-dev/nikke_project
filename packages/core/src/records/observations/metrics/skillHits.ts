@@ -5,13 +5,13 @@ import {
   hitFrameOf,
   hitFramesOf,
   videoFrameOf,
-} from '../../../burst/schedule.ts';
-import { dotTicks, restartDotTicks } from '../../../frame/dot.ts';
+} from '../../../sim/burst/schedule.ts';
+import { dotTicks, restartDotTicks } from '../../../sim/frame/dot.ts';
 import type { SimResult } from '../../../sim/engine.ts';
-import { expectedHitCount, resolveDotEffects, type ResolvedDamageEffect } from '../../../skills/burstDamage.ts';
+import { expectedHitCount, resolveDotEffects, type ResolvedDamageEffect } from '../../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, isResolvedChance, isResolvedShotCount } from '../../../skills/resolve.ts';
-import { chanceFires } from '../../../skills/timeline.ts';
-import { hpRatioStepIndexOf, isStateOrigin, itemsOf, stateEndFrames } from '../../../skills/holders.ts';
+import { chanceFires } from '../../../sim/effects/timeline.ts';
+import { hpRatioStepIndexOf, isStateOrigin, itemsOf, stateEndFrames } from '../../../sim/effects/holders.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import type { CompareSpec } from '../types.ts';
 import { firstCount, type Metric, type MetricContext, slotIndexOf, slotOf, withArgs } from './context.ts';
@@ -721,7 +721,7 @@ function dotKindMatches(h: SimResult['skillHits'][number], kind: 'apply' | 'tick
   return h.effect.dot !== undefined && (h.onApply === true) === (kind === 'apply');
 }
 
-/** dotHitVideoFrames（V-0546）。付けた時のヒットは onApply の印（frame/plan.ts の planSkillHits） */
+/** dotHitVideoFrames（V-0546）。付けた時のヒットは onApply の印（sim/frame/plan.ts の planSkillHits） */
 function dotHitVideoFrames(result: SimResult, ctx: MetricContext): number[] {
   return eventFrames(result, withArgs(ctx, { event: dotEventOf(ctx) }));
 }

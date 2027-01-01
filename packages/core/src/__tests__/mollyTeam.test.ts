@@ -1,11 +1,11 @@
 // モリー（590。V-0885）を含む編成で、バーストの味方全体への持続ダメージ▲（C-1588）が、モリーのバーストのたびに 10 秒、
 // 味方全体の持続ダメージの tick に乗るか。必死の抵抗（C-1590）は戦闘の終わりまで続く状態で、S2 の挑発はゲージを溜めない（C-1589）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { statesMatching } from '../skills/states.ts';
 import { staticStatesOf } from '../skills/types.ts';

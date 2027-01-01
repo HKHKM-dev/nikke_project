@@ -4,10 +4,10 @@
 // 最大装弾数 1 の窓の中は毎発が最後の弾丸なので、S2 が毎発出る。ココアの S1 のデバフ解除が窓の途中に来ると、最大装弾数▼だけが外れ（▲は残る）、
 // 次に込めるマガジンから素の 5 発に戻る（C-1038。課題 2-64）。
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { timerFramesOf } from '../skills/timeline.ts';
+import { timerFramesOf } from '../sim/effects/timeline.ts';
 import type { TeamInput } from '../team.ts';
 import {
   characterOf,

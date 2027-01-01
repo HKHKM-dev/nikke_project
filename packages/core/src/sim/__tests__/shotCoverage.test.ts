@@ -2,7 +2,7 @@
 // runSimulation は時間の区間ごとの発数の和を、simTeamResult はグループの区間で数えた発数の和を、枠の射撃の列の発数と比べて投げる
 import { describe, expect, it } from 'vitest';
 import { fixedTeam } from '../../__tests__/teamHelpers.ts';
-import { assertEveryShotCounted } from '../../frame/shots.ts';
+import { assertEveryShotCounted } from '../frame/shots.ts';
 import { runSimulation } from '../engine.ts';
 import { simTeamResult } from '../teamResult.ts';
 

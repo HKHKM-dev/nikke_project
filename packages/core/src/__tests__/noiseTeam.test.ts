@@ -2,8 +2,8 @@
 // 1 回だけ healed を起こす（1 秒ごとの刻みでは起こさない。C-0578 と同じ扱い）。読む側はクラウンの S2 の攻撃ダメージ▲（7 秒）と
 // アスカの S1。V-0759 の撮影の編成と、実戦寄りの編成。
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { healsOf } from './historyHelpers.ts';
 import { effectWindows, fixedTeam, windowsFrom } from './teamHelpers.ts';

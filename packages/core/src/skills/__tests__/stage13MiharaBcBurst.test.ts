@@ -1,9 +1,9 @@
 // 2 段目の段 13 の PR 2（plan/design-skill-stage13.md 2.4〜2.6・3.2 節）: ミハラ：ボンディングチェーン（162）がバーストを使う回
 // （プリング・チェーンのスタックコピーとチェーンバインドの消去、S1 のフルバースト終了時のチャージ。録画 0746・0747。V-0547、C-0746・C-0747）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
-import { dotStacksAt, latestDotTicks } from '../../frame/dot.ts';
+import { dotStacksAt, latestDotTicks } from '../../sim/frame/dot.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamSlotInput } from '../../team.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';

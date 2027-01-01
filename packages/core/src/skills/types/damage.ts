@@ -9,8 +9,8 @@ import type { EffectTrigger } from './trigger.ts';
  * バーストの倍率ダメージの種別。skill = バーストスキルダメージ / ダメージ / 追加ダメージ（即時 1 ヒット）、distributed = 分配ダメージ
  * （射撃場の的 1 体では全額が当たる。C-0391 など。対象と周囲の敵の分配ダメージは、等分したヒットで合計が全額になる。C-0766）。
  * true = 防御力無視のバーストスキルダメージ（damage の true と同じ式。
- * skills/burstDamage.ts の computeBurstHit。plan/design-skill-stage16.md 2.2 節。論点 5）。同じ発動の防御力無視ダメージ▲が乗るかは、
- * 着地点の表（burst/landing.ts）の sameActivationBuffsOnHit
+ * sim/effects/burstDamage.ts の computeBurstHit。plan/design-skill-stage16.md 2.2 節。論点 5）。同じ発動の防御力無視ダメージ▲が乗るかは、
+ * 着地点の表（sim/burst/landing.ts）の sameActivationBuffsOnHit
  */
 export type BurstDamageType = 'skill' | 'distributed' | 'true';
 export const BURST_DAMAGE_TYPES = ['skill', 'distributed', 'true'] as const satisfies readonly BurstDamageType[];
@@ -23,15 +23,15 @@ export type BurstDamageEffect = {
   damageType: BurstDamageType;
   /**
    * 「N 回順番に攻撃」の回数の description_value_NN（plan/design-skill-stage10.md 2.2 節）。1 回の発動の倍率は
-   * ref の値 × 回数で、遅れの表（burst/landing.ts）の分かれたヒット（hitOffsets。長さは回数と同じ）で等分すると、各ヒットが ref の値に
+   * ref の値 × 回数で、遅れの表（sim/burst/landing.ts）の分かれたヒット（hitOffsets。長さは回数と同じ）で等分すると、各ヒットが ref の値に
    * なる（シンデレラのバースト。V-0502）。省略は 1 回
    */
   hitsRef?: number;
   /**
    * 「所持〈カウンタ〉分の連続攻撃」（メイデン：アイスローズのバースト。plan/design-maiden-ice-rose.md 8 節）。1 回の発動のヒットの数を、
    * 発動のフレームの前のフレームの終わりの自分のそのカウンタの値（条件 selfCounter と同じ見え方）にする。各ヒットは ref の値（等分しない）で、
-   * k 個目（0 始まり）は遅れの表（burst/landing.ts）の分かれたヒットの k 個目（表の行のヒットの数はカウンタの上限と同じ）。0 で発動する形は撮っていないので、1 パス目が止める。
-   * 1 パス目（frame/firstPass/burst.ts）が発動ごとにヒットを切る（固定サイクルは I・II・III が同じフレームで、1 段階突入の回復より前に読むので
+   * k 個目（0 始まり）は遅れの表（sim/burst/landing.ts）の分かれたヒットの k 個目（表の行のヒットの数はカウンタの上限と同じ）。0 で発動する形は撮っていないので、1 パス目が止める。
+   * 1 パス目（sim/frame/firstPass/burst.ts）が発動ごとにヒットを切る（固定サイクルは I・II・III が同じフレームで、1 段階突入の回復より前に読むので
    * 切らず、表のヒットで等分する）。hitsRef とは組まず、
    * バーストのスロットのほかの burstDamage とも組まない
    */
@@ -56,8 +56,8 @@ export type BurstDamageEffect = {
  * 倍率ダメージの種別（damage 用）。additional = 追加ダメージ。
  * true = 防御力無視ダメージ（「最終攻撃力の X% の防御力無視ダメージ」。plan/design-skill-stage15.md 2.3 節。論点 8）。
  * 防御力を引かず、防御力無視ダメージ▲（trueDamage）を攻撃ダメージ▲と同じ和に足す（使用武器の変更の防御力無視の発と同じ。C-0376・C-0525。
- * skills/burstDamage.ts の computeBurstHit）。射撃ごとの damage（フルチャージごとなど）でも通常攻撃に畳み込まず、発ごとに倍率ダメージの
- * ヒットとして出す（skills/burstDamage.ts の foldsIntoShot）
+ * sim/effects/burstDamage.ts の computeBurstHit）。射撃ごとの damage（フルチャージごとなど）でも通常攻撃に畳み込まず、発ごとに倍率ダメージの
+ * ヒットとして出す（sim/effects/burstDamage.ts の foldsIntoShot）
  */
 export type SkillDamageType = BurstDamageType | 'additional' | 'true';
 export const SKILL_DAMAGE_TYPES = [
@@ -103,7 +103,7 @@ export type DamageEffect = {
   /**
    * V-0545（plan/design-new-chars-1029.md 11.2 節の b）: 時間の周期のきっかけの倍率ダメージの、どのヒット（hitsRef の N ヒット）も射手の
    * 1 ヒットぶんのバーストゲージ（targetBurstEnergyPerShot。フルチャージ倍率なし）をヒットのフレームに溜める。1 パス目
-   * （frame/firstPass.ts）が周期の発火（periodShorten の短縮も）を追って予約する。delayFrames と組み、周期のきっかけでは condition とは組み合わせない。
+   * （sim/frame/firstPass.ts）が周期の発火（periodShorten の短縮も）を追って予約する。delayFrames と組み、周期のきっかけでは condition とは組み合わせない。
    * 射撃の回数のきっかけ（数える窓・確率なし）にも書ける（plan/design-skill-stage14.md 2.5 節。C-0426）。1 パス目が
    * 射撃を数えて発火を追い、ヒット（perCount { state } の数だけ 1 つずつ出すヒットなら、発火のフレームのスタック数のヒット）のフレームの
    * ゲージに予約する（オートファイアのどのヒットも射手の target_burst_energy_pershot を溜める）。
@@ -187,7 +187,7 @@ export type DamageEffect = {
    * SG の射撃ごと（every 1）のダメージを、ペレットごとでなく 1 回の射撃
    * （トリガー）に 1 回出す（ソーダ：トゥインクルバニーの S2 の時間延長状態別のダメージ。
    * plan/design-skill-stage21.md 2.3 節。V-0634）。SG はどちらかが決まっていないので、書かないと
-   * 解決で止まる（skills/burstDamage.ts）。射撃の回数のきっかけで、条件の付いた（畳み込まない）damage にだけ書ける
+   * 解決で止まる（sim/effects/burstDamage.ts）。射撃の回数のきっかけで、条件の付いた（畳み込まない）damage にだけ書ける
    */
   perTrigger?: true;
   /**
@@ -296,7 +296,7 @@ export type AccumulateSpec =
  *   slot のスロットの description_value_NN（durationRef）秒の間。縮めた次の発動のフレームが窓の中なら縮める（前の発動のフレームは見ない。
  *   エイダの S2 の閃光手榴弾投擲の発動間隔▼。V-0569）。elapsed なら（plan/design-skill-stage18.md 2.2 節。V-0612）、
  *   クールタイムを縮める窓（T4 のクールタイム▼の読み）。発動のフレームが窓の中なら次の発動まで縮めた周期、外なら縮めない周期で、窓が始まった
- *   フレームからは縮めた周期で次の発動が来る（ドロシーの発現。skills/timeline.ts の elapsedShortenedTimerFrames）。carry の周期とは組まない。
+ *   フレームからは縮めた周期で次の発動が来る（ドロシーの発現。sim/effects/timeline.ts の elapsedShortenedTimerFrames）。carry の周期とは組まない。
  *   window は gaugePerHit とは組まない
  */
 export type PeriodShorten = { slot: SkillSlot; ref: number } & (

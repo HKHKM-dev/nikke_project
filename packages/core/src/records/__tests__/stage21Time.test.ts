@@ -3,7 +3,7 @@
 // 1 フレームで接している 2・3 回目）。モデルでも、回復した発の次のフレームから 411f のあいだ▲が付く。
 import { describe, expect, it } from 'vitest';
 import { loadObservations, loadRecordingsFile, loadRecordsData, recordingMap } from '../../../scripts/records-data.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { buildTeamInput } from '../observations/teamInput.ts';
 import { piecesOf } from '../../__tests__/historyHelpers.ts';

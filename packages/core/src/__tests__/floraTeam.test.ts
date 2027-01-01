@@ -2,8 +2,8 @@
 // S1 のスタック量▲（電撃コードの味方の全部のスタック可能バフ）、宝物版のバースト 2 段階突入の最大HP のみ▲ → 両隣の HP の割合 →
 // S2 のバリア → バリア適用時の攻撃力▲、最大HP のみ▲ の終わり → HP が最大になった時の防御力無視ダメージ▲、が意図どおりに出るか（V-0776）
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

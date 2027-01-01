@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../scripts/records-data.ts';
-import { burstSnapshotState } from '../frame/plan.ts';
+import { burstSnapshotState } from '../sim/frame/plan.ts';
 import { buildTeamInput } from '../records/observations/teamInput.ts';
 import type { CompareSetup } from '../records/observations/setup.ts';
 import { runSimulation, type SimResult } from '../sim/engine.ts';
-import { ENEMY, itemsOf } from '../skills/holders.ts';
+import { ENEMY, itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { SkillDefinition, StateGrantEffect } from '../skills/types.ts';
 
@@ -112,7 +112,7 @@ describe('leadFrames in the first pass (Bestie: Tactical Upgrade S2 on Explosive
   });
 });
 
-describe('leadFrames の境目（skills/holders.ts）', () => {
+describe('leadFrames の境目（sim/effects/holders.ts）', () => {
   /** ウンファ：タクティカル・アップの定義を替えて録画 0837 のモデルを回す */
   const runWith = (definition: SkillDefinition): SimResult =>
     runSimulation({

@@ -3,12 +3,12 @@
 // calc の射撃の数え方。定義は data/skills のもの（ウンファ：TU・クイーン（真）・雪子）と、それを書き換えたもの
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import { isStateContent } from '../skills/resolve.ts';
-import { activeItemsAt, itemsOf } from '../skills/holders.ts';
-import { appliedFrames } from '../skills/timeline.ts';
+import { activeItemsAt, itemsOf } from '../sim/effects/holders.ts';
+import { appliedFrames } from '../sim/effects/timeline.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { staticStatesOf, type SkillDefinition } from '../skills/types.ts';

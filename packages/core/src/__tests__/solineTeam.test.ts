@@ -3,12 +3,12 @@
 // 出るか。追加ダメージの「HP が最大の場合」（倍率ダメージの条件 selfHp。2.1 節）は、バーストを使ったフレームの HP の割合で見るので、
 // 最大HP のみ▲ を配るエード（II）と組むと、どの回も出ない。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { hitFramesOf, isInFullBurst } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { hitFramesOf, isInFullBurst } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf, selfHpRatioOf } from '../skills/holders.ts';
+import { itemsOf, selfHpRatioOf } from '../sim/effects/holders.ts';
 import { resolveCondition } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { selfHpHolds } from '../skills/types.ts';

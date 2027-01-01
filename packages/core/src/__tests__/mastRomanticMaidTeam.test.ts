@@ -3,9 +3,9 @@
 // shotPause の { applied }。気絶の間はバーストの候補にもならない）（plan/design-maids.md、V-0668）。
 import { describe, expect, it } from 'vitest';
 import { enemyEventsOf, enemyLandingsOf } from '../enemies.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { landingMix } from '../frame/landing.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { landingMix } from '../sim/frame/landing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { BuildEffect } from '../buildEffects.ts';
 import type { TeamInput } from '../team.ts';

@@ -2,12 +2,12 @@
 // （counterChange）・カウンタの条件（selfCounter）・状態の終わりのきっかけ（{ ended }）・カウンタの値をスタック数にする付与（stacksFrom）と、
 // 条件つきの射撃ごとの倍率ダメージ（S1 の超火力状態の追加効果）。録画 0671〜0673（V-0503）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { resolveDamageEffects } from '../skills/burstDamage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { resolveDamageEffects } from '../sim/effects/burstDamage.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';

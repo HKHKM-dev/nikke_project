@@ -1,6 +1,6 @@
 // 値の固定（timed の lock。plan/design-stat-lock.md 3.1 節）の読み込みと、持ち主の和の上書き（applyStatLocks）
 import { describe, expect, it } from 'vitest';
-import { addRatioBuff, applyResolvedEffect, applyStatLocks, ZERO_BUFFS } from '../buffs.ts';
+import { addRatioBuff, applyResolvedEffect, applyStatLocks, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { fixedSlot, fixedTeam, rawDefinition } from '../../__tests__/teamHelpers.ts';
 import { runSimulation } from '../../sim/engine.ts';

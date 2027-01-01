@@ -1,12 +1,12 @@
 // エミリア（821）の語彙（plan/design-emilia.md 2 節）: scaling perFinalMaxAmmo（最終最大装弾数 1 発ごとのチャージダメージ▲）と
 // damageType fixedShare（与えたダメージ量の X% の固定ダメージ）の読み込みの検査と式、定義の Lv ごとの値
 import { describe, expect, it } from 'vitest';
-import { computeTriggerDamage, partialChargeTriggerDamage } from '../../damage.ts';
+import { computeTriggerDamage, partialChargeTriggerDamage } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, FIXED_SPEC_ENEMY_DEFENCE } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamSlotInput } from '../../team.ts';
-import { applyChargeBuffs, applyResolvedEffect, PER_MAX_AMMO_CAP, ZERO_BUFFS } from '../buffs.ts';
-import { resolveDamageEffects, resolveFixedShare, resolvePerShotDamage } from '../burstDamage.ts';
+import { applyChargeBuffs, applyResolvedEffect, PER_MAX_AMMO_CAP, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
+import { resolveDamageEffects, resolveFixedShare, resolvePerShotDamage } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

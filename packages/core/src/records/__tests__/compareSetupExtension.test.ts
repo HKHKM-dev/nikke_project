@@ -1,7 +1,7 @@
 // 比べる設定の拡張（plan/design-compare-setup-extension.md）: 遅れの表の上書き・手で撃ったバースト・予測の複数の編成・表示の時刻の指標
 import { describe, expect, it } from 'vitest';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../../scripts/records-data.ts';
-import { hexagonFrameOf } from '../../burst/schedule.ts';
+import { hexagonFrameOf } from '../../sim/burst/schedule.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput } from '../../team.ts';
 import { buildTeamInput } from '../observations/teamInput.ts';

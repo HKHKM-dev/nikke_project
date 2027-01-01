@@ -3,8 +3,8 @@
 // 時間で読むか。割合の動かない編成は、編成の段で決める（常時の件のまま）
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { fixedTeam } from './teamHelpers.ts';

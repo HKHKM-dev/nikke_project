@@ -2,8 +2,8 @@
 // allies・topAttack）の語彙の検証と、Lv ごとの解決値、上端を広げた距離ボーナスの判定（distanceBonusAt）
 import { describe, expect, it } from 'vitest';
 import { characterOf, RANGE_BIGARMS, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { distanceBonusAt } from '../../frame/landing.ts';
-import { NO_RANGE_UP, addRangeUp } from '../buffs.ts';
+import { distanceBonusAt } from '../../sim/frame/landing.ts';
+import { NO_RANGE_UP, addRangeUp } from '../../sim/effects/buffs.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { resolveTimed } from '../resolve.ts';
 

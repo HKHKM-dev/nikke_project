@@ -24,15 +24,15 @@ import {
   type Claim,
   type ClaimFile,
 } from '../claims.ts';
-import { BURST_CHAIN_TIMEOUT_FRAMES } from '../../burst/controller.ts';
+import { BURST_CHAIN_TIMEOUT_FRAMES } from '../../sim/burst/controller.ts';
 import {
   activationVideoFrameOf,
   type BurstActivation,
   type BurstSchedule,
   videoFrameOf,
-} from '../../burst/schedule.ts';
-import { coreHitRateWithHitRateUp } from '../../frame/landing.ts';
-import { computeBurstHit } from '../../skills/burstDamage.ts';
+} from '../../sim/burst/schedule.ts';
+import { coreHitRateWithHitRateUp } from '../../sim/frame/landing.ts';
+import { computeBurstHit } from '../../sim/effects/burstDamage.ts';
 import { runSimulation, type SimResult } from '../../sim/engine.ts';
 import type { TeamInput } from '../../team.ts';
 import { METRICS } from '../observations/metrics/index.ts';

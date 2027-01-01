@@ -3,7 +3,7 @@
 // 条件 selfState の語彙の検証と解決
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { resolveDamageEffects } from '../burstDamage.ts';
+import { resolveDamageEffects } from '../../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolveDotCancels, resolveTimed } from '../resolve.ts';
 import { isEndedTrigger } from '../types.ts';

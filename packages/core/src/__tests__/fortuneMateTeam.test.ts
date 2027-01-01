@@ -5,8 +5,8 @@
 // フルバースト終了で SG の味方（自分も）に、発動者基準の攻撃力 × 大切な思い出のスタック数が付き、バーストの使用で自分を除く SG の
 // 味方に攻撃ダメージ▲が付く。
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { applicationsOf, slotPieces } from './historyHelpers.ts';
 import { effectWindows, fixedTeam, skillValueOf } from './teamHelpers.ts';

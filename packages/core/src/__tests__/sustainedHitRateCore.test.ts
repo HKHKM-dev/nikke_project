@@ -5,7 +5,7 @@
 //   3. 手入力の枠と、持続の▲の無い区間は今までと同じ
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import {
   bulletHitRateWithHitRateUp,
   coreHitRateWithHitRateUp,
@@ -14,10 +14,10 @@ import {
   landingPartsOf,
   landingPartsWith,
   landingTriggerDamage,
-} from '../frame/landing.ts';
-import { perShotDamageOf, planTeamRun } from '../frame/plan.ts';
+} from '../sim/frame/landing.ts';
+import { perShotDamageOf, planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { hitRateNOf } from '../skills/buffs.ts';
+import { hitRateNOf } from '../sim/effects/buffs.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedSlot, type FixedSlotOptions, rangeEnemyWithEvents } from './teamHelpers.ts';

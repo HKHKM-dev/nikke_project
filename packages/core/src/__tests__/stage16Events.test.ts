@@ -4,12 +4,12 @@
 //   3. バースト: 狙えない間はオートバーストが発動しない
 //   4. 編成: 出来事なしは今と同じ、ありなら合計が下がり注記が出る
 import { describe, expect, it } from 'vitest';
-import { initialBurstController, stepBurstController, type BurstUnit } from '../burst/controller.ts';
-import { computeCadence } from '../cadence.ts';
+import { initialBurstController, stepBurstController, type BurstUnit } from '../sim/burst/controller.ts';
+import { computeCadence } from '../sim/cadence.ts';
 import { runTeam } from './runTeam.ts';
-import type { EnemyEvent, EnemyInput } from '../damage.ts';
+import type { EnemyEvent, EnemyInput } from '../sim/damage.ts';
 import { enemyEventsOf, expandEnemyEvents, parseEnemyPresets } from '../enemies.ts';
-import { untargetableRanges } from '../frame/events.ts';
+import { untargetableRanges } from '../sim/frame/events.ts';
 import {
   beginHide,
   chargeProgressFrames,
@@ -19,11 +19,11 @@ import {
   stepShooter,
   stepHide,
   unhideShooter,
-} from '../frame/shooter.ts';
-import { firingParams, ZERO_FIRING_BUFFS } from '../frame/firing.ts';
+} from '../sim/frame/shooter.ts';
+import { firingParams, ZERO_FIRING_BUFFS } from '../sim/frame/firing.ts';
 import { runSimulation } from '../sim/engine.ts';
-import type { ChangedWeapon } from '../skills/buffs.ts';
-import type { FrameRange } from '../skills/timeline.ts';
+import type { ChangedWeapon } from '../sim/effects/buffs.ts';
+import type { FrameRange } from '../sim/effects/timeline.ts';
 import type { SlotCondition, TeamInput, TeamSlotInput } from '../team.ts';
 import type { ShotParams } from '../types.ts';
 import { DEFAULT_WEAPON_MODEL, isChargeWeapon } from '../weapons.ts';
@@ -106,7 +106,7 @@ describe('untargetableRanges', () => {
 });
 
 /**
- * 射手を frames フレーム回し、窓の出入りで hide / unhide を呼ぶ（frame/firstPass.ts の手順 1 と同じ順）。窓の始まりに beginHide、
+ * 射手を frames フレーム回し、窓の出入りで hide / unhide を呼ぶ（sim/frame/firstPass.ts の手順 1 と同じ順）。窓の始まりに beginHide、
  * 窓の間は毎フレーム stepHide（待ちが無ければ何もしない。plan/design-hide-reload-detect.md 案 A）
  */
 function shotsWithWindow(partial: Partial<ShotParams>, window: FrameRange, frames: number): number[] {

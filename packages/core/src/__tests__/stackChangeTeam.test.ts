@@ -1,10 +1,10 @@
 // 2 段目の段 3 の PR 1（plan/design-skill-stage3.md 1.1・1.2・2.1 節）: スタック量の増加（stackChange）と、回数のきっかけの数える窓
 // （during）の付与・timed。定義は data/skills のもの（ソーダ：トゥインクルバニー・クイーン（真））と、それを書き換えたもの
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf, valuePiecesOf } from '../skills/holders.ts';
+import { itemsOf, valuePiecesOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { rawDefinition, type RawDefinition } from './data.ts';

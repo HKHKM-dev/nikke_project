@@ -1,9 +1,9 @@
 // フォルクヴァン（242）のバーストの吸収回復: 対象は最終攻撃力の上位 2 機で、順位はバーストを使ったフレームに付く窓を入れずに出す
 // （plan/design-heal-top-attack.md 2 節の A・5 節）。録画 0710 の編成（V-0517、C-0695）で、回復の対象とアスカの S1 を見る。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { healsOf } from './historyHelpers.ts';

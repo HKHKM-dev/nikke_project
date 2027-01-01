@@ -2,13 +2,13 @@
 // バーストの倍率を回数倍にして遅れの表の 10 ヒットで等分し（hitsRef）、追加ダメージは 10 ヒットのそれぞれに、バーストを使った時の
 // 美しさのスタック数を掛けて出す（perCount）。録画 0480・0481（V-0502）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { effectFrameOf, hitFramesOf, isInFullBurst } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { resolveBurstDamage } from '../skills/burstDamage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { effectFrameOf, hitFramesOf, isInFullBurst } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { resolveBurstDamage } from '../sim/effects/burstDamage.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS, skillValue } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';

@@ -3,7 +3,13 @@
 // damage（バブルバラージの N 回順番に攻撃）と、流し直しの装弾数無限の発
 import { describe, expect, it } from 'vitest';
 import { MAX_SKILL_LEVELS, resolveTrigger } from '../resolve.ts';
-import { createTriggerTracker, replayEvents, shotCountWeight, type FrameEvents, type ShotEvent } from '../triggers.ts';
+import {
+  createTriggerTracker,
+  replayEvents,
+  shotCountWeight,
+  type FrameEvents,
+  type ShotEvent,
+} from '../../sim/effects/triggers.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

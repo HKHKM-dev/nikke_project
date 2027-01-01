@@ -1,8 +1,8 @@
 // キリ（33）の S1（フルチャージの発ごとに防御型の味方 2 機へ発動者基準の攻撃力▲）とバースト（防御型の味方全体へクリティカル確率▲と
 // 味方全体への持続回復）を、撮影（V-0882）と同じ編成で見る。「〈絞り込み〉の味方 N 機」は plan/design-kiri.md 2 節
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { TeamInput } from '../team.ts';
 import { battleSecondsToFrames, gameSecondsToFrames } from '../time.ts';

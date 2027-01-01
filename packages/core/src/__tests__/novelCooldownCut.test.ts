@@ -2,8 +2,8 @@
 // 定義済みのキャラに、ノベルの S1 を縮める効果は無い（センチの即時の▼も魔術師のカードも、持ち主の S2 だけ）ので、ノベルの S2 に
 // 仮の即時の▼（skillCooldownReduction。値は仕組みを見るための仮のもので、実測ではない）を足して回す
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { fixedSlot, fixedTeam } from './teamHelpers.ts';
 
 const NOVEL = 212;

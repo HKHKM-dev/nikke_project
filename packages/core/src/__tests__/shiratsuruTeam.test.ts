@@ -1,11 +1,11 @@
 // シラツル編（V-0899）: シラツル（620）を含む編成で、バーストの自分への貫通特化（10 秒。C-1621）と味方全体の回復、S2 のフルチャージ 3 回ごとの
 // 味方全体の回復（C-1622）が意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { fullChargeFrameSet } from '../frame/shots.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { fullChargeFrameSet } from '../sim/frame/shots.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { healsOf } from './historyHelpers.ts';
@@ -48,7 +48,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     const fullCharge = log.frames.filter(fullChargeFrameSet(log));
     const third = fullCharge.filter((f, k) => (k + 1) % 3 === 0 && f + 1 < plan.frames);
     expect(third.length).toBeGreaterThan(10);
-    // 射撃の回数起点の回復は、後ろの枠には発と同じフレーム、自分と前の枠には次のフレーム（skills/heals.ts の healFrameOf）
+    // 射撃の回数起点の回復は、後ろの枠には発と同じフレーム、自分と前の枠には次のフレーム（sim/effects/heals.ts の healFrameOf）
     const expected = [
       ...uses.flatMap((f) => allies.map((slotIndex) => ({ frame: f, slotIndex }))),
       ...third.flatMap((f) => allies.map((slotIndex) => ({ frame: slotIndex > s ? f : f + 1, slotIndex }))),

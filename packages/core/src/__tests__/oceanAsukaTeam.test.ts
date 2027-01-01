@@ -2,8 +2,8 @@
 // 使うたびに全員に healed を起こす（plan/design-heal-vocabulary.md 1 節の表の 4。C-0554 は仮説）。
 // 受け手のアスカの S1 の窓を見る。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { healsOf, piecesOf } from './historyHelpers.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';

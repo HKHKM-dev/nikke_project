@@ -1,8 +1,8 @@
 // 編成のテスト（plan/skills-guide.md 1 節の「テスト」）の共通の道具: スペック固定・Lv 10 の枠、射撃場の的の編成、効果の窓、
 // 計算を通ることだけを見る編成（describeRuns）
 import { describe, expect, it } from 'vitest';
-import type { BurstSchedule } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
+import type { BurstSchedule } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { enemyEventsOf, enemyLandingsOf, parseEnemyPresets } from '../enemies.ts';
 import {
   computeFixedSpecAttack,
@@ -10,7 +10,7 @@ import {
   computeFixedSpecHp,
   FIXED_SPEC_ENEMY_DEFENCE,
 } from '../fixedSpec.ts';
-import type { ShotLog } from '../frame/shots.ts';
+import type { ShotLog } from '../sim/frame/shots.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';

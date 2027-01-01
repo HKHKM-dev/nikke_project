@@ -1,11 +1,17 @@
 // K の編（plan/design-k.md 2.2・2.4 節）: 当たったペレットのクリティカルの回数 critPelletHit（1 発で何回も発火する）と、二丁持ちでも
 // マガジンに 1 回の最後の弾丸 lastShotOnce の読み込みと数え方、的の表の変更後の武器の行を 1 パス目の数えにも使うこと（2.5 節）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from '../../__tests__/teamHelpers.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { createTriggerTracker, fireCount, shotCountWeight, type FrameEvents, type ShotEvent } from '../triggers.ts';
+import {
+  createTriggerTracker,
+  fireCount,
+  shotCountWeight,
+  type FrameEvents,
+  type ShotEvent,
+} from '../../sim/effects/triggers.ts';
 
 const empty = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
 const parse = (effects: Record<string, unknown>[]) =>

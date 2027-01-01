@@ -2,10 +2,10 @@
 // 出すものが無いときは、文は undefined、行は空の配列を返す。枠は 1 始まりで出す。秒はゲームの秒
 import type { CombatAttack } from '../../src/build.ts';
 import type { BuildEffects } from '../../src/buildEffects.ts';
-import { slotsByStep, type BurstSchedule } from '../../src/burst/schedule.ts';
-import type { EnemyEvent } from '../../src/damage.ts';
+import { slotsByStep, type BurstSchedule } from '../../src/sim/burst/schedule.ts';
+import type { EnemyEvent } from '../../src/sim/damage.ts';
 import { LANDING_BAND_LABEL } from '../../src/enemies.ts';
-import { firingParams } from '../../src/frame/firing.ts';
+import { firingParams } from '../../src/sim/frame/firing.ts';
 import { simIntervalTotals, type SimResult } from '../../src/sim/engine.ts';
 import {
   compositionAllows,
@@ -14,8 +14,8 @@ import {
   selfStateLookupsForTeam,
   type CompositionConditions,
 } from '../../src/skills/composition.ts';
-import { expectedHitCount } from '../../src/skills/burstDamage.ts';
-import { itemsOf } from '../../src/skills/holders.ts';
+import { expectedHitCount } from '../../src/sim/effects/burstDamage.ts';
+import { itemsOf } from '../../src/sim/effects/holders.ts';
 import { SKILL_SLOTS, type SkillEffect } from '../../src/skills/types.ts';
 import type { TeamInput, TeamResult, TeamSlotInput, TeamSlotResult } from '../../src/team.ts';
 import { framesToGameSeconds, gameSecondsToFrame } from '../../src/time.ts';

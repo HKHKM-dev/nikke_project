@@ -1,8 +1,8 @@
 // 2 段目の段 12 の PR 1（plan/design-skill-stage12.md 2.1・3.1 節）: damage の編成の条件 burstStepMix と、ラピ：レッドフード（16）の
 // 戦闘補助でない側の S1（フルバーストの始まりの自分の攻撃力▲）とバースト III の追加ダメージ（録画 0116・0117。V-0535）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
-import { effectFrameOf, isInFullBurst } from '../../burst/schedule.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
+import { effectFrameOf, isInFullBurst } from '../../sim/burst/schedule.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput } from '../../team.ts';
 import { applyCompositionToTeam } from '../composition.ts';

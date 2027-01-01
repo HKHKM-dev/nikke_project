@@ -2,8 +2,8 @@
 // アスカ：WILLE の緊急修復のリロード速度の固定と、リバーレリオ・ラプンツェル：サンクチュアリのチャージ速度▲▼の無効が、味方の▲を
 // 足さないか。編成は撮影（設計書 5.2 節）と同じ。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { TeamInput } from '../team.ts';
 import { fixedSlot, rawDefinition, rangeEnemyWithEvents } from './teamHelpers.ts';

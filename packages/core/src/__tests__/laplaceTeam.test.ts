@@ -2,10 +2,10 @@
 // 宝物版 S2 のフルチャージごとの追加ダメージ、バーストの使用武器変更（ビーム）・初回ダメージ・フルスタックの時の防御力無視ダメージが
 // 意図どおりに出るか（V-0772。C-1200・C-1201・C-1204〜C-1206）
 import { describe, expect, it } from 'vitest';
-import { hexagonFrameOf, hitFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rawDefinition, rangeEnemyWithEvents } from './teamHelpers.ts';

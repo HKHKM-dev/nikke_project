@@ -2,10 +2,10 @@
 // 自分のバースト使用回数別の味方全体の攻撃力▲・クリティカル確率▲・クリティカルダメージ▲（下位効果のスタック適用・ヒットから 5 秒）、
 // バーストのバーストスキルダメージ（II の替わり目の 113f 後）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf, hexagonFrameOf, hitFrameOf } from '../burst/schedule.ts';
+import { effectFrameOf, hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { activeItemsAt } from '../skills/holders.ts';
-import { timerFramesOf } from '../skills/timeline.ts';
+import { activeItemsAt } from '../sim/effects/holders.ts';
+import { timerFramesOf } from '../sim/effects/timeline.ts';
 import type { BuffStat } from '../skills/types.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

@@ -51,7 +51,7 @@
 
 - **語彙を足すとき**。1 段ごとに `npm test` を通す。
   1. `skills/types/` の型と、`skills/parse/` の検証（入口は `skills/parse/definition.ts` の `parseSkillDefinition`）、その単体テスト。どちらも語彙の種類ごとのファイルに分かれていて、同じ名前のファイル（`types/trigger.ts` と `parse/trigger.ts` など）を対で触る。効果の種類を足すときは、`types/definition.ts` の `SkillEffect` と `SKILL_EFFECT_KINDS` にも足す。種類ごとのファイルを新しく足すときは、入口の `skills/types.ts` に `export *` の行を足す。ファイルどうしの読む向きと、種類をまたぐものの置き場所（`types/definition.ts`）は `skills/types.ts` の冒頭にある。stat には対の `parse/` のファイルが無い（`types/stat.ts` の一覧と、それを読む性質の判定の一覧を見る）。
-  2. 解決（`skills/resolve.ts` ほか）と、共通のフレームループ（`frame/`）。
+  2. 解決（`skills/resolve.ts` ほか）と、共通のフレームループ（`sim/frame/`）。
   3. **既存のテストが数値を変えずに通る**ことを確かめる（退化）。
   4. CLI の表示（`packages/core/scripts/sim-run/` のラベル `labels.ts` と表 `tables.ts`。足した形はテストにも足す）。画面には効果の一覧を出さない。
 - **定義を書く**
@@ -74,7 +74,7 @@
   - 編成のテストは `__tests__/<名前>Team.test.ts`。そのキャラを含む実戦的な編成で、そのキャラの効果（窓・発動・付与）を見る（例は `a2Team.test.ts`）。射撃の列がどのグループにも 1 回ずつ入ることは、計算（`runSimulation`・`simTeamResult`）が毎回確かめるので、テストには書かない。効果を見ない編成を回すだけなら `describeRuns`（計算を通ることを見る。ほかのテストで回す編成は渡さない）。
   - データの読み込み（キャラ・定義・マスタ）は `__tests__/data.ts`（`characterOf`・`rawDefinition`・`readData`）、枠・編成・敵は `__tests__/teamHelpers.ts`（`fixedSlot`・`fixedTeam`・`fixedEnemy`・`rangeEnemyWithEvents`）の道具を使い、テストの中に同じ道具の写しを作らない。そのテストの枠が既定と違う所は、`fixedSlot` の options に書く。
   - **テストに実測値を直書きしない**。実測との比較は観測値と照合ランナーで行う（[verification-guide.md](verification-guide.md) 6・7 節）。
-- **キャラ固有の分岐をコアに置かない**。実測でしか決まらない値（バーストの遅れの `burst/landing.ts` の `MEASURED_BURST_DELAYS` など）は、表の 1 行にして結論の ID を添える。表の注記（遅れの表・状態の目録も）は、キャラ名（とスロット）と、値や定義から読めないこと（未測定・モデルの都合で実測と違う値にした理由など）だけにする。数値の出どころは結論で引く。
+- **キャラ固有の分岐をコアに置かない**。実測でしか決まらない値（バーストの遅れの `sim/burst/landing.ts` の `MEASURED_BURST_DELAYS` など）は、表の 1 行にして結論の ID を添える。表の注記（遅れの表・状態の目録も）は、キャラ名（とスロット）と、値や定義から読めないこと（未測定・モデルの都合で実測と違う値にした理由など）だけにする。数値の出どころは結論で引く。
 
 ## 2. 検証の流れ（スキル定義に固有のこと）
 

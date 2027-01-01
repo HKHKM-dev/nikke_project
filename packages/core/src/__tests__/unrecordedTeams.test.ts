@@ -1,8 +1,8 @@
 // 語彙はあるのに撮っていない効果の撮影（plan/design-skill-unrecorded.md）で定義したキャラを含む編成。撮った編成（3 節の撮り方 A〜E・G）が
 // 計算を通ることと、定義の形（遅れの表の行・同じ発動の▲の印）を見る。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { burstDelaysOf, sameActivationBuffsOnHit } from '../burst/landing.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { burstDelaysOf, sameActivationBuffsOnHit } from '../sim/burst/landing.ts';
 import type { TeamInput } from '../team.ts';
 import { characterOf } from './data.ts';
 import { fixedEnemy, fixedSlot, fixedTeam, describeRuns } from './teamHelpers.ts';

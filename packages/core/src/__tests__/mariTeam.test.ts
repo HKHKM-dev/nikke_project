@@ -1,13 +1,13 @@
 // マリ（832。V-0842）を含む編成で、S1 のコア命中ごとの貫通ダメージ▲（貫通特化の発にだけ乗る）、S2 の CT ごとの貫通特化・攻撃力▲、
 // バーストのバーストスキルダメージ（II の六角形の替わり目の 69f 後）・味方全体の攻撃ダメージ▲が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { effectFrameOf, hexagonFrameOf, hitFramesOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { effectFrameOf, hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { timerFramesOf } from '../skills/timeline.ts';
+import { timerFramesOf } from '../sim/effects/timeline.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { rawDefinition, type RawDefinition } from './data.ts';

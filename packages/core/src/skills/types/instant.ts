@@ -28,13 +28,13 @@ export type CooldownReductionEffect = TargetCountFields & {
   squad?: SquadCondition;
   /**
    * 発火の条件（plan/design-skill-stage12.md 2.6 節）。鍵は selfState だけ（モランの宝物版の S2「自分が熱血状態なら」）。
-   * 発火のフレームに、timed の段 1.5 の条件と同じ件を見る（skills/holders.ts の instantConditionHolds）。使った段階
-   * （burstStep。plan/design-red-hood.md 2.1 節）も書け、発火の文脈で見る（skills/triggers.ts の burstStepHolds）
+   * 発火のフレームに、timed の段 1.5 の条件と同じ件を見る（sim/effects/holders.ts の instantConditionHolds）。使った段階
+   * （burstStep。plan/design-red-hood.md 2.1 節）も書け、発火の文脈で見る（sim/effects/triggers.ts の burstStepHolds）
    */
   condition?: EffectCondition;
   /**
    * 「戦闘中 N 回発動」（plan/design-red-hood.md 2.3 節）。戦闘を通して、条件を満たして効いた発火を数え、N 回の後の発火は
-   * 無かったことにする（frame/firstPass.ts）。効果ごとに別に数える
+   * 無かったことにする（sim/frame/firstPass.ts）。効果ごとに別に数える
    */
   maxFires?: number;
   /**
@@ -60,7 +60,7 @@ export type CooldownReductionEffect = TargetCountFields & {
  * 「スキル N のクールタイム X%▼」（維持なし。plan/design-centi.md 2.1 節）。発火のフレームの発動の後に、対象（自分）の slot の、クールタイムの
  * 印（TimerTrigger の cooldown）のある周期の残り（次の発動までのフレーム。端数を持つ）を (1 − X / 100) 倍にする（T4 の「いま残っている
  * クールタイムを減らす」の、残りの割合の形。C-1219）。発動は次の発動の時刻に達した最初のフレームで、次の周期はその発動から数える。1 パス目
- * （frame/firstPass/gaugeEffects.ts）が射撃を数えて当てる。きっかけは射撃の回数（毎 N 回だけ）。同じ定義のその slot に印のある周期が要る
+ * （sim/frame/firstPass/gaugeEffects.ts）が射撃を数えて当てる。きっかけは射撃の回数（毎 N 回だけ）。同じ定義のその slot に印のある周期が要る
  * （parse/crossChecks.ts の validateCooldownTimers）。維持の付いた形は状態の中身の skillCooldownDown
  */
 export type SkillCooldownReductionEffect = {
@@ -138,7 +138,7 @@ export type HealEffect = TargetCountFields &
     ref: number;
     /**
      * 「スキル発動者の最終最大HP の X% 回復」（維持の無い回復だけ）。発動者の最終最大HP（発火のフレームより前に付いた最大HP の件）× X を
-     * 対象の現在の HP に足し、HP の割合を上げる（skills/holders/hpViews.ts の selfHpRatioAt。plan/design-hp-heal-restore.md 2.2 節）
+     * 対象の現在の HP に足し、HP の割合を上げる（sim/effects/holders/hpViews.ts の selfHpRatioAt。plan/design-hp-heal-restore.md 2.2 節）
      */
     scaling?: 'casterFinalMaxHp';
     /** 維持秒数の description_value_NN（任意。durationSeconds と両方は書けない） */
@@ -150,7 +150,7 @@ export type HealEffect = TargetCountFields &
     squad?: SquadCondition;
     /**
      * 発火の条件（鍵は selfState だけ。ミントの S1 の「自分がダンス状態なら」。plan/design-mint-prika.md 2.7 節）。発火のフレームに
-     * 即時効果の条件と同じ件を見る（skills/holders.ts の instantConditionHolds）
+     * 即時効果の条件と同じ件を見る（sim/effects/holders.ts の instantConditionHolds）
      */
     condition?: EffectCondition;
     /** F5（plan/design-heal-vocabulary.md 3.3 節）: 編成に特定のキャラがいる条件 */
@@ -203,7 +203,7 @@ export type AmmoDecreaseEffect = TargetCountFields & {
 /**
  * 「現在のHP X%▼」（plan/design-scarlet.md 2.1 節）。発火のたびに、自分の現在の HP を X% 下げる（HP の割合に (1 − X) を掛ける。
  * 最大HP は変えない。即時効果）。自分の HP の割合を読む効果（きっかけ { selfHpAtMostRef }・条件 selfHp の atMost）が、発火の次のフレーム
- * から読む（skills/holders/hpViews.ts の selfHpRatioAt）。回復（heal の scaling 'casterFinalMaxHp'）で戻る。対象は自分だけ。
+ * から読む（sim/effects/holders/hpViews.ts の selfHpRatioAt）。回復（heal の scaling 'casterFinalMaxHp'）で戻る。対象は自分だけ。
  * 「1 秒間隔」は、状態の付いた時から数える周期 { everySeconds, since } で書く
  * （付いたフレームにも起きるなら atStart。plan/design-hp-down-interval.md 2.1 節。V-0729）
  */

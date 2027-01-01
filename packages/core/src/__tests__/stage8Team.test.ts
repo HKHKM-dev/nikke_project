@@ -3,14 +3,14 @@
 // - 録画 0021（クイーン（真）の分配ダメージ 6,323,975）と録画 0020（マナのゲージ速度で 1 回目の満タン）の回帰
 import { describe, expect, it } from 'vitest';
 import { slotPieces } from './historyHelpers.ts';
-import { summarizeSchedule } from '../burst/schedule.ts';
-import { computeCadence } from '../cadence.ts';
-import type { EnemyInput } from '../damage.ts';
+import { summarizeSchedule } from '../sim/burst/schedule.ts';
+import { computeCadence } from '../sim/cadence.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { runTeam } from './runTeam.ts';
 import { simTeamResult } from '../sim/teamResult.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { framesToGameSeconds, gameSecondsToFrame, gameSecondsToFrames } from '../time.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam } from './teamHelpers.ts';

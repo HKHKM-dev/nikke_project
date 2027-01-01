@@ -2,12 +2,12 @@
 // 戦闘開始の burstGauge で入れる（C-0662）。段 3（plan/design-elegg-s3.md）: S2 の前半の攻撃力▲（C-0696・C-0697）と S1 の分配ダメージ（C-0766）
 import { describe, expect, it } from 'vitest';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
-import { hexagonFrameOf } from '../../burst/schedule.ts';
-import { distributedHitMultiplier } from '../../damage.ts';
-import { burstSnapshotState, planTeamRun } from '../../frame/plan.ts';
+import { hexagonFrameOf } from '../../sim/burst/schedule.ts';
+import { distributedHitMultiplier } from '../../sim/damage.ts';
+import { burstSnapshotState, planTeamRun } from '../../sim/frame/plan.ts';
 import { stateItemsOf } from '../../__tests__/historyHelpers.ts';
 import type { TeamInput } from '../../team.ts';
-import { computeBurstHit } from '../burstDamage.ts';
+import { computeBurstHit } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';

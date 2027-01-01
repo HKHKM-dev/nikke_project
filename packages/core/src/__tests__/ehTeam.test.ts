@@ -3,11 +3,11 @@
 // 意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る。変更の発は、的の表の飛ぶ時間（flightFrames.weaponChanges の 113:burst。
 // C-1641）の後に着き、SMG の発は撃ったフレームに着く
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { effectFrameOf, hexagonFrameOf } from '../burst/schedule.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { effectFrameOf, hexagonFrameOf } from '../sim/burst/schedule.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { gameSecondsToFrames } from '../time.ts';
-import { slotFlightsOf } from '../frame/landing.ts';
+import { slotFlightsOf } from '../sim/frame/landing.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 

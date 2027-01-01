@@ -83,7 +83,7 @@ export function staticStatesOf(definition: SkillDefinition | null | undefined): 
 /**
  * 定義の効果が使う溜めのきっかけ（{ chargeTick } の間隔の秒の一覧
  * （重複なし）と、{ chargeFull } があるか。plan/design-skill-stage14.md 2.1・2.6 節）。1 パス目は、
- * これのある枠の溜めだけを追って射撃の記録に書く（frame/firstPass.ts）
+ * これのある枠の溜めだけを追って射撃の記録に書く（sim/frame/firstPass.ts）
  */
 export function chargeTriggersOf(definition: SkillDefinition): { tickSeconds: number[]; full: boolean } {
   const tickSeconds = new Set<number>();

@@ -2,11 +2,11 @@
 // （burstGaugeHit。C-0422。単騎の録画 0309 で、ゲージは戦闘開始から 1181f、その後 1177f ごとに伸びる）
 import { describe, expect, it } from 'vitest';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import type { TeamInput } from '../../team.ts';
-import { resolveTimerGauges } from '../burstDamage.ts';
+import { resolveTimerGauges } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
-import { timerFrames } from '../timeline.ts';
+import { timerFrames } from '../../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

@@ -4,7 +4,7 @@
 // 間の 1 秒ごとの 4 ヒットがフルバーストの窓の中にだけ出ること、S2 のバブル（敵の受けるダメージ▲）が戦闘の始めから終わりまで付くことを、
 // 射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

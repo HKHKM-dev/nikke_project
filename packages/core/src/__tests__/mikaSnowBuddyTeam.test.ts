@@ -2,8 +2,8 @@
 // スタック量▲（自分の整理整頓にも足す）とゲージのチャージ速度▲、バーストの発動者基準の攻撃力▲が意図どおりに出るか。撮影の編成
 // （単騎・射撃場の 3 分モード・条件は自動）と、実戦寄りの編成で見る
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { stateItemsOf } from './historyHelpers.ts';
 import {

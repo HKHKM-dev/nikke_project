@@ -1,7 +1,7 @@
 // 編成の入力（枠・条件・スキル）と結果の型、入力の検証。結果（TeamResult）は sim/teamResult.ts の simTeamResult が作る。
-// 1 パス目は frame/plan.ts、計算の入口は sim/engine.ts の runSimulation。
-import type { BurstOrder } from './burst/controller.ts';
-import type { BurstSchedule, BurstScheduleModel, BurstSummary } from './burst/schedule.ts';
+// 1 パス目は sim/frame/plan.ts、計算の入口は sim/engine.ts の runSimulation。
+import type { BurstOrder } from './sim/burst/controller.ts';
+import type { BurstSchedule, BurstScheduleModel, BurstSummary } from './sim/burst/schedule.ts';
 import {
   baseAttackOf,
   baseDefenceOf,
@@ -12,21 +12,21 @@ import {
   type ModelNote,
   type TriggerCondition,
   type TriggerDamage,
-} from './damage.ts';
+} from './sim/damage.ts';
 import type { BuildEffect } from './buildEffects.ts';
-import type { InstantApplication } from './frame/firstPass.ts';
-import type { AutoConditionSummary, ConditionMode, LandingFrameSpan } from './frame/landing.ts';
-import type { AttackRounding, BuffTotals } from './skills/buffs.ts';
+import type { InstantApplication } from './sim/frame/firstPass.ts';
+import type { AutoConditionSummary, ConditionMode, LandingFrameSpan } from './sim/frame/landing.ts';
+import type { AttackRounding, BuffTotals } from './sim/effects/buffs.ts';
 import type {
   BurstHitResult,
   ResolvedDamageEffect,
   SkillHitResult,
   SustainedDamagePlacement,
-} from './skills/burstDamage.ts';
-import type { HolderHistory } from './skills/holders.ts';
-import type { SlotCycleSummary, SlotEffectSummary, SlotStateSummary } from './skills/summaries.ts';
+} from './sim/effects/burstDamage.ts';
+import type { HolderHistory } from './sim/effects/holders.ts';
+import type { SlotCycleSummary, SlotEffectSummary, SlotStateSummary } from './sim/effects/summaries.ts';
 import { MAX_SKILL_LEVELS, type AppliedEffect, type AppliedTimedEffect, type SkillLevels } from './skills/resolve.ts';
-import type { BuffTimeline, FrameRange, TimelineSlot } from './skills/timeline.ts';
+import type { BuffTimeline, FrameRange, TimelineSlot } from './sim/effects/timeline.ts';
 import { treasureSlots, type TreasurePhase } from './skills/treasure.ts';
 import {
   hasCoreHitTrigger,
@@ -75,7 +75,7 @@ export type TeamSlotInput = {
    * その枠の HP の割合の想定（現在の HP ÷ 最終最大HP。0 より大きく 1 以下）。省略は 1（満タン。plan/design-skill-stage6.md 1.4 節）。
    * 被弾の時刻はモデルに持たないので戦闘中は一定とみなし、passive の HP の割合の条件（condition.selfHp の「以上」）は編成の段で決まる
    * （damage の「以上」は発火のフレームで見る）。
-   * 最大HP のみ▲・現在の HP▼で下がる分は skills/holders/hpViews.ts の selfHpRatioAt が時間で求める
+   * 最大HP のみ▲・現在の HP▼で下がる分は sim/effects/holders/hpViews.ts の selfHpRatioAt が時間で求める
    */
   hpRatio?: number;
   /** 省略は { definition: null, levels: 全部 10 } と同じ（自分のスキルなし、味方の効果は受ける） */
@@ -87,13 +87,13 @@ export type TeamSlotInput = {
   buildEffects?: readonly BuildEffect[];
   /**
    * 条件の決め方。'auto' は敵の的の条件の表（射撃場の BigArms）と着地点の時間割りから、コア命中率・距離ボーナス・
-   * 弾丸命中率を決める（frame/landing.ts）。**省略は 'manual'**（condition をそのまま使う）。
+   * 弾丸命中率を決める（sim/frame/landing.ts）。**省略は 'manual'**（condition をそのまま使う）。
    * 的の表の無い敵では、自動でも condition を使い、注記を出す
    */
   conditionMode?: ConditionMode;
   /**
    * 録画で読んだコア命中率（比べの入力 CompareSetup.coreHitRates からだけ入る。利用者の計算には出さない。plan/design-observed-core-rates.md 3 節）。条件が自動の枠で、
-   * 1 発の値（frame/plan.ts の slotTriggerDamage）の配分のうち、着地点の距離帯と区間のフルバーストの有無が合う部分のコア命中率を
+   * 1 発の値（sim/frame/plan.ts の slotTriggerDamage）の配分のうち、着地点の距離帯と区間のフルバーストの有無が合う部分のコア命中率を
    * rate にする（命中率▲▼は掛けない）。1 パス目（ゲージ・ヒットの回数）は的の表のまま。省略は無し
    */
   observedCoreHitRates?: readonly ObservedCoreHitRate[];
@@ -171,7 +171,7 @@ export type TeamInput = {
   burstOrder?: BurstOrder;
   /**
    * V-0605: 枠ごとの、オート射撃を手で OFF にしていた時間（ゲーム内のフレームの [start, end)。昇順・重なりなし）。その枠だけ、敵を
-   * 狙えない窓（frame/firstPass.ts の untargetable）と同じくハイドする（撃たず、ハイド中のリロードをし、明けから構えてチャージし直す）。
+   * 狙えない窓（sim/frame/firstPass.ts の untargetable）と同じくハイドする（撃たず、ハイド中のリロードをし、明けから構えてチャージし直す）。
    * 狙えない窓と違い、入るフレームに部分チャージの発を撃たない（録画 0860・0861 の OFF の 4 回）。ゲージとバーストの使用は止めない。
    * 録画の照合（records/observations/teamInput.ts）だけが使う。利用者の計算には出さない
    */
@@ -320,7 +320,7 @@ export type TeamSlotResult = {
   buildEffects: readonly BuildEffect[];
   /**
    * この枠が受けた持続の効果のまとめ（効果ごと。命中率など状態だけの
-   * stat も入る。条件を満たさずに発火しなかった回数つき。表示用。skills/summaries.ts）
+   * stat も入る。条件を満たさずに発火しなかった回数つき。表示用。sim/effects/summaries.ts）
    */
   effects: SlotEffectSummary[];
   /** この枠の循環の間隔の変更（cycleEvery）のまとめ（効果ごと。区間には入らない。表示用） */

@@ -1,9 +1,9 @@
 // ヘルム：アクアマリン（353。V-0715）を含む編成で、S1 の 30 命中ごとの追加ダメージとフルバースト開始時の CT▼（下位効果のスタック適用）、
 // S2 の 4 秒ごとのダメージと電撃の敵への受けるダメージ▲（5 スタック）、バーストの電撃の敵への追加ダメージが意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { hitFrameOf } from '../burst/schedule.ts';
+import { hitFrameOf } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { activeItemsAt, itemsOf } from '../skills/holders.ts';
+import { activeItemsAt, itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput } from '../team.ts';
 import type { Element } from '../types.ts';
 import { fixedTeam, fullBurstCooldownCuts, SHOOTING_RANGE_ENEMY } from './teamHelpers.ts';

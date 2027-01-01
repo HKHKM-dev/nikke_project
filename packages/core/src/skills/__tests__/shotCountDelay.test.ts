@@ -1,11 +1,16 @@
 // 回数トリガーの遅れ編（plan/design-shot-count-trigger-frame.md 6 節）: 射撃の回数のきっかけの timed・heal・burstGaugeHit に
 // delayFrames を書ける。timed の窓はきっかけの d 後から（startOfFire）、heal は d 後（healFrameOf。heals.test.ts）、
-// ゲージは d 後に足す（frame/firstPass.ts）。定義はナガ S2（C-0593・C-0653）・ミサト S1（C-0652）・モラン S2（C-0480）。
+// ゲージは d 後に足す（sim/frame/firstPass.ts）。定義はナガ S2（C-0593・C-0653）・ミサト S1（C-0652）・モラン S2（C-0480）。
 // 第 2 段（6.6 節）は下の 2 つの describe
 import { describe, expect, it } from 'vitest';
-import { resolveDamageEffects, resolveDotEffects, resolvePerShotDamage, resolveShotGauges } from '../burstDamage.ts';
-import { resolveCycles } from '../cycles.ts';
-import { startOfFire } from '../holders.ts';
+import {
+  resolveDamageEffects,
+  resolveDotEffects,
+  resolvePerShotDamage,
+  resolveShotGauges,
+} from '../../sim/effects/burstDamage.ts';
+import { resolveCycles } from '../../sim/effects/cycles.ts';
+import { startOfFire } from '../../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS, resolveInstant, resolveTimed } from '../resolve.ts';
 import { applyTreasure } from '../treasure.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';

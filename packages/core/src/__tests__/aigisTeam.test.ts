@@ -2,13 +2,13 @@
 // S2 のパピヨンハート（バースト使用時から次のフルバーストの終わりまでの、味方全体の発動者基準の攻撃力▲）が意図どおりに出るか。
 // 射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { effectFrameOf, hexagonFrameOf, hitFramesOf } from '../burst/schedule.ts';
-import { runFirstPass } from '../frame/firstPass.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { effectFrameOf, hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
+import { runFirstPass } from '../sim/frame/firstPass.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import { staticStatesOf } from '../skills/types.ts';
 import { runSimulation } from '../sim/engine.ts';

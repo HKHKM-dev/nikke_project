@@ -2,9 +2,9 @@
 // マナの S2 の「基本チャージ時間が一番長い味方 1 機にチャージ時間 0.18 秒▼」（longestChargeTime・chargeSpeed の flat。C-0267）を
 // 含む編成の対象の枠を見る。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';
 import { fixedEnemy, fixedSlot, fixedTeam, describeRuns } from './teamHelpers.ts';

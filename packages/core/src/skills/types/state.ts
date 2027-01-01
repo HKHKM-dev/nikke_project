@@ -27,7 +27,7 @@ export type StatContentItem = Pick<TimedEffect, 'stat' | 'ref' | 'value' | 'scal
  * 「〈状態〉の最大スタック数 N▲」（セブンスドワーフ・フルアクティブの効果 3「オートファイア準備 最大装填数
  * 10▲・持続」。plan/design-skill-stage14.md 2.7 節。論点 5）。持ち主の state の上限（同じ定義のその状態の付与の
  * maxStacks）に、この中身の状態の
- * 件が付いている間だけ N を足す（中身の状態のスタック数によらず 1 回。skills/holders.ts）。上限は state の始まり（付与の発火）ごとに、その
+ * 件が付いている間だけ N を足す（中身の状態のスタック数によらず 1 回。sim/effects/holders.ts）。上限は state の始まり（付与の発火）ごとに、その
  * フレームの値で見る。上限が戻っても、付いている段は切らない。amountRef は付与のあるスロットの説明文の値（整数）
  */
 export type MaxStacksUpContentItem = { maxStacksUp: { state: NamedStateId; amountRef: number } } & ClaimRefs;
@@ -36,8 +36,8 @@ export type MaxStacksUpContentItem = { maxStacksUp: { state: NamedStateId; amoun
  * 「スキル N クールタイム X%▼」の維持の付いた形（T4。plan/design-arcana-magician.md 2.1 節）。持ち主の slot の、
  * クールタイムの印（TimerTrigger の cooldown）のある周期を、状態の窓の間だけ 元の周期 × (1 − X / 100) 秒にする。付いたフレームで次の
  * 発動をそこから縮めた周期に早め（もっと早い予定ならそのまま）、窓の中の発動の次は縮めた周期、外の発動の次は元の周期（ドロシーの発現の
- * elapsed と同じ規則。skills/timeline.ts の cooldownTimer）。percentRef は付与のあるスロットの説明文の値（%）。1 パス目
- * （frame/firstPass.ts）が発火を追って記録する。C-1055（アルカナの S1）
+ * elapsed と同じ規則。sim/effects/timeline.ts の cooldownTimer）。percentRef は付与のあるスロットの説明文の値（%）。1 パス目
+ * （sim/frame/firstPass.ts）が発火を追って記録する。C-1055（アルカナの S1）
  */
 export type SkillCooldownDownContentItem = {
   skillCooldownDown: { slot: 'skill1' | 'skill2'; percentRef: number };
@@ -101,7 +101,7 @@ export type StateGrantEffect = Omit<
   /**
    * JSON の target: "enemy"（敵に付く状態の付与。
    * 敵は 1 体の前提。plan/design-elegg.md 8.2 節。plan/design-named-state.md 8.3 節）。
-   * 状態の件の列の持ち主は敵（skills/holders/types.ts の ENEMY）。中身は敵が持つ stat（isEnemyHeldStat）だけで、
+   * 状態の件の列の持ち主は敵（sim/effects/holders/types.ts の ENEMY）。中身は敵が持つ stat（isEnemyHeldStat）だけで、
    * 敵の件の timed と同じく味方全体の区間の値に写すので、target は "allies" に読み替えて持つ。条件は selfState と enemyState だけ
    * （plan/design-asuka-wille.md 2.4 節）
    */
@@ -121,7 +121,7 @@ export type StateGrantEffect = Omit<
    * { state } は、発火のフレームの自分のその状態のスタック数（段 1 の件。条件 selfState が見るものと
    * 同じ）。その場しのぎの奇跡（トーブの宝物版のバースト）は、応急改造のスタック数で付き、後で応急改造が減っても維持の間は変わらない
    * （V-0523）。maxStacks（即値）を書く。
-   * { allies: { hpAtLeastRef } } は、発火のフレームに HP の割合（skills/holders/hpViews.ts の selfHpRatioAt）が値の % 以上の
+   * { allies: { hpAtLeastRef } } は、発火のフレームに HP の割合（sim/effects/holders/hpViews.ts の selfHpRatioAt）が値の % 以上の
    * 味方の枠（自分を含む）の数（「HP が X% 以上の味方ニケ数に応じて」。plan/design-bready-santa-stollen.md 2.1 節）。上限を超える分は付かない
    */
   stacksFrom?: StacksFrom;
@@ -136,12 +136,12 @@ export type StateGrantEffect = Omit<
    * 徹甲炸裂弾の▲の付く時刻（plan/design-explosive-round-lead.md 3 節。C-0816）: 回数のきっかけ { count: "weaponChangeShot" } の付与で、
    * 件をきっかけの発のフレームの leadFrames 前から始める（1 以上の整数。書かなければ次のフレームから）。付けた枠（出どころ）の値の小片
    * だけは、いままでどおり発の次のフレームから効かせ、きっかけの発自身には乗らない（C-0312）。1 パス目で状態を見るもの（条件
-   * enemyState など）にも件の始まりから見える（1 パス目を回し直す。同 5 節の frame/firstPass.ts の runFirstPass）。条件・stacksFrom・
+   * enemyState など）にも件の始まりから見える（1 パス目を回し直す。同 5 節の sim/frame/firstPass.ts の runFirstPass）。条件・stacksFrom・
    * 順位の対象とは組み合わせない（発のフレームで判定するもの。同 5.3 節）
    */
   leadFrames?: number;
   /**
-   * スタックの維持の数え方を、この状態だけ 'each'（スタックごとに独立の維持。skills/stacks.ts。plan/design-mast.md 2.1 節）に
+   * スタックの維持の数え方を、この状態だけ 'each'（スタックごとに独立の維持。sim/effects/stacks.ts。plan/design-mast.md 2.1 節）に
    * する。省略はいまの既定（STACK_REFRESH）。maxStacks か maxStacksRef と組み、stackChange の減少と最大スタック数▲の中身とは組まない。
    * 撮影で数え方を見分ける予測の仮説（addEffects の replace）に使う
    */
@@ -307,7 +307,7 @@ export type OwnStackChangeEffect = {
   /**
    * enemy なら、同じ定義の firstTick halfAfterLatest の dot（敵に付く
    * スタックの持続ダメージ）のスタック量▲（plan/design-skill-stage13.md 2.6 節）。付与と同じく、
-   * 1 スタックぶんのヒットと刻みの付け直しを伴う（frame/plan.ts の planSkillHits。
+   * 1 スタックぶんのヒットと刻みの付け直しを伴う（sim/frame/plan.ts の planSkillHits。
    * V-0548）。条件は { enemyState: state } だけで、減少（decrease）は書けない。同じ定義にその状態の dot が無ければ、編成のどの枠の
    * 付与が敵に付けたその状態の件（スタックの上限・維持・中身は付けた付与のもの）に、発火のフレーム（射撃の回数のきっかけは次のフレーム）に
    * 件が付いていれば N スタックを足す（段 1.5。plan/design-rei-tentative.md 2.1 節）

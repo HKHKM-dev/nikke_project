@@ -1,9 +1,9 @@
 // オート射撃を手で ON に戻した明け（TeamInput.holdFire の区間の終わり）の 1 発目（C-1550・C-1564。V-0865・V-0874）
 import { describe, expect, it } from 'vitest';
-import type { EnemyEvent } from '../damage.ts';
-import { windowEndFirstShotFrames } from '../frame/shooter.ts';
+import type { EnemyEvent } from '../sim/damage.ts';
+import { windowEndFirstShotFrames } from '../sim/frame/shooter.ts';
 import { runSimulation } from '../sim/engine.ts';
-import type { FrameRange } from '../skills/timeline.ts';
+import type { FrameRange } from '../sim/effects/timeline.ts';
 import { framesToGameSeconds } from '../time.ts';
 import { DEFAULT_WEAPON_MODEL } from '../weapons.ts';
 import { characterOf } from './teamHelpers.ts';

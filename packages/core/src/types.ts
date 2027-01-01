@@ -1,6 +1,6 @@
 // 正規化済みキャラデータの型。数値の単位は各フィールドのコメントを参照。
 // 方針: レベル曲線と武器倍率は CDN の生の整数を保持し、倍率化は計算関数で行う。
-import type { BurstDelayOverride } from './burst/landing.ts';
+import type { BurstDelayOverride } from './sim/burst/landing.ts';
 
 export type Locale = 'ja' | 'en';
 export type LocalizedText = Record<Locale, string>;
@@ -79,7 +79,7 @@ export type ShotParams = {
   inputType: ShotInputType;
   /**
    * 押下チャージ型（DOWN_Charge）でも、敵のジャンプの始まりにチャージの途中なら、入力が UP のチャージ武器と同じく部分チャージで
-   * 撃つ（frame/shooter.ts の partialChargeProgress）。チャージしない基礎の武器から替えた変更後の武器（skills/resolve.ts の
+   * 撃つ（sim/frame/shooter.ts の partialChargeProgress）。チャージしない基礎の武器から替えた変更後の武器（skills/resolve.ts の
    * chargeInput）のうち、チャージ時間が固定でないものだけが持つ（C-1813・C-1814。plan/design-weapon-change-jump-partial.md）
    */
   jumpPartialCharge?: boolean;
@@ -91,13 +91,13 @@ export type ShotParams = {
   /** 敵に 1 ペレット（SG 以外は 1 発）当たったときのバーストゲージ量（上限 BURST_GAUGE_MAX = 1,000,000） */
   targetBurstEnergyPerShot: number;
   /**
-   * 敵以外に当たったときのゲージ量。障害物を壊すゲージ（frame/firstPass.ts。C-0177・C-0243）と、味方のゲージ（allyGaugeAdd）を
+   * 敵以外に当たったときのゲージ量。障害物を壊すゲージ（sim/frame/firstPass.ts。C-0177・C-0243）と、味方のゲージ（allyGaugeAdd）を
    * 持つ枠の最初の発が着弾する前の発のゲージ（C-0246・C-0620）に使う
    */
   burstEnergyPerShot: number;
   /** フルチャージ時のゲージ倍率（2.5 = ×2.5）。チャージなし武器は 1 */
   fullChargeBurstEnergy: number;
-  /** 照準円（CDN の *_accuracy_circle_scale 等の生値）。計算では、縮む SG の行を選ぶのにだけ使う（frame/landing.ts の rateRowOf） */
+  /** 照準円（CDN の *_accuracy_circle_scale 等の生値）。計算では、縮む SG の行を選ぶのにだけ使う（sim/frame/landing.ts の rateRowOf） */
   accuracy?: AccuracyCircle;
   /** 飛ぶ弾（fireType が Instant 以外）の弾速・誘導・爆発の範囲。データとして持つだけで、計算にはまだ使わない */
   projectile?: ProjectileSpec;
@@ -180,7 +180,7 @@ export type CharacterData = CharacterSummary & {
   /** 宝物（SSR のお気に入りアイテム）。ないキャラは null */
   treasure: TreasureData | null;
   /**
-   * 比べる設定の拡張（plan/design-compare-setup-extension.md 2.2 節）: バーストの遅れの表（burst/landing.ts）の上書き。
+   * 比べる設定の拡張（plan/design-compare-setup-extension.md 2.2 節）: バーストの遅れの表（sim/burst/landing.ts）の上書き。
    * 照合ランナー（records/observations/teamInput.ts の buildTeamInput）だけが付ける。データとアプリには無い
    */
   burstDelayOverride?: BurstDelayOverride;
@@ -396,7 +396,7 @@ export type LandingBand = 'near' | 'midNear' | 'midFar' | 'far';
 /**
  * 的の着地点 1 か所。range は距離の範囲（m）で、距離ボーナスは range が bonusRange に丸ごと入るかで決める。distance は代表の距離（m。
  * C-1336・C-1337・C-1338）で、適正最小射程距離▲ で bonusRange の下端を縮めた区間だけ、range の代わりにこの値で決める（plan/design-agent-bunny.md
- * 2.1 節の案 A。frame/landing.ts の distanceBonusAt）
+ * 2.1 節の案 A。sim/frame/landing.ts の distanceBonusAt）
  */
 export type LandingPoint = { id: string; band: LandingBand; range: [number, number]; distance?: number };
 
@@ -429,7 +429,7 @@ export type FlightFramesTable = {
 /**
  * 武器種の行に、使用武器の変更の発の行 weaponChanges（キーは `<resourceId>:<スキルのスロット>`）を足した表。即着弾に替えた変更
  * （instantFire）の発のコア命中率（plan/design-skill-stage11.md 2.1 節）と、チャージ武器に替えた変更の発のコア命中率と弾丸命中率
- * （plan/design-nayuta.md 2.6 節）。コア命中率は、操作でない枠だけの行を `<resourceId>:<スキルのスロット>:ai` に書ける（C-1808）。変更の窓の通常攻撃の値をこの行から引く（行が無い・null は基礎の武器の行のまま。frame/landing.ts の weaponChangeParts）
+ * （plan/design-nayuta.md 2.6 節）。コア命中率は、操作でない枠だけの行を `<resourceId>:<スキルのスロット>:ai` に書ける（C-1808）。変更の窓の通常攻撃の値をこの行から引く（行が無い・null は基礎の武器の行のまま。sim/frame/landing.ts の weaponChangeParts）
  */
 export type RateTableWithWeaponChanges = TargetRateTable & {
   /** 撃つたびに照準円が縮む SG（CDN の auto_end が auto_start より小さい）の行。武器種の行より先に引く（V-1059） */
@@ -460,7 +460,7 @@ export type CoreHitRateTable = RateTableWithWeaponChanges & {
  * ときの値。core はコア命中率で、着地点の行 base（N = 最初の段の値）に、N ごとの倍率 ratio を掛ける（倍率は着地点によらない）。
  * base を書かない行は、的のコア命中率の表の値（coreHitRate）に ratio を掛ける（SMG・AR の N = −100%。C-0036 の式。V-0870）。
  * bullet は弾丸命中率の N ごとの行（行に無い着地点は表の値のまま）。表に無い N は効かせない。▲と同時に効く区間の引き方は
- * frame/landing.ts の downValueAt（plan/design-maids.md 10 節）
+ * sim/frame/landing.ts の downValueAt（plan/design-maids.md 10 節）
  */
 export type HitRateDownTable = Partial<
   Record<
@@ -500,11 +500,11 @@ export type TargetProfile = {
    * plan/design-eunhwa-tu-burst-shot-timing.md 4 節）から着弾までのフレーム（0 以上の整数）。
    * キーは `<resourceId>:<スキルのスロット>`（flightFrames.autoAttacks と
    * 同じ）。行は着地点の id・帯・all の順で引く。行のあるキャラは、最初の発をそのフレームに撃つ（撃つ = 着く）。省略・表に無い行は、
-   * チャージ武器の最初の発の待ち（frame/shooter.ts の weaponChangeShooter）
+   * チャージ武器の最初の発の待ち（sim/frame/shooter.ts の weaponChangeShooter）
    */
   weaponChangeFirstHitFrames?: Readonly<Record<string, TargetRateRow | null>>;
   /**
-   * 武器種ごとの、AI の枠（操作していない枠）のフルバーストの窓の中のコア命中率（frame/landing.ts の aiFullBurstCoreParts）。省略・行の無い
+   * 武器種ごとの、AI の枠（操作していない枠）のフルバーストの窓の中のコア命中率（sim/frame/landing.ts の aiFullBurstCoreParts）。省略・行の無い
    * 武器種・着地点は、窓の中も coreHitRate のまま
    */
   aiFullBurstCoreHitRate?: TargetRateTable;
@@ -512,14 +512,14 @@ export type TargetProfile = {
   hitRateDown?: HitRateDownTable;
   /**
    * 武器種ごとの、リロードの明けの撃ち始めのヒット順（1 ヒット目から）の胴体のヒットの割合（C-1554）。行のある武器種は、コア命中率の
-   * 外れをこの撃ち始めの外れとみて、命中率▲を 1 ヒットずつ当てて縮める（frame/landing.ts の startBodyHitRateUp）。省略・行の無い武器種は
+   * 外れをこの撃ち始めの外れとみて、命中率▲を 1 ヒットずつ当てて縮める（sim/frame/landing.ts の startBodyHitRateUp）。省略・行の無い武器種は
    * 表の値に C-0036 の式をそのまま当てる
    */
   startBodyRatios?: Readonly<Partial<Record<WeaponType, readonly number[]>>>;
   /**
    * 武器種ごとの、撃ち始め（マガジンの中の発の数が 0 の発から）の i 発目の外れの割合の形（C-0780。仮説）。行のある武器種は、条件が自動の
    * 枠で、帯の弾丸命中率の外れの数（完全な 1 クリップ（START_MISS_CLIP_SHOTS 発）の分）を撃ち始め 1 回にこの形で配り、残りの発は外れない
-   * ものとする（frame/landing.ts の startShotHitRates。plan/design-mg-start-misses.md 3 節）。省略・行の無い武器種は、どの発も帯の値。
+   * ものとする（sim/frame/landing.ts の startShotHitRates。plan/design-mg-start-misses.md 3 節）。省略・行の無い武器種は、どの発も帯の値。
    * チャージ武器の行は置かない（部分チャージの発の値に倍率を掛ける形を持たない。sim/engine.ts の区間の damage）。帯の値は、1 発目の外れが
    * 1 を超えない範囲（形の最大 × (1 − 値) × START_MISS_CLIP_SHOTS ≤ 形の和）であること（越えた分は配らない）
    */

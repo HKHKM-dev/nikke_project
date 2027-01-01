@@ -1,9 +1,9 @@
 // 持ち主ごとの一覧編（plan/design-holder-effects.md 段 D の 6・7）: テストで、結果の履歴から件・値の小片・記録を読む。
 // 並びと形は、段 D の 6 までの BuffTimeline の窓と記録（windows・stateWindows・namedStateWindows・cycleWindows・heals・applications）と
 // 同じにして、テストの期待する値を変えずに読めるようにする。
-import { valuePiecesOf, type HolderHistory, type ValuePiece } from '../skills/holders.ts';
-import type { AppliedRecord } from '../skills/timeline.ts';
-import type { HealRecord } from '../skills/triggers.ts';
+import { valuePiecesOf, type HolderHistory, type ValuePiece } from '../sim/effects/holders.ts';
+import type { AppliedRecord } from '../sim/effects/timeline.ts';
+import type { HealRecord } from '../sim/effects/triggers.ts';
 import { SKILL_SLOTS, isStateStat, type SkillSlot } from '../skills/types.ts';
 import type { NamedStateId } from '../skills/states.ts';
 

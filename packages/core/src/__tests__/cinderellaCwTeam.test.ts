@@ -3,7 +3,7 @@
 // 届いた発で出ること、S2 のフルバーストの開始の効果（damage の usedBurst。C-1252）が自分のバーストで開いたフルバーストにだけ出ること、
 // バーストスキルダメージに同じ発動の▲が乗ること（C-1251）を、射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

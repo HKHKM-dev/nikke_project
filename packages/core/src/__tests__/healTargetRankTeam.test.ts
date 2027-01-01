@@ -2,7 +2,7 @@
 // （topDefense）と「残りの HP の値が最も低い味方」（lowestHp）、対象の HP の割合の閾値（targetHpAtMostRef）。
 // ベイ（550）宝物版 S1・パスカル（812）S1・バースト・トリナ（412）S1 と、回復を受けた時のアスカ（830）の S1
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { rawDefinition } from './data.ts';

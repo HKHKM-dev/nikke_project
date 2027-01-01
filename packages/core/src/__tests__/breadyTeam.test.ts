@@ -3,8 +3,8 @@
 // 発の間が延びる。やみつきの味の間だけ 3 発ごとにあと味（持続ダメージ）、オススメの味の間だけ発ごとに 6f 後の分配ダメージが出て、バーストの
 // あと味効果▲の 10 秒はあと味の tick に乗る。
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { fixedTeam } from './teamHelpers.ts';
 
 const BREADY = 520;

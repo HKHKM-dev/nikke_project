@@ -23,8 +23,8 @@
             }
           ],
           "assumes": {
-            "ja": "「通常攻撃で 60 回攻撃した時」は撃った発の通算（当たったかに依らない）で数え、60 発ごとに射撃マニュアルを 1 スタック足す。スタックの維持時間は発火のたびに全スタックを数え直す（skills/stacks.ts の STACK_REFRESH）。中身の命中率▲はスタックごとに足す。S2 の「射撃マニュアルのフルスタック状態の時のみ」が読む",
-            "en": "\"After performing 60 normal attacks\" counts every normal shot fired (hit or miss); each 60th shot adds a Shooting Manual stack, and every new stack restarts the duration of all stacks (STACK_REFRESH in skills/stacks.ts). Its Hit Rate increase adds per stack. The S2 \"only when Shooting Manual is at max stacks\" reads it"
+            "ja": "「通常攻撃で 60 回攻撃した時」は撃った発の通算（当たったかに依らない）で数え、60 発ごとに射撃マニュアルを 1 スタック足す。スタックの維持時間は発火のたびに全スタックを数え直す（sim/effects/stacks.ts の STACK_REFRESH）。中身の命中率▲はスタックごとに足す。S2 の「射撃マニュアルのフルスタック状態の時のみ」が読む",
+            "en": "\"After performing 60 normal attacks\" counts every normal shot fired (hit or miss); each 60th shot adds a Shooting Manual stack, and every new stack restarts the duration of all stacks (STACK_REFRESH in sim/effects/stacks.ts). Its Hit Rate increase adds per stack. The S2 \"only when Shooting Manual is at max stacks\" reads it"
           },
           "claims": [
             "C-0183",

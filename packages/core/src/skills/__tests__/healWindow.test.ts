@@ -1,5 +1,5 @@
 // 維持時間のある回復（吸収回復）: heal の durationRef の DSL と解決（plan/design-heal-window.md 1.1 節。V-0024・C-0082）。
-// 付き直しで healed を起こさない窓は、持ち主ごとの一覧の件（skills/__tests__/holders.test.ts の「吸収回復の窓」）で見る。
+// 付き直しで healed を起こさない窓は、持ち主ごとの一覧の件（sim/effects/__tests__/holders.test.ts の「吸収回復の窓」）で見る。
 import { describe, expect, it } from 'vitest';
 import { gameSecondsToFrames } from '../../time.ts';
 import { MAX_SKILL_LEVELS, resolveInstant } from '../resolve.ts';

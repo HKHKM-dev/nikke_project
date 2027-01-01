@@ -90,7 +90,7 @@ export function parseStateGrantEffect(v: Record<string, Json>, path: string): St
   // 「〈絞り込み〉の味方 N 機」（allies の N）は timed だけ（使い手がいない。plan/design-kiri.md 2 節）
   if (fields.target === 'allies' && (fields.targetCount !== undefined || fields.targetCountRef !== undefined))
     fail(path, 'targetCount / targetCountRef on "allies" are only allowed in timed');
-  // 発数の維持のスタックは timed だけ（状態の件は holders/items.ts の stateItems が作らない。plan/design-zwei.md 2.3 節）
+  // 発数の維持のスタックは timed だけ（状態の件は sim/effects/holders/items.ts の stateItems が作らない。plan/design-zwei.md 2.3 節）
   if (fields.durationShots !== undefined || fields.durationShotsRef !== undefined) {
     if (fields.maxStacks !== undefined || fields.maxStacksRef !== undefined)
       fail(path, 'a state grant with a duration in shots cannot stack');
@@ -159,7 +159,7 @@ function validateNoSelfReference(fields: GrantTimedFields, state: NamedStateId, 
   )
     fail(`${path}.trigger`, `a grant of "${state}" cannot be triggered by its own state`);
   // 自分の状態の窓で数える付与の条件は、自分の状態があるか（selfState。スタック数・否定なし）だけ（数える発を条件で選ぶ。
-  // skills/holders/sources.ts の stateWindowFires。plan/design-grave.md 2.4 節）
+  // sim/effects/holders/sources.ts の stateWindowFires。plan/design-grave.md 2.4 節）
   if (isShotCountTrigger(t) && isStateCountWindow(t.during) && fields.condition !== undefined) {
     const self = fields.condition.selfState;
     if (
@@ -281,7 +281,7 @@ function parseGrantContents(v: Record<string, Json>, effect: StateGrantEffect, o
  */
 /**
  * 確率のきっかけの付与（plan/design-tove-base.md 2.1 節）。件は機会ごとのスタック数の分布から作る期待値の小片
- * （skills/chance.ts の chanceStackPieces）で、付いた記録を作らない。秒の維持で、味方に付け、発火の文脈や条件では決めない。見る側は
+ * （sim/effects/chance.ts の chanceStackPieces）で、付いた記録を作らない。秒の維持で、味方に付け、発火の文脈や条件では決めない。見る側は
  * while（スタックの条件の確率）と stacksFrom（スタック数の期待値）だけ（skills/parse/crossChecks.ts の validateChanceStates）
  */
 function validateChanceGrant(fields: GrantTimedFields, v: Record<string, Json>, path: string, onEnemy: boolean): void {
@@ -346,7 +346,7 @@ function validateSelfHpGrant(fields: GrantTimedFields, v: Record<string, Json>, 
     fail(`${path}.target`, 'a grant lasting until the HP drops is only on "self"');
   if (fields.maxStacks !== undefined || fields.maxStacksRef !== undefined)
     fail(path, 'a grant lasting until the HP drops cannot stack');
-  // 発火のフレームの HP の割合で付くかを決める（skills/holders.ts の段 1 の付与）ので、条件で段を上げない
+  // 発火のフレームの HP の割合で付くかを決める（sim/effects/holders.ts の段 1 の付与）ので、条件で段を上げない
   if (fields.condition !== undefined)
     fail(`${path}.condition`, 'a grant lasting until the HP drops cannot have a condition');
   // 発火のフレームの HP の割合を見るのは、件の一覧の段 1 の、戦闘中の発火だけ（戦闘開始時・確率・{ applied }・leadFrames の付与は通らない）
@@ -523,7 +523,7 @@ function parseMaxStacksUpItem(
 /**
  * 付与の欄と中身の項目を合わせた timed（検証用。plan/design-named-state.md 3.2 節）。
  * チャージ時間の固定（fixedChargeTime）の中身は、状態のスタック（使用回数）に
- * よらず 1 回だけ効く（固定の秒は足し合わせない。skills/buffs.ts の applyResolvedEffect。
+ * よらず 1 回だけ効く（固定の秒は足し合わせない。sim/effects/buffs.ts の applyResolvedEffect。
  * plan/design-skill-stage14.md 2.7 節）ので、付与のスタックの欄を渡さない
  */
 export function contentAsTimed(grant: Record<string, Json>, item: Record<string, Json>): Record<string, Json> {
@@ -631,7 +631,7 @@ export function parseCounterChangeEffect(v: Record<string, Json>, path: string):
   if (v.condition !== undefined) {
     effect.condition = parseCondition(v.condition, `${path}.condition`, CONDITION_KEYS_OF.counterChange, true);
     validateUsedBurst(effect.condition, trigger, `${path}.condition`);
-    // 増減の判定（skills/holders/conditions.ts の counterConditionHolds）は状態が付いているかだけを見る。スタック数の条件は使うキャラが無いので拒否する
+    // 増減の判定（sim/effects/holders/conditions.ts の counterConditionHolds）は状態が付いているかだけを見る。スタック数の条件は使うキャラが無いので拒否する
     if (isStacksCondition(effect.condition.selfState)) {
       fail(`${path}.condition.selfState`, 'a stack count condition is not supported in counterChange (only presence)');
     }
@@ -782,7 +782,7 @@ export function parseRemoveStateEffect(v: Record<string, Json>, path: string): R
     applied ?? parseTrigger(v.trigger, `${path}.trigger`, { reloadEnd: true, during: 'stateOnly', fullStack: true });
   const effect: RemoveStateEffect = { kind: 'removeState', state, trigger, target };
   if (v.condition !== undefined && applied !== undefined) {
-    // { applied } の発火は付いた記録から読むので、条件は自分の状態だけ（付与の { applied } と同じ。holders/fire.ts の dispatchApplied）
+    // { applied } の発火は付いた記録から読むので、条件は自分の状態だけ（付与の { applied } と同じ。sim/effects/holders/fire.ts の dispatchApplied）
     effect.condition = parseCondition(v.condition, `${path}.condition`, CONDITION_KEYS_OF.selfStateOnly);
   } else if (v.condition !== undefined) {
     // 「フルバースト状態でなければ」（inFullBurst: false）も書ける

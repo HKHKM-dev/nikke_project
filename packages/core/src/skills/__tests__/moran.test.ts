@@ -2,9 +2,9 @@
 // plan/design-moran.md、C-0480）。バースト・S1・宝物版の熱血は 2 段目の段 11 の PR 3（V-0530。stage11Moran.test.ts）
 import { describe, expect, it } from 'vitest';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import type { TeamInput } from '../../team.ts';
-import { resolveShotGauges, resolveTimerGauges } from '../burstDamage.ts';
+import { resolveShotGauges, resolveTimerGauges } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';

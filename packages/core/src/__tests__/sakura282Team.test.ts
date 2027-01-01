@@ -1,11 +1,11 @@
 // サクラ編（V-0837）: サクラ（282）を含む編成で、S2 のフルバースト開始時の味方全体へのバーストスキルクールタイム▼と、バーストの
 // 発動者基準の攻撃力▲（I の六角形の替わり目の 49f 後から 10 秒）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { skillValue } from '../skills/resolve.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

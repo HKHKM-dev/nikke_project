@@ -1,14 +1,14 @@
 // 持続ダメージ▲編（plan/design-sustained-damage-up.md 3 節）: stat sustainedDamage の検証・集計と、tick への掛け方（置き場所 H1〜H3）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
-import { ZERO_BUFFS, type BuffTotals } from '../buffs.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
+import { ZERO_BUFFS, type BuffTotals } from '../../sim/effects/buffs.ts';
 import {
   computeBurstHit,
   oneHitValue,
   SUSTAINED_DAMAGE_PLACEMENT,
   sustainedMultiplier,
   type ResolvedSkillDamage,
-} from '../burstDamage.ts';
+} from '../../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { fixedEnemy } from '../../__tests__/teamHelpers.ts';
 

@@ -3,9 +3,9 @@
 // みんなの星はバースト再突入 I 段階（burstReentry。V-0121）。S2 のみんなの星のときの回復は heal + burstStepMix
 // （plan/design-heal-vocabulary.md 2.1 節）。
 import { describe, expect, it } from 'vitest';
-import { resolveAllyGaugeAdd, resolvePerShotDamage } from '../burstDamage.ts';
+import { resolveAllyGaugeAdd, resolvePerShotDamage } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, resolveInstant, resolvePassives } from '../resolve.ts';
-import { burstUnitOf } from '../../burst/dynamic.ts';
+import { burstUnitOf } from '../../sim/burst/dynamic.ts';
 import { applyComposition, burstStepMixAllows } from '../composition.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { burstReentryStepOf, staticStatesOf } from '../types.ts';

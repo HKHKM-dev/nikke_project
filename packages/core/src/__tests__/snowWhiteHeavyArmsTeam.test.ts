@@ -3,8 +3,8 @@
 // S1: チャージの 0.2 秒ごとに付く受けるダメージ▲は敵の件なので、どの味方の区間にも乗る（C-0758）。
 // バースト: 自分の攻撃ダメージ▲（10 秒）は、使うたびに付く（C-0762）。
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { effectWindows, fixedTeam, windowsFrom } from './teamHelpers.ts';
 
 const SWHA = 471;

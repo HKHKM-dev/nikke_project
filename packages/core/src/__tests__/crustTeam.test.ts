@@ -3,9 +3,9 @@
 // メイラードの後のフルバースト発動時だけ、メイラードの味方に攻撃力▲が付き、バーストの分配ダメージ▲もメイラードの時だけ付く。
 // ジャンプの無い敵では部分チャージの発が無く、メイラードは付かない。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 

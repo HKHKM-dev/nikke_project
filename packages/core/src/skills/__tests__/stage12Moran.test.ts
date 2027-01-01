@@ -2,7 +2,7 @@
 // 使い手はモラン（281）の宝物版の S2「フルバーストタイムが発動した時、自分が熱血状態なら、味方全体にバーストスキルクールタイム X 秒▼」
 // （V-0540。撮影 C: デルタ・I-DOLL・サン・モラン）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';

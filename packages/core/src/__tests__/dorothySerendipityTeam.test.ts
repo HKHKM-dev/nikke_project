@@ -2,9 +2,9 @@
 // 3 発（貫通特化・命中率▲・攻撃ダメージ▲・ペレットの数を 1 個に固定）、その発のペレットの命中の量とゲージ（1 個）、バーストのペレット数▲
 // （15 個で数える）と、固定が▲に勝つことが意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { BuffStat } from '../skills/types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import type { SkillSlot } from '../types.ts';

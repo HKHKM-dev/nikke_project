@@ -1,7 +1,7 @@
 // 2 段目の段 15 の PR 1（plan/design-skill-stage15.md 2.1・3.1 節）: ミルク（141）の宝物版。T4 のバーストスキルクールタイム▼を timed
 // （戦闘開始時・持続）で書いた最初の使い手と、即時の▼（フルチャージ 10 発ごと・味方全体）。HP の条件の即値（selfHp.atLeast。基礎版の S2）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { applySelfHp } from '../composition.ts';

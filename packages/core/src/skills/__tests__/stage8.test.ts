@@ -1,15 +1,15 @@
 // Stage 8: DSL の追加（射撃の回数・発動の回数・段階突入のトリガー、damage、distributedDamage / burstGaugeSpeed）。
 import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
-import { FIXED_BURST_CYCLE, planFixedCycle } from '../../burst/fixedCycle.ts';
+import { FIXED_BURST_CYCLE, planFixedCycle } from '../../sim/burst/fixedCycle.ts';
 import { gameSecondsToFrames } from '../../time.ts';
-import type { ShotLog } from '../../frame/shots.ts';
+import type { ShotLog } from '../../sim/frame/shots.ts';
 import type { SkillRaw } from '../../types.ts';
-import { computeBurstHit, resolveDamageEffects, type ResolvedSkillDamage } from '../burstDamage.ts';
+import { computeBurstHit, resolveDamageEffects, type ResolvedSkillDamage } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, resolveTimed, resolveTrigger } from '../resolve.ts';
-import { triggerFrames } from '../timeline.ts';
+import { triggerFrames } from '../../sim/effects/timeline.ts';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
-import { itemsOf, startOfFire } from '../holders.ts';
+import { itemsOf, startOfFire } from '../../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
 

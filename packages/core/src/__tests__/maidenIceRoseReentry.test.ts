@@ -2,8 +2,8 @@
 // バーストを撃つ形を例外で止めるので、再突入でチェーンの形が変わっても、計算が通り、メイデンが撃つ時の MP が 1 以上であること
 import { describe, expect, it } from 'vitest';
 import { runSimulation } from '../sim/engine.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { counterEffectiveFrom } from '../skills/holders/types.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { counterEffectiveFrom } from '../sim/effects/holders/types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 

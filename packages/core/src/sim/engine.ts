@@ -1,7 +1,7 @@
 // 計算の入口 runSimulation（ヘッドレス・純関数）。画面・CLI・records 層はこれを使い、画面と CLI は画面の形に simTeamResult(input,
-// runSimulation(input)) でする（plan/design-unify-sim-calc.md 5.2 節）。このフォルダは入口と 2 パス目だけで、1 パス目は frame/・burst/・skills/
-// の実行時の部品にある（plan/requirements.md 3 節）。
-// 1 パス目（frame/plan.ts の planTeamRun）の結果を、2 パス目（ここ）で集計する:
+// runSimulation(input)) でする（plan/design-unify-sim-calc.md 5.2 節）。このファイルは入口と 2 パス目で、1 パス目は sim/frame/・sim/burst/・
+// sim/effects/ にある（plan/requirements.md 3 節）。
+// 1 パス目（sim/frame/plan.ts の planTeamRun）の結果を、2 パス目（ここ）で集計する:
 //   - 通常攻撃: 区間ごとに 1 トリガーの値（computeTriggerDamage の期待値。乱数なし）を先に出し、射撃の列から二分探索で引いた区間の
 //     発数（countShotsInRanges）を掛ける。条件が自動の枠は、区間の着地点の条件で 1 トリガーの値を出す（plan/design-stage18.md 12.3 節）。
 //   - バーストスキル（computeBurstHit）と倍率ダメージ（damage）は、1 パス目の発動の列のとおりに足す。
@@ -14,7 +14,7 @@ import {
   type BurstActivation,
   type BurstSchedule,
   type BurstStepKey,
-} from '../burst/schedule.ts';
+} from './burst/schedule.ts';
 import {
   baseAttackOf,
   modelNotes,
@@ -22,7 +22,7 @@ import {
   partialChargeTriggerDamage,
   type ModelNote,
   type TriggerDamage,
-} from '../damage.ts';
+} from './damage.ts';
 import {
   autoAttackCoreRowNotes,
   autoConditionSummary,
@@ -32,7 +32,7 @@ import {
   slotConditionNotes,
   type AutoConditionSummary,
   type LandingFrameSpan,
-} from '../frame/landing.ts';
+} from './frame/landing.ts';
 import {
   MAX_SKILL_LEVELS,
   resolveTimed,
@@ -40,7 +40,7 @@ import {
   type AppliedTimedEffect,
   type ItemEffect,
 } from '../skills/resolve.ts';
-import { valuePiecesOf, type RemoveDebuffGuessRecord } from '../skills/holders.ts';
+import { valuePiecesOf, type RemoveDebuffGuessRecord } from './effects/holders.ts';
 import { namedStateName, type NamedStateId } from '../skills/states.ts';
 import { isStateStat, type InstantKind } from '../skills/types.ts';
 import {
@@ -50,13 +50,13 @@ import {
   withDamageFactor,
   withSkillHitValue,
   type BurstHitResult,
-} from '../skills/burstDamage.ts';
+} from './effects/burstDamage.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
-import type { BuffTotals } from '../skills/buffs.ts';
+import type { BuffTotals } from './effects/buffs.ts';
 import type { BuildEffect } from '../buildEffects.ts';
-import { damageFactorAt } from '../frame/events.ts';
-import { EMPTY_BUFF_STATE, type BuffTimeline } from '../skills/timeline.ts';
+import { damageFactorAt } from './frame/events.ts';
+import { EMPTY_BUFF_STATE, type BuffTimeline } from './effects/timeline.ts';
 import {
   BURST_HIT_USES_PRE_ACTIVATION_BUFFS,
   burstHitBuffs,
@@ -67,20 +67,20 @@ import {
   sameActivationPiecesOf,
   type SkillHitEvent,
   type TeamPlan,
-} from '../frame/plan.ts';
+} from './frame/plan.ts';
 import { validateTeamSlots, type DamagePerSecond, type PartialChargeTotals, type TeamInput } from '../team.ts';
 import type { CharacterData } from '../types.ts';
 import { framesToGameSeconds } from '../time.ts';
 import { DEFAULT_WEAPON_MODEL } from '../weapons.ts';
-import type { FrameRange } from '../skills/timeline.ts';
-import type { InstantApplication } from '../frame/firstPass.ts';
+import type { FrameRange } from './effects/timeline.ts';
+import type { InstantApplication } from './frame/firstPass.ts';
 import {
   assertEveryShotCounted,
   countShotsInRanges,
   lowerBound,
   weightedShotsInRanges,
   type ShotLog,
-} from '../frame/shots.ts';
+} from './frame/shots.ts';
 
 export type SimInput = TeamInput & {
   /** true なら全イベントを events に残す（テスト・デバッグ用。既定 false） */

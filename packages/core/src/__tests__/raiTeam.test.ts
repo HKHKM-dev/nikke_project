@@ -1,7 +1,7 @@
 // ライ（392）: S1 の「通常攻撃で 60 回攻撃した時、味方全体にバーストゲージのチャージ」（burstGauge の { count: "normalShot" }。C-1572）が、
 // ライの撃った発の 60 の倍数の発に出て、編成の 1 本のゲージを早めることを、射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

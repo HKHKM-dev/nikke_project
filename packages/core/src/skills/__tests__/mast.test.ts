@@ -1,9 +1,9 @@
 // マスト編（plan/design-mast.md 2 節）: 敵に付く状態のスタック・発動者基準の防御力▼（casterDefence）・状態のスタックを写す周期のダメージ
 // （dot の stacksFrom の元に状態の付与・copyEachTick・sustained: false）・スタックの維持の数え方（stackRefresh）の語彙の検証と式
 import { describe, expect, it } from 'vitest';
-import { defenceAfterDown, type EnemyInput } from '../../damage.ts';
-import { applyResolvedEffect, ZERO_BUFFS } from '../buffs.ts';
-import { resolveDotEffects } from '../burstDamage.ts';
+import { defenceAfterDown, type EnemyInput } from '../../sim/damage.ts';
+import { applyResolvedEffect, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
+import { resolveDotEffects } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, resolveStateGrants } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

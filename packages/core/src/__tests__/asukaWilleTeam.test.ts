@@ -3,10 +3,10 @@
 // 殲滅態勢が終わると残弾が 0 になり、5f 後に殲滅（スタックの数だけの追加ダメージ）が出てアンチA.T.フィールドが外れる。込め直しの後の
 // 立ち上げ速度▼の 3 秒は 1 秒に 1 発で、その間の発は立ち上がりに数えない。
 import { describe, expect, it } from 'vitest';
-import { hexagonFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { ENEMY } from '../skills/holders/types.ts';
+import { hexagonFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { ENEMY } from '../sim/effects/holders/types.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedTeam, skillValueOf } from './teamHelpers.ts';
 
