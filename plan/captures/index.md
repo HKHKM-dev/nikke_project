@@ -13,6 +13,7 @@ interception の例: 20261001-0066_special_boss-name.mp4 （種類_ボス英名�
 証拠フレーム: 0064_f1200_ammo.jpg          （番号_f<フレーム>_<内容>）
 スクショ（録画に付く）: 20261001-0064_ar_kurumi_result.png （録画と同じ名前_<内容>）
 スクショ（録画に付かない）: ui/20261001_status_kurumi.png （日付_<内容>。通し番号は取らない）
+ボスの情報のスクショ: reference/boss-info/20270101_raid-rush_only-one_attacks-1.png （日付_催し_ボス英名_画面。画面は entry（入口）・level<番号>・attacks-<撮った順>。ボス英名は enemies.json の敵の id の後ろ）
 ```
 
 - 番号は**全録画の通し番号**（種別をまたぐ）で、**4 桁**（0001〜9999）。`records/recordings/<録画 id>.json` の `id`（ファイル名）と同じ値にする。古い文に残る 2〜3 桁の番号は、同じ数の 4 桁の録画を指す。
