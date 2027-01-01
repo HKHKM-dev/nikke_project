@@ -13,8 +13,8 @@
 // - 命中率▼（N < 0）: 的の▼の表（TargetProfile.hitRateDown。MG・N = −20%・−40%・−60%。plan/design-maids.md 8 節）にある
 //   N だけ、コア命中率を「着地点の最初の段の値 × N の倍率」に、弾丸命中率を表の行の値にする。最初の段の値を持たない行（SMG・AR の
 //   N = −100%。C-0036 の式 p ÷ (1 − N)²。V-0870）は、的の表の値 p × N の倍率にする。表に無い N・武器種は変えない。
-//   ▲と同時に効く区間は、和が負なら、MG（最初の段の値と弾丸命中率の行）は▼の側の和で表を引く（▲は効かない。C-1828。仮説。10 節）。
-//   和が 0 以上の区間と、倍率だけの行（SMG・AR）の▲と同時の区間は、表を使わない（和の N で▲の式。N ≤ 0 は変えない。未測定）。
+//   MG（最初の段の値と弾丸命中率の行）は、▲と同時に効く区間も▼の側の和で表を引く（▲は効かない。C-1828。和が 0 以上は C-1829（仮説。
+//   測ったのは和 +0.28% だけ）。10 節）。倍率だけの行（SMG・AR）は、▲と同時の区間では使わない（和の N で▲の式。未測定）。
 // - 表が null（未測定）の項目・的の表の無い敵・並びより後の区間は、手入力の値（slot.condition）を使い、注記を出す。
 // - 配分（中遠の 3 か所）の区間は、着地点ごとの 1 トリガーの値を重みで足す（Σ w_k × T_k）。
 import {
@@ -250,11 +250,11 @@ export function hitRateDownAt(
 }
 
 /**
- * ▼の表 values の、命中率の和 hitRate のときの値。和が負なら▼の側の和で引く（▲が同時でも▲は効かない。C-1828。仮説。
- * plan/design-maids.md 10 節）。和が 0 以上の区間は測っていないので使わない（undefined。0 は浮動小数のずれを見込んで 1e-9 で比べる）
+ * ▼の表 values の、▼の側の和 n − up のときの値。▲が同時でも▲は効かない（C-1828。和が 0 以上は C-1829（仮説）。
+ * plan/design-maids.md 10 節）。▼が無ければ（n − up = 0）表に行が無いので undefined
  */
 function downValueAt(values: ValuesByN | undefined, hitRate: HitRateN): number | undefined {
-  return hitRate.n < -1e-9 ? valueAtN(values, hitRate.n - hitRate.up) : undefined;
+  return valueAtN(values, hitRate.n - hitRate.up);
 }
 
 /**
@@ -312,9 +312,15 @@ export function coreHitRateUpIsExponent(
   );
 }
 
-/** 弾丸命中率で coreHitRateAt と同じ（▲の式は bulletHitRateWithHitRateUp。plan/design-maids.md 8.3 節） */
+/**
+ * 弾丸命中率で coreHitRateAt と同じ（▲の式は bulletHitRateWithHitRateUp。plan/design-maids.md 8.3 節）。▼の表に弾丸命中率の値の無い
+ * 着地点（近など）でも、コア命中率が▼の表の値なら▲は効かせず p のまま（10 節）
+ */
 export function bulletHitRateAt(p: number, hitRate: HitRateN, down: HitRateDownAt | undefined): number {
-  return downValueAt(down?.bullet, hitRate) ?? bulletHitRateWithHitRateUp(p, hitRate.n);
+  return (
+    downValueAt(down?.bullet, hitRate) ??
+    (downValueAt(down?.core, hitRate) === undefined ? bulletHitRateWithHitRateUp(p, hitRate.n) : p)
+  );
 }
 
 /**
@@ -1105,6 +1111,8 @@ export function landingNotes(
   const forms = [...parts.values()].flat().map((p) => p.coreHitRateUp);
   const exponentCore = forms.includes('exponent');
   const startBodyCore = forms.some((f) => typeof f === 'object');
+  // ▲と同時でも▼の表の値を使う武器種（MG）か
+  const downTable = [...parts.values()].flat().some((p) => (p.hitRateDown?.core.length ?? 0) > 0);
   // 撃ち始めの外れを配る着地点（MG。C-0780）があるか
   const startMissLength = Math.max(0, ...[...parts.values()].flat().map((p) => p.startMiss?.ratios.length ?? 0));
   const startMiss = startMissLength > 0;
@@ -1121,6 +1129,9 @@ export function landingNotes(
         ]
       : []),
     'フルバースト中などに配られる持続の命中率▲も、効いている区間で N に足してコア命中率に効かせた（C-0170。仮説）',
+    ...(downTable
+      ? ['命中率▼の表の値を使う区間は除く（常時・持続の命中率▲を、コア命中率にも弾丸命中率にも効かせない）']
+      : []),
     ...(exponentCore
       ? [
           '近（近 A・近 B）のコア命中率は、命中率▲で 1/(1 − N)² 倍にせず、外れの割合を (1 − p) ^ (1 ÷ (1 − N)²) にした（銃口 1 つの SMG の近だけ。C-1109。仮説）',
@@ -1149,6 +1160,11 @@ export function landingNotes(
         ]
       : []),
     'timed hit rate buffs (e.g. given at full burst) are added to N while active and change core hit rate (C-0170; hypothesis)',
+    ...(downTable
+      ? [
+          'except where the hit-rate-down table value is used (there, constant and timed hit rate buffs change neither core nor bullet hit rate)',
+        ]
+      : []),
     ...(exponentCore
       ? [
           'at near range (landings A and B), hit rate buffs turn the core miss rate 1 − p into (1 − p) ^ (1 ÷ (1 − N)²) instead of scaling core hit rate by 1/(1 − N)² (single-muzzle SMG at near range only; C-1109; hypothesis)',
