@@ -108,7 +108,7 @@ describe('録画 0044 の予測（7.5）', () => {
   });
 
   it('keeps every firing item of the loop, stacks included', () => {
-    const firing = itemsOf(plan.history, { holder: 2, kind: 'timed', named: false }).filter((i) =>
+    const firing = itemsOf(plan.history, { holder: 2, named: false }).filter((i) =>
       ['maxAmmo', 'infiniteAmmo', 'weapon'].includes(unnamedEffectOf(i.origin)?.stat ?? ''),
     );
     const stats = new Set(firing.map((i) => unnamedEffectOf(i.origin)?.stat ?? ''));
@@ -184,7 +184,7 @@ describe('実戦寄りの編成: 条件付きの攻撃力もアリスの順位�
   const plan = planTeamRun(PRACTICAL);
 
   it('lets the ranking read the attack items, conditional ones included, and chooses the same targets for both Alice effects', () => {
-    const attack = itemsOf(plan.history, { kind: 'timed', named: false, stat: 'attack' }).filter(
+    const attack = itemsOf(plan.history, { named: false, stat: 'attack' }).filter(
       (i) => unnamedEffectOf(i.origin) !== undefined && unnamedEffectOf(i.origin)?.target !== 'topAttack',
     );
     // 条件つきの攻撃力（段 1.5）も順位に入る（順位は段 1・1.5 の攻撃力の件を見る。plan/design-holder-effects.md 2.5 節）
@@ -192,9 +192,7 @@ describe('実戦寄りの編成: 条件付きの攻撃力もアリスの順位�
     expect(attack.every((i) => i.stage === 1 || i.stage === 1.5)).toBe(true);
     const key = (i: { holder: number; start: number; end: number }) => `${i.holder}:${i.start}-${i.end}`;
     const ofAlice = (stat: 'chargeSpeed' | 'chargeDamage') =>
-      itemsOf(plan.history, { kind: 'timed', named: false, stat }).filter(
-        (i) => unnamedEffectOf(i.origin)?.target === 'topAttack',
-      );
+      itemsOf(plan.history, { named: false, stat }).filter((i) => unnamedEffectOf(i.origin)?.target === 'topAttack');
     expect(ofAlice('chargeSpeed').length).toBeGreaterThan(0);
     expect(ofAlice('chargeSpeed').map(key).sort()).toEqual(ofAlice('chargeDamage').map(key).sort());
   });

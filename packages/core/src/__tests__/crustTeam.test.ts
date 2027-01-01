@@ -61,13 +61,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives the Full Burst ATK up only at Full Bursts in Maillard, and Distributed Damage only on bursts in Maillard', () => {
     const maillard = maillardOf(c);
-    const fullBurstUps = itemsOf(plan.history, {
-      sourceSlotIndex: c,
-      kind: 'timed',
-      named: false,
-      skill: 'skill2',
-      holder: c,
-    });
+    const fullBurstUps = itemsOf(plan.history, { sourceSlotIndex: c, named: false, skill: 'skill2', holder: c });
     const fullBurstStarts = plan.schedule?.fullBurstWindows.map((w) => w.start) ?? [];
     expect(fullBurstUps.map((u) => u.start)).toEqual(fullBurstStarts.filter((f) => inAny(maillard, f)));
     const distributed = itemsOf(plan.history, { sourceSlotIndex: c, holder: c, stat: 'distributedDamage' });

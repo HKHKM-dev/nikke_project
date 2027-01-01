@@ -82,17 +82,10 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
       .map(effectFrameOf)
       .filter((f) => f < plan.frames);
     expect(uses.length).toBeGreaterThan(2);
-    const up = itemsOf(plan.history, {
-      sourceSlotIndex: c,
-      kind: 'timed',
-      named: false,
-      skill: 'burst',
-      stat: 'trueDamage',
-    });
+    const up = itemsOf(plan.history, { sourceSlotIndex: c, named: false, skill: 'burst', stat: 'trueDamage' });
     expect(new Set(up.map((w) => w.holder))).toEqual(new Set(allies));
     const conversion = itemsOf(plan.history, {
       sourceSlotIndex: c,
-      kind: 'timed',
       named: false,
       skill: 'burst',
       stat: 'trueDamageConversion',

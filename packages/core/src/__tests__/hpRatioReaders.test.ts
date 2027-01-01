@@ -40,9 +40,7 @@ describe('エードの最大HP のみ▲ と、ミルク・ノワールの常時
   const milkS2 = spans(itemsOf(plan.history, { sourceSlotIndex: 2, kind: 'while', stat: 'critDamage', holder: 2 }));
   const noirS1 = spans(itemsOf(plan.history, { sourceSlotIndex: 3, kind: 'while', stat: 'attack', holder: 3 }));
   const onMilk = (skill: 'skill2' | 'burst') =>
-    spans(
-      itemsOf(plan.history, { sourceSlotIndex: 1, kind: 'timed', named: false, skill, stat: 'maxHpOnly', holder: 2 }),
-    );
+    spans(itemsOf(plan.history, { sourceSlotIndex: 1, named: false, skill, stat: 'maxHpOnly', holder: 2 }));
 
   it('makes the HP-conditioned passives windowed, not constant', () => {
     expect(itemsOf(plan.history, { sourceSlotIndex: 2, kind: 'passive', stat: 'critDamage' })).toEqual([]);
@@ -70,14 +68,7 @@ describe('エードの最大HP のみ▲ と、ミルク・ノワールの常時
 
   it('adds the caster-based max-HP-only up as the pre-buff max HP of Ade over that of the holder', () => {
     const value = (holder: number) =>
-      itemsOf(plan.history, {
-        sourceSlotIndex: 1,
-        kind: 'timed',
-        named: false,
-        skill: 'burst',
-        stat: 'maxHpOnly',
-        holder,
-      })[0]!.origin;
+      itemsOf(plan.history, { sourceSlotIndex: 1, named: false, skill: 'burst', stat: 'maxHpOnly', holder })[0]!.origin;
     const ratioOf = (holder: number) => {
       const o = value(holder);
       return unnamedEffectOf(o)?.value ?? NaN;
@@ -109,14 +100,7 @@ describe('マストの最大HP のみ▲ と、ミサトの S1 の回復（lowes
   const input: TeamInput = fixedTeam([MISATO, MAST, MILK, NOIR, FLOWER], 2, { noBurstSlots: [0, 2, 3] });
   const plan = planTeamRun(input);
   const lowered = spans(
-    itemsOf(plan.history, {
-      sourceSlotIndex: 1,
-      kind: 'timed',
-      named: false,
-      skill: 'burst',
-      stat: 'maxHpOnly',
-      holder: 1,
-    }),
+    itemsOf(plan.history, { sourceSlotIndex: 1, named: false, skill: 'burst', stat: 'maxHpOnly', holder: 1 }),
   );
   const heals = plan.history.heals.filter((h) => h.sourceSlotIndex === 0);
   /** 回復の記録のフレームから見て、発火のフレーム（記録の 0〜7f 前）のどれでも窓の中か外かが変わらない回復 */

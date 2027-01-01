@@ -65,13 +65,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   it('gives all allies the Attack Damage up for 15 s', () => {
     input.slots.forEach((slot, holder) => {
       if (slot === null) return;
-      const ups = itemsOf(plan.history, {
-        sourceSlotIndex: d,
-        holder,
-        kind: 'timed',
-        named: false,
-        stat: 'attackDamage',
-      });
+      const ups = itemsOf(plan.history, { sourceSlotIndex: d, holder, named: false, stat: 'attackDamage' });
       expect(ups.map((w) => w.start)).toEqual(starts);
       for (const w of ups) if (w.end < plan.frames) expect(w.end - w.start).toBe(gameSecondsToFrames(15));
     });

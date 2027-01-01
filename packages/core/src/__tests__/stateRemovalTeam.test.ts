@@ -158,7 +158,6 @@ describe('解除で閉じる件（クイーン（真）の定義を書き換え�
     const fired = itemsOf(plan.history, {
       holder: q,
       sourceSlotIndex: q,
-      kind: 'timed',
       named: false,
       skill: 'skill1',
       effectIndex: extra + 3,
@@ -266,7 +265,6 @@ describe('マナ（2 段目の段 1 の 2.2 節）', () => {
     const attackDamage = itemsOf(now.history, {
       holder: m,
       sourceSlotIndex: m,
-      kind: 'timed',
       named: false,
       skill: 'skill2',
       effectIndex: 1,

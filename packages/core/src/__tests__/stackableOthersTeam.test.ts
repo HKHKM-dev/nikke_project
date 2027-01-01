@@ -27,13 +27,7 @@ function rangeTeam(ids: readonly number[], controlled: number): TeamInput {
 /** センチの宝物版 S2 の攻撃力▲の、holder に付いた件 */
 function centiAttack(team: TeamInput, holder: number) {
   const centi = team.slots.findIndex((s) => s?.character.resourceId === CENTI);
-  return itemsOf(planTeamRun(team).history, {
-    sourceSlotIndex: centi,
-    holder,
-    kind: 'timed',
-    named: false,
-    stat: 'attack',
-  });
+  return itemsOf(planTeamRun(team).history, { sourceSlotIndex: centi, holder, named: false, stat: 'attack' });
 }
 
 const firstFull = (items: readonly { start: number; stack?: number }[]) =>
@@ -96,8 +90,7 @@ describe('ミカ：スノーバディ + デバフを持つ味方', () => {
   it("adds stacks to Modernia's crit damage but not to her max ammo decrease", () => {
     const { history } = planTeamRun(rangeTeam([MICA_SB, MODERNIA], 1));
     const second = (stat: 'critDamage' | 'maxAmmo') =>
-      itemsOf(history, { sourceSlotIndex: 1, holder: 1, kind: 'timed', named: false, stat }).find((i) => i.stack === 2)!
-        .start;
+      itemsOf(history, { sourceSlotIndex: 1, holder: 1, named: false, stat }).find((i) => i.stack === 2)!.start;
     expect(second('critDamage')).toBeLessThan(second('maxAmmo'));
   });
 });

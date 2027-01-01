@@ -30,12 +30,10 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const log = plan.shots[me]!;
   const shots = log.frames;
   const windows = (skill: SkillSlot, stat: BuffStat) =>
-    itemsOf(plan.history, { sourceSlotIndex: me, holder: me, kind: 'timed', named: false, skill, stat }).map(
-      ({ start, end }) => ({
-        start,
-        end,
-      }),
-    );
+    itemsOf(plan.history, { sourceSlotIndex: me, holder: me, named: false, skill, stat }).map(({ start, end }) => ({
+      start,
+      end,
+    }));
   const single = windows('skill1', 'singlePellet');
   const inside = (w: { start: number; end: number }) => shots.filter((f) => w.start <= f && f < w.end);
   const fixedShot = (k: number) => single.some((w) => w.start <= shots[k]! && shots[k]! < w.end);

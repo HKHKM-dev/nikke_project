@@ -32,14 +32,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maxwell }) =
   const plan = planTeamRun(input);
   const shots = plan.shots[maxwell]!.frames;
   const windows = (filter: Parameters<typeof itemsOf>[1]) => itemsOf(plan.history, filter);
-  const weapon = windows({
-    sourceSlotIndex: maxwell,
-    holder: maxwell,
-    kind: 'timed',
-    named: false,
-    skill: 'burst',
-    stat: 'weapon',
-  });
+  const weapon = windows({ sourceSlotIndex: maxwell, holder: maxwell, named: false, skill: 'burst', stat: 'weapon' });
   const effectIndexOf = (w: (typeof weapon)[number]) => unnamedEffectOf(w.origin)?.effectIndex ?? -1;
 
   it('fires exactly one changed-weapon shot per Burst and returns to the SR', () => {
@@ -78,24 +71,10 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maxwell }) =
 
   it('gives every ally the S2 ATK up from each Burst, and the S1 Max HP up up to 30 stacks', () => {
     for (const holder of input.slots.keys()) {
-      const atk = windows({
-        sourceSlotIndex: maxwell,
-        holder,
-        kind: 'timed',
-        named: false,
-        skill: 'skill2',
-        stat: 'attack',
-      });
+      const atk = windows({ sourceSlotIndex: maxwell, holder, named: false, skill: 'skill2', stat: 'attack' });
       // バーストのフレームから 15 秒（続けて付けば 1 つの窓にまとまる）
       for (const w of weapon) expect(atk.some((a) => a.start <= w.start - 1 && w.start - 1 < a.end)).toBe(true);
-      const hp = windows({
-        sourceSlotIndex: maxwell,
-        holder,
-        kind: 'timed',
-        named: false,
-        skill: 'skill1',
-        stat: 'maxHp',
-      });
+      const hp = windows({ sourceSlotIndex: maxwell, holder, named: false, skill: 'skill1', stat: 'maxHp' });
       expect(Math.max(...hp.map((w) => w.stack ?? 1))).toBe(skillValueOf(MAXWELL, 'skill1', 2));
     }
   });

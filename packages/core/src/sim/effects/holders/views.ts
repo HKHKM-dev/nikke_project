@@ -163,7 +163,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     }
     return applyStatLocks(buffs, locks);
   };
-  /** 当たりと同じ段の件（段 1.5 まで）で、stat が stats のどれかの件の索引 */
+  /** 当たりと同じ段の件（段 1.5 まで。順位の対象の段 2 は名前があっても読まない）で、stat が stats のどれかの件の索引 */
   const hitStageViewsOf = (...stats: readonly BuffStat[]): View[][] =>
     viewsOf((track, e) => (stats as readonly string[]).includes(e.stat) && STAGE_RANK[track.stage] <= STAGE_RANK[1.5]);
   // 当たり: 順位の対象でない当たりの stat。条件つき（段 1.5）の

@@ -118,7 +118,7 @@ describe('{ applied } の発火（timed・付与）', () => {
     // 維持 0 秒の付与は件を作らない
     expect(itemsOf(plan.history, { holder: 0, state: 'camouflage' })).toEqual([]);
     // 0.05 秒の窓は次の記録まで続かないので、件の始まりがそのまま発火のフレーム
-    const items = itemsOf(plan.history, { holder: 0, kind: 'timed', named: false, stat: 'attack' });
+    const items = itemsOf(plan.history, { holder: 0, named: false, stat: 'attack' });
     expect(items.map((i) => i.start)).toEqual(appliedFrames(plan.history, 'camouflage', 0));
   });
 
@@ -164,9 +164,7 @@ describe('{ applied } の発火（timed・付与）', () => {
     };
     const onPersona = { ...onApplied('attack', 1), trigger: { applied: 'persona' } };
     const plan = planTeamRun(teamOf([fixedSlot(TORB, { parsed: defOf(TORB, [persona, onPersona]) })], false));
-    expect(
-      itemsOf(plan.history, { holder: 0, kind: 'timed', named: false, stat: 'attack' }).map((i) => i.start),
-    ).toEqual([0]);
+    expect(itemsOf(plan.history, { holder: 0, named: false, stat: 'attack' }).map((i) => i.start)).toEqual([0]);
   });
 
   it('does not chain across definitions, while damage still fires on the chained record', () => {
@@ -194,7 +192,7 @@ describe('{ applied } の発火（timed・付与）', () => {
       ),
     );
     expect(appliedFrames(plan.history, 'batonPass', 1)).toEqual([0]);
-    expect(itemsOf(plan.history, { holder: 1, sourceSlotIndex: 1, kind: 'timed', named: false })).toEqual([]);
+    expect(itemsOf(plan.history, { holder: 1, sourceSlotIndex: 1, named: false })).toEqual([]);
   });
 
   it('puts the effect on the stage of the grants of the state (stage 1 is seen by a same-frame condition)', () => {
@@ -221,9 +219,7 @@ describe('{ applied } の発火（timed・付与）', () => {
     );
     const attack = plan.history.tracks.find((t) => unnamedEffectOf(t.origin)?.stat === 'attack')!;
     expect(attack.stage).toBe(1);
-    expect(
-      itemsOf(plan.history, { holder: 0, kind: 'timed', named: false, stat: 'critRate' }).map((i) => i.start),
-    ).toEqual([0]);
+    expect(itemsOf(plan.history, { holder: 0, named: false, stat: 'critRate' }).map((i) => i.start)).toEqual([0]);
     expect(plan.history.conditionSkips).toEqual([]);
     // 見る状態の付与が条件つき（段 1.5）なら、{ applied } の効果も段 1.5
     const late = { ...atStart, condition: { selfBuffed: 'critRate' } };
@@ -257,7 +253,7 @@ describe('トーブの宝物版 S1（代用弾丸・応急改造）', () => {
       expect(Math.max(...stacks.map((i) => i.stack!))).toBe(3);
       expect(stacks.every((i) => records.includes(i.start))).toBe(true);
       expect(stacks.find((i) => i.stack === 1)!.start).toBe(records[0]);
-      const crit = itemsOf(plan.history, { holder, kind: 'timed', named: false, stat: 'critDamage' });
+      const crit = itemsOf(plan.history, { holder, named: false, stat: 'critDamage' });
       expect(crit[0]!.start).toBe(records[0]);
       expect(crit.every((i) => records.includes(i.start))).toBe(true);
     }

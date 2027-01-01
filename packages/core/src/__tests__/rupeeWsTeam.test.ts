@@ -77,7 +77,6 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
       const up = itemsOf(plan.history, {
         sourceSlotIndex: r,
         holder,
-        kind: 'timed',
         named: false,
         skill: 'skill2',
         stat: 'burstGaugeSpeed',
@@ -93,7 +92,6 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
       const up = itemsOf(plan.history, {
         sourceSlotIndex: r,
         holder,
-        kind: 'timed',
         named: false,
         skill: 'burst',
         stat: 'reloadSpeed',

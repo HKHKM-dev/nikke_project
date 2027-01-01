@@ -32,14 +32,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const plan = planTeamRun(input);
   const shots = plan.shots[r]!.frames;
   const mileage = itemsOf(plan.history, { holder: r, named: true, state: 'mileage' });
-  const s1 = itemsOf(plan.history, {
-    sourceSlotIndex: r,
-    holder: r,
-    kind: 'timed',
-    named: false,
-    skill: 'skill1',
-    stat: 'critRate',
-  });
+  const s1 = itemsOf(plan.history, { sourceSlotIndex: r, holder: r, named: false, skill: 'skill1', stat: 'critRate' });
   const s1Starts = [...new Set(s1.map((w) => w.start))].sort((a, b) => a - b);
   const stackAt = (f: number) =>
     Math.max(0, ...mileage.filter((w) => w.start <= f && f < w.end).map((w) => w.stack ?? 1));
@@ -92,14 +85,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
       if (input.slots.length === 2) expect(full).toEqual(uses);
       expect(full.length).toBeGreaterThan(3);
       for (const holder of input.slots.keys()) {
-        const up = itemsOf(plan.history, {
-          sourceSlotIndex: r,
-          holder,
-          kind: 'timed',
-          named: false,
-          skill: 'burst',
-          stat: 'attack',
-        });
+        const up = itemsOf(plan.history, { sourceSlotIndex: r, holder, named: false, skill: 'burst', stat: 'attack' });
         expect(up.map((w) => w.start)).toEqual(full);
         for (const w of up) if (w.end < plan.frames) expect(w.end - w.start).toBe(gameSecondsToFrames(5));
       }

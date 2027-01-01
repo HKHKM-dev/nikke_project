@@ -250,7 +250,7 @@ describe('件の一覧でのスタック数の条件と減少（sim/effects/hold
     const lists = run();
     const history = lists.history();
     const starts = (effectIndex: number) =>
-      itemsOf(history, { holder: 0, kind: 'timed', named: false })
+      itemsOf(history, { holder: 0, named: false })
         .filter((i) => unnamedEffectOf(i.origin)?.effectIndex === effectIndex)
         .map((i) => i.start);
     // 4 スタック以上（stacksRef）: 開始 1・2・3 のどれでも付く（付き直しで 1 つの件）。フルスタック: 開始 2 だけ

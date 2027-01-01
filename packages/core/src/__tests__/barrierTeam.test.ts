@@ -72,13 +72,7 @@ describe('ラムのバーストのバリアとアスカ S2（plan/design-skill-s
   it('gives Asuka the element damage up at each Full Burst start while she has the barrier', () => {
     const windows = plan.schedule!.fullBurstWindows;
     const barrier = itemsOf(plan.history, { holder: 2, state: 'barrier' });
-    const element = itemsOf(plan.history, {
-      holder: 2,
-      sourceSlotIndex: 2,
-      kind: 'timed',
-      named: false,
-      stat: 'elementDamage',
-    });
+    const element = itemsOf(plan.history, { holder: 2, sourceSlotIndex: 2, named: false, stat: 'elementDamage' });
     const expected = windows
       .map((w) => w.start)
       .filter((s) => barrier.some((b) => b.start <= s && s < b.end) && s < plan.history.frames);
@@ -88,8 +82,8 @@ describe('ラムのバーストのバリアとアスカ S2（plan/design-skill-s
 
   it('drops the effect in a team where nobody grants a barrier (the team of recording 063)', () => {
     const without = planTeamRun(teamOf([FLOWER, DELTA, ASUKA], 'Wind'));
-    expect(
-      itemsOf(without.history, { holder: 2, sourceSlotIndex: 2, kind: 'timed', named: false, stat: 'elementDamage' }),
-    ).toEqual([]);
+    expect(itemsOf(without.history, { holder: 2, sourceSlotIndex: 2, named: false, stat: 'elementDamage' })).toEqual(
+      [],
+    );
   });
 });

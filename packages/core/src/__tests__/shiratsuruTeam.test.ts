@@ -36,13 +36,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives Pierce only to Snow Crane for 10 s from each Burst', () => {
     expect(uses.length).toBeGreaterThan(2);
-    const pierce = itemsOf(plan.history, {
-      sourceSlotIndex: s,
-      kind: 'timed',
-      named: false,
-      skill: 'burst',
-      stat: 'pierce',
-    });
+    const pierce = itemsOf(plan.history, { sourceSlotIndex: s, named: false, skill: 'burst', stat: 'pierce' });
     expect(new Set(pierce.map((w) => w.holder))).toEqual(new Set([s]));
     expect(pierce.map((w) => [w.start, w.end])).toEqual(
       uses.map((f) => [f, Math.min(f + gameSecondsToFrames(10), plan.frames)]),

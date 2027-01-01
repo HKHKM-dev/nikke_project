@@ -55,7 +55,7 @@ describe('録画 0063 の編成の窓（4 節）', () => {
 describe('1 パス目のループの回復', () => {
   it('gives the S1 attack items on the heals of the loop (the burst heal), at the stage the ranking reads', () => {
     const plan = planTeamRun(PRACTICAL);
-    const items = itemsOf(plan.history, { kind: 'timed', named: false, skill: 'skill1', stat: 'attack' }).filter(
+    const items = itemsOf(plan.history, { named: false, skill: 'skill1', stat: 'attack' }).filter(
       (i) => unnamedEffectOf(i.origin)?.source.resourceId === 830,
     );
     expect(items.length).toBeGreaterThan(0);

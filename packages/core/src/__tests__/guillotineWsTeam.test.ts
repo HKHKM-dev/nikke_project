@@ -65,7 +65,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, input) => {
     const water = input.slots.flatMap((s, i) => (s?.character.element === 'Water' ? [i] : []));
     expect(water).toContain(W);
     for (const stat of ['elementDamage', 'attack'] as const) {
-      const windows = itemsOf(plan.history, { sourceSlotIndex: W, kind: 'timed', named: false, skill: 'skill1', stat });
+      const windows = itemsOf(plan.history, { sourceSlotIndex: W, named: false, skill: 'skill1', stat });
       expect([...new Set(windows.map((w) => w.holder))].sort()).toEqual(water);
       for (const holder of water) {
         const own = windows.filter((w) => w.holder === holder);

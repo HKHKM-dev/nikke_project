@@ -35,22 +35,10 @@ const B = 2;
 describe('撮影の編成・宝物版（エクシアのバーストだけ使う）', () => {
   const plan = planTeamRun(rangeTeam(3, [F, B]));
   const peace = itemsOf(plan.history, { named: true, state: 'heartOfPeace' });
-  const maxHpOnly = itemsOf(plan.history, { sourceSlotIndex: F, kind: 'timed', named: false, stat: 'maxHpOnly' });
+  const maxHpOnly = itemsOf(plan.history, { sourceSlotIndex: F, named: false, stat: 'maxHpOnly' });
   const barrier = itemsOf(plan.history, { sourceSlotIndex: F, named: true, state: 'barrier' });
-  const attack = itemsOf(plan.history, {
-    sourceSlotIndex: F,
-    kind: 'timed',
-    named: false,
-    skill: 'skill2',
-    stat: 'attack',
-  });
-  const trueDamage = itemsOf(plan.history, {
-    sourceSlotIndex: F,
-    kind: 'timed',
-    named: false,
-    skill: 'skill2',
-    stat: 'trueDamage',
-  });
+  const attack = itemsOf(plan.history, { sourceSlotIndex: F, named: false, skill: 'skill2', stat: 'attack' });
+  const trueDamage = itemsOf(plan.history, { sourceSlotIndex: F, named: false, skill: 'skill2', stat: 'trueDamage' });
   const exiaUses = plan.schedule!.activations.filter((a) => a.slotIndex === E);
 
   it('gives Peace of Mind to Flora and both adjacent allies for the whole battle', () => {
@@ -103,13 +91,7 @@ describe('撮影の編成・宝物版（エクシアのバーストだけ使う�
 describe('撮影の編成・宝物版（バーストを使わない）', () => {
   const plan = planTeamRun(rangeTeam(3, [E, F, B]));
   const ownStacks = itemsOf(plan.history, { holder: E, named: true, state: 'collectHackingCode' });
-  const allyAttack = itemsOf(plan.history, {
-    sourceSlotIndex: E,
-    holder: E,
-    kind: 'timed',
-    named: false,
-    stat: 'attack',
-  });
+  const allyAttack = itemsOf(plan.history, { sourceSlotIndex: E, holder: E, named: false, stat: 'attack' });
   const without = (() => {
     const input = rangeTeam(3, [E, F, B]);
     input.slots[F]!.skills!.definition = {
@@ -122,7 +104,7 @@ describe('撮影の編成・宝物版（バーストを使わない）', () => {
     };
     input.slots[F]!.skills!.treasurePhase = 0;
     const p = planTeamRun(input);
-    return itemsOf(p.history, { sourceSlotIndex: E, holder: E, kind: 'timed', named: false, stat: 'attack' });
+    return itemsOf(p.history, { sourceSlotIndex: E, holder: E, named: false, stat: 'attack' });
   })();
 
   it('fires no barrier without a Burst Stage 2 entry', () => {
@@ -130,13 +112,7 @@ describe('撮影の編成・宝物版（バーストを使わない）', () => {
   });
 
   it('raises True Damage of all allies for 10 s from the start of battle (the heal over time at full HP)', () => {
-    const td = itemsOf(plan.history, {
-      sourceSlotIndex: F,
-      holder: B,
-      kind: 'timed',
-      named: false,
-      stat: 'trueDamage',
-    });
+    const td = itemsOf(plan.history, { sourceSlotIndex: F, holder: B, named: false, stat: 'trueDamage' });
     expect(td.map((w) => [w.start, w.end])).toEqual([[0, gameSecondsToFrames(10)]]);
   });
 

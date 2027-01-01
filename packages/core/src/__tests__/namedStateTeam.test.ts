@@ -272,7 +272,7 @@ describe('1 パス目の順位に入る状態の中身（アリス + クイー�
 
   it('chooses the same targets for the charge speed (shooter) and the charge damage of the same fire', () => {
     const ofAlice = (stat: 'chargeSpeed' | 'chargeDamage') =>
-      itemsOf(plan.history, { kind: 'timed', named: false, stat }).filter(
+      itemsOf(plan.history, { named: false, stat }).filter(
         (i) =>
           unnamedEffectOf(i.origin)?.source.resourceId === 191 && unnamedEffectOf(i.origin)?.target === 'topAttack',
       );

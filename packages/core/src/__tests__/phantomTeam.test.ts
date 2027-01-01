@@ -114,7 +114,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives Attack Damage up from the hit on the Calling Card until the next shot, except on the hit where S2 removes it', () => {
     const shots = sim.shots[s]!.frames;
-    const up = items({ holder: s, kind: 'timed', named: false, skill: 'skill1', stat: 'attackDamage' });
+    const up = items({ holder: s, named: false, skill: 'skill1', stat: 'attackDamage' });
     // 最初の命中（条件は自動なので、命中の期待値が 1 に届いた発）で付いた予告状を同じ発で見て、次の発に乗る
     const first = card[0]!.start;
     expect(shots).toContain(first - 1);
@@ -125,7 +125,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives ATK and Distributed Damage up every 10 shots', () => {
     const shots = sim.shots[s]!.frames;
-    const atk = items({ holder: s, kind: 'timed', named: false, skill: 'skill2', stat: 'attack' });
+    const atk = items({ holder: s, named: false, skill: 'skill2', stat: 'attack' });
     expect(atk[0]!.start).toBe(shots[9]! + 1);
   });
 });

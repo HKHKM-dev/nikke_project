@@ -65,31 +65,15 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const shots = plan.shots[ade]!.frames;
   const windows = (filter: Parameters<typeof itemsOf>[1]) =>
     itemsOf(plan.history, filter).map(({ start, end }) => ({ start, end }));
-  const s1 = windows({
-    sourceSlotIndex: ade,
-    holder: ade,
-    kind: 'timed',
-    named: false,
-    skill: 'skill1',
-    stat: 'attack',
-  });
-  const s2 = windows({
-    sourceSlotIndex: ade,
-    holder: ade,
-    kind: 'timed',
-    named: false,
-    skill: 'skill2',
-    stat: 'pierceDamage',
-  });
+  const s1 = windows({ sourceSlotIndex: ade, holder: ade, named: false, skill: 'skill1', stat: 'attack' });
+  const s2 = windows({ sourceSlotIndex: ade, holder: ade, named: false, skill: 'skill2', stat: 'pierceDamage' });
   const landingAt = (frame: number) => plan.landing!.spans.find((s) => s.start <= frame && frame < s.end)!.landing;
 
   it('gives the S1 ATK up and the S2 Pierce Damage up to every ally in the same windows', () => {
     expect(s1.length).toBeGreaterThan(0);
     expect(s2).toEqual(s1);
     input.slots.forEach((_, holder) =>
-      expect(
-        windows({ sourceSlotIndex: ade, holder, kind: 'timed', named: false, skill: 'skill1', stat: 'attack' }),
-      ).toEqual(s1),
+      expect(windows({ sourceSlotIndex: ade, holder, named: false, skill: 'skill1', stat: 'attack' })).toEqual(s1),
     );
   });
 

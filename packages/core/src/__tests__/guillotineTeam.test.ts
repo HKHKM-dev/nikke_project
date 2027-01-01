@@ -51,7 +51,6 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     const windows = itemsOf(plan.history, {
       sourceSlotIndex: g,
       holder: g,
-      kind: 'timed',
       named: false,
       skill: 'skill2',
       stat: 'attack',

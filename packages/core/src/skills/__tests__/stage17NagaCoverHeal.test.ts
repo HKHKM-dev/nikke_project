@@ -39,13 +39,7 @@ describe('ナガの S1 の遮蔽物 HP 回復とティアの S1（ティア（1 
   // 通常攻撃 12 回ごと（値 01）
   const every = Number(characterOf(NAGA).skills.skill1.values[0]![9]);
   const healShots = nagaShots.filter((_, k) => (k + 1) % every === 0);
-  const tiaAttackDamage = itemsOf(p.history, {
-    holder: 0,
-    sourceSlotIndex: 0,
-    kind: 'timed',
-    named: false,
-    stat: 'attackDamage',
-  });
+  const tiaAttackDamage = itemsOf(p.history, { holder: 0, sourceSlotIndex: 0, named: false, stat: 'attackDamage' });
   const tiaBursts = p.schedule!.activations.filter((a) => a.slotIndex === 0);
 
   it('starts Tia S1 attack damage up on the frame after every 12th Naga shot (Tia is an earlier slot)', () => {
@@ -62,25 +56,13 @@ describe('ナガの S1 の遮蔽物 HP 回復とティアの S1（ティア（1 
   });
 
   it('gives Naga herself the attack damage up on the frame after her own 12th shot (self is next frame)', () => {
-    const onNaga = itemsOf(p.history, {
-      holder: 1,
-      sourceSlotIndex: 0,
-      kind: 'timed',
-      named: false,
-      stat: 'attackDamage',
-    });
+    const onNaga = itemsOf(p.history, { holder: 1, sourceSlotIndex: 0, named: false, stat: 'attackDamage' });
     expect(onNaga.map((i) => i.start)).toEqual(tiaAttackDamage.map((i) => i.start));
   });
 
   it('does not start the window from Naga without her cover heal (only from Tia own burst)', () => {
     const q = plan([fixedSlot(TIA, SLOT_OPTIONS), fixedSlot(NAGA, { ...SLOT_OPTIONS, parsed: withoutCoverHeal() })]);
-    const items = itemsOf(q.history, {
-      holder: 0,
-      sourceSlotIndex: 0,
-      kind: 'timed',
-      named: false,
-      stat: 'attackDamage',
-    });
+    const items = itemsOf(q.history, { holder: 0, sourceSlotIndex: 0, named: false, stat: 'attackDamage' });
     const bursts = q.schedule!.activations.filter((a) => a.slotIndex === 0);
     expect(items.length).toBe(bursts.length);
     expect(tiaBursts.length).toBeGreaterThanOrEqual(bursts.length);
@@ -104,9 +86,7 @@ describe('リターの S2 の遮蔽物 HP 回復とティアの S1', () => {
   const PERIOD = 883; // ceil(15 ÷ 0.017)
   const DELAY = 28;
   const startsOf = (p: ReturnType<typeof plan>, holder: number) =>
-    itemsOf(p.history, { holder, sourceSlotIndex: holder, kind: 'timed', named: false, stat: 'attackDamage' }).map(
-      (i) => i.start,
-    );
+    itemsOf(p.history, { holder, sourceSlotIndex: holder, named: false, stat: 'attackDamage' }).map((i) => i.start);
 
   it('starts Tia S1 attack damage up 28 f after every 15 s activation in a 2-unit team (Tia never bursts first)', () => {
     const p = plan([fixedSlot(LITER, SLOT_OPTIONS), fixedSlot(TIA, SLOT_OPTIONS)]);

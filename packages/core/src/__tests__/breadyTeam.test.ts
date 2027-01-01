@@ -30,8 +30,8 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const plan = planTeamRun(input);
   const lingering = itemsOf(plan.history, { holder: b, state: 'lingeringTaste' });
   const recommended = itemsOf(plan.history, { holder: b, state: 'recommendedTaste' });
-  const sustainedUps = itemsOf(plan.history, { holder: b, kind: 'timed', named: false, stat: 'sustainedDamage' });
-  const distributedUps = itemsOf(plan.history, { holder: b, kind: 'timed', named: false, stat: 'distributedDamage' });
+  const sustainedUps = itemsOf(plan.history, { holder: b, named: false, stat: 'sustainedDamage' });
+  const distributedUps = itemsOf(plan.history, { holder: b, named: false, stat: 'distributedDamage' });
   const shots = plan.shots[b]!.frames;
   const hits = plan.skillHits.filter((h) => h.slotIndex === b);
   const inAny = (items: readonly { start: number; end: number }[], f: number) =>

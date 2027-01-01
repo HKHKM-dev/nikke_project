@@ -62,7 +62,7 @@ describe('実戦寄りの編成', () => {
   });
 
   it('gives the S1 attack items on every heal of the loop (own burst and Yuni), at the stage the ranking reads', () => {
-    const items = itemsOf(plan.history, { kind: 'timed', named: false, skill: 'skill1', stat: 'attack' }).filter(
+    const items = itemsOf(plan.history, { named: false, skill: 'skill1', stat: 'attack' }).filter(
       (i) => unnamedEffectOf(i.origin)?.source.resourceId === 830,
     );
     expect(items.length).toBeGreaterThan(0);

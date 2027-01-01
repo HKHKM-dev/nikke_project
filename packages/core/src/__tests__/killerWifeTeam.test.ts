@@ -33,14 +33,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const activations = plan.schedule!.activations.filter((a) => a.slotIndex === kw).map((a) => a.frame);
 
   it('gives Pierce from the frame after a full-charge shot through the next shot, about every third shot', () => {
-    const pierce = windows({
-      sourceSlotIndex: kw,
-      holder: kw,
-      kind: 'timed',
-      named: false,
-      skill: 'skill1',
-      stat: 'pierce',
-    });
+    const pierce = windows({ sourceSlotIndex: kw, holder: kw, named: false, skill: 'skill1', stat: 'pierce' });
     expect(pierce.length).toBeGreaterThan(10);
     expect(Math.abs(pierce.length - shots.length / 3)).toBeLessThan(2);
     for (const w of pierce) {
@@ -52,14 +45,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives the S2 Attack Damage up to every ally from the frame after the fifth full-charge shot', () => {
     input.slots.forEach((_, holder) => {
-      const s2 = windows({
-        sourceSlotIndex: kw,
-        holder,
-        kind: 'timed',
-        named: false,
-        skill: 'skill2',
-        stat: 'attackDamage',
-      });
+      const s2 = windows({ sourceSlotIndex: kw, holder, named: false, skill: 'skill2', stat: 'attackDamage' });
       expect(s2[0]!.start).toBe(shots[4]! + 1);
     });
   });
@@ -72,7 +58,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
         .map((a) => own.find((f) => f >= a && f < a + TEN_SECONDS))
         .filter((f): f is number => f !== undefined)
         .map((f) => ({ start: f + 1, end: Math.min(f + 1 + TEN_SECONDS, plan.frames) }));
-      const got = windows({ sourceSlotIndex: kw, holder, kind: 'timed', named: false, skill: 'burst', stat: 'attack' });
+      const got = windows({ sourceSlotIndex: kw, holder, named: false, skill: 'burst', stat: 'attack' });
       expect(got).toEqual(expected);
     });
   });
@@ -82,7 +68,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
       const sun = input.slots.findIndex((s) => s?.character.resourceId === IDOLL_SUN);
       const delta = input.slots.findIndex((s) => s?.character.resourceId === DELTA);
       const of = (holder: number) =>
-        windows({ sourceSlotIndex: kw, holder, kind: 'timed', named: false, skill: 'skill1', stat: 'pierceDamage' });
+        windows({ sourceSlotIndex: kw, holder, named: false, skill: 'skill1', stat: 'pierceDamage' });
       expect(of(kw).length).toBe(plan.schedule!.fullBurstWindows.length);
       expect(of(delta)).toEqual(of(kw));
       expect(of(sun)).toEqual([]);

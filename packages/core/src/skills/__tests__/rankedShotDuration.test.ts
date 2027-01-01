@@ -47,7 +47,7 @@ function team(deltaAttack: number, sunAttack: number): TimelineSlot[] {
 /** S2 の 3 行目の件（持ち主ごとの一覧編: 1 パス目の履歴。plan/design-holder-effects.md 段 B） */
 function line3Items(slots: TimelineSlot[]) {
   const { first: pass, timeline } = firstPassTimeline(slots, { frames: FRAMES, burst: true });
-  const items = itemsOf(pass.history, { kind: 'timed', named: false, skill: 'skill2', stat: 'normalCritRate' }).filter(
+  const items = itemsOf(pass.history, { named: false, skill: 'skill2', stat: 'normalCritRate' }).filter(
     (i) => unnamedEffectOf(i.origin)?.target === 'topAttack',
   );
   return { pass, timeline, items };

@@ -81,7 +81,7 @@ describe('硫酸弾の刻みのゲージ（C-1802）', () => {
 describe('ジル単騎（バーストなし）', () => {
   const p = plan([JILL]);
   const log = p.shots[0]!;
-  const magnum = itemsOf(p.history, { holder: 0, kind: 'timed', named: false, stat: 'normalAttackDamage' });
+  const magnum = itemsOf(p.history, { holder: 0, named: false, stat: 'normalAttackDamage' });
 
   it('reapplies Magnum Round on the frame after every reload completes, covering the 9 rounds of each magazine', () => {
     expect(log.reloadEnds!.length).toBeGreaterThan(10);
@@ -130,9 +130,7 @@ describe('リター（I）・デルタ（II）・ジル（III）のバースト'
     const drain = p.instants.find((x) => x.sourceSlotIndex === 2 && x.effect.kind === 'ammoDecrease')!;
     const lastInWindow = log.lastShotFrames!.find((f) => f > drain.frame && f < drain.frame + 588)!;
     expect(log.reloadEnds).toContain(lastInWindow + 1);
-    const starts = itemsOf(p.history, { holder: 2, kind: 'timed', named: false, stat: 'normalAttackDamage' }).map(
-      (i) => i.start,
-    );
+    const starts = itemsOf(p.history, { holder: 2, named: false, stat: 'normalAttackDamage' }).map((i) => i.start);
     expect(starts).toContain(lastInWindow + 1);
   });
 });

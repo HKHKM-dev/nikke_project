@@ -78,13 +78,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, mary }) => {
   it('adds one S2 tier from each of her first three Burst uses, for 3, 5 and 10 seconds (C-1532)', () => {
     expect(uses.length).toBeGreaterThan(3);
     for (const holder of water) {
-      const tiers = itemsOf(plan.history, {
-        sourceSlotIndex: mary,
-        holder,
-        kind: 'timed',
-        named: false,
-        skill: 'skill2',
-      });
+      const tiers = itemsOf(plan.history, { sourceSlotIndex: mary, holder, named: false, skill: 'skill2' });
       for (let k = 0; k < 3; k++) {
         const tier = tiers.filter((w) => unnamedEffectOf(w.origin)?.effectIndex === k);
         // k 段目は、自分の k + 1 回目以降のバーストの使用のたびに付く（編成のほかの I・II・III の使用は数えない）
@@ -94,9 +88,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, mary }) => {
       }
     }
     for (const holder of others)
-      expect(
-        itemsOf(plan.history, { sourceSlotIndex: mary, holder, kind: 'timed', named: false, skill: 'skill2' }),
-      ).toEqual([]);
+      expect(itemsOf(plan.history, { sourceSlotIndex: mary, holder, named: false, skill: 'skill2' })).toEqual([]);
   });
 
   it('gives the Burst ATK up only to Water allies for 3 seconds from each use (C-1533)', () => {
@@ -104,7 +96,6 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, mary }) => {
       const items = itemsOf(plan.history, {
         sourceSlotIndex: mary,
         holder,
-        kind: 'timed',
         named: false,
         skill: 'burst',
         stat: 'attack',
@@ -114,14 +105,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, mary }) => {
     }
     for (const holder of others)
       expect(
-        itemsOf(plan.history, {
-          sourceSlotIndex: mary,
-          holder,
-          kind: 'timed',
-          named: false,
-          skill: 'burst',
-          stat: 'attack',
-        }),
+        itemsOf(plan.history, { sourceSlotIndex: mary, holder, named: false, skill: 'burst', stat: 'attack' }),
       ).toEqual([]);
   });
 

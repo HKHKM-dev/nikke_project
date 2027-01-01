@@ -42,7 +42,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const treasure = input.slots[s]!.skills!.treasurePhase === 3;
   const items = (filter: Parameters<typeof itemsOf>[1]) => itemsOf(plan.history, { sourceSlotIndex: s, ...filter });
   const concealment = items({ holder: s, named: true, state: 'concealment' });
-  const crit = items({ holder: s, kind: 'timed', named: false, skill: 'skill1', stat: 'critRate' });
+  const crit = items({ holder: s, named: false, skill: 'skill1', stat: 'critRate' });
   const concealedAt = (f: number) => concealment.some((w) => w.start <= f && f < w.end);
   const bursts = plan.schedule?.activations.filter((a) => a.slotIndex === s) ?? [];
 
@@ -92,7 +92,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('gives Damage Taken up for 30 s from each Burst hit only against a Water Code enemy (treasure only)', () => {
-    const taken = items({ kind: 'timed', named: false, skill: 'burst', stat: 'damageTaken' });
+    const taken = items({ named: false, skill: 'burst', stat: 'damageTaken' });
     if (!treasure || input.enemy.element !== 'Water') {
       expect(taken).toEqual([]);
       return;

@@ -76,13 +76,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('adds one max HP only stack at each Full Burst end up to four, and the Late ATK increase follows', () => {
-    const stacks = itemsOf(plan.history, {
-      holder: d,
-      kind: 'timed',
-      named: false,
-      skill: 'skill2',
-      stat: 'maxHpOnly',
-    });
+    const stacks = itemsOf(plan.history, { holder: d, named: false, skill: 'skill2', stat: 'maxHpOnly' });
     const fbEnds = windows.map((w) => w.end).filter((f) => f < plan.frames);
     expect(stacks.length).toBeGreaterThan(0);
     expect([...new Set(stacks.map((w) => w.start))].sort((a, b) => a - b)).toEqual(fbEnds.slice(0, 4));

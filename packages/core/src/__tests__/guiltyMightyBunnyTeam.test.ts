@@ -79,7 +79,7 @@ describe('マイティストンプ（撮影 B）', () => {
   const plan = planTeamRun(CHAIN);
   const log = plan.shots[2]!;
   const uses = plan.schedule!.activations.filter((a) => a.slotIndex === 2);
-  const weapon = itemsOf(plan.history, { holder: 2, kind: 'timed', named: false, stat: 'weapon' });
+  const weapon = itemsOf(plan.history, { holder: 2, named: false, stat: 'weapon' });
   const stomps = log.weaponChangeShotFrames ?? [];
 
   it('changes the weapon at each burst of Guilty and fires exactly one Mighty Stomp in each window', () => {

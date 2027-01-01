@@ -70,7 +70,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     const inStargazer = windows.filter((w) => stargazerAt(w.start));
     expect(inStargazer.length).toBeGreaterThan(2);
     for (const stat of ['projectileExplosionDamage', 'attackDamage'] as const) {
-      const up = fromAbyssta({ kind: 'timed', named: false, skill: 'skill2', stat });
+      const up = fromAbyssta({ named: false, skill: 'skill2', stat });
       expect(new Set(up.map((w) => w.holder))).toEqual(new Set([idol]));
       expect(up.map((w) => [w.start, w.end])).toEqual(inStargazer.map((w) => [w.start, Math.min(w.end, plan.frames)]));
     }
@@ -96,6 +96,6 @@ describe('アニス：スターのいない編成（アビスタ + I-DOLL・フ�
   it('gives nobody the effects on her favorite pop star', () => {
     expect(plan.schedule!.fullBurstWindows.length).toBeGreaterThan(2);
     expect(itemsOf(plan.history, { sourceSlotIndex: 0, named: true, state: 'aftershow' })).toEqual([]);
-    expect(itemsOf(plan.history, { sourceSlotIndex: 0, kind: 'timed', named: false, skill: 'skill2' })).toEqual([]);
+    expect(itemsOf(plan.history, { sourceSlotIndex: 0, named: false, skill: 'skill2' })).toEqual([]);
   });
 });

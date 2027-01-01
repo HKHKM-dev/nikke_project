@@ -69,14 +69,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, nayuta }) =>
     const fiveSeconds = gameSecondsToFrames(5);
     for (const holder of slots) {
       for (const stat of ['coreDamage', 'attack'] as const) {
-        const items = itemsOf(plan.history, {
-          holder,
-          sourceSlotIndex: nayuta,
-          skill: 'skill1',
-          kind: 'timed',
-          named: false,
-          stat,
-        });
+        const items = itemsOf(plan.history, { holder, sourceSlotIndex: nayuta, skill: 'skill1', named: false, stat });
         expect(items.length).toBeGreaterThan(0);
         // 3 秒ごとに付き直すので、最初の付与から戦闘の終わりまで途切れない
         expect(items[0]!.start).toBe(ticks[0]);
@@ -102,7 +95,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, nayuta }) =>
 describe('記憶燃焼（リター・ナユタ・アリス）', () => {
   const input = fixedTeam([LITER, NAYUTA, ALICE], 1);
   const plan = planTeamRun(input);
-  const weapon = itemsOf(plan.history, { holder: 1, kind: 'timed', named: false, stat: 'weapon' });
+  const weapon = itemsOf(plan.history, { holder: 1, named: false, stat: 'weapon' });
   const incineration = itemsOf(plan.history, { holder: 1, state: 'memoryIncineration' });
   const changed = plan.shots[1]!.weaponChangeShotFrames ?? [];
   const inside = (f: number) => weapon.some((w) => w.start <= f && f < w.end);

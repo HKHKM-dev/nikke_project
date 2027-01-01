@@ -68,13 +68,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     expect(uses.length).toBeGreaterThan(3);
     const expected = windowsFrom(uses, seconds, plan.frames);
     for (let holder = 0; holder < input.slots.length; holder++) {
-      const windows = itemsOf(plan.history, {
-        sourceSlotIndex: j,
-        holder,
-        kind: 'timed',
-        named: false,
-        skill: 'burst',
-      });
+      const windows = itemsOf(plan.history, { sourceSlotIndex: j, holder, named: false, skill: 'burst' });
       expect(
         windows.map(({ start, end }) => ({ start, end })),
         `holder ${holder}`,

@@ -622,7 +622,7 @@ export type ResolvedTimedEffect = ResolvedEffect & {
   /** 定義の delayFrames を写したもの（sim/effects/holders/items.ts の startOfFire。plan/design-shot-count-trigger-frame.md 6 節） */
   delayFrames?: number;
   /**
-   * 定義の perCount を写したもの（値 × 発火のフレームのスタック数かカウンタの値。sim/effects/holders/fire.ts の fireTimed。
+   * 定義の perCount を写したもの（値 × 発火のフレームのスタック数かカウンタの値。sim/effects/holders/fire.ts の fireGrant。
    * plan/design-maids.md 2.1 節・plan/design-guillotine-ws.md 2.3 節）
    */
   perCount?: { state: NamedStateId } | { counter: CounterId };
@@ -632,7 +632,7 @@ export type ResolvedTimedEffect = ResolvedEffect & {
   decrease?: true;
   /**
    * 定義の holderHit の秒を解いたフレーム（plan/design-killer-wife.md 2.2 節）。有れば件は、発火からこのフレーム数の間の
-   * 持ち主の最初の射撃の次のフレームから durationFrames（sim/effects/holders/items.ts の timedItems）
+   * 持ち主の最初の射撃の次のフレームから durationFrames（sim/effects/holders/items.ts の grantItems）
    */
   holderHitWithinFrames?: number;
 };

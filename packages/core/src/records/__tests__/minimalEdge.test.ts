@@ -149,7 +149,6 @@ describe('sim で端を動かす', () => {
     const slot = rec.team.findIndex((m) => m.rid === 871);
     const filter = {
       sourceSlotIndex: slot,
-      kind: 'timed' as const,
       named: false,
       skill: 'burst' as const,
       effectIndex: 1,
@@ -176,7 +175,6 @@ describe('感度で外れる組と残る組', () => {
   const slot = rec.team.findIndex((m) => m.rid === 871);
   const windows = itemsOf(runSimulation(buildTeamInput(rec, o.compare!.setup, data)).history, {
     sourceSlotIndex: slot,
-    kind: 'timed',
     named: false,
     skill: 'burst',
     effectIndex: 1,

@@ -196,11 +196,11 @@ describe('スノーホワイト：ヘビーアームズ単騎（灼熱の的・�
 
   it('applies the attack increase on full charge and the damage taken increase to the very first full-charge shot', () => {
     const first = shots[0]!;
-    const atk = itemsOf(plan.history, { holder: 0, kind: 'timed', named: false, stat: 'attack' });
+    const atk = itemsOf(plan.history, { holder: 0, named: false, stat: 'attack' });
     // 「フルチャージした時」は満ちたフレーム（撃つ 1f 前）から 5 秒。付き直しで延びる
     expect(atk[0]!.start).toBe(first - 1);
     expect(atk.some((i) => i.start <= first && first < i.end)).toBe(true);
-    const taken = itemsOf(plan.history, { kind: 'timed', named: false, stat: 'damageTaken' });
+    const taken = itemsOf(plan.history, { named: false, stat: 'damageTaken' });
     expect(taken[0]!.start).toBe(21);
     const buffs = plan.timeline.segments.find((x) => x.start <= first && first < x.end)!.slots[0]!.buffs;
     expect(buffs.attackRatio).toBeCloseTo(s2(3) / 100, 9);
@@ -456,7 +456,7 @@ describe('スノーホワイト：ヘビーアームズが唯一の III の編�
   it('raises her own attack damage for 10 s from the burst and her attack on entering burst stage 3', () => {
     const { fa1 } = around(bursts[0]!);
     expect(buffsAt(fa1).attackDamage).toBeCloseTo(b(3) / 100, 9);
-    const stage3 = itemsOf(r.history, { holder: m, kind: 'timed', named: false, stat: 'attack' }).filter(
+    const stage3 = itemsOf(r.history, { holder: m, named: false, stat: 'attack' }).filter(
       (i) => unnamedEffectOf(i.origin)?.trigger === 'burstStage3Enter',
     );
     expect(stage3.map((i) => i.end - i.start)).toEqual([588, 588]);

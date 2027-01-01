@@ -47,7 +47,7 @@ describe('録画 0710 の編成（ラム・I-DOLL・サン・フォルクヴァ�
 
   // C-0695: 使った時に 1 回だけ S1 を起こし、吸収回復の窓の中の命中では付き直さない（窓は発動ごとに 1 つ）
   it('gives Asuka S1 once per burst use, for 25 s from the use', () => {
-    const s1 = itemsOf(plan.history, { holder: ASUKA, kind: 'timed', named: false, skill: 'skill1', stat: 'attack' });
+    const s1 = itemsOf(plan.history, { holder: ASUKA, named: false, skill: 'skill1', stat: 'attack' });
     expect(s1.map((i) => i.start)).toEqual(uses);
     // 最後の回は戦闘の終わりで切れる
     for (const i of s1.slice(0, -1)) expect(i.end - i.start).toBe(gameSecondsToFrames(25));
@@ -78,7 +78,7 @@ describe('同じフレームに付く攻撃力▲（録画 0710 の編成で、�
 
   it('leaves out the attack increase applied in the frame of the burst use (A)', () => {
     const plan = planTeamRun(team0710(boosted('burstUse')));
-    const own = itemsOf(plan.history, { holder: FW, kind: 'timed', named: false, skill: 'burst', stat: 'attack' });
+    const own = itemsOf(plan.history, { holder: FW, named: false, skill: 'burst', stat: 'attack' });
     const targets = healTargets(plan);
     expect(targets.length).toBeGreaterThan(3);
     for (const t of targets) expect(own.some((i) => i.start === t.frame)).toBe(true);

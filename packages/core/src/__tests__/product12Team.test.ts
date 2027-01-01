@@ -54,13 +54,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const shots = plan.shots[s]!.frames;
 
   it('gives Attack up from the frame after every 200th shot for 5 s, refreshed by the next within the window', () => {
-    const windows = itemsOf(plan.history, {
-      sourceSlotIndex: s,
-      holder: s,
-      kind: 'timed',
-      named: false,
-      skill: 'skill1',
-    });
+    const windows = itemsOf(plan.history, { sourceSlotIndex: s, holder: s, named: false, skill: 'skill1' });
     const starts = shots.filter((_, i) => (i + 1) % 200 === 0).map((f) => f + 1);
     const expected: ReturnType<typeof windowsFrom> = [];
     for (const w of windowsFrom(starts, 5, plan.frames)) {

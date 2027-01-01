@@ -38,13 +38,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (name, { input, fire }) => {
   const mine = schedule.activations.filter((a) => a.slotIndex === n);
 
   it('adds one Elemental Advantage tier from each of the first three Stage 3 entries, each for 10 seconds', () => {
-    const tiers = itemsOf(plan.history, {
-      holder: n,
-      kind: 'timed',
-      named: false,
-      skill: 'skill2',
-      stat: 'elementDamage',
-    });
+    const tiers = itemsOf(plan.history, { holder: n, named: false, skill: 'skill2', stat: 'elementDamage' });
     expect(entries.length).toBeGreaterThanOrEqual(3);
     for (let k = 0; k < 3; k++) {
       const tier = tiers
@@ -65,7 +59,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (name, { input, fire }) => {
   });
 
   it('changes the weapon for 7 seconds on each Burst, with an additional hit per changed shot only against Fire', () => {
-    const weapon = itemsOf(plan.history, { holder: n, kind: 'timed', named: false, skill: 'burst', stat: 'weapon' });
+    const weapon = itemsOf(plan.history, { holder: n, named: false, skill: 'burst', stat: 'weapon' });
     const uses = mine.map(effectFrameOf).filter((f) => f < plan.frames);
     expect(weapon.length).toBe(uses.length);
     expect(weapon.length).toBeGreaterThanOrEqual(2);

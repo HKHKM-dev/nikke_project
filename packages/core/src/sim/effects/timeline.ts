@@ -55,13 +55,7 @@ import {
   type TriggerFire,
 } from './triggers.ts';
 import type { NamedStateId } from '../../skills/states.ts';
-import {
-  SKILL_SLOTS,
-  isHitStateStat,
-  isMaxHpStat,
-  isStateStat,
-  type SkillDefinition,
-} from '../../skills/types.ts';
+import { SKILL_SLOTS, isHitStateStat, isMaxHpStat, isStateStat, type SkillDefinition } from '../../skills/types.ts';
 import type { FrameRange } from '../../inputTypes.ts';
 export type { FrameRange } from '../../inputTypes.ts';
 
@@ -621,7 +615,7 @@ export function shotCountStackItems(
 
 /**
  * 「命中させた味方に」の件の始まり（plan/design-killer-wife.md 2.2 節）。発火 s ごとに、[s, s + withinFrames) の持ち主の
- * 最初の射撃 f の次のフレーム（f 自身には乗らない）。無ければ付かない。件は秒の維持の件（effectItems）と同じに作るので、その後の
+ * 最初の射撃 f の次のフレーム（f 自身には乗らない）。無ければ付かない。件は秒の維持の件（grantItems）と同じに作るので、その後の
  * 射撃では付き直さない
  */
 export function holderHitStarts(

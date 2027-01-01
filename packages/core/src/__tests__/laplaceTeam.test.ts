@@ -50,7 +50,6 @@ describe.each(Object.entries(CASES))('編成: %s', (name, { input, treasure }) =
   const weapon = itemsOf(plan.history, {
     sourceSlotIndex: L,
     holder: L,
-    kind: 'timed',
     named: false,
     skill: 'burst',
     stat: 'weapon',

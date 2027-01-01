@@ -32,7 +32,7 @@ const FIRES_TO_50 = 17;
 describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const scarlet = input.slots.findIndex((s) => s?.character.resourceId === SCARLET);
   const plan = planTeamRun(input);
-  const timed = { sourceSlotIndex: scarlet, holder: scarlet, kind: 'timed', named: false } as const;
+  const timed = { sourceSlotIndex: scarlet, holder: scarlet, named: false } as const;
   const windows = (filter: Parameters<typeof itemsOf>[1]) =>
     itemsOf(plan.history, filter).map(({ start, end }) => ({ start, end }));
   // S1 の発火（攻撃力▲の件の列の始まり。現在の HP▼ と同じきっかけ）

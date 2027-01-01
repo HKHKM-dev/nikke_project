@@ -147,13 +147,7 @@ describe('美しさと S1 の攻撃力▲の読み直し（段 6 の PR 2）', (
 
   it('reads the final max HP again while the attack up of S1 lasts (H1 of V-0446)', () => {
     const calc = runTeam(input);
-    const window = itemsOf(plan.history, {
-      holder: 2,
-      sourceSlotIndex: 2,
-      kind: 'timed',
-      named: false,
-      stat: 'attack',
-    })[0]!;
+    const window = itemsOf(plan.history, { holder: 2, sourceSlotIndex: 2, named: false, stat: 'attack' })[0]!;
     const beautyStarts = itemsOf(plan.history, { holder: 2, state: 'beauty' }).map((i) => i.start);
     const ranges = calc.slots[2]!.segments.flatMap((g) => g.ranges.map((r) => ({ ...r, attack: g.trigger.attack })));
     const inWindow = ranges.filter((r) => r.start >= window.start && r.start < window.end);

@@ -28,7 +28,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const plan = planTeamRun(input);
   const mine = plan.schedule!.activations.filter((a) => a.slotIndex === b);
   const uses = mine.map(effectFrameOf);
-  const tiers = itemsOf(plan.history, { holder: b, kind: 'timed', named: false, skill: 'skill1', stat: 'maxHp' });
+  const tiers = itemsOf(plan.history, { holder: b, named: false, skill: 'skill1', stat: 'maxHp' });
 
   it('adds one Max HP tier from each of the first three Burst uses and keeps them to the end', () => {
     expect(uses.length).toBeGreaterThanOrEqual(1);

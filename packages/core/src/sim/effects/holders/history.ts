@@ -263,7 +263,7 @@ function piecesOfTrack(track: HeldTrack, slots: readonly TimelineSlot[]): ValueP
   return pieces;
 }
 
-/** 敵の件の効果を写す味方の枠（効果の対象。敵の件の効果は味方全体で、絞り込みを持たない） */
+/** 付与の対象の味方の枠。敵の件の値を写す先で、発火の時は文脈 context も見る（fire.ts） */
 export function alliesOf(
   effect: Parameters<typeof isEffectTarget>[0],
   sourceSlotIndex: number,

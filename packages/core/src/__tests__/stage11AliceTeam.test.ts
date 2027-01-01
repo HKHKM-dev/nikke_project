@@ -178,7 +178,7 @@ describe('録画 0042: アリスの S1 は自分とアドミに付く（22.5、�
   it('chooses the same targets for the charge speed (shooter) and the charge damage of the same fire', () => {
     const key = (i: { holder: number; start: number; end: number }) => `${i.holder}:${i.start}-${i.end}`;
     const ofAlice = (stat: 'chargeSpeed' | 'chargeDamage') =>
-      itemsOf(plan.history, { kind: 'timed', named: false, stat }).filter(
+      itemsOf(plan.history, { named: false, stat }).filter(
         (i) =>
           unnamedEffectOf(i.origin)?.source.resourceId === 191 && unnamedEffectOf(i.origin)?.target === 'topAttack',
       );

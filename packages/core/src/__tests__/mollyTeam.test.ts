@@ -59,14 +59,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const plan = planTeamRun(input);
   const mine = plan.schedule!.activations.filter((a) => a.slotIndex === m);
   const fromMolly = (holder: number) =>
-    itemsOf(plan.history, {
-      sourceSlotIndex: m,
-      holder,
-      kind: 'timed',
-      named: false,
-      skill: 'burst',
-      stat: 'sustainedDamage',
-    });
+    itemsOf(plan.history, { sourceSlotIndex: m, holder, named: false, skill: 'burst', stat: 'sustainedDamage' });
 
   it('keeps Struggle on her from the start of battle to the end (a static state, not items)', () => {
     expect(itemsOf(plan.history, { state: 'struggle' })).toEqual([]);

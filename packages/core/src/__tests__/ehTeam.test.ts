@@ -52,7 +52,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, eh: E }) => 
   });
 
   it('applies the Elemental Advantage Attack Damage buff for 15 s from the start of battle', () => {
-    const buff = windows({ holder: E, kind: 'timed', named: false, skill: 'skill2', stat: 'elementDamage' });
+    const buff = windows({ holder: E, named: false, skill: 'skill2', stat: 'elementDamage' });
     expect(buff.map((w) => [w.start, w.end])).toEqual([[0, gameSecondsToFrames(15)]]);
   });
 
@@ -61,15 +61,15 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, eh: E }) => 
     const changed = new Set(plan.shots[E]!.weaponChangeShotFrames);
     const smg = plan.shots[E]!.frames.filter((f) => !changed.has(f));
     const uses = plan.schedule!.activations.filter((a) => a.slotIndex === E);
-    expect(
-      windows({ holder: E, kind: 'timed', named: false, skill: 'burst', stat: 'weapon' }).map((w) => w.start),
-    ).toEqual(uses.map(hexagonFrameOf));
+    expect(windows({ holder: E, named: false, skill: 'burst', stat: 'weapon' }).map((w) => w.start)).toEqual(
+      uses.map(hexagonFrameOf),
+    );
     expect(uses.some((a) => smg.some((f) => f > a.frame && f < hexagonFrameOf(a)))).toBe(true);
   });
 
   it('fires exactly one changed-weapon shot per Burst and returns to the SMG', () => {
     const uses = plan.schedule!.activations.filter((a) => a.slotIndex === E).map(effectFrameOf);
-    const weapon = windows({ holder: E, kind: 'timed', named: false, skill: 'burst', stat: 'weapon' });
+    const weapon = windows({ holder: E, named: false, skill: 'burst', stat: 'weapon' });
     expect(uses.length).toBeGreaterThan(0);
     expect(weapon).toHaveLength(uses.length);
     expect(weapon.filter((w) => w.end <= lastShot).length).toBeGreaterThan(0);
@@ -83,7 +83,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, eh: E }) => 
   });
 
   it('lands the changed-weapon shot after the flight time of its band and the SMG shots on the frame they are fired', () => {
-    const weapon = windows({ holder: E, kind: 'timed', named: false, skill: 'burst', stat: 'weapon' });
+    const weapon = windows({ holder: E, named: false, skill: 'burst', stat: 'weapon' });
     const gauges = plan.shotGauges.filter((g) => g.slotIndex === E);
     const flights = gauges.map((g) => g.frame - g.shotFrame);
     const inWeapon = (f: number) => weapon.some((w) => f >= w.start && f < w.end);
@@ -97,7 +97,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, eh: E }) => 
 
   it('buffs ATK for 10 s at every Burst use', () => {
     const uses = plan.schedule!.activations.filter((a) => a.slotIndex === E).map(effectFrameOf);
-    const buff = windows({ holder: E, kind: 'timed', named: false, skill: 'burst', stat: 'attack' });
+    const buff = windows({ holder: E, named: false, skill: 'burst', stat: 'attack' });
     expect(buff.map((w) => w.start)).toEqual(uses);
     // 戦闘の終わりで切れる回のほかは 10 秒
     for (const w of buff) if (w.end <= lastShot) expect(w.end - w.start).toBe(gameSecondsToFrames(10));

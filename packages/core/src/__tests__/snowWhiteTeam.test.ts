@@ -74,7 +74,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, slot: S }) =
       .map((h) => h.frame)
       .sort((a, b) => a - b);
   const own = (skill: 'skill1' | 'skill2', stat: 'attack' | 'critRate') =>
-    itemsOf(plan.history, { sourceSlotIndex: S, holder: S, kind: 'timed', named: false, skill, stat });
+    itemsOf(plan.history, { sourceSlotIndex: S, holder: S, named: false, skill, stat });
 
   it('fires S1 on the shot of every 30th hit and gives attack from the next frame', () => {
     expect(s1Shots.length).toBeGreaterThan(20);

@@ -41,14 +41,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, delay, ade }
   const zwei = 0;
   const shots = plan.shots[zwei]!.frames;
   const windows = (filter: Parameters<typeof itemsOf>[1]) => itemsOf(plan.history, filter);
-  const weapon = windows({
-    sourceSlotIndex: zwei,
-    holder: zwei,
-    kind: 'timed',
-    named: false,
-    skill: 'burst',
-    stat: 'weapon',
-  });
+  const weapon = windows({ sourceSlotIndex: zwei, holder: zwei, named: false, skill: 'burst', stat: 'weapon' });
 
   it('fires exactly one changed-weapon shot per Burst and returns to the shotgun', () => {
     expect(weapon.length).toBeGreaterThan(0);
@@ -74,7 +67,6 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, delay, ade }
     const s1Pierce = windows({
       sourceSlotIndex: zwei,
       holder: ade,
-      kind: 'timed',
       named: false,
       skill: 'skill1',
       stat: 'pierceDamage',
@@ -108,7 +100,6 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, delay, ade }
       const crit = windows({
         sourceSlotIndex: zwei,
         holder: ade,
-        kind: 'timed',
         named: false,
         skill: 'skill2',
         stat: 'critRate',

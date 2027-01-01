@@ -37,14 +37,7 @@ const S1_PERIOD = gameSecondsToFirstFrame(20);
 
 describe.each(Object.entries(CASES))('編成: %s', (_name, { input, treasure }) => {
   const plan = planTeamRun(input);
-  const s1 = itemsOf(plan.history, {
-    sourceSlotIndex: J,
-    holder: J,
-    kind: 'timed',
-    named: false,
-    skill: 'skill1',
-    stat: 'attack',
-  });
+  const s1 = itemsOf(plan.history, { sourceSlotIndex: J, holder: J, named: false, skill: 'skill1', stat: 'attack' });
   const crescendo = itemsOf(plan.history, { holder: J, named: true, state: 'crescendo' });
   // 倍率ダメージの条件 selfState と同じ見え方（frame より前に付いて frame に続いている件）
   const fullAt = (f: number) => crescendo.some((w) => w.stack === 5 && w.start < f && f < w.end);
