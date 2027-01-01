@@ -1,11 +1,11 @@
 {
   "verification": "V-1053",
-  "note": "撮る前の予測。比べる発の間は攻撃力によらないので、攻撃力は仮の値。装備とキューブは撮影の依頼の形で、取り込みの後に録画の台帳の値で確かめる",
+  "note": "撮影の依頼はオートバースト OFF だったが、ON で撮られたので、台帳の育成とオートバースト ON で出し直した（OFF の予測と値は同じ）",
   "team": [
     {
       "rid": 473,
       "build": {
-        "attack": 400000,
+        "attack": 432582,
         "cube": {
           "id": 1000305,
           "level": 8
@@ -20,7 +20,7 @@
     {
       "rid": 262,
       "build": {
-        "attack": 536860,
+        "attack": 537749,
         "overload": {
           "head": [
             {
@@ -98,7 +98,7 @@
       "rid": 311,
       "controlled": true,
       "build": {
-        "attack": 427819,
+        "attack": 430014,
         "skillLevels": {
           "skill1": 1,
           "skill2": 1,
@@ -143,7 +143,7 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "burst": false
+        "burst": true
       },
       "metric": "buffWindowShotIntervalMean",
       "args": {
@@ -165,7 +165,7 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "burst": false
+        "burst": true
       },
       "metric": "buffWindowShotIntervalMean",
       "args": {
@@ -186,7 +186,7 @@
       "setup": {
         "enemy": "range-bigarms-fire",
         "events": ["range-3min-jump"],
-        "burst": false
+        "burst": true
       },
       "metric": "shotIntervalMean",
       "args": {
@@ -202,7 +202,7 @@
   ],
   "predicted": {
     "at": "2027-01-01",
-    "commit": "5f793cdbad9064417913ea98a72058f7623fad8d",
+    "commit": "d800770b07b1d73f9d83c43e98a90bee7b65758e",
     "values": {
       "H-none": {
         "gap-rapunzel": 81,

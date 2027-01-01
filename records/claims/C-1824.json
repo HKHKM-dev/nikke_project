@@ -3,10 +3,10 @@
   "text": "ラプンツェル：サンクチュアリの S1 の「チャージ速度増加効果無効」は、装備のオーバーロードのチャージ速度▲を止めない",
   "state": "仮説",
   "topic": "スキル・キャラ固有",
-  "grade": "単独実測",
-  "basis": "`0932-11`。V-1053",
+  "grade": "データ明記",
+  "basis": "用語のツールチップ（plan/design-skill-catalog-tooltips.md 2 節「チャージ速度増加効果無効・減少効果無効」）は、装備の改造オプションを無効の外に置く。同じ用語のリバーレリオの無効は、装備の▲を止めないことを録画で確かめた（C-1754）。ラプンツェル：サンクチュアリが装備のチャージ速度▲を付けた録画が無いので、仮説に置く。V-1053",
   "model": "反映（値 0 の lock は、装備・キューブの分を残す。skills/buffs.ts の applyStatLocks。plan/design-stat-lock.md 8 節）",
-  "replaces": [],
+  "replaces": ["C-1755"],
   "updated": "2027-01-01",
   "subject": {
     "places": ["data/skills/473.json の skill1 の effects[2]"]

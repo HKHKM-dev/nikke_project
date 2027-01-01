@@ -1,0 +1,79 @@
+[
+  {
+    "id": "1694-01",
+    "recording": "1694",
+    "kind": "interval",
+    "use": "compare",
+    "value": 81.19,
+    "unit": "f",
+    "description": "ラプンツェル：サンクチュアリ（操作しない枠。ブーストキューブ付き、装備のチャージ速度▲なし）の、マガジンの中の発の間の平均",
+    "method": {
+      "tool": "tools/captures/ammo.ts --card 1 --max 6 --mode series（顔のカードの上の「残弾/最大」）",
+      "note": "残弾が 1 減ったフレームを発とし、続けて 1 ずつ減った発の間のうち 70〜90f の 75 個の平均。内訳は 80f が 1・81f が 66・82f が 4・83f が 2・84f が 1・85f が 1。フルバーストの入りの止まりをまたぐ間（102〜106f）、的のジャンプをまたぐ間（178〜200f）、そのときの短い読み（36〜67f）は除いた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffWindowShotIntervalMean",
+      "args": {
+        "slot": 1,
+        "skill": "skill1",
+        "stat": "chargeSpeed",
+        "inside": true,
+        "minGap": 75,
+        "maxGap": 90
+      },
+      "tolerance": {
+        "abs": 0.4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "source": "V-1053",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1694-02",
+    "recording": "1694",
+    "kind": "interval",
+    "use": "compare",
+    "value": 74.11,
+    "unit": "f",
+    "description": "リバーレリオ（操作しない枠。ブーストキューブ付き、装備のチャージ速度▲の行が 3 つ）の、マガジンの中の発の間の平均",
+    "method": {
+      "tool": "tools/captures/ammo.ts --card 2 --max 10 --mode series（顔のカードの上の「残弾/最大」）",
+      "note": "残弾が 1 減ったフレームを発とし、続けて 1 ずつ減った発の間のうち 70〜90f の 89 個の平均。内訳は 73f が 5・74f が 72・75f が 9・76f が 3。フルバーストの入りの止まりをまたぐ間（96〜98f）と、リロードの明けや的のジャンプをまたぐ間（228〜260f）は除いた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "buffWindowShotIntervalMean",
+      "args": {
+        "slot": 2,
+        "skill": "skill2",
+        "stat": "chargeSpeed",
+        "inside": true,
+        "maxGap": 100
+      },
+      "tolerance": {
+        "abs": 0.4
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "source": "V-1053",
+    "readAt": "2027-01-01"
+  }
+]
