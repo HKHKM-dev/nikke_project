@@ -73,7 +73,7 @@ export type Downtime = { start: number; seconds: number } & (
 );
 /** 防御率の増加の上限（%）。100% は「撃っても入らない」と同じ */
 export const MAX_REDUCTION_PERCENT = 99;
-/** 防御率の増加の初めの値（%）。説明文で見た値（plan/game-help.md のリバーレリオ・ボディ） */
+/** 防御率の増加の初めの値（%）。説明文で見た値（plan/game-help/raid-rush-20261231.md） */
 const DEFAULT_REDUCTION_PERCENT = 60;
 /** 行の種類を替える。コードバリアの通る属性は、初めは敵の弱点（属性なしの敵は灼熱） */
 export function withDowntimeKind(d: Downtime, kind: DowntimeKind, enemyElement: Element | null): Downtime {
