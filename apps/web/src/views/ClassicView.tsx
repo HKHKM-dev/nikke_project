@@ -256,6 +256,7 @@ export function ClassicView({
                         masters={masters}
                         mastersError={mastersError}
                         usesHpRatio={inputView.slots[selected]!.usesHpRatio}
+                        noBurstElsewhere
                         dispatch={dispatch}
                       />
                     ) : (

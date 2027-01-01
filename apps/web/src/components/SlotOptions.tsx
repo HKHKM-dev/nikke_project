@@ -8,6 +8,7 @@ type Props = {
   slotIndex: number;
   slot: SlotState;
   usesHpRatio: boolean;
+  hideNoBurst?: boolean;
   dispatch: Dispatch<TeamAction>;
 };
 
@@ -32,19 +33,21 @@ function PercentField({
   );
 }
 
-export function SlotOptions({ slotIndex, slot, usesHpRatio, dispatch }: Props) {
+export function SlotOptions({ slotIndex, slot, usesHpRatio, hideNoBurst = false, dispatch }: Props) {
   return (
     <>
-      <div className="slot-toggles">
-        <button
-          type="button"
-          className="toggle-button"
-          aria-pressed={slot.noBurst}
-          onClick={() => dispatch({ type: 'setNoBurst', index: slotIndex, noBurst: !slot.noBurst })}
-        >
-          バーストしない
-        </button>
-      </div>
+      {!hideNoBurst && (
+        <div className="slot-toggles">
+          <button
+            type="button"
+            className="toggle-button"
+            aria-pressed={slot.noBurst}
+            onClick={() => dispatch({ type: 'setNoBurst', index: slotIndex, noBurst: !slot.noBurst })}
+          >
+            バーストしない
+          </button>
+        </div>
+      )}
       {usesHpRatio && (
         <PercentField
           label="想定 HP（%）"
