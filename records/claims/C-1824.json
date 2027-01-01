@@ -1,0 +1,15 @@
+{
+  "id": "C-1824",
+  "text": "ラプンツェル：サンクチュアリの S1 の「チャージ速度増加効果無効」は、装備のオーバーロードのチャージ速度▲を止めない",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`0932-11`。V-1053",
+  "model": "反映（値 0 の lock は、装備・キューブの分を残す。skills/buffs.ts の applyStatLocks。plan/design-stat-lock.md 8 節）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/473.json の skill1 の effects[2]"]
+  },
+  "decidedOn": []
+}
