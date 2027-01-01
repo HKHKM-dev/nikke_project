@@ -144,5 +144,24 @@
     },
     "source": "V-1025",
     "readAt": "2026-12-30"
+  },
+  {
+    "id": "1589-09",
+    "recording": "1589",
+    "kind": "count",
+    "use": "record",
+    "unit": "発",
+    "value": [10, 0],
+    "description": "中近の区間（的の 1 回目のジャンプまで）で、ナユタ（枠 2・AI）の記憶燃焼の変更後の武器の発のうち、コアの値で出た発の数と、胴体の値で出た発の数。",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "1668-05 と同じ読み方で、録画を読み直した（V-1044）。近の区間は読み直していない（V-1010 では胴体の発は見つからなかった）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "source": "V-1044",
+    "readAt": "2027-01-01"
   }
 ]
