@@ -5,7 +5,7 @@
 // 使用武器の変更（殲滅モード）が効いている区間は、武器倍率・コア倍率を変更後の武器（buffs.weapon）から取る。
 import { elementMultiplier } from '../element.ts';
 import { effectiveMaxAmmo } from './frame/firing.ts';
-import type { ResolvedSkillDamage } from './effects/burstDamage.ts';
+import type { ResolvedSkillDamage } from '../skills/resolve.ts';
 import {
   ZERO_BUFFS,
   applyAttackDamageBuffs,

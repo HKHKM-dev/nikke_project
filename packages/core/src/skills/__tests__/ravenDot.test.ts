@@ -3,8 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { dotTickFrames, dotTickTracker, dotTicks, groupDotsByState } from '../../sim/frame/dot.ts';
 import { gameSecondsToFrame } from '../../time.ts';
-import { resolveDotEffects } from '../../sim/effects/burstDamage.ts';
-import { MAX_SKILL_LEVELS } from '../resolve.ts';
+import { resolveDotEffects, MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 

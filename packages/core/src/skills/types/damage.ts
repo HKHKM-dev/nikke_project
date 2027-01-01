@@ -57,7 +57,7 @@ export type BurstDamageEffect = {
  * true = 防御力無視ダメージ（「最終攻撃力の X% の防御力無視ダメージ」。plan/design-skill-stage15.md 2.3 節。論点 8）。
  * 防御力を引かず、防御力無視ダメージ▲（trueDamage）を攻撃ダメージ▲と同じ和に足す（使用武器の変更の防御力無視の発と同じ。C-0376・C-0525。
  * sim/effects/burstDamage.ts の computeBurstHit）。射撃ごとの damage（フルチャージごとなど）でも通常攻撃に畳み込まず、発ごとに倍率ダメージの
- * ヒットとして出す（sim/effects/burstDamage.ts の foldsIntoShot）
+ * ヒットとして出す（skills/resolve/damage.ts の foldsIntoShot）
  */
 export type SkillDamageType = BurstDamageType | 'additional' | 'true';
 export const SKILL_DAMAGE_TYPES = [
@@ -187,7 +187,7 @@ export type DamageEffect = {
    * SG の射撃ごと（every 1）のダメージを、ペレットごとでなく 1 回の射撃
    * （トリガー）に 1 回出す（ソーダ：トゥインクルバニーの S2 の時間延長状態別のダメージ。
    * plan/design-skill-stage21.md 2.3 節。V-0634）。SG はどちらかが決まっていないので、書かないと
-   * 解決で止まる（sim/effects/burstDamage.ts）。射撃の回数のきっかけで、条件の付いた（畳み込まない）damage にだけ書ける
+   * 解決で止まる（skills/resolve/damage.ts）。射撃の回数のきっかけで、条件の付いた（畳み込まない）damage にだけ書ける
    */
   perTrigger?: true;
   /**

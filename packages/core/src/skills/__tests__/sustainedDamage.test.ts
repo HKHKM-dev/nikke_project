@@ -7,8 +7,8 @@ import {
   oneHitValue,
   SUSTAINED_DAMAGE_PLACEMENT,
   sustainedMultiplier,
-  type ResolvedSkillDamage,
 } from '../../sim/effects/burstDamage.ts';
+import type { ResolvedSkillDamage } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { fixedEnemy } from '../../__tests__/teamHelpers.ts';
 

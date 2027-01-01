@@ -1,9 +1,8 @@
 // ネオン：ブルーオーシャン編（plan/design-neon-bo.md 2.1 節）: 回数のきっかけの種類 burstStage3Enter（バースト 3 段階に突入した回数）の
 // 読み込みと数え方、変更後の武器の発ごとの倍率ダメージを 1 トリガーの値に畳み込まないこと（同 2.4 節）
 import { describe, expect, it } from 'vitest';
-import { resolvePerShotDamage } from '../../sim/effects/burstDamage.ts';
+import { resolvePerShotDamage, MAX_SKILL_LEVELS, resolveTrigger } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { MAX_SKILL_LEVELS, resolveTrigger } from '../resolve.ts';
 import { createTriggerTracker, type FrameEvents } from '../../sim/effects/triggers.ts';
 import type { BurstStepKey } from '../../sim/burst/schedule.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

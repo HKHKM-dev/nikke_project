@@ -71,7 +71,7 @@ const isGaugeScale = (x: Json): x is number => Number.isInteger(x) && (x as numb
 export function parseDamageEffect(v: Record<string, Json>, path: string): DamageEffect {
   // 「〈状態〉が終了した時」（殲滅。plan/design-asuka-wille.md 2.1 節）
   const trigger = parseEndedTrigger(v.trigger, `${path}.trigger`) ?? parseDamageTrigger(v.trigger, `${path}.trigger`);
-  // 射撃ごと（every = 1）の倍率ダメージも書ける。1 トリガーの値に畳み込む（sim/effects/burstDamage.ts の resolvePerShotDamage）
+  // 射撃ごと（every = 1）の倍率ダメージも書ける。1 トリガーの値に畳み込む（skills/resolve/damage.ts の resolvePerShotDamage）
   const damageType = oneOf(DAMAGE_EFFECT_TYPES, v.damageType, `${path}.damageType`);
   const effect: DamageEffect = { kind: 'damage', trigger, ref: parseRef(v.ref, `${path}.ref`), damageType };
   // 倍率ダメージの会心をきっかけにする 1 ヒット（plan/design-julia.md 2.1 節）は、下の早く返る形（固定ダメージ・召喚の攻撃・蓄積）には書けない

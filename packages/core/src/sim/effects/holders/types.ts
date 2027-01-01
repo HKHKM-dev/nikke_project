@@ -2,11 +2,8 @@
 // 問い合わせ（HolderLists）・作るときの入力（HolderListsOptions）と、出どころの型（createHolderLists の中で発火を追う単位）。
 import type { BurstScheduleModel, FullBurstWindow } from '../../burst/schedule.ts';
 import { lowerBound, type ShotLog } from '../../frame/shots.ts';
-import type { ResolvedDamageEffect } from '../burstDamage.ts';
-import type { BuffTotals, HitRateN, RangeUp } from '../buffs.ts';
-import type { ChanceOpportunity } from '../chance.ts';
-import type { ResolvedCycleEvery } from '../cycles.ts';
 import {
+  type ResolvedDamageEffect,
   isTimedItem,
   type ResolvedCounterChange,
   type ResolvedEffect,
@@ -26,6 +23,9 @@ import {
   type ResolvedShotCountTrigger,
   type ItemEffect,
 } from '../../../skills/resolve.ts';
+import type { BuffTotals, HitRateN, RangeUp } from '../buffs.ts';
+import type { ChanceOpportunity } from '../chance.ts';
+import type { ResolvedCycleEvery } from '../cycles.ts';
 import type { attackRankFor, RankingRecord } from '../ranking.ts';
 import { counterMax, type CounterId } from '../../../skills/counters.ts';
 import type { StackDecrease } from '../stacks.ts';

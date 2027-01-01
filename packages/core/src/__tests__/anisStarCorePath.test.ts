@@ -8,9 +8,9 @@ import { computeFixedSpecAttack, FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.t
 import { landingFrameSpans, slotAutoAttackCoreRatesOf } from '../sim/frame/landing.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { computeBurstHit, resolveDotEffects } from '../sim/effects/burstDamage.ts';
+import { computeBurstHit } from '../sim/effects/burstDamage.ts';
+import { resolveDotEffects, MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import type { TargetProfile, TargetRateRow } from '../types.ts';

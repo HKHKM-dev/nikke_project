@@ -6,8 +6,14 @@ import { PER_SHOT_DAMAGE_CORE, computeTriggerDamage, type EnemyInput } from '../
 import { firingParams } from '../../sim/frame/firing.ts';
 import type { CharacterData, SkillRaw } from '../../types.ts';
 import { ZERO_BUFFS, applyResolvedEffect } from '../../sim/effects/buffs.ts';
-import { isPerShotTrigger, resolveDamageEffects, resolvePerShotDamage } from '../../sim/effects/burstDamage.ts';
-import { MAX_SKILL_LEVELS, resolvePassives, resolveTimed } from '../resolve.ts';
+import {
+  isPerShotTrigger,
+  resolveDamageEffects,
+  resolvePerShotDamage,
+  MAX_SKILL_LEVELS,
+  resolvePassives,
+  resolveTimed,
+} from '../resolve.ts';
 import { stackItems } from '../../sim/effects/stacks.ts';
 import type { TimelineSlot } from '../../sim/effects/timeline.ts';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';

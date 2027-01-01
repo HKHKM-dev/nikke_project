@@ -12,19 +12,8 @@ import {
 import type { EnemyInput, TriggerDamage, EnemyDebuffTiming } from './damage.ts';
 import {
   type ResolvedDamageEffect,
-  type SkillHitResult,
-  type SustainedDamagePlacement,
   resolveDamageEffects,
   resolveDotEffects,
-  SKILL_HIT_FULL_BURST_BONUS,
-  computeSkillHit,
-  effectHitFrames,
-  damageHitFramesOf,
-  perCountFrames,
-  withChanceWeight,
-} from './effects/burstDamage.ts';
-import { resolveCycles, cycleShotFrames, cycleFires } from './effects/cycles.ts';
-import {
   type ResolvedTrigger,
   isResolvedEventCount,
   type SkillLevels,
@@ -37,6 +26,17 @@ import {
   resolveDotStackUps,
   isResolvedChance,
 } from '../skills/resolve.ts';
+import {
+  type SkillHitResult,
+  type SustainedDamagePlacement,
+  SKILL_HIT_FULL_BURST_BONUS,
+  computeSkillHit,
+  effectHitFrames,
+  damageHitFramesOf,
+  perCountFrames,
+  withChanceWeight,
+} from './effects/burstDamage.ts';
+import { resolveCycles, cycleShotFrames, cycleFires } from './effects/cycles.ts';
 import {
   type BuffTimeline,
   appliedFrames,

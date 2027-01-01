@@ -7,9 +7,9 @@ import {
   isResolvedTimer,
   type ResolvedShotCountTrigger,
   isResolvedShotCount,
+  type ResolvedPeriodShorten,
 } from '../../skills/resolve.ts';
 import type { TimerTrigger } from '../../skills/types.ts';
-import type { ResolvedPeriodShorten } from './burstDamage.ts';
 import { type StackItem, refreshAll } from './stacks.ts';
 import {
   type HealRecord,

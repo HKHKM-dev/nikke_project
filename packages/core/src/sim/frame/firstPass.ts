@@ -33,10 +33,9 @@
 // 射撃に効く効果も即時効果も予約したゲージも無い編成では、射撃の列は planShots、時刻表は planDynamicSchedule と 1 フレームも違わない
 // （plan/design-stage10.md 1.3 節）。
 import { finishSchedule, type BurstOrder, type BurstTiming } from '../burst/controller.ts';
-import type { ResolvedDamageEffect } from '../effects/burstDamage.ts';
+import type { ResolvedDamageEffect, ResolvedInstantEffect } from '../../skills/resolve.ts';
 import type { BurstSchedule, BurstScheduleModel } from '../burst/schedule.ts';
 import type { BuffTotals, HitRateN, RangeUp } from '../effects/buffs.ts';
-import type { ResolvedInstantEffect } from '../../skills/resolve.ts';
 import { createHolderLists, type HolderHistory, type LeadShots } from '../effects/holders.ts';
 import { resolvePassiveStates, type FrameRange, type TimelineSlot } from '../effects/timeline.ts';
 import type { ShotEvent } from '../effects/triggers.ts';

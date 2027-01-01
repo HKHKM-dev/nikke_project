@@ -4,9 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { windowEndFirstShotFrames } from '../sim/frame/shooter.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { resolveBurstUsePause } from '../sim/effects/burstDamage.ts';
+import { resolveBurstUsePause, changedWeaponShot } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { changedWeaponShot } from '../skills/resolve.ts';
 import type { TeamInput } from '../team.ts';
 import { characterOf, fixedTeam, rawDefinition, SHOOTING_RANGE_ENEMY } from './teamHelpers.ts';
 

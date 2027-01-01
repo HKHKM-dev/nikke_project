@@ -1,11 +1,11 @@
 // 1 パス目のゲージを溜める効果（../gaugeEffects.ts の createGaugeEffects）のうち、倍率ダメージのヒットごとのゲージ（gaugePerHit）。
+import { damageHitFramesOf, effectHitFrames } from '../../../effects/burstDamage.ts';
 import {
-  damageHitFramesOf,
-  effectHitFrames,
   type ResolvedDamageEffect,
   resolveDamageEffects,
-} from '../../../effects/burstDamage.ts';
-import { isResolvedShotCount, isResolvedTimer } from '../../../../skills/resolve.ts';
+  isResolvedShotCount,
+  isResolvedTimer,
+} from '../../../../skills/resolve.ts';
 import type { NamedStateId } from '../../../../skills/states.ts';
 import { shortenedTimer } from '../../../effects/triggerFrames.ts';
 import { countShotEvent, type ShotCountEveryAt } from '../../../effects/triggers.ts';

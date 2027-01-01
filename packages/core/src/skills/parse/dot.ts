@@ -145,7 +145,7 @@ export const DOT_KEYS: readonly string[] = [...PLAIN_DOT_KEYS, ...PLAIN_DOT_REJE
 
 /**
  * 持続ダメージ。間隔は正の有限数。維持時間との比較（間隔 ≤ 維持）は、durationRef なら Lv で決まるので解決時に見る
- * （sim/effects/burstDamage.ts の resolveDotEffects）。欄のまとまりごとの関数を決まった順に呼ぶ（plan/design-split-long-functions.md 3.1 節）
+ * （skills/resolve/dot.ts の resolveDotEffects）。欄のまとまりごとの関数を決まった順に呼ぶ（plan/design-split-long-functions.md 3.1 節）
  */
 export function parseDotEffect(v: Record<string, Json>, path: string): DotEffect {
   rejectUnknownKeys(v, DOT_KEYS, path);

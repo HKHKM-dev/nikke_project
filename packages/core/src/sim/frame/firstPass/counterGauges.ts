@@ -2,13 +2,13 @@
 // （plan/design-mihara-bc-gauge.md 3 節。V-0761）: 倍率ダメージのヒット（gaugePerHit）・持続ダメージの付けた時（gaugeOnApply）と
 // 刻み（gaugeOnTick）を、2 パス目（sim/skillHits.ts の planSkillHits）と同じ規則のフレームのゲージに予約する。
 import { counterMax, type CounterId } from '../../../skills/counters.ts';
+import { effectHitFrames, perCountFrames } from '../../effects/burstDamage.ts';
 import {
-  effectHitFrames,
-  perCountFrames,
   resolveDotEffects,
   type ResolvedDamageEffect,
-} from '../../effects/burstDamage.ts';
-import { resolveDotCancels, resolveDotStackUps } from '../../../skills/resolve.ts';
+  resolveDotCancels,
+  resolveDotStackUps,
+} from '../../../skills/resolve.ts';
 import { createTriggerTracker, type FrameEvents, type TriggerTracker } from '../../effects/triggers.ts';
 import { enemyStateHolds, enemyStateOf, type EnemyStateCheck, isCounterFullTrigger } from '../../../skills/types.ts';
 import { groupDotsByState, latestTickFrame, latestTickIntervalFrames } from '../dot.ts';

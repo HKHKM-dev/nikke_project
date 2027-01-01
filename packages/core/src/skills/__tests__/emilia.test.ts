@@ -6,8 +6,7 @@ import { computeFixedSpecAttack, FIXED_SPEC_ENEMY_DEFENCE } from '../../fixedSpe
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamSlotInput } from '../../team.ts';
 import { applyChargeBuffs, applyResolvedEffect, PER_MAX_AMMO_CAP, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
-import { resolveDamageEffects, resolveFixedShare, resolvePerShotDamage } from '../../sim/effects/burstDamage.ts';
-import { MAX_SKILL_LEVELS } from '../resolve.ts';
+import { resolveDamageEffects, resolveFixedShare, resolvePerShotDamage, MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 import { fixedEnemy } from '../../__tests__/teamHelpers.ts';

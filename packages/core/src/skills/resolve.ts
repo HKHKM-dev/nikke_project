@@ -70,3 +70,5 @@ export * from './resolve/state.ts';
 export * from './resolve/dot.ts';
 export * from './resolve/instant.ts';
 export * from './resolve/description.ts';
+export * from './resolve/damage.ts';
+export * from './resolve/gauge.ts';

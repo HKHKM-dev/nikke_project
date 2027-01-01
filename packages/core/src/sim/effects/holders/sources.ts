@@ -3,10 +3,9 @@
 // 静的な状態の記録）を、件の列を作る順（tracks の並びと準備の検査が投げる順）に呼び、件の列が出そろった後に、持ち主ごとの状態の件の列
 // （stateTracks）を作る。フルバーストの窓の判定（inFullBurstAt）もここに置く。
 import { groupDotsByState } from '../../frame/dot.ts';
-import { resolveDamageEffects, resolveDotEffects } from '../burstDamage.ts';
-import type { ChanceOpportunity } from '../chance.ts';
-import { resolveCycleEvery } from '../cycles.ts';
 import {
+  resolveDamageEffects,
+  resolveDotEffects,
   isRecordTriggered,
   isResolvedApplied,
   isResolvedBuffApplied,
@@ -35,6 +34,8 @@ import {
   resolveCounterWhileEffects,
   resolveHpWhileEffects,
 } from '../../../skills/resolve.ts';
+import type { ChanceOpportunity } from '../chance.ts';
+import { resolveCycleEvery } from '../cycles.ts';
 import type { CounterId } from '../../../skills/counters.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import { canEverTarget, isEffectTarget } from '../../../skills/targets.ts';

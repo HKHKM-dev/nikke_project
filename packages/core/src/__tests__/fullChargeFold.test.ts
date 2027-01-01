@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { computeTriggerDamage, partialChargeTriggerDamage, type EnemyInput } from '../sim/damage.ts';
 import { METRICS } from '../records/observations/metrics/index.ts';
-import type { ResolvedSkillDamage } from '../sim/effects/burstDamage.ts';
+import type { ResolvedSkillDamage } from '../skills/resolve.ts';
 import { ZERO_BUFFS } from '../sim/effects/buffs.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { TargetProfile } from '../types.ts';

@@ -1,7 +1,6 @@
 // 1 パス目のゲージを溜める効果（../gaugeEffects.ts の createGaugeEffects）のうち、ゲージを溜める持続ダメージ。
-import { resolveDotEffects } from '../../../effects/burstDamage.ts';
+import { resolveDotEffects, isResolvedShotCount, isResolvedTimer } from '../../../../skills/resolve.ts';
 import type { BurstActivation } from '../../../burst/schedule.ts';
-import { isResolvedShotCount, isResolvedTimer } from '../../../../skills/resolve.ts';
 import { timerFramesOf } from '../../../effects/triggerFrames.ts';
 import { countShotEvent } from '../../../effects/triggers.ts';
 import type { NamedStateId } from '../../../../skills/states.ts';
