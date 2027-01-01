@@ -1,0 +1,20 @@
+{
+  "id": "C-1827",
+  "text": "プリバティ：アンカインド・メイド（313。撃つたびに照準円が縮む SG）の AI の通常攻撃は、射撃場の BigArms・3 分モードで、照準円の縮まない SG（C-1724・C-0610）より当たるペレットとコアが多い。当たったペレットの割合は近 約 0.94・中近 約 0.88・中遠 約 0.77・遠 約 0.75、当たったうちのコアの割合は近 約 0.096・中近 約 0.065・中遠 約 0.052・遠 約 0.016",
+  "state": "仮説",
+  "topic": "命中率・距離",
+  "grade": "単独実測",
+  "basis": "`0799-09`・`0800-09`・`0827-09`・`0828-10`・`0829-10`。V-1059",
+  "model": "`data/enemies.json` の `range-bigarms` のコア命中率と弾丸命中率の `shrinkingSg` の行（`frame/landing.ts` の `rateRowOf` が、CDN の auto_end が auto_start より小さい SG に使う）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "mechanism": "targetTable"
+  },
+  "decidedOn": [
+    {
+      "recording": "0799",
+      "role": "値を合わせた"
+    }
+  ]
+}
