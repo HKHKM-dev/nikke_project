@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { computeTriggerDamage, hitsPerShotOf, type EnemyInput } from '../sim/damage.ts';
 import { parseEnemyPresets } from '../enemies.ts';
-import { autoConditionAt, rateRowOf, targetRateOf } from '../sim/frame/landing.ts';
+import { autoConditionAt } from '../sim/frame/landing.ts';
+import { rateRowOf, targetRateOf } from '../sim/frame/landingRates.ts';
 import { ZERO_HIT_RATE } from '../sim/effects/buffs.ts';
 import type { SlotCondition } from '../team.ts';
 import type { CharacterData, LandingPoint } from '../types.ts';

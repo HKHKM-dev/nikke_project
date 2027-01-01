@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
 import type { EnemyInput } from '../sim/damage.ts';
-import { exponentSumHitRateUp, landingPartsWith } from '../sim/frame/landing.ts';
+import { exponentSumHitRateUp } from '../sim/frame/landingRates.ts';
+import { landingPartsWith } from '../sim/frame/landing.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { hitRateNOf } from '../sim/effects/buffs.ts';

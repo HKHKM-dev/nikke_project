@@ -23,13 +23,12 @@ import {
   type ModelNote,
   type TriggerDamage,
 } from './damage.ts';
+import { autoAttackCoreRowNotes, slotConditionNotes } from './frame/landingNotes.ts';
 import {
-  autoAttackCoreRowNotes,
   autoConditionSummary,
   flightFramesAt,
   slotFlightsOf,
   hitRateNSpansOf,
-  slotConditionNotes,
   type AutoConditionSummary,
   type LandingFrameSpan,
 } from './frame/landing.ts';

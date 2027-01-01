@@ -11,29 +11,31 @@ import { runFirstPass } from '../sim/frame/firstPass.ts';
 import {
   aiFullBurstCoreParts,
   autoConditionAt,
+  distanceBonusAt,
+  landingBandOf,
+  landingMix,
+  landingPartsWith,
+  planLandings,
+  START_MISS_CLIP_SHOTS,
+  startShotHitRates,
+} from '../sim/frame/landing.ts';
+import {
   bulletHitRateAt,
   coreHitRateAt,
   bulletHitRateWithHitRateUp,
   coreHitRateUpFormOf,
   coreHitRateUpIsExponent,
   coreHitRateWithHitRateUp,
-  distanceBonusAt,
   exponentSumHitRateUp,
   hitRateDownAt,
   hitRateUpRaisesBulletHitRate,
-  landingBandOf,
-  landingMix,
-  landingNotes,
-  landingPartsWith,
-  planLandings,
   projectileKeyOf,
   projectileRowListedUnmeasured,
   rateRowOf,
-  START_MISS_CLIP_SHOTS,
   startBodyHitRateUp,
-  startShotHitRates,
   targetRateOf,
-} from '../sim/frame/landing.ts';
+} from '../sim/frame/landingRates.ts';
+import { landingNotes } from '../sim/frame/landingNotes.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { simTeamResult } from '../sim/teamResult.ts';
 import type { HitRateN } from '../sim/effects/buffs.ts';
