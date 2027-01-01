@@ -191,7 +191,7 @@ export type RemoveStateEffect = {
  * そのフレームまでに付いた状態から、対象の味方ごとに、デバフ（skills/buffType.ts の isRemovableDebuff）を count 個、スタックごと外す
  * （解除不可の件は外さない）。target は味方全体（allies）か、デバフのかかった味方からランダムに N 機（debuffedRandom。N は
  * targetCount / targetCountRef。デバフのかかった味方が N 機以下なら全員。より多いときは選び方を確かめていないので、枠の若い順）。デバフが
- * count 個より多く付いた味方では、付いたのが早い順（確かめていない）。決め打ちで選んだ時は sim の枠の注記を出す。
+ * count 個より多く付いた味方では、先に付いた順（ゲーム内の用語の説明。同じ時に付いたものどうしの順は確かめていない）。決め打ちで選んだ時は sim の枠の注記を出す。
  * 1 個は、状態 1 つか、名前の無い効果（timed）1 つ（plan/design-debuff-removal-timed.md 2.1 節）
  */
 export type RemoveDebuffEffect = TargetCountFields & {

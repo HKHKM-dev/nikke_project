@@ -8,7 +8,7 @@ import type { TeamPlan } from './frame/plan.ts';
 import type { SimInput } from './engine.ts';
 
 /**
- * この枠のデバフ解除が、選び方を確かめていない決め打ちで対象を選んだ注記（効果と決め打ちの
+ * この枠のデバフ解除が、選び方に確かめていない所のある決め打ちで対象を選んだ注記（効果と決め打ちの
  * 種類ごとに 1 つ。plan/design-debuff-removal.md 2.2 節）。今の使い手では起きない
  */
 export function removeDebuffNotes(history: TeamPlan['history'], slotIndex: number): ModelNote[] {
@@ -32,8 +32,8 @@ export function removeDebuffNotes(history: TeamPlan['history'], slotIndex: numbe
               en: `Debuff removal (${nameEn}) found more than ${limit} debuffed allies ${times} time(s). The game picks at random and the rule is unverified; the model picks the first ${limit} slots`,
             }
           : {
-              ja: `デバフ解除（${nameJa}）で、デバフ（状態と▼）が ${limit} 個より多く付いた味方がいた時が ${times} 回あった。選び方を確かめていないので、付いたのが早い順に ${limit} 個を外した`,
-              en: `Debuff removal (${nameEn}) found an ally with more than ${limit} debuffs ${times} time(s). The rule is unverified; the model removes the ${limit} earliest`,
+              ja: `デバフ解除（${nameJa}）で、デバフが ${limit} 個より多く付いた味方がいた時が ${times} 回あった。ゲーム内の説明どおり、先に付いた順に ${limit} 個を外した。同じ時に付いたデバフどうしの順と、解除と同時に付いたデバフの扱いは確かめていない`,
+              en: `Debuff removal (${nameEn}) found an ally with more than ${limit} debuffs ${times} time(s). As the in-game description says, the model removes the ${limit} earliest. The order of debuffs applied at the same time, and debuffs applied at the same time as the removal, are unverified`,
             },
     };
   });
