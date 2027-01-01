@@ -4,7 +4,7 @@ import type { BuildSnapshot } from '@nikke/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
-import { INITIAL_PARTIES, initialParties, type PartiesChange } from '../parties.ts';
+import { INITIAL_PARTIES, initialParties, partyOf, type PartiesChange } from '../parties.ts';
 import { FORMATION_KEYS, formationOf } from '../savedFormations.ts';
 import { INITIAL_TEAM_STATE, TEAM_FORMAT_VERSION } from '../team.ts';
 import { FormationMenu } from './FormationMenu.tsx';
@@ -142,4 +142,41 @@ it('書けなかったら知らせ、打った名前を残す', () => {
   expect(screen.getByText(/保存できませんでした/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'A を削除' })).toBeNull();
   expect(screen.getByLabelText<HTMLInputElement>('編成の名前').value).toBe('A');
+});
+
+describe('部隊を空にする', () => {
+  /** 部隊01 と 部隊02 にニケがいる状態で開く */
+  function openFilled() {
+    const parties = {
+      ...INITIAL_PARTIES,
+      parties: INITIAL_PARTIES.parties.map((p, i) =>
+        i === 1 ? { ...p!, ...partyOf(withCharacters([2]), 'solo') } : p,
+      ),
+    };
+    const onApply = vi.fn<(next: PartiesChange) => void>();
+    render(
+      <FormationMenu team={withCharacters([1])} parties={parties} index={index} roster={null} onApply={onApply} />,
+    );
+    press('編成の保存');
+    return onApply;
+  }
+  const ids = ({ parties, team }: PartiesChange) => [
+    team.slots.map((s) => s.resourceId).filter((id) => id !== null),
+    parties.parties[1]!.slots.map((s) => s.resourceId).filter((id) => id !== null),
+  ];
+
+  it('選んでいる部隊だけを、確かめてから空にする', () => {
+    const onApply = openFilled();
+    press('部隊01を空にする');
+    expect(onApply).not.toHaveBeenCalled();
+    press('空にする');
+    expect(ids(onApply.mock.calls[0]![0])).toEqual([[], [2]]);
+  });
+
+  it('全部隊を空にする', () => {
+    const onApply = openFilled();
+    press('全部隊を空にする');
+    press('空にする');
+    expect(ids(onApply.mock.calls[0]![0])).toEqual([[], []]);
+  });
 });

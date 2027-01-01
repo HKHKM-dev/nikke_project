@@ -1,7 +1,14 @@
-// 右上の「編成」のメニュー。いまの部隊一式に名前を付けて残し、読み込み・削除する（savedFormations.ts）
+// 右上の「編成」のメニュー。いまの部隊一式に名前を付けて残し、読み込み・削除する（savedFormations.ts）。部隊を空にもする
 import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
 import { useState } from 'react';
-import type { PartiesChange, PartiesState } from '../parties.ts';
+import {
+  clearedParties,
+  partyHasCharacters,
+  partyLabel,
+  partyOf,
+  type PartiesChange,
+  type PartiesState,
+} from '../parties.ts';
 import {
   FORMATION_KEYS,
   applyFormation,
@@ -35,8 +42,54 @@ export function FormationMenu(props: Props) {
       panelClassName="formation-panel"
     >
       {/* モードを変えたら、前のモードの一覧と確かめを捨てる */}
-      {(close) => <FormationList key={props.parties.mode} {...props} onDone={close} />}
+      {(close) => (
+        <div key={props.parties.mode}>
+          <ClearButtons {...props} onDone={close} />
+          <FormationList {...props} onDone={close} />
+        </div>
+      )}
     </Popover>
+  );
+}
+
+/** 保存の一覧が読めなくても使えるように、一覧とは分ける */
+function ClearButtons({ team, parties, onApply, onDone }: Props & { onDone: () => void }) {
+  const [pending, setPending] = useState<'active' | 'all' | null>(null);
+  const activeFilled = partyHasCharacters(partyOf(team, parties.mode));
+  const anyFilled =
+    activeFilled || parties.parties.some((p, i) => i !== parties.active && p !== null && partyHasCharacters(p));
+  return (
+    <>
+      <div className="button-row">
+        <button
+          type="button"
+          className="advanced-settings-button"
+          disabled={!activeFilled}
+          onClick={() => setPending('active')}
+        >
+          {partyLabel(parties.active)}を空にする
+        </button>
+        <button
+          type="button"
+          className="advanced-settings-button"
+          disabled={!anyFilled}
+          onClick={() => setPending('all')}
+        >
+          全部隊を空にする
+        </button>
+      </div>
+      {pending && (
+        <InlineConfirm
+          prompt={`${pending === 'active' ? partyLabel(parties.active) : '全部隊'}のニケをすべて外します。`}
+          confirmLabel="空にする"
+          onConfirm={() => {
+            onApply(clearedParties(parties, team, pending === 'active' ? 'active' : undefined));
+            onDone();
+          }}
+          onCancel={() => setPending(null)}
+        />
+      )}
+    </>
   );
 }
 
