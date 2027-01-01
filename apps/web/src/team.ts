@@ -441,7 +441,7 @@ export type ResolvedEnemy = {
   manualCondition: ManualConditionFields;
   /** 計算に使う、ダメージが入らない・減る時間（射撃場の敵は空） */
   downtimes: readonly Downtime[];
-  /** 利用者が直した射撃条件（射撃場の敵は空） */
+  /** 射撃条件（ボスの目安か利用者が直した値。射撃場の敵は空） */
   conditions: WeaponConditions;
 };
 

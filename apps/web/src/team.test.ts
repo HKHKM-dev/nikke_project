@@ -1152,6 +1152,11 @@ describe('ボスの既定の射撃条件（plan/design-shooting-condition-defaul
     const conditions = defaults[0]!.defaultConditions;
     expect(teamReducer(edited, { type: 'selectBoss', boss, conditions }).conditions).toEqual(conditions);
     expect(teamReducer(edited, { type: 'selectBoss', boss }).conditions).toEqual({});
+    // ボスの欄を書き換えてカスタムになったときは残る
+    expect(teamReducer(select(defaults[0]!), { type: 'setEnemy', enemy: boss.values })).toMatchObject({
+      enemyKind: 'custom',
+      conditions,
+    });
   });
 
   it('rejects broken defaults in the enemy data', () => {
