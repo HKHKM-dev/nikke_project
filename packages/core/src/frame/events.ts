@@ -101,7 +101,7 @@ export function enemyEventNotes(events: readonly EnemyEvent[] | undefined, landi
       level: 'approx',
       code: 'enemy-untargetable',
       message: {
-        ja: `狙えない区間（敵のジャンプ）は代表値の時刻で置いた。実機では位相が録画ごとに変わり、1 回分（約 1〜2%）ずれうる。${
+        ja: `狙えない区間（敵のジャンプ）は代表値の時刻で置いた。実機では時刻が戦闘ごとに変わり、1 回分（約 1〜2%）ずれうる。${
           landingsModeled
             ? '着地点は条件が自動の枠だけに効かせた（手入力の枠は条件を変えない）'
             : '着地後の距離の変化（距離ボーナス）は扱わない'

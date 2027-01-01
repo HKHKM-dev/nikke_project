@@ -455,7 +455,7 @@ export function modelNotes(character: Pick<CharacterData, 'shot' | 'weaponType'>
   if (hasSpinUp(shot))
     approx(
       'spin-up',
-      'MG のスピンアップはレート蓄積モデル（エマの録画で較正、誤差 1% 程度）',
+      'MG のスピンアップはレート蓄積モデル（エマで測った値に合わせた。誤差 1% 程度）',
       'MG spin-up uses an accumulator model calibrated on one recording',
     );
   return notes;
