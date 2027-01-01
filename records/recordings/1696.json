@@ -1,0 +1,58 @@
+{
+  "id": "1696",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1696_anchor-guilty-mb_team-4.mp4",
+  "original": "2027-01-01_15-22-43.mp4",
+  "durationSec": 202.5,
+  "frames": 12148,
+  "fps": 60,
+  "sizeMB": 245.5,
+  "sha256": "83a870825c75",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 351,
+      "name": "アンカー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 620,
+      "name": "シラツル",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 404,
+      "name": "ギルティ：マイティバニー",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 160,
+      "name": "ユニ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 94,
+      "name": "ベスティー：タクティカル・アップ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Wind"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "部隊・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2027-01-01T15:39+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

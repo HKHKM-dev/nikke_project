@@ -1,0 +1,58 @@
+{
+  "id": "1698",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1698_ram-jill_team-2.mp4",
+  "original": "2027-01-01_15-29-41.mp4",
+  "durationSec": 206,
+  "frames": 12358,
+  "fps": 60,
+  "sizeMB": 249.5,
+  "sha256": "13322ac1593f",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 822,
+      "name": "ラム",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 842,
+      "name": "クレア",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 841,
+      "name": "ジル",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 590,
+      "name": "モリー",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 284,
+      "name": "サクラ：ブルーム・イン・サマー",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Electronic"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "部隊・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2027-01-01T15:39+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

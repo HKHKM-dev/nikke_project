@@ -1,0 +1,58 @@
+{
+  "id": "1695",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1695_jackal-sin_team-3.mp4",
+  "original": "2027-01-01_15-19-07.mp4",
+  "durationSec": 205.2,
+  "frames": 12309,
+  "fps": 60,
+  "sizeMB": 248.6,
+  "sha256": "2aef930932af",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 111,
+      "name": "ジャッカル",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 242,
+      "name": "フォルクヴァン",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 401,
+      "name": "シン",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 70,
+      "name": "ブリッド",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 850,
+      "name": "イヴ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "部隊・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2027-01-01T15:38+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
