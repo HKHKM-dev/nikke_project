@@ -47,7 +47,7 @@ describe('buffType の判定', () => {
     expect(isStackableDebuff({ stat: 'maxAmmo', buffType: 'debuff', maxStacks: 3 })).toBe(false);
   });
 
-  it('スタック可能バフは、デバフと敵の状態を除き、none・unknown も数える', () => {
+  it('スタック可能バフは、デバフを除く上限のある効果', () => {
     expect(isStackableBuff({ state: 'drunken', buffType: 'debuff', maxStacks: 5 })).toBe(false);
     expect(isStackableBuff({ state: 'autoFireReady', buffType: 'buff', maxStacks: 5 })).toBe(true);
     expect(isStackableBuff({ state: 'overcurrent', buffType: 'buff', maxStacks: 5 })).toBe(true);

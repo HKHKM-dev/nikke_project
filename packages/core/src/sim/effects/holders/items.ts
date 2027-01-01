@@ -21,7 +21,7 @@ import {
   type ResolvedTrigger,
 } from '../../../skills/resolve.ts';
 import { stackItems, STACK_REFRESH, type MaxStacksAt, type StackDecrease } from '../stacks.ts';
-import { isStackable, isStackableBuff, isStackableDebuff } from '../../../skills/buffType.ts';
+import { isStackableBuff, isStackableDebuff } from '../../../skills/buffType.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import { dependsOnDefense, dependsOnRank } from '../../../skills/targets.ts';
 import {
@@ -708,8 +708,8 @@ export function appliedStagesOf(
       )
         allStackable = true;
     }
-    // 味方の全部のスタック可能バフへの▲（段 1.5）は、編成のどの上限のある状態にも足しうる（plan/design-adjacent-allies.md 2.5 節）
-    if (allStackable) for (const { grant } of named) if (isStackable(grant)) bump(grant.state!, 1.5);
+    // 味方の全部のスタック可能バフへの▲（段 1.5）は、部隊のどのスタック可能バフの状態にも足しうる（plan/design-adjacent-allies.md 2.5 節）
+    if (allStackable) for (const { grant } of named) if (isStackableBuff(grant)) bump(grant.state!, 1.5);
   });
 }
 

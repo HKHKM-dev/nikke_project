@@ -61,7 +61,7 @@ export function isImmunityTarget(e: Judged): boolean {
  * スタック量を増減できる効果か: 上限があり、敵に付かず、スタック量増減効果無効でない。perCount は件ごとの倍率で持つので、始まりを足すと
  * 前の件が切れる。相手にしない
  */
-export function isStackable(e: Judged): boolean {
+function isStackable(e: Judged): boolean {
   return e.maxStacks !== undefined && e.enemy !== true && e.stackImmutable !== true && e.perCount === undefined;
 }
 
@@ -76,7 +76,7 @@ const NOT_INCREASED_STATES: ReadonlySet<NamedStateId> = new Set([
   'sevenDwarvesFullyActive',
 ]);
 
-/** スタック可能バフのスタック量▲が増やす効果か。none・unknown も増やす。トーブのスタックコピーは確かめていない（課題 2-113） */
+/** スタック可能バフのスタック量▲が増やす効果か。トーブのスタックコピーは確かめていない（課題 2-113） */
 export function isStackableBuff(e: Judged): boolean {
   return isStackable(e) && !isAllyDebuff(e) && !(e.state !== undefined && NOT_INCREASED_STATES.has(e.state));
 }
