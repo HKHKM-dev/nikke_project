@@ -1,0 +1,58 @@
+{
+  "id": "1688",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1688_epinel-kiri_team-4.mp4",
+  "original": "2027-01-01_13-15-22.mp4",
+  "durationSec": 202,
+  "frames": 12121,
+  "fps": 60,
+  "sizeMB": 244.8,
+  "sha256": "664f9e664f56",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 241,
+      "name": "エピネル",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 331,
+      "name": "チャイム",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 33,
+      "name": "キリ",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 380,
+      "name": "ネロ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 190,
+      "name": "ルドミラ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Iron"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "部隊・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2027-01-01T13:28+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
