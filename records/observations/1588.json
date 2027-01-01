@@ -7,7 +7,7 @@
     "value": 2070522818,
     "description": "編成の総ダメージ（戦闘履歴の 5 人の和）",
     "method": {
-      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が結果画面の TOTAL DAMAGE と同じ）。比べの条件は、録画で読んだジャンプの窓と着地点（V-1043）"
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が結果画面の TOTAL DAMAGE と同じ）。比べの条件は、録画で読んだジャンプの窓と着地点（V-1043。2 回目の遠は読めず、固定しない）"
     },
     "source": "V-1007",
     "readAt": "2026-12-26",
@@ -25,7 +25,7 @@
         "condition": "auto",
         "jumpWindows": "1588-07",
         "nearLanding": ["B", "B"],
-        "farLanding": ["B", "B"],
+        "farLanding": ["B"],
         "midFarLanding": "A"
       }
     }
