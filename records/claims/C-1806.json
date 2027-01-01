@@ -1,0 +1,28 @@
+{
+  "id": "C-1806",
+  "text": "ドレイク：グレイトヴィランの S1 の変更後の武器（最大装弾数 6 発。撃ち切り）は、味方の比率の最大装弾数▲を受けず、6 発のまま。持ち替えの前から付いているリターの▲（45.17%）も、持ち替えと同じ時に付くアリス：ワンダーランドバニーの▲（40%）も受けない（同じ時の元の SG は 9 発から 17 発に上がっている）。C-1745（1 発の武器・固定の発数の▲）と同じ扱い",
+  "state": "確定",
+  "topic": "射撃（間隔・リロード・チャージ）",
+  "grade": "厳密一致",
+  "basis": "`1667-08`・`1667-09`・`1667-10`・`1667-11`・`1667-12`。V-1045",
+  "model": "frame/firing.ts の firingParams（weapon.untilEmpty で maxAmmoBuffed が無ければ effectiveMaxAmmo を通さない）。data/skills/104.json の skill1 の effects[0]（maxAmmoBuffed を付けない）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/104.json の skill1 の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1591",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1667",
+      "reproduced": "2〜5 回目のフルバースト",
+      "observations": ["1667-08", "1667-09", "1667-10", "1667-11", "1667-12"]
+    }
+  ],
+  "parameterFree": "変更後の武器の最大装弾数は説明文の値のまま。合わせた定数は無い"
+}
