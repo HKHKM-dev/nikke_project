@@ -1,4 +1,4 @@
-// 敵の詳細設定の「射撃条件を手で直す」（ボスとカスタムの敵）。直したい人だけが開く。武器種ごとの値で、直していない武器種は既定値
+// 敵の詳細設定の「射撃条件を手で直す」（ボスとカスタムの敵）。直したい人だけが開く。武器種ごとの値で、目安の値も直した値も無い武器種は既定値
 import type { SlotCondition, WeaponType } from '@nikke/core';
 import type { Dispatch } from 'react';
 import { DEFAULT_SLOT_CONDITION, WEAPON_TYPES, type TeamAction, type WeaponConditions } from '../team.ts';
@@ -29,7 +29,8 @@ export function ConditionFields({ conditions, hasCore, dispatch }: Props) {
     <details className="condition-fields">
       <summary>射撃条件を手で直す（任意）</summary>
       <p className="hint">
-        直さなければ、コア命中率 100%・弾丸命中率 100%・距離ボーナスありで計算します（実戦より高く出ます）。
+        ボスを選ぶと、分かっている武器種にだけ目安の値が入ります。ほかの武器種は、コア命中率 100%・弾丸命中率
+        100%・距離ボーナスありで計算します（実戦より高く出ます）。
       </p>
       {WEAPON_TYPES.map((type) => {
         const c = conditions[type] ?? DEFAULT_SLOT_CONDITION;

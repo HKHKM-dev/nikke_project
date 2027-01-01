@@ -91,6 +91,14 @@ describe('敵情報の枠のボス', () => {
     });
   });
 
+  it('既定の射撃条件を持つボスを選ぶと、その値も一緒に送る', () => {
+    const dispatch = form({}, true, enemyMasterForMode(loadEnemyMaster(), 'solo')!);
+    fireEvent.change(screen.getByLabelText('敵'), { target: { value: 'boss:solo-challenge-liberalio-body' } });
+    expect(dispatch.mock.lastCall?.[0]).toMatchObject({
+      conditions: { SMG: { coreHitRate: 0.3, distanceBonus: true }, MG: { coreHitRate: 1, distanceBonus: false } },
+    });
+  });
+
   it('ボスでは、敵のデータの値を欄に出し、書き換えるとその値を元に送る（カスタムに切り替わる）', () => {
     const dispatch = form(withBoss(initialTeamState(), master, 'union-hard-sinister'));
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('boss:union-hard-sinister');

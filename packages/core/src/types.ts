@@ -353,6 +353,11 @@ export type EnemyPreset = {
   targetProfile?: string;
   /** ボスを選んだときに入れる、ダメージが入らない・減る時間（録画から読んだ目安。plan/design-raid-downtime.md 9 節） */
   defaultDowntimes?: EnemyDowntime[];
+  /**
+   * ボスを選んだときに入れる、武器種ごとの射撃条件（オート射撃の録画から読んだ目安。V-1066）。録画の足りない武器種は省く
+   * （既定のまま。plan/design-shooting-condition-defaults.md 2 節）
+   */
+  defaultConditions?: Partial<Record<WeaponType, { coreHitRate: number; distanceBonus: boolean }>>;
   /** その敵にあると分かっている仕掛け。無ければ省く */
   notes?: EnemyPresetNote[];
 };
