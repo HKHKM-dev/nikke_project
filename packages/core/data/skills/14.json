@@ -82,7 +82,7 @@
           "damageRef": 1,
           "durationRef": 2,
           "assumes": {
-            "ja": "変更後の武器は CDN の changeWeapon のレート（毎分 90 発）で、1 発は最終攻撃力の 33% の 1 ヒット（コア倍率は基礎の MG と同じ）。1 回のバーストで 11 発撃つ。コアに当たる割合は的の表の 14:burst の行。最初の発は持ち替えの時の基礎の武器の状態から数える（firstShotAfterSwapFrames 0。紅蓮：神殺と同じ形）。録画では着弾が的の距離で遅れ（III のタイマーの 00.00 から最初の発まで、近 42〜45f・中近 57f・中遠 62〜74f・遠 82〜86f）、モデルは即着弾で扱わない",
+            "ja": "変更後の武器は CDN の changeWeapon のレート（毎分 90 発）で、1 発は最終攻撃力の 33% の 1 ヒット（コア倍率は基礎の MG と同じ）。1 回のバーストで 11 発撃つ。コアに当たる割合は的の表の 14:burst の行。最初の発は持ち替えの時の基礎の武器の状態から数える（firstShotAfterSwapFrames 0。紅蓮：神殺と同じ形）。実機では着弾が的の距離で遅れ（III のタイマーの 00.00 から最初の発まで、近 42〜45f・中近 57f・中遠 62〜74f・遠 82〜86f）、モデルは即着弾で扱わない",
             "en": "The changed weapon fires at the CDN changeWeapon rate (90 rpm); each shot is one hit of 33% of final ATK (core multiplier as the base MG), 11 shots per Burst. Core hit rates come from the 14:burst row of the target table. The first shot counts from the base weapon state at the swap (firstShotAfterSwapFrames 0, as Scarlet: Goddeath). In recordings the hits land later with target distance (first hit 42-45f near, 57f mid-near, 62-74f mid-far, 82-86f far after 00.00 of the Burst III timer); the model treats them as instant hits"
           },
           "firstShotAfterSwapFrames": 0,

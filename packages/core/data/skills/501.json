@@ -37,7 +37,7 @@
       ],
       "notes": [
         {
-          "ja": "最大量の攻撃力と分配ダメージ▲は、付けた発の 16f 後（切れる時の遅れ 16f を付くまでの遅れとみた時点）に読む形にした。録画で分かったのは、付けた発から 3〜21f の間の値で読むこと（C-0916）だけ",
+          "ja": "最大量の攻撃力と分配ダメージ▲は、付けた発の 16f 後（切れる時の遅れ 16f を付くまでの遅れとみた時点）に読む形にした。実機で分かったのは、付けた発から 3〜21f の間の値で読むこと（C-0916）だけ",
           "en": "ATK and the distributed damage increase for the cap are read 16 frames after the applying shot (the 16-frame expiry delay taken as the delay before it takes effect). Recordings only show that they are read 3–21 frames after the applying shot (C-0916)",
           "kind": "modeling",
           "refers": "effects[0]",
@@ -46,7 +46,7 @@
           ]
         },
         {
-          "ja": "最大量に届いた時の爆発のバーストゲージは未実装（溜めない。録画で読めていない）",
+          "ja": "最大量に届いた時の爆発のバーストゲージは未実装（溜めない。確かめていない）",
           "en": "The burst gauge from the explosion when the cap is reached is not modeled (no gain; not read from recordings)",
           "kind": "unimplemented",
           "effect": {
@@ -57,7 +57,7 @@
           ]
         },
         {
-          "ja": "溜める発の締め切りは、切れるフレームの 13f 前（付けた発の 297f 後。最大量の爆発の遅れ 13f と同じ遅れとみた形）にした。録画で分かったのは、付けた発の 295f 後の発は溜まり、299f 後の発は溜まらないこと（C-0927）だけ",
+          "ja": "溜める発の締め切りは、切れるフレームの 13f 前（付けた発の 297f 後。最大量の爆発の遅れ 13f と同じ遅れとみた形）にした。実機で分かったのは、付けた発の 295f 後の発は溜まり、299f 後の発は溜まらないこと（C-0927）だけ",
           "en": "Shots are stored up to 13 frames before expiry (297 frames after the applying shot; taken as the same delay as the 13-frame cap explosion). Recordings only show that a shot 295 frames after the applying shot is stored and one 299 frames after is not (C-0927)",
           "kind": "modeling",
           "refers": "effects[0]",
@@ -86,7 +86,7 @@
       ],
       "notes": [
         {
-          "ja": "フルチャージ攻撃が 5 回命中した時の対象の防御力▼（10 秒）は未対応（録画では、▼の後に的の防御 100 が 0 になった値で、説明文の 9.59% を C-0556 の式で引いた値と合わない。V-0613）",
+          "ja": "フルチャージ攻撃が 5 回命中した時の対象の防御力▼（10 秒）は未対応（実機では、▼の後に的の防御 100 が 0 になった値で、説明文の 9.59% を C-0556 の式で引いた値と合わない。V-0613）",
           "en": "The defense decrease on the target when 5 fully charged attacks hit (10 s) is not modeled (in recordings the target defense 100 drops to 0 after it, which does not match 9.59% from the description with the C-0556 formula; V-0613)",
           "kind": "unimplemented",
           "effect": {

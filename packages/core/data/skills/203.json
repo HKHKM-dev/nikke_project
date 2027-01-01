@@ -30,7 +30,7 @@
             }
           ],
           "assumes": {
-            "ja": "味方（自分を含む）のどの枠がバーストを使っても、そのバーストの効果のフレームに味方全体へ 1 段ずつ付く（4 段で止まる）。付くたびにすべてのスタックの維持を付け直す（いまの既定。チェーンが 20 秒ごとに来る録画では切れず、切れ方は確かめていない）。中身の防御力▲はそれ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）。effects[1] の「ショッピングのフルスタック状態なら」が読む",
+            "ja": "味方（自分を含む）のどの枠がバーストを使っても、そのバーストの効果のフレームに味方全体へ 1 段ずつ付く（4 段で止まる）。付くたびにすべてのスタックの維持を付け直す（いまの既定。チェーンが 20 秒ごとに来る部隊では切れず、切れ方は確かめていない）。中身の防御力▲はそれ自体は与ダメージを変えない（防御力を読む効果のある部隊でだけ効く）。effects[1] の「ショッピングのフルスタック状態なら」が読む",
             "en": "Whenever any ally (including herself) uses a Burst, one stack is applied to all allies on that Burst's effect frame (capped at 4). Each application refreshes the duration of all stacks (the current default; with a chain every 20 s in the recordings it never expires, and how it expires is unverified). The DEF increase inside does not change damage by itself (it matters only with an effect reading DEF in the team). Read by effects[1] (\"if at full stacks of Shopping\")"
           },
           "claims": [

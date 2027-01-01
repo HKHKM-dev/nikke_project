@@ -58,7 +58,7 @@
           "ref": 5,
           "scaling": "flat",
           "assumes": {
-            "ja": "当たったペレットを S1 と同じ量（期待値か録画で数えた数）で戦闘の始めからフルバーストの外も通して数え、30 の倍数に届いた発がフルバーストの窓の中のときだけ 1 発を足す（窓の外で届いた回は付かずに過ぎ、フルバーストの始まりで数え直さない。窓の中で付く発は S1 が出る発と同じ）",
+            "ja": "当たったペレットを S1 と同じ量（期待値か、実機で数えた数）で戦闘の始めからフルバーストの外も通して数え、30 の倍数に届いた発がフルバーストの窓の中のときだけ 1 発を足す（窓の外で届いた回は付かずに過ぎ、フルバーストの始まりで数え直さない。窓の中で付く発は S1 が出る発と同じ）",
             "en": "Counts pellet hits with the same amount as S1 (expected values or the counts from a recording) from the start of the battle, including outside Full Burst, and adds 1 round only on a shot that reaches a multiple of 30 inside the Full Burst window (a multiple reached outside passes without effect, and the count is not reset when Full Burst starts; inside the window it lands on the same shots as S1)"
           },
           "claims": [

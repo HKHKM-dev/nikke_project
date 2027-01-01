@@ -63,7 +63,7 @@
             }
           ],
           "assumes": {
-            "ja": "殲滅態勢の追加効果のアンチA.T.フィールド。上のダメージと同じ発で付き、届いた発の次のフレームから乗る（録画ではダメージのヒットと同じ 3f 後から乗る。間の 2 発に早く乗るぶんは直さない）",
+            "ja": "殲滅態勢の追加効果のアンチA.T.フィールド。上のダメージと同じ発で付き、届いた発の次のフレームから乗る（実機ではダメージのヒットと同じ 3f 後から乗る。間の 2 発に早く乗るぶんは直さない）",
             "en": "Anti A.T. Field from the Annihilation State additional effect. Applied by the same shot as the damage above; it applies from the frame after that shot (in the recordings it applies 3 frames later, with the damage hit; the two shots in between that get it early are not corrected)"
           },
           "claims": [

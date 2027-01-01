@@ -161,7 +161,7 @@
           "fullChargeDamage": 250,
           "maxAmmoRef": 4,
           "assumes": {
-            "ja": "マイティストンプ（1 発で撃ち切り、次のフレームに基礎の SR に戻る）。チャージ時間はチャージ速度▲を受けない（チャージ速度▲を持つ味方の部隊では確かめていない）。変更後の武器の最初の発と、戻った後の基礎の SR の 1 発目は、既定の待ちのまま録画と 2f 以内で合う（V-0896）。CDN の変更後のレートは、チャージ武器の発の間隔には使わない。マイティストンプの発のバーストゲージは基礎の SR の 1 発と同じ量（確かめていない）",
+            "ja": "マイティストンプ（1 発で撃ち切り、次のフレームに基礎の SR に戻る）。チャージ時間はチャージ速度▲を受けない（チャージ速度▲を持つ味方の部隊では確かめていない）。変更後の武器の最初の発と、戻った後の基礎の SR の 1 発目は、既定の待ちのまま実機と 2f 以内で合う（V-0896）。CDN の変更後のレートは、チャージ武器の発の間隔には使わない。マイティストンプの発のバーストゲージは基礎の SR の 1 発と同じ量（確かめていない）",
             "en": "Mighty Stomp (one shot, then back to the base SR on the next frame). Its charge time ignores Charge Speed up (not checked with an ally giving Charge Speed up). The changed weapon's first shot and the base SR's first shot after returning match the recordings within 2 frames with the default waits (V-0896). The CDN rate of the changed weapon is not used for the interval of a charge weapon. The burst gauge of the Mighty Stomp shot equals one base SR shot (unverified)"
           },
           "claims": [

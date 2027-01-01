@@ -61,7 +61,7 @@
             "C-0818"
           ],
           "assumes": {
-            "ja": "説明文の 2 行目（チャージダメージ▲・N 発間維持）は「ミサイルガイド：」の名前の外にあるので、状態 missileGuide とは別の timed に書く（リロード完了時の解除で外れない）。付く条件は 1 行目と同じ（同じフレームの条件は付ける前の状態で見る）。維持中に付き直すと、そこから 3 発を数え直す（別に付いて重ならないだけの形と、録画 0839・0840 では分けられない）",
+            "ja": "説明文の 2 行目（チャージダメージ▲・N 発間維持）は「ミサイルガイド：」の名前の外にあるので、状態 missileGuide とは別の timed に書く（リロード完了時の解除で外れない）。付く条件は 1 行目と同じ（同じフレームの条件は付ける前の状態で見る）。維持中に付き直すと、そこから 3 発を数え直す（別に付いて重ならないだけの形とは、実機で見分けられていない）",
             "en": "The second line (Charge Damage up for N rounds) is outside the \"Missile Guide:\" name, so it is a timed effect separate from the missileGuide state (not removed on a full reload). It is applied under the same condition as the first line (conditions in the same frame see the state before application). Re-applying while active restarts the 3-round count (not distinguished in recordings 839 and 840 from a separate non-stacking application)"
           }
         }
@@ -84,7 +84,7 @@
             "C-0806"
           ],
           "assumes": {
-            "ja": "倍率ダメージは発のフレームに出す。録画では発の着弾（ロケットランチャーの飛び約 14f の後）と同じ増分に出るので、秒ごとのダメージだけがずれる",
+            "ja": "倍率ダメージは発のフレームに出す。実機では発の着弾（ロケットランチャーの飛び約 14f の後）と同じ増分に出るので、秒ごとのダメージだけがずれる",
             "en": "The damage is placed on the shot frame. In recordings it appears with the shot's hit (about 14f of rocket flight later), so only the per-second damage is shifted"
           }
         },

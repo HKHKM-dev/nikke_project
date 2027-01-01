@@ -186,7 +186,7 @@
             "burstStep": "Step3"
           },
           "assumes": {
-            "ja": "チャージ時間は説明文に無いので基礎の武器（1 秒）のまま。解放の長さ（0.3 秒）・装弾数無限・最初の発（持ち替えから 12f。録画の動画のフレームでは入りの止まり 22f を含めて 34f。持ち替えの時の基礎の武器の状態で構え解除を足す）は録画で読んだ（V-0639。説明文に無い）。解放の長さを確かめたのは、チャージ速度の和が 100% 以上でチャージが 0 のときだけ",
+            "ja": "チャージ時間は説明文に無いので基礎の武器（1 秒）のまま。解放の長さ（0.3 秒）・装弾数無限・最初の発（持ち替えから 12f。動画のフレームでは入りの止まり 22f を含めて 34f。持ち替えの時の基礎の武器の状態で構え解除を足す）は実機で測った（V-0639。説明文に無い）。解放の長さを確かめたのは、チャージ速度の和が 100% 以上でチャージが 0 のときだけ",
             "en": "The charge time is not in the description, so it stays that of the base weapon (1 s). The release (0.3 s), infinite ammo and the first shot (12 f after the swap; 34 video frames including the 22-frame Full Burst entry stop; plus an aim-out by the base weapon state at the swap) were read from recordings (V-0639; not in the description). The release was verified only with total Charge Speed at 100% or more (zero charge)"
           },
           "claims": [

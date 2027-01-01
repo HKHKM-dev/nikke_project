@@ -45,7 +45,7 @@
           "lock": true,
           "durationUntil": "battleEnd",
           "assumes": {
-            "ja": "「チャージ速度増加効果無効」「チャージ速度減少効果無効」（持続）の組を、最初のフルチャージの発の次のフレームからの値 0 の固定で書く。「自分がフルチャージ状態の時に限り」は、きっかけのフルチャージの発で満たされる（オートの射撃ではどの発もフルチャージ）。止める範囲は、スキルのチャージ速度の比率の▲▼・発動者基準のチャージ速度・チャージ時間 X 秒▼（マナの S2。組んだ録画が無く、確かめていない）。装備のオーバーロードとキューブのチャージ速度▲は止めない（ゲーム内の用語の説明。plan/design-stat-lock.md 8 節。キューブは録画で確かめ、オーバーロードは録画では確かめていない）",
+            "ja": "「チャージ速度増加効果無効」「チャージ速度減少効果無効」（持続）の組を、最初のフルチャージの発の次のフレームからの値 0 の固定で書く。「自分がフルチャージ状態の時に限り」は、きっかけのフルチャージの発で満たされる（オートの射撃ではどの発もフルチャージ）。止める範囲は、スキルのチャージ速度の比率の▲▼・発動者基準のチャージ速度・チャージ時間 X 秒▼（マナの S2。組んだ部隊では確かめていない）。装備のオーバーロードとキューブのチャージ速度▲は止めない（ゲーム内の用語の説明。plan/design-stat-lock.md 8 節。キューブは実機で確かめ、オーバーロードは確かめていない）",
             "en": "The pair \"charge speed increase immunity\" and \"charge speed decrease immunity\" (continuous) is written as a lock at 0 from the frame after the first full-charge shot. \"Only while in Full Charge\" is met by the triggering full-charge shot (every auto-fire shot is a full charge). It blocks skill effects only: ratio charge speed changes, caster-based charge speed and the \"charge time −X s\" of Mana's S2 (unverified: no recording pairs her with Mana). Charge speed from gear overload and cubes still applies (the in-game term description; plan/design-stat-lock.md section 8; cubes are checked with a recording, overload is not)"
           },
           "claims": [

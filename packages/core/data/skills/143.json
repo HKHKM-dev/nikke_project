@@ -109,7 +109,7 @@
       ],
       "notes": [
         {
-          "ja": "モデルは、何見てんだよお前ら！！の付いた次のフレームからの周期の刻みに出す。録画では、III のタイマーの 00.00 の約 15f 後の刻みに出なかった回が 1 回あり（00.00 の 5f 以内の発には同じバーストの攻撃力▲が乗っていた）、原因は分からない。そうした回の窓では、モデルが 1 ヒット多い",
+          "ja": "モデルは、何見てんだよお前ら！！の付いた次のフレームからの周期の刻みに出す。実機では、III のタイマーの 00.00 の約 15f 後の刻みに出なかった回が 1 回あり（00.00 の 5f 以内の発には同じバーストの攻撃力▲が乗っていた）、原因は分からない。そうした回の窓では、モデルが 1 ヒット多い",
           "en": "The model deals it on every tick from the frame after Overconfident, Huh?! is applied. In a recording, one tick about 15 f after the III timer's 00.00 dealt nothing (while a shot within 5 f of 00.00 already had the ATK up of the same Burst); the cause is unknown. In such windows the model has one hit too many",
           "kind": "modeling",
           "refers": "effects[0]",

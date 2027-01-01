@@ -33,7 +33,7 @@
           "ref": 1,
           "durationRef": 2,
           "assumes": {
-            "ja": "説明文にきっかけが無い。CT ごとのアクティブで、戦闘開始から 20 秒ごとに発動する（CT 20 秒は録画で読んだ値。1 回目も 1 周期後。左のスキルの帯の間隔は約 1,177 ティック）。最終攻撃力が最も高い味方 2 機は、発火のフレームの順位で、自分も候補。窓が切れると、残弾が最大より多ければ削る",
+            "ja": "説明文にきっかけが無い。CT ごとのアクティブで、戦闘開始から 20 秒ごとに発動する（CT 20 秒は実測の値。1 回目も 1 周期後。左のスキルの帯の間隔は約 1,177 ティック）。最終攻撃力が最も高い味方 2 機は、発火のフレームの順位で、自分も候補。窓が切れると、残弾が最大より多ければ削る",
             "en": "The description gives no trigger. It is an active skill on a cooldown, activating every 20 s from the start of combat (the 20 s cooldown is read from recordings; the first also after one period; the skill banners are about 1,177 ticks apart). The 2 allies with the highest final ATK are ranked on the trigger frame, self included. When the window ends, ammo above the new max is cut to the max"
           },
           "claims": [

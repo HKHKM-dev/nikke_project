@@ -45,7 +45,7 @@
           "target": "allies",
           "amountRef": 5,
           "assumes": {
-            "ja": "使用回数別の効果の 3 回目から。減らすのは、録画で確かめたマスト：ロマンチックメイドのほろ酔いだけ。ほかのスタック可能デバフ（モダニアの S1 の最大装弾数▼、シラツルの誓約違反立証）は減らさない（未実装）。1 スタックの時は 1 のまま残す（仮の扱い。録画が無い）",
+            "ja": "使用回数別の効果の 3 回目から。減らすのは、実機で確かめたマスト：ロマンチックメイドのほろ酔いだけ。ほかのスタック可能デバフ（モダニアの S1 の最大装弾数▼、シラツルの誓約違反立証）は減らさない（未実装）。1 スタックの時は 1 のまま残す（仮の扱い。確かめていない）",
             "en": "From the third use of the per-use effects. Only Mast: Romantic Maid's Drunken, confirmed in recordings, is reduced. Other stackable debuffs (Modernia's Skill 1 max ammo decrease, Shiratsuru's breach-of-vow proof) are not reduced (not implemented). A single stack is kept (provisional; no recording)"
           },
           "claims": [

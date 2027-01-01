@@ -174,7 +174,7 @@
             0
           ],
           "assumes": {
-            "ja": "照準線に最も近い敵 1 機は的。フルチャージの発ごとに、射手の 1 ヒットぶんのバーストゲージを溜める。録画では通常攻撃の着弾の 8〜10f 前に別の増分で出るが、モデルは発に畳み込む（発と同じフレーム）",
+            "ja": "照準線に最も近い敵 1 機は的。フルチャージの発ごとに、射手の 1 ヒットぶんのバーストゲージを溜める。実機では通常攻撃の着弾の 8〜10f 前に別の増分で出るが、モデルは発に畳み込む（発と同じフレーム）",
             "en": "The enemy nearest the crosshair is the target. Each full-charge shot also charges the shooter's per-hit burst gauge. In the recordings it shows as a separate increment 8–10 frames before the normal attack lands; the model folds it into the shot (same frame)"
           },
           "claims": [

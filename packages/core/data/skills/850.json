@@ -30,7 +30,7 @@
           "delayFrames": 1,
           "hitIntervalFrames": 12,
           "assumes": {
-            "ja": "不安定エネルギー。通常攻撃のクリティカル命中（発ごとに命中の期待値 × その発の通常攻撃の会心率を足す。紅蓮：神殺の S2 と同じ数え方）が 44 の倍数に届いた発の 1f 後から、ランダムな敵（敵 1 体の前提で的）に 12f おきに 3 回順番に攻撃する。1 ヒットは説明文の値で、3 ヒットとも発動の時点のバフで出す（1 ヒット目が付けた受けるダメージ▲は同じ回の 2・3 ヒット目に乗らない）。実機は会心を 1 回ずつ数えるので、1 回ずつの時刻は乱数の分だけ違う。バーストゲージを溜めるかは確かめていない（溜めない扱い。溜める読みとの差は 1 回目のフルバーストまでで 4f で、録画で分けられなかった）",
+            "ja": "不安定エネルギー。通常攻撃のクリティカル命中（発ごとに命中の期待値 × その発の通常攻撃の会心率を足す。紅蓮：神殺の S2 と同じ数え方）が 44 の倍数に届いた発の 1f 後から、ランダムな敵（敵 1 体の前提で的）に 12f おきに 3 回順番に攻撃する。1 ヒットは説明文の値で、3 ヒットとも発動の時点のバフで出す（1 ヒット目が付けた受けるダメージ▲は同じ回の 2・3 ヒット目に乗らない）。実機は会心を 1 回ずつ数えるので、1 回ずつの時刻は乱数の分だけ違う。バーストゲージを溜めるかは確かめていない（溜めない扱い。溜める読みとの差は 1 回目のフルバーストまでで 4f で、実機では分けられなかった）",
             "en": "Unstable Energy. From 1 frame after the shot where normal attack critical hits (counted per shot as expected hits × that shot's normal attack critical rate, as for Scarlet: Goddeath S2) reach a multiple of 44, it attacks a random enemy (the target under the single-enemy premise) sequentially 3 times, 12 frames apart. Each hit is the description value, and all 3 use the buffs at activation (the Damage Taken increase applied by the 1st hit is not on the 2nd and 3rd hits of the same activation). In game crits are counted one by one, so individual timings differ by the randomness. Whether it charges the burst gauge is unverified (treated as not charging; the charging reading differs by 4 frames up to the first Full Burst and could not be told apart in the recordings)"
           },
           "claims": [
@@ -72,7 +72,7 @@
           "delayFrames": 1,
           "enemyElement": "Electronic",
           "assumes": {
-            "ja": "不安定エネルギーが電撃コードの敵に命中した時の受けるダメージ▲。1 ヒット目から 10 秒とみなす（同じ回の 2・3 ヒット目で付き直す分の窓の延びは入れない）。重ならず付き直すと読む。不安定エネルギーは約 5 秒ごとに出るので、窓の終わりは録画で見ていない",
+            "ja": "不安定エネルギーが電撃コードの敵に命中した時の受けるダメージ▲。1 ヒット目から 10 秒とみなす（同じ回の 2・3 ヒット目で付き直す分の窓の延びは入れない）。重ならず付き直すと読む。不安定エネルギーは約 5 秒ごとに出るので、窓の終わりは確かめていない",
             "en": "Damage Taken increase when Unstable Energy hits an Electric Code enemy. It is taken as 10 s from the 1st hit (the extension from re-application by the 2nd and 3rd hits of the same activation is not included). Re-application refreshes instead of stacking. Unstable Energy comes about every 5 s, so the window end is not seen in the recordings"
           },
           "claims": [

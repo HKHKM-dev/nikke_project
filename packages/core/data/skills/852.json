@@ -19,7 +19,7 @@
           "ref": 1,
           "durationRef": 2,
           "assumes": {
-            "ja": "説明文にきっかけの無いクールタイムごとのアクティブで、クールタイムは録画で読んだ 15 秒（戦闘開始から）。ランダムな味方 1 機（自分も候補）に、リリーのバフ前の攻撃力 × 説明文の値を足す（5 秒）。モデルは期待値で、候補が k 機なら全員に値の 1/k を付ける",
+            "ja": "説明文にきっかけの無いクールタイムごとのアクティブで、クールタイムは実測の 15 秒（戦闘開始から）。ランダムな味方 1 機（自分も候補）に、リリーのバフ前の攻撃力 × 説明文の値を足す（5 秒）。モデルは期待値で、候補が k 機なら全員に値の 1/k を付ける",
             "en": "A cooldown-based active skill with no trigger in its description; the cooldown read from recordings is 15 s (from the start of battle). Lily's pre-buff ATK × the value is added to 1 random ally (herself included) for 5 s. The model uses the expected value: with k candidates, each gets 1/k of the value"
           },
           "claims": [

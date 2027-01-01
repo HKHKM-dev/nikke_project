@@ -252,7 +252,7 @@
           "infiniteAmmo": true,
           "firstShotDelayFrames": 12,
           "assumes": {
-            "ja": "残弾の表示は 999 発だが、10 秒に約 600 発しか撃たないので撃ち切らず、装弾数無限と同じに書く（infiniteAmmo）。1 発 1 ヒットで、コア・会心・距離ボーナスは基礎の SR と同じ（V-0767）。1 発のゲージは 1,000（0.1%。録画のバーの傾き。C-1761）",
+            "ja": "残弾の表示は 999 発だが、10 秒に約 600 発しか撃たないので撃ち切らず、装弾数無限と同じに書く（infiniteAmmo）。1 発 1 ヒットで、コア・会心・距離ボーナスは基礎の SR と同じ（V-0767）。1 発のゲージは 1,000（0.1%。実機のバーの傾き。C-1761）",
             "en": "The ammo display shows 999 rounds, but she fires only about 600 in the 10 s, so it never runs out and is written as infinite ammo (infiniteAmmo). One hit per shot, with the same core, crit and distance bonus as the base SR (V-0767). One shot fills 1,000 burst gauge (0.1%, read from the slope of the bar; C-1761)"
           },
           "claims": [

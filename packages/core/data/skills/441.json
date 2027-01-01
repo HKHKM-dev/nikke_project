@@ -76,7 +76,7 @@
             "selfState": "stargazer"
           },
           "assumes": {
-            "ja": "「自分のアイドル」はアニス：スターで、アニス：スターがいなければ誰にも付かない。スターゲイザー状態かはフルバーストの発動のフレームに見る。説明文の「持続」は、フルバーストの終わりまで（録画では、フルバーストの後の窓のアニス：スターの発に乗らない）。同じフレームに S1 がスターゲイザーを外すので、スターゲイザーの間だけ続く読みとは見分けられない",
+            "ja": "「自分のアイドル」はアニス：スターで、アニス：スターがいなければ誰にも付かない。スターゲイザー状態かはフルバーストの発動のフレームに見る。説明文の「持続」は、フルバーストの終わりまで（実機では、フルバーストの後の窓のアニス：スターの発に乗らない）。同じフレームに S1 がスターゲイザーを外すので、スターゲイザーの間だけ続く読みとは見分けられない",
             "en": "\"Her favorite pop star\" is Anis: Star; without Anis: Star nobody gets it. Stargazer is checked on the Full Burst entry frame. The described \"continuously\" lasts until Full Burst ends (in the recording it is not on Anis: Star shots in the window after Full Burst). S1 removes Stargazer on the same frame, so this cannot be told apart from lasting only while in Stargazer"
           },
           "claims": [

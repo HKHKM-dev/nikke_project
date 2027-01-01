@@ -173,7 +173,7 @@
           "hitsRef": 7,
           "hitIntervalFrames": 12,
           "assumes": {
-            "ja": "10 回連続攻撃。「超鮮明な視界状態なら」は、同じ発動で鮮明な視界から替わって付くので、発動の直前の鮮明な視界で見る。敵 1 体の前提で 10 回とも的に当たる。10 ヒットとも発動の時点の値で、フルバースト補正は乗らない。録画の間隔は 11〜13f（0.2 秒に近い）で、12f おきにした（10 ヒット目で 2〜3f 遅い）",
+            "ja": "10 回連続攻撃。「超鮮明な視界状態なら」は、同じ発動で鮮明な視界から替わって付くので、発動の直前の鮮明な視界で見る。敵 1 体の前提で 10 回とも的に当たる。10 ヒットとも発動の時点の値で、フルバースト補正は乗らない。実機の間隔は 11〜13f（0.2 秒に近い）で、12f おきにした（10 ヒット目で 2〜3f 遅い）",
             "en": "10 repeated attacks. \"While in Clearer Vision\" is checked as Clear Vision just before activation, since the same activation replaces it with Clearer Vision. With a single enemy all 10 hit the target. All 10 use the values at activation, without the Full Burst bonus. The recorded spacing is 11 to 13 frames (close to 0.2 s), written as 12 frames (2 to 3 frames late at the 10th hit)"
           },
           "claims": [

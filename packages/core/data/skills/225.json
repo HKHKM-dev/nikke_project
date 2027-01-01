@@ -47,7 +47,7 @@
             }
           ],
           "assumes": {
-            "ja": "対象は単体ボス（最も防御の低い敵 1 機・攻撃範囲内の敵・敵全体とも同じ敵で、分配ダメージは全額）。回数は戦闘開始からの通算のフルチャージ攻撃回数で、段は A → B → C を循環する（録画 0046・0047）。段のダメージは段を出した射撃の A 10f・B 9f・C 9f 後（B は 1 ティック目。C-0651）。ゲージ（gaugeHits）も段のヒットと同じフレームに溜まる（A 10f・B の 3 ティック 9・23・38f・C 9f。C はバーが隠れて読めず、A・B から推す。C-0764）",
+            "ja": "対象は単体ボス（最も防御の低い敵 1 機・攻撃範囲内の敵・敵全体とも同じ敵で、分配ダメージは全額）。回数は戦闘開始からの通算のフルチャージ攻撃回数で、段は A → B → C を循環する（実測）。段のダメージは段を出した射撃の A 10f・B 9f・C 9f 後（B は 1 ティック目。C-0651）。ゲージ（gaugeHits）も段のヒットと同じフレームに溜まる（A 10f・B の 3 ティック 9・23・38f・C 9f。C はバーが隠れて読めず、A・B から推す。C-0764）",
             "en": "A single boss is assumed (the lowest-DEF enemy, enemies in range and all enemies are the same target; distributed damage is dealt in full). The count is the running total of full charge attacks since the battle started, and the tiers cycle A → B → C (recordings 46 and 47). Tier damage lands 10 (A), 9 (B, first tick) and 9 (C) frames after the shot; the gauge (gaugeHits) charges on the same frames as the tier hits (A 10, B's three ticks 9, 23 and 38, C 9; C is inferred from A and B as the bar is hidden)"
           },
           "claims": [
@@ -93,7 +93,7 @@
           "every": 1,
           "durationRef": 1,
           "assumes": {
-            "ja": "「1 回 / 2 回 / 3 回」は窓の中では毎回次の段が出ることと読み、通算のカウンタはそのまま続ける（録画 0047 の 5 回のフルバーストで確認し、録画 0363 で確かめた。C-0492）。窓に入るかは射撃のフレームで判定する（未確定。録画 0363 の 1 回は、バースト使用の 1〜2f 前の発が窓の中の段と値になったが、差が表示の遅れの幅の中で決められない。V-0356）",
+            "ja": "「1 回 / 2 回 / 3 回」は窓の中では毎回次の段が出ることと読み、通算のカウンタはそのまま続ける（実機で確かめた。C-0492）。窓に入るかは射撃のフレームで判定する（未確定。実機の 1 回は、バースト使用の 1〜2f 前の発が窓の中の段と値になったが、差が表示の遅れの幅の中で決められない。V-0356）",
             "en": "\"1 / 2 / 3 times\" is read as advancing one tier on every shot inside the window, while the running count keeps going (confirmed with the 5 full bursts of recording 47 and checked with recording 363; C-0492). Whether a shot is inside the window is judged at the shot frame (unconfirmed: in recording 363 one shot fired 1-2f before the burst use got the in-window tier and damage, but the gap is within the display lag. V-0356)"
           },
           "claims": [

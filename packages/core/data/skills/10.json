@@ -30,7 +30,7 @@
           "damageType": "skill",
           "delayFrames": 101,
           "assumes": {
-            "ja": "戦闘開始から約 20 秒ごと（CT 20 秒は録画 0073・0221 から読んだ値。C-0403）。最終攻撃力が最も高い敵 1 機を単体ボスで 1 体として 1 ヒット。発動からヒットまで 101f（C-0453。単騎の録画 0028〜0030 の 1 回目のヒットが ceil の周期 1,177 の 100〜101f 後）。値（撃つ側のバフ・フルバースト補正）は発動の直前で決める（C-1509。発動の後・ヒットの前にフルバーストとバーストの攻撃力▲が切れても乗る）",
+            "ja": "戦闘開始から約 20 秒ごと（CT 20 秒は実測の値。C-0403）。最終攻撃力が最も高い敵 1 機を単体ボスで 1 体として 1 ヒット。発動からヒットまで 101f（C-0453。単騎の 1 回目のヒットが ceil の周期 1,177 の 100〜101f 後）。値（撃つ側のバフ・フルバースト補正）は発動の直前で決める（C-1509。発動の後・ヒットの前にフルバーストとバーストの攻撃力▲が切れても乗る）",
             "en": "Every ~20 s from combat start (the 20 s cooldown read from recordings 073 and 221; C-0403). The single highest-ATK enemy hit once as a single boss. 101 f from activation to hit (C-0453: in solo recordings 028–030 the first hit lands 100–101 f after the ceil period of 1,177). The value (shooter buffs and the Full Burst bonus) is fixed just before activation (C-1509; the Full Burst and the burst ATK up still apply even if they end between activation and the hit)"
           },
           "claims": [
@@ -48,7 +48,7 @@
           },
           "delayFrames": 101,
           "assumes": {
-            "ja": "周期の 20 秒は録画から読んだ値。S2 のヒットも 1 回につき的の 1 ヒットぶん（フルチャージ倍率なし）のゲージを溜める（C-0409）。ゲージはダメージと同じく発動の 101f 後のヒットのフレームに足す（C-0453。HUD の読みはヒットのフレームで伸びる形）",
+            "ja": "周期の 20 秒は実測の値。S2 のヒットも 1 回につき的の 1 ヒットぶん（フルチャージ倍率なし）のゲージを溜める（C-0409）。ゲージはダメージと同じく発動の 101f 後のヒットのフレームに足す（C-0453。HUD の読みはヒットのフレームで伸びる形）",
             "en": "The 20 s period is read from recordings. The S2 hit also builds gauge equal to one target hit (no full-charge multiplier) per activation (C-0409). The gauge is added at the hit frame, 101 f after activation like the damage (C-0453; the HUD reading shows the bar growing on the hit frame)"
           },
           "claims": [

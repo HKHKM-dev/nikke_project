@@ -87,6 +87,7 @@
   - notes にも `claims` を書ける（「ダメージに関係しない」「同じ部隊の味方がいない編成では起きない」などの判断の根拠）。`assumes` は効果の `claims` で指す。
   - 1 つの効果を複数の結論が裏付けてよい（1 tick の値の結論と、tick の時刻の結論など）。
   - notes・assumes の文には、説明に要るとき（値の出どころなど）のほかは ID を書かない。結び付きは `claims` で持つ。
+  - notes と assumes の文は画面に出る。録画の番号や本数は書かず、「実機」「実測」「確かめた範囲」で書く（根拠は `claims` で持つ）。
 - **検査**（`npm run records:check` と `npm test`。`packages/core/src/records/skills.ts`）
   - `claims` の形（`C-` と 4 桁以上の数字・1 つ以上・重複なし）は、定義の読み込み（`parseSkillDefinition`）で弾く。
   - 指した結論が無い・`棄却` なら落ちる。棄却したら、置き換えた結論の ID に差し替える。
