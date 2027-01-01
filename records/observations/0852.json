@@ -654,7 +654,11 @@
       "note": "1616-03 と同じ読み方で、窓の終わりは着地の後の最初の通常攻撃の増分の 12f 前、始まりは終わりの 2 秒前（V-1027）。フルバーストの入りの止まり（22f）を除いて秒にした。着地の後の最初の増分は f2520・f4665・f7016・f8910・f10862（戦闘開始 f870 = 硫酸弾の 1 回目の刻み f941 − 71f）"
     },
     "source": "V-1040",
-    "readAt": "2027-01-01"
+    "readAt": "2027-01-01",
+    "invalid": {
+      "reason": "窓の終わりを、着地の後の最初の増分の 12f 前で置いていた。照準が的に掛かるまで撃たない待ち（C-0291）のある回で、窓が最大 21f 後ろにずれた（V-1050）",
+      "date": "2027-01-01"
+    }
   },
   {
     "id": "0852-27",
@@ -683,6 +687,261 @@
       }
     },
     "source": "V-1040",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0852-28",
+    "recording": "0852",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [25.081, 27.081, 61.478, 63.478, 101.054, 103.054, 132.793, 134.793, 165.96, 167.96],
+    "description": "的のジャンプで撃てない窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。終わりは、操作のジルの照準が止まっている最後のフレーム（動き出しの 1f 前。C-0193）、始まりはその 2 秒前。照合の setup.jumpWindows で使う",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series（照準の横の残弾の表示の位置）・hud.ts --mode jumps",
+      "note": "照準が動き出したフレームは f2488・f4654・f7007・f8899・f10851。戦闘開始 f870。動画からゲーム内のフレームへは、前のフルバーストの入りの止まり 22f と、I・II の発動の止まり 1f ずつを引いた"
+    },
+    "source": "V-1050",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0852-29",
+    "recording": "0852",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [449, 1688, 2865, 4065, 5242, 6440, 7618, 8769, 9946],
+    "description": "チェーンの I の発動のゲーム内のフレーム（戦闘開始から。比べる指定の manualBursts）。オートバーストのチェーンの始まりを録画にそろえ、溜まり 1 回ごとに比べる",
+    "method": {
+      "tool": "recipe:burst-panel@2",
+      "note": "0852-03 の I → II の替わり目の 5f 前。戦闘開始 f870。動画からゲーム内のフレームへは、前のフルバーストの入りの止まり 22f と、I・II の発動の止まり 1f ずつを引いた"
+    },
+    "source": "V-1050",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0852-30",
+    "recording": "0852",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1493, 1621, 3634, 3750, 5962, 6072, 7829, 7939, 9780, 9890],
+    "description": "リター（1 枠目・AI）が、着地の後に照準が的に掛かるまで撃たなかった待ち（C-0291）を、オート射撃を OFF にしていた時間の形で表したもの（[OFF, ON, …] のゲーム内のフレーム。比べる指定の holdFire）。明けから最初の発までが 13f より長いジャンプだけ",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series（照準の横の残弾の表示の位置）・hud.ts --mode jumps",
+      "note": "ON は最初の発の 5f 前（C-1564）、OFF は明けの 100f 前（窓の中）。最初の発は 最初の単独の増分で、ジャンプの順に f2520・f4674・f7021・f8913・f10865。戦闘開始 f870。動画からゲーム内のフレームへは、前のフルバーストの入りの止まり 22f と、I・II の発動の止まり 1f ずつを引いた"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "source": "V-1050",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0852-31",
+    "recording": "0852",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1493, 1613],
+    "description": "ジル（3 枠目・操作）が、着地の後に照準が的に掛かるまで撃たなかった待ち（C-0291）を、オート射撃を OFF にしていた時間の形で表したもの（[OFF, ON, …] のゲーム内のフレーム。比べる指定の holdFire）。明けから最初の発までが 13f より長いジャンプだけ",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series（照準の横の残弾の表示の位置）・hud.ts --mode jumps",
+      "note": "ON は最初の発の 5f 前（C-1564）、OFF は明けの 100f 前（窓の中）。最初の発は 残弾が 1 減ったフレームで、ジャンプの順に f2512・f4665・f7018・f8910・f10862。戦闘開始 f870。動画からゲーム内のフレームへは、前のフルバーストの入りの止まり 22f と、I・II の発動の止まり 1f ずつを引いた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-1050",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0852-32",
+    "recording": "0852",
+    "use": "compare",
+    "kind": "interval",
+    "unit": "f",
+    "value": 1176,
+    "description": "1 回目のフルバーストの入り（III のタイマーの 00.00）から、次にバーストゲージが満タンになるまでの動画のフレーム。発動の時刻・ジャンプの窓・着地の後の照準の待ちを録画の値にして、溜まり 1 回だけを比べる",
+    "method": {
+      "tool": "recipe:burst-panel@2",
+      "note": "次の I → II の替わり目 f2587 の 29f 前（C-0220）を満タンとし、00.00 の f1382 を引いた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstToGaugeFull",
+      "args": {
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 12
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "0852-28",
+        "manualBursts": "0852-29",
+        "holdFire": [
+          {
+            "slot": 1,
+            "frames": "0852-30"
+          },
+          {
+            "slot": 3,
+            "frames": "0852-31"
+          }
+        ]
+      }
+    },
+    "source": "V-1050",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0852-33",
+    "recording": "0852",
+    "use": "compare",
+    "kind": "interval",
+    "unit": "f",
+    "value": 1136,
+    "description": "2 回目のフルバーストの入り（III のタイマーの 00.00）から、次にバーストゲージが満タンになるまでの動画のフレーム。発動の時刻・ジャンプの窓・着地の後の照準の待ちを録画の値にして、溜まり 1 回だけを比べる",
+    "method": {
+      "tool": "recipe:burst-panel@2",
+      "note": "次の I → II の替わり目 f4989 の 29f 前（C-0220）を満タンとし、00.00 の f3824 を引いた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstToGaugeFull",
+      "args": {
+        "n": 1
+      },
+      "tolerance": {
+        "abs": 12
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "0852-28",
+        "manualBursts": "0852-29",
+        "holdFire": [
+          {
+            "slot": 1,
+            "frames": "0852-30"
+          },
+          {
+            "slot": 3,
+            "frames": "0852-31"
+          }
+        ]
+      }
+    },
+    "source": "V-1050",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0852-34",
+    "recording": "0852",
+    "use": "compare",
+    "kind": "interval",
+    "unit": "f",
+    "value": 1135,
+    "description": "3 回目のフルバーストの入り（III のタイマーの 00.00）から、次にバーストゲージが満タンになるまでの動画のフレーム。発動の時刻・ジャンプの窓・着地の後の照準の待ちを録画の値にして、溜まり 1 回だけを比べる",
+    "method": {
+      "tool": "recipe:burst-panel@2",
+      "note": "次の I → II の替わり目 f7389 の 29f 前（C-0220）を満タンとし、00.00 の f6225 を引いた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstToGaugeFull",
+      "args": {
+        "n": 2
+      },
+      "tolerance": {
+        "abs": 12
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "0852-28",
+        "manualBursts": "0852-29",
+        "holdFire": [
+          {
+            "slot": 1,
+            "frames": "0852-30"
+          },
+          {
+            "slot": 3,
+            "frames": "0852-31"
+          }
+        ]
+      }
+    },
+    "source": "V-1050",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0852-35",
+    "recording": "0852",
+    "use": "compare",
+    "kind": "interval",
+    "unit": "f",
+    "value": 1088,
+    "description": "4 回目のフルバーストの入り（III のタイマーの 00.00）から、次にバーストゲージが満タンになるまでの動画のフレーム。発動の時刻・ジャンプの窓・着地の後の照準の待ちを録画の値にして、溜まり 1 回だけを比べる",
+    "method": {
+      "tool": "recipe:burst-panel@2",
+      "note": "次の I → II の替わり目 f9743 の 29f 前（C-0220）を満タンとし、00.00 の f8626 を引いた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstToGaugeFull",
+      "args": {
+        "n": 3
+      },
+      "tolerance": {
+        "abs": 12
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "jumpWindows": "0852-28",
+        "manualBursts": "0852-29",
+        "holdFire": [
+          {
+            "slot": 1,
+            "frames": "0852-30"
+          },
+          {
+            "slot": 3,
+            "frames": "0852-31"
+          }
+        ]
+      }
+    },
+    "source": "V-1050",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0852-36",
+    "recording": "0852",
+    "use": "record",
+    "kind": "interval",
+    "unit": "f",
+    "value": [24, 17, 11, 11, 11],
+    "description": "的のジャンプの明け（操作のジルの照準が動き出したフレーム）から、AI のリター（SMG・1 枠目）が最初の発を撃つまでの動画のフレーム（1〜5 回目）",
+    "scope": {
+      "slot": 1,
+      "source": "firing"
+    },
+    "method": {
+      "tool": "tools/captures/ammo.ts --card 1 --mode series（顔のカードの残弾）・reticle-ammo.ts --mode series（照準の横の残弾の位置）",
+      "note": "最初の発は残弾が最大から 1 減ったフレーム f2512・f4671・f7018・f8910・f10862、動き出しは f2488・f4654・f7007・f8899・f10851。同じ数え方のジル（操作・照準の横の残弾）は 24・11・11・11・11f"
+    },
+    "source": "V-1050",
     "readAt": "2027-01-01"
   }
 ]
