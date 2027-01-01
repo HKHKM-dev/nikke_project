@@ -107,7 +107,7 @@ it('最適編成計算が Worker の組を借りたら、そこまでの結果�
   expect(getOrderSearch()).toMatchObject({ kind: 'done', stopped: true });
 });
 
-it('Worker が全部あきらめたら、失敗を出す', async () => {
+it('Worker が全部あきらめたら失敗を出し、次の探索の前に作り直す', async () => {
   vi.useFakeTimers();
   try {
     void startOrderSearch(inputOf(), STEPS);
@@ -115,6 +115,10 @@ it('Worker が全部あきらめたら、失敗を出す', async () => {
     for (const worker of liveWorkers()) worker.crash();
     await vi.advanceTimersByTimeAsync(60_000);
     expect(getOrderSearch().kind).toBe('failed');
+    FakeWorker.failCreates = 0;
+    void startOrderSearch(inputOf(), STEPS);
+    while ((await answerAll()) > 0);
+    expect(getOrderSearch().kind).toBe('done');
   } finally {
     vi.useRealTimers();
   }

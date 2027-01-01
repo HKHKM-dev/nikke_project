@@ -9,6 +9,7 @@ import { App } from '../App.tsx';
 import { ROSTER_STORAGE_KEY } from '../roster.ts';
 
 const ANIS = 12;
+const DRAKE = 101;
 // App ごと描くので、ほかのテストと並んで走ると、データを読み終えるまでが既定の 1 秒を超えうる
 configure({ asyncUtilTimeout: 5000 });
 
@@ -151,4 +152,63 @@ it('一覧のニケをドラッグして別の編成のマスに置き、元に�
   await new Promise((resolve) => setTimeout(resolve));
   press('元に戻す');
   expect(nameAt(2, 4)).toBe('空き');
+});
+
+it('空きのマスを選ぶと、左の欄を一覧に戻す。埋まったマスでは育成のまま', () => {
+  const growth = () => screen.getByRole<HTMLInputElement>('radio', { name: 'ニケの育成' });
+  pick('アニス');
+  pick('アリス');
+  fireEvent.click(growth());
+  fireEvent.click(cell(1, 1));
+  expect(growth().checked).toBe(true);
+  fireEvent.click(cell(2, 1));
+  expect(growth().checked).toBe(false);
+  expect(list()).toBeTruthy();
+});
+
+it('育成を開いていても、マスのニケを持ち上げると一覧が出て、そこに落として外す', async () => {
+  pick('アニス');
+  const target = list();
+  fireEvent.click(screen.getByRole('radio', { name: 'ニケの育成' }));
+  target.getBoundingClientRect = () => new DOMRect(200, 100, 50, 50);
+  fireEvent.mouseDown(cell(1, 1), { button: 0, clientX: 10, clientY: 10 });
+  fireEvent.mouseMove(document, { clientX: 30, clientY: 30 });
+  fireEvent.mouseMove(document, { clientX: 220, clientY: 120 });
+  await waitFor(() => expect(target.className).toContain('classic-list-over'));
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'ニケ一覧' }).checked).toBe(true);
+  fireEvent.mouseUp(document);
+  await waitFor(() => expect(nameAt(1, 1)).toBe('空き'));
+  await new Promise((resolve) => setTimeout(resolve));
+});
+
+it('「未配置のみ」で、編成にいるニケを一覧から除く', () => {
+  const listed = (name: string) => within(list()).queryByText(name) !== null;
+  pick('アニス');
+  const unplaced = screen.getByRole('checkbox', { name: '未配置のみ' });
+  fireEvent.click(unplaced);
+  expect([listed('アニス'), listed('アリス')]).toEqual([false, true]);
+  fireEvent.click(unplaced);
+  expect(listed('アニス')).toBe(true);
+});
+
+it('「操作キャラ」のチェックで、選んでいるマスのニケを操作キャラにする', () => {
+  const controlled = () => screen.getByRole<HTMLInputElement>('checkbox', { name: '操作キャラ' }).checked;
+  pick('アニス');
+  pick('アリス');
+  fireEvent.click(cell(1, 2));
+  expect(controlled()).toBe(false);
+  fireEvent.click(screen.getByRole('checkbox', { name: '操作キャラ' }));
+  expect(controlled()).toBe(true);
+  fireEvent.click(cell(1, 1));
+  expect(controlled()).toBe(false);
+});
+
+it('データを読めなかったニケの訳を、部隊とニケの名前を付けて出す', async () => {
+  const load = coreDataFetch(import.meta.env.BASE_URL);
+  vi.stubGlobal('fetch', (url: string) =>
+    String(url).includes(`characters/${DRAKE}`) ? Promise.reject(new Error('通信できない')) : load(url),
+  );
+  fireEvent.click(cell(2, 1));
+  pick('ドレイク');
+  expect(await screen.findByText(/^部隊02・ドレイク: .*通信できない/)).toBeTruthy();
 });

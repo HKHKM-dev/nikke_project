@@ -8,12 +8,15 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker } from '../__tests__/fakeWorker.ts';
 import { resetOptimalPartyWorkers } from '../batchWorkers.ts';
 import { clearOrderSearch } from '../burstOrderStore.ts';
+import type { Shown } from '../compute.ts';
 import type { InputView } from '../inputView.ts';
+import * as buildStore from '../partySearch/buildStore.ts';
 import { BurstOrderButton } from './BurstOrderButton.tsx';
 import { orderText } from './BurstOrderSearch.tsx';
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   clearOrderSearch();
   resetOptimalPartyWorkers();
   vi.unstubAllGlobals();
@@ -143,6 +146,32 @@ it('結果に入っているニケを外しても落ちず、結果を消す', a
   // 結果の順を新しい編成で描くと、枠 1 のニケが無くて落ちる
   remove();
   expect(screen.queryByRole('region')).toBeNull();
+});
+
+it('いまの編成の結果が出るまでと、最適編成計算の間は、探し始められない', () => {
+  const inputView = {
+    burstOrder: [{ step: 'Step2', candidates: [A, B], order: [], unused: false }],
+  } as unknown as InputView;
+  const ok = { ok: true as const, result: { totalDamage: 1, slots: [], enemyNotes: [] } };
+  const button = (shown: Shown<InputView> | null) => (
+    <BurstOrderButton party={0} inputView={inputView} shown={shown} dispatch={vi.fn()} />
+  );
+  const { rerender } = render(button(null));
+  fireEvent.click(screen.getByRole('button'));
+  const disabled = () => screen.getByRole<HTMLButtonElement>('button', { name: 'いちばん高い順を探す' }).disabled;
+  expect(disabled()).toBe(true);
+  rerender(button({ source: { ...inputView }, computed: ok }));
+  expect(disabled()).toBe(true);
+  rerender(button({ source: inputView, computed: { ok: false, error: 'だめ' } }));
+  expect(disabled()).toBe(true);
+  rerender(button({ source: inputView, computed: ok }));
+  expect(disabled()).toBe(false);
+
+  vi.spyOn(buildStore, 'usePartyBuild').mockReturnValue({ kind: 'running', adopt: null, step: 1, evaluated: 0 });
+  cleanup();
+  render(button({ source: inputView, computed: ok }));
+  fireEvent.click(screen.getByRole('button'));
+  expect(disabled()).toBe(true);
 });
 
 it('順の書き方', () => {
