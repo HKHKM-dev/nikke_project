@@ -1,0 +1,15 @@
+{
+  "id": "C-1845",
+  "text": "フローラの S1 の「通常攻撃で 100 回攻撃した時、電撃コードの味方全体にスタック可能バフ効果のスタック量 1 個▲」は、電撃コードの味方（自分も入る）が持つ「N スタック」と書かれたバフに、付いていれば 1 段足す（付いていなければ足さない）。名前のある状態（エクシアの宝物版 S2 のハッキングコード収集）と名前の無い効果（電撃コードの味方への攻撃力▲）の両方に足され、どちらも自分の発だけより早く段が上がる。「N スタック」と書かれていない効果を増やすかは、効果ごとに違う（C-1841〜C-1844）",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1184-01`・`1184-02`・`1184-03`・`1185-01`・`1185-02`・`1185-03`。V-0776",
+  "model": "`data/skills/411.json` の treasureSkills.skill1 の effects[2]（`stackChange` の `allStackable`。相手の判定は `skills/buffType.ts` の `isStackableBuff`。plan/design-adjacent-allies.md 2.5 節）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/411.json の treasureSkills.skill1 の effects[2]"]
+  },
+  "decidedOn": []
+}
