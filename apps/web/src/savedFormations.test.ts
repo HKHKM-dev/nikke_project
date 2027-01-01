@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { rosterOf } from './__tests__/team.ts';
 import {
+  FORMATION_KEYS,
   applyFormation,
   defaultName,
   formationOf,
@@ -8,7 +10,7 @@ import {
   withSaved,
 } from './savedFormations.ts';
 import { INITIAL_PARTIES, type PartiesState } from './parties.ts';
-import { INITIAL_TEAM_STATE, teamReducer, type TeamState } from './team.ts';
+import { INITIAL_TEAM_STATE, TEAM_FORMAT_VERSION, teamReducer, type TeamState } from './team.ts';
 
 const index = [1, 2].map((resourceId) => ({ resourceId })) as never;
 const place = (team: TeamState, ids: number[]) =>
@@ -26,6 +28,45 @@ describe('savedFormations', () => {
     expect(next.parties.parties[0]!.slots.map((s) => s.resourceId).slice(0, 2)).toEqual([1, 2]);
     expect(next.parties.parties[0]!.controlledSlot).toBe(1);
     expect(next.team.slots.every((s) => s.resourceId === null)).toBe(true);
+  });
+
+  it('操作キャラとバーストの撃つ順を、選んでいる部隊にも、ほかの部隊にも戻す', () => {
+    const ordered = formationOf('A', INITIAL_PARTIES, { ...team, burstOrder: { Step2: [2, 1] } });
+    const formation = formationParties(readFormations(JSON.stringify([ordered]))![0]!, index, 'solo')!;
+    expect(applyFormation(INITIAL_PARTIES, INITIAL_TEAM_STATE, formation, null).team).toMatchObject({
+      controlledSlot: 1,
+      burstOrder: { Step2: [2, 1] },
+    });
+    const other = applyFormation({ ...INITIAL_PARTIES, active: 2 }, INITIAL_TEAM_STATE, formation, null);
+    expect(other.parties.parties[0]!.burstOrder).toEqual({ Step2: [2, 1] });
+    expect(other.team.burstOrder).toEqual({});
+  });
+
+  it('育成は、部隊にいるニケはいまの値、いないニケは育成状況の値を入れる', () => {
+    const now = teamReducer(place(INITIAL_TEAM_STATE, [1]), {
+      type: 'setSkillLevels',
+      index: 0,
+      skillLevels: { skill1: 7, skill2: 7, burst: 7 },
+    });
+    const roster = rosterOf({ 1: [3, 3, 3], 2: [4, 5, 6] });
+    const next = applyFormation(INITIAL_PARTIES, now, formationParties(restored[0]!, index, 'solo')!, roster);
+    expect(next.team.slots.slice(0, 2).map((s) => s.skillLevels)).toEqual([
+      { skill1: 7, skill2: 7, burst: 7 },
+      { skill1: 4, skill2: 5, burst: 6 },
+    ]);
+  });
+
+  it('新しい版は読まない', () => {
+    expect(formationParties({ ...restored[0]!, formatVersion: TEAM_FORMAT_VERSION }, index, 'solo')).not.toBeNull();
+    expect(formationParties({ ...restored[0]!, formatVersion: TEAM_FORMAT_VERSION + 1 }, index, 'solo')).toBeNull();
+  });
+
+  // キーを変えると、利用者の保存が一覧から消える
+  it('保存のキーは、モードごとに別で、変えない', () => {
+    expect(FORMATION_KEYS).toEqual({
+      solo: 'nikke-calc.formations.v1',
+      union: 'nikke-calc.union.formations.v1',
+    });
   });
 
   it('知らないニケ・部隊の数の違いは読まず、壊れた一覧は null', () => {
