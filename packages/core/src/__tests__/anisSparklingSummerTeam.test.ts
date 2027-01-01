@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { timerFramesOf } from '../sim/effects/timeline.ts';
+import { timerFramesOf } from '../sim/effects/triggerFrames.ts';
 import type { TeamInput } from '../team.ts';
 import {
   characterOf,

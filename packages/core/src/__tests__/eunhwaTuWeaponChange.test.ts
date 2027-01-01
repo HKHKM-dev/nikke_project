@@ -14,7 +14,7 @@ import { runSimulation } from '../sim/engine.ts';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../scripts/records-data.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS, resolveTimed } from '../skills/resolve.ts';
-import { untilNextEndItems } from '../sim/effects/timeline.ts';
+import { untilNextEndItems } from '../sim/effects/triggerFrames.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { SkillDefinition } from '../skills/types.ts';
 import type { TeamInput } from '../team.ts';

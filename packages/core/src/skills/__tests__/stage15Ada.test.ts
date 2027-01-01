@@ -10,7 +10,7 @@ import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { gameSecondsToFirstFrame } from '../../time.ts';
 import { computeBurstHit } from '../../sim/effects/burstDamage.ts';
-import { shortenedTimerFrames, timerDamageFrames } from '../../sim/effects/timeline.ts';
+import { shortenedTimerFrames, timerDamageFrames } from '../../sim/effects/triggerFrames.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

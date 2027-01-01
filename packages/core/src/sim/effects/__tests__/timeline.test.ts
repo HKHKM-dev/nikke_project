@@ -14,12 +14,12 @@ import {
   segmentIndexAt,
   slotKeyOf,
   type SegmentPiece,
-  triggerFrames,
   type BuffTimeline,
   type SlotBuffState,
   type TimelineSegment,
   type TimelineSlot,
 } from '../timeline.ts';
+import { triggerFrames } from '../triggerFrames.ts';
 import { ZERO_BUFFS } from '../buffs.ts';
 import { firstPassTimeline } from '../../../__tests__/firstPassTimeline.ts';
 import { itemsOf } from '../holders.ts';

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { resolveDamageEffects } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
-import { timerFrames, triggerFrames } from '../../sim/effects/timeline.ts';
+import { timerFrames, triggerFrames } from '../../sim/effects/triggerFrames.ts';
 import { createTriggerTracker } from '../../sim/effects/triggers.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

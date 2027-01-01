@@ -117,7 +117,7 @@ describe('紅蓮：神殺（472）', () => {
 
   it('changes the weapon for 10 s on each burst', () => {
     expect(changes.length).toBeGreaterThan(0);
-    // 窓の頭は持ち替えのフレームまで削る（sim/effects/timeline.ts の weaponStartTrim）ので、10 秒より数フレーム短い。
+    // 窓の頭は持ち替えのフレームまで削る（sim/effects/triggerFrames.ts の weaponStartTrim）ので、10 秒より数フレーム短い。
     // 戦闘の終わりで切れた窓（居合のゲージでバーストが早まり、最後の窓が終わりにかかる。V-0675）は数えない
     const battleEnd = Math.max(...changes.map((p) => p.end));
     const lengths = new Set(changes.filter((p) => p.end < battleEnd).map((p) => p.end - p.start));

@@ -36,7 +36,7 @@ export type MaxStacksUpContentItem = { maxStacksUp: { state: NamedStateId; amoun
  * 「スキル N クールタイム X%▼」の維持の付いた形（T4。plan/design-arcana-magician.md 2.1 節）。持ち主の slot の、
  * クールタイムの印（TimerTrigger の cooldown）のある周期を、状態の窓の間だけ 元の周期 × (1 − X / 100) 秒にする。付いたフレームで次の
  * 発動をそこから縮めた周期に早め（もっと早い予定ならそのまま）、窓の中の発動の次は縮めた周期、外の発動の次は元の周期（ドロシーの発現の
- * elapsed と同じ規則。sim/effects/timeline.ts の cooldownTimer）。percentRef は付与のあるスロットの説明文の値（%）。1 パス目
+ * elapsed と同じ規則。sim/effects/triggerFrames.ts の cooldownTimer）。percentRef は付与のあるスロットの説明文の値（%）。1 パス目
  * （sim/frame/firstPass.ts）が発火を追って記録する。C-1055（アルカナの S1）
  */
 export type SkillCooldownDownContentItem = {

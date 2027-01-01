@@ -25,7 +25,7 @@ import {
   isCounterFullTrigger,
   type EffectCondition,
 } from '../../../skills/types.ts';
-import { timerFramesOf } from '../timeline.ts';
+import { timerFramesOf } from '../triggerFrames.ts';
 import type { HolderBase, Records, WithLate } from './records.ts';
 
 /**

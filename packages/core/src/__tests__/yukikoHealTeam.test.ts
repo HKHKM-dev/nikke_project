@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { timerFrames } from '../sim/effects/timeline.ts';
+import { timerFrames } from '../sim/effects/triggerFrames.ts';
 import { gameSecondsToFirstFrame, gameSecondsToFrames } from '../time.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';

@@ -7,7 +7,7 @@ import {
 } from '../../../effects/burstDamage.ts';
 import { isResolvedShotCount, isResolvedTimer } from '../../../../skills/resolve.ts';
 import type { NamedStateId } from '../../../../skills/states.ts';
-import { shortenedTimer } from '../../../effects/timeline.ts';
+import { shortenedTimer } from '../../../effects/triggerFrames.ts';
 import { countShotEvent, type ShotCountEveryAt } from '../../../effects/triggers.ts';
 import {
   enemyStateHolds,

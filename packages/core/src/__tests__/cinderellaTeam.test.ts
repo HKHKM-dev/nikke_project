@@ -7,7 +7,7 @@ import { computeFixedSpecAttack, computeFixedSpecHp, FIXED_SPEC_ENEMY_DEFENCE } 
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { ZERO_BUFFS } from '../sim/effects/buffs.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
-import { timerFrames } from '../sim/effects/timeline.ts';
+import { timerFrames } from '../sim/effects/triggerFrames.ts';
 import { finalAttacksAt } from '../sim/effects/ranking.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';

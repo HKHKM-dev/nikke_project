@@ -17,7 +17,8 @@ import {
   type ResolvedTrigger,
 } from '../../../skills/resolve.ts';
 import { isEffectTarget, type FireContext } from '../../../skills/targets.ts';
-import { triggerFrames, type TimelineSlot } from '../../effects/timeline.ts';
+import { triggerFrames } from '../../effects/triggerFrames.ts';
+import type { TimelineSlot } from '../../effects/timeline.ts';
 import {
   burstStepHolds,
   createTriggerTracker,
@@ -71,7 +72,7 @@ export function createInstantSources({
   const targetsAt = (e: Parameters<typeof isEffectTarget>[0], sourceSlotIndex: number, context: FireContext) =>
     slots.flatMap((t, i) => (t !== null && isEffectTarget(e, sourceSlotIndex, i, t.character, context) ? [i] : []));
   // F5（plan/design-heal-vocabulary.md 3.3 節）: 時間の周期のトリガー（heal だけ書ける）は出来事の列に無いので、
-  // 周期のフレーム（atStart ならフレーム 0 も。sim/effects/timeline.ts の triggerFires）で発火する
+  // 周期のフレーム（atStart ならフレーム 0 も。sim/effects/triggerFrames.ts の triggerFires）で発火する
   // 状態の付いた時から数える周期（since。currentHpDown。plan/design-hp-down-interval.md 2.1 節）は、件の一覧の sinceFires
   // （counterChange と同じ数え方）で決める
   const instantTracker = (

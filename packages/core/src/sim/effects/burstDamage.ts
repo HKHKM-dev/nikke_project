@@ -168,7 +168,7 @@ export type ResolvedDamageEffect = ResolvedSkillDamage & {
   /** イサベルの S2（V-0632）: 値を発火の直前のもので決める（sim/skillHits.ts の planSkillHits） */
   valueBeforeFire?: true;
   /**
-   * 同 5.3 節: 前の発動のフレームに自分が state なら、次の発動までを seconds 秒縮める（sim/effects/timeline.ts の shortenedTimerFrames）。
+   * 同 5.3 節: 前の発動のフレームに自分が state なら、次の発動までを seconds 秒縮める（sim/effects/triggerFrames.ts の shortenedTimerFrames）。
    * window なら、自分のバースト使用のフレームから durationFrames の間（縮めた次の発動のフレームだけで見る）
    */
   periodShorten?: ResolvedPeriodShorten;

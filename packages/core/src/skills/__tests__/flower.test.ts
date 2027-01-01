@@ -6,7 +6,7 @@ import { planTeamRun } from '../../sim/frame/plan.ts';
 import type { TeamInput } from '../../team.ts';
 import { resolveBurstDamage, resolveTimerGauges } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
-import { timerFrames } from '../../sim/effects/timeline.ts';
+import { timerFrames } from '../../sim/effects/triggerFrames.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

@@ -2,7 +2,7 @@
 // フレームごとの出来事（射撃・バーストの発動・フルバーストの開始 / 終了・ゲージ満タン・回復を受けた（healed））を 1 つずつ受け取り、
 // そのフレームにトリガーが発火したかを返す。回数トリガーの数え上げもここに持つ。
 //   - 1 パス目のフレームループ（sim/frame/firstPass.ts）は、出来事が起きるたびに流す（持ち主ごとの一覧の件。sim/effects/holders.ts）。
-//   - バッチの triggerFrames（sim/effects/timeline.ts）は、確定した射撃の列と時刻表を同じ出来事の列に直して流し直す（倍率ダメージの発動）。
+//   - バッチの triggerFrames（sim/effects/triggerFrames.ts）は、確定した射撃の列と時刻表を同じ出来事の列に直して流し直す（倍率ダメージの発動）。
 // どちらも同じコードを通るので、ループの中で見た発火と、倍率ダメージの発火が食い違わない。
 // フルバーストの開始 / 終了の出来事は、そのフルバーストを開いたチェーンの枠（burstUsers。発火の文脈）も持つ（plan/design-stage11.md 3 節）。
 import {
@@ -628,7 +628,7 @@ function trackerBody(
     };
     return { poll, fires };
   }
-  // 時間の周期のトリガーは出来事の列に無いフレームで起きるので、ここでは追わない（sim/effects/timeline.ts の triggerFires が並べる）
+  // 時間の周期のトリガーは出来事の列に無いフレームで起きるので、ここでは追わない（sim/effects/triggerFrames.ts の triggerFires が並べる）
   if (isResolvedTimer(t)) {
     throw new RangeError(`a timer trigger (every ${t.everySeconds} s) is not tracked per event; use triggerFires`);
   }

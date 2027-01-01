@@ -15,7 +15,7 @@ import { applyResolvedEffect, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import { stackItems } from '../../sim/effects/stacks.ts';
 import { unnamedEffectOf, itemsOf } from '../../sim/effects/holders.ts';
-import { triggerFrames } from '../../sim/effects/timeline.ts';
+import { triggerFrames } from '../../sim/effects/triggerFrames.ts';
 import {
   MAX_SKILL_LEVELS,
   resolveMaxStacksUps,

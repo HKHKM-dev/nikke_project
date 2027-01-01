@@ -5,7 +5,7 @@ import type { EnemyInput } from '../../sim/damage.ts';
 import { effectFrameOf } from '../../sim/burst/schedule.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { elapsedShortenedTimerFrames } from '../../sim/effects/timeline.ts';
+import { elapsedShortenedTimerFrames } from '../../sim/effects/triggerFrames.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 
 const DOROTHY = 233;
