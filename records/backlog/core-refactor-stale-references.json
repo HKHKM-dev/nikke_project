@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 120,
+  "text": "整理の後に残った古い書き方を直す: \\`records/observations/validate.ts\\` と \\`records/predictions.ts\\` のエラー文の「timed・state」（種類は timed だけ）と、移した関数を \\`sim/frame/firstPass.ts\\` の名前で指すコメント（\\`burstCooldownStartedAt\\` は \\`sim/effects/holders.ts\\`、\\`shotPauseTrackers\\` は \\`sim/frame/firstPass/shotPauses.ts\\`。テストのコメントにもある）"
+}
