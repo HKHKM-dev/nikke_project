@@ -124,8 +124,10 @@ describe('mp4Finished', () => {
   it('撮影中の断片の形と、moov の無いもの・箱の途中で切れたもの・空のものは終えていない', () => {
     expect(check(box('ftyp'), box('free'), box('moov'), box('moof'), box('mdat'))).toBe(false);
     expect(check(box('ftyp'), box('mdat'))).toBe(false);
+    // 撮り始めの、最初の断片の前
+    expect(check(box('ftyp'), box('free'), box('moov'))).toBe(false);
     expect(check(box('ftyp'), box('mdat'), box('moov').subarray(0, 12))).toBe(false);
-    expect(check(box('ftyp'), box('moov'), Buffer.alloc(4))).toBe(false);
+    expect(check(box('ftyp'), box('mdat'), box('moov'), Buffer.alloc(4))).toBe(false);
     expect(check()).toBe(false);
   });
 });
