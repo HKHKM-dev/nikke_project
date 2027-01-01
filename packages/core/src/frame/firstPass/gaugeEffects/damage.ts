@@ -106,11 +106,11 @@ export function createDamageGauges({
       if (t.selfState !== undefined && !lists.selfStateAt(t.slotIndex, t.selfState, f)) continue;
       const per = t.effect.perCount;
       const count = per !== undefined && 'state' in per ? lists.selfStackCountAt(t.slotIndex, per.state, f) : undefined;
-      const per1 = t.effect.gaugePerHit!;
       // 同じフレームの発で何回も発火したら、回数だけ（ShotEvent.shots）
       const hits = effectHitFrames(t.effect, f, count, frames);
       for (let k = 0; k < counted.fires; k++)
-        for (const hit of hits) landingGauge(t.slotIndex, hit, f, heldHitGaugeEnergy(t.slotIndex, hit) * per1, 1);
+        for (const hit of hits)
+          landingGauge(t.slotIndex, hit, f, heldHitGaugeEnergy(t.slotIndex, hit) * t.effect.gaugePerHit!, 1);
     }
   };
   return { countDamageHitGauges, damageEffects };

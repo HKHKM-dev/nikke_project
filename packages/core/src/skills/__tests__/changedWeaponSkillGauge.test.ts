@@ -4,8 +4,9 @@ import { runSimulation } from '../../sim/engine.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { rawDefinition } from '../../__tests__/data.ts';
-import { fixedTeam } from '../../__tests__/teamHelpers.ts';
+import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from '../../__tests__/teamHelpers.ts';
 
+const NAYUTA = 223;
 type Raw = { skills: Record<'skill1' | 'burst', { effects: Record<string, unknown>[] }> };
 
 describe('モラン（同じフレームに出る S1。gaugeHits と firesDuring）', () => {
@@ -49,6 +50,35 @@ describe('ナユタ（37f 後に出る S1。gaugePerHit と自分の状態の条
       for (const g of s1) expect(g.energy).toBeCloseTo(held ? 56000 : 2000, 6);
     }
     expect(after).toBeGreaterThan(0);
+  });
+});
+
+describe('ナユタの条件と命中率', () => {
+  const nayuta = (r: ReturnType<typeof runSimulation>) =>
+    r.shots[2]!.weaponChangeShotFrames!.map((f) => r.shotGauges.filter((g) => g.slotIndex === 2 && g.shotFrame === f));
+
+  it('charges nothing on S1 while self lacks the state of the condition', () => {
+    // 条件を、変更後の最初の攻撃より前に切れる状態（発動から 1 秒）に替える
+    const raw = structuredClone(rawDefinition<Raw>(NAYUTA));
+    for (const e of raw.skills.skill1.effects) if (e.gaugePerHit === true) e.condition = { selfState: 'fervor' };
+    raw.skills.burst.effects.push({
+      kind: 'state',
+      state: 'fervor',
+      trigger: 'burstUse',
+      target: 'self',
+      durationSeconds: 1,
+    });
+    const edited = fixedSlot(NAYUTA, { parsed: parseSkillDefinition(raw) });
+    const shots = nayuta(runSimulation(fixedTeam([311, 91, edited], 0)));
+    expect(shots.length).toBeGreaterThan(0);
+    for (const gauges of shots) expect(gauges).toHaveLength(1);
+  });
+
+  it('uses the bullet hit rate of the changed weapon (1 at every range), not that of the base SMG', () => {
+    const slots = [311, 91, NAYUTA].map((id) => fixedSlot(id, { conditionMode: 'auto' }));
+    const shots = nayuta(runSimulation(fixedTeam(slots, 0, { enemy: rangeEnemyWithEvents() })));
+    expect(shots.length).toBeGreaterThan(0);
+    for (const gauges of shots) expect(gauges[0]!.energy).toBeCloseTo(56000, 6);
   });
 });
 

@@ -103,6 +103,7 @@
   1. `data/skills/281.json`（宝物版も）の burst の weaponChange に `gaugePerShot` 2,000 と `instantFire`（モランの AR は元から即着弾なので、ほかの値は変わらない。`gaugePerShot` を書くのに要る）、`data/skills/223.json` の burst の weaponChange に `gaugePerShot` 56,000 と `fullChargeBurstEnergy` 2.5 を足した。
   2. S1 に、前からあるゲージの欄を足した（モランは `gaugeHits`、ナユタは `gaugePerHit`）。使用武器の変更の攻撃だけの窓（`firesDuring`）と「自分が〈状態〉なら」の条件とも一緒に書けるようにした。
   3. この 2 つの欄の 1 ヒットの量を、ヒットの時に持っている変更後の武器に `gaugePerShot` があればその値にした（`frame/firstPass/gauge.ts` の `heldHitGaugeEnergy`）。両方を持つキャラはほかにいないので、ほかのキャラの計算は変わらない。
+  4. 読んだ値のある変更後の武器の攻撃には、基礎の武器の弾丸命中率ではなく、的の表の変更後の武器の行を掛けるようにした（ナユタは距離によらず 1。掛け替えないと、遠い着地点で攻撃のゲージが最大 3% ほど少なく出る）。
 
 ## 次に撮るもの
 
