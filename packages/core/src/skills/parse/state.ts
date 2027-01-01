@@ -727,6 +727,7 @@ function parseAllStackableChange(v: Record<string, Json>, path: string): AllStac
       'targetClass',
       'amount',
       'amountRef',
+      'decrease',
       'condition',
       'assumes',
       'claims',
@@ -749,6 +750,7 @@ function parseAllStackableChange(v: Record<string, Json>, path: string): AllStac
     fail(path, 'expected exactly one of amount and amountRef');
   if (v.amount !== undefined) effect.amount = parsePositiveInt(v.amount, `${path}.amount`);
   else effect.amountRef = parseRef(v.amountRef, `${path}.amountRef`);
+  if (v.decrease !== undefined) effect.decrease = parseTrue(v.decrease, `${path}.decrease`);
   if (v.condition !== undefined) {
     const condition = parseCondition(v.condition, `${path}.condition`, CONDITION_KEYS_OF.removeState);
     validateUsedBurst(condition, trigger, `${path}.condition`);

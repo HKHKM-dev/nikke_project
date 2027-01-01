@@ -293,3 +293,53 @@ describe('デバフ解除の決め打ちの注記', () => {
     expect(removalNotes(team([304, COCOA, MAST])).flat()).toEqual([]);
   });
 });
+
+// 課題 2-105（plan/design-maids.md 9 節。V-1057）: アンカー：イノセントメイドの S1 は、3 回目からのフルバーストの始まりに、ほろ酔いを 1 個減らす
+// （最後の 1 段は残す）。録画 1693 の編成
+describe('アンカー：イノセントメイドのスタック可能デバフのスタック量▼', () => {
+  const ANCHOR = 355;
+  const SLOT = 2;
+  const run = (ids: readonly number[], definition?: unknown) => {
+    const base = team(ids);
+    const plan = planTeamRun({
+      ...base,
+      controlledSlot: SLOT,
+      slots: base.slots.map((s, i) => (i === 1 && definition !== undefined ? fixedSlot(ids[1]!, { definition }) : s)),
+    });
+    const drunken = stateItemsOf(plan).filter((s) => s.state === 'drunken' && s.slotIndex === SLOT);
+    const levelAt = (f: number) =>
+      Math.max(0, ...drunken.filter((s) => s.start < f && f <= s.end).map((s) => s.stack ?? 1));
+    return {
+      plan,
+      windows: plan.schedule!.fullBurstWindows.map((w) => ({
+        before: levelAt(w.start),
+        after: levelAt(w.start + 2),
+        end: levelAt(w.end),
+      })),
+      hangovers: stateItemsOf(plan).filter((s) => s.state === 'hangover').length,
+    };
+  };
+
+  it('takes one stack at each Full Burst start from the third, and keeps the last one', () => {
+    const { windows, hangovers } = run([82, ANCHOR, MAST, 308]);
+    expect(windows.length).toBeGreaterThanOrEqual(5);
+    windows.forEach(({ before, after, end }, n) => {
+      expect(after).toBe(n < 2 ? before : Math.max(1, before - 1));
+      expect(end).toBe(after);
+    });
+    // 3 から減った回があり、二日酔いは 3 のまま終わった 1・2 回目の分だけ
+    expect(windows.slice(2).some((w) => w.before === 3)).toBe(true);
+    expect(hangovers).toBe(windows.slice(0, 2).filter((w) => w.end === 3).length);
+  });
+
+  it('changes nothing without a stackable debuff on the team (the effect removed from the definition)', () => {
+    const raw = rawDefinition<{ skills: { skill1: { effects: Record<string, unknown>[] } } }>(ANCHOR);
+    raw.skills.skill1.effects = raw.skills.skill1.effects.filter((e) => e['kind'] !== 'stackChange');
+    const base = team([82, ANCHOR, 308]);
+    const without = {
+      ...base,
+      slots: base.slots.map((s, i) => (i === 1 ? fixedSlot(ANCHOR, { definition: raw }) : s)),
+    };
+    expect(runSimulation(without).totalDamage).toBe(runSimulation(base).totalDamage);
+  });
+});

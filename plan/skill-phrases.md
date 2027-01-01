@@ -173,3 +173,4 @@
 | HP が X% 以上の味方ニケ数に応じて自分に〈状態〉（最大 N 個） | 状態の付与の `stacksFrom: { "allies": { "hpAtLeastRef": X } }` | ブレッディ：サンタシュトーレンの S1 のギフト | [design-bready-santa-stollen.md](design-bready-santa-stollen.md) 2.1 節 |
 | （バーストの）〈名前〉の個数分の追加ダメージ・〈名前〉消去（同じバーストの攻撃力▲と〈名前〉の▲が乗る） | damage の `perCount: { state }`・`delayFrames` と、自分の消去 `cancelState` の同じ `delayFrames`（きっかけ `burstUse`） | ブレッディ：サンタシュトーレンのバースト | 同 2.2 節 |
 | （説明文に無い。録画で読む）バーストの使用武器変更で、発動の後も持ち替えまで基礎の武器を撃つ | `weaponChange` の `delayFrames`（`firstShotDelayFrames` は遅れた窓から数える） | E.H. のバースト・ナユタの記憶燃焼 | V-1025 |
+| 〈味方〉のスタック可能デバフ効果のスタック量 N 個▼ | `stackChange` の `allStackable: true` と `decrease: true`（減らす先は、デバフの印のある味方の状態。最後の 1 段は残す） | アンカー：イノセントメイドの S1 | [design-maids.md](design-maids.md) 9.2 節 |
