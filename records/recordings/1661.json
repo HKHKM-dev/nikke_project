@@ -1,0 +1,46 @@
+{
+  "id": "1661",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1661_sr_sin-swift-bunny-chain.mp4",
+  "original": "2027-01-01_01-45-17.mp4",
+  "durationSec": 206.7,
+  "frames": 12403,
+  "fps": 60,
+  "sizeMB": 250.6,
+  "sha256": "23144f001cd3",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 190,
+      "name": "ルドミラ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 20,
+      "name": "デルタ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 405,
+      "name": "シン：スウィフトバニー",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Electronic"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1038 撮影 B。同じ編成の 2 本目",
+  "backup": {
+    "at": "2027-01-01T01:52+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

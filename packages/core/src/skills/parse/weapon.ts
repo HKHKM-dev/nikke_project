@@ -113,7 +113,7 @@ export function parseWeaponChangeEffect(v: Record<string, Json>, path: string): 
   }
   if (v.chargeReleaseSeconds !== undefined) {
     const seconds = v.chargeReleaseSeconds;
-    assertPositiveFinite(seconds, `${path}.chargeReleaseSeconds`);
+    if (seconds !== 0) assertPositiveFinite(seconds, `${path}.chargeReleaseSeconds`);
     effect.chargeReleaseSeconds = seconds;
   }
   if (v.hitsPerShot !== undefined) effect.hitsPerShot = parsePositiveInt(v.hitsPerShot, `${path}.hitsPerShot`);

@@ -1,0 +1,498 @@
+[
+  {
+    "id": "1660-01",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "record",
+    "value": [1225, 2426, 3740, 4972, 6150, 7351, 8529, 9731, 10909],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 6・0・24・0・25・0・26・5・24f"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-02",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "record",
+    "value": [1254, 3769, 6179, 8558, 10938],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 0・24・25・25・24f"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-03",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "record",
+    "value": [1283, 3798, 6208, 8588, 10967],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレームか、その前に III の六角形が消えたフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ 40・B − G ≥ 25）の画素が 300 以上になったフレームでもよい）。字のある III の六角形の最後から 40f 以内で、間がどれも六角形の字の無いフレームなら、字のある III の最後の次（CT 待ちの回は、六角形が消えてから入りの止まりの後まで紫が出ない）"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-04",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "record",
+    "value": [1891, 4407, 6816, 9196, 11576],
+    "unit": "f",
+    "description": "右のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-05",
+    "recording": "1660",
+    "kind": "interval",
+    "use": "record",
+    "value": [608, 609, 608, 608, 609],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーの 00.00 から、フルバーストの終わり（六角形の所が灰色に替わったフレーム）までの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。上の 00.00 と終わりの差"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-06",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "record",
+    "value": [2420, 6144, 7345, 8523, 9724, 10902],
+    "unit": "f",
+    "description": "右のバースト欄の I の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、I → II の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。I → II の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: f3598"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-07",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "record",
+    "value": [8551, 10931],
+    "unit": "f",
+    "description": "右のバースト欄の II の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、II → III の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。II → III の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: f10091"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-08",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "record",
+    "value": [8580, 10959],
+    "unit": "f",
+    "description": "右のバースト欄の III の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、00.00の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。00.00の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-09",
+    "recording": "1660",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 3141112,
+    "description": "3 回目のバーストスキルダメージ（会心）。同じバーストの攻撃力▲が乗り、フルバースト補正は乗らない",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "III の 00.00 の 27f 後の増分（入りの演出で HUD が読めない 25〜26f の分）は、バーストスキルダメージと追加ダメージの和。2 本の 10 回の増分は、会心の有無の 4 通りの和 5,280,203・7,026,009・8,520,726・10,266,532 のどれかで、残り 0〜56,867 はルドミラの 1 ヒットの和。4 通りの差から、会心の上乗せは 1,745,806（バーストスキルダメージ）と 3,240,523（追加ダメージ）で、÷ 1.2512 で補正なしの 1 ヒットが別々に決まる"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "burstHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 2,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-10",
+    "recording": "1660",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 7125420,
+    "description": "1 回目のバーストの追加ダメージ（会心）。同じバーストの攻撃力▲とフルバースト補正が乗る",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "III の 00.00 の 27f 後の増分（入りの演出で HUD が読めない 25〜26f の分）は、バーストスキルダメージと追加ダメージの和。2 本の 10 回の増分は、会心の有無の 4 通りの和 5,280,203・7,026,009・8,520,726・10,266,532 のどれかで、残り 0〜56,867 はルドミラの 1 ヒットの和。4 通りの差から、会心の上乗せは 1,745,806（バーストスキルダメージ）と 3,240,523（追加ダメージ）で、÷ 1.2512 で補正なしの 1 ヒットが別々に決まる"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "burst"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "skill": "burst",
+        "n": 0,
+        "crit": true
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-11",
+    "recording": "1660",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 1483221,
+    "description": "1 回目のスウィフトキャロットの最初の発（コア・会心なし）。バーストの攻撃力▲が乗り、S1 の▲は乗らない",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "1 つの増分がそのままこの値"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 6,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-12",
+    "recording": "1660",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 2225544,
+    "description": "2 回目のスウィフトキャロットの 8 発目（コア・会心）",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "f4088"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 41,
+        "core": true,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-13",
+    "recording": "1660",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 758969,
+    "description": "2 回目のスウィフトキャロットの最後の発（コア・会心なし）。バーストの攻撃力▲の 5 秒が切れた後で、攻撃力▲が乗らない",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "f4118（00.00 の 320f 後）。ほかの 8 回の窓でも、最後の発だけがこの値かその会心・距離ボーナスつき（1,138,818・850,045 など）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 42,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-14",
+    "recording": "1660",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 1441396,
+    "description": "2 回目のスウィフトキャロットの後、戻った基礎の SR の最初の発（コア・会心なし）。S1 の▲が乗る",
+    "method": {
+      "tool": "recipe:hud-jumps@3 の増分",
+      "note": "f4201"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 43,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1.5
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-15",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "compare",
+    "unit": "f",
+    "value": 80,
+    "description": "2 回目のフルバーストの 00.00（3798）から、スウィフトキャロットの最初の発（3878）まで",
+    "method": {
+      "tool": "recipe:burst-panel@6・recipe:hud-jumps@3 の増分",
+      "note": "2 本の 10 回のうち、直前に基礎の SR を撃っていない回は 79〜80"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstToWeaponChangeShot",
+      "args": {
+        "slot": 3,
+        "n": 1
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-16",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "compare",
+    "unit": "f",
+    "value": 72,
+    "description": "1 回目のフルバーストの 00.00（1283）から、スウィフトキャロットの最初の発（1355）まで。基礎の SR を 00.00 の 2f 前（1281）に撃った回",
+    "method": {
+      "tool": "recipe:burst-panel@6・recipe:hud-jumps@3 の増分",
+      "note": "ほかの回より 8f 短い。00.00 の 6f 後に持ち替え、基礎の SR の構え解除（最後の発から 13f。撃っていなければ持ち替えから 13f）の終わりから 39f と置くと、50f（+ 入りの止まり 22f）と 58f（+ 22f）で両方と合う"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstToWeaponChangeShot",
+      "args": {
+        "slot": 3,
+        "n": 0
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-17",
+    "recording": "1660",
+    "kind": "interval",
+    "use": "compare",
+    "unit": "f",
+    "value": [30, 30, 30, 30, 30, 30, 30, 30],
+    "description": "2 回目のスウィフトキャロットの 9 発の発と発の間",
+    "method": {
+      "tool": "recipe:burst-panel@6・recipe:hud-jumps@3 の増分",
+      "note": "f3878・3908・3938・3968・3998・4028・4058・4088・4118。リロードなし"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotIntervals",
+      "args": {
+        "slot": 3,
+        "from": 2800,
+        "to": 3060,
+        "video": true
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-18",
+    "recording": "1660",
+    "kind": "timing",
+    "use": "compare",
+    "unit": "f",
+    "value": 83,
+    "description": "2 回目のスウィフトキャロットの最後の発（4118）から、戻った基礎の SR の最初の発（4201）まで",
+    "method": {
+      "tool": "recipe:burst-panel@6・recipe:hud-jumps@3 の増分",
+      "note": "00.00 からは 403f"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "weaponChangeShotToNextShot",
+      "args": {
+        "slot": 3,
+        "n": 17
+      },
+      "tolerance": {
+        "abs": 2
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1660-19",
+    "recording": "1660",
+    "kind": "hit",
+    "use": "record",
+    "unit": "ダメージ",
+    "value": 3924086,
+    "description": "1 回目の 00.00 の 2f 前（III の発動の後）の基礎の SR の発（コア・会心）と、同じフレームのデルタの発の和。バーストの攻撃力▲が乗る",
+    "method": {
+      "tool": "recipe:burst-panel@6・recipe:hud-jumps@3 の増分",
+      "note": "攻撃力▲の乗った 1 発 3,663,138（1,874,399 × 1.9543）と 260,948（デルタの 1 発）。攻撃力▲が無ければ 1,874,399 なので、III の発動の時点で付く"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1038",
+    "readAt": "2027-01-01"
+  }
+]

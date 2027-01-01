@@ -1,0 +1,46 @@
+{
+  "id": "1660",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1660_sr_sin-swift-bunny-chain.mp4",
+  "original": "2027-01-01_01-41-47.mp4",
+  "durationSec": 205.9,
+  "frames": 12354,
+  "fps": 60,
+  "sizeMB": 249.4,
+  "sha256": "7fa7b73780b7",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 190,
+      "name": "ルドミラ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 20,
+      "name": "デルタ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 405,
+      "name": "シン：スウィフトバニー",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Electronic"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1038 撮影 B。ルドミラ・デルタ・シン：スウィフトバニー（操作）の 1 本目",
+  "backup": {
+    "at": "2027-01-01T01:51+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

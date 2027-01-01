@@ -1,0 +1,367 @@
+{
+  "verification": "V-1038",
+  "note": "撮影 B（ルドミラ（I）・デルタ（II）・シン：スウィフトバニー（III・操作）・オートバースト ON）の予測。電撃の BigArms・3 分モード・スペック固定 ON（スキル Lv10）。撮影 A（単騎）は、敵の防御力▼が無いことだけが違う",
+  "team": [
+    {
+      "rid": 190
+    },
+    {
+      "rid": 20
+    },
+    {
+      "rid": 405,
+      "controlled": true
+    }
+  ],
+  "fixedSpec": true,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "note": "いまの定義（戦闘の間スタンス。S1 の 1 発間の▲ 2 つは溜めが満ちた時に付き、その溜めで撃つ発に乗る。スウィフトキャロットの間は付かない。発の間は基礎の SR の解放の長さ）"
+    },
+    {
+      "id": "H-next",
+      "note": "S1 の 1 発間の▲ 2 つは、フルチャージの発の後に付いて次の 1 発に乗る（アインの S2 の形。戦闘の最初の発には乗らず、スウィフトキャロットの 1 発目に乗る）",
+      "override": {
+        "addEffects": [
+          {
+            "rid": 405,
+            "skill": "skill1",
+            "replace": 2,
+            "effect": {
+              "kind": "timed",
+              "trigger": {
+                "count": "fullChargeShot",
+                "firesOutside": "weaponChange"
+              },
+              "target": "self",
+              "stat": "normalAttackDamage",
+              "ref": 2,
+              "durationShotsRef": 3
+            }
+          },
+          {
+            "rid": 405,
+            "skill": "skill1",
+            "replace": 3,
+            "effect": {
+              "kind": "timed",
+              "trigger": {
+                "count": "fullChargeShot",
+                "firesOutside": "weaponChange"
+              },
+              "target": "self",
+              "stat": "chargeDamage",
+              "ref": 4,
+              "durationShotsRef": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "H0-enhance",
+      "note": "エンハンスバレットのクリティカルダメージ▲が無い（会心の値で見分ける。確率▲は会心の割合で見る）",
+      "override": {
+        "dropEffects": [
+          {
+            "rid": 405,
+            "skill": "skill2",
+            "index": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "H0-attack",
+      "note": "バーストの攻撃力▲ 110% が無い（追加ダメージとスウィフトキャロットに乗るかを見分ける）",
+      "override": {
+        "dropEffects": [
+          {
+            "rid": 405,
+            "skill": "burst",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "H-burst-self",
+      "note": "同じバーストの攻撃力▲がバーストスキルダメージにも乗る（クエンシー：エスケープクイーンの形。遅れは仮に 11f）",
+      "override": {
+        "burstDelays": [
+          {
+            "rid": 405,
+            "row": {
+              "hitFrames": 11,
+              "effectFrames": 0,
+              "sameActivationBuffsOnHit": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "targets": [
+    {
+      "id": "first-body",
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 1,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "戦闘の最初の発の 1 ヒット（胴体・会心なし・距離ボーナスなし）"
+    },
+    {
+      "id": "second-body",
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 2,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "2 発目の同じヒット"
+    },
+    {
+      "id": "second-crit",
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 2,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "2 発目の会心の胴体の 1 ヒット"
+    },
+    {
+      "id": "carrot1-body",
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 5,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "1 回目のスウィフトキャロットの 1 発目の胴体の 1 ヒット"
+    },
+    {
+      "id": "carrot2-body",
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 6,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "同じ窓の 2 発目"
+    },
+    {
+      "id": "return1-body",
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 10,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "戻った基礎の SR の 1 発目の胴体の 1 ヒット"
+    },
+    {
+      "id": "return2-body",
+      "model": "sim",
+      "metric": "hitDamageAtShot",
+      "args": {
+        "slot": 3,
+        "shot": 11,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "戻った基礎の SR の 2 発目"
+    },
+    {
+      "id": "burst-hit",
+      "model": "sim",
+      "metric": "burstHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 0,
+        "crit": false
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "1 回目のバーストスキルダメージ（会心なし）"
+    },
+    {
+      "id": "burst-additional",
+      "model": "sim",
+      "metric": "skillHitDamage",
+      "args": {
+        "slot": 3,
+        "n": 0,
+        "crit": false,
+        "skill": "burst"
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "note": "同じバーストの追加ダメージ（会心なし）"
+    },
+    {
+      "id": "fb-to-carrot",
+      "model": "sim",
+      "metric": "fullBurstToWeaponChangeShot",
+      "args": {
+        "slot": 3,
+        "n": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"]
+      },
+      "tolerance": {
+        "abs": 6
+      },
+      "note": "1 回目のフルバーストの窓の始まりから、スウィフトキャロットの 1 発目までの動画のフレーム"
+    }
+  ],
+  "predicted": {
+    "at": "2027-01-01",
+    "commit": "0a76ae756390cff651581d0b93e2df0858e23f9f",
+    "values": {
+      "H1": {
+        "first-body": 576525,
+        "second-body": 576525,
+        "second-crit": 1297874,
+        "carrot1-body": 889933,
+        "carrot2-body": 889933,
+        "return1-body": 864838,
+        "return2-body": 864838,
+        "burst-hit": 713982.528,
+        "burst-additional": 1325276.512,
+        "fb-to-carrot": 58
+      },
+      "H-next": {
+        "first-body": 238533,
+        "second-body": 576525,
+        "second-crit": 1297874,
+        "carrot1-body": 2089087,
+        "carrot2-body": 889933,
+        "return1-body": 357821,
+        "return2-body": 864838,
+        "burst-hit": 713982.528,
+        "burst-additional": 1325276.512,
+        "fb-to-carrot": 58
+      },
+      "H0-enhance": {
+        "first-body": 576525,
+        "second-body": 576525,
+        "second-crit": 864788,
+        "carrot1-body": 889933,
+        "carrot2-body": 889933,
+        "return1-body": 864838,
+        "return2-body": 864838,
+        "burst-hit": 713982.5280000002,
+        "burst-additional": 1325276.512,
+        "fb-to-carrot": 58
+      },
+      "H0-attack": {
+        "first-body": 576525,
+        "second-body": 576525,
+        "second-crit": 1297874,
+        "carrot1-body": 455382,
+        "carrot2-body": 455382,
+        "return1-body": 864838,
+        "return2-body": 864838,
+        "burst-hit": 713982.528,
+        "burst-additional": 1325276.512,
+        "fb-to-carrot": 58
+      },
+      "H-burst-self": {
+        "first-body": 576525,
+        "second-body": 576525,
+        "second-crit": 1297874,
+        "carrot1-body": 889933,
+        "carrot2-body": 889933,
+        "return1-body": 864838,
+        "return2-body": 864838,
+        "burst-hit": 1395305.6040000003,
+        "burst-additional": 1325276.512,
+        "fb-to-carrot": 58
+      }
+    }
+  }
+}
