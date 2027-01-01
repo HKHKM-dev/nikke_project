@@ -1,5 +1,5 @@
 // ミカ：スノーバディ（62）を含む編成（V-0890）: S1 の命中ごとの整理整頓のスタックとフルスタックの間の最大装弾数▲、S2 の命中ごとの
-// スタック量▲（自分の整理整頓にも足す）とゲージのチャージ速度▲、バーストの発動者基準の攻撃力▲が意図どおりに出るか。撮影の編成
+// スタック量▲（自分の整理整頓にも足す）とゲージのチャージ速度▲、バーストの発動者基準の攻撃力▲・デバフ効果解除（V-1068）が意図どおりに出るか。撮影の編成
 // （単騎・射撃場の 3 分モード・条件は自動）と、実戦寄りの編成で見る
 import { describe, expect, it } from 'vitest';
 import { effectFrameOf } from '../sim/burst/schedule.ts';
@@ -21,6 +21,8 @@ const CROWN = 330;
 const ALICE_WB = 195;
 const ALICE = 191;
 const CROW = 110;
+const FLOWER = 304;
+const MAST_RM = 354;
 
 type Edit = NonNullable<NonNullable<Parameters<typeof fixedSlot>[1]>['edit']>;
 
@@ -146,5 +148,19 @@ describe('ミカ：スノーバディの S2 のスタック量▲', () => {
     const withStack = planTeamRun(soloInput());
     const withoutStack = planTeamRun(soloInput(dropEffect('skill2', 0)));
     expect(firstFullOf(withStack, 0)).toBeLessThan(firstFullOf(withoutStack, 0));
+  });
+});
+
+describe('ミカ：スノーバディのバーストのデバフ効果解除（V-1068）', () => {
+  it('removes every stack of Mast’s Drunken on each of her Bursts, and the other stage I Burst leaves it', () => {
+    const plan = planTeamRun(fixedTeam([MIKA_SB, FLOWER, MAST_RM], 2, { enemy: rangeEnemyWithEvents() }));
+    const drunken = stateItemsOf(plan).filter((i) => i.state === 'drunken' && i.slotIndex === 2);
+    const stackAt = (f: number) =>
+      Math.max(0, ...drunken.filter((i) => i.start <= f && f < i.end).map((i) => i.stack ?? 1));
+    const bursts = (slot: number) => plan.schedule!.activations.filter((a) => a.slotIndex === slot).map(effectFrameOf);
+    // 録画 1715 のミカの 5 回: 直前のスタックは 1・2・1・2・2
+    expect(bursts(0).map(stackAt)).toEqual([1, 2, 1, 2, 2]);
+    expect(bursts(0).map((f) => stackAt(f + 1))).toEqual([0, 0, 0, 0, 0]);
+    expect(bursts(1).map((f) => stackAt(f + 1))).toEqual([1, 1, 1, 1]);
   });
 });

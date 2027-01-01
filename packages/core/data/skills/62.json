@@ -101,14 +101,19 @@
           "claims": [
             "C-1601"
           ]
-        }
-      ],
-      "notes": [
+        },
         {
-          "ja": "味方全体の「デバフ効果解除 1 個」は、それ自体は与ダメージを変えない（味方にデバフ（ほろ酔い・時間の▼）を付ける効果のいる部隊でだけ効く。ミカ：スノーバディでは外す数え方・時刻を確かめていないので、モデルでは外さない）",
-          "en": "\"Removes 1 debuff\" on all allies does not change damage by itself (it matters only with an effect that puts a debuff (Drunken, a timed debuff) on allies; how many and when it removes are not verified for Mica: Snow Buddy, so the model does not remove)",
-          "kind": "indirect",
-          "path": "debuff"
+          "kind": "removeDebuff",
+          "trigger": "burstUse",
+          "target": "allies",
+          "count": 1,
+          "assumes": {
+            "ja": "味方全体の、デバフ（ほろ酔いなどの名前のある状態か、味方に付く時間の▼）を 1 つ、スタックごと外す（1・2 スタックのほろ酔いは全部外れた。V-1068）。時間の▼も外す形は、同じ説明文のココアの S1（C-1038）とバースト（C-1088）からの類推で、ミカ：スノーバディでは確かめていない。発火は発動のフレーム（同じバーストの攻撃力▲と同時）",
+            "en": "Removes one debuff (a named state such as Drunken, or a timed debuff on an ally), with all its stacks, from every ally (1 and 2 stacks of Drunken were all removed; V-1068). Removing timed debuffs is carried over from the recordings of Cocoa's S1 (C-1038) and burst (C-1088), which have the same description, and is not checked for Mica: Snow Buddy. It fires on the activation frame, together with the ATK up of the same burst"
+          },
+          "claims": [
+            "C-1840"
+          ]
         }
       ]
     }
