@@ -2424,3 +2424,8 @@ label:has([aria-disabled='true']) {
   width: 100%;
   max-width: 5em;
 }
+
+/* 保存した編成の、いまの敵への合計ダメージ */
+.formation-total {
+  display: block;
+}

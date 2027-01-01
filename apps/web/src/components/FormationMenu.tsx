@@ -21,6 +21,8 @@ import {
 } from '../savedFormations.ts';
 import { readStorage, writeStorage } from '../storage.ts';
 import type { TeamState } from '../team.ts';
+import { formatDamage } from '../format.ts';
+import { useFormationTotals, type FormationDamageSource } from '../useFormationTotals.ts';
 import { InlineConfirm } from './InlineConfirm.tsx';
 import { Popover } from './Popover.tsx';
 
@@ -30,6 +32,8 @@ type Props = {
   index: readonly CharacterIndexEntry[];
   roster: BuildSnapshot | null;
   onApply: (next: PartiesChange) => void;
+  /** 保存した編成のダメージを計算する材料。計算はメニューを開いている間だけ */
+  damage?: FormationDamageSource;
 };
 
 export function FormationMenu(props: Props) {
@@ -95,7 +99,7 @@ function ClearButtons({ team, parties, onApply, onDone }: Props & { onDone: () =
 
 type Pending = { type: 'load' | 'delete' | 'overwrite'; name: string };
 
-function FormationList({ team, parties, index, roster, onApply, onDone }: Props & { onDone: () => void }) {
+function FormationList({ team, parties, index, roster, onApply, onDone, damage }: Props & { onDone: () => void }) {
   const key = FORMATION_KEYS[parties.mode];
   const [list, setList] = useState(() => readFormations(readStorage(key)));
   const [name, setName] = useState('');
@@ -103,6 +107,8 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
   const [error, setError] = useState<string | null>(null);
   /** 名前を変えている編成（from）と、入力中の名前（to） */
   const [renaming, setRenaming] = useState<{ from: string; to: string } | null>(null);
+
+  const totals = useFormationTotals(list ?? [], team, parties, index, roster, damage);
 
   if (list === null) return <p className="error">保存した編成を読めません（壊れています）。上書きはしません。</p>;
 
@@ -167,7 +173,8 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
       </form>
       {list.length === 0 && <p className="note">保存した編成はありません。</p>}
       <ul className="formation-list">
-        {list.map((f) => {
+        {list.map((f, i) => {
+          const total = totals[i] ?? null;
           const readable = formationParties(f, index, parties.mode) !== null;
           return (
             <li key={f.name} className="button-row">
@@ -205,6 +212,11 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
                   <span className="formation-name">
                     {f.name}
                     {!readable && '（読めません）'}
+                    {total !== null && (
+                      <span className="note formation-total">
+                        {total === 'computing' ? '計算中…' : total === 'error' ? '計算できません' : formatDamage(total)}
+                      </span>
+                    )}
                   </span>
                   <button
                     type="button"
