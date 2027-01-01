@@ -58,13 +58,13 @@ describe('敵情報の枠のカスタムの敵', () => {
   it('カスタムの敵では、防御力・属性・コアを変えてもほかの値を残し、ジャンプ移動の欄を出さない', () => {
     const enemy = { defence: 11607, element: 'Wind' as const, hasCore: true };
     const dispatch = form({ enemyKind: 'custom', enemy });
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     fireEvent.change(screen.getByLabelText('防御力'), { target: { value: '12181' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...enemy, defence: 12181 } });
     fireEvent.change(screen.getByLabelText('コア'), { target: { value: 'no' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...enemy, hasCore: false } });
     fireEvent.change(screen.getByLabelText('属性'), { target: { value: '' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...enemy, element: null } });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByLabelText('戦闘時間（秒）')).toBeTruthy();
     expect(screen.queryByLabelText('ジャンプ移動')).toBeNull();
   });
@@ -96,12 +96,12 @@ describe('敵情報の枠のボス', () => {
   it('ボスでは、敵のデータの値を欄に出し、書き換えるとその値を元に送る（カスタムに切り替わる）。射撃条件の注意を出す', () => {
     const dispatch = form(withBoss(initialTeamState(), master, 'union-hard-sinister'));
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('boss:union-hard-sinister');
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByLabelText<HTMLInputElement>('防御力').value).toBe('11607');
     expect(screen.getByLabelText<HTMLSelectElement>('属性').value).toBe('Water');
     expect(screen.getByText(/射撃条件（コア命中率.*各スロットの詳細設定/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('コア'), { target: { value: 'no' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...SINISTER, hasCore: false } });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.queryByLabelText('ジャンプ移動')).toBeNull();
   });
 
@@ -110,6 +110,7 @@ describe('敵情報の枠のボス', () => {
     form({ enemyKind: 'boss', enemyBoss: { id: 'union-hard-sinister', values: copy } }, false);
     expect(options()).toEqual(['射撃場BigArms', 'ボス', 'カスタム']);
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('boss:union-hard-sinister');
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByLabelText<HTMLInputElement>('防御力').value).toBe('123');
   });
 
@@ -117,6 +118,7 @@ describe('敵情報の枠のボス', () => {
     const copy = { defence: 123, element: 'Iron' as const, hasCore: false };
     const dispatch = form({ enemyKind: 'boss', enemyBoss: { id: 'gone', values: copy } });
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('custom');
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     fireEvent.change(screen.getByLabelText('防御力'), { target: { value: '456' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...copy, defence: 456 } });
   });

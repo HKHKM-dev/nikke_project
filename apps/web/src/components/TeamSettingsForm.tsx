@@ -61,7 +61,7 @@ type Props = {
  * 敵は射撃場の敵（選べるのは属性。防御力 100・コアあり。team.ts の SHOOTING_RANGE_ENEMY）か、ボス（敵のデータの値を出す。欄を
  * 書き換えるとカスタムに切り替わる。plan/design-union-raid-presets.md 3 節）か、カスタム（防御力・属性・コアの有無を入れる。
  * plan/design-union-raid.md 10.2 節）。ボスとカスタムの射撃条件は、スロットの詳細設定の値。
- * 「詳細設定」のポップアップで、戦闘時間と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）か、ボスとカスタムの敵のダメージが入らない・減る時間を設定する（バーストを使うかはスロットの詳細設定）
+ * 「詳細設定」のポップアップで、戦闘時間と、ボスとカスタムの敵の防御力・コアの有無と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）か、ボスとカスタムの敵のダメージが入らない・減る時間を設定する（バーストを使うかはスロットの詳細設定）
  */
 export function TeamSettingsForm({
   enemy,
@@ -142,26 +142,26 @@ export function TeamSettingsForm({
               ))}
             </select>
           </label>
-          {!range && (
-            <>
-              <label className="field">
-                <span>防御力</span>
-                <IntInput value={fields.defence} min={0} onCommit={(defence) => setEnemy({ defence })} />
-              </label>
-              <label className="field">
-                <span>コア</span>
-                <select
-                  value={fields.hasCore ? 'yes' : 'no'}
-                  onChange={(e) => setEnemy({ hasCore: e.target.value === 'yes' })}
-                >
-                  <option value="yes">あり</option>
-                  <option value="no">なし</option>
-                </select>
-              </label>
-            </>
-          )}
           <Popover button={advancedLabel} buttonClassName="advanced-settings-button" label={advancedLabel} align="left">
             <div className="advanced-settings">
+              {!range && (
+                <>
+                  <label className="field">
+                    <span>防御力</span>
+                    <IntInput value={fields.defence} min={0} onCommit={(defence) => setEnemy({ defence })} />
+                  </label>
+                  <label className="field">
+                    <span>コア</span>
+                    <select
+                      value={fields.hasCore ? 'yes' : 'no'}
+                      onChange={(e) => setEnemy({ hasCore: e.target.value === 'yes' })}
+                    >
+                      <option value="yes">あり</option>
+                      <option value="no">なし</option>
+                    </select>
+                  </label>
+                </>
+              )}
               <label className="field">
                 <span>戦闘時間（秒）</span>
                 <IntInput
