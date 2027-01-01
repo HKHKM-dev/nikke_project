@@ -30,11 +30,12 @@ describe('savedFormations', () => {
     expect(next.team.slots.every((s) => s.resourceId === null)).toBe(true);
   });
 
-  it('バーストの撃つ順を、選んでいる部隊にも、ほかの部隊にも戻す', () => {
+  it('操作キャラとバーストの撃つ順を、選んでいる部隊にも、ほかの部隊にも戻す', () => {
     const ordered = formationOf('A', INITIAL_PARTIES, { ...team, burstOrder: { Step2: [2, 1] } });
     const formation = formationParties(readFormations(JSON.stringify([ordered]))![0]!, index, 'solo')!;
-    expect(applyFormation(INITIAL_PARTIES, INITIAL_TEAM_STATE, formation, null).team.burstOrder).toEqual({
-      Step2: [2, 1],
+    expect(applyFormation(INITIAL_PARTIES, INITIAL_TEAM_STATE, formation, null).team).toMatchObject({
+      controlledSlot: 1,
+      burstOrder: { Step2: [2, 1] },
     });
     const other = applyFormation({ ...INITIAL_PARTIES, active: 2 }, INITIAL_TEAM_STATE, formation, null);
     expect(other.parties.parties[0]!.burstOrder).toEqual({ Step2: [2, 1] });

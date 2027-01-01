@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 // 右上の「編成」のメニュー（FormationMenu.tsx）: 保存・読み込み・削除と、利用者の保存を消さないこと
+import type { BuildSnapshot } from '@nikke/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { withCharacters } from '../__tests__/team.ts';
+import { rosterOf, withCharacters } from '../__tests__/team.ts';
 import { INITIAL_PARTIES, initialParties, type PartiesChange } from '../parties.ts';
 import { FORMATION_KEYS, formationOf } from '../savedFormations.ts';
 import { INITIAL_TEAM_STATE, TEAM_FORMAT_VERSION } from '../team.ts';
@@ -22,9 +23,9 @@ afterEach(() => {
   localStorage.clear();
 });
 
-function open(parties = INITIAL_PARTIES) {
+function open(parties = INITIAL_PARTIES, roster: BuildSnapshot | null = null) {
   const onApply = vi.fn<(next: PartiesChange) => void>();
-  render(<FormationMenu team={INITIAL_TEAM_STATE} parties={parties} index={index} roster={null} onApply={onApply} />);
+  render(<FormationMenu team={INITIAL_TEAM_STATE} parties={parties} index={index} roster={roster} onApply={onApply} />);
   press('編成の保存');
   return onApply;
 }
@@ -106,14 +107,16 @@ it('確かめてから、選んだ編成だけを削除する', () => {
   expect(button('B を削除')).toBeTruthy();
 });
 
-it('確かめてから、選んだ編成を読み込んで閉じる', () => {
+it('確かめてから、選んだ編成を育成状況の値で読み込んで閉じる', () => {
   store(formationOf('空', INITIAL_PARTIES, INITIAL_TEAM_STATE), formation('A'));
-  const onApply = open();
+  const onApply = open(INITIAL_PARTIES, rosterOf({ 2: [4, 5, 6] }));
   press('A を読み込む');
   expect(onApply).not.toHaveBeenCalled();
   press('読み込む');
   expect(onApply).toHaveBeenCalledOnce();
-  expect(onApply.mock.calls[0]![0].team.slots.map((s) => s.resourceId)).toEqual([1, 2, null, null, null]);
+  const { slots } = onApply.mock.calls[0]![0].team;
+  expect(slots.map((s) => s.resourceId)).toEqual([1, 2, null, null, null]);
+  expect(slots[1]!.skillLevels).toEqual({ skill1: 4, skill2: 5, burst: 6 });
   expect(screen.queryByRole('dialog')).toBeNull();
 });
 
