@@ -22204,230 +22204,6 @@
       "plus": 0
     },
     {
-      "observation": "0938-09",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "227bb68819677061",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-10",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "a4e1afee6ad08957",
-      "effective": true,
-      "minus": -16437067.404580269,
-      "plus": -15796940.459550168
-    },
-    {
-      "observation": "0938-11",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "631fcb6242bd83ab",
-      "effective": true,
-      "minus": -12707205.293277202,
-      "plus": 0
-    },
-    {
-      "observation": "0938-12",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "dea41d86a42d38d9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-13",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "166ea0635f5ad118",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-14",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "5ac2b2be27b402c3",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-15",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "31a44a5c9806a6bd",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-17",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "0c0c35857da097fe",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-18",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "ce375ecca1e99d27",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-19",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "96bea4a3f0b24dec",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-22",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "7e1c1d268c1f3a3f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-24",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "af7d5411a94c7996",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-32",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "99ade62ab74fa4b5",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-33",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "6a74e9086d0a62d1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0938-40",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "74f1030e27d3db43",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-10",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "492affcba6565d06",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-11",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "74aea824983754dd",
-      "effective": true,
-      "minus": -11518411.646751653,
-      "plus": 6352750.660508264
-    },
-    {
-      "observation": "0939-12",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "39e22f3d5b6b4bb6",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-13",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "76e00b89e7603616",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-15",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "1b42bdabb0f22222",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-16",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "888505daacf8c7eb",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-17",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "9434093962676c70",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-18",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "b5faeb609c657a19",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-22",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "eeafb3ad402d94ca",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-24",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "bd3f0d057cad0584",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-31",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "fc8f615475e81725",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-32",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "466cab64c1ca50d1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0939-33",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "985dfd0d1d0a8c9e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "0946-08",
       "element": "D skill2.effects[2]",
       "key": "c0669be43d7f08ff",
@@ -39673,14 +39449,6 @@
       "plus": null
     },
     {
-      "observation": "1593-03",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "feda29411692f7ee",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-04",
       "element": "K burst.effects[0]",
       "key": "c1d3035e24da6e59",
@@ -39712,14 +39480,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1593-04",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "c1d3035e24da6e59",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1593-05",
@@ -39755,14 +39515,6 @@
       "plus": null
     },
     {
-      "observation": "1593-05",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "41895ec03e7bd237",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-06",
       "element": "K burst.effects[0]",
       "key": "86ed800cbb8f8fb5",
@@ -39796,14 +39548,6 @@
       "plus": null
     },
     {
-      "observation": "1593-06",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "86ed800cbb8f8fb5",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-07",
       "element": "K burst.effects[0]",
       "key": "82b75073d20d3042",
@@ -39835,14 +39579,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1593-07",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "82b75073d20d3042",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1593-08",
@@ -39878,14 +39614,6 @@
       "plus": null
     },
     {
-      "observation": "1593-08",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "90399d7da68d1d24",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-09",
       "element": "K burst.effects[0]",
       "key": "fbb66aa36aacfd58",
@@ -39919,14 +39647,6 @@
       "plus": null
     },
     {
-      "observation": "1593-09",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "fbb66aa36aacfd58",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-10",
       "element": "K burst.effects[0]",
       "key": "f9e81bbcc57155ff",
@@ -39960,14 +39680,6 @@
       "plus": null
     },
     {
-      "observation": "1593-10",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "f9e81bbcc57155ff",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-11",
       "element": "K burst.effects[0]",
       "key": "d4884a9ae1c51251",
@@ -39999,14 +39711,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1593-11",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "d4884a9ae1c51251",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1593-13",
@@ -40042,14 +39746,6 @@
       "plus": null
     },
     {
-      "observation": "1593-13",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "aabf817a2c69d189",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-14",
       "element": "K burst.effects[0]",
       "key": "7793b7c89aaba09f",
@@ -40081,14 +39777,6 @@
       "effective": false,
       "minus": 0,
       "plus": null
-    },
-    {
-      "observation": "1593-14",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "7793b7c89aaba09f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1593-15",
@@ -40124,22 +39812,6 @@
       "plus": null
     },
     {
-      "observation": "1593-15",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "60462def8c5726bc",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1598-05",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "efecb81bd6d749d8",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1598-05",
       "element": "紅蓮：神殺 skill1.effects[0]",
       "key": "efecb81bd6d749d8",
@@ -40149,24 +39821,8 @@
     },
     {
       "observation": "1598-06",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "2372b797eb02ff9c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1598-06",
       "element": "紅蓮：神殺 skill1.effects[0]",
       "key": "2372b797eb02ff9c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1598-07",
-      "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "dafe57b6f5b800b1",
       "effective": false,
       "minus": 0,
       "plus": 0
