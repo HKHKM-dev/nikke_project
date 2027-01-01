@@ -236,6 +236,7 @@ describe('downtimes (plan/design-boss-downtime-input.md)', () => {
     { start: 61, seconds: 9, kind: 'untargetable' },
   ];
   const barrier: Downtime = { start: 61, seconds: 9, kind: 'barrier', passes: 'Iron' };
+  const reduction: Downtime = { start: 61, seconds: 9, kind: 'damageReduction', percent: 60 };
   const custom = teamReducer(initialTeamState(), { type: 'setEnemyKind', enemyKind: 'custom' });
   const s = teamReducer(custom, { type: 'setDowntimes', downtimes });
 
@@ -256,14 +257,16 @@ describe('downtimes (plan/design-boss-downtime-input.md)', () => {
   it('is part of the enemy key, so the search does not reuse the values of other downtimes', () => {
     expect(enemyKeyOf(s, null)).not.toBe(enemyKeyOf(custom, null));
     expect(enemyKeyOf(teamReducer(s, { type: 'setDowntimes', downtimes: [] }), null)).toBe(enemyKeyOf(custom, null));
-    // 種類と、バリアを通る属性も鍵に入る
+    // 種類と、バリアを通る属性・防御率の増加も鍵に入る
     const keys = [
       downtimes[1]!,
       { ...downtimes[1]!, kind: 'invulnerable' as const },
       barrier,
       { ...barrier, passes: 'Fire' as const },
+      reduction,
+      { ...reduction, percent: 30 },
     ].map((d) => enemyKeyOf(teamReducer(s, { type: 'setDowntimes', downtimes: [d] }), null));
-    expect(new Set(keys).size).toBe(4);
+    expect(new Set(keys).size).toBe(6);
   });
 
   it('round-trips, reads saved data without it as empty, and rejects broken rows', () => {
@@ -282,7 +285,7 @@ describe('downtimes (plan/design-boss-downtime-input.md)', () => {
         ],
       })?.downtimes,
     ).toEqual(downtimes);
-    const kinds: Downtime[] = [{ start: 1, seconds: 2, kind: 'invulnerable' }, barrier];
+    const kinds: Downtime[] = [{ start: 1, seconds: 2, kind: 'invulnerable' }, barrier, reduction];
     expect(read({ ...saved, downtimes: kinds })?.downtimes).toEqual(kinds);
     for (const bad of [
       'x',
@@ -293,6 +296,7 @@ describe('downtimes (plan/design-boss-downtime-input.md)', () => {
       [{ start: 1, seconds: 2, kind: 'x' }],
       [{ start: 1, seconds: 2, kind: 'barrier' }],
       [{ start: 1, seconds: 2, kind: 'barrier', passes: null }],
+      ...[undefined, '60', 0, 100, 59.5].map((percent) => [{ ...reduction, percent }]),
       Array.from({ length: 11 }, () => downtimes[0]),
     ]) {
       expect(read({ ...saved, downtimes: bad })).toBeNull();
@@ -311,6 +315,7 @@ describe('downtimes (plan/design-boss-downtime-input.md)', () => {
     expect(withDowntimeKind(downtimes[1]!, 'barrier', 'Electronic')).toEqual(barrier);
     expect(withDowntimeKind(downtimes[1]!, 'barrier', null)).toMatchObject({ passes: 'Fire' });
     expect(withDowntimeKind(barrier, 'untargetable', 'Electronic')).toEqual(downtimes[1]);
+    expect(withDowntimeKind(barrier, 'damageReduction', 'Electronic')).toEqual(reduction);
   });
 });
 

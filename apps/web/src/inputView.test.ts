@@ -281,6 +281,7 @@ describe('buildInputView: team settings', () => {
         { start: 56, seconds: 2, kind: 'untargetable' },
         { start: 70, seconds: 3, kind: 'invulnerable' },
         { start: 80, seconds: 4, kind: 'barrier', passes: 'Iron' },
+        { start: 90, seconds: 5, kind: 'damageReduction', percent: 60 },
         { start: 180, seconds: 5, kind: 'untargetable' },
       ],
     });
@@ -289,6 +290,7 @@ describe('buildInputView: team settings', () => {
       { kind: 'untargetable', start: 56, end: 58, blocksSkills: true },
       { kind: 'invulnerable', start: 70, end: 73 },
       { kind: 'barrier', passes: 'Iron', start: 80, end: 84 },
+      { kind: 'damageReduction', percent: 60, start: 90, end: 95 },
     ]);
   });
 

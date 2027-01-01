@@ -61,7 +61,7 @@ type Props = {
  * 敵は射撃場の敵（選べるのは属性。防御力 100・コアあり。team.ts の SHOOTING_RANGE_ENEMY）か、ボス（敵のデータの値を出す。欄を
  * 書き換えるとカスタムに切り替わる。plan/design-union-raid-presets.md 3 節）か、カスタム（防御力・属性・コアの有無を入れる。
  * plan/design-union-raid.md 10.2 節）。ボスとカスタムの射撃条件は、スロットの詳細設定の値。
- * 「詳細設定」のポップアップで、戦闘時間と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）か、ボスとカスタムの敵のダメージが入らない時間を設定する（バーストを使うかはスロットの詳細設定）
+ * 「詳細設定」のポップアップで、戦闘時間と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）か、ボスとカスタムの敵のダメージが入らない・減る時間を設定する（バーストを使うかはスロットの詳細設定）
  */
 export function TeamSettingsForm({
   enemy,
@@ -82,7 +82,7 @@ export function TeamSettingsForm({
   const range = enemy.kind === 'range';
   // 計算に使う、固定された LV（スペック固定が、ボスの固定より優先）。固定の間は、シンクロ LV の欄に出して押せなくする
   const fixedLevel = fixedSpec ? FIXED_SPEC_LEVEL : enemy.fixedLevel;
-  // 閉じたままでも、ダメージが入らない時間を入れてあることが分かるようにする
+  // 閉じたままでも、ダメージが入らない・減る時間を入れてあることが分かるようにする
   const downtimeText = downtimeSummary(enemy.downtimes, durationSeconds);
   const advancedLabel = downtimeText === '' ? '詳細設定' : `詳細設定（${downtimeText}）`;
   const { bosses } = bossGroup;

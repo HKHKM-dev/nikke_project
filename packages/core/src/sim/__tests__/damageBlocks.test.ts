@@ -1,4 +1,4 @@
-// ダメージの入らない時間（撃っても入らない・コードバリア・狙えない間のスキル。plan/design-boss-downtime-input.md 6 節）
+// ダメージの入らない・減る時間（撃っても入らない・コードバリア・狙えない間のスキル・防御率の増加。plan/design-boss-downtime-input.md 6・11 節）
 import { describe, expect, it } from 'vitest';
 import type { EnemyEvent, EnemyInput } from '../../damage.ts';
 import { framesToGameSeconds, gameSecondsToFrame } from '../../time.ts';
@@ -117,6 +117,71 @@ describe('ダメージの入らない時間', () => {
     expect(missed.hit.perActivation).toBe(0);
   });
 
+  const reduction = (start: number, end: number, percent = 60): EnemyEvent => ({
+    kind: 'damageReduction',
+    percent,
+    start,
+    end,
+  });
+
+  it('受けるダメージが減る時間は、全部のヒットに倍率を掛ける。重なりは大きいほうだけを使い、入らない攻撃は 0 のまま', () => {
+    const sim = run(WHALE, [
+      reduction(10, 20),
+      reduction(15, 25, 30),
+      { kind: 'barrier', passes: 'Iron', start: 18, end: 19 },
+      { kind: 'invulnerable', start: 11, end: 12 },
+    ]);
+    const passes = (e: DamageEvent): boolean =>
+      base.slots[e.slot]!.character.element === 'Iron' || e.slot === WHALE.indexOf(RAPI_RED_HOOD);
+    const factor = (e: DamageEvent): number => {
+      if (inside(e, 11, 12) || (inside(e, 18, 19) && !passes(e))) return 0;
+      if (inside(e, 10, 20)) return 0.4;
+      return inside(e, 20, 25) ? 0.7 : 1;
+    };
+    const events = damageEvents(sim);
+    const plain = damageEvents(base);
+    expect(events).toHaveLength(plain.length);
+    events.forEach((e, i) => expect(e.damage).toBeCloseTo(plain[i]!.damage * factor(plain[i]!), 4));
+    for (const kind of ['trigger', 'burst', 'skillHit'] as const)
+      expect(plain.some((e) => e.kind === kind && factor(e) === 0.4)).toBe(true);
+    expectConsistent(sim);
+    expect(sim.shots).toEqual(base.shots);
+    expect(sim.schedule).toEqual(base.schedule);
+    expect(sim.history.applications).toEqual(base.history.applications);
+  });
+
+  it('全部の時間が減れば、溜めて爆発しない編成の合計は、着弾・部分チャージの発も含めて倍率どおりになる', () => {
+    const { target, landings } = rangeEnemyWithEvents();
+    const total = (id: number, events: EnemyEvent[]) => {
+      const sim = runSimulation({
+        slots: [fixedSlot(id, { conditionMode: 'auto' })],
+        enemy: fixedEnemy({ target, landings, events: [{ kind: 'untargetable', start: 14, end: 20 }, ...events] }),
+        durationSeconds: 60,
+        burst: true,
+      });
+      expectConsistent(sim);
+      return sim.totalDamage;
+    };
+    for (const id of [ANIS_STAR, 183]) expect(total(id, [reduction(0, 60)]) / total(id, [])).toBeCloseTo(0.4, 9);
+  });
+
+  it('溜めて爆発するダメージは、減った分を溜め、減る時間の爆発にも最大量で切った後に倍率を掛ける', () => {
+    // トロニーの爆発が窓に混ざると二重に減るので、ドロシーの爆発だけの編成で見る
+    const ids = [DOROTHY, 80];
+    const explosions = (sim: SimResult) => sim.skillHits.filter((h) => h.accumulate !== undefined);
+    const plain = explosions(run(ids, []));
+    const target = plain.find((h) => h.accumulate!.source === 'team' && h.hit.perActivation < h.accumulate!.cap)!;
+    const valueWith = (start: number, end: number): number =>
+      explosions(run(ids, [reduction(start, end)])).find(
+        (h) => h.frame === target.frame && h.slotIndex === target.slotIndex,
+      )!.hit.perActivation;
+    const at = framesToGameSeconds(target.frame);
+    const from = framesToGameSeconds(target.accumulate!.start);
+    expect(valueWith(at, at + 0.1) / target.hit.perActivation).toBeCloseTo(0.4, 9);
+    expect(valueWith(from, at) / target.hit.perActivation).toBeCloseTo(0.4, 9);
+    expect(valueWith(from, at + 0.1) / target.hit.perActivation).toBeCloseTo(0.16, 9);
+  });
+
   it('入らない間に隠れて撃った部分チャージの発も 0 で、合計と 1 秒ごとの和が合う', () => {
     const events: EnemyEvent[] = [
       { kind: 'untargetable', start: 14, end: 20 },
@@ -147,6 +212,10 @@ describe('ダメージの入らない時間', () => {
     ]).find((h) => h.accumulate!.start === start)!;
     expect(blocked.accumulate!.capped).toBeUndefined();
     expect(blocked.frame).toBeGreaterThan(full.frame);
+    // 受けるダメージが減る間の発も、減った値で溜めるので、最大量に届かない
+    const reduced = explosions([reduction(0, 180)]);
+    expect(reduced.length).toBeGreaterThan(0);
+    expect(reduced.some((h) => h.accumulate!.capped)).toBe(false);
   });
 
   it('着弾で出す射撃ごとの倍率ダメージは、着弾のフレームで見る', () => {

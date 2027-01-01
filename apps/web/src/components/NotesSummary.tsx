@@ -41,12 +41,12 @@ const wholeBattleTarget = (downtimes: readonly Downtime[]): Item => ({
   level: 'outOfScope',
   text: `敵は、${downtimes.length > 0 ? '入れた時間のほかは、' : ''}戦闘時間の最後まで撃てる的として計算する。敵の HP（倒した時刻で止めること）・阻止部位・${downtimes.some((d) => d.kind === 'barrier') ? '' : 'バリア・'}雑魚・ニケが受ける効果（気絶など）と、オートの射撃が撃たない区間は入れない`,
 });
-/** ダメージが入らない時間を入れたときの行（plan/design-boss-downtime-input.md 6 節） */
+/** ダメージが入らない・減る時間を入れたときの行（plan/design-boss-downtime-input.md 6・11 節） */
 function downtimeItems(downtimes: readonly Downtime[]): Item[] {
   if (downtimes.length === 0) return [];
   const has = (...kinds: DowntimeKind[]) => downtimes.some((d) => kinds.includes(d.kind));
   const items: Item[] = [
-    { level: 'assumed', text: 'ダメージが入らない時間は手入力。始まりが数秒違うと、結果が数 % 変わる' },
+    { level: 'assumed', text: 'ダメージが入らない・減る時間は手入力。始まりが数秒違うと、結果が数 % 変わる' },
   ];
   if (has('untargetable'))
     items.push({
@@ -58,10 +58,15 @@ function downtimeItems(downtimes: readonly Downtime[]): Item[] {
       level: 'assumed',
       text: 'コードバリアは、選んだ属性の攻撃と、スキルでそのボスに有利コードとして扱われる攻撃だけが通るとして計算する（仮説。C-1742）',
     });
-  if (has('invulnerable', 'barrier'))
+  if (has('damageReduction'))
     items.push({
       level: 'assumed',
-      text: '撃っても入らない時間とコードバリアの間も、バーストゲージと、与えたダメージで回復する効果は、ふだんどおり動くとして計算する（確かめていない）',
+      text: '受けるダメージが減る時間は、防御率 N% 増加でダメージが (1 − N/100) 倍になるとして計算する（仮説。C-1810）。行が重なる間は大きいほうの防御率だけを使い、溜めて爆発するダメージは、溜める分にも爆発にも倍率を掛ける（どちらも確かめていない）',
+    });
+  if (has('invulnerable', 'barrier', 'damageReduction'))
+    items.push({
+      level: 'assumed',
+      text: '撃っても入らない時間・コードバリア・受けるダメージが減る時間の間も、バーストゲージと、与えたダメージで回復する効果は、ふだんどおり動くとして計算する（確かめていない）',
     });
   return items;
 }
@@ -195,7 +200,7 @@ export function NotesSummary({
 }) {
   const filled = slots.filter((s): s is NotesSummarySlot => s !== null);
   const { element } = enemy.values;
-  // 狙えない区間の注記は射撃場のジャンプの文なので、ほかの敵では出さない（ダメージが入らない時間の行は enemyItems が出す）
+  // 狙えない区間の注記は射撃場のジャンプの文なので、ほかの敵では出さない（ダメージが入らない・減る時間の行は enemyItems が出す）
   const eventNotes = enemyNotes.filter((n) => enemy.kind === 'range' || n.code !== 'enemy-untargetable');
   const reads = useMemo(() => teamReadsOf(slots, element), [slots, element]);
   const { order } = useContext(ListOrderContext);

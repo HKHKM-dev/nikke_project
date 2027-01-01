@@ -52,29 +52,37 @@ export function enemyBossOf(preset: EnemyPreset): EnemyBoss {
 function fixedLevelPart(fixedLevel: number | undefined): Pick<EnemyBoss, 'fixedLevel'> {
   return fixedLevel === undefined ? {} : { fixedLevel };
 }
-/** ボスにダメージが入らない時間の種類（並びは画面の選択肢の順） */
-export const DOWNTIME_KINDS = ['untargetable', 'invulnerable', 'barrier'] as const;
+/** ボスにダメージが入らない・減る時間の種類（並びは画面の選択肢の順） */
+export const DOWNTIME_KINDS = ['untargetable', 'invulnerable', 'barrier', 'damageReduction'] as const;
 export type DowntimeKind = (typeof DOWNTIME_KINDS)[number];
 /** 種類の名前（行の選択欄）と、短い名前（閉じたボタンの合計の秒数） */
 export const DOWNTIME_KIND_LABEL: Record<DowntimeKind, { name: string; short: string }> = {
   untargetable: { name: '撃てない', short: '撃てない' },
   invulnerable: { name: '撃っても入らない', short: '入らない' },
   barrier: { name: 'コードバリア', short: 'バリア' },
+  damageReduction: { name: '受けるダメージが減る', short: 'ダメージ減' },
 };
 /**
- * 利用者が入れた、ボスにダメージが入らない時間 1 つ（開始からの秒と長さ。整数。plan/design-boss-downtime-input.md）。passes は
- * コードバリアを通る属性。計算には敵の出来事として渡す（inputView.ts）
+ * 利用者が入れた、ボスにダメージが入らない・減る時間 1 つ（開始からの秒と長さ。整数。plan/design-boss-downtime-input.md）。passes は
+ * コードバリアを通る属性、percent は防御率の増加（%。1〜99 の整数）。計算には敵の出来事として渡す（inputView.ts）
  */
 export type Downtime = { start: number; seconds: number } & (
-  { kind: 'untargetable' | 'invulnerable' } | { kind: 'barrier'; passes: Element }
+  | { kind: 'untargetable' | 'invulnerable' }
+  | { kind: 'barrier'; passes: Element }
+  | { kind: 'damageReduction'; percent: number }
 );
+/** 防御率の増加の上限（%）。100% は「撃っても入らない」と同じ */
+export const MAX_REDUCTION_PERCENT = 99;
+/** 防御率の増加の初めの値（%）。説明文で見た値（plan/game-help/raid-rush-20261231.md） */
+const DEFAULT_REDUCTION_PERCENT = 60;
 /** 行の種類を替える。コードバリアの通る属性は、初めは敵の弱点（属性なしの敵は灼熱） */
 export function withDowntimeKind(d: Downtime, kind: DowntimeKind, enemyElement: Element | null): Downtime {
   const { start, seconds } = d;
+  if (kind === 'damageReduction') return { start, seconds, kind, percent: DEFAULT_REDUCTION_PERCENT };
   if (kind !== 'barrier') return { start, seconds, kind };
   return { start, seconds, kind, passes: enemyElement === null ? 'Fire' : weaknessOf(enemyElement) };
 }
-/** ダメージが入らない時間の行の数の上限 */
+/** ダメージが入らない・減る時間の行の数の上限 */
 export const MAX_DOWNTIMES = 10;
 /** 戦闘時間の中の、行の秒数の合計（重なりは 1 回だけ数える） */
 export function downtimeSecondsOf(downtimes: readonly Downtime[], durationSeconds: number): number {
@@ -171,7 +179,7 @@ export type TeamState = {
   enemy: EnemyInput;
   /** 選んだボス（enemyKind が boss のとき。ほかは null） */
   enemyBoss: EnemyBoss | null;
-  /** ボスにダメージが入らない時間（既定は空）。ボスとカスタムの敵で使う。敵を選び直すと消す（時刻はボスごとに違う） */
+  /** ボスにダメージが入らない・減る時間（既定は空）。ボスとカスタムの敵で使う。敵を選び直すと消す（時刻はボスごとに違う） */
   downtimes: Downtime[];
   durationSeconds: number;
   /** ユニオン射撃場スペック固定（編成共通） */
@@ -201,7 +209,7 @@ export type TeamState = {
 
 /** 編成のうち、スロットと操作キャラとバーストの撃つ順（編成ごとに持つ。parties.ts） */
 export type TeamSlotsPart = Pick<TeamState, 'slots' | 'controlledSlot' | 'burstOrder'>;
-/** 編成のうち、敵の選び方・欄の値・選んだボス・ダメージが入らない時間（ユニオンレイドでは編成ごとに持つ。parties.ts） */
+/** 編成のうち、敵の選び方・欄の値・選んだボス・ダメージが入らない・減る時間（ユニオンレイドでは編成ごとに持つ。parties.ts） */
 export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy' | 'enemyBoss' | 'downtimes'>;
 /** 敵の部分だけを取り出す */
 export function enemyPartOf(team: TeamEnemyPart): TeamEnemyPart {
@@ -428,7 +436,7 @@ export type ResolvedEnemy = {
   /** 的の条件の表と出来事のセットを引くプリセット（plan/design-union-raid.md 8.3 節）。射撃場の敵は属性から選ぶ。カスタムの敵と、敵のデータの読み込み前は無い */
   preset: EnemyPreset | undefined;
   manualCondition: ManualConditionFields;
-  /** 計算に使う、ダメージが入らない時間（射撃場の敵は空） */
+  /** 計算に使う、ダメージが入らない・減る時間（射撃場の敵は空） */
   downtimes: readonly Downtime[];
 };
 
@@ -739,7 +747,7 @@ function parseEnemyBoss(v: Json): EnemyBoss | null {
   return { id, values, ...fixedLevelPart(fixedLevel) };
 }
 
-/** ダメージが入らない時間。古い保存データには無いので、欠落は空。種類の欄の無い行は「撃てない」 */
+/** ダメージが入らない・減る時間。古い保存データには無いので、欠落は空。種類の欄の無い行は「撃てない」 */
 function parseDowntimes(v: Json): Downtime[] | null {
   if (v === undefined) return [];
   if (!Array.isArray(v) || v.length > MAX_DOWNTIMES) return null;
@@ -752,6 +760,10 @@ function parseDowntimes(v: Json): Downtime[] | null {
       const passes = parseEnemyElement(d.passes);
       if (!passes) return null;
       downtimes.push({ start, seconds, kind, passes });
+    } else if (kind === 'damageReduction') {
+      const { percent } = d;
+      if (!isInt(percent, 1) || percent > MAX_REDUCTION_PERCENT) return null;
+      downtimes.push({ start, seconds, kind, percent });
     } else if (kind === 'untargetable' || kind === 'invulnerable') downtimes.push({ start, seconds, kind });
     else return null;
   }
@@ -759,7 +771,7 @@ function parseDowntimes(v: Json): Downtime[] | null {
 }
 
 /**
- * 敵の選び方・欄の値・選んだボス・ダメージが入らない時間。版 5 から、選び方と防御力・コアの有無を読む。ボスのときは、選んだボスも要る（版 6 から。
+ * 敵の選び方・欄の値・選んだボス・ダメージが入らない・減る時間。版 5 から、選び方と防御力・コアの有無を読む。ボスのときは、選んだボスも要る（版 6 から。
  * 射撃場とカスタムの保存にあるボスは読み捨てる）。版 4 までは属性だけを読み、射撃場の敵にする（画面で選べたのは射撃場の敵だけ）
  */
 export function parseEnemyPart(raw: Record<string, Json>, version: number): TeamEnemyPart | null {

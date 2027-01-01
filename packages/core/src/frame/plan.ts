@@ -122,7 +122,7 @@ import {
   type TeamInput,
   type TeamSlotInput,
 } from '../team.ts';
-import { damageBlocksOf, inRanges, untargetableRanges, type DamageBlocks } from './events.ts';
+import { damageBlocksOf, damageFactorAt, untargetableRanges, type DamageBlocks } from './events.ts';
 import type { FrameRange } from '../skills/timeline.ts';
 import { heldBeforeAt } from '../skills/liveItems.ts';
 import { chanceDotTicks, dotStacksAt, dotTicks, groupDotsByState } from './dot.ts';
@@ -263,7 +263,7 @@ export type TeamPlan = {
   instants: InstantApplication[];
   /** 敵を狙えない窓（フレーム。出来事が無ければ空） */
   untargetable: FrameRange[];
-  /** 枠ごとの、ダメージが入らない区間（敵の出来事で決まる。止める出来事が無ければ null） */
+  /** 枠ごとの、ダメージが入らない・減る区間（敵の出来事で決まる。止める・減らす出来事が無ければ null） */
   damageBlocks: (DamageBlocks | null)[] | null;
   /** 着地点の計画（条件が自動の枠が無い、または的の表の無い敵では null） */
   landing: LandingPlan | null;
@@ -409,14 +409,9 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
         (shotSkillsOf[slotIndex] ??= shotSkillDamageOf(slot)),
         input.attackRounding,
       );
-      const blocks = damageBlocks?.[slotIndex];
       const value =
-        blocks && inRanges(blocks.shot, frame)
-          ? 0
-          : progress === undefined
-            ? trigger.perTrigger
-            : partialChargeTriggerDamage(trigger, progress).perTrigger;
-      return { value, attack: trigger.attack };
+        progress === undefined ? trigger.perTrigger : partialChargeTriggerDamage(trigger, progress).perTrigger;
+      return { value: value * damageFactorAt(damageBlocks?.[slotIndex]?.shot, frame), attack: trigger.attack };
     },
   });
   const { shots, schedule, instants, cycleGaugeHits, dotGauges, shotGauges, allyGauges, timerGauges } = first;

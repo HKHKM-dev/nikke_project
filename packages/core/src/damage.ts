@@ -188,7 +188,8 @@ export function skillElementMultiplier(character: CharacterData, enemy: EnemyInp
 
 /**
  * 敵の出来事 1 つ（plan/design-stage16.md 9.2 節）。秒で [start, end)。
- * untargetable = 狙えない（射撃場 3 分モードの的のジャンプなど）。invulnerable = 撃ってもダメージが入らない。barrier = コードバリア
+ * untargetable = 狙えない（射撃場 3 分モードの的のジャンプなど）。invulnerable = 撃ってもダメージが入らない。barrier = コードバリア。
+ * damageReduction = ボスの防御率が上がり、受けるダメージが減る（C-1810。仮説）
  */
 export type EnemyEvent = { start: number; end: number } & (
   | {
@@ -201,6 +202,11 @@ export type EnemyEvent = { start: number; end: number } & (
       kind: 'barrier';
       /** バリアを通る攻撃の属性（通るかの判定は frame/events.ts の passesBarrier） */
       passes: Element;
+    }
+  | {
+      kind: 'damageReduction';
+      /** 防御率の増加（%。0〜100）。受けるダメージが (1 − percent / 100) 倍になる */
+      percent: number;
     }
 );
 
