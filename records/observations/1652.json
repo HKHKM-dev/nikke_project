@@ -41,5 +41,36 @@
     },
     "source": "V-1037",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1652-03",
+    "recording": "1652",
+    "use": "record",
+    "kind": "count",
+    "unit": "件",
+    "value": {
+      "single": {
+        "noCore": 2388,
+        "coreOrTwoHits": 54,
+        "coreOnly": 0
+      },
+      "sum": {
+        "noCore": 908,
+        "coreOnly": 0,
+        "fakeCoreMax": 1
+      }
+    },
+    "description": "アルトルイア（水冷）の 5 体編成の戦闘の始めから終わりまでの、累計ダメージの増分のうち、コアの有無で説明が分かれるものの件数",
+    "method": {
+      "tool": "hud.ts --screen raid --fallback --mode series と使い捨てのスクリプト",
+      "note": "育成は 2026-12-31-2 の版を Lv400 にしたモデルで計算。single は 30,000 以上の増分 1 つを 1 ヒットの値に当てた件数（noCore=コア以外で説明できる、coreOrTwoHits=コアか同じ人の 2 発の和、coreOnly=コアでだけ説明できる）。sum は 60 フレームの窓ごとに、モデルの 1 つの時点の 5 人の 1 ヒットの和に当てた件数（noCore=コアなしで説明できる、coreOnly=コアを足したときだけ説明できる、fakeCoreMax=コアの倍率を 0.85〜1.15 倍の偽の値にした 6 つの対照の最大）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [1000, 12100]
+    },
+    "source": "V-1041",
+    "readAt": "2027-01-01"
   }
 ]
