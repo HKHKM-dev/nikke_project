@@ -1,0 +1,15 @@
+{
+  "id": "C-1852",
+  "text": "味方の「デバフ効果解除」は、エミリアの氷結の魔女（チャージ速度▼とチャージダメージ▲）も、エイダの特殊改造と同じように丸ごと外す",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1720-12`。V-1070",
+  "model": "反映（`skills/buffType.ts` の `REMOVED_STATES`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/821.json の burst の effects[0]"]
+  },
+  "decidedOn": []
+}
