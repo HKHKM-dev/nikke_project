@@ -1,0 +1,15 @@
+{
+  "id": "C-1835",
+  "text": "「スタック可能バフ効果のスタック量 N 個▲」は、モダニアの S1 の最大装弾数▼（名前の付いた状態でない、味方のデバフ。C-1088）のスタックを増やさない",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "▲がデバフに足さないこと（C-1834）と、この▼がデバフ解除で外れるデバフであること（C-1088）からの類推（直接は測っていない）。V-1063",
+  "model": "反映（`skills/holders/items.ts` の `isStackableBuffTrack`。味方に付く▼（`isAllyDecrease`）を足す先から外す。plan/design-maids.md 11.2 節）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/260.json の skill1 の effects[2]"]
+  },
+  "decidedOn": []
+}

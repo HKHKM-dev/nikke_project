@@ -28,6 +28,7 @@ import {
   type BuffStat,
   conditionReadsItems,
   isAllStackableChange,
+  isAllyDecrease,
   SKILL_SLOTS,
   type EdgeShift,
   type EffectCondition,
@@ -699,14 +700,18 @@ function stageOfGrant(grant: ResolvedStateGrant): HeldStage {
 
 /**
  * 味方の全部のスタック可能バフへのスタック量▲（plan/design-adjacent-allies.md 2.5 節）が足す先の件の列か: 味方が持つ、上限のある
- * 状態の付与（敵に付く状態・スタック量増減効果無効を除く）か、上限のある timed（確率のきっかけ・perCount を除く）
+ * 状態の付与（敵に付く状態・スタック量増減効果無効を除く）か、上限のある timed（確率のきっかけ・perCount を除く）。デバフ（デバフ解除が
+ * 外すものと同じ。印のある状態と味方に付く▼）には足さない（plan/design-maids.md 11.2 節）
  */
 export function isStackableBuffTrack(track: HeldTrack): boolean {
   if (track.holder === ENEMY || track.opportunities !== null) return false;
-  if (track.origin.kind === 'state') return isStackableBuffGrant(track.origin.grant);
+  if (track.origin.kind === 'state') {
+    return !namedStateIsDebuff(track.origin.state) && isStackableBuffGrant(track.origin.grant);
+  }
   // perCount の timed は件ごとの倍率（startScales）で持つので、始まりを足すと前の件が切れる。足す先にしない
   return (
     track.origin.kind === 'timed' &&
+    !isAllyDecrease(track.origin.effect) &&
     track.origin.effect.maxStacks !== undefined &&
     track.origin.effect.perCount === undefined
   );

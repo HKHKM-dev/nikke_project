@@ -73,3 +73,24 @@ describe('I-DOLL・フラワー + ディーゼル（宝物版）+ センチ', ()
     expect(stackAt(onDiesel, attract[0]!.start)).toBe(stackAt(onCenti, attract[0]!.start));
   });
 });
+
+// デバフには足さない（V-1063。plan/design-maids.md 11.2 節）
+describe('ミカ：スノーバディ + デバフを持つ味方', () => {
+  const MICA_SB = 62;
+  const MAST_RM = 354;
+  const MODERNIA = 260;
+
+  it('adds stacks to Tidying Up on Mast but never to Drunken', () => {
+    // 撮影（録画 1703）と同じく、誰もバーストを使わないので、1 段階突入は 1 回だけ
+    const { history } = planTeamRun({ ...rangeTeam([MICA_SB, MAST_RM], 1), noBurstSlots: [0, 1] });
+    expect(itemsOf(history, { holder: 1, state: 'drunken' }).map((i) => i.stack ?? 1)).toEqual([1]);
+    expect(firstFull(itemsOf(history, { holder: 1, state: 'tidyingUp' }))).toBeLessThan(Infinity);
+  });
+
+  it("adds stacks to Modernia's crit damage but not to her max ammo decrease", () => {
+    const { history } = planTeamRun(rangeTeam([MICA_SB, MODERNIA], 1));
+    const second = (stat: 'critDamage' | 'maxAmmo') =>
+      itemsOf(history, { sourceSlotIndex: 1, holder: 1, kind: 'timed', stat }).find((i) => i.stack === 2)!.start;
+    expect(second('critDamage')).toBeLessThan(second('maxAmmo'));
+  });
+});

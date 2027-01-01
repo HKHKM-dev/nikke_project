@@ -1,0 +1,40 @@
+{
+  "id": "1703",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1703_mica-sb-mast-rm_fire.mp4",
+  "original": "2027-01-01_18-24-04.mp4",
+  "durationSec": 199.3,
+  "frames": 11959,
+  "fps": 60,
+  "sizeMB": 242,
+  "sha256": "bdf0d03c189d",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 62,
+      "name": "ミカ：スノーバディ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 354,
+      "name": "マスト：ロマンチックメイド",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": false,
+  "conditionNote": "ミカ：スノーバディ（1 枠目）・マスト：ロマンチックメイド（3 枠目・操作）。オートバースト OFF で、バーストを使わない。180 秒の最後まで（戦闘履歴の合計交戦時間 03:00）。V-1063",
+  "backup": {
+    "at": "2027-01-01T18:28+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
