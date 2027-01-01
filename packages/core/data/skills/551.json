@@ -76,7 +76,10 @@
           "assumes": {
             "ja": "デバフ効果免疫 1 個（10 秒）。同じ突入で付くほろ酔い（マスト：ロマンチックメイド）を、枠の左右によらず無くす。味方に付く時間の▼を外す・防ぐかは確かめていない（未実装）。10 秒で切れることは計算に入れていない（ほろ酔いは突入と同時にだけ付くので、結果は変わらない）",
             "en": "Debuff immunity ×1 (10 s). It cancels the Drunken (Mast: Romantic Maid) gained on the same Burst stage 1 entry, regardless of which of the two is further left. Whether it removes or blocks timed debuffs on allies is not verified (not implemented). Its 10 s expiry is not modeled (Drunken is only gained on stage 1 entry, so the result does not change)"
-          }
+          },
+          "claims": [
+            "C-1833"
+          ]
         }
       ],
       "notes": []

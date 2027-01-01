@@ -339,7 +339,7 @@ export function createFire({
     const pick = effect.target === 'debuffedRandom' ? effect.pick : undefined;
     const { chosen } = pickRemoveDebuff(candidates(true), effect.count, pick);
     const { guesses } = pickRemoveDebuff(candidates(false), effect.count, pick);
-    // 免疫は、同じフレームに付いた状態も外す（付与が勝たない。V-1062）
+    // 免疫は、同じフレームに付いた状態も外す（付与が勝たない。C-1833）
     const close = effect.immunity === true ? consumeTrack : closeTrack;
     for (const ts of chosen) for (const track of ts) close(track, at);
     // 免疫は、外さなかった分を味方ごとに持つ（count 個まで。外した分は残らない。C-1639）
