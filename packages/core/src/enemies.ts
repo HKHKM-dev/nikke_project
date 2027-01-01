@@ -7,6 +7,7 @@ import { ELEMENTS } from './element.ts';
 import type {
   Element,
   EnemyContent,
+  EnemyDowntime,
   EnemyEventSet,
   EnemyEventSpec,
   EnemyPreset,
@@ -48,6 +49,18 @@ function parseEnemyNote(v: unknown, path: string): EnemyPresetNote {
   }
   if (typeof v.ja !== 'string' || v.ja === '') throw new TypeError(`${path}.ja: must be a non-empty string`);
   return { level: v.level as EnemyPresetNoteLevel, ja: v.ja };
+}
+
+function parseDowntime(v: unknown, path: string): EnemyDowntime {
+  if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
+  const int = (x: unknown, min: number): x is number => typeof x === 'number' && Number.isInteger(x) && x >= min;
+  const { kind, start, seconds, passes, percent } = v;
+  if (!int(start, 0) || !int(seconds, 1)) throw new TypeError(`${path}: start and seconds must be integers`);
+  if (kind === 'untargetable' || kind === 'invulnerable') return { start, seconds, kind };
+  if (kind === 'barrier' && (ELEMENTS as readonly unknown[]).includes(passes))
+    return { start, seconds, kind, passes: passes as Element };
+  if (kind === 'damageReduction' && int(percent, 1) && percent <= 99) return { start, seconds, kind, percent };
+  throw new TypeError(`${path}: unknown downtime ${String(kind)}`);
 }
 
 function parseEnemy(v: unknown, path: string): EnemyPreset {
@@ -105,6 +118,10 @@ function parseEnemy(v: unknown, path: string): EnemyPreset {
   };
   if (fixedLevel !== undefined) preset.fixedLevel = fixedLevel;
   if (targetProfile !== undefined) preset.targetProfile = targetProfile;
+  if (v.defaultDowntimes !== undefined) {
+    if (!Array.isArray(v.defaultDowntimes)) throw new TypeError(`${path}.defaultDowntimes: must be an array`);
+    preset.defaultDowntimes = v.defaultDowntimes.map((d, i) => parseDowntime(d, `${path}.defaultDowntimes[${i}]`));
+  }
   if (v.notes !== undefined) {
     if (!Array.isArray(v.notes) || v.notes.length === 0)
       throw new TypeError(`${path}.notes: must be a non-empty array`);

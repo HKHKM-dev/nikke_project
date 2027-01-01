@@ -29,6 +29,7 @@ import {
   type RecycleRoomInput,
   type SkillLevels,
   type SlotCondition,
+  type EnemyDowntime,
   type WeaponType,
   type TreasurePhase,
 } from '@nikke/core';
@@ -63,15 +64,8 @@ export const DOWNTIME_KIND_LABEL: Record<DowntimeKind, { name: string; short: st
   barrier: { name: 'コードバリア', short: 'バリア' },
   damageReduction: { name: '受けるダメージが減る', short: 'ダメージ減' },
 };
-/**
- * 利用者が入れた、ボスにダメージが入らない・減る時間 1 つ（開始からの秒と長さ。整数。plan/design-boss-downtime-input.md）。passes は
- * コードバリアを通る属性、percent は防御率の増加（%。1〜99 の整数）。計算には敵の出来事として渡す（inputView.ts）
- */
-export type Downtime = { start: number; seconds: number } & (
-  | { kind: 'untargetable' | 'invulnerable' }
-  | { kind: 'barrier'; passes: Element }
-  | { kind: 'damageReduction'; percent: number }
-);
+/** ボスにダメージが入らない・減る時間 1 つ。利用者が入れるか、ボスの既定の行（core の型）。計算には敵の出来事として渡す（inputView.ts） */
+export type Downtime = EnemyDowntime;
 /** 防御率の増加の上限（%）。100% は「撃っても入らない」と同じ */
 export const MAX_REDUCTION_PERCENT = 99;
 /** 防御率の増加の初めの値（%）。説明文で見た値（plan/game-help/raid-rush-20261231.md） */
@@ -335,7 +329,7 @@ export type TeamAction =
   /** 射撃場かカスタムを選ぶ（ボスは selectBoss） */
   | { type: 'setEnemyKind'; enemyKind: Exclude<EnemyKind, 'boss'> }
   /** ボスを選ぶ。values は選んだ時のプリセットの値（写し） */
-  | { type: 'selectBoss'; boss: EnemyBoss }
+  | { type: 'selectBoss'; boss: EnemyBoss; downtimes?: readonly Downtime[] }
   /** 敵の欄の値を書き換える。ボスを選んでいる間に書き換えると、カスタムの敵に切り替わる */
   | { type: 'setEnemy'; enemy: EnemyInput }
   | { type: 'setDowntimes'; downtimes: Downtime[] }
@@ -594,7 +588,13 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
     case 'setEnemyKind':
       return { ...state, enemyKind: action.enemyKind, enemyBoss: null, downtimes: [], conditions: {} };
     case 'selectBoss':
-      return { ...state, enemyKind: 'boss', enemyBoss: action.boss, downtimes: [], conditions: {} };
+      return {
+        ...state,
+        enemyKind: 'boss',
+        enemyBoss: action.boss,
+        downtimes: [...(action.downtimes ?? [])],
+        conditions: {},
+      };
     case 'setEnemy':
       return state.enemyKind === 'boss'
         ? { ...state, enemyKind: 'custom', enemy: action.enemy, enemyBoss: null }

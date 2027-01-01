@@ -225,7 +225,7 @@ describe('ダメージが入らない・減る時間の欄（plan/design-boss-do
       render(<NotesSummary slots={[]} enemyNotes={[jump]} enemy={enemy} />);
     };
     notes({ enemyKind: 'custom', downtimes: [row] });
-    expect(screen.getByText(/減る時間は手入力/)).toBeTruthy();
+    expect(screen.getByText(/減る時間は、ボスの既定の値/)).toBeTruthy();
     expect(screen.getByText(/隠れている間のスキルのダメージも入らない/)).toBeTruthy();
     expect(screen.queryByText(/コードバリアは、選んだ属性/)).toBeNull();
     expect(screen.queryByText(/ジャンプの文/)).toBeNull();

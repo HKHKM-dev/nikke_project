@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { parseEnemyPresets } from '@nikke/core';
 import {
   enemyInputOf,
   enemyPresetById,
@@ -8,6 +10,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { loadEnemyMaster, withBoss, withCharacters } from './__tests__/team.ts';
 import {
+  enemyBossOf,
   MAX_BURST_ORDER,
   INITIAL_TEAM_STATE,
   MAX_DURATION_SECONDS,
@@ -1084,5 +1087,30 @@ describe('burst order (plan/design-burst-order.md)', () => {
       { Step1: Array(MAX_BURST_ORDER + 1).fill(10) },
     ])
       expect(parseTeamState(JSON.stringify({ ...old, burstOrder }), index)).toBeNull();
+  });
+});
+
+describe('ボスの既定の「ダメージが入らない・減る時間」（plan/design-raid-downtime.md 9 節）', () => {
+  const master = parseEnemyPresets(
+    JSON.parse(readFileSync(new URL('../../../packages/core/data/enemies.json', import.meta.url), 'utf8')) as unknown,
+  );
+  const defaults = master.enemies.filter((e) => e.defaultDowntimes !== undefined);
+
+  it('puts them in when the boss is selected', () => {
+    const boss = defaults.find((e) => e.id === 'solo-challenge-liberalio-body')!;
+    const s = teamReducer(initialTeamState(), {
+      type: 'selectBoss',
+      boss: enemyBossOf(boss),
+      downtimes: boss.defaultDowntimes,
+    });
+    expect(s.downtimes).toEqual(boss.defaultDowntimes);
+  });
+
+  it('keeps every default row readable as saved data', () => {
+    expect(defaults).toHaveLength(9);
+    for (const boss of defaults) {
+      const s = { ...initialTeamState(), downtimes: boss.defaultDowntimes! };
+      expect(parseTeamState(serializeTeamState(s), index)?.downtimes, boss.id).toEqual(boss.defaultDowntimes);
+    }
   });
 });

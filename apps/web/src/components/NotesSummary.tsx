@@ -46,7 +46,10 @@ function downtimeItems(downtimes: readonly Downtime[]): Item[] {
   if (downtimes.length === 0) return [];
   const has = (...kinds: DowntimeKind[]) => downtimes.some((d) => kinds.includes(d.kind));
   const items: Item[] = [
-    { level: 'assumed', text: 'ダメージが入らない・減る時間は手入力。始まりが数秒違うと、結果が数 % 変わる' },
+    {
+      level: 'assumed',
+      text: 'ダメージが入らない・減る時間は、ボスの既定の値（録画から読んだ目安）と手入力の値。ボスの出来事の進み方でずれ、始まりが数秒違うと、結果が数 % 変わる',
+    },
   ];
   if (has('untargetable'))
     items.push({

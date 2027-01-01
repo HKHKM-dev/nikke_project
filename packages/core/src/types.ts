@@ -322,6 +322,16 @@ export type EnemyPresetNoteLevel = 'outOfScope' | 'assumed';
 export type EnemyPresetNote = { level: EnemyPresetNoteLevel; ja: string };
 
 /** 敵 1 体。防御力は 1 ヒットの逆算で確かめた値だけ載せる（measuredAt・source を添える） */
+/**
+ * ボスにダメージが入らない・減る時間 1 つ（開始からの秒と長さ。整数。plan/design-boss-downtime-input.md）。passes はコードバリアを通る属性、
+ * percent は防御率の増加（%。1〜99 の整数）
+ */
+export type EnemyDowntime = { start: number; seconds: number } & (
+  | { kind: 'untargetable' | 'invulnerable' }
+  | { kind: 'barrier'; passes: Element }
+  | { kind: 'damageReduction'; percent: number }
+);
+
 export type EnemyPreset = {
   id: string;
   name: LocalizedText;
@@ -341,6 +351,8 @@ export type EnemyPreset = {
   eventSets: string[];
   /** 的の条件の表（EnemyPresetMaster.targetProfiles の id）。無ければ「この敵の条件は未測定」 */
   targetProfile?: string;
+  /** ボスを選んだときに入れる、ダメージが入らない・減る時間（録画から読んだ目安。plan/design-raid-downtime.md 9 節） */
+  defaultDowntimes?: EnemyDowntime[];
   /** その敵にあると分かっている仕掛け。無ければ省く */
   notes?: EnemyPresetNote[];
 };
