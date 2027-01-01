@@ -287,5 +287,55 @@
     },
     "source": "V-0868",
     "readAt": "2026-11-22"
+  },
+  {
+    "id": "0828-10",
+    "recording": "0828",
+    "use": "record",
+    "kind": "rate",
+    "value": [
+      {
+        "landing": "midNear",
+        "shots": 26,
+        "read": 23,
+        "pelletHitRate": 0.925,
+        "coreHitRate": 0.062
+      },
+      {
+        "landing": "near",
+        "shots": 45,
+        "read": 43,
+        "pelletHitRate": 0.93,
+        "coreHitRate": 0.102
+      },
+      {
+        "landing": "far",
+        "shots": 36,
+        "read": 35,
+        "pelletHitRate": 0.734,
+        "coreHitRate": 0.012
+      },
+      {
+        "landing": "midFar",
+        "shots": 40,
+        "read": 38,
+        "pelletHitRate": 0.745,
+        "coreHitRate": 0.007
+      },
+      {
+        "landing": "near",
+        "shots": 31,
+        "read": 29,
+        "pelletHitRate": 0.921,
+        "coreHitRate": 0.089
+      }
+    ],
+    "description": "フルバーストの外のプリバティ：アンカインド・メイド（AI）の通常攻撃の、的の区間（中近・近・遠・中遠・近）ごとの、発の数（shots）・当たった数を読めた発（read）・当たったペレットの割合（pelletHitRate）・当たったペレットのうちコアの割合（coreHitRate）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "1 発の増分を、ペレット 1 個ごとに四捨五入した胴体・会心・コア・コア会心の値（胴体 21,814.8 の 1・1.5・2・2.5 倍。近は距離ボーナスで 0.3 ずつ足す。敵の受けるダメージ▲の有無の 2 通り）と、同じフレームに重なったほかの枠の 1 ヒットの和に、差 0 で合わせた。合う組が 2 つ以上あるときは、区間ごとに最尤（EM）で割合を決めた。会心の確率は 15% に固定。フルバーストの始まりの前 60f から後 650f は除いた（V-1059）"
+    },
+    "source": "V-1059",
+    "readAt": "2027-01-01"
   }
 ]

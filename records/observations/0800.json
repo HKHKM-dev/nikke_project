@@ -182,5 +182,55 @@
       "tool": "hud.ts --mode jumps",
       "note": "どの回も 00.00 の 48〜49f 後と、その 21f 後。同じフレームの鈴原サクラの 1 ヒットを引いた値。どの回も、ヒットの前に鈴原サクラの 1 ヒットが▼ありの値になっている。4 回目は 00.00 の前の鈴原サクラが▲なし（7,048）で、帯の後は▲・▼ありの 12,394 だが、ヒットは▲なし"
     }
+  },
+  {
+    "id": "0800-09",
+    "recording": "0800",
+    "use": "record",
+    "kind": "rate",
+    "value": [
+      {
+        "landing": "midNear",
+        "shots": 30,
+        "read": 22,
+        "pelletHitRate": 0.869,
+        "coreHitRate": 0.068
+      },
+      {
+        "landing": "near",
+        "shots": 31,
+        "read": 30,
+        "pelletHitRate": 0.963,
+        "coreHitRate": 0.136
+      },
+      {
+        "landing": "far",
+        "shots": 34,
+        "read": 33,
+        "pelletHitRate": 0.817,
+        "coreHitRate": 0.014
+      },
+      {
+        "landing": "midFar",
+        "shots": 31,
+        "read": 28,
+        "pelletHitRate": 0.733,
+        "coreHitRate": 0.039
+      },
+      {
+        "landing": "near",
+        "shots": 30,
+        "read": 25,
+        "pelletHitRate": 0.98,
+        "coreHitRate": 0.074
+      }
+    ],
+    "description": "フルバーストの外のプリバティ：アンカインド・メイド（AI）の通常攻撃の、的の区間（中近・近・遠・中遠・近）ごとの、発の数（shots）・当たった数を読めた発（read）・当たったペレットの割合（pelletHitRate）・当たったペレットのうちコアの割合（coreHitRate）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "1 発の増分を、ペレット 1 個ごとに四捨五入した胴体・会心・コア・コア会心の値（胴体 21,814.8 の 1・1.5・2・2.5 倍。近は距離ボーナスで 0.3 ずつ足す。敵の受けるダメージ▲の有無の 2 通り）と、同じフレームに重なったほかの枠の 1 ヒットの和に、差 0 で合わせた。合う組が 2 つ以上あるときは、区間ごとに最尤（EM）で割合を決めた。会心の確率は 15% に固定。フルバーストの始まりの前 60f から後 650f は除いた（V-1059）"
+    },
+    "source": "V-1059",
+    "readAt": "2027-01-01"
   }
 ]
