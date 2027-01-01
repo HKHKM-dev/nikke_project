@@ -238,10 +238,10 @@
   - 検証記録: V-1006
   - 定義: `data/skills/80.json` の treasureSkills.burst の effects[2]
   - 等級の候補（機械）: 厳密一致
-- **C-1749** ナユタのバーストの記憶燃焼は、SMG を押下チャージ型のチャージ武器（チャージ 1.8 秒・1 発は最終攻撃力の 275.18% × フルチャージ 250%）に 10 秒替える。最初の発はバースト欄の六角形の替わり目から 129f（フルバーストに入る回は、動画では入りの止まりの 22f の後）、発と発の間はチャージ時間だけの 106f で、10 秒の窓に 5 発。ナユタが操作枠のとき、変更後の発は、的が狙える間はどれも当たり、どれもコアに当たる（弾丸命中率・コア命中率 1。AI の枠のコア命中率は C-1748）
+- **C-1749** ナユタのバーストの記憶燃焼は、SMG を押下チャージ型のチャージ武器（チャージ 1.8 秒・1 発は最終攻撃力の 275.18% × フルチャージ 250%）に 10 秒替える。最初の発はバースト欄の六角形の替わり目から 129f（フルバーストに入る回は、動画では入りの止まりの 22f の後）、発と発の間はチャージ時間だけの 106f で、10 秒の窓に 5 発。ナユタが操作枠のとき、変更後の発は、的が狙える間はどれも当たり、どれもコアに当たる（弾丸命中率・コア命中率 1。AI の枠のコア命中率は C-1808・C-1809）
   - 状態: 確定・等級: 厳密一致・更新日: 2026-12-28
   - 根拠: `0950-07`・`0950-08`・`0950-09`・`0950-11`・`0950-13`・`0951-06`・`0951-07`・`0951-08`・`0951-10`・`0951-12`。V-0666
-  - モデル側: `data/skills/223.json`（burst の effects[2]・[3]）。チャージしない武器からの変更は `skills/resolve.ts` の resolveWeaponChange（入力 DOWN_Charge。発と発の間は `frame/firing.ts` の押下チャージ型）、最初の発は firstShotDelayFrames、コア命中率・弾丸命中率は `data/enemies.json` の coreHitRate.weaponChanges・bulletHitRate.weaponChanges の 223:burst（AI の枠のコア命中率だけは 223:burst:ai。C-1748。`frame/landing.ts` の weaponChangeParts）、変更の発のフルチャージの数え方は `frame/firstPass.ts`（firesChargeShots）
+  - モデル側: `data/skills/223.json`（burst の effects[2]・[3]）。チャージしない武器からの変更は `skills/resolve.ts` の resolveWeaponChange（入力 DOWN_Charge。発と発の間は `frame/firing.ts` の押下チャージ型）、最初の発は firstShotDelayFrames、コア命中率・弾丸命中率は `data/enemies.json` の coreHitRate.weaponChanges・bulletHitRate.weaponChanges の 223:burst（AI の枠のコア命中率だけは 223:burst:ai。C-1808・C-1809。`frame/landing.ts` の weaponChangeParts）、変更の発のフルチャージの数え方は `frame/firstPass.ts`（firesChargeShots）
   - 決めるのに使った録画: 0950（値を合わせた）
   - 置き換え: C-0936
   - 検証記録: V-0666
