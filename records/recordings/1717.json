@@ -36,7 +36,7 @@
   "mode": "range-3min",
   "fixedSpec": true,
   "autoFire": true,
-  "autoBurst": false,
+  "autoBurst": true,
   "conditionNote": "V-1069 の撮り方 B。ミカ：スノーバディ・マクスウェル：オーディナリーメカニック・スノーホワイト：ヘビーアームズ（操作）。180 秒の最後まで",
   "backup": {
     "at": "2027-01-01T23:46+09:00",
