@@ -1,0 +1,5 @@
+{
+  "section": "5",
+  "order": 180,
+  "text": "固定サイクル（`burstModel: 'fixed'`。`npm run sim -- --fixed-cycle`）で、III のバーストの遅れが負のキャラがいると、計算が `RangeError` で止まる（シン：スウィフトバニー 405 の `hitFrames: -1`、835・162 の `effectFrames: -1`）。固定サイクルは III の発動とフルバーストの始まりを同じフレームに置くので、`packages/core/src/burst/landing.ts` の `withBurstDelays` の、発動より前に出さない検査に掛かる。画面では使わない、比較と退化テスト用のモードだけで起きる。表の遅れは録画で確かめた値なので変えず、固定サイクルの側でまとめて直し、3 体のどれかを固定サイクルで回すテストを足す（#1799 の見直しで起票）"
+}
