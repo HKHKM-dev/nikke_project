@@ -496,7 +496,7 @@ export function resumeShooter(
 /**
  * 使用武器の変更が終わった枠を、持ち替えの時の残弾で戻す（WeaponChangeEffect.returnKeepsAmmo。C-1807・C-1830）。撃っている途中だった
  * 枠の次の発は、持ち替えの時の残りと wait の長いほう（発射レートの蓄積を待ちの分だけ進める）。チャージ武器は持ち替えの前の溜めを引き継がず、
- * wait の後に撃つ（C-1831。shortcut: wait は録画で読んだ即値で、変更の途中で付いたチャージ速度▲では縮まない。V-1065）。残弾の最大への削りは、同じフレームの残弾数減少（drainAmmo）の後にする
+ * wait の後に撃つ（C-1831。shortcut: wait は録画で読んだ即値で、チャージ速度▲では縮まない（元から付いているものも）。V-1065）。残弾の最大への削りは、同じフレームの残弾数減少（drainAmmo）の後にする
  */
 export function resumeKeptShooter(
   state: ShooterState,
@@ -506,7 +506,7 @@ export function resumeKeptShooter(
   wait: number,
 ): void {
   const { ammo, acc, phase } = state;
-  // 撃っている途中でなかった枠の待ちは、録画で確かめていない
+  // 撃っている途中でなかった枠（チャージ武器を除く）の待ちは、録画で確かめていない
   if (phase !== 'ready' || isChargeWeapon(shot)) resumeShooter(state, shot, model, params, wait);
   else {
     const rate = rateAfterShots(shot, state.spunShots, params.rateScale) / MAX_RPM;

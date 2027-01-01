@@ -268,7 +268,6 @@ describe('元の SG の残弾（returnKeepsAmmo。C-1807）', () => {
       const next = log.frames.find((f) => f >= end);
       return next === undefined ? [] : [next - changed.filter((f) => f < end).at(-1)!];
     });
-    expect(gaps).toContain(82);
     // 残弾が 0 になった回はリロードする
     expect(gaps.some((g) => g > 200)).toBe(true);
     expect(Math.min(...gaps)).toBe(82);
