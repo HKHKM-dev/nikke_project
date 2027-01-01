@@ -44,14 +44,11 @@ export function danglingMarks(
 
 const NOTE_ELEMENT = /^(.+) ((?:treasureSkills\.)?(?:skill1|skill2|burst))\.notes\[(\d+)\]$/;
 
-/** 用語の言い換え（5 体の「編成」→「部隊」、ゲームの「部隊」→「所属部隊」。AGENTS.md「用語」）だけの違いは、同じ文とみなす */
-const wording = (ja: string): string => ja.replaceAll('編成', '部隊').replaceAll('所属部隊', '部隊');
-
 /** 前の notes の添字 → 今の notes の添字（文（ja）の一致。同じ添字を優先し、今の notes は 1 回ずつ使う）。対応先が無ければ undefined */
 export function noteIndexMap(before: readonly SkillNote[], after: readonly SkillNote[]): (number | undefined)[] {
   const used = new Set<number>();
   const out: (number | undefined)[] = before.map((n, i) => {
-    if (after[i] !== undefined && wording(after[i]!.ja) === wording(n.ja)) {
+    if (after[i]?.ja === n.ja) {
       used.add(i);
       return i;
     }
@@ -59,7 +56,7 @@ export function noteIndexMap(before: readonly SkillNote[], after: readonly Skill
   });
   before.forEach((n, i) => {
     if (out[i] !== undefined) return;
-    const j = after.findIndex((a, k) => !used.has(k) && wording(a.ja) === wording(n.ja));
+    const j = after.findIndex((a, k) => !used.has(k) && a.ja === n.ja);
     if (j >= 0) {
       used.add(j);
       out[i] = j;
