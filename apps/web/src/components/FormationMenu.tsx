@@ -137,7 +137,7 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
     if (update((now) => now.map((f) => (f.name === from ? { ...f, name: as } : f)))) setRenaming(null);
   };
   const PROMPTS = {
-    load: ['いまの部隊を、この編成に置き換えます。', '読み込む'],
+    load: ['いまの部隊を、この編成に置き換えます。', '読込'],
     delete: ['この編成を消します。', '消す'],
     overwrite: ['同じ名前の編成を上書きします。', '上書き'],
   } as const;
@@ -209,25 +209,25 @@ function FormationList({ team, parties, index, roster, onApply, onDone }: Props 
                   <button
                     type="button"
                     className="advanced-settings-button"
-                    aria-label={`${f.name} の名前を変える`}
+                    aria-label={`${f.name} の名前変更`}
                     onClick={() => {
                       setPending(null);
                       setError(null);
                       setRenaming({ from: f.name, to: f.name });
                     }}
                   >
-                    名前を変える
+                    名前変更
                   </button>
                 </>
               )}
               <button
                 type="button"
                 className="advanced-settings-button"
-                aria-label={`${f.name} を読み込む`}
+                aria-label={`${f.name} を読込`}
                 disabled={!readable}
                 onClick={() => setPending({ type: 'load', name: f.name })}
               >
-                読み込む
+                読込
               </button>
               <button
                 type="button"

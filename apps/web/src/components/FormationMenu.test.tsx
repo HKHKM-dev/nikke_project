@@ -110,9 +110,9 @@ it('確かめてから、選んだ編成だけを削除する', () => {
 it('確かめてから、選んだ編成を育成状況の値で読み込んで閉じる', () => {
   store(formationOf('空', INITIAL_PARTIES, INITIAL_TEAM_STATE), formation('A'));
   const onApply = open(INITIAL_PARTIES, rosterOf({ 2: [4, 5, 6] }));
-  press('A を読み込む');
+  press('A を読込');
   expect(onApply).not.toHaveBeenCalled();
-  press('読み込む');
+  press('読込');
   expect(onApply).toHaveBeenCalledOnce();
   const { slots } = onApply.mock.calls[0]![0].team;
   expect(slots.map((s) => s.resourceId)).toEqual([1, 2, null, null, null]);
@@ -123,8 +123,8 @@ it('確かめてから、選んだ編成を育成状況の値で読み込んで�
 it('読めない編成は、読み込めないが削除できる', () => {
   store({ ...formation('新しい版'), formatVersion: TEAM_FORMAT_VERSION + 1 }, formation('A'));
   open();
-  expect(button('新しい版 を読み込む').disabled).toBe(true);
-  expect(button('A を読み込む').disabled).toBe(false);
+  expect(button('新しい版 を読込').disabled).toBe(true);
+  expect(button('A を読込').disabled).toBe(false);
   press('新しい版 を削除');
   press('消す');
   expect(storedNames()).toEqual(['A']);
@@ -188,10 +188,10 @@ it('名前を変えると順番と中身はそのままで、ほかの編成と�
     fireEvent.change(screen.getByLabelText('A の新しい名前'), { target: { value: to } });
     press('決定');
   };
-  press('A の名前を変える');
+  press('A の名前変更');
   renameA('B');
   expect(screen.getByText('同じ名前の編成があります。')).toBeTruthy();
   renameA(' C ');
   expect(storedNames()).toEqual(['C', 'B']);
-  expect(button('C を読み込む').disabled).toBe(false);
+  expect(button('C を読込').disabled).toBe(false);
 });

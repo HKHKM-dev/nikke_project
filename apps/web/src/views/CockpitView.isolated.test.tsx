@@ -72,8 +72,8 @@ it('右上の「編成」のメニューで、保存した編成を読み込む'
   pick('アリス');
   expect(slot(2).textContent).toContain('アリス');
   menu('編成の保存');
-  menu('編成1 を読み込む');
-  menu('読み込む');
+  menu('編成1 を読込');
+  menu('読込');
   expect(slot(1).textContent).toContain('アニス');
   expect(slot(2).textContent).not.toContain('アリス');
 });
