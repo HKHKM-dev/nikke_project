@@ -118,5 +118,295 @@
     },
     "source": "V-1075",
     "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-09",
+    "recording": "1725",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [290, 1468, 2646, 3824, 5002, 6179, 7357, 8628, 9807],
+    "description": "I-DOLL・フラワー（I）のバーストの発動のゲーム内のフレーム（比べる指定の manualBursts に使う）。I → II の替わり目（`1725-01`）から、戦闘開始（f929）・替わり目までの 6f と、それより前のフルバーストの入りの止まり（1 回 24f）を引いた",
+    "method": {
+      "tool": "recipe:burst-panel@6 の I → II の替わり目と、tools/captures/timer.ts --mode ticks の戦闘開始"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-10",
+    "recording": "1725",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [2274, 3268, 4652, 5785, 7043, 8154, 9412, 10625],
+    "description": "モダニアの最大装弾数▼がスタックごと消えたフレーム（2 回目からの 8 回の突入の全部）。盾のアイコンが付くはずのフレームに消え、盾は出ない。一緒に付いたクリティカルダメージ▲は残った。1 回目の突入の後の最初の付与は、f1230 で盾が消えて付かなかった",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-11",
+    "recording": "1725",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1284, 3662, 6042, 8421, 10895],
+    "description": "アスカ：WILLE の殲滅態勢の▼の赤いアイコンが出ているフレーム（5 回のバーストの全部）。本人の盾のアイコンも残っていて、次のプリバティの▼で消えた",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-12",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "count",
+    "unit": "発",
+    "value": [300, 148, 133, 285, 285],
+    "description": "モダニアの 1〜5 本目のマガジンの頭の残弾（そのマガジンの最大装弾数）。込めた時に付いている▼のスタック数で変わる",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series",
+      "note": "残弾が 25 以上増えた所の頭。6 本目からは 300・118・118・255・285・255・133・133・285・270・255 で、6 本目は途中でプリバティの▼が付いて残弾が減るので、発数とは比べない"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "magazineShots",
+      "args": {
+        "slot": 3,
+        "count": 5
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-13",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "count",
+    "unit": "発",
+    "value": 120,
+    "description": "1 回目のフルバーストの中のクレイの最大装弾数（枠の残弾の表示）。盾のアイコンが残っていて、プリバティの最大装弾数▼が付かずに盾が消えた。5 回のフルバーストの全部で同じ",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 500
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-14",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "count",
+    "unit": "発",
+    "value": 60,
+    "description": "1 回目のフルバーストの中のプリバティの最大装弾数（枠の残弾の表示）。盾のアイコンが残っていて、プリバティの最大装弾数▼が付かずに盾が消えた。5 回のフルバーストの全部で同じ",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 5,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 5,
+        "frame": 500
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-15",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "count",
+    "unit": "発",
+    "value": 300,
+    "description": "1 回目のフルバーストの中のアスカ：WILLEの最大装弾数（枠の残弾の表示）。盾のアイコンが残っていて、プリバティの最大装弾数▼が付かずに盾が消えた。5 回のフルバーストの全部で同じ",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 500
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-16",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 336769969,
+    "description": "アスカ：WILLEの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 2
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-17",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 179401087,
+    "description": "モダニアの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 3
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-18",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 720072659,
+    "description": "5 人の与えたダメージの和。バーストの時刻は録画から読んだもの",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
   }
 ]

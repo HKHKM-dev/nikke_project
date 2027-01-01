@@ -118,5 +118,293 @@
     },
     "source": "V-1075",
     "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-09",
+    "recording": "1724",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [198, 1239, 2119, 2943, 3824, 4667, 5540, 6368, 7314, 8153, 8963, 9844],
+    "description": "リター（I）のバーストの発動のゲーム内のフレーム（比べる指定の manualBursts に使う）。I → II の替わり目（`1724-01`）から、戦闘開始（f1013）・替わり目までの 6f と、それより前のフルバーストの入りの止まり（1 回 24f）を引いた",
+    "method": {
+      "tool": "recipe:burst-panel@6 の I → II の替わり目と、tools/captures/timer.ts --mode ticks の戦闘開始"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-10",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 0,
+    "description": "グレイブに完全計算が付いた回数。12 回のバーストの全部で、発動と同時にグレイブの盾のアイコンだけが消え、完全計算のアイコンは付かなかった",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 3,
+        "event": "stateStart",
+        "state": "prediction"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-11",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 0,
+    "description": "グレイブに放熱が付いた回数（完全計算が付かないので、終わった後の放熱も来ない）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 3,
+        "event": "stateStart",
+        "state": "heatEmission"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-12",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 0,
+    "description": "エイダに特殊改造が付いた回数。6 回のバーストの全部で、フルバーストの始めにはエイダの盾のアイコンが消えていた（防ぐのに使った）ことから 0 回とした。アイコンの列は 5 個までしか出ないので、特殊改造のアイコンが無いことは直接は見ていない。本人の合計も、付かない計算と合い、付く計算（+7.5%）と合わない",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 2,
+        "event": "stateStart",
+        "state": "specialModification"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-13",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 6,
+    "description": "スノーホワイト：ヘビーアームズにセブンスドワーフ・フルアクティブが付いた回数。6 回のバーストの全部で付き、本人の盾のアイコンは残ったまま、突入の 10 秒後に切れた",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 5,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 5,
+        "event": "stateStart",
+        "state": "sevenDwarvesFullyActive"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-14",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 462858417,
+    "description": "エイダの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 2
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-15",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 94826247,
+    "description": "グレイブの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 3
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-16",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 1107839636,
+    "description": "スノーホワイト：ヘビーアームズの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 5
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-17",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 1877834759,
+    "description": "5 人の与えたダメージの和。バーストの時刻は録画から読んだもの",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
   }
 ]

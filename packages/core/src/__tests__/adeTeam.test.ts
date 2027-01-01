@@ -137,6 +137,69 @@ describe('クレイのデバフ効果免疫とマスト：RM のほろ酔い', (
   });
 });
 
+// V-1075（plan/design-ade.md 11 節）: 免疫の相手は、デバフ解除が外すもの。使わなければ 10 秒で切れる
+describe('クレイのデバフ効果免疫と、ほろ酔いのほかのデバフ', () => {
+  const [CLAY, LITER, GRAVE, MODERNIA, PRIVATY, WILLE] = [551, 82, 514, 260, 170, 835];
+  /** 枠 source のニケが枠 holder に付けた、名前の無い stat の▼の件 */
+  const downs = (plan: ReturnType<typeof planTeamRun>, source: number, holder: number, stat = 'maxAmmo') =>
+    plan.history.tracks.flatMap((t) => {
+      const o = t.origin;
+      if (t.sourceSlotIndex !== source || t.holder !== holder || o.kind !== 'timed') return [];
+      const { state, buffType } = o.grant;
+      const named = o.contents.some((c) => 'stat' in c && c.stat === stat);
+      return state === undefined && named && buffType !== 'buff' ? t.items : [];
+    });
+
+  it("blocks Grave's Prediction as a whole, and Heat Emission never starts", () => {
+    const states = (ids: number[]) =>
+      new Set(stateItemsOf(planTeamRun(fixedTeam(ids, 2))).map((s) => s.state as string));
+    expect(states([LITER, PRIVATY, GRAVE])).toContain('prediction');
+    const held = states([LITER, PRIVATY, GRAVE, CLAY]);
+    expect(held).not.toContain('prediction');
+    expect(held).not.toContain('heatEmission');
+  });
+
+  it("does not block Asuka: WILLE's Annihilation Mode debuff", () => {
+    const plan = planTeamRun(fixedTeam([LITER, WILLE, CLAY], 1));
+    expect(downs(plan, 1, 1, 'normalAttackDamage').length).toBeGreaterThan(1);
+  });
+
+  it("removes Modernia's ammo debuff with all its stacks on each later Burst stage 1 entry", () => {
+    const plan = planTeamRun(fixedTeam([LITER, MODERNIA, CLAY], 1));
+    const held = downs(plan, 1, 1);
+    const entries = plan.schedule!.gaugeFullFrames;
+    expect(entries.length).toBeGreaterThan(3);
+    let removed = 0;
+    for (const at of entries) {
+      for (const d of held.filter((d) => d.start <= at && at < d.end)) {
+        expect(d.end).toBe(at + 1);
+        removed++;
+      }
+    }
+    expect(removed).toBeGreaterThan(2);
+  });
+
+  it("blocks Privaty's ammo debuff only while the 10 s immunity lasts", () => {
+    const entry = planTeamRun(fixedTeam([LITER, CLAY, PRIVATY], 1)).schedule!.gaugeFullFrames[0]!;
+    const first = (delaySeconds: number) => {
+      const plan = planTeamRun(
+        fixedTeam([LITER, CLAY, PRIVATY], 1, { manualBursts: [entry + gameSecondsToFrames(delaySeconds)] }),
+      );
+      return downs(plan, 2, 1).length;
+    };
+    expect(first(2)).toBe(0);
+    expect(first(11)).toBe(1);
+  });
+
+  it("does not let Clay's 10 s shorten the continuous immunity from Ade", () => {
+    const entry = planTeamRun(fixedTeam([LITER, CLAY, PRIVATY, ADE], 1)).schedule!.gaugeFullFrames[0]!;
+    const plan = planTeamRun(
+      fixedTeam([LITER, CLAY, PRIVATY, ADE], 1, { manualBursts: [entry + gameSecondsToFrames(11)] }),
+    );
+    expect(downs(plan, 2, 1)).toHaveLength(0);
+  });
+});
+
 describe('removeDebuff の immunity の読み込み', () => {
   const base = { kind: 'removeDebuff', trigger: 'battleStart', count: 1 };
   const parse = (effect: Record<string, unknown>) => {
@@ -149,5 +212,6 @@ describe('removeDebuff の immunity の読み込み', () => {
     expect(parse({ ...base, target: 'allies', immunity: true })).toMatchObject({ immunity: true });
     expect(() => parse({ ...base, target: 'debuffedRandom', targetCount: 1, immunity: true })).toThrow(/immunity/);
     expect(() => parse({ ...base, target: 'allies', immunity: false })).toThrow(/immunity/);
+    expect(() => parse({ ...base, target: 'allies', durationRef: 1 })).toThrow(/durationRef/);
   });
 });

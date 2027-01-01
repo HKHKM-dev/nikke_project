@@ -366,11 +366,13 @@ export type ResolvedRemoveDebuff = Pick<RemoveDebuffEffect, 'target' | 'count' |
   effectIndex: number;
   trigger: ResolvedTrigger;
   delayFrames?: number;
+  /** 免疫が切れるまでのフレーム（無ければ持続） */
+  durationFrames?: number;
   /** debuffedRandom の機数（resolveTargetCount） */
   pick?: number;
 };
 
-/** 定義のデバフ解除を Lv の数値に解く（解くのはトリガーの回数の参照だけ） */
+/** 定義のデバフ解除を Lv の数値に解く（解くのはトリガーの回数・機数・免疫の維持の参照だけ） */
 export function resolveRemoveDebuffs(
   def: SkillDefinition,
   character: CharacterData,
@@ -391,6 +393,9 @@ export function resolveRemoveDebuffs(
         ...(pick === undefined ? {} : { pick }),
         ...(effect.delayFrames === undefined ? {} : { delayFrames: effect.delayFrames }),
         ...(effect.immunity === true ? { immunity: true } : {}),
+        ...(effect.durationRef === undefined
+          ? {}
+          : { durationFrames: gameSecondsToFrames(skillValue(skill, effect.durationRef, levels[slot])) }),
       });
     });
   }

@@ -203,14 +203,15 @@ export type RemoveDebuffEffect = TargetCountFields & {
   /** 時間の周期のきっかけの発動から外すまでのフレーム（coverHeal の delayFrames と同じ） */
   delayFrames?: number;
   /**
-   * 「デバフ効果免疫 N 個」（plan/design-ade.md 9 節。C-1638・C-1639）。効くフレームに、対象の味方ごとに、付いているデバフの状態を
-   * count 個まで外し、外さなかった分を免疫として持つ（持てるのは count 個まで）。免疫は、その味方への次のデバフの状態の付与を
-   * 1 回ずつ防ぐ（付与の件を足さない）。味方に付く timed の▼は、外さず防がない（確かめていない）。target は allies だけ。
-   * 免疫が付くフレームちょうどに付いた状態も外す（枠の左右によらない。C-1833）。扱わないもの: スタック量の増加（stackChange）は
+   * 「デバフ効果免疫 N 個」（plan/design-ade.md 9 節。C-1638・C-1639）。効くフレームに、対象の味方ごとに、付いているデバフを
+   * count 個まで外し、外さなかった分を免疫として持つ（持てるのは count 個まで）。免疫は、その味方への次のデバフの付与を
+   * 1 回ずつ防ぐ（付与の件を足さない）。デバフは解除と同じ（skills/buffType.ts の isRemovableDebuff）。target は allies だけ。
+   * 免疫が付くフレームちょうどに付いたデバフも外す（枠の左右によらない。C-1833）。扱わないもの: スタック量の増加（stackChange）は
    * 防がない。確率のきっかけの付与も、確率によらず防いで免疫を使う
-   * shortcut: 免疫の維持の長さ（クレイの 10 秒）は持たない。時間の▼を防ぐようにする時に足す（今の相手のほろ酔いは突入と同時にだけ付く）
    */
   immunity?: true;
+  /** 使わなかった免疫が切れるまでの秒（immunity だけ。無ければ持続） */
+  durationRef?: number;
   assumes?: LocalizedText;
 };
 

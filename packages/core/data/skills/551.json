@@ -74,13 +74,12 @@
           "target": "allies",
           "count": 1,
           "immunity": true,
+          "durationRef": 3,
           "assumes": {
-            "ja": "デバフ効果免疫 1 個（10 秒）。同じ突入で付くほろ酔い（マスト：ロマンチックメイド）を、枠の左右によらず無くす。味方に付く時間の▼を外す・防ぐかは確かめていない（未実装）。10 秒で切れることは計算に入れていない（ほろ酔いは突入と同時にだけ付くので、結果は変わらない）",
-            "en": "Debuff immunity ×1 (10 s). It cancels the Drunken (Mast: Romantic Maid) gained on the same Burst stage 1 entry, regardless of which of the two is further left. Whether it removes or blocks timed debuffs on allies is not verified (not implemented). Its 10 s expiry is not modeled (Drunken is only gained on stage 1 entry, so the result does not change)"
+            "ja": "デバフ効果免疫 1 個（{03} 秒）。付いた時に、デバフ（デバフ効果解除で外れるものと同じ）が付いていれば 1 つをスタックごと外して免疫は残らず、付いていなければ、{03} 秒のうちに次に付くデバフを 1 回防ぐ。グレイブの完全計算のように▲と▼が 1 つになった状態は、▲も一緒に付かない。同じ突入で付くほろ酔い（マスト：ロマンチックメイド）は、枠の左右によらず無くす。録画で見ていない相手（K の正義の実現など）も、デバフ効果解除と同じとみた",
+            "en": "Debuff immunity ×1 ({03} s). When it is given, one debuff on the ally (the same ones a debuff cleanse removes) is removed with all its stacks and no immunity remains; with none, it blocks the next debuff gained within {03} s once. A state that combines buffs and debuffs, such as Grave's Prediction, is blocked as a whole. It cancels the Drunken (Mast: Romantic Maid) gained on the same Burst stage 1 entry, regardless of which of the two is further left. Targets not seen in a recording (such as K's Fulfillment of Righteousness) are taken to work as with a debuff cleanse"
           },
-          "claims": [
-            "C-1833"
-          ]
+          "claims": ["C-1833", "C-1861", "C-1862", "C-1863", "C-1864", "C-1865", "C-1866"]
         }
       ],
       "notes": []
