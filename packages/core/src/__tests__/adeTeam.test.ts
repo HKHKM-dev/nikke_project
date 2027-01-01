@@ -2,6 +2,7 @@
 // 下がった時の S1 の攻撃力▲（味方全体・5 秒）、バーストの攻撃力▲が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
+import { removeDebuffNotes } from '../sim/engineNotes.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
@@ -197,6 +198,22 @@ describe('クレイのデバフ効果免疫と、ほろ酔いのほかのデバ�
       fixedTeam([LITER, CLAY, PRIVATY, ADE], 1, { manualBursts: [entry + gameSecondsToFrames(11)] }),
     );
     expect(downs(plan, 2, 1)).toHaveLength(0);
+  });
+
+  it("lets Clay's immunity expire on an ally whose immunity from Ade is already used", () => {
+    // マスト：RM は、エードの免疫を 1 回目の突入のほろ酔いで使い終える
+    const ids = [LITER, CLAY, PRIVATY, 354, ADE];
+    const entry = planTeamRun(fixedTeam(ids, 1)).schedule!.gaugeFullFrames[0]!;
+    const plan = planTeamRun(fixedTeam(ids, 1, { manualBursts: [entry + gameSecondsToFrames(11)] }));
+    expect(downs(plan, 2, 1)).toHaveLength(0);
+    expect(downs(plan, 2, 3)).toHaveLength(1);
+  });
+
+  it('names the immunity, not debuff removal, in the note on which debuff it removed', () => {
+    const notes = removeDebuffNotes(planTeamRun(fixedTeam([LITER, CLAY, 41, MODERNIA], 1)).history, 1);
+    expect(notes.map((n) => n.message.ja)).toEqual([
+      expect.stringMatching(/^デバフ効果免疫（.*デバフ解除と同じとみて/),
+    ]);
   });
 });
 

@@ -347,6 +347,7 @@ export function createFire({
         sourceSlotIndex: src.sourceSlotIndex,
         effect: { source: effect.source, effectIndex: effect.effectIndex },
         ...guess,
+        ...(effect.immunity === true ? { immunity: true } : {}),
       });
     }
   };

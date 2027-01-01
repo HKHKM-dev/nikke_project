@@ -269,6 +269,8 @@ export type RemoveDebuffGuessRecord = {
   effect: RankingRecord['effect'];
   guess: RemoveDebuffGuess;
   limit: number;
+  /** デバフ効果免疫が外したもの */
+  immunity?: true;
 };
 
 /**

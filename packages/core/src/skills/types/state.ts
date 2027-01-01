@@ -207,7 +207,7 @@ export type RemoveDebuffEffect = TargetCountFields & {
    * count 個まで外し、外さなかった分を免疫として持つ（持てるのは count 個まで）。免疫は、その味方への次のデバフの付与を
    * 1 回ずつ防ぐ（付与の件を足さない）。デバフは解除と同じ（skills/buffType.ts の isRemovableDebuff）。target は allies だけ。
    * 免疫が付くフレームちょうどに付いたデバフも外す（枠の左右によらない。C-1833）。扱わないもの: スタック量の増加（stackChange）は
-   * 防がない。確率のきっかけの付与も、確率によらず防いで免疫を使う
+   * 防がない。確率のきっかけの付与も防がず、免疫も減らさない（付与を登録せずに機会を貯めるため。相手になる効果はまだ無い）
    */
   immunity?: true;
   /** 使わなかった免疫が切れるまでの秒（immunity だけ。無ければ持続） */

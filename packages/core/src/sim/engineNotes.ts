@@ -20,7 +20,7 @@ export function removeDebuffNotes(history: TeamPlan['history'], slotIndex: numbe
     if (group === undefined) groups.set(key, { record, times: 1 });
     else group.times++;
   }
-  return [...groups.values()].map(({ record: { effect, guess, limit }, times }) => {
+  return [...groups.values()].map(({ record: { effect, guess, limit, immunity }, times }) => {
     const { ja: nameJa, en: nameEn } = effect.source.name;
     return {
       level: 'approx',
@@ -32,8 +32,8 @@ export function removeDebuffNotes(history: TeamPlan['history'], slotIndex: numbe
               en: `Debuff removal (${nameEn}) found more than ${limit} debuffed allies ${times} time(s). The game picks at random and the rule is unverified; the model picks the first ${limit} slots`,
             }
           : {
-              ja: `デバフ解除（${nameJa}）で、デバフが ${limit} 個より多く付いた味方がいた時が ${times} 回あった。ゲーム内の説明どおり、先に付いた順に ${limit} 個を外した。同じ時に付いたデバフどうしの順と、解除と同時に付いたデバフの扱いは確かめていない`,
-              en: `Debuff removal (${nameEn}) found an ally with more than ${limit} debuffs ${times} time(s). As the in-game description says, the model removes the ${limit} earliest. The order of debuffs applied at the same time, and debuffs applied at the same time as the removal, are unverified`,
+              ja: `${immunity ? 'デバフ効果免疫' : 'デバフ解除'}（${nameJa}）で、デバフが ${limit} 個より多く付いた味方がいた時が ${times} 回あった。${immunity ? 'デバフ解除と同じとみて' : 'ゲーム内の説明どおり'}、先に付いた順に ${limit} 個を外した。同じ時に付いたデバフどうしの順と、解除と同時に付いたデバフの扱いは確かめていない`,
+              en: `${immunity ? 'Debuff immunity' : 'Debuff removal'} (${nameEn}) found an ally with more than ${limit} debuffs ${times} time(s). ${immunity ? 'Assuming it works as debuff removal does' : 'As the in-game description says'}, the model removes the ${limit} earliest. The order of debuffs applied at the same time, and debuffs applied at the same time as the removal, are unverified`,
             },
     };
   });
