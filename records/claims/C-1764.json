@@ -4,10 +4,10 @@
   "state": "仮説",
   "topic": "スキル・キャラ固有",
   "grade": "単独実測",
-  "basis": "`1160-21`・`1609-07`・`1609-08`。V-1024",
+  "basis": "`1160-21`・`1609-07`・`1609-08`。V-1024。`1160-22`・`1161-22`",
   "model": "burst/landing.ts の MEASURED_BURST_DELAYS のラプラスの行（holdFireUntilEffect 'activation'）、frame/firstPass/shooters.ts",
   "replaces": [],
-  "updated": "2026-12-30",
+  "updated": "2027-01-02",
   "subject": {
     "places": [
       "data/skills/100.json の treasureSkills.burst の effects[0]",
