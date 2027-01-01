@@ -41,5 +41,105 @@
     },
     "source": "V-1037",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1648-03",
+    "recording": "1648",
+    "use": "record",
+    "kind": "total",
+    "value": [3125353753, 4271645437, 186791067, 228924319, 935724349],
+    "unit": "ダメージ",
+    "description": "戦闘履歴の枠 1〜5 の与ダメージ",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴の画を拡大して読んだ。本体以外に入った分を含むことがあり、和は STAGE DAMAGE と少し違う"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1648-04",
+    "recording": "1648",
+    "use": "record",
+    "kind": "timing",
+    "value": {
+      "phase": [59, 71.7]
+    },
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "画面が紫の場面に替わる段（赤い丸。CLEAR の表示）で、本体にダメージがほぼ入らない間",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series と目視",
+      "note": "残り時間の表示を 10fps で読み、動画の時刻を戦闘開始からのゲーム内の秒に直した（±0.5 秒ほど）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1648-05",
+    "recording": "1648",
+    "use": "record",
+    "kind": "timing",
+    "value": [5.3, 19.2, 32.6, 48.2, 72.5, 85.6, 98.7, 112.1, 124.6, 137.7, 151],
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "フルバーストの入り（FULL BURST の帯）の時刻",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "縞模様の帯の出るフレームを拾った。残り時間の表示を 10fps で読み、動画の時刻を戦闘開始からのゲーム内の秒に直した（±0.5 秒ほど）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "burstChain"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1648-06",
+    "recording": "1648",
+    "use": "record",
+    "kind": "timing",
+    "value": {
+      "155": [1],
+      "163": "全滅"
+    },
+    "unit": "秒 → 枠",
+    "description": "枠ごとの戦闘不能の時刻（戦闘開始からのゲーム内の時間。載っていない枠は終わりまで生存）",
+    "method": {
+      "tool": "目視",
+      "note": "顔のカードが暗くなる時刻。±2 秒"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "clock"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1648-07",
+    "recording": "1648",
+    "use": "record",
+    "kind": "timing",
+    "value": 48.2,
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "4 回目のフルバーストの入り。II はマスト：ロマンチックメイド（枠 4）が撃った。3 回目の終わりから約 6 秒後で、二日酔い（C-0943 の 10 秒の気絶）の中に当たる。マストは 3 回目の終わりの後も撃ち続けている（残弾が減る）",
+    "method": {
+      "tool": "目視",
+      "note": "0.5 秒ごとの画で、左のバーストの名前の表示・発射炎・残弾を見た"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "burstChain"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
   }
 ]
