@@ -40727,7 +40727,7 @@
     {
       "observation": "1703-01",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "e73661eb6cc82742",
+      "key": "9022b408fbf6ed1b",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -40735,7 +40735,7 @@
     {
       "observation": "1703-01",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "e73661eb6cc82742",
+      "key": "9022b408fbf6ed1b",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -40743,7 +40743,7 @@
     {
       "observation": "1703-01",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "e73661eb6cc82742",
+      "key": "9022b408fbf6ed1b",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41032,6 +41032,246 @@
       "observation": "1713-06",
       "element": "ナユタ skill2.effects[0]",
       "key": "6e0c4b7b201b7b18",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-07",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "d949a2f64b53e497",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-07",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "d949a2f64b53e497",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-07",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "d949a2f64b53e497",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-08",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "f855fbc95dfda794",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-08",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "f855fbc95dfda794",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-08",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "f855fbc95dfda794",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-09",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "d5a81706835fe0c7",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-09",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "d5a81706835fe0c7",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-09",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "d5a81706835fe0c7",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-10",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "8b269be2156d9b29",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-10",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "8b269be2156d9b29",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-10",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "8b269be2156d9b29",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-11",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "ad977d5705430f7e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-11",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "ad977d5705430f7e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-11",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "ad977d5705430f7e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-12",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "fb8156506e2f1ed1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-12",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "fb8156506e2f1ed1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-12",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "fb8156506e2f1ed1",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-13",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "57c9cec9fad1dab0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-13",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "57c9cec9fad1dab0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-13",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "57c9cec9fad1dab0",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-14",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "becda6b6599bdb23",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-14",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "becda6b6599bdb23",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-14",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "becda6b6599bdb23",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-15",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "acd0b87719530622",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-15",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "acd0b87719530622",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-15",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "acd0b87719530622",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-16",
+      "element": "マスト：ロマンチックメイド burst.effects[0]",
+      "key": "d414c1743dc8714d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-16",
+      "element": "マスト：ロマンチックメイド skill2.effects[0]",
+      "key": "d414c1743dc8714d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1715-16",
+      "element": "マスト：ロマンチックメイド skill2.effects[1]",
+      "key": "d414c1743dc8714d",
       "effective": false,
       "minus": 0,
       "plus": 0
