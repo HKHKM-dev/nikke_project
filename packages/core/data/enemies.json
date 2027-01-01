@@ -697,6 +697,7 @@
       "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":74,"seconds":12}],
+      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false},"SMG":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "コアなしとして計算する。始めから終わりまでのオートの射撃にも、形が変わった後（残り 1:34 から）に手動で上部・幹・根元を撃ったヒットにも、コアの倍率は乗らなかった" },
         { "level": "assumed", "ja": "距離ボーナスは、SR の射撃には全部乗り、AR の手動の射撃には約 1 割だけ乗った" },
@@ -715,6 +716,7 @@
       "measuredAt": "2026-12-31",
       "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041・V-1048。英語の名前は確かめていない",
       "eventSets": [],
+      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "コアなしとして計算する。始めから終わりまでのオートの射撃にも、始めの約 13 秒に手動で頭・胸・下の方・左右の盾の緑の玉を撃ったヒットにも、コアの倍率は乗らなかった。背中に光の輪が出た後（残り 1:41 ごろから）は、手動では撃っていない。同じ形の水冷では、輪が出た後もコアの倍率は乗らなかった" },
         { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には乗らず、AR の手動の射撃には全部乗った" },
@@ -736,6 +738,7 @@
       "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":37,"seconds":11}],
+      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "コアなしとして計算する。始めから終わりまでのオートの射撃にも、形が変わった後（残り 2:04 ごろから）に手動で左右の柱・頭・胸の中央・左右の緑の結晶・下の方を撃ったヒットにも、コアの倍率は乗らなかった" },
         { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には乗らず、AR の手動の射撃には約 7 割に乗った" },
@@ -848,9 +851,11 @@
       "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1042・C-1804・C-1805・C-1810。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"damageReduction","percent":60,"start":3,"seconds":16},{"kind":"damageReduction","percent":60,"start":45,"seconds":15},{"kind":"damageReduction","percent":60,"start":76,"seconds":16},{"kind":"damageReduction","percent":60,"start":124,"seconds":9},{"kind":"damageReduction","percent":60,"start":166,"seconds":9}],
+      "defaultConditions": {"AR":{"coreHitRate":0.45,"distanceBonus":true},"SMG":{"coreHitRate":0.3,"distanceBonus":true},"MG":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "紫のドームか紫の渦が出ている間（180 秒に 5 回、合わせて約 65 秒）、ゲーム内の説明の「防御率60%増加」で、受けるダメージが 0.4 倍になる。この時間を消して計算すると、実戦は約 2 割低く出る。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。2 回目からの始まりは、ボスの出来事の進み方で前後に約 4 秒ずれる" },
-        { "level": "assumed", "ja": "SR のオートの射撃は全部がコアに当たり、距離ボーナスは乗らなかった。確かめたのは約 17 秒の間だけで、ほかの武器種は確かめていない" }
+        { "level": "assumed", "ja": "SR のオートの射撃は全部がコアに当たり、距離ボーナスは乗らなかった。確かめたのは約 17 秒の間だけで、SR には既定の値を使う" },
+        { "level": "assumed", "ja": "MG のコアに当たる割合は録画で食い違うので、目安の値を入れず、既定のコア命中率 100% のまま計算する（実戦より高く出る）" }
       ]
     },
     {
@@ -865,9 +870,9 @@
       "measuredAt": "2026-12-31",
       "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041・V-1048。英語の名前は確かめていない",
       "eventSets": [],
+      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "コアなしとして計算する。始めから終わりまでのオートの射撃にも、背中に光の輪が出た後（残り 1:50 ごろから）に手動で頭・輪・胸・下の方・左右の盾を撃ったヒットにも、コアの倍率は乗らなかった" },
-        { "level": "assumed", "ja": "距離ボーナスは、AR の射撃には全部乗った" },
         { "level": "outOfScope", "ja": "盾を正面に構え、ボスの名前の上に盾のアイコンが出ている間、受けるダメージが 0.4 倍になる。盾を 2 枚とも壊すと終わる。時間の目安は、残り 2:25 ごろから約 2 秒。計算には入れていない" },
         { "level": "outOfScope", "ja": "「聖女の後光」を全部壊すと、無敵にならない。壊せなかったときの無敵の長さは確かめていない" }
       ]
@@ -885,6 +890,7 @@
       "source": "ソロレイド第 43 シーズンのチャレンジモード。防御力は C-1356、属性は C-1353、Lv の固定は C-1357、コアの有無は V-0802（コアのセルを読んだ）。notes は C-1354・C-1355・C-1741・C-1799・C-1800。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":56,"seconds":11}],
+      "defaultConditions": {"AR":{"coreHitRate":0.85,"distanceBonus":false},"MG":{"coreHitRate":0.95,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "ソロレイドのシーズン中は、部隊が与えた累計ダメージが約 20 億に届いたころに、防御力が少し上がったとみられる。レイドラッシュでは上がらなかった。計算では、始めの値のまま変えない" },
         { "level": "assumed", "ja": "第 1 形態では、オートの射撃は、AR・SR・RL はどの発もコアに当たり、SMG・MG もほぼ全部コアに当たった。距離ボーナスは、SR には乗り、MG にはほとんど乗り、AR・SMG には乗らなかった。第 2 形態（残り 01:53 ごろから）では、コアに当たる割合が MG は約 8 割〜ほぼ全部、AR・SMG は約 7〜9 割に下がり、距離ボーナスは AR・SMG に約半分乗り、MG にはあまり乗らず、SR には乗らなかった" },

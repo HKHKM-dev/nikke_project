@@ -150,5 +150,57 @@
     },
     "source": "V-1042",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1666-07",
+    "recording": "1666",
+    "use": "record",
+    "kind": "rate",
+    "value": {
+      "1": {
+        "weapon": "MG",
+        "hits": 1593,
+        "core": 0.85,
+        "distance": 0.18,
+        "crit": 0.387,
+        "critRate": 0.326
+      },
+      "2": {
+        "weapon": "SMG",
+        "hits": 745,
+        "core": 0.267,
+        "distance": 0.783,
+        "crit": 0.288,
+        "critRate": 0.239
+      },
+      "3": {
+        "weapon": "MG",
+        "hits": 1758,
+        "core": 0.884,
+        "distance": 0.191,
+        "crit": 0.345,
+        "critRate": 0.308
+      },
+      "5": {
+        "weapon": "AR",
+        "hits": 349,
+        "core": 0.422,
+        "distance": 0.697,
+        "crit": 0.247,
+        "critRate": 0.239
+      }
+    },
+    "unit": "割合（枠ごと）",
+    "description": "リバーレリオ・ボディの部隊の録画で、枠ごとの通常攻撃のコア・距離ボーナス・会心の割合。critRate はモデルの会心率で、読みの確かめ",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series と使い捨てのスクリプト",
+      "note": "1 フレーム差の増分 3937 個を、短い窓ごとにモデルの 5 人の 1 ヒット（1 人 0〜1 発）の和に当て、割合を最尤で出した。使えた窓は 105/177。20 ヒットに満たない枠・SG・倍率ダメージは載せない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "normal"
+    },
+    "source": "V-1066",
+    "readAt": "2027-01-01"
   }
 ]

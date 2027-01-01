@@ -63,6 +63,19 @@ function parseDowntime(v: unknown, path: string): EnemyDowntime {
   throw new TypeError(`${path}: unknown downtime ${String(kind)}`);
 }
 
+function parseDefaultConditions(v: unknown, path: string): NonNullable<EnemyPreset['defaultConditions']> {
+  if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
+  const conditions: NonNullable<EnemyPreset['defaultConditions']> = {};
+  for (const [weapon, c] of Object.entries(v)) {
+    if (!(WEAPON_TYPES as readonly string[]).includes(weapon))
+      throw new TypeError(`${path}.${weapon}: unknown weapon type`);
+    if (!isRecord(c) || !isRate(c.coreHitRate) || typeof c.distanceBonus !== 'boolean')
+      throw new TypeError(`${path}.${weapon}: must be { coreHitRate: 0..1, distanceBonus: boolean }`);
+    conditions[weapon as WeaponType] = { coreHitRate: c.coreHitRate, distanceBonus: c.distanceBonus };
+  }
+  return conditions;
+}
+
 function parseEnemy(v: unknown, path: string): EnemyPreset {
   if (!isRecord(v)) throw new TypeError(`${path}: must be an object`);
   const str = (key: string): string => {
@@ -122,6 +135,8 @@ function parseEnemy(v: unknown, path: string): EnemyPreset {
     if (!Array.isArray(v.defaultDowntimes)) throw new TypeError(`${path}.defaultDowntimes: must be an array`);
     preset.defaultDowntimes = v.defaultDowntimes.map((d, i) => parseDowntime(d, `${path}.defaultDowntimes[${i}]`));
   }
+  if (v.defaultConditions !== undefined)
+    preset.defaultConditions = parseDefaultConditions(v.defaultConditions, `${path}.defaultConditions`);
   if (v.notes !== undefined) {
     if (!Array.isArray(v.notes) || v.notes.length === 0)
       throw new TypeError(`${path}.notes: must be a non-empty array`);

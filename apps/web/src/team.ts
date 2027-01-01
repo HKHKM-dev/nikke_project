@@ -105,7 +105,7 @@ export function emptySlotBuild(): SlotBuild {
 }
 export const WEAPON_TYPES = ['AR', 'SMG', 'SG', 'SR', 'RL', 'MG'] as const satisfies readonly WeaponType[];
 export type WeaponConditions = Partial<Record<WeaponType, SlotCondition>>;
-/** 射撃条件の既定値。hitRate は弾丸命中率（射撃場 = 1）。敵の詳細設定で直していない武器種に使う */
+/** 射撃条件の既定値。hitRate は弾丸命中率（射撃場 = 1）。敵の conditions に無い武器種に使う */
 export const DEFAULT_SLOT_CONDITION: SlotCondition = {
   coreHitRate: 1,
   distanceBonus: true,
@@ -168,7 +168,7 @@ export type TeamState = {
   enemyBoss: EnemyBoss | null;
   /** ボスにダメージが入らない・減る時間（既定は空）。ボスとカスタムの敵で使う。敵を選び直すと消す（時刻はボスごとに違う） */
   downtimes: Downtime[];
-  /** 利用者が直した射撃条件（武器種ごと。無い武器種は既定値）。ボスとカスタムの敵で使う。敵を選び直すと消す */
+  /** 射撃条件（武器種ごと。ボスを選ぶと目安の値が入り、利用者が直せる。無い武器種は既定値）。ボスとカスタムの敵で使う。敵を選び直すと入れ直す */
   conditions: WeaponConditions;
   durationSeconds: number;
   /** ユニオン射撃場スペック固定（編成共通） */
@@ -319,7 +319,7 @@ export type TeamAction =
   /** 射撃場かカスタムを選ぶ（ボスは selectBoss） */
   | { type: 'setEnemyKind'; enemyKind: Exclude<EnemyKind, 'boss'> }
   /** ボスを選ぶ。values は選んだ時のプリセットの値（写し） */
-  | { type: 'selectBoss'; boss: EnemyBoss; downtimes?: readonly Downtime[] }
+  | { type: 'selectBoss'; boss: EnemyBoss; downtimes?: readonly Downtime[]; conditions?: WeaponConditions }
   /** 敵の欄の値を書き換える。ボスを選んでいる間に書き換えると、カスタムの敵に切り替わる */
   | { type: 'setEnemy'; enemy: EnemyInput }
   | { type: 'setDowntimes'; downtimes: Downtime[] }
@@ -441,7 +441,7 @@ export type ResolvedEnemy = {
   manualCondition: ManualConditionFields;
   /** 計算に使う、ダメージが入らない・減る時間（射撃場の敵は空） */
   downtimes: readonly Downtime[];
-  /** 利用者が直した射撃条件（射撃場の敵は空） */
+  /** 射撃条件（ボスの目安か利用者が直した値。射撃場の敵は空） */
   conditions: WeaponConditions;
 };
 
@@ -580,7 +580,7 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
         enemyKind: 'boss',
         enemyBoss: action.boss,
         downtimes: [...(action.downtimes ?? [])],
-        conditions: {},
+        conditions: { ...action.conditions },
       };
     case 'setEnemy':
       return state.enemyKind === 'boss'

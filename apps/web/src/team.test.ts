@@ -5,6 +5,7 @@ import {
   enemyPresetById,
   rangeEnemyPreset,
   type CharacterIndexEntry,
+  type EnemyPreset,
   type EnemyPresetMaster,
 } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
@@ -1117,6 +1118,54 @@ describe('ボスの既定の「ダメージが入らない・減る時間」（p
       defaultDowntimes: [{ kind: 'damageReduction', start: 0, seconds: 1, percent: 100 }],
     };
     expect(() => parseEnemyPresets({ ...master, enemies: [boss] })).toThrow();
+  });
+});
+
+describe('ボスの既定の射撃条件（plan/design-shooting-condition-defaults.md）', () => {
+  const master = parseEnemyPresets(
+    JSON.parse(readFileSync(new URL('../../../packages/core/data/enemies.json', import.meta.url), 'utf8')) as unknown,
+  );
+  const defaults = master.enemies.filter((e) => e.defaultConditions !== undefined);
+  const select = (boss: EnemyPreset) =>
+    teamReducer(initialTeamState(), {
+      type: 'selectBoss',
+      boss: enemyBossOf(boss),
+      conditions: boss.defaultConditions,
+    });
+
+  it('puts them in when the boss is selected, and survives saving', () => {
+    expect(defaults.length).toBeGreaterThan(0);
+    for (const boss of defaults) {
+      const s = select(boss);
+      expect(s.conditions, boss.id).toEqual(boss.defaultConditions);
+      expect(parseTeamState(serializeTeamState(s), index)?.conditions, boss.id).toEqual(boss.defaultConditions);
+    }
+  });
+
+  it('puts them back when the boss is selected again, and drops them for a boss without defaults', () => {
+    const edited = teamReducer(select(defaults[0]!), {
+      type: 'setCondition',
+      weaponType: 'MG',
+      condition: { coreHitRate: 0.1, distanceBonus: true },
+    });
+    const boss = enemyBossOf(defaults[0]!);
+    const conditions = defaults[0]!.defaultConditions;
+    expect(teamReducer(edited, { type: 'selectBoss', boss, conditions }).conditions).toEqual(conditions);
+    expect(teamReducer(edited, { type: 'selectBoss', boss }).conditions).toEqual({});
+    // ボスの欄を書き換えてカスタムになったときは残る
+    expect(teamReducer(select(defaults[0]!), { type: 'setEnemy', enemy: boss.values })).toMatchObject({
+      enemyKind: 'custom',
+      conditions,
+    });
+  });
+
+  it('rejects broken defaults in the enemy data', () => {
+    for (const defaultConditions of [
+      { XX: { coreHitRate: 1, distanceBonus: true } },
+      { MG: { coreHitRate: 1.1, distanceBonus: true } },
+      { MG: { coreHitRate: 1 } },
+    ])
+      expect(() => parseEnemyPresets({ ...master, enemies: [{ ...defaults[0]!, defaultConditions }] })).toThrow();
   });
 });
 

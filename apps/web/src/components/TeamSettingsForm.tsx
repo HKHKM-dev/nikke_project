@@ -88,7 +88,13 @@ export function TeamSettingsForm({
   const selectEnemy = (value: string) => {
     if (value === 'range' || value === 'custom') return dispatch({ type: 'setEnemyKind', enemyKind: value });
     const boss = bosses.find((p) => bossOption(p.id) === value);
-    if (boss !== undefined) dispatch({ type: 'selectBoss', boss: enemyBossOf(boss), downtimes: boss.defaultDowntimes });
+    if (boss !== undefined)
+      dispatch({
+        type: 'selectBoss',
+        boss: enemyBossOf(boss),
+        downtimes: boss.defaultDowntimes,
+        conditions: boss.defaultConditions,
+      });
   };
   // 育成状況の値に戻せるか: スペック固定の間と、いまの値が育成状況と同じときは押せない
   const canRevert =
