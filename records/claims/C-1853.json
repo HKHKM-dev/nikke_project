@@ -1,0 +1,15 @@
+{
+  "id": "C-1853",
+  "text": "味方の「デバフ効果解除」は、シラツルの誓約違反立証も、騒音公害・放熱と同じように外す",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1720-13`。V-1070",
+  "model": "反映（`skills/buffType.ts` の `REMOVED_STATES`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/620.json の skill1 の effects[0]"]
+  },
+  "decidedOn": []
+}
