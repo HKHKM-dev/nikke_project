@@ -409,9 +409,6 @@
   background: var(--classic-gray);
   scroll-margin-top: 8px;
 }
-.classic-bar > [role='status'] {
-  font-size: 0.85rem;
-}
 .classic-bar-actions {
   display: flex;
   flex-wrap: wrap;

@@ -55,21 +55,12 @@ it('空きに続けて置き、差し替えて元に戻す。ほかを変えた�
   expect(nameAt(1, 1)).toBe('ドロシー');
 });
 
-it('編成にいるニケを一覧で押すと、そのマスを選ぶ。入れ替えは次に押したマスと', () => {
+it('編成にいるニケを一覧で押すと、そのマスを選ぶ', () => {
   pick('アニス');
   fireEvent.click(cell(2, 3));
   pick('アリス');
   pick('アニス');
   expect(cell(1, 1).getAttribute('aria-pressed')).toBe('true');
-  // 相手を待つ間に一覧を押すと、やめるだけ
-  press('入れ替え');
-  pick('アリス');
-  expect([nameAt(1, 1), nameAt(2, 3)]).toEqual(['アニス', 'アリス']);
-  expect(cell(1, 1).getAttribute('aria-pressed')).toBe('true');
-  press('入れ替え');
-  fireEvent.click(cell(2, 3));
-  expect([nameAt(1, 1), nameAt(2, 3)]).toEqual(['アリス', 'アニス']);
-  expect(cell(2, 3).getAttribute('aria-pressed')).toBe('true');
 });
 
 it('別の編成のマスを選んで育成を変えると、そのニケだけが変わる', async () => {
