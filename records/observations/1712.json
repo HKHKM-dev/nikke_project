@@ -1,0 +1,299 @@
+[
+  {
+    "id": "1712-01",
+    "recording": "1712",
+    "kind": "timing",
+    "use": "record",
+    "value": [1740, 2942, 4432, 5633, 7215, 8416, 9979, 11180],
+    "unit": "f",
+    "description": "左のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "左の欄（0,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel-left@2）。II の色が出るまでの読めないフレーム（白い光り）: 0・5・24・0・25・0・25・0f"
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-02",
+    "recording": "1712",
+    "kind": "timing",
+    "use": "record",
+    "value": [1770, 2971, 4461, 5663, 7245, 8445, 10008, 11209],
+    "unit": "f",
+    "description": "左のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "左の欄（0,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel-left@2）。III の色が出るまでの読めないフレーム（白い光り）: 6・6・25・6・24・0・25・0f"
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-03",
+    "recording": "1712",
+    "kind": "timing",
+    "use": "record",
+    "value": [1799, 4490, 7273, 10037],
+    "unit": "f",
+    "description": "左のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレームか、その前に III の六角形が消えたフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "左の欄（0,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel-left@2）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ 40・B − G ≥ 25）の画素が 300 以上になったフレームでもよい）。字のある III の六角形の最後から 40f 以内で、間がどれも六角形の字の無いフレームなら、字のある III の最後の次（CT 待ちの回は、六角形が消えてから入りの止まりの後まで紫が出ない）"
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-04",
+    "recording": "1712",
+    "kind": "timing",
+    "use": "record",
+    "value": [2114, 4805, 7588, 10352],
+    "unit": "f",
+    "description": "左のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "左の欄（0,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel-left@2）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム"
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-05",
+    "recording": "1712",
+    "kind": "interval",
+    "use": "record",
+    "value": [315, 315, 315, 315],
+    "unit": "f",
+    "description": "左のバースト欄の III のタイマーの 00.00 から、フルバーストの終わり（六角形の所が灰色に替わったフレーム）までの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "左の欄（0,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel-left@2）。上の 00.00 と終わりの差"
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-06",
+    "recording": "1712",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 16.7,
+    "description": "ナユタ（AI の枠）の変更後の攻撃 1 回が、37f 後の S1 の 2 ヒットと合わせて溜めるバーストゲージ（1 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの生の画素から端を 1/10px ほどで読み、HUD の増分ではさんだ平らな区間の中央値の差を段とした。攻撃の段 8.04px（6.0%）、S1 の段 14.49px（10.8%。2 ヒット分）。1px = 0.743%（0367-01）。同じ録画のココアの 1 回（5.6%）は約 7.53px"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [2114, 2414]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 276
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-07",
+    "recording": "1712",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 17,
+    "description": "ナユタ（AI の枠）の変更後の攻撃 1 回が、37f 後の S1 の 2 ヒットと合わせて溜めるバーストゲージ（2 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの生の画素から端を 1/10px ほどで読み、HUD の増分ではさんだ平らな区間の中央値の差を段とした。攻撃の段 7.79px（5.8%）、S1 の段 15.04px（11.2%。2 ヒット分）。1px = 0.743%（0367-01）。同じ録画のココアの 1 回（5.6%）は約 7.53px"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [4805, 5105]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 691
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-08",
+    "recording": "1712",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 16.9,
+    "description": "ナユタ（AI の枠）の変更後の攻撃 1 回が、37f 後の S1 の 2 ヒットと合わせて溜めるバーストゲージ（3 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの生の画素から端を 1/10px ほどで読み、HUD の増分ではさんだ平らな区間の中央値の差を段とした。攻撃の段 7.92px（5.9%）、S1 の段 14.88px（11.1%。2 ヒット分）。1px = 0.743%（0367-01）。同じ録画のココアの 1 回（5.6%）は約 7.53px"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [7588, 7888]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 1156
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-09",
+    "recording": "1712",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 16.6,
+    "description": "ナユタ（AI の枠）の変更後の攻撃 1 回が、37f 後の S1 の 2 ヒットと合わせて溜めるバーストゲージ（4 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの生の画素から端を 1/10px ほどで読み、HUD の増分ではさんだ平らな区間の中央値の差を段とした。攻撃の段 7.45px（5.5%）、S1 の段 14.94px（11.1%。2 ヒット分）。1px = 0.743%（0367-01）。同じ録画のココアの 1 回（5.6%）は約 7.53px"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [10352, 10652]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 1630
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-10",
+    "recording": "1712",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 6.1,
+    "description": "ナユタ（AI の枠）の窓の最後の変更後の攻撃 1 回が、使用武器の変更の終わりの後に出た S1 の 2 ヒットと合わせて溜めるバーストゲージ（3 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの平らな区間の中央値の差。攻撃の段 7.55px、S1 の段 0.7px（2 ヒット分）。1px = 0.743%（0367-01）。この S1 が変更後の武器の量なら、段は約 15px になる。モデルのこの回には最後の攻撃が無いので、1 回目のフルバーストの後の同じ攻撃の番号で比べる"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [7750, 7877]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 278
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1712-11",
+    "recording": "1712",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 5.8,
+    "description": "ナユタ（AI の枠）の窓の最後の変更後の攻撃 1 回が、使用武器の変更の終わりの後に出た S1 の 2 ヒットと合わせて溜めるバーストゲージ（4 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの平らな区間の中央値の差。攻撃の段 7.52px、S1 の段 0.29px（2 ヒット分）。1px = 0.743%（0367-01）。この S1 が変更後の武器の量なら、段は約 15px になる"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "gauge",
+      "frames": [10533, 10641]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 2,
+        "n": 1633
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "noFireSlots": [3]
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  }
+]

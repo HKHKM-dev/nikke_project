@@ -1,0 +1,218 @@
+[
+  {
+    "id": "1713-01",
+    "recording": "1713",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 25.4,
+    "description": "ナユタ（操作）の変更後の攻撃 1 回が、37f 後の S1 の 2 ヒットと合わせて溜めるバーストゲージ（1 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの生の画素から端を 1/10px ほどで読み、HUD の増分ではさんだ平らな区間の中央値の差を段とした。攻撃の段 19.23px（14.3%）、S1 の段 14.89px（11.1%。2 ヒット分）。1px = 0.743%（0367-01）。同じ録画のココアの 1 回（5.6%）は約 7.53px"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [1959, 2259]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 243
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1713-02",
+    "recording": "1713",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 25.2,
+    "description": "ナユタ（操作）の変更後の攻撃 1 回が、37f 後の S1 の 2 ヒットと合わせて溜めるバーストゲージ（2 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの生の画素から端を 1/10px ほどで読み、HUD の増分ではさんだ平らな区間の中央値の差を段とした。攻撃の段 18.49px（13.7%）、S1 の段 15.37px（11.4%。2 ヒット分）。1px = 0.743%（0367-01）。同じ録画のココアの 1 回（5.6%）は約 7.53px"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [4536, 4836]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 664
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1713-03",
+    "recording": "1713",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 24.9,
+    "description": "ナユタ（操作）の変更後の攻撃 1 回が、37f 後の S1 の 2 ヒットと合わせて溜めるバーストゲージ（3 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの生の画素から端を 1/10px ほどで読み、HUD の増分ではさんだ平らな区間の中央値の差を段とした。攻撃の段 18.01px（13.4%）、S1 の段 15.51px（11.5%。2 ヒット分）。1px = 0.743%（0367-01）。同じ録画のココアの 1 回（5.6%）は約 7.53px"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [7058, 7358]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 1089
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1713-04",
+    "recording": "1713",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 25.6,
+    "description": "ナユタ（操作）の変更後の攻撃 1 回が、37f 後の S1 の 2 ヒットと合わせて溜めるバーストゲージ（4 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの生の画素から端を 1/10px ほどで読み、HUD の増分ではさんだ平らな区間の中央値の差を段とした。攻撃の段 19.13px（14.2%）、S1 の段 15.35px（11.4%。2 ヒット分）。1px = 0.743%（0367-01）。同じ録画のココアの 1 回（5.6%）は約 7.53px"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [9578, 9878]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 1481
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1713-05",
+    "recording": "1713",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 14.3,
+    "description": "ナユタ（操作）の窓の最後の変更後の攻撃 1 回が、使用武器の変更の終わりの後に出た S1 の 2 ヒットと合わせて溜めるバーストゲージ（2 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの平らな区間の中央値の差。攻撃の段 18.74px、S1 の段 0.5px（2 ヒット分）。1px = 0.743%（0367-01）。この S1 が変更後の武器の量なら、段は約 15px になる"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [4761, 4816]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 666
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1713-06",
+    "recording": "1713",
+    "kind": "gauge",
+    "use": "compare",
+    "unit": "%",
+    "value": 14.5,
+    "description": "ナユタ（操作）の窓の最後の変更後の攻撃 1 回が、使用武器の変更の終わりの後に出た S1 の 2 ヒットと合わせて溜めるバーストゲージ（4 回目のフルバーストの後）",
+    "method": {
+      "tool": "gauge.ts --mode series --subpixel",
+      "note": "左のバーの平らな区間の中央値の差。攻撃の段 18.73px、S1 の段 0.79px（2 ヒット分）。1px = 0.743%（0367-01）。この S1 が変更後の武器の量なら、段は約 15px になる"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "gauge",
+      "frames": [9818, 9867]
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotGauge",
+      "args": {
+        "slot": 3,
+        "n": 1483
+      },
+      "tolerance": {
+        "abs": 0.8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1064",
+    "readAt": "2027-01-01"
+  }
+]
