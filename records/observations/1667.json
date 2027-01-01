@@ -1,0 +1,354 @@
+[
+  {
+    "id": "1667-01",
+    "recording": "1667",
+    "kind": "timing",
+    "use": "record",
+    "value": [1260, 2334, 3513, 4536, 5763, 6918, 8099, 9137, 10317, 11459],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 0・5・24・0・25・0・24・6・24・0f"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-02",
+    "recording": "1667",
+    "kind": "timing",
+    "use": "record",
+    "value": [1290, 2363, 3542, 4565, 5792, 6947, 8128, 9166, 10346, 11488],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 6・6・24・0・25・0・24・6・24・0f"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-03",
+    "recording": "1667",
+    "kind": "timing",
+    "use": "record",
+    "value": [1319, 3571, 5822, 8157, 10375],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレームか、その前に III の六角形が消えたフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ 40・B − G ≥ 25）の画素が 300 以上になったフレームでもよい）。字のある III の六角形の最後から 40f 以内で、間がどれも六角形の字の無いフレームなら、字のある III の最後の次（CT 待ちの回は、六角形が消えてから入りの止まりの後まで紫が出ない）"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-04",
+    "recording": "1667",
+    "kind": "timing",
+    "use": "record",
+    "value": [1927, 4180, 6430, 8766, 10983],
+    "unit": "f",
+    "description": "右のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-05",
+    "recording": "1667",
+    "kind": "interval",
+    "use": "record",
+    "value": [608, 609, 608, 609, 608],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーの 00.00 から、フルバーストの終わり（六角形の所が灰色に替わったフレーム）までの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。上の 00.00 と終わりの差"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-06",
+    "recording": "1667",
+    "kind": "timing",
+    "use": "record",
+    "value": [3506, 8092, 10311],
+    "unit": "f",
+    "description": "右のバースト欄の I の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、I → II の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。I → II の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: f2300・f8013・f10129"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-07",
+    "recording": "1667",
+    "kind": "timing",
+    "use": "record",
+    "value": [2348, 3535, 8121, 10340],
+    "unit": "f",
+    "description": "右のバースト欄の II の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、II → III の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。II → III の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-08",
+    "recording": "1667",
+    "use": "compare",
+    "kind": "count",
+    "value": 6,
+    "description": "ドレイク：グレイトヴィランの変更後の武器の最大装弾数（1 回目のフルバースト。表示は発ごとに 5/6・4/6・3/6・2/6・1/6 で、6 発で元の SG に戻る。同じフルバーストの、変更後の武器の最初の発の前の表示は元の SG の /17）。モデルの 711f を含むフルバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」。替わり目のフレームは ammo.ts、値は still.ts の画で目で読んだ（ammo.ts は /6 を /8 と取り違えた）"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 711
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-09",
+    "recording": "1667",
+    "use": "compare",
+    "kind": "count",
+    "value": 6,
+    "description": "ドレイク：グレイトヴィランの変更後の武器の最大装弾数（2 回目のフルバースト。表示は発ごとに 5/6・4/6・3/6・2/6・1/6 で、6 発で元の SG に戻る。同じフルバーストの、変更後の武器の最初の発の前の表示は元の SG の /17）。モデルの 2944f を含むフルバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」。替わり目のフレームは ammo.ts、値は still.ts の画で目で読んだ（ammo.ts は /6 を /8 と取り違えた）"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 2944
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-10",
+    "recording": "1667",
+    "use": "compare",
+    "kind": "count",
+    "value": 6,
+    "description": "ドレイク：グレイトヴィランの変更後の武器の最大装弾数（3 回目のフルバースト。表示は発ごとに 5/6・4/6・3/6・2/6・1/6 で、6 発で元の SG に戻る。同じフルバーストの、変更後の武器の最初の発の前の表示は元の SG の /17）。モデルの 5112f を含むフルバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」。替わり目のフレームは ammo.ts、値は still.ts の画で目で読んだ（ammo.ts は /6 を /8 と取り違えた）"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 5112
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-11",
+    "recording": "1667",
+    "use": "compare",
+    "kind": "count",
+    "value": 6,
+    "description": "ドレイク：グレイトヴィランの変更後の武器の最大装弾数（4 回目のフルバースト。表示は発ごとに 5/6・4/6・3/6・2/6・1/6 で、6 発で元の SG に戻る。同じフルバーストの、変更後の武器の最初の発の前の表示は元の SG の /17）。モデルの 7414f を含むフルバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」。替わり目のフレームは ammo.ts、値は still.ts の画で目で読んだ（ammo.ts は /6 を /8 と取り違えた）"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 7414
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-12",
+    "recording": "1667",
+    "use": "compare",
+    "kind": "count",
+    "value": 6,
+    "description": "ドレイク：グレイトヴィランの変更後の武器の最大装弾数（5 回目のフルバースト。表示は発ごとに 5/6・4/6・3/6・2/6・1/6 で、6 発で元の SG に戻る。同じフルバーストの、変更後の武器の最初の発の前の表示は元の SG の /17）。モデルの 9660f を含むフルバースト",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」。替わり目のフレームは ammo.ts、値は still.ts の画で目で読んだ（ammo.ts は /6 を /8 と取り違えた）"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 9660
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-13",
+    "recording": "1667",
+    "use": "record",
+    "kind": "interval",
+    "value": [
+      [123, 212, 300, 390, 479, 568],
+      [123, 212, 301, 390, 479, 568],
+      [134, 223, 312, 401, 490, 579],
+      [134, 223, 312, 401, 490, 580],
+      [135, 224, 313, 402, 490, 580]
+    ],
+    "unit": "f",
+    "description": "フルバーストの始まり（III のタイマーの 00.00）から、変更後の武器の 1〜6 発目（残弾の表示が減ったフレーム。6 発目は元の SG の表示に替わったフレーム）まで。フルバースト 5 回。7 発目は無い",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を ammo.ts で読み、still.ts の画で確かめた"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-14",
+    "recording": "1667",
+    "use": "record",
+    "kind": "count",
+    "value": [17, 17, 17, 17, 17],
+    "description": "変更後の武器の最初の発の直前に出ていた元の SG の最大装弾数（9 + リターの▲ 4 + アリス：ワンダーランドバニーの▲ 4）。フルバースト 5 回。▲が 2 つとも付いていることの対照",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を ammo.ts で読み、still.ts の画で確かめた"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-15",
+    "recording": "1667",
+    "use": "record",
+    "kind": "count",
+    "value": [
+      [7, 0, 13],
+      [7, 0, 13],
+      [16, 3, 13],
+      [17, 4, 13],
+      [13, 0, 13]
+    ],
+    "description": "フルバーストごとの［変更後の武器の最初の発の直前に出ていた元の SG の残弾, 6 発目の後に戻った元の SG の残弾, その時の最大］。リターの▲は変更の途中で切れて、最大は 17 から 13 に下がっている",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を ammo.ts で読み、still.ts の画で確かめた"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1667-16",
+    "recording": "1667",
+    "use": "record",
+    "kind": "interval",
+    "value": [38, 22],
+    "unit": "f",
+    "description": "残弾が残って戻った回（3・4 回目のフルバースト）の、変更後の武器の 6 発目から元の SG の最初の発（残弾の表示が減ったフレーム）まで。リロードは挟まない",
+    "method": {
+      "note": "枠アイコンの上の「残弾/最大」を ammo.ts で読み、still.ts の画で確かめた"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "source": "V-1045",
+    "readAt": "2027-01-01"
+  }
+]
