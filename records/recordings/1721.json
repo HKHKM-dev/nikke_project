@@ -1,0 +1,47 @@
+{
+  "id": "1721",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1721_laplace-rouge-quency.mp4",
+  "original": "2027-01-02_02-05-45.mp4",
+  "durationSec": 208.2,
+  "frames": 12494,
+  "fps": 60,
+  "sizeMB": 252.2,
+  "sha256": "4e79c9ea62a0",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 272,
+      "name": "ルージュ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 402,
+      "name": "クエンシー",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 100,
+      "name": "ラプラス",
+      "controlled": true,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "編成・枠順は戦闘履歴、灼熱・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
+  "backup": {
+    "at": "2027-01-02T02:10+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
