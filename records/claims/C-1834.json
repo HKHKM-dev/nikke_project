@@ -1,0 +1,16 @@
+{
+  "id": "C-1834",
+  "text": "「スタック可能バフ効果のスタック量 N 個▲」（ミカ：スノーバディの S2。命中 150 回ごとに味方全体へ 1 個）は、マスト：ロマンチックメイドのほろ酔い（デバフ）のスタックを増やさない。同じ時に、マストに付いた整理整頓（バフ）は増やす",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1703-01`。V-1063",
+  "model": "反映（`skills/holders/items.ts` の `isStackableBuffTrack`。デバフの印のある状態（`namedStateIsDebuff`）を足す先から外す。plan/design-maids.md 11.2 節）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/62.json の skill2 の effects[0]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "足さないことは説明文の「バフ」。段（1 個）と回数（命中 150 回ごと）も説明文"
+}
