@@ -3,7 +3,7 @@
 - 何のための文書か: ゲームの「バフ・デバフ・状態・スタック・解除・免疫」と、コードの扱いを突き合わせ、どこをどう一致させるかを決める
 - 関連: [design-debuff-removal.md](design-debuff-removal.md)・[design-debuff-removal-timed.md](design-debuff-removal-timed.md)（デバフ解除）、[design-ade.md](design-ade.md) 9 節（免疫）、[design-adjacent-allies.md](design-adjacent-allies.md) 2.5 節（スタック可能バフ▲）、[design-maids.md](design-maids.md) 9 節（スタック可能デバフ▼）、[design-skill-catalog-tooltips.md](design-skill-catalog-tooltips.md)（ゲーム内の用語の説明。以下「用語の説明」）
 - 作成日: 2027-01-01
-- 状態: 実装済み（4.4 節の 1〜4）。4.3 節の例外は、録画の後に課題 2-111〜2-113 で扱う
+- 状態: 実装済み（4.4 節の 1〜4）。4.3 節の例外は、録画の後に課題 2-112・2-113 で扱う
 
 ## 0. 要点
 
@@ -352,3 +352,4 @@
 - 2027-01-01: 2 本目（計算の中）を実装した。出どころは `timed` の 1 種類で、名前は付与の欄 `state` にある（`sim/effects/holders/types.ts`）。
 - 2027-01-01: 3 本目（定義の種類）を実装した。定義の種類は `timed` だけで、名前 `state` があるものを状態の付与と見分ける（`skills/types/definition.ts` の `isStateGrant`・`isUnnamedTimed`）。注記が効く先を書く欄（`effect`）の `state` 16 個も `timed` にし、`timed` で必須の欄の無い所は `unknown` と書いた。読み込みの検査と Lv の値への解決は、共通の欄を 1 つの関数（`parseTimedFields`・`resolveItemFields`）で読む形は前からあり、値を `stat` で書くか中身で書くかで分かれる入口の 2 つは残した。名前の無い `timed` に、名前のある効果だけの欄を書くと弾く。
 - 2027-01-01: 4 本目（デバフ解除の注記の文）を実装した。4.4 節の 1〜4 が済んだので、この仕事の課題を閉じた。
+- 2027-01-01: 2.3 節のミカ：スノーバディのデバフ解除を、ほかの 4 体と同じ形で計算に入れた（課題 2-111。V-1068）。

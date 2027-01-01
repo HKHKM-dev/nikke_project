@@ -12,13 +12,5 @@
     "places": ["data/skills/62.json の skill2 の effects[0]"]
   },
   "decidedOn": [],
-  "parameterFree": "足さないことは説明文の「バフ」。段（1 個）と回数（命中 150 回ごと）も説明文",
-  "minimal": [
-    {
-      "observations": ["1703-01"],
-      "element": "ミカ：スノーバディ burst.notes[0]",
-      "reason": "録画 1703 はオートバースト OFF でバーストを使わないので、バーストのデバフ効果解除は起きない（ほろ酔いは最後まで付いたまま）",
-      "decided": "2027-01-01"
-    }
-  ]
+  "parameterFree": "足さないことは説明文の「バフ」。段（1 個）と回数（命中 150 回ごと）も説明文"
 }
