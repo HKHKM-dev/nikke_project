@@ -90,7 +90,9 @@
 
 ## 4. オーナーの判断待ち
 
-（なし）
+- ゲージやダメージを伸ばす手動の操作（手動速射・バーストに合わせてリロードを終えておくなど）を、オプションで再現するかを決める。いまの前提はオートの射撃だけ（[requirements.md](requirements.md) 4.2 節）。バーストの撃つ順の指定は入っている（[design-burst-order.md](design-burst-order.md)）
+- 最適編成計算の候補に入れるニケを判別する評価を、実態に近づけて効率よくするかを決める。いまの絞り込みはスキルレベルの合計で見る（[design-optimal-party-trained-candidates.md](design-optimal-party-trained-candidates.md)）。オーバーロードのオプションやニケどうしのシナジーなど、ダメージに効くほかの要素も見て、精度と計算の件数の削減を両立させたい
+- 共同作戦モードを入れるかと、その範囲を決める
 
 ## 5. 道具・記録の整備
 
@@ -124,6 +126,6 @@
 - 戦闘力による一覧の並び替え（2026-11-07 起票）→ 一部完了（残りはデータ待ち）: [design-combat-power-sort.md](design-combat-power-sort.md) 4 節
 - ユニオンレイドの計算（2026-12-05 起票）→ 進行中（今の回の 5 機は載せた）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2・10
 - 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 段 4 とモダン UI の入口まで実装済み: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
-- core のフォルダを役割で分け直す（案 B。2026-12-21 起票）→ 承認済み。残りは B-4 の 2〜6: [design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 9.3 節
+- core のフォルダを役割で分け直す（案 B。2026-12-21 起票）→ 承認済み。残りは B-4 の 3〜6: [design-core-sim-calc-roles.md](design-core-sim-calc-roles.md) 9.3 節
 - 射撃条件の既定値を決める調査（2027-01-01）→ 状態: 未着手: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 4 節・8 節。アニヒリオの SMG・AR など、録画の足りない組の既定値を、録画が増えたら決める。武器や弾の種類が変わるニケの値を分けるかも、そこで見る。
-- バフと状態の扱いをゲームに合わせる（2027-01-01 起票）→ 承認済み。1 本目（`buffType` の欄）は実装した。残りは 2〜4 本目: [design-buff-state-alignment.md](design-buff-state-alignment.md) 4.4 節
+- バフと状態の扱いをゲームに合わせる（2027-01-01 起票）→ 承認済み。1 本目（`buffType` の欄）と 2 本目（計算の中）は実装した。残りは 3・4 本目: [design-buff-state-alignment.md](design-buff-state-alignment.md) 4.4 節
