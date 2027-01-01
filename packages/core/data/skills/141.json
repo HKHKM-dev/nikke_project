@@ -180,14 +180,19 @@
             "ja": "味方全体の吸収回復（10 秒間維持）。付いていない状態から付いた時だけ「回復効果が適用された時」を起こす（C-0082 と同じ扱い）。回復量はダメージに関係しない。回復を受けた時の効果を持つ味方のいる部隊を撮っておらず（V-0559）、確かめていない",
             "en": "Lifesteal on all allies (10 s). Triggers \"when healed\" only when newly applied (as in C-0082). The healed amount does not affect damage. No team with an ally that has an effect on being healed was recorded (V-0559); unverified"
           }
-        }
-      ],
-      "notes": [
+        },
         {
-          "ja": "味方全体の受ける HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "HP recovery taken up for all allies does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp"
+          "kind": "timed",
+          "trigger": "burstUse",
+          "target": "allies",
+          "buffType": "buff",
+          "stat": "healTaken",
+          "ref": 5,
+          "durationRef": 6,
+          "assumes": {
+            "ja": "受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
+          }
         }
       ]
     }
