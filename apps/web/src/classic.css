@@ -469,3 +469,15 @@
     margin-left: 0;
   }
 }
+
+/* 囲みの中の文字（操・段階・部隊のバッジ）。端末のフォントで上下にずれないよう、文字の余白を切り詰めて上下の余白をそろえる */
+@supports (text-box: trim-both cap alphabetic) {
+  .classic-cell-controlled,
+  .classic-nikke-step,
+  .classic-nikke-party,
+  .classic-bar-place {
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.4em;
+    line-height: 1;
+  }
+}
