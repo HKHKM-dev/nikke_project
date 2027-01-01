@@ -229,6 +229,13 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot', 'event'],
     sim: eventFrames,
   },
+  // 録画では、枠の HP のバーの長さ ÷ 満タンの幅（レシピ hp-bars。1 画素は約 1.1%）
+  hpRatiosAfterRises: {
+    description: '枠の HP の割合が 1% より大きく上がるたびの、上がった後の割合（%。出来事 hpRise の順）',
+    optional: ['skip', 'count'],
+    args: ['slot'],
+    sim: (r, c) => firstCount(hpRisesOf(r, c), c, 'HP の割合の上がり').map((x) => x.ratio * 100),
+  },
   // eventFrames と同じ出来事・基準・範囲の、出来事の数（B モードの間の現在の HP▼ の回数など）（V-0729）
   eventCount: {
     description: 'eventFrames と同じ出来事・基準・範囲の、出来事の数',
@@ -388,6 +395,14 @@ function counterUpFramesOf(result: SimResult, slotIndex: number, counter: string
   return out;
 }
 
+/** 枠の HP の割合が 1% より大きく上がったフレーム（回復の付いたフレーム。割合は次のフレームから上がる）と、上がった後の割合 */
+function hpRisesOf(result: SimResult, ctx: MetricContext): { frame: number; ratio: number }[] {
+  const steps = slotOf(result.history.hpRatios, ctx);
+  return steps.frames.flatMap((f, i) =>
+    i > 0 && steps.ratios[i]! - steps.ratios[i - 1]! > 0.01 ? [{ frame: f - 1, ratio: steps.ratios[i]! }] : [],
+  );
+}
+
 /** eventFrames の event: 枠の出来事の列（時刻の順） */
 function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
   const slotIndex = slotIndexOf(ctx);
@@ -436,6 +451,9 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
       return result.instants
         .filter((x) => x.slotIndex === slotIndex && x.effect.kind === 'currentHpDown')
         .map((x) => at(x.frame));
+    // 枠の HP の割合が 1% より大きく上がったフレーム（録画では、枠の HP のバーが伸びたフレーム。回復と、最大HP のみ▲ の切れ目）
+    case 'hpRise':
+      return hpRisesOf(result, ctx).map((r) => at(r.frame));
     // V-0742: 枠の通常攻撃の発（録画では、照準の左か枠アイコンの上の残弾が減ったフレーム）
     case 'shot':
       return slotOf(result.shots, ctx).frames.map(at);
@@ -444,7 +462,7 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
       return counterUpFramesOf(result, slotIndex, String(ctx.args.counter)).map(at);
     default:
       throw new Error(
-        `event は skillHit・dot・dotApply・dotTick・burstHit・activation・heal・stateStart・stateEnd・currentHpDown・shot・counterUp（${String(ctx.args.event)}）`,
+        `event は skillHit・dot・dotApply・dotTick・burstHit・activation・heal・stateStart・stateEnd・currentHpDown・hpRise・shot・counterUp（${String(ctx.args.event)}）`,
       );
   }
 }

@@ -13,6 +13,7 @@
           },
           "target": "allies",
           "ref": 1,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 2,
           "assumes": {
             "ja": "開始回数別の効果（下位効果のスタック適用）の 1 回目の段。フルバーストの開始ごとに、味方全体へ持続回復（1 秒間隔・値 02 秒間維持）。回数は部隊のフルバーストを戦闘開始から通算して数える。2・3 回目の段（effects[1]・[2]）と別に付いて足される。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（トリナの S1 と同じ）。満タンの味方にも付く。回復量はダメージに関係しない（回復で HP の割合が戻る分は扱わない）",
@@ -30,6 +31,7 @@
           },
           "target": "allies",
           "ref": 3,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 4,
           "assumes": {
             "ja": "2 回目の段。1 回目の段（effects[0]）の持続回復も付いて足される",
@@ -47,6 +49,7 @@
           },
           "target": "allies",
           "ref": 5,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 6,
           "assumes": {
             "ja": "3 回目の段。1・2 回目の段（effects[0]・[1]）の持続回復も付いて足される（3 回目以降は 3 つの和）",

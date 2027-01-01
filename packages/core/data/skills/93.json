@@ -56,6 +56,7 @@
           "kind": "heal",
           "target": "allies",
           "ref": 3,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 4,
           "trigger": {
             "everySeconds": 30,
@@ -77,6 +78,7 @@
           "kind": "heal",
           "target": "allies",
           "ref": 3,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 4,
           "trigger": {
             "everySeconds": 10,

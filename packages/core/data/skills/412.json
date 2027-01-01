@@ -10,6 +10,7 @@
           "trigger": "fullBurstEnd",
           "target": "allies",
           "ref": 1,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 2,
           "assumes": {
             "ja": "フルバーストタイムが終わった時、味方全体への持続回復（1 秒間隔・値 02 秒間維持）。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（C-0578 と同じ）。満タンの味方にも付く。回復量はダメージに関係しない（回復で HP の割合が戻る分は扱わない）",
@@ -21,7 +22,9 @@
         },
         {
           "kind": "heal",
-          "trigger": { "count": "fullChargeShot" },
+          "trigger": {
+            "count": "fullChargeShot"
+          },
           "target": "lowestHpRatio",
           "targetCountRef": 4,
           "targetHpAtMostRef": 3,
@@ -37,7 +40,9 @@
         },
         {
           "kind": "heal",
-          "trigger": { "count": "fullChargeShot" },
+          "trigger": {
+            "count": "fullChargeShot"
+          },
           "target": "lowestHpRatio",
           "targetCountRef": 7,
           "targetHpAtMostRef": 6,

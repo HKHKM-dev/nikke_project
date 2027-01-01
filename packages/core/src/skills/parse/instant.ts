@@ -99,6 +99,8 @@ const INSTANT_KIND_KEYS: Record<InstantKind, readonly string[]> = {
   heal: [
     'durationRef',
     'durationSeconds',
+    // 「持続」（戦闘の終わりまで）の持続回復（plan/design-hp-heal-over-time.md 2.1 節）
+    'durationUntil',
     'delayFrames',
     'burstStepMix',
     'squad',
@@ -254,16 +256,20 @@ function parseInstantTarget(
 /** 種類ごとの欄（書ける種類は INSTANT_KIND_KEYS で限ってある）: 維持・弾丸チャージの発数・遅れ・発火の条件・CT▲・発火の回数の上限 */
 function parseInstantKindFields(v: Record<string, Json>, effect: InstantEffect, path: string): void {
   if (v.durationRef !== undefined || v.durationSeconds !== undefined) Object.assign(effect, parseDuration(v, path));
-  // 量で追う回復は維持の無い 1 回の回復だけ（持続回復・吸収回復は割合を戻さない。plan/design-hp-heal-restore.md 2.5 節）。ほかは ammoRefill
+  // 維持のある量で追う回復は持続回復（1 秒間隔。plan/design-hp-heal-over-time.md 2.1 節）。吸収回復には書かない。ほかは ammoRefill
   if (v.scaling !== undefined && effect.kind === 'heal') {
     if (v.scaling !== 'casterFinalMaxHp')
       fail(`${path}.scaling`, `heal only takes "casterFinalMaxHp", got ${JSON.stringify(v.scaling)}`);
-    if (v.durationRef !== undefined || v.durationSeconds !== undefined)
-      fail(`${path}.scaling`, 'a heal with a duration cannot take scaling "casterFinalMaxHp"');
     (effect as HealEffect).scaling = 'casterFinalMaxHp';
   } else if (v.scaling !== undefined) {
     if (v.scaling !== 'flat') fail(`${path}.scaling`, `ammoRefill only takes "flat", got ${JSON.stringify(v.scaling)}`);
     (effect as AmmoRefillEffect).scaling = 'flat';
+  }
+  if (v.durationUntil !== undefined) {
+    if (v.durationUntil !== 'battleEnd' || v.durationRef !== undefined || v.durationSeconds !== undefined)
+      fail(`${path}.durationUntil`, 'heal only takes "battleEnd" without another duration');
+    if (v.scaling === undefined) fail(`${path}.durationUntil`, 'needs scaling "casterFinalMaxHp"');
+    (effect as HealEffect).durationUntil = 'battleEnd';
   }
   // 「自分を除く味方全体」（allies だけ・always だけ）と、対象の HP の割合の閾値（lowestHpRatio だけ）。heal だけ
   // （plan/design-heal-target-rank.md 2.1・2.4 節）

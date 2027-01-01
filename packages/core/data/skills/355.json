@@ -26,6 +26,7 @@
           "trigger": "fullBurstStart",
           "target": "allies",
           "ref": 6,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 7,
           "squad": {
             "present": true

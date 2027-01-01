@@ -65,6 +65,8 @@ export type ResolvedInstantEffect = Pick<TargetFields, InstantTargetKey> & {
   target: BuffTarget;
   /** V-0024: heal の維持時間（フレーム）。あれば、同じ効果の窓が付いている対象への付き直しでは回復の記録を作らない */
   durationFrames?: number;
+  /** 持続回復（維持のある量で追う heal）の維持の秒。1 秒ごとの刻みで HP を戻す（plan/design-hp-heal-over-time.md 2.1 節） */
+  regenSeconds?: number;
   /** heal の delayFrames（sim/effects/heals.ts の healFrameOf。plan/design-shot-count-trigger-frame.md 6 節） */
   delayFrames?: number;
   /**
@@ -145,6 +147,9 @@ export function resolveInstant(
       if (effect.kind === 'heal' && (effect.durationRef !== undefined || effect.durationSeconds !== undefined)) {
         r.durationFrames = gameSecondsToFrames(durationSecondsOf(effect, skill, levels[slot]));
       }
+      if (effect.kind === 'heal' && effect.scaling !== undefined && r.durationFrames !== undefined)
+        r.regenSeconds = durationSecondsOf(effect, skill, levels[slot]);
+      if (effect.kind === 'heal' && effect.durationUntil === 'battleEnd') r.regenSeconds = Number.POSITIVE_INFINITY;
       if (effect.kind === 'heal' && effect.delayFrames !== undefined) r.delayFrames = effect.delayFrames;
       if (
         (effect.kind === 'cooldownReduction' || effect.kind === 'fullBurstExtend' || effect.kind === 'heal') &&

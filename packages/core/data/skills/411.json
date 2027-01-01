@@ -12,6 +12,8 @@
           "targetAdjacent": true,
           "includeSelf": true,
           "ref": 1,
+          "scaling": "casterFinalMaxHp",
+          "durationUntil": "battleEnd",
           "assumes": {
             "ja": "自分と両隣の味方（左右の枠。1・5 枠なら 1 機）への持続回復（1 秒間隔・持続）。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（ゲーム内の用語のツールチップの読み。エマ：タクティカル・アップの S1 と同じ）。回復量はダメージに関係しない。「自分が生存状態の時に限り」は、味方が倒れない前提でいつも満たす",
             "en": "Heal over time (every 1 s, continuous) on self and both adjacent allies (the slots left and right; one ally in slot 1 or 5). It triggers \"when healed\" once when applied, not on each 1 s tick (the in-game term tooltip reading; same as Emma: Tactical Upgrade S1). The amount does not affect damage. \"As long as this unit is alive\" always holds (allies do not fall)"
@@ -159,6 +161,8 @@
           "targetAdjacent": true,
           "includeSelf": true,
           "ref": 1,
+          "scaling": "casterFinalMaxHp",
+          "durationUntil": "battleEnd",
           "assumes": {
             "ja": "自分と両隣の味方（左右の枠。1・5 枠なら 1 機）への持続回復（1 秒間隔・持続）。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（ゲーム内の用語のツールチップの読み。エマ：タクティカル・アップの S1 と同じ）。回復量はダメージに関係しない。「自分が生存状態の時に限り」は、味方が倒れない前提でいつも満たす",
             "en": "Heal over time (every 1 s, continuous) on self and both adjacent allies (the slots left and right; one ally in slot 1 or 5). It triggers \"when healed\" once when applied, not on each 1 s tick (the in-game term tooltip reading; same as Emma: Tactical Upgrade S1). The amount does not affect damage. \"As long as this unit is alive\" always holds (allies do not fall)"

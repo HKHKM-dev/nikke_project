@@ -51,6 +51,7 @@
           },
           "target": "allies",
           "ref": 3,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 4,
           "condition": {
             "selfState": "assignedPartDancing"

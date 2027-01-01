@@ -1,7 +1,9 @@
 // 件の一覧の層 5: 見る側（plan/design-split-first-pass.md 3.3 節・9.2 節）のうち、HP の系（最大 HP▲・現在の HP▼・回復・HP の割合）。
 // views.ts の createViews が作り、そこから返す。
+import { dotTickTracker, type DotTickTracker } from '../../frame/dot.ts';
 import { lowerBound } from '../../frame/shots.ts';
 import { isMaxHpStat, isSelfHpAtMost, selfHpHolds, type SelfHpCondition } from '../../../skills/types.ts';
+import type { ResolvedInstantEffect } from '../../../skills/resolve.ts';
 import type { HolderLists, HpRatioSteps, ViewsOf } from './types.ts';
 import { valueOf } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
@@ -169,10 +171,24 @@ export function createHpViews({
     memo.upTo = frame;
     return e;
   };
+  /** 持続回復の刻み（効果・発動者・対象ごと。刻みの形は持続ダメージと同じ。plan/design-hp-heal-over-time.md 2.1 節） */
+  const regenTicks = new Map<string, DotTickTracker>();
+  const regenTicksOf = (effect: ResolvedInstantEffect, seconds: number, source: number, holder: number) => {
+    const key = `${effect.source.skill}:${effect.effectIndex}:${source}:${holder}`;
+    let tracker = regenTicks.get(key);
+    if (tracker === undefined) regenTicks.set(key, (tracker = dotTickTracker(1, seconds, frames)));
+    return tracker;
+  };
   /** 回復の記録（sim/effects/holders/read.ts）と、量で追う回復の HP（restoreHp） */
   const applyHeal: HolderLists['applyHeal'] = (effect, sourceSlotIndex, holder, frame, fireFrame) => {
     const opens = recordHeal(effect, sourceSlotIndex, holder, frame);
-    if (effect.scaling === 'casterFinalMaxHp') restoreHp(sourceSlotIndex, holder, frame, fireFrame, effect.value);
+    if (effect.scaling === 'casterFinalMaxHp') {
+      const ticks =
+        effect.regenSeconds === undefined
+          ? [frame]
+          : regenTicksOf(effect, effect.regenSeconds, sourceSlotIndex, holder).fire(frame).ticks;
+      for (const tick of ticks) restoreHp(sourceSlotIndex, holder, tick, fireFrame, effect.value);
+    }
     return opens;
   };
   const selfHpRatioAt = (slotIndex: number, frame: number): number => {
