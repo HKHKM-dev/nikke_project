@@ -260,15 +260,15 @@
         {
           "kind": "state",
           "state": "designatedTarget",
-          "trigger": "burstUse",
+          "trigger": "burstHit",
           "target": "enemy",
           "durationRef": 4,
           "assumes": {
-            "ja": "ターゲット指定はバーストの発動の時に敵に付き、値 04（10）秒続く（ヒットからではない）。中身の攻撃力▼はダメージに関係しない（S2 の条件が見るだけ）",
-            "en": "Designated Target is applied to the enemy when the Burst is activated and lasts value 04 (10) s (not from the hit). Its ATK down does not affect damage (only the S2 condition reads it)"
+            "ja": "ターゲット指定は、分かれた 3 ヒットのそれぞれが敵に付け直し、3 ヒット目から値 04（10）秒続く。中身の攻撃力▼はダメージに関係しない（S2 の条件が見るだけ）",
+            "en": "Each of the 3 split hits reapplies Designated Target to the enemy, and it lasts value 04 (10) s from the third hit. Its ATK down does not affect damage (only the S2 condition reads it)"
           },
           "claims": [
-            "C-0922"
+            "C-1811"
           ]
         },
         {

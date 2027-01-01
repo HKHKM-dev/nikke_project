@@ -1,11 +1,13 @@
 // プリバティ（170）を含む編成: 宝物版の S1（フルバーストの開始で味方全体に 4 つの▲▼）、S2（最後の弾丸の命中で受けるダメージ▲と
 // 追加ダメージ、ターゲット指定状態なら追加ダメージをもう 1 つ）、バースト（自分の有利コードの攻撃ダメージ▲・敵にターゲット指定）。
-// ターゲット指定は中身を持たない敵の状態（目録の withoutContents）で、S2 の条件 enemyState だけが読む（V-0660、C-0921〜C-0924）。
+// ターゲット指定は中身を持たない敵の状態（目録の withoutContents）で、S2 の条件 enemyState だけが読む（C-0921・C-1811・C-0923・C-0924）。
 import { describe, expect, it } from 'vitest';
+import { hitFramesOf } from '../burst/schedule.ts';
 import { resolveBurstUsePause } from '../skills/burstDamage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { planTeamRun } from '../frame/plan.ts';
 import type { TeamInput } from '../team.ts';
+import { gameSecondsToFrames } from '../time.ts';
 import { piecesOf, stateItemsOf } from './historyHelpers.ts';
 import { fixedTeam, rawDefinition, SHOOTING_RANGE_ENEMY } from './teamHelpers.ts';
 
@@ -65,7 +67,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     expect(hits[0]!.hit.damageTakenMultiplier).toBeGreaterThan(1);
   });
 
-  it('fires the Designated Target damage only on last bullets while the enemy is in Designated Target (C-0922)', () => {
+  it('fires the Designated Target damage only on last bullets while the enemy is in Designated Target (C-1811)', () => {
     const designated = stateItemsOf(plan).filter((s) => s.state === 'designatedTarget');
     expect(designated.length).toBeGreaterThan(0);
     const inside = (f: number) => designated.some((s) => s.start <= f && f < s.end);
@@ -73,6 +75,16 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     expect(expected.length).toBeGreaterThan(0);
     expect(expected.length).toBeLessThan(lastShots.length);
     expect(hitsOf(true).map((h) => h.frame)).toEqual(expected);
+  });
+
+  it('applies Designated Target from the first missile hit until 10 s after the third hit (C-1811)', () => {
+    const mine = plan.schedule!.activations.filter((a) => a.slotIndex === PRIVATY_SLOT);
+    const windows = stateItemsOf(plan).filter((w) => w.state === 'designatedTarget');
+    expect(mine.length).toBeGreaterThan(2);
+    expect(windows.map((w) => w.start)).toEqual(mine.map((a) => hitFramesOf(a)[0]));
+    windows.forEach((w, k) => {
+      if (w.end < plan.frames) expect(w.end).toBe(hitFramesOf(mine[k]!).at(-1)! + gameSecondsToFrames(10));
+    });
   });
 
   it('does not fire from her burst activation until the pause ends (V-0661)', () => {

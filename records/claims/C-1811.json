@@ -1,0 +1,21 @@
+{
+  "id": "C-1811",
+  "text": "プリバティの宝物版バーストのターゲット指定は、ミサイルの 3 ヒットのそれぞれが付け直し、3 ヒット目（III のタイマーの 00.00 の 95f 後）から説明文の 10 秒（588f）で切れる（発動の時から 10 秒ではない）",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`0938-41`・`0939-35`・`0939-36`・`1588-14`・`1673-01`。V-1047",
+  "model": "反映（data/skills/170.json の treasureSkills.burst の effects[2] のトリガー burstHit。分かれたヒットのそれぞれで発火し、上書き延長で付け直す。plan/design-burst-hit-reapply.md）",
+  "replaces": ["C-0922"],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/170.json の treasureSkills.burst の effects[2]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1673",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "説明文の 10 秒と、確定の結論 C-0923 の 3 ヒットの時刻。合わせ込みの定数なし"
+}

@@ -1,0 +1,119 @@
+[
+  {
+    "id": "1669-01",
+    "recording": "1669",
+    "use": "compare",
+    "kind": "total",
+    "value": 1320956652,
+    "description": "部隊の総ダメージ（戦闘履歴の 5 人の和）",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）。既定の条件の差が大きいのは、的のジャンプの時刻と、2 回目の II の撃ち手がモデルと違うため（V-1046「結果」）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.05
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1669-02",
+    "recording": "1669",
+    "use": "record",
+    "kind": "total",
+    "value": [97229167, 276385585, 589025262, 182746039, 175570599],
+    "description": "枠 1〜5 の与ダメージ",
+    "method": {
+      "note": "戦闘履歴のパネルの与ダメージ（目で読み、和が HUD の総ダメージの最後の値と同じ）"
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1669-03",
+    "recording": "1669",
+    "use": "input",
+    "kind": "timing",
+    "unit": "秒",
+    "value": [28.651, 30.651, 65.082, 67.082, 100, 102, 136.567, 138.567, 169.683, 171.683],
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows で、モデルの狙えない窓と着地点の区間の切れ目をこれに置き換える",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "窓の終わりは着地の後の最初の通常攻撃の 12f 前、始まりは終わりの 2 秒前（V-1027）。着地の後の最初の発は f2801・f4968・f7070・f9269・f11265、戦闘開始は f938"
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1669-04",
+    "recording": "1669",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [285, 1463, 2641, 3818, 4995, 6172, 7350, 8528, 9705],
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "1603-04 と同じ数え方（戦闘開始 f938）"
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1669-05",
+    "recording": "1669",
+    "use": "compare",
+    "kind": "count",
+    "value": 9,
+    "description": "フルバーストの回数",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "III のタイマーの 00.00 の数"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "fullBurstCount",
+      "args": {},
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1669-06",
+    "recording": "1669",
+    "use": "record",
+    "kind": "count",
+    "unit": "枠",
+    "value": [4],
+    "description": "2 回目のフルバーストの II を使った枠（アリア。左のドロシー：ゴッデスの CT の表示は f2455 で 0.00、II から III への替わり目は f2460）",
+    "method": {
+      "tool": "目視（バースト欄の静止画）",
+      "note": "モデルは左の枠 2（ドロシー：ゴッデス）が撃つ。7〜9 回目は録画でも枠 2"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "burstChain"
+    },
+    "source": "V-1046",
+    "readAt": "2027-01-01"
+  }
+]
