@@ -1,0 +1,58 @@
+{
+  "id": "1699",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1699_soldier-ow-yukiko_team-5.mp4",
+  "original": "2027-01-01_15-33-15.mp4",
+  "durationSec": 206.2,
+  "frames": 12374,
+  "fps": 60,
+  "sizeMB": 249.8,
+  "sha256": "f37f4ec89f62",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 306,
+      "name": "ソルジャーO.W.",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 852,
+      "name": "リリー",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 871,
+      "name": "雪子",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 12,
+      "name": "アニス",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 551,
+      "name": "クレイ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Water"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "",
+  "backup": {
+    "at": "2027-01-01T15:39+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
