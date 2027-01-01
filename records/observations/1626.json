@@ -92,5 +92,64 @@
     },
     "source": "V-1041",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1626-05",
+    "recording": "1626",
+    "use": "record",
+    "kind": "total",
+    "value": [192859606, 257802084, 1542522490, 1498409951, 1162884761],
+    "unit": "ダメージ",
+    "description": "戦闘履歴の枠 1〜5 の与ダメージ",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴の画を拡大して読んだ。本体以外に入った分を含むことがあり、和は STAGE DAMAGE と少し違う"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1626-06",
+    "recording": "1626",
+    "use": "record",
+    "kind": "timing",
+    "value": {
+      "phase": [73.7, 85.8]
+    },
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "画面が別の場面に替わる段で、本体にダメージがほぼ入らない間",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series と目視",
+      "note": "残り時間の表示を 10fps で読み、動画の時刻を戦闘開始からのゲーム内の秒に直した（±0.5 秒ほど）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1626-07",
+    "recording": "1626",
+    "use": "record",
+    "kind": "timing",
+    "value": [5.2, 22.7, 38, 51.2, 65.2, 88.3, 101.5, 114.7, 128.3, 141.7, 155.3, 168.8],
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "フルバーストの入り（FULL BURST の帯）の時刻",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "縞模様の帯の出るフレームを拾った。残り時間の表示を 10fps で読み、動画の時刻を戦闘開始からのゲーム内の秒に直した（±0.5 秒ほど）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "burstChain"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
   }
 ]

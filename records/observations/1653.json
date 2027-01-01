@@ -67,5 +67,93 @@
     },
     "source": "V-1041",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1653-04",
+    "recording": "1653",
+    "use": "record",
+    "kind": "total",
+    "value": [334184740, 1024450331, 1880823868, 386638035, 117810034],
+    "unit": "ダメージ",
+    "description": "戦闘履歴の枠 1〜5 の与ダメージ",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴の画を拡大して読んだ。本体以外に入った分を含むことがあり、和は STAGE DAMAGE と少し違う"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1653-05",
+    "recording": "1653",
+    "use": "record",
+    "kind": "timing",
+    "value": {
+      "phase": [78.8, 91],
+      "away": [
+        [25.8, 29.2],
+        [37, 39],
+        [43.3, 47],
+        [49.3, 51]
+      ]
+    },
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "赤い丸の段で本体にダメージがほぼ入らない間（phase）と、ボスが画面の外へ動いて増えがほぼ止まる間（away）",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series と目視",
+      "note": "残り時間の表示を 10fps で読み、動画の時刻を戦闘開始からのゲーム内の秒に直した（±0.5 秒ほど）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1653-06",
+    "recording": "1653",
+    "use": "record",
+    "kind": "timing",
+    "value": [5.5, 18.2, 32.5, 48.7, 61.4, 74.2, 91.1, 104.7, 117.5],
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "フルバーストの入り（FULL BURST の帯）の時刻",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "縞模様の帯の出るフレームを拾った。残り時間の表示を 10fps で読み、動画の時刻を戦闘開始からのゲーム内の秒に直した（±0.5 秒ほど）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "burstChain"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1653-07",
+    "recording": "1653",
+    "use": "record",
+    "kind": "timing",
+    "value": {
+      "125": [5],
+      "126": [1, 4],
+      "160": "全滅"
+    },
+    "unit": "秒 → 枠",
+    "description": "枠ごとの戦闘不能の時刻（戦闘開始からのゲーム内の時間。載っていない枠は終わりまで生存）",
+    "method": {
+      "tool": "目視",
+      "note": "顔のカードが暗くなる時刻。±2 秒"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "clock"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
   }
 ]

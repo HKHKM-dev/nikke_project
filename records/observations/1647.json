@@ -200,5 +200,86 @@
     },
     "source": "V-1039",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1647-09",
+    "recording": "1647",
+    "use": "record",
+    "kind": "total",
+    "value": [2059500376, 1058398119, 95092929, 98777155, 309885569],
+    "unit": "ダメージ",
+    "description": "戦闘履歴の枠 1〜5 の与ダメージ",
+    "method": {
+      "tool": "目視",
+      "note": "戦闘履歴の画を拡大して読んだ。本体以外に入った分を含むことがあり、和は STAGE DAMAGE と少し違う"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1647-10",
+    "recording": "1647",
+    "use": "record",
+    "kind": "timing",
+    "value": {
+      "phase": [56, 66.5]
+    },
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "内部の段で、本体にダメージがほぼ入らない間",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series と目視",
+      "note": "残り時間の表示を 10fps で読み、動画の時刻を戦闘開始からのゲーム内の秒に直した（±0.5 秒ほど）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1647-11",
+    "recording": "1647",
+    "use": "record",
+    "kind": "timing",
+    "value": [5.5, 20.1, 34.4, 48.6, 69.5, 84.2, 98],
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "フルバーストの入り（FULL BURST の帯）の時刻",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "縞模様の帯の出るフレームを拾った。残り時間の表示を 10fps で読み、動画の時刻を戦闘開始からのゲーム内の秒に直した（±0.5 秒ほど）"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "burstChain"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1647-12",
+    "recording": "1647",
+    "use": "record",
+    "kind": "timing",
+    "value": {
+      "107": [1, 3, 4],
+      "138": [2]
+    },
+    "unit": "秒 → 枠",
+    "description": "枠ごとの戦闘不能の時刻（戦闘開始からのゲーム内の時間。載っていない枠は終わりまで生存）",
+    "method": {
+      "tool": "目視",
+      "note": "顔のカードが暗くなる時刻。±2 秒"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "clock"
+    },
+    "source": "V-1052",
+    "readAt": "2027-01-01"
   }
 ]
