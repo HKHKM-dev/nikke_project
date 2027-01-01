@@ -1,0 +1,31 @@
+{
+  "id": "C-1837",
+  "text": "モランの S1 の追加ダメージは、変更後の武器の攻撃と同じフレームに、変更後の武器の攻撃 1 回分と同じ 2,000（0.2%）のバーストゲージを溜める",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1711-07`・`1711-09`・`1711-11`・`1711-13`。V-1064",
+  "model": "`data/skills/281.json` の skill1 の effects[0]（gaugeHits。宝物版も同じ）。量はヒットの時に持っている武器で決まる（frame/firstPass/gauge.ts の heldHitGaugeEnergy）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": [
+      "data/skills/281.json の skill1 の effects[0]",
+      "data/skills/281.json の treasureSkills.skill1 の effects[0]"
+    ]
+  },
+  "decidedOn": [
+    {
+      "recording": "1711",
+      "role": "値を合わせた"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1711",
+      "decided": "1 回目のフルバーストの後",
+      "reproduced": "2・3・4 回目のフルバーストの後",
+      "observations": ["1711-09", "1711-11", "1711-13"]
+    }
+  ]
+}
