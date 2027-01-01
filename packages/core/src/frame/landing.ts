@@ -312,9 +312,15 @@ export function coreHitRateUpIsExponent(
   );
 }
 
-/** 弾丸命中率で coreHitRateAt と同じ（▲の式は bulletHitRateWithHitRateUp。plan/design-maids.md 8.3 節） */
+/**
+ * 弾丸命中率で coreHitRateAt と同じ（▲の式は bulletHitRateWithHitRateUp。plan/design-maids.md 8.3 節）。▼の表に弾丸命中率の値の無い
+ * 着地点（近など）でも、コア命中率が▼の表の値なら▲は効かせず p のまま（10 節）
+ */
 export function bulletHitRateAt(p: number, hitRate: HitRateN, down: HitRateDownAt | undefined): number {
-  return downValueAt(down?.bullet, hitRate) ?? bulletHitRateWithHitRateUp(p, hitRate.n);
+  return (
+    downValueAt(down?.bullet, hitRate) ??
+    (downValueAt(down?.core, hitRate) === undefined ? bulletHitRateWithHitRateUp(p, hitRate.n) : p)
+  );
 }
 
 /**
@@ -1105,6 +1111,8 @@ export function landingNotes(
   const forms = [...parts.values()].flat().map((p) => p.coreHitRateUp);
   const exponentCore = forms.includes('exponent');
   const startBodyCore = forms.some((f) => typeof f === 'object');
+  // ▲と同時でも▼の表の値を使う武器種（MG）か
+  const downTable = [...parts.values()].flat().some((p) => (p.hitRateDown?.core.length ?? 0) > 0);
   // 撃ち始めの外れを配る着地点（MG。C-0780）があるか
   const startMissLength = Math.max(0, ...[...parts.values()].flat().map((p) => p.startMiss?.ratios.length ?? 0));
   const startMiss = startMissLength > 0;
@@ -1120,7 +1128,10 @@ export function landingNotes(
             : `常時の命中率▲ ${pct(n)} をコア命中率に効かせた`,
         ]
       : []),
-    'フルバースト中などに配られる持続の命中率▲も、効いている区間で N に足してコア命中率に効かせた（C-0170。仮説。命中率▼の表の値を使う区間は除く）',
+    'フルバースト中などに配られる持続の命中率▲も、効いている区間で N に足してコア命中率に効かせた（C-0170。仮説）',
+    ...(downTable
+      ? ['命中率▼の表の値を使う区間は除く（常時・持続の命中率▲を、コア命中率にも弾丸命中率にも効かせない）']
+      : []),
     ...(exponentCore
       ? [
           '近（近 A・近 B）のコア命中率は、命中率▲で 1/(1 − N)² 倍にせず、外れの割合を (1 − p) ^ (1 ÷ (1 − N)²) にした（銃口 1 つの SMG の近だけ。C-1109。仮説）',
@@ -1148,7 +1159,12 @@ export function landingNotes(
             : `constant hit rate up ${pct(n)} is applied to core hit rate`,
         ]
       : []),
-    'timed hit rate buffs (e.g. given at full burst) are added to N while active and change core hit rate (C-0170; hypothesis; not where the hit-rate-down table value is used)',
+    'timed hit rate buffs (e.g. given at full burst) are added to N while active and change core hit rate (C-0170; hypothesis)',
+    ...(downTable
+      ? [
+          'except where the hit-rate-down table value is used (there, constant and timed hit rate buffs change neither core nor bullet hit rate)',
+        ]
+      : []),
     ...(exponentCore
       ? [
           'at near range (landings A and B), hit rate buffs turn the core miss rate 1 − p into (1 − p) ^ (1 ÷ (1 − N)²) instead of scaling core hit rate by 1/(1 − N)² (single-muzzle SMG at near range only; C-1109; hypothesis)',

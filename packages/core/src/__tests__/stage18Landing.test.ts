@@ -574,6 +574,8 @@ describe('命中率▼の表（C-1734・C-0975。plan/design-maids.md 8 節）',
     for (const up of [0.2, 0.2028, 0.4]) {
       expect(coreHitRateAt(0.965, { n: up - 0.2, up }, down('midNear'))).toBeCloseTo(0.378, 12);
     }
+    // 弾丸命中率の行の無い着地点でも▲は効かない
+    expect(bulletHitRateAt(0.9982, { n: 0.5 - 0.2, up: 0.5 }, down('midNear'))).toBe(0.9982);
     // ▲だけなら▲の式
     expect(coreHitRateAt(0.9626, { n: 0.2, up: 0.2 }, down('nearA'))).toBe(coreHitRateWithHitRateUp(0.9626, 0.2));
     const mg = autoConditionAt(profile, at('farA'), MG, { n: 0.2 - 0.6, up: 0.2 }, MANUAL);
@@ -822,9 +824,11 @@ describe('編成（自動の条件）', () => {
     it('drops the start-of-firing shape where the hit-rate-down table value is used, and keeps it where it is missing', () => {
       // 遠の −40% は▼の表の値がある（表が撃ち始めの外れを含む。案 4A）
       expect(startShotHitRates(parts('far', downOnly(-0.4)), downOnly(-0.4))).toBeUndefined();
-      // ▲と同時でも、和が負なら▼の表の値を使う（10 節）
-      const overlap = { n: 0.1013 - 0.4, up: 0.1013 };
-      expect(startShotHitRates(parts('far', overlap), overlap)).toBeUndefined();
+      // ▲と同時でも▼の表の値を使う（和の符号によらない。10 節）
+      for (const up of [0.1013, 0.5]) {
+        const overlap = { n: up - 0.4, up };
+        expect(startShotHitRates(parts('far', overlap), overlap)).toBeUndefined();
+      }
       // 近の −40% は▼の表に値が無く、元の表の値に戻る
       const rates = startShotHitRates(parts('near', downOnly(-0.4)), downOnly(-0.4))!;
       rates.forEach((r, k) => expect(r).toBeCloseTo(expected(band('near'))[k]!, 12));
@@ -995,6 +999,14 @@ describe('編成（自動の条件）', () => {
       expect(note(SR, events).ja).toContain('命中率▲は弾丸命中率に効かせていない（未実装）');
       expect(note(SR, events).ja).not.toContain('C-0527');
     }
+  });
+
+  it('says that Hit Rate increases are not applied where the decrease table is used, only for weapons with its base row (MG)', () => {
+    const note = (c: CharacterData) =>
+      runTeam(input([slot(c, true)], enemy())).slots[0]!.notes.find((x) => x.code === 'auto-condition')!.message;
+    expect(note(MG).ja).toContain('命中率▼の表の値を使う区間は除く（');
+    expect(note(MG).en).toContain('except where the hit-rate-down table value is used');
+    expect(note(SMG).ja).not.toContain('命中率▼の表の値を使う区間は除く（');
   });
 
   it('says the exponent form of the core hit rate only for a single-muzzle SMG whose plan has near (C-1109)', () => {
