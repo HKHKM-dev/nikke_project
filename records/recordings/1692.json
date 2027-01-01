@@ -49,7 +49,7 @@
   "fixedSpec": true,
   "autoFire": true,
   "autoBurst": true,
-  "conditionNote": "V-1054。編成・枠順・属性・設定は、取り込みの後に画で確かめる",
+  "conditionNote": "V-1054。編成・枠順は戦闘履歴、属性・スペック固定 ON・3 分は出撃画面、オート射撃・オートバースト ON と操作枠は戦闘中の画で確かめた",
   "backup": {
     "at": "2027-01-01T13:43+09:00",
     "via": "cloud-move",
