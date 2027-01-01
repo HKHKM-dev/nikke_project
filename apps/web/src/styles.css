@@ -2318,6 +2318,23 @@ html:has(.modern-view-container) {
 label:has([aria-disabled='true']) {
   cursor: default;
 }
+/* マウスを重ねた操作できる場所は、色を少し変える。contrast は白を少し暗く、黒を少し明るくするので、テーマを問わず 1 つで足りる。
+   指で押す画面では重ねたままになるので当てない */
+@media (hover: hover) {
+  :where(
+      button,
+      summary,
+      select,
+      label:has(input[type='checkbox'], input[type='radio'], input[type='range']),
+      a[href],
+      [role='button'],
+      .cockpit-slot-controller,
+      .modern-slot-char-area,
+      .modern-slot-empty-area
+    ):where(:not(:disabled, [aria-disabled='true'], :has([aria-disabled='true'], input:disabled))):hover {
+    filter: contrast(0.85);
+  }
+}
 /* ドラッグ中は、どこの上でも、つかんだ元の印と同じ人差し指のままにする（オーナーの指示）。画面いっぱいの透明な膜を 1 枚だけ敷く
    （全部の要素の cursor を :has で切り替えると、持ち上げた瞬間に全要素の描き直しが起きて、持ち上がるまでに遅れが出る） */
 .drag-cursor-shield {
