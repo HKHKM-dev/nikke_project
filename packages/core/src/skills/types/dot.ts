@@ -91,7 +91,7 @@ export type DotEffect = {
   copyEachTick?: true;
   /**
    * false は「持続ダメージ」でない周期のダメージ（説明文の「ダメージ」「1 秒間隔」。暴風）。tick に
-   * 持続ダメージ▲（sustainedDamage）を掛けない（sim/effects/burstDamage.ts の sustained を立てない）。省略は持続ダメージ
+   * 持続ダメージ▲（sustainedDamage）を掛けない（skills/resolve/dot.ts で sustained を立てない）。省略は持続ダメージ
    */
   sustained?: false;
   /**

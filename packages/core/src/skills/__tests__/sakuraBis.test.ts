@@ -4,9 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
 import { dotTicks } from '../../sim/frame/dot.ts';
 import { gameSecondsToFirstFrame } from '../../time.ts';
-import { resolveDotEffects } from '../../sim/effects/burstDamage.ts';
+import { resolveDotEffects, MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { MAX_SKILL_LEVELS } from '../resolve.ts';
 
 type Effects = { effects: Record<string, unknown>[] };
 type Raw = { skills: { skill2: Effects; burst: Effects } };

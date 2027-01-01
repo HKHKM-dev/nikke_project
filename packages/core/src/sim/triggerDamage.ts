@@ -1,7 +1,11 @@
 // 枠の 1 トリガーの値。1 パス目（sim/frame/plan.ts）・倍率ダメージの発動（sim/skillHits.ts）・2 パス目（sim/engine.ts）が同じ関数で出す。
 import { type EnemyInput, type TriggerDamage, computeTriggerDamage } from './damage.ts';
-import { type ResolvedSkillDamage, resolvePerShotDamage, resolveFixedShare } from './effects/burstDamage.ts';
-import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
+import {
+  type ResolvedSkillDamage,
+  resolvePerShotDamage,
+  resolveFixedShare,
+  MAX_SKILL_LEVELS,
+} from '../skills/resolve.ts';
 import { type BuffTotals, type AttackRounding, hitRateNOf, rangeUpOf } from './effects/buffs.ts';
 import type { TeamSlotInput } from '../team.ts';
 import {

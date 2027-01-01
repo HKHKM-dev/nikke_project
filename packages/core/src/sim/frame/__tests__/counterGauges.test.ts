@@ -3,10 +3,10 @@
 // 届いた発火のフレームと敵の状態だけを返す形に差し替える
 import { describe, expect, it } from 'vitest';
 import type { BurstActivation } from '../../burst/schedule.ts';
-import { effectHitFrames, perCountFrames, resolveDamageEffects } from '../../effects/burstDamage.ts';
+import { effectHitFrames, perCountFrames } from '../../effects/burstDamage.ts';
+import { resolveDamageEffects, MAX_SKILL_LEVELS } from '../../../skills/resolve.ts';
 import { counterMax, type CounterId } from '../../../skills/counters.ts';
 import type { HolderLists } from '../../effects/holders.ts';
-import { MAX_SKILL_LEVELS } from '../../../skills/resolve.ts';
 import type { TimelineSlot } from '../../effects/timeline.ts';
 import type { FrameEvents } from '../../effects/triggers.ts';
 import { parseSkillDefinition } from '../../../skills/parse/definition.ts';

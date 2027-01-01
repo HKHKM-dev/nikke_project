@@ -1,6 +1,6 @@
 // 持続ダメージ（dot）のまとまりと tick の規則。sim/skillHits.ts の planSkillHits（ダメージ）と
 // sim/frame/firstPass.ts（ゲージの予約）の両方が使うので、循環 import を避けて 1 つのモジュールに置く（plan/design-raven-s1.md 8 節の 2）。
-import type { ResolvedDamageEffect } from '../effects/burstDamage.ts';
+import type { ResolvedDamageEffect } from '../../skills/resolve.ts';
 import type { NamedStateId } from '../../skills/states.ts';
 import type { DotFirstTick } from '../../skills/types.ts';
 import { FRAMES_PER_GAME_SECOND, gameSecondsToFirstFrame, gameSecondsToFrame } from '../../time.ts';
@@ -380,7 +380,7 @@ export type DotTickTracker = { fire(frame: number): { ticks: number[]; newGroup:
  * 1 パス目のゲージの予約（sim/frame/firstPass.ts。ループの中）の両方が使う。発火は昇順に渡す。
  * 新しいまとまりなら起点から終わりまで、維持の途中の再発火（付け直し）なら延びた分だけの tick を返す。返した tick は変わらない
  * （終わりは延びるだけ）。返す tick が発火より前になることがある（atApplication で、最後の tick の位置が維持より短いとき）ので、
- * ループの中で後から予約する使い方は afterInterval で維持が間隔の整数倍のときだけ（sim/effects/burstDamage.ts の resolveDotEffects が見る）
+ * ループの中で後から予約する使い方は afterInterval で維持が間隔の整数倍のときだけ（skills/resolve/dot.ts の resolveDotEffects が見る）
  */
 export function dotTickTracker(
   intervalSeconds: number,

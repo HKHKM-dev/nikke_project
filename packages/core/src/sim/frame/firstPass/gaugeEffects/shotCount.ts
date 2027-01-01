@@ -2,7 +2,7 @@
 // createShotGaugeTrackers（件の一覧の前。../firstPass.ts が呼ぶ）と、フレームごとに数えて足すか予約する createShotCountGauges
 // （../gaugeEffects.ts の createGaugeEffects が呼ぶ）。
 import { burstDelaysOf } from '../../../../burstDelays.ts';
-import { resolveDamageGauges, resolveShotGauges } from '../../../effects/burstDamage.ts';
+import { resolveDamageGauges, resolveShotGauges } from '../../../../skills/resolve.ts';
 import { resolveCycleEvery, resolveCycles } from '../../../effects/cycles.ts';
 import { advanceShotCount, countShotEvent, shotsOf } from '../../../effects/triggers.ts';
 import type { FirstPassResult } from '../../firstPass.ts';

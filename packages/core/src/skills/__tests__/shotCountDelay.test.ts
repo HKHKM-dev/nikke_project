@@ -5,13 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   resolveDamageEffects,
-  resolveDotEffects,
   resolvePerShotDamage,
+  resolveDotEffects,
   resolveShotGauges,
-} from '../../sim/effects/burstDamage.ts';
+  MAX_SKILL_LEVELS,
+  resolveInstant,
+  resolveTimed,
+} from '../resolve.ts';
 import { resolveCycles } from '../../sim/effects/cycles.ts';
 import { startOfFire } from '../../sim/effects/holders.ts';
-import { MAX_SKILL_LEVELS, resolveInstant, resolveTimed } from '../resolve.ts';
 import { applyTreasure } from '../treasure.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

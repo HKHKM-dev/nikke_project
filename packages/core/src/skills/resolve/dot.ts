@@ -1,11 +1,12 @@
-// 敵に付く状態（持続ダメージと付与）の打ち切りと、スタック量▲の解決。自分と味方の側は state.ts。
+// 持続ダメージ（dot）と、敵に付く状態（持続ダメージと付与）の打ち切りと、スタック量▲の解決。自分と味方の側は state.ts。
 import type { CharacterData } from '../../types.ts';
-import { type SkillDefinition, SKILL_SLOTS, type EffectCondition } from '../types.ts';
+import { type SkillDefinition, SKILL_SLOTS, type EffectCondition, isTimerTrigger } from '../types.ts';
 import type { NamedStateId } from '../states.ts';
 import { type ResolvedTrigger, resolveTrigger } from './trigger.ts';
-import { type SkillLevels, amountOf } from './common.ts';
+import { type SkillLevels, amountOf, skillValue } from './common.ts';
 import { resolveCondition } from './condition.ts';
 import type { ResolvedEffect } from './effect.ts';
+import type { ResolvedDamageEffect } from './damage.ts';
 
 /**
  * 解決した消去（cancelState。plan/design-skill-stage13.md 2.5 節）。消す状態は、同じ定義の firstTick halfAfterLatest
@@ -93,4 +94,102 @@ export function resolveEnemyStackUps(
   levels: SkillLevels,
 ): ResolvedEnemyStackUp[] {
   return resolveEnemyStackChanges(def, character, levels, false);
+}
+
+/**
+ * 定義の各 dot 効果を Lv の数値に解決する（1 tick の倍率・間隔・維持秒）。support が 'unsupported' のスキルは空。
+ * 間隔が維持時間より長いと 1 tick も出ないので拒否する（durationRef は Lv で決まるのでここで見る）
+ */
+export function resolveDotEffects(
+  def: SkillDefinition,
+  character: CharacterData,
+  levels: SkillLevels,
+): ResolvedDamageEffect[] {
+  if (def.resourceId !== character.resourceId) {
+    throw new RangeError(`skill definition is for ${def.resourceId}, character is ${character.resourceId}`);
+  }
+  const resolved: ResolvedDamageEffect[] = [];
+  for (const slot of SKILL_SLOTS) {
+    const entry = def.skills[slot];
+    const skill = character.skills[slot];
+    entry.effects.forEach((effect, effectIndex) => {
+      // 周期の自動攻撃も、刻みと 1 ヒットの式は dot と同じ（plan/design-anis-star-s2-burst.md 2.2 節）
+      if (effect.kind !== 'dot' && effect.kind !== 'autoAttack') return;
+      const auto = effect.kind === 'autoAttack';
+      const gaugeOnTick = auto ? effect.gaugePerHit === true : effect.gaugeOnTick === true;
+      // 「持続」（durationUntil: battleEnd）は終わりが無い。「〈状態〉解除まで」は、状態の件の終わりまで
+      const until = auto ? undefined : effect.durationUntil;
+      const durationSeconds =
+        until !== undefined
+          ? Number.POSITIVE_INFINITY
+          : (effect.durationSeconds ?? skillValue(skill, effect.durationRef!, levels[slot]));
+      if (durationSeconds < effect.intervalSeconds) {
+        throw new RangeError(
+          `skill ${skill.id}: dot interval ${effect.intervalSeconds} s exceeds the duration ${durationSeconds} s`,
+        );
+      }
+      const maxStacksRef = auto ? undefined : effect.maxStacksRef;
+      const maxStacks = maxStacksRef === undefined ? 1 : skillValue(skill, maxStacksRef, levels[slot]);
+      if (!Number.isInteger(maxStacks) || maxStacks < 1) {
+        throw new RangeError(`skill ${skill.id}: dot max stacks must be a positive integer, got ${maxStacks}`);
+      }
+      // tick のゲージは 1 パス目で発火のたびに後の tick を予約するので、
+      // 付け直しで延びた tick が付け直しより後に出る形（afterInterval で、維持が間隔の整数倍）だけを許す（plan/design-raven-s1.md 8 節の 2）。
+      // 周期のきっかけは発火のフレームで刻みを決めるので見ない（plan/design-rosanna-co.md 7 節）
+      if (gaugeOnTick && !isTimerTrigger(effect.trigger)) {
+        const ratio = durationSeconds / effect.intervalSeconds;
+        if (Math.abs(ratio - Math.round(ratio)) > 1e-9) {
+          throw new RangeError(
+            `skill ${skill.id}: gaugeOnTick needs a duration (${durationSeconds} s) that is a multiple of the interval`,
+          );
+        }
+      }
+      const r: ResolvedDamageEffect = {
+        source: { resourceId: character.resourceId, skill: slot, name: skill.name },
+        damageType: 'skill',
+        multiplier: skillValue(skill, effect.ref, levels[slot]) / 100,
+        trigger: resolveTrigger(effect.trigger, skill, levels[slot]),
+        effectIndex,
+        dot: {
+          intervalSeconds: effect.intervalSeconds,
+          durationSeconds,
+          firstTick: effect.firstTick ?? (auto ? 'afterInterval' : 'atApplication'),
+          ...(!auto && effect.state !== undefined ? { state: effect.state } : {}),
+          maxStacks,
+          ...(!auto && effect.gaugeOnApply === true ? { gaugeOnApply: true as const } : {}),
+          ...(!auto && effect.gaugeOnApplyDelayFrames !== undefined
+            ? { gaugeOnApplyDelayFrames: effect.gaugeOnApplyDelayFrames }
+            : {}),
+          ...(!auto && effect.tickDelayFrames !== undefined ? { tickDelayFrames: effect.tickDelayFrames } : {}),
+          ...(gaugeOnTick ? { gaugeOnTick: true as const } : {}),
+          ...(auto ? { autoAttack: true as const } : {}),
+          ...(!auto && effect.tickIntervalFrames !== undefined
+            ? { tickIntervalFrames: effect.tickIntervalFrames }
+            : {}),
+          ...(!auto && effect.hitOnApply === true ? { hitOnApply: true as const } : {}),
+          ...(!auto && effect.restartOnReapply === true ? { restartOnReapply: true as const } : {}),
+          ...(!auto && effect.delayFrames !== undefined ? { applyDelayFrames: effect.delayFrames } : {}),
+          ...(!auto && effect.stacksFrom !== undefined ? { stacksFrom: effect.stacksFrom } : {}),
+          ...(!auto && effect.copyEachTick === true ? { copyEachTick: true as const } : {}),
+          ...(typeof until === 'object' ? { untilStateEnd: until.stateEnd } : {}),
+        },
+      };
+      if (!auto && effect.perCount !== undefined) {
+        r.perCount = effect.perCount;
+        r.perCountIntervalFrames = effect.perCountIntervalFrames!;
+      }
+      if (auto && effect.projectileExplosion === true) r.projectileExplosion = true;
+      // バーストのヒットごとに付ける（sim/skillHits.ts の dot の付くフレーム。plan/design-sakura-bis.md 2.2 節）
+      if (!auto && effect.perBurstHit === true) r.perBurstHit = true;
+      // 付くフレームの条件（sim/skillHits.ts の dotApplicationFrames が絞る）
+      if (!auto && effect.condition) r.condition = resolveCondition(effect.condition, skill, levels[slot]);
+      // 持続ダメージ▲は「持続ダメージ」にだけ掛ける。自動攻撃は持続ダメージではない（plan/design-sustained-damage-up.md 3.2 節）。
+      // sustained: false の dot（暴風）も持続ダメージではない（plan/design-mast.md 2.3 節）
+      if (!auto && effect.sustained !== false) r.sustained = true;
+      if (auto && effect.core === true) r.core = true;
+      if (effect.assumes) r.assumes = effect.assumes;
+      resolved.push(r);
+    });
+  }
+  return resolved;
 }

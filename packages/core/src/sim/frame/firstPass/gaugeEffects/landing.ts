@@ -1,6 +1,6 @@
 // 1 パス目のゲージを溜める効果（../gaugeEffects.ts の createGaugeEffects）のうち、発のゲージを着弾のフレームに入れる口と、味方のゲージ
 // （allyGaugeAdd）。
-import { resolveAllyGaugeAdd } from '../../../effects/burstDamage.ts';
+import { resolveAllyGaugeAdd } from '../../../../skills/resolve.ts';
 import type { FirstPassResult } from '../../firstPass.ts';
 import type { FirstPassBase } from '../base.ts';
 import type { GaugeReserve } from './reserve.ts';

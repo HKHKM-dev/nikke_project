@@ -3,14 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
 import type { EnemyInput } from '../../sim/damage.ts';
-import {
-  computeBurstHit,
-  oneHitValue,
-  resolveDamageEffects,
-  type ResolvedSkillDamage,
-} from '../../sim/effects/burstDamage.ts';
+import { computeBurstHit, oneHitValue } from '../../sim/effects/burstDamage.ts';
+import { resolveDamageEffects, type ResolvedSkillDamage, MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { applyTreasure, TREASURE_PHASE_MAX } from '../treasure.ts';
 
 type Effects = { effects: Record<string, unknown>[] };

@@ -2,10 +2,9 @@
 // バーストの命中回数条件▼の間隔）
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
-import { resolveDamageEffects } from '../../sim/effects/burstDamage.ts';
+import { resolveDamageEffects, MAX_SKILL_LEVELS } from '../resolve.ts';
 import { resolveCycleEvery } from '../../sim/effects/cycles.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { MAX_SKILL_LEVELS } from '../resolve.ts';
 
 type Effects = { effects: Record<string, unknown>[] };
 type Raw = { skills: { skill1: Effects; skill2: Effects; burst: Effects } };

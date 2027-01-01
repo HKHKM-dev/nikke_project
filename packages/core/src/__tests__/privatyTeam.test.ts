@@ -3,7 +3,7 @@
 // ターゲット指定は中身を持たない敵の状態（目録の withoutContents）で、S2 の条件 enemyState だけが読む（C-0921・C-1811・C-0923・C-0924）。
 import { describe, expect, it } from 'vitest';
 import { hitFramesOf } from '../sim/burst/schedule.ts';
-import { resolveBurstUsePause } from '../sim/effects/burstDamage.ts';
+import { resolveBurstUsePause } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';

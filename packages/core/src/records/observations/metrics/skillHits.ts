@@ -8,8 +8,14 @@ import {
 } from '../../../sim/burst/schedule.ts';
 import { dotTicks, restartDotTicks } from '../../../sim/frame/dot.ts';
 import type { SimResult } from '../../../sim/engine.ts';
-import { expectedHitCount, resolveDotEffects, type ResolvedDamageEffect } from '../../../sim/effects/burstDamage.ts';
-import { MAX_SKILL_LEVELS, isResolvedChance, isResolvedShotCount } from '../../../skills/resolve.ts';
+import { expectedHitCount } from '../../../sim/effects/burstDamage.ts';
+import {
+  resolveDotEffects,
+  type ResolvedDamageEffect,
+  MAX_SKILL_LEVELS,
+  isResolvedChance,
+  isResolvedShotCount,
+} from '../../../skills/resolve.ts';
 import { chanceFires } from '../../../sim/effects/triggerFrames.ts';
 import { hpRatioStepIndexOf, isStateOrigin, itemsOf, stateEndFrames } from '../../../sim/effects/holders.ts';
 import type { NamedStateId } from '../../../skills/states.ts';

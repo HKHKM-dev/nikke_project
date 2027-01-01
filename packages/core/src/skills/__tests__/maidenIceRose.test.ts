@@ -5,9 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { characterOf, fixedTeam, rawDefinition } from '../../__tests__/teamHelpers.ts';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
-import { resolveBurstDamage } from '../../sim/effects/burstDamage.ts';
+import { resolveBurstDamage, MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { MAX_SKILL_LEVELS } from '../resolve.ts';
 
 type Effects = { effects: Record<string, unknown>[] };
 type Raw = { skills: { skill1: Effects; skill2: Effects; burst: Effects } };

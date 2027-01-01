@@ -2,8 +2,8 @@
 
 - 何のための文書か: いまのコードで「core」「sim」「calc」と呼ばれているものの役割と依存の向きを調べ、重なり・あいまいな境目・逆向きの依存を洗い出して、境目の案と、いつ・どの単位で行うかの判断の材料を書く
 - 対象: `packages/core/src/`（全体）、`apps/web/src/` の計算まわり（`calcView.ts`・`compute.ts`・Worker まわり）、`packages/core/scripts/sim-run.ts`。計算の中身と結果は変えない
-- 状態: 案 A は完了（8 節）。案 B は行うと決めた（9.6 節）。承認済みで、B-1 から順に実装中（9.3 節）
-- 関連: [design-unify-sim-calc.md](design-unify-sim-calc.md)（calc のモデルを消して sim に一本化した決定）、[design-split-first-pass.md](design-split-first-pass.md)（1 パス目の分割。6 節の確かめ方をこの文書の段でも使う）、[design-split-skill-holders.md](design-split-skill-holders.md)（衝突を減らすための分割を見送った判断）、[design-complexity-candidates.md](design-complexity-candidates.md)、[requirements.md](requirements.md)「構成」。課題は [backlog.md](backlog.md) の「core・sim・calc の役割を整理する」と「リファクタリングをいつ行うかを決める」
+- 状態: 完了（案 A は 8 節、案 B は 9 節）
+- 関連: [design-unify-sim-calc.md](design-unify-sim-calc.md)（calc のモデルを消して sim に一本化した決定）、[design-split-first-pass.md](design-split-first-pass.md)（1 パス目の分割。6 節の確かめ方をこの文書の段でも使う）、[design-split-skill-holders.md](design-split-skill-holders.md)（衝突を減らすための分割を見送った判断）、[design-complexity-candidates.md](design-complexity-candidates.md)、[requirements.md](requirements.md)「構成」。コードの整理の時期の決まりは [pr-guide.md](pr-guide.md)「コードの整理をいつ行うか」
 - 作成日: 2026-12-21
 - 調べた時点: main の 7f33477c。行数・import の数・commit の数はその時点の調べで、判断の材料。以後は書き直さない
 
@@ -360,3 +360,4 @@ B-1 の PR では、その時の main に当て直して、もう一度確かめ
 - 2027-01-01: B-4 の 2 を入れた（#1857）。B-4 の 3 で、`sim/engine.ts` から、注記を `sim/engineNotes.ts`、出来事の列を `sim/traceEvents.ts`、両方が使う `shotParts` を `sim/shotParts.ts` に分けた。
 - 2027-01-01: B-4 の 3 を入れた（#1859）。B-4 の 4 で、`timeline.ts` から、トリガーの発火の列と件を作る関数を `sim/effects/triggerFrames.ts` に分けた。
 - 2027-01-01: B-4 の 4 を入れた（#1860）。相手の 3 本目（#1861）の後に、B-4 の 5 で、`skills/resolve.ts` を `skills/resolve/` の 12 ファイルに分けた。`resolve.ts` は再公開だけの入口で、読む側の import は変わらない。
+- 2027-01-01: B-4 の 5 を入れた（#1863）。B-4 の 6 で、`burstDamage.ts` の Lv の値に直す部分を `skills/resolve/` の `damage.ts`・`dot.ts`・`gauge.ts` に移した。これで案 B の段は全部済み、課題を閉じた。

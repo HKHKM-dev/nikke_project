@@ -10,19 +10,20 @@ import { planTeamRun } from '../../sim/frame/plan.ts';
 import { DEFAULT_WEAPON_MODEL } from '../../weapons.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { framesToGameSeconds, gameSecondsToFrames } from '../../time.ts';
-import { oneHitValue, perCountFrames, resolveDamageEffects } from '../../sim/effects/burstDamage.ts';
-import { applyResolvedEffect, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
-import { runSimulation } from '../../sim/engine.ts';
-import { stackItems } from '../../sim/effects/stacks.ts';
-import { unnamedEffectOf, itemsOf } from '../../sim/effects/holders.ts';
-import { triggerFrames } from '../../sim/effects/triggerFrames.ts';
+import { oneHitValue, perCountFrames } from '../../sim/effects/burstDamage.ts';
 import {
+  resolveDamageEffects,
   MAX_SKILL_LEVELS,
   resolveMaxStacksUps,
   resolveStateContents,
   resolveStateGrants,
   skillValue,
 } from '../resolve.ts';
+import { applyResolvedEffect, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
+import { runSimulation } from '../../sim/engine.ts';
+import { stackItems } from '../../sim/effects/stacks.ts';
+import { unnamedEffectOf, itemsOf } from '../../sim/effects/holders.ts';
+import { triggerFrames } from '../../sim/effects/triggerFrames.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 

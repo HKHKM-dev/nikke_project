@@ -1,6 +1,6 @@
 // 1 パス目（../firstPass.ts の runFirstPassOnce）の射撃の止まり（plan/design-split-first-pass.md 3.4 節・9.3 節）: 射撃の回数で止まる
 // 止まり（shotPause）・自分のバーストの発動の止まり・状態が付いた時の止まり。止めるフレーム数は射手（手順 1）が減らす。
-import { resolveAppliedPauses, resolveBurstUsePause, resolveShotPauses } from '../../effects/burstDamage.ts';
+import { resolveAppliedPauses, resolveBurstUsePause, resolveShotPauses } from '../../../skills/resolve.ts';
 import { countShotEvent, type ShotCountEveryAt } from '../../effects/triggers.ts';
 import type { ShotCountKind } from '../../../skills/types.ts';
 import type { FirstPassBase } from './base.ts';

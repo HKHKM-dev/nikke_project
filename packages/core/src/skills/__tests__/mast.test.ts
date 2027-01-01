@@ -3,8 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { defenceAfterDown, type EnemyInput } from '../../sim/damage.ts';
 import { applyResolvedEffect, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
-import { resolveDotEffects } from '../../sim/effects/burstDamage.ts';
-import { MAX_SKILL_LEVELS, resolveStateGrants } from '../resolve.ts';
+import { resolveDotEffects, MAX_SKILL_LEVELS, resolveStateGrants } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 import { fixedEnemy } from '../../__tests__/teamHelpers.ts';

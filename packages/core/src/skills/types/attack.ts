@@ -7,7 +7,7 @@ import type { AppliedTrigger, EffectTrigger, ShotCountTrigger } from './trigger.
 /**
  * 周期の自動攻撃（「機能：…自動攻撃する／ダメージ：最終攻撃力の X%／攻撃間隔：N 秒／維持時間：Y 秒」。
  * アニス：スターのシューティングスター、ベスティーのミサイルコンテナ。plan/design-anis-star-s2-burst.md 2.2 節）。
- * 1 ヒットの式と刻みは dot と同じ（解決で dot の形にして流す。sim/effects/burstDamage.ts の resolveDotEffects）。持続ダメージではないので
+ * 1 ヒットの式と刻みは dot と同じ（解決で dot の形にして流す。skills/resolve/dot.ts の resolveDotEffects）。持続ダメージではないので
  * 種類を分け、画面のラベルを「自動攻撃」にする。対象は敵 1 体の前提
  */
 export type AutoAttackEffect = {

@@ -2,10 +2,9 @@
 // 1 回ごとに、グレイブの target_burst_energy_pershot × 38.96% を足す（C-1154）。持つ枠が 2 つ以上なら足し合わせる（同 2.2 節）。
 import { describe, expect, it } from 'vitest';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { resolveAllyGaugeAdd } from '../sim/effects/burstDamage.ts';
+import { resolveAllyGaugeAdd, MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
 import { METRICS } from '../records/observations/metrics/index.ts';
-import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { SimResult } from '../sim/engine.ts';
 import type { NamedStateId } from '../skills/states.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

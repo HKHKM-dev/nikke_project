@@ -3,8 +3,8 @@ import { makeCharacter } from '../../../__tests__/fixtures.ts';
 import { computeTriggerDamage, type EnemyInput } from '../../damage.ts';
 import type { SkillRaw } from '../../../types.ts';
 import { ZERO_BUFFS } from '../buffs.ts';
-import { BURST_SKILL_FULL_BURST_BONUS, computeBurstHit, resolveBurstDamage, slotBurstHit } from '../burstDamage.ts';
-import { MAX_SKILL_LEVELS } from '../../../skills/resolve.ts';
+import { BURST_SKILL_FULL_BURST_BONUS, computeBurstHit, slotBurstHit } from '../burstDamage.ts';
+import { resolveBurstDamage, MAX_SKILL_LEVELS } from '../../../skills/resolve.ts';
 import type { SkillDefinition } from '../../../skills/types.ts';
 import { fixedEnemy } from '../../../__tests__/teamHelpers.ts';
 

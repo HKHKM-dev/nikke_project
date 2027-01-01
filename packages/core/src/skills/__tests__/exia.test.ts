@@ -2,8 +2,14 @@
 // 攻撃力▲・宝物版 S2 の発動者基準の攻撃力▲・バーストの倍率と防御力▼・追加ダメージ・宝物版の受けるダメージ▲）
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { resolveBurstDamage, resolveDamageEffects } from '../../sim/effects/burstDamage.ts';
-import { MAX_SKILL_LEVELS, resolveStateContents, resolveTimed, type SkillLevels } from '../resolve.ts';
+import {
+  resolveBurstDamage,
+  resolveDamageEffects,
+  MAX_SKILL_LEVELS,
+  resolveStateContents,
+  resolveTimed,
+  type SkillLevels,
+} from '../resolve.ts';
 import { applyTreasure, type TreasurePhase } from '../treasure.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { gameSecondsToFrames } from '../../time.ts';

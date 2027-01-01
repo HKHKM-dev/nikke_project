@@ -1,7 +1,7 @@
 // 1 パス目（../firstPass.ts の runFirstPassOnce）の召喚の攻撃（plan/design-split-first-pass.md 3.4 節。plan/design-ein-near-feather.md）:
 // 発動で召喚を置き、攻撃のフレームとゲージを数える。
 import { FRAMES_PER_GAME_SECOND, gameSecondsToFrames } from '../../../time.ts';
-import type { ResolvedDamageEffect } from '../../effects/burstDamage.ts';
+import type { ResolvedDamageEffect } from '../../../skills/resolve.ts';
 import { effectFrameOf } from '../../burst/schedule.ts';
 import {
   isSummonAttackTrigger,

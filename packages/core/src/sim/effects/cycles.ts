@@ -11,8 +11,8 @@
 import { gameSecondsToFrames } from '../../time.ts';
 import { fullChargeFrameSet, type ShotLog } from '../frame/shots.ts';
 import type { CharacterData, LocalizedText, SkillRaw } from '../../types.ts';
-import type { ResolvedDamageEffect } from './burstDamage.ts';
 import {
+  type ResolvedDamageEffect,
   isResolvedShotCount,
   resolveTrigger,
   skillValue,

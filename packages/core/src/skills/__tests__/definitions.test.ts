@@ -7,13 +7,11 @@ import { stanceFrames } from '../../sim/frame/firing.ts';
 import {
   resolveBurstDamage,
   resolveDamageEffects,
-  resolveDotEffects,
   resolvePerShotDamage,
+  resolveDotEffects,
   resolveShotGauges,
   resolveShotPauses,
   resolveTimerGauges,
-} from '../../sim/effects/burstDamage.ts';
-import {
   MAX_SKILL_LEVELS,
   resolveCoverHeals,
   resolveInstant,
@@ -22,9 +20,10 @@ import {
   resolveStateContents,
   resolveTimed,
   skillValue,
+  SKILL_LEVEL_MAX,
+  targetPhraseOf,
 } from '../resolve.ts';
 import { counterMax } from '../counters.ts';
-import { SKILL_LEVEL_MAX, targetPhraseOf } from '../resolve.ts';
 import { ATTACK_SPEED_WEAPONS } from '../parse/timed.ts';
 import { applyTreasure, TREASURE_PHASE_MAX } from '../treasure.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';

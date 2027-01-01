@@ -1,5 +1,5 @@
 // 1 パス目のゲージを溜める効果（../gaugeEffects.ts の createGaugeEffects）のうち、クールタイムの印の無い周期のゲージ（burstGaugeHit）。
-import { resolveTimerGauges } from '../../../effects/burstDamage.ts';
+import { resolveTimerGauges } from '../../../../skills/resolve.ts';
 import { timerFramesOf } from '../../../effects/triggerFrames.ts';
 import type { FirstPassBase } from '../base.ts';
 import type { Gauge } from '../gauge.ts';
