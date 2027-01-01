@@ -298,7 +298,7 @@ function parseCountingWindow(
   if (!allowDuring)
     fail(
       `${path}.during`,
-      'a counting window (during) is only allowed in damage, timed, state, ammoRefill, counterChange and removeState',
+      'a counting window (during) is only allowed in damage, timed, ammoRefill, counterChange and removeState',
     );
   if (v.during === undefined) fail(`${path}.reset`, 'reset needs during');
   if (isRecord(v.during)) {
@@ -355,10 +355,7 @@ function parseFiringWindow(
 ): void {
   if (v.firesDuring !== undefined) {
     if (!options.during || options.during === 'stateOnly') {
-      fail(
-        `${path}.firesDuring`,
-        'a firing window (firesDuring) is only allowed in damage, timed, state and ammoRefill',
-      );
+      fail(`${path}.firesDuring`, 'a firing window (firesDuring) is only allowed in damage, timed and ammoRefill');
     }
     if (v.during !== undefined) fail(`${path}.firesDuring`, 'firesDuring cannot be used with during');
     trigger.firesDuring = oneOf(FIRING_WINDOWS, v.firesDuring, `${path}.firesDuring`);

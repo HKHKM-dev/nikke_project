@@ -58,7 +58,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "modeB",
           "trigger": "burstUse",
           "target": "self",

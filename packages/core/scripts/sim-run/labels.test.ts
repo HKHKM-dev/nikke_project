@@ -102,7 +102,7 @@ describe('stateLabelOf', () => {
   const effect = (fields: Record<string, unknown>): SkillEffect => fields as unknown as SkillEffect;
 
   it('adds the state id to the effects that name a state, and nothing to the others', () => {
-    expect(stateLabelOf(effect({ kind: 'state', state: 'camouflage' }))).toBe(' camouflage');
+    expect(stateLabelOf(effect({ kind: 'timed', state: 'camouflage' }))).toBe(' camouflage');
     expect(stateLabelOf(effect({ kind: 'removeState', state: 'metalSigma' }))).toBe(' metalSigma');
     expect(stateLabelOf(effect({ kind: 'removeState', state: 'callingCard', target: 'enemy' }))).toBe(
       ' callingCard(enemy)',

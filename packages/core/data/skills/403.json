@@ -59,7 +59,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "exploreRouteStage1",
           "trigger": {
             "count": "normalShot",
@@ -91,7 +91,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "exploreRouteStage2",
           "trigger": {
             "count": "normalShot",
@@ -128,7 +128,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "exploreRouteStage3",
           "trigger": {
             "count": "normalShot",

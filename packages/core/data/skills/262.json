@@ -135,7 +135,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "ragingCurrent",
           "trigger": {
             "count": "fullChargeShot"
@@ -182,12 +182,7 @@
           "ja": "フルチャージ攻撃が「ターゲット」でないラプチャーに命中した時の緩流（チャージ時間 1 秒で固定・持続。激流解除）は、敵が「ターゲット」の単体ボスだけの前提では起きない",
           "en": "Gentle Current (charge time fixed at 1 s, continuous; removes Raging Current) on landing a full-charge attack on a Rapture that is not the stage target does not occur under the premise of a single boss that is the stage target",
           "kind": "outOfScope",
-          "effect": {
-            "kind": "state",
-            "stat": "unknown",
-            "target": "self",
-            "trigger": "fullChargeShot"
-          }
+          "effect": { "kind": "timed", "stat": "unknown", "target": "self", "trigger": "fullChargeShot" }
         }
       ]
     },

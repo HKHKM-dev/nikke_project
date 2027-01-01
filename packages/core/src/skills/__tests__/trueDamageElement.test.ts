@@ -141,7 +141,7 @@ describe('durationUntil・inFullBurst・atStart の検証', () => {
 
   it('rejects inFullBurst: false on a state grant', () => {
     const grant = {
-      kind: 'state',
+      kind: 'timed',
       state: 'highwayToHell1',
       trigger: { count: 'fullChargeShot' },
       target: 'self',

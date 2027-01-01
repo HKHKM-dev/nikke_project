@@ -34,7 +34,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "swordCoin",
           "trigger": "battleStart",
           "target": "allies",

@@ -1,5 +1,6 @@
 // スキル定義の読み込みの検査のうち、定義のファイル（data/skills/{resourceId}.json）と索引の読み込みの入口。型は ../types/definition.ts
 import {
+  isStateGrant,
   type BurstStepChangeEffect,
   type ClaimRefs,
   deriveSkillSupport,
@@ -50,7 +51,7 @@ function weaponChangeGrantsOf(
     if (e.kind !== 'weaponChange' || e.state === undefined) return;
     const raw = raws[i] as Record<string, Json>;
     const grant: Record<string, Json> = {
-      kind: 'state',
+      kind: 'timed',
       state: e.state,
       trigger: raw.trigger!,
       target: 'self',
@@ -59,7 +60,7 @@ function weaponChangeGrantsOf(
     for (const key of ['durationRef', 'durationSeconds', 'condition', 'claims'] as const)
       if (raw[key] !== undefined) grant[key] = raw[key];
     const parsed = parseEffect(grant, `${path}.effects[${i}].state`, slot);
-    if (parsed.kind !== 'state') throw new Error('unreachable: a state grant parsed to another kind');
+    if (!isStateGrant(parsed)) throw new Error('unreachable: a state grant parsed without a name');
     parsed.weaponChangeOf = true;
     // 持ち替えの遅れ（V-1025）は、状態の付与の欄としては burstUse に書けないので、ここで写す
     if (e.delayFrames !== undefined) parsed.delayFrames = e.delayFrames;
@@ -132,9 +133,9 @@ export function parseSkillDefinition(raw: Json): SkillDefinition {
   );
   validateCrossChecks(skills, 'skills');
   const def: SkillDefinition = { formatVersion: 1, resourceId: raw.resourceId, checkedAt: raw.checkedAt, skills };
-  // 古い形の states は弾く（静的な付与（kind: 'state'）で書く）
+  // 古い形の states は弾く（静的な付与（名前 state のある timed）で書く）
   if (raw.states !== undefined) {
-    fail('states', 'states was replaced by a static state grant (kind "state". plan/design-named-state.md)');
+    fail('states', 'states was replaced by a static state grant (a timed with state. plan/design-named-state.md)');
   }
   if (raw.treasureSkills !== undefined) {
     const treasure = raw.treasureSkills;

@@ -22,7 +22,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "warmUp",
           "trigger": {
             "count": "fullChargeShot"

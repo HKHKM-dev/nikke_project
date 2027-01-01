@@ -64,7 +64,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "decoy",
           "trigger": "battleStart",
           "target": "self",
@@ -79,7 +79,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "decoy",
           "trigger": "burstStage3Enter",
           "target": "self",
@@ -90,7 +90,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "beauty",
           "trigger": {
             "everySeconds": 3

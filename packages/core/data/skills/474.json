@@ -110,7 +110,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "expansiveArmament",
           "trigger": "burstUse",
           "target": "self",

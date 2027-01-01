@@ -7,6 +7,7 @@ import { compositionAllows, resolveSelfState, selfStateLookupsForTeam } from '..
 import { effectReads } from '../skills/indirect.ts';
 import { applyTreasure, treasureSlots } from '../skills/treasure.ts';
 import {
+  isStateGrant,
   INDIRECT_PATH_NAMES,
   SHOT_COUNT_KINDS,
   TEAM_COUNT_KINDS,
@@ -221,7 +222,7 @@ export type MinimalElement = {
 function stateStatsOf(def: SkillDefinition, state: NamedStateId): string[] {
   for (const slot of SKILL_SLOTS) {
     for (const g of def.skills[slot].effects) {
-      if (g.kind === 'state' && g.state === state && g.contents !== undefined) return g.contents.map(contentStatOf);
+      if (isStateGrant(g) && g.state === state && g.contents !== undefined) return g.contents.map(contentStatOf);
     }
   }
   return [];
@@ -250,7 +251,7 @@ function shapeOfEffect(e: SkillEffect, def: SkillDefinition): NonNullable<Minima
     kind: e.kind,
     ...(typeof v.stat === 'string' ? { stat: v.stat } : {}),
     // 自分の状態の消去（cancelState の self）と状態の維持の延長（stateExtend）も、解除と同じく相手の状態の中身
-    ...(e.kind === 'state' ||
+    ...(isStateGrant(e) ||
     e.kind === 'removeState' ||
     (e.kind === 'stackChange' && !isAllStackableChange(e)) ||
     e.kind === 'stateExtend' ||
@@ -447,7 +448,12 @@ const EDGE_EARLY_CLASSES: readonly ElementClass[] = ['damageValue', 'critRate'];
  * この効果の場所を含むときだけ返す。付き始めを早める範囲は、1 パス目で読む分類の効果には当てない（undefined）
  */
 export function claimEdgeRange(claim: Claim, element: MinimalElement): EdgeRange | undefined {
-  if (element.type !== 'effect' || element.shape?.kind !== 'timed' || element.effectRef?.subIndex !== undefined)
+  if (
+    element.type !== 'effect' ||
+    element.shape?.kind !== 'timed' ||
+    element.shape.stats !== undefined ||
+    element.effectRef?.subIndex !== undefined
+  )
     return undefined;
   if (claim.state !== '仮説' || claim.edge === undefined || claim.subject === undefined || !('places' in claim.subject))
     return undefined;
@@ -549,10 +555,10 @@ export function classOf(element: MinimalElement): ElementClass {
   if (element.type === 'normalCondition') return 'normalCondition';
   const shape = element.shape;
   if (shape === undefined || shape.kind === 'unknown') return 'unknown';
-  if (shape.kind === 'passive' || shape.kind === 'timed') return statClassOf(shape.stat);
+  if (shape.kind === 'passive' || (shape.kind === 'timed' && shape.stats === undefined)) return statClassOf(shape.stat);
   // 自分の状態の消去と状態の維持の延長も、相手の状態の中身で分類する（shapeOfEffect）
   if (
-    shape.kind === 'state' ||
+    shape.kind === 'timed' ||
     shape.kind === 'removeState' ||
     shape.kind === 'stackChange' ||
     shape.kind === 'stateExtend' ||

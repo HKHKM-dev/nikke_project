@@ -22,7 +22,7 @@ describe('ベロータ：パンプキンウィッチの定義', () => {
   it('defines every slot, with the right-ally buffs on targetAdjacent "right"', () => {
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill1.effects).toMatchObject([
-      { kind: 'state', state: 'ghostCostume', trigger: 'fullBurstStart', target: 'self', buffType: 'buff' },
+      { kind: 'timed', state: 'ghostCostume', trigger: 'fullBurstStart', target: 'self', buffType: 'buff' },
       {
         kind: 'timed',
         buffType: 'buff',
@@ -35,7 +35,7 @@ describe('ベロータ：パンプキンウィッチの定義', () => {
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['outOfScope', 'indirect']);
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects).toMatchObject([
-      { kind: 'state', state: 'ghostlyPrank', condition: { selfState: { state: 'ghostCostume' } } },
+      { kind: 'timed', state: 'ghostlyPrank', condition: { selfState: { state: 'ghostCostume' } } },
       {
         kind: 'timed',
         buffType: 'buff',

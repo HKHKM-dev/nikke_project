@@ -28,7 +28,7 @@ const ended = { ended: 'prediction' };
  * 周期より 1 フレーム短い
  */
 const prediction = (durationSeconds: number) => ({
-  kind: 'state',
+  kind: 'timed',
   state: 'prediction',
   trigger: { everySeconds: 2 },
   target: 'self',
@@ -37,7 +37,7 @@ const prediction = (durationSeconds: number) => ({
   contents,
 });
 const onEnded = (state: string) => ({
-  kind: 'state',
+  kind: 'timed',
   state,
   trigger: ended,
   target: 'self',
@@ -79,7 +79,7 @@ const readers = (durationSeconds: number) => [
   prediction(durationSeconds),
   onEnded('overheatI'),
   {
-    kind: 'state',
+    kind: 'timed',
     state: 'overheatII',
     trigger: { everySeconds: 2 },
     target: 'self',

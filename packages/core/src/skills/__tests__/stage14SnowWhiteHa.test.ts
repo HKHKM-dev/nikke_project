@@ -71,7 +71,7 @@ describe('語彙の検証', () => {
     copy.skills[s].effects[index] = { ...copy.skills[s].effects[index], ...patch };
     return () => parseSkillDefinition(copy);
   };
-  const grant = raw.skills.skill1.effects.findIndex((e) => e.kind === 'state');
+  const grant = raw.skills.skill1.effects.findIndex((e) => e.kind === 'timed' && e.state !== undefined);
   const sequential = raw.skills.skill1.effects.findIndex((e) => e.perCount !== undefined);
   const attack = raw.skills.skill2.effects.findIndex((e) => e.stat === 'attack');
 
@@ -271,7 +271,7 @@ describe('語彙の検証（PR 3）', () => {
     copy.skills[s].effects[index] = { ...copy.skills[s].effects[index], ...patch };
     return () => parseSkillDefinition(copy);
   };
-  const grant = rawBurst.skills.burst.effects.findIndex((e) => e.kind === 'state');
+  const grant = rawBurst.skills.burst.effects.findIndex((e) => e.kind === 'timed' && e.state !== undefined);
   const uses = rawBurst.skills.skill1.effects.findIndex((e) => e.kind === 'stackChange');
   const charge = rawBurst.skills.skill2.effects.findIndex((e) => e.stat === 'chargeDamage');
 

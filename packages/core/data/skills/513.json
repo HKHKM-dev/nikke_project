@@ -52,18 +52,14 @@
           "ja": "フォーカス状態（操作キャラ）の時の、味方全体の射撃集中は、敵 1 体の前提では与ダメージを変えない（狙う敵をそろえる効果。敵の構造に関わる）",
           "en": "The Focus Fire on all allies while this unit is Focusing (controlled) does not change damage with a single enemy (it aligns the allies' targets; it concerns enemy structure)",
           "kind": "outOfScope",
-          "effect": {
-            "kind": "state",
-            "target": "allies",
-            "trigger": "unknown"
-          }
+          "effect": { "kind": "timed", "stat": "unknown", "target": "allies", "trigger": "unknown" }
         }
       ]
     },
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "bubble",
           "trigger": "battleStart",
           "target": "enemy",

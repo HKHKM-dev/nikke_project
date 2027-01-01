@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "clearVision",
           "trigger": "battleStart",
           "target": "self",
@@ -37,7 +37,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "clearVision",
           "trigger": "fullBurstEnd",
           "target": "self",
@@ -139,7 +139,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "clearerVision",
           "trigger": "burstUse",
           "target": "self",

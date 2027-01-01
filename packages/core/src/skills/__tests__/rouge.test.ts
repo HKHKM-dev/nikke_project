@@ -21,7 +21,7 @@ const effectOf = (effect: Record<string, unknown>) =>
   parseSkillDefinition(definitionWith(effect)).skills.skill1.effects[0]!;
 
 const grant = {
-  kind: 'state',
+  kind: 'timed',
   state: 'swordCoin',
   trigger: 'battleStart',
   target: 'allies',
@@ -76,9 +76,7 @@ describe('「両隣の味方」（targetAdjacent）', () => {
       /targetAdjacent: cannot be combined with excludeSelf/,
     );
     const passive = { kind: 'passive', target: 'allies', targetAdjacent: true, stat: 'attack', ref: 1 };
-    expect(() => parseSkillDefinition(definitionWith(passive))).toThrow(
-      /targetAdjacent is only allowed in timed and state/,
-    );
+    expect(() => parseSkillDefinition(definitionWith(passive))).toThrow(/targetAdjacent is only allowed in timed/);
   });
 
   it('lets includeSelf go with targetAdjacent', () => {

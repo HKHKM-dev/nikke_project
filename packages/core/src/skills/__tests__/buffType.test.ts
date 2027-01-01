@@ -22,9 +22,7 @@ const named = (predicate: typeof isRemovableDebuff): string[] => {
     [d.skills, d.treasureSkills ?? {}].flatMap((group) =>
       SKILL_SLOTS.flatMap((slot) =>
         (group[slot]?.effects ?? []).flatMap((e) =>
-          (e.kind === 'timed' || e.kind === 'state') && predicate(e)
-            ? [`${d.resourceId} ${e.kind === 'state' ? e.state : e.stat}`]
-            : [],
+          e.kind === 'timed' && predicate(e) ? [`${d.resourceId} ${e.state ?? e.stat}`] : [],
         ),
       ),
     ),
@@ -68,7 +66,9 @@ describe('buffType の読み込み', () => {
       raw.skills[slot]!.effects[index]!.buffType = buffType;
       return parseSkillDefinition(raw);
     };
-    const timed = rawDefinition<Raw>(354).skills.skill2!.effects.findIndex((e) => e.kind === 'timed');
+    const timed = rawDefinition<Raw>(354).skills.skill2!.effects.findIndex(
+      (e) => e.kind === 'timed' && e.state === undefined,
+    );
     expect(change(354, 'skill2', timed, undefined)).toThrow(/buffType/);
     expect(change(354, 'skill2', timed, 'good')).toThrow(/buffType/);
     expect(change(354, 'skill1', 0, undefined)).toThrow(/buffType/);
@@ -95,7 +95,7 @@ describe('buffType の無い古い記録', () => {
   const timed = { kind: 'timed', trigger: 'burstUse', target: 'allies', ref: 1, durationSeconds: 5 };
 
   it('同じ名前の状態、元の効果、敵か味方かの順に補う', () => {
-    const star = { kind: 'state', state: 'shootingStar', trigger: 'burstUse', target: 'self', durationRef: 2 };
+    const star = { kind: 'timed', state: 'shootingStar', trigger: 'burstUse', target: 'self', durationRef: 2 };
     expect(add(star, 4)).toMatchObject({ state: 'shootingStar', buffType: 'none' });
     expect(add({ ...timed, stat: 'attack' })).toMatchObject({ buffType: 'buff' });
     expect(add({ ...timed, stat: 'damageTaken' })).toMatchObject({ buffType: 'debuff' });

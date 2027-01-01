@@ -65,7 +65,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "demonsBreath",
           "trigger": "burstUse",
           "target": "self",

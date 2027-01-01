@@ -89,7 +89,7 @@ export function parseStateGrantEffect(v: Record<string, Json>, path: string): St
   const fields = parseTimedFields(v, path, undefined, true);
   // 「〈絞り込み〉の味方 N 機」（allies の N）は timed だけ（使い手がいない。plan/design-kiri.md 2 節）
   if (fields.target === 'allies' && (fields.targetCount !== undefined || fields.targetCountRef !== undefined))
-    fail(path, 'targetCount / targetCountRef on "allies" are only allowed in timed');
+    fail(path, 'targetCount / targetCountRef on "allies" are only allowed in timed without state');
   // 発数の維持のスタックは timed だけ（使い手がいない。plan/design-zwei.md 2.3 節）
   if (fields.durationShots !== undefined || fields.durationShotsRef !== undefined) {
     if (fields.maxStacks !== undefined || fields.maxStacksRef !== undefined)
@@ -102,10 +102,10 @@ export function parseStateGrantEffect(v: Record<string, Json>, path: string): St
   validateNoSelfReference(fields, state, path);
   // 最終攻撃力の低い順と、順位の対象の段階の絞り込みは timed だけ（使い手がいない。plan/design-lowest-attack.md 2.1・2.2 節）
   if (fields.target === 'topAttack' && fields.targetBurstStep !== undefined)
-    fail(`${path}.targetBurstStep`, 'is only allowed in timed with target "topAttack"');
-  if (fields.target === 'lowestAttack') fail(`${path}.target`, 'lowestAttack is only allowed in timed');
+    fail(`${path}.targetBurstStep`, 'is only allowed in timed without state, with target "topAttack"');
+  if (fields.target === 'lowestAttack') fail(`${path}.target`, 'lowestAttack is only allowed in timed without state');
   const buffType = oneOf(BUFF_TYPES, v.buffType, `${path}.buffType`);
-  const effect: StateGrantEffect = { kind: 'state', state, ...fields, buffType };
+  const effect: StateGrantEffect = { kind: 'timed', state, ...fields, buffType };
   // 「〈stat〉増加効果が適用された時」の付与は自分にだけ（使い手はブレッディの味。plan/design-bready.md 2.1 節）
   if (isBuffAppliedTrigger(fields.trigger) && fields.target !== 'self')
     fail(`${path}.target`, 'a grant on a buff-applied trigger ({ buffApplied }) can only target "self"');
@@ -450,7 +450,7 @@ function parseStateContentItem(
     fail(`${path}.stat`, 'damageTaken is held by the enemy, not by a state of an ally');
   }
   // ペレットの数の固定は timed にだけ書ける（使い手がいない）。ペレット数▲は中身にも書ける（plan/design-fortune-mate.md 2.3 節）
-  if (timed.stat === 'singlePellet') fail(`${path}.stat`, `${timed.stat} is only allowed in timed`);
+  if (timed.stat === 'singlePellet') fail(`${path}.stat`, `${timed.stat} is only allowed in timed without state`);
   // 攻撃力の発数の維持は timed にだけ書ける（状態の中身は使い手がいない。plan/design-neve.md 2.1 節）
   if (timed.stat === 'attack' && (timed.durationShots !== undefined || timed.durationShotsRef !== undefined))
     fail(`${path}.stat`, 'a duration in shots is not supported for "attack" in the contents of a state');

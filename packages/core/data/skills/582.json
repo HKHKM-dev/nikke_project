@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "delusion",
           "trigger": "battleStart",
           "target": "self",
@@ -45,11 +45,7 @@
           "reads": [
             "barrier"
           ],
-          "effect": {
-            "kind": "state",
-            "target": "self",
-            "trigger": "normalShot"
-          },
+          "effect": { "kind": "timed", "stat": "unknown", "target": "self", "trigger": "normalShot" },
           "claims": [
             "C-1619"
           ]
@@ -126,7 +122,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "sharedDelusion",
           "trigger": "burstUse",
           "target": "self",

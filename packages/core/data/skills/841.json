@@ -60,7 +60,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "acidRound",
           "trigger": "battleStart",
           "target": "self",
@@ -75,7 +75,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "acidRound",
           "trigger": {
             "reloadEnd": true

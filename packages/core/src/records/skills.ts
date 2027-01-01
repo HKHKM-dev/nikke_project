@@ -4,6 +4,7 @@
 // 結論の model の文が定義の場所（`data/skills/830.json` の skill1 の effects[0] など）を書いているときは、その場所が
 // 定義の claims でその結論を指しているかも確かめる（効果の並べ替えで文が古くなるのを止める）。
 import {
+  isStateGrant,
   INDIRECT_PATH_NAMES,
   SKILL_NOTE_KINDS,
   SKILL_SLOTS,
@@ -81,7 +82,7 @@ export function entriesOf(
  * （付与の claims は状態の窓、項目の claims は中身の値の根拠。plan/design-named-state-impl.md 1.8 節）
  */
 export function claimedContentsOf(e: SkillEffect) {
-  if (e.kind !== 'state') return [];
+  if (!isStateGrant(e)) return [];
   return (e.contents ?? []).flatMap((item, subIndex) =>
     item.claims === undefined ? [] : [{ item, subIndex, claims: item.claims }],
   );
@@ -168,7 +169,7 @@ function citedAt(def: SkillDefinition, place: SkillPlace, claimId: string): bool
   if (place.index === undefined) return items.length === 0 ? undefined : items.some((x) => x.claims?.includes(claimId));
   if (place.subIndex !== undefined) {
     const effect = entry.effects[place.index];
-    const item = effect?.kind === 'state' ? effect.contents?.[place.subIndex] : undefined;
+    const item = effect !== undefined && isStateGrant(effect) ? effect.contents?.[place.subIndex] : undefined;
     return item === undefined ? undefined : (item.claims?.includes(claimId) ?? false);
   }
   const item = items[place.index];
@@ -300,28 +301,27 @@ function whileLabel(e: SkillEffect): string | undefined {
 
 /** 効果の短い説明（kind・トリガー・stat か damageType。状態の付与は状態と中身の stat、解除は外す状態） */
 export function effectLabel(e: SkillEffect): string {
-  const detail =
-    e.kind === 'state'
-      ? `${e.state}${e.contents === undefined ? '' : `（${e.contents.map(contentStatOf).join('・')}）`}`
-      : e.kind === 'removeState'
-        ? e.state
-        : e.kind === 'removeDebuff'
-          ? `${e.immunity === true ? 'デバフ効果免疫' : 'デバフ'} ${e.count} 個${e.target === 'debuffedRandom' ? `（デバフのかかった味方 ${e.targetCount ?? `値 ${e.targetCountRef}`} 機）` : ''}`
-          : e.kind === 'stackChange'
-            ? isAllStackableChange(e)
-              ? e.decrease
-                ? 'スタック可能デバフの全部（減少）'
-                : 'スタック可能バフの全部'
-              : `${e.state}${e.decrease ? '（減少）' : ''}`
-            : e.kind === 'counterChange'
-              ? `${e.counter}${e.decrease ? '（減少）' : ''}`
-              : e.kind === 'summon'
-                ? `${e.summon} ${e.lifetimesSeconds.length} 機`
-                : 'stat' in e
-                  ? e.stat
-                  : 'damageType' in e
-                    ? e.damageType
-                    : undefined;
+  const detail = isStateGrant(e)
+    ? `${e.state}${e.contents === undefined ? '' : `（${e.contents.map(contentStatOf).join('・')}）`}`
+    : e.kind === 'removeState'
+      ? e.state
+      : e.kind === 'removeDebuff'
+        ? `${e.immunity === true ? 'デバフ効果免疫' : 'デバフ'} ${e.count} 個${e.target === 'debuffedRandom' ? `（デバフのかかった味方 ${e.targetCount ?? `値 ${e.targetCountRef}`} 機）` : ''}`
+        : e.kind === 'stackChange'
+          ? isAllStackableChange(e)
+            ? e.decrease
+              ? 'スタック可能デバフの全部（減少）'
+              : 'スタック可能バフの全部'
+            : `${e.state}${e.decrease ? '（減少）' : ''}`
+          : e.kind === 'counterChange'
+            ? `${e.counter}${e.decrease ? '（減少）' : ''}`
+            : e.kind === 'summon'
+              ? `${e.summon} ${e.lifetimesSeconds.length} 機`
+              : 'stat' in e
+                ? e.stat
+                : 'damageType' in e
+                  ? e.damageType
+                  : undefined;
   return [e.kind, triggerLabel(e), whileLabel(e), detail].filter((x) => x !== undefined).join('・');
 }
 
@@ -369,7 +369,7 @@ export function renderSkills(characters: readonly DefinedCharacter[], claims: re
         if (e.claims !== undefined) citedEffects++;
         body.push(`  - effects[${i}] ${effectLabel(e)}${readsLabel(e.reads)}: ${claimList(e.claims, states)}`);
         // 中身の項目に claims があれば、項目の行も出す（無い項目の根拠は付与の claims）
-        if (e.kind !== 'state') return;
+        if (!isStateGrant(e)) return;
         e.contents?.forEach((c, j) => {
           if (c.claims !== undefined)
             body.push(`    - contents[${j}] ${contentStatOf(c)}: ${claimList(c.claims, states)}`);

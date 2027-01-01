@@ -99,9 +99,7 @@ describe('同じ部隊の味方の条件（squad）', () => {
           squad: { present: true },
         }),
       ),
-    ).toThrow(
-      /squad: only allowed in passive, timed, state, cooldownReduction, heal, burstReentry and burstStepChange/,
-    );
+    ).toThrow(/squad: only allowed in passive, timed, cooldownReduction, heal, burstReentry and burstStepChange/);
     expect(() => parseSkillDefinition(definitionWith({ ...cut, squad: { present: 'yes' } }))).toThrow(
       /present: expected a boolean/,
     );
@@ -158,7 +156,7 @@ describe('編成で決まる対象の枠（fixedTargetsOf）', () => {
     durationRef: 2,
   };
   const grant = {
-    kind: 'state',
+    kind: 'timed',
     state: 'swordCoin',
     trigger: 'battleStart',
     target: 'allies',

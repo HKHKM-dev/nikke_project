@@ -29,7 +29,7 @@ const defOf = (resourceId: number, effects: Record<string, unknown>[], extra: Re
 
 /** 自分の通常攻撃 every 回ごとに付く、維持 0 秒のカモフラージュ（付いた記録だけ） */
 const marker = (every: number) => ({
-  kind: 'state',
+  kind: 'timed',
   state: 'camouflage',
   trigger: { count: 'normalShot', every },
   target: 'self',
@@ -48,7 +48,7 @@ const onApplied = (stat: string, durationSeconds: number, target = 'self') => ({
 
 describe('{ applied } を timed・付与に開く読み込み', () => {
   const grant = {
-    kind: 'state',
+    kind: 'timed',
     state: 'batonPass',
     trigger: { applied: 'camouflage' },
     target: 'allies',
@@ -124,7 +124,7 @@ describe('{ applied } の発火（timed・付与）', () => {
 
   it('fires once when two sources put the state on the same frame', () => {
     const atStart = {
-      kind: 'state',
+      kind: 'timed',
       state: 'camouflage',
       trigger: 'battleStart',
       target: 'allies',
@@ -132,7 +132,7 @@ describe('{ applied } の発火（timed・付与）', () => {
       durationSeconds: 1,
     };
     const stack = {
-      kind: 'state',
+      kind: 'timed',
       state: 'batonPass',
       trigger: { applied: 'camouflage' },
       target: 'self',
@@ -155,7 +155,7 @@ describe('{ applied } の発火（timed・付与）', () => {
 
   it('fires at frame 0 on a static state', () => {
     const persona = {
-      kind: 'state',
+      kind: 'timed',
       state: 'persona',
       trigger: 'battleStart',
       target: 'self',
@@ -169,7 +169,7 @@ describe('{ applied } の発火（timed・付与）', () => {
 
   it('does not chain across definitions, while damage still fires on the chained record', () => {
     const atStart = {
-      kind: 'state',
+      kind: 'timed',
       state: 'camouflage',
       trigger: 'battleStart',
       target: 'self',
@@ -177,7 +177,7 @@ describe('{ applied } の発火（timed・付与）', () => {
       durationSeconds: 1,
     };
     const pass = {
-      kind: 'state',
+      kind: 'timed',
       state: 'batonPass',
       trigger: { applied: 'camouflage' },
       target: 'allies',
@@ -197,7 +197,7 @@ describe('{ applied } の発火（timed・付与）', () => {
 
   it('puts the effect on the stage of the grants of the state (stage 1 is seen by a same-frame condition)', () => {
     const atStart = {
-      kind: 'state',
+      kind: 'timed',
       state: 'camouflage',
       trigger: 'battleStart',
       target: 'self',

@@ -39,7 +39,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "collectHackingCode",
           "trigger": {
             "count": "lastShot"
@@ -172,7 +172,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "collectHackingCode",
           "trigger": {
             "count": "fullChargeShot"

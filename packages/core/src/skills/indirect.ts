@@ -9,7 +9,7 @@ import { SKILL_SLOTS, type IndirectPath, type SkillDefinition, type SkillEffect 
 /** 効果の読む側の印。書いた reads に、デバフ解除が外す効果（plan/design-debuff-removal-timed.md 2.6 節）は debuff を足す */
 export function effectReads(e: SkillEffect): IndirectPath[] {
   const reads = new Set(e.reads ?? []);
-  if ((e.kind === 'state' || e.kind === 'timed') && isRemovableDebuff(e)) reads.add('debuff');
+  if (e.kind === 'timed' && isRemovableDebuff(e)) reads.add('debuff');
   return [...reads];
 }
 

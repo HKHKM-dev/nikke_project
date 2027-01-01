@@ -9,6 +9,7 @@ import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { rawDefinition } from './data.ts';
 import { characterOf, fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
+import { kindOf } from './kindOf.ts';
 
 const ANIS = 12;
 const FLOWER = 304;
@@ -22,7 +23,7 @@ describe('アニスの定義', () => {
     expect(def.skills.skill2.support).toBe('noEffect');
     expect(def.skills.skill2.notes?.map((n) => n.kind)).toEqual(['indirect', 'noDamage']);
     expect(def.skills.burst.support).toBe('supported');
-    expect(def.skills.burst.effects.map((e) => e.kind)).toEqual(['burstDamage', 'timed']);
+    expect(def.skills.burst.effects.map(kindOf)).toEqual(['burstDamage', 'timed']);
   });
 });
 

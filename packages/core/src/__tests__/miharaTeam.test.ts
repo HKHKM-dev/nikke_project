@@ -21,7 +21,11 @@ const definition = (id: number) => parseSkillDefinition(rawDefinition(id));
 describe('ミハラ（161）の定義', () => {
   it('grants Highway to Hell 1 from the first Burst and 2 from the second, and is not static', () => {
     const def = definition(MIHARA);
-    expect(def.skills.skill2.effects.map((e) => (e.kind === 'state' ? [e.state, e.trigger] : e.kind))).toEqual([
+    expect(
+      def.skills.skill2.effects.map((e) =>
+        e.kind === 'timed' && e.state !== undefined ? [e.state, e.trigger] : e.kind,
+      ),
+    ).toEqual([
       ['highwayToHell1', { count: 'burstUse', atLeast: 1 }],
       ['highwayToHell2', { count: 'burstUse', atLeast: 2 }],
     ]);

@@ -41,7 +41,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "magician",
           "trigger": "fullBurstEnd",
           "target": "burstUsers",
@@ -88,7 +88,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "strength",
           "trigger": "fullBurstEnd",
           "target": "burstUsers",
@@ -116,7 +116,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "death",
           "trigger": "fullBurstEnd",
           "target": "allies",
@@ -163,7 +163,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "wheelOfFortune",
           "trigger": "burstUse",
           "target": "allies",
@@ -194,7 +194,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "judgment",
           "trigger": "burstUse",
           "target": "enemy",

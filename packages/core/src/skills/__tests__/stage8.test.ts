@@ -12,6 +12,7 @@ import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
 import { itemsOf, startOfFire } from '../../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
+import { kindOf } from '../../__tests__/kindOf.ts';
 
 const tenLevels = (v: string) => Array.from({ length: 10 }, () => v);
 const skill = (values: string[]): SkillRaw => ({
@@ -75,7 +76,7 @@ describe('parseSkillDefinition (Stage 8)', () => {
         },
       }),
     );
-    expect(def.skills.skill1.effects.map((e) => e.kind)).toEqual(['timed', 'damage', 'damage']);
+    expect(def.skills.skill1.effects.map(kindOf)).toEqual(['timed', 'damage', 'damage']);
     expect(def.skills.skill2.effects[0]).toMatchObject({ trigger: 'burstStage3Enter', stat: 'distributedDamage' });
   });
 

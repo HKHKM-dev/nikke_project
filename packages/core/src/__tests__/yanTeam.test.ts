@@ -24,9 +24,14 @@ describe('ヤンの定義', () => {
 
   it('defines S1, S2 and the Burst Skill damage, and leaves the forced movement out of scope', () => {
     expect(def.skills.skill1.support).toBe('supported');
-    expect(def.skills.skill1.effects.map((e) => e.kind === 'timed' && e.stat)).toEqual(['chargeDamage']);
+    expect(def.skills.skill1.effects.map((e) => e.kind === 'timed' && e.state === undefined && e.stat)).toEqual([
+      'chargeDamage',
+    ]);
     expect(def.skills.skill2.support).toBe('supported');
-    expect(def.skills.skill2.effects.map((e) => e.kind === 'timed' && e.stat)).toEqual(['attack', 'critRate']);
+    expect(def.skills.skill2.effects.map((e) => e.kind === 'timed' && e.state === undefined && e.stat)).toEqual([
+      'attack',
+      'critRate',
+    ]);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects.map((e) => e.kind)).toEqual(['burstDamage']);
     expect(def.skills.burst.notes?.map((n) => n.kind)).toEqual(['outOfScope']);

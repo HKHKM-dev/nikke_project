@@ -9,7 +9,7 @@ type Effects = { effects: Record<string, unknown>[] };
 const A2 = 811;
 const raw = rawDefinition<{ skills: { skill1: Effects; skill2: Effects; burst: Effects } }>(A2);
 const character = characterOf(A2);
-const grant = raw.skills.burst.effects.findIndex((e) => e.kind === 'state');
+const grant = raw.skills.burst.effects.findIndex((e) => e.kind === 'timed' && e.state !== undefined);
 const hpDown = raw.skills.burst.effects.findIndex((e) => e.kind === 'currentHpDown');
 
 const patched = (index: number, patch: Record<string, unknown>) => {

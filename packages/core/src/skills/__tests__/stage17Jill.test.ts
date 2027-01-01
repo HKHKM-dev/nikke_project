@@ -60,17 +60,19 @@ describe('硫酸弾の刻みのゲージ（C-1802）', () => {
 
   it('rejects a condition state that lasts until another state ends', () => {
     const raw = structuredClone(rawDefinition(JILL)) as {
-      skills: { skill2: { effects: { kind: string; durationUntil?: unknown }[] } };
+      skills: { skill2: { effects: { kind: string; state?: string; durationUntil?: unknown }[] } };
     };
-    const grants = raw.skills.skill2.effects.filter((e) => e.kind === 'state');
+    const grants = raw.skills.skill2.effects.filter((e) => e.kind === 'timed' && e.state !== undefined);
     for (const grant of grants) grant.durationUntil = { stateEnd: 'prediction' };
     raw.skills.skill2.effects.push({ ...grants[0]!, state: 'prediction', durationUntil: 'battleEnd' } as never);
     expect(() => parseSkillDefinition(raw as never)).toThrow(/cannot last until another state ends/);
   });
 
   it('charges only while the condition holds', () => {
-    const raw = structuredClone(rawDefinition(JILL)) as { skills: { skill2: { effects: { kind: string }[] } } };
-    raw.skills.skill2.effects = raw.skills.skill2.effects.filter((e) => e.kind !== 'state');
+    const raw = structuredClone(rawDefinition(JILL)) as {
+      skills: { skill2: { effects: { kind: string; state?: string }[] } };
+    };
+    raw.skills.skill2.effects = raw.skills.skill2.effects.filter((e) => e.kind !== 'timed' || e.state === undefined);
     const p = planTeamRun(
       fixedTeam([fixedSlot(JILL, { ...SLOT_OPTIONS, parsed: parseSkillDefinition(raw as never) })], 0, { enemy }),
     );
@@ -164,7 +166,7 @@ describe('読み込み', () => {
       parseSkillDefinition(
         def([
           {
-            kind: 'state',
+            kind: 'timed',
             state: 'acidRound',
             trigger: { reloadEnd: true },
             target: 'self',

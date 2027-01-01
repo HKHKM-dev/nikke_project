@@ -44,7 +44,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "antiATField",
           "trigger": {
             "count": "normalShot",
@@ -172,7 +172,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "annihilationState",
           "trigger": "burstUse",
           "target": "self",

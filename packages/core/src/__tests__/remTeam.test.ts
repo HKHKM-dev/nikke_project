@@ -29,7 +29,7 @@ describe('レムの定義', () => {
     expect(def.skills.skill2.notes?.map((n) => n.kind)).toEqual(['noDamage', 'outOfScope']);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'state', state: 'demonsBreath', target: 'self' },
+      { kind: 'timed', state: 'demonsBreath', target: 'self' },
       { kind: 'timed', target: 'allies', targetWeapon: 'RL', stat: 'attack', scaling: 'casterAttack' },
       { kind: 'timed', target: 'allies', targetWeapon: 'RL', stat: 'maxAmmo', scaling: 'flat' },
     ]);

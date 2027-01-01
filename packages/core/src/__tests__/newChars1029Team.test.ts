@@ -118,7 +118,7 @@ describe('5.2 「N 回順番に攻撃」（damage の hitsRef・hitIntervalFrame
 
 describe('10.2 節の e: 周期の付与の delayFrames', () => {
   const wound = {
-    kind: 'state',
+    kind: 'timed',
     state: 'openWounds',
     trigger: { everySeconds: 4 },
     target: 'enemy',
@@ -192,7 +192,7 @@ describe('5.3 状態の間だけ縮む周期（damage の periodShorten）', () 
   const shortened = { ...single, periodShorten: { state: 'followUp', slot: 'skill1', ref: 4 } };
   // 戦闘開始から 10 秒、自分に状態（中身なし）
   const grant = {
-    kind: 'state',
+    kind: 'timed',
     state: 'followUp',
     trigger: 'battleStart',
     target: 'self',
@@ -240,7 +240,7 @@ describe('5.3 状態の間だけ縮む周期（damage の periodShorten）', () 
 
 describe('11.2 の b 周期の倍率ダメージのヒットごとのゲージ（damage の gaugePerHit。V-0545）', () => {
   const grant = {
-    kind: 'state',
+    kind: 'timed',
     state: 'followUp',
     trigger: 'battleStart',
     target: 'self',

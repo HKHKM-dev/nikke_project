@@ -1,5 +1,5 @@
 // 状態の目録（plan/design-named-state.md 5.1 節）。定義が状態を指すのはこの表の id だけ
-// （付与 kind: 'state'・トリガー { applied }・対象の絞り込み targetState・条件 enemyState・dot の state）。
+// （名前（state）のある付与・トリガー { applied }・対象の絞り込み targetState・条件 enemyState・dot の state）。
 // 目録が持つのは、どの状態か（同一性）・画面の名前・持ち主の側と、中身を書かない敵の状態の印（withoutContents）だけ。スタックの上限・維持・中身は付与に書く（同 3.5 節）。
 // id は英語版の説明文の状態名の lowerCamelCase（同 5.1 節の id の付け方）。一度付けた id は変えない
 // 状態ごとの注記は、状態名とキャラ・スロットと、定義から読めないことだけ（中身・秒数・スタックは定義。一覧は plan/skill-catalog.md 4.1 節）

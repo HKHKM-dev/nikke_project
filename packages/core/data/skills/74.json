@@ -58,11 +58,7 @@
           "ja": "戦闘開始時の味方全体の早期割引（6 秒。S2 による乗車券の減少が起きない）は、S2 の乗車券の減少にしか効かないので、被弾を扱わない前提では効かない（要件 4.2 節）",
           "en": "First Train Discount on all allies at the start of battle (6 s; S2 does not use tickets) only affects the ticket decrease of S2, so it has no effect without damage taken (requirements 4.2)",
           "kind": "outOfScope",
-          "effect": {
-            "kind": "state",
-            "target": "allies",
-            "trigger": "battleStart"
-          }
+          "effect": { "kind": "timed", "stat": "unknown", "target": "allies", "trigger": "battleStart" }
         }
       ]
     },

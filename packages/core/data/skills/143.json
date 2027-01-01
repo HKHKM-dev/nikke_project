@@ -140,7 +140,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "overconfidentHuh",
           "trigger": "burstUse",
           "target": "self",

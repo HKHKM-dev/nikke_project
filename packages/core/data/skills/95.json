@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "camouflage",
           "trigger": "burstUse",
           "target": "self",
@@ -30,7 +30,7 @@
           }
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "camouflage",
           "trigger": {
             "count": "fullChargeShot"
@@ -141,7 +141,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "explosiveRound",
           "trigger": {
             "count": "weaponChangeShot"

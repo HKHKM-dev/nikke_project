@@ -47,7 +47,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "persona",
           "trigger": "battleStart",
           "target": "self",
@@ -113,7 +113,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "followUp",
           "trigger": "burstUse",
           "enemyElement": "Wind",

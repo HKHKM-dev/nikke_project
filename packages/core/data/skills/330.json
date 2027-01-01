@@ -80,7 +80,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "relax",
           "trigger": {
             "count": "normalShot",

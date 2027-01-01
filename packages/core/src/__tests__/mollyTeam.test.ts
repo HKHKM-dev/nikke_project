@@ -28,7 +28,7 @@ describe('モリーの定義', () => {
     expect(staticStatesOf(def)).toEqual(['struggle']);
     expect(def.skills.skill1.effects).toMatchObject([
       {
-        kind: 'state',
+        kind: 'timed',
         state: 'struggle',
         trigger: 'battleStart',
         target: 'self',

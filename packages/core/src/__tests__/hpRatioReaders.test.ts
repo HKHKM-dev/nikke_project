@@ -168,7 +168,7 @@ describe('発動者の最大HP 基準（casterMaxHp）の書ける所', () => {
     const { stat, ref, scaling, kind: _k, assumes: _a, claims: _c, ...grant } = state.skills.burst.effects[0];
     state.skills.burst.effects[0] = {
       ...grant,
-      kind: 'state',
+      kind: 'timed',
       state: 'barrier',
       contents: [{ stat, ref, scaling }],
     };

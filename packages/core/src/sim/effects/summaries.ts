@@ -4,7 +4,7 @@ import { isStateContent, type ItemEffect } from '../../skills/resolve.ts';
 import { itemsOf, valuePiecesOf, type HolderHistory } from './holders.ts';
 import type { ConditionSkip } from './timeline.ts';
 import type { NamedStateId } from '../../skills/states.ts';
-import { SKILL_SLOTS, isStateStat, staticStatesOf, type SkillSlot } from '../../skills/types.ts';
+import { isStateGrant, SKILL_SLOTS, isStateStat, staticStatesOf, type SkillSlot } from '../../skills/types.ts';
 
 /** この枠が受けた持続の効果のまとめ（効果ごと。画面の「10 秒 × 9 回」） */
 export type SlotEffectSummary = {
@@ -198,14 +198,14 @@ export function stateSummariesOf(
     }
     const definition = history.slots[a.sourceSlotIndex]?.definition ?? null;
     const grants = SKILL_SLOTS.flatMap((s) => definition?.skills[s].effects ?? []).filter(
-      (e) => e.kind === 'state' && e.state === a.state,
+      (e) => isStateGrant(e) && e.state === a.state,
     );
     byKey.set(key, {
       state: a.state,
       sourceSlotIndex: a.sourceSlotIndex,
       count: 1,
       isStatic: a.sourceSlotIndex === slotIndex && staticStatesOf(definition).includes(a.state),
-      undispellable: grants.some((e) => e.kind === 'state' && e.undispellable === true),
+      undispellable: grants.some((e) => isStateGrant(e) && e.undispellable === true),
     });
   }
   return [...byKey.values()];

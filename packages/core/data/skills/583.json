@@ -27,7 +27,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "youthRecord",
           "trigger": {
             "applied": "happyMemory"
@@ -94,7 +94,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "happyMemory",
           "trigger": {
             "count": "normalShot",
@@ -125,7 +125,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "preciousMemory",
           "trigger": {
             "count": "normalShot",
@@ -198,7 +198,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "memoryMaking",
           "trigger": "burstUse",
           "target": "self",

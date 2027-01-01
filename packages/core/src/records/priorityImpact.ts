@@ -8,6 +8,7 @@ import { runSimulation } from '../sim/engine.ts';
 import { compositionConditionsOf, countsAsBurstStep } from '../skills/composition.ts';
 import { NOTE_REFERS } from '../skills/parse/notes.ts';
 import { TREASURE_PHASE_MAX } from '../skills/treasure.ts';
+import { isStateGrant } from '../skills/types.ts';
 import type { SkillDefinition, SkillEffect } from '../skills/types.ts';
 import type { BurstStep, CharacterData, Element } from '../types.ts';
 import type { Claim, ClaimState } from './claims.ts';
@@ -277,7 +278,7 @@ function matchElements(recording: LegacyRecording, refs: readonly EffectRef[], c
 /** 敵の防御力▼の効果か（状態の付与は、指す中身の項目か、中身のどれか） */
 function readsEnemyDefense(effect: SkillEffect, r: EffectRef): boolean {
   if ('stat' in effect && effect.stat === 'enemyDefenseDown') return true;
-  if (effect.kind !== 'state') return false;
+  if (!isStateGrant(effect)) return false;
   const items = r.subIndex === undefined ? (effect.contents ?? []) : [effect.contents?.[r.subIndex]];
   return items.some((c) => c !== undefined && 'stat' in c && c.stat === 'enemyDefenseDown');
 }

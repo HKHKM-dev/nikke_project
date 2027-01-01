@@ -67,7 +67,7 @@ describe('ラムの定義', () => {
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
       {
-        kind: 'state',
+        kind: 'timed',
         state: 'barrier',
         trigger: 'burstUse',
         target: 'allies',

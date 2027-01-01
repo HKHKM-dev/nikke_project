@@ -10,6 +10,7 @@ import { timerFramesOf } from '../sim/effects/triggerFrames.ts';
 import type { TeamInput } from '../team.ts';
 import { rawDefinition, type RawDefinition } from './data.ts';
 import { characterOf, fixedSlot, fixedTeam } from './teamHelpers.ts';
+import { kindOf } from './kindOf.ts';
 
 const SODA = 312;
 const GUILLOTINE_WS = 182;
@@ -19,7 +20,7 @@ describe('ソーダの定義', () => {
 
   it('defines Maid Spirit, the S2 heals, and the Burst damage and stack increase for Fire Code allies', () => {
     expect(def.skills.skill1.support).toBe('supported');
-    expect(def.skills.skill1.effects.map((e) => e.kind)).toEqual(['state']);
+    expect(def.skills.skill1.effects.map(kindOf)).toEqual(['state']);
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects.map((e) => e.kind)).toEqual(['heal', 'heal']);
     expect(def.skills.burst.support).toBe('supported');

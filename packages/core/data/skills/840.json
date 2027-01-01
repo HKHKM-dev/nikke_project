@@ -115,7 +115,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "specialModification",
           "trigger": "burstUse",
           "target": "self",

@@ -137,7 +137,7 @@ describe('確率のきっかけの付与の読み込み', () => {
   it('reads the base Tove S1 grant with a chance trigger', () => {
     const def = parseSkillDefinition(raw);
     expect(def.skills.skill1.effects[0]).toMatchObject({
-      kind: 'state',
+      kind: 'timed',
       buffType: 'buff',
       state: 'temporaryModification',
       trigger: { count: 'normalShot', chanceRef: 1 },
@@ -179,7 +179,7 @@ describe('確率のきっかけの付与の読み込み', () => {
 
   it('rejects another grant of the chance state', () => {
     const other = {
-      kind: 'state',
+      kind: 'timed',
       state: 'temporaryModification',
       trigger: 'fullBurstStart',
       target: 'self',

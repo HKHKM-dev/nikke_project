@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "ghostCostume",
           "trigger": "fullBurstStart",
           "target": "self",
@@ -68,7 +68,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "ghostlyPrank",
           "trigger": {
             "count": "fullChargeShot"

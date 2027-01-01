@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "ghostPossession",
           "trigger": "battleStart",
           "target": "self",
@@ -21,7 +21,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "ghostPossession",
           "trigger": {
             "everySeconds": 6,

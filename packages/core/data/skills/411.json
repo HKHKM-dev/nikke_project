@@ -51,7 +51,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "barrier",
           "trigger": {
             "adjacentHpAtMostRef": 1
@@ -136,7 +136,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "heartOfPeace",
           "trigger": "battleStart",
           "durationUntil": "battleEnd",
@@ -216,7 +216,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "barrier",
           "trigger": {
             "adjacentHpAtMostRef": 1

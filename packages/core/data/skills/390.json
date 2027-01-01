@@ -197,7 +197,7 @@
           "claims": ["C-1069", "C-1070", "C-1818"]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "pierceAttacks101",
           "trigger": "burstUse",
           "target": "allies",

@@ -27,7 +27,7 @@ const parse = (effects: Record<string, unknown>[]) =>
     skills: { skill1: { effects }, skill2: empty, burst: empty },
   });
 const chips = {
-  kind: 'state',
+  kind: 'timed',
   state: 'camouflage',
   trigger: { count: 'normalShot', every: 3 },
   target: 'self',
@@ -98,7 +98,7 @@ describe('フルバースト中だけ数える付与（クイーン（真）の�
     const q = 2;
     const raw = structuredClone(rawDefinition<RawDefinition>(QUEEN));
     raw.skills.skill1!.effects.push({
-      kind: 'state',
+      kind: 'timed',
       state: 'camouflage',
       trigger: { count: 'normalShot', every: 1, during: 'fullBurst', reset: 'fullBurstStart' },
       target: 'self',

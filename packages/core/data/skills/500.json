@@ -107,7 +107,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "boomInstall",
           "trigger": "burstHit",
           "target": "enemy",

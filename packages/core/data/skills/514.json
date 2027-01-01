@@ -17,7 +17,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "heatEmission",
           "trigger": {
             "ended": "prediction"
@@ -86,7 +86,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "overheatI",
           "trigger": {
             "count": "normalHit",
@@ -106,7 +106,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "overheatII",
           "trigger": {
             "count": "normalHit",
@@ -138,7 +138,7 @@
           }
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "overheatIII",
           "trigger": {
             "count": "normalHit",
@@ -171,7 +171,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "prediction",
           "trigger": "burstUse",
           "target": "self",

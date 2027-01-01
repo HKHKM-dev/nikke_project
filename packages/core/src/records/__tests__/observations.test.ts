@@ -49,6 +49,7 @@ import { renderOtherRows, renderResiduals } from '../observations/render.ts';
 import { validateObservations } from '../observations/validate.ts';
 import { jumpWindowsOf } from '../observations/setup.ts';
 import type { ProjectRecording } from '../recordings.ts';
+import { kindOf } from '../../__tests__/kindOf.ts';
 
 /** 名前の無い持続バフの件の列の出どころ */
 const unnamedOrigin = (effect: object) => ({
@@ -1091,7 +1092,7 @@ describe('照合の部品', () => {
     // 落とすのは指定した rid だけ。ほかの効果は残る
     expect(heals({ dropHeals: [17] }, 1)).toBe(3);
     const helm = buildTeamInput(rec182, { ...setup, dropHeals: [352] }, data).slots[1]!.skills!.definition!;
-    expect(helm.treasureSkills!.skill1!.effects.map((e) => e.kind)).toEqual(['timed', 'burstGauge']);
+    expect(helm.treasureSkills!.skill1!.effects.map(kindOf)).toEqual(['timed', 'burstGauge']);
   });
 
   it('reports an unknown mid-far, near or far landing (manual conditions may fix landings too)', () => {

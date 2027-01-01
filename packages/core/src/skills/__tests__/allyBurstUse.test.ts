@@ -65,7 +65,7 @@ describe('ルピー：ウィンターショッパーの定義', () => {
 
   it('reads Shopping as a state on all allies granted by allyBurstUse, and the gauge speed up as gated on full stacks', () => {
     expect(def.skills.skill2.effects[0]).toMatchObject({
-      kind: 'state',
+      kind: 'timed',
       state: 'shopping',
       trigger: 'allyBurstUse',
       target: 'allies',

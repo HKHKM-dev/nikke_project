@@ -1,5 +1,5 @@
 {
   "section": "8",
   "order": 190,
-  "text": "バフと状態の扱いをゲームに合わせる（2027-01-01 起票）→ 承認済み。1 本目（`buffType` の欄）と 2 本目（計算の中）は実装した。残りは 3・4 本目: [design-buff-state-alignment.md](design-buff-state-alignment.md) 4.4 節"
+  "text": "バフと状態の扱いをゲームに合わせる（2027-01-01 起票）→ 承認済み。1 本目（`buffType` の欄）・2 本目（計算の中）・3 本目（定義の種類）は実装した。残りは 4 本目（注記の文）: [design-buff-state-alignment.md](design-buff-state-alignment.md) 4.4 節"
 }

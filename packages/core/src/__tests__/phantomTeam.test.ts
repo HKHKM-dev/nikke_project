@@ -9,6 +9,7 @@ import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput } from '../team.ts';
 import { rawDefinition } from './data.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
+import { kindOf } from './kindOf.ts';
 
 const PHANTOM = 580;
 const LITER = 82;
@@ -18,8 +19,8 @@ describe('ファントムの定義', () => {
   const def = parseSkillDefinition(rawDefinition(PHANTOM));
 
   it('defines every slot of both versions', () => {
-    expect(def.skills.skill1.effects.map((e) => e.kind)).toEqual(['state', 'state', 'timed']);
-    expect(def.skills.skill2.effects.map((e) => e.kind)).toEqual([
+    expect(def.skills.skill1.effects.map(kindOf)).toEqual(['state', 'state', 'timed']);
+    expect(def.skills.skill2.effects.map(kindOf)).toEqual([
       'damage',
       'removeState',
       'state',
@@ -27,8 +28,8 @@ describe('ファントムの定義', () => {
       'timed',
       'timed',
     ]);
-    expect(def.treasureSkills?.skill1?.effects.map((e) => e.kind)).toEqual(['state', 'state', 'state', 'timed']);
-    expect(def.treasureSkills?.skill2?.effects.map((e) => e.kind)).toEqual([
+    expect(def.treasureSkills?.skill1?.effects.map(kindOf)).toEqual(['state', 'state', 'state', 'timed']);
+    expect(def.treasureSkills?.skill2?.effects.map(kindOf)).toEqual([
       'damage',
       'removeState',
       'state',

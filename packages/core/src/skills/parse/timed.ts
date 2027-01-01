@@ -138,7 +138,7 @@ function validateScaling(scaling: BuffScaling | undefined, stat: BuffStat, path:
  */
 export function rejectTimedOnlyScaling(scaling: BuffScaling | undefined, path: string): void {
   if (scaling === 'casterMaxHp' || scaling === 'perFinalMaxAmmo' || scaling === 'perLostHp')
-    fail(`${path}.scaling`, `${scaling} is only allowed in timed`);
+    fail(`${path}.scaling`, `${scaling} is only allowed in timed without state`);
 }
 
 /** scaling 'flat'（値を 100 で割らない）を書ける stat */
@@ -163,7 +163,7 @@ function validateFlatChargeTime(
 }
 
 /** timed の name は書けない（状態の付与で書く）。name を書いた定義に出す文 */
-const NAME_REPLACED = 'name was replaced by a state grant (kind "state". plan/design-named-state.md)';
+const NAME_REPLACED = 'name was replaced by state (a named timed. plan/design-named-state.md)';
 
 /** 攻撃速度▲を書ける武器種（レートを蓄積して撃ち、立ち上げの無い武器） */
 export const ATTACK_SPEED_WEAPONS = ['AR', 'SMG', 'SG'] as const satisfies readonly WeaponType[];
@@ -206,6 +206,7 @@ const PER_COUNT_TIMED_TRIGGERS: readonly string[] = [
   'fullBurstEnd',
 ];
 
+/** 名前の無い timed。名前のあるものは parseStateGrantEffect（parse/state.ts）で、欄の大半は parseTimedFields で同じに読む */
 export function parseTimedEffect(v: Record<string, Json>, path: string): TimedEffect {
   const stat = oneOf(BUFF_STATS, v.stat, `${path}.stat`);
   if (stat === 'chargeSpeedOverflow') fail(`${path}.stat`, `${stat} is only allowed in passive`);
@@ -244,7 +245,7 @@ function validateLock(effect: TimedEffect, path: string): void {
 }
 
 /** timed の、値（stat）を除いた欄。付与（StateGrantEffect）はこの欄を timed と同じ規則で持つ */
-type TimedFields = Omit<TimedEffect, 'kind' | 'stat' | 'buffType'>;
+type TimedFields = Omit<TimedEffect, 'kind' | 'state' | 'contents' | 'stat' | 'buffType'>;
 /**
  * 付与（stat が undefined）の欄。維持に { counterEmpty } と { selfHpAtMostRef } も書ける（StateGrantEffect）
  */
@@ -394,7 +395,7 @@ function parseTargetRandom(
   if (v.targetRandom !== true) fail(at, 'must be true');
   if (target !== 'allies' || (count.targetCount === undefined && count.targetCountRef === undefined))
     fail(at, 'only allowed with target "allies" and targetCount / targetCountRef');
-  if (stat === undefined) fail(at, 'targetRandom is only allowed in timed');
+  if (stat === undefined) fail(at, 'targetRandom is only allowed in timed without state');
   if (!addsUpLinearly(stat))
     fail(at, `targetRandom is not supported for "${stat}" (it needs a value that adds up linearly)`);
   if (isChanceTrigger(trigger)) fail(at, 'targetRandom cannot be combined with a chance trigger');
@@ -1019,7 +1020,7 @@ export function parsePassiveEffect(v: Record<string, Json>, path: string): Passi
     if (v[key] !== undefined) fail(`${path}.${key}`, `${key} is not allowed in passive`);
   }
   for (const key of ['targetState', 'includeSelf', 'targetAdjacent', 'targetBurstStep'] as const) {
-    if (v[key] !== undefined) fail(`${path}.${key}`, `${key} is only allowed in timed and state`);
+    if (v[key] !== undefined) fail(`${path}.${key}`, `${key} is only allowed in timed`);
   }
   if (v.name !== undefined) fail(`${path}.name`, NAME_REPLACED);
   const stat = oneOf(BUFF_STATS, v.stat, `${path}.stat`);

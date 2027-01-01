@@ -23,7 +23,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "carrotParty",
           "trigger": {
             "count": "normalShot",

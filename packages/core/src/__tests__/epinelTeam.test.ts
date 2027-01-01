@@ -28,7 +28,10 @@ describe('エピネルの定義', () => {
     expect(def.skills.skill1.support).toBe('noEffect');
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['outOfScope']);
     expect(def.skills.skill2.support).toBe('supported');
-    expect(def.skills.skill2.effects.map((e) => e.kind === 'timed' && e.stat)).toEqual(['critRate', 'critDamage']);
+    expect(def.skills.skill2.effects.map((e) => e.kind === 'timed' && e.state === undefined && e.stat)).toEqual([
+      'critRate',
+      'critDamage',
+    ]);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects.map((e) => e.kind)).toEqual(['burstDamage']);
     expect(def.skills.burst.notes?.map((n) => n.kind)).toEqual(['outOfScope']);

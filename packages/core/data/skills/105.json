@@ -62,7 +62,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "overcurrent",
           "trigger": "burstUse",
           "target": "self",

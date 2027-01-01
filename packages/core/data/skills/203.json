@@ -17,7 +17,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "shopping",
           "trigger": "allyBurstUse",
           "target": "allies",

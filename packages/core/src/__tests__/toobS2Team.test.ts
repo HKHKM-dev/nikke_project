@@ -34,7 +34,7 @@ const team = (treasurePhase: TreasurePhase): TeamInput => ({
 
 const empty = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
 const GRANT = {
-  kind: 'state',
+  kind: 'timed',
   state: 'temporaryModification',
   trigger: { count: 'normalShot', every: 10 },
   target: 'allies',

@@ -13,7 +13,7 @@ type Effects = { effects: Record<string, unknown>[] };
 const MAST = 350;
 const raw = rawDefinition<{ skills: { skill1: Effects; skill2: Effects; burst: Effects } }>(MAST);
 const character = characterOf(MAST);
-const seaBreeze = raw.skills.skill1.effects.findIndex((e) => e.kind === 'state');
+const seaBreeze = raw.skills.skill1.effects.findIndex((e) => e.kind === 'timed' && e.state !== undefined);
 const storm = raw.skills.burst.effects.findIndex((e) => e.kind === 'dot');
 
 const patched = (slot: 'skill1' | 'burst', index: number, patch: Record<string, unknown>) => {

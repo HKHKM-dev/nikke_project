@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "callingCard",
           "trigger": {
             "count": "normalHit"
@@ -35,7 +35,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "thiefsDagger",
           "trigger": {
             "count": "normalHit"
@@ -134,7 +134,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "thiefsVision",
           "trigger": {
             "fullStack": "thiefsDagger"
@@ -221,7 +221,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "callingCard",
           "trigger": {
             "count": "normalHit"
@@ -250,7 +250,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "thiefsDagger",
           "trigger": {
             "count": "normalHit"
@@ -276,7 +276,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "thiefsDagger",
           "trigger": {
             "count": "normalHit",
@@ -360,7 +360,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "thiefsVision",
           "trigger": {
             "fullStack": "thiefsDagger"

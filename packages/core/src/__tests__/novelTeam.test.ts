@@ -11,6 +11,7 @@ import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { rawDefinition } from './data.ts';
 import { characterOf, fixedTeam } from './teamHelpers.ts';
+import { kindOf } from './kindOf.ts';
 
 const NOVEL = 212;
 // S1 の周期は ceil(10 ÷ 0.017) = 589 ティック（発動のたびに数え直す。C-0502）
@@ -21,7 +22,7 @@ describe('ノベルの定義', () => {
 
   it('defines every slot', () => {
     expect(def.skills.skill1.support).toBe('supported');
-    expect(def.skills.skill1.effects.map((e) => e.kind)).toEqual(['damage', 'timed', 'burstGaugeHit']);
+    expect(def.skills.skill1.effects.map(kindOf)).toEqual(['damage', 'timed', 'burstGaugeHit']);
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.burst.support).toBe('supported');
     expect(burstDelaysOf(characterOf(NOVEL))).toEqual({ hitFrames: 80, effectFrames: 80 });

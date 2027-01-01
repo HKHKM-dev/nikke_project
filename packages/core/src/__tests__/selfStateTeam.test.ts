@@ -43,7 +43,7 @@ const atk = (condition: unknown, stat = 'attack') => ({
   condition,
 });
 const forever = (state: string) => ({
-  kind: 'state',
+  kind: 'timed',
   state,
   trigger: 'battleStart',
   target: 'self',
@@ -67,7 +67,7 @@ describe('selfState と undispellable の読み込み', () => {
       /unknown field/,
     );
     const grant = {
-      kind: 'state',
+      kind: 'timed',
       state: 'camouflage',
       trigger: 'burstUse',
       target: 'self',
@@ -80,7 +80,7 @@ describe('selfState と undispellable の読み込み', () => {
 
   it('reads the undispellable mark of a grant (true only)', () => {
     const def = parse([{ ...forever('camouflage'), undispellable: true }]);
-    expect(def.skills.skill1.effects[0]).toMatchObject({ kind: 'state', undispellable: true });
+    expect(def.skills.skill1.effects[0]).toMatchObject({ kind: 'timed', undispellable: true });
     expect(() => parse([{ ...forever('camouflage'), undispellable: false }])).toThrow(/undispellable: expected true/);
   });
 });
@@ -92,13 +92,15 @@ describe('編成の段で決まる selfState（plan/design-skill-stage1.md 1.1 �
     atk({ selfState: 'camouflage' }),
     atk({ selfState: 'batonPass' }),
     atk({ selfState: { state: 'batonPass', present: false } }),
-    { kind: 'state', state: 'followUp', trigger: 'burstUse', target: 'self', buffType: 'buff', durationSeconds: 3 },
+    { kind: 'timed', state: 'followUp', trigger: 'burstUse', target: 'self', buffType: 'buff', durationSeconds: 3 },
     // フルバーストタイム中の条件は、1 パス目で件を追う攻撃力▲には書けないので、攻撃ダメージ▲にする
     atk({ selfState: 'followUp', inFullBurst: true }, 'attackDamage'),
     atk({ selfState: { state: 'camouflage', present: false } }),
   ]);
   const conditions = (d: SkillDefinition) =>
-    d.skills.skill1.effects.filter((e) => e.kind === 'timed').map((e) => ('condition' in e ? e.condition : undefined));
+    d.skills.skill1.effects
+      .filter((e) => e.kind === 'timed' && e.state === undefined)
+      .map((e) => ('condition' in e ? e.condition : undefined));
 
   it('drops the condition on a static state, removes the effect on a state no slot gives, and keeps the rest', () => {
     const composed = applyComposition(def, [anis], 0);
@@ -129,7 +131,7 @@ describe('時間で変わる状態を見る selfState（クイーン（真）の
   const withEffects = (effects: Record<string, unknown>[]) => {
     const raw = structuredClone(rawDefinition<RawDefinition>(QUEEN));
     raw.skills.skill1!.effects.push(
-      { kind: 'state', state: 'followUp', trigger: 'burstUse', target: 'self', buffType: 'buff', durationSeconds: 2 },
+      { kind: 'timed', state: 'followUp', trigger: 'burstUse', target: 'self', buffType: 'buff', durationSeconds: 2 },
       ...effects,
     );
     return planTeamRun(

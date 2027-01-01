@@ -10,6 +10,7 @@ import { applyComposition, burstStepMixAllows } from '../composition.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { burstReentryStepOf, staticStatesOf } from '../types.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
+import { kindOf } from '../../__tests__/kindOf.ts';
 
 const anis = characterOf(17);
 const flower = characterOf(304);
@@ -120,7 +121,7 @@ describe('バースト段階の構成の条件（burstStepMix）', () => {
   it('gives My Own Star with a re-entering Burst I ally only (録画 0460)', () => {
     const team = applyComposition(def, [anis, avistar, delta], 0);
     // 2 段目の段 1（plan/design-skill-stage1.md 2.1 節）: 私だけの星は静的な状態の付与（中身に攻撃力▲）
-    expect(team.skills.skill1.effects.map((e) => e.kind)).toEqual([
+    expect(team.skills.skill1.effects.map(kindOf)).toEqual([
       'passive',
       'state',
       'cooldownReduction',
@@ -135,7 +136,7 @@ describe('バースト段階の構成の条件（burstStepMix）', () => {
 
   it('removes the effects whose condition fails and keeps the rest', () => {
     const solo = applyComposition(def, [anis], 0);
-    expect(solo.skills.skill1.effects.map((e) => e.kind)).toEqual([
+    expect(solo.skills.skill1.effects.map(kindOf)).toEqual([
       'passive',
       'state',
       'cooldownReduction',
@@ -146,7 +147,7 @@ describe('バースト段階の構成の条件（burstStepMix）', () => {
     expect(staticStatesOf(solo)).toEqual(['myOwnStar']);
     const withFlower = applyComposition(def, [anis, flower], 0);
     // みんなの星は中身の無い静的な状態の付与（S1 の末尾）。バースト再突入は burstReentry のまま
-    expect(withFlower.skills.skill1.effects.map((e) => e.kind)).toEqual([
+    expect(withFlower.skills.skill1.effects.map(kindOf)).toEqual([
       'passive',
       'damage',
       'burstReentry',
@@ -174,7 +175,7 @@ describe('バースト段階の構成の条件（burstStepMix）', () => {
       burstStepMix: absent,
     });
     expect(() => parseSkillDefinition(withBurstDamage)).toThrow(
-      /burstStepMix: only allowed in passive, timed, state, cooldownReduction, heal, burstReentry and burstStepChange \(burstStepMix also in damage and cycleEvery\)/,
+      /burstStepMix: only allowed in passive, timed, cooldownReduction, heal, burstReentry and burstStepChange \(burstStepMix also in damage and cycleEvery\)/,
     );
     expect(() =>
       parseSkillDefinition(withFirstEffect({ ...base, burstStepMix: { otherBurstStep: 'AllStep', present: false } })),

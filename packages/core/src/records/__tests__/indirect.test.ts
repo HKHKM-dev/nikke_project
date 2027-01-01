@@ -226,7 +226,7 @@ describe('キャラ単位の判定と表示', () => {
             support: 'full',
             effects: [
               {
-                kind: 'state',
+                kind: 'timed',
                 state: 'Vamp',
                 trigger: 'battleStart',
                 target: 'self',

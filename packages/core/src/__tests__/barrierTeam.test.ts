@@ -35,7 +35,7 @@ describe('目録の家族', () => {
   it('rejects a barrier grant that looks at the barrier family', () => {
     const empty = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
     const grant = {
-      kind: 'state',
+      kind: 'timed',
       state: 'barrier',
       trigger: 'burstUse',
       target: 'self',

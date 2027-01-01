@@ -23,7 +23,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "refreshHeart",
           "trigger": {
             "count": "lastShot"

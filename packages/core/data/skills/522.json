@@ -6,7 +6,7 @@
     "skill1": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "lovelyPresent",
           "trigger": "battleStart",
           "target": "self",
@@ -37,7 +37,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "lovelyPresent",
           "trigger": "fullBurstEnd",
           "target": "self",
@@ -107,7 +107,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "gingerbreadCookie",
           "trigger": "burstStage2Enter",
           "target": "self",

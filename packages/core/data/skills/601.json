@@ -75,7 +75,7 @@
     "skill2": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "encore",
           "trigger": {
             "applied": "singAlong"
@@ -91,7 +91,7 @@
           ]
         },
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "assignedPartSinging",
           "trigger": {
             "applied": "singAlong"
@@ -182,7 +182,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "performance",
           "trigger": "burstUse",
           "target": "allies",

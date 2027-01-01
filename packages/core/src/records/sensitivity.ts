@@ -7,7 +7,14 @@
 // records/minimal/sensitivity.json に置く。records:check はそれを読む。
 import { runSimulation, type SimResult } from '../sim/engine.ts';
 import { buffTypeOfContent } from '../skills/buffType.ts';
-import { isStatContent, type EdgeShift, type SkillDefinition, type SkillEffect } from '../skills/types.ts';
+import {
+  isStateGrant,
+  isUnnamedTimed,
+  isStatContent,
+  type EdgeShift,
+  type SkillDefinition,
+  type SkillEffect,
+} from '../skills/types.ts';
 import { METRICS } from './observations/metrics/index.ts';
 import { buildTeamInput, type RecordsData } from './observations/teamInput.ts';
 import { compareValue } from './observations/run.ts';
@@ -57,7 +64,7 @@ export function variantDefinition(
   const effect = entry.effects[ref.index];
   if (effect === undefined) return undefined;
   if (ref.subIndex !== undefined) {
-    if (effect.kind !== 'state') return undefined;
+    if (!isStateGrant(effect)) return undefined;
     const item = effect.contents?.[ref.subIndex];
     if (item === undefined) return undefined;
     const rest = effect.contents!.filter((_, j) => j !== ref.subIndex);
@@ -76,19 +83,19 @@ export function variantDefinition(
   const entries = Object.values((ref.root === 'skills' ? copy.skills : copy.treasureSkills) ?? {});
   const others = (state: string) =>
     entries.flatMap((x) =>
-      x.effects.flatMap((e, k) => (e.kind === 'state' && e.state === state && e !== effect ? [{ x, e, k }] : [])),
+      x.effects.flatMap((e, k) => (isStateGrant(e) && e.state === state && e !== effect ? [{ x, e, k }] : [])),
     );
   if (variant === 'minus') {
-    if (effect.kind === 'state' && effect.contents !== undefined) {
+    if (isStateGrant(effect) && effect.contents !== undefined) {
       const next = others(effect.state)[0];
-      if (next !== undefined && next.e.kind === 'state') next.e.contents = effect.contents;
+      if (next !== undefined && isStateGrant(next.e)) next.e.contents = effect.contents;
     }
     entry.effects.splice(ref.index, 1);
     return copy;
   }
-  if (effect.kind === 'state') {
+  if (isStateGrant(effect)) {
     const rest = others(effect.state);
-    const contents = effect.contents ?? rest.flatMap(({ e }) => (e.kind === 'state' ? (e.contents ?? []) : []));
+    const contents = effect.contents ?? rest.flatMap(({ e }) => (isStateGrant(e) ? (e.contents ?? []) : []));
     const always = alwaysOn(effect, battleSeconds);
     entry.effects[ref.index] = contents.length > 0 ? { ...always, contents } : always;
     // 後ろから外す（同じ効果の列の番号がずれないように）
@@ -101,7 +108,7 @@ export function variantDefinition(
     entry.effects[ref.index] = always;
     return copy;
   }
-  if (effect.kind !== 'timed') return undefined;
+  if (!isUnnamedTimed(effect)) return undefined;
   entry.effects[ref.index] = alwaysOn(effect, battleSeconds);
   return copy;
 }
@@ -122,7 +129,7 @@ export function edgeDefinition(
   const copy = structuredClone(def);
   const entry = ref.root === 'skills' ? copy.skills[ref.slot] : copy.treasureSkills?.[ref.slot];
   const effect = entry?.effects[ref.index];
-  if (effect === undefined || effect.kind !== 'timed' || ref.subIndex !== undefined) return undefined;
+  if (effect === undefined || !isUnnamedTimed(effect) || ref.subIndex !== undefined) return undefined;
   entry!.effects[ref.index] = { ...effect, edgeShift: shift };
   return copy;
 }

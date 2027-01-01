@@ -28,7 +28,7 @@ const parse = (effects: Record<string, unknown>[]) =>
   });
 /** 自分にスタックで付く状態（最大 5・持続）。フルバーストの開始ごとに 1 スタック */
 const grant = {
-  kind: 'state',
+  kind: 'timed',
   state: 'camouflage',
   trigger: 'fullBurstStart',
   target: 'self',

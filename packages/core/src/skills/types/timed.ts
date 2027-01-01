@@ -85,10 +85,13 @@ export type PassiveEffect = FixedTargetFields & {
 /** 件の始まり・終わりを動かすフレーム */
 export type EdgeShift = { start: number; end: number };
 
-/** 「（トリガー）時、（対象）に （stat）X%▲、Y 秒間維持」。同じ効果が持続中に再発火したら上書き延長（窓の和集合） */
+/** 名前の無い timed。「（トリガー）時、（対象）に （stat）X%▲、Y 秒間維持」。同じ効果が持続中に再発火したら上書き延長（窓の和集合） */
 export type TimedEffect = TargetCountFields &
   FixedTargetFields & {
     kind: 'timed';
+    /** 名前のあるものは StateGrantEffect（types/state.ts）。見分けるのは isStateGrant・isUnnamedTimed */
+    state?: undefined;
+    contents?: undefined;
     trigger: EffectTrigger;
     target: BuffTarget;
     /** 「同じ部隊の味方全体に」。target が 'allies' のときだけ書ける */

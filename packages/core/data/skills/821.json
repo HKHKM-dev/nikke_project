@@ -79,7 +79,7 @@
     "burst": {
       "effects": [
         {
-          "kind": "state",
+          "kind": "timed",
           "state": "freezingWitch",
           "trigger": "burstUse",
           "target": "self",

@@ -62,7 +62,7 @@ describe('ナユタの条件と命中率', () => {
     const raw = structuredClone(rawDefinition<Raw>(NAYUTA));
     for (const e of raw.skills.skill1.effects) if (e.gaugePerHit === true) e.condition = { selfState: 'fervor' };
     raw.skills.burst.effects.push({
-      kind: 'state',
+      kind: 'timed',
       state: 'fervor',
       trigger: 'burstUse',
       target: 'self',

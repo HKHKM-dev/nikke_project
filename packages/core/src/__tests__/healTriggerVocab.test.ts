@@ -32,7 +32,7 @@ const defOf = (resourceId: number, effects: Record<string, unknown>[]) =>
 
 /** 自分の通常攻撃 every 回ごとに付く、維持 0 秒のカモフラージュ（付いた記録だけ） */
 const marker = (every: number) => ({
-  kind: 'state',
+  kind: 'timed',
   state: 'camouflage',
   trigger: { count: 'normalShot', every },
   target: 'self',
@@ -54,7 +54,7 @@ describe('heal の { applied } の読み込み', () => {
 
   it('rejects a heal on a state granted on an applied trigger or on being healed', () => {
     const chained = {
-      kind: 'state',
+      kind: 'timed',
       state: 'batonPass',
       trigger: { applied: 'camouflage' },
       target: 'self',
@@ -66,7 +66,7 @@ describe('heal の { applied } の読み込み', () => {
     ).toThrow(/do not chain/);
     for (const trigger of ['healed', 'healedByOthers']) {
       const onHealed = {
-        kind: 'state',
+        kind: 'timed',
         state: 'camouflage',
         trigger,
         target: 'self',
@@ -120,7 +120,7 @@ describe('ナユタの S1 の自分の回復（C-1647）', () => {
 
 describe('きっかけ healedByOthers', () => {
   const onOthers = {
-    kind: 'state',
+    kind: 'timed',
     state: 'camouflage',
     trigger: 'healedByOthers',
     target: 'self',
@@ -170,7 +170,7 @@ describe('きっかけ healedByOthers', () => {
 describe('シラツル（620）の誓約解除の書き方（plan/design-heal-trigger-vocab.md 2.4 節。C-1657）', () => {
   it('parses the oath shape', () => {
     const evidence = {
-      kind: 'state',
+      kind: 'timed',
       state: 'proofOfViolation',
       trigger: 'healedByOthers',
       target: 'self',
@@ -179,7 +179,7 @@ describe('シラツル（620）の誓約解除の書き方（plan/design-heal-tr
       durationUntil: 'battleEnd',
     };
     const released = {
-      kind: 'state',
+      kind: 'timed',
       state: 'terminatedContract',
       trigger: { applied: 'proofOfViolation' },
       condition: { selfState: { state: 'proofOfViolation', stacks: 'full' } },

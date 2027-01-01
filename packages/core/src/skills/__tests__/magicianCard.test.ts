@@ -16,7 +16,7 @@ const def = (skill1: unknown[], skill2: unknown[] = []) => ({
   },
 });
 const card = (item: unknown, extra: Record<string, unknown> = {}) => ({
-  kind: 'state',
+  kind: 'timed',
   state: 'magician',
   trigger: 'fullBurstEnd',
   target: 'burstUsers',
@@ -86,7 +86,7 @@ describe('読み込み', () => {
           ref: 1,
         },
       ],
-      /only allowed in damage, burstGaugeHit, timed and dot/,
+      /only allowed in damage, burstGaugeHit, timed without state and dot/,
     );
     fails(
       [s2({ everySeconds: 15, cooldown: true }), s2({ everySeconds: 10, cooldown: true })],
