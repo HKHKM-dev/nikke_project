@@ -1,0 +1,58 @@
+{
+  "id": "1686",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1686_biscuit-mica_team-1.mp4",
+  "original": "2027-01-01_13-08-22.mp4",
+  "durationSec": 202.5,
+  "frames": 12151,
+  "fps": 60,
+  "sizeMB": 245.4,
+  "sha256": "6dda87c9ad96",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 381,
+      "name": "ビスケット",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 70,
+      "name": "ブリッド",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 61,
+      "name": "ミカ",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 193,
+      "name": "ネヴェ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 321,
+      "name": "マルチャーナ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "",
+  "backup": {
+    "at": "2027-01-01T13:27+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
