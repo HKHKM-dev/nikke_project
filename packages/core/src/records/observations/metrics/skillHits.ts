@@ -244,7 +244,7 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
   },
   // 録画では、HP のバーの伸びのうち回の大きさからその枠のバーストの回復と分かるもの（満タンに届かない回）の中央値
   burstHealRatioGain: {
-    description: '枠 sourceSlot のバーストの回復 1 回で、枠の HP の割合が上がる量（%。回の中央値）',
+    description: '枠 sourceSlot のバーストの回復 1 回で、枠の HP の割合が上がる量（%。満タンに届かない回の中央値）',
     args: ['slot', 'sourceSlot'],
     sim: burstHealRatioGain,
   },
@@ -285,7 +285,7 @@ function healReceivedFrameCount(result: SimResult, ctx: MetricContext): number {
   return new Set(frames).size;
 }
 
-/** 枠 sourceSlot のバーストの使用のフレームに付いた回復ごとの、枠の HP の割合の上がり（付いた次のフレームまで。%）の中央値 */
+/** 枠 sourceSlot のバーストの使用のフレームに付いた回復ごとの、枠の HP の割合の上がり（付いた次のフレームまで。%。満タンに届かない回だけ）の中央値 */
 function burstHealRatioGain(result: SimResult, ctx: MetricContext): number {
   const slot = slotIndexOf(ctx);
   const source = Number(ctx.args.sourceSlot) - 1;
@@ -293,6 +293,8 @@ function burstHealRatioGain(result: SimResult, ctx: MetricContext): number {
   const { history } = result;
   const gains = history.heals
     .filter((h) => h.sourceSlotIndex === source && h.slotIndex === slot && uses.has(h.frame))
+    // 満タン（想定の割合）まで戻った回は、上がりが削られているので外す
+    .filter((h) => selfHpRatioOf(history, slot, h.frame + 1) < (ctx.input.slots[slot]?.hpRatio ?? 1))
     .map((h) => (selfHpRatioOf(history, slot, h.frame + 1) - selfHpRatioOf(history, slot, h.frame)) * 100)
     .sort((a, b) => a - b);
   if (gains.length === 0) throw new Error(`枠 ${source + 1} のバーストの回復が枠 ${slot + 1} に無い`);
