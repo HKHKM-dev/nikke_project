@@ -1,0 +1,46 @@
+{
+  "id": "1702",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1702_clay-immunity-clay-left.mp4",
+  "original": "2027-01-01_18-19-58.mp4",
+  "durationSec": 199.5,
+  "frames": 11969,
+  "fps": 60,
+  "sizeMB": 242,
+  "sha256": "fd1a8a865c02",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 551,
+      "name": "クレイ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 354,
+      "name": "マスト：ロマンチックメイド",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1062。クレイが左、マスト：ロマンチックメイド（操作）が右。III なし",
+  "backup": {
+    "at": "2027-01-01T18:25+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

@@ -314,21 +314,23 @@ export function createFire({
       return [...byState.values(), ...allyDecreases];
     });
     // 持ち主ごとに、at に効いているデバフと、その最も早い始まり。at に別の解除が閉じた件の列はもう外れているので数えない。removable は
-    // そのうちこの解除で外れるもの（閉じても付与が勝つ件の列と、閉じるフレームを読まない確率の件の列を除く）。外すのは removable から選び
+    // そのうちこの解除で外れるもの（閉じても付与が勝つ件の列（免疫は同じフレームの付与も外すので除かない）と、閉じるフレームを読まない確率の件の列を除く）。外すのは removable から選び
     // （外れない件で N 機・count 個の枠を使わない）、選び方を確かめていない所の注記は、ゲームが選ぶ元の、付いているデバフ全部で決める
     // （plan/design-debuff-removal.md 2.2 節）
+    const { effect } = src;
     const heldOf = (removable: boolean) =>
       debuffTracks!.map((debuffs) =>
         debuffs.flatMap((ts) => {
           const starts = ts.flatMap((t) =>
-            t.closes.includes(at) || (removable && (!closeTakesEffect(t.starts, at) || t.opportunities !== null))
+            t.closes.includes(at) ||
+            t.consumes.includes(at) ||
+            (removable && ((effect.immunity !== true && !closeTakesEffect(t.starts, at)) || t.opportunities !== null))
               ? []
               : activeAt(t, at).map((it) => it.start),
           );
           return starts.length === 0 ? [] : [{ tracks: ts, firstStart: Math.min(...starts) }];
         }),
       );
-    const { effect } = src;
     // デバフ効果免疫は、印の付いた状態だけを外す（timed の▼は外さない。plan/design-ade.md 9 節）
     const candidates = (removable: boolean) =>
       effect.immunity === true
@@ -337,7 +339,9 @@ export function createFire({
     const pick = effect.target === 'debuffedRandom' ? effect.pick : undefined;
     const { chosen } = pickRemoveDebuff(candidates(true), effect.count, pick);
     const { guesses } = pickRemoveDebuff(candidates(false), effect.count, pick);
-    for (const ts of chosen) for (const track of ts) closeTrack(track, at);
+    // 免疫は、同じフレームに付いた状態も外す（付与が勝たない。C-1833）
+    const close = effect.immunity === true ? consumeTrack : closeTrack;
+    for (const ts of chosen) for (const track of ts) close(track, at);
     // 免疫は、外さなかった分を味方ごとに持つ（count 個まで。外した分は残らない。C-1639）
     if (effect.immunity === true) {
       slots.forEach((slot, holder) => {

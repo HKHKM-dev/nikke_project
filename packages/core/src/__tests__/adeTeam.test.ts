@@ -118,6 +118,25 @@ describe('完璧なメイド：デバフ効果免疫とマスト：RM のほろ�
   });
 });
 
+// V-1062（plan/design-ade.md 10 節）: クレイの S2 の免疫は、同じ突入で付くほろ酔いを、枠の左右によらず外す
+describe('クレイのデバフ効果免疫とマスト：RM のほろ酔い', () => {
+  const MAST = 354;
+  const CLAY = 551;
+  it.each([
+    ['Mast: Romantic Maid on the left', [FLOWER, MAST, CLAY], 1],
+    ['Clay on the left', [FLOWER, CLAY, MAST], 2],
+  ])('cancels every Drunken on the same Burst stage 1 entry (%s)', (_, ids, mast) => {
+    const plan = planTeamRun(fixedTeam(ids, 2, { enemy: { ...SHOOTING_RANGE_ENEMY, element: 'Fire' } }));
+    const drunken = stateItemsOf(plan).filter((s) => s.state === 'drunken' && s.slotIndex === mast);
+    expect(plan.schedule!.gaugeFullFrames.length).toBeGreaterThan(3);
+    // 付いたフレームだけ残って外れ、次の突入へ持ち越さない
+    for (const s of drunken) {
+      expect(s.end).toBe(s.start + 1);
+      expect(s.stack ?? 1).toBe(1);
+    }
+  });
+});
+
 describe('removeDebuff の immunity の読み込み', () => {
   const base = { kind: 'removeDebuff', trigger: 'battleStart', count: 1 };
   const parse = (effect: Record<string, unknown>) => {

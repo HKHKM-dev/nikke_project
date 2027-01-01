@@ -190,7 +190,7 @@ export function createRecords({ options, slots }: HolderBase) {
   const closeTrack = (track: HeldTrack, frame: number): void => {
     if (frame < frames && !track.closes.includes(frame)) insertClose(track, frame);
   };
-  /** 件の列を frame で消費する（同じフレームに始まった件も次のフレームで切る。フルスタックの消費と、{ applied } の付与の切り替え） */
+  /** 件の列を frame で消費する（同じフレームに始まった件も次のフレームで切る。フルスタックの消費・デバフ効果免疫と、{ applied } の付与の切り替え） */
   const consumeTrack = (track: HeldTrack, frame: number): void => {
     if (frame < frames && !track.consumes.includes(frame)) insertConsume(track, frame);
   };
