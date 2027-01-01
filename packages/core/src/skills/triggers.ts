@@ -740,7 +740,7 @@ function trackerBody(
       return eventOnly((ev) => {
         if (ev.stageEntries?.includes(step) === true) return true;
         if (step !== 'Step1') return false;
-        return scheduleModel === 'fixed' ? ev.fullBurstStart : ev.gaugeFull;
+        return scheduleModel === 'fixed' ? ev.activations.length > 0 : ev.gaugeFull;
       });
     }
   }

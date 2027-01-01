@@ -10,7 +10,7 @@ import {
 import { runSimulation } from '../../sim/engine.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { slotsByStep, type BurstSchedule } from '../schedule.ts';
-import { fixedTeam } from '../../__tests__/teamHelpers.ts';
+import { effectWindows, fixedTeam } from '../../__tests__/teamHelpers.ts';
 
 const starts = (s: BurstSchedule): number[] => s.fullBurstWindows.map((w) => w.start);
 
@@ -71,6 +71,18 @@ describe('planFixedCycle', () => {
     expect(bursts).toHaveLength(9);
     expect(bursts[0]).toMatchObject({ frame: H - 1, fullBurstStart: H });
     expect(result.totalDamage).toBeGreaterThan(0);
+  });
+
+  // 354（マスト：ロマンチックメイド）の S2 は 3 段階突入時に、1 段階突入時に付いた酩酊の数を読む。1 段階突入が発動より遅れると 1 回目が抜ける
+  it('enters Burst stage 1 no later than the chain when the Burst III delay is negative', () => {
+    const first = (step3: number): number | undefined =>
+      effectWindows(runSimulation(fixedTeam([354, 514, step3], null, { burstModel: 'fixed' })), 2, {
+        resourceId: 354,
+        skill: 'skill2',
+        stat: 'distributedDamage',
+      })[0]?.start;
+    expect(first(103)).toBe(H);
+    expect(first(405)).toBe(H - 1);
   });
 
   it('rejects a non-integer or negative duration and an inconsistent cycle', () => {

@@ -157,16 +157,14 @@ export function stageEnterFrameOf(
 /**
  * 「バースト N 段階突入時」の発火フレーム（昇順・重複なし）。
  * 段階 2 / 3 は発動の結果その段階に進んだフレーム（stageEnterFrameOf）。段階 1 はゲージ満タンのフレームとリエントリーの発動
- * （固定サイクルは満タンがないので、各サイクルのフルバースト開始 = 発動フレーム）。
+ * （固定サイクルは満タンがないので、各サイクルの発動フレーム）。
  */
 export function stageEnterFrames(schedule: BurstSchedule, step: BurstStepKey): number[] {
   const frames = schedule.activations
     .filter((a) => a.enteredStep === step)
     .map((a) => stageEnterFrameOf(a, schedule.model));
   if (step === 'Step1') {
-    frames.push(
-      ...(schedule.model === 'fixed' ? schedule.fullBurstWindows.map((w) => w.start) : schedule.gaugeFullFrames),
-    );
+    frames.push(...(schedule.model === 'fixed' ? schedule.activations.map((a) => a.frame) : schedule.gaugeFullFrames));
   }
   return [...new Set(frames)].sort((a, b) => a - b);
 }
