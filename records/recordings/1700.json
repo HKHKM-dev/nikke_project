@@ -1,0 +1,52 @@
+{
+  "id": "1700",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1700_flower-leona-mast-rm-sun_fire.mp4",
+  "original": "2027-01-01_15-38-26.mp4",
+  "durationSec": 210.2,
+  "frames": 12610,
+  "fps": 60,
+  "sizeMB": 255,
+  "sha256": "0a8c6f2b1857",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 382,
+      "name": "レオナ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 354,
+      "name": "マスト：ロマンチックメイド",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 308,
+      "name": "I-DOLL・サン",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "I-DOLL・フラワー・レオナ・マスト：ロマンチックメイド（操作）・I-DOLL・サン。V-1060 の撮影の依頼",
+  "backup": {
+    "at": "2027-01-01T16:14+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
