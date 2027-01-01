@@ -4,7 +4,7 @@
   "state": "仮説",
   "topic": "敵・的・場面",
   "grade": "単独実測",
-  "basis": "`1666-06`・`1625-11`・`1665-05`。V-1042",
+  "basis": "`1666-06`・`1625-11`・`1665-05`。V-1042。`1652-06`・`1664-05`。V-1048",
   "model": "敵の出来事 `damageReduction` の倍率（`packages/core/src/frame/events.ts` の `factorOf`）。利用者が行を入れたときだけ使う（plan/design-boss-downtime-input.md 11 節）",
   "replaces": [],
   "updated": "2027-01-01",

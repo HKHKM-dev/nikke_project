@@ -72,5 +72,98 @@
     },
     "source": "V-1041",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1652-04",
+    "recording": "1652",
+    "use": "record",
+    "kind": "timing",
+    "value": {
+      "shieldIcon": [3236, 3372],
+      "otherStage": [4340, 4913],
+      "halo": [2280, 7640, 11230]
+    },
+    "unit": "フレーム（動画）",
+    "description": "水冷のアルトルイアの名前の上に、盾の形のアイコン（防御率の増加）が出ている区間、別の段、後光が出る時刻",
+    "method": {
+      "tool": "画素の数え上げ（x 1010〜1160・y 6〜31 の青）と目視",
+      "note": "アイコンは 180 秒に 1 回だけ。消えるのは、最強の盾R・L の 2 枚目が壊れた時。別の段は累計ダメージの最後の増分と次の増分。無敵状態で累計が止まる区間は無く、3 回とも後光は無敵になる前に全部壊れた"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [1099, 12060]
+    },
+    "source": "V-1048",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1652-05",
+    "recording": "1652",
+    "use": "record",
+    "kind": "timing",
+    "value": {
+      "shieldIcon": [34.7, 37.1],
+      "otherStage": [53.1, 62.8],
+      "halo": [19.3, 107.5, 166.5]
+    },
+    "unit": "秒（戦闘開始からのゲーム内の時間）",
+    "description": "上のフレームを、残り時間の止まりを除いて秒に直した値",
+    "method": {
+      "tool": "timer.ts --mode ticks --start 1099",
+      "note": "1 秒 = 58.82 フレーム。±0.2 秒"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [1099, 12060]
+    },
+    "source": "V-1048",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1652-06",
+    "recording": "1652",
+    "use": "record",
+    "kind": "count",
+    "value": {
+      "0.4 倍": 7,
+      "0.3・0.35・0.38・0.42・0.45・0.5・0.6・0.7・0.8・1 倍": 0
+    },
+    "unit": "増分の数（区間の 18 件のうち）",
+    "description": "盾のアイコンの間の増分のうち、同じ録画の区間の外に出る増分を何倍かした値と整数で合う数",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series --fallback",
+      "note": "モデルを使わない突き合わせ。296,100 = 740,250 × 0.4、390,206 = 975,514 × 0.4 など。モデルで主が決まるのはアニス：スターの持続ダメージ。MG のフローラのヒットは、区間の中に 1 つも無い"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [3236, 3372]
+    },
+    "source": "V-1048",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1652-07",
+    "recording": "1652",
+    "use": "record",
+    "kind": "total",
+    "value": {
+      "区間の中の増分": 52589788
+    },
+    "unit": "ダメージ",
+    "description": "盾のアイコンの間に増えた累計ダメージ",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series --fallback",
+      "note": "0.4 倍でなければ、この 1.5 倍が足された"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target",
+      "frames": [3236, 3372]
+    },
+    "source": "V-1048",
+    "readAt": "2027-01-01"
   }
 ]
