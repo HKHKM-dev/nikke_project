@@ -14,7 +14,7 @@ import { isEffectTarget, type FireContext } from '../targets.ts';
 
 const buffKey = (holder: number, stat: BuffStat): string => `${holder}:${stat}`;
 import { chanceQ, shotsOf, type ShotEvent } from '../triggers.ts';
-import { type BuffStat, type EffectCondition, type RankTie } from '../types.ts';
+import type { BuffStat, EffectCondition, RankTie } from '../types.ts';
 import type { AppliedRecord } from '../timeline.ts';
 import {
   ENEMY,
