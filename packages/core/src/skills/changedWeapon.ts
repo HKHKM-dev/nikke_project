@@ -1,9 +1,9 @@
-// 使用武器の変更を解決した後の武器の型。作るのは skills/resolve.ts、読むのは計算（sim/）。
+// 使用武器の変更を解決した後の武器の型。作るのは skills/resolve/weapon.ts、読むのは計算（sim/）。
 import type { ShotParams } from '../types.ts';
 
 /**
  * 使用武器の変更（殲滅モード）で持ち替えた武器。shot は基礎の武器を写して、1 発のダメージとレートを差し替えたもの
- * （CDN に無いパラメータは仮の定数。skills/resolve.ts の changedWeaponShot）
+ * （CDN に無いパラメータは仮の定数。skills/resolve/weapon.ts の changedWeaponShot）
  */
 export type ChangedWeapon = {
   /** 区間の鍵・同一性の判定用（resourceId.slot.effectIndex） */

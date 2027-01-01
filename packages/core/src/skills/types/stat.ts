@@ -172,7 +172,7 @@ export const FIRING_STATS = [
   'fireStanceScale',
 ] as const satisfies readonly BuffStat[];
 
-/** 射撃に効くか。解決後の使用武器の変更（stat 'weapon'。skills/resolve.ts の EffectStat）も射撃に効く */
+/** 射撃に効くか。解決後の使用武器の変更（stat 'weapon'。skills/resolve/effect.ts の EffectStat）も射撃に効く */
 export function isFiringStat(stat: BuffStat | 'weapon'): boolean {
   return stat === 'weapon' || (FIRING_STATS as readonly string[]).includes(stat);
 }

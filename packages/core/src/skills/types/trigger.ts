@@ -422,7 +422,7 @@ export function isSelfHpAtMostTrigger(t: unknown): t is SelfHpAtMostTrigger {
  * 発動（1 パス目がフレームの順に追った記録。縮んだ発動も入る）の次のフレームに発火する（1 パス目の FrameEvents.skillFired。発動を決めるのが
  * 件の登録の後なので）。流し直し（replayEvents）では作らないので、1 パス目が件を登録する timed にだけ書ける。同じ定義のそのスロットに
  * 印のある周期が要る（parse/crossChecks.ts の validateCooldownTimers）。印のある周期の timed は、解決で自分のスロットのこのきっかけに
- * 置き換わり、遅れ（delayFrames）を発動のフレームから数える（skills/resolve.ts の resolveTimedTrigger・sim/effects/holders/items.ts の startOfFire）。
+ * 置き換わり、遅れ（delayFrames）を発動のフレームから数える（skills/resolve/timed.ts の resolveTimedTrigger・sim/effects/holders/items.ts の startOfFire）。
  * このきっかけを直に書いた timed には遅れを書けない
  */
 export type SkillFiredTrigger = { skillFired: 'skill1' | 'skill2' };
@@ -535,7 +535,7 @@ export function isEventCountTrigger(t: EffectTrigger): t is EventCountTrigger {
 /**
  * 発火の文脈 burstUsers を持つきっかけ（フルバーストの開始・終了）なら、その出来事。
  * その出来事の回数のきっかけ（{ count: 'fullBurstStart' | 'fullBurstEnd' }。plan/design-diesel-ws.md 2.2 節）も。ほかは undefined。
- * 解決済みのきっかけ（skills/resolve.ts）も同じ形なので、読み込みと発火の両方が使う
+ * 解決済みのきっかけ（skills/resolve/trigger.ts）も同じ形なので、読み込みと発火の両方が使う
  */
 export function burstUsersEventOf(trigger: object | string): (typeof BURST_USERS_TRIGGERS)[number] | undefined {
   const kind =

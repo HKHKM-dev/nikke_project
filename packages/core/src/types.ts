@@ -79,7 +79,7 @@ export type ShotParams = {
   inputType: ShotInputType;
   /**
    * 押下チャージ型（DOWN_Charge）でも、敵のジャンプの始まりにチャージの途中なら、入力が UP のチャージ武器と同じく部分チャージで
-   * 撃つ（sim/frame/shooter.ts の partialChargeProgress）。チャージしない基礎の武器から替えた変更後の武器（skills/resolve.ts の
+   * 撃つ（sim/frame/shooter.ts の partialChargeProgress）。チャージしない基礎の武器から替えた変更後の武器（skills/resolve/weapon.ts の
    * chargeInput）のうち、チャージ時間が固定でないものだけが持つ（C-1813・C-1814。plan/design-weapon-change-jump-partial.md）
    */
   jumpPartialCharge?: boolean;
@@ -137,7 +137,7 @@ export type AccuracyCircle = {
   autoChangeSpeed: number;
 };
 
-/** スキルの説明文と Lv 別数値（CDN の値）。効果の定義は data/skills/ にあり、数値はここから引く（skills/resolve.ts） */
+/** スキルの説明文と Lv 別数値（CDN の値）。効果の定義は data/skills/ にあり、数値はここから引く（skills/resolve/common.ts の skillValue） */
 export type SkillRaw = {
   id: number;
   name: LocalizedText;

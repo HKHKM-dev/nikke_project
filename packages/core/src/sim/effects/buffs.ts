@@ -519,7 +519,7 @@ export function applyResolvedEffectTo(
     return effect.value;
   }
   if (effect.scaling === 'casterChargeTime') {
-    // value は解決時に 発動者の基礎チャージ時間 × 比率 の秒数にしてある（skills/resolve.ts）
+    // value は解決時に 発動者の基礎チャージ時間 × 比率 の秒数にしてある（skills/resolve/common.ts の scaledValue）
     totals.chargeTimeFlat += effect.value;
     return effect.value;
   }

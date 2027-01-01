@@ -366,7 +366,7 @@ export type CounterChangeEffect = {
  * 静的な付与の形か（戦闘開始時・戦闘の終わりまで・自分・発火の条件なし・スタックなし）。
  * 静的な状態かは状態ごとに決める（staticStatesOf。どの付与もこの形で、
  * 外す効果も無い状態だけ。plan/design-skill-stage1.md 1.4 節）。静的な状態の持ち主は編成の段（skills/composition.ts）で決まり、中身は常時パッシブとして解く
- * （skills/resolve.ts の resolvePassives）
+ * （skills/resolve/effect.ts の resolvePassives）
  */
 export function isStaticStateGrant(effect: StateGrantEffect): boolean {
   return isBattleLongGrant(effect) && effect.target === 'self';

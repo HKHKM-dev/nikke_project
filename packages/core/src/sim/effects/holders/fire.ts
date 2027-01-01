@@ -164,7 +164,7 @@ export function createFire({
       }
       if (scale !== undefined) (track.startScales ??= new Map()).set(start, scale);
       if (levels !== undefined) (track.levelScales ??= new Map()).set(start, levels);
-      // 元の付与と維持の違う付与（スタックしない秒の維持だけ。skills/resolve.ts の secondsOnly）は、始まりごとの維持を持つ
+      // 元の付与と維持の違う付与（スタックしない秒の維持だけ。skills/resolve/state.ts の secondsOnly）は、始まりごとの維持を持つ
       // 同じ始まりに複数の付与が付いたら長いほう（表に無い始まりで、前に元の付与が同じフレームに付いていれば元の維持も比べる）
       const own = g.grant.durationFrames;
       const origin = group.grants[0]!.grant.durationFrames;

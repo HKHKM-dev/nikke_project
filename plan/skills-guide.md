@@ -51,7 +51,7 @@
 
 - **語彙を足すとき**。1 段ごとに `npm test` を通す。
   1. `skills/types/` の型と、`skills/parse/` の検証（入口は `skills/parse/definition.ts` の `parseSkillDefinition`）、その単体テスト。どちらも語彙の種類ごとのファイルに分かれていて、同じ名前のファイル（`types/trigger.ts` と `parse/trigger.ts` など）を対で触る。効果の種類を足すときは、`types/definition.ts` の `SkillEffect` と `SKILL_EFFECT_KINDS` にも足す。種類ごとのファイルを新しく足すときは、入口の `skills/types.ts` に `export *` の行を足す。ファイルどうしの読む向きと、種類をまたぐものの置き場所（`types/definition.ts`）は `skills/types.ts` の冒頭にある。stat には対の `parse/` のファイルが無い（`types/stat.ts` の一覧と、それを読む性質の判定の一覧を見る）。
-  2. 解決（`skills/resolve.ts` ほか）と、共通のフレームループ（`sim/frame/`）。
+  2. 解決（`skills/resolve/` ほか。入口は `skills/resolve.ts`）と、共通のフレームループ（`sim/frame/`）。
   3. **既存のテストが数値を変えずに通る**ことを確かめる（退化）。
   4. CLI の表示（`packages/core/scripts/sim-run/` のラベル `labels.ts` と表 `tables.ts`。足した形はテストにも足す）。画面には効果の一覧を出さない。
 - **定義を書く**
