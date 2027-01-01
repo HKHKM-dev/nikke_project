@@ -1,0 +1,31 @@
+{
+  "id": "C-1836",
+  "text": "モランのバーストの変更後の武器は、攻撃 1 回ごとに 2,000（0.2%）のバーストゲージを溜める（変更前の AR の 1 回の量 5,000 ではない）",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1711-06`・`1711-08`・`1711-10`・`1711-12`。V-1064",
+  "model": "`data/skills/281.json` の burst の effects[0]（weaponChange の gaugePerShot 2000。宝物版も同じ）",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": [
+      "data/skills/281.json の burst の effects[0]",
+      "data/skills/281.json の treasureSkills.burst の effects[0]"
+    ]
+  },
+  "decidedOn": [
+    {
+      "recording": "1711",
+      "role": "値を合わせた"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1711",
+      "decided": "1 回目のフルバーストの後",
+      "reproduced": "2・3・4 回目のフルバーストの後",
+      "observations": ["1711-08", "1711-10", "1711-12"]
+    }
+  ]
+}
