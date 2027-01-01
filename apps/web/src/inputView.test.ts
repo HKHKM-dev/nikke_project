@@ -27,6 +27,7 @@ import {
   teamReducer,
   type SlotBuild,
   type TeamState,
+  type SlotState,
 } from './team.ts';
 import type { SlotSkillsStatus } from './useSkillDefinitions.ts';
 
@@ -66,14 +67,16 @@ function deps(over: Partial<InputDeps> = {}): InputDeps {
   };
 }
 
+/** 枠の射撃条件は画面から変えられないので、保存の値はテストで直接置く */
+const withSlotCondition = (team: TeamState, index: number, condition: SlotState['condition']): TeamState => ({
+  ...team,
+  slots: team.slots.map((slot, i) => (i === index ? { ...slot, condition } : slot)),
+});
+
 describe('buildInputView: inputs removed from the screen', () => {
   it('uses the defaults for the shooting condition, the HP ratio and the extra attack, and leaves the saved values', () => {
     let s = withCharacters([LAPI]);
-    s = teamReducer(s, {
-      type: 'setSlotCondition',
-      index: 0,
-      condition: { coreHitRate: 0.3, distanceBonus: false, hitRate: 0.5 },
-    });
+    s = withSlotCondition(s, 0, { coreHitRate: 0.3, distanceBonus: false, hitRate: 0.5 });
     s = teamReducer(s, { type: 'setHpRatio', index: 0, hpRatio: 0.4 });
     s = teamReducer(s, { type: 'setBuild', index: 0, build: { ...s.slots[0]!.build, affectionRank: 20 } });
 
@@ -214,7 +217,8 @@ describe('buildInputView: team settings', () => {
   it('passes the custom enemy as entered, without the target table or the jumps, and with the manual slot conditions', () => {
     let s = withCustomEnemy(withCharacters([LAPI]), { defence: 11607, element: 'Wind', hasCore: false });
     const condition = { coreHitRate: 0.3, distanceBonus: false, hitRate: 0.5 };
-    s = teamReducer(s, { type: 'setSlotCondition', index: 0, condition });
+    const weaponType = deps().characters.get(LAPI)!.weaponType;
+    s = teamReducer(s, { type: 'setCondition', weaponType, condition });
     expect(s.rangeJump).toBe(true);
 
     const { input } = buildInputView(s, deps({ enemyMaster }));
@@ -228,13 +232,14 @@ describe('buildInputView: team settings', () => {
     expect(range.enemy.target).toBeDefined();
     expect(range.enemy.events?.length).toBeGreaterThan(0);
     expect(range.slots[0]).toMatchObject({ conditionMode: 'auto', condition: DEFAULT_SLOT_CONDITION });
-    expect(back.slots[0]!.condition).toEqual(condition);
+    // 敵を選び直したので、直した条件は消える
+    expect(back.conditions).toEqual({});
   });
 
   it('passes a boss with the values of the enemy data, without a target table or jumps, and with the manual slot conditions', () => {
     const condition = { coreHitRate: 0.1, distanceBonus: false, hitRate: 1 };
     let s = withBoss(withCharacters([LAPI]), enemyMaster, 'union-hard-modernia');
-    s = teamReducer(s, { type: 'setSlotCondition', index: 0, condition });
+    s = teamReducer(s, { type: 'setCondition', weaponType: deps().characters.get(LAPI)!.weaponType, condition });
     const view = buildInputView(s, deps({ enemyMaster }));
     expect(view.input.enemy).toEqual({ defence: 12181, element: 'Wind', hasCore: true });
     expect(view.input.slots[0]).toMatchObject({ conditionMode: 'manual', condition });

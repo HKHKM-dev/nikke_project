@@ -37,6 +37,7 @@ import {
   teamReducer,
   type Downtime,
   type TeamState,
+  type SlotState,
 } from './team.ts';
 
 /** readParties の読めた中身だけ（無い・全体が読めないは null） */
@@ -53,6 +54,12 @@ const soloParty = (team: TeamState) => partyOf(team, 'solo');
 function withCharacter(team: TeamState, slot: number, resourceId: number): TeamState {
   return teamReducer(team, { type: 'selectCharacter', index: slot, resourceId });
 }
+
+/** 枠の射撃条件は画面から変えられないので、保存の値はテストで直接置く */
+const withSlotCondition = (team: TeamState, index: number, condition: SlotState['condition']): TeamState => ({
+  ...team,
+  slots: team.slots.map((slot, i) => (i === index ? { ...slot, condition } : slot)),
+});
 
 describe('parties', () => {
   it('switching keeps the shared settings and swaps slots', () => {
@@ -462,11 +469,7 @@ describe('基準の編成と、組み直した編成を置く操作（plan/desig
   let first = withCharacters([10, 11]);
   first = teamReducer(first, { type: 'setGrowth', index: 0, growth: grown });
   first = teamReducer(first, { type: 'setHpRatio', index: 0, hpRatio: 0.5 });
-  first = teamReducer(first, {
-    type: 'setSlotCondition',
-    index: 0,
-    condition: { ...DEFAULT_SLOT_CONDITION, hitRate: 0.3 },
-  });
+  first = withSlotCondition(first, 0, { ...DEFAULT_SLOT_CONDITION, hitRate: 0.3 });
   first = teamReducer(first, { type: 'setNoBurst', index: 1, noBurst: true });
   first = teamReducer(first, { type: 'setControlledSlot', index: 0 });
   first = teamReducer(first, { type: 'setDuration', durationSeconds: 60 });

@@ -1,7 +1,7 @@
 // 1 スロットのニケの詳細設定と育成の入力（モダン UI の育成・設定の窓と、クラシックとコックピットの育成の欄の中身）
 import type { BuildMasters, CharacterData } from '@nikke/core';
 import type { Dispatch } from 'react';
-import { growthFieldsActions, type ManualConditionFields, type SlotState, type TeamAction } from '../team.ts';
+import { growthFieldsActions, type SlotState, type TeamAction } from '../team.ts';
 import { GrowthEditor, type ShownGrowth } from './GrowthEditor.tsx';
 import { SlotOptions } from './SlotOptions.tsx';
 
@@ -15,8 +15,6 @@ export type SlotBuildFieldsProps = {
   masters: BuildMasters | null;
   mastersError: string | null;
   usesHpRatio: boolean;
-  /** 射撃条件の欄の出し方（ボスとカスタムの敵で出す。team.ts の ResolvedEnemy.manualCondition） */
-  manualCondition: ManualConditionFields;
   dispatch: Dispatch<TeamAction>;
 };
 
@@ -29,20 +27,13 @@ export function SlotBuildFields({
   masters,
   mastersError,
   usesHpRatio,
-  manualCondition,
   dispatch,
 }: SlotBuildFieldsProps) {
   return (
     <>
       <fieldset className="popover-group">
         <legend>スロット詳細設定</legend>
-        <SlotOptions
-          slotIndex={slotIndex}
-          slot={slot}
-          usesHpRatio={usesHpRatio}
-          manualCondition={manualCondition}
-          dispatch={dispatch}
-        />
+        <SlotOptions slotIndex={slotIndex} slot={slot} usesHpRatio={usesHpRatio} dispatch={dispatch} />
       </fieldset>
 
       <GrowthEditor

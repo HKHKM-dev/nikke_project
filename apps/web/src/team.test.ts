@@ -68,6 +68,12 @@ function versioned(raw: object): string {
   return JSON.stringify({ formatVersion: TEAM_FORMAT_VERSION, ...raw });
 }
 
+/** 枠の射撃条件は画面から変えられないので、保存の値はテストで直接置く */
+const withSlotCondition = (team: TeamState, index: number, condition: SlotState['condition']): TeamState => ({
+  ...team,
+  slots: team.slots.map((slot, i) => (i === index ? { ...slot, condition } : slot)),
+});
+
 describe('teamReducer', () => {
   it('starts with five empty slots and the fire shooting-range enemy', () => {
     expect(INITIAL_TEAM_STATE.slots).toHaveLength(5);
@@ -134,11 +140,7 @@ describe('teamReducer', () => {
 describe('parseTeamState', () => {
   it('round-trips a serialized state', () => {
     let s = withCharacters([10, null, 30]);
-    s = teamReducer(s, {
-      type: 'setSlotCondition',
-      index: 0,
-      condition: { coreHitRate: 0.4, distanceBonus: false },
-    });
+    s = withSlotCondition(s, 0, { coreHitRate: 0.4, distanceBonus: false });
     s = teamReducer(s, { type: 'setFixedSpec', fixedSpec: true });
     expect(parseTeamState(serializeTeamState(s), index)).toEqual(s);
   });
@@ -632,11 +634,7 @@ describe('hit rate (Stage 15)', () => {
   it('defaults to 1, round-trips, and reads Stage 14 data without it (treated as 1)', () => {
     let s = withCharacters([10]);
     expect(s.slots[0]?.condition.hitRate).toBe(1);
-    s = teamReducer(s, {
-      type: 'setSlotCondition',
-      index: 0,
-      condition: { ...s.slots[0]!.condition, hitRate: 0.8 },
-    });
+    s = withSlotCondition(s, 0, { ...s.slots[0]!.condition, hitRate: 0.8 });
     expect(parseTeamState(serializeTeamState(s), index)?.slots[0]?.condition.hitRate).toBe(0.8);
     const raw = JSON.parse(serializeTeamState(s)) as { slots: { condition: Record<string, unknown> }[] };
     for (const slot of raw.slots) delete slot.condition.hitRate;
@@ -783,11 +781,7 @@ describe('setMembers（5 つの枠のニケをまとめて置く。plan/design-o
       s = teamReducer(s, { type: 'setGrowth', index: i, growth: { grade: i, core: i } });
       s = teamReducer(s, { type: 'setSkillLevels', index: i, skillLevels: { skill1: i + 1, skill2: 1, burst: 1 } });
       s = teamReducer(s, { type: 'setBuild', index: i, build: { ...emptySlotBuild(), affectionRank: i + 1 } });
-      s = teamReducer(s, {
-        type: 'setSlotCondition',
-        index: i,
-        condition: { ...DEFAULT_SLOT_CONDITION, coreHitRate: i / 10 },
-      });
+      s = withSlotCondition(s, i, { ...DEFAULT_SLOT_CONDITION, coreHitRate: i / 10 });
     });
     s = teamReducer(s, { type: 'setTreasurePhase', index: 0, treasurePhase: 3 });
     s = teamReducer(s, { type: 'setHpRatio', index: 1, hpRatio: 0.5 });

@@ -274,7 +274,6 @@ export function ModernView({
               masters={masters}
               mastersError={mastersError}
               usesHpRatio={editingInputSlot.usesHpRatio}
-              manualCondition={inputView.enemy.manualCondition}
               favoriteMarks={favoriteMarksOf(favorites, editingResourceId)}
               onToggleFavorite={(mark) => toggleFavorite(editingResourceId, mark)}
               rosterGrowth={rosterGrowthOf(roster, editingResourceId)}

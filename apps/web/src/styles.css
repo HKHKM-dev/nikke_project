@@ -2400,3 +2400,27 @@ label:has([aria-disabled='true']) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* 敵の詳細設定の「射撃条件を手で直す」。武器種ごとに 1 行 */
+.condition-fields summary {
+  font-size: 0.85rem;
+}
+.condition-row {
+  display: grid;
+  grid-template-columns: 2.6em 1fr 1fr auto;
+  align-items: end;
+  gap: 6px;
+  margin-top: 8px;
+}
+.condition-row .field {
+  font-size: 0.8rem;
+}
+.condition-fields .condition-row .field:not(.checkbox) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.condition-fields .condition-row .field input[type='number'] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 5em;
+}

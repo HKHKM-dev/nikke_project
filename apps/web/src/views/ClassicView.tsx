@@ -256,7 +256,6 @@ export function ClassicView({
                         masters={masters}
                         mastersError={mastersError}
                         usesHpRatio={inputView.slots[selected]!.usesHpRatio}
-                        manualCondition={inputView.enemy.manualCondition}
                         dispatch={dispatch}
                       />
                     ) : (

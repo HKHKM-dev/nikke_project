@@ -72,7 +72,7 @@ function downtimeItems(downtimes: readonly Downtime[]): Item[] {
 }
 const MANUAL_CONDITION: Item = {
   level: 'assumed',
-  text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、スロットの詳細設定の手入力の値（測っていない値。既定のコア命中率 100%・弾丸命中率 100%・距離ボーナスありは、実戦より高く出る）。スロットごとの値で、ニケや敵を替えても残る',
+  text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、測っていない値。既定のコア命中率 100%・弾丸命中率 100%・距離ボーナスありは、実戦より高く出る。敵の詳細設定で武器種ごとに直せる（敵を選び直すと既定に戻る）',
 };
 /** 敵の扱い（team.ts の ResolvedEnemy.kind）ごとの行。ボスは、この後にプリセットの注記（その敵にあると分かっている仕掛け）を足す */
 const enemyKindItems = (downtimes: readonly Downtime[]): Record<EnemyKind, readonly Item[]> => ({

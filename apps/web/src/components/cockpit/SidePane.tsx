@@ -7,13 +7,7 @@ import { formatDamage } from '../../format.ts';
 import type { InputSlot, SlotResultView } from '../../inputView.ts';
 import { partyLabel } from '../../parties.ts';
 import { rosterGrowthOf } from '../../roster.ts';
-import {
-  growthFieldsActions,
-  type ManualConditionFields,
-  type SlotGrowthFields,
-  type SlotState,
-  type TeamAction,
-} from '../../team.ts';
+import { growthFieldsActions, type SlotGrowthFields, type SlotState, type TeamAction } from '../../team.ts';
 import { InertButton } from '../InertButton.tsx';
 import { RosterRevertButton } from '../RosterRevertButton.tsx';
 import { SlotBuildFields } from '../SlotBuildFields.tsx';
@@ -35,7 +29,6 @@ type GrowthProps = {
   fixedSpec: boolean;
   masters: BuildMasters | null;
   mastersError: string | null;
-  manualCondition: ManualConditionFields;
   roster: BuildSnapshot | null;
   onToggleFavorite: (resourceId: number, mark: FavoriteMark) => void;
   dispatch: Dispatch<TeamAction>;
@@ -52,7 +45,6 @@ export const GrowthPane = memo(function GrowthPane({
   fixedSpec,
   masters,
   mastersError,
-  manualCondition,
   roster,
   onToggleFavorite,
   dispatch,
@@ -124,7 +116,6 @@ export const GrowthPane = memo(function GrowthPane({
           masters={masters}
           mastersError={mastersError}
           usesHpRatio={shown.usesHpRatio}
-          manualCondition={manualCondition}
           dispatch={dispatch}
         />
       ) : (
