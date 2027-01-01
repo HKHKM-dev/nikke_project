@@ -92,6 +92,12 @@
           "durationUntil": "battleEnd",
           "claims": [
             "C-0271"
+          ],
+          "contents": [
+            {
+              "stat": "healTaken",
+              "ref": 2
+            }
           ]
         }
       ],
@@ -100,12 +106,6 @@
           "ja": "無敵・挑発はダメージに関係しない",
           "en": "Invulnerable and Attract do not affect damage",
           "kind": "noDamage"
-        },
-        {
-          "ja": "リラックス（受ける HP 回復量▲）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "Relax (Incoming Healing up) does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp"
         }
       ]
     },

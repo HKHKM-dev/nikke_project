@@ -21,7 +21,7 @@ describe('ペッパーの定義', () => {
   it('defines the heal and Refresh Heart, the S2 damage, and the Burst damage, stack increase and heal', () => {
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill1.effects.map(kindOf)).toEqual(['heal', 'state']);
-    expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['indirect']);
+    expect(def.skills.skill1.notes).toBeUndefined();
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.notes?.map((n) => n.kind)).toEqual(['noDamage']);
     expect(def.skills.burst.support).toBe('supported');

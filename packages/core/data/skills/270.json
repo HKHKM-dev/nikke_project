@@ -70,8 +70,8 @@
           "scaling": "casterFinalMaxHp",
           "durationRef": 2,
           "assumes": {
-            "ja": "味方全体の持続回復（1 秒間隔・8 秒）は、使った時に 1 回だけ「回復効果が適用された時」を起こすとする（1 秒ごとの回復で起こさないことは、S2 の持続回復で確かめた。C-0694）。満タンの味方にも付く。回復量はダメージに関係しない",
-            "en": "The heal over time on all allies (every 1 s for 8 s) is taken to trigger \"when healed\" once on use (that the 1 s ticks do not trigger it was checked on the S2 heal over time; C-0694). It also lands on allies at full HP. The healed amount does not affect damage"
+            "ja": "味方全体の持続回復（1 秒間隔・8 秒）は、使った時に 1 回だけ「回復効果が適用された時」を起こすとする（1 秒ごとの回復で起こさないことは、S2 の持続回復で確かめた。C-0694）。満タンの味方にも付く。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
+            "en": "The heal over time on all allies (every 1 s for 8 s) is taken to trigger \"when healed\" once on use (that the 1 s ticks do not trigger it was checked on the S2 heal over time; C-0694). It also lands on allies at full HP. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)"
           },
           "claims": [
             "C-0693"

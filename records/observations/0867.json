@@ -272,7 +272,7 @@
       },
       "setup": {
         "enemy": "range-bigarms-fire",
-        "events": ["range-3min-jump"]
+        "burst": false
       },
       "tolerance": {
         "abs": 1.2
@@ -297,6 +297,11 @@
       "note": "伸びたフレームは f6154・6243・6302、f7919・8008・8067・8125（キャッシュ hp-bars@1 の 1f ごとの値。1 画素は約 1.1%）"
     },
     "source": "V-1072",
-    "readAt": "2027-01-02"
+    "readAt": "2027-01-02",
+    "scope": {
+      "slot": 2,
+      "source": "skill",
+      "frames": [6154, 8125]
+    }
   }
 ]

@@ -219,14 +219,19 @@
             "C-0819",
             "C-0619"
           ]
-        }
-      ],
-      "notes": [
+        },
         {
-          "ja": "味方全体の受ける HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "HP recovery taken up for all allies does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp"
+          "kind": "timed",
+          "trigger": "burstUse",
+          "target": "allies",
+          "buffType": "buff",
+          "stat": "healTaken",
+          "ref": 3,
+          "durationSeconds": 10,
+          "assumes": {
+            "ja": "環境コントロール強化の効果 2（維持時間 10 秒）。「自分が環境コントロール状態なら」の条件は書けず、いつも付くとする（既知の限界）。受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "Effect 2 of the enhanced Environment Setup (10 s). The condition \"if in Environment Setup\" cannot be written, so it is always applied (a known limit). Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
+          }
         }
       ]
     }

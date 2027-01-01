@@ -132,6 +132,42 @@
       "note": "前の測りから次の測りまでの伸び。回の大きさで S1・S2・バーストに分けた（キャッシュ hp-bars@1 の 1f ごとの値。1 画素は約 1.1%）"
     },
     "source": "V-1072",
+    "readAt": "2027-01-02",
+    "scope": {
+      "slot": 3,
+      "source": "skill",
+      "frames": [2747, 10463]
+    }
+  },
+  {
+    "id": "1689-08",
+    "recording": "1689",
+    "kind": "position",
+    "use": "compare",
+    "value": 26.75,
+    "unit": "%",
+    "description": "A2 の HP のバーの割合が、I-DOLL・オーシャンのバーストの回復（スキル発動者の最終最大HP の 29.7%）1 回で伸びる量。満タンに届かない 6 回（f3676・4879・6080・7281・8483・9726）の中央値。エヌ：ミラクルフェアリーの受けるHP回復量 23.46%▲ が無ければ 21.5%",
+    "method": {
+      "tool": "recipe:hp-bars@1",
+      "note": "1689-07 の burst の値から。1 画素は約 1.1%"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "burstHealRatioGain",
+      "args": {
+        "slot": 3,
+        "sourceSlot": 4
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      },
+      "tolerance": {
+        "abs": 1.2
+      }
+    },
+    "source": "V-1072",
     "readAt": "2027-01-02"
   }
 ]

@@ -17,7 +17,13 @@ import {
   isResolvedShotCount,
 } from '../../../skills/resolve.ts';
 import { chanceFires } from '../../../sim/effects/triggerFrames.ts';
-import { hpRatioStepIndexOf, isStateOrigin, itemsOf, stateEndFrames } from '../../../sim/effects/holders.ts';
+import {
+  hpRatioStepIndexOf,
+  isStateOrigin,
+  itemsOf,
+  selfHpRatioOf,
+  stateEndFrames,
+} from '../../../sim/effects/holders.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import type { CompareSpec } from '../types.ts';
 import { firstCount, type Metric, type MetricContext, slotIndexOf, slotOf, withArgs } from './context.ts';
@@ -236,6 +242,12 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot'],
     sim: (r, c) => firstCount(hpRisesOf(r, c), c, 'HP の割合の上がり').map((x) => x.ratio * 100),
   },
+  // 録画では、HP のバーの伸びのうち回の大きさからその枠のバーストの回復と分かるもの（満タンに届かない回）の中央値
+  burstHealRatioGain: {
+    description: '枠 sourceSlot のバーストの回復 1 回で、枠の HP の割合が上がる量（%。回の中央値）',
+    args: ['slot', 'sourceSlot'],
+    sim: burstHealRatioGain,
+  },
   // eventFrames と同じ出来事・基準・範囲の、出来事の数（B モードの間の現在の HP▼ の回数など）（V-0729）
   eventCount: {
     description: 'eventFrames と同じ出来事・基準・範囲の、出来事の数',
@@ -271,6 +283,20 @@ function healReceivedFrameCount(result: SimResult, ctx: MetricContext): number {
     .filter((h) => h.sourceSlotIndex === slotIndex && h.slotIndex === targetIndex)
     .map((h) => h.frame);
   return new Set(frames).size;
+}
+
+/** 枠 sourceSlot のバーストの使用のフレームに付いた回復ごとの、枠の HP の割合の上がり（付いた次のフレームまで。%）の中央値 */
+function burstHealRatioGain(result: SimResult, ctx: MetricContext): number {
+  const slot = slotIndexOf(ctx);
+  const source = Number(ctx.args.sourceSlot) - 1;
+  const uses = new Set((result.schedule?.activations ?? []).filter((a) => a.slotIndex === source).map((a) => a.frame));
+  const { history } = result;
+  const gains = history.heals
+    .filter((h) => h.sourceSlotIndex === source && h.slotIndex === slot && uses.has(h.frame))
+    .map((h) => (selfHpRatioOf(history, slot, h.frame + 1) - selfHpRatioOf(history, slot, h.frame)) * 100)
+    .sort((a, b) => a - b);
+  if (gains.length === 0) throw new Error(`枠 ${source + 1} のバーストの回復が枠 ${slot + 1} に無い`);
+  return gains[gains.length >> 1]!;
 }
 
 /** 枠のフレーム frame の、与えるHP回復量の倍率（区間の trigger.buffs の healDealt。hpViews.ts の restoreAmountOf が回復に掛ける値） */

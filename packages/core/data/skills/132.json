@@ -16,8 +16,8 @@
           "scaling": "casterFinalMaxHp",
           "durationRef": 2,
           "assumes": {
-            "ja": "開始回数別の効果（下位効果のスタック適用）の 1 回目の段。フルバーストの開始ごとに、味方全体へ持続回復（1 秒間隔・値 02 秒間維持）。回数は部隊のフルバーストを戦闘開始から通算して数える。2・3 回目の段（effects[1]・[2]）と別に付いて足される。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（トリナの S1 と同じ）。満タンの味方にも付く。回復量はダメージに関係しない（回復で HP の割合が戻る分は扱わない）",
-            "en": "The first tier of the effects by activation count (lower tiers stack). On each Full Burst start, a heal over time on all allies (every 1 s for value 02 s). The count is the team's Full Bursts since battle start. It is applied separately from the second and third tiers (effects[1], [2]) and adds to them. It triggers \"when healed\" once when applied, not on each tick (as Trina's S1). It also lands on allies at full HP. The healed amount does not affect damage (the rise of the HP ratio from heals is not modeled)"
+            "ja": "開始回数別の効果（下位効果のスタック適用）の 1 回目の段。フルバーストの開始ごとに、味方全体へ持続回復（1 秒間隔・値 02 秒間維持）。回数は部隊のフルバーストを戦闘開始から通算して数える。2・3 回目の段（effects[1]・[2]）と別に付いて足される。付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（トリナの S1 と同じ）。満タンの味方にも付く。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
+            "en": "The first tier of the effects by activation count (lower tiers stack). On each Full Burst start, a heal over time on all allies (every 1 s for value 02 s). The count is the team's Full Bursts since battle start. It is applied separately from the second and third tiers (effects[1], [2]) and adds to them. It triggers \"when healed\" once when applied, not on each tick (as Trina's S1). It also lands on allies at full HP. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)"
           },
           "claims": [
             "C-1534"

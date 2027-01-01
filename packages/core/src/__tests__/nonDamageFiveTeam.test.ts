@@ -24,7 +24,7 @@ describe('定義のスロットの対応状況', () => {
   };
 
   it('defines the heals of Mary, Rapunzel, Sora and Pascal, Sora’s Outgoing Healing up and debuff removal, and notes only for Bay’s base skills', () => {
-    expect(support(MARY)).toEqual(['supported', 'noEffect', 'supported']);
+    expect(support(MARY)).toEqual(['supported', 'supported', 'supported']);
     expect(support(RAPUNZEL)).toEqual(['supported', 'noEffect', 'supported']);
     expect(support(SORA)).toEqual(['supported', 'noEffect', 'supported']);
     expect(support(BAY)).toEqual(['noEffect', 'noEffect', 'noEffect']);

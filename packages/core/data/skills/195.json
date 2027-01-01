@@ -15,8 +15,8 @@
           "ref": 2,
           "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "通常攻撃 60 発ごと（通算 60・120・180…発目。リロードをまたいで数える）に味方全体が 1 回の回復を受け、そのたびに「回復効果が適用された時」を起こす（HP が満タンでも適用とみなす）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は掛けない。plan/design-hp-heal-restore.md 2.2 節）",
-            "en": "Every 60 normal attacks (the 60th, 120th, 180th... overall, counted across reloads) all allies receive a one-off heal, triggering \"when healed\" each time (it counts as applied even at full HP). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups are not applied; plan/design-hp-heal-restore.md 2.2)"
+            "ja": "通常攻撃 60 発ごと（通算 60・120・180…発目。リロードをまたいで数える）に味方全体が 1 回の回復を受け、そのたびに「回復効果が適用された時」を起こす（HP が満タンでも適用とみなす）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は定義にある分を掛ける。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "Every 60 normal attacks (the 60th, 120th, 180th... overall, counted across reloads) all allies receive a one-off heal, triggering \"when healed\" each time (it counts as applied even at full HP). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups in the definitions are applied; plan/design-hp-heal-over-time.md 2.2)"
           },
           "claims": [
             "C-1166"
@@ -147,20 +147,31 @@
           "ref": 1,
           "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こす。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は掛けない。plan/design-hp-heal-restore.md 2.2 節）",
-            "en": "A one-off heal on all allies that triggers \"when healed\" even on allies at full HP. The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups are not applied; plan/design-hp-heal-restore.md 2.2)"
+            "ja": "味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こす。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は定義にある分を掛ける。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "A one-off heal on all allies that triggers \"when healed\" even on allies at full HP. The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups in the definitions are applied; plan/design-hp-heal-over-time.md 2.2)"
           },
           "claims": [
             "C-1170"
           ]
-        }
-      ],
-      "notes": [
+        },
         {
-          "ja": "自分がニンジンパーティーのフルスタック状態の時の、味方全体の受ける HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "HP recovery taken up for all allies, when she has Carrot Party at max stacks, does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp"
+          "kind": "timed",
+          "trigger": "burstUse",
+          "target": "allies",
+          "buffType": "buff",
+          "stat": "healTaken",
+          "ref": 2,
+          "durationRef": 3,
+          "condition": {
+            "selfState": {
+              "state": "carrotParty",
+              "stacks": "full"
+            }
+          },
+          "assumes": {
+            "ja": "同じバーストの回復には掛からない。受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "Not applied to the heal of the same Burst. Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
+          }
         }
       ]
     }

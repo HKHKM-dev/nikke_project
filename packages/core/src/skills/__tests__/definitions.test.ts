@@ -57,6 +57,7 @@ function isLevelDependentDuration(resourceId: number, slot: SkillSlot, durationR
  * チャージダメージと同じ幅
  */
 const VALUE_LIMITS: Partial<Record<string, number>> = {
+  healTaken: 200,
   chargeDamage: 2000,
   chargeSpeedOverflow: 2000,
   maxAmmo: 1000,
@@ -268,6 +269,7 @@ describe('data/skills', () => {
                 // プリバティ: 宝物版バーストの有利コードの攻撃ダメージ▲は Lv10 で 130%（上限は 200% で見る）
                 // ブレッディ: バーストのあと味効果▲は Lv10 で 349.8%（上限は 1000% で見る）
                 // トリナ: バーストの根張り（『敵全体に』で終わるバーストスキルダメージ▲）は Lv10 で 435.6%（上限は 1000% で見る）
+                // アリス：ワンダーランドバニー: バーストの受ける HP 回復量▲は Lv10 で 150%（上限は 200% で見る）
                 const stat =
                   effect.kind === 'passive' || (effect.kind === 'timed' && effect.state === undefined)
                     ? effect.stat

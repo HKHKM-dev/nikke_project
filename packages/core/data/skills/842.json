@@ -7,14 +7,17 @@
       "effects": [
         {
           "kind": "heal",
-          "trigger": { "count": "fullChargeShot", "everyRef": 1 },
+          "trigger": {
+            "count": "fullChargeShot",
+            "everyRef": 1
+          },
           "target": "topAttack",
           "targetCountRef": 2,
           "ref": 3,
           "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "グリーンハーブ（スキル発動者の最終最大HP の X% の回復）。「フルチャージ攻撃が 3 回命中した時」は、RL の当たりは 1 発 1 ヒット（C-0168）なので、フルチャージの発の通算で数える。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は掛けない。plan/design-hp-heal-restore.md 2.2 節）",
-            "en": "Green Herb (heals X% of the caster's final max HP). \"When 3 fully charged attacks hit\" is counted as fully charged shots, since an RL shot is one hit (C-0168). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups are not applied; plan/design-hp-heal-restore.md 2.2)"
+            "ja": "グリーンハーブ（スキル発動者の最終最大HP の X% の回復）。「フルチャージ攻撃が 3 回命中した時」は、RL の当たりは 1 発 1 ヒット（C-0168）なので、フルチャージの発の通算で数える。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は定義にある分を掛ける。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "Green Herb (heals X% of the caster's final max HP). \"When 3 fully charged attacks hit\" is counted as fully charged shots, since an RL shot is one hit (C-0168). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups in the definitions are applied; plan/design-hp-heal-over-time.md 2.2)"
           }
         }
       ]
@@ -39,8 +42,8 @@
           "ref": 1,
           "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "味方全体への 1 回の回復（スキル発動者の最終最大HP の X%）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は掛けない。plan/design-hp-heal-restore.md 2.2 節）",
-            "en": "A one-off heal on all allies (X% of the caster's final max HP). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups are not applied; plan/design-hp-heal-restore.md 2.2)"
+            "ja": "味方全体への 1 回の回復（スキル発動者の最終最大HP の X%）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は定義にある分を掛ける。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "A one-off heal on all allies (X% of the caster's final max HP). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups in the definitions are applied; plan/design-hp-heal-over-time.md 2.2)"
           }
         },
         {
@@ -52,7 +55,10 @@
             "ja": "味方全体の、デバフ（デバフの状態（ほろ酔い・正義の実現・放熱など。中身の▲も一緒に外れる）か、味方に付く時間の▼）を 1 つ、スタックごと外す（2・3 スタックとも全部外れた。V-0684）。時間の▼も外す形は、同じ説明文のココアの S1（C-1038）とバースト（C-1088）からの類推で、クレアでは確かめていない。発火のフレームは、バーストの効果の遅れの表に無いので発動のフレーム（実機では I の替わり目の ±2f で外れた）。ほろ酔いのほかの状態は、ココアの S1（C-1846〜C-1849）からの類推。B モード・アンコール・セブンスドワーフ・フルアクティブと二日酔い（気絶）は、外れるかを確かめていないので外さない（未実装）",
             "en": "Removes one debuff (a debuff state (Drunken, Fulfillment of Righteousness, Heat Emission, etc., including any buffs inside) or a timed debuff on an ally), with all its stacks, from every ally (2 and 3 stacks were all removed; V-0684). Removing timed debuffs is carried over from the recordings of Cocoa's S1 (C-1038) and burst (C-1088), which have the same description, and is not checked for Claire. The firing frame is the activation frame, since she is not in the burst effect delay table (in the recordings it was removed within ±2f of the I switch). States other than Drunken are carried over from Cocoa's S1 (C-1846 to C-1849). Mode B, Encore, Seven Dwarves: Fully Active, and Hangover (stun) are not removed, since that has not been checked (not implemented)"
           },
-          "claims": ["C-0979", "C-0988"]
+          "claims": [
+            "C-0979",
+            "C-0988"
+          ]
         }
       ]
     }

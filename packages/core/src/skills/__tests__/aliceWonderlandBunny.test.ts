@@ -20,12 +20,12 @@ const MID_LEVELS: SkillLevels = { skill1: 7, skill2: 7, burst: 4 };
 
 describe('アリス：ワンダーランドバニー（195）の定義', () => {
   it('has the slot supports from the effects and notes', () => {
-    // S1 は前提の外の notes、バーストは間接の notes だけが残る
+    // S1 の前提の外の notes だけが残る
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['outOfScope']);
-    expect(def.skills.burst.notes?.map((n) => n.kind)).toEqual(['indirect']);
+    expect(def.skills.burst.notes).toBeUndefined();
   });
 
   it('adds one stack to the stackable buffs of Water Code allies every 90 normal attacks', () => {
@@ -66,16 +66,19 @@ describe('アリス：ワンダーランドバニー（195）の定義', () => {
     expect(grants[0]).not.toHaveProperty('contents');
   });
 
-  it('gives all allies max ammo up and an ammo refill at Full Burst start, and gauge speed up at its end', () => {
+  it('gives all allies max ammo up and an ammo refill at Full Burst start, and gauge speed up at its end, and healing received up at full Carrot Party on the burst use', () => {
     for (const [levels, ratio] of [
-      [MAX_SKILL_LEVELS, { gauge: 0.1, ammo: 0.4 }],
-      [MID_LEVELS, { gauge: 0.0824, ammo: 0.3019 }],
+      [MAX_SKILL_LEVELS, { gauge: 0.1, ammo: 0.4, healTaken: 1.5 }],
+      [MID_LEVELS, { gauge: 0.0824, ammo: 0.3019, healTaken: 0.9947 }],
     ] as const) {
       const timed = resolveTimed(def, alice, levels);
       expect(timed.map((e) => [e.stat, e.trigger, e.target, e.durationFrames])).toEqual([
         ['burstGaugeSpeed', 'fullBurstEnd', 'allies', 294],
         ['maxAmmo', 'fullBurstStart', 'allies', 882],
+        ['healTaken', 'burstUse', 'allies', 882],
       ]);
+      expect(timed[2]!.condition).toMatchObject({ selfState: { state: 'carrotParty', stacks: 'full' } });
+      expect(timed[2]!.value).toBeCloseTo(ratio.healTaken, 10);
       expect(timed[0]!.value).toBeCloseTo(ratio.gauge, 10);
       expect(timed[1]!.value).toBeCloseTo(ratio.ammo, 10);
       const refill = resolveInstant(def, alice, levels).filter((e) => e.kind === 'ammoRefill');

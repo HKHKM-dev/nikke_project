@@ -1,6 +1,7 @@
 // 回復で現在の HP が戻り、HP の割合が上がる分（plan/design-hp-heal-restore.md）: 量で追う回復（scaling casterFinalMaxHp）が、
 // 最大HP のみ▲・現在の HP▼ で下がった割合を戻し、上限（想定の割合 × 最大HP）で止まり、読む側（並び・きっかけの維持）に届くか
 import { describe, expect, it } from 'vitest';
+import { dotTickFrames } from '../sim/frame/dot.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf, selfHpRatioOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
@@ -14,6 +15,9 @@ const MISATO = 833;
 const MAST = 350;
 const SCARLET = 222;
 const NAGA = 450;
+const EMMA_TU = 93;
+const LAPLACE_UH = 103;
+const N_MF = 121;
 
 type Json = { skills: Record<string, { effects: Record<string, unknown>[] }> };
 
@@ -122,13 +126,46 @@ describe('紅蓮の現在の HP▼ とナガの S2 の回復', () => {
 describe('heal の scaling の書ける所', () => {
   const misato = () => rawDefinition<Json>(MISATO);
 
-  it('rejects scaling on a heal with a duration and other values', () => {
-    const lasting = misato();
-    lasting.skills.burst!.effects[0]!.scaling = 'casterFinalMaxHp';
-    expect(() => parseSkillDefinition(lasting)).toThrow(/a heal with a duration cannot take scaling/);
+  it('rejects other scaling values', () => {
     const other = misato();
     other.skills.skill1!.effects[1]!.scaling = 'flat';
     expect(() => parseSkillDefinition(other)).toThrow(/heal only takes "casterFinalMaxHp"/);
+  });
+});
+
+describe('持続回復と受ける HP 回復量▲（plan/design-hp-heal-over-time.md 2.1・2.2 節）', () => {
+  // エマ：タクティカル・アップの環境コントロール（30 秒ごと・10 秒間）と、最大HP のみ▲で割合の下がるラプラス：アルティメットヒーロー。
+  // エヌ：ミラクルフェアリーの S2（味方全体に 23.46%▲）は healTaken の有無だけを変える
+  const run = (withUp: boolean) => {
+    const definition = rawDefinition<Json>(N_MF);
+    if (!withUp) definition.skills.skill2!.effects = [];
+    const input = fixedTeam([EMMA_TU, LAPLACE_UH], 1, { noBurstSlots: [2] });
+    input.slots[2] = fixedSlot(N_MF, { definition });
+    return planTeamRun(input).history;
+  };
+  /** 2 枠目の割合が、満タンに届かずに上がったフレームと量 */
+  const risesOf = ({ hpRatios }: ReturnType<typeof run>) => {
+    const { frames, ratios } = hpRatios[1]!;
+    return frames.flatMap((frame, i) =>
+      i > 0 && ratios[i]! > ratios[i - 1]! && ratios[i]! < 1 ? [{ frame, gain: ratios[i]! - ratios[i - 1]! }] : [],
+    );
+  };
+
+  it('raises the ratio on application, 1.5 s later and then every 1 s (C-REGEN)', () => {
+    const history = run(false);
+    const casts = history.heals.filter((h) => h.sourceSlotIndex === 0 && h.slotIndex === 1).map((h) => h.frame);
+    const ticks = casts.flatMap((c) => dotTickFrames([c], 1, 10, history.frames).map((t) => t + 1));
+    expect(ticks.slice(0, 4)).toEqual([1, 89, 148, 206]);
+    const rises = risesOf(history);
+    expect(rises.length).toBeGreaterThan(3);
+    for (const { frame } of rises) expect(ticks).toContain(frame);
+  });
+
+  it('multiplies the restored amount by (1 + healing received up) of the target (C-TAKEN)', () => {
+    const [up] = risesOf(run(true));
+    const [base] = risesOf(run(false));
+    expect(up!.frame).toBe(base!.frame);
+    expect(up!.gain / base!.gain).toBeCloseTo(1 + skillValueOf(N_MF, 'skill2', 2) / 100, 9);
   });
 });
 

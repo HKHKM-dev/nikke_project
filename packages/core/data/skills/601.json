@@ -61,14 +61,19 @@
           "claims": [
             "C-1127"
           ]
-        }
-      ],
-      "notes": [
+        },
         {
-          "ja": "パフォーマンスの間の自分の与える HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "Outgoing healing up on self while in Performance does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp"
+          "kind": "passive",
+          "target": "self",
+          "stat": "healDealt",
+          "ref": 7,
+          "while": {
+            "selfState": "performance"
+          },
+          "assumes": {
+            "ja": "パフォーマンスの間、量で追う回復の量に (1 + 49.92%) を掛ける（回復の発火のフレームより前にパフォーマンスが付いていた時。バーストの持続回復はパフォーマンスと同じフレームに付くので、付いていない状態からの回復には掛からない。確かめていない。plan/design-heal-amount-up.md 2.1 節）",
+            "en": "While in Performance, multiplies the amount of the tracked heals by (1 + 49.92%) (when Performance was on before the heal fires; the heal over time of the Burst lands in the same frame as Performance, so it is not applied when Performance was off. Not verified; plan/design-heal-amount-up.md 2.1)"
+          }
         }
       ]
     },
@@ -213,8 +218,8 @@
       ],
       "notes": [
         {
-          "ja": "パフォーマンスの持続回復（1 秒間隔・解除不可）は、付いた時に 1 回だけ「回復効果が適用された時」を起こす（C-0578 と同じ読み）。アンコールの延長は回復の出来事を起こさない。持続回復とチャージダメージ▲の維持はどちらも 25 秒なので、付与の維持は値 06 で持つ。回復量はダメージに関係しない",
-          "en": "The Performance heal over time (every second, cannot be removed) triggers 'when recovery takes effect' once when applied (as read in C-0578). Encore's extension does not trigger it. Both the heal and Charge Damage last 25 seconds, so the grant's duration is taken from value 06. The amount does not affect damage",
+          "ja": "パフォーマンスの持続回復（1 秒間隔・解除不可）は、付いた時に 1 回だけ「回復効果が適用された時」を起こす（C-0578 と同じ読み）。アンコールの延長は回復の出来事を起こさない。持続回復とチャージダメージ▲の維持はどちらも 25 秒なので、付与の維持は値 06 で持つ。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
+          "en": "The Performance heal over time (every second, cannot be removed) triggers 'when recovery takes effect' once when applied (as read in C-0578). Encore's extension does not trigger it. Both the heal and Charge Damage last 25 seconds, so the grant's duration is taken from value 06. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)",
           "kind": "modeling",
           "refers": "effects[1]",
           "claims": [
