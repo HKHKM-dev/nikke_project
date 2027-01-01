@@ -1,0 +1,52 @@
+{
+  "id": "1720",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1720_cocoa-grave-asukawille-ada.mp4",
+  "original": "2027-01-02_00-51-38.mp4",
+  "durationSec": 204.2,
+  "frames": 12254,
+  "fps": 60,
+  "sizeMB": 247.4,
+  "sha256": "e1f8d6038261",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 514,
+      "name": "グレイブ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 835,
+      "name": "アスカ：WILLE",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 840,
+      "name": "エイダ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1070 の撮り方 B。ココア + グレイブ + アスカ：WILLE（3 枠目・操作）+ エイダ。オートバーストは OFF で始め、残り 02:53 ごろに ON にした",
+  "backup": {
+    "at": "2027-01-02T00:56+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
