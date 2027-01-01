@@ -119,3 +119,20 @@ it('Worker が全部あきらめたら、失敗を出す', async () => {
     vi.useRealTimers();
   }
 });
+
+it('あきらめた Worker は、次の探索の前に作り直す', async () => {
+  vi.useFakeTimers();
+  try {
+    void startOrderSearch(inputOf(), STEPS);
+    FakeWorker.failCreates = Infinity;
+    for (const worker of liveWorkers()) worker.crash();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(getOrderSearch().kind).toBe('failed');
+    FakeWorker.failCreates = 0;
+    void startOrderSearch(inputOf(), STEPS);
+    while ((await answerAll()) > 0);
+    expect(getOrderSearch().kind).toBe('done');
+  } finally {
+    vi.useRealTimers();
+  }
+});

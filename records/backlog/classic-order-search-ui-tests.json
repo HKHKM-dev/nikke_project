@@ -1,5 +1,0 @@
-{
-  "section": "5",
-  "order": 140,
-  "text": "クラシック表示（#1754・#1755）と撃つ順の探索（#1759）に、壊しても `apps/web` のテストが全部通る所がある（1 か所ずつ壊して確かめた。いまの不具合は見つけていない）。パスは `apps/web/src/` から。順の探索のボタンの `building`・`!ready` の無効化（`components/BurstOrderSearch.tsx`）、読み込みに失敗したニケの訳の表示と、空きのマスを選んだら左を一覧に戻す処理と、ドラッグを始めたら入れ替え待ちをやめる処理（`views/ClassicView.tsx`）、一覧への drop（マスから外す）と「未配置のみ」（`components/classic/NikkeList.tsx`）、「操作キャラ」のチェック（`components/classic/SlotActionBar.tsx`）、探索の前の `remakeDead()`（`burstOrderStore.ts`）。画面のテストを足す（日次のコードの見直しで起票）"
-}
