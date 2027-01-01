@@ -303,7 +303,7 @@
 .classic-cell-controlled {
   float: right;
   margin-left: 4px;
-  padding: 0 3px;
+  padding: 0 2px;
   background: var(--app-fg);
   color: var(--app-bg);
   font-size: inherit;
@@ -479,5 +479,10 @@
     text-box: trim-both cap alphabetic;
     padding-block: 0.4em;
     line-height: 1;
+  }
+}
+@supports (text-box: trim-both cap alphabetic) {
+  .classic-cell-controlled {
+    padding-block: 0.25em;
   }
 }
