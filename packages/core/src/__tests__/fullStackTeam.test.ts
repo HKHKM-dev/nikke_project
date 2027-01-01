@@ -1,11 +1,11 @@
 // 2 段目の段 3 の PR 2（plan/design-skill-stage3.md 1.3・2.2 節）: フルスタックの消費のきっかけ（{ fullStack }）と、それで書き直した
 // クラウン（330）の S2（リラックス 20 スタックで外れて回復。C-0271）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { computeFixedSpecAttack } from '../fixedSpec.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

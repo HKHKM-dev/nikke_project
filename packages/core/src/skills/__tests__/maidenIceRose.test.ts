@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { characterOf, fixedTeam, rawDefinition } from '../../__tests__/teamHelpers.ts';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
-import { resolveBurstDamage } from '../burstDamage.ts';
+import { resolveBurstDamage } from '../../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 

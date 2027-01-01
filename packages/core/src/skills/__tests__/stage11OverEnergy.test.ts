@@ -1,7 +1,7 @@
 // 2 段目の段 11 の PR 2（plan/design-skill-stage11.md 2.3・2.4 節）: カウンタが最大になった時のきっかけ（{ counterFull }）、カウンタの値の
 // 間だけ効く常時の効果（while の selfCounter）、最大HP のみ▲（maxHpOnly）。使い手はラプラス：アルティメットヒーロー（103）の S2（V-0529）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';

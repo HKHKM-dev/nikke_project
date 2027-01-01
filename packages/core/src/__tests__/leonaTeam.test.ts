@@ -2,11 +2,11 @@
 // 適正最大射程距離▲（15 回ごとに SG の味方へ。中近に距離ボーナスが乗る）、S2 のペレット数▲（フルバーストの開始で SG の上位 2 機）、
 // バーストの会心率▲（咆哮がフルスタックの時だけ SG の味方へ）が意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { landingPartsWith } from '../frame/landing.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { hitRateNOf, rangeUpOf } from '../skills/buffs.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { landingPartsWith } from '../sim/frame/landing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { hitRateNOf, rangeUpOf } from '../sim/effects/buffs.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

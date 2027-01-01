@@ -3,9 +3,9 @@
 // DSL・トリガー・発火の絞り込み（plan/design-kurumi-s2.md 2 節）。3 節の読み（H1〜H3）を定義に差し込んで、語彙の働きを見る
 // （実測の値は持ち込まない）。クルミの定義は H3（V-0181・C-0276）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { dotActiveSpans, dotTickFrames } from '../frame/dot.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { dotActiveSpans, dotTickFrames } from '../sim/frame/dot.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';

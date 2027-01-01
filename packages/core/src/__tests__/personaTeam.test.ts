@@ -3,14 +3,14 @@
 // 名前の付いた状態の語彙編（plan/design-named-state.md 7.1 節）: ペルソナは静的な付与、追撃・バトンタッチは状態の付与（中身に攻撃力▲）。
 // 定義は data/skills のもの（ペルソナの効果は C-0354〜C-0357）。
 // 編成は V-0233 と同じ: I・II に CT 20 秒のココア・ユニを置き、クイーン（真）（III・操作）+ 雪子（III）。III の候補は枠の若い順
-// （burst/controller.ts）なので、I・II の CT が 40 秒だとクイーン（真）が毎回撃ち、雪子は撃たない。CT 20 秒ならクイーン（真）の CT 中に
+// （sim/burst/controller.ts）なので、I・II の CT が 40 秒だとクイーン（真）が毎回撃ち、雪子は撃たない。CT 20 秒ならクイーン（真）の CT 中に
 // 雪子が撃つ（plan/design-persona.md 9.1 節）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import { isStateContent } from '../skills/resolve.ts';
-import { appliedFrames } from '../skills/timeline.ts';
+import { appliedFrames } from '../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { staticStatesOf, type SkillDefinition, type StateGrantEffect, type TimedEffect } from '../skills/types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

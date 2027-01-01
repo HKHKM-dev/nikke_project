@@ -1,9 +1,9 @@
 // レイヴン（851）: スタックする持続ダメージ（dot の maxStacksRef）と、持続ダメージのゲージ（gaugeOnApply・gaugeOnTick）の
 // DSL・解決・tick とスタック（plan/design-raven-s1.md 2 節・4 節・8 節）。
 import { describe, expect, it } from 'vitest';
-import { dotTickFrames, dotTickTracker, dotTicks, groupDotsByState } from '../../frame/plan.ts';
+import { dotTickFrames, dotTickTracker, dotTicks, groupDotsByState } from '../../sim/frame/plan.ts';
 import { gameSecondsToFrame } from '../../time.ts';
-import { resolveDotEffects } from '../burstDamage.ts';
+import { resolveDotEffects } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

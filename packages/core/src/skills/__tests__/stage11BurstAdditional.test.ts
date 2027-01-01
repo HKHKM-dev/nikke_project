@@ -1,8 +1,8 @@
 // 2 段目の段 11 の PR 5（plan/design-skill-stage11.md 2.5 節）: 値 × カウンタの値（damage の perCount: { counter }）と、damage の条件
 // selfCounter。使い手はラプラス：アルティメットヒーロー（103）のバーストの追加ダメージ（録画 0723・0724。V-0532）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
-import { effectFrameOf, hitFrameOf, isInFullBurst } from '../../burst/schedule.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
+import { effectFrameOf, hitFrameOf, isInFullBurst } from '../../sim/burst/schedule.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput } from '../../team.ts';
 import { MAX_SKILL_LEVELS, skillValue } from '../resolve.ts';

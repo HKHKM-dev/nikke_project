@@ -2,9 +2,9 @@
 // 付ける dot（perBurstHit。2.2 節）の検証・解決
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { dotTicks } from '../../frame/dot.ts';
+import { dotTicks } from '../../sim/frame/dot.ts';
 import { gameSecondsToFirstFrame } from '../../time.ts';
-import { resolveDotEffects } from '../burstDamage.ts';
+import { resolveDotEffects } from '../../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 
@@ -117,7 +117,7 @@ describe('スタックする atApplication の刻み', () => {
 });
 
 // 持続ダメージは、倍率ダメージだけが受けるきっかけ（〈状態〉の終わり・フルスタックの消費・自分の状態の数える窓・回数の間隔の変更）を
-// 読み込みで止める。持続ダメージの付くフレームは frame/plan.ts の dotHits・名前の付いた状態の件・1 パス目のゲージの 3 か所が別に選ぶので、
+// 読み込みで止める。持続ダメージの付くフレームは sim/frame/plan.ts の dotHits・名前の付いた状態の件・1 パス目のゲージの 3 か所が別に選ぶので、
 // どれも受けない（plan/design-backlog-latent-fixes.md 2.3 節）
 describe('持続ダメージが受けないきっかけ', () => {
   const { perBurstHit: _, maxStacksRef: __, ...plain } = raw.skills.burst.effects[burstDot]!;

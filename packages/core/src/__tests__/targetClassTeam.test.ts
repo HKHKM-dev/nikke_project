@@ -1,8 +1,8 @@
 // 2 段目の段 9（plan/design-skill-stage9.md）: 対象の絞り込み「〈クラス〉型の味方」（targetClass）。エヌ：ミラクルフェアリー（121）の
 // S1（支援型の味方への吸収回復）とバースト（火力型の味方への回復と攻撃力▲）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { matchesTargetFilter } from '../skills/targets.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';

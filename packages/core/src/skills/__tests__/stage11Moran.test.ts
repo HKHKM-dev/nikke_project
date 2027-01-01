@@ -2,13 +2,13 @@
 // 「自分が武器変更状態の場合、通常攻撃が N 回命中した時」。H1）と、バーストスキルのクールタイム▼ の維持の付いた形（stat burstCooldown。
 // T4。宝物版 S1 の熱血）。使い手はモラン（281）のバースト・S1（V-0530）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
-import { createTriggerTracker, type FrameEvents, type ShotEvent } from '../triggers.ts';
+import { createTriggerTracker, type FrameEvents, type ShotEvent } from '../../sim/effects/triggers.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

@@ -1,11 +1,11 @@
 // 2 段目の段 17 の PR 1（plan/design-skill-stage17.md 2.1・3.1 節）: 遮蔽物 HP 回復を受けた出来事（FrameEvents.coverHealed）と、
 // ナガ（450）の S1 の味方全体の遮蔽物 HP 回復。ティア（451）の S1 の { coverHealed } は、自分の枠が受けた遮蔽物 HP 回復で発火する。
-// 射撃の回数起点の回復は、撃った枠より後ろの枠には同じフレーム、自分と前の枠には次のフレーム（skills/heals.ts の healFrameOf。C-0628 の形）
+// 射撃の回数起点の回復は、撃った枠より後ろの枠には同じフレーム、自分と前の枠には次のフレーム（sim/effects/heals.ts の healFrameOf。C-0628 の形）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
-import { itemsOf } from '../holders.ts';
+import { itemsOf } from '../../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

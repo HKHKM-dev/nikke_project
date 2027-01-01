@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
-import { slotsByStep } from '../../burst/schedule.ts';
-import { computeCadence } from '../../cadence.ts';
-import type { EnemyInput } from '../../damage.ts';
+import { slotsByStep } from '../burst/schedule.ts';
+import { computeCadence } from '../cadence.ts';
+import type { EnemyInput } from '../damage.ts';
 import { MAX_SKILL_LEVELS } from '../../skills/resolve.ts';
 import type { SkillDefinition } from '../../skills/types.ts';
 import type { SlotCondition, TeamSlotInput } from '../../team.ts';
 import type { BurstStep, ShotParams, SkillRaw } from '../../types.ts';
 import { runSimulation, simIntervalTotals } from '../engine.ts';
-import { FIXED_BURST_CYCLE } from '../../burst/fixedCycle.ts';
+import { FIXED_BURST_CYCLE } from '../burst/fixedCycle.ts';
 import { battleSecondsToFrames, gameSecondsToFrames } from '../../time.ts';
 import { fixedEnemy } from '../../__tests__/teamHelpers.ts';
 

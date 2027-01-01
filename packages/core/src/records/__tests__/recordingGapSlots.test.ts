@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { knownRids, loadRecordingsFile, loadRecordsData, recordingMap } from '../../../scripts/records-data.ts';
 import { runSimulation } from '../../sim/engine.ts';
-import { itemsOf } from '../../skills/holders.ts';
+import { itemsOf } from '../../sim/effects/holders.ts';
 import type { CompareSetup } from '../observations/setup.ts';
 import { buildTeamInput } from '../observations/teamInput.ts';
 import type { Observation } from '../observations/types.ts';

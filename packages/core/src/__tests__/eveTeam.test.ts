@@ -3,9 +3,9 @@
 // Mk2 の間だけもう 1 つ重なること、電撃コードの敵にだけ 10 回命中ごとに弾丸チャージ 3 発が入ること、バーストが説明文の値の 6 倍で出て
 // Mk2 が付くことを見る（6 ヒットの時刻は遅れの表の行）。
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput } from '../team.ts';
 import { effectWindows, fixedTeam, SHOOTING_RANGE_ENEMY } from './teamHelpers.ts';
 

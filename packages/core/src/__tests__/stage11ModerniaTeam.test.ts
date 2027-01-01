@@ -2,12 +2,12 @@
 // 録画 0044（I-DOLL・フラワー + デルタ + モダニア（操作））の予測と実測値の回帰、実戦寄りの編成（リター + クラウン + モダニア + アリス + アドミ）。
 // 実測値は plan/verification.md Stage 11 モダニア節（録画 0044・0045、2026-09-24）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { firingParams } from '../frame/firing.ts';
-import { initialShooter, resumeShooter, stepShooter } from '../frame/shooter.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { firingParams } from '../sim/frame/firing.ts';
+import { initialShooter, resumeShooter, stepShooter } from '../sim/frame/shooter.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { runTeam } from './runTeam.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput, TeamResult } from '../team.ts';
 import { DEFAULT_WEAPON_MODEL } from '../weapons.ts';
 import { gameSecondsToFrames } from '../time.ts';

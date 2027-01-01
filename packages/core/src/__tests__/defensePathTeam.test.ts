@@ -4,10 +4,10 @@
 // 防御力▲ も比べに入る（デルタ（20）の S2 を間接の notes から効果にした。C-0589。録画 0486 でデルタが外れ、録画 0488 で入る）
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { enemyEventsOf, enemyLandingsOf, rangeEnemyPreset, targetProfileOf } from '../enemies.ts';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { METRICS } from '../records/observations/metrics/index.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { MAX_SKILL_LEVELS, resolveTimed } from '../skills/resolve.ts';

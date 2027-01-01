@@ -1,12 +1,12 @@
 // ギルティ：マイティバニー（404）の S1（攻撃力▲・バニーモード：スタンス）・S2（スタンスの間のチェーンエンハンス）・バースト（マイティストンプの
 // 使用武器の変更と▲）を、撮影（V-0896）と同じ編成で見る。定義の書き方は plan/design-guilty-mighty-bunny.md 3 節
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { fullChargeFrameSet } from '../frame/shots.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { fullChargeFrameSet } from '../sim/frame/shots.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
-import type { HeldItemView } from '../skills/holders/history.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import type { HeldItemView } from '../sim/effects/holders/history.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { describeRuns, fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';

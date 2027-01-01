@@ -2,11 +2,11 @@
 // （フルバースト終了まで。C-0307・V-0211）、S1 の 1more の分配ダメージ（発動の 24f 後にそのフレームのバフで出る。C-0310・V-0212）。
 // 有利の敵（風圧）で、▲が属性の倍率 1.1 に足されること（C-0119 と同じ elementDamage）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { elementMultiplier } from '../element.ts';
 import { MAX_SKILL_LEVELS, resolvePassives } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import type { Element } from '../types.ts';
 import { characterOf, rawDefinition } from './data.ts';

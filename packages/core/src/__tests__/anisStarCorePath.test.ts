@@ -2,13 +2,13 @@
 // coreHitRate.autoAttacks。行が無いあいだは数値が変わらないこと（退化）と、行があるときの式（boost に 割合 × (コア倍率 − 1)）を見る。
 // 実データの行は C-0466（単騎の録画 0164・0211 の合計）。式と引き方のテストの行の値はテスト用
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { enemyEventsOf, enemyLandingsOf, parseEnemyPresets } from '../enemies.ts';
 import { computeFixedSpecAttack, FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
-import { landingFrameSpans, slotAutoAttackCoreRatesOf } from '../frame/landing.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { landingFrameSpans, slotAutoAttackCoreRatesOf } from '../sim/frame/landing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { computeBurstHit, resolveDotEffects } from '../skills/burstDamage.ts';
+import { computeBurstHit, resolveDotEffects } from '../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

@@ -2,11 +2,11 @@
 // 3・5・10 秒ずつ足されること、バーストの攻撃力▲が水冷の味方にだけ 3 秒付くこと、S1 の持続回復がフルバーストの開始の
 // 1・2・3 回目から段ごとに付くことを見る。
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { buffsMetrics } from '../records/observations/metrics/buffs.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

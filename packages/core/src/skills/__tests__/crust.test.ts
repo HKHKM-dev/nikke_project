@@ -12,7 +12,7 @@ import {
   resolveStateGrants,
   resolveTimed,
 } from '../resolve.ts';
-import { shotCountWeight, shotEventOf } from '../triggers.ts';
+import { shotCountWeight, shotEventOf } from '../../sim/effects/triggers.ts';
 
 type Effects = { effects: Record<string, unknown>[] };
 type Raw = { skills: { skill1: Effects; skill2: Effects; burst: Effects } };

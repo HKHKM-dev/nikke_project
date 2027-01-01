@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
 import type { WeaponType } from '../../types.ts';
-import { firingParams } from '../../frame/firing.ts';
-import { ZERO_BUFFS, applyResolvedEffect } from '../buffs.ts';
+import { firingParams } from '../../sim/frame/firing.ts';
+import { ZERO_BUFFS, applyResolvedEffect } from '../../sim/effects/buffs.ts';
 import {
   attackRankFor,
   finalAttacksAt,
@@ -12,7 +12,7 @@ import {
   tiedAtCutoff,
   type AttackItem,
   type RankSlot,
-} from '../ranking.ts';
+} from '../../sim/effects/ranking.ts';
 import { MAX_SKILL_LEVELS, resolveInstant, resolveTimed } from '../resolve.ts';
 import { canEverTarget, dependsOnContext, dependsOnRank, isEffectTarget } from '../targets.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
@@ -126,7 +126,7 @@ describe('resolve (topAttack の N)', () => {
   });
 });
 
-describe('順位（skills/ranking.ts、18 節）', () => {
+describe('順位（sim/effects/ranking.ts、18 節）', () => {
   const slot = (casterBaseAttack: number, weaponType: WeaponType = 'SR'): RankSlot => ({
     casterBaseAttack,
     weaponType,

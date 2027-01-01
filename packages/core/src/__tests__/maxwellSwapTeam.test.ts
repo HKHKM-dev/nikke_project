@@ -3,7 +3,7 @@
 // 窓の始まりからは、構え解除の明けた持ち替えなら 114f（動画では入りの止まり 22f を足して 136f。C-1433）、最後の発が窓の始まりの d f 前
 // （d < 18）なら 114 + (18 − d) f（動画では 149 − d + 5。1300-22・1301-22・1428-08 の構え解除の途中の回と同じ形）
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 

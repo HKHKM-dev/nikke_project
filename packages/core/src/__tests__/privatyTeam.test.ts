@@ -2,10 +2,10 @@
 // 追加ダメージ、ターゲット指定状態なら追加ダメージをもう 1 つ）、バースト（自分の有利コードの攻撃ダメージ▲・敵にターゲット指定）。
 // ターゲット指定は中身を持たない敵の状態（目録の withoutContents）で、S2 の条件 enemyState だけが読む（C-0921・C-1811・C-0923・C-0924）。
 import { describe, expect, it } from 'vitest';
-import { hitFramesOf } from '../burst/schedule.ts';
-import { resolveBurstUsePause } from '../skills/burstDamage.ts';
+import { hitFramesOf } from '../sim/burst/schedule.ts';
+import { resolveBurstUsePause } from '../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { piecesOf, stateItemsOf } from './historyHelpers.ts';

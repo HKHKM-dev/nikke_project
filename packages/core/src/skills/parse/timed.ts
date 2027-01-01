@@ -679,7 +679,7 @@ function parseTimedDelay(
     effect.delayFrames = parsePositiveInt(v.delayFrames, `${path}.delayFrames`);
   } else if (isTimerTrigger(trigger)) {
     // V-0602: 時間の周期のきっかけの timed も、周期の発火の delayFrames 後から（エーテルの S2 の防御力▼は、S2 のヒットから。
-    // C-0453・C-0832）。窓は 2 パス目の件（skills/holders/items.ts の startOfFire）で作るので、1 パス目で窓を追う stat には書けない。
+    // C-0453・C-0832）。窓は 2 パス目の件（sim/effects/holders/items.ts の startOfFire）で作るので、1 パス目で窓を追う stat には書けない。
     // クールタイムの印のある周期も同じ制限で、遅れは発動のフレームから数える（plan/design-cooldown-timed-delay.md 1 節）
     if (isFirstPassTrackedStat(stat)) {
       fail(
@@ -765,8 +765,8 @@ export function validateChanceStat(stat: BuffStat, path: string): void {
   if (!addsUpLinearly(stat)) {
     fail(path, `a chance trigger is not supported for "${stat}" (it needs a value that adds up linearly)`);
   }
-  // T4 の▼は、件の始まりごとに走っている CT を縮める（frame/firstPass.ts の burstCooldownStartedAt）。期待値の窓は機会の始まりと終わりで
-  // 小片に割る（skills/chance.ts）ので、小片の始まりのたびに縮め直してしまう
+  // T4 の▼は、件の始まりごとに走っている CT を縮める（sim/frame/firstPass.ts の burstCooldownStartedAt）。期待値の窓は機会の始まりと終わりで
+  // 小片に割る（sim/effects/chance.ts）ので、小片の始まりのたびに縮め直してしまう
   if (stat === 'burstCooldown') {
     fail(
       path,
@@ -798,7 +798,7 @@ function validateChanceTimed(effect: Omit<TimedEffect, 'buffType'>, path: string
 
 /**
  * amplifies の形と、組み合わせられない欄（plan/design-true-damage-element.md 3.5 節）。
- * 窓は参照する効果の件から作る（skills/holders/history.ts の amplify）。1 パス目で窓を追う stat には書けない（isFirstPassTrackedStat の制限）
+ * 窓は参照する効果の件から作る（sim/effects/holders/history.ts の amplify）。1 パス目で窓を追う stat には書けない（isFirstPassTrackedStat の制限）
  */
 function parseAmplifies(v: Record<string, Json>, stat: BuffStat, target: BuffTarget, path: string): Amplifies {
   const a = v.amplifies;
@@ -916,7 +916,7 @@ function parseTimedDuration(
     if (isAttackRanked(target) && until !== 'selfHpAbove')
       fail(`${path}.target`, `a duration until an event cannot target "${target}"`);
     // 攻撃力は書ける: 1 パス目の読み手（順位・蓄積して爆発するダメージ・自分が攻撃力増加状態なら）は読むフレームの件を
-    // そのつど読み、窓の終わりはフレームの初め（skills/holders/register.ts の registerEnds）で決まる（plan/design-guillotine.md 2.1 節）
+    // そのつど読み、窓の終わりはフレームの初め（sim/effects/holders/register.ts の registerEnds）で決まる（plan/design-guillotine.md 2.1 節）
     if (
       until === 'selfHpAbove' &&
       (stat === undefined || (isFirstPassTrackedStat(stat) && stat !== 'attack') || isFlagStat(stat))
@@ -938,9 +938,9 @@ function parseTimedDuration(
     fail(path, 'a duration is either in seconds or in shots, not both');
   }
   // チャージ速度は、1 パス目の件の列が持ち主の発で窓を閉じる
-  // （発数の維持の件は射撃の記録が伸びるたびに作り直す。skills/holders/items.ts の trackReadsOf。
+  // （発数の維持の件は射撃の記録が伸びるたびに作り直す。sim/effects/holders/items.ts の trackReadsOf。
   // plan/design-skill-stage15.md 2.3 節。V-0569）ので書ける。溜めの途中で付いても、それまでに
-  // 溜めたフレームは残り、伸びたチャージ時間まで溜める（frame/shooter.ts の chargeProgressFrames。エイダの特殊改造）
+  // 溜めたフレームは残り、伸びたチャージ時間まで溜める（sim/frame/shooter.ts の chargeProgressFrames。エイダの特殊改造）
   // 命中率▲・貫通特化・ペレットの数の固定も、同じ件の列の閉じ方で書ける（plan/design-dorothy-serendipity.md 2.3 節）。
   // 攻撃力も同じ閉じ方で書ける。攻撃力は射撃の時刻を変えないので、件の列の作り直しで窓が後から変わらない（plan/design-neve.md 2.1 節）
   // 攻撃力の発数の維持は、順位の対象（topAttack・lowestAttack。2 段目で窓を切る）には書けない（使い手がいない。plan/design-neve.md 2.1 節）

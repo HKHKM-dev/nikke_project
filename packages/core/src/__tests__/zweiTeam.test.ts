@@ -2,10 +2,10 @@
 // （フルバーストの 1 発間・10 秒・フルバーストの中の通常攻撃ごとのスタック）、宝物版のバーストの貫通学概論、S2 のクリ率▲が意図どおりに出るか。
 // 射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { gameSecondsToFrames } from '../time.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';

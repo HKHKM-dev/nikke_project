@@ -1,12 +1,12 @@
 // 2 段目の段 19 の PR 1（plan/design-skill-stage19.md 2.1 節。論点 2〜4）: カウンタで続く状態の語彙。アークレンジャー・ブラック（570）の定義は
 // 撮影 A1 の後に書くので、ここでは語彙だけの定義で確かめる（バーストの代わりに戦闘開始時にバッテリーを 100 にする）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamSlotInput } from '../../team.ts';
 import { gameSecondsToFirstFrame } from '../../time.ts';
-import { itemsOf } from '../holders.ts';
+import { itemsOf } from '../../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf } from '../../__tests__/data.ts';

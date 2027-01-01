@@ -1,7 +1,13 @@
 // レッドフード編（plan/design-red-hood.md 2 節）: 使った段階の条件（burstStep）・戦闘中の発火の回数（maxFires）・チャージ速度の超過分の
 // 変換（chargeSpeedOverflow）の語彙の検証と式、Lv ごとの解決値
 import { describe, expect, it } from 'vitest';
-import { addRatioBuff, applyChargeBuffs, type BuffTotals, chargeSpeedOverflowDamage, ZERO_BUFFS } from '../buffs.ts';
+import {
+  addRatioBuff,
+  applyChargeBuffs,
+  type BuffTotals,
+  chargeSpeedOverflowDamage,
+  ZERO_BUFFS,
+} from '../../sim/effects/buffs.ts';
 import { MAX_SKILL_LEVELS, resolveInstant, resolvePassives, resolveStateGrants, resolveTimed } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

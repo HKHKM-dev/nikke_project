@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import type { SkillRaw } from '../../types.ts';
-import { createHolderLists, itemsOf, valuePiecesOf } from '../holders.ts';
-import { ZERO_BUFFS } from '../buffs.ts';
+import { createHolderLists, itemsOf, valuePiecesOf } from '../../sim/effects/holders.ts';
+import { ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { MAX_SKILL_LEVELS, resolveStackChanges, resolveTimed } from '../resolve.ts';
-import { stackItems } from '../stacks.ts';
-import type { TimelineSlot } from '../timeline.ts';
-import type { FrameEvents } from '../triggers.ts';
+import { stackItems } from '../../sim/effects/stacks.ts';
+import type { TimelineSlot } from '../../sim/effects/timeline.ts';
+import type { FrameEvents } from '../../sim/effects/triggers.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition, SkillEntry } from '../types.ts';
 
@@ -149,7 +149,7 @@ describe('解決（スタック数の参照・減少）', () => {
   });
 });
 
-describe('段の件のスタック量の減少（skills/stacks.ts）', () => {
+describe('段の件のスタック量の減少（sim/effects/stacks.ts）', () => {
   const five = [0, 0, 0, 0, 0];
 
   it('cuts the top stacks on the frame after the decrease and counts later stacks from the lower level', () => {
@@ -204,7 +204,7 @@ function listsOf(slot: NonNullable<TimelineSlot>) {
   });
 }
 
-describe('件の一覧でのスタック数の条件と減少（skills/holders.ts）', () => {
+describe('件の一覧でのスタック数の条件と減少（sim/effects/holders.ts）', () => {
   // 戦闘開始時に 3 スタック、フルバーストの開始ごとに 1 スタック、終了ごとに 2 スタック▼。開始時の▲（4 スタック以上・フルスタック）
   const slot = () =>
     slotWith(
@@ -270,7 +270,7 @@ describe('件の一覧でのスタック数の条件と減少（skills/holders.t
   });
 });
 
-describe('perCount の件の値を 1 パス目でも掛ける（skills/holders.ts）', () => {
+describe('perCount の件の値を 1 パス目でも掛ける（sim/effects/holders.ts）', () => {
   // 戦闘開始時に 3 スタック、フルバーストの開始で 4 スタック。同じフレームに、リロード速度▲・命中率▲・会心率▲（どれも 50% × 発火の
   // フレームのスタック数 = 2）
   const perCount = (stat: string) => ({

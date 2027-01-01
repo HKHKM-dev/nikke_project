@@ -2,7 +2,7 @@
 // 「フルバースト状態でなければ」（inFullBurst: false）と攻撃力の条件 inFullBurst の語彙の検証と、単騎の S1 の動き
 import { describe, expect, it } from 'vitest';
 import { effectWindows, fixedTeam, rawDefinition, skillValueOf } from '../../__tests__/teamHelpers.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { counterMax } from '../counters.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';

@@ -2,8 +2,8 @@
 // Stage 9: 宝物版の定義（treasureSkills）は、宝物の全段階（3）で差し替えたキャラデータ・定義に同じ検査を掛ける。
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../../burst/landing.ts';
-import { stanceFrames } from '../../frame/firing.ts';
+import { burstDelaysOf } from '../../sim/burst/landing.ts';
+import { stanceFrames } from '../../sim/frame/firing.ts';
 import {
   resolveBurstDamage,
   resolveDamageEffects,
@@ -12,7 +12,7 @@ import {
   resolveShotGauges,
   resolveShotPauses,
   resolveTimerGauges,
-} from '../burstDamage.ts';
+} from '../../sim/effects/burstDamage.ts';
 import {
   MAX_SKILL_LEVELS,
   resolveCoverHeals,

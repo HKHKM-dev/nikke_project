@@ -2,7 +2,7 @@
 // クールタイムの印（cooldown）の読み込み、クールタイムを縮める窓の規則（cooldownTimer。ドロシーの発現と共通）
 import { describe, expect, it } from 'vitest';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { cooldownTimer } from '../timeline.ts';
+import { cooldownTimer } from '../../sim/effects/timeline.ts';
 
 const none = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
 const def = (skill1: unknown[], skill2: unknown[] = []) => ({

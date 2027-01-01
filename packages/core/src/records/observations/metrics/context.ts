@@ -1,5 +1,5 @@
 // 指標（METRICS）の型と、テーマをまたいで使う補助（plan/design-observations-split.md 3.1 節）
-import type { BurstActivation, BurstSchedule } from '../../../burst/schedule.ts';
+import type { BurstActivation, BurstSchedule } from '../../../sim/burst/schedule.ts';
 import type { SimResult } from '../../../sim/engine.ts';
 import type { TeamInput } from '../../../team.ts';
 import type { CompareSpec } from '../types.ts';

@@ -177,7 +177,7 @@ function fullCharacter(c: CompositionCharacter, index: number): Required<Composi
 /**
  * 編成で決まる対象の枠（順位の順）。編成で決まる対象かは skills/targets.ts の needsFixedTargets で見る。heal が持つのは、両隣と
  * 基本バースト段階と allies の excludeSelf と、heal にだけ書ける対象（HEAL_ONLY_TARGETS。空でない全部の枠。lowestHpRatio は HP の割合の
- * 想定の順、lowestHp・topDefense は枠の順で、並びは発火の時に skills/holders/views.ts の rankContext が決める）だけ。
+ * 想定の順、lowestHp・topDefense は枠の順で、並びは発火の時に sim/effects/holders/views.ts の rankContext が決める）だけ。
  * targetSquad = 部隊が自分と同じ枠（自分を含む。枠の順）、targetCharacter = resourceId がそれの枠（「自分の王」。いなければ空。
  * plan/design-chime.md 2.1 節）、
  * longestChargeTime = 基本チャージ時間（CharacterData.shot.chargeTime）の長い順（同値は枠の若い順。C-1636）。
@@ -200,7 +200,7 @@ export function fixedTargetsOf(
   held = false,
 ): number[] | undefined {
   // heal にだけ書ける対象（HEAL_ONLY_TARGETS）は、空でない全部の枠が候補（自分も）。並びは発火のフレームの値で
-  // skills/holders/views.ts の rankContext が決め、先頭の N 枠は skills/targets.ts が取る（plan/design-heal-target-rank.md 2.2・2.3 節）。
+  // sim/effects/holders/views.ts の rankContext が決め、先頭の N 枠は skills/targets.ts が取る（plan/design-heal-target-rank.md 2.2・2.3 節）。
   // 文脈の無い呼び出しの並びは、「残りの HP の割合が最も低い味方」なら枠の HP の割合の想定（省略は満タン）の低い順・同値は枠の若い順
   // （C-0567。plan/design-skill-stage8.md 1.1 節）、ほかは枠の順
   if (effect.kind === 'heal' && isHealOnlyTarget(effect.target)) {
@@ -316,7 +316,7 @@ export function resolveSelfState<E extends SkillEffect>(effect: E, lookup: SelfS
   const has = lookup(self.state);
   if (has === undefined) return effect;
   // スタック数の条件は、付けうる枠が無ければ満たさない（plan/design-skill-stage3.md 1.4 節）。静的な状態（1 段）は
-  // 件を見る段（skills/holders.ts・frame/plan.ts。skills/holders/items.ts の stacksHold）で決める。上の端（stacksBelow）だけの条件は、
+  // 件を見る段（sim/effects/holders.ts・sim/frame/plan.ts。sim/effects/holders/items.ts の stacksHold）で決める。上の端（stacksBelow）だけの条件は、
   // 付けうる枠が無ければ 0 段で満たす（plan/design-maxwell-om.md 2.2 節）
   if (isStacksCondition(self)) {
     if (has) return effect;
@@ -346,7 +346,7 @@ export function resolveSelfHp<E extends SkillEffect>(
 ): E | null {
   const condition = 'condition' in effect ? effect.condition : undefined;
   const hp = condition?.selfHp;
-  // 決めるのは passive だけ。timed の「以下」の形（skills/holders.ts）と damage の「以上」の形（frame/plan.ts）は、
+  // 決めるのは passive だけ。timed の「以下」の形（sim/effects/holders.ts）と damage の「以上」の形（sim/frame/plan.ts）は、
   // 発火のフレームの HP の割合で見るので、ここでは決めない
   if (effect.kind !== 'passive' || condition === undefined || hp === undefined) return effect;
   if (hpRatio < threshold(hp)) return null;

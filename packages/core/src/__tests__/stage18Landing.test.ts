@@ -5,9 +5,9 @@
 //   4. 編成: 手入力は何も変わらない、自動は条件の表で 1 トリガーを出す、配分の区間は固定した 3 回の重み付きの和、ゲージ、注記
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { enemyEventsOf, enemyLandingsOf, parseEnemyPresets, rangeEnemyPreset, targetProfileOf } from '../enemies.ts';
-import { runFirstPass } from '../frame/firstPass.ts';
+import { runFirstPass } from '../sim/frame/firstPass.ts';
 import {
   aiFullBurstCoreParts,
   autoConditionAt,
@@ -33,11 +33,11 @@ import {
   startBodyHitRateUp,
   startShotHitRates,
   targetRateOf,
-} from '../frame/landing.ts';
+} from '../sim/frame/landing.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { simTeamResult } from '../sim/teamResult.ts';
-import type { HitRateN } from '../skills/buffs.ts';
-import type { TimelineSlot } from '../skills/timeline.ts';
+import type { HitRateN } from '../sim/effects/buffs.ts';
+import type { TimelineSlot } from '../sim/effects/timeline.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { SlotCondition, TeamInput, TeamSlotInput } from '../team.ts';
 import type { CharacterData, ShotParams, WeaponType } from '../types.ts';

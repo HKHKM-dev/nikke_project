@@ -1,4 +1,4 @@
-// 1 ヒットの値の計算の形の候補（V-0946「条件」の R・G・C の軸と D。packages/core/src/records/hitForm.ts。形の式は src/hitValue.ts）を、
+// 1 ヒットの値の計算の形の候補（V-0946「条件」の R・G・C の軸と D。packages/core/src/records/hitForm.ts。形の式は src/sim/hitValue.ts）を、
 // 録画から読んだ通常攻撃の 1 ヒットの整数（指標 hitDamage・hitDamageAtShot の観測値）と比べる。D は十進の値を倍精度で掛けた値の四捨五入。
 // モデルは通常攻撃の 1 ヒットに C-1688 の形を使う（倍率ダメージは D のまま。plan/design-hit-value-form.md）。
 //   npm run records:hit-form -- V-NNNN            その検証記録を source にする観測値を候補と比べ、残る候補を出す
@@ -15,9 +15,9 @@
 // 十進の値（通常攻撃は metrics/damage.ts の decimalHitDamage、倍率ダメージは指標の値）と合わないときも除いて知らせる（因子の取り出しが式とずれている）。--verbose で、--all でもセルごとの
 // 値の組と、D と C-1688 の形で分かれるセルを出す。--prediction は指標の setup だけでモデルを回す（仮説の override は当てない。録画を指す指標は未対応）。
 import { existsSync, readFileSync } from 'node:fs';
-import { hitFramesOf } from '../src/burst/schedule.ts';
+import { hitFramesOf } from '../src/sim/burst/schedule.ts';
 import { V_ID } from '../src/ids.ts';
-import { decimalHitValue, hitFormHit, type HitFactors } from '../src/hitValue.ts';
+import { decimalHitValue, hitFormHit, type HitFactors } from '../src/sim/hitValue.ts';
 import {
   HIT_FORM_C1688,
   HIT_FORM_C1688_DECIMAL,
@@ -43,8 +43,8 @@ import type { CompareSpec, Observation } from '../src/records/observations/types
 import { asRecording, predictionRids, withPlannedValues, type PredictionFile } from '../src/records/predictions.ts';
 import type { RecordingEntry } from '../src/records/recordings.ts';
 import { runSimulation, type SimResult } from '../src/sim/engine.ts';
-import type { BurstHitResult } from '../src/skills/burstDamage.ts';
-import type { SkillHitEvent } from '../src/frame/plan.ts';
+import type { BurstHitResult } from '../src/sim/effects/burstDamage.ts';
+import type { SkillHitEvent } from '../src/sim/frame/plan.ts';
 import type { TeamInput } from '../src/team.ts';
 import {
   PREDICTIONS_DIR,

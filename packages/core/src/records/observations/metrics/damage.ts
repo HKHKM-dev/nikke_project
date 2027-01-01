@@ -1,8 +1,8 @@
 // 指標: 与ダメージと 1 ヒットの値・命中率（plan/design-stage19.md 2.3.1 節）
-import { hitFrameOf } from '../../../burst/schedule.ts';
-import { PER_SHOT_DAMAGE_CORE, partialChargeTriggerDamage, SKILL_HIT_FULL_BURST_BONUS } from '../../../damage.ts';
-import { perShotDamageOf, type SkillHitEvent } from '../../../frame/plan.ts';
-import type { PartialShot } from '../../../frame/shots.ts';
+import { hitFrameOf } from '../../../sim/burst/schedule.ts';
+import { PER_SHOT_DAMAGE_CORE, partialChargeTriggerDamage, SKILL_HIT_FULL_BURST_BONUS } from '../../../sim/damage.ts';
+import { perShotDamageOf, type SkillHitEvent } from '../../../sim/frame/plan.ts';
+import type { PartialShot } from '../../../sim/frame/shots.ts';
 import {
   decimalHitValue,
   displayedHit,
@@ -10,11 +10,11 @@ import {
   hitPatternTerms,
   type HitFactors,
   type HitPattern,
-} from '../../../hitValue.ts';
+} from '../../../sim/hitValue.ts';
 import type { SimResult, SimSlotSegment } from '../../../sim/engine.ts';
 import type { TeamSlotInput } from '../../../team.ts';
-import { applyCritBuffs, effectiveCritRate, pelletsPerShot } from '../../../skills/buffs.ts';
-import { oneHitValue, type BurstHitResult } from '../../../skills/burstDamage.ts';
+import { applyCritBuffs, effectiveCritRate, pelletsPerShot } from '../../../sim/effects/buffs.ts';
+import { oneHitValue, type BurstHitResult } from '../../../sim/effects/burstDamage.ts';
 import {
   atShotFrame,
   eachOrOne,
@@ -220,7 +220,7 @@ export const FACTORS_TOLERANCE = 1e-9;
  * 通常攻撃の 1 ヒットの、十進の値を倍精度で掛けた端数つきの値。モデルは会心・コアを期待値で持っているので、その時点の区間の
  * 1 トリガーの値（部分チャージの発はその発の値。shotTriggerAt）から、倍率グループ（1 + コア + 会心 + 距離 + フルバースト）だけを
  * パターンに差し替えて組み直す。SG は 1 トリガー（武器倍率 = 全ペレットの合計）を、その区間の 1 発のペレットの数（shotCount。
- * ペレット数の固定（singlePellet）とペレット数▲を入れた数。skills/buffs.ts の pelletsPerShot）で割った 1 ペレットの値。
+ * ペレット数の固定（singlePellet）とペレット数▲を入れた数。sim/effects/buffs.ts の pelletsPerShot）で割った 1 ペレットの値。
  * records:hit-form は、因子の取り出しをこの値で確かめる
  */
 export function decimalHitDamage(result: SimResult, ctx: MetricContext): number {

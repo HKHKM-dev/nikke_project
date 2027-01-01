@@ -2,10 +2,10 @@
 // 1 スタック・適正最小射程距離▲）、S1・S2 の「適正射程距離内の対象に命中した時」の攻撃力▲・貫通ダメージ▲、フルスタックの間の貫通特化と
 // 攻撃力▲、バーストの適正最小射程距離▲・攻撃ダメージ▲・貫通ダメージ▲が意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { distanceBonusAt, inEffectiveRangeAt } from '../frame/landing.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { distanceBonusAt, inEffectiveRangeAt } from '../sim/frame/landing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { characterOf, fixedSlot, fixedTeam, RANGE_BIGARMS, rangeEnemyWithEvents, skillValueOf } from './teamHelpers.ts';
 

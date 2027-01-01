@@ -41,7 +41,7 @@ import {
 } from '../src/records/observations/setup.ts';
 import { ENEMY_PRESETS_PATH, MASTER_FILES } from '../src/load.ts';
 import type { GrowthInput } from '../src/stats.ts';
-import type { BurstOrder } from '../src/burst/controller.ts';
+import type { BurstOrder } from '../src/sim/burst/controller.ts';
 import { runSimulation, type SimEvent } from '../src/sim/engine.ts';
 import { simTeamResult } from '../src/sim/teamResult.ts';
 import { MAX_SKILL_LEVELS, type SkillLevels } from '../src/skills/resolve.ts';
@@ -50,7 +50,7 @@ import { parseSkillDefinition } from '../src/skills/parse/definition.ts';
 import { TEAM_SIZE, type TeamSlotInput } from '../src/team.ts';
 import { ELEMENTS } from '../src/element.ts';
 import type { BuildMasters, CharacterData, CharacterIndex, Element, EnemyPreset } from '../src/types.ts';
-import type { EnemyInput } from '../src/damage.ts';
+import type { EnemyInput } from '../src/sim/damage.ts';
 import { gameSecondsToFrame } from '../src/time.ts';
 import { cliArgs, fail } from './cli.ts';
 import { definedSkillIds } from './defined-skills.ts';

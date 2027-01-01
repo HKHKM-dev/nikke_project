@@ -3,7 +3,7 @@
 // スタック・宝物版の分配ダメージ）と 10 回攻撃の▲、バーストでの分配ダメージ▲の解除が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput } from '../team.ts';

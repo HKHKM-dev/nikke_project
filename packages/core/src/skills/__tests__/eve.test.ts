@@ -2,7 +2,7 @@
 // 条件（enemyElement）の検証と解決
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { resolveDamageEffects, resolvePerShotDamage } from '../burstDamage.ts';
+import { resolveDamageEffects, resolvePerShotDamage } from '../../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 

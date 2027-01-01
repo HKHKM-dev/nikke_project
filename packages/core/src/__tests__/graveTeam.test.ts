@@ -2,8 +2,8 @@
 // 完全計算の終わりに残弾が 0 になって放熱（リロード比率▼）の込めに入り、込め終わりで放熱と過熱I が外れるか
 import { describe, expect, it } from 'vitest';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { characterOf, fixedSlot, fixedTeam } from './teamHelpers.ts';
 

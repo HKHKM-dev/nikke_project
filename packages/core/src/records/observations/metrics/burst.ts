@@ -1,5 +1,5 @@
 // 指標: バーストの時刻表・ゲージ・CT（plan/design-stage19.md 2.3.1 節）
-import { BURST_GAUGE_MAX } from '../../../burst/controller.ts';
+import { BURST_GAUGE_MAX } from '../../../sim/burst/controller.ts';
 import {
   activationFramesOfSlot,
   activationVideoFrameOf,
@@ -9,13 +9,13 @@ import {
   hitFrameOf,
   hitFramesOf,
   videoFrameOf,
-} from '../../../burst/schedule.ts';
-import { countShotsInRanges } from '../../../frame/shots.ts';
-import { unionRanges } from '../../../frame/events.ts';
-import { landingFrameSpans } from '../../../frame/landing.ts';
+} from '../../../sim/burst/schedule.ts';
+import { countShotsInRanges } from '../../../sim/frame/shots.ts';
+import { unionRanges } from '../../../sim/frame/events.ts';
+import { landingFrameSpans } from '../../../sim/frame/landing.ts';
 import type { SimResult } from '../../../sim/engine.ts';
-import { pelletsPerShot } from '../../../skills/buffs.ts';
-import { itemsOf } from '../../../skills/holders.ts';
+import { pelletsPerShot } from '../../../sim/effects/buffs.ts';
+import { itemsOf } from '../../../sim/effects/holders.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import { gameSecondsToFrame, gameSecondsToFrames } from '../../../time.ts';
 import { eachOrOne, type Metric, type MetricContext, nthActivationOf, slotIndexOf, slotOf } from './context.ts';
@@ -321,7 +321,7 @@ function gaugeFullToActivation(result: { schedule: BurstSchedule | null }, ctx: 
 
 /**
  * V-0359（リターの S1 の CT▼）: n 回目（0 始まり）のフルバーストの入りのフレームに、枠の残りのバーストスキル CT が縮んだフレーム数
- * （その枠が受けた即時効果の CT▼ の、実際に縮んだ量の和。CT が明けていた枠は 0。burst/controller.ts の reduceCooldown）。
+ * （その枠が受けた即時効果の CT▼ の、実際に縮んだ量の和。CT が明けていた枠は 0。sim/burst/controller.ts の reduceCooldown）。
  * n はカンマ区切りの並び（"0,2,3"）も書け、そのときは回ごとの列。録画では、右のバースト欄の CT の残り秒の切り替わりから読んだ
  * 縮んだ長さ（ゲーム内の秒 ÷ 0.017）と比べる
  */

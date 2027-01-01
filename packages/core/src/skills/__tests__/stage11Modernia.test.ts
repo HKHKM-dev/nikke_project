@@ -2,16 +2,16 @@
 // 条件の判定、1 トリガーの式への畳み込み。plan/design-stage11-modernia.md 2・3 節、7.1〜7.3 節。
 import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
-import { PER_SHOT_DAMAGE_CORE, computeTriggerDamage, type EnemyInput } from '../../damage.ts';
-import { firingParams } from '../../frame/firing.ts';
+import { PER_SHOT_DAMAGE_CORE, computeTriggerDamage, type EnemyInput } from '../../sim/damage.ts';
+import { firingParams } from '../../sim/frame/firing.ts';
 import type { CharacterData, SkillRaw } from '../../types.ts';
-import { ZERO_BUFFS, applyResolvedEffect } from '../buffs.ts';
-import { isPerShotTrigger, resolveDamageEffects, resolvePerShotDamage } from '../burstDamage.ts';
+import { ZERO_BUFFS, applyResolvedEffect } from '../../sim/effects/buffs.ts';
+import { isPerShotTrigger, resolveDamageEffects, resolvePerShotDamage } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, resolvePassives, resolveTimed } from '../resolve.ts';
-import { stackItems } from '../stacks.ts';
-import type { TimelineSlot } from '../timeline.ts';
+import { stackItems } from '../../sim/effects/stacks.ts';
+import type { TimelineSlot } from '../../sim/effects/timeline.ts';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
-import { itemsOf } from '../holders.ts';
+import { itemsOf } from '../../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { isFiringStat, isStateStat } from '../types.ts';
 import { gameSecondsToFrames } from '../../time.ts';
@@ -376,7 +376,7 @@ describe('stackItems (2.2・7.2)', () => {
 });
 
 describe('condition "自分が 〈stat〉 増加状態なら" (2.4・3.3)', () => {
-  // 判定の細部（常時の効果・同じフレームに付いた件・件の終わり）は skills/__tests__/holders.test.ts の「段の見え方」
+  // 判定の細部（常時の効果・同じフレームに付いた件・件の終わり）は sim/effects/__tests__/holders.test.ts の「段の見え方」
 
   it('fires only at the 30th hits inside the hit rate item and records the skips', () => {
     const character = modernia();

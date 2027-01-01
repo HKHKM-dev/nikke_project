@@ -1,9 +1,9 @@
 // ニヒリスター（261）: 時間の周期のトリガー（{ everySeconds }）の DSL・解決・発火フレーム（plan/design-nihilister.md 8.1 節）。
 import { describe, expect, it } from 'vitest';
-import { resolveDamageEffects } from '../burstDamage.ts';
+import { resolveDamageEffects } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
-import { timerFrames, triggerFrames } from '../timeline.ts';
-import { createTriggerTracker } from '../triggers.ts';
+import { timerFrames, triggerFrames } from '../../sim/effects/timeline.ts';
+import { createTriggerTracker } from '../../sim/effects/triggers.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 

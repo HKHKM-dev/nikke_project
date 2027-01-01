@@ -3,8 +3,8 @@
 // 力のカード（15 秒）、味方全体に死神のカード（5 秒）が付く。無条件の S1 の攻撃力▲・S2 の攻撃ダメージ▲（10 秒）は味方全体。
 // フルバーストタイムが 5 秒の III（イサベル）ではカードが残り、10 秒の III（ネオン：ビジョン・アイ）では残らない。
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { gameSecondsToFirstFrame } from '../time.ts';
 import { effectWindows, fixedTeam, windowsFrom } from './teamHelpers.ts';
 

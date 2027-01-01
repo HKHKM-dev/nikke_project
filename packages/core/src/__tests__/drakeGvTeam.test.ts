@@ -3,9 +3,9 @@
 // フルバーストの終わりごとに 1 スタック足されて 4 で止まり、遅刻の攻撃力▲がその最終最大HP を追うこと、バーストスキルダメージが 1 ヒットで
 // 出ることを見る（C-1427〜C-1430）。
 import { describe, expect, it } from 'vitest';
-import { hitFramesOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { firingParams } from '../frame/firing.ts';
+import { hitFramesOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { firingParams } from '../sim/frame/firing.ts';
 import {
   drainAmmo,
   initialShooter,
@@ -13,9 +13,9 @@ import {
   resumeKeptShooter,
   type ShooterState,
   stepShooter,
-} from '../frame/shooter.ts';
+} from '../sim/frame/shooter.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { DEFAULT_WEAPON_MODEL } from '../weapons.ts';

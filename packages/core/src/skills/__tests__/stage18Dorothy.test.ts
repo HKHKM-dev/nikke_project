@@ -1,11 +1,11 @@
 // 2 段目の段 18 の PR 1（plan/design-skill-stage18.md 2.2 節。V-0612）: ドロシー（233）の S2 の焦土化（20 秒ごと）と、バーストの発現
 // （periodShorten の elapsed。クールタイムを縮める窓）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
-import { effectFrameOf } from '../../burst/schedule.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
+import { effectFrameOf } from '../../sim/burst/schedule.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { elapsedShortenedTimerFrames } from '../timeline.ts';
+import { elapsedShortenedTimerFrames } from '../../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 
 const DOROTHY = 233;

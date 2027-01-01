@@ -1,13 +1,18 @@
 // 指標: 射撃の刻み・マガジン・リロード・狙えない窓（plan/design-stage19.md 2.3.1 節）
-import { activationFramesOfSlot, type BurstSchedule, isInFullBurst, videoFrameOf } from '../../../burst/schedule.ts';
-import { rateAfterShots, reloadCompleteToFirstShotFrames } from '../../../cadence.ts';
-import { firingParams } from '../../../frame/firing.ts';
-import { unionRanges } from '../../../frame/events.ts';
-import { lowerBound, partialShotsInRanges } from '../../../frame/shots.ts';
+import {
+  activationFramesOfSlot,
+  type BurstSchedule,
+  isInFullBurst,
+  videoFrameOf,
+} from '../../../sim/burst/schedule.ts';
+import { rateAfterShots, reloadCompleteToFirstShotFrames } from '../../../sim/cadence.ts';
+import { firingParams } from '../../../sim/frame/firing.ts';
+import { unionRanges } from '../../../sim/frame/events.ts';
+import { lowerBound, partialShotsInRanges } from '../../../sim/frame/shots.ts';
 import type { SimResult, SimSlotSegment } from '../../../sim/engine.ts';
-import { itemsOf } from '../../../skills/holders.ts';
+import { itemsOf } from '../../../sim/effects/holders.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
-import type { FrameRange } from '../../../skills/timeline.ts';
+import type { FrameRange } from '../../../sim/effects/timeline.ts';
 import { DEFAULT_WEAPON_MODEL, MAX_RPM } from '../../../weapons.ts';
 import {
   atShotFrame,

@@ -53,12 +53,12 @@ export type WeaponModel = {
    * チャージ武器の発と発の間のうち、チャージ（chargeSecondsToFrames）の外の長さ。23f（C-0535）。
    * 撃った後に表示が出ない 13f・100% のまま待つ 9f・満ちてから撃つまで 1f の和（0075-05）。発と発の間は
    * 1 秒チャージで 59 + 23 = 82f、1.5 秒チャージで 89 + 23 = 112f。
-   * 押下チャージ型（DOWN_Charge）は発と発の間に足さない（C-0222。frame/firing.ts の chargeShotIntervalFrames）
-   * 射撃姿勢維持型（frame/firing.ts の stanceFrames）には使わない（姿勢の長さ + aimInFrames。plan/design-fire-stance-cadence.md）
+   * 押下チャージ型（DOWN_Charge）は発と発の間に足さない（C-0222。sim/frame/firing.ts の chargeShotIntervalFrames）
+   * 射撃姿勢維持型（sim/frame/firing.ts の stanceFrames）には使わない（姿勢の長さ + aimInFrames。plan/design-fire-stance-cadence.md）
    */
   chargeReleaseFrames: number;
   /**
-   * 使用武器の変更（殲滅モード）で持ち替えたスピンアップ武器の 1 発目までのフレーム（frame/shooter.ts の weaponChangeShooter）。
+   * 使用武器の変更（殲滅モード）で持ち替えたスピンアップ武器の 1 発目までのフレーム（sim/frame/shooter.ts の weaponChangeShooter）。
    * 使うのはここだけ（MG のリロード明けは reloadFirstShotFrames。C-0148）。値は棄却した C-0002 の 20f（MG のリロード明けの初弾遅延）のままで、
    * 持ち替えについては較正していない
    */
@@ -93,7 +93,7 @@ export type WeaponModel = {
    * （チャージ + chargeReleaseFrames）は「構え解除 → 構え → チャージ → 射撃」で、ハイドしていた状態（戦闘開始・窓の明け）からの
    * 1 発目は構え解除が無いぶん早い（C-0537。紅蓮BS 43f → 30f、ラム 82f → 70f）。リロードの完了から 1 発目までも同じく
    * 構え解除が無い長さだが、モデルは最後の発からの長さ（C-0149）を「完了まで + 完了から発と発の間」に分けたままにし、
-   * 窓の明けにだけ frame/shooter.ts の unhideShooter で扱う（V-0135）。
+   * 窓の明けにだけ sim/frame/shooter.ts の unhideShooter で扱う（V-0135）。
    * いまハイドからの 1 発目に使うのは押下チャージ型（DOWN_Charge）だけ。入力が UP のチャージ武器は、射撃姿勢維持型
    * （plan/design-fire-stance-cadence.md）もそうでない武器（C-0232。V-0149）も、aimInFrames + チャージ + 満ちてから撃つまで − 1
    */
@@ -120,7 +120,7 @@ export type WeaponModel = {
   /**
    * 入力が UP の RL（飛ぶ弾の武器。fireType が Instant 以外は RL だけ）は、敵のジャンプの明けからの 1 発目の構えが、
    * 戦闘開始より 1f 短い（明け 11f・戦闘開始 12f。レイヴン・A2・I-DOLL・フラワーで、チャージと満ちてから撃つまでは同じ。C-0229。
-   * V-0143）。frame/shooter.ts の unhideShooter で firstShotFrames から引く。SR は戦闘開始も明けも 11f で（C-0232）、
+   * V-0143）。sim/frame/shooter.ts の unhideShooter で firstShotFrames から引く。SR は戦闘開始も明けも 11f で（C-0232）、
    * 明けで引かない（windowEndShorterFrames。戦闘開始からの短さは srHideAimShorterFrames）
    */
   rlWindowEndShorterFrames: number;

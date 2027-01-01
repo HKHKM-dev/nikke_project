@@ -12,9 +12,9 @@
 // （表示の最初の 1px は本当の約 12.6% なので、バーが最初に増えたフレームは起点にならない。C-0084）。
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { planDynamicSchedule } from '../burst/dynamic.ts';
-import { summarizeSchedule } from '../burst/schedule.ts';
-import { computeCadence } from '../cadence.ts';
+import { planDynamicSchedule } from '../sim/burst/dynamic.ts';
+import { summarizeSchedule } from '../sim/burst/schedule.ts';
+import { computeCadence } from '../sim/cadence.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import type { CharacterData } from '../types.ts';
 

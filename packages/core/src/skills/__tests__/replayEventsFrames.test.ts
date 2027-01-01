@@ -1,13 +1,13 @@
-// 流し直し（skills/triggers.ts の replayEvents）は、整数でないか負のフレームで止まる。バーストの発動のヒット・効果の発火のフレームを
+// 流し直し（sim/effects/triggers.ts の replayEvents）は、整数でないか負のフレームで止まる。バーストの発動のヒット・効果の発火のフレームを
 // 作る遅れ（遅れの表 MEASURED_BURST_DELAYS と、観測値の比べる設定の burstDelays の上書き）が、そうしたフレームを作らないことを確かめる
 import { describe, expect, it } from 'vitest';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../../scripts/records-data.ts';
-import { MEASURED_BURST_DELAYS, withBurstDelays } from '../../burst/landing.ts';
-import type { BurstActivation, BurstSchedule } from '../../burst/schedule.ts';
+import { MEASURED_BURST_DELAYS, withBurstDelays } from '../../sim/burst/landing.ts';
+import type { BurstActivation, BurstSchedule } from '../../sim/burst/schedule.ts';
 import { validateObservations } from '../../records/observations/validate.ts';
 import type { BurstDelayOverrideSetup } from '../../records/observations/setup.ts';
 import type { Observation } from '../../records/observations/types.ts';
-import { replayEvents } from '../triggers.ts';
+import { replayEvents } from '../../sim/effects/triggers.ts';
 
 const activation: BurstActivation = {
   frame: 0,

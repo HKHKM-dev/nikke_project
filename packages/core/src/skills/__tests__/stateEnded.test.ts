@@ -7,7 +7,7 @@ import { METRICS } from '../../records/observations/metrics/index.ts';
 import { runSimulation, type SimResult } from '../../sim/engine.ts';
 import type { TeamInput } from '../../team.ts';
 import type { SkillRaw } from '../../types.ts';
-import { itemsOf, stateEndFrames, type HeldItemView } from '../holders.ts';
+import { itemsOf, stateEndFrames, type HeldItemView } from '../../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import type { NamedStateId } from '../states.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';

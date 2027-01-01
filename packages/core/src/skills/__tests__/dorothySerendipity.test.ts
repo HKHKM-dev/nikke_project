@@ -2,7 +2,7 @@
 // 発数の維持を命中率▲・貫通特化・固定に広げた語彙の検証と、1 発のペレットの数（pelletsPerShot）
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { pelletsPerShot, ZERO_BUFFS } from '../buffs.ts';
+import { pelletsPerShot, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { resolveTimed } from '../resolve.ts';
 

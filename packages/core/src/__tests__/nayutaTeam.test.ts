@@ -1,10 +1,10 @@
 // ナユタ編（plan/design-nayuta.md）: ナユタ（223）を含む編成で、S2 の記憶吸収（3 秒ごとのスタック）とスタック量別の効果、S1 の
 // 「記憶吸収が適用される時」の味方全体の▲、バーストの攻撃ダメージ▲と記憶燃焼（使用武器変更）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { hexagonFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { appliedFrames, timerFrames } from '../skills/timeline.ts';
+import { hexagonFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { appliedFrames, timerFrames } from '../sim/effects/timeline.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedTeam } from './teamHelpers.ts';

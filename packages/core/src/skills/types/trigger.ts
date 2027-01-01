@@ -56,7 +56,7 @@ export const BURST_USERS_TRIGGERS = ['fullBurstStart', 'fullBurstEnd'] as const 
  * timed・状態の付与・removeDebuff にだけ書け、数える窓・発火の窓・スタック・確率とは組まない。
  * normalHit は命中の期待値（plan/design-ludmilla-wo.md 2.2・2.3 節。1 発ごとにその発の弾丸命中率。
  * SG は 1 トリガーを 1 回）、coreHit はコアの命中の期待値（弾丸命中率 × コア命中率）を足し、累計が N の倍数を越えた発で発火する
- * （skills/triggers.ts）。弾丸命中率が 1 の枠では normalHit は normalShot と同じ列になる。
+ * （sim/effects/triggers.ts）。弾丸命中率が 1 の枠では normalHit は normalShot と同じ列になる。
  * nonCoreHit はコアでない命中の期待値（命中の期待値 − コアの命中の期待値。plan/design-guillotine-ws.md 2.1 節）を、coreHit と同じく足す。
  * カウンタはリロードでも戦闘中ずっとリセットしない（every: 10 は通算 10・20・30…回目）。
  * lastShot = 残弾を 0 にした射撃（「最後の弾丸で攻撃した時 / 命中した時」）。最大装弾数▲で遅れ、弾丸チャージで出なくなる。
@@ -104,7 +104,7 @@ export const SHOT_COUNT_KINDS = [
   'weaponChangeShot',
   'pelletHit',
   // critHit = クリティカルの命中の期待値（1 発ごとに命中の期待値 ×
-  // その発の通常攻撃の会心率。frame/firstPass.ts。plan/design-new-chars-1029.md 5.7 節）を足し、
+  // その発の通常攻撃の会心率。sim/frame/firstPass.ts。plan/design-new-chars-1029.md 5.7 節）を足し、
   // 累計が N の倍数を越えた発で発火する（coreHit と同じ持ち越し）。乱数の
   // きっかけを期待値で持つ（確率のきっかけ chance と同じ考え方）
   'critHit',
@@ -171,8 +171,8 @@ export type ShotCountTrigger = {
   /**
    * 「〜した時、p% の確率で」の p（%。0 より大きく 100 以下の即値。plan/design-soldier-eg.md 3.1 節）。
    * 1 発ごとに確率 p × その発の回数の量（normalShot は 1、normalHit はその発の弾丸命中率）で付く。モデルは期待値で持ち、
-   * 窓の値を「付いている確率 × 値」にする（skills/chance.ts）。count は normalShot か normalHit。timed・状態の付与と、dot（起点ごとの tick に
-   * 出る確率の重み。frame/dot.ts の chanceDotTicks）・damage（射撃ごとの倍率ダメージに確率を掛けて畳み込む。damage.ts の perShot）に書ける
+   * 窓の値を「付いている確率 × 値」にする（sim/effects/chance.ts）。count は normalShot か normalHit。timed・状態の付与と、dot（起点ごとの tick に
+   * 出る確率の重み。sim/frame/dot.ts の chanceDotTicks）・damage（射撃ごとの倍率ダメージに確率を掛けて畳み込む。damage.ts の perShot）に書ける
    * （plan/design-chance-dot-damage.md 3.1・3.2 節）。every・everyRef・stacksRef・during とは組み合わせない。chanceRef とどちらか片方。
    * 書ける stat の制限は validateChanceTimed、dot と damage の欄の制限は parse/dot.ts・parse/damage.ts
    */
@@ -203,7 +203,7 @@ export type ShotCountWindow = 'fullBurst';
  * 自分のその状態が付いている間の発のうち、付与の条件を満たす発（その発で付いた状態も入れる。C-1123）だけを数え、その状態が付くたびに
  * 0 から数え直す窓（「〈状態〉なら、通常攻撃が命中した時…攻撃命中回数別の効果」。plan/design-grave.md 2.4 節）。
  * 状態の付与と弾丸チャージ（plan/design-fortune-mate.md 2.2 節）・カウンタの増減・倍率ダメージ・解除（plan/design-elegg-bs.md 2.2 節）にだけ書ける。見る状態は、同じ定義の自分に付ける付与の
- * あるもの。発火は 1 パス目の件の一覧が追う（skills/holders/fires.ts の firesOf）
+ * あるもの。発火は 1 パス目の件の一覧が追う（sim/effects/holders/fires.ts の firesOf）
  */
 export type StateCountWindow = { state: NamedStateId };
 
@@ -255,7 +255,7 @@ export type EventCountTrigger = {
  * 的のジャンプ・バーストに関係しない（録画 0081 の S2。C-0091）。CT が説明文にも CDN にも無いアクティブ型のスキル用で、
  * 値は実測の即値。damage・dot・autoAttack・burstGaugeHit と timed に書ける。条件（inFullBurst など）で出ない回も数えは続ける
  * （窓ごとに数え直さない。plan/design-skill-stage15.md 2.3 節）。
- * 1 パス目で窓を追う stat（最大装弾数など）の timed にも書ける（1 パス目が周期のフレームで窓を登録する。frame/firstPass.ts。
+ * 1 パス目で窓を追う stat（最大装弾数など）の timed にも書ける（1 パス目が周期のフレームで窓を登録する。sim/frame/firstPass.ts。
  * plan/design-soldier-eg.md 3.2 節）
  */
 export type TimerTrigger = {
@@ -295,7 +295,7 @@ export type TimerTrigger = {
  * 召喚の攻撃（plan/design-ein-near-feather.md 1.2 節）。自分のその召喚（展開 kind: 'summon'）の機数で間隔が
  * 決まる周期。進み（0〜1）を、いまの機数の間隔（intervalSeconds。機数 → ゲームの秒）の逆数の速さでフレームごとに積み、1 に届いた
  * フレームで発火する（余りは持ち越す。機数が変わっても進みは保つ）。展開のたびに進みを 0 に戻し、展開から startDelaySeconds の間は
- * 進めない。機数が 0 なら進めない。1 パス目（frame/firstPass.ts）が機数と進みを追って発火のフレームを決める。damage にだけ書ける
+ * 進めない。機数が 0 なら進めない。1 パス目（sim/frame/firstPass.ts）が機数と進みを追って発火のフレームを決める。damage にだけ書ける
  */
 export type SummonAttackTrigger = {
   summon: SummonId;
@@ -320,7 +320,7 @@ export type AppliedTrigger = { applied: NamedStateId };
  * 「〈stat〉増加効果が適用された時」（plan/design-bready.md 2.1 節）。編成のどの枠の効果でも（自分の効果も）、その stat の▲（decrease でない）の
  * 件がこの効果を持つ枠に付いたフレームに発火する。数えるのは timed（対象にこの枠が入るもの）と状態の付与の中身で、付き直しでも付くたびに
  * 1 回（同じフレームに 2 つ付いても 1 回）。状態の付与（対象は自分）にだけ書ける。段は、その stat を付ける効果の段のいちばん後
- * （skills/holders/items.ts の buffAppliedStagesOf）
+ * （sim/effects/holders/items.ts の buffAppliedStagesOf）
  */
 export type BuffAppliedTrigger = { buffApplied: BuffStat };
 
@@ -329,7 +329,7 @@ export type BuffAppliedTrigger = { buffApplied: BuffStat };
  * フルスタックになったフレームに発火し、その状態のスタックを全部外す（次のフレームで閉じる。同じフレームに付いた件も外す）。
  * 回復（heal）・使用武器の変更・弾丸チャージ（ammoRefill）・timed・状態の付与・解除（removeState）・倍率ダメージ（damage。2 パス目は
  * 1 パス目の履歴の消費の記録 fullStacks のフレームで発火する。plan/design-phantom.md 2.2 節）に書ける（1 パス目が回復の前にフルスタックを見つける。
- * frame/firstPass.ts。弾丸チャージは外した後の最大装弾数で数える。plan/design-diesel.md 2.1 節）。その状態は、同じ定義の付与で
+ * sim/frame/firstPass.ts。弾丸チャージは外した後の最大装弾数で数える。plan/design-diesel.md 2.1 節）。その状態は、同じ定義の付与で
  * 自分にスタックで付き、付与はどれも射撃の回数のきっかけ（フルスタックになる件が前のフレームまでに登録される）
  */
 export type FullStackTrigger = { fullStack: NamedStateId };
@@ -364,7 +364,7 @@ export function isReloadEndTrigger(t: unknown): t is ReloadEndTrigger {
 /**
  * 「遮蔽物の HP を回復した時」（plan/design-skill-stage17.md 2.1 節。論点 2）。自分の枠が遮蔽物 HP 回復
  * （coverHeal。自分のものも味方のものも）を受けたフレームに発火する（1 パス目の FrameEvents.coverHealed。届くフレームは回復と同じ
- * skills/heals.ts の healFrameOf）。流し直し（replayEvents）では作らないので、1 パス目が件を登録する timed にだけ書ける。
+ * sim/effects/heals.ts の healFrameOf）。流し直し（replayEvents）では作らないので、1 パス目が件を登録する timed にだけ書ける。
  * 定義を書くときの決まり: この timed に読む側の印 reads: ["cover"] を書く。撮影で確かめていない味方の遮蔽物 HP 回復は、coverHeal で
  * なく間接の notes（path "cover"）で書く
  */
@@ -378,9 +378,9 @@ export function isCoverHealedTrigger(t: unknown): t is CoverHealedTrigger {
  * 「チャージ中の時、N 秒ごとに」（plan/design-skill-stage14.md 2.1 節。論点 3）。自分のチャージ武器の溜めの中で、
  * 溜め始めから k × everySeconds 秒（k = 1, 2, …）に発火する。k 回目は溜め始めの floor(k × everySeconds ÷ 0.017) フレーム後（端数を
  * 持ち越す。damage の perCountIntervalSeconds と同じ刻み）。溜めの進み（溜め始めからのフレーム）は、部分チャージの進みと同じ式
- * （frame/shooter.ts の chargeProgressFrames）で、撃ったフレーム・リロード中・狙えない窓（ハイド）の間は溜めていない（撃つ・リロード・
+ * （sim/frame/shooter.ts の chargeProgressFrames）で、撃ったフレーム・リロード中・狙えない窓（ハイド）の間は溜めていない（撃つ・リロード・
  * ハイドで切れたら、次の溜め始めから数え直す）。部分チャージの発の溜めでも発火する。1 パス目が溜めを追って発火のフレームを射撃の記録
- * （ShotLog.chargeTicks）に書き、流し直し（skills/triggers.ts の replayEvents）も同じ列を読む。timed と状態の付与にだけ書ける
+ * （ShotLog.chargeTicks）に書き、流し直し（sim/effects/triggers.ts の replayEvents）も同じ列を読む。timed と状態の付与にだけ書ける
  */
 export type ChargeTickTrigger = { chargeTick: { everySeconds: number } };
 
@@ -405,7 +405,7 @@ export function isChargeFullTrigger(t: unknown): t is ChargeFullTrigger {
  * 「自分の HP が X% 以下である限り」（plan/design-mast.md 8 節の論点 7）。自分の HP の割合が閾値（description_value_NN の X%）以下に
  * 下がったフレームに発火し、durationUntil: "selfHpAbove" で閾値を上回るフレームまで続く。HP の割合 = 枠の想定の割合 × (1 + Σ 最大HP▲ −
  * Σ 最大HP のみ▲) ÷ (1 + Σ 最大HP▲)（Σ 最大HP▲ は最大HP のみ▲ も含む。plan/design-skill-stage6.md 2.4 節の式）で、そのフレームより前に
- * 始まった件から求める（同じフレームに付いた最大HP のみ▲ は次のフレームから。論点 8）。1 パス目の件の一覧が追う（skills/holders.ts）ので、
+ * 始まった件から求める（同じフレームに付いた最大HP のみ▲ は次のフレームから。論点 8）。1 パス目の件の一覧が追う（sim/effects/holders.ts）ので、
  * timed にだけ書ける。回復で現在の HP が戻る分は扱わない。
  * 「自分の HP が X% 以下の時」「N 秒間維持」は、同じきっかけを秒の維持（durationRef・durationSeconds）と組む（下がったフレームに
  * 1 回発火して N 秒。閾値以下のまま続く間は、さらに下がっても上がっても発火しない。C-1025。plan/design-ade.md 2.1 節）。秒の維持なら
@@ -422,7 +422,7 @@ export function isSelfHpAtMostTrigger(t: unknown): t is SelfHpAtMostTrigger {
  * 発動（1 パス目がフレームの順に追った記録。縮んだ発動も入る）の次のフレームに発火する（1 パス目の FrameEvents.skillFired。発動を決めるのが
  * 件の登録の後なので）。流し直し（replayEvents）では作らないので、1 パス目が件を登録する timed にだけ書ける。同じ定義のそのスロットに
  * 印のある周期が要る（parse/crossChecks.ts の validateCooldownTimers）。印のある周期の timed は、解決で自分のスロットのこのきっかけに
- * 置き換わり、遅れ（delayFrames）を発動のフレームから数える（skills/resolve.ts の resolveTimedTrigger・skills/holders/items.ts の startOfFire）。
+ * 置き換わり、遅れ（delayFrames）を発動のフレームから数える（skills/resolve.ts の resolveTimedTrigger・sim/effects/holders/items.ts の startOfFire）。
  * このきっかけを直に書いた timed には遅れを書けない
  */
 export type SkillFiredTrigger = { skillFired: 'skill1' | 'skill2' };
@@ -434,7 +434,7 @@ export function isSkillFiredTrigger(t: unknown): t is SkillFiredTrigger {
 /**
  * 「両隣の味方のうち 1 機が HP X% 以下になった時」（plan/design-adjacent-allies.md 2.3 節）。発動者の左右の枠（空枠は数えない）の
  * どちらかの HP の割合が閾値（description_value_NN の X%）以下に下がったフレームに発火する（同じフレームに 2 機とも下がっても 1 回）。
- * 割合は { selfHpAtMostRef } と同じ（skills/holders/hpViews.ts の selfHpRatioAt。回復で戻る分も入れる）。1 パス目の件の一覧が追う。
+ * 割合は { selfHpAtMostRef } と同じ（sim/effects/holders/hpViews.ts の selfHpRatioAt。回復で戻る分も入れる）。1 パス目の件の一覧が追う。
  * 秒の維持の timed と状態の付与にだけ書け、最大HP▲・最大HP のみ▲ は書けない
  */
 export type AdjacentHpAtMostTrigger = { adjacentHpAtMostRef: number };

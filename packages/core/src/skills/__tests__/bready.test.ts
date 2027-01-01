@@ -2,7 +2,7 @@
 // なければ」（selfBuffed の present: false）、持続ダメージの効果▲（dotEffect）の語彙の検証と解決と、tick の式
 import { describe, expect, it } from 'vitest';
 import { characterOf, fixedEnemy, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { computeBurstHit, type BurstHitInput, type ResolvedSkillDamage } from '../burstDamage.ts';
+import { computeBurstHit, type BurstHitInput, type ResolvedSkillDamage } from '../../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolveStateGrants, resolveTimed } from '../resolve.ts';
 import { namedStateGroup } from '../states.ts';

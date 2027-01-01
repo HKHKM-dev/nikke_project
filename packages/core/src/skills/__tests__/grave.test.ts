@@ -3,7 +3,7 @@
 // リロード比率（reloadRatio）の語彙の検証と解決
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { firingParams, reloadChunkAmmo, ZERO_FIRING_BUFFS } from '../../frame/firing.ts';
+import { firingParams, reloadChunkAmmo, ZERO_FIRING_BUFFS } from '../../sim/frame/firing.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolveInstant, resolveStateContents, resolveStateGrants } from '../resolve.ts';
 

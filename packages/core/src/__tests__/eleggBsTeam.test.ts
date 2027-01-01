@@ -3,10 +3,10 @@
 // 憑依が外れる（憑依 1 回にキャプチャーは最大 1 回）。キャプチャー数 1 以上で水冷コードの味方に攻撃力▲、4 以上で有利コードの攻撃ダメージ▲。
 // 13 のままのキャプチャーで S2 のダメージ。バーストは 13 でなければ 6 ヒットで 6 減らし（最低 1）、13 なら 13 ヒットで 9 減らす。
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { counterEffectiveFrom } from '../skills/holders/types.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { counterEffectiveFrom } from '../sim/effects/holders/types.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { slotPieces } from './historyHelpers.ts';
 import { fixedSlot, fixedTeam, rawDefinition } from './teamHelpers.ts';

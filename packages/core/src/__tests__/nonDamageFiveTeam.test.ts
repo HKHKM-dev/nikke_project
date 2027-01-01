@@ -1,7 +1,7 @@
 // ダメージに効く効果のほとんどない 5 体（メアリー 130・ラプンツェル 221・ベイ 550・パスカル 812・ソラ 532。V-0897）の定義と、
 // （ベイの宝物版 S1・パスカルの回復は plan/design-heal-target-rank.md・healTargetRankTeam.test.ts）。回復を受けた時の効果を持つアスカ（830）・デバフを持つマスト：ロマンチックメイド（354）と組む編成で、回復・デバフ解除が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { rawDefinition } from './data.ts';

@@ -1,13 +1,13 @@
 // sim の結果を画面の形（TeamResult）にする（plan/design-stage16.md 3 節）。
 // 通常攻撃は同じバフ状態のグループに集計し、トリガー数は sim が実際に撃った数（triggerSource: 'shots'）。
 // バーストスキルと倍率ダメージは sim の発動列（1 パス目の値）をそのまま使う。
-import { summarizeSchedule } from '../burst/schedule.ts';
-import { enemyEventNotes } from '../frame/events.ts';
-import { assertEveryShotCounted, countShotsInRanges } from '../frame/shots.ts';
+import { summarizeSchedule } from './burst/schedule.ts';
+import { enemyEventNotes } from './frame/events.ts';
+import { assertEveryShotCounted, countShotsInRanges } from './frame/shots.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
-import { cycleSummariesOf, effectSummariesOf, stateSummariesOf } from '../skills/summaries.ts';
-import { groupTimeline, mergeAdjacentRanges } from '../skills/timeline.ts';
+import { cycleSummariesOf, effectSummariesOf, stateSummariesOf } from './effects/summaries.ts';
+import { groupTimeline, mergeAdjacentRanges } from './effects/timeline.ts';
 import {
   skillSupportOf,
   treasureOf,

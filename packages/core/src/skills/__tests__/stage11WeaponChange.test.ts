@@ -2,10 +2,10 @@
 // （rateOfFire・instantFire・firstShotDelayFrames）、残弾数減少（ammoDecrease）と変更の終わりのきっかけ（{ weaponChangeEnd }）。
 // 使い手はラプラス：アルティメットヒーロー（103）の S1（V-0528）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
-import { drainAmmo, initialShooter } from '../../frame/shooter.ts';
-import { effectiveMaxAmmo, firingParams } from '../../frame/firing.ts';
+import { drainAmmo, initialShooter } from '../../sim/frame/shooter.ts';
+import { effectiveMaxAmmo, firingParams } from '../../sim/frame/firing.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { MAX_SKILL_LEVELS, resolveTimed } from '../resolve.ts';

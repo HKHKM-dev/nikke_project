@@ -1,4 +1,4 @@
-// 共通のフレームループの射手（frame/shooter.ts）と、平均レートの閉じた式（cadence.ts。2026-09-22 の射撃場の録画で較正）の
+// 共通のフレームループの射手（sim/frame/shooter.ts）と、平均レートの閉じた式（cadence.ts。2026-09-22 の射撃場の録画で較正）の
 // 独立した検算（plan/design-unify-sim-calc.md 5.4 節）。通常攻撃をグループごとに「平均レート × 秒数」で置いた合計
 // （2026-10-27 までの calc の 'average' の経路と同じ値。averageRateTotal）と、射撃の列から数えた sim の値を比べる:
 //   1. 離散化誤差の上限（グループのトリガー数は「1 マガジン × 区間数」以内、枠 5%・編成 3%）
@@ -9,9 +9,9 @@
 import { describe, expect, it } from 'vitest';
 import { slotPieces } from './historyHelpers.ts';
 import type { BuildEffect } from '../buildEffects.ts';
-import { slotsByStep, type BurstScheduleModel } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
-import { countShotsInRanges } from '../frame/shots.ts';
+import { slotsByStep, type BurstScheduleModel } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { countShotsInRanges } from '../sim/frame/shots.ts';
 import { runSimulation, simIntervalTotals } from '../sim/engine.ts';
 import { simTeamResult } from '../sim/teamResult.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
@@ -19,7 +19,7 @@ import type { SkillDefinition, TimedEffect } from '../skills/types.ts';
 import type { SlotCondition, TeamInput, TeamSlotInput, TeamSlotResult } from '../team.ts';
 import type { BurstStep, ShotParams, SkillRaw } from '../types.ts';
 import { framesToGameSeconds, gameSecondsToFrames } from '../time.ts';
-import { FIXED_BURST_CYCLE } from '../burst/fixedCycle.ts';
+import { FIXED_BURST_CYCLE } from '../sim/burst/fixedCycle.ts';
 import { averageCadence } from './averageCadence.ts';
 import { makeCharacter } from './fixtures.ts';
 import { fixedEnemy } from './teamHelpers.ts';

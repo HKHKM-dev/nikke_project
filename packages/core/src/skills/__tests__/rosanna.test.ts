@@ -3,7 +3,7 @@
 // 受けるダメージ▲。水冷コードの敵に限るのは編成の段で、rosannaTeam.test.ts が見る）
 import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { resolveBurstDamage, resolveDamageEffects } from '../burstDamage.ts';
+import { resolveBurstDamage, resolveDamageEffects } from '../../sim/effects/burstDamage.ts';
 import {
   MAX_SKILL_LEVELS,
   resolvePassives,

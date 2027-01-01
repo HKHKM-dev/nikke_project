@@ -1,8 +1,8 @@
 // ほかの味方のスタック可能バフへのスタック量▲（V-0850）: アリス：ワンダーランドバニー（195）の S1・ギルティ（400）の S2・ディーゼル（72）の
 // 宝物版 S1 が、センチ（80）の宝物版 S2 の攻撃力▲（味方全体・10 段・8 秒）のうち、対象の枠に付いた件にだけ段を足すか
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam } from './teamHelpers.ts';
 

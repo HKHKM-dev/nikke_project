@@ -1,6 +1,6 @@
 // 同じフレームの発のまとめ（ShotEvent.shots）。命中などは発の平均で、回数の量は平均 × 発の数（plan/design-mg-start-misses.md 3 節）
 import { describe, expect, it } from 'vitest';
-import { addSameFrameShot, chanceQ, shotCountWeight, shotEventOf, type ShotEvent } from '../triggers.ts';
+import { addSameFrameShot, chanceQ, shotCountWeight, shotEventOf, type ShotEvent } from '../../sim/effects/triggers.ts';
 
 const shot = (hits: number, coreHits: number): ShotEvent =>
   shotEventOf(false, undefined, false, false, hits, coreHits, hits * 0.5, hits * 0.5, hits, false, false);

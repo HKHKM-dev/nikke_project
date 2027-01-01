@@ -49,7 +49,7 @@ function parseDotDurationUntil(v: Record<string, Json>, path: string): DotEffect
 
 /**
  * { applied } の dot は、同じ状態の durationUntil: { stateEnd } と組む（片方だけは
- * 書けない。plan/design-skill-stage19.md 2.1 節。論点 4）。付くフレームは 2 パス目の付いた記録（frame/plan.ts の
+ * 書けない。plan/design-skill-stage19.md 2.1 節。論点 4）。付くフレームは 2 パス目の付いた記録（sim/frame/plan.ts の
  * appliedFrames）で決まり、出来事の列では追わないので、1 パス目と件の一覧で
  * 付くフレームを追うもの（ゲージ・敵の状態）と、スタック・数・遅れ・条件とは組まない（使い手がいない）
  */
@@ -82,20 +82,20 @@ function validateAppliedDot(
 
 /**
  * 確率のきっかけの dot（plan/design-chance-dot-damage.md 3.1 節）は、付いた記録の無い 1 つの持続ダメージとして、起点ごとの tick に
- * 出る確率の重みを持たせる（frame/dot.ts の chanceDotTicks）。名前の付いた状態・スタック・付け直しの形の違う刻み・数・遅れ・ゲージ・条件とは
+ * 出る確率の重みを持たせる（sim/frame/dot.ts の chanceDotTicks）。名前の付いた状態・スタック・付け直しの形の違う刻み・数・遅れ・ゲージ・条件とは
  * 組まない（使い手がいない。ゲージの期待値はバーストの時刻表を動かす。同 3.3 節）。restartOnReapply の dot（同 9 節）も同じ専用の道を通るので、
  * condition のほかは同じ欄を書けない（ほかの欄より先に見る）
  */
 function validatePlainDot(v: Record<string, Json>, trigger: EffectTrigger, path: string): void {
   if (isChanceTrigger(trigger)) rejectPlainOnlyKeys(v, path, 'a dot on a chance trigger');
   else if (v.restartOnReapply === true)
-    // 条件は発火のフレームで先に見る（frame/plan.ts の dotApplicationFrames）ので、確率のきっかけでなければ組める（V-1029）
+    // 条件は発火のフレームで先に見る（sim/frame/plan.ts の dotApplicationFrames）ので、確率のきっかけでなければ組める（V-1029）
     rejectPlainOnlyKeys({ ...v, condition: undefined }, path, 'a dot with restartOnReapply');
 }
 
 /**
- * 確率のきっかけの dot と restartOnReapply の dot が通る専用の道（frame/plan.ts の dotGroups の確率・付け直しの分岐と、
- * frame/dot.ts の chanceDotTicks）が読む欄。dot に欄を足すときは、専用の道が読むならここに、読まないなら PLAIN_DOT_REJECTED_KEYS に
+ * 確率のきっかけの dot と restartOnReapply の dot が通る専用の道（sim/frame/plan.ts の dotGroups の確率・付け直しの分岐と、
+ * sim/frame/dot.ts の chanceDotTicks）が読む欄。dot に欄を足すときは、専用の道が読むならここに、読まないなら PLAIN_DOT_REJECTED_KEYS に
  * 足す（DOT_KEYS は 2 つを合わせたもの。どちらにも無い欄は書けない）
  */
 const PLAIN_DOT_KEYS = [
@@ -145,7 +145,7 @@ export const DOT_KEYS: readonly string[] = [...PLAIN_DOT_KEYS, ...PLAIN_DOT_REJE
 
 /**
  * 持続ダメージ。間隔は正の有限数。維持時間との比較（間隔 ≤ 維持）は、durationRef なら Lv で決まるので解決時に見る
- * （skills/burstDamage.ts の resolveDotEffects）。欄のまとまりごとの関数を決まった順に呼ぶ（plan/design-split-long-functions.md 3.1 節）
+ * （sim/effects/burstDamage.ts の resolveDotEffects）。欄のまとまりごとの関数を決まった順に呼ぶ（plan/design-split-long-functions.md 3.1 節）
  */
 export function parseDotEffect(v: Record<string, Json>, path: string): DotEffect {
   rejectUnknownKeys(v, DOT_KEYS, path);
@@ -181,7 +181,7 @@ export function parseDotEffect(v: Record<string, Json>, path: string): DotEffect
 }
 
 /**
- * 付くフレームの条件（自分の状態だけ）。絞るのは frame/plan.ts の付くフレーム（damage と同じ判定）だけなので、
+ * 付くフレームの条件（自分の状態だけ）。絞るのは sim/frame/plan.ts の付くフレーム（damage と同じ判定）だけなので、
  * 付くフレームをほかで追うもの（敵の状態を付ける dot は件の一覧、{ counterFull } はカウンタの経路）とは組まない。刻みのゲージ（gaugeOnTick）だけは、
  * 射撃の回数のきっかけで、条件が「自分が〈状態〉なら」（段数なし）のとき、1 パス目も同じ条件で絞る（ジルの硫酸弾。C-1802）
  */
@@ -218,8 +218,8 @@ function parseDotIntervalAndFirstTick(v: Record<string, Json>, effect: DotEffect
 }
 
 /**
- * 付くフレームを frame/plan.ts の dot の付くフレームとは別に追う欄（名前の付いた状態は件の一覧、ゲージは 1 パス目）。付くフレームか刻みを
- * frame/plan.ts と frame/dot.ts だけが決める形（スタックする atApplication・perBurstHit）とは組まない
+ * 付くフレームを sim/frame/plan.ts の dot の付くフレームとは別に追う欄（名前の付いた状態は件の一覧、ゲージは 1 パス目）。付くフレームか刻みを
+ * sim/frame/plan.ts と sim/frame/dot.ts だけが決める形（スタックする atApplication・perBurstHit）とは組まない
  */
 const APPLICATION_TRACKED_ELSEWHERE_KEYS = ['state', 'gaugeOnApply', 'gaugeOnApplyDelayFrames', 'gaugeOnTick'] as const;
 
@@ -230,7 +230,7 @@ const APPLICATION_TRACKED_ELSEWHERE_KEYS = ['state', 'gaugeOnApply', 'gaugeOnApp
 function parseDotTickShape(v: Record<string, Json>, effect: DotEffect, path: string): void {
   if (v.maxStacksRef !== undefined) {
     effect.maxStacksRef = parseRef(v.maxStacksRef, `${path}.maxStacksRef`);
-    // スタックする atApplication（付けるたびに 1 スタックぶんの tick と、刻みの数え直し。frame/dot.ts の stackingApplicationTicks。
+    // スタックする atApplication（付けるたびに 1 スタックぶんの tick と、刻みの数え直し。sim/frame/dot.ts の stackingApplicationTicks。
     // plan/design-sakura-bis.md 8.3 節）
     if ((effect.firstTick ?? 'atApplication') === 'atApplication')
       for (const key of APPLICATION_TRACKED_ELSEWHERE_KEYS)
@@ -408,7 +408,7 @@ function parseDotPerBurstHit(v: Record<string, Json>, effect: DotEffect, path: s
   effect.perBurstHit = true;
 }
 
-/** 周期のきっかけの dot のゲージの形（parseDotGauge）。1 パス目の frame/firstPass/gaugeEffects.ts が発火のフレームで予約する */
+/** 周期のきっかけの dot のゲージの形（parseDotGauge）。1 パス目の sim/frame/firstPass/gaugeEffects.ts が発火のフレームで予約する */
 function validateTimerDotGauge(effect: DotEffect, path: string): void {
   const trigger = effect.trigger;
   if (!isTimerTrigger(trigger)) return;
@@ -420,7 +420,7 @@ function validateTimerDotGauge(effect: DotEffect, path: string): void {
   if (effect.state !== undefined) fail(path, 'a dot with gauge on a timer cannot apply a state');
 }
 
-/** { counterFull } の dot のゲージの形（parseDotGauge）。1 パス目の frame/firstPass/counterGauges.ts が追う */
+/** { counterFull } の dot のゲージの形（parseDotGauge）。1 パス目の sim/frame/firstPass/counterGauges.ts が追う */
 function validateCounterFullDotGauge(v: Record<string, Json>, effect: DotEffect, path: string): void {
   // 1 パス目は、付ける数を上限に届いたカウンタの上限で出すので、数えるカウンタは同じもの
   const charges = effect.gaugeOnApply === true || effect.gaugeOnTick === true;

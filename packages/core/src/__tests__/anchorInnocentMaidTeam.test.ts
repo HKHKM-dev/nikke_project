@@ -2,7 +2,7 @@
 // S2 はフルバーストの終わりの回数（発動の回数の種類 fullBurstEnd）で数える。バーストは味方全体の発動者基準の攻撃力▲
 // （plan/design-maids.md、V-0669）。
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import type { TeamInput } from '../team.ts';
 import { piecesOf, statePiecesOf } from './historyHelpers.ts';

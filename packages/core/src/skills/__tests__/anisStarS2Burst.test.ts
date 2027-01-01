@@ -1,15 +1,15 @@
 // アニス：スター（17）の S2「スターダスト」とバースト「スターアニス」（plan/design-anis-star-s2-burst.md）:
 // 発射体爆発ダメージ▲（projectileExplosionDamage）、チャージ時間の固定（fixedChargeTime）、周期の自動攻撃（autoAttack）の検証と解決。
 import { describe, expect, it } from 'vitest';
-import { simulateShotFrames } from '../../cadence.ts';
-import { computeTriggerDamage, PROJECTILE_EXPLOSION_BUCKET, projectileExplosionMultiplier } from '../../damage.ts';
-import { chargeShotIntervalFrames, firingParams } from '../../frame/firing.ts';
-import { initialShooter, stepShooter } from '../../frame/shooter.ts';
+import { simulateShotFrames } from '../../sim/cadence.ts';
+import { computeTriggerDamage, PROJECTILE_EXPLOSION_BUCKET, projectileExplosionMultiplier } from '../../sim/damage.ts';
+import { chargeShotIntervalFrames, firingParams } from '../../sim/frame/firing.ts';
+import { initialShooter, stepShooter } from '../../sim/frame/shooter.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import type { CharacterData } from '../../types.ts';
 import { chargeSecondsToFrames, DEFAULT_WEAPON_MODEL } from '../../weapons.ts';
-import { ZERO_BUFFS } from '../buffs.ts';
-import { computeSkillHit, resolveDotEffects } from '../burstDamage.ts';
+import { ZERO_BUFFS } from '../../sim/effects/buffs.ts';
+import { computeSkillHit, resolveDotEffects } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, resolveTimed } from '../resolve.ts';
 import { applyComposition } from '../composition.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';

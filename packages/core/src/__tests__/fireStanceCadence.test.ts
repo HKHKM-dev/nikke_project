@@ -1,8 +1,8 @@
 // 射撃姿勢維持型の武器の射撃の刻み（plan/design-fire-stance-cadence.md。V-0130、C-0149・C-0216・C-0217・C-0218）
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { computeCadence, fullReloadLeadFrames } from '../cadence.ts';
-import { chargeShotIntervalFrames, firingParams, stanceFrames, ZERO_FIRING_BUFFS } from '../frame/firing.ts';
+import { computeCadence, fullReloadLeadFrames } from '../sim/cadence.ts';
+import { chargeShotIntervalFrames, firingParams, stanceFrames, ZERO_FIRING_BUFFS } from '../sim/frame/firing.ts';
 import {
   beginHide,
   hideShooter,
@@ -11,8 +11,8 @@ import {
   stepHide,
   stepShooter,
   unhideShooter,
-} from '../frame/shooter.ts';
-import { planShots } from '../frame/shots.ts';
+} from '../sim/frame/shooter.ts';
+import { planShots } from '../sim/frame/shots.ts';
 import type { CharacterData } from '../types.ts';
 import { DEFAULT_WEAPON_MODEL, isChargeWeapon } from '../weapons.ts';
 import { characterOf, readData } from './data.ts';

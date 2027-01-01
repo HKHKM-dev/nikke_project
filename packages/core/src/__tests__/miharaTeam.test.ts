@@ -3,12 +3,12 @@
 // 3 回目のバーストから出る（V-0432）。ミハラのバースト編（plan/design-mihara-burst-hits.md）: バーストスキルダメージは 3 等分の 3 ヒット
 // （C-0564・C-0575）、追加ダメージは 3 ヒットのそれぞれに出てフルバースト補正が乗る（C-0565）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { effectFrameOf, hitFramesOf, isInFullBurst } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { effectFrameOf, hitFramesOf, isInFullBurst } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { staticStatesOf } from '../skills/types.ts';
 import type { TeamInput } from '../team.ts';

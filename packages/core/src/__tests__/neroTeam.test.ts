@@ -1,8 +1,8 @@
 // ネロ（380。V-0892）を含む編成で、バーストのバーストスキルダメージ（1 ヒット）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { hexagonFrameOf, hitFramesOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { rawDefinition } from './data.ts';

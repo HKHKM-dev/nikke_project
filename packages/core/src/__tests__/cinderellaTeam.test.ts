@@ -2,13 +2,13 @@
 // 2 段目の段 6 の PR 2（plan/design-skill-stage6.md 2.4 節）の美しさ（最大HP▲）と S1 の最終最大HP 基準の攻撃力▲の読み直し。
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp, FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { ZERO_BUFFS } from '../skills/buffs.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { timerFrames } from '../skills/timeline.ts';
-import { finalAttacksAt } from '../skills/ranking.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { ZERO_BUFFS } from '../sim/effects/buffs.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { timerFrames } from '../sim/effects/timeline.ts';
+import { finalAttacksAt } from '../sim/effects/ranking.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

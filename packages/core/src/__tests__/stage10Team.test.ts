@@ -1,11 +1,11 @@
 // Stage 10: 射撃に効くバフ・CT 短縮・弾丸チャージを含む編成の回帰（plan/design-stage10.md 8.4・8.5 節）。
 // 実データのキャラ（スペック固定）で、既存の録画 0019・0037 の弾数表示と、撮影予定の録画 A・B の編成を固定する。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { firingParams } from '../frame/firing.ts';
-import type { ShotLog } from '../frame/shots.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { firingParams } from '../sim/frame/firing.ts';
+import type { ShotLog } from '../sim/frame/shots.ts';
 import { runTeam } from './runTeam.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam } from './teamHelpers.ts';

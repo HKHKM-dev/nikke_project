@@ -1,10 +1,10 @@
 // 解除（removeState）のきっかけ { applied }（plan/design-shiratsuru-proof-clear.md 2.1 節）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf, isStateOrigin } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf, isStateOrigin } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { appliedFrames } from '../skills/timeline.ts';
+import { appliedFrames } from '../sim/effects/timeline.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';
 

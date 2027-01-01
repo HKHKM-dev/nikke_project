@@ -1,10 +1,10 @@
 // 即着弾の使用武器の変更の発の、コアの命中の回数のきっかけ（count: coreHit）。変更後の武器の発は、的の表の変更後の武器の行
-// （coreHitRate.weaponChanges）のコア命中率で数える（frame/landing.ts の weaponChangeHitRateWith。plan/design-k.md 2.5 節）。
+// （coreHitRate.weaponChanges）のコア命中率で数える（sim/frame/landing.ts の weaponChangeHitRateWith。plan/design-k.md 2.5 節）。
 // たきな（861）のバーストは、チャージしない即着弾の連射で、行（861:burst）が帯ごとにある（C-0708・C-1730・C-1731）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import type { ShotLog } from '../frame/shots.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import type { ShotLog } from '../sim/frame/shots.ts';
 import { effectWindows, fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 
 const TAKINA = 861;
@@ -45,7 +45,7 @@ const dropRow = <T extends { weaponChanges?: Readonly<Record<string, unknown>> }
 };
 const withoutRow = rangeEnemyWithEvents({ target: { ...target, coreHitRate: dropRow(target.coreHitRate) } });
 
-/** 射撃の列のコアの命中の期待値を足し、累計が整数をまたいだ発のフレーム（skills/triggers.ts の数え方。端数の誤差を許す） */
+/** 射撃の列のコアの命中の期待値を足し、累計が整数をまたいだ発のフレーム（sim/effects/triggers.ts の数え方。端数の誤差を許す） */
 function crossingFrames(log: ShotLog): number[] {
   let count = 0;
   const out: number[] = [];

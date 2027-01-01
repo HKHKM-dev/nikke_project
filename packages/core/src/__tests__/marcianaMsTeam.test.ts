@@ -3,10 +3,10 @@
 // 出ること（C-1292）、20 回命中ごとの追加ダメージが高リスク対象の窓の中の自分の発にだけ出ること（C-1293）、バーストの▲が使用から付き、
 // 高リスク対象が電撃コードの敵にだけ付くこと（C-1294）を見る
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { ENEMY } from '../skills/holders/types.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { ENEMY } from '../sim/effects/holders/types.ts';
 import type { TeamInput } from '../team.ts';
 import { effectWindows, fixedTeam, SHOOTING_RANGE_ENEMY } from './teamHelpers.ts';
 

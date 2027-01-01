@@ -1,9 +1,9 @@
 // ナガ（450）を含む編成: S2 の 1 つめ（通常攻撃 5 発ごとに、最終攻撃力の高い味方 2 機へコアダメージ▲ 5 秒。C-0592・C-0593）。
 // コアダメージ▲の付く先が 2 機であること。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';
 

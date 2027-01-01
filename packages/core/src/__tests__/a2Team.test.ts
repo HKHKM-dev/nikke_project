@@ -1,11 +1,11 @@
 // A2 の B モード編（plan/design-hp-down-interval.md。V-0729）: A2（811）を含む編成で、バーストの B モード（攻撃力▲・チャージ速度▲）が付いた
 // フレームから 1 秒ごとに現在の HP▼ が起き、HP が 40% 以下と読めたフレームの次で解除され、2 回目以降のバースト（HP 40% 以下）では付かないか
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { timerFramesOf } from '../skills/timeline.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { timerFramesOf } from '../sim/effects/timeline.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { characterOf, fixedSlot, fixedTeam } from './teamHelpers.ts';
 

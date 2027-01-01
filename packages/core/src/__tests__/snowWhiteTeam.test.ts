@@ -2,11 +2,11 @@
 // S2 の 15 秒ごとの倍率ダメージとフルバーストの中の発動での会心率▲、バーストのチャージ 5 秒・1 発の武器（撃ち切りで戻った後の待ち）が
 // 意図どおりに出るか。撃ち切りで戻った後の待ち（returnFirstShotFrames）の検証もここで見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { isInFullBurst } from '../burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { isInFullBurst } from '../sim/burst/schedule.ts';
 import { gameSecondsToFirstFrame, gameSecondsToFrames } from '../time.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { DEFAULT_WEAPON_MODEL } from '../weapons.ts';

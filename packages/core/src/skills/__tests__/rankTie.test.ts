@@ -1,8 +1,8 @@
 // 順位の対象の同値の向き（rankTie。plan/design-rank-tie-break.md 2.1 節）: 読み込みと並べ方
 import { describe, expect, it } from 'vitest';
-import { ZERO_BUFFS } from '../buffs.ts';
+import { ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { attackRankFor, rankByFinalAttack, tiedAtCutoff, type RankSlot } from '../ranking.ts';
+import { attackRankFor, rankByFinalAttack, tiedAtCutoff, type RankSlot } from '../../sim/effects/ranking.ts';
 import type { SkillEffect } from '../types.ts';
 
 function definitionWith(effect: Record<string, unknown>): unknown {

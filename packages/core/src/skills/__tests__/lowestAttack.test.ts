@@ -1,10 +1,10 @@
 // 最終攻撃力が一番低い味方（lowestAttack）と、順位の対象の基本バースト段階の絞り込み（plan/design-lowest-attack.md 2 節）
 import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
-import { ZERO_BUFFS } from '../buffs.ts';
+import { ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { fixedTargetsOf } from '../composition.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { attackRankFor, tiedAtCutoff, type RankSlot } from '../ranking.ts';
+import { attackRankFor, tiedAtCutoff, type RankSlot } from '../../sim/effects/ranking.ts';
 import { canEverTarget, dependsOnRank, isEffectTarget } from '../targets.ts';
 import type { SkillEffect } from '../types.ts';
 

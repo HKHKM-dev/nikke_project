@@ -1,9 +1,9 @@
 // マナ（290）の S1 の通常攻撃 10 回ごとの回復（射撃の回数起点）: 撃ったマナより前の枠の味方には次のフレーム、後ろの枠の味方には
-// 同じフレームに当たる（skills/heals.ts の healFrameOf。V-0490、C-0628）。V-0490 の録画の 2 つの枠順（アスカ → マナと、
+// 同じフレームに当たる（sim/effects/heals.ts の healFrameOf。V-0490、C-0628）。V-0490 の録画の 2 つの枠順（アスカ → マナと、
 // V-0439 のマナ → アスカ）で、回復と、それで付くアスカの S1 の窓の始まりを見る。どちらもバーストは撃たない（オートバースト OFF）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { healsOf, piecesOf } from './historyHelpers.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam } from './teamHelpers.ts';

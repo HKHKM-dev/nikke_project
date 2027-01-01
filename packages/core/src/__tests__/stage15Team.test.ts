@@ -1,7 +1,7 @@
 // Stage 15: 実戦との突き合わせの入力（plan/design-stage12.md 5.2 節）。命中率（SlotCondition.hitRate）の退化と掛かり方、敵のプリセット。
 import { describe, expect, it } from 'vitest';
-import { SG_PELLET_GAUGE_HIT_RATE, energyPerTrigger } from '../burst/dynamic.ts';
-import { computeTriggerDamage, conditionNotes, type EnemyInput } from '../damage.ts';
+import { SG_PELLET_GAUGE_HIT_RATE, energyPerTrigger } from '../sim/burst/dynamic.ts';
+import { computeTriggerDamage, conditionNotes, type EnemyInput } from '../sim/damage.ts';
 import { enemyInputOf, enemyPresetById, parseEnemyPresets, rangeEnemyPreset } from '../enemies.ts';
 import { FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';

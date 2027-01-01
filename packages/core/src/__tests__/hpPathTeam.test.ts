@@ -3,10 +3,10 @@
 // 自分の HP の割合の条件（condition.selfHp。枠の HP の割合の想定 hpRatio。ノワール（271）の S1）。
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../fixedSpec.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { applyResolvedEffect, ZERO_BUFFS } from '../skills/buffs.ts';
+import { applyResolvedEffect, ZERO_BUFFS } from '../sim/effects/buffs.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { characterOf, rawDefinition } from './data.ts';

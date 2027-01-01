@@ -1,12 +1,12 @@
 // きっかけ allyBurstUse（味方（自分を含む編成のどの枠）がバーストスキルを使った時。plan/design-rupee-ws.md 2.1 節）の発火と、
 // ルピー：ウィンターショッパー（203）の定義の読み込みと Lv ごとの解決値
 import { describe, expect, it } from 'vitest';
-import type { BurstActivation } from '../../burst/schedule.ts';
+import type { BurstActivation } from '../../sim/burst/schedule.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolveStateContents, resolveStateGrants, resolveTimed } from '../resolve.ts';
-import { createTriggerTracker, type FrameEvents } from '../triggers.ts';
+import { createTriggerTracker, type FrameEvents } from '../../sim/effects/triggers.ts';
 
 const RUPEE_WS = 203;
 

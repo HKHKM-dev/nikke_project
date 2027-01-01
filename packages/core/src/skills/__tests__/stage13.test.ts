@@ -9,16 +9,16 @@ import {
   resolveBuildEffects,
   type BuildEffect,
 } from '../../buildEffects.ts';
-import { ELEMENT_DAMAGE_APPLIES_TO_SKILL_DAMAGE, computeTriggerDamage, type EnemyInput } from '../../damage.ts';
+import { ELEMENT_DAMAGE_APPLIES_TO_SKILL_DAMAGE, computeTriggerDamage, type EnemyInput } from '../../sim/damage.ts';
 import { elementMultiplier } from '../../element.ts';
 import { runTeam } from '../../__tests__/runTeam.ts';
 import type { TeamSlotInput } from '../../team.ts';
 import type { BuildMasters, CharacterData, OverloadOption } from '../../types.ts';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
-import { ZERO_BUFFS, scaleBasisPoints, type BuffTotals } from '../buffs.ts';
-import { computeSkillHit } from '../burstDamage.ts';
+import { ZERO_BUFFS, scaleBasisPoints, type BuffTotals } from '../../sim/effects/buffs.ts';
+import { computeSkillHit } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
-import { resolvePassiveStates, type TimelineSlot } from '../timeline.ts';
+import { resolvePassiveStates, type TimelineSlot } from '../../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { BUFF_STATS } from '../types.ts';
 import { readData } from '../../__tests__/data.ts';

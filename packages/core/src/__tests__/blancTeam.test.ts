@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { gameSecondsToFrames } from '../time.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { characterOf, rawDefinition } from './data.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';

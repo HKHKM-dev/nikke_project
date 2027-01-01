@@ -3,9 +3,9 @@
 // ペレットの数のしきい値 minPellets。plan/design-privaty-um-s2.md、C-1549）が、撃っている間ずっと付いてリロードの始まりに効くこと。
 // S2 のフルバースト中の弾丸チャージと攻撃力▲（発火の窓 firesDuring。plan/design-privaty-um-s2-full-burst.md、C-1561・C-1560）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';
 

@@ -1,12 +1,12 @@
 // レイヴン（851）を含む編成: S1 のスタックする持続ダメージと、付けたとき・tick のゲージ（plan/design-raven-s1.md）。
 // tick のスタック・ゲージの予約。録画 0141 の観測値を入力にした tick・スタック・満タンの確かめ（6 節）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { BURST_GAUGE_MAX } from '../burst/controller.ts';
-import { energyPerTrigger } from '../burst/dynamic.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { BURST_GAUGE_MAX } from '../sim/burst/controller.ts';
+import { energyPerTrigger } from '../sim/burst/dynamic.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { SkillDefinition } from '../skills/types.ts';
-import { dotTicks, planTeamRun } from '../frame/plan.ts';
+import { dotTicks, planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { characterOf, rawDefinition, readObservations } from './data.ts';
 import { fixedEnemy, fixedSlot, fixedTeam, fullChargeFrames } from './teamHelpers.ts';

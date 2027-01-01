@@ -2,7 +2,7 @@
 // 攻撃ダメージ▲（C-1237）、フルチャージの発ごとの 12・18・24・30・36f 後の 5 ヒットの追加ダメージ（C-1238）、フルバーストの入りからの
 // 攻撃力▲（3 秒）・バーストの攻撃ダメージ▲（10 秒。C-1241）と、発動の 60f 後のバーストの追加ダメージ（C-1240）。
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { effectWindows, fixedTeam, skillValueOf, windowsFrom } from './teamHelpers.ts';
 
 const LIBERALIO = 262;

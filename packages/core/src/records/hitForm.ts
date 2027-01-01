@@ -2,8 +2,8 @@
 // 形の式と因子は hitValue.ts（モデルが通常攻撃の 1 ヒットに使う形 DISPLAYED_HIT_FORM もそこ）。ここは候補の軸と一覧、倍率ダメージの
 // 1 ヒットの因子の取り出し（V-0959「条件」。モデルは倍率ダメージの 1 ヒットに形を使わない。C-1689 は仮説）を持つ。
 // 録画から読んだ 1 ヒットの整数と候補を比べる道具（scripts/records-hit-form.ts）が使う。
-import { DISPLAYED_HIT_FORM, hitFormHit, unitFactors, type HitFactors, type HitForm } from '../hitValue.ts';
-import { oneHitPatternTerms, type BurstHitResult } from '../skills/burstDamage.ts';
+import { DISPLAYED_HIT_FORM, hitFormHit, unitFactors, type HitFactors, type HitForm } from '../sim/hitValue.ts';
+import { oneHitPatternTerms, type BurstHitResult } from '../sim/effects/burstDamage.ts';
 
 /** 倍率ダメージの 1 ヒットの因子か、候補で計算しない理由 */
 export type SkillHitFactors = { factors: HitFactors } | { skip: string };

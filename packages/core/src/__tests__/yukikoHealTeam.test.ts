@@ -2,9 +2,9 @@
 // 1 回ずつ起きる（C-0647）。S2 の真紅の華の回復（メディラマ）は同じフレームに重なるので、別に定義しない（C-0648）。
 // 回復を受けた時の効果を持つ味方（アスカの S1・クラウンの S2）の発動
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { timerFrames } from '../skills/timeline.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { timerFrames } from '../sim/effects/timeline.ts';
 import { gameSecondsToFirstFrame, gameSecondsToFrames } from '../time.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';

@@ -3,10 +3,10 @@
 // 状態の付与（resolveStateGrants）と中身（resolveStateContents）は別に解決する（plan/design-named-state-impl.md 1.2 節）。
 // 静的な付与の中身は resolvePassives が常時パッシブとして集める。
 import type { CharacterData, Locale, LocalizedText, ShotParams, SkillRaw } from '../types.ts';
-import { burstWindowTrimOf } from '../burst/landing.ts';
+import { burstWindowTrimOf } from '../sim/burst/landing.ts';
 import { GAME_SECONDS_PER_FRAME, gameSecondsToFrames } from '../time.ts';
 import { isChargeWeapon } from '../weapons.ts';
-import type { ChangedWeapon } from './buffs.ts';
+import type { ChangedWeapon } from '../sim/effects/buffs.ts';
 import type { BuffType } from './buffType.ts';
 import type { CounterId } from './counters.ts';
 import {
@@ -87,36 +87,36 @@ export type ResolvedTrigger =
   | AppliedTrigger
   | FullStackTrigger
   | WeaponChangeEndTrigger
-  // リロードの込め終わり（1 パス目の ShotLog.reloadEnds。skills/triggers.ts）
+  // リロードの込め終わり（1 パス目の ShotLog.reloadEnds。sim/effects/triggers.ts）
   | ReloadEndTrigger
-  // 遮蔽物 HP 回復を受けた時（1 パス目の FrameEvents.coverHealed。skills/triggers.ts）
+  // 遮蔽物 HP 回復を受けた時（1 パス目の FrameEvents.coverHealed。sim/effects/triggers.ts）
   | CoverHealedTrigger
-  // 自分の〈スロット〉を発動した時（1 パス目の FrameEvents.skillFired。skills/triggers.ts）
+  // 自分の〈スロット〉を発動した時（1 パス目の FrameEvents.skillFired。sim/effects/triggers.ts）
   | SkillFiredTrigger
-  // 溜めの周期と、溜めが満ちた時（1 パス目の射撃の記録 ShotLog.chargeTicks・chargeFullFrames。skills/triggers.ts）
+  // 溜めの周期と、溜めが満ちた時（1 パス目の射撃の記録 ShotLog.chargeTicks・chargeFullFrames。sim/effects/triggers.ts）
   | ChargeTickTrigger
   | ChargeFullTrigger
   // カウンタが上限に届いた次のフレーム。damage・dot・counterChange・状態の付与だけ。1 パス目のカウンタの記録で決まる
-  // （skills/holders/types.ts の counterFullFrames）ので、出来事の列では追わない
+  // （sim/effects/holders/types.ts の counterFullFrames）ので、出来事の列では追わない
   | CounterFullTrigger
   // カウンタが増えた次のフレーム（ammoRefill・heal・timed）と、状態のスタック数が N の倍数を越えたフレーム（counterChange。step は N）。
-  // 1 パス目の件の一覧が追う（skills/holders/fires.ts の firesOf）ので、出来事の列では追わない。plan/design-guillotine-ws.md 2.2 節
+  // 1 パス目の件の一覧が追う（sim/effects/holders/fires.ts の firesOf）ので、出来事の列では追わない。plan/design-guillotine-ws.md 2.2 節
   | CounterUpTrigger
   | ResolvedStacksTrigger
-  // 召喚の攻撃。1 パス目が機数と進みを追って発火を決める（frame/firstPass.ts）ので、出来事の列では追わない
+  // 召喚の攻撃。1 パス目が機数と進みを追って発火を決める（sim/frame/firstPass.ts）ので、出来事の列では追わない
   | SummonAttackTrigger
   // 自分の HP の割合が閾値（比率。説明文の X% ÷ 100。plan/design-mast.md 8 節）以下に下がった時。timed だけ。1 パス目の件の一覧が
-  // 追う（skills/holders/fires.ts の firesOf）ので、出来事の列では追わない
+  // 追う（sim/effects/holders/fires.ts の firesOf）ので、出来事の列では追わない
   | { selfHpAtMost: number }
   // 両隣の味方の HP の割合が閾値（比率）以下に下がった時・100% に上がった時（plan/design-adjacent-allies.md 2.3・2.4 節）。
-  // timed と状態の付与だけ。1 パス目の件の一覧が追う（skills/holders/fires.ts）
+  // timed と状態の付与だけ。1 パス目の件の一覧が追う（sim/effects/holders/fires.ts）
   | { adjacentHpAtMost: number }
   | AdjacentHpFullTrigger
   // 自分のその状態の件が外れた時（plan/design-grave.md 2.1 節）。ammoDecrease・状態の付与（と counterChange）だけ。1 パス目の件の一覧が
-  // 追う（skills/holders/conditions.ts の endedAt）ので、出来事の列では追わない
+  // 追う（sim/effects/holders/conditions.ts の endedAt）ので、出来事の列では追わない
   | EndedTrigger
   // その stat の▲が自分に付いた時（plan/design-bready.md 2.1 節）。状態の付与だけ。件の一覧が付いた記録から発火する
-  // （skills/holders/fire.ts の dispatchApplied）ので、出来事の列では追わない
+  // （sim/effects/holders/fire.ts の dispatchApplied）ので、出来事の列では追わない
   | BuffAppliedTrigger;
 
 /** 状態のスタック数のきっかけ（解決済み。step は N。every の名前は射撃の回数のきっかけの印なので使わない） */
@@ -210,7 +210,7 @@ export type ResolvedShotCountTrigger = {
   firesOutside?: 'weaponChange';
   /**
    * 確率のきっかけの確率（比率。0 より大きく 1 以下。plan/design-soldier-eg.md 3.1 節）。有れば every は 1 で、
-   * 回数の量が正の射撃のたびに発火する（skills/triggers.ts）。窓の値は skills/chance.ts が期待値にする
+   * 回数の量が正の射撃のたびに発火する（sim/effects/triggers.ts）。窓の値は sim/effects/chance.ts が期待値にする
    */
   chance?: number;
   /** その発の当たったペレットの数がこの数以上の発だけを数える（plan/design-privaty-um-s2.md 2.1 節） */
@@ -477,7 +477,7 @@ export type ResolvedEffect = TargetFields & {
   /** 名前の付いたバースト段階の変更のどちらの側の効果か（画面の出どころの表示）。定義に無ければキーごと無い */
   burstStepMode?: BurstStepMode;
   /**
-   * 値の固定（timed の lock。plan/design-stat-lock.md 3.1 節）。持ち主の stat の和を value で上書きする（skills/buffs.ts の
+   * 値の固定（timed の lock。plan/design-stat-lock.md 3.1 節）。持ち主の stat の和を value で上書きする（sim/effects/buffs.ts の
    * applyStatLocks）。定義に無ければキーごと無い
    */
   lock?: true;
@@ -593,7 +593,7 @@ export type ResolvedTimedEffect = ResolvedEffect & {
   trigger: ResolvedTrigger;
   /**
    * gameSecondsToFrames(維持秒数)。0 なら効果なし。
-   * 発数の維持（durationShots）では 0 にする（件の終わりは、持ち主ごとの一覧が持ち主の射撃の列から決める。skills/holders.ts）
+   * 発数の維持（durationShots）では 0 にする（件の終わりは、持ち主ごとの一覧が持ち主の射撃の列から決める。sim/effects/holders.ts）
    */
   durationFrames: number;
   /** 「N 発間維持」の N（解決済み）。有れば durationFrames は 0 */
@@ -608,21 +608,21 @@ export type ResolvedTimedEffect = ResolvedEffect & {
   condition?: EffectCondition;
   /**
    * 維持の終わりの出来事（「解除条件：フルバーストタイムが終了した時」）。有れば durationFrames は 0
-   * （件の終わりは、持ち主ごとの一覧がフルバーストの終わりから決める。skills/holders.ts）。
+   * （件の終わりは、持ち主ごとの一覧がフルバーストの終わりから決める。sim/effects/holders.ts）。
    * battleEnd（戦闘の終わりまで）は durationFrames が BATTLE_END_FRAMES で、窓はほかの秒の維持と同じに作る
    */
   durationUntil?: ResolvedDurationUntil;
   /**
    * 増やす相手の効果。有れば value は割合（percent ÷ 100）で、窓ごとの値（参照する窓が効いている所は
-   * その値 × 割合、切れた所は発動の瞬間の値 × (1 + 割合)）は skills/holders/history.ts の amplify が作る
+   * その値 × 割合、切れた所は発動の瞬間の値 × (1 + 割合)）は sim/effects/holders/history.ts の amplify が作る
    */
   amplifies?: Amplifies;
   /** 定義の edgeShift を写したもの（plan/design-minimal-edge.md 3.3 節） */
   edgeShift?: EdgeShift;
-  /** 定義の delayFrames を写したもの（skills/holders/items.ts の startOfFire。plan/design-shot-count-trigger-frame.md 6 節） */
+  /** 定義の delayFrames を写したもの（sim/effects/holders/items.ts の startOfFire。plan/design-shot-count-trigger-frame.md 6 節） */
   delayFrames?: number;
   /**
-   * 定義の perCount を写したもの（値 × 発火のフレームのスタック数かカウンタの値。skills/holders/fire.ts の fireTimed。
+   * 定義の perCount を写したもの（値 × 発火のフレームのスタック数かカウンタの値。sim/effects/holders/fire.ts の fireTimed。
    * plan/design-maids.md 2.1 節・plan/design-guillotine-ws.md 2.3 節）
    */
   perCount?: { state: NamedStateId } | { counter: CounterId };
@@ -632,7 +632,7 @@ export type ResolvedTimedEffect = ResolvedEffect & {
   decrease?: true;
   /**
    * 定義の holderHit の秒を解いたフレーム（plan/design-killer-wife.md 2.2 節）。有れば件は、発火からこのフレーム数の間の
-   * 持ち主の最初の射撃の次のフレームから durationFrames（skills/holders/items.ts の timedItems）
+   * 持ち主の最初の射撃の次のフレームから durationFrames（sim/effects/holders/items.ts の timedItems）
    */
   holderHitWithinFrames?: number;
 };
@@ -647,7 +647,7 @@ export type ResolvedDurationUntil = DurationUntil | 'ammoSpent';
 /**
  * 解決した中身の 1 項目（plan/design-named-state.md 5.3 節・実装の別紙 1.1 節）。状態の窓の間だけ持ち主に
  * 効く stat の▲▼で、同じ stat の timed とどこでも同じに扱う（同 3.2 節）。トリガーと維持は持たず、窓は状態の窓（同じ定義の付与で
- * その持ち主に付いた窓。skills/timeline.ts）。対象の欄は付与のもの（表示用。窓は状態の持ち主に付く）
+ * その持ち主に付いた窓。sim/effects/timeline.ts）。対象の欄は付与のもの（表示用。窓は状態の持ち主に付く）
  */
 export type ResolvedStateContent = ResolvedEffect & {
   /** 付与の、同じスロットの何番目の効果か（下位効果のスタック適用の順にも使う） */
@@ -662,7 +662,7 @@ export type ResolvedStateContent = ResolvedEffect & {
 
 /**
  * 解決した、状態の間だけ効く常時の効果（while。plan/design-skill-stage9.md 1.3 節）。状態の中身と同じく
- * whileState を持つ件の効果で、違いは、窓が効果を出した枠（自分）のその状態の件（段 1）から作られ（skills/holders.ts）、効く相手が
+ * whileState を持つ件の効果で、違いは、窓が効果を出した枠（自分）のその状態の件（段 1）から作られ（sim/effects/holders.ts）、効く相手が
  * 効果の対象であること。値はスタックごとではない（maxStacks を持たない）。effectIndex は常時の効果のスロットの何番目か、subIndex は 0
  */
 export type ResolvedWhileEffect = ResolvedStateContent & {
@@ -674,7 +674,7 @@ export type ResolvedWhileEffect = ResolvedStateContent & {
 
 /**
  * 解決した、カウンタが N 以上の間だけ効く常時の効果（while の selfCounter。plan/design-skill-stage11.md 2.4 節）。
- * 窓は効果を出した枠（自分）のカウンタの記録から作る（skills/holders.ts）。状態の中身ではない（whileState を持たない）。effectIndex は
+ * 窓は効果を出した枠（自分）のカウンタの記録から作る（sim/effects/holders.ts）。状態の中身ではない（whileState を持たない）。effectIndex は
  * 常時の効果のスロットの何番目か、subIndex は 0
  */
 export type ResolvedCounterWhileEffect = ResolvedEffect & {
@@ -692,7 +692,7 @@ export function isCounterWhileEffect(effect: ItemEffect): effect is ResolvedCoun
 /**
  * 解決した、自分の HP の割合が閾値以上の間だけ効く常時の効果（plan/design-hp-ratio-readers.md 2.1 節）
  * （条件 selfHp の「以上」の形のうち、編成の段で決めずに残ったもの。skills/composition.ts の hpRatioMovesOf）。窓は効果を出した枠（自分）の
- * HP の割合から作る（skills/holders.ts）。effectIndex は常時の効果のスロットの何番目か、subIndex は 0
+ * HP の割合から作る（sim/effects/holders.ts）。effectIndex は常時の効果のスロットの何番目か、subIndex は 0
  */
 export type ResolvedHpWhileEffect = ResolvedEffect & {
   effectIndex: number;
@@ -764,7 +764,7 @@ export function resolveTimed(
       window.trigger = resolveTimedTrigger(effect, slot, window.trigger);
       const value =
         effect.amplifies !== undefined
-          ? effect.amplifies.percent / 100 // 参照する効果の値に掛ける割合（窓ごとの値は skills/holders/history.ts の amplify）
+          ? effect.amplifies.percent / 100 // 参照する効果の値に掛ける割合（窓ごとの値は sim/effects/holders/history.ts の amplify）
           : effect.lock === true && effect.ref === undefined
             ? 0 // 「増加効果無効」「減少効果無効」の組は値 0 の固定
             : contentValue(effect, character, slot, levels[slot], 'timed') * randomShareOf(window);
@@ -866,7 +866,7 @@ export type ResolvedStateGrant = ResolvedItemFields & {
    * maxStacks 以下。plan/design-skill-stage14.md 2.7 節）。無ければ 1（stacksFrom があればその数）
    */
   stacksPerFire?: number;
-  /** 徹甲炸裂弾の▲の付く時刻（plan/design-explosive-round-lead.md 3 節）: 定義の leadFrames を写したもの（skills/holders/fire.ts の fireGrant） */
+  /** 徹甲炸裂弾の▲の付く時刻（plan/design-explosive-round-lead.md 3 節）: 定義の leadFrames を写したもの（sim/effects/holders/fire.ts の fireGrant） */
   leadFrames?: number;
   /** 敵に付く状態の付与（件の列の持ち主は敵。target は "allies" に読み替えてある。plan/design-elegg.md 8.2 節） */
   enemy?: true;
@@ -874,17 +874,17 @@ export type ResolvedStateGrant = ResolvedItemFields & {
   stackRefresh?: 'each';
   /**
    * 定義の durationUntil: { counterEmpty } のカウンタ（plan/design-skill-stage19.md 2.1 節）。持ち主（自分）のそのカウンタが 0 に
-   * 届いたフレームで件の列を閉じる（skills/holders/register.ts の registerCounters。durationFrames は BATTLE_END_FRAMES）
+   * 届いたフレームで件の列を閉じる（sim/effects/holders/register.ts の registerCounters。durationFrames は BATTLE_END_FRAMES）
    */
   untilCounterEmpty?: CounterId;
   /**
    * 定義の durationUntil: { selfHpAtMostRef } の閾値（割合。plan/design-hp-down-interval.md 2.2 節）。持ち主（自分）の HP の割合が
-   * これ以下と読めたフレームの次のフレームで件の列を閉じる（skills/holders.ts。durationFrames は BATTLE_END_FRAMES）
+   * これ以下と読めたフレームの次のフレームで件の列を閉じる（sim/effects/holders.ts。durationFrames は BATTLE_END_FRAMES）
    */
   untilSelfHpAtMost?: number;
   /**
    * 定義の durationUntil: { stateEnd } の状態（plan/design-grave.md 2.5 節）。持ち主（自分）のその状態の件が外れたフレームで件を閉じる
-   * （skills/holders.ts の件の列の untilEnds。durationFrames は BATTLE_END_FRAMES）
+   * （sim/effects/holders.ts の件の列の untilEnds。durationFrames は BATTLE_END_FRAMES）
    */
   untilStateEnd?: NamedStateId;
 };
@@ -1005,7 +1005,7 @@ export function resolveStateGrants(
 
 /**
  * 解決した中身の「〈状態〉の最大スタック数 N▲」（plan/design-skill-stage14.md 2.7 節。論点 5）。whileState の件が持ち主に
- * 付いている間、持ち主の state の上限に amount を足す（skills/holders.ts）
+ * 付いている間、持ち主の state の上限に amount を足す（sim/effects/holders.ts）
  */
 export type ResolvedMaxStacksUp = { whileState: NamedStateId; state: NamedStateId; amount: number };
 
@@ -1032,7 +1032,7 @@ export function resolveMaxStacksUps(
 
 /**
  * 解決した中身の「スキル N クールタイム X%▼」（plan/design-arcana-magician.md 2.1 節）。state の件が持ち主に付いている間、
- * 持ち主の slot のクールタイムの印のある周期を 元の周期 × (1 − percent / 100) にする（frame/firstPass.ts）
+ * 持ち主の slot のクールタイムの印のある周期を 元の周期 × (1 − percent / 100) にする（sim/frame/firstPass.ts）
  */
 export type ResolvedSkillCooldownDown = { state: NamedStateId; slot: SkillSlot; percent: number };
 
@@ -1066,7 +1066,7 @@ export function resolveSkillCooldownDowns(
 
 /**
  * 解決した「スキル N のクールタイム X%▼」（維持なし。plan/design-centi.md 2.1 節）。きっかけの射撃のフレームの発動の後に、自分の slot の
- * クールタイムの印のある周期の残りを (1 − percent / 100) 倍にする（frame/firstPass/gaugeEffects.ts）
+ * クールタイムの印のある周期の残りを (1 − percent / 100) 倍にする（sim/frame/firstPass/gaugeEffects.ts）
  */
 export type ResolvedSkillCooldownReduction = {
   trigger: ResolvedShotCountTrigger;
@@ -1313,7 +1313,7 @@ export function resolveRemoveDebuffs(
 
 /**
  * 解決した消去（cancelState。plan/design-skill-stage13.md 2.5 節）。消す状態は、同じ定義の firstTick halfAfterLatest
- * の dot の state か、敵にスタックで付ける付与の状態（delayFrames は付与の状態だけ。plan/design-asuka-wille.md 2.3 節。定義の読みで見る。skills/parse/crossChecks.ts の validateDotStateRefs）。frame/plan.ts の planSkillHits と skills/holders.ts の敵の状態の件が読む
+ * の dot の state か、敵にスタックで付ける付与の状態（delayFrames は付与の状態だけ。plan/design-asuka-wille.md 2.3 節。定義の読みで見る。skills/parse/crossChecks.ts の validateDotStateRefs）。sim/frame/plan.ts の planSkillHits と sim/effects/holders.ts の敵の状態の件が読む
  */
 export type ResolvedDotCancel = { state: NamedStateId; trigger: ResolvedTrigger; delayFrames?: number };
 
@@ -1380,7 +1380,7 @@ function amountOf(effect: { amount?: number; amountRef?: number }, skill: SkillR
 }
 
 /**
- * 解決した敵のスタック量▲（stackChange の target enemy。plan/design-skill-stage13.md 2.6 節）。frame/plan.ts の
+ * 解決した敵のスタック量▲（stackChange の target enemy。plan/design-skill-stage13.md 2.6 節）。sim/frame/plan.ts の
  * planSkillHits が、同じ state の dot の付与として数える（対象がその状態のフレームだけ）
  */
 export type ResolvedDotStackUp = ResolvedDotCancel & { amount: number; condition: EffectCondition };
@@ -1481,7 +1481,7 @@ function hasDotOfState(def: SkillDefinition, state: NamedStateId): boolean {
 
 /**
  * 解決した、敵に付いた付与の状態へのスタック量▲（stackChange の target enemy で、同じ定義にその状態の dot が無いもの。
- * plan/design-rei-tentative.md 2.1 節）。足す先は、編成のどの枠の付与が敵に付けた件でもよい（skills/holders/fire.ts の fireAllStackable）
+ * plan/design-rei-tentative.md 2.1 節）。足す先は、編成のどの枠の付与が敵に付けた件でもよい（sim/effects/holders/fire.ts の fireAllStackable）
  */
 export type ResolvedEnemyStackUp = ResolvedDotStackUp & { source: ResolvedEffect['source']; effectIndex: number };
 
@@ -1705,7 +1705,7 @@ export function changedWeaponShot(
 
 /**
  * 枠がフルチャージの発を撃ちうるか（基礎の武器か、使用武器の変更の武器がチャージ武器。plan/design-nayuta.md 2.6 節）。
- * 1 パス目の発の記録（ShotLog.fullCharge）が見る。どの発がフルチャージかは、発の武器で決まる（frame/firstPass.ts）
+ * 1 パス目の発の記録（ShotLog.fullCharge）が見る。どの発がフルチャージかは、発の武器で決まる（sim/frame/firstPass.ts）
  */
 export function firesChargeShots(def: SkillDefinition | null, character: CharacterData): boolean {
   if (isChargeWeapon(character.shot)) return true;
@@ -1810,7 +1810,7 @@ function resolveWeaponChange(
       ...(effect.chargeReleaseSeconds !== undefined
         ? { chargeReleaseFrames: effect.chargeReleaseSeconds / GAME_SECONDS_PER_FRAME }
         : {}),
-      // 的の表の変更後の武器の行（コア命中率・弾丸命中率）の鍵。行の無い変更は基礎の武器の行のまま（frame/landing.ts の weaponChangeParts）
+      // 的の表の変更後の武器の行（コア命中率・弾丸命中率）の鍵。行の無い変更は基礎の武器の行のまま（sim/frame/landing.ts の weaponChangeParts）
       targetRowKey: `${character.resourceId}:${slot}`,
     },
     trigger: resolveTrigger(effect.trigger, skill, level),
@@ -1846,7 +1846,7 @@ export type ResolvedInstantEffect = Pick<TargetFields, InstantTargetKey> & {
   target: BuffTarget;
   /** V-0024: heal の維持時間（フレーム）。あれば、同じ効果の窓が付いている対象への付き直しでは回復の記録を作らない */
   durationFrames?: number;
-  /** heal の delayFrames（skills/heals.ts の healFrameOf。plan/design-shot-count-trigger-frame.md 6 節） */
+  /** heal の delayFrames（sim/effects/heals.ts の healFrameOf。plan/design-shot-count-trigger-frame.md 6 節） */
   delayFrames?: number;
   /**
    * 弾丸チャージの発数（ammoRefill の scaling 'flat'）。value は発数のまま。heal の 'casterFinalMaxHp' は、value（割合）× 発動者の

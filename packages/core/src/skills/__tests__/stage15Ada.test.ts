@@ -3,14 +3,14 @@
 // 周期の短縮（periodShorten の window。縮めた次の発動のフレームだけで見る）、防御力無視の倍率ダメージ（damageType "true"）、
 // burstUsers の基本バースト段階、特殊改造（チャージ速度▼の発数の維持）（V-0569）
 import { describe, expect, it } from 'vitest';
-import type { BurstSchedule } from '../../burst/schedule.ts';
-import type { EnemyInput } from '../../damage.ts';
+import type { BurstSchedule } from '../../sim/burst/schedule.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { gameSecondsToFirstFrame } from '../../time.ts';
-import { computeBurstHit } from '../burstDamage.ts';
-import { shortenedTimerFrames, timerDamageFrames } from '../timeline.ts';
+import { computeBurstHit } from '../../sim/effects/burstDamage.ts';
+import { shortenedTimerFrames, timerDamageFrames } from '../../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
@@ -95,7 +95,7 @@ describe('周期の発火の窓と短縮（C-0787・C-0788）', () => {
       cooldownReductions: [],
     }) as unknown as BurstSchedule;
   const trigger = { everySeconds: 2, carry: true as const };
-  // 2 パス目は、発火のフレームを条件 inFullBurst で絞る（frame/plan.ts の damageConditionHolds）
+  // 2 パス目は、発火のフレームを条件 inFullBurst で絞る（sim/frame/plan.ts の damageConditionHolds）
   const inFullBurst = (a: number) => (f: number) => a + 6 <= f && f < a + 594;
   const window = { window: { trigger: 'burstUse' as const, durationFrames: 588 }, seconds: 1 };
   const noState = () => false;

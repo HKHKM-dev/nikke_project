@@ -1,7 +1,7 @@
 // リリー（852）の S1（15 秒ごとの、ランダムな味方 1 機への発動者基準の攻撃力▲。C-1623）とバースト（遮蔽物が壊れていない時の、
 // ランダムな味方 1 機への発動者基準の攻撃力▲。C-1624）を、撮影（V-0898）と同じ編成で見る。「ランダムな味方 N 機」は plan/design-lily.md 2 節
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

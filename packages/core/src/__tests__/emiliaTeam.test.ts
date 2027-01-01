@@ -2,10 +2,10 @@
 // （次の 1 発）、S2 の与えたダメージ量の X% の固定ダメージ（撃った区間の通常攻撃の値の X%）とフルバーストの最大装弾数▲、バーストの
 // 氷結の魔女（次の 1 発のチャージ速度 300%▼・チャージダメージ▲）が意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { effectiveMaxAmmo } from '../frame/firing.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { effectiveMaxAmmo } from '../sim/frame/firing.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { applyChargeBuffs } from '../skills/buffs.ts';
+import { applyChargeBuffs } from '../sim/effects/buffs.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { characterOf, fixedSlot, fixedTeam, rangeEnemyWithEvents, skillValueOf } from './teamHelpers.ts';

@@ -1,12 +1,12 @@
 // Stage 11 紅蓮BS 編: 紅蓮：ブラックシャドウ（225）を含む編成の射撃の刻み・循環の段・1 発の値
 // （plan/design-stage11-scarlet-bs.md 7.3〜7.5 節）。実測値は録画 0046（単騎）・47（ラム + デルタ + 紅蓮BS（操作））、2026-09-24。
 import { describe, expect, it } from 'vitest';
-import { computeCadence } from '../cadence.ts';
-import type { EnemyInput } from '../damage.ts';
-import { stanceFrames } from '../frame/firing.ts';
-import { planShots } from '../frame/shots.ts';
+import { computeCadence } from '../sim/cadence.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { stanceFrames } from '../sim/frame/firing.ts';
+import { planShots } from '../sim/frame/shots.ts';
 import { runTeam } from './runTeam.ts';
-import { planTeamRun, type SkillHitEvent } from '../frame/plan.ts';
+import { planTeamRun, type SkillHitEvent } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput, TeamResult } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { cycleItemsOf, piecesOf } from './historyHelpers.ts';

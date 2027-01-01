@@ -2,10 +2,10 @@
 // S2 の戦闘開始時の攻撃力▲がその最終最大HP を追って上がること、300 回射撃ごとの倍率ダメージが 300 の倍数の発の 45f 後に出ること、
 // バーストの分配ダメージが 1 ヒットで、追加ダメージが S1 の効果の発火の 36f 後に出ることを見る（時刻は遅れの表の行）。
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf, hitFramesOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { effectFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 

@@ -1,10 +1,10 @@
 // 確率のきっかけの持続ダメージ（ハラン 230 の S1）と倍率ダメージ（ソルジャーO.W. 306 の S1）を含む編成（plan/design-chance-dot-damage.md）。
-// dot は起点ごとの tick に出る確率の重みを掛け（frame/dot.ts の chanceDotTicks）、damage は射撃ごとの倍率ダメージ（perShot）に確率を掛けて畳み込む。
+// dot は起点ごとの tick に出る確率の重みを掛け（sim/frame/dot.ts の chanceDotTicks）、damage は射撃ごとの倍率ダメージ（perShot）に確率を掛けて畳み込む。
 // 確率 100% なら確率の無い効果と同じになること（退化）
 import { describe, expect, it } from 'vitest';
-import { chanceDotTicks } from '../frame/dot.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { oneHitValue } from '../skills/burstDamage.ts';
+import { chanceDotTicks } from '../sim/frame/dot.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { oneHitValue } from '../sim/effects/burstDamage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { rawDefinition } from './data.ts';

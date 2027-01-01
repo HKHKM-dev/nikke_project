@@ -1,9 +1,9 @@
 // アスカ（830）を含む編成: バーストの吸収回復で付く S1 の窓・灼熱の味方だけのコアダメージ▲（plan/design-asuka.md 5 節）。
 // V-0022: 吸収回復は付いた時の 1 回の回復として扱う（命中ごとの回復では S1 は延びない）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { healsOf, piecesOf } from './historyHelpers.ts';

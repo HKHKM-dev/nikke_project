@@ -1,9 +1,9 @@
 // アインのニアフェザー編（plan/design-ein-near-feather.md 1 節）: 召喚の展開（kind: 'summon'）と、機数で間隔が変わる召喚の攻撃
 // （damage のきっかけ { summon }）。語彙の検証と、1 パス目の機数と進み（ヒットのフレーム・ゲージ）を、アイン（391）の定義で確かめる
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../../damage.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { computeFixedSpecAttack, computeFixedSpecHp } from '../../fixedSpec.ts';
-import { effectFrameOf } from '../../burst/schedule.ts';
+import { effectFrameOf } from '../../sim/burst/schedule.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import type { TeamSlotInput } from '../../team.ts';
 import { GAME_SECONDS_PER_FRAME, gameSecondsToFrames } from '../../time.ts';

@@ -1,11 +1,11 @@
 // 回復のきっかけの語彙（plan/design-heal-trigger-vocab.md）: heal の { applied }（状態が付いたフレームの次のフレームに当てる。2.1 節）と、
 // きっかけ healedByOthers（自分が発動した効果でない回復を受けた時。2.2 節）。ナユタ（223）の S1 の自分の回復（C-1647）
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { appliedFrames, timerFrames } from '../skills/timeline.ts';
-import { replayEvents } from '../skills/triggers.ts';
+import { appliedFrames, timerFrames } from '../sim/effects/timeline.ts';
+import { replayEvents } from '../sim/effects/triggers.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';

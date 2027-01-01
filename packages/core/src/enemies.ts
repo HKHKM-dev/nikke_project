@@ -2,7 +2,7 @@
 // 画面（射撃場の敵の属性）と CLI（--enemy）がプリセットを選ぶ。
 // 敵の出来事のセット（eventSets）は周期で書き、戦闘時間ぶんの EnemyEvent に展開する（plan/design-stage16.md 9.2 節）。
 // 的の条件の表（targetProfiles）と、出来事のセットの区間ごとの着地点（landings）も持つ（plan/design-stage18.md 12.2 節）。
-import type { EnemyEvent, EnemyInput, LandingSpan } from './damage.ts';
+import type { EnemyEvent, EnemyInput, LandingSpan } from './sim/damage.ts';
 import { ELEMENTS } from './element.ts';
 import type {
   Element,
@@ -337,7 +337,7 @@ const FRAMES: RateValue = {
 /** 自動攻撃の行のキー `<resourceId>:<スキルのスロット>` */
 const AUTO_ATTACK_KEY = /^\d+:(skill1|skill2|burst)$/;
 
-/** コア命中率の、使用武器の変更の行のキー（自動攻撃と同じ形か、その後ろに AI の枠の行の印 `:ai`。frame/landing.ts の AI_ROW_SUFFIX） */
+/** コア命中率の、使用武器の変更の行のキー（自動攻撃と同じ形か、その後ろに AI の枠の行の印 `:ai`。sim/frame/landing.ts の AI_ROW_SUFFIX） */
 const CORE_WEAPON_CHANGE_KEY = {
   pattern: /^\d+:(skill1|skill2|burst)(:ai)?$/,
   label: '<resourceId>:<skill slot>[:ai]',

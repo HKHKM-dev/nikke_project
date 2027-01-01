@@ -2,11 +2,11 @@
 // 花の舞（攻撃ダメージ▲）と桜かんむり（クールタイムの印のある dot）、S1 の戦闘開始時の強制使用、バーストのヒットごとにスタックする
 // 持続ダメージ（dot の perBurstHit）が意図どおりに出るか（V-0884）
 import { describe, expect, it } from 'vitest';
-import { hitFramesOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
-import { dotTickFrames } from '../frame/dot.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { hitFramesOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { dotTickFrames } from '../sim/frame/dot.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { gameSecondsToFirstFrame } from '../time.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
@@ -59,7 +59,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, input) => {
     const first = ticks.filter((f) => f < S2_PERIOD);
     expect(first.length).toBe(15);
     expect(first[0]).toBe(0);
-    // 刻みは持続ダメージの atApplication の形（frame/dot.ts）
+    // 刻みは持続ダメージの atApplication の形（sim/frame/dot.ts）
     expect(first).toEqual(dotTickFrames([0], 1, 15, S2_PERIOD, 'atApplication'));
     // クールタイムの発動は 1 パス目の記録のフレーム（周期の発火）に付く
     const next = ticks.filter((f) => f >= S2_PERIOD && f < 2 * S2_PERIOD);
@@ -76,7 +76,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, input) => {
       const last = hits.at(-1)!;
       const next = activations.find((x) => x.frame > a.frame);
       const mine = ticks.filter((t) => t.frame >= hits[0]! && (next === undefined || t.frame < hitFramesOf(next)[0]!));
-      // ヒットのそれぞれのフレームに 1 スタックぶんの tick（frame/dot.ts の stackingApplicationTicks）
+      // ヒットのそれぞれのフレームに 1 スタックぶんの tick（sim/frame/dot.ts の stackingApplicationTicks）
       expect(mine.filter((t) => t.frame <= last).map((t) => [t.frame, t.stacks])).toEqual(hits.map((f) => [f, 1]));
       // 最後のヒットの後は、ヒットの数（上限 10）のスタックの tick
       for (const t of mine.filter((x) => x.frame > last)) expect(t.stacks).toBe(Math.min(hits.length, 10));

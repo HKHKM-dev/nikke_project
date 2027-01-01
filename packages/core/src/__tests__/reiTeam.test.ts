@@ -1,8 +1,8 @@
 // レイ（831。V-0716）を含む編成で、S1 の 100 発ごとの有利コードの攻撃ダメージ▲（自分・3 秒）、S2 のバースト 3 段階突入時の攻撃力▲
 // （灼熱の味方全体・10 秒）、バーストの攻撃ダメージ▲（灼熱の味方全体・10 秒）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot, stageEnterFrames } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { activationFramesOfSlot, stageEnterFrames } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { effectWindows, fixedTeam, windowsFrom } from './teamHelpers.ts';
 

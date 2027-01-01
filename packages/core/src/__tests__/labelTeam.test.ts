@@ -1,11 +1,11 @@
 // レーベル（582。plan/design-label.md）を含む編成で、バーストの妄想共有が 10 秒付き、その間だけ S2 の攻撃力▲（スキル発動者基準）が
 // レーベルを除く味方に乗るか。妄想は戦闘の終わりまで続く状態で、S2 の妄想の間のゲージ速度▲・攻撃力▲は戦闘開始から終わりまでの効果
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { statesMatching } from '../skills/states.ts';
 import { staticStatesOf } from '../skills/types.ts';

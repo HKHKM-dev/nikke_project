@@ -1,11 +1,11 @@
 // N102（120。V-0851）を含む編成で、S1 のフルチャージの発ごとの最大装弾数▲・クリティカルダメージ▲、S2 の CT ごとの
 // チャージダメージ▲（最終攻撃力が最も高い味方 1 機）、バーストの味方全体への攻撃力▲が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { firingMetrics } from '../records/observations/metrics/firing.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

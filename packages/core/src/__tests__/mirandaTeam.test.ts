@@ -5,11 +5,11 @@
 // 宝物版 S2 の 3 行目（自分を除く 1 位に「1 発間」のクリティカル確率▲。topAttack × durationShots。C-0334）は、録画 0262 と
 // 同じ編成で見る（V-0229。plan/design-ranked-shot-duration.md）。倍率ダメージに乗らないことは、録画 1602 と同じ編成で見る（V-1015）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { coreHitRateWithHitRateUp, exponentSumHitRateUp, landingPartsWith } from '../frame/landing.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { coreHitRateWithHitRateUp, exponentSumHitRateUp, landingPartsWith } from '../sim/frame/landing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { hitRateNOf } from '../skills/buffs.ts';
+import { hitRateNOf } from '../sim/effects/buffs.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import type { TeamInput } from '../team.ts';
 import { fixedEnemy, fixedSlot, rangeEnemyWithEvents, describeRuns } from './teamHelpers.ts';

@@ -2,10 +2,10 @@
 // 隠れ身（5 秒。同じ状態の維持の違う付与。plan/design-rosanna.md 2 節）、宝物版 S2 の命中 500 回ごとの狂気（10 スタック）、バーストの
 // 隠れ身の時の追加ダメージ、宝物版バーストの水冷コードの敵への受けるダメージ▲が意図どおりに出るか。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { hitFramesOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { hitFramesOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { Element } from '../types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

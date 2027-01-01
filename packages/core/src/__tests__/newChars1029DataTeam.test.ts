@@ -2,9 +2,9 @@
 // （plan/design-new-chars-1029.md。定義は仮実装で、根拠の結論は撮影の後）。臨戦の味方への▲・槍の周期と弱点露出・コア命中ダメージ・
 // 居合と身剣合一・クリティカル命中の弾丸チャージと満開の間の止まり方を見る
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { ENEMY, itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { ENEMY, itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
@@ -119,7 +119,7 @@ describe('紅蓮：神殺（472）', () => {
 
   it('changes the weapon for 10 s on each burst', () => {
     expect(changes.length).toBeGreaterThan(0);
-    // 窓の頭は持ち替えのフレームまで削る（skills/timeline.ts の weaponStartTrim）ので、10 秒より数フレーム短い。
+    // 窓の頭は持ち替えのフレームまで削る（sim/effects/timeline.ts の weaponStartTrim）ので、10 秒より数フレーム短い。
     // 戦闘の終わりで切れた窓（居合のゲージでバーストが早まり、最後の窓が終わりにかかる。V-0675）は数えない
     const battleEnd = Math.max(...changes.map((p) => p.end));
     const lengths = new Set(changes.filter((p) => p.end < battleEnd).map((p) => p.end - p.start));

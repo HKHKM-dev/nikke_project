@@ -2,7 +2,7 @@
 // プリバティ：アンカインド・メイド（313）の S2 のリロード速度▲（C-1549）。
 import { describe, expect, it } from 'vitest';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import type { PelletHits, TeamInput } from '../../team.ts';
 import { MAX_SKILL_LEVELS, resolveTrigger } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';

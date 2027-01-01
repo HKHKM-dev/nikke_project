@@ -2,7 +2,7 @@
 // スキル発動者基準でチャージ速度 12.74%▲（10 秒）」が、自分より最終攻撃力の低い III の味方に付き、III が自分だけなら自分に付いて
 // S2 の無効で効かないか。編成は撮影（V-0883。C-1578）と同じ。射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { fixedSlot, rawDefinition, rangeEnemyWithEvents } from './teamHelpers.ts';
 

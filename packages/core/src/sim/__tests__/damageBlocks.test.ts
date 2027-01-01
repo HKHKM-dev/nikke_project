@@ -1,6 +1,6 @@
 // ダメージの入らない・減る時間（撃っても入らない・コードバリア・狙えない間のスキル・防御率の増加。plan/design-boss-downtime-input.md 6・11 節）
 import { describe, expect, it } from 'vitest';
-import type { EnemyEvent, EnemyInput } from '../../damage.ts';
+import type { EnemyEvent, EnemyInput } from '../damage.ts';
 import { framesToGameSeconds, gameSecondsToFrame } from '../../time.ts';
 import { fixedEnemy, fixedSlot, rangeEnemyWithEvents } from '../../__tests__/teamHelpers.ts';
 import { runSimulation, type SimEvent, type SimInput, type SimResult } from '../engine.ts';

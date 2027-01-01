@@ -1,9 +1,9 @@
 // イサベルのターゲットマーキングの回数は、前の発動から 45 秒より後のバーストで数え直す（C-0872。V-0631。発動の回数のトリガーの
 // resetAfterSeconds）。編成は V-0631 のラム・イサベル・デルタで、手で撃つチェーンの間隔を 43 秒と 48 秒に分ける
 import { describe, expect, it } from 'vitest';
-import type { BurstActivation } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { createTriggerTracker, type FrameEvents } from '../skills/triggers.ts';
+import type { BurstActivation } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { createTriggerTracker, type FrameEvents } from '../sim/effects/triggers.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { gameSecondsToFrame } from '../time.ts';
 import raw from '../../data/skills/231.json' with { type: 'json' };

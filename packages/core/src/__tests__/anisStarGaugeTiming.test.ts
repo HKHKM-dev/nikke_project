@@ -1,11 +1,11 @@
 // アニス：スター（17）の満タンと発動の時刻（plan/design-anis-star-gauge-timing.md）: 最初の発の物のゲージ（入力。C-0243）、
 // 誘導弾の飛ぶ時間（C-0413）、シューティングスターの飛ぶ時間（C-0504）。どれも 1 パス目のゲージの量と時刻だけを変える。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { enemyEventsOf, enemyLandingsOf, parseEnemyPresets } from '../enemies.ts';
 import { FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
-import { flightFramesAt, slotFlightsOf } from '../frame/landing.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { flightFramesAt, slotFlightsOf } from '../sim/frame/landing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { validateObstacleBreaks, type TeamInput } from '../team.ts';
 import { gameSecondsToFirstFrame, gameSecondsToFrames } from '../time.ts';
 import type { TargetProfile } from '../types.ts';

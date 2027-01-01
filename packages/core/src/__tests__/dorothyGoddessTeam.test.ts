@@ -1,10 +1,10 @@
 // ドロシー：ゴッデス（474）を含む編成で、バーストの拡張武装展開（10 秒）と同じ窓に S1 の味方全体の攻撃力▲が乗り、バーストの使用から
 // 1 秒おきに 5 ヒットが出るか。味方全体の攻撃ダメージ▲は 15 秒、S2 の持続回復は 10 秒ごと
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

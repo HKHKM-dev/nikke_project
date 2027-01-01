@@ -1,7 +1,7 @@
 // ニヒリスター（261）: 持続ダメージ（dot）の DSL・解決・tick のフレーム（plan/design-nihilister.md 2.1 節）。
 import { describe, expect, it } from 'vitest';
-import { dotTickFrames, groupDotsByState } from '../../frame/plan.ts';
-import { resolveDamageEffects, resolveDotEffects } from '../burstDamage.ts';
+import { dotTickFrames, groupDotsByState } from '../../sim/frame/plan.ts';
+import { resolveDamageEffects, resolveDotEffects } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

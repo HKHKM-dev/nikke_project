@@ -1,8 +1,8 @@
 // ベスティー（91）の定義（V-0825）: S2 の生存本能 1〜3（バーストの使用回数別・下位効果のスタック適用。前の使用から 45 秒より後の使用で
 // 数え直す。C-1442）と、バーストの生存本能の段ごとの追加ダメージ（発動の前に付いていた段の分を重ねて出す。C-1441）
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { NamedStateId } from '../skills/states.ts';
 import { staticStatesOf } from '../skills/types.ts';

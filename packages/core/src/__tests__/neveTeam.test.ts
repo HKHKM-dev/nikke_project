@@ -1,9 +1,9 @@
 // ネヴェ編（V-0843）: ネヴェ（193）を含む編成で、S1 の CT ごとのダメージ、S2 のフルバーストの始まりの後の 2 発の貫通特化と攻撃力▲、
 // バーストの会心率▲・命中率▲（20 秒）と、S1 のヒットのゲージ（ヒットのフレームに射手の 1 ヒットぶん。C-1547・C-1548）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFirstFrame, gameSecondsToFrames } from '../time.ts';

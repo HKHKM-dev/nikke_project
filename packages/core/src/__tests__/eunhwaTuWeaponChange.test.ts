@@ -3,18 +3,18 @@
 // 編成は録画 0232（I-DOLL・フラワー + ウンファ：TU。V-0207）と同じ
 import { describe, expect, it } from 'vitest';
 import { makeCharacter } from './fixtures.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { countShotsInRanges } from '../frame/shots.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { countShotsInRanges } from '../sim/frame/shots.ts';
 import { runTeam } from './runTeam.ts';
 import { buildTeamInput } from '../records/observations/teamInput.ts';
 import { METRICS } from '../records/observations/metrics/index.ts';
-import { shotCountWeight } from '../skills/triggers.ts';
+import { shotCountWeight } from '../sim/effects/triggers.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../scripts/records-data.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS, resolveTimed } from '../skills/resolve.ts';
-import { untilNextEndItems } from '../skills/timeline.ts';
+import { untilNextEndItems } from '../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { SkillDefinition } from '../skills/types.ts';
 import type { TeamInput } from '../team.ts';

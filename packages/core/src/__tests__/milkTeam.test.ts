@@ -3,7 +3,7 @@
 // S2: 自分の HP が 80% 以上の間、味方全体に会心ダメージ▲（HP は満タンのままなので戦闘の全部）。
 // バースト: バーストスキルダメージは使うたびに 1 ヒット。
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { fixedTeam, skillValueOf } from './teamHelpers.ts';
 

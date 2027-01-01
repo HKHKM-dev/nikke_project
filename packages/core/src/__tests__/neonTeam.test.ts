@@ -1,10 +1,10 @@
 // ネオン（11。V-0856）を含む編成で、バーストのバーストスキルダメージと SG の味方（自分も入る）への最大装弾数▲、
 // S2 のフルバーストの始まりの後の受け手ごとの 2 発のクリティカル確率▲が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { burstHitsOfSlot, effectFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
+import { burstHitsOfSlot, effectFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

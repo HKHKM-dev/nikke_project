@@ -1,6 +1,6 @@
 // 同一効果の件の和集合（unionItems）。始まりごとの維持（同じ状態の維持の違う付与。plan/design-rosanna.md 2 節）も見る
 import { describe, expect, it } from 'vitest';
-import { unionItems } from '../timeline.ts';
+import { unionItems } from '../../sim/effects/timeline.ts';
 
 describe('unionItems', () => {
   it('merges overlapping windows of one duration, cut at the battle end', () => {

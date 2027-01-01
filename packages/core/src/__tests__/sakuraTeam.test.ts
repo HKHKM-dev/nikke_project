@@ -1,9 +1,9 @@
 // 鈴原サクラ（836）を含む編成（V-0213）。S1: 通常攻撃の命中 120 回ごとに敵の受けるダメージ▲（5 秒）。命中は期待値で数え、
 // 発火した発の次のフレームから乗る（C-0315）。S2（受ける HP 回復量▲・受けるダメージ▼）とバースト（持続回復）は効果なし（C-0316）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { SlotCondition, TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { piecesOf } from './historyHelpers.ts';

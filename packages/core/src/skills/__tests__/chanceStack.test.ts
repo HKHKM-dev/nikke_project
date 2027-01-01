@@ -1,7 +1,7 @@
 // トーブの基礎版編（plan/design-tove-base.md 2 節）: 確率のきっかけで付く、スタックする状態（スタック数の分布の期待値の小片）と、
 // その読み込みの検査。分布は、乱数で多数回回した平均と突き合わせる。
 import { describe, expect, it } from 'vitest';
-import { chanceStackLevelsAt, chanceStackPieces, type ChanceOpportunity } from '../chance.ts';
+import { chanceStackLevelsAt, chanceStackPieces, type ChanceOpportunity } from '../../sim/effects/chance.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { rawDefinition } from '../../__tests__/data.ts';
 
@@ -102,7 +102,7 @@ describe('chanceStackPieces', () => {
   });
 
   it('does not change the pieces it returned before when the opportunities grow (callers index them by identity)', () => {
-    // skills/liveItems.ts と spanMemo は、返った列を作った後に書き換えないものとして覚える（伸ばせる最後の小片は後ろで写してから返す）
+    // sim/effects/liveItems.ts と spanMemo は、返った列を作った後に書き換えないものとして覚える（伸ばせる最後の小片は後ろで写してから返す）
     const grown: ChanceOpportunity[] = [];
     const returned: { pieces: ReturnType<typeof chanceStackPieces>; copy: ReturnType<typeof chanceStackPieces> }[] = [];
     for (const o of ops) {

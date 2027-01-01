@@ -2,8 +2,8 @@
 // （C-0864。V-0632。スキル定義の valueBeforeFire）。編成はラム・イサベル・たきな（V-0619 の編成）で、たきなの S2 の受けるダメージ▲は
 // イサベルの S2 と同じフレームに付く（どちらも 15 秒ごと。C-0418・C-0402）ので、ヒットの時点では付いているが乗らない
 import { describe, expect, it } from 'vitest';
-import { isInFullBurst } from '../burst/schedule.ts';
-import { burstSnapshotState, planTeamRun } from '../frame/plan.ts';
+import { isInFullBurst } from '../sim/burst/schedule.ts';
+import { burstSnapshotState, planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import raw from '../../data/skills/231.json' with { type: 'json' };
 import { fixedTeam } from './teamHelpers.ts';

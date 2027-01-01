@@ -1,8 +1,8 @@
 // Stage 9: 宝物版への差し替え（plan/design-stage9.md 4.2・8.2 節）
 import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
-import type { EnemyInput } from '../../damage.ts';
-import { planTeamRun } from '../../frame/plan.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
+import { planTeamRun } from '../../sim/frame/plan.ts';
 import type { TeamInput } from '../../team.ts';
 import type { CharacterData, SkillRaw } from '../../types.ts';
 import { MAX_SKILL_LEVELS, resolvePassives, resolveTimed } from '../resolve.ts';

@@ -1,9 +1,9 @@
 // ベロータ：パンプキンウィッチ（63。V-0859）を含む編成で、右隣の味方 1 機（targetAdjacent: "right"。plan/design-belorta-pw.md 2.1 節）に
 // だけ付く S1・バーストの攻撃力▲と S2・バーストの持続ダメージ▲、おばけの仮装の間のフルチャージで敵に付くおばけのイタズラが意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

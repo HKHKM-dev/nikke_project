@@ -5,17 +5,17 @@
 // 1 トリガーの値。平均レート × 秒数とは 1 マガジン未満の離散化の差だけ
 import { describe, expect, it } from 'vitest';
 import { slotPieces } from './historyHelpers.ts';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import type { SkillDefinition, SkillEntry } from '../skills/types.ts';
-import { countShotsInRanges } from '../frame/shots.ts';
+import { countShotsInRanges } from '../sim/frame/shots.ts';
 import { runTeam } from './runTeam.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { SlotCondition, TeamSlotInput } from '../team.ts';
 import type { SkillRaw } from '../types.ts';
 import { averageCadence } from './averageCadence.ts';
 import { makeCharacter } from './fixtures.ts';
-import { FIXED_BURST_CYCLE } from '../burst/fixedCycle.ts';
+import { FIXED_BURST_CYCLE } from '../sim/burst/fixedCycle.ts';
 import { battleSecondsToFrames, framesToGameSeconds, gameSecondsToFrames } from '../time.ts';
 import { fixedEnemy } from './teamHelpers.ts';
 

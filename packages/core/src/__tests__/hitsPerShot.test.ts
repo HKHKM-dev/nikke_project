@@ -4,10 +4,10 @@
 //   2. 自動の条件: 範囲 750 の誘導弾はコア 0・距離帯ごとのヒット数、範囲 500 は今までどおり（ヒット数なし）
 //   3. 1 トリガーの式: ヒット数は通常攻撃の分にだけ掛かり、射撃ごとの倍率ダメージとゲージには掛からない
 import { describe, expect, it } from 'vitest';
-import { computeTriggerDamage, hitsPerShotOf, type EnemyInput } from '../damage.ts';
+import { computeTriggerDamage, hitsPerShotOf, type EnemyInput } from '../sim/damage.ts';
 import { parseEnemyPresets } from '../enemies.ts';
-import { autoConditionAt, rateRowOf, targetRateOf } from '../frame/landing.ts';
-import { ZERO_HIT_RATE } from '../skills/buffs.ts';
+import { autoConditionAt, rateRowOf, targetRateOf } from '../sim/frame/landing.ts';
+import { ZERO_HIT_RATE } from '../sim/effects/buffs.ts';
 import type { SlotCondition } from '../team.ts';
 import type { CharacterData, LandingPoint } from '../types.ts';
 import { makeCharacter } from './fixtures.ts';

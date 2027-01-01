@@ -3,8 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
 import type { SkillRaw } from '../../types.ts';
-import { applyResolvedEffect, ZERO_BUFFS } from '../buffs.ts';
-import { resolveDamageEffects } from '../burstDamage.ts';
+import { applyResolvedEffect, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
+import { resolveDamageEffects } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, resolveInstant, resolvePassives, resolveTimed } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { isFiringStat, type SkillDefinition } from '../types.ts';

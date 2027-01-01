@@ -1,11 +1,11 @@
 // シン：スウィフトバニー（405）の S1（攻撃力▲・スタンス・フルチャージした時の 1 発間の▲）・S2（エンハンスバレット・スウィフトキャロット）・
 // バーストを、撮影（V-1038）と同じ部隊で見る
 import { describe, expect, it } from 'vitest';
-import { hexagonFrameOf, hitFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
-import type { HeldItemView } from '../skills/holders/history.ts';
+import { hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import type { HeldItemView } from '../sim/effects/holders/history.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { describeRuns, fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';

@@ -3,10 +3,10 @@
 import { describe, expect, it } from 'vitest';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
 import { gameSecondsToFrames } from '../../time.ts';
-import { applyCritBuffs, capCritRate, ZERO_BUFFS } from '../buffs.ts';
-import { itemsOf } from '../holders.ts';
+import { applyCritBuffs, capCritRate, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
+import { itemsOf } from '../../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
-import type { TimelineSlot } from '../timeline.ts';
+import type { TimelineSlot } from '../../sim/effects/timeline.ts';
 import { applyTreasure } from '../treasure.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';

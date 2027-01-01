@@ -4,10 +4,10 @@ import {
   effectFrameOf,
   FULL_BURST_AFTER_ACTIVATION_FRAMES,
   videoFrameOf,
-} from '../../../burst/schedule.ts';
+} from '../../../sim/burst/schedule.ts';
 import type { SimResult } from '../../../sim/engine.ts';
-import { type ChanceOpportunity, chanceScaleAt } from '../../../skills/chance.ts';
-import { itemsOf, type ValuePiece, valuePiecesOf } from '../../../skills/holders.ts';
+import { type ChanceOpportunity, chanceScaleAt } from '../../../sim/effects/chance.ts';
+import { itemsOf, type ValuePiece, valuePiecesOf } from '../../../sim/effects/holders.ts';
 import { isResolvedChance, resolveTimed } from '../../../skills/resolve.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import { isStateStat } from '../../../skills/types.ts';
@@ -380,7 +380,7 @@ function buffEdgeFromShot(result: SimResult, ctx: MetricContext): number {
 
 /**
  * 枠の、スロット skill の確率のきっかけの効果の機会（発の次のフレームから、確率 = p × その発の回数の量）と
- * 維持のフレーム（V-0241）。窓の小片（skills/chance.ts）と同じ機会を、射撃の列から作り直す
+ * 維持のフレーム（V-0241）。窓の小片（sim/effects/chance.ts）と同じ機会を、射撃の列から作り直す
  */
 function chanceSourceOf(
   result: SimResult,

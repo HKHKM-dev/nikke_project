@@ -2,7 +2,7 @@
 // 味方全体のクリティカルダメージ▲（下位効果のスタック適用・5 秒）、バーストの味方全体のクリティカル確率▲（5 秒）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
 import { runSimulation } from '../sim/engine.ts';
-import { activeItemsAt } from '../skills/holders.ts';
+import { activeItemsAt } from '../sim/effects/holders.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { effectWindows, fixedTeam, fullBurstCooldownCuts, windowsFrom } from './teamHelpers.ts';

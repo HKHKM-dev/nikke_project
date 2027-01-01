@@ -3,9 +3,9 @@
 // S2: 15 秒ごとの敵全体の受けるダメージ▲と味方全体の防御力無視ダメージ▲（V-0531。周期は C-0418）。
 // バースト: 使用武器の変更（チャージしない 150rpm・リロードしない 10 秒）と命中した敵の受けるダメージ▲（V-0531。段 11 の PR 4）。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { slotPieces } from './historyHelpers.ts';
 import { rawDefinition } from './data.ts';

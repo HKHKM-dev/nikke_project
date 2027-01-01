@@ -1,11 +1,11 @@
 // レム（820。V-0844）を含む編成で、バーストの鬼の気（クリティカル確率▲）・RL の味方への発動者基準の攻撃力▲と最大装弾数▲、
 // S1 の鬼の気の間の攻撃力▲のスタックが意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { effectFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { firingMetrics } from '../records/observations/metrics/firing.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
@@ -79,7 +79,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, rem, rl, flo
     }) as number[];
     // 込め終えた後に窓が切れたマガジンは削られて 6 + 窓の中で撃った発（7 本目と 13 本目）。窓の中で込め終えて撃ち切る 11 発の
     // マガジン（録画 1332 の 9 本目。V-0844）は、この編成では出ない（plan/design-mg-spinup-carry.md 5 節の決定 3）。窓の中で
-    // 新しい最大まで込める射手の形は frame/__tests__/stage10Shooter.test.ts が見る
+    // 新しい最大まで込める射手の形は sim/frame/__tests__/stage10Shooter.test.ts が見る
     expect(magazines).toEqual([6, 6, 6, 6, 6, 6, 7, 6, 6, 6, 6, 6, 7]);
   });
 

@@ -2,9 +2,9 @@
 // 直書きの秒数 seconds。ラピ：レッドフード（16）の戦闘補助の側（録画 0731・0732。V-0541）
 import { describe, expect, it } from 'vitest';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../../scripts/records-data.ts';
-import { burstStepOf, burstUnitOf } from '../../burst/dynamic.ts';
-import { slotsByStep } from '../../burst/schedule.ts';
-import type { EnemyInput } from '../../damage.ts';
+import { burstStepOf, burstUnitOf } from '../../sim/burst/dynamic.ts';
+import { slotsByStep } from '../../sim/burst/schedule.ts';
+import type { EnemyInput } from '../../sim/damage.ts';
 import { buildTeamInput } from '../../records/observations/teamInput.ts';
 import { validateObservations } from '../../records/observations/validate.ts';
 import type { Observation } from '../../records/observations/types.ts';

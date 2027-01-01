@@ -1,7 +1,7 @@
 // ソリン：フロストチケット（74）を含む編成（V-0790）: S1 のフルバーストの始まりの味方全体のクールタイム▼と、バーストの味方全体の回復
 // （クラウンの S2 の「回復効果が適用された時」を開く）が意図どおりに出るか。撮影の編成（フロストチケットは撃たない操作枠）と、実戦寄りの編成で見る
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { effectWindows, fixedTeam, fullBurstCooldownCuts, skillValueOf } from './teamHelpers.ts';

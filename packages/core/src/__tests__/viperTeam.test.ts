@@ -2,9 +2,9 @@
 // 敵の防御力▼）を、撮影（V-0894）と同じ編成で見る。宝物版の再突入 2 段階と愛嬌は、II の味方と III を足した編成で見る。
 // 「ターゲット」の扱いは plan/design-viper.md 1 節
 import { describe, expect, it } from 'vitest';
-import { hexagonFrameOf } from '../burst/schedule.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { hexagonFrameOf } from '../sim/burst/schedule.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { piecesOf } from './historyHelpers.ts';

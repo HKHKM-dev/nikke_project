@@ -9,7 +9,7 @@ import {
   recordingMap,
 } from '../../../scripts/records-data.ts';
 import { runSimulation } from '../../sim/engine.ts';
-import { itemsOf, shiftEdges } from '../../skills/holders.ts';
+import { itemsOf, shiftEdges } from '../../sim/effects/holders.ts';
 import { validateMinimalFields, type Claim } from '../claims.ts';
 import { buildTeamInput } from '../observations/teamInput.ts';
 import type { Observation } from '../observations/types.ts';

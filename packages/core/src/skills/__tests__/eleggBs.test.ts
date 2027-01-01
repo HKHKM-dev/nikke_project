@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolveCounterChanges } from '../resolve.ts';
-import { createStateWindowTracker, type FrameEvents, type ShotEvent } from '../triggers.ts';
+import { createStateWindowTracker, type FrameEvents, type ShotEvent } from '../../sim/effects/triggers.ts';
 
 type Effects = { effects: Record<string, unknown>[] };
 type Raw = { skills: { skill1: Effects; skill2: Effects; burst: Effects } };

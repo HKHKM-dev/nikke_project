@@ -1,10 +1,10 @@
 // スノーホワイト：イノセントデイズ編（plan/design-snow-white-id.md）: 224 を含む編成で、S1 の命中 30 回ごとの 2 ヒット、S2 の命中 50 回
 // （バーストの窓の間は 30 回）ごとの 35 ヒット、バーストの攻撃力▲・装弾数無限の窓が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { effectFrameOf } from '../burst/schedule.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { effectFrameOf } from '../sim/burst/schedule.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput } from '../team.ts';
 import { cycleItemsOf } from './historyHelpers.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';

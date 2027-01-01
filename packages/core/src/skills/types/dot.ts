@@ -9,7 +9,7 @@ import type { EffectTrigger } from './trigger.ts';
 /**
  * 「最終攻撃力の X% の持続ダメージ」「N 秒間隔」「Y 秒間維持」。発火から維持時間のあいだ、間隔ごとに
  * 倍率ダメージを 1 tick ずつ与える（1 tick の式は damage と同じ。plan/design-nihilister.md 2.1 節）。対象は敵（1 体の前提）。
- * tick の時刻は firstTick で決まる。持続中の再発火は、tick の刻みを変えずに終わりを延ばす（C-0129。frame/plan.ts の dotTickFrames）
+ * tick の時刻は firstTick で決まる。持続中の再発火は、tick の刻みを変えずに終わりを延ばす（C-0129。sim/frame/plan.ts の dotTickFrames）
  */
 export type DotFirstTick = 'atApplication' | 'afterInterval' | 'halfAfterLatest';
 export const DOT_FIRST_TICKS = [
@@ -91,7 +91,7 @@ export type DotEffect = {
   copyEachTick?: true;
   /**
    * false は「持続ダメージ」でない周期のダメージ（説明文の「ダメージ」「1 秒間隔」。暴風）。tick に
-   * 持続ダメージ▲（sustainedDamage）を掛けない（skills/burstDamage.ts の sustained を立てない）。省略は持続ダメージ
+   * 持続ダメージ▲（sustainedDamage）を掛けない（sim/effects/burstDamage.ts の sustained を立てない）。省略は持続ダメージ
    */
   sustained?: false;
   /**

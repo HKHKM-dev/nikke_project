@@ -1,9 +1,9 @@
 // エード：エージェントバニー編（plan/design-agent-bunny.md 2 節）: 適正最小射程距離▲（minEffectiveRange）・条件 inEffectiveRange・
 // 貫通特化（pierce）・貫通ダメージ▲（pierceDamage）の語彙の検証と式
 import { describe, expect, it } from 'vitest';
-import { computeTriggerDamage } from '../../damage.ts';
+import { computeTriggerDamage } from '../../sim/damage.ts';
 import { computeFixedSpecAttack } from '../../fixedSpec.ts';
-import { ZERO_BUFFS, type BuffTotals } from '../buffs.ts';
+import { ZERO_BUFFS, type BuffTotals } from '../../sim/effects/buffs.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 import { fixedEnemy } from '../../__tests__/teamHelpers.ts';

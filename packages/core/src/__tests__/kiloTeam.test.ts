@@ -1,11 +1,11 @@
 // キロ編（plan/design-kilo.md）: キロ（361）を含む編成で、戦闘開始時のナノコーティング（自分へのバリア）が戦闘の終わりまで続き、
 // バーストのたびに最大HP を攻撃力として換算した 1 ヒットが出るか
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { burstDelaysOf } from '../burst/landing.ts';
-import { hexagonFrameOf, hitFramesOf } from '../burst/schedule.ts';
-import { itemsOf } from '../skills/holders.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { staticStatesOf } from '../skills/types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

@@ -74,7 +74,7 @@ export type PassiveEffect = FixedTargetFields & {
   condition?: EffectCondition;
   /**
    * 「自分が〈状態〉（のフルスタック）状態の時のみ、…「持続」」（plan/design-skill-stage9.md 1.3 節）。効果を出した
-   * 枠（自分）にその状態が付いていて、スタックの条件を満たすフレームの間だけ対象に効く（窓の積。skills/holders.ts）。condition とは
+   * 枠（自分）にその状態が付いていて、スタックの条件を満たすフレームの間だけ対象に効く（窓の積。sim/effects/holders.ts）。condition とは
    * 組み合わせない。カウンタの値の条件 { selfCounter: { counter, atLeast } } も（そのカウンタが N 以上の間）
    */
   while?: WhileCondition;
@@ -172,7 +172,7 @@ export type TimedEffect = TargetCountFields &
     /**
      * 効果のあるスタックの最大数（即値）。有れば発火のたびに 1 スタック足し（上限で止める）、値は 1 スタックあたり。
      * 「N スタック」のほか、「最大 N 個」・「最大 N 段階」・使用回数・コピーした数の上限にも使う。
-     * 維持時間の数え方は skills/stacks.ts の STACK_REFRESH。クラウンの ShotCountTrigger.stacksRef（数えるだけのスタックが満ちたら発火）とは別物
+     * 維持時間の数え方は sim/effects/stacks.ts の STACK_REFRESH。クラウンの ShotCountTrigger.stacksRef（数えるだけのスタックが満ちたら発火）とは別物
      */
     maxStacks?: number;
     /** 最大スタック数の description_value_NN。maxStacks と片方まで */
@@ -299,7 +299,7 @@ export type CounterEmptyUntil = { counterEmpty: CounterId };
 
 /**
  * 状態の付与の維持の「自分の HP が X% 以下の時、〈状態〉解除」（plan/design-hp-down-interval.md 2.2 節）。X は % の
- * description_value_NN。付いたフレームの次のフレームから、持ち主（自分）の HP の割合（skills/holders/hpViews.ts の selfHpRatioAt。現在の HP▼ は
+ * description_value_NN。付いたフレームの次のフレームから、持ち主（自分）の HP の割合（sim/effects/holders/hpViews.ts の selfHpRatioAt。現在の HP▼ は
  * 発火の次のフレームから読む）が閾値以下と読めたフレーム g に、件を g + 1 で閉じる（g には付いている。解除 removeState と同じ）。それまでは
  * 戦闘の終わりまで。発火のフレームにすでに閾値以下なら付かない（V-0729）。自分にだけ付き、スタックせず、条件を持たない
  */

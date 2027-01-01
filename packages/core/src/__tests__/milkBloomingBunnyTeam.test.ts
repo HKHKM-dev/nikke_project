@@ -2,8 +2,8 @@
 // 攻撃力▲・貫通ダメージ▲（10 秒）、S2 は何見てんだよお前ら！！の間だけ、戦闘開始から 2 秒ごとの周期で分配ダメージ。羞恥心（フルチャージの維持）は
 // 前提の外の notes で、起きない
 import { describe, expect, it } from 'vitest';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { GAME_SECONDS_PER_FRAME } from '../time.ts';
 import { effectWindows, fixedTeam, rawDefinition, skillValueOf, windowsFrom } from './teamHelpers.ts';
 

@@ -3,11 +3,11 @@
 // （同じフレームに付いた件も見る）、枠に付いた状態のまとめ。定義は data/skills のもの（クイーン（真）・アニス：スター）と、それを書き換えたもの
 import { describe, expect, it } from 'vitest';
 import { runTeam } from './runTeam.ts';
-import type { EnemyInput } from '../damage.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyComposition, applyCompositionToTeam } from '../skills/composition.ts';
-import { itemsOf } from '../skills/holders.ts';
-import { appliedFrames } from '../skills/timeline.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
+import { appliedFrames } from '../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { SkillDefinition } from '../skills/types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';

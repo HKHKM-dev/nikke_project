@@ -1,10 +1,10 @@
 // 紅蓮編（plan/design-scarlet.md）: 紅蓮（222）を含む編成で、S1 の攻撃力▲と現在の HP▼（10 命中ごと）、それで HP の割合が 60% 以下に
 // 下がった後の S2 のクリティカルダメージ▲、バーストの使用の瞬間に 50% 以下ならのクリティカル確率▲が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { activationFramesOfSlot } from '../burst/schedule.ts';
+import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
-import { planTeamRun } from '../frame/plan.ts';
-import { itemsOf } from '../skills/holders.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { characterOf, fixedSlot, fixedTeam } from './teamHelpers.ts';
 

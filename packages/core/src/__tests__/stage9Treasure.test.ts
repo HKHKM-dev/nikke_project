@@ -2,7 +2,7 @@
 // ユーザーのドレイクは宝物（ヴィランのフィギュア）を 3 段階目まで解放している。録画 0036・0037 はすでに宝物版の数値で読み取ってあるので、
 // 段階 3 のドレイクで実測値を固定する（新規撮影なし）。段階 0（省略）は Stage 8 と同じになる。
 import { describe, expect, it } from 'vitest';
-import type { EnemyInput } from '../damage.ts';
+import type { EnemyInput } from '../sim/damage.ts';
 import { runTeam } from './runTeam.ts';
 import type { TeamInput, TeamSlotResult } from '../team.ts';
 import { gameSecondsToFrame } from '../time.ts';

@@ -1,12 +1,12 @@
 // 2 段目の段 9 の PR 2（plan/design-skill-stage9.md 1.2・1.3 節）: 攻撃速度▲（attackSpeed）と、状態の間だけ効く常時の効果（while）。
 // トーブ（192・宝物の段階 3）の S2 と、ソルジャーF.A.（301・SG）の編成（V-0458 の録画 0510〜0512。C-0599〜C-0602）
 import { describe, expect, it } from 'vitest';
-import { rateAfterShots, simulateShotFrames } from '../cadence.ts';
-import type { EnemyInput } from '../damage.ts';
-import { firingParams, ZERO_FIRING_BUFFS } from '../frame/firing.ts';
-import { planTeamRun } from '../frame/plan.ts';
+import { rateAfterShots, simulateShotFrames } from '../sim/cadence.ts';
+import type { EnemyInput } from '../sim/damage.ts';
+import { firingParams, ZERO_FIRING_BUFFS } from '../sim/frame/firing.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { variantDefinition } from '../records/sensitivity.ts';
-import { whileItems, type HeldOrigin } from '../skills/holders.ts';
+import { whileItems, type HeldOrigin } from '../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS, resolvePassives, resolveWhileEffects } from '../skills/resolve.ts';
 import { applyTreasure, type TreasurePhase } from '../skills/treasure.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
@@ -206,7 +206,7 @@ describe('攻撃速度の刻み（C-0600）', () => {
     expect(params.reloadChunkFrames).toBe(firingParams(sg).reloadChunkFrames);
     const frames = simulateShotFrames(sg, undefined, params);
     expect(frames.slice(1, 6).map((f, i) => f - frames[i]!)).toEqual([28, 28, 27, 28, 27]);
-    // チャージ武器には掛けない（書けない。frame/firing.ts）
+    // チャージ武器には掛けない（書けない。sim/frame/firing.ts）
     const sr = { ...sg, chargeTime: 1, fullChargeDamage: 2.5, inputType: 'UP' as const };
     expect(firingParams(sr, { ...ZERO_FIRING_BUFFS, attackSpeed: 0.4224 }).rateScale).toBe(1);
   });

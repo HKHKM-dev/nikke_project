@@ -71,7 +71,7 @@ const isGaugeScale = (x: Json): x is number => Number.isInteger(x) && (x as numb
 export function parseDamageEffect(v: Record<string, Json>, path: string): DamageEffect {
   // 「〈状態〉が終了した時」（殲滅。plan/design-asuka-wille.md 2.1 節）
   const trigger = parseEndedTrigger(v.trigger, `${path}.trigger`) ?? parseDamageTrigger(v.trigger, `${path}.trigger`);
-  // 射撃ごと（every = 1）の倍率ダメージも書ける。1 トリガーの値に畳み込む（skills/burstDamage.ts の resolvePerShotDamage）
+  // 射撃ごと（every = 1）の倍率ダメージも書ける。1 トリガーの値に畳み込む（sim/effects/burstDamage.ts の resolvePerShotDamage）
   const damageType = oneOf(DAMAGE_EFFECT_TYPES, v.damageType, `${path}.damageType`);
   const effect: DamageEffect = { kind: 'damage', trigger, ref: parseRef(v.ref, `${path}.ref`), damageType };
   // 倍率ダメージの会心をきっかけにする 1 ヒット（plan/design-julia.md 2.1 節）は、下の早く返る形（固定ダメージ・召喚の攻撃・蓄積）には書けない
@@ -447,7 +447,7 @@ function parseDamageGaugePerHit(v: Record<string, Json>, effect: DamageEffect, p
     fail(`${path}.gaugePerHit`, 'gaugePerHit cannot be used with a periodShorten window');
   // 1 パス目は発火のフレームより後のゲージだけを予約できる。条件は 1 パス目の後に絞るので組み合わせない
   if (effect.delayFrames === undefined) fail(`${path}.gaugePerHit`, 'gaugePerHit needs delayFrames');
-  // エレグの S1（C-0773）: 射撃の回数のきっかけなら、条件 enemyState だけは 1 パス目が発火のフレームで見る（skills/holders/views.ts の enemyStateAt）
+  // エレグの S1（C-0773）: 射撃の回数のきっかけなら、条件 enemyState だけは 1 パス目が発火のフレームで見る（sim/effects/holders/views.ts の enemyStateAt）
   // ナユタの S1（C-0937）: 「自分が〈状態〉なら」だけの selfState も同じ（selfStateAt）
   const firstPassOnly =
     isShotCountTrigger(trigger) &&
@@ -485,7 +485,7 @@ function parsePerCountSplit(v: Record<string, Json>, effect: DamageEffect, path:
       fail(`${path}.${key}`, `${key} cannot be used with perCountIntervalSeconds or perBurstHit`);
     effect.perCountIntervalFrames = parsePositiveInt(v.perCountIntervalFrames, `${path}.${key}`);
   }
-  // 1 つずつ出すヒットは、それぞれのフレームの値で出す（frame/plan.ts の planSkillHits）。値を発火の直前で決める形は読まない
+  // 1 つずつ出すヒットは、それぞれのフレームの値で出す（sim/frame/plan.ts の planSkillHits）。値を発火の直前で決める形は読まない
   if (splitsPerCount(effect) && effect.valueBeforeFire !== undefined)
     fail(
       `${path}.valueBeforeFire`,
@@ -513,7 +513,7 @@ function validateGaugePerHitSplit(effect: DamageEffect, path: string): void {
         `${path}.gaugePerHit`,
         'gaugePerHit with { counterFull } needs perCount { counter } and perCountIntervalFrames',
       );
-    // 1 パス目は、ヒットの数を上限に届いたカウンタの上限で出す（frame/firstPass/counterGauges.ts）ので、数えるカウンタは同じもの
+    // 1 パス目は、ヒットの数を上限に届いたカウンタの上限で出す（sim/frame/firstPass/counterGauges.ts）ので、数えるカウンタは同じもの
     if (effect.perCount.counter !== effect.trigger.counterFull)
       fail(`${path}.gaugePerHit`, 'gaugePerHit with { counterFull } needs perCount { counter } of the same counter');
     return;

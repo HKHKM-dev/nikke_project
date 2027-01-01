@@ -6,9 +6,9 @@
  * burstGaugeSpeed = バーストゲージのチャージ速度 (1 + Σ)。対象の枠の射撃で溜まるゲージに掛かる。passive のほか、
  * timed と状態の中身にも書ける（1 パス目がフレームごとに件を作り、f − 1 までに付いた件を射手と同じに読む。plan/design-skill-stage1.md 1.6 節）。
  * maxAmmo = 最大装弾数（scaling 'ratio' は %、'flat' は発数）、reloadSpeed = リロード速度（%）、chargeSpeed = チャージ速度（%）。
- * この 3 つは射撃に効き、ダメージの式は読まない。1 パス目（frame/firstPass.ts）が射手に渡すので、timed にも書ける。
+ * この 3 つは射撃に効き、ダメージの式は読まない。1 パス目（sim/frame/firstPass.ts）が射手に渡すので、timed にも書ける。
  * hitRate = 命中率（%）。射撃には効かない。条件（condition）の判定と表示と、条件が自動の枠の弾丸命中率・コア命中率の N
- * （frame/landing.ts。コアは常時が C-0036・持続が C-0170、弾丸は C-0192）に使う。N は 2 パス目の与ダメージと、1 パス目のゲージ・
+ * （sim/frame/landing.ts。コアは常時が C-0036・持続が C-0170、弾丸は C-0192）に使う。N は 2 パス目の与ダメージと、1 パス目のゲージ・
  * 命中の期待値の両方に掛かる（HIT_STATE_STATS）。
  * infiniteAmmo = 装弾数無限（射撃に効く。値を持たないフラグなので ref を書かない。timed だけ）。
  * 次の 3 つは OL・キューブ・コレクションの効果層で使い、スキルの DSL にも書ける（plan/design-stage12.md 3.1 節）。
@@ -33,29 +33,29 @@
  * 効いていれば、敵のコードが自分のコードの有利でなくても有利として扱う（element.ts の elementMultiplier。有利コードの攻撃ダメージ▲の
  * 掛かり方も同じ）。どのコードの敵かは効果の enemyElement で書く。
  * fixedChargeTime = 「チャージ時間 N 秒に固定」。射撃に効く。値は秒（100 で割らない）。timed の self と、自分に付く
- * 状態の中身に書ける。状態の中身は、付いている間は timed の固定より勝つ（skills/buffs.ts の applyResolvedEffect。plan/design-skill-stage14.md 2.7 節）
+ * 状態の中身に書ける。状態の中身は、付いている間は timed の固定より勝つ（sim/effects/buffs.ts の applyResolvedEffect。plan/design-skill-stage14.md 2.7 節）
  * trueDamage = 防御力無視ダメージ▲（plan/design-true-damage-element.md 3.1 節）。
  * 防御力無視ダメージの発（trueDamageConversion の窓の通常攻撃と、trueDamage の使用武器の変更）
  * にだけ乗る（式の中の置き場所は damage.ts の TRUE_DAMAGE_BUCKET）。
  * trueDamageConversion = 「通常攻撃が防御力無視ダメージに変化」。値を持たないフラグ（ref を書かない。timed の self だけ）。
  * 窓のあいだ、自分の通常攻撃の 1 発の基礎を max(1, 攻撃力 − 防御力) から max(1, 攻撃力) にする
  * sustainedDamage = 持続ダメージ▲（plan/design-sustained-damage-up.md 3 節）。その枠の持続ダメージ（dot）の tick に
- * だけ掛ける（autoAttack には掛けない）。式の中の置き場所は skills/burstDamage.ts の SUSTAINED_DAMAGE_PLACEMENT
+ * だけ掛ける（autoAttack には掛けない）。式の中の置き場所は sim/effects/burstDamage.ts の SUSTAINED_DAMAGE_PLACEMENT
  * fireStanceScale = 射撃の姿勢の長さの倍率（plan/design-a2-bmode-stance.md 3.1 節）。射撃姿勢維持型の武器の姿勢（満ちてから 100% に
- * 戻るまで）と満ちてから撃つまでを、丸める前の長さに倍率を掛けて縮める（frame/firing.ts の stanceFrames）。説明文に無い値なので ref の
+ * 戻るまで）と満ちてから撃つまでを、丸める前の長さに倍率を掛けて縮める（sim/frame/firing.ts の stanceFrames）。説明文に無い値なので ref の
  * 代わりに定数 value（0 より大きく 1 以下）を書く。timed の self と、自分に付く状態の中身にだけ書ける。重なれば掛け合わせる。射撃に効く
  * fixedCritRate = 「クリティカル確率 X% に固定」（比率。plan/design-fixed-crit-rate.md 2 節）。効いている間、会心率は素の値と
- * クリティカル確率▲（装備・味方・通常攻撃だけの分も）を足さずこの値になる（skills/buffs.ts の effectiveCritRate）。自分に付く状態の中身にだけ書ける
+ * クリティカル確率▲（装備・味方・通常攻撃だけの分も）を足さずこの値になる（sim/effects/buffs.ts の effectiveCritRate）。自分に付く状態の中身にだけ書ける
  * attackSpeed = 攻撃速度▲（比率。plan/design-skill-stage9.md 1.2 節）。レートを蓄積して撃つ武器（AR・SMG・SG）の
  * マガジンの中の発と発の間を、レート × (1 + Σ) にする（V-0458。C-0600）。リロード・リロード明けの 1 発目の待ち・構えは変えない。射撃に効く
  * chargeSpeedOverflow = 「チャージ速度 100% を超えた場合、超過した値をチャージダメージに
  * 変換」「超過した値の X% のチャージダメージ▲」（比率。passive の self だけ。plan/design-red-hood.md 2.4 節）。
  * フルチャージの発で、その発のチャージ速度▲の和 Σ（比率の和。
- * 発動者基準のチャージ時間▼は入れない。未確定）の 1 を超えた分 × X をチャージダメージ▲（chargeDamage）に足す（skills/buffs.ts の
+ * 発動者基準のチャージ時間▼は入れない。未確定）の 1 を超えた分 × X をチャージダメージ▲（chargeDamage）に足す（sim/effects/buffs.ts の
  * applyChargeBuffs）
  * minEffectiveRange = 適正最小射程距離▲（比率。plan/design-agent-bunny.md 2.1・2.3 節）。
  * 状態だけの stat（STATE_STATS）。適正射程距離（bonusRange）の下端を 下端 × (1 − Σ) に
- * 縮める（C-1043。式は R1 の仮説 C-1033）。条件が自動の枠の距離ボーナス（frame/landing.ts の distanceBonusAt）と、条件 inEffectiveRange が読む。射撃は変えない。
+ * 縮める（C-1043。式は R1 の仮説 C-1033）。条件が自動の枠の距離ボーナス（sim/frame/landing.ts の distanceBonusAt）と、条件 inEffectiveRange が読む。射撃は変えない。
  * maxEffectiveRange = 適正最大射程距離▲（比率。plan/design-leona.md 2.1 節）。状態だけの stat（STATE_STATS）。適正射程距離の上端を
  * 上端 × (1 + Σ) に広げる（M1）。読む所と書ける所は minEffectiveRange と同じ（対象は自分に限らない）。
  * pierce = 貫通特化。値を持たないフラグ（ref を書かない）。それ自体は与ダメージを変えず、pierceDamage の乗る発にする。
@@ -78,7 +78,7 @@ export const BUFF_STATS = [
   'maxAmmo',
   'reloadSpeed',
   // リロード比率（比率。plan/design-grave.md 2.3 節）。分割リロードの 1 段で込める割合（CDN の reloadBullet）に (1 + Σ) を掛ける
-  // （▼は decrease で負の値。V-0735）。分割リロードでない武器には効かない（frame/firing.ts）。射撃に効く
+  // （▼は decrease で負の値。V-0735）。分割リロードでない武器には効かない（sim/frame/firing.ts）。射撃に効く
   'reloadRatio',
   'chargeSpeed',
   'hitRate',
@@ -110,26 +110,26 @@ export const BUFF_STATS = [
   // atMost と、passive の条件 selfHp（割合が動きうる枠）と対象の lowestHpRatio（回復の発火の時。plan/design-hp-ratio-readers.md）が読む
   'maxHpOnly',
   // 与える HP 回復量▲（比率。plan/design-heal-amount-up.md 2.1 節）。持つ枠が出す、量で追う回復（heal の scaling 'casterFinalMaxHp'）の
-  // 量に (1 + Σ) を掛ける（回復の発火のフレームより前に付いた件と常時の分。skills/holders/hpViews.ts の restoreAmountOf）。与ダメージの式・
+  // 量に (1 + Σ) を掛ける（回復の発火のフレームより前に付いた件と常時の分。sim/effects/holders/hpViews.ts の restoreAmountOf）。与ダメージの式・
   // 射撃は読まず、HP の割合を通して効く
   'healDealt',
   // 防御力▲（比率。plan/design-skill-stage7.md 1.3 節）。与ダメージの式は読まず、対象の絞り込み
   // 「自分より最終防御力が低い味方」（targetDefense）だけが、発火のフレームの最終防御力として読む。定義を書くときの決まり: 効果にするのは、
   // 比べの自分の側と、読む側と組む録画が読み直せたものだけ。ほかは間接の notes（段 7 の論点 4）
   'defense',
-  // 攻撃速度▲（比率。plan/design-skill-stage9.md 1.2 節）。射手のレートの蓄積に (1 + Σ) を掛ける（frame/firing.ts）
+  // 攻撃速度▲（比率。plan/design-skill-stage9.md 1.2 節）。射手のレートの蓄積に (1 + Σ) を掛ける（sim/frame/firing.ts）
   'attackSpeed',
   // バーストスキルのクールタイム X 秒▼ の維持の付いた形（T4。
   // 「その間スキル自体のクールタイムを変える」。plan/design-skill-stage11.md 3.3 節。V-0530）。scaling 'flat' だけで、
   // 値は縮める秒（正の値）。効いている間にバーストを使うと、
-  // その発動の CT が X 秒短い（frame/firstPass.ts。0 秒より短くしない）。付いた時に走っている CT（同じ発動から付いたものも）も、
+  // その発動の CT が X 秒短い（sim/frame/firstPass.ts。0 秒より短くしない）。付いた時に走っている CT（同じ発動から付いたものも）も、
   // その場で縮める（V-0566。plan/design-skill-stage15.md 2.2 節）。与ダメージの式は読まない。即時の CT▼ は cooldownReduction
   'burstCooldown',
   // 順番攻撃ダメージ▲（比率。plan/design-new-chars-1029.md 5.5 節）。「N 回順番に攻撃」の倍率ダメージ
-  // （damage の hitsRef）にだけ、別枠の乗数 (1 + Σ) で掛ける（分配ダメージ▲と同じ置き方。仮説。skills/burstDamage.ts の computeBurstHit）
+  // （damage の hitsRef）にだけ、別枠の乗数 (1 + Σ) で掛ける（分配ダメージ▲と同じ置き方。仮説。sim/effects/burstDamage.ts の computeBurstHit）
   'sequentialAttackDamage',
   // 「スキル対象の説明部分が『〜敵1機に』で終わるバーストスキルダメージ」▲（比率。plan/design-jackal.md 2 節）。説明文の対象の句が
-  // 「敵1機に」で終わる行の burstDamage（解決の印 oneEnemy）にだけ、攻撃ダメージ▲と同じ和に足す（skills/burstDamage.ts の computeBurstHit）
+  // 「敵1機に」で終わる行の burstDamage（解決の印 oneEnemy）にだけ、攻撃ダメージ▲と同じ和に足す（sim/effects/burstDamage.ts の computeBurstHit）
   'oneEnemyBurstDamage',
   // 「スキル対象の説明部分が『敵全体に』で終わるバーストスキルダメージ」▲（比率。plan/design-trina.md 2.1 節）。説明文の対象の句が
   // 「敵全体に」で終わる行の burstDamage（解決の印 allEnemies）にだけ、攻撃ダメージ▲と同じ和に足す（oneEnemyBurstDamage と同じ形）
@@ -188,7 +188,7 @@ export function isStateStat(stat: BuffStat | 'weapon'): boolean {
 }
 
 /**
- * 当たり（弾丸命中率・コア命中率）を変える状態の stat。1 パス目（frame/firstPass.ts）が窓を追い、条件が自動の枠のゲージと
+ * 当たり（弾丸命中率・コア命中率）を変える状態の stat。1 パス目（sim/frame/firstPass.ts）が窓を追い、条件が自動の枠のゲージと
  * 命中の期待値に、2 パス目と同じ N（常時 + 持続）で掛ける（plan/design-sustained-hit-rate-gauge.md）
  */
 export const HIT_STATE_STATS = ['hitRate'] as const satisfies readonly (typeof STATE_STATS)[number][];
@@ -210,7 +210,7 @@ export const FLAG_STATS = [
 
 /**
  * 1 発のペレットの数を変える stat（plan/design-dorothy-serendipity.md 2.1・2.2 節）。timed の self だけに書ける。
- * 1 パス目（frame/firstPass.ts）が窓を追い、ペレットの命中の量（pelletHit）とゲージを実効のペレットの数で数える。1 発の総ダメージは
+ * 1 パス目（sim/frame/firstPass.ts）が窓を追い、ペレットの命中の量（pelletHit）とゲージを実効のペレットの数で数える。1 発の総ダメージは
  * 変えない（固定は 1 個に総ダメージが乗り C-1074、ペレットの命中とゲージは 1 個と数える C-1075、▲は総ダメージをペレットで分ける
  * C-1076）。区間の buffs にも入り、照合の 1 ペレットの値
  * （records/observations/metrics/damage.ts の hitDamage）が割る数を決める
@@ -237,7 +237,7 @@ export function isSelfOnlyTimedStat(stat: BuffStat): boolean {
 
 /**
  * 値の固定（timed の lock）を書ける stat（plan/design-stat-lock.md 3.1 節）。どちらも比率で、持ち主の和を固定の値で上書きする
- * （skills/buffs.ts の applyStatLocks）
+ * （sim/effects/buffs.ts の applyStatLocks）
  */
 export const LOCK_STATS = ['chargeSpeed', 'reloadSpeed'] as const satisfies readonly BuffStat[];
 export type LockStat = (typeof LOCK_STATS)[number];
@@ -276,7 +276,7 @@ export function isFlagStat(stat: BuffStat): boolean {
 
 /**
  * 敵が持つ stat か（敵の受けるダメージ▲と敵の防御力▼。plan/design-holder-effects.md 2.8 節）。
- * 値は敵が受ける全ダメージに効くので、味方の各枠の区間の値に写す（skills/holders/types.ts の isEnemyEffect）
+ * 値は敵が受ける全ダメージに効くので、味方の各枠の区間の値に写す（sim/effects/holders/types.ts の isEnemyEffect）
  */
 export const ENEMY_HELD_STATS = ['damageTaken', 'enemyDefenseDown'] as const;
 
@@ -299,13 +299,13 @@ export function isEnemyHeldStat(stat: string): boolean {
  * （stat が attack のときだけ。「攻撃力が最も高い味方 1 機の攻撃力のコピー X%」。順位も写す値も「最終」の付かない攻撃力で読む。V-0627）、
  * casterMaxHp = 発動者のバフ前の最大HP × 比率を対象の最大HP に足す（stat が maxHp・maxHpOnly の timed だけ。
  * 「スキル発動者基準で最大HP（のみ）X%▲」。対象の比率は X × 発動者のバフ前の最大HP ÷ 対象のバフ前の最大HP で、件の列を対象の枠ごとに
- * 作る時に直す（skills/holders.ts）。plan/design-hp-ratio-readers.md 9 節の論点 8。V-0730）。定義を書くときの決まり: 自分にだけ付く効果には
+ * 作る時に直す（sim/effects/holders.ts）。plan/design-hp-ratio-readers.md 9 節の論点 8。V-0730）。定義を書くときの決まり: 自分にだけ付く効果には
  * 書かない（比率は X のままなので ratio で書く）、
  * perFinalMaxAmmo = 「自分の最終最大装弾数 1 発ごとに X%▲」（stat が chargeDamage の timed の self だけ。plan/design-emilia.md 2.1 節）。
  * 値は比率 × その発の時点の最終最大装弾数（上限 50 発）で、damage.ts がフルチャージの発の 1 トリガーの値を出すときに掛ける、
  * perLostHp = 「失った HP 1% ごとに X%▲」（stat が attack の timed の self だけ。plan/design-guillotine.md 2.1 節）。値は比率 ×
- * 失った HP の 1% 刻みの段の数（lostHpSteps）。HP の割合（skills/holders/hpViews.ts の selfHpRatioAt）が変わるたびに付け直す。
- * 2 パス目は値の小片を持ち主の HP の割合の段で切り（skills/holders/history.ts の valuePiecesOf）、1 パス目は読むフレームの割合で出す
+ * 失った HP の 1% 刻みの段の数（lostHpSteps）。HP の割合（sim/effects/holders/hpViews.ts の selfHpRatioAt）が変わるたびに付け直す。
+ * 2 パス目は値の小片を持ち主の HP の割合の段で切り（sim/effects/holders/history.ts の valuePiecesOf）、1 パス目は読むフレームの割合で出す
  */
 export type BuffScaling =
   | 'ratio'
