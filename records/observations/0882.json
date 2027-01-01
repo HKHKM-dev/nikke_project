@@ -166,5 +166,73 @@
     },
     "source": "V-0618",
     "readAt": "2026-11-01"
+  },
+  {
+    "id": "0882-09",
+    "recording": "0882",
+    "use": "input",
+    "kind": "timing",
+    "value": [32.323, 34.323, 68.907, 70.907, 108.194, 110.194, 122.083, 124.083, 163.342, 165.342],
+    "unit": "秒",
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows に使う",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "窓の終わりは着地の後の最初の増分の 12f 前、始まりは終わりの 2 秒前（V-1027）。戦闘開始は f847。動画からゲームへは、フルバーストの入りの止まり 22f と、I・II の発動の止まり 1f ずつを引いた"
+    },
+    "source": "V-1058",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0882-10",
+    "recording": "0882",
+    "use": "input",
+    "kind": "timing",
+    "value": [201, 1241, 2121, 2922, 3738, 4608, 5537, 6480, 7407, 8241, 9016, 9813],
+    "unit": "f",
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び。照合の setup.manualBursts に使う",
+    "method": {
+      "tool": "recipe:burst-panel",
+      "note": "I から II に替わったフレームの 5f 前（III の 00.00 の 64f 前）。戦闘開始は f847"
+    },
+    "source": "V-1058",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "0882-11",
+    "recording": "0882",
+    "use": "compare",
+    "kind": "interval",
+    "value": [225],
+    "unit": "f",
+    "description": "ユニの、3 回目の敵のジャンプの前の最後の発から明けの 1 発目まで（f7387 → f7612）。明けの 1 発目の溜めの途中でフルバーストが始まり、チャージ速度▲が付く（動画のフレーム）",
+    "method": {
+      "tool": "操作していない枠の発は tools/captures/ammo.ts --card の残弾が減ったフレーム",
+      "note": "フルバーストの入りの止まり 22f を含む。入りの止まりは録画で 21〜25f 揺れるので、許容は 3f"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotIntervals",
+      "args": {
+        "slot": 4,
+        "from": 6368,
+        "to": 6592,
+        "video": true
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "jumpWindows": "0882-09",
+        "manualBursts": "0882-10"
+      }
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "source": "V-1058",
+    "readAt": "2027-01-01"
   }
 ]

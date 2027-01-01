@@ -95,5 +95,73 @@
         "condition": "auto"
       }
     }
+  },
+  {
+    "id": "1079-05",
+    "recording": "1079",
+    "use": "input",
+    "kind": "timing",
+    "value": [32.544, 34.544, 68.703, 70.703, 108.398, 110.398, 144.71, 146.71, 170.312, 172.312],
+    "unit": "秒",
+    "description": "的のジャンプで撃てなかった窓（ゲーム内の秒。始まり・終わりの組を順に並べる）。照合の setup.jumpWindows に使う",
+    "method": {
+      "tool": "tools/captures/hud.ts --mode jumps",
+      "note": "窓の終わりは着地の後の最初の増分の 12f 前、始まりは終わりの 2 秒前（V-1027）。戦闘開始は f878。動画からゲームへは、フルバーストの入りの止まり 22f と、I・II の発動の止まり 1f ずつを引いた"
+    },
+    "source": "V-1058",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1079-06",
+    "recording": "1079",
+    "use": "input",
+    "kind": "timing",
+    "value": [213, 2115, 4159, 6056, 7954, 9942],
+    "unit": "f",
+    "description": "チェーンの始まり（I の本当の発動）のゲーム内のフレーム（戦闘開始から）の並び。照合の setup.manualBursts に使う",
+    "method": {
+      "tool": "recipe:burst-panel",
+      "note": "I から II に替わったフレームの 5f 前（III の 00.00 の 64f 前）。戦闘開始は f878"
+    },
+    "source": "V-1058",
+    "readAt": "2027-01-01"
+  },
+  {
+    "id": "1079-07",
+    "recording": "1079",
+    "use": "compare",
+    "kind": "interval",
+    "value": [355],
+    "unit": "f",
+    "description": "スノーホワイト：ヘビーアームズの、リロードをまたぐ発の間（f8818 → f9173）。込め終わり（照準の横の残弾が 6 に戻る f8949）の後、1 発目の溜めの途中でバーストを使い（III の 00.00 は f8991）、チャージ時間が 1.2 秒から 3.2 秒に延びる（動画のフレーム）",
+    "method": {
+      "tool": "発は HUD の総ダメージの増分（hud-jumps。直進する SR は撃ったフレームに出る）",
+      "note": "フルバーストの入りの止まり 22f を含む。入りの止まりは録画で 21〜25f 揺れるので、許容は 3f"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotIntervals",
+      "args": {
+        "slot": 3,
+        "from": 7861,
+        "to": 8206,
+        "video": true
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "jumpWindows": "1079-05",
+        "manualBursts": "1079-06"
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "source": "V-1058",
+    "readAt": "2027-01-01"
   }
 ]
