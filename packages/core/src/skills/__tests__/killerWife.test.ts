@@ -5,7 +5,7 @@ import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolveTimed } from '../resolve.ts';
-import { holderHitStarts } from '../../sim/effects/timeline.ts';
+import { holderHitStarts } from '../../sim/effects/triggerFrames.ts';
 
 type Effects = { effects: Record<string, unknown>[] };
 const KILLER_WIFE = 43;

@@ -44,6 +44,7 @@ export * from './skills/targets.ts';
 export * from './sim/effects/burstDamage.ts';
 export * from './sim/effects/cycles.ts';
 export * from './sim/effects/timeline.ts';
+export * from './sim/effects/triggerFrames.ts';
 export * from './sim/effects/triggers.ts';
 export * from './skills/treasure.ts';
 export * from './skills/support.ts';

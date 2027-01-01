@@ -8,7 +8,7 @@ import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { fullChargeFrameSet } from '../sim/frame/shots.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
-import { cooldownTimer } from '../sim/effects/timeline.ts';
+import { cooldownTimer } from '../sim/effects/triggerFrames.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFirstFrame, gameSecondsToFrames } from '../time.ts';

@@ -4,7 +4,7 @@ import type { EnemyInput } from '../sim/damage.ts';
 import { MEASURED_BURST_DELAYS } from '../burstDelays.ts';
 import { HEXAGON_AFTER_ACTIVATION_FRAMES, effectFrameOf, hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
 import { gameSecondsToFrames } from '../time.ts';
-import { timerFrames } from '../sim/effects/timeline.ts';
+import { timerFrames } from '../sim/effects/triggerFrames.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { dotTickFrames } from '../sim/frame/dot.ts';

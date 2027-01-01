@@ -7,7 +7,7 @@ import type { ShotLog } from '../../sim/frame/shots.ts';
 import type { SkillRaw } from '../../types.ts';
 import { computeBurstHit, resolveDamageEffects, type ResolvedSkillDamage } from '../../sim/effects/burstDamage.ts';
 import { MAX_SKILL_LEVELS, resolveTimed, resolveTrigger } from '../resolve.ts';
-import { triggerFrames } from '../../sim/effects/timeline.ts';
+import { triggerFrames } from '../../sim/effects/triggerFrames.ts';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
 import { itemsOf, startOfFire } from '../../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';

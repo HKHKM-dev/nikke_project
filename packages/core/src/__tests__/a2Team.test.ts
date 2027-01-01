@@ -5,7 +5,7 @@ import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
-import { timerFramesOf } from '../sim/effects/timeline.ts';
+import { timerFramesOf } from '../sim/effects/triggerFrames.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { characterOf, fixedSlot, fixedTeam } from './teamHelpers.ts';
 

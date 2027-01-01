@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { effectFrameOf, hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { activeItemsAt } from '../sim/effects/holders.ts';
-import { timerFramesOf } from '../sim/effects/timeline.ts';
+import { timerFramesOf } from '../sim/effects/triggerFrames.ts';
 import type { BuffStat } from '../skills/types.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

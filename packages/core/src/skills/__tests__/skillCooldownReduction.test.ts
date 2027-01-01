@@ -6,7 +6,7 @@ import { fixedTeam, fixedSlot, effectWindows } from '../../__tests__/teamHelpers
 import { runSimulation } from '../../sim/engine.ts';
 import { gameSecondsToFirstFrame, gameSecondsToFrames } from '../../time.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { cooldownTimer } from '../../sim/effects/timeline.ts';
+import { cooldownTimer } from '../../sim/effects/triggerFrames.ts';
 
 const CENTI = 80;
 type Effect = Record<string, unknown>;

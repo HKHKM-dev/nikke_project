@@ -7,7 +7,7 @@ import type { EnemyInput } from '../sim/damage.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { timerFramesOf } from '../sim/effects/timeline.ts';
+import { timerFramesOf } from '../sim/effects/triggerFrames.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { rawDefinition, type RawDefinition } from './data.ts';

@@ -1,7 +1,7 @@
 // 1 パス目のゲージを溜める効果（../gaugeEffects.ts の createGaugeEffects）のうち、クールタイムの印のある周期の発火と、そのゲージ。
 import { gameSecondsToFirstFrame } from '../../../../time.ts';
 import { resolveSkillCooldownDowns, resolveSkillCooldownReductions } from '../../../../skills/resolve.ts';
-import { cooldownTimer } from '../../../effects/timeline.ts';
+import { cooldownTimer } from '../../../effects/triggerFrames.ts';
 import { countShotEvent, type FrameEvents } from '../../../effects/triggers.ts';
 import { isTimerTrigger, SKILL_SLOTS, type ShotCountKind } from '../../../../skills/types.ts';
 import type { SkillSlot } from '../../../../types.ts';

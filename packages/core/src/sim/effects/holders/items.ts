@@ -38,8 +38,8 @@ import {
   unionItems,
   untilNextEndItems,
   weaponStartTrim,
-  type TimelineSlot,
-} from '../timeline.ts';
+} from '../triggerFrames.ts';
+import type { TimelineSlot } from '../timeline.ts';
 import {
   ENEMY,
   type GrantContent,

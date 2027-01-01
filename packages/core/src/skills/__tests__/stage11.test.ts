@@ -16,7 +16,8 @@ import type { CharacterData, ShotParams, SkillRaw } from '../../types.ts';
 import { itemsOf } from '../../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS, resolveInstant, resolveTimed } from '../resolve.ts';
 import { isEffectTarget } from '../targets.ts';
-import { triggerFrames, type TimelineSlot } from '../../sim/effects/timeline.ts';
+import { triggerFrames } from '../../sim/effects/triggerFrames.ts';
+import type { TimelineSlot } from '../../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
 

@@ -23,7 +23,8 @@ import {
 import { buildTrackItems, type ClosedItemsMemo } from '../holders/items.ts';
 import { createRecords } from '../holders/records.ts';
 import { MAX_SKILL_LEVELS, resolveInstant } from '../../../skills/resolve.ts';
-import { timerFramesOf, type TimelineSlot } from '../timeline.ts';
+import { timerFramesOf } from '../triggerFrames.ts';
+import type { TimelineSlot } from '../timeline.ts';
 import type { FrameEvents, ShotEvent } from '../triggers.ts';
 import type {
   RemoveDebuffEffect,

@@ -46,7 +46,8 @@ import {
 } from '../triggers.ts';
 import { conditionReadsItems, isEndedTrigger, staticStatesOf, type TimerTrigger } from '../../../skills/types.ts';
 import type { SkillSlot } from '../../../types.ts';
-import { timerFramesOf, type AppliedRecord, type TimelineSlot } from '../timeline.ts';
+import { timerFramesOf } from '../triggerFrames.ts';
+import type { AppliedRecord, TimelineSlot } from '../timeline.ts';
 import {
   type CounterRecord,
   type CounterSource,

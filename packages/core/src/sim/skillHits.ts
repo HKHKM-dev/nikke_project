@@ -40,15 +40,12 @@ import {
 import {
   type BuffTimeline,
   appliedFrames,
-  timerDamageFrames,
-  stateWindowTriggerFrames,
-  triggerFrames,
-  chanceFires,
   type SlotBuffState,
   segmentIndexAt,
   EMPTY_BUFF_STATE,
   type TimelineSlot,
 } from './effects/timeline.ts';
+import { timerDamageFrames, stateWindowTriggerFrames, triggerFrames, chanceFires } from './effects/triggerFrames.ts';
 import {
   grantedStateOf,
   heldStateOf,

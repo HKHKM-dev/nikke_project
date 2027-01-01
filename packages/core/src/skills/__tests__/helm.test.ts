@@ -5,7 +5,7 @@ import { makeCharacter } from '../../__tests__/fixtures.ts';
 import { computeTriggerDamage } from '../../sim/damage.ts';
 import { applyChargeBuffs, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { MAX_SKILL_LEVELS, resolveInstant, resolveTimed } from '../resolve.ts';
-import { shotCountItems } from '../../sim/effects/timeline.ts';
+import { shotCountItems } from '../../sim/effects/triggerFrames.ts';
 import { applyTreasure } from '../treasure.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';

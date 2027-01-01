@@ -9,12 +9,12 @@ import type { SkillSlot } from '../../../types.ts';
 import { unionRanges } from '../../frame/events.ts';
 import {
   buildSegments,
-  unionItems,
   type BuffTimeline,
   type ConditionSkip,
   type TimelineLandings,
   type TimelineSlot,
 } from '../timeline.ts';
+import { unionItems } from '../triggerFrames.ts';
 import {
   type AmplifiedPiece,
   type AmplifierSource,

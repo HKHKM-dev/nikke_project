@@ -2,7 +2,7 @@
 import { resolveDotEffects } from '../../../effects/burstDamage.ts';
 import type { BurstActivation } from '../../../burst/schedule.ts';
 import { isResolvedShotCount, isResolvedTimer } from '../../../../skills/resolve.ts';
-import { timerFramesOf } from '../../../effects/timeline.ts';
+import { timerFramesOf } from '../../../effects/triggerFrames.ts';
 import { countShotEvent } from '../../../effects/triggers.ts';
 import type { NamedStateId } from '../../../../skills/states.ts';
 import { isCounterFullTrigger, type ShotCountKind } from '../../../../skills/types.ts';

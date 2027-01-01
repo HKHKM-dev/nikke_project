@@ -5,7 +5,7 @@ import { burstDelaysOf } from '../burstDelays.ts';
 import { hexagonFrameOf, hitFramesOf, hitShareOf } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { timerFramesOf } from '../sim/effects/timeline.ts';
+import { timerFramesOf } from '../sim/effects/triggerFrames.ts';
 import type { TeamInput } from '../team.ts';
 import { rawDefinition } from './data.ts';
 import { characterOf, effectWindows, fixedTeam, windowsFrom } from './teamHelpers.ts';

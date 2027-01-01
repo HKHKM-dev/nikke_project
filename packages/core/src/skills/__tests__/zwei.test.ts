@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { normalAttackDamageGroup } from '../../sim/damage.ts';
 import { ZERO_BUFFS } from '../../sim/effects/buffs.ts';
-import { shotCountStackItems } from '../../sim/effects/timeline.ts';
+import { shotCountStackItems } from '../../sim/effects/triggerFrames.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { rawDefinition } from '../../__tests__/teamHelpers.ts';
 
