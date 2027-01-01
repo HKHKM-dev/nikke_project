@@ -3,7 +3,7 @@
 - 何のための文書か: ゲームの「バフ・デバフ・状態・スタック・解除・免疫」と、コードの扱いを突き合わせ、どこをどう一致させるかを決める
 - 関連: [design-debuff-removal.md](design-debuff-removal.md)・[design-debuff-removal-timed.md](design-debuff-removal-timed.md)（デバフ解除）、[design-ade.md](design-ade.md) 9 節（免疫）、[design-adjacent-allies.md](design-adjacent-allies.md) 2.5 節（スタック可能バフ▲）、[design-maids.md](design-maids.md) 9 節（スタック可能デバフ▼）、[design-skill-catalog-tooltips.md](design-skill-catalog-tooltips.md)（ゲーム内の用語の説明。以下「用語の説明」）
 - 作成日: 2027-01-01
-- 状態: 論点の判断待ち（5 節）
+- 状態: 承認済み。1 本目（`buffType` の欄）を実装した。残りは 4.4 節の 2〜4
 
 ## 0. 要点
 

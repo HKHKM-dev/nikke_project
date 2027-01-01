@@ -1,5 +1,5 @@
 // スキル定義の読み込みの検査のうち、状態の付与・解除・取り消し、スタックとカウンタの増減の読み込み。型は ../types/state.ts
-import { BUFF_TYPES } from '../buffType.ts';
+import { BUFF_TYPES, buffTypeOfContent } from '../buffType.ts';
 import { COUNTER_IDS, counterMax } from '../counters.ts';
 import { type NamedStateId, stateMatches } from '../states.ts';
 import { dependsOnContext } from '../targets.ts';
@@ -571,7 +571,7 @@ export function contentAsTimed(grant: Record<string, Json>, item: Record<string,
   }
   // クリティカル確率の固定は条件なしの stat。付与の条件は付与が発火の時に見る
   if (value.stat === 'fixedCritRate') delete fields.condition;
-  return { ...fields, ...value, kind: 'timed' };
+  return { ...fields, ...value, kind: 'timed', buffType: buffTypeOfContent(item) };
 }
 
 /** カウンタの増減（plan/design-skill-stage10.md 2.3 節）。対象は自分だけ */

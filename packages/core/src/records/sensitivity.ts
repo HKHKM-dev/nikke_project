@@ -6,6 +6,7 @@
 // 計算は全部で 1 分ほどかかるので records:minimal で回し（既定は入力の変わった観測値だけ。reusedSensitivity）、結果を
 // records/minimal/sensitivity.json に置く。records:check はそれを読む。
 import { runSimulation, type SimResult } from '../sim/engine.ts';
+import { buffTypeOfContent } from '../skills/buffType.ts';
 import { isStatContent, type EdgeShift, type SkillDefinition, type SkillEffect } from '../skills/types.ts';
 import { METRICS } from './observations/metrics/index.ts';
 import { buildTeamInput, type RecordsData } from './observations/teamInput.ts';
@@ -67,7 +68,8 @@ export function variantDefinition(
     if (!isStatContent(item)) return undefined;
     const { kind: _kind, state: _state, claims: _claims, maxStacks: _m, maxStacksRef: _mr, ...fields } = grant;
     const { claims: _itemClaims, ...value } = item;
-    entry.effects.push(alwaysOn({ ...fields, ...value, kind: 'timed' } as SkillEffect, battleSeconds));
+    const timed = { ...fields, ...value, kind: 'timed', buffType: buffTypeOfContent(item) } as SkillEffect;
+    entry.effects.push(alwaysOn(timed, battleSeconds));
     return copy;
   }
   // 同じ根（基礎版か宝物版）の、同じ状態のほかの付与

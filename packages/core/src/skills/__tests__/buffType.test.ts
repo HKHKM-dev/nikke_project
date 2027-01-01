@@ -1,9 +1,18 @@
 // バフかデバフかの欄（buffType）と、それを読む判定（plan/design-buff-state-alignment.md 4.3 節）
 import { describe, expect, it } from 'vitest';
-import { loadSkillDefinitions } from '../../../scripts/records-data.ts';
+import {
+  loadEnemies,
+  loadObservations,
+  loadRecordingsFile,
+  loadSkillDefinitions,
+  recordingMap,
+} from '../../../scripts/records-data.ts';
 import { rawDefinition } from '../../__tests__/data.ts';
 import { lacksBuffType, withAddedEffects } from '../../records/observations/setup.ts';
+import type { Observation } from '../../records/observations/types.ts';
+import { validateObservations } from '../../records/observations/validate.ts';
 import { validatePredictions } from '../../records/predictions.ts';
+import { variantDefinition } from '../../records/sensitivity.ts';
 import { isImmunityTarget, isRemovableDebuff, isStackableBuff, isStackableDebuff } from '../buffType.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { SKILL_SLOTS } from '../types.ts';
@@ -68,6 +77,15 @@ describe('buffType の読み込み', () => {
   });
 });
 
+describe('状態の中身を名前の無い効果に直す時', () => {
+  it('感度の計算で、unknown の状態の▲はデバフにならない（A2 の B モード）', () => {
+    const def = loadSkillDefinitions().find((d) => d.definition.resourceId === 811)!.definition;
+    const ref = { rid: 811, root: 'skills', slot: 'burst', index: 0, subIndex: 0 } as const;
+    const added = variantDefinition(def, ref, 'plus', 180)!.skills.burst.effects.at(-1)!;
+    expect(added).toMatchObject({ kind: 'timed', stat: 'attack', buffType: 'buff' });
+  });
+});
+
 describe('buffType の無い古い記録', () => {
   const definition = loadSkillDefinitions().find((d) => d.definition.resourceId === 17)!.definition;
   const add = (effect: Record<string, unknown>, replace?: number) =>
@@ -83,6 +101,18 @@ describe('buffType の無い古い記録', () => {
     expect(add({ ...timed, stat: 'damageTaken' })).toMatchObject({ buffType: 'debuff' });
     expect(add({ ...timed, stat: 'attack', buffType: 'none' })).toMatchObject({ buffType: 'none' });
     expect(() => add({ ...timed, stat: 'attack', decrease: true })).toThrow(/buffType が要る/);
+  });
+
+  it('欄ができた日より後に読んだ観測値には要る', () => {
+    const o = loadObservations().find(
+      (x) => x.use === 'compare' && x.compare?.setup.addEffects?.some((a) => a.effect.kind === 'timed'),
+    )!;
+    const errorsOf = (readAt: string) =>
+      validateObservations([{ ...o, readAt } as Observation], recordingMap(loadRecordingsFile()), loadEnemies()).filter(
+        (e) => e.includes('buffType'),
+      );
+    expect(errorsOf('2027-01-01')).toEqual([]);
+    expect(errorsOf('2027-01-02')).toHaveLength(1);
   });
 
   it('欄ができた後の予測には要る', () => {

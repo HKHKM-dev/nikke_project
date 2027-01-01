@@ -39,6 +39,14 @@ function isAllyDebuff(e: Judged): boolean {
   return e.buffType === 'debuff' || e.buffType === 'unknown';
 }
 
+/**
+ * 状態の中身の 1 項目を、名前の無い timed に直す時の値（読み込みの検査と感度の計算）。付与の値は写さない: 付与の unknown・none を名前の無い
+ * 効果に付けると、例外 2 で▲までデバフになる
+ */
+export function buffTypeOfContent(item: { decrease?: unknown }): BuffType {
+  return item.decrease === true ? 'debuff' : 'buff';
+}
+
 /** デバフ解除が外す効果か（解除不可を除く）。読む側の印 debuff も同じ */
 export function isRemovableDebuff(e: Judged): boolean {
   return isAllyDebuff(e) && e.undispellable !== true;
