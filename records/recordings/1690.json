@@ -1,0 +1,58 @@
+{
+  "id": "1690",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1690_privaty-um-harran_team-2.mp4",
+  "original": "2027-01-01_13-22-21.mp4",
+  "durationSec": 202.8,
+  "frames": 12167,
+  "fps": 60,
+  "sizeMB": 246.3,
+  "sha256": "1b763e0f4365",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 313,
+      "name": "プリバティ：アンカインド・メイド",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 22,
+      "name": "シグナル",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 203,
+      "name": "ルピー：ウィンターショッパー",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 240,
+      "name": "ルマニ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 230,
+      "name": "ハラン",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Water"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "",
+  "backup": {
+    "at": "2027-01-01T13:30+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
