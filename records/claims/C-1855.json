@@ -1,0 +1,16 @@
+{
+  "id": "C-1855",
+  "text": "キリ：ブラインドルドルフの S1 の、通常攻撃が 100 回命中した時のダメージのヒットは、射手の 1 ヒットぶん（target_burst_energy_pershot。1,000）のバーストゲージを、ダメージと同じヒットのフレームに溜める",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1599-14`・`1599-15`・`1600-05`。V-1071",
+  "model": "反映（data/skills/34.json の skill1 の effects[3] の gaugePerHit）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/34.json の skill1 の effects[3]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "ほかのスキルのヒットが射手の 1 ヒットぶんを溜めること（C-0085・C-0104・C-0105・C-1486・C-1503）と、CDN の target_burst_energy_pershot だけ"
+}
