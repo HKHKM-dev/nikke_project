@@ -1,0 +1,5 @@
+{
+  "section": "4",
+  "order": 10,
+  "text": "ゲージやダメージを伸ばす手動の操作（手動速射・バーストに合わせてリロードを終えておくなど）を、オプションで再現するかを決める。いまの前提はオートの射撃だけ（[requirements.md](requirements.md) 4.2 節）。バーストの撃つ順の指定は入っている（[design-burst-order.md](design-burst-order.md)）"
+}
