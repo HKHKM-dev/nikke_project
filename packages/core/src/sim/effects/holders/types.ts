@@ -257,6 +257,7 @@ export function hpRatioStepIndexOf(steps: HpRatioSteps, frame: number): number {
 /**
  * デバフ解除の選び方を確かめていない所（plan/design-debuff-removal.md 2.2 節）。targets は debuffedRandom でデバフのかかった味方が
  * N 機より多い（実機ではランダム）、states は味方にデバフが count 個より多く付いている
+ * （先に付いた順。確かめていないのは、同じ時に付いたものどうしの順と、解除と同時に付いたもの）
  */
 export type RemoveDebuffGuess = 'targets' | 'states';
 

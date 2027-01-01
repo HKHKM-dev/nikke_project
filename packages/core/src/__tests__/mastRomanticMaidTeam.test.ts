@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { enemyEventsOf, enemyLandingsOf } from '../enemies.ts';
 import { effectFrameOf } from '../sim/burst/schedule.ts';
 import { landingMix } from '../sim/frame/landing.ts';
-import { planTeamRun } from '../sim/frame/plan.ts';
+import { planTeamRun, type TeamPlan } from '../sim/frame/plan.ts';
+import { removeDebuffNotes } from '../sim/engineNotes.ts';
 import { runSimulation } from '../sim/engine.ts';
 import type { BuildEffect } from '../buildEffects.ts';
 import type { TeamInput } from '../team.ts';
@@ -293,6 +294,26 @@ describe('デバフ解除の決め打ちの注記', () => {
     expect(notes[1]!.map((n) => [n.level, n.code])).toEqual([['approx', 'remove-debuff-targets']]);
     expect(notes[0]).toEqual([]);
     expect(notes[2]).toEqual([]);
+  });
+
+  it('notes that the earliest debuffs are removed when an ally has more debuffs than the count', () => {
+    const effect = {
+      effectIndex: 0,
+      source: { resourceId: COCOA, skill: 'skill1', name: { ja: '解除', en: 'Cleanse' } },
+    };
+    const record = { frame: 10, sourceSlotIndex: 1, effect, guess: 'states', limit: 1 };
+    const history = { removeDebuffGuesses: [record, { ...record, frame: 20 }] } as unknown as TeamPlan['history'];
+    expect(removeDebuffNotes(history, 0)).toEqual([]);
+    expect(removeDebuffNotes(history, 1)).toEqual([
+      {
+        level: 'approx',
+        code: 'remove-debuff-states',
+        message: {
+          ja: 'デバフ解除（解除）で、デバフが 1 個より多く付いた味方がいた時が 2 回あった。ゲーム内の説明どおり、先に付いた順に 1 個を外した。同じ時に付いたデバフどうしの順と、解除と同時に付いたデバフの扱いは確かめていない',
+          en: 'Debuff removal (Cleanse) found an ally with more than 1 debuffs 2 time(s). As the in-game description says, the model removes the 1 earliest. The order of debuffs applied at the same time, and debuffs applied at the same time as the removal, are unverified',
+        },
+      },
+    ]);
   });
 
   it('does not note with the current definitions', () => {
