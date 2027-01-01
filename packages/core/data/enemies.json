@@ -777,9 +777,9 @@
       "measuredAt": "2026-12-31",
       "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036。英語の名前は確かめていない",
       "eventSets": [],
-      "defaultConditions": {"AR":{"coreHitRate":1,"distanceBonus":false},"MG":{"coreHitRate":1,"distanceBonus":false}},
+      "defaultConditions": {"AR":{"coreHitRate":0.55,"distanceBonus":false},"SMG":{"coreHitRate":0.55,"distanceBonus":false},"MG":{"coreHitRate":0.55,"distanceBonus":false}},
       "notes": [
-        { "level": "assumed", "ja": "MG と AR は、始めの約 1 分半はコアにほとんど当たらず、その後は約 9 割が当たった。始めから終わりまでの目安の値がまだ無いので、既定のコア命中率 100% のまま計算する（実戦より高く出る）" },
+        { "level": "assumed", "ja": "MG・AR・SMG のオートの射撃は、始めの約 80 秒はコアにほとんど当たらず、その後は約 9 割が当たった。計算では時間で分けず、始めから終わりまでの割合の目安を使うので、ダメージが前半か後半に偏る部隊では実戦とずれる" },
         { "level": "assumed", "ja": "SR のオートの射撃はコアに当たらなかった（確かめたのは約 16 秒の間だけ）。手動で顔の中央の少し上を狙うと当たった" },
         { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には全部乗り、AR の手動の射撃には乗らなかった" }
       ]
