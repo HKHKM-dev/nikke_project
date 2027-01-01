@@ -1,14 +1,17 @@
 // 編成の入力（枠・条件・スキル）の型と、入力の検証。結果の型（TeamResult）は sim/teamResultTypes.ts。
 // 1 パス目は sim/frame/plan.ts、計算の入口は sim/engine.ts の runSimulation。
-import type { BurstOrder } from './sim/burst/controller.ts';
-import type { BurstScheduleModel } from './sim/burst/schedule.ts';
-import type { TriggerCondition, EnemyInput } from './sim/damage.ts';
+import type {
+  BurstOrder,
+  BurstScheduleModel,
+  TriggerCondition,
+  EnemyInput,
+  ConditionMode,
+  AttackRounding,
+  SustainedDamagePlacement,
+  FrameRange,
+} from './inputTypes.ts';
 import type { BuildEffect } from './buildEffects.ts';
-import type { ConditionMode } from './sim/frame/landing.ts';
-import type { AttackRounding } from './sim/effects/buffs.ts';
-import type { SustainedDamagePlacement } from './sim/effects/burstDamage.ts';
 import type { SkillLevels } from './skills/resolve.ts';
-import type { FrameRange } from './sim/effects/timeline.ts';
 import { type TreasurePhase, treasureSlots } from './skills/treasure.ts';
 import {
   type SkillDefinition,

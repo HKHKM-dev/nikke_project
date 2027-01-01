@@ -6,7 +6,7 @@ import type { CharacterData, Locale, LocalizedText, ShotParams, SkillRaw } from 
 import { burstWindowTrimOf } from '../burstDelays.ts';
 import { GAME_SECONDS_PER_FRAME, gameSecondsToFrames } from '../time.ts';
 import { isChargeWeapon } from '../weapons.ts';
-import type { ChangedWeapon } from '../sim/effects/buffs.ts';
+import type { ChangedWeapon } from './changedWeapon.ts';
 import type { BuffType } from './buffType.ts';
 import type { CounterId } from './counters.ts';
 import {
