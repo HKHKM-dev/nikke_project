@@ -145,6 +145,10 @@
       "tool": "使い捨てのスクリプト",
       "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1073）を 1 フレームずつ切り出して目で読んだ"
     },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
     "source": "V-1070",
     "readAt": "2027-01-02"
   },
@@ -163,6 +167,10 @@
       "tool": "使い捨てのスクリプト",
       "note": "エイダの枠の残弾の表示を 1 フレームずつ切り出して目で読んだ"
     },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
     "source": "V-1070",
     "readAt": "2027-01-02"
   },
@@ -177,6 +185,10 @@
     "method": {
       "tool": "recipe:hud-jumps@3",
       "note": "00.00 の 184f 後の増分"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
     },
     "source": "V-1070",
     "readAt": "2027-01-02"
@@ -193,6 +205,10 @@
       "tool": "使い捨てのスクリプト",
       "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1073）を 1 フレームずつ切り出して目で読んだ"
     },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
     "source": "V-1070",
     "readAt": "2027-01-02"
   },
@@ -207,6 +223,10 @@
     "method": {
       "tool": "使い捨てのスクリプト",
       "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1073）を 1 フレームずつ切り出して目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
     },
     "source": "V-1070",
     "readAt": "2027-01-02"
@@ -234,6 +254,406 @@
         "events": ["range-3min-jump"],
         "burst": true,
         "condition": "auto",
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-16",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [484],
+    "description": "1 回目のフルバーストの 00.00 から、グレイブの完全計算が S1 で外れたフレームまで（`1720-14`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列を 1 フレームずつ切り出して目で読んだフレームから出した。許容 5f: モデルの S1 は、フルバースト 1 回ごとに約 0.5f ずつ録画より早くなり、8 回目で 4f になる（入りの止まりの端数）。外れない時の終わりとは 10f 以上離れている"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "stateEnd",
+        "state": "prediction",
+        "anchor": "fullBurst:0",
+        "within": "window",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-17",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [191],
+    "description": "5 回目のフルバーストの 00.00 から、グレイブの完全計算が S1 で外れたフレームまで（`1720-14`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列を 1 フレームずつ切り出して目で読んだフレームから出した。許容 5f: モデルの S1 は、フルバースト 1 回ごとに約 0.5f ずつ録画より早くなり、8 回目で 4f になる（入りの止まりの端数）。外れない時の終わりとは 10f 以上離れている"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "stateEnd",
+        "state": "prediction",
+        "anchor": "fullBurst:4",
+        "within": "window",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-18",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [486],
+    "description": "7 回目のフルバーストの 00.00 から、グレイブの完全計算が S1 で外れたフレームまで（`1720-14`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列を 1 フレームずつ切り出して目で読んだフレームから出した。許容 5f: モデルの S1 は、フルバースト 1 回ごとに約 0.5f ずつ録画より早くなり、8 回目で 4f になる（入りの止まりの端数）。外れない時の終わりとは 10f 以上離れている"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "stateEnd",
+        "state": "prediction",
+        "anchor": "fullBurst:6",
+        "within": "window",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-19",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [778],
+    "description": "3 回目のフルバーストの 00.00 から、グレイブの放熱が S1 で外れたフレームまで（`1720-13`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列を 1 フレームずつ切り出して目で読んだフレームから出した。許容 5f: モデルの S1 は、フルバースト 1 回ごとに約 0.5f ずつ録画より早くなり、8 回目で 4f になる（入りの止まりの端数）。外れない時の終わりとは 10f 以上離れている"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "stateEnd",
+        "state": "heatEmission",
+        "anchor": "fullBurst:2",
+        "within": "afterWindow",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-20",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [779],
+    "description": "6 回目のフルバーストの 00.00 から、グレイブの放熱が S1 で外れたフレームまで（`1720-13`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列を 1 フレームずつ切り出して目で読んだフレームから出した。許容 5f: モデルの S1 は、フルバースト 1 回ごとに約 0.5f ずつ録画より早くなり、8 回目で 4f になる（入りの止まりの端数）。外れない時の終わりとは 10f 以上離れている"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "stateEnd",
+        "state": "heatEmission",
+        "anchor": "fullBurst:5",
+        "within": "afterWindow",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-21",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [190],
+    "description": "2 回目のフルバーストの 00.00 から、エイダの特殊改造が外れて発が出たフレームまで（`1720-11`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "エイダの枠の残弾が減ったフレーム（溜めが短くなって出た発）を、特殊改造の終わりとした。許容 5f: モデルの S1 は、フルバースト 1 回ごとに約 0.5f ずつ録画より早くなり、8 回目で 4f になる（入りの止まりの端数）。外れない時の終わりとは 10f 以上離れている"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 4,
+        "event": "stateEnd",
+        "state": "specialModification",
+        "anchor": "fullBurst:1",
+        "within": "window",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-22",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [175],
+    "description": "8 回目のフルバーストの 00.00 から、エイダの特殊改造が外れて発が出たフレームまで（`1720-11`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "エイダの枠の残弾が減ったフレーム（溜めが短くなって出た発）を、特殊改造の終わりとした。許容 5f: モデルの S1 は、フルバースト 1 回ごとに約 0.5f ずつ録画より早くなり、8 回目で 4f になる（入りの止まりの端数）。外れない時の終わりとは 10f 以上離れている"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 4,
+        "event": "stateEnd",
+        "state": "specialModification",
+        "anchor": "fullBurst:7",
+        "within": "window",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-23",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 53166,
+    "description": "1 回目のフルバーストの、S1 の後のアスカ：WILLE の発（コア・非会心）。通常攻撃ダメージ 40%▼も▲も残った値（▼だけ外れるなら 88,665）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "00.00 からの動画のフレームから、入りの止まりの 24f を引いた所。S1 は同じ数え方で 460f"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "fullBurst": 0,
+        "frame": 490,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.000049999999999999996
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-24",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 59953,
+    "description": "7 回目のフルバーストの、S1 の直後のアスカ：WILLE の発（コア・非会心・距離ボーナスあり）。▼も▲も残った値",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "00.00 からの動画のフレームから、入りの止まりの 24f を引いた所。S1 は同じ数え方で 461f"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "fullBurst": 6,
+        "frame": 464,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "rel": 0.000049999999999999996
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1720-09"
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1720-25",
+    "recording": "1720",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 60766,
+    "description": "同じ回の、その後の発（コア・非会心・距離ボーナスあり）。S1 の前から続く段のとおりに上がっている",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "00.00 からの動画のフレームから、入りの止まりの 24f を引いた所。S1 は同じ数え方で 461f"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "fullBurst": 6,
+        "frame": 480,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "rel": 0.000049999999999999996
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
         "manualBursts": "1720-09"
       }
     },

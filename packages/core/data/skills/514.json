@@ -33,7 +33,8 @@
             }
           ],
           "claims": [
-            "C-1120"
+            "C-1120",
+            "C-1849"
           ]
         },
         {
@@ -175,61 +176,28 @@
           "state": "prediction",
           "trigger": "burstUse",
           "target": "self",
-          "buffType": "none",
+          "buffType": "unknown",
           "durationSeconds": 10,
           "claims": [
             "C-1118",
-            "C-1119"
-          ]
-        },
-        {
-          "kind": "timed",
-          "trigger": "burstUse",
-          "target": "self",
-          "buffType": "buff",
-          "stat": "infiniteAmmo",
-          "durationSeconds": 10,
-          "claims": [
-            "C-1118",
-            "C-1119"
-          ]
-        },
-        {
-          "kind": "timed",
-          "trigger": "burstUse",
-          "target": "self",
-          "buffType": "buff",
-          "stat": "pierce",
-          "durationSeconds": 10,
-          "claims": [
-            "C-1118",
-            "C-1119"
-          ]
-        },
-        {
-          "kind": "timed",
-          "trigger": "burstUse",
-          "target": "self",
-          "buffType": "buff",
-          "stat": "pierceDamage",
-          "ref": 2,
-          "durationSeconds": 10,
-          "claims": [
-            "C-1118",
-            "C-1119"
-          ]
-        },
-        {
-          "kind": "timed",
-          "trigger": "burstUse",
-          "target": "self",
-          "buffType": "buff",
-          "stat": "critRate",
-          "ref": 6,
-          "durationSeconds": 10,
-          "claims": [
-            "C-1118",
-            "C-1119"
+            "C-1119",
+            "C-1846"
+          ],
+          "contents": [
+            {
+              "stat": "infiniteAmmo"
+            },
+            {
+              "stat": "pierce"
+            },
+            {
+              "stat": "pierceDamage",
+              "ref": 2
+            },
+            {
+              "stat": "critRate",
+              "ref": 6
+            }
           ]
         },
         {

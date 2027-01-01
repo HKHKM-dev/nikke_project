@@ -5,6 +5,7 @@ import type { EnemyInput } from '../sim/damage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import { piecesOf } from './historyHelpers.ts';
 import { rawDefinition } from './data.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';
@@ -44,5 +45,53 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, cocoa }) => 
   it('gives no buff windows or instants from Cocoa (C-0977)', () => {
     expect(piecesOf(plan).filter((w) => w.sourceSlotIndex === cocoa)).toEqual([]);
     expect(plan.instants.filter((e) => e.sourceSlotIndex === cocoa)).toEqual([]);
+  });
+});
+
+// V-1070（録画 1719・1720 の編成）。どの状態を丸ごと外し、どれを外さないか
+describe('ココアの S1 のデバフ解除の相手（C-1846〜C-1850）', () => {
+  /** S1 の効くフレーム（CT 15 秒ごと。C-0822） */
+  const S1 = Array.from({ length: 11 }, (_, k) => 887 + 883 * k);
+  const during = (w: { start: number; end: number }) => S1.find((f) => w.start < f && f < w.end);
+  const windows = (plan: ReturnType<typeof planTeamRun>, holder: number, state: string) =>
+    itemsOf(plan.history, { holder, state: state as never });
+
+  it('K の正義の実現は、S1 のたびに 2 人から外れる', () => {
+    const plan = planTeamRun({ ...team([fixedSlot(COCOA), fixedSlot(41)], 1), burst: false });
+    for (const holder of [0, 1]) {
+      const items = windows(plan, holder, 'fulfillmentOfRighteousness');
+      expect(items.filter(during)).toEqual([]);
+      for (const f of S1) expect(items.some((w) => w.end === f)).toBe(true);
+    }
+  });
+
+  describe('グレイブ・アスカ：WILLE・エイダ', () => {
+    const plan = planTeamRun(team([fixedSlot(COCOA), fixedSlot(514), fixedSlot(835), fixedSlot(840)], 2));
+
+    it.each([
+      ['完全計算', 1, 'prediction'],
+      ['放熱', 1, 'heatEmission'],
+      ['特殊改造', 3, 'specialModification'],
+    ])('%s は、途中に来た S1 で外れる', (_name, holder, state) => {
+      const items = windows(plan, holder, state);
+      expect(items.filter(during)).toEqual([]);
+      expect(items.some((w) => S1.includes(w.end))).toBe(true);
+    });
+
+    it('完全計算が外れると、自分に付く装弾数無限も切れ、放熱が始まる', () => {
+      const cut = windows(plan, 1, 'prediction').filter((w) => S1.includes(w.end));
+      const infinite = piecesOf(plan).filter((w) => w.slotIndex === 1 && w.effect.stat === 'infiniteAmmo');
+      const heat = windows(plan, 1, 'heatEmission');
+      for (const w of cut) {
+        expect(infinite.some((p) => p.end === w.end)).toBe(true);
+        expect(heat.some((h) => h.start === w.end)).toBe(true);
+      }
+    });
+
+    it('アスカ：WILLE の通常攻撃ダメージ▼は、途中に S1 が来ても 9 秒続く', () => {
+      const down = piecesOf(plan).filter((w) => w.slotIndex === 2 && w.effect.stat === 'normalAttackDamage');
+      expect(down.some(during)).toBe(true);
+      for (const w of down) expect(S1).not.toContain(w.end);
+    });
   });
 });

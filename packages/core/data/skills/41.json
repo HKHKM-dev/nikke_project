@@ -107,7 +107,8 @@
             "en": "Read as re-applied each time Tilted Scale is applied (each last bullet, even at max stacks), restarting the 10 s duration (similar effects cannot be stacked; unchecked). The durations of Effects 1 and 2 (values 02 and 04) are both 10 s, so they follow the state's duration"
           },
           "claims": [
-            "C-1497"
+            "C-1497",
+            "C-1847"
           ]
         },
         {

@@ -11,6 +11,10 @@
       "tool": "使い捨てのスクリプト",
       "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1073）を 1 フレームずつ切り出して目で読んだ"
     },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
     "source": "V-1070",
     "readAt": "2027-01-02"
   },
@@ -25,6 +29,10 @@
     "method": {
       "tool": "使い捨てのスクリプト",
       "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1073）を 1 フレームずつ切り出して目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
     },
     "source": "V-1070",
     "readAt": "2027-01-02"
@@ -44,6 +52,10 @@
       "tool": "recipe:hud-jumps@3",
       "note": "200,000 未満の増分を、45f を超える間で区切った。戦闘開始は timer.ts --mode ticks"
     },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
     "source": "V-1070",
     "readAt": "2027-01-02"
   },
@@ -61,6 +73,123 @@
     "method": {
       "tool": "recipe:hud-jumps@3",
       "note": "それぞれの区間でいちばん多い増分のうち、比が合う組"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1719-05",
+    "recording": "1719",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [887, 1770, 2653, 3536, 4419, 5302, 6185, 7068, 7951, 8835, 9718],
+    "description": "正義の実現が K から外れたフレーム（戦闘開始 f897 から。`1719-01` と同じ 11 回）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列を 1 フレームずつ切り出して目で読んだフレームから出した"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "fulfillmentOfRighteousness",
+        "count": 11
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1719-06",
+    "recording": "1719",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 9044,
+    "description": "5 回目の S1 の前の K の発（コアでない会心）。正義の実現の攻撃ダメージ▲が乗っている",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "戦闘開始 f897 から 4387・4392f の増分。S1 は 4419f"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 4392,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.000049999999999999996
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1719-07",
+    "recording": "1719",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 8176,
+    "description": "5 回目の S1 の後の K の発（コアでない会心）。正義の実現の攻撃ダメージ▲が無い",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "戦闘開始 f897 から 4443・4448f の増分。付き直しは 4510f"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 4448,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.000049999999999999996
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
     },
     "source": "V-1070",
     "readAt": "2027-01-02"

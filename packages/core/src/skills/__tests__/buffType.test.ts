@@ -31,15 +31,20 @@ const named = (predicate: typeof isRemovableDebuff): string[] => {
 };
 
 describe('buffType の判定', () => {
-  it('デバフ解除が外すのは、ほろ酔いと、味方に付く名前の無い▼だけ（例外は今の計算のまま）', () => {
+  it('デバフ解除が外すのは、録画で確かめた状態（と同じ扱いの仮説）と、味方に付く名前の無い debuff だけ。免疫はほろ酔いだけ', () => {
     expect(named(isRemovableDebuff)).toMatchInlineSnapshot(`
       [
         "15 maxAmmo",
         "170 maxAmmo",
         "260 maxAmmo",
         "354 drunken",
-        "835 normalAttackDamage",
-        "835 spinUpSpeed",
+        "41 fulfillmentOfRighteousness",
+        "514 heatEmission",
+        "514 prediction",
+        "620 proofOfViolation",
+        "75 noisePollution",
+        "821 freezingWitch",
+        "840 specialModification",
       ]
     `);
     expect(named(isImmunityTarget)).toEqual(['354 drunken']);

@@ -137,7 +137,8 @@
             "en": "Special Modification. It applies only to the first shot after the Burst (and its charge). Charge Speed ▼ 300% makes the charge time 4 times longer (1 s to 4 s; subtractive formula); if a charge is in progress at the Burst, the frames already charged are kept. Charge Damage ▲ 1500% adds to the full charge multiplier (250%)"
           },
           "claims": [
-            "C-0786"
+            "C-0786",
+            "C-1848"
           ]
         }
       ]
