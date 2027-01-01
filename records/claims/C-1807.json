@@ -4,8 +4,8 @@
   "state": "仮説",
   "topic": "射撃（間隔・リロード・チャージ）",
   "grade": "単独実測",
-  "basis": "`1667-15`・`1667-16`。V-1045",
-  "model": "未反映。モデルは満タンで戻してから残弾の 100% を引くので、いつも 0 になってリロードする（frame/shooter.ts の resumeShooter と drainAmmo）",
+  "basis": "`1667-15`・`1667-16`。V-1045。`1692-08`。V-1054",
+  "model": "frame/shooter.ts の resumeKeptShooter と frame/firstPass/instants.ts の ammoDecrease。data/skills/104.json の skill1 の effects[0]（returnKeepsAmmo）と effects[1]",
   "replaces": [],
   "updated": "2027-01-01",
   "subject": {
@@ -16,5 +16,6 @@
       "recording": "1667",
       "role": "仮説の出どころ"
     }
-  ]
+  ],
+  "parameterFree": "説明文の「残弾数 100% 低下」と、表示の残弾・最大装弾数だけ。合わせた定数は無い"
 }

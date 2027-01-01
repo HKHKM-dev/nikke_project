@@ -1795,6 +1795,7 @@ function resolveWeaponChange(
       ...(effect.aimedSwapNoAimOut ? { aimedSwapNoAimOut: true as const } : {}),
       ...(effect.swapAtActivation ? { swapAtActivation: true as const } : {}),
       ...(effect.returnFirstShotFrames !== undefined ? { returnFirstShotFrames: effect.returnFirstShotFrames } : {}),
+      ...(effect.returnKeepsAmmo ? { returnKeepsAmmo: true as const } : {}),
       ...(effect.returnCooldownFrames !== undefined ? { returnCooldownFrames: effect.returnCooldownFrames } : {}),
       ...(effect.infiniteAmmo ? { infiniteAmmo: true as const } : {}),
       ...(effect.chargeTimeFixed ? { fixedChargeTime: true as const } : {}),

@@ -56,7 +56,7 @@ export const MAX_AMMO_CLAMP_ON_DECREASE = true;
 
 /** 最大装弾数が残弾より小さくなっていたら残弾を削る（MAX_AMMO_CLAMP_ON_DECREASE） */
 export function clampAmmoToMax(state: ShooterState, params: FiringParams): void {
-  if (MAX_AMMO_CLAMP_ON_DECREASE && state.ammo > params.maxAmmo) state.ammo = params.maxAmmo;
+  if (MAX_AMMO_CLAMP_ON_DECREASE && !state.keptAmmo && state.ammo > params.maxAmmo) state.ammo = params.maxAmmo;
 }
 
 export type ShooterPhase =
@@ -125,6 +125,8 @@ export type ShooterState = {
    * （その時に待ちを決める）。リロード中も持たない。無ければキーごと無い
    */
   chargeElapsed?: number;
+  /** 持ち替えの時の残弾で戻ったフレーム（resumeKeptShooter）。同じフレームの残弾数減少まで、残弾を最大に削らない。無ければキーごと無い */
+  keptAmmo?: true;
 };
 
 /** 窓の始まりの後の待ち（ShooterState.hidePending） */
@@ -429,6 +431,7 @@ export function drainAmmo(
   params: FiringParams,
   startOffset = 0,
 ): void {
+  delete state.keptAmmo;
   if (amount <= 0 || params.infiniteAmmo) return;
   state.ammo = Math.max(0, state.ammo - amount);
   if (state.ammo > 0 || state.phase === 'reloading') return;
@@ -487,6 +490,30 @@ export function resumeShooter(
   state.ammo = params.maxAmmo;
   state.lastShot = false;
   state.wait = wait ?? reloadFirstShotFrames(shot, model, params);
+}
+
+/**
+ * 使用武器の変更が終わった枠を、持ち替えの時の残弾で戻す（WeaponChangeEffect.returnKeepsAmmo。C-1807）。撃っている途中だった枠の
+ * 次の発は、持ち替えの時の残りと wait の長いほう（発射レートの蓄積を待ちの分だけ進める）。残弾の最大への削りは、同じフレームの残弾数減少
+ * （drainAmmo）の後にする
+ */
+export function resumeKeptShooter(
+  state: ShooterState,
+  shot: ShotParams,
+  model: WeaponModel,
+  params: FiringParams,
+  wait: number,
+): void {
+  const { ammo, acc, phase } = state;
+  if (phase !== 'ready') resumeShooter(state, shot, model, params);
+  else {
+    const rate = rateAfterShots(shot, state.spunShots, params.rateScale) / MAX_RPM;
+    state.acc = Math.min(acc + wait * rate, 1 - rate);
+    state.wait = wait;
+    state.lastShot = false;
+  }
+  state.ammo = ammo;
+  state.keptAmmo = true;
 }
 
 /**

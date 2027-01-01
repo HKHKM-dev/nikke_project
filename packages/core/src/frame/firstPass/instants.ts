@@ -298,7 +298,7 @@ export function createInstants({
           // 始まる（V-0695 のラプラス）。始まりを最後の発のフレームに戻し、その発の蓄積の余りのぶん前にする
           drainAmmo(
             state,
-            Math.ceil(state.ammo * src.effect.value - 1e-9),
+            Math.ceil((state.keptAmmo ? params.maxAmmo : state.ammo) * src.effect.value - 1e-9),
             params.weapon?.shot ?? slot.character.shot,
             model,
             params,

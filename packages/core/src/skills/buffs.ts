@@ -34,6 +34,8 @@ export type ChangedWeapon = {
   swapAtActivation?: true;
   /** 撃ち切りの最後の弾丸から基礎の武器の最初の発まで（WeaponChangeEffect.returnFirstShotFrames） */
   returnFirstShotFrames?: number;
+  /** 基礎の武器を持ち替えの時の残弾で戻す（WeaponChangeEffect.returnKeepsAmmo） */
+  returnKeepsAmmo?: true;
   /** 撃ち切りの最後の弾丸から、同じ枠のクールタイムの周期の発動の待ちが明けるまで（WeaponChangeEffect.returnCooldownFrames） */
   returnCooldownFrames?: number;
   /** 変更後の武器は撃っても残弾を減らさない（WeaponChangeEffect.infiniteAmmo） */

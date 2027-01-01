@@ -17,6 +17,7 @@ import {
   beginHide,
   hideShooter,
   initialShooter,
+  resumeKeptShooter,
   resumeShooter,
   chargeProgressFrames,
   stepShooter,
@@ -238,7 +239,8 @@ export function createShooters({
         ended?.returnFirstShotFrames !== undefined && lastShot !== undefined
           ? Math.max(0, lastShot + ended.returnFirstShotFrames - f)
           : undefined;
-      resumeShooter(shooters[i]!, slot.character.shot, model, params, wait);
+      if (ended?.returnKeepsAmmo) resumeKeptShooter(shooters[i]!, slot.character.shot, model, params, wait!);
+      else resumeShooter(shooters[i]!, slot.character.shot, model, params, wait);
     }
   };
   // 持ち替えの空き（burst/landing.ts の holdFireUntilEffect。C-0452）: 発動か発動の印から効果の発火のフレームまで、基礎の武器を撃たない

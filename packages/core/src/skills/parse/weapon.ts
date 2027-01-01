@@ -49,6 +49,7 @@ export function parseWeaponChangeEffect(v: Record<string, Json>, path: string): 
       'aimedSwapNoAimOut',
       'swapAtActivation',
       'returnFirstShotFrames',
+      'returnKeepsAmmo',
       'returnCooldownFrames',
       'infiniteAmmo',
       'maxAmmoBuffed',
@@ -191,6 +192,12 @@ export function parseWeaponChangeEffect(v: Record<string, Json>, path: string): 
   if (v.returnFirstShotFrames !== undefined) {
     if (!untilEmpty) fail(`${path}.returnFirstShotFrames`, 'returnFirstShotFrames needs maxAmmoRef');
     effect.returnFirstShotFrames = parsePositiveInt(v.returnFirstShotFrames, `${path}.returnFirstShotFrames`);
+  }
+  if (v.returnKeepsAmmo !== undefined) {
+    parseTrue(v.returnKeepsAmmo, `${path}.returnKeepsAmmo`);
+    if (effect.returnFirstShotFrames === undefined)
+      fail(`${path}.returnKeepsAmmo`, 'returnKeepsAmmo needs returnFirstShotFrames');
+    effect.returnKeepsAmmo = true;
   }
   // 撃ち切りの後に、同じ枠のクールタイムの周期の発動を待たせる長さ（plan/design-snow-white.md 8.3 節の論点 7）
   if (v.returnCooldownFrames !== undefined) {

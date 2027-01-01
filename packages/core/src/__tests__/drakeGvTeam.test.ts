@@ -5,10 +5,14 @@
 import { describe, expect, it } from 'vitest';
 import { hitFramesOf } from '../burst/schedule.ts';
 import { planTeamRun } from '../frame/plan.ts';
+import { firingParams } from '../frame/firing.ts';
+import { drainAmmo, initialShooter, resumeKeptShooter, type ShooterState, stepShooter } from '../frame/shooter.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { itemsOf } from '../skills/holders.ts';
+import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
-import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
+import { DEFAULT_WEAPON_MODEL } from '../weapons.ts';
+import { fixedSlot, fixedTeam, rangeEnemyWithEvents, rawDefinition } from './teamHelpers.ts';
 
 const DRAKE_GV = 104;
 const SHOTS = 6;
@@ -182,4 +186,62 @@ it('counts the ally gauge of Over Overdrive shots by 15 pellets (C-0627)', () =>
   expect(over.length).toBeGreaterThan(0);
   // 最初の数発は、アニス：スターの最初の発が着く前の量（C-0620）なので、最後の発を基準にする
   for (const x of over) expect(x / base.at(-1)!).toBeCloseTo(1.5, 6);
+});
+
+describe('元の SG の残弾（returnKeepsAmmo。C-1807）', () => {
+  const shot = fixedSlot(DRAKE_GV).character.shot;
+  const params = { ...firingParams(shot), maxAmmo: 13 };
+  const WAIT = 23;
+  /** 持ち替えの時の残弾 ammo と、次の発までの進み acc で戻し、同じフレームに 100% 引く。次の発までのフレーム（リロードなら null） */
+  const back = (ammo: number, acc: number) => {
+    const state: ShooterState = {
+      ...initialShooter(shot),
+      phase: 'ready',
+      ammo,
+      acc,
+      shotsInMagazine: 3,
+      spunShots: 3,
+      wait: 0,
+    };
+    resumeKeptShooter(state, shot, DEFAULT_WEAPON_MODEL, params, WAIT);
+    stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params);
+    drainAmmo(state, params.maxAmmo, shot, DEFAULT_WEAPON_MODEL, params);
+    const left = state.ammo;
+    if (state.phase === 'reloading') return { left, wait: null };
+    let wait = 1;
+    while (stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params) === 0) wait += 1;
+    return { left, wait };
+  };
+
+  it('takes 100% of the max ammo off the rounds kept at the switch, and reloads only when none are left', () => {
+    expect([9, 13, 14, 17, 20].map((ammo) => back(ammo, 0.5).left)).toEqual([0, 0, 1, 4, 7]);
+    expect(back(13, 0.5).wait).toBeNull();
+    expect(back(14, 0.5).wait).not.toBeNull();
+  });
+
+  it('fires after the longer of the wait and the time left to the next shot', () => {
+    expect(back(17, 0.95).wait).toBe(WAIT);
+    expect(back(17, 0.5).wait).toBe(WAIT);
+    // 撃った直後の持ち替えは、90rpm の 1 発分が残る
+    expect(back(17, 0).wait).toBeGreaterThanOrEqual(38);
+    expect(back(17, 0).wait).toBeLessThanOrEqual(40);
+  });
+
+  it('keeps firing without a reload in the recorded team when an ammo buff expires during the change', () => {
+    const slots = [82, 195, 514, DRAKE_GV, 103].map((id): TeamSlotInput => fixedSlot(id, { conditionMode: 'auto' }));
+    const plan = planTeamRun(fixedTeam(slots, 2, { enemy: rangeEnemyWithEvents() }));
+    const log = plan.shots[3]!;
+    const gaps = log.weaponChangeEnds!.map((e) => log.frames.find((f) => f >= e)! - e).filter((g) => g >= 0);
+    expect(gaps.some((g) => g < 45)).toBe(true);
+    expect(gaps.some((g) => g > 80)).toBe(true);
+  });
+
+  it('accepts the field only with returnFirstShotFrames', () => {
+    const raw = structuredClone(rawDefinition(DRAKE_GV)) as {
+      skills: { skill1: { effects: Record<string, unknown>[] } };
+    };
+    expect(() => parseSkillDefinition(raw)).not.toThrow();
+    delete raw.skills.skill1.effects[0]!.returnFirstShotFrames;
+    expect(() => parseSkillDefinition(raw)).toThrow(/returnKeepsAmmo needs returnFirstShotFrames/);
+  });
 });
