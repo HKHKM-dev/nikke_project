@@ -29,7 +29,13 @@ describe('S1 のクールタイムを縮める仮の効果のあるノベル単�
   });
   const plan = planTeamRun(input);
   const s1Hits = plan.skillHits.filter((h) => h.slotIndex === 0 && h.effect.source.skill === 'skill1');
-  const down = itemsOf(plan.history, { sourceSlotIndex: 0, kind: 'timed', skill: 'skill1', stat: 'enemyDefenseDown' });
+  const down = itemsOf(plan.history, {
+    sourceSlotIndex: 0,
+    kind: 'timed',
+    named: false,
+    skill: 'skill1',
+    stat: 'enemyDefenseDown',
+  });
 
   it('hits with S1 earlier than the plain period', () => {
     expect(s1Hits.length).toBeGreaterThan(Math.floor(plan.frames / PERIOD));

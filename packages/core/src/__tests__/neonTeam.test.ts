@@ -85,6 +85,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, neon }) => {
         sourceSlotIndex: neon,
         holder,
         kind: 'timed',
+        named: false,
         skill: 'burst',
         stat: 'maxAmmo',
       });
@@ -100,6 +101,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, neon }) => {
         sourceSlotIndex: neon,
         holder,
         kind: 'timed',
+        named: false,
         skill: 'skill2',
         stat: 'critRate',
       });

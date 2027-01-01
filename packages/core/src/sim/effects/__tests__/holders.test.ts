@@ -8,6 +8,8 @@ import { gameSecondsToFrames } from '../../../time.ts';
 import type { SkillRaw } from '../../../types.ts';
 import { dotActiveSpans } from '../../frame/dot.ts';
 import {
+  grantedStateOf,
+  unnamedEffectOf,
   ENEMY,
   createHolderLists,
   itemsOf,
@@ -98,9 +100,7 @@ function events(frame: number, over: Partial<FrameEvents> = {}, slotCount = 1): 
 
 /** 持ち主 holder の、効果の番号 effectIndex の timed の件の列 */
 function timedTrack(tracks: readonly HeldTrack[], holder: number, effectIndex: number): HeldTrack {
-  const track = tracks.find(
-    (t) => t.holder === holder && t.origin.kind === 'timed' && t.origin.effect.effectIndex === effectIndex,
-  );
+  const track = tracks.find((t) => t.holder === holder && unnamedEffectOf(t.origin)?.effectIndex === effectIndex);
   if (track === undefined) throw new Error(`no timed track ${effectIndex} on ${holder}`);
   return track;
 }
@@ -173,7 +173,7 @@ describe('件の列の入力の版', () => {
       slots: [],
       options: { frames: FRAMES, scheduleModel: 'fixed', logs: [], fullBurstWindows: () => [] },
     });
-    const origin = { kind: 'state', state: 'drunken', grant: {}, contents: [] } as unknown as HeldOrigin;
+    const origin = { kind: 'timed', grant: { state: 'drunken' }, contents: [] } as unknown as HeldOrigin;
     const track = records.newTrack(0, 0, origin, 1, []);
     const writes: (() => void)[] = [
       () => records.insertStart(track, 10),
@@ -204,7 +204,7 @@ describe('件の列の入力の版', () => {
       options: { frames: FRAMES, scheduleModel: 'fixed', logs: [], fullBurstWindows: () => [] },
     });
     const grant = { state: 'drunken', durationFrames: 100, maxStacks: 3 };
-    const origin = { kind: 'state', state: 'drunken', grant, contents: [] } as unknown as HeldOrigin;
+    const origin = { kind: 'timed', grant, contents: [] } as unknown as HeldOrigin;
     const track = records.newTrack(0, 0, origin, 1);
     const memo: ClosedItemsMemo = {};
     const check = () => {
@@ -232,7 +232,7 @@ describe('件の列の入力の版', () => {
       slots: [],
       options: { frames: FRAMES, scheduleModel: 'fixed', logs: [], fullBurstWindows: () => [] },
     });
-    const origin = { kind: 'state', state: 'drunken', grant: { state: 'drunken', ...grant }, contents: [] };
+    const origin = { kind: 'timed', grant: { state: 'drunken', ...grant }, contents: [] };
     const track = records.newTrack(0, 0, origin as unknown as HeldOrigin, 1);
     const memo: ClosedItemsMemo = {};
     const windows: FullBurstWindow[] = [];
@@ -349,7 +349,7 @@ describe('件の列の入力の版', () => {
       lists.registerFrame(events(50));
       return lists
         .history()
-        .tracks.filter((t) => t.origin.kind === 'state' && t.origin.state === 'autoFireReady')
+        .tracks.filter((t) => grantedStateOf(t.origin) === 'autoFireReady')
         .flatMap((t) => t.items);
     };
     expect(run(true)).toEqual(run(false));
@@ -613,9 +613,7 @@ describe('デバフ解除（removeDebuff）', () => {
   const run = (slots: TimelineSlot[], grants: readonly number[]): HolderHistory =>
     runEvents(slots, Object.fromEntries(grants.map((f) => [f, { fullBurstStart: true }])));
   const drunkenOf = (history: HolderHistory, holder: number) =>
-    history.tracks
-      .filter((t) => t.holder === holder && t.origin.kind === 'state' && t.origin.state === 'drunken')
-      .flatMap((t) => t.items);
+    history.tracks.filter((t) => t.holder === holder && grantedStateOf(t.origin) === 'drunken').flatMap((t) => t.items);
 
   it('removes a state applied during the delay, choosing the targets on the frame the removal lands', () => {
     const history = run([slotWith(1, [drunken(), removal()])], [T + 10]);
@@ -662,7 +660,7 @@ describe('デバフ解除（removeDebuff）', () => {
     timed({ stat: 'maxAmmo', buffType: 'debuff', decrease: true, ...over });
   const timedOf = (history: HolderHistory, holder: number, stat: string) =>
     history.tracks
-      .filter((t) => t.holder === holder && t.origin.kind === 'timed' && t.origin.effect.stat === stat)
+      .filter((t) => t.holder === holder && unnamedEffectOf(t.origin)?.stat === stat)
       .flatMap((t) => t.items);
 
   it('removes a timed decrease on an ally and keeps the buffs (C-1038)', () => {

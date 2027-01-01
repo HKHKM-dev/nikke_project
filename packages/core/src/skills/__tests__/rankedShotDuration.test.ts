@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { firstPassTimeline } from '../../__tests__/firstPassTimeline.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import { applyCritBuffs, capCritRate, ZERO_BUFFS } from '../../sim/effects/buffs.ts';
-import { itemsOf } from '../../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../../sim/effects/holders.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import type { TimelineSlot } from '../../sim/effects/timeline.ts';
 import { applyTreasure } from '../treasure.ts';
@@ -47,8 +47,8 @@ function team(deltaAttack: number, sunAttack: number): TimelineSlot[] {
 /** S2 の 3 行目の件（持ち主ごとの一覧編: 1 パス目の履歴。plan/design-holder-effects.md 段 B） */
 function line3Items(slots: TimelineSlot[]) {
   const { first: pass, timeline } = firstPassTimeline(slots, { frames: FRAMES, burst: true });
-  const items = itemsOf(pass.history, { kind: 'timed', skill: 'skill2', stat: 'normalCritRate' }).filter(
-    (i) => i.origin.kind === 'timed' && i.origin.effect.target === 'topAttack',
+  const items = itemsOf(pass.history, { kind: 'timed', named: false, skill: 'skill2', stat: 'normalCritRate' }).filter(
+    (i) => unnamedEffectOf(i.origin)?.target === 'topAttack',
   );
   return { pass, timeline, items };
 }

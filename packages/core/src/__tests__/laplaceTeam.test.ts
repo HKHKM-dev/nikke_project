@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rawDefinition, rangeEnemyWithEvents } from './teamHelpers.ts';
@@ -51,10 +51,11 @@ describe.each(Object.entries(CASES))('編成: %s', (name, { input, treasure }) =
     sourceSlotIndex: L,
     holder: L,
     kind: 'timed',
+    named: false,
     skill: 'burst',
     stat: 'weapon',
   });
-  const vision = itemsOf(plan.history, { holder: L, kind: 'state', state: 'heroVision' });
+  const vision = itemsOf(plan.history, { holder: L, named: true, state: 'heroVision' });
   // 倍率ダメージの条件 selfState と同じ見え方（frame より前に付いて frame に続いている件）
   const fullAt = (f: number) => vision.some((w) => w.stack === 5 && w.start < f && f < w.end);
   const activations = plan.schedule!.activations.filter((a) => a.slotIndex === L);
@@ -94,7 +95,7 @@ describe.each(Object.entries(CASES))('編成: %s', (name, { input, treasure }) =
 
   it('makes the beam true damage only when Hero Vision is at max stacks at the Burst (judged once)', () => {
     for (const w of weapon) {
-      const effect = w.origin.kind === 'timed' ? w.origin.effect : null;
+      const effect = unnamedEffectOf(w.origin) ?? null;
       expect(effect?.weapon?.trueDamage === true).toBe(treasure && fullAt(w.start));
     }
   });

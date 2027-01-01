@@ -890,6 +890,14 @@ export type ResolvedStateGrant = ResolvedItemFields & {
 };
 
 /**
+ * 件の列の付与（名前の無い持続バフと状態の付与に共通の形。値は中身（contents）が持つ）。state があれば名前のある状態。
+ * plan/design-buff-state-alignment.md 4.1 節
+ */
+export type ResolvedGrant = ResolvedItemFields &
+  Pick<ResolvedTimedEffect, 'amplifies'> &
+  Partial<Omit<ResolvedStateGrant, keyof ResolvedItemFields | 'isStatic'>>;
+
+/**
  * スタックしない秒の維持の付与か（発数・出来事・HP・ほかの状態の終わりまでの維持と、戦闘の終わりまでの維持を除く）。
  * 同じ状態のこの形の付与どうしは、維持の値が違ってよい（plan/design-rosanna.md 2 節）
  */

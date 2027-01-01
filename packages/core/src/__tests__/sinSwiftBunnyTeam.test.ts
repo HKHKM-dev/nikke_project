@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import type { HeldItemView } from '../sim/effects/holders/history.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
@@ -22,8 +22,7 @@ const CHAIN: TeamInput = fixedTeam(
   { enemy },
 );
 
-const valueOf = (item: HeldItemView): number | undefined =>
-  item.origin.kind === 'timed' ? item.origin.effect.value : undefined;
+const valueOf = (item: HeldItemView): number | undefined => unnamedEffectOf(item.origin)?.value;
 
 const plan = planTeamRun(CHAIN);
 const log = plan.shots[2]!;

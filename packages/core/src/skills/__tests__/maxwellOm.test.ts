@@ -157,7 +157,7 @@ describe('解決値', () => {
 });
 
 describe('スタック数の条件の上の端（stacksHold）', () => {
-  const origin = { kind: 'timed' } as never;
+  const origin = { kind: 'timed', grant: {}, contents: [] } as never;
   const at = (stack: number) => [{ origin, items: [{ start: 0, end: 10, stack }] }];
   it('holds within [stacks, stacksBelow), and counts no state as stage 0', () => {
     expect(stacksHold({ stacksBelow: 2 }, false, [])).toBe(true);

@@ -36,7 +36,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, input) => {
   /** フレーム f の前のフレームの終わりの勇者レベル（条件 selfCounter・perCount と同じ見え方） */
   const levelBefore = (f: number) => levels.filter((r) => counterEffectiveFrom(r) <= f).at(-1)?.value ?? 0;
   const expStacksAt = (f: number) =>
-    itemsOf(plan.history, { sourceSlotIndex: W, holder: W, kind: 'state', skill: 'skill2' })
+    itemsOf(plan.history, { sourceSlotIndex: W, holder: W, named: true, skill: 'skill2' })
       .filter((w) => w.start <= f && f < w.end)
       .reduce((m, w) => Math.max(m, w.stack ?? 1), 0);
 
@@ -65,7 +65,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, input) => {
     const water = input.slots.flatMap((s, i) => (s?.character.element === 'Water' ? [i] : []));
     expect(water).toContain(W);
     for (const stat of ['elementDamage', 'attack'] as const) {
-      const windows = itemsOf(plan.history, { sourceSlotIndex: W, kind: 'timed', skill: 'skill1', stat });
+      const windows = itemsOf(plan.history, { sourceSlotIndex: W, kind: 'timed', named: false, skill: 'skill1', stat });
       expect([...new Set(windows.map((w) => w.holder))].sort()).toEqual(water);
       for (const holder of water) {
         const own = windows.filter((w) => w.holder === holder);

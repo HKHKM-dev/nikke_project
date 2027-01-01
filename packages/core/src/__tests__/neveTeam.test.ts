@@ -69,7 +69,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, neve }) => {
   const fullBursts = plan.schedule!.fullBurstWindows;
   const shots = plan.shots[neve]!.frames;
   const s2 = (stat: 'pierce' | 'attack') =>
-    itemsOf(plan.history, { sourceSlotIndex: neve, holder: neve, kind: 'timed', skill: 'skill2', stat });
+    itemsOf(plan.history, { sourceSlotIndex: neve, holder: neve, kind: 'timed', named: false, skill: 'skill2', stat });
 
   const s1Hits = plan.skillHits.filter((h) => h.slotIndex === neve && h.effect.source.skill === 'skill1');
 
@@ -105,7 +105,14 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, neve }) => {
     const own = plan.schedule!.activations.filter((a) => a.slotIndex === neve);
     expect(own.length).toBeGreaterThan(2);
     for (const stat of ['critRate', 'hitRate'] as const) {
-      const items = itemsOf(plan.history, { sourceSlotIndex: neve, holder: neve, kind: 'timed', skill: 'burst', stat });
+      const items = itemsOf(plan.history, {
+        sourceSlotIndex: neve,
+        holder: neve,
+        kind: 'timed',
+        named: false,
+        skill: 'burst',
+        stat,
+      });
       expect(items.length).toBe(own.filter((a) => a.frame < plan.frames).length);
       for (const w of items) if (w.end < plan.frames) expect(w.end - w.start).toBe(gameSecondsToFrames(20));
     }

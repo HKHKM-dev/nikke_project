@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { makeCharacter } from '../../__tests__/fixtures.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import type { SkillRaw } from '../../types.ts';
-import { createHolderLists, itemsOf, valuePiecesOf } from '../../sim/effects/holders.ts';
+import { unnamedEffectOf, createHolderLists, itemsOf, valuePiecesOf } from '../../sim/effects/holders.ts';
 import { ZERO_BUFFS } from '../../sim/effects/buffs.ts';
 import { MAX_SKILL_LEVELS, resolveStackChanges, resolveTimed } from '../resolve.ts';
 import { stackItems } from '../../sim/effects/stacks.ts';
@@ -250,8 +250,8 @@ describe('件の一覧でのスタック数の条件と減少（sim/effects/hold
     const lists = run();
     const history = lists.history();
     const starts = (effectIndex: number) =>
-      itemsOf(history, { holder: 0, kind: 'timed' })
-        .filter((i) => i.origin.kind === 'timed' && i.origin.effect.effectIndex === effectIndex)
+      itemsOf(history, { holder: 0, kind: 'timed', named: false })
+        .filter((i) => unnamedEffectOf(i.origin)?.effectIndex === effectIndex)
         .map((i) => i.start);
     // 4 スタック以上（stacksRef）: 開始 1・2・3 のどれでも付く（付き直しで 1 つの件）。フルスタック: 開始 2 だけ
     expect(starts(3)).toEqual([100]);

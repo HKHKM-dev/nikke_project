@@ -212,8 +212,9 @@ export function chanceStackLevelsAt(
 ): number[] {
   const out = new Array<number>(maxStacks).fill(0);
   for (const it of items) {
-    if (it.start > frame || frame >= it.end || it.stack === undefined || it.stack > maxStacks) continue;
-    out[it.stack - 1] = it.scale ?? 1;
+    const level = it.stack ?? 1;
+    if (it.start > frame || frame >= it.end || level > maxStacks) continue;
+    out[level - 1] = it.scale ?? 1;
   }
   return out;
 }

@@ -217,7 +217,7 @@ describe('triggerFrames / startOfFire (Stage 8)', () => {
     const len = gameSecondsToFrames(1);
     const tenth = first.shots[0]!.frames.filter((_, i) => (i + 1) % 10 === 0);
     expect(tenth.length).toBeGreaterThan(1);
-    expect(itemsOf(first.history, { kind: 'timed' }).map((i) => [i.start, i.end])).toEqual(
+    expect(itemsOf(first.history, { kind: 'timed', named: false }).map((i) => [i.start, i.end])).toEqual(
       tenth.map((f) => [f + 1, f + 1 + len]),
     );
     expect(resolveTimed(def, character, MAX_SKILL_LEVELS)[0]!.trigger).toEqual({ count: 'normalShot', every: 10 });

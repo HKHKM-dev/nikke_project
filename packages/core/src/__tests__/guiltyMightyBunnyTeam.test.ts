@@ -5,7 +5,7 @@ import type { EnemyInput } from '../sim/damage.ts';
 import { fullChargeFrameSet } from '../sim/frame/shots.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import type { HeldItemView } from '../sim/effects/holders/history.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
@@ -29,8 +29,7 @@ const CHAIN: TeamInput = fixedTeam(
 const TEN_SECONDS = gameSecondsToFrames(10);
 
 /** 件の効果の値（timed の件だけ） */
-const valueOf = (item: HeldItemView): number | undefined =>
-  item.origin.kind === 'timed' ? item.origin.effect.value : undefined;
+const valueOf = (item: HeldItemView): number | undefined => unnamedEffectOf(item.origin)?.value;
 
 describe.each([
   ['単騎（撮影 A）', SOLO, 0],
@@ -80,7 +79,7 @@ describe('マイティストンプ（撮影 B）', () => {
   const plan = planTeamRun(CHAIN);
   const log = plan.shots[2]!;
   const uses = plan.schedule!.activations.filter((a) => a.slotIndex === 2);
-  const weapon = itemsOf(plan.history, { holder: 2, kind: 'timed', stat: 'weapon' });
+  const weapon = itemsOf(plan.history, { holder: 2, kind: 'timed', named: false, stat: 'weapon' });
   const stomps = log.weaponChangeShotFrames ?? [];
 
   it('changes the weapon at each burst of Guilty and fires exactly one Mighty Stomp in each window', () => {

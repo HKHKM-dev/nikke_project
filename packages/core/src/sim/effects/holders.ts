@@ -28,6 +28,9 @@ import { createRegister } from './holders/register.ts';
 
 export {
   ENEMY,
+  grantedStateOf,
+  heldStateOf,
+  unnamedEffectOf,
   type HeldOrigin,
   type HeldItem,
   type HeldTrack,
@@ -122,15 +125,13 @@ export function createHolderLists(slots: readonly TimelineSlot[], options: Holde
     singlePelletViews,
     skipEffect,
     stackSources,
-    stateGroups,
+    grantSources,
     stateTracks,
-    timedSources,
     whileTracks,
   } = layers;
   return {
     hasSources:
-      timedSources.length > 0 ||
-      stateGroups.length > 0 ||
+      grantSources.length > 0 ||
       cycleSources.length > 0 ||
       amplifiers.length > 0 ||
       enemyStateSources.length > 0 ||

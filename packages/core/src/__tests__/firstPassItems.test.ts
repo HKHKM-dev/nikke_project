@@ -81,11 +81,12 @@ const TEAMS: [string, TeamInput][] = [
 /** 件の列の種類と分かれ道（3.1 節の表の行） */
 function kindsOf(track: HeldTrack): string[] {
   const o = track.origin;
-  const kinds: string[] = [o.kind];
-  const fields = o.kind === 'timed' ? o.effect : o.kind === 'state' ? o.grant : null;
-  if (fields?.durationShots !== undefined) kinds.push(`${o.kind}:shots`);
-  if (fields?.durationUntil !== undefined) kinds.push(`${o.kind}:${fields.durationUntil}`);
-  if (fields?.maxStacks !== undefined) kinds.push(`${o.kind}:stack`);
+  const fields = o.kind === 'timed' ? o.grant : null;
+  const kind = fields?.state === undefined ? o.kind : 'state';
+  const kinds: string[] = [kind];
+  if (fields?.durationShots !== undefined) kinds.push(`${kind}:shots`);
+  if (fields?.durationUntil !== undefined) kinds.push(`${kind}:${fields.durationUntil}`);
+  if (fields?.maxStacks !== undefined) kinds.push(`${kind}:stack`);
   if (track.opportunities !== null) kinds.push('chance');
   if (track.closes.length > 0) kinds.push('closes');
   if (track.consumes.length > 0) kinds.push('consumes');

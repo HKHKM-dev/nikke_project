@@ -23,6 +23,7 @@ describe('マストの最大HP のみ▲ の窓とミサトの S1 の回復', ()
   const lowered = itemsOf(plan.history, {
     sourceSlotIndex: 1,
     kind: 'timed',
+    named: false,
     skill: 'burst',
     stat: 'maxHpOnly',
     holder: 2,
@@ -102,7 +103,7 @@ describe('紅蓮の現在の HP▼ とナガの S2 の回復', () => {
     return planTeamRun(input);
   };
   const s2Of = (plan: ReturnType<typeof planTeamRun>) =>
-    itemsOf(plan.history, { sourceSlotIndex: 0, kind: 'timed', skill: 'skill2', holder: 0 });
+    itemsOf(plan.history, { sourceSlotIndex: 0, kind: 'timed', named: false, skill: 'skill2', holder: 0 });
 
   it('restores the HP lowered by the current HP down, so S2 (60% or less) does not start', () => {
     const plan = run(fixedSlot(NAGA));

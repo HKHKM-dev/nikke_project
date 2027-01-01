@@ -54,7 +54,14 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   it('gives every ally caster-based ATK up from each of her Bursts until the next Full Burst ends', () => {
     expect(mine.length).toBeGreaterThan(3);
     for (const holder of input.slots.keys()) {
-      const up = itemsOf(plan.history, { sourceSlotIndex: a, holder, kind: 'timed', skill: 'skill2', stat: 'attack' });
+      const up = itemsOf(plan.history, {
+        sourceSlotIndex: a,
+        holder,
+        kind: 'timed',
+        named: false,
+        skill: 'skill2',
+        stat: 'attack',
+      });
       for (const f of mine.filter((x) => x < plan.frames)) {
         const end = windows.find((w) => w.end > f)?.end ?? plan.frames;
         // 時間切れのチェーンの分も、次のフルバーストの終わりまで続く（窓は 1 つにまとまる）
@@ -100,9 +107,9 @@ describe('実戦寄り（ライ + アイギス + クイーン（真）+ 雪子�
   const plan = planTeamRun(TEAMS['実戦寄り（ライ + アイギス + クイーン（真）+ 雪子）']!);
 
   it('gives Baton Pass to Yukiko and Follow Up to Queen (True), but neither to her (Burst II)', () => {
-    expect(itemsOf(plan.history, { holder: 3, kind: 'state', state: 'batonPass' }).length).toBeGreaterThan(0);
-    expect(itemsOf(plan.history, { holder: 2, kind: 'state', state: 'followUp' }).length).toBeGreaterThan(0);
+    expect(itemsOf(plan.history, { holder: 3, named: true, state: 'batonPass' }).length).toBeGreaterThan(0);
+    expect(itemsOf(plan.history, { holder: 2, named: true, state: 'followUp' }).length).toBeGreaterThan(0);
     for (const state of ['batonPass', 'followUp'] as const)
-      expect(itemsOf(plan.history, { holder: 1, kind: 'state', state })).toEqual([]);
+      expect(itemsOf(plan.history, { holder: 1, named: true, state })).toEqual([]);
   });
 });

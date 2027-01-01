@@ -307,7 +307,13 @@ describe('runFirstPass: firing windows (1.1)', () => {
     const expectItemsAt = (source: number, effectIndex: number, holders: number[], starts: number[]) => {
       expect(starts.length).toBeGreaterThan(0);
       for (const holder of holders) {
-        const items = itemsOf(pass.history, { kind: 'timed', sourceSlotIndex: source, effectIndex, holder });
+        const items = itemsOf(pass.history, {
+          kind: 'timed',
+          named: false,
+          sourceSlotIndex: source,
+          effectIndex,
+          holder,
+        });
         expect(items.length).toBeGreaterThan(0);
         for (const item of items) expect(starts).toContain(item.start);
         for (const s of starts) expect(items.some((item) => item.start <= s && s < item.end)).toBe(true);
@@ -327,7 +333,9 @@ describe('runFirstPass: firing windows (1.1)', () => {
       pass.schedule!.fullBurstWindows.map((w) => w.start),
     );
     expectItemsAt(2, 1, [2], activations(2));
-    expect(itemsOf(pass.history, { kind: 'timed', sourceSlotIndex: 2, effectIndex: 1, holder: 0 })).toEqual([]);
+    expect(
+      itemsOf(pass.history, { kind: 'timed', named: false, sourceSlotIndex: 2, effectIndex: 1, holder: 0 }),
+    ).toEqual([]);
     // 射撃の列はバフで変わっている（ドレイク型 III のフルバースト中のマガジンが長い）
     expect(pass.shots[2]!.frames).not.toEqual(planShots([{ character: iii }], FRAMES)[0]!.frames);
   });

@@ -88,6 +88,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maiden: M, b
     const allyBuffs = itemsOf(plan.history, {
       sourceSlotIndex: M,
       kind: 'timed',
+      named: false,
       skill: 'skill2',
       stat: 'elementDamage',
     }).filter((w) => w.holder !== M);
@@ -102,6 +103,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maiden: M, b
       sourceSlotIndex: M,
       holder: M,
       kind: 'timed',
+      named: false,
       skill: 'skill2',
       stat: 'attack',
     });

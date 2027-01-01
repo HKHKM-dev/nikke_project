@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { defenceAfterDown, type EnemyInput } from '../sim/damage.ts';
 import { computeFixedSpecDefence, FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { ENEMY, itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, ENEMY, itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { runTeam } from './runTeam.ts';
@@ -68,7 +68,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, mast }) => {
 
   it('gives Critical Rate up to Mast and the top-ATK allies except her for 30 s from the battle start', () => {
     const critUps = plan.history.tracks.filter(
-      (t) => t.sourceSlotIndex === mast && t.origin.kind === 'timed' && t.origin.effect.stat === 'critRate',
+      (t) => t.sourceSlotIndex === mast && unnamedEffectOf(t.origin)?.stat === 'critRate',
     );
     const holders = critUps.filter((t) => t.items.length > 0).map((t) => t.holder);
     expect(holders).toContain(mast);
@@ -96,9 +96,8 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, mast }) => {
       plan.history.tracks.filter(
         (t) =>
           t.sourceSlotIndex === mast &&
-          t.origin.kind === 'timed' &&
-          t.origin.effect.stat === stat &&
-          (kind === 'burstUse') === (t.origin.effect.trigger === 'burstUse'),
+          unnamedEffectOf(t.origin)?.stat === stat &&
+          (kind === 'burstUse') === (unnamedEffectOf(t.origin)?.trigger === 'burstUse'),
       );
     const own = (stat: string, kind: 'burstUse' | 'hp') => tracksOf(stat, kind).find((t) => t.holder === mast)!.items;
     const maxHpOnly = own('maxHpOnly', 'burstUse');

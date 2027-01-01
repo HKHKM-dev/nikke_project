@@ -411,7 +411,7 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
     // plan/design-debuff-removal.md 7.3 節）
     case 'stateEnd':
       return stateEndFrames(
-        itemsOf(result.history, { holder: slotIndex, kind: 'state' }),
+        itemsOf(result.history, { holder: slotIndex, named: true }),
         String(ctx.args.state) as NamedStateId,
         result.frames,
       ).map(at);
@@ -420,7 +420,7 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
     case 'stateStart':
       return [
         ...new Set(
-          itemsOf(result.history, { holder: slotIndex, kind: 'state' })
+          itemsOf(result.history, { holder: slotIndex, named: true })
             .filter((i) => isStateOrigin(i.origin, String(ctx.args.state) as NamedStateId))
             .map((i) => i.start),
         ),

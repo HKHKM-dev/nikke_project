@@ -60,7 +60,13 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const shots = plan.shots[s]!.frames;
 
   it('gives Attack up from the frame after every 30th normal shot for 10 s, kept on by the next', () => {
-    const windows = itemsOf(plan.history, { sourceSlotIndex: s, holder: s, kind: 'timed', skill: 'skill1' });
+    const windows = itemsOf(plan.history, {
+      sourceSlotIndex: s,
+      holder: s,
+      kind: 'timed',
+      named: false,
+      skill: 'skill1',
+    });
     const starts = shots.filter((_, i) => (i + 1) % 30 === 0).map((f) => f + 1);
     const expected: ReturnType<typeof windowsFrom> = [];
     for (const w of windowsFrom(starts, 10, plan.frames)) {

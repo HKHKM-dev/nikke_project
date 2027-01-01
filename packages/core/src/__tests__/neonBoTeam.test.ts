@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { effectFrameOf, stageEnterFrameOf } from '../sim/burst/schedule.ts';
 import type { Element } from '../types.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
@@ -38,11 +38,17 @@ describe.each(Object.entries(TEAMS))('編成: %s', (name, { input, fire }) => {
   const mine = schedule.activations.filter((a) => a.slotIndex === n);
 
   it('adds one Elemental Advantage tier from each of the first three Stage 3 entries, each for 10 seconds', () => {
-    const tiers = itemsOf(plan.history, { holder: n, kind: 'timed', skill: 'skill2', stat: 'elementDamage' });
+    const tiers = itemsOf(plan.history, {
+      holder: n,
+      kind: 'timed',
+      named: false,
+      skill: 'skill2',
+      stat: 'elementDamage',
+    });
     expect(entries.length).toBeGreaterThanOrEqual(3);
     for (let k = 0; k < 3; k++) {
       const tier = tiers
-        .filter((w) => w.origin.kind === 'timed' && w.origin.effect.effectIndex === k)
+        .filter((w) => unnamedEffectOf(w.origin)?.effectIndex === k)
         .map((w) => w.start)
         .sort((a, b) => a - b);
       // k 段目は k + 1 回目以降の突入のたびに付く
@@ -59,7 +65,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (name, { input, fire }) => {
   });
 
   it('changes the weapon for 7 seconds on each Burst, with an additional hit per changed shot only against Fire', () => {
-    const weapon = itemsOf(plan.history, { holder: n, kind: 'timed', skill: 'burst', stat: 'weapon' });
+    const weapon = itemsOf(plan.history, { holder: n, kind: 'timed', named: false, skill: 'burst', stat: 'weapon' });
     const uses = mine.map(effectFrameOf).filter((f) => f < plan.frames);
     expect(weapon.length).toBe(uses.length);
     expect(weapon.length).toBeGreaterThanOrEqual(2);

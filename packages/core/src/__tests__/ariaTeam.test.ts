@@ -54,9 +54,14 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   it('gives herself Hit Rate up for 15 s from each Burst use, and no one else', () => {
     expect(uses.length).toBeGreaterThan(2);
     const hitRate = (holder: number) =>
-      itemsOf(plan.history, { sourceSlotIndex: aria, holder, kind: 'timed', skill: 'burst', stat: 'hitRate' }).map(
-        ({ start, end }) => ({ start, end }),
-      );
+      itemsOf(plan.history, {
+        sourceSlotIndex: aria,
+        holder,
+        kind: 'timed',
+        named: false,
+        skill: 'burst',
+        stat: 'hitRate',
+      }).map(({ start, end }) => ({ start, end }));
     expect(hitRate(aria)).toEqual(windowsFrom(uses, 15, plan.frames));
     for (let holder = 0; holder < input.slots.length; holder++)
       if (holder !== aria) expect(hitRate(holder)).toEqual([]);

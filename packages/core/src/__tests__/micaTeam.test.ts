@@ -38,7 +38,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, [input, candidates, b
   const ridOf = (slot: number) => input.slots[slot]!.character.resourceId;
 
   it('gives +2 max ammo to the 2 allies with the highest final ATK every 20 s from combat start, for 10 s (C-1517)', () => {
-    const up = items({ kind: 'timed', skill: 'skill2', stat: 'maxAmmo' });
+    const up = items({ kind: 'timed', named: false, skill: 'skill2', stat: 'maxAmmo' });
     const starts = [...new Set(up.map((w) => w.start))];
     expect(starts.length).toBeGreaterThan(5);
     starts.forEach((f, i) => expect(f).toBe(S2_PERIOD * (i + 1)));
@@ -73,7 +73,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, [input, candidates, b
 
   it('gives the Burst DEF down on the enemy from the first Burst hit until 5 s after the second hit (C-1518, C-1519)', () => {
     const mine = plan.schedule!.activations.filter((a) => a.slotIndex === s);
-    const down = items({ kind: 'timed', skill: 'burst', stat: 'enemyDefenseDown' });
+    const down = items({ kind: 'timed', named: false, skill: 'burst', stat: 'enemyDefenseDown' });
     expect(down.map((w) => w.start)).toEqual(mine.map((a) => hitFrameOf(a)));
     // 2 ヒットのそれぞれが付け直す（トリガー burstHit）
     down.forEach((w, k) => {

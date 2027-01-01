@@ -2,7 +2,7 @@
 // （plan/design-heal-window.md 1.1 節。V-0024・C-0082）。録画 0078 の編成と、実戦寄りの編成で見る。
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
@@ -62,8 +62,8 @@ describe('実戦寄りの編成', () => {
   });
 
   it('gives the S1 attack items on every heal of the loop (own burst and Yuni), at the stage the ranking reads', () => {
-    const items = itemsOf(plan.history, { kind: 'timed', skill: 'skill1', stat: 'attack' }).filter(
-      (i) => i.origin.kind === 'timed' && i.origin.effect.source.resourceId === 830,
+    const items = itemsOf(plan.history, { kind: 'timed', named: false, skill: 'skill1', stat: 'attack' }).filter(
+      (i) => unnamedEffectOf(i.origin)?.source.resourceId === 830,
     );
     expect(items.length).toBeGreaterThan(0);
     const healed = plan.history.heals.filter((h) => h.slotIndex === ASUKA).map((h) => h.frame);

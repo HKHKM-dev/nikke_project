@@ -27,7 +27,13 @@ function rangeTeam(ids: readonly number[], controlled: number): TeamInput {
 /** センチの宝物版 S2 の攻撃力▲の、holder に付いた件 */
 function centiAttack(team: TeamInput, holder: number) {
   const centi = team.slots.findIndex((s) => s?.character.resourceId === CENTI);
-  return itemsOf(planTeamRun(team).history, { sourceSlotIndex: centi, holder, kind: 'timed', stat: 'attack' });
+  return itemsOf(planTeamRun(team).history, {
+    sourceSlotIndex: centi,
+    holder,
+    kind: 'timed',
+    named: false,
+    stat: 'attack',
+  });
 }
 
 const firstFull = (items: readonly { start: number; stack?: number }[]) =>
@@ -61,7 +67,7 @@ describe('I-DOLL・フラワー + ディーゼル（宝物版）+ センチ', ()
   const team = rangeTeam([FLOWER, DIESEL, CENTI], 1);
   const onDiesel = centiAttack(team, 1);
   const onCenti = centiAttack(team, 2);
-  const attract = itemsOf(planTeamRun(team).history, { holder: 1, kind: 'state', state: 'attract' });
+  const attract = itemsOf(planTeamRun(team).history, { holder: 1, named: true, state: 'attract' });
 
   it('adds a stack only to the copy on Diesel (self), and only in Attract', () => {
     expect(attract.length).toBeGreaterThan(0);
@@ -90,7 +96,8 @@ describe('ミカ：スノーバディ + デバフを持つ味方', () => {
   it("adds stacks to Modernia's crit damage but not to her max ammo decrease", () => {
     const { history } = planTeamRun(rangeTeam([MICA_SB, MODERNIA], 1));
     const second = (stat: 'critDamage' | 'maxAmmo') =>
-      itemsOf(history, { sourceSlotIndex: 1, holder: 1, kind: 'timed', stat }).find((i) => i.stack === 2)!.start;
+      itemsOf(history, { sourceSlotIndex: 1, holder: 1, kind: 'timed', named: false, stat }).find((i) => i.stack === 2)!
+        .start;
     expect(second('critDamage')).toBeLessThan(second('maxAmmo'));
   });
 });

@@ -66,7 +66,14 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, rem, rl, flo
   it('gives only allies with rocket launchers the caster-based ATK up and Max Ammo up for 10 s (C-1487, C-1488)', () => {
     for (const holder of input.slots.keys()) {
       for (const stat of ['attack', 'maxAmmo'] as const) {
-        const items = itemsOf(sim.history, { sourceSlotIndex: rem, holder, kind: 'timed', skill: 'burst', stat });
+        const items = itemsOf(sim.history, {
+          sourceSlotIndex: rem,
+          holder,
+          kind: 'timed',
+          named: false,
+          skill: 'burst',
+          stat,
+        });
         expect(items.map((w) => w.start)).toEqual(rl.includes(holder) ? starts : []);
       }
     }
@@ -84,7 +91,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, rem, rl, flo
   });
 
   it('stacks the S1 ATK up only while Rem is in Demon’s Breath, up to 30 (C-1490)', () => {
-    const stacks = itemsOf(sim.history, { holder: rem, kind: 'timed', skill: 'skill1', stat: 'attack' });
+    const stacks = itemsOf(sim.history, { holder: rem, kind: 'timed', named: false, skill: 'skill1', stat: 'attack' });
     expect(stacks.length).toBeGreaterThan(0);
     // スタックはきっかけの命中の次のフレームから付くので、きっかけの命中のフレーム（start − 1）が鬼の気の窓 [start, end) の中にある
     for (const s of stacks) expect(breath.some((w) => w.start <= s.start - 1 && s.start - 1 < w.end)).toBe(true);

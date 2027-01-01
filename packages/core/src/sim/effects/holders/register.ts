@@ -20,7 +20,7 @@ import {
   type TriggerTracker,
 } from '../triggers.ts';
 import { isEndedTrigger } from '../../../skills/types.ts';
-import { ENEMY, type GrantSource, type HeldStage, type HolderLists, type TimedSource, leadShotKey } from './types.ts';
+import { ENEMY, type GrantSource, type HeldStage, type HolderLists, grantedStateOf, leadShotKey } from './types.ts';
 import { atBattleStart, grantStartOf, lastAtOrBefore, startOfFire } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires, TrackerPoll } from './fires.ts';
@@ -61,8 +61,8 @@ export function createRegister({
   fireStackChange,
   fireAllStackable,
   allStackSources,
-  fireTimed,
   frames,
+  grantSources,
   holdsAt,
   insertClose,
   insertStart,
@@ -83,42 +83,31 @@ export function createRegister({
   slots,
   stackSources,
   stateEndTracks,
-  stateGroups,
   stateHoldersAt,
-  timedSources,
   tracks,
   updateHpAtLeast,
 }: HolderBase & Records & Fires & Sources & Read & Views & Conditions & Fire) {
   // 付いた記録から発火する出どころ（{ applied }・{ buffApplied }）は出来事では発火しない（dispatchApplied）
-  const timedAt = (stage: HeldStage): TimedSource[] =>
-    timedSources.filter((s) => s.stage === stage && !isRecordTriggered(s.effect.trigger));
+  const grantsAt = (stage: HeldStage): GrantSource[] =>
+    grantSources.filter((g) => g.stage === stage && !isRecordTriggered(g.grant.trigger));
   /**
    * 時間で変わる〈状態〉の味方（targetStateHeld）なら、発火の文脈に、フレーム f にその状態を持つ枠を足す（plan/design-rei-tentative.md
-   * 2.2 節）。段 1.5 と段 2 の timed の発火が通る
+   * 2.2 節）。段 1.5 と段 2 の発火が通る
    */
-  const heldContext = (src: TimedSource, context: FireContext, f: number): FireContext =>
-    src.effect.targetStateHeld === true && src.effect.targetState !== undefined
-      ? { ...context, stateHolders: stateHoldersAt(src.effect.targetState, f) }
+  const heldContext = ({ grant }: GrantSource, context: FireContext, f: number): FireContext =>
+    grant.targetStateHeld === true && grant.targetState !== undefined
+      ? { ...context, stateHolders: stateHoldersAt(grant.targetState, f) }
       : context;
-  const stage1Timed = timedAt(1);
-  const stage15Timed = timedAt(1.5);
-  const stage2Timed = timedAt(2);
-  const grantsAt = (stage: HeldStage): GrantSource[] =>
-    stateGroups.flatMap((group) =>
-      group.grants.filter((g) => g.stage === stage && !isRecordTriggered(g.grant.trigger)),
-    );
   const stage1Grants = grantsAt(1);
   // 1 パス目も件の始まりから見る（plan/design-explosive-round-lead.md 5.2 節）: leadFrames のある付与（段 1 だけ。skills/parse/state.ts が条件・
   // stacksFrom・順位の対象を止める）の、前の回の発（known）と、件の始まりのフレーム → その件の数（early）と、この回の発（fired）
-  if (stateGroups.some((group) => group.grants.some((g) => g.grant.leadFrames !== undefined && g.stage !== 1)))
+  if (grantSources.some((g) => g.grant.leadFrames !== undefined && g.stage !== 1))
     throw new Error('a grant with leadFrames must be in stage 1');
   // HP の割合で解除される付与の「発火のフレームにすでに閾値以下なら付かない」は段 1 の付与だけが見る（skills/parse/state.ts が
   // 条件を止める）。前の回の発から始める付与（leadFrames）とは組まない
   if (
-    stateGroups.some((group) =>
-      group.grants.some(
-        (g) => g.grant.untilSelfHpAtMost !== undefined && (g.stage !== 1 || g.grant.leadFrames !== undefined),
-      ),
+    grantSources.some(
+      (g) => g.grant.untilSelfHpAtMost !== undefined && (g.stage !== 1 || g.grant.leadFrames !== undefined),
     )
   )
     throw new Error('a grant lasting until the HP drops must be in stage 1 without leadFrames');
@@ -154,14 +143,13 @@ export function createRegister({
     sources: readonly T[],
     firesOfSource: (source: T) => TriggerTracker | null,
   ): readonly Polled<T>[] => sources.map((source) => ({ source, ...pollOf(firesOfSource(source)) }));
-  // 確率のきっかけの付与・timed は、追い手を呼ばずに出どころの枠の発から機会を貯める（pushChanceOpportunity。発が無ければ貯めない）。
+  // 確率のきっかけの付与は、追い手を呼ばずに出どころの枠の発から機会を貯める（pushChanceOpportunity。発が無ければ貯めない）。
   // 追い手の枠は出どころの枠なので、追い手の見方（ownShot）で同じフレームに絞れる
   const ownFires = (x: { fires: TriggerTracker | null }): TriggerTracker | null => x.fires;
   // 前の回の発から始める付与（leadFrames）は、発火によらず件の始まりのフレームに登録するので、毎フレーム見る
   const grantFires = (g: GrantSource): TriggerTracker | null => (g.grant.leadFrames !== undefined ? null : g.fires);
   const rounds = {
     stage1Grants: roundOf(stage1Grants, grantFires),
-    stage1Timed: roundOf(stage1Timed, ownFires),
     stage1Removes: roundOf(stage1Removes, ownFires),
     stage1Stacks: roundOf(stage1Stacks, ownFires),
     enemyStateEffects: roundOf(
@@ -171,7 +159,6 @@ export function createRegister({
     dotCancels: roundOf(dotCancelSources, ownFires),
     cycles: roundOf(cycleSources, ownFires),
     stage15Grants: roundOf(stage15Grants, grantFires),
-    stage15Timed: roundOf(stage15Timed, ownFires),
     stage15Removes: roundOf(stage15Removes, ownFires),
     // { applied } の延長は、付いた記録から発火する（dispatchApplied）
     extends: roundOf(
@@ -181,7 +168,6 @@ export function createRegister({
     stage15Stacks: roundOf(stage15Stacks, ownFires),
     allStacks: roundOf(allStackSources, ownFires),
     stage2Grants: roundOf(stage2Grants, grantFires),
-    stage2Timed: roundOf(stage2Timed, ownFires),
     removeDebuffs: roundOf(removeDebuffSources, ownFires),
     amplifiers: roundOf(amplifiers, (amp) => ampFires.get(amp)!),
     counters: roundOf(counterSources, ownFires),
@@ -307,10 +293,10 @@ export function createRegister({
         const shots = lead.early.get(f);
         if (shots !== undefined) for (const shot of shots) fireGrant(g, f, null, shot);
       }
-      // 確率のきっかけの付与は、timed の確率と同じく機会を貯める（付いた記録は作らない）
+      // 確率のきっかけの付与は、機会を貯める（付いた記録は作らない）
       if (isResolvedChance(g.grant.trigger)) {
         if (!battleStartOnly) {
-          const track = g.group.tracks.find((t) => t !== null);
+          const track = g.group.enemy ?? g.group.tracks.find((t) => t !== null);
           pushChanceOpportunity(track, g.grant.trigger, ev.shots[g.group.sourceSlotIndex], f);
         }
         continue;
@@ -339,28 +325,6 @@ export function createRegister({
           lead !== undefined ? f : undefined,
         );
       }
-    }
-    for (const src of seen.stage1Timed) {
-      if (src.chance) {
-        const trigger = src.effect.trigger;
-        if (!battleStartOnly && isResolvedChance(trigger)) {
-          const track = src.enemy ?? src.tracks.find((t) => t !== null);
-          pushChanceOpportunity(track, trigger, ev.shots[src.sourceSlotIndex], f);
-        }
-        continue;
-      }
-      const times = timesOf(src.effect.trigger, src.fires);
-      if (times === 0) continue;
-      if (!fireContextHolds(src.effect.condition, src.effect.trigger, ev, src.sourceSlotIndex)) {
-        skipEffect(src.sourceSlotIndex, src.effect, f);
-        continue;
-      }
-      for (let k = 0; k < times; k++)
-        fireTimed(
-          src,
-          battleStartOnly ? 0 : startOfFire(src.effect.trigger, f, src.effect.delayFrames),
-          fireContextOf(src.effect.trigger, ev),
-        );
     }
     // 解除（閉じるのは発火の次のフレームなので、段の中の順は同じフレームの判定に効かない。plan/design-skill-stage1.md 1.2 節）
     for (const r of seen.stage1Removes) {
@@ -407,11 +371,7 @@ export function createRegister({
         }
         // 件の列は組み立ての後に増えないので、初めての消去で集める
         c.grantTracks ??= tracks.filter(
-          (t) =>
-            t.holder === ENEMY &&
-            t.sourceSlotIndex === c.sourceSlotIndex &&
-            t.origin.kind === 'state' &&
-            t.origin.state === c.state,
+          (t) => t.holder === ENEMY && t.sourceSlotIndex === c.sourceSlotIndex && grantedStateOf(t.origin) === c.state,
         );
         for (const track of c.grantTracks) closeTrack(track, f + c.delayFrames);
       }
@@ -440,23 +400,10 @@ export function createRegister({
         continue;
       }
       for (let k = 0; k < times; k++)
-        fireGrant(g, battleStartOnly ? 0 : grantStartOf(g.grant, f), fireContextOf(g.grant.trigger, ev));
-    }
-    for (const src of seen.stage15Timed) {
-      const times = timesOf(src.effect.trigger, src.fires);
-      if (times === 0) continue;
-      if (
-        !fireContextHolds(src.effect.condition, src.effect.trigger, ev, src.sourceSlotIndex) ||
-        !holdsAt(src.effect.condition, src.sourceSlotIndex, f)
-      ) {
-        skipEffect(src.sourceSlotIndex, src.effect, f);
-        continue;
-      }
-      for (let k = 0; k < times; k++)
-        fireTimed(
-          src,
-          battleStartOnly ? 0 : startOfFire(src.effect.trigger, f, src.effect.delayFrames),
-          heldContext(src, fireContextOf(src.effect.trigger, ev), f),
+        fireGrant(
+          g,
+          battleStartOnly ? 0 : grantStartOf(g.grant, f),
+          heldContext(g, fireContextOf(g.grant.trigger, ev), f),
         );
     }
     for (const r of seen.stage15Removes) {
@@ -523,43 +470,20 @@ export function createRegister({
     for (const g of seen.stage2Grants) {
       const times = timesOf(g.grant.trigger, g.fires);
       if (times === 0) continue;
-      const start = battleStartOnly ? 0 : startOfFire(g.grant.trigger, f, g.grant.delayFrames);
+      const start = battleStartOnly ? 0 : grantStartOf(g.grant, f);
       if (start >= frames) continue;
-      const finalAttacks = finalAttacksAtFrame(f);
-      const attackRank = attackRankFor(g.grant, rankSlots, finalAttacks, g.group.sourceSlotIndex);
-      for (let k = 0; k < times; k++) {
-        const targets = fireGrant(g, start, { ...fireContextOf(g.grant.trigger, ev), attackRank });
-        recordRanking(f, g.group.sourceSlotIndex, g.grant, attackRank, finalAttacks, targets);
-      }
-    }
-    for (const src of seen.stage2Timed) {
-      const times = timesOf(src.effect.trigger, src.fires);
-      if (times === 0) continue;
-      const start = battleStartOnly ? 0 : startOfFire(src.effect.trigger, f, src.effect.delayFrames);
-      if (start >= frames) continue;
+      const source = g.group.sourceSlotIndex;
+      const context = heldContext(g, fireContextOf(g.grant.trigger, ev), f);
       // 最終防御力の比べの対象（発火のフレームの最終防御力。段 1・1.5 の防御力▲ の件。同じフレームに付いたものも入れる）
-      if (dependsOnDefense(src.effect)) {
-        for (let k = 0; k < times; k++)
-          fireTimed(
-            src,
-            start,
-            heldContext(
-              src,
-              { ...fireContextOf(src.effect.trigger, ev), lowerDefense: lowerDefenseAt(src.sourceSlotIndex, f) },
-              f,
-            ),
-          );
+      if (dependsOnDefense(g.grant)) {
+        for (let k = 0; k < times; k++) fireGrant(g, start, { ...context, lowerDefense: lowerDefenseAt(source, f) });
         continue;
       }
       const finalAttacks = finalAttacksAtFrame(f);
-      const attackRank = attackRankFor(src.effect, rankSlots, finalAttacks, src.sourceSlotIndex);
+      const attackRank = attackRankFor(g.grant, rankSlots, finalAttacks, source);
       for (let k = 0; k < times; k++) {
-        const targets = fireTimed(
-          src,
-          start,
-          heldContext(src, { ...fireContextOf(src.effect.trigger, ev), attackRank }, f),
-        );
-        recordRanking(f, src.sourceSlotIndex, src.effect, attackRank, finalAttacks, targets);
+        const targets = fireGrant(g, start, { ...context, attackRank });
+        recordRanking(f, source, g.grant, attackRank, finalAttacks, targets);
       }
     }
     dispatchApplied(2);

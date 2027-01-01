@@ -37,7 +37,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const activations = plan.schedule!.activations;
   const effectFrames = [...new Set(activations.map(effectFrameOf))].sort((a, b) => a - b);
   const shopping = (holder: number) =>
-    itemsOf(plan.history, { sourceSlotIndex: r, holder, kind: 'state', state: 'shopping' });
+    itemsOf(plan.history, { sourceSlotIndex: r, holder, named: true, state: 'shopping' });
   const stackAt = (holder: number, f: number) =>
     Math.max(
       0,
@@ -78,6 +78,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
         sourceSlotIndex: r,
         holder,
         kind: 'timed',
+        named: false,
         skill: 'skill2',
         stat: 'burstGaugeSpeed',
       });
@@ -93,6 +94,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
         sourceSlotIndex: r,
         holder,
         kind: 'timed',
+        named: false,
         skill: 'burst',
         stat: 'reloadSpeed',
       });

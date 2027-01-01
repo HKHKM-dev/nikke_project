@@ -87,6 +87,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, sakura }) =>
         sourceSlotIndex: sakura,
         holder,
         kind: 'timed',
+        named: false,
         skill: 'burst',
         stat: 'attack',
       });

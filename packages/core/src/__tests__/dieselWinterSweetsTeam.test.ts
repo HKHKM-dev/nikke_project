@@ -81,7 +81,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, diesel, clim
   });
 
   it('gives the S1 sustained damage up of the state at every Full Burst, including the first', () => {
-    const filter = { holder: diesel, kind: 'timed', skill: 'skill1', stat: 'sustainedDamage' } as const;
+    const filter = { holder: diesel, kind: 'timed', named: false, skill: 'skill1', stat: 'sustainedDamage' } as const;
     const ups = itemsOf(plan.history, filter);
     expect(ups.map((i) => i.start)).toEqual(windows.map((w) => w.start));
     // 効いたのはイントロとクライマックスのどちらか一方の▲（skill1 の effects[2] と [3]）
@@ -89,7 +89,13 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, diesel, clim
   });
 
   it('stacks the S2 full-charge sustained damage up to 2', () => {
-    const stacks = itemsOf(plan.history, { holder: diesel, kind: 'timed', skill: 'skill2', stat: 'sustainedDamage' });
+    const stacks = itemsOf(plan.history, {
+      holder: diesel,
+      kind: 'timed',
+      named: false,
+      skill: 'skill2',
+      stat: 'sustainedDamage',
+    });
     expect(stacks.length).toBeGreaterThan(0);
     expect(Math.max(...stacks.map((i) => i.stack ?? 1))).toBe(2);
   });

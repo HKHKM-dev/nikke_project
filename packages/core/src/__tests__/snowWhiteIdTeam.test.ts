@@ -73,7 +73,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, slot: S }) =
       { skill: 'skill2', stat: 'attackDamage' },
     ] as const;
     for (const { skill, stat } of windowsOf) {
-      const own = itemsOf(plan.history, { sourceSlotIndex: S, holder: S, kind: 'timed', skill, stat });
+      const own = itemsOf(plan.history, { sourceSlotIndex: S, holder: S, kind: 'timed', named: false, skill, stat });
       expect(own.map((w) => w.start)).toEqual(uses);
       // 戦闘の終わりで切れる窓のほかは 10 秒
       for (const w of own) expect(w.end === plan.frames || w.end - w.start === 588).toBe(true);

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents, skillValueOf } from './teamHelpers.ts';
@@ -32,8 +32,15 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maxwell }) =
   const plan = planTeamRun(input);
   const shots = plan.shots[maxwell]!.frames;
   const windows = (filter: Parameters<typeof itemsOf>[1]) => itemsOf(plan.history, filter);
-  const weapon = windows({ sourceSlotIndex: maxwell, holder: maxwell, kind: 'timed', skill: 'burst', stat: 'weapon' });
-  const effectIndexOf = (w: (typeof weapon)[number]) => (w.origin.kind === 'timed' ? w.origin.effect.effectIndex : -1);
+  const weapon = windows({
+    sourceSlotIndex: maxwell,
+    holder: maxwell,
+    kind: 'timed',
+    named: false,
+    skill: 'burst',
+    stat: 'weapon',
+  });
+  const effectIndexOf = (w: (typeof weapon)[number]) => unnamedEffectOf(w.origin)?.effectIndex ?? -1;
 
   it('fires exactly one changed-weapon shot per Burst and returns to the SR', () => {
     expect(weapon.length).toBeGreaterThanOrEqual(5);
@@ -58,7 +65,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maxwell }) =
   });
 
   it('adds one Overcurrent stack per Burst up to 5 and keeps it to the end', () => {
-    const items = windows({ sourceSlotIndex: maxwell, holder: maxwell, kind: 'state', state: 'overcurrent' });
+    const items = windows({ sourceSlotIndex: maxwell, holder: maxwell, named: true, state: 'overcurrent' });
     const stacks = items.map((w) => w.stack ?? 1);
     expect(Math.max(...stacks)).toBe(5);
     // 段 n の件は n 回目のバーストのフレームに付く（変更の窓はその次のフレームから）
@@ -71,10 +78,24 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maxwell }) =
 
   it('gives every ally the S2 ATK up from each Burst, and the S1 Max HP up up to 30 stacks', () => {
     for (const holder of input.slots.keys()) {
-      const atk = windows({ sourceSlotIndex: maxwell, holder, kind: 'timed', skill: 'skill2', stat: 'attack' });
+      const atk = windows({
+        sourceSlotIndex: maxwell,
+        holder,
+        kind: 'timed',
+        named: false,
+        skill: 'skill2',
+        stat: 'attack',
+      });
       // バーストのフレームから 15 秒（続けて付けば 1 つの窓にまとまる）
       for (const w of weapon) expect(atk.some((a) => a.start <= w.start - 1 && w.start - 1 < a.end)).toBe(true);
-      const hp = windows({ sourceSlotIndex: maxwell, holder, kind: 'timed', skill: 'skill1', stat: 'maxHp' });
+      const hp = windows({
+        sourceSlotIndex: maxwell,
+        holder,
+        kind: 'timed',
+        named: false,
+        skill: 'skill1',
+        stat: 'maxHp',
+      });
       expect(Math.max(...hp.map((w) => w.stack ?? 1))).toBe(skillValueOf(MAXWELL, 'skill1', 2));
     }
   });

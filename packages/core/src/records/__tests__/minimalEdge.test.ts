@@ -147,7 +147,13 @@ describe('sim で端を動かす', () => {
   it('moves the windows of the effect in the simulation', () => {
     const o = observations.find((x) => x.id === '0258-04')!;
     const slot = rec.team.findIndex((m) => m.rid === 871);
-    const filter = { sourceSlotIndex: slot, kind: 'timed' as const, skill: 'burst' as const, effectIndex: 1 };
+    const filter = {
+      sourceSlotIndex: slot,
+      kind: 'timed' as const,
+      named: false,
+      skill: 'burst' as const,
+      effectIndex: 1,
+    };
     const base = itemsOf(runSimulation(buildTeamInput(rec, o.compare!.setup, data)).history, filter);
     const def = edgeDefinition(data.skills.get(871)!, yukiko.effectRef!, { start: 3, end: -4 })!;
     const moved = itemsOf(
@@ -171,6 +177,7 @@ describe('感度で外れる組と残る組', () => {
   const windows = itemsOf(runSimulation(buildTeamInput(rec, o.compare!.setup, data)).history, {
     sourceSlotIndex: slot,
     kind: 'timed',
+    named: false,
     skill: 'burst',
     effectIndex: 1,
   });

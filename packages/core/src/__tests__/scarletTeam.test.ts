@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { activationFramesOfSlot } from '../sim/burst/schedule.ts';
 import { computeFixedSpecDefence } from '../fixedSpec.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { characterOf, fixedSlot, fixedTeam } from './teamHelpers.ts';
 
@@ -32,17 +32,14 @@ const FIRES_TO_50 = 17;
 describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const scarlet = input.slots.findIndex((s) => s?.character.resourceId === SCARLET);
   const plan = planTeamRun(input);
-  const timed = { sourceSlotIndex: scarlet, holder: scarlet, kind: 'timed' } as const;
+  const timed = { sourceSlotIndex: scarlet, holder: scarlet, kind: 'timed', named: false } as const;
   const windows = (filter: Parameters<typeof itemsOf>[1]) =>
     itemsOf(plan.history, filter).map(({ start, end }) => ({ start, end }));
   // S1 の発火（攻撃力▲の件の列の始まり。現在の HP▼ と同じきっかけ）
   const s1Fires =
     plan.history.tracks.find(
       (t) =>
-        t.holder === scarlet &&
-        t.sourceSlotIndex === scarlet &&
-        t.origin.kind === 'timed' &&
-        t.origin.effect.source.skill === 'skill1',
+        t.holder === scarlet && t.sourceSlotIndex === scarlet && unnamedEffectOf(t.origin)?.source.skill === 'skill1',
     )?.starts ?? [];
   const hpDowns = plan.instants.filter((i) => i.slotIndex === scarlet && i.effect.kind === 'currentHpDown');
 

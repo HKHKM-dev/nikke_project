@@ -174,7 +174,7 @@ describe('バッテリーで続く変身（単騎・バーストなし）', () =
   const run = (burst: Effect[], durationSeconds = 30) =>
     runSimulation({ slots: [slotOf([transform, drain], [collider], burst)], enemy, durationSeconds, burst: false });
   type Result = ReturnType<typeof run>;
-  const stateSpans = (q: Result) => itemsOf(q.history, { holder: 0, kind: 'state' }).map((i) => [i.start, i.end]);
+  const stateSpans = (q: Result) => itemsOf(q.history, { holder: 0, named: true }).map((i) => [i.start, i.end]);
   const tickFrames = (q: Result) =>
     q.skillHits.filter((h) => h.slotIndex === 0 && h.effect.dot !== undefined).map((h) => h.frame);
 

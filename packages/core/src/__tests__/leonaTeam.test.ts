@@ -48,7 +48,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const nth = (k: number) => shots[k - 1]!;
 
   it('adds a Roar stack to every ally from the frame after each 5th normal attack, up to 5 stacks', () => {
-    const roar = items({ kind: 'state', state: 'roar' });
+    const roar = items({ named: true, state: 'roar' });
     expect(new Set(roar.map((w) => w.holder))).toEqual(new Set(input.slots.map((_, i) => i)));
     const mine = roar.filter((w) => w.holder === me);
     expect(Math.max(...mine.map((w) => w.stack ?? 1))).toBe(ROAR_MAX);
@@ -59,7 +59,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('gives Max Effective Range up only to SG allies, from the frame after each 15th normal attack', () => {
-    const range = items({ kind: 'timed', skill: 'skill1', stat: 'maxEffectiveRange' });
+    const range = items({ kind: 'timed', named: false, skill: 'skill1', stat: 'maxEffectiveRange' });
     expect(new Set(range.map((w) => w.holder))).toEqual(new Set(sg));
     const fifteenths = new Set(shots.filter((_, k) => (k + 1) % RANGE_EVERY === 0).map((f) => f + 1));
     for (const w of range) expect(fifteenths.has(w.start)).toBe(true);
@@ -67,7 +67,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('gives Pellet count up to the top 2 SG allies for 10 s at each Full Burst start', () => {
-    const pellets = items({ kind: 'timed', skill: 'skill2', stat: 'pelletCount' });
+    const pellets = items({ kind: 'timed', named: false, skill: 'skill2', stat: 'pelletCount' });
     expect(pellets.length).toBeGreaterThan(0);
     const starts = [...new Set(pellets.map((w) => w.start))];
     for (const start of starts) {
@@ -87,11 +87,13 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('gives the Burst Crit Rate up to SG allies only when Roar is at max stacks at the Burst use', () => {
-    const uses = items({ kind: 'timed', skill: 'burst', stat: 'critDamage', holder: me }).map((w) => w.start);
+    const uses = items({ kind: 'timed', named: false, skill: 'burst', stat: 'critDamage', holder: me }).map(
+      (w) => w.start,
+    );
     expect(uses.length).toBeGreaterThan(3);
-    const crit = items({ kind: 'timed', skill: 'burst', stat: 'critRate' });
+    const crit = items({ kind: 'timed', named: false, skill: 'burst', stat: 'critRate' });
     const full = (frame: number) =>
-      items({ kind: 'state', state: 'roar', holder: me }).some(
+      items({ named: true, state: 'roar', holder: me }).some(
         (w) => w.stack === ROAR_MAX && w.start < frame && frame < w.end,
       );
     let withCrit = 0;

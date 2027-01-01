@@ -42,7 +42,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   it('gives S1 charge damage up and charge speed up from the frame after each last bullet through the second shot after it', () => {
     expect(lastShots.length).toBeGreaterThan(10);
     for (const stat of ['chargeDamage', 'chargeSpeed'] as const) {
-      const up = items({ holder: e, kind: 'timed', skill: 'skill1', stat });
+      const up = items({ holder: e, kind: 'timed', named: false, skill: 'skill1', stat });
       const done = up.filter((w) => shots.indexOf(w.start - 1) + 2 < shots.length);
       expect(done.length).toBeGreaterThan(10);
       for (const w of done) {
@@ -54,7 +54,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives the S2 DEF down on the enemy for 5 s from the frame after each last bullet', () => {
     // 敵の防御力▼は、味方ごとでなく敵に 1 つの件の列で持つ
-    const down = items({ kind: 'timed', skill: 'skill2', stat: 'enemyDefenseDown' });
+    const down = items({ kind: 'timed', named: false, skill: 'skill2', stat: 'enemyDefenseDown' });
     expect(down.length).toBeGreaterThan(10);
     expect(down.map((w) => w.start - 1)).toEqual(lastShots.slice(0, down.length));
     for (const w of down) if (w.end < plan.frames) expect(w.end - w.start).toBe(gameSecondsToFrames(5));
@@ -68,8 +68,10 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     it('gives the Burst DEF down on the enemy and crit rate up to every ally for 15 s on every Burst', () => {
       expect(uses.length).toBeGreaterThan(3);
       const windows = [
-        items({ kind: 'timed', skill: 'burst', stat: 'enemyDefenseDown' }),
-        ...[...input.slots.keys()].map((holder) => items({ holder, kind: 'timed', skill: 'burst', stat: 'critRate' })),
+        items({ kind: 'timed', named: false, skill: 'burst', stat: 'enemyDefenseDown' }),
+        ...[...input.slots.keys()].map((holder) =>
+          items({ holder, kind: 'timed', named: false, skill: 'burst', stat: 'critRate' }),
+        ),
       ];
       for (const up of windows) {
         expect(up.map((w) => w.start)).toEqual(uses);

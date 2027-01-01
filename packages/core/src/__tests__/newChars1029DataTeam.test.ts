@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { ENEMY, itemsOf } from '../sim/effects/holders.ts';
+import { grantedStateOf, ENEMY, itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
@@ -83,9 +83,7 @@ describe('マリアン：クイーン（19）', () => {
   });
 
   it('keeps Open Wounds (damage taken up) on the enemy from the first spear to the end', () => {
-    const wounds = itemsOf(plan.history, { holder: ENEMY }).filter(
-      (i) => i.origin.kind === 'state' && i.origin.state === 'openWounds',
-    );
+    const wounds = itemsOf(plan.history, { holder: ENEMY }).filter((i) => grantedStateOf(i.origin) === 'openWounds');
     expect(wounds).toHaveLength(1);
     // 1 回目の槍の 1 ヒット目（発動の 19f 後）に付く（10.2 節の e）
     expect(wounds[0]!.start).toBe(gameSecondsToFrames(4) + 1 + 19);

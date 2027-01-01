@@ -81,7 +81,7 @@ describe('硫酸弾の刻みのゲージ（C-1802）', () => {
 describe('ジル単騎（バーストなし）', () => {
   const p = plan([JILL]);
   const log = p.shots[0]!;
-  const magnum = itemsOf(p.history, { holder: 0, kind: 'timed', stat: 'normalAttackDamage' });
+  const magnum = itemsOf(p.history, { holder: 0, kind: 'timed', named: false, stat: 'normalAttackDamage' });
 
   it('reapplies Magnum Round on the frame after every reload completes, covering the 9 rounds of each magazine', () => {
     expect(log.reloadEnds!.length).toBeGreaterThan(10);
@@ -99,7 +99,7 @@ describe('ジル単騎（バーストなし）', () => {
     // 付き直しで重ならない（1 秒に 1 tick）
     expect(ticks.length).toBeLessThanOrEqual(180);
     // 硫酸弾の状態は、付けた発の次のフレームに外れ、込め終わりで付き直す
-    const acid = itemsOf(p.history, { holder: 0, kind: 'state', state: 'acidRound' });
+    const acid = itemsOf(p.history, { holder: 0, named: true, state: 'acidRound' });
     const shots = new Set(log.frames);
     const starts = new Set([0, ...log.reloadEnds!]);
     for (const item of acid.filter((i) => i.end < p.frames)) {
@@ -130,7 +130,9 @@ describe('リター（I）・デルタ（II）・ジル（III）のバースト'
     const drain = p.instants.find((x) => x.sourceSlotIndex === 2 && x.effect.kind === 'ammoDecrease')!;
     const lastInWindow = log.lastShotFrames!.find((f) => f > drain.frame && f < drain.frame + 588)!;
     expect(log.reloadEnds).toContain(lastInWindow + 1);
-    const starts = itemsOf(p.history, { holder: 2, kind: 'timed', stat: 'normalAttackDamage' }).map((i) => i.start);
+    const starts = itemsOf(p.history, { holder: 2, kind: 'timed', named: false, stat: 'normalAttackDamage' }).map(
+      (i) => i.start,
+    );
     expect(starts).toContain(lastInWindow + 1);
   });
 });

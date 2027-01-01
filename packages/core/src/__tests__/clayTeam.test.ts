@@ -38,7 +38,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const windows = plan.schedule!.fullBurstWindows;
   const inFullBurst = (f: number) => windows.some((w) => w.start <= f && f < w.end);
   const shots = plan.shots[c]!.frames;
-  const cry = itemsOf(plan.history, { sourceSlotIndex: c, kind: 'state', state: 'victoriousBattleCry' });
+  const cry = itemsOf(plan.history, { sourceSlotIndex: c, named: true, state: 'victoriousBattleCry' });
 
   it('stacks Victorious Battle Cry on every ally on the frame after each 60th shot counted from the battle start, only inside Full Burst (C-1602)', () => {
     // 戦闘の始めから数えた 60 の倍数の発のうち、フルバーストの窓の中の発（付くのはその次のフレーム）
@@ -82,11 +82,18 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
       .map(effectFrameOf)
       .filter((f) => f < plan.frames);
     expect(uses.length).toBeGreaterThan(2);
-    const up = itemsOf(plan.history, { sourceSlotIndex: c, kind: 'timed', skill: 'burst', stat: 'trueDamage' });
+    const up = itemsOf(plan.history, {
+      sourceSlotIndex: c,
+      kind: 'timed',
+      named: false,
+      skill: 'burst',
+      stat: 'trueDamage',
+    });
     expect(new Set(up.map((w) => w.holder))).toEqual(new Set(allies));
     const conversion = itemsOf(plan.history, {
       sourceSlotIndex: c,
       kind: 'timed',
+      named: false,
       skill: 'burst',
       stat: 'trueDamageConversion',
     });

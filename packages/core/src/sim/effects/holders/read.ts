@@ -13,8 +13,16 @@ import {
 import type { MaxStacksAt } from '../stacks.ts';
 import { statesMatching } from '../../../skills/states.ts';
 import type { FullStackEvent } from '../triggers.ts';
-import { ENEMY, type HeldItem, type HeldTrack, type HolderLists, counterEffectiveFrom } from './types.ts';
-import { ALL_READS, type TrackReads, buildTrackItems, setLength, whileItems } from './items.ts';
+import {
+  ENEMY,
+  type HeldItem,
+  type HeldTrack,
+  type HolderLists,
+  counterEffectiveFrom,
+  grantedStateOf,
+  unnamedEffectOf,
+} from './types.ts';
+import { ALL_READS, type TrackReads, buildTrackItems, maxStacksOf, setLength, whileItems } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
 import type { Sources } from './sources.ts';
@@ -47,13 +55,12 @@ export function createRead({
     if (slot === null || slot.definition === null) return;
     for (const up of resolveMaxStacksUps(slot.definition, slot.character, slot.levels)) {
       for (const raiser of tracks) {
-        const r = raiser.origin;
-        if (r.kind !== 'state' || raiser.sourceSlotIndex !== sourceSlotIndex || r.state !== up.whileState) continue;
+        if (raiser.sourceSlotIndex !== sourceSlotIndex || grantedStateOf(raiser.origin) !== up.whileState) continue;
         for (const target of tracks) {
-          const t = target.origin;
-          if (target.holder !== raiser.holder || t.kind !== 'state' || t.state !== up.state) continue;
-          if (t.grant.maxStacks === undefined) continue;
-          const entry = capRaisers.get(target) ?? { base: t.grant.maxStacks, raisers: [] };
+          if (target.holder !== raiser.holder || grantedStateOf(target.origin) !== up.state) continue;
+          const base = maxStacksOf(target.origin);
+          if (base === undefined) continue;
+          const entry = capRaisers.get(target) ?? { base, raisers: [] };
           entry.raisers.push({ track: raiser, amount: up.amount });
           capRaisers.set(target, entry);
         }
@@ -228,7 +235,7 @@ export function createRead({
     for (const track of tracks) {
       const o = track.origin;
       if (track.holder !== holder || o.kind !== 'timed') continue;
-      if (o.effect.durationUntil !== 'ammoSpent' || o.effect.weapon?.id !== weaponId) continue;
+      if (o.grant.durationUntil !== 'ammoSpent' || unnamedEffectOf(o)?.weapon?.id !== weaponId) continue;
       const last = readItems(track).at(-1);
       if (last === undefined || last.start >= end || last.end < end) continue;
       return true;
@@ -239,7 +246,7 @@ export function createRead({
   const consumingTracks = consuming.map(({ holder, state }) => ({
     holder,
     state,
-    own: tracks.filter((t) => t.holder === holder && t.origin.kind === 'state' && t.origin.state === state),
+    own: tracks.filter((t) => t.holder === holder && grantedStateOf(t.origin) === state),
   }));
   /** 消費のある件の列の、フルスタックの件の始まり（件の配列が変わったら作り直す。plan/design-normal-candidates-speed.md 3.2 節） */
   const fullStartsOf = new Map<HeldTrack, { items: readonly HeldItem[]; starts: Set<number> }>();
@@ -247,7 +254,7 @@ export function createRead({
     const out: FullStackEvent[] = [];
     for (const { holder, state, own } of consumingTracks) {
       const full = own.some((t) => {
-        const max = t.origin.kind === 'state' ? t.origin.grant.maxStacks : undefined;
+        const max = maxStacksOf(t.origin);
         if (max === undefined) return false;
         const items = readItems(t);
         let c = fullStartsOf.get(t);

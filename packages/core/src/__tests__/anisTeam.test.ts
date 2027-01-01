@@ -53,6 +53,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     const down = itemsOf(plan.history, {
       sourceSlotIndex: anis,
       kind: 'timed',
+      named: false,
       skill: 'burst',
       stat: 'enemyDefenseDown',
     });

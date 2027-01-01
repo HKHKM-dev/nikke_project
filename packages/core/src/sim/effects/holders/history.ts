@@ -3,7 +3,7 @@
 import type { BurstSchedule } from '../../burst/schedule.ts';
 import { isStateContent, isTimedItem, type ItemEffect } from '../../../skills/resolve.ts';
 import { stateMatches, type NamedStateId } from '../../../skills/states.ts';
-import { isEffectTarget } from '../../../skills/targets.ts';
+import { isEffectTarget, type FireContext } from '../../../skills/targets.ts';
 import { SKILL_SLOTS, isStateStat, lostHpScaled, lostHpSteps, type BuffStat } from '../../../skills/types.ts';
 import type { SkillSlot } from '../../../types.ts';
 import { unionRanges } from '../../frame/events.ts';
@@ -26,8 +26,11 @@ import {
   type HolderHistory,
   type HolderLists,
   type HpRatioSteps,
+  grantedStateOf,
+  heldStateOf,
   hpRatioStepIndexOf,
   isEnemyEffect,
+  valueEffectsOf,
 } from './types.ts';
 import { STAGE_RANK, scaledEffect, valueOf } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
@@ -108,12 +111,13 @@ export type HeldItemView = HeldItem & {
 
 /**
  * 件の絞り込み（どれも省略できる）。stat は効果の stat（状態は中身のどれかの stat）。skill・effectIndex は効果の定義の場所
- * （状態は件の列を作った付与）
+ * （付与は件の列を作ったもの）。named は、名前のある付与だけ（true）か名前の無い付与だけ（false）
  */
 export type HeldItemFilter = {
   holder?: number;
   sourceSlotIndex?: number;
   kind?: HeldOrigin['kind'];
+  named?: boolean;
   skill?: SkillSlot;
   effectIndex?: number;
   stat?: BuffStat | 'weapon';
@@ -125,25 +129,18 @@ function trackMatches(track: HeldTrack, filter: HeldItemFilter): boolean {
   if (filter.holder !== undefined && track.holder !== filter.holder) return false;
   if (filter.sourceSlotIndex !== undefined && track.sourceSlotIndex !== filter.sourceSlotIndex) return false;
   if (filter.kind !== undefined && o.kind !== filter.kind) return false;
-  const defined = o.kind === 'state' ? o.grant : o.kind === 'enemyState' ? o.effects[0]! : o.effect;
+  if (filter.named !== undefined && (o.kind !== 'timed' || (o.grant.state !== undefined) !== filter.named))
+    return false;
+  const defined = o.kind === 'timed' ? o.grant : o.kind === 'enemyState' ? o.effects[0]! : o.effect;
   if (filter.skill !== undefined && defined.source.skill !== filter.skill) return false;
   // 常時の効果は定義の中の番号を持たない（effectIndex で絞ると外れる）
   if (filter.effectIndex !== undefined && (!('effectIndex' in defined) || defined.effectIndex !== filter.effectIndex)) {
     return false;
   }
-  if (filter.state !== undefined && ((o.kind !== 'state' && o.kind !== 'enemyState') || o.state !== filter.state)) {
-    return false;
-  }
-  if (filter.stat !== undefined) {
-    const stats =
-      o.kind === 'state'
-        ? o.contents.map((c) => c.stat)
-        : o.kind === 'timed' || o.kind === 'passive' || o.kind === 'while'
-          ? [o.effect.stat]
-          : [];
-    if (!stats.includes(filter.stat)) return false;
-  }
-  return true;
+  if (filter.state !== undefined && heldStateOf(o) !== filter.state) return false;
+  const { stat } = filter;
+  if (stat === undefined) return true;
+  return o.kind === 'passive' ? o.effect.stat === stat : valueEffectsOf(o).some((e) => e.stat === stat);
 }
 
 /** 絞り込んだ件（時刻の順。同じフレームは件の列を作った順 → スタックの段） */
@@ -169,7 +166,8 @@ export function itemsOf(history: Pick<HolderHistory, 'tracks'>, filter: HeldItem
  * （1 パス目の endedAt と stateEndFrames）が読む件を選ぶ
  */
 export function isStateOrigin(origin: HeldOrigin, state: NamedStateId): boolean {
-  return origin.kind === 'state' && stateMatches(state, origin.state);
+  const held = grantedStateOf(origin);
+  return held !== undefined && stateMatches(state, held);
 }
 
 /**
@@ -236,15 +234,9 @@ function piecesOfTrack(track: HeldTrack, slots: readonly TimelineSlot[]): ValueP
     return fires[Math.min(k, fires.length - 1)];
   };
   const push = (effect: ItemEffect, item: HeldItem, fire?: number): void => {
-    // 敵の件は、効果の対象の味方の各枠に写す。敵に付く状態の中身も（対象は付与の対象）
+    // 敵の件は、付与の対象の味方の各枠に写す
     const holders =
-      track.holder !== ENEMY
-        ? [track.holder]
-        : track.origin.kind === 'state'
-          ? alliesOf(track.origin.grant, track.sourceSlotIndex, slots)
-          : !isStateContent(effect)
-            ? alliesOf(effect, track.sourceSlotIndex, slots)
-            : [track.holder];
+      track.holder === ENEMY && o.kind === 'timed' ? alliesOf(o.grant, track.sourceSlotIndex, slots) : [track.holder];
     for (const slotIndex of holders) {
       // 徹甲炸裂弾の▲の付く時刻（plan/design-explosive-round-lead.md 3 節）: 発より前から始める付与の、付けた枠の小片は、いままでどおり
       // 発の次のフレームから（きっかけの発自身には乗らない。C-0312）。件の始まりが戦闘の始まりで止まっても、発から数える
@@ -263,13 +255,11 @@ function piecesOfTrack(track: HeldTrack, slots: readonly TimelineSlot[]): ValueP
       pieces.push(piece);
     }
   };
-  // while の効果は timed と同じく件ごとに 1 つ（値はスタックごとではない）
-  if (o.kind === 'timed' || o.kind === 'while') for (const item of track.items) push(o.effect, item);
-  if (o.kind === 'state')
-    for (const item of track.items) {
-      const fire = fireOf(item);
-      for (const c of o.contents) push(c, item, fire);
-    }
+  const effects = valueEffectsOf(o);
+  for (const item of track.items) {
+    const fire = fireOf(item);
+    for (const effect of effects) push(effect, item, fire);
+  }
   return pieces;
 }
 
@@ -278,9 +268,10 @@ export function alliesOf(
   effect: Parameters<typeof isEffectTarget>[0],
   sourceSlotIndex: number,
   slots: readonly TimelineSlot[],
+  context?: FireContext,
 ): number[] {
   return slots.flatMap((target, holder) =>
-    target !== null && isEffectTarget(effect, sourceSlotIndex, holder, target.character) ? [holder] : [],
+    target !== null && isEffectTarget(effect, sourceSlotIndex, holder, target.character, context) ? [holder] : [],
   );
 }
 
@@ -301,8 +292,7 @@ export function amplify(
   const references: { holder: number; sourceSlotIndex: number; effect: ItemEffect; item: HeldItem; value: number }[] =
     [];
   for (const track of tracks) {
-    const o = track.origin;
-    const effects: readonly ItemEffect[] = o.kind === 'timed' ? [o.effect] : o.kind === 'state' ? o.contents : [];
+    const effects = track.origin.kind === 'timed' ? track.origin.contents : [];
     for (const item of track.items) {
       for (const effect of effects) {
         if (isStateStat(effect.stat)) continue;
@@ -386,8 +376,6 @@ export function valuePiecesOf(
 ): ValuePiece[] {
   const keyed: { piece: ValuePiece; key: number[] }[] = [];
   for (const track of history.tracks) {
-    const kind = track.origin.kind;
-    if (kind !== 'timed' && kind !== 'state' && kind !== 'while') continue;
     for (const whole of piecesOfTrack(track, history.slots)) {
       const pieces =
         whole.effect.scaling === 'perLostHp' ? splitByLostHp(whole, history.hpRatios[whole.slotIndex]!) : [whole];
