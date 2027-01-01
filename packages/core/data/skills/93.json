@@ -71,7 +71,8 @@
             "en": "Environment Setup Effect 2 (heal over time, every second). Triggers \"when recovery is applied\" only once when applied, not on each 1-second tick (reading of the in-game term tooltip). Applied at the same times as Effect 1 (Damage Taken up): at battle start and every 30 s after. Only when Eunhwa: Tactical Upgrade is not in the team"
           },
           "claims": [
-            "C-0578"
+            "C-0578",
+            "C-1856"
           ]
         },
         {

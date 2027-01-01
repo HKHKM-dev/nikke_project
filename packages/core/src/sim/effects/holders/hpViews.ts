@@ -177,7 +177,7 @@ export function createHpViews({
     memo.upTo = frame;
     return e;
   };
-  /** 持続回復の刻み（効果・発動者・対象ごと。刻みの形は持続ダメージと同じ。plan/design-hp-heal-over-time.md 2.1 節） */
+  /** 持続回復の刻み（効果・発動者・対象ごと。刻みの形は持続ダメージと同じ。C-1856。plan/design-hp-heal-over-time.md 2.1 節） */
   const regenTicks = new Map<string, DotTickTracker>();
   const regenTicksOf = (effect: ResolvedInstantEffect, seconds: number, source: number, holder: number) => {
     const key = `${effect.source.skill}:${effect.effectIndex}:${source}:${holder}`;

@@ -168,6 +168,8 @@
 | 最終防御力が最も高い味方 N 機に「…回復」 | `heal` の `target: "topDefense"` と `targetCount`（`targetCountRef`） | パスカルの S1 | [design-heal-target-rank.md](design-heal-target-rank.md) 2.2 節 |
 | 残りの HP の値が最も低い味方 N 機に「…回復」 | `heal` の `target: "lowestHp"` と `targetCount`（`targetCountRef`） | パスカルのバースト | [design-heal-target-rank.md](design-heal-target-rank.md) 2.3 節 |
 | 残りの HP の割合が最も低い味方 N 機が HP X% 以下なら、対象に「…回復」 | `heal` の `target: "lowestHpRatio"`・`targetHpAtMostRef` | トリナの S1 | [design-heal-target-rank.md](design-heal-target-rank.md) 2.4 節 |
+| 「スキル発動者の最終最大HP の X% 回復」「1 秒間隔」「N 秒間維持」（「持続」） | `heal` の `scaling: "casterFinalMaxHp"` と `durationRef`（`durationUntil: "battleEnd"`） | トリナの S1・フローラの S1 | [design-hp-heal-over-time.md](design-hp-heal-over-time.md) 2.1 節 |
+| 受けるHP回復量 X%▲ | passive・timed・状態の中身の `stat: "healTaken"` | エヌ：ミラクルフェアリーの S2 | 同 2.2 節 |
 | 〈状態〉が適用される時、「…回復」 | `heal` のきっかけ `{ "applied": 〈状態〉 }` | ナユタの S1 | [design-heal-trigger-vocab.md](design-heal-trigger-vocab.md) 2.1 節 |
 | 自分が発動した効果でない回復効果が適用された時／自分が〈状態〉でない時のみ（回復） | きっかけ `healedByOthers`／`heal` の `condition.selfState: { "state": 〈状態〉, "present": false }` | シラツルの S1 の誓約違反立証・S2 | 同 2.2〜2.4 節 |
 | HP が X% 以上の味方ニケ数に応じて自分に〈状態〉（最大 N 個） | 状態の付与の `stacksFrom: { "allies": { "hpAtLeastRef": X } }` | ブレッディ：サンタシュトーレンの S1 のギフト | [design-bready-santa-stollen.md](design-bready-santa-stollen.md) 2.1 節 |

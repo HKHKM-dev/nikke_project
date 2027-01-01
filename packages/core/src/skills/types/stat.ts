@@ -113,7 +113,7 @@ export const BUFF_STATS = [
   // 量に (1 + Σ) を掛ける（回復の発火のフレームより前に付いた件と常時の分。sim/effects/holders/hpViews.ts の restoreAmountOf）。与ダメージの式・
   // 射撃は読まず、HP の割合を通して効く
   'healDealt',
-  // 受ける HP 回復量▲（比率。plan/design-hp-heal-over-time.md 2.2 節。C-1846）。持つ枠が受ける、量で追う回復の量に (1 + Σ) を掛ける
+  // 受ける HP 回復量▲（比率。plan/design-hp-heal-over-time.md 2.2 節。C-1857）。持つ枠が受ける、量で追う回復の量に (1 + Σ) を掛ける
   // （回復の付いたフレームより前に付いた件と常時の分）。読む所は healDealt と同じ
   'healTaken',
   // 防御力▲（比率。plan/design-skill-stage7.md 1.3 節）。与ダメージの式は読まず、対象の絞り込み

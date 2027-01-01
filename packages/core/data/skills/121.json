@@ -40,7 +40,10 @@
           "assumes": {
             "ja": "受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
             "en": "Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
-          }
+          },
+          "claims": [
+            "C-1857"
+          ]
         }
       ],
       "notes": [

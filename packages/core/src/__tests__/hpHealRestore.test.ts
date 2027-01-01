@@ -151,7 +151,7 @@ describe('持続回復と受ける HP 回復量▲（plan/design-hp-heal-over-ti
     );
   };
 
-  it('raises the ratio on application, 1.5 s later and then every 1 s (C-REGEN)', () => {
+  it('raises the ratio on application, 1.5 s later and then every 1 s (C-1856)', () => {
     const history = run(false);
     const casts = history.heals.filter((h) => h.sourceSlotIndex === 0 && h.slotIndex === 1).map((h) => h.frame);
     const ticks = casts.flatMap((c) => dotTickFrames([c], 1, 10, history.frames).map((t) => t + 1));
@@ -161,7 +161,7 @@ describe('持続回復と受ける HP 回復量▲（plan/design-hp-heal-over-ti
     for (const { frame } of rises) expect(ticks).toContain(frame);
   });
 
-  it('multiplies the restored amount by (1 + healing received up) of the target (C-TAKEN)', () => {
+  it('multiplies the restored amount by (1 + healing received up) of the target (C-1857)', () => {
     const [up] = risesOf(run(true));
     const [base] = risesOf(run(false));
     expect(up!.frame).toBe(base!.frame);

@@ -436,7 +436,8 @@ export function buffTimelineOf(
     slots: history.slots,
     schedule,
     frames,
-    pieces: valuePiecesOf(history),
+    // 受ける HP 回復量▲ は 1 パス目の回復だけが読むので、区間を分けない
+    pieces: valuePiecesOf(history).filter((p) => p.effect.stat !== 'healTaken'),
     passive,
     landings,
     sustainedHitRateUp,
