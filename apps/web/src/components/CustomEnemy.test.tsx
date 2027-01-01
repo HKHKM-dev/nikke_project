@@ -76,7 +76,6 @@ describe('敵情報の枠のボス', () => {
       'カスタム',
     ]);
     expect(screen.getByRole('group', { name: 'ユニオンレイド（ハード）' })).toBeTruthy();
-    expect(screen.queryByText(/射撃条件は既定の値で/)).toBeNull();
     fireEvent.change(screen.getByLabelText('敵'), { target: { value: 'boss:union-hard-sinister' } });
     expect(dispatch).toHaveBeenCalledWith({
       type: 'selectBoss',
@@ -92,13 +91,12 @@ describe('敵情報の枠のボス', () => {
     });
   });
 
-  it('ボスでは、敵のデータの値を欄に出し、書き換えるとその値を元に送る（カスタムに切り替わる）。射撃条件の注意を出す', () => {
+  it('ボスでは、敵のデータの値を欄に出し、書き換えるとその値を元に送る（カスタムに切り替わる）', () => {
     const dispatch = form(withBoss(initialTeamState(), master, 'union-hard-sinister'));
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('boss:union-hard-sinister');
     fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByLabelText<HTMLInputElement>('防御力').value).toBe('11607');
     expect(screen.getByLabelText<HTMLSelectElement>('属性').value).toBe('Water');
-    expect(screen.getByText(/射撃条件は既定の値で/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('コア'), { target: { value: 'no' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...SINISTER, hasCore: false } });
     expect(screen.queryByLabelText('ジャンプ移動')).toBeNull();
@@ -126,8 +124,8 @@ describe('敵情報の枠のボス', () => {
 describe('ニケの Lv を固定するボス（plan/design-solo-raid-presets.md 2 節）', () => {
   const all = loadEnemyMaster();
   const synchro = () => screen.getByLabelText<HTMLInputElement>('シンクロ LV');
-  const show = (id: string, fixedSpec = false) => {
-    const team = withBoss({ ...initialTeamState(), fixedSpec }, all, id);
+  const show = (id: string) => {
+    const team = withBoss(initialTeamState(), all, id);
     render(
       <TeamSettingsForm
         enemy={resolveEnemy(team, all)}
@@ -143,18 +141,14 @@ describe('ニケの Lv を固定するボス（plan/design-solo-raid-presets.md 
     );
   };
 
-  it('シンクロ LV の欄に固定の LV を出して押せなくし、固定中であることを知らせる', () => {
+  it('シンクロ LV の欄に固定の LV を出して押せなくする', () => {
     show('solo-challenge-goddess-of-victory');
     expect(synchro().value).toBe('400');
     expect(synchro().readOnly).toBe(true);
-    expect(screen.getByText(/このボスでは LV400 に固定して計算します/)).toBeTruthy();
     expect(screen.getByRole('option', { name: '勝利の女神（風圧）' })).toBeTruthy();
   });
 
-  it('スペック固定が優先し、Lv を固定しないボスではシンクロ LV を出す', () => {
-    show('solo-challenge-goddess-of-victory', true);
-    expect(screen.queryByText(/に固定して計算します/)).toBeNull();
-    cleanup();
+  it('Lv を固定しないボスではシンクロ LV を出す', () => {
     show('union-hard-sinister');
     expect(synchro().value).toBe(String(initialTeamState().synchroLevel));
     expect(synchro().readOnly).toBe(false);
@@ -179,9 +173,9 @@ describe('ダメージが入らない・減る時間の欄（plan/design-boss-do
     });
   });
 
-  it('行を書き換え・消せて、残り時間と、閉じたボタンの合計の秒数を出す', () => {
+  it('行を書き換え・消せて、残り時間を出す', () => {
     const dispatch = form({ enemyKind: 'custom', downtimes: [row, late] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（撃てない 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByText('残り 2:04')).toBeTruthy();
     expect(screen.getByText('戦闘時間の後')).toBeTruthy();
     // 戦闘時間より後の行は、欄を通っても丸めない
@@ -199,27 +193,27 @@ describe('ダメージが入らない・減る時間の欄（plan/design-boss-do
   it('種類を選べて、コードバリアでは通る属性（初めは敵の弱点）も選べる', () => {
     const boss = withBoss(initialTeamState(), master, 'union-hard-mother-whale');
     const dispatch = form({ ...boss, downtimes: [row] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（撃てない 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.queryByLabelText('1 行目のバリアを通る属性')).toBeNull();
     fireEvent.change(screen.getByLabelText('1 行目の種類'), { target: { value: 'barrier' } });
     const barrier: Downtime = { start: 56, seconds: 2, kind: 'barrier', passes: 'Iron' };
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [barrier] });
     cleanup();
     const next = form({ ...boss, downtimes: [barrier] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（バリア 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     fireEvent.change(screen.getByLabelText('1 行目のバリアを通る属性'), { target: { value: 'Wind' } });
     expect(next).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [{ ...barrier, passes: 'Wind' }] });
   });
 
   it('受けるダメージが減る行では、防御率の増加（初めは 60%）を入れられ、倍率を出す', () => {
     const dispatch = form({ enemyKind: 'custom', downtimes: [row] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（撃てない 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     fireEvent.change(screen.getByLabelText('1 行目の種類'), { target: { value: 'damageReduction' } });
     const reduction: Downtime = { start: 56, seconds: 2, kind: 'damageReduction', percent: 60 };
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [reduction] });
     cleanup();
     const next = form({ enemyKind: 'custom', downtimes: [reduction] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（ダメージ減 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByText(/0\.4 倍/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/防御率/), { target: { value: '30' } });
     expect(next).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [{ ...reduction, percent: 30 }] });

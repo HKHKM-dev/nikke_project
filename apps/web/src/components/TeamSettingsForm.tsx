@@ -5,7 +5,6 @@ import type { RosterCommonGrowth } from '../roster.ts';
 import {
   ENEMY_KIND_LABEL,
   MAX_DURATION_SECONDS,
-  downtimeSummary,
   emptyConsole,
   enemyBossOf,
   sameConsole,
@@ -83,9 +82,6 @@ export function TeamSettingsForm({
   const range = enemy.kind === 'range';
   // 計算に使う、固定された LV（スペック固定が、ボスの固定より優先）。固定の間は、シンクロ LV の欄に出して押せなくする
   const fixedLevel = fixedSpec ? FIXED_SPEC_LEVEL : enemy.fixedLevel;
-  // 閉じたままでも、ダメージが入らない・減る時間を入れてあることが分かるようにする
-  const downtimeText = downtimeSummary(enemy.downtimes, durationSeconds);
-  const advancedLabel = downtimeText === '' ? '詳細設定' : `詳細設定（${downtimeText}）`;
   const { bosses } = bossGroup;
   const setEnemy = (patch: Partial<EnemyInput>) => dispatch({ type: 'setEnemy', enemy: { ...fields, ...patch } });
   const selected = enemy.bossId === null ? enemy.kind : bossOption(enemy.bossId);
@@ -143,7 +139,7 @@ export function TeamSettingsForm({
               ))}
             </select>
           </label>
-          <Popover button={advancedLabel} buttonClassName="advanced-settings-button" label={advancedLabel} align="left">
+          <Popover button="詳細設定" buttonClassName="advanced-settings-button" label="詳細設定" align="left">
             <div className="advanced-settings">
               {!range && (
                 <>
@@ -195,14 +191,6 @@ export function TeamSettingsForm({
             </div>
           </Popover>
         </div>
-        {/* 表の無い敵（ボス・カスタム）は、射撃条件が決まらない。既定が高く出ることと、直せる場所を知らせる */}
-        {!range && (
-          <p className="hint settings-condition-hint">
-            {Object.keys(enemy.conditions).length === 0
-              ? '射撃条件は既定の値で計算するので、実戦より高く出ます。「詳細設定」で直せます。'
-              : '射撃条件は、直した値（直していない武器種は既定の値）で計算します。'}
-          </p>
-        )}
       </fieldset>
       <fieldset className="panel common-growth">
         <legend>共通育成</legend>
@@ -253,12 +241,6 @@ export function TeamSettingsForm({
             </InertButton>
           )}
         </div>
-        {!fixedSpec && enemy.fixedLevel !== null && (
-          <p className="hint settings-condition-hint">
-            このボスでは LV{enemy.fixedLevel} に固定して計算します。入れてあるシンクロ LV
-            は変わりません。敵の欄を書き換えると、カスタムの敵になり、固定も外れます。
-          </p>
-        )}
       </fieldset>
     </div>
   );

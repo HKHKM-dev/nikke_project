@@ -96,11 +96,6 @@
 .classic-settings .settings-simple {
   gap: 4px 12px;
 }
-.classic-settings .settings-condition-hint {
-  flex-basis: 100%;
-  margin: 0;
-}
-
 .classic-main {
   flex: 1;
   display: grid;

@@ -72,11 +72,6 @@
 .cockpit-settings .settings-simple {
   gap: 4px 12px;
 }
-.cockpit-settings .settings-condition-hint {
-  flex-basis: 100%;
-  margin: 0;
-}
-
 /* 広い画面は 3 列。一覧と右の欄は、中央の列の高さに合わせ、中でスクロールする（contain: size で、中身の高さを行に響かせない） */
 .cockpit-main {
   display: grid;
