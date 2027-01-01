@@ -5,7 +5,7 @@
   "topic": "スキル・キャラ固有",
   "grade": "厳密一致",
   "basis": "`1701-06`・`1701-07`・`1702-06`・`1702-07`。V-1062",
-  "model": "removeDebuff の immunity（burstStage1Enter・味方全体・1 個）。同じフレームに付いたデバフの状態も次のフレームで閉じる（skills/holders/fire.ts の fireRemoveDebuff）。10 秒の維持は持たない",
+  "model": "removeDebuff の immunity（burstStage1Enter・味方全体・1 個）。同じフレームに付いたデバフの状態も次のフレームで閉じる（skills/holders/fire.ts の fireRemoveDebuff）。10 秒の維持は `durationRef`",
   "replaces": [],
   "updated": "2027-01-01",
   "subject": {

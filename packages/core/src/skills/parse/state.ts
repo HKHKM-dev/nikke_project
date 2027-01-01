@@ -811,6 +811,7 @@ export function parseRemoveDebuffEffect(v: Record<string, Json>, path: string): 
       'targetCountRef',
       'delayFrames',
       'immunity',
+      'durationRef',
       'assumes',
       'claims',
     ],
@@ -830,6 +831,10 @@ export function parseRemoveDebuffEffect(v: Record<string, Json>, path: string): 
     if (v.immunity !== true) fail(`${path}.immunity`, 'must be true');
     if (target !== 'allies') fail(`${path}.immunity`, 'is only allowed with target allies');
     effect.immunity = true;
+  }
+  if (v.durationRef !== undefined) {
+    if (effect.immunity !== true) fail(`${path}.durationRef`, 'is only allowed with immunity');
+    effect.durationRef = parseRef(v.durationRef, `${path}.durationRef`);
   }
   const delayFrames = parseTimerDelayFrames(v.delayFrames, trigger, `${path}.delayFrames`);
   if (delayFrames !== undefined) effect.delayFrames = delayFrames;

@@ -8,7 +8,7 @@ import {
   type ResolvedShotCountTrigger,
 } from '../../../skills/resolve.ts';
 import { tiedAtCutoff } from '../ranking.ts';
-import { isImmunityTarget, isRemovableDebuff } from '../../../skills/buffType.ts';
+import { isRemovableDebuff } from '../../../skills/buffType.ts';
 import { namedStateGroup, statesMatching, type NamedStateId } from '../../../skills/states.ts';
 import { isEffectTarget, type FireContext } from '../../../skills/targets.ts';
 
@@ -107,10 +107,13 @@ export function createFire({
     if (q > 0) for (let k = shotsOf(shot); k > 0; k--) pushOpportunity(track, { start: f + 1, q });
   };
   /**
-   * デバフ効果免疫（removeDebuff の immunity。plan/design-ade.md 9 節）の、持ち主ごとの残りの個数。ループのフレームの順に、免疫が付いて増え、
-   * デバフの付与（buffType.ts の isImmunityTarget）を防いで減る（付与は、付く始まりではなく登録したフレームで防ぐ）
+   * デバフ効果免疫（removeDebuff の immunity。plan/design-ade.md 9 節）の、持ち主ごとの残りの個数と、切れるフレーム。ループのフレームの順に、
+   * 免疫が付いて増え、デバフの付与（buffType.ts の isRemovableDebuff）を防いで減る（付与は、付く始まりではなく登録したフレームで防ぐ）
    */
-  const immunities = slots.map(() => 0);
+  const immunities = slots.map(() => ({ count: 0, until: 0 }));
+  /** フレーム f に残っている免疫の個数 */
+  const immunityAt = (holder: number, f: number): number =>
+    f < immunities[holder]!.until ? immunities[holder]!.count : 0;
   /** フレーム f に HP の割合が threshold（割合）以上の味方の枠の数（判定は HP の割合のほかの読み方と同じく誤差を許す） */
   const alliesAtLeastHp = (threshold: number, f: number): number =>
     slots.reduce((n, slot, i) => (slot !== null && selfHpRatioAt(i, f) >= threshold - HP_RATIO_EPS ? n + 1 : n), 0);
@@ -186,8 +189,8 @@ export function createFire({
       if (target === null) return;
       if (!isEffectTarget(g.grant, group.sourceSlotIndex, holder, target.character, context)) return;
       // デバフ効果免疫があれば、デバフの付与を 1 回防ぎ、免疫を 1 個減らす（C-1638）
-      if (immunities[holder]! > 0 && isImmunityTarget(g.grant)) {
-        immunities[holder]!--;
+      if (immunityAt(holder, start) > 0 && isRemovableDebuff(g.grant)) {
+        immunities[holder]!.count--;
         return;
       }
       const track = group.tracks[holder];
@@ -319,13 +322,9 @@ export function createFire({
           return starts.length === 0 ? [] : [{ tracks: ts, firstStart: Math.min(...starts) }];
         }),
       );
-    const candidates = (removable: boolean) =>
-      effect.immunity === true
-        ? heldOf(removable).map((debuffs) => debuffs.filter((d) => isImmunityTarget(allyGrantOf(d.tracks[0]!)!)))
-        : heldOf(removable);
     const pick = effect.target === 'debuffedRandom' ? effect.pick : undefined;
-    const { chosen } = pickRemoveDebuff(candidates(true), effect.count, pick);
-    const { guesses } = pickRemoveDebuff(candidates(false), effect.count, pick);
+    const { chosen } = pickRemoveDebuff(heldOf(true), effect.count, pick);
+    const { guesses } = pickRemoveDebuff(heldOf(false), effect.count, pick);
     // 免疫は、同じフレームに付いた状態も外す（付与が勝たない。C-1833）
     const close = effect.immunity === true ? consumeTrack : closeTrack;
     for (const ts of chosen) for (const track of ts) close(track, at);
@@ -334,7 +333,12 @@ export function createFire({
       slots.forEach((slot, holder) => {
         if (slot === null) return;
         const removed = chosen.filter((ts) => ts[0]!.holder === holder).length;
-        immunities[holder] = Math.min(effect.count, immunities[holder]! + effect.count - removed);
+        const left = immunityAt(holder, at);
+        const until = at + (effect.durationFrames ?? Infinity);
+        immunities[holder] = {
+          count: Math.min(effect.count, left + effect.count - removed),
+          until: left > 0 ? Math.max(until, immunities[holder]!.until) : until,
+        };
       });
     }
     for (const guess of guesses) {
@@ -343,6 +347,7 @@ export function createFire({
         sourceSlotIndex: src.sourceSlotIndex,
         effect: { source: effect.source, effectIndex: effect.effectIndex },
         ...guess,
+        ...(effect.immunity === true ? { immunity: true } : {}),
       });
     }
   };

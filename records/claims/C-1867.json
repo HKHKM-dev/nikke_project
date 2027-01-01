@@ -1,0 +1,15 @@
+{
+  "id": "C-1867",
+  "text": "エードの S1・S2 の「完璧なメイド：デバフ効果免疫 1 個」も、ほろ酔いのほかに、クレイの免疫と同じ相手（デバフ解除で外れるもの）を防ぎ、外す",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "推論",
+  "basis": "説明文がどちらも「デバフ効果免疫 1 個」で、ほろ酔いへの効き方も同じこと（C-1638・C-1639・C-1833）からの類推（エードでは直接測っていない）。V-1075",
+  "model": "反映（`skills/buffType.ts` の `isRemovableDebuff`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/310.json の skill1 の effects[1]", "data/skills/310.json の skill2 の effects[1]"]
+  },
+  "decidedOn": []
+}

@@ -13,7 +13,7 @@ import type { Observation } from '../../records/observations/types.ts';
 import { validateObservations } from '../../records/observations/validate.ts';
 import { validatePredictions } from '../../records/predictions.ts';
 import { variantDefinition } from '../../records/sensitivity.ts';
-import { isImmunityTarget, isRemovableDebuff, isStackableBuff, isStackableDebuff } from '../buffType.ts';
+import { isRemovableDebuff, isStackableBuff, isStackableDebuff } from '../buffType.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { SKILL_SLOTS } from '../types.ts';
 
@@ -31,7 +31,7 @@ const named = (predicate: typeof isRemovableDebuff): string[] => {
 };
 
 describe('buffType の判定', () => {
-  it('デバフ解除が外すのは、録画で確かめた状態（と同じ扱いの仮説）と、味方に付く名前の無い debuff だけ。免疫はほろ酔いだけ', () => {
+  it('デバフ解除が外し、免疫が防ぐのは、録画で確かめた状態（と同じ扱いの仮説）と、味方に付く名前の無い debuff だけ', () => {
     expect(named(isRemovableDebuff)).toMatchInlineSnapshot(`
       [
         "15 maxAmmo",
@@ -47,7 +47,6 @@ describe('buffType の判定', () => {
         "840 specialModification",
       ]
     `);
-    expect(named(isImmunityTarget)).toEqual(['354 drunken']);
     expect(isStackableDebuff({ state: 'drunken', buffType: 'debuff', maxStacks: 5 })).toBe(true);
     expect(isStackableDebuff({ stat: 'maxAmmo', buffType: 'debuff', maxStacks: 3 })).toBe(false);
   });

@@ -1,0 +1,16 @@
+{
+  "id": "C-1862",
+  "text": "クレイの S2 の「デバフ効果免疫 1 個」は、エイダのバーストの特殊改造を丸ごと防ぐ",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1724-12`。V-1075",
+  "model": "反映（`skills/buffType.ts` の `isRemovableDebuff`。デバフ解除と同じ判定。`sim/effects/holders/fire.ts` の `fireGrant`・`fireRemoveDebuff`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/551.json の skill2 の effects[1]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "外すか防ぐかだけの仮説で、免疫の付く時・個数・長さは説明文、防ぎ方・外し方は C-1638・C-1639・C-1833。合わせた値は無い"
+}

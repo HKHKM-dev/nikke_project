@@ -1,0 +1,410 @@
+[
+  {
+    "id": "1724-01",
+    "recording": "1724",
+    "kind": "timing",
+    "use": "record",
+    "value": [1217, 2282, 3186, 4034, 4939, 5806, 6703, 7555, 8525, 9388, 10222, 11127],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 6・5・0・5・0・0・0・0・0・5・0・0f"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-02",
+    "recording": "1724",
+    "kind": "timing",
+    "use": "record",
+    "value": [1246, 2311, 3215, 4063, 4968, 5835, 6733, 7672, 8554, 9417, 10251, 11156],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 0・6・0・7・0・0・6・0・0・6・0・0f"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-03",
+    "recording": "1724",
+    "kind": "timing",
+    "use": "record",
+    "value": [1275, 2340, 3244, 4092, 4997, 5864, 6762, 7702, 8583, 9446, 10281, 11186],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレームか、その前に III の六角形が消えたフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ 40・B − G ≥ 25）の画素が 300 以上になったフレームでもよい）。字のある III の六角形の最後から 40f 以内で、間がどれも六角形の字の無いフレームなら、字のある III の最後の次（CT 待ちの回は、六角形が消えてから入りの止まりの後まで紫が出ない）"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-04",
+    "recording": "1724",
+    "kind": "timing",
+    "use": "record",
+    "value": [1803, 2847, 3853, 4700, 5583, 6473, 7326, 8310, 9115, 10055, 10890],
+    "unit": "f",
+    "description": "右のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム。12 回目の窓の終わりが読めなかったので、そこから先は出さない"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-05",
+    "recording": "1724",
+    "kind": "interval",
+    "use": "record",
+    "value": [528, 507, 609, 608, 586, 609, 564, 608, 532, 609, 609],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーの 00.00 から、フルバーストの終わり（六角形の所が灰色に替わったフレーム）までの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。上の 00.00 と終わりの差。12 回目の窓の終わりが読めなかったので、そこから先は出さない"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-06",
+    "recording": "1724",
+    "kind": "timing",
+    "use": "record",
+    "value": [2275, 3180],
+    "unit": "f",
+    "description": "右のバースト欄の I の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、I → II の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。I → II の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-07",
+    "recording": "1724",
+    "kind": "timing",
+    "use": "record",
+    "value": [2304, 3209],
+    "unit": "f",
+    "description": "右のバースト欄の II の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、II → III の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。II → III の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-08",
+    "recording": "1724",
+    "kind": "timing",
+    "use": "record",
+    "value": [3237, 9443],
+    "unit": "f",
+    "description": "右のバースト欄の III の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、00.00の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。00.00の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-09",
+    "recording": "1724",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [198, 1239, 2119, 2943, 3824, 4667, 5540, 6368, 7314, 8153, 8963, 9844],
+    "description": "リター（I）のバーストの発動のゲーム内のフレーム（比べる指定の manualBursts に使う）。I → II の替わり目（`1724-01`）から、戦闘開始（f1013）・替わり目までの 6f と、それより前のフルバーストの入りの止まり（1 回 24f）を引いた",
+    "method": {
+      "tool": "recipe:burst-panel@6 の I → II の替わり目と、tools/captures/timer.ts --mode ticks の戦闘開始"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-10",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 0,
+    "description": "グレイブに完全計算が付いた回数。12 回のバーストの全部で、発動と同時にグレイブの盾のアイコンだけが消え、完全計算のアイコンは付かなかった",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 3,
+        "event": "stateStart",
+        "state": "prediction"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-11",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 0,
+    "description": "グレイブに放熱が付いた回数（完全計算が付かないので、終わった後の放熱も来ない）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 3,
+        "event": "stateStart",
+        "state": "heatEmission"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-12",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 0,
+    "description": "エイダに特殊改造が付いた回数。6 回のバーストの全部で、フルバーストの始めにはエイダの盾のアイコンが消えていた（防ぐのに使った）ことから 0 回とした。アイコンの列は 5 個までしか出ないので、特殊改造のアイコンが無いことは直接は見ていない。本人の合計も、付かない計算と合い、付く計算（+7.5%）と合わない",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 2,
+        "event": "stateStart",
+        "state": "specialModification"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-13",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 6,
+    "description": "スノーホワイト：ヘビーアームズにセブンスドワーフ・フルアクティブが付いた回数。6 回のバーストの全部で付き、本人の盾のアイコンは残ったまま、突入の 10 秒後に切れた",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 5,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 5,
+        "event": "stateStart",
+        "state": "sevenDwarvesFullyActive"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-14",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 462858417,
+    "description": "エイダの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 2
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-15",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 94826247,
+    "description": "グレイブの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 3
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-16",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 1107839636,
+    "description": "スノーホワイト：ヘビーアームズの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 5
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1724-17",
+    "recording": "1724",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 1877834759,
+    "description": "5 人の与えたダメージの和。バーストの時刻は録画から読んだもの",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1724-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  }
+]

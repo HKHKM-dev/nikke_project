@@ -1,0 +1,412 @@
+[
+  {
+    "id": "1725-01",
+    "recording": "1725",
+    "kind": "timing",
+    "use": "record",
+    "value": [1225, 2427, 3605, 4807, 5985, 7186, 8364, 9659, 10838],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 0・0・26・5・26・0・26・0・25f"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-02",
+    "recording": "1725",
+    "kind": "timing",
+    "use": "record",
+    "value": [1255, 3634, 6014, 8393, 10867],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 0・26・24・24・24f"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-03",
+    "recording": "1725",
+    "kind": "timing",
+    "use": "record",
+    "value": [1285, 3663, 6043, 8422, 10896],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレームか、その前に III の六角形が消えたフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ 40・B − G ≥ 25）の画素が 300 以上になったフレームでもよい）。字のある III の六角形の最後から 40f 以内で、間がどれも六角形の字の無いフレームなら、字のある III の最後の次（CT 待ちの回は、六角形が消えてから入りの止まりの後まで紫が出ない）"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-04",
+    "recording": "1725",
+    "kind": "timing",
+    "use": "record",
+    "value": [1849, 4224, 6604, 8983, 11461],
+    "unit": "f",
+    "description": "右のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-05",
+    "recording": "1725",
+    "kind": "interval",
+    "use": "record",
+    "value": [564, 561, 561, 561, 565],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーの 00.00 から、フルバーストの終わり（六角形の所が灰色に替わったフレーム）までの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。上の 00.00 と終わりの差"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-06",
+    "recording": "1725",
+    "kind": "timing",
+    "use": "record",
+    "value": [2421, 3599, 4800, 5978, 7180, 8358, 10831],
+    "unit": "f",
+    "description": "右のバースト欄の I の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、I → II の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。I → II の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: f9559"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-07",
+    "recording": "1725",
+    "kind": "timing",
+    "use": "record",
+    "value": [3628, 6006, 8387],
+    "unit": "f",
+    "description": "右のバースト欄の II の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、II → III の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。II → III の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: f5397"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-08",
+    "recording": "1725",
+    "kind": "timing",
+    "use": "record",
+    "value": [3657, 6036, 8416],
+    "unit": "f",
+    "description": "右のバースト欄の III の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、00.00の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。00.00の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-09",
+    "recording": "1725",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [290, 1468, 2646, 3824, 5002, 6179, 7357, 8628, 9807],
+    "description": "I-DOLL・フラワー（I）のバーストの発動のゲーム内のフレーム（比べる指定の manualBursts に使う）。I → II の替わり目（`1725-01`）から、戦闘開始（f929）・替わり目までの 6f と、それより前のフルバーストの入りの止まり（1 回 24f）を引いた",
+    "method": {
+      "tool": "recipe:burst-panel@6 の I → II の替わり目と、tools/captures/timer.ts --mode ticks の戦闘開始"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-10",
+    "recording": "1725",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [2274, 3268, 4652, 5785, 7043, 8154, 9412, 10625],
+    "description": "モダニアの最大装弾数▼がスタックごと消えたフレーム（2 回目からの 8 回の突入の全部）。盾のアイコンが付くはずのフレームに消え、盾は出ない。一緒に付いたクリティカルダメージ▲は残った。1 回目の突入の後の最初の付与は、f1230 で盾が消えて付かなかった",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-11",
+    "recording": "1725",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1284, 3662, 6042, 8421, 10895],
+    "description": "アスカ：WILLE の殲滅態勢の▼の赤いアイコンが出ているフレーム（5 回のバーストの全部）。本人の盾のアイコンも残っていて、次のプリバティの▼で消えた",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-12",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "count",
+    "unit": "発",
+    "value": [300, 148, 133, 285, 285],
+    "description": "モダニアの 1〜5 本目のマガジンの頭の残弾（そのマガジンの最大装弾数）。込めた時に付いている▼のスタック数で変わる",
+    "method": {
+      "tool": "reticle-ammo.ts --mode series",
+      "note": "残弾が 25 以上増えた所の頭。6 本目からは 300・118・118・255・285・255・133・133・285・270・255 で、6 本目は途中でプリバティの▼が付いて残弾が減るので、発数とは比べない"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "magazineShots",
+      "args": {
+        "slot": 3,
+        "count": 5
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-13",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "count",
+    "unit": "発",
+    "value": 120,
+    "description": "1 回目のフルバーストの中のクレイの最大装弾数（枠の残弾の表示）。盾のアイコンが残っていて、プリバティの最大装弾数▼が付かずに盾が消えた。5 回のフルバーストの全部で同じ",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 4,
+        "frame": 500
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-14",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "count",
+    "unit": "発",
+    "value": 60,
+    "description": "1 回目のフルバーストの中のプリバティの最大装弾数（枠の残弾の表示）。盾のアイコンが残っていて、プリバティの最大装弾数▼が付かずに盾が消えた。5 回のフルバーストの全部で同じ",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 5,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 5,
+        "frame": 500
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-15",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "count",
+    "unit": "発",
+    "value": 300,
+    "description": "1 回目のフルバーストの中のアスカ：WILLEの最大装弾数（枠の残弾の表示）。盾のアイコンが残っていて、プリバティの最大装弾数▼が付かずに盾が消えた。5 回のフルバーストの全部で同じ",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 900〜1076）を切り出し、決まった時点の画を並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "firing"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 2,
+        "frame": 500
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-16",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 336769969,
+    "description": "アスカ：WILLEの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 2
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-17",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 179401087,
+    "description": "モダニアの与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 3
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1725-18",
+    "recording": "1725",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 720072659,
+    "description": "5 人の与えたダメージの和。バーストの時刻は録画から読んだもの",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto",
+        "manualBursts": "1725-09"
+      }
+    },
+    "source": "V-1075",
+    "readAt": "2027-01-02"
+  }
+]

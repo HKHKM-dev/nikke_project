@@ -1,0 +1,24 @@
+{
+  "id": "C-1865",
+  "text": "クレイの S2 の「デバフ効果免疫 1 個」は、アスカ：WILLE の殲滅態勢の通常攻撃ダメージ▼を防がない。免疫は減らずに残る",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1725-11`・`1725-15`。V-1075",
+  "model": "反映（`skills/buffType.ts` の `isRemovableDebuff`。デバフ解除と同じ判定。`sim/effects/holders/fire.ts` の `fireGrant`・`fireRemoveDebuff`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/551.json の skill2 の effects[1]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "外すか防ぐかだけの仮説で、免疫の付く時・個数・長さは説明文、防ぎ方・外し方は C-1638・C-1639・C-1833。合わせた値は無い",
+  "minimal": [
+    {
+      "observations": ["1725-11", "1725-15"],
+      "element": ["アスカ：WILLE skill2.effects[1]"],
+      "reason": "仮説は、緊急修復の立ち上げ速度▼が解除で外れるかだけ。緊急修復はアスカ：WILLE 自身にだけ、フルバーストの後に付く。この観測値が見る、ほかの枠の▼と、殲滅態勢の始めの盾には効かない",
+      "decided": "2027-01-02"
+    }
+  ]
+}
