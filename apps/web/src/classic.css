@@ -1,7 +1,7 @@
 /* クラシック表示の見た目（plan/design-classic-layout.md 4 節）。画像を使わず、白黒を基本にする。色は styles.css のテーマの変数から作る。
    灰色の地は表示だけ、白い面は押せる */
 .classic-view {
-  --classic-gray: light-dark(#ededed, #2b2b2b);
+  --classic-gray: var(--app-bg);
   --classic-line: light-dark(#cfcfcf, #4a4a4a);
   --classic-muted: light-dark(#595959, #a8a8a8);
   display: flex;
@@ -191,7 +191,7 @@
   padding: 3px 8px;
   border: 0;
   border-bottom: 1px solid var(--classic-line);
-  background: var(--app-bg);
+  background: var(--control-bg);
   color: var(--app-fg);
   font: inherit;
   font-size: 0.88rem;
@@ -286,7 +286,7 @@
   min-height: 72px;
   padding: 6px;
   border: 0;
-  background: var(--app-bg);
+  background: var(--control-bg);
   color: var(--app-fg);
   font: inherit;
   line-height: 1.25;
