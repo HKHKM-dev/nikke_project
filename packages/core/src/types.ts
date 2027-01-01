@@ -97,7 +97,7 @@ export type ShotParams = {
   burstEnergyPerShot: number;
   /** フルチャージ時のゲージ倍率（2.5 = ×2.5）。チャージなし武器は 1 */
   fullChargeBurstEnergy: number;
-  /** 照準円（CDN の *_accuracy_circle_scale 等の生値）。データとして持つだけで、計算にはまだ使わない */
+  /** 照準円（CDN の *_accuracy_circle_scale 等の生値）。計算では、縮む SG の行を選ぶのにだけ使う（frame/landing.ts の rateRowOf） */
   accuracy?: AccuracyCircle;
   /** 飛ぶ弾（fireType が Instant 以外）の弾速・誘導・爆発の範囲。データとして持つだけで、計算にはまだ使わない */
   projectile?: ProjectileSpec;
