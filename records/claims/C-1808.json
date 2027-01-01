@@ -1,12 +1,12 @@
 {
   "id": "C-1808",
   "text": "ナユタのバーストの記憶燃焼の発は、ナユタが操作枠でない（AI の）とき、射撃場（BigArms・3 分モード）の遠と中遠では、胴体に当たることがある。味方に命中率・コアの当たり方を変える効果の無い 4 人の部隊でも起きる。操作枠のときにどの帯でも全部コアに当たること（C-1749）とは違う",
-  "state": "仮説",
+  "state": "確定",
   "topic": "命中率・距離",
-  "grade": "単独実測",
+  "grade": "反復実測",
   "basis": "`1597-05`・`1597-06`・`1603-06`・`1603-07`・`1668-05`・`1668-06`。V-1044",
-  "model": "`data/enemies.json` の coreHitRate.weaponChanges の 223:burst:ai（操作枠でない枠だけが引く。`frame/landing.ts` の weaponChangeParts）。割合は C-1748 を置き換えた仮説の結論（V-1044）",
-  "replaces": [],
+  "model": "`data/enemies.json` の coreHitRate.weaponChanges の 223:burst:ai（操作枠でない枠だけが引く。`frame/landing.ts` の weaponChangeParts）。割合は C-1809",
+  "replaces": ["C-1748"],
   "updated": "2027-01-01",
   "subject": {
     "places": ["data/skills/223.json の burst の effects[2]"]
@@ -21,5 +21,20 @@
     "decided": "2027-01-01",
     "overrides": ["指標なし", "最小構成の警告"],
     "reason": "発ごとの 1 ヒットの値がコアか胴体かを数えた事象で、比べる指標が無い。最小の部隊の 1668 で遠 4 発・中遠 2 発が胴体の値と合う（2027-01-01 のオーナーの判断。V-1044 の決め方 1）"
-  }
+  },
+  "gradeReason": "仮説の出どころは 1597。別の録画 1603 と、最小の部隊の 1668 でも、遠と中遠の両方に胴体の値の発がある。合わせた定数は無い",
+  "minimal": [
+    {
+      "observations": "*",
+      "element": "ナユタ skill2.effects[0]",
+      "reason": "記憶吸収の命中率▲（C-0939）は、操作枠の録画（0950・0951）でも同じ時刻に付いていて、記憶燃焼の発はどれもコアに当たる（C-1749）ので、胴体に当たる原因ではない。1 ヒットの値も変えない",
+      "decided": "2027-01-01"
+    },
+    {
+      "observations": "*",
+      "element": "ナユタ burst.effects[4]",
+      "reason": "記憶燃焼の状態の付与とチャージ時間の固定（C-0939）は、操作枠の録画でも同じに付く。コアか胴体かにも 1 ヒットの値にも効かない",
+      "decided": "2027-01-01"
+    }
+  ]
 }

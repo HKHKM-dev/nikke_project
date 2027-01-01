@@ -110,7 +110,7 @@ export type LandingPlan = {
   parts: (ReadonlyMap<string | null, readonly LandingPart[]> | null)[];
   /** 枠ごと: 掛けた常時の命中率の和 N（自動でない枠は 0） */
   hitRate: HitRateN[];
-  /** 操作の枠（C-1748: 使用武器の変更の発に、AI の枠の行のある表を引くのに使う）。null は全員 AI */
+  /** 操作の枠（C-1808: 使用武器の変更の発に、AI の枠の行のある表を引くのに使う）。null は全員 AI */
   controlledSlot: number | null;
 };
 
@@ -642,7 +642,7 @@ export function inEffectiveRangeAt(
   return weight >= 0.5;
 }
 
-/** 使用武器の変更の行の鍵のうち、操作でない枠だけに使う行の印（C-1748） */
+/** 使用武器の変更の行の鍵のうち、操作でない枠だけに使う行の印（C-1808） */
 const AI_ROW_SUFFIX = ':ai';
 
 /**
@@ -652,7 +652,7 @@ const AI_ROW_SUFFIX = ':ai';
  * 配分（手入力）はそのまま。命中率▲は掛けない（使い手のいる変更の行は 1 で、▲の効き方を確かめていない）。
  * 弾丸命中率も、bulletHitRate.weaponChanges に行があればそれに替える（チャージ武器に替えた
  * SMG の発。基礎の武器種の帯の値を使わない。plan/design-nayuta.md 2.6 節）。操作でない枠（controlled が false）は、AI の枠の行
- * （鍵に AI_ROW_SUFFIX を付けたもの）があればそちらを引く（C-1748）
+ * （鍵に AI_ROW_SUFFIX を付けたもの）があればそちらを引く（C-1808）
  */
 export function weaponChangeParts(
   enemy: EnemyInput,

@@ -412,7 +412,7 @@ export type FlightFramesTable = {
 /**
  * 武器種の行に、使用武器の変更の発の行 weaponChanges（キーは `<resourceId>:<スキルのスロット>`）を足した表。即着弾に替えた変更
  * （instantFire）の発のコア命中率（plan/design-skill-stage11.md 2.1 節）と、チャージ武器に替えた変更の発のコア命中率と弾丸命中率
- * （plan/design-nayuta.md 2.6 節）。コア命中率は、操作でない枠だけの行を `<resourceId>:<スキルのスロット>:ai` に書ける（C-1748）。変更の窓の通常攻撃の値をこの行から引く（行が無い・null は基礎の武器の行のまま。frame/landing.ts の weaponChangeParts）
+ * （plan/design-nayuta.md 2.6 節）。コア命中率は、操作でない枠だけの行を `<resourceId>:<スキルのスロット>:ai` に書ける（C-1808）。変更の窓の通常攻撃の値をこの行から引く（行が無い・null は基礎の武器の行のまま。frame/landing.ts の weaponChangeParts）
  */
 export type RateTableWithWeaponChanges = TargetRateTable & {
   weaponChanges?: Readonly<Record<string, TargetRateRow | null>>;
