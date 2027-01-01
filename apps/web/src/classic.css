@@ -328,7 +328,7 @@
   white-space: nowrap;
 }
 .classic-cell-empty {
-  border: 1px dashed var(--app-border);
+  border: 1px dashed light-dark(#555555, #9a9a9a);
 }
 .classic-cell-empty > .classic-cell-name {
   color: var(--classic-muted);
