@@ -1,0 +1,16 @@
+{
+  "id": "C-1841",
+  "text": "「スタック可能バフ効果のスタック量 N 個▲」（ミカ：スノーバディの S2）は、マクスウェル：オーディナリーメカニックの過電流（説明文は「最大 5 段階」）も 1 段階増やす",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1717-01`・`1717-02`・`1717-03`。V-1069",
+  "model": "反映（`skills/buffType.ts` の `isStackableBuff`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/62.json の skill2 の effects[0]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "増えるか増えないかだけの仮説で、段（1 個）・回数（命中 150 回ごと）・上限は説明文。合わせた値は無い"
+}
