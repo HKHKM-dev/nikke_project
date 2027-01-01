@@ -234,7 +234,7 @@ export class Drive {
     return current;
   }
 
-  /** 1 ファイルのメタデータを読み直す（クラウドでの取り込みで、上げ終えるのを待つときに使う） */
+  /** 1 ファイルのメタデータを読み直す（クラウドでの取り込みで、下見のファイルと大きさを比べるときに使う） */
   async file(fileId: string): Promise<DriveFile> {
     const res = await this.get(`/files/${encodeURIComponent(fileId)}`, { fields: FILE_FIELDS });
     return (await res.json()) as DriveFile;

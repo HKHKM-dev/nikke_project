@@ -39,6 +39,7 @@ export function ffprobe(file: string): Probe {
     ],
     { encoding: 'utf8' },
   );
+  if (result.error) throw result.error; // ffprobe が無いなど
   if (result.status !== 0) throw new Error(`ffprobe failed for ${file}: ${result.stderr}`);
   const json = JSON.parse(result.stdout) as {
     streams?: { codec_name?: string; width?: number; height?: number; avg_frame_rate?: string; nb_frames?: string }[];
