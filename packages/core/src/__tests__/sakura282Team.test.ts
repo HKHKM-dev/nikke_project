@@ -86,7 +86,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, sakura }) =>
       const items = itemsOf(plan.history, {
         sourceSlotIndex: sakura,
         holder,
-        kind: 'timed',
+        named: false,
         skill: 'burst',
         stat: 'attack',
       });

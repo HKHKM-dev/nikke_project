@@ -146,7 +146,7 @@ describe('時間で変わる状態を見る selfState（クイーン（真）の
     expect(fullBursts.length).toBeGreaterThan(0);
     // クイーン（真）だけが III なので、フルバーストはどれもクイーン（真）のバーストの直後で、追撃（2 秒）が付いている
     const fired = (plan: ReturnType<typeof planTeamRun>) =>
-      itemsOf(plan.history, { holder: q, kind: 'timed', skill: 'skill1', effectIndex: grantIndex + 1 }).map(
+      itemsOf(plan.history, { holder: q, named: false, skill: 'skill1', effectIndex: grantIndex + 1 }).map(
         (i) => i.start,
       );
     expect(fired(on)).toEqual(fullBursts);

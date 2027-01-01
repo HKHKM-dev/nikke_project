@@ -6,24 +6,25 @@ import type { ResolvedDamageEffect } from '../burstDamage.ts';
 import type { BuffTotals, HitRateN, RangeUp } from '../buffs.ts';
 import type { ChanceOpportunity } from '../chance.ts';
 import type { ResolvedCycleEvery } from '../cycles.ts';
-import type {
-  ResolvedCounterChange,
-  ResolvedEffect,
-  ResolvedInstantEffect,
-  ResolvedRemoveDebuff,
-  ResolvedRemoveState,
-  ResolvedStateExtend,
-  ResolvedStackChange,
-  ResolvedEnemyStackUp,
-  ResolvedAllStackableChange,
-  ResolvedStateContent,
-  ResolvedStateGrant,
-  ResolvedTimedEffect,
-  ResolvedWhileEffect,
-  ResolvedCounterWhileEffect,
-  ResolvedHpWhileEffect,
-  ResolvedShotCountTrigger,
-  ItemEffect,
+import {
+  isTimedItem,
+  type ResolvedCounterChange,
+  type ResolvedEffect,
+  type ResolvedInstantEffect,
+  type ResolvedRemoveDebuff,
+  type ResolvedRemoveState,
+  type ResolvedStateExtend,
+  type ResolvedStackChange,
+  type ResolvedEnemyStackUp,
+  type ResolvedAllStackableChange,
+  type ResolvedStateContent,
+  type ResolvedGrant,
+  type ResolvedTimedEffect,
+  type ResolvedWhileEffect,
+  type ResolvedCounterWhileEffect,
+  type ResolvedHpWhileEffect,
+  type ResolvedShotCountTrigger,
+  type ItemEffect,
 } from '../../../skills/resolve.ts';
 import type { attackRankFor, RankingRecord } from '../ranking.ts';
 import { counterMax, type CounterId } from '../../../skills/counters.ts';
@@ -68,8 +69,11 @@ export type BuffAppliedRecord = { frame: number; stat: BuffStat; slotIndex: numb
 /** 件の列の出どころ */
 export type HeldOrigin =
   | { kind: 'passive'; effect: ResolvedEffect }
-  | { kind: 'timed'; effect: ResolvedTimedEffect }
-  | { kind: 'state'; state: NamedStateId; grant: ResolvedStateGrant; contents: readonly ResolvedStateContent[] }
+  /**
+   * 持続バフと状態の付与（plan/design-buff-state-alignment.md 4.1 節）。grant は件の列を作った付与（きっかけ・対象・維持・スタックと、
+   * 名前 state）、contents は値を持つ中身。名前の無い効果は、中身が 1 つ
+   */
+  | { kind: 'timed'; grant: ResolvedGrant; contents: readonly GrantContent[] }
   | { kind: 'healWindow'; effect: ResolvedInstantEffect }
   | { kind: 'cycleEvery'; effect: ResolvedCycleEvery }
   /** 持続ダメージが付ける敵の状態（持ち主は ENEMY。同じ状態の持続ダメージの効果をまとめる。sim/frame/dot.ts の groupDotsByState） */
@@ -80,6 +84,33 @@ export type HeldOrigin =
    * HP の割合の while は、出どころの枠の HP の割合の記録から作る（plan/design-hp-ratio-readers.md 2.1 節）
    */
   | { kind: 'while'; effect: ResolvedWhileEffect | ResolvedCounterWhileEffect | ResolvedHpWhileEffect };
+
+/** 持続バフと状態の付与の出どころ */
+export type GrantOrigin = Extract<HeldOrigin, { kind: 'timed' }>;
+
+/** 付与の中身の 1 つ（名前の無い持続バフの値か、状態の中身） */
+export type GrantContent = ResolvedTimedEffect | ResolvedStateContent;
+
+/** 件の列の付与の名前（名前の無い持続バフと、付与でない出どころは undefined。持続ダメージの敵の状態も数えない） */
+export function grantedStateOf(origin: HeldOrigin): NamedStateId | undefined {
+  return origin.kind === 'timed' ? origin.grant.state : undefined;
+}
+
+/** 件の列の状態の名前（付与の名前と、持続ダメージが付ける敵の状態） */
+export function heldStateOf(origin: HeldOrigin): NamedStateId | undefined {
+  return origin.kind === 'enemyState' ? origin.state : grantedStateOf(origin);
+}
+
+/** 件の列の、値を持つ効果（付与の中身と while の効果。ほかの出どころは空） */
+export function valueEffectsOf(origin: HeldOrigin): readonly ItemEffect[] {
+  return origin.kind === 'timed' ? origin.contents : origin.kind === 'while' ? [origin.effect] : [];
+}
+
+/** 件の列の、名前の無い持続バフ（状態の付与と、付与でない出どころは undefined） */
+export function unnamedEffectOf(origin: HeldOrigin): ResolvedTimedEffect | undefined {
+  const effect = origin.kind === 'timed' ? origin.contents[0] : undefined;
+  return effect !== undefined && isTimedItem(effect) ? effect : undefined;
+}
 
 /** 件（窓 [start, end)）。stack はスタックの段（1 始まり）、scale は確率のきっかけの付いている確率 */
 export type HeldItem = { start: number; end: number; stack?: number; scale?: number };
@@ -329,37 +360,28 @@ export function leadShotKey(g: GrantSource): string {
   return `${g.group.sourceSlotIndex}.${g.grant.source.skill}.${g.grant.effectIndex}`;
 }
 
-/** 1 つの出どころ（timed の効果） */
-export type TimedSource = {
-  sourceSlotIndex: number;
-  effect: ResolvedTimedEffect;
-  stage: HeldStage;
-  fires: TriggerTracker;
-  chance: boolean;
-  /** 持ち主ごとの件の列（対象になりうる枠だけ）。敵の件の効果では、すべて null */
-  tracks: (HeldTrack | null)[];
-  /** 敵の件の効果（isEnemyEffect）の、敵の件の列。ほかは null */
-  enemy: HeldTrack | null;
-};
-
 /** 持続ダメージが付ける敵の状態（出どころ × 状態）。発火は効果ごと */
 export type EnemyStateSource = { effects: { effect: ResolvedDamageEffect; fires: TriggerTracker }[]; track: HeldTrack };
 
-/** 状態の付与 1 つ */
-export type GrantSource = { grant: ResolvedStateGrant; stage: HeldStage; fires: TriggerTracker; group: StateGroup };
+/** 付与 1 つ（持続バフか状態の付与） */
+export type GrantSource = { grant: ResolvedGrant; stage: HeldStage; fires: TriggerTracker; group: GrantGroup };
 
-/** 出どころ × 状態ごとの、時間で変わる状態（静的な付与の中身は常時パッシブ） */
-export type StateGroup = {
+/**
+ * 同じ件の列に件を足す付与のまとまり。名前のある状態（時間で変わるもの。静的な付与の中身は常時パッシブ）は出どころ × 状態ごとに 1 つ、
+ * 名前の無い持続バフは効果 1 つで 1 つ
+ */
+export type GrantGroup = {
   sourceSlotIndex: number;
-  state: NamedStateId;
+  state: NamedStateId | undefined;
   grants: GrantSource[];
-  contents: ResolvedStateContent[];
-  /** 状態の件が確定する段（付与のいちばん後の段） */
+  contents: readonly GrantContent[];
+  /** 件が確定する段（付与のいちばん後の段） */
   stage: HeldStage;
+  /** 持ち主ごとの件の列（対象になりうる枠だけ）。敵に付くものでは、すべて null */
   tracks: (HeldTrack | null)[];
   /**
-   * 敵に付く状態（付与の enemy）の、敵の 1 つの件の列（plan/design-elegg.md 8.2 節）。味方の tracks は全部 null。
-   * 中身は敵の件の timed と同じく、対象の味方の各枠の区間の値に写す（piecesOfTrack）。ほかは null
+   * 敵に付くもの（付与の enemy と、敵が持つ stat の持続バフ）の、敵の 1 つの件の列（plan/design-elegg.md 8.2 節）。中身は、対象の味方の
+   * 各枠の区間の値に写す（piecesOfTrack）。ほかは null
    */
   enemy: HeldTrack | null;
 };

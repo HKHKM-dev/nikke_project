@@ -32,7 +32,6 @@ import {
   type AppliedTimedEffect,
   type ResolvedEffect,
   type ResolvedShotCountTrigger,
-  type ResolvedTimedEffect,
   type ResolvedTrigger,
   type SkillLevels,
   type ItemEffect,
@@ -40,7 +39,7 @@ import {
 import type { RankSlot } from './ranking.ts';
 import type { TimerTrigger } from '../../skills/types.ts';
 import type { ResolvedPeriodShorten } from './burstDamage.ts';
-import { refreshAll, stackItems, type StackItem } from './stacks.ts';
+import { refreshAll, type StackItem } from './stacks.ts';
 import { isEffectTarget } from '../../skills/targets.ts';
 import {
   createStateWindowTracker,
@@ -56,14 +55,7 @@ import {
   type TriggerFire,
 } from './triggers.ts';
 import type { NamedStateId } from '../../skills/states.ts';
-import {
-  SKILL_SLOTS,
-  isHitStateStat,
-  isMaxHpStat,
-  isStateStat,
-  type BuffStat,
-  type SkillDefinition,
-} from '../../skills/types.ts';
+import { SKILL_SLOTS, isHitStateStat, isMaxHpStat, isStateStat, type SkillDefinition } from '../../skills/types.ts';
 import type { FrameRange } from '../../inputTypes.ts';
 export type { FrameRange } from '../../inputTypes.ts';
 
@@ -572,21 +564,8 @@ export function cooldownTimer(
  * delayFrames のある変更は、その分だけ後に切れる）。
  * 射撃の回数トリガー（窓がもともと f + 1 から）と戦闘開始時（ループの前に登録）は削らない
  */
-export function weaponStartTrim(effect: Pick<ResolvedTimedEffect, 'trigger'> & { stat?: BuffStat | 'weapon' }): number {
-  return effect.stat === 'weapon' && effect.trigger !== 'battleStart' && !isResolvedShotCount(effect.trigger) ? 1 : 0;
-}
-
-/** 効果 1 つの件（スタックする効果は段ごと、しない効果は和集合。使用武器の変更は頭を削る） */
-export function effectItems(
-  starts: readonly number[],
-  effect: Pick<ResolvedTimedEffect, 'durationFrames' | 'maxStacks' | 'trigger'> & { stat?: BuffStat | 'weapon' },
-  frames: number,
-): { start: number; end: number; stack?: number }[] {
-  if (effect.maxStacks !== undefined) return stackItems(starts, effect.durationFrames, frames, effect.maxStacks);
-  const trim = weaponStartTrim(effect);
-  return unionItems(starts, effect.durationFrames, frames)
-    .map(([start, end]) => ({ start: start + trim, end }))
-    .filter((w) => w.start < w.end);
+export function weaponStartTrim(trigger: ResolvedTrigger): number {
+  return trigger !== 'battleStart' && !isResolvedShotCount(trigger) ? 1 : 0;
 }
 
 /** 始まり s から数えた持ち主の N 発目の射撃のフレーム + 1（N 発目にも効く）。N 発を撃つ前に戦闘が終われば frames */
@@ -636,7 +615,7 @@ export function shotCountStackItems(
 
 /**
  * 「命中させた味方に」の件の始まり（plan/design-killer-wife.md 2.2 節）。発火 s ごとに、[s, s + withinFrames) の持ち主の
- * 最初の射撃 f の次のフレーム（f 自身には乗らない）。無ければ付かない。件は秒の維持の件（effectItems）と同じに作るので、その後の
+ * 最初の射撃 f の次のフレーム（f 自身には乗らない）。無ければ付かない。件は秒の維持の件（grantItems）と同じに作るので、その後の
  * 射撃では付き直さない
  */
 export function holderHitStarts(

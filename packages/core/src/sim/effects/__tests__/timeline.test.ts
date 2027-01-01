@@ -90,7 +90,7 @@ function run(slots: TimelineSlot[], frames = FRAMES, burst = true) {
 
 /** timed の件の [start, end] */
 const spans = (slots: TimelineSlot[], frames = FRAMES, burst = true) =>
-  itemsOf(run(slots, frames, burst).first.history, { kind: 'timed' }).map((i) => [i.start, i.end]);
+  itemsOf(run(slots, frames, burst).first.history, { named: false }).map((i) => [i.start, i.end]);
 
 describe('triggerFrames', () => {
   it('fires battleStart once, fullBurstStart on every activation and fullBurstEnd on every closed window', () => {
@@ -132,7 +132,7 @@ describe('件（1 パス目の履歴）', () => {
   it('merges a re-fired item instead of stacking it (refresh, not stack)', () => {
     // 持続 20 秒（= サイクル長）を 20 秒ごとに発火 → 1 回目の発動から最後まで途切れない 1 件
     const { first } = run([timedSlot(1, 'Step3', [timed('burstUse')], '50', '20')]);
-    const items = itemsOf(first.history, { kind: 'timed' });
+    const items = itemsOf(first.history, { named: false });
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ holder: 0, sourceSlotIndex: 0, start: H, end: FRAMES });
     // 持続 30 秒でも同じ（重ねない）
@@ -167,7 +167,7 @@ describe('件（1 パス目の履歴）', () => {
     const { first, timeline: t } = run([
       timedSlot(1, 'Step3', [timed('burstUse', { durationRef: undefined, durationSeconds: 0 })]),
     ]);
-    expect(itemsOf(first.history, { kind: 'timed' })).toEqual([]);
+    expect(itemsOf(first.history, { named: false })).toEqual([]);
     expect(t.segments.every((s) => s.slots[0]?.timedEffects.length === 0)).toBe(true);
   });
 });
@@ -231,7 +231,7 @@ describe('区間', () => {
     const slots = [timedSlot(1, 'Step3', [timed('battleStart'), timed('burstUse')], '50', '15')];
     const { first, timeline: t2 } = run(slots, FRAMES, false);
     const q = gameSecondsToFrames(15);
-    expect(itemsOf(first.history, { kind: 'timed' }).map((i) => [i.start, i.end])).toEqual([[0, q]]);
+    expect(itemsOf(first.history, { named: false }).map((i) => [i.start, i.end])).toEqual([[0, q]]);
     expect(t2.segments.map((s) => [s.start, s.end])).toEqual([
       [0, q],
       [q, FRAMES],

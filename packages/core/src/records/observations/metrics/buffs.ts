@@ -7,7 +7,13 @@ import {
 } from '../../../sim/burst/schedule.ts';
 import type { SimResult } from '../../../sim/engine.ts';
 import { type ChanceOpportunity, chanceScaleAt } from '../../../sim/effects/chance.ts';
-import { itemsOf, type ValuePiece, valuePiecesOf } from '../../../sim/effects/holders.ts';
+import {
+  grantedStateOf,
+  itemsOf,
+  unnamedEffectOf,
+  type ValuePiece,
+  valuePiecesOf,
+} from '../../../sim/effects/holders.ts';
 import { isResolvedChance, resolveTimed } from '../../../skills/resolve.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import { isStateStat } from '../../../skills/types.ts';
@@ -201,14 +207,16 @@ function buffFireStarts(result: SimResult, ctx: MetricContext): number[] {
   const slotIndex = slotIndexOf(ctx);
   const effect = ctx.args.effect === undefined ? undefined : Number(ctx.args.effect);
   const starts = result.history.tracks
-    .filter(
-      (t) =>
+    .filter((t) => {
+      const e = unnamedEffectOf(t.origin);
+      return (
         t.holder === slotIndex &&
-        t.origin.kind === 'timed' &&
-        t.origin.effect.source.skill === ctx.args.skill &&
-        t.origin.effect.stat === ctx.args.stat &&
-        (effect === undefined || t.origin.effect.effectIndex === effect),
-    )
+        e !== undefined &&
+        e.source.skill === ctx.args.skill &&
+        e.stat === ctx.args.stat &&
+        (effect === undefined || e.effectIndex === effect)
+      );
+    })
     .flatMap((t) => t.starts);
   return orderedStarts(starts, result, ctx);
 }
@@ -564,7 +572,7 @@ function stateStackDrops(result: SimResult, ctx: MetricContext): number[] {
   const frames = [
     ...new Set(
       result.history.tracks
-        .filter((t) => t.holder === slotIndex && t.origin.kind === 'state' && t.origin.state === state)
+        .filter((t) => t.holder === slotIndex && grantedStateOf(t.origin) === state)
         .flatMap((t) => t.decreases.map((d) => d.frame)),
     ),
   ].sort((a, b) => a - b);

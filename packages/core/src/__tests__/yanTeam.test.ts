@@ -58,7 +58,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, yan }) => {
       const items = itemsOf(plan.history, {
         sourceSlotIndex: yan,
         holder,
-        kind: 'timed',
+        named: false,
         skill: 'skill1',
         stat: 'chargeDamage',
       });
@@ -71,7 +71,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, yan }) => {
     expect(fullChargeShots.length).toBeGreaterThan(20);
     for (const stat of ['attack', 'critRate'] as const) {
       for (const holder of input.slots.keys()) {
-        const items = itemsOf(plan.history, { sourceSlotIndex: yan, holder, kind: 'timed', skill: 'skill2', stat });
+        const items = itemsOf(plan.history, { sourceSlotIndex: yan, holder, named: false, skill: 'skill2', stat });
         // 付け直しは 1 つの窓にまとまる。窓はどれもフルチャージの発の次のフレームに始まり、窓の中の最後の発から 5 秒で切れる
         for (const w of items) {
           expect(fullChargeNext.has(w.start)).toBe(true);
@@ -85,7 +85,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, yan }) => {
     const own = itemsOf(plan.history, {
       sourceSlotIndex: yan,
       holder: yan,
-      kind: 'timed',
+      named: false,
       skill: 'skill2',
       stat: 'attack',
     });

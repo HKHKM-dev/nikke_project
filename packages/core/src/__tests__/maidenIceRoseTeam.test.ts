@@ -87,7 +87,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maiden: M, b
   it('buffs electric allies other than herself at the Full Burst starts where MP is charged', () => {
     const allyBuffs = itemsOf(plan.history, {
       sourceSlotIndex: M,
-      kind: 'timed',
+      named: false,
       skill: 'skill2',
       stat: 'elementDamage',
     }).filter((w) => w.holder !== M);
@@ -101,7 +101,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maiden: M, b
     const own = itemsOf(plan.history, {
       sourceSlotIndex: M,
       holder: M,
-      kind: 'timed',
+      named: false,
       skill: 'skill2',
       stat: 'attack',
     });

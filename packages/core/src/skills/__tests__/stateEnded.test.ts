@@ -166,7 +166,7 @@ describe('stateEndFrames', () => {
   const item = (state: string, start: number, end: number) => ({
     start,
     end,
-    origin: { kind: 'state', state } as HeldItemView['origin'],
+    origin: { kind: 'timed', grant: { state } } as HeldItemView['origin'],
   });
 
   it('joins the items of the state and its family, and drops the end at the battle end', () => {

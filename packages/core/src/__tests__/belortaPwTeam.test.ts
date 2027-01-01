@@ -82,7 +82,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, belorta, rig
   const sim = runSimulation(input);
   const windows = sim.schedule!.fullBurstWindows;
   const fromBelorta = (skill: 'skill1' | 'skill2' | 'burst', stat: 'attack' | 'sustainedDamage') =>
-    itemsOf(sim.history, { sourceSlotIndex: belorta, kind: 'timed', skill, stat });
+    itemsOf(sim.history, { sourceSlotIndex: belorta, named: false, skill, stat });
 
   it('gives the S1 and Burst ATK up and the S2 and Burst Sustained Damage up only to the right ally', () => {
     expect(windows.length).toBeGreaterThan(2);

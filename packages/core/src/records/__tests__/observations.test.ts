@@ -50,6 +50,13 @@ import { validateObservations } from '../observations/validate.ts';
 import { jumpWindowsOf } from '../observations/setup.ts';
 import type { ProjectRecording } from '../recordings.ts';
 
+/** 名前の無い持続バフの件の列の出どころ */
+const unnamedOrigin = (effect: object) => ({
+  kind: 'timed',
+  grant: effect,
+  contents: [{ trigger: 'burstUse', ...effect }],
+});
+
 const file = loadRecordingsFile();
 const recordings = recordingMap(file);
 const data = loadRecordsData(file);
@@ -543,7 +550,7 @@ describe('照合の部品', () => {
     const track = (holder: number, start: number, end: number, stat: string) => ({
       holder,
       sourceSlotIndex: holder,
-      origin: { kind: 'timed', effect: effect('burst', stat) },
+      origin: unnamedOrigin(effect('burst', stat)),
       stage: 1,
       items: [{ start, end }],
     });
@@ -601,7 +608,7 @@ describe('照合の部品', () => {
     const track = (holder: number, items: { start: number; end: number }[], stat = 'attack') => ({
       holder,
       sourceSlotIndex: holder,
-      origin: { kind: 'timed', effect: effect('skill1', stat) },
+      origin: unnamedOrigin(effect('skill1', stat)),
       stage: 1,
       items,
     });
@@ -658,7 +665,7 @@ describe('照合の部品', () => {
     const track = (items: { start: number; end: number }[]) => ({
       holder: 3,
       sourceSlotIndex: 3,
-      origin: { kind: 'timed', effect },
+      origin: unnamedOrigin(effect),
       stage: 1,
       items,
     });

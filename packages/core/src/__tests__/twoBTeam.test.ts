@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { effectFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 
@@ -28,20 +28,18 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const plan = planTeamRun(input);
   const mine = plan.schedule!.activations.filter((a) => a.slotIndex === b);
   const uses = mine.map(effectFrameOf);
-  const tiers = itemsOf(plan.history, { holder: b, kind: 'timed', skill: 'skill1', stat: 'maxHp' });
+  const tiers = itemsOf(plan.history, { holder: b, named: false, skill: 'skill1', stat: 'maxHp' });
 
   it('adds one Max HP tier from each of the first three Burst uses and keeps them to the end', () => {
     expect(uses.length).toBeGreaterThanOrEqual(1);
     for (let k = 0; k < Math.min(3, uses.length); k++) {
-      const tier = tiers.filter((w) => w.origin.kind === 'timed' && w.origin.effect.effectIndex === k);
+      const tier = tiers.filter((w) => unnamedEffectOf(w.origin)?.effectIndex === k);
       expect(tier.length).toBeGreaterThan(0);
       expect(Math.min(...tier.map((w) => w.start))).toBe(uses[k]);
       expect(Math.max(...tier.map((w) => w.end))).toBeGreaterThanOrEqual(plan.frames);
     }
     // 4 回目以降のバーストで新しい段は無い
-    expect(new Set(tiers.map((w) => (w.origin.kind === 'timed' ? w.origin.effect.effectIndex : -1))).size).toBe(
-      Math.min(3, uses.length),
-    );
+    expect(new Set(tiers.map((w) => unnamedEffectOf(w.origin)?.effectIndex ?? -1)).size).toBe(Math.min(3, uses.length));
   });
 
   it('raises the S2 ATK increase with the final max HP after each tier', () => {

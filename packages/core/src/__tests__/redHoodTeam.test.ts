@@ -1,5 +1,6 @@
 // レッドフード編（plan/design-red-hood.md）: レッドフード（470）を含む編成で、使った段階で分かれるバーストの効果（ビーストケージ・
 // ハウリングエンド・レッドウルフ）、I・II の CT▼（戦闘中 1 回）、S1 のチャージ速度のスタックと超過分の変換が意図どおりに出るか
+import { unnamedEffectOf } from '../sim/effects/holders.ts';
 import { describe, expect, it } from 'vitest';
 import { countShotsInRanges } from '../sim/frame/shots.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
@@ -45,9 +46,11 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, redHood }) =
   });
 
   it('gives the S2 ATK up for 10 s when Red Wolf activates, and changes the weapon for 10 s', () => {
-    const tracks = plan.history.tracks.filter((t) => t.sourceSlotIndex === redHood && t.origin.kind === 'timed');
-    const s2Attack = tracks.filter((t) => t.origin.kind === 'timed' && t.origin.effect.source.skill === 'skill2');
-    const weapon = tracks.filter((t) => t.origin.kind === 'timed' && t.origin.effect.stat === 'weapon');
+    const tracks = plan.history.tracks.filter(
+      (t) => t.sourceSlotIndex === redHood && unnamedEffectOf(t.origin) !== undefined,
+    );
+    const s2Attack = tracks.filter((t) => unnamedEffectOf(t.origin)?.source.skill === 'skill2');
+    const weapon = tracks.filter((t) => unnamedEffectOf(t.origin)?.stat === 'weapon');
     // S2 の▲（{ applied }）はレッドウルフが付いたフレームから、使用武器の変更（burstUse の timed）は発火の次のフレームから
     const starts = effectFramesAt('Step3');
     expect(s2Attack.flatMap((t) => t.items.map((it) => it.start))).toEqual(starts);
@@ -123,7 +126,7 @@ describe('レッドウルフの射撃（設計書 7.1 節の論点 10・11。V-0
   const input = TEAMS['レッドフード単騎（撮影 A）']!.input;
   const plan = planTeamRun(input);
   const weapon = plan.history.tracks
-    .filter((t) => t.origin.kind === 'timed' && t.origin.effect.stat === 'weapon')
+    .filter((t) => unnamedEffectOf(t.origin)?.stat === 'weapon')
     .flatMap((t) => t.items)[0]!;
   const shots = plan.shots[0]!.frames.filter((f) => f >= weapon.start && f < weapon.end);
 

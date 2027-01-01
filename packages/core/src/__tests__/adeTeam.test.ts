@@ -32,7 +32,7 @@ const TEAMS: Record<string, TeamInput> = {
 describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const ade = input.slots.findIndex((s) => s?.character.resourceId === ADE);
   const plan = planTeamRun(input);
-  const timed = { sourceSlotIndex: ade, kind: 'timed' } as const;
+  const timed = { sourceSlotIndex: ade, named: false } as const;
   const windows = (filter: Parameters<typeof itemsOf>[1]) =>
     itemsOf(plan.history, filter).map(({ start, end }) => ({ start, end }));
   // S2 の最大HP のみ▲、S1 の攻撃力▲と、バーストを使う編成ではバーストの最大HP のみ▲・攻撃力▲

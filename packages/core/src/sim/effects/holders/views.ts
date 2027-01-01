@@ -29,8 +29,17 @@ import {
   type BuffStat,
 } from '../../../skills/types.ts';
 import { rankSlotsOf } from '../timeline.ts';
-import { ENEMY, type HeldItem, type HeldTrack, type HolderLists, type View, type ViewsOf } from './types.ts';
-import { STAGE_RANK, scaledEffect, valueOf } from './items.ts';
+import {
+  ENEMY,
+  type HeldItem,
+  type HeldTrack,
+  type HolderLists,
+  type View,
+  type ViewsOf,
+  heldStateOf,
+  valueEffectsOf,
+} from './types.ts';
+import { STAGE_RANK, maxStacksOf, scaledEffect, valueOf } from './items.ts';
 import { alliesOf } from './history.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
@@ -58,13 +67,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
       const views: View[] = [];
       for (const track of tracks) {
         if (track.holder !== holder) continue;
-        const o = track.origin;
-        // while の効果も、件を持つ効果として同じに読む（段 1.5）
-        if (o.kind === 'timed' || o.kind === 'while') {
-          if (test(track, o.effect)) views.push({ track, effect: o.effect });
-        } else if (o.kind === 'state') {
-          for (const c of o.contents) if (test(track, c)) views.push({ track, effect: c });
-        }
+        for (const effect of valueEffectsOf(track.origin)) if (test(track, effect)) views.push({ track, effect });
       }
       return views;
     });
@@ -127,16 +130,12 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     const views: View[] = [];
     for (const track of tracks) {
       const o = track.origin;
-      const contents = o.kind === 'timed' || o.kind === 'while' ? [o.effect] : o.kind === 'state' ? o.contents : [];
-      for (const effect of contents) {
+      for (const effect of valueEffectsOf(o)) {
         if (isStateStat(effect.stat)) continue;
         const holds =
           track.holder === holder ||
           (track.holder === ENEMY &&
-            (o.kind === 'state'
-              ? alliesOf(o.grant, track.sourceSlotIndex, slots)
-              : alliesOf(effect, track.sourceSlotIndex, slots)
-            ).includes(holder));
+            alliesOf(o.kind === 'timed' ? o.grant : effect, track.sourceSlotIndex, slots).includes(holder));
         if (holds) views.push({ track, effect });
       }
     }
@@ -164,14 +163,10 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     }
     return applyStatLocks(buffs, locks);
   };
-  /** 当たりと同じ段の件（状態の中身か、段 1.5 までの timed・while）で、stat が stats のどれかの件の索引 */
+  /** 当たりと同じ段の件（段 1.5 まで。順位の対象の段 2 は名前があっても読まない）で、stat が stats のどれかの件の索引 */
   const hitStageViewsOf = (...stats: readonly BuffStat[]): View[][] =>
-    viewsOf(
-      (track, e) =>
-        (stats as readonly string[]).includes(e.stat) &&
-        (track.origin.kind === 'state' || STAGE_RANK[track.stage] <= STAGE_RANK[1.5]),
-    );
-  // 当たり: 順位の対象でない timed の当たりの stat と、状態の中身。条件つき（段 1.5）の
+    viewsOf((track, e) => (stats as readonly string[]).includes(e.stat) && STAGE_RANK[track.stage] <= STAGE_RANK[1.5]);
+  // 当たり: 順位の対象でない当たりの stat。条件つき（段 1.5）の
   // 命中率▲（ソーダ：トゥインクルバニーのバースト）も、区間（2 パス目）と同じ N にするため入れる（plan/design-skill-stage3.md 経過）
   const hitViews = hitStageViewsOf(...HIT_STATE_STATS);
   // 件の scale（perCount のスタック数・確率）は 2 パス目と同じく値に掛ける。毎発 × 枠で読むので、件の境目まで使い回す
@@ -243,7 +238,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   const stateEndTracks: { track: HeldTrack; state: NamedStateId }[] = [];
   for (const track of tracks) {
     const o = track.origin;
-    if (o.kind !== 'state') continue;
+    if (o.kind !== 'timed') continue;
     if (o.grant.untilStateEnd !== undefined) {
       track.untilEnds = [];
       stateEndTracks.push({ track, state: o.grant.untilStateEnd });
@@ -271,21 +266,17 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
    */
   const chanceLevelsAt = (holder: number, state: NamedStateId, frame: number): number[] | undefined => {
     const track = (stateTracks[holder]?.get(state) ?? []).find((t) => t.opportunities !== null);
-    if (track === undefined || track.origin.kind !== 'state') return undefined;
-    return chanceStackLevelsAt(selfStateItemsAt(track, frame), frame, track.origin.grant.maxStacks ?? 1);
+    if (track === undefined) return undefined;
+    return chanceStackLevelsAt(selfStateItemsAt(track, frame), frame, maxStacksOf(track.origin) ?? 1);
   };
   // エレグの段 3（plan/design-elegg-s3.md 3.2 節）: 条件 enemyState が見る、敵の状態の件の列（付与で付いた状態と、持続ダメージの状態）。
   // damage の enemyState（sim/skillHits.ts の damageConditionHolds）と同じく、そのフレームに付いた件も入れる
-  const enemyStateTracks = tracks.filter(
-    (t) => t.holder === ENEMY && (t.origin.kind === 'state' || t.origin.kind === 'enemyState'),
-  );
+  const enemyStateTracks = tracks.flatMap((track) => {
+    const state = track.holder === ENEMY ? heldStateOf(track.origin) : undefined;
+    return state === undefined ? [] : [{ track, state }];
+  });
   const enemyStateAt = (state: NamedStateId, frame: number): boolean =>
-    enemyStateTracks.some(
-      (t) =>
-        (t.origin.kind === 'state' || t.origin.kind === 'enemyState') &&
-        stateMatches(state, t.origin.state) &&
-        activeAt(t, frame).length > 0,
-    );
+    enemyStateTracks.some((t) => stateMatches(state, t.state) && activeAt(t.track, frame).length > 0);
   // ゲージ: 時間で変わるバーストゲージのチャージ速度の件（plan/design-skill-stage1.md 1.6 節。段によらない。状態の中身も）
   const gaugeViews = viewsOf((_, e) => e.stat === 'burstGaugeSpeed');
   const gaugeSpeedAt = spanSumsOf(gaugeViews);

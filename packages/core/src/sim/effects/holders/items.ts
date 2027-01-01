@@ -16,7 +16,7 @@ import {
   resolveStateGrants,
   resolveTimed,
   type ResolvedStackChange,
-  type ResolvedStateGrant,
+  type ResolvedGrant,
   type ResolvedTimedEffect,
   type ResolvedTrigger,
 } from '../../../skills/resolve.ts';
@@ -24,17 +24,14 @@ import { stackItems, STACK_REFRESH, type MaxStacksAt, type StackDecrease } from 
 import { isStackable, isStackableBuff, isStackableDebuff } from '../../../skills/buffType.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import { dependsOnDefense, dependsOnRank } from '../../../skills/targets.ts';
-import type { ShotCountEveryAt, TriggerTracker } from '../triggers.ts';
 import {
   type BuffStat,
   conditionReadsItems,
   isAllStackableChange,
   SKILL_SLOTS,
   type EdgeShift,
-  type EffectCondition,
 } from '../../../skills/types.ts';
 import {
-  effectItems,
   holderHitStarts,
   shotCountItems,
   shotCountStackItems,
@@ -43,7 +40,15 @@ import {
   weaponStartTrim,
   type TimelineSlot,
 } from '../timeline.ts';
-import { ENEMY, type HeldItem, type HeldOrigin, type HeldStage, type HeldTrack, type StateGroup } from './types.ts';
+import {
+  ENEMY,
+  type GrantContent,
+  type GrantOrigin,
+  type HeldItem,
+  type HeldOrigin,
+  type HeldStage,
+  type HeldTrack,
+} from './types.ts';
 
 /**
  * 窓の始まり。射撃の回数のきっかけは次のフレームから。timed の delayFrames があれば、きっかけの delayFrames 後から（ナガ S2 は 6。
@@ -59,10 +64,13 @@ export function startOfFire(trigger: ResolvedTrigger, frame: number, delayFrames
 }
 
 /**
- * 状態の付与の件の始まり（startOfFire）。徹甲炸裂弾の▲の付く時刻（plan/design-explosive-round-lead.md 3 節）: leadFrames のある付与は、
+ * 付与の件の始まり（startOfFire）。徹甲炸裂弾の▲の付く時刻（plan/design-explosive-round-lead.md 3 節）: leadFrames のある付与は、
  * きっかけの発のフレームの leadFrames 前から（戦闘の始まりより前にはしない）
  */
-export function grantStartOf(grant: ResolvedStateGrant, frame: number): number {
+export function grantStartOf(
+  grant: Pick<ResolvedGrant, 'trigger' | 'delayFrames' | 'leadFrames'>,
+  frame: number,
+): number {
   if (grant.leadFrames !== undefined) return Math.max(0, frame - grant.leadFrames);
   return startOfFire(grant.trigger, frame, grant.delayFrames);
 }
@@ -106,53 +114,68 @@ function healWindowItems(starts: readonly number[], durationFrames: number | und
   return items;
 }
 
-/**
- * 状態の件。decreases はスタックする状態だけ。
- * maxStacksAt は、最大スタック数▲の中身で上がる上限（無ければ付与の上限。plan/design-skill-stage14.md 2.7 節）
- */
-function stateItems(
-  grant: ResolvedStateGrant,
+/** 件の列の、件を作る関数が始まりのほかに読む列（件の列の中のもの） */
+type GrantItemInputs = {
+  untilEnds?: readonly number[];
+  /** スタックする付与の、スタック量の減少 */
+  decreases?: readonly StackDecrease[];
+  /** 最大スタック数▲の中身で上がる上限（無ければ付与の上限。plan/design-skill-stage14.md 2.7 節） */
+  maxStacksAt?: MaxStacksAt;
+  startDurations?: ReadonlyMap<number, number>;
+};
+
+/** 付与の件（持続バフと状態）。確率のきっかけ・perCount・強化は呼ぶ側。分かれ道は trackReadsOf と同じ */
+function grantItems(
+  { grant, contents }: GrantOrigin,
   starts: readonly number[],
   log: ShotLog | null | undefined,
   fullBurstEnds: readonly number[],
   frames: number,
-  untilEnds: readonly number[],
-  decreases: readonly StackDecrease[] = [],
-  maxStacksAt?: MaxStacksAt,
-  startDurations?: ReadonlyMap<number, number>,
+  { untilEnds = [], decreases = [], maxStacksAt, startDurations }: GrantItemInputs,
 ): HeldItem[] {
   const shotFrames = log?.frames ?? [];
-  // 持ち主の最大装弾数のリロード完了まで（timed の reloadEnd と同じ）と、ほかの状態の終わりまで
-  // （件の列の untilEnds。register が見る状態の件の外れたフレームを足す。plan/design-grave.md 2.2・2.5 節）。どちらもスタックしない
-  if (grant.durationUntil === 'reloadEnd')
-    return itemsOfPairs(untilNextEndItems(starts, log?.reloadEnds ?? [], frames));
+  // ほかの状態の終わりまで（件の列の untilEnds。register が見る状態の件の外れたフレームを足す。plan/design-grave.md 2.5 節）。
   // 見る状態の最後の発で付いた件（始まりが見る状態の終わりと同じフレーム）は、付いた時に見る状態が無いので付けない
   if (grant.untilStateEnd !== undefined) {
     const ended = new Set(untilEnds);
     const live = starts.filter((start) => !ended.has(start));
     return itemsOfPairs(untilNextEndItems(live, untilEnds, frames));
   }
+  // HP の割合が閾値を上回るフレームまで（plan/design-mast.md 8 節）
+  if (grant.durationUntil === 'selfHpAbove') return itemsOfPairs(untilNextEndItems(starts, untilEnds, frames));
   if (grant.durationShots !== undefined) {
-    return itemsOfPairs(shotCountItems(starts, shotFrames, grant.durationShots, frames));
+    // スタックする N 発間維持（plan/design-zwei.md 2.3 節）
+    return grant.maxStacks !== undefined
+      ? shotCountStackItems(starts, shotFrames, grant.durationShots, frames, grant.maxStacks)
+      : itemsOfPairs(shotCountItems(starts, shotFrames, grant.durationShots, frames));
   }
-  if (grant.durationUntil === 'fullBurstEnd') {
-    return itemsOfPairs(untilNextEndItems(starts, fullBurstEnds, frames));
-  }
+  // 和集合は発火のフレームで取り、使用武器の変更の頭は後で削る
+  const trim = contents.some((c) => c.stat === 'weapon') ? weaponStartTrim(grant.trigger) : 0;
+  const trimmed = (pairs: readonly (readonly [number, number])[]): HeldItem[] =>
+    itemsOfPairs(pairs.map(([start, end]) => [start + trim, end] as const).filter(([start, end]) => start < end));
+  if (grant.durationUntil === 'ammoSpent')
+    return trimmed(untilNextEndItems(starts, log?.weaponChangeEnds ?? [], frames));
+  if (grant.durationUntil === 'fullBurstEnd') return itemsOfPairs(untilNextEndItems(starts, fullBurstEnds, frames));
+  // 持ち主のリロードの込め終わりまで（plan/design-cinderella-s1-charge.md 1.1 節・plan/design-grave.md 2.2 節）。まだ込め終わって
+  // いない件は戦闘の終わりまで開き、1 パス目が込め終わりを書いたら閉じる（読み直しが reloadEnds の長さを見る。trackReadsOf）
+  if (grant.durationUntil === 'reloadEnd')
+    return itemsOfPairs(untilNextEndItems(starts, log?.reloadEnds ?? [], frames));
+  // 「命中させた味方に」は、持ち主の射撃の記録から始まりを決める（plan/design-killer-wife.md 2.2 節）
+  const from =
+    grant.holderHitWithinFrames !== undefined
+      ? holderHitStarts(starts, shotFrames, grant.holderHitWithinFrames)
+      : starts;
   if (grant.maxStacks !== undefined) {
     return stackItems(
-      starts,
+      from,
       grant.durationFrames,
       frames,
       maxStacksAt ?? grant.maxStacks,
       grant.stackRefresh ?? STACK_REFRESH,
       decreases,
-    ).map((w) => ({
-      start: w.start,
-      end: w.end,
-      stack: w.stack,
-    }));
+    ).map(({ start, end, stack }) => ({ start, end, stack }));
   }
-  return itemsOfPairs(unionItems(starts, grant.durationFrames, frames, startDurations));
+  return trimmed(unionItems(from, grant.durationFrames, frames, startDurations));
 }
 
 /**
@@ -241,6 +264,11 @@ function pushMerged(out: HeldItem[], item: HeldItem): void {
   out.push(item);
 }
 
+/** 付与のスタックの上限（上限の無い付与と、付与でない出どころは undefined） */
+export function maxStacksOf(origin: HeldOrigin): number | undefined {
+  return origin.kind === 'timed' ? origin.grant.maxStacks : undefined;
+}
+
 /**
  * スタック数の条件を満たすか（plan/design-skill-stage3.md 1.4 節）。tracks は、持ち主のその状態の件の列ごとの出どころと、
  * そのフレームに効いている件。N はスタックの段の最大が N 以上、'full' はどれかの件の列の段の最大がその付与の上限に届いている。
@@ -253,7 +281,7 @@ export function stacksHold(
 ): boolean {
   if (stacks === 'full') {
     return tracks.some(({ origin, items }) => {
-      const max = origin.kind === 'state' ? origin.grant.maxStacks : undefined;
+      const max = maxStacksOf(origin);
       return max !== undefined && items.some((it) => it.stack === max);
     });
   }
@@ -303,7 +331,7 @@ function chanceLevelItems(items: readonly HeldItem[], level: number | undefined)
   }
   let out = byLevel.get(level);
   if (out === undefined) {
-    out = items.filter((it) => it.stack === level);
+    out = items.filter((it) => (it.stack ?? 1) === level);
     byLevel.set(level, out);
   }
   return out;
@@ -323,13 +351,13 @@ export function whileItems(
   // 確率の状態の付与はその状態の 1 つだけ（skills/parse/crossChecks.ts）
   const chance = own.find((o) => o.chance === true);
   if (chance !== undefined) {
-    const max = chance.origin.kind === 'state' ? chance.origin.grant.maxStacks : undefined;
+    const max = maxStacksOf(chance.origin);
     const level = stacks === undefined ? 1 : stacks === 'full' ? max : stacks;
     return chanceLevelItems(chance.items, level);
   }
   const spans: [number, number][] = [];
   for (const { origin, items } of own) {
-    const max = origin.kind === 'state' ? origin.grant.maxStacks : undefined;
+    const max = maxStacksOf(origin);
     for (const it of items) {
       if (it.start >= it.end) continue;
       const holds =
@@ -367,55 +395,10 @@ function perCountItems(
   return out;
 }
 
-/** timed の件。確率のきっかけと強化は呼ぶ側 */
-function timedItems(
-  effect: ResolvedTimedEffect,
-  starts: readonly number[],
-  log: ShotLog | null | undefined,
-  fullBurstEnds: readonly number[],
-  frames: number,
-  untilEnds: readonly number[] = [],
-): HeldItem[] {
-  // HP の割合が閾値を上回るフレームまで（plan/design-mast.md 8 節）
-  if (effect.durationUntil === 'selfHpAbove') return itemsOfPairs(untilNextEndItems(starts, untilEnds, frames));
-  if (effect.durationShots !== undefined) {
-    const shotFrames = log?.frames ?? [];
-    // スタックする N 発間維持（plan/design-zwei.md 2.3 節）
-    return effect.maxStacks !== undefined
-      ? shotCountStackItems(starts, shotFrames, effect.durationShots, frames, effect.maxStacks)
-      : itemsOfPairs(shotCountItems(starts, shotFrames, effect.durationShots, frames));
-  }
-  if (effect.durationUntil === 'ammoSpent') {
-    // 和集合は発火のフレームで取り、頭は後で削る
-    const trim = weaponStartTrim(effect);
-    return untilNextEndItems(starts, log?.weaponChangeEnds ?? [], frames)
-      .filter(([start, end]) => start + trim < end)
-      .map(([start, end]) => ({ start: start + trim, end }));
-  }
-  if (effect.durationUntil === 'fullBurstEnd') {
-    return itemsOfPairs(untilNextEndItems(starts, fullBurstEnds, frames));
-  }
-  // 持ち主のリロードの込め終わりまで（plan/design-cinderella-s1-charge.md 1.1 節）。まだ込め終わっていない件は
-  // 戦闘の終わりまで開き、1 パス目が込め終わりを書いたら閉じる（読み直しが reloadEnds の長さを見る。trackReadsOf）
-  if (effect.durationUntil === 'reloadEnd') {
-    return itemsOfPairs(untilNextEndItems(starts, log?.reloadEnds ?? [], frames));
-  }
-  // 「命中させた味方に」は、持ち主の射撃の記録から始まりを決める（plan/design-killer-wife.md 2.2 節）
-  const from =
-    effect.holderHitWithinFrames !== undefined
-      ? holderHitStarts(starts, log?.frames ?? [], effect.holderHitWithinFrames)
-      : starts;
-  return effectItems(from, effect, frames).map((w) => {
-    const item: HeldItem = { start: w.start, end: w.end };
-    if (w.stack !== undefined) item.stack = w.stack;
-    return item;
-  });
-}
-
 /**
  * 件の列の件を作る関数（buildTrackItems）が、始まり・確率の機会・
  * 閉じるフレーム・消費のフレーム・減少のほかに読む入力（plan/design-first-pass-perf.md 3.1 節）。
- * 分かれ道は timedItems・stateItems と同じ。読まない入力の変化では作り直さない
+ * 分かれ道は grantItems と同じ。読まない入力の変化では作り直さない
  */
 export type TrackReads = {
   shots: boolean;
@@ -427,19 +410,18 @@ export type TrackReads = {
 
 export function trackReadsOf(origin: HeldOrigin): TrackReads {
   const reads = { shots: false, weaponChangeEnds: false, reloadEnds: false, fullBurstWindows: false, untilEnds: false };
-  if (origin.kind !== 'timed' && origin.kind !== 'state') return reads;
-  const item = origin.kind === 'timed' ? origin.effect : origin.grant;
-  const { durationShots, durationUntil } = item;
-  if (durationShots !== undefined || ('holderHitWithinFrames' in item && item.holderHitWithinFrames !== undefined)) {
-    reads.shots = true;
-    return reads;
-  }
-  // ほかの状態の終わりまで続く状態の件（durationUntil は battleEnd に解いてある）は、件の列の untilEnds を読む
-  if (origin.kind === 'state' && origin.grant.untilStateEnd !== undefined) {
+  if (origin.kind !== 'timed') return reads;
+  const { durationShots, durationUntil, holderHitWithinFrames, untilStateEnd } = origin.grant;
+  // ほかの状態の終わりまで続く件（durationUntil は battleEnd に解いてある）は、件の列の untilEnds を読む
+  if (untilStateEnd !== undefined) {
     reads.untilEnds = true;
     return reads;
   }
-  // 尽くす（durationUntil が足されたら型検査で落ちる）。状態の件は fullBurstEnd・reloadEnd のほかを読まない（stateItems）
+  if (durationShots !== undefined || holderHitWithinFrames !== undefined) {
+    reads.shots = true;
+    return reads;
+  }
+  // 尽くす（durationUntil が足されたら型検査で落ちる）
   switch (durationUntil) {
     case 'ammoSpent':
       reads.weaponChangeEnds = true;
@@ -482,7 +464,7 @@ export function setLength(lengths: number[], i: number, n: number): boolean {
 }
 
 /**
- * 状態の件を作る関数が読む、始まりのほかの入力の長さと戦闘のフレーム数（closedStateItems の memo の鍵。読む入力は trackReadsOf と同じ。
+ * 付与の件を作る関数が読む、始まりのほかの入力の長さと戦闘のフレーム数（closedStateItems の memo の鍵。読む入力は trackReadsOf と同じ。
  * 始まりごとの表は始まりと同じ時に書くので、始まりの数で足りる）
  */
 function closedInputsOf(
@@ -506,6 +488,46 @@ function closedInputsOf(
   ];
 }
 
+/** 付与の件の列の件（perCount・確率のきっかけ・そのほか。引数は buildTrackItems） */
+function grantTrackItems(
+  origin: GrantOrigin,
+  track: HeldTrack,
+  log: ShotLog | null | undefined,
+  fullBurstWindows: readonly FullBurstWindow[],
+  frames: number,
+  maxStacksAt: MaxStacksAt | undefined,
+  closedMemo: ClosedItemsMemo | undefined,
+): HeldItem[] {
+  const { grant } = origin;
+  if (grant.perCount !== undefined)
+    return perCountItems(track.starts, track.startScales ?? new Map(), grant.durationFrames, frames);
+  // 確率のきっかけは期待値の小片。上限があれば、スタック数の分布の小片（段 k の scale はスタック数が k 以上の確率。
+  // plan/design-tove-base.md 2.2 節）
+  if (track.opportunities !== null)
+    return grant.maxStacks === undefined
+      ? chancePieces(track.opportunities, grant.durationFrames, frames)
+      : chanceStackPieces(track.opportunities, grant.durationFrames, frames, grant.maxStacks);
+  const ends = fullBurstWindows.map((w) => w.end);
+  const { untilEnds, startDurations } = track;
+  const items = closedStateItems(
+    track.starts,
+    track.closes,
+    (starts, decreases) =>
+      extendItems(
+        starts,
+        track.extensions,
+        (ss) => grantItems(origin, ss, log, ends, frames, { untilEnds, decreases, maxStacksAt, startDurations }),
+        frames,
+      ),
+    track.consumes,
+    track.decreases,
+    closedMemo === undefined || maxStacksAt !== undefined
+      ? undefined
+      : { memo: closedMemo, inputs: closedInputsOf(track, log, fullBurstWindows, frames) },
+  );
+  return track.levelScales === undefined ? items : scaleLevels(items, track.levelScales);
+}
+
 /**
  * 件の列（while のほか）の件を、いまの入力から作る。log は持ち主の射撃の記録（敵の件の列は null）。
  * 件は入力（追記・挿入だけで伸びる）と frames だけで決まるので、ループの後の件は、最後の入力から作り直した件と同じになる
@@ -515,9 +537,9 @@ export function buildTrackItems(
   log: ShotLog | null | undefined,
   fullBurstWindows: readonly FullBurstWindow[],
   frames: number,
-  /** 状態の件の列の、最大スタック数▲で上がる上限（無ければ付与の上限） */
+  /** 付与の件の列の、最大スタック数▲で上がる上限（無ければ付与の上限） */
   maxStacksAt?: MaxStacksAt,
-  /** 状態の件の列の、区切る件の続き（closedStateItems の memo。上限が上がる件の列では使わない） */
+  /** 付与の件の列の、区切る件の続き（closedStateItems の memo。上限が上がる件の列では使わない） */
   closedMemo?: ClosedItemsMemo,
 ): HeldItem[] {
   const o = track.origin;
@@ -525,57 +547,8 @@ export function buildTrackItems(
     case 'passive':
       return track.starts.length > 0 ? [{ start: 0, end: frames }] : [];
     case 'timed': {
-      const ends = fullBurstWindows.map((w) => w.end);
-      const items =
-        o.effect.perCount !== undefined
-          ? perCountItems(track.starts, track.startScales ?? new Map(), o.effect.durationFrames, frames)
-          : track.opportunities !== null
-            ? chancePieces(track.opportunities, o.effect.durationFrames, frames).map((p) => ({
-                start: p.start,
-                end: p.end,
-                scale: p.scale,
-              }))
-            : // デバフ解除で閉じた味方の▼は、状態と同じ規則で切る（plan/design-debuff-removal-timed.md 2.4 節）
-              closedStateItems(track.starts, track.closes, (starts) =>
-                timedItems(o.effect, starts, log, ends, frames, track.untilEnds),
-              );
-      return o.effect.edgeShift !== undefined ? shiftEdges(items, o.effect.edgeShift, frames) : items;
-    }
-    case 'state': {
-      // 確率のきっかけの付与は、スタック数の分布の期待値の小片（段 k の scale は
-      // スタック数が k 以上の確率。plan/design-tove-base.md 2.2 節）
-      if (track.opportunities !== null) {
-        return chanceStackPieces(track.opportunities, o.grant.durationFrames, frames, o.grant.maxStacks ?? 1);
-      }
-      const ends = fullBurstWindows.map((w) => w.end);
-      const items = closedStateItems(
-        track.starts,
-        track.closes,
-        (starts, decreases) =>
-          extendItems(
-            starts,
-            track.extensions,
-            (ss) =>
-              stateItems(
-                o.grant,
-                ss,
-                log,
-                ends,
-                frames,
-                track.untilEnds ?? [],
-                decreases,
-                maxStacksAt,
-                track.startDurations,
-              ),
-            frames,
-          ),
-        track.consumes,
-        track.decreases,
-        closedMemo === undefined || maxStacksAt !== undefined
-          ? undefined
-          : { memo: closedMemo, inputs: closedInputsOf(track, log, fullBurstWindows, frames) },
-      );
-      return track.levelScales === undefined ? items : scaleLevels(items, track.levelScales);
+      const items = grantTrackItems(o, track, log, fullBurstWindows, frames, maxStacksAt, closedMemo);
+      return o.grant.edgeShift === undefined ? items : shiftEdges(items, o.grant.edgeShift, frames);
     }
     case 'cycleEvery':
       return itemsOfPairs(unionItems(track.starts, o.effect.durationFrames, frames));
@@ -600,7 +573,7 @@ export function buildTrackItems(
  * 状態の維持の延長を件に当てる（plan/design-mint-prika.md 2.5 節）。延長は発火のフレームの順に、そのフレームまでに始まった件
  * （前の延長も入れる）のうち、そのフレームに付いていて後まで続く件の終わり e から延ばす秒の区間 [e, e + 延長) を足す区間として持ち、最後に
  * 全部の始まりの件と和集合でまとめる。後から付き直した件は延ばさず、付き直しはいまの上書き延長のまま（終わりは max(e + 延長, 付き直しの終わり)）。
- * スタックする件は延ばさない（使い手がいない）。build は始まりの列から件を作る（stateItems）
+ * スタックする件は延ばさない（使い手がいない）。build は始まりの列から件を作る（grantItems）
  */
 function extendItems(
   starts: readonly number[],
@@ -640,60 +613,40 @@ export function lastAtOrBefore(xs: readonly number[], x: number): number | undef
 /** 段の印の並び（同じフレームの件の並び。段 → 出どころの枠 → 定義の順） */
 export const STAGE_RANK: Record<HeldStage, number> = { 1: 0, 1.5: 1, 2: 2, 2.5: 3 };
 
-/** 出どころ × 状態ごとに、時間で変わる状態の付与をまとめる（静的な付与は常時パッシブ） */
-export function stateGroupsOf(
-  slots: readonly TimelineSlot[],
-  firesOf: (
-    trigger: ResolvedTrigger,
-    slotIndex: number,
-    everyAt?: ShotCountEveryAt,
-    condition?: EffectCondition,
-  ) => TriggerTracker,
-  appliedStageOf: (state: NamedStateId) => HeldStage,
-  buffAppliedStageOf: (stat: BuffStat) => HeldStage,
-): StateGroup[] {
-  const groups: StateGroup[] = [];
+/** 件の列の付与をまとめる前の 1 つ（出どころの枠と、値を持つ中身） */
+export type GrantEntry = { sourceSlotIndex: number; grant: ResolvedGrant; contents: readonly GrantContent[] };
+
+/** 編成の付与（枠・定義の順）。unnamed は名前の無い持続バフ（強化も入る）、named は時間で変わる状態の付与（静的な付与は常時パッシブ） */
+export function grantEntriesOf(slots: readonly TimelineSlot[]): { unnamed: GrantEntry[]; named: GrantEntry[] } {
+  const unnamed: GrantEntry[] = [];
+  const named: GrantEntry[] = [];
   slots.forEach((slot, sourceSlotIndex) => {
     if (slot === null || slot.definition === null) return;
+    for (const effect of resolveTimed(slot.definition, slot.character, slot.levels))
+      unnamed.push({ sourceSlotIndex, grant: effect, contents: [effect] });
     const contents = resolveStateContents(slot.definition, slot.character, slot.levels);
     for (const grant of resolveStateGrants(slot.definition, slot.character, slot.levels)) {
       if (grant.isStatic) continue;
-      let group = groups.find((g) => g.sourceSlotIndex === sourceSlotIndex && g.state === grant.state);
-      if (group === undefined) {
-        group = {
-          sourceSlotIndex,
-          state: grant.state,
-          grants: [],
-          contents: contents.filter((c) => c.whileState === grant.state),
-          stage: 1,
-          tracks: slots.map(() => null),
-          enemy: null,
-        };
-        groups.push(group);
-      }
-      // { applied } の付与は、見る状態を付ける付与の段（plan/design-skill-stage4.md 1.1 節）
-      const stage: HeldStage = isResolvedApplied(grant.trigger)
-        ? appliedStageOf(grant.trigger.applied)
-        : isResolvedBuffApplied(grant.trigger)
-          ? laterStage(buffAppliedStageOf(grant.trigger.buffApplied), stageOfGrant(grant))
-          : stageOfGrant(grant);
-      group.grants.push({
-        grant,
-        stage,
-        fires: firesOf(grant.trigger, sourceSlotIndex, undefined, grant.condition),
-        group,
-      });
-      if (STAGE_RANK[stage] > STAGE_RANK[group.stage]) group.stage = stage;
+      named.push({ sourceSlotIndex, grant, contents: contents.filter((c) => c.whileState === grant.state) });
     }
   });
-  return groups;
+  return { unnamed, named };
 }
 
-/** 状態の付与の段（{ applied } のほか）。件を見ない条件（usedBurst だけ）は段を上げない（plan/design-skill-stage1.md 1.5 節） */
-function stageOfGrant(grant: ResolvedStateGrant): HeldStage {
-  if (dependsOnRank(grant)) return 2;
-  // 自分の状態のスタック数を数で読む付与も、件を見るので段 1.5
-  return conditionReadsItems(grant.condition) || (grant.stacksFrom !== undefined && 'state' in grant.stacksFrom)
+/**
+ * 付与の段（{ applied }・{ buffApplied } のきっかけは、見るものの段も見る。sources.ts の stageOf）。順位と最終防御力の比べの対象は、
+ * 段 1・1.5 の件（攻撃力▲・防御力▲）が出そろってから決める。件を見ない条件（usedBurst だけ）は段を上げない（plan/design-skill-stage1.md
+ * 1.5 節）。スタック数を読むもの（perCount・stacksFrom の state）と、時間で変わる〈状態〉の味方（発火のフレームの状態の件で対象を
+ * 決める。plan/design-rei-tentative.md 2.2 節）は段 1.5
+ */
+export function stageOfGrant(grant: ResolvedGrant): HeldStage {
+  // 強化の受け付けと値は、履歴を閉じる時に決める
+  if (grant.amplifies !== undefined) return 2.5;
+  if (dependsOnRank(grant) || dependsOnDefense(grant)) return 2;
+  return conditionReadsItems(grant.condition) ||
+    grant.perCount !== undefined ||
+    grant.targetStateHeld === true ||
+    (grant.stacksFrom !== undefined && 'state' in grant.stacksFrom)
     ? 1.5
     : 1;
 }
@@ -703,21 +656,19 @@ function stageOfGrant(grant: ResolvedStateGrant): HeldStage {
  * 確率のきっかけの timed（期待値の件の列）は除く
  */
 export function isStackableBuffTrack(track: HeldTrack): boolean {
-  const effect = buffTypedOf(track);
+  const effect = allyGrantOf(track);
   return effect !== null && track.opportunities === null && isStackableBuff(effect);
 }
 
 /** 味方のスタック可能デバフのスタック量▼が減らす先の件の列か */
 export function isStackableDebuffTrack(track: HeldTrack): boolean {
-  const effect = buffTypedOf(track);
+  const effect = allyGrantOf(track);
   return effect !== null && isStackableDebuff(effect);
 }
 
-/** 味方が持つ件の列の、buffType を持つ効果（timed か状態の付与）。敵の件の列とほかの出どころは null */
-export function buffTypedOf(track: HeldTrack): ResolvedTimedEffect | ResolvedStateGrant | null {
-  if (track.holder === ENEMY) return null;
-  if (track.origin.kind === 'state') return track.origin.grant;
-  return track.origin.kind === 'timed' ? track.origin.effect : null;
+/** 味方が持つ件の列の付与（buffType を読む）。敵の件の列とほかの出どころは null */
+export function allyGrantOf(track: HeldTrack): ResolvedGrant | null {
+  return track.holder !== ENEMY && track.origin.kind === 'timed' ? track.origin.grant : null;
 }
 
 /** スタック量の増加の段（件を見る条件つきは段 1.5） */
@@ -730,22 +681,22 @@ export function stageOfStackChange(effect: ResolvedStackChange): HeldStage {
  * { applied } の効果の段（plan/design-skill-stage4.md 1.1 節）。状態ごとに、その状態を付ける付与とスタック量の増加
  * （編成のどの枠でも。{ applied } のもの・静的な付与を除く）の段のいちばん後。無ければ（静的な状態だけ・付ける効果が無い）段 1
  */
-export function appliedStagesOf(slots: readonly TimelineSlot[]): (state: NamedStateId) => HeldStage {
-  // { buffApplied } の付与は、その付与の段（buffAppliedStagesOf）で付く
-  const buffStageOf = buffAppliedStagesOf(slots);
+export function appliedStagesOf(
+  slots: readonly TimelineSlot[],
+  named: readonly GrantEntry[],
+  /** { buffApplied } の付与は、その付与の段で付く */
+  buffStageOf: (stat: BuffStat) => HeldStage,
+): (state: NamedStateId) => HeldStage {
   // { applied } の効果を持つ編成でだけ解く（初めて引かれた時）
   return latestStages((bump) => {
+    for (const { grant } of named) {
+      if (isResolvedBuffApplied(grant.trigger))
+        bump(grant.state!, laterStage(buffStageOf(grant.trigger.buffApplied), stageOfGrant(grant)));
+      else if (!isResolvedApplied(grant.trigger)) bump(grant.state!, stageOfGrant(grant));
+    }
     let allStackable = false;
-    const grants: ResolvedStateGrant[] = [];
     for (const slot of slots) {
       if (slot === null || slot.definition === null) continue;
-      for (const grant of resolveStateGrants(slot.definition, slot.character, slot.levels)) {
-        if (grant.isStatic) continue;
-        grants.push(grant);
-        if (isResolvedBuffApplied(grant.trigger))
-          bump(grant.state, laterStage(buffStageOf(grant.trigger.buffApplied), stageOfGrant(grant)));
-        else if (!isResolvedApplied(grant.trigger)) bump(grant.state, stageOfGrant(grant));
-      }
       for (const effect of resolveStackChanges(slot.definition, slot.character, slot.levels)) {
         bump(effect.state, stageOfStackChange(effect));
       }
@@ -758,12 +709,12 @@ export function appliedStagesOf(slots: readonly TimelineSlot[]): (state: NamedSt
         allStackable = true;
     }
     // 味方の全部のスタック可能バフへの▲（段 1.5）は、編成のどの上限のある状態にも足しうる（plan/design-adjacent-allies.md 2.5 節）
-    if (allStackable) for (const grant of grants) if (isStackable(grant)) bump(grant.state, 1.5);
+    if (allStackable) for (const { grant } of named) if (isStackable(grant)) bump(grant.state!, 1.5);
   });
 }
 
 /** 2 つの段の後のほう（{ buffApplied } の付与は、見る stat を付ける効果の段と、付与自身の条件の段の後のほう） */
-function laterStage(a: HeldStage, b: HeldStage): HeldStage {
+export function laterStage(a: HeldStage, b: HeldStage): HeldStage {
   return STAGE_RANK[a] >= STAGE_RANK[b] ? a : b;
 }
 
@@ -790,33 +741,14 @@ export function isBuffUp(effect: { stat: ResolvedTimedEffect['stat']; value: num
 }
 
 /**
- * { buffApplied } の付与の段（plan/design-bready.md 2.1 節）。stat ごとに、その stat の▲を付ける timed と、中身にその stat の▲を持つ
- * 付与（編成のどの枠でも。{ applied }・{ buffApplied } のもの・静的な付与を除く）の段のいちばん後。無ければ段 1
+ * { buffApplied } の付与の段（plan/design-bready.md 2.1 節）。stat ごとに、その stat の▲を中身に持つ付与（編成のどの枠でも。
+ * { applied }・{ buffApplied } のもの・静的な付与を除く）の段のいちばん後。無ければ段 1
  */
-export function buffAppliedStagesOf(slots: readonly TimelineSlot[]): (stat: BuffStat) => HeldStage {
+export function buffAppliedStagesOf(entries: readonly GrantEntry[]): (stat: BuffStat) => HeldStage {
   return latestStages((bump) => {
-    for (const slot of slots) {
-      if (slot === null || slot.definition === null) continue;
-      for (const effect of resolveTimed(slot.definition, slot.character, slot.levels)) {
-        if (isBuffUp(effect) && !isRecordTriggered(effect.trigger)) bump(effect.stat, stageOfTimed(effect));
-      }
-      const contents = resolveStateContents(slot.definition, slot.character, slot.levels);
-      for (const grant of resolveStateGrants(slot.definition, slot.character, slot.levels)) {
-        if (grant.isStatic || isRecordTriggered(grant.trigger)) continue;
-        for (const c of contents) if (c.whileState === grant.state && isBuffUp(c)) bump(c.stat, stageOfGrant(grant));
-      }
+    for (const { grant, contents } of entries) {
+      if (isRecordTriggered(grant.trigger)) continue;
+      for (const c of contents) if (isBuffUp(c)) bump(c.stat, stageOfGrant(grant));
     }
   });
-}
-
-/** timed の効果の段（強化の受け付けと値は、履歴を閉じる時に決める） */
-export function stageOfTimed(effect: ResolvedTimedEffect): HeldStage {
-  if (effect.amplifies !== undefined) return 2.5;
-  // 最終防御力の比べの対象も、順位と同じく段 1・1.5 の件（防御力▲）が出そろってから決める
-  if (dependsOnRank(effect) || dependsOnDefense(effect)) return 2;
-  // 件を見ない条件（usedBurst だけ）は段を上げない（plan/design-skill-stage1.md 1.5 節）。スタック数を読む perCount も段 1.5
-  // 時間で変わる〈状態〉の味方（発火のフレームの状態の件で対象を決める。plan/design-rei-tentative.md 2.2 節）も段 1.5
-  if (conditionReadsItems(effect.condition) || effect.perCount !== undefined || effect.targetStateHeld === true)
-    return 1.5;
-  return 1;
 }

@@ -41,7 +41,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, delay, ade }
   const zwei = 0;
   const shots = plan.shots[zwei]!.frames;
   const windows = (filter: Parameters<typeof itemsOf>[1]) => itemsOf(plan.history, filter);
-  const weapon = windows({ sourceSlotIndex: zwei, holder: zwei, kind: 'timed', skill: 'burst', stat: 'weapon' });
+  const weapon = windows({ sourceSlotIndex: zwei, holder: zwei, named: false, skill: 'burst', stat: 'weapon' });
 
   it('fires exactly one changed-weapon shot per Burst and returns to the shotgun', () => {
     expect(weapon.length).toBeGreaterThan(0);
@@ -67,14 +67,14 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, delay, ade }
     const s1Pierce = windows({
       sourceSlotIndex: zwei,
       holder: ade,
-      kind: 'timed',
+      named: false,
       skill: 'skill1',
       stat: 'pierceDamage',
     });
 
     it('gives Pierce Attacks 101 to every ally for 10 s from each Burst', () => {
       for (const holder of input.slots.keys()) {
-        const items = windows({ sourceSlotIndex: zwei, holder, kind: 'state', state: 'pierceAttacks101' });
+        const items = windows({ sourceSlotIndex: zwei, holder, named: true, state: 'pierceAttacks101' });
         expect(items.length).toBeGreaterThan(0);
         // 状態は発動のフレームから、変更の窓はその次のフレームから
         expect(items.map((w) => w.start + 1)).toEqual(weapon.map((w) => w.start));
@@ -96,11 +96,11 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, delay, ade }
     });
 
     it('gives the Critical Rate stacks to every ally only while Zwei has Pierce Attacks 101', () => {
-      const states = windows({ sourceSlotIndex: zwei, holder: zwei, kind: 'state', state: 'pierceAttacks101' });
+      const states = windows({ sourceSlotIndex: zwei, holder: zwei, named: true, state: 'pierceAttacks101' });
       const crit = windows({
         sourceSlotIndex: zwei,
         holder: ade,
-        kind: 'timed',
+        named: false,
         skill: 'skill2',
         stat: 'critRate',
       }).filter((w) => w.stack !== undefined);

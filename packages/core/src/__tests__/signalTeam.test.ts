@@ -38,7 +38,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives the S1 DEF down on the enemy from the frame after a shot, refreshing it every 60 hits instead of stacking', () => {
     // 敵の防御力▼は、味方ごとでなく敵に 1 つの件の列で持つ
-    const down = items({ kind: 'timed', skill: 'skill1', stat: 'enemyDefenseDown' });
+    const down = items({ named: false, skill: 'skill1', stat: 'enemyDefenseDown' });
     expect(down.length).toBeGreaterThan(0);
     for (const w of down) expect(shots, 'starts on the frame after a shot').toContain(w.start - 1);
     // 付き直しで 5 秒より長い窓になり、窓どうしは重ならない（重なる読みなら件が増える）
@@ -57,7 +57,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     it('gives the Burst DEF down on the enemy from the first Burst hit, 15 frames after the II mark, until 10 s after the third hit (C-1403, C-1405)', () => {
       const mine = plan.schedule!.activations.filter((a) => a.slotIndex === s);
       expect(mine.length).toBeGreaterThan(3);
-      const down = items({ kind: 'timed', skill: 'burst', stat: 'enemyDefenseDown' });
+      const down = items({ named: false, skill: 'burst', stat: 'enemyDefenseDown' });
       expect(down.map((w) => w.start)).toEqual(mine.map((a) => hexagonFrameOf(a) + 15));
       expect(down.map((w) => w.start)).toEqual(mine.map((a) => hitFrameOf(a)));
       // 3 ヒットのそれぞれが付け直す（トリガー burstHit）

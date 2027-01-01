@@ -69,7 +69,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, mari, noPier
   const uses = sim.schedule!.activations.filter((a) => a.slotIndex === mari);
   // CT の周期の発動のフレームの次のフレームから付く
   const s2Starts = timerFramesOf({ everySeconds: 10 }, sim.frames).map((f) => f + 1);
-  const pierce = itemsOf(sim.history, { holder: mari, kind: 'timed', skill: 'skill2', stat: 'pierce' });
+  const pierce = itemsOf(sim.history, { holder: mari, named: false, skill: 'skill2', stat: 'pierce' });
 
   it('gives Mari Pierce and ATK up, and every ally caster-based ATK up, every 10 s from 10 s for 5 s (C-1481)', () => {
     expect(pierce.map((w) => w.start)).toEqual(s2Starts);
@@ -78,7 +78,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, mari, noPier
       const atk = itemsOf(sim.history, {
         sourceSlotIndex: mari,
         holder,
-        kind: 'timed',
+        named: false,
         skill: 'skill2',
         stat: 'attack',
       });
@@ -111,7 +111,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, mari, noPier
       const items = itemsOf(sim.history, {
         sourceSlotIndex: mari,
         holder,
-        kind: 'timed',
+        named: false,
         skill: 'burst',
         stat: 'attackDamage',
       });

@@ -9,6 +9,7 @@ import { resolveCycleEvery } from '../cycles.ts';
 import {
   isRecordTriggered,
   isResolvedApplied,
+  isResolvedBuffApplied,
   isResolvedSelfHpAtMost,
   isResolvedChance,
   isResolvedFullStack,
@@ -26,6 +27,7 @@ import {
   resolveEnemyStackUps,
   resolveTimed,
   resolveWhileEffects,
+  type ResolvedGrant,
   type ResolvedInstantEffect,
   type ResolvedTimedEffect,
   type ResolvedShotCountTrigger,
@@ -59,26 +61,29 @@ import {
   type RemoveSource,
   type StackSource,
   type AllStackSource,
-  type StateGroup,
-  type TimedSource,
+  type GrantContent,
+  type GrantGroup,
+  type HeldOrigin,
+  type HeldStage,
+  grantedStateOf,
   isEnemyEffect,
 } from './types.ts';
 import {
+  STAGE_RANK,
   appliedStagesOf,
   buffAppliedStagesOf,
+  grantEntriesOf,
   insertSorted,
   lastAtOrBefore,
+  laterStage,
+  stageOfGrant,
   stageOfStackChange,
-  stageOfTimed,
-  stateGroupsOf,
 } from './items.ts';
 import type { HolderBase, Records, WithLate } from './records.ts';
 import type { Fires } from './fires.ts';
 
 /** 出どころの種類ごとの関数が受けるもの */
 type SourceDeps = HolderBase & Records & Fires & WithLate;
-/** { applied } の効果の段（appliedStagesOf） */
-type AppliedStageOf = ReturnType<typeof appliedStagesOf>;
 /** 持ち主ごとの、状態 → その状態の件の列（段 1・1.5） */
 type StateTracks = Map<NamedStateId, HeldTrack[]>[];
 
@@ -86,17 +91,13 @@ type StateTracks = Map<NamedStateId, HeldTrack[]>[];
 export function createSources(deps: SourceDeps) {
   const { options, slots, tracks } = deps;
   addPassiveTracks(deps);
-  // ---- { applied } の効果の段（見る状態を付ける付与の段。plan/design-skill-stage4.md 1.1 節） ----
-  const appliedStageOf = appliedStagesOf(slots);
-  const timedSources = createTimedSources(deps, appliedStageOf);
-  // { buffApplied } の付与の段（見る stat の▲を付ける効果の段。plan/design-bready.md 2.1 節）
-  const stateGroups = createStateGroups(deps, appliedStageOf, buffAppliedStagesOf(slots));
+  const { appliedStageOf, grantGroups, grantSources } = createGrantSources(deps);
   const { hpWhileStates, updateHpAtLeast, whileTracks } = createWhileSources(deps);
   const { cycleSources, shotCountEveryOf } = createCycleSources(deps);
   const removeSources = createRemoveSources(deps);
   const extendSources = createExtendSources(deps);
   const removeDebuffSources = createRemoveDebuffSources(deps);
-  const stackSources = createStackSources(deps, stateGroups);
+  const stackSources = createStackSources(deps, grantGroups);
   const allStackSources = createAllStackSources(deps);
   /** フレーム frame がフルバーストの窓 [start, end) の中か（条件 inFullBurst） */
   const inFullBurstAt = (frame: number): boolean =>
@@ -146,10 +147,9 @@ export function createSources(deps: SourceDeps) {
     sinceFires,
     stackSources,
     allStackSources,
-    stateGroups,
+    grantSources,
     stateTracks,
     stateWindowFires,
-    timedSources,
     updateHpAtLeast,
     whileTracks,
   };
@@ -170,89 +170,88 @@ function addPassiveTracks({ frames, insertStart, newTrack, slots }: SourceDeps):
   });
 }
 
-/** timed の出どころ（持ち主ごとの件の列は、対象になりうる枠にだけ作る） */
-function createTimedSources(
-  { amplifiers, firesOf, newTrack, selfHpStateOf, slots }: SourceDeps,
-  appliedStageOf: AppliedStageOf,
-): TimedSource[] {
-  const timedSources: TimedSource[] = [];
-  slots.forEach((slot, sourceSlotIndex) => {
-    if (slot === null || slot.definition === null) return;
-    for (const effect of resolveTimed(slot.definition, slot.character, slot.levels)) {
-      assertHeldTargetSupported(effect);
-      const stage = isResolvedApplied(effect.trigger) ? appliedStageOf(effect.trigger.applied) : stageOfTimed(effect);
-      if (stage === 2.5) {
-        amplifiers.push({ sourceSlotIndex, effect, starts: [] });
-        continue;
-      }
-      const chance = isResolvedChance(effect.trigger);
-      const opportunities: readonly ChanceOpportunity[] | null = chance ? [] : null;
-      const canTarget = slots.map(
-        (target, holder) => target !== null && canEverTarget(effect, sourceSlotIndex, holder, target.character),
-      );
-      // 敵の件の効果は、味方ごとではなく敵の 1 つの件の列に付ける
-      const enemy = isEnemyEffect(effect);
-      const src: TimedSource = {
-        sourceSlotIndex,
-        effect,
-        stage,
-        fires: firesOf(effect.trigger, sourceSlotIndex),
-        chance,
-        tracks: canTarget.map((can, holder) =>
-          can && !enemy ? newTrack(holder, sourceSlotIndex, { kind: 'timed', effect }, stage, opportunities) : null,
-        ),
-        enemy:
-          enemy && canTarget.some(Boolean)
-            ? newTrack(ENEMY, sourceSlotIndex, { kind: 'timed', effect }, stage, opportunities)
-            : null,
-      };
-      // HP の割合の窓の終わりは、発動者 × 閾値の追跡と共有する（秒の維持の件は読まない）
-      if (isResolvedSelfHpAtMost(effect.trigger) && effect.durationUntil === 'selfHpAbove') {
-        const ends = selfHpStateOf(sourceSlotIndex, effect.trigger.selfHpAtMost).ends;
-        for (const track of [...src.tracks, src.enemy]) if (track !== null) track.untilEnds = ends;
-      }
-      timedSources.push(src);
-    }
-  });
-  return timedSources;
-}
-
-/** 時間で変わる状態（出どころ × 状態 × 持ち主ごとに 1 つの件の列） */
-function createStateGroups(
-  { firesOf, newTrack, slots }: SourceDeps,
-  appliedStageOf: AppliedStageOf,
-  buffAppliedStageOf: ReturnType<typeof buffAppliedStagesOf>,
-): StateGroup[] {
-  const stateGroups = stateGroupsOf(slots, firesOf, appliedStageOf, buffAppliedStageOf);
-  for (const group of stateGroups) {
-    const grant = group.grants[0]!.grant;
-    // 敵に付く状態は、敵の 1 つの件の列（対象の味方が編成にいれば）
-    if (grant.enemy === true) {
-      if (slots.some((t, holder) => t !== null && canEverTarget(grant, group.sourceSlotIndex, holder, t.character))) {
-        group.enemy = newTrack(
-          ENEMY,
-          group.sourceSlotIndex,
-          { kind: 'state', state: group.state, grant, contents: group.contents },
-          group.stage,
-        );
-      }
+/**
+ * 付与（持続バフと、時間で変わる状態）のまとまりと件の列。件の列を作る順は「名前なし → 名前あり」（区間の値を足す順）、発火の順
+ * （grantSources）は「名前あり → 名前なし」（同じ発で先に付いた状態を、持続バフの条件 sameFiring が見る）
+ */
+function createGrantSources(deps: SourceDeps) {
+  const { amplifiers, firesOf, newTrack, selfHpStateOf, slots } = deps;
+  const { unnamed, named } = grantEntriesOf(slots);
+  const buffAppliedStageOf = buffAppliedStagesOf([...unnamed, ...named]);
+  const appliedStageOf = appliedStagesOf(slots, named, buffAppliedStageOf);
+  /** 付与の段。{ applied } は見る状態を付ける付与の段（plan/design-skill-stage4.md 1.1 節）、{ buffApplied } は見る▲の段と自分の段の後のほう */
+  const stageOf = (grant: ResolvedGrant): HeldStage =>
+    isResolvedApplied(grant.trigger)
+      ? appliedStageOf(grant.trigger.applied)
+      : isResolvedBuffApplied(grant.trigger)
+        ? laterStage(buffAppliedStageOf(grant.trigger.buffApplied), stageOfGrant(grant))
+        : stageOfGrant(grant);
+  const grantGroups: GrantGroup[] = [];
+  for (const { sourceSlotIndex, grant, contents } of [...unnamed, ...named]) {
+    assertHeldTargetSupported(grant, contents);
+    const stage = stageOf(grant);
+    if (grant.amplifies !== undefined) {
+      amplifiers.push({ sourceSlotIndex, effect: contents[0] as ResolvedTimedEffect, starts: [] });
       continue;
     }
-    // 確率のきっかけの付与は、機会を持ち主の件の列で共有する（付与はその状態の 1 つだけ。skills/parse/crossChecks.ts）
-    const opportunities: readonly ChanceOpportunity[] | null = isResolvedChance(grant.trigger) ? [] : null;
-    slots.forEach((target, holder) => {
-      if (target === null) return;
-      if (!group.grants.some((g) => canEverTarget(g.grant, group.sourceSlotIndex, holder, target.character))) return;
-      group.tracks[holder] = newTrack(
-        holder,
-        group.sourceSlotIndex,
-        { kind: 'state', state: group.state, grant, contents: group.contents },
-        group.stage,
-        opportunities,
-      );
+    let group =
+      grant.state === undefined
+        ? undefined
+        : grantGroups.find((g) => g.sourceSlotIndex === sourceSlotIndex && g.state === grant.state);
+    if (group === undefined) {
+      group = {
+        sourceSlotIndex,
+        state: grant.state,
+        grants: [],
+        contents,
+        stage: 1,
+        tracks: slots.map(() => null),
+        enemy: null,
+      };
+      grantGroups.push(group);
+    }
+    group.grants.push({
+      grant,
+      stage,
+      fires: firesOf(grant.trigger, sourceSlotIndex, undefined, grant.condition),
+      group,
     });
+    if (STAGE_RANK[stage] > STAGE_RANK[group.stage]) group.stage = stage;
   }
-  return stateGroups;
+  for (const group of grantGroups) {
+    const { sourceSlotIndex, contents, stage } = group;
+    const grant = group.grants[0]!.grant;
+    const origin: HeldOrigin = { kind: 'timed', grant, contents };
+    // 確率のきっかけの付与は、機会を件の列で共有する（状態なら付与はその状態の 1 つだけ。skills/parse/crossChecks.ts）
+    const opportunities: readonly ChanceOpportunity[] | null = isResolvedChance(grant.trigger) ? [] : null;
+    const canTarget = slots.map(
+      (target, holder) =>
+        target !== null && group.grants.some((g) => canEverTarget(g.grant, sourceSlotIndex, holder, target.character)),
+    );
+    // 敵に付くものは、味方ごとではなく敵の 1 つの件の列（対象の味方が編成にいれば）
+    if (isOnEnemy(grant, contents)) {
+      if (canTarget.some(Boolean)) group.enemy = newTrack(ENEMY, sourceSlotIndex, origin, stage, opportunities);
+    } else {
+      group.tracks = canTarget.map((can, holder) =>
+        can ? newTrack(holder, sourceSlotIndex, origin, stage, opportunities) : null,
+      );
+    }
+    // HP の割合の窓の終わりは、発動者 × 閾値の追跡と共有する（秒の維持の件は読まない）
+    if (isResolvedSelfHpAtMost(grant.trigger) && grant.durationUntil === 'selfHpAbove') {
+      const ends = selfHpStateOf(sourceSlotIndex, grant.trigger.selfHpAtMost).ends;
+      for (const track of [...group.tracks, group.enemy]) if (track !== null) track.untilEnds = ends;
+    }
+  }
+  const grantSources = [
+    ...grantGroups.filter((g) => g.state !== undefined),
+    ...grantGroups.filter((g) => g.state === undefined),
+  ].flatMap((g) => g.grants);
+  return { appliedStageOf, grantGroups, grantSources };
+}
+
+/** 敵に付く付与か（敵に付く状態の付与の印と、名前の無い持続バフのうち敵が持つ stat） */
+function isOnEnemy(grant: ResolvedGrant, contents: readonly GrantContent[]): boolean {
+  return grant.enemy === true || (grant.state === undefined && contents.some(isEnemyEffect));
 }
 
 /**
@@ -393,26 +392,26 @@ function createRemoveDebuffSources({ firesOf, slots }: SourceDeps): RemoveDebuff
  * （plan/design-rei-tentative.md 2.2 節）。文脈の入らない経路（確率のきっかけ・付いた記録のきっかけ・強化・敵の件の効果）は使い手が
  * いないので、黙って誰にも掛けずに通さず落とす
  */
-function assertHeldTargetSupported(effect: ResolvedTimedEffect): void {
-  if (effect.targetStateHeld !== true) return;
+function assertHeldTargetSupported(grant: ResolvedGrant, contents: readonly GrantContent[]): void {
+  if (grant.targetStateHeld !== true) return;
   if (
-    isResolvedChance(effect.trigger) ||
-    isRecordTriggered(effect.trigger) ||
-    effect.amplifies !== undefined ||
-    isEnemyEffect(effect)
+    isResolvedChance(grant.trigger) ||
+    isRecordTriggered(grant.trigger) ||
+    grant.amplifies !== undefined ||
+    isOnEnemy(grant, contents)
   )
     throw new RangeError(
-      `${effect.source.skill}[${effect.effectIndex}]: a target state that changes over time is supported only for timed effects fired by events on allies`,
+      `${grant.source.skill}[${grant.effectIndex}]: a target state that changes over time is supported only for timed effects fired by events on allies`,
     );
 }
 
 /** スタック量の増減（足す・減らす先は、同じ定義の付与の状態の、自分の件の列。plan/design-skill-stage3.md 1.1・1.5 節） */
-function createStackSources({ firesOf, slots }: SourceDeps, stateGroups: readonly StateGroup[]): StackSource[] {
+function createStackSources({ firesOf, slots }: SourceDeps, grantGroups: readonly GrantGroup[]): StackSource[] {
   const stackSources: StackSource[] = [];
   slots.forEach((slot, sourceSlotIndex) => {
     if (slot === null || slot.definition === null) return;
     for (const effect of resolveStackChanges(slot.definition, slot.character, slot.levels)) {
-      const group = stateGroups.find((g) => g.sourceSlotIndex === sourceSlotIndex && g.state === effect.state);
+      const group = grantGroups.find((g) => g.sourceSlotIndex === sourceSlotIndex && g.state === effect.state);
       const track = group?.tracks[sourceSlotIndex] ?? null;
       if (track === null) {
         throw new Error(
@@ -671,9 +670,9 @@ function stateTracksOf(slots: readonly TimelineSlot[], tracks: readonly HeldTrac
   return slots.map((_, holder) => {
     const byState = new Map<NamedStateId, HeldTrack[]>();
     for (const track of tracks) {
-      const o = track.origin;
-      if (track.holder !== holder || (track.stage !== 1 && track.stage !== 1.5) || o.kind !== 'state') continue;
-      byState.set(o.state, [...(byState.get(o.state) ?? []), track]);
+      const state = grantedStateOf(track.origin);
+      if (track.holder !== holder || (track.stage !== 1 && track.stage !== 1.5) || state === undefined) continue;
+      byState.set(state, [...(byState.get(state) ?? []), track]);
     }
     return byState;
   });

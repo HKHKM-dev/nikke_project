@@ -622,7 +622,7 @@ export type ResolvedTimedEffect = ResolvedEffect & {
   /** 定義の delayFrames を写したもの（sim/effects/holders/items.ts の startOfFire。plan/design-shot-count-trigger-frame.md 6 節） */
   delayFrames?: number;
   /**
-   * 定義の perCount を写したもの（値 × 発火のフレームのスタック数かカウンタの値。sim/effects/holders/fire.ts の fireTimed。
+   * 定義の perCount を写したもの（値 × 発火のフレームのスタック数かカウンタの値。sim/effects/holders/fire.ts の fireGrant。
    * plan/design-maids.md 2.1 節・plan/design-guillotine-ws.md 2.3 節）
    */
   perCount?: { state: NamedStateId } | { counter: CounterId };
@@ -632,7 +632,7 @@ export type ResolvedTimedEffect = ResolvedEffect & {
   decrease?: true;
   /**
    * 定義の holderHit の秒を解いたフレーム（plan/design-killer-wife.md 2.2 節）。有れば件は、発火からこのフレーム数の間の
-   * 持ち主の最初の射撃の次のフレームから durationFrames（sim/effects/holders/items.ts の timedItems）
+   * 持ち主の最初の射撃の次のフレームから durationFrames（sim/effects/holders/items.ts の grantItems）
    */
   holderHitWithinFrames?: number;
 };
@@ -888,6 +888,14 @@ export type ResolvedStateGrant = ResolvedItemFields & {
    */
   untilStateEnd?: NamedStateId;
 };
+
+/**
+ * 件の列の付与（名前の無い持続バフと状態の付与に共通の形。値は中身（contents）が持つ）。state があれば名前のある状態。
+ * plan/design-buff-state-alignment.md 4.1 節
+ */
+export type ResolvedGrant = ResolvedItemFields &
+  Pick<ResolvedTimedEffect, 'amplifies'> &
+  Partial<Omit<ResolvedStateGrant, keyof ResolvedItemFields | 'isStatic'>>;
 
 /**
  * スタックしない秒の維持の付与か（発数・出来事・HP・ほかの状態の終わりまでの維持と、戦闘の終わりまでの維持を除く）。

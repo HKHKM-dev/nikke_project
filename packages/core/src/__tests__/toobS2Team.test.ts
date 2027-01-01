@@ -140,7 +140,7 @@ describe('while と attackSpeed の読み込み', () => {
 
 describe('whileItems', () => {
   const origin = (maxStacks?: number) =>
-    ({ kind: 'state', state: 'temporaryModification', grant: { maxStacks }, contents: [] }) as unknown as HeldOrigin;
+    ({ kind: 'timed', grant: { state: 'temporaryModification', maxStacks }, contents: [] }) as unknown as HeldOrigin;
   const items = [
     { start: 10, end: 400, stack: 1 },
     { start: 60, end: 400, stack: 2 },

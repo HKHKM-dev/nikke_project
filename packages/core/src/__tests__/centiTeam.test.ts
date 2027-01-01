@@ -68,7 +68,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     it('gives the S2 ATK up (caster based, up to 10 stacks, 8 s) to every ally from the frame after each S2, pulled in by full charge shots', () => {
       expect(s2Fires.length).toBeGreaterThan(Math.floor(plan.frames / PERIOD));
       for (const holder of input.slots.keys()) {
-        const up = items({ holder, kind: 'timed', skill: 'skill2', stat: 'attack' });
+        const up = items({ holder, named: false, skill: 'skill2', stat: 'attack' });
         expect(Math.max(...up.map((w) => w.stack ?? 1))).toBe(10);
         // 段ごとの件の始まりは発動の次のフレーム（1 段目は維持が切れた後の付き直しも含む）
         for (const w of up) expect(s2Fires).toContain(w.start - 1);
@@ -82,7 +82,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
     it('gives the S1 element damage up on each S2 only to Iron Code allies', () => {
       for (const [holder, slot] of input.slots.entries()) {
-        const up = items({ holder, kind: 'timed', skill: 'skill1', stat: 'elementDamage' });
+        const up = items({ holder, named: false, skill: 'skill1', stat: 'elementDamage' });
         if (slot?.character.element !== 'Iron') {
           expect(up).toEqual([]);
           continue;
@@ -93,17 +93,17 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     });
   } else if (phase === 1) {
     it('gives the S2 ATK up every 9 s without the base S1 reduction, and no element damage up', () => {
-      const starts = items({ holder: s, kind: 'timed', skill: 'skill2', stat: 'attack' })
+      const starts = items({ holder: s, named: false, skill: 'skill2', stat: 'attack' })
         .filter((w) => (w.stack ?? 1) === 1)
         .map((w) => w.start);
       expect(starts.length).toBeGreaterThan(0);
       for (const f of starts) expect((f - 1) % PERIOD).toBe(0);
-      expect(items({ kind: 'timed', skill: 'skill1', stat: 'elementDamage' })).toEqual([]);
+      expect(items({ named: false, skill: 'skill1', stat: 'elementDamage' })).toEqual([]);
     });
   } else {
     it('has no S1 or S2 effects in the base version (barrier only)', () => {
-      expect(items({ kind: 'timed', skill: 'skill2', stat: 'attack' })).toEqual([]);
-      expect(items({ kind: 'timed', skill: 'skill1', stat: 'elementDamage' })).toEqual([]);
+      expect(items({ named: false, skill: 'skill2', stat: 'attack' })).toEqual([]);
+      expect(items({ named: false, skill: 'skill1', stat: 'elementDamage' })).toEqual([]);
     });
   }
 
@@ -116,7 +116,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   }
   it('deals the Burst damage and gives the DEF down for 10 s on every Burst', () => {
     expect(bursts.length).toBeGreaterThan(5);
-    const down = items({ kind: 'timed', skill: 'burst', stat: 'enemyDefenseDown' });
+    const down = items({ named: false, skill: 'burst', stat: 'enemyDefenseDown' });
     expect(down.length).toBe(bursts.length);
     if (!treasure) {
       for (const w of down) expect(w.end - w.start).toBe(gameSecondsToFrames(10));

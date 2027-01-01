@@ -30,7 +30,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const log = plan.shots[me]!;
   const shots = log.frames;
   const windows = (skill: SkillSlot, stat: BuffStat) =>
-    itemsOf(plan.history, { sourceSlotIndex: me, holder: me, kind: 'timed', skill, stat }).map(({ start, end }) => ({
+    itemsOf(plan.history, { sourceSlotIndex: me, holder: me, named: false, skill, stat }).map(({ start, end }) => ({
       start,
       end,
     }));

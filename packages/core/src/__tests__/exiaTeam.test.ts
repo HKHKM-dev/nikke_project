@@ -40,7 +40,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const log = plan.shots[s]!;
   const lastShots = log.lastShotFrames ?? [];
   const items = (filter: Parameters<typeof itemsOf>[1]) => itemsOf(plan.history, { sourceSlotIndex: s, ...filter });
-  const hacking = items({ holder: s, kind: 'state', state: 'collectHackingCode' });
+  const hacking = items({ holder: s, named: true, state: 'collectHackingCode' });
   /** フレーム f に効いている（f までに付いた）ハッキングコード収集の段 */
   const stackAt = (f: number) =>
     Math.max(0, ...hacking.filter((w) => w.start <= f && f < w.end).map((w) => w.stack ?? 1));
@@ -57,7 +57,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('gives the S1 DEF down from the frame after each last bullet only while Collect Hacking Code is on', () => {
-    const down = items({ kind: 'timed', skill: 'skill1', stat: 'enemyDefenseDown' });
+    const down = items({ named: false, skill: 'skill1', stat: 'enemyDefenseDown' });
     expect(down.length).toBeGreaterThan(0);
     const fired = lastShots.filter((f) => stackAt(f) > 0);
     for (const w of down) expect(fired).toContain(w.start - 1);
@@ -67,7 +67,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives the treasure S2 ATK up (caster based, 5 stacks) to Electric Code allies only, on the last bullet', () => {
     for (const holder of input.slots.keys()) {
-      const up = items({ holder, kind: 'timed', skill: 'skill2', stat: 'attack' });
+      const up = items({ holder, named: false, skill: 'skill2', stat: 'attack' });
       if (!treasure || input.slots[holder]?.character.element !== 'Electronic') {
         expect(up).toEqual([]);
         continue;
@@ -87,9 +87,9 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('gives the Burst DEF down on every Burst, and Damage Taken up (treasure) on full stacks', () => {
-    const down = items({ kind: 'timed', skill: 'burst', stat: 'enemyDefenseDown' });
+    const down = items({ named: false, skill: 'burst', stat: 'enemyDefenseDown' });
     expect(down.length).toBe(bursts.length);
-    const taken = items({ kind: 'timed', skill: 'burst', stat: 'damageTaken' });
+    const taken = items({ named: false, skill: 'burst', stat: 'damageTaken' });
     if (!treasure) expect(taken).toEqual([]);
     else {
       expect(taken.length).toBe(fullStack.length);
@@ -97,7 +97,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     }
   });
 
-  const reload = items({ holder: s, kind: 'timed', skill: 'skill1', stat: 'reloadSpeed' });
+  const reload = items({ holder: s, named: false, skill: 'skill1', stat: 'reloadSpeed' });
   const fullBursts = plan.schedule?.fullBurstWindows ?? [];
   if (input.slots.length === 1) {
     it('never enters Full Burst alone, so the treasure S1 reload speed up never applies', () => {

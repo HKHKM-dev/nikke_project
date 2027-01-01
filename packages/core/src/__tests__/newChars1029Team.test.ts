@@ -6,7 +6,7 @@ import { firingParams } from '../sim/frame/firing.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { rateAfterShots } from '../sim/cadence.ts';
 import { ZERO_BUFFS } from '../sim/effects/buffs.ts';
-import { ENEMY, itemsOf } from '../sim/effects/holders.ts';
+import { grantedStateOf, ENEMY, itemsOf } from '../sim/effects/holders.ts';
 import { createTriggerTracker, fireCount, type FrameEvents, type ShotEvent } from '../sim/effects/triggers.ts';
 import { MAX_SKILL_LEVELS } from '../skills/resolve.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
@@ -129,7 +129,7 @@ describe('10.2 節の e: 周期の付与の delayFrames', () => {
 
   it('applies the grant delayFrames after each timer fire', () => {
     const startOf = (effect: Record<string, unknown>) =>
-      itemsOf(run([effect]).history, { holder: ENEMY }).filter((i) => i.origin.kind === 'state')[0]!.start;
+      itemsOf(run([effect]).history, { holder: ENEMY }).filter((i) => grantedStateOf(i.origin) !== undefined)[0]!.start;
     expect(startOf(wound)).toBe(236);
     expect(startOf({ ...wound, delayFrames: 19 })).toBe(236 + 19);
   });

@@ -38,13 +38,13 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const shots = plan.shots[s]!.frames;
   const fullCharge = fullChargeFrames(plan.shots[s]!);
   const items = (filter: Parameters<typeof itemsOf>[1]) => itemsOf(plan.history, { sourceSlotIndex: s, ...filter });
-  const sleepy = items({ kind: 'state', state: 'sleepy' });
-  const wakeUp = items({ holder: s, kind: 'state', state: 'wakeUp' });
+  const sleepy = items({ named: true, state: 'sleepy' });
+  const wakeUp = items({ holder: s, named: true, state: 'wakeUp' });
   const awakeAt = (f: number) => wakeUp.some((w) => w.start <= f && f < w.end);
   const bursts = plan.schedule?.activations.filter((a) => a.slotIndex === s) ?? [];
 
   it('gives the S1 DEF down only in the base version, from the frame after every 4th hit', () => {
-    const down = items({ kind: 'timed', skill: 'skill1', stat: 'enemyDefenseDown' });
+    const down = items({ named: false, skill: 'skill1', stat: 'enemyDefenseDown' });
     if (treasure) {
       expect(down).toEqual([]);
       return;
@@ -77,7 +77,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('gives the treasure S2 True Damage up on full charge shots while awake, including the shot that grants Wake Up', () => {
-    const up = items({ kind: 'timed', skill: 'skill2', stat: 'trueDamage' });
+    const up = items({ named: false, skill: 'skill2', stat: 'trueDamage' });
     if (!treasure) {
       expect(up).toEqual([]);
       return;
@@ -94,9 +94,9 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
 
   it('gives the Burst DEF down on every Burst, and True Damage up (treasure) only when awake', () => {
     expect(bursts.length).toBeGreaterThan(2);
-    const down = items({ kind: 'timed', skill: 'burst', stat: 'enemyDefenseDown' });
+    const down = items({ named: false, skill: 'burst', stat: 'enemyDefenseDown' });
     expect(down.length).toBe(bursts.length);
-    const up = items({ holder: s, kind: 'timed', skill: 'burst', stat: 'trueDamage' });
+    const up = items({ holder: s, named: false, skill: 'burst', stat: 'trueDamage' });
     if (!treasure) expect(up).toEqual([]);
     else {
       const awakeBursts = bursts.filter((b) => awakeAt(b.frame)).map((b) => b.frame);

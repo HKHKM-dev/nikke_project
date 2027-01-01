@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { hexagonFrameOf } from '../sim/burst/schedule.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { grantedStateOf, itemsOf } from '../sim/effects/holders.ts';
 import { appliedFrames, timerFrames } from '../sim/effects/timeline.ts';
 import type { TeamInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
@@ -50,7 +50,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, nayuta }) =>
   it('gives the S2 stage effects from 2, 10 and 30 stacks to the end of battle', () => {
     const fromStacks = (stat: 'attack' | 'attackDamage' | 'coreDamage') =>
       itemsOf(plan.history, { holder: nayuta, sourceSlotIndex: nayuta, skill: 'skill2', stat }).filter(
-        (i) => i.origin.kind !== 'state',
+        (i) => grantedStateOf(i.origin) === undefined,
       );
     for (const [stat, stacks] of [
       ['attack', 2],
@@ -69,7 +69,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, nayuta }) =>
     const fiveSeconds = gameSecondsToFrames(5);
     for (const holder of slots) {
       for (const stat of ['coreDamage', 'attack'] as const) {
-        const items = itemsOf(plan.history, { holder, sourceSlotIndex: nayuta, skill: 'skill1', kind: 'timed', stat });
+        const items = itemsOf(plan.history, { holder, sourceSlotIndex: nayuta, skill: 'skill1', named: false, stat });
         expect(items.length).toBeGreaterThan(0);
         // 3 秒ごとに付き直すので、最初の付与から戦闘の終わりまで途切れない
         expect(items[0]!.start).toBe(ticks[0]);
@@ -95,7 +95,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, { input, nayuta }) =>
 describe('記憶燃焼（リター・ナユタ・アリス）', () => {
   const input = fixedTeam([LITER, NAYUTA, ALICE], 1);
   const plan = planTeamRun(input);
-  const weapon = itemsOf(plan.history, { holder: 1, kind: 'timed', stat: 'weapon' });
+  const weapon = itemsOf(plan.history, { holder: 1, named: false, stat: 'weapon' });
   const incineration = itemsOf(plan.history, { holder: 1, state: 'memoryIncineration' });
   const changed = plan.shots[1]!.weaponChangeShotFrames ?? [];
   const inside = (f: number) => weapon.some((w) => w.start <= f && f < w.end);

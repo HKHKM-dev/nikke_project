@@ -44,7 +44,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     // 1 回目も 1 周期後
     expect(s1Hits.length).toBeGreaterThan(10);
     s1Hits.forEach((h, k) => expect(h.frame).toBe((k + 1) * PERIOD + 64));
-    const down = items({ kind: 'timed', skill: 'skill1', stat: 'enemyDefenseDown' });
+    const down = items({ named: false, skill: 'skill1', stat: 'enemyDefenseDown' });
     expect(down.map((w) => w.start)).toEqual(s1Hits.map((h) => h.frame + 1));
     for (const w of down.filter((x) => x.end < plan.frames)) expect(w.end - w.start).toBe(gameSecondsToFrames(5));
   });
@@ -55,7 +55,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     for (const g of gauges) expect(g.energy).toBeGreaterThanOrEqual(2000);
   });
 
-  const evidence = items({ holder: s, kind: 'state', state: 'collectEvidence' });
+  const evidence = items({ holder: s, named: true, state: 'collectEvidence' });
   const stackAt = (f: number) =>
     Math.max(0, ...evidence.filter((w) => w.start <= f && f < w.end).map((w) => w.stack ?? 1));
 
@@ -78,7 +78,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   it('deals the Burst damage 80 f after the II activation, and Damage Taken up from that frame only at full stacks', () => {
     expect(bursts.length).toBeGreaterThan(3);
     for (const a of bursts) expect(hitFramesOf(a)).toEqual([hexagonFrameOf(a) + 80]);
-    const taken = items({ kind: 'timed', skill: 'burst', stat: 'damageTaken' });
+    const taken = items({ named: false, skill: 'burst', stat: 'damageTaken' });
     const full = bursts.filter((a) => stackAt(hitFramesOf(a)[0]!) === 5);
     // 1 回目のバーストはまだ 5 スタックに届いていない
     expect(full.length).toBeLessThan(bursts.length);

@@ -7,7 +7,7 @@ import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import { isStateContent } from '../skills/resolve.ts';
-import { activeItemsAt, itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, activeItemsAt, itemsOf } from '../sim/effects/holders.ts';
 import { appliedFrames } from '../sim/effects/timeline.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
@@ -259,19 +259,22 @@ describe('1 パス目の順位に入る状態の中身（アリス + クイー�
   it('has the follow-up and the baton pass with attack contents, at a stage the ranking reads', () => {
     const items = [...itemsOf(plan.history, { state: 'followUp' }), ...itemsOf(plan.history, { state: 'batonPass' })];
     expect(items.length).toBeGreaterThan(0);
-    expect(items.every((i) => i.origin.kind === 'state' && i.origin.contents.some((c) => c.stat === 'attack'))).toBe(
-      true,
-    );
+    expect(
+      items.every(
+        (i) =>
+          i.origin.kind === 'timed' &&
+          i.origin.grant.state !== undefined &&
+          i.origin.contents.some((c) => c.stat === 'attack'),
+      ),
+    ).toBe(true);
     expect(items.every((i) => i.stage === 1 || i.stage === 1.5)).toBe(true);
   });
 
   it('chooses the same targets for the charge speed (shooter) and the charge damage of the same fire', () => {
     const ofAlice = (stat: 'chargeSpeed' | 'chargeDamage') =>
-      itemsOf(plan.history, { kind: 'timed', stat }).filter(
+      itemsOf(plan.history, { named: false, stat }).filter(
         (i) =>
-          i.origin.kind === 'timed' &&
-          i.origin.effect.source.resourceId === 191 &&
-          i.origin.effect.target === 'topAttack',
+          unnamedEffectOf(i.origin)?.source.resourceId === 191 && unnamedEffectOf(i.origin)?.target === 'topAttack',
       );
     const speed = ofAlice('chargeSpeed');
     expect(speed.length).toBeGreaterThan(0);

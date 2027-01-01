@@ -49,7 +49,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, slot }) => {
   const plan = planTeamRun(input);
   const ends = plan.shots[slot]!.lastShotFrames!;
   const s2 = (stat: 'critRate' | 'critDamage') =>
-    itemsOf(plan.history, { sourceSlotIndex: slot, holder: slot, kind: 'timed', skill: 'skill2', stat });
+    itemsOf(plan.history, { sourceSlotIndex: slot, holder: slot, named: false, skill: 'skill2', stat });
 
   it('applies the S2 buffs from the frame after each last bullet', () => {
     expect(ends.length).toBeGreaterThan(20);

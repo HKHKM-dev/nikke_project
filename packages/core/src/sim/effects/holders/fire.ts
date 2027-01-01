@@ -26,18 +26,19 @@ import {
   type RemoveSource,
   type StackSource,
   type AllStackSource,
-  type TimedSource,
+  grantedStateOf,
   pickRemoveDebuff,
 } from './types.ts';
 import { HP_RATIO_EPS } from './hpViews.ts';
 import {
-  buffTypedOf,
+  allyGrantOf,
   closeTakesEffect,
   insertSorted,
   isBuffUp,
   isStackableBuffTrack,
   isStackableDebuffTrack,
 } from './items.ts';
+import { alliesOf } from './history.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
 import type { Sources } from './sources.ts';
@@ -59,6 +60,7 @@ export function createFire({
   counterValue,
   extendSources,
   frames,
+  grantSources,
   holdsAt,
   insertDecrease,
   insertStart,
@@ -71,16 +73,14 @@ export function createFire({
   selfHpRatioAt,
   slots,
   stackLevelAt,
-  stateGroups,
-  timedSources,
   tracks,
 }: HolderBase & Records & Fires & Sources & Read & Views & Conditions) {
-  const skipGrant = (g: GrantSource, frame: number): void => {
+  const skipGrant = ({ grant, group }: GrantSource, frame: number): void => {
     conditionSkips.push({
       frame,
-      sourceSlotIndex: g.group.sourceSlotIndex,
-      effect: { source: g.grant.source, effectIndex: g.grant.effectIndex },
-      state: g.group.state,
+      sourceSlotIndex: group.sourceSlotIndex,
+      effect: { source: grant.source, effectIndex: grant.effectIndex },
+      ...(group.state === undefined ? {} : { state: group.state }),
     });
   };
   const skipEffect = (
@@ -114,46 +114,23 @@ export function createFire({
   const alliesAtLeastHp = (threshold: number, f: number): number =>
     slots.reduce((n, slot, i) => (slot !== null && selfHpRatioAt(i, f) >= threshold - HP_RATIO_EPS ? n + 1 : n), 0);
   // ---- 登録 ----
-  /** timed の発火 1 つを、対象の持ち主の件の列に足す。対象になった枠を返す */
-  const fireTimed = (src: TimedSource, start: number, context: FireContext): number[] => {
-    if (start >= frames) return [];
-    // 値 × 発火のフレームの自分のその状態のスタック数（0 なら出さない。plan/design-maids.md 2.1 節）か、自分のカウンタの値
-    // （前のフレームの終わりの値。plan/design-guillotine-ws.md 2.3 節）
-    const per = src.effect.perCount;
-    const scale =
-      per === undefined
-        ? undefined
-        : 'counter' in per
-          ? counterValue(src.sourceSlotIndex, per.counter)
-          : stackLevelAt(src.sourceSlotIndex, per.state, start);
-    if (scale !== undefined && scale <= 0) return [];
-    const targets: number[] = [];
-    slots.forEach((target, holder) => {
-      if (target === null) return;
-      if (!isEffectTarget(src.effect, src.sourceSlotIndex, holder, target.character, context)) return;
-      // 敵の件の効果は、対象の味方があれば敵の件の列に 1 回だけ足す
-      if (src.enemy !== null) {
-        if (targets.length === 0) insertStart(src.enemy, start);
-        targets.push(holder);
-        return;
-      }
-      const track = src.tracks[holder];
-      if (!track)
-        throw new Error(`no track for ${src.effect.source.skill}[${src.effect.effectIndex}] on slot ${holder}`);
-      insertStart(track, start);
-      if (scale !== undefined) (track.startScales ??= new Map()).set(start, scale);
-      recordBuffUp(src.effect, holder, start, context);
-      targets.push(holder);
-    });
-    return targets;
-  };
   /**
-   * 状態の付与の発火 1 つを、対象の持ち主の状態の件の列と、付いた記録に足す。fire は leadFrames のある付与のきっかけの発のフレーム
-   * （件の列の leadFires に足す）
+   * 付与の発火 1 つを、対象の持ち主の件の列と、（名前があれば）付いた記録に足す。対象になった枠を返す。fire は leadFrames のある付与の
+   * きっかけの発のフレーム（件の列の leadFires に足す）
    */
   const fireGrant = (g: GrantSource, start: number, context: FireContext, fire?: number): number[] => {
     if (start >= frames) return [];
     const group = g.group;
+    // 値 × 発火のフレームの自分のその状態のスタック数（0 なら出さない。plan/design-maids.md 2.1 節）か、自分のカウンタの値
+    // （前のフレームの終わりの値。plan/design-guillotine-ws.md 2.3 節）
+    const per = g.grant.perCount;
+    const scale =
+      per === undefined
+        ? undefined
+        : 'counter' in per
+          ? counterValue(group.sourceSlotIndex, per.counter)
+          : stackLevelAt(group.sourceSlotIndex, per.state, start);
+    if (scale !== undefined && scale <= 0) return [];
     // スタックの数をカウンタの値か、自分の状態のスタック数（発火のフレームの段の最大。条件 selfState と同じ件を見る。
     // plan/design-skill-stage10.md 2.1 節）から取る（0 なら付けない）。付いた後は、数え元が変わっても段は変わらない（V-0523）
     const from = g.grant.stacksFrom;
@@ -185,30 +162,25 @@ export function createFire({
         insertStart(track, start);
         if (fires !== undefined) insertSorted(fires, fire!);
       }
+      if (scale !== undefined) (track.startScales ??= new Map()).set(start, scale);
       if (levels !== undefined) (track.levelScales ??= new Map()).set(start, levels);
       // 元の付与と維持の違う付与（スタックしない秒の維持だけ。skills/resolve.ts の secondsOnly）は、始まりごとの維持を持つ
       // 同じ始まりに複数の付与が付いたら長いほう（表に無い始まりで、前に元の付与が同じフレームに付いていれば元の維持も比べる）
-      if (track.origin.kind === 'state') {
-        const own = g.grant.durationFrames;
-        const origin = track.origin.grant.durationFrames;
-        const prev = track.startDurations?.get(start);
-        if (own !== origin || prev !== undefined) {
-          const earlier = track.starts.filter((s) => s === start).length > count;
-          (track.startDurations ??= new Map()).set(start, Math.max(prev ?? (earlier ? origin : own), own));
-        }
+      const own = g.grant.durationFrames;
+      const origin = group.grants[0]!.grant.durationFrames;
+      const prev = track.startDurations?.get(start);
+      if (own !== origin || prev !== undefined) {
+        const earlier = track.starts.filter((s) => s === start).length > count;
+        (track.startDurations ??= new Map()).set(start, Math.max(prev ?? (earlier ? origin : own), own));
       }
     };
-    const targets: number[] = [];
-    // 敵に付く状態は、対象の味方があれば敵の件の列に 1 回だけ足す（付いた記録は作らない。{ applied } で見る
-    // 語彙は味方の状態だけ）
+    // 敵に付くものは、対象の味方があれば敵の件の列に 1 回だけ足す（付いた記録は作らない。{ applied } で見る語彙は味方の状態だけ）
     if (group.enemy !== null) {
-      const on = slots.some(
-        (target, holder) =>
-          target !== null && isEffectTarget(g.grant, group.sourceSlotIndex, holder, target.character, context),
-      );
-      if (on) addStart(group.enemy);
-      return targets;
+      const on = alliesOf(g.grant, group.sourceSlotIndex, slots, context);
+      if (on.length > 0) addStart(group.enemy);
+      return on;
     }
+    const targets: number[] = [];
     slots.forEach((target, holder) => {
       if (target === null) return;
       if (!isEffectTarget(g.grant, group.sourceSlotIndex, holder, target.character, context)) return;
@@ -218,17 +190,18 @@ export function createFire({
         return;
       }
       const track = group.tracks[holder];
-      if (!track) throw new Error(`no state track for ${group.state} on slot ${holder}`);
+      if (!track) throw new Error(`no track for ${g.grant.source.skill}[${g.grant.effectIndex}] on slot ${holder}`);
       addStart(track);
-      // { applied } のきっかけの付与（文脈に appliedCasters がある）は、同じフレームの切り替えでは後とみなす
-      switchGroup(holder, group.state, start, context?.appliedCasters !== undefined);
-      const record: AppliedRecord = {
-        frame: start,
-        state: group.state,
-        sourceSlotIndex: group.sourceSlotIndex,
-        slotIndex: holder,
-      };
-      applications.push(record);
+      if (group.state !== undefined) {
+        // { applied } のきっかけの付与（文脈に appliedCasters がある）は、同じフレームの切り替えでは後とみなす
+        switchGroup(holder, group.state, start, context?.appliedCasters !== undefined);
+        applications.push({
+          frame: start,
+          state: group.state,
+          sourceSlotIndex: group.sourceSlotIndex,
+          slotIndex: holder,
+        });
+      }
       for (const c of group.contents) recordBuffUp(c, holder, start, context);
       targets.push(holder);
     });
@@ -244,9 +217,9 @@ export function createFire({
     const switchGroupOf = namedStateGroup(state);
     if (switchGroupOf === undefined) return;
     for (const other of tracks) {
-      const o = other.origin;
-      if (other.holder !== holder || o.kind !== 'state' || o.state === state) continue;
-      if (namedStateGroup(o.state) !== switchGroupOf) continue;
+      const held = grantedStateOf(other.origin);
+      if (other.holder !== holder || held === undefined || held === state) continue;
+      if (namedStateGroup(held) !== switchGroupOf) continue;
       if (fromApplied) consumeTrack(other, start);
       else closeTrack(other, start);
     }
@@ -262,7 +235,7 @@ export function createFire({
     const consume = isResolvedFullStack(src.effect.trigger);
     for (const track of tracks) {
       const o = track.origin;
-      if (!holds(track.holder) || o.kind !== 'state' || o.state !== src.effect.state) continue;
+      if (!holds(track.holder) || o.kind !== 'timed' || o.grant.state !== src.effect.state) continue;
       // 消去（cancel）は解除不可の件も閉じる（plan/design-mint-prika.md 2.1 節）
       if (o.grant.undispellable === true && src.effect.cancel !== true) continue;
       // フルスタックの消費のきっかけの解除は、消費と同じく同じフレームに付いた件も外す（短剣が満ちた命中で付いた予告状。
@@ -279,12 +252,14 @@ export function createFire({
     if (frame >= frames) return;
     if (src.targets === undefined) {
       const matching = statesMatching(src.effect.state);
-      src.targets = tracks.filter(
-        (track) =>
-          track.origin.kind === 'state' &&
-          matching.includes(track.origin.state) &&
-          (src.effect.target === 'self' ? track.holder === src.sourceSlotIndex : track.holder !== ENEMY),
-      );
+      src.targets = tracks.filter((track) => {
+        const held = grantedStateOf(track.origin);
+        return (
+          held !== undefined &&
+          matching.includes(held) &&
+          (src.effect.target === 'self' ? track.holder === src.sourceSlotIndex : track.holder !== ENEMY)
+        );
+      });
     }
     for (const track of src.targets) pushExtension(track, { frame, frames: src.effect.frames });
   };
@@ -308,14 +283,14 @@ export function createFire({
       const unnamed: HeldTrack[][] = [];
       for (const track of tracks) {
         if (track.holder !== holder) continue;
-        const effect = buffTypedOf(track);
-        if (effect === null || !isRemovableDebuff(effect)) continue;
-        if (!('state' in effect)) {
+        const grant = allyGrantOf(track);
+        if (grant === null || !isRemovableDebuff(grant)) continue;
+        if (grant.state === undefined) {
           unnamed.push([track]);
           continue;
         }
-        const list = byState.get(effect.state);
-        if (list === undefined) byState.set(effect.state, [track]);
+        const list = byState.get(grant.state);
+        if (list === undefined) byState.set(grant.state, [track]);
         else list.push(track);
       }
       return [...byState.values(), ...unnamed];
@@ -340,7 +315,7 @@ export function createFire({
       );
     const candidates = (removable: boolean) =>
       effect.immunity === true
-        ? heldOf(removable).map((debuffs) => debuffs.filter((d) => isImmunityTarget(buffTypedOf(d.tracks[0]!)!)))
+        ? heldOf(removable).map((debuffs) => debuffs.filter((d) => isImmunityTarget(allyGrantOf(d.tracks[0]!)!)))
         : heldOf(removable);
     const pick = effect.target === 'debuffedRandom' ? effect.pick : undefined;
     const { chosen } = pickRemoveDebuff(candidates(true), effect.count, pick);
@@ -404,8 +379,8 @@ export function createFire({
     src.tracks ??= tracks.filter((t) =>
       src.kind === 'enemyState'
         ? t.holder === ENEMY &&
-          t.origin.kind === 'state' &&
-          t.origin.state === enemyState &&
+          t.origin.kind === 'timed' &&
+          t.origin.grant.state === enemyState &&
           t.origin.grant.stackImmutable !== true
         : src.targets.includes(t.holder) && (decrease ? isStackableDebuffTrack(t) : isStackableBuffTrack(t)),
     );
@@ -417,17 +392,18 @@ export function createFire({
       }
       for (let k = 0; k < src.effect.amount; k++) insertStart(track, start);
       // 敵の状態の記録は作らない（{ applied } が見るのは味方の状態だけ）
-      if (track.origin.kind === 'state' && enemyState === undefined) {
+      const held = grantedStateOf(track.origin);
+      if (held !== undefined && enemyState === undefined) {
         applications.push({
           frame: start,
-          state: track.origin.state,
+          state: held,
           sourceSlotIndex: src.sourceSlotIndex,
           slotIndex: track.holder,
         });
       }
     }
   };
-  // ---- { applied } の出どころ（timed・付与・延長・解除。見る状態が自分に付いた記録から発火する。plan/design-skill-stage4.md 1.1 節） ----
+  // ---- { applied } の出どころ（付与・延長・解除。見る状態が自分に付いた記録から発火する。plan/design-skill-stage4.md 1.1 節） ----
   type AppliedSource = {
     /** 見る状態（{ applied }）か、見る stat（{ buffApplied }。plan/design-bready.md 2.1 節） */
     watch: { state: NamedStateId } | { stat: BuffStat };
@@ -443,37 +419,20 @@ export function createFire({
     fire: (start: number, casters: readonly number[]) => void;
   };
   const appliedSources: AppliedSource[] = [];
-  for (const group of stateGroups) {
-    for (const g of group.grants) {
-      const t = g.grant.trigger;
-      if (!isRecordTriggered(t)) continue;
-      appliedSources.push({
-        watch: isResolvedApplied(t) ? { state: t.applied } : { stat: t.buffApplied },
-        sourceSlotIndex: group.sourceSlotIndex,
-        stage: g.stage,
-        last: -1,
-        condition: g.grant.condition,
-        skip: (frame) => skipGrant(g, frame),
-        fire: (start, casters) => {
-          const before = applications.length;
-          fireGrant(g, start, { appliedCasters: casters });
-          for (let k = before; k < applications.length; k++) chainedApplications.add(applications[k]!);
-        },
-      });
-    }
-  }
-  for (const src of timedSources) {
-    const t = src.effect.trigger;
-    if (!isResolvedApplied(t)) continue;
+  for (const g of grantSources) {
+    const t = g.grant.trigger;
+    if (!isRecordTriggered(t)) continue;
     appliedSources.push({
-      watch: { state: t.applied },
-      sourceSlotIndex: src.sourceSlotIndex,
-      stage: src.stage,
+      watch: isResolvedApplied(t) ? { state: t.applied } : { stat: t.buffApplied },
+      sourceSlotIndex: g.group.sourceSlotIndex,
+      stage: g.stage,
       last: -1,
-      condition: src.effect.condition,
-      skip: (frame) => skipEffect(src.sourceSlotIndex, src.effect, frame),
+      condition: g.grant.condition,
+      skip: (frame) => skipGrant(g, frame),
       fire: (start, casters) => {
-        fireTimed(src, start, { appliedCasters: casters });
+        const before = applications.length;
+        fireGrant(g, start, { appliedCasters: casters });
+        for (let k = before; k < applications.length; k++) chainedApplications.add(applications[k]!);
       },
     });
   }
@@ -510,7 +469,7 @@ export function createFire({
     appliedSources.flatMap((a) => ('stat' in a.watch ? [buffKey(a.sourceSlotIndex, a.watch.stat)] : [])),
   );
   /**
-   * timed・状態の中身の▲が枠 holder に付いた記録（{ buffApplied } が読む）。{ applied }・{ buffApplied } のきっかけの効果
+   * 付与の中身の▲が枠 holder に付いた記録（{ buffApplied } が読む）。{ applied }・{ buffApplied } のきっかけの効果
    * （文脈に appliedCasters がある）が付けたものは記録しない（連鎖させない）
    */
   function recordBuffUp(
@@ -605,7 +564,6 @@ export function createFire({
     fireRemoveDebuff,
     fireStackChange,
     fireAllStackable,
-    fireTimed,
     pendingRemoveDebuffs,
     pushChanceOpportunity,
     recordRanking,

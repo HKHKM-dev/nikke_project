@@ -47,7 +47,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, electricAr, 
   const result = runTeam(input);
   const uses = plan.schedule!.activations.filter((a) => a.slotIndex === t).map((a) => a.frame);
   const windows = (holder: number, skill: 'skill2' | 'burst', stat: BuffStat) =>
-    itemsOf(plan.history, { sourceSlotIndex: t, holder, kind: 'timed', skill, stat }).map(({ start, end }) => ({
+    itemsOf(plan.history, { sourceSlotIndex: t, holder, named: false, skill, stat }).map(({ start, end }) => ({
       start,
       end,
     }));

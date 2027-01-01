@@ -84,7 +84,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, neon }) => {
       const items = itemsOf(sim.history, {
         sourceSlotIndex: neon,
         holder,
-        kind: 'timed',
+        named: false,
         skill: 'burst',
         stat: 'maxAmmo',
       });
@@ -99,7 +99,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, neon }) => {
       const items = itemsOf(sim.history, {
         sourceSlotIndex: neon,
         holder,
-        kind: 'timed',
+        named: false,
         skill: 'skill2',
         stat: 'critRate',
       });

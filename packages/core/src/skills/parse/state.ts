@@ -90,7 +90,7 @@ export function parseStateGrantEffect(v: Record<string, Json>, path: string): St
   // 「〈絞り込み〉の味方 N 機」（allies の N）は timed だけ（使い手がいない。plan/design-kiri.md 2 節）
   if (fields.target === 'allies' && (fields.targetCount !== undefined || fields.targetCountRef !== undefined))
     fail(path, 'targetCount / targetCountRef on "allies" are only allowed in timed');
-  // 発数の維持のスタックは timed だけ（状態の件は sim/effects/holders/items.ts の stateItems が作らない。plan/design-zwei.md 2.3 節）
+  // 発数の維持のスタックは timed だけ（使い手がいない。plan/design-zwei.md 2.3 節）
   if (fields.durationShots !== undefined || fields.durationShotsRef !== undefined) {
     if (fields.maxStacks !== undefined || fields.maxStacksRef !== undefined)
       fail(path, 'a state grant with a duration in shots cannot stack');

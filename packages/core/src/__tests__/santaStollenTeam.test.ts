@@ -44,7 +44,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('gives all allies Red Flavor for the Gift count at each Full Burst start', () => {
-    const reds = itemsOf(plan.history, { sourceSlotIndex: s, skill: 'skill1', kind: 'timed', stat: 'attack' });
+    const reds = itemsOf(plan.history, { sourceSlotIndex: s, skill: 'skill1', named: false, stat: 'attack' });
     for (const w of schedule.fullBurstWindows) {
       const holders = new Set(reds.filter((r) => r.start <= w.start + 1 && w.start + 1 < r.end).map((r) => r.holder));
       expect(holders.size).toBe(input.slots.filter((slot) => slot !== null).length);
@@ -62,7 +62,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('stacks the Wind allies’ Elemental Advantage Attack Damage up to 4 and only on Wind allies', () => {
-    const ups = itemsOf(plan.history, { sourceSlotIndex: s, skill: 'skill2', kind: 'timed', stat: 'elementDamage' });
+    const ups = itemsOf(plan.history, { sourceSlotIndex: s, skill: 'skill2', named: false, stat: 'elementDamage' });
     const holders = new Set(ups.map((u) => u.holder));
     input.slots.forEach((slot, i) => {
       if (slot !== null) expect(holders.has(i)).toBe(slot.character.element === 'Wind');

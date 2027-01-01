@@ -259,7 +259,7 @@ describe('burstUsers: items per target (Stage 11, 3.2)', () => {
   ];
   const pass = firstPassTimeline(slots, { frames: FRAMES, burst: true }).first;
   const startsOf = (slotIndex: number) =>
-    itemsOf(pass.history, { kind: 'timed', holder: slotIndex }).map((i) => i.start);
+    itemsOf(pass.history, { named: false, holder: slotIndex }).map((i) => i.start);
 
   it('gives each full burst to the slots of that chain only', () => {
     const fbs = pass.schedule!.fullBurstWindows;
@@ -278,7 +278,7 @@ describe('burstUsers: items per target (Stage 11, 3.2)', () => {
     const withIdleII = [...slots, slotOf(synthetic(5, 'Step2', 40))];
     const p = firstPassTimeline(withIdleII, { frames: FRAMES, burst: true }).first;
     expect(p.schedule!.activations.some((a) => a.slotIndex === 4)).toBe(false);
-    expect(itemsOf(p.history, { holder: 4, kind: 'timed' })).toEqual([]);
+    expect(itemsOf(p.history, { holder: 4, named: false })).toEqual([]);
   });
 
   it('gives a firing stat (reload speed) on burstUsers to the slots of each chain, in the loop', () => {
@@ -340,7 +340,7 @@ describe('heal and healed (Stage 11, 3.3)', () => {
   it('opens the healed item on the heal frame for every ally (1 s)', () => {
     const heals = pass.history.heals.map((h) => h.frame);
     expect(heals.length).toBeGreaterThan(3);
-    const items = itemsOf(pass.history, { kind: 'timed' });
+    const items = itemsOf(pass.history, { named: false });
     for (const slotIndex of [0, 1]) {
       expect(items.filter((i) => i.holder === slotIndex).map((i) => i.start)).toEqual(heals);
     }
@@ -363,7 +363,7 @@ describe('heal and healed (Stage 11, 3.3)', () => {
     const p = firstPassTimeline(s, { frames: 1800, burst: true }).first;
     const bursts = p.schedule!.activations.filter((a) => a.slotIndex === 0).map((a) => a.frame);
     expect(p.history.heals.filter((h) => h.slotIndex === 1).map((h) => h.frame)).toEqual(bursts);
-    expect(itemsOf(p.history, { kind: 'timed' }).map((i) => i.start)).toEqual(bursts);
+    expect(itemsOf(p.history, { named: false }).map((i) => i.start)).toEqual(bursts);
   });
 
   it('does not fire healed without heals (the cached events of another call are not reused)', () => {

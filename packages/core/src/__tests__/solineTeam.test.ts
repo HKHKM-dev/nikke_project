@@ -70,7 +70,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const shots = plan.shots[s]!.frames;
 
   it('gives Attack Speed up from the frame after every 40th normal shot for 3 s, refreshed by the next', () => {
-    const windows = itemsOf(plan.history, { sourceSlotIndex: s, holder: s, kind: 'timed', skill: 'skill1' });
+    const windows = itemsOf(plan.history, { sourceSlotIndex: s, holder: s, named: false, skill: 'skill1' });
     // 40 発ごとの発の次のフレームから 3 秒。付き直しは付き直したフレームから 3 秒で、続いた窓は 1 つの件になる
     const starts = shots.filter((_, i) => (i + 1) % 40 === 0).map((f) => f + 1);
     const expected: ReturnType<typeof windowsFrom> = [];

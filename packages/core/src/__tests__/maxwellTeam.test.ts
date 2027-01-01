@@ -34,7 +34,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maxwell, tar
     expect(fullBursts.length).toBeGreaterThan(5);
     for (const stat of ['chargeSpeed', 'attack'] as const) {
       for (const holder of input.slots.keys()) {
-        const items = itemsOf(plan.history, { sourceSlotIndex: maxwell, holder, kind: 'timed', skill: 'skill1', stat });
+        const items = itemsOf(plan.history, { sourceSlotIndex: maxwell, holder, named: false, skill: 'skill1', stat });
         if (!targets.includes(holder)) {
           expect(items).toEqual([]);
           continue;
@@ -49,7 +49,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, maxwell, tar
     const weapon = itemsOf(plan.history, {
       sourceSlotIndex: maxwell,
       holder: maxwell,
-      kind: 'timed',
+      named: false,
       skill: 'burst',
       stat: 'weapon',
     });

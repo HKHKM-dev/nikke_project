@@ -52,7 +52,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   it('gives the DEF down (held by the enemy) for 5 s from the Burst hit (C-1617)', () => {
     const down = itemsOf(plan.history, {
       sourceSlotIndex: anis,
-      kind: 'timed',
+      named: false,
       skill: 'burst',
       stat: 'enemyDefenseDown',
     });

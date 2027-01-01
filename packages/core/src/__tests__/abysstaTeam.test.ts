@@ -42,7 +42,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const fromAbyssta = (filter: Parameters<typeof itemsOf>[1]) =>
     itemsOf(plan.history, { sourceSlotIndex: a, ...filter });
   const stargazerAt = (f: number) =>
-    fromAbyssta({ holder: a, kind: 'state', state: 'stargazer' }).some((w) => w.start <= f && f < w.end);
+    fromAbyssta({ holder: a, named: true, state: 'stargazer' }).some((w) => w.start <= f && f < w.end);
 
   it('re-enters Burst I: another Burst I slot fires right after her in the same chain', () => {
     const mine = activations.filter((x) => x.slotIndex === a);
@@ -56,7 +56,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('puts Stargazer on herself at each Burst and removes it on the frame after a Full Burst ends', () => {
-    const stargazer = fromAbyssta({ kind: 'state', state: 'stargazer' });
+    const stargazer = fromAbyssta({ named: true, state: 'stargazer' });
     expect(new Set(stargazer.map((w) => w.holder))).toEqual(new Set([a]));
     const mine = activations.filter((x) => x.slotIndex === a).map(effectFrameOf);
     for (const f of mine.filter((x) => x < plan.frames)) expect(stargazerAt(f)).toBe(true);
@@ -70,14 +70,14 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     const inStargazer = windows.filter((w) => stargazerAt(w.start));
     expect(inStargazer.length).toBeGreaterThan(2);
     for (const stat of ['projectileExplosionDamage', 'attackDamage'] as const) {
-      const up = fromAbyssta({ kind: 'timed', skill: 'skill2', stat });
+      const up = fromAbyssta({ named: false, skill: 'skill2', stat });
       expect(new Set(up.map((w) => w.holder))).toEqual(new Set([idol]));
       expect(up.map((w) => [w.start, w.end])).toEqual(inStargazer.map((w) => [w.start, Math.min(w.end, plan.frames)]));
     }
   });
 
   it('gives only Anis: Star Aftershow at each Full Burst end, removed on the frame after the next Full Burst entry', () => {
-    const aftershow = fromAbyssta({ kind: 'state', state: 'aftershow' });
+    const aftershow = fromAbyssta({ named: true, state: 'aftershow' });
     expect(new Set(aftershow.map((w) => w.holder))).toEqual(new Set([idol]));
     const ends = windows.map((w) => w.end).filter((f) => f < plan.frames);
     expect(aftershow.map((w) => w.start)).toEqual(ends);
@@ -95,7 +95,7 @@ describe('アニス：スターのいない編成（アビスタ + I-DOLL・フ�
 
   it('gives nobody the effects on her favorite pop star', () => {
     expect(plan.schedule!.fullBurstWindows.length).toBeGreaterThan(2);
-    expect(itemsOf(plan.history, { sourceSlotIndex: 0, kind: 'state', state: 'aftershow' })).toEqual([]);
-    expect(itemsOf(plan.history, { sourceSlotIndex: 0, kind: 'timed', skill: 'skill2' })).toEqual([]);
+    expect(itemsOf(plan.history, { sourceSlotIndex: 0, named: true, state: 'aftershow' })).toEqual([]);
+    expect(itemsOf(plan.history, { sourceSlotIndex: 0, named: false, skill: 'skill2' })).toEqual([]);
   });
 });

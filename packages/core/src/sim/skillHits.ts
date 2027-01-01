@@ -50,6 +50,8 @@ import {
   type TimelineSlot,
 } from './effects/timeline.ts';
 import {
+  grantedStateOf,
+  heldStateOf,
   itemsOf,
   ENEMY,
   valuePiecesOf,
@@ -149,10 +151,11 @@ export function planSkillHits(input: SkillHitsInput): SkillHitEvent[] {
   // dot の stacksFrom が写す、敵にスタックで付く状態の付与の件（出どころの枠 × 状態。海風。plan/design-mast.md 2.3 節）
   const enemyGrantStacks = new Map<string, { start: number; end: number; stack?: number }[]>();
   for (const item of itemsOf(history, { holder: ENEMY })) {
-    if (item.origin.kind !== 'enemyState' && item.origin.kind !== 'state') continue;
-    enemySpans.set(item.origin.state, [...(enemySpans.get(item.origin.state) ?? []), item]);
-    if (item.origin.kind !== 'state' || item.stack === undefined) continue;
-    const key = `${item.sourceSlotIndex}:${item.origin.state}`;
+    const state = heldStateOf(item.origin);
+    if (state === undefined) continue;
+    enemySpans.set(state, [...(enemySpans.get(state) ?? []), item]);
+    if (item.origin.kind === 'enemyState' || item.stack === undefined) continue;
+    const key = `${item.sourceSlotIndex}:${state}`;
     const list = enemyGrantStacks.get(key);
     if (list === undefined) enemyGrantStacks.set(key, [item]);
     else list.push(item);
@@ -275,7 +278,7 @@ function slotReadersOf(ctx: SkillHitsContext, slot: TeamSlotInput | null, slotIn
   // 状態でも当たる（plan/design-skill-stage5.md 1.2 節）。スタック数の条件は、同じ件の段の最大を見る（sim/effects/holders/items.ts の stacksHold。
   // plan/design-skill-stage3.md 1.4 節）
   const ownStatics = new Set(staticStatesOf(definition));
-  const ownStateItems = itemsOf(history, { holder: slotIndex, kind: 'state' });
+  const ownStateItems = itemsOf(history, { holder: slotIndex, named: true });
   // 状態ごとの、その状態の件（並びは ownStateItems のまま。始まりの昇順）。確率の状態の件は数千件になるので、呼ぶたびに全部をなめない
   const ownItemsByState = new Map<NamedStateId, typeof ownStateItems>();
   const ownActiveAt = (state: NamedStateId, frame: number): typeof ownStateItems => {
@@ -470,7 +473,7 @@ function damageEffectHits(ctx: SkillHitsContext, s: SlotReaders): void {
   const ownStartOfHeld = (state: NamedStateId, frame: number, maxStart: number): number | undefined => {
     let items = ownItemsByState.get(state);
     if (items === undefined) {
-      items = ownStateItems.filter((i) => i.origin.kind === 'state' && i.origin.state === state);
+      items = ownStateItems.filter((i) => grantedStateOf(i.origin) === state);
       ownItemsByState.set(state, items);
     }
     return earliestHeldStart(items, frame, maxStart);
@@ -762,7 +765,7 @@ function dotHits(ctx: SkillHitsContext, s: SlotReaders): void {
     const until = dot.untilStateEnd;
     if (until !== undefined) {
       for (const item of ownStateItems) {
-        if (item.origin.kind !== 'state' || item.origin.state !== until) continue;
+        if (grantedStateOf(item.origin) !== until) continue;
         const first = fires.find(({ f }) => item.start <= f && f < item.end);
         if (first === undefined) continue;
         const end = Math.min(frames, item.end);

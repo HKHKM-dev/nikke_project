@@ -2,7 +2,7 @@
 // V-0022: 吸収回復は付いた時の 1 回の回復として扱う（命中ごとの回復では S1 は延びない）。
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';
@@ -55,8 +55,8 @@ describe('録画 0063 の編成の窓（4 節）', () => {
 describe('1 パス目のループの回復', () => {
   it('gives the S1 attack items on the heals of the loop (the burst heal), at the stage the ranking reads', () => {
     const plan = planTeamRun(PRACTICAL);
-    const items = itemsOf(plan.history, { kind: 'timed', skill: 'skill1', stat: 'attack' }).filter(
-      (i) => i.origin.kind === 'timed' && i.origin.effect.source.resourceId === 830,
+    const items = itemsOf(plan.history, { named: false, skill: 'skill1', stat: 'attack' }).filter(
+      (i) => unnamedEffectOf(i.origin)?.source.resourceId === 830,
     );
     expect(items.length).toBeGreaterThan(0);
     const healed = plan.history.heals.filter((h) => h.slotIndex === items[0]!.holder).map((h) => h.frame);

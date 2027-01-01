@@ -136,17 +136,22 @@ export function createRecords({ options, slots }: HolderBase) {
     inputsOf(track).opportunities!.push(opportunity);
   };
   /**
-   * 発動者の最大HP 基準（scaling casterMaxHp）の timed を、持ち主
+   * 発動者の最大HP 基準（scaling casterMaxHp）の中身を、持ち主
    * holder の比率（X × 発動者のバフ前の最大HP ÷ 持ち主のバフ前の最大HP）の ratio に直す
    * （plan/design-hp-ratio-readers.md 9 節の論点 8）。HP の割合・最終最大HP・表示は比率をそのまま読む
    */
   const holderScaledOrigin = (origin: HeldOrigin, sourceSlotIndex: number, holder: number): HeldOrigin => {
-    if (origin.kind !== 'timed' || origin.effect.scaling !== 'casterMaxHp') return origin;
+    if (origin.kind !== 'timed' || !origin.contents.some((c) => c.scaling === 'casterMaxHp')) return origin;
     const caster = slots[sourceSlotIndex]?.casterMaxHp;
     const own = slots[holder]?.casterMaxHp;
     if (caster === undefined || own === undefined)
       throw new RangeError(`slot ${holder}: casterMaxHp needs the base max HP of the caster and the holder`);
-    return { ...origin, effect: { ...origin.effect, scaling: 'ratio', value: (origin.effect.value * caster) / own } };
+    return {
+      ...origin,
+      contents: origin.contents.map((c) =>
+        c.scaling === 'casterMaxHp' ? { ...c, scaling: 'ratio', value: (c.value * caster) / own } : c,
+      ),
+    };
   };
   const newTrack = (
     holder: number,

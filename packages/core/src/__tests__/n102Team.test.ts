@@ -88,7 +88,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, n102, solo }
     if (!solo) expect(targets.has(n102)).toBe(false);
     for (const stat of ['maxAmmo', 'critDamage'] as const) {
       const holders = new Set(
-        itemsOf(sim.history, { sourceSlotIndex: n102, kind: 'timed', skill: 'skill1', stat }).map((w) => w.holder),
+        itemsOf(sim.history, { sourceSlotIndex: n102, named: false, skill: 'skill1', stat }).map((w) => w.holder),
       );
       expect(holders).toEqual(targets);
     }
@@ -100,7 +100,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, n102, solo }
     expect(rankings.length).toBe(11);
     const windows = itemsOf(sim.history, {
       sourceSlotIndex: n102,
-      kind: 'timed',
+      named: false,
       skill: 'skill2',
       stat: 'chargeDamage',
     });
@@ -124,7 +124,7 @@ describe.each(Object.entries(CASES))('編成: %s', (_name, { input, n102, solo }
       const items = itemsOf(sim.history, {
         sourceSlotIndex: n102,
         holder,
-        kind: 'timed',
+        named: false,
         skill: 'burst',
         stat: 'attack',
       });

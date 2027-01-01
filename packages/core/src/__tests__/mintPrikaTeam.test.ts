@@ -34,7 +34,7 @@ const run = (input: TeamInput) => {
   const mint = input.slots.findIndex((s) => s?.character.resourceId === MINT);
   const prika = input.slots.findIndex((s) => s?.character.resourceId === PRIKA);
   const parts = (state: 'assignedPartSinging' | 'assignedPartDancing') =>
-    spans(itemsOf(plan.history, { holder: mint, kind: 'state', state }));
+    spans(itemsOf(plan.history, { holder: mint, named: true, state }));
   const iiActivations = plan.schedule!.activations.filter((a) => a.step === 'Step2');
   return { plan, mint, prika, parts, iiActivations };
 };
@@ -57,7 +57,7 @@ describe('II はミントだけ（撮影 B）: ステージパートの切り替
 
   it('gives the Singing Effect only while Mint is Singing', () => {
     const singing = parts('assignedPartSinging');
-    const effects = itemsOf(plan.history, { sourceSlotIndex: mint, holder: 0, kind: 'state', state: 'singingEffect' });
+    const effects = itemsOf(plan.history, { sourceSlotIndex: mint, holder: 0, named: true, state: 'singingEffect' });
     expect(effects.length).toBeGreaterThan(0);
     for (const e of effects) expect(singing.some((w) => w.start < e.start && e.start <= w.end)).toBe(true);
   });
@@ -96,7 +96,7 @@ describe('プリカとミント（撮影 D）: アンコール', () => {
       const performance = itemsOf(plan.history, {
         sourceSlotIndex: prika,
         holder,
-        kind: 'state',
+        named: true,
         state: 'performance',
       });
       expect(spans(performance), `slot ${holder}`).toEqual([{ start: iiActivations[0]!.frame, end: plan.frames }]);

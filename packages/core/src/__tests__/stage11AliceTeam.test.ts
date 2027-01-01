@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { unnamedEffectOf, itemsOf } from '../sim/effects/holders.ts';
 import { runTeam } from './runTeam.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
@@ -178,11 +178,9 @@ describe('録画 0042: アリスの S1 は自分とアドミに付く（22.5、�
   it('chooses the same targets for the charge speed (shooter) and the charge damage of the same fire', () => {
     const key = (i: { holder: number; start: number; end: number }) => `${i.holder}:${i.start}-${i.end}`;
     const ofAlice = (stat: 'chargeSpeed' | 'chargeDamage') =>
-      itemsOf(plan.history, { kind: 'timed', stat }).filter(
+      itemsOf(plan.history, { named: false, stat }).filter(
         (i) =>
-          i.origin.kind === 'timed' &&
-          i.origin.effect.source.resourceId === 191 &&
-          i.origin.effect.target === 'topAttack',
+          unnamedEffectOf(i.origin)?.source.resourceId === 191 && unnamedEffectOf(i.origin)?.target === 'topAttack',
       );
     const speed = ofAlice('chargeSpeed');
     expect(speed.length).toBeGreaterThan(0);

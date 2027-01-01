@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { hitFramesOf } from '../sim/burst/schedule.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { itemsOf } from '../sim/effects/holders.ts';
+import { grantedStateOf, itemsOf } from '../sim/effects/holders.ts';
 import type { TreasurePhase } from '../skills/treasure.ts';
 import type { Element } from '../types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
@@ -41,8 +41,8 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   const s = input.slots.findIndex((x) => x?.character.resourceId === ROSANNA);
   const treasure = input.slots[s]!.skills!.treasurePhase === 3;
   const items = (filter: Parameters<typeof itemsOf>[1]) => itemsOf(plan.history, { sourceSlotIndex: s, ...filter });
-  const concealment = items({ holder: s, kind: 'state', state: 'concealment' });
-  const crit = items({ holder: s, kind: 'timed', skill: 'skill1', stat: 'critRate' });
+  const concealment = items({ holder: s, named: true, state: 'concealment' });
+  const crit = items({ holder: s, named: false, skill: 'skill1', stat: 'critRate' });
   const concealedAt = (f: number) => concealment.some((w) => w.start <= f && f < w.end);
   const bursts = plan.schedule?.activations.filter((a) => a.slotIndex === s) ?? [];
 
@@ -53,9 +53,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     const firstHit120 = crit[0]!.start;
     expect(concealedAt(firstHit120 - 1)).toBe(firstHit120 - 1 < SEC5);
     // S2 の付与の始まり（戦闘開始）は、S1 の付与（列の元。10 秒）と違う 5 秒の維持を持つ（plan/design-rosanna.md 2 節）
-    const track = plan.history.tracks.find(
-      (t) => t.holder === s && t.origin.kind === 'state' && t.origin.state === 'concealment',
-    )!;
+    const track = plan.history.tracks.find((t) => t.holder === s && grantedStateOf(t.origin) === 'concealment')!;
     expect(track.startDurations?.get(concealment[0]!.start)).toBe(SEC5);
     // どのクリティカル確率▲の窓の始まりからも隠れ身が 10 秒続き、▲の窓は 3 秒以上
     for (const w of crit) {
@@ -80,7 +78,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     });
   }
 
-  const frenzy = items({ holder: s, kind: 'state', state: 'frenzy' });
+  const frenzy = items({ holder: s, named: true, state: 'frenzy' });
   it('stacks Frenzy every 500 hits up to 10 (treasure only)', () => {
     if (!treasure) {
       expect(frenzy).toEqual([]);
@@ -94,7 +92,7 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
   });
 
   it('gives Damage Taken up for 30 s from each Burst hit only against a Water Code enemy (treasure only)', () => {
-    const taken = items({ kind: 'timed', skill: 'burst', stat: 'damageTaken' });
+    const taken = items({ named: false, skill: 'burst', stat: 'damageTaken' });
     if (!treasure || input.enemy.element !== 'Water') {
       expect(taken).toEqual([]);
       return;

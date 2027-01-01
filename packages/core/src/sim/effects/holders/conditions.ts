@@ -41,7 +41,7 @@ export function createConditions({
   staticStates,
   tracks,
 }: HolderBase & Records & Fires & Sources & Read & Views) {
-  /** 条件が無ければ成り立つ（段 1.5 には、条件の無い perCount の timed も入る。stageOfTimed） */
+  /** 条件が無ければ成り立つ（段 1.5 には、条件の無い perCount の timed も入る。stageOfGrant） */
   /** 枠に stat の増加状態があるか（常時の値か段 1 の件に、その stat の正の値がある。条件 selfBuffed） */
   const buffedAt = (sourceSlotIndex: number, stat: BuffStat, frame: number): boolean => {
     const base = passive[sourceSlotIndex];
