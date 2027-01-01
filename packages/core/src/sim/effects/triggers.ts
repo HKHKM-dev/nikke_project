@@ -249,7 +249,7 @@ export function teamShotWeight(kind: ShotCountKind, shots: readonly (ShotEvent |
  * 効果の条件（付与の condition。「完全計算かつ過熱I 状態の時に限り」の過熱I。その発で付いた分も入れる）を満たす発だけを数え、件が新しく
  * 始まったら 0 から数え直す（付き直しで件が続いている間は数え直さない）。N の倍数に届いた発で発火する（回数の量は shotCountWeight）。
  * 味方全体の命中（teamHit）は、そのフレームの全員の発の量を足す（自分が撃たないフレームも。plan/design-elegg-bs.md 2.1 節）。
- * 件の一覧（sim/effects/holders/sources.ts の stateWindowFires）と、倍率ダメージの発動（sim/frame/plan.ts）が使う
+ * 件の一覧（sim/effects/holders/sources.ts の stateWindowFires）と、倍率ダメージの発動（sim/skillHits.ts）が使う
  */
 export function createStateWindowTracker(
   trigger: ResolvedShotCountTrigger,
@@ -370,7 +370,7 @@ export type FrameEvents = {
    * このフレームにフルスタックになって外れた状態（持ち主の枠と状態。plan/design-skill-stage3.md 1.3 節）。1 パス目が
    * 回復の前に件の一覧から出す（sim/effects/holders/read.ts の consumeFullStacks）。流し直し（replayEvents）では作らない。1 パス目で当てる
    * 効果（回復・使用武器の変更・弾丸チャージ・timed・状態の付与・解除）はこれを見て、2 パス目の倍率ダメージは 1 パス目の履歴の
-   * fullStacks のフレームで発火する（sim/frame/plan.ts。plan/design-phantom.md 2.2 節）。省略は無し
+   * fullStacks のフレームで発火する（sim/skillHits.ts。plan/design-phantom.md 2.2 節）。省略は無し
    */
   fullStacks?: readonly FullStackEvent[];
   /**

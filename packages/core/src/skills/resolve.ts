@@ -1313,7 +1313,7 @@ export function resolveRemoveDebuffs(
 
 /**
  * 解決した消去（cancelState。plan/design-skill-stage13.md 2.5 節）。消す状態は、同じ定義の firstTick halfAfterLatest
- * の dot の state か、敵にスタックで付ける付与の状態（delayFrames は付与の状態だけ。plan/design-asuka-wille.md 2.3 節。定義の読みで見る。skills/parse/crossChecks.ts の validateDotStateRefs）。sim/frame/plan.ts の planSkillHits と sim/effects/holders.ts の敵の状態の件が読む
+ * の dot の state か、敵にスタックで付ける付与の状態（delayFrames は付与の状態だけ。plan/design-asuka-wille.md 2.3 節。定義の読みで見る。skills/parse/crossChecks.ts の validateDotStateRefs）。sim/skillHits.ts の planSkillHits と sim/effects/holders.ts の敵の状態の件が読む
  */
 export type ResolvedDotCancel = { state: NamedStateId; trigger: ResolvedTrigger; delayFrames?: number };
 
@@ -1380,7 +1380,7 @@ function amountOf(effect: { amount?: number; amountRef?: number }, skill: SkillR
 }
 
 /**
- * 解決した敵のスタック量▲（stackChange の target enemy。plan/design-skill-stage13.md 2.6 節）。sim/frame/plan.ts の
+ * 解決した敵のスタック量▲（stackChange の target enemy。plan/design-skill-stage13.md 2.6 節）。sim/skillHits.ts の
  * planSkillHits が、同じ state の dot の付与として数える（対象がその状態のフレームだけ）
  */
 export type ResolvedDotStackUp = ResolvedDotCancel & { amount: number; condition: EffectCondition };

@@ -1,7 +1,8 @@
 // 指標: 与ダメージと 1 ヒットの値・命中率（plan/design-stage19.md 2.3.1 節）
 import { hitFrameOf } from '../../../sim/burst/schedule.ts';
 import { PER_SHOT_DAMAGE_CORE, partialChargeTriggerDamage, SKILL_HIT_FULL_BURST_BONUS } from '../../../sim/damage.ts';
-import { perShotDamageOf, type SkillHitEvent } from '../../../sim/frame/plan.ts';
+import { perShotDamageOf } from '../../../sim/triggerDamage.ts';
+import type { SkillHitEvent } from '../../../sim/skillHits.ts';
 import type { PartialShot } from '../../../sim/frame/shots.ts';
 import {
   decimalHitValue,

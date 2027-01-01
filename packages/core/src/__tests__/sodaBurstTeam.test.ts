@@ -1,6 +1,6 @@
 // 2 段目の段 3 の PR 3（plan/design-skill-stage3.md 1.4・1.5・2.3 節）: ソーダ：トゥインクルバニー（314）のバースト。ゴールデンチップの
 // スタック量別の効果（20 スタック以上で自分に命中率▲、30 スタック以上で攻撃力▲）と、効果の後の 17 個▼。編成は撮影計画と同じ
-// ラム + デルタ + ソーダ：TB（操作）と、実戦寄りの編成。damage の条件のスタック数（sim/frame/plan.ts）
+// ラム + デルタ + ソーダ：TB（操作）と、実戦寄りの編成。damage の条件のスタック数（sim/skillHits.ts）
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { computeFixedSpecAttack, FIXED_SPEC_ENEMY_DEFENCE } from '../fixedSpec.ts';
@@ -108,7 +108,7 @@ describe('ソーダ：トゥインクルバニーのバースト（ラム + デ�
   });
 });
 
-describe('damage の条件のスタック数（sim/frame/plan.ts）', () => {
+describe('damage の条件のスタック数（sim/skillHits.ts）', () => {
   /** skill2 に、バースト使用時の追加ダメージ（スタック数の条件つき）を足したソーダ：TB */
   const withDamage = (stacks: number | 'full') => {
     const raw = structuredClone(rawDefinition<RawDefinition>(SODA));

@@ -60,14 +60,11 @@ import { EMPTY_BUFF_STATE, type BuffTimeline } from './effects/timeline.ts';
 import {
   BURST_HIT_USES_PRE_ACTIVATION_BUFFS,
   burstHitBuffs,
-  shotSkillDamageOf,
-  planTeamRun,
-  slotHitTriggerDamage,
-  slotTriggerDamage,
   sameActivationPiecesOf,
   type SkillHitEvent,
-  type TeamPlan,
-} from './frame/plan.ts';
+} from './skillHits.ts';
+import { shotSkillDamageOf, slotHitTriggerDamage, slotTriggerDamage } from './triggerDamage.ts';
+import { planTeamRun, type TeamPlan } from './frame/plan.ts';
 import { validateTeamSlots, type DamagePerSecond, type PartialChargeTotals, type TeamInput } from '../team.ts';
 import type { CharacterData } from '../types.ts';
 import { framesToGameSeconds } from '../time.ts';

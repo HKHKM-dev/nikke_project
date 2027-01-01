@@ -485,7 +485,7 @@ function parsePerCountSplit(v: Record<string, Json>, effect: DamageEffect, path:
       fail(`${path}.${key}`, `${key} cannot be used with perCountIntervalSeconds or perBurstHit`);
     effect.perCountIntervalFrames = parsePositiveInt(v.perCountIntervalFrames, `${path}.${key}`);
   }
-  // 1 つずつ出すヒットは、それぞれのフレームの値で出す（sim/frame/plan.ts の planSkillHits）。値を発火の直前で決める形は読まない
+  // 1 つずつ出すヒットは、それぞれのフレームの値で出す（sim/skillHits.ts の planSkillHits）。値を発火の直前で決める形は読まない
   if (splitsPerCount(effect) && effect.valueBeforeFire !== undefined)
     fail(
       `${path}.valueBeforeFire`,

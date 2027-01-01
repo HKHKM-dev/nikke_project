@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
-import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../sim/frame/plan.ts';
+import { burstHitBuffs, burstSnapshotState } from '../sim/skillHits.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { gameSecondsToFrames } from '../time.ts';

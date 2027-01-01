@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../scripts/records-data.ts';
-import { burstSnapshotState } from '../sim/frame/plan.ts';
+import { burstSnapshotState } from '../sim/skillHits.ts';
 import { buildTeamInput } from '../records/observations/teamInput.ts';
 import type { CompareSetup } from '../records/observations/setup.ts';
 import { runSimulation, type SimResult } from '../sim/engine.ts';

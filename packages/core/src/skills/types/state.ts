@@ -307,7 +307,7 @@ export type OwnStackChangeEffect = {
   /**
    * enemy なら、同じ定義の firstTick halfAfterLatest の dot（敵に付く
    * スタックの持続ダメージ）のスタック量▲（plan/design-skill-stage13.md 2.6 節）。付与と同じく、
-   * 1 スタックぶんのヒットと刻みの付け直しを伴う（sim/frame/plan.ts の planSkillHits。
+   * 1 スタックぶんのヒットと刻みの付け直しを伴う（sim/skillHits.ts の planSkillHits。
    * V-0548）。条件は { enemyState: state } だけで、減少（decrease）は書けない。同じ定義にその状態の dot が無ければ、編成のどの枠の
    * 付与が敵に付けたその状態の件（スタックの上限・維持・中身は付けた付与のもの）に、発火のフレーム（射撃の回数のきっかけは次のフレーム）に
    * 件が付いていれば N スタックを足す（段 1.5。plan/design-rei-tentative.md 2.1 節）

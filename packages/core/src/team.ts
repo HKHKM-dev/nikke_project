@@ -93,7 +93,7 @@ export type TeamSlotInput = {
   conditionMode?: ConditionMode;
   /**
    * 録画で読んだコア命中率（比べの入力 CompareSetup.coreHitRates からだけ入る。利用者の計算には出さない。plan/design-observed-core-rates.md 3 節）。条件が自動の枠で、
-   * 1 発の値（sim/frame/plan.ts の slotTriggerDamage）の配分のうち、着地点の距離帯と区間のフルバーストの有無が合う部分のコア命中率を
+   * 1 発の値（sim/triggerDamage.ts の slotTriggerDamage）の配分のうち、着地点の距離帯と区間のフルバーストの有無が合う部分のコア命中率を
    * rate にする（命中率▲▼は掛けない）。1 パス目（ゲージ・ヒットの回数）は的の表のまま。省略は無し
    */
   observedCoreHitRates?: readonly ObservedCoreHitRate[];

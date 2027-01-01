@@ -56,7 +56,7 @@ export type WhileCondition =
  * selfHp = 自分の HP の割合が閾値以上なら（plan/design-skill-stage6.md 1.4 節。passive だけ。HP の割合は枠の想定で
  * 戦闘中一定なので、編成の段で決まる）。閾値以下なら（atMost の形。timed だけ。発火のフレームの
  * HP の割合で見る。件の一覧が発火の文脈の条件と同じ所で見る。plan/design-scarlet.md 2.2 節）。damage にも以上・以下の形を書ける
- * （発火のフレームの HP の割合を 2 パス目の sim/frame/plan.ts が見る。編成の段では決めない。plan/design-soline.md 2.1 節・
+ * （発火のフレームの HP の割合を 2 パス目の sim/skillHits.ts が見る。編成の段では決めない。plan/design-soline.md 2.1 節・
  * plan/design-guillotine.md 2.2 節）。
  * burstStep = この発動を撃った段階が N なら（plan/design-red-hood.md 2.1 節。『バーストⅠで使用時』など）。burstUse の
  * きっかけの timed・付与・cooldownReduction・weaponChange にだけ書ける。発火の文脈（このフレームの自分の発動の段階）だけで決まるので、
@@ -143,7 +143,7 @@ export function conditionReadsItems(condition: EffectCondition | undefined): boo
  * 自分の状態の条件（plan/design-skill-stage1.md 1.1 節）。present: true は「自分が〈状態〉なら」、false は
  * 「自分が〈状態〉でなければ」。件の出どころは問わない。JSON は "selfState": "<id>"（付いていれば）か
  * { "state": "<id>", "present": false }。静的な状態を見るものは編成の段（skills/composition.ts の resolveSelfState）で決まり、
- * 時間で変わる状態は timed・付与なら段 1.5（sim/effects/holders.ts）、damage なら sim/frame/plan.ts で件を見る。
+ * 時間で変わる状態は timed・付与なら段 1.5（sim/effects/holders.ts）、damage なら sim/skillHits.ts で件を見る。
  * stacks は「〈名前〉N スタック以上なら」（N）と「フルスタック状態なら」（'full'。plan/design-skill-stage3.md 1.4 節）。
  * そのフレームのその状態の件のスタックの段の最大を見る（静的な状態は 1 段）。stacksRef は N の description_value_NN（解決で stacks に
  * する）。present は true（「でなければ」とは組み合わせない）

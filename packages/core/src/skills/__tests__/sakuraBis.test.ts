@@ -117,7 +117,7 @@ describe('スタックする atApplication の刻み', () => {
 });
 
 // 持続ダメージは、倍率ダメージだけが受けるきっかけ（〈状態〉の終わり・フルスタックの消費・自分の状態の数える窓・回数の間隔の変更）を
-// 読み込みで止める。持続ダメージの付くフレームは sim/frame/plan.ts の dotHits・名前の付いた状態の件・1 パス目のゲージの 3 か所が別に選ぶので、
+// 読み込みで止める。持続ダメージの付くフレームは sim/skillHits.ts の dotHits・名前の付いた状態の件・1 パス目のゲージの 3 か所が別に選ぶので、
 // どれも受けない（plan/design-backlog-latent-fixes.md 2.3 節）
 describe('持続ダメージが受けないきっかけ', () => {
   const { perBurstHit: _, maxStacksRef: __, ...plain } = raw.skills.burst.effects[burstDot]!;

@@ -220,15 +220,15 @@ export type FirstPassResult = {
   timerGauges: { slotIndex: number; fireFrame: number; frame: number; energy: number }[];
   /**
    * 召喚の攻撃（damage のきっかけ { summon }）の発火のフレーム（発生順。plan/design-ein-near-feather.md 1.3 節）。
-   * 1 パス目が機数と進みを追って決め、2 パス目（sim/frame/plan.ts の planSkillHits）がこの列で倍率ダメージを出す
+   * 1 パス目が機数と進みを追って決め、2 パス目（sim/skillHits.ts の planSkillHits）がこの列で倍率ダメージを出す
    */
   summonHits: { slotIndex: number; summon: SummonId; frame: number }[];
-  /** 蓄積爆破の爆発（発生順）。2 パス目（sim/frame/plan.ts の planSkillHits）がこの列で爆発のヒットを出す */
+  /** 蓄積爆破の爆発（発生順）。2 パス目（sim/skillHits.ts の planSkillHits）がこの列で爆発のヒットを出す */
   accumulateReleases: AccumulateRelease[];
   /**
    * クールタイムを縮める状態（中身の skillCooldownDown）が編成にある時の、
    * 枠 × スロットのクールタイムの印（cooldown）のある周期の発火のフレーム（昇順。
-   * plan/design-arcana-magician.md 2.1 節）。2 パス目（sim/frame/plan.ts の planSkillHits）が、
+   * plan/design-arcana-magician.md 2.1 節）。2 パス目（sim/skillHits.ts の planSkillHits）が、
    * 印のある周期の damage をこの列で出す。縮める状態の無い編成では空（静的な周期のまま）
    */
   cooldownTimerFires: { slotIndex: number; skill: SkillSlot; frames: number[] }[];
