@@ -1,0 +1,141 @@
+{
+  "id": "1694",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1694_rl+sr+sr_rapunzel-sanctuary+liberalio+cocoa_boost-cube.mp4",
+  "original": "2027-01-01_13-45-09.mp4",
+  "durationSec": 209.7,
+  "frames": 12580,
+  "fps": 60,
+  "sizeMB": 254.4,
+  "sha256": "a52b1f37f8b6",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 473,
+      "name": "ラプンツェル：サンクチュアリ",
+      "controlled": false,
+      "build": {
+        "attack": 432582,
+        "cube": {
+          "id": 1000305,
+          "level": 8
+        },
+        "skillLevels": {
+          "skill1": 1,
+          "skill2": 1,
+          "burst": 1
+        }
+      }
+    },
+    {
+      "slot": 2,
+      "rid": 262,
+      "name": "リバーレリオ",
+      "controlled": false,
+      "build": {
+        "attack": 537749,
+        "overload": {
+          "head": [
+            {
+              "option": "elementDamage",
+              "level": 12
+            },
+            {
+              "option": "maxAmmo",
+              "level": 10
+            },
+            {
+              "option": "attack",
+              "level": 15
+            }
+          ],
+          "body": [
+            {
+              "option": "attack",
+              "level": 10
+            },
+            {
+              "option": "elementDamage",
+              "level": 13
+            },
+            {
+              "option": "chargeSpeed",
+              "level": 14
+            }
+          ],
+          "arm": [
+            {
+              "option": "attack",
+              "level": 14
+            },
+            {
+              "option": "chargeSpeed",
+              "level": 7
+            },
+            {
+              "option": "elementDamage",
+              "level": 15
+            }
+          ],
+          "leg": [
+            {
+              "option": "attack",
+              "level": 10
+            },
+            {
+              "option": "elementDamage",
+              "level": 11
+            },
+            {
+              "option": "chargeSpeed",
+              "level": 10
+            }
+          ]
+        },
+        "cube": {
+          "id": 1000305,
+          "level": 8
+        },
+        "collection": {
+          "rarity": "SR",
+          "level": 15
+        },
+        "skillLevels": {
+          "skill1": 10,
+          "skill2": 10,
+          "burst": 10
+        }
+      }
+    },
+    {
+      "slot": 3,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": true,
+      "build": {
+        "attack": 430014,
+        "skillLevels": {
+          "skill1": 1,
+          "skill2": 1,
+          "burst": 1
+        }
+      }
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-01-3",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "依頼はオートバースト OFF だったが、画面の左上のボタンはオート射撃・オートバーストとも点いている（ON）。フルバーストは 9 回。育成は、撮影の直後に取ったスナップショット 2027-01-01-3 で読む。戦闘履歴のパネルで編成と枠順を確かめた",
+  "backup": {
+    "at": "2027-01-01T13:49+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

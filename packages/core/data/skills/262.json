@@ -161,14 +161,14 @@
           "lock": true,
           "durationUntil": "battleEnd",
           "assumes": {
-            "ja": "「チャージ速度増加効果無効」「チャージ速度減少効果無効」（持続・解除不可）の組を、戦闘の間の値 0 の固定で書く（timed の▲を外す効果はモデルに無いので、解除不可は書かない）。S1 のチャージ速度▲が自分に付いたときも効かない。止める範囲は、スキルのチャージ速度の比率の▲▼・発動者基準のチャージ速度・チャージ時間 X 秒▼（マナの S2。組んだ録画が無く、確かめていない）。装備のオーバーロードとキューブのチャージ速度▲は止めない（ゲーム内の用語の説明。plan/design-stat-lock.md 8 節。オーバーロードは録画で確かめ、キューブは録画では確かめていない）",
-            "en": "The pair \"charge speed increase immunity\" and \"charge speed decrease immunity\" (continuous, cannot be removed) is written as a lock at 0 for the whole battle (the model has no effect that removes timed buffs, so \"cannot be removed\" is not written). Her S1 charge speed increase does not apply when she is its target. It blocks skill effects only: ratio charge speed changes, caster-based charge speed and the \"charge time −X s\" of Mana's S2 (unverified: no recording pairs her with Mana). Charge speed from gear overload and cubes still applies (the in-game term description; plan/design-stat-lock.md section 8; overload is checked with a recording, cubes are not)"
+            "ja": "「チャージ速度増加効果無効」「チャージ速度減少効果無効」（持続・解除不可）の組を、戦闘の間の値 0 の固定で書く（timed の▲を外す効果はモデルに無いので、解除不可は書かない）。S1 のチャージ速度▲が自分に付いたときも効かない。止める範囲は、スキルのチャージ速度の比率の▲▼・発動者基準のチャージ速度・チャージ時間 X 秒▼（マナの S2。組んだ録画が無く、確かめていない）。装備のオーバーロードとキューブのチャージ速度▲は止めない（ゲーム内の用語の説明。plan/design-stat-lock.md 8 節。どちらも録画で確かめた）",
+            "en": "The pair \"charge speed increase immunity\" and \"charge speed decrease immunity\" (continuous, cannot be removed) is written as a lock at 0 for the whole battle (the model has no effect that removes timed buffs, so \"cannot be removed\" is not written). Her S1 charge speed increase does not apply when she is its target. It blocks skill effects only: ratio charge speed changes, caster-based charge speed and the \"charge time −X s\" of Mana's S2 (unverified: no recording pairs her with Mana). Charge speed from gear overload and cubes still applies (the in-game term description; plan/design-stat-lock.md section 8; both are checked with recordings)"
           },
           "claims": [
             "C-1242",
             "C-1342",
             "C-1754",
-            "C-1755"
+            "C-1823"
           ]
         }
       ],
