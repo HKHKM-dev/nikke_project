@@ -238,7 +238,8 @@
             "en": "Mute (immunity to Noise Pollution) only comes from part destruction, so on the range it always applies. With automatic conditions on the Shooting range target, the Hit Rate decrease applies via the target's hit-rate-down table (for SMG and AR at N = −100%, core hit rate becomes 1/4 of the table value; V-0870). It does not change bullet hit rate, nor apply to dual-wield SMG or AR read from a fire-type row, to weapon types other than SMG and AR, to other targets, or while a Hit Rate increase is also active (not implemented)"
           },
           "claims": [
-            "C-1558"
+            "C-1558",
+            "C-1851"
           ]
         }
       ],

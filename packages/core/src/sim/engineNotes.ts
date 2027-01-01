@@ -9,7 +9,7 @@ import type { SimInput } from './engine.ts';
 
 /**
  * この枠のデバフ解除が、選び方に確かめていない所のある決め打ちで対象を選んだ注記（効果と決め打ちの
- * 種類ごとに 1 つ。plan/design-debuff-removal.md 2.2 節）。今の使い手では起きない
+ * 種類ごとに 1 つ。plan/design-debuff-removal.md 2.2 節）
  */
 export function removeDebuffNotes(history: TeamPlan['history'], slotIndex: number): ModelNote[] {
   const groups = new Map<string, { record: RemoveDebuffGuessRecord; times: number }>();

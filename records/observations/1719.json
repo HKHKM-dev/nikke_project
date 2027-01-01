@@ -1,0 +1,197 @@
+[
+  {
+    "id": "1719-01",
+    "recording": "1719",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1784, 2667, 3550, 4433, 5316, 6199, 7082, 7965, 8848, 9732, 10615],
+    "description": "ココアの S1 で、ココアと K の 2 人から、正義の実現のアイコンが▼（赤）も▲（青）も同時に消えたフレーム（11 回の全部。S1 の帯「スキル1 プロ折り紙」が画面の左に出たフレームと同じ）。傾く天秤とプロケチャップのアイコンは残った",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1073）を 1 フレームずつ切り出して目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1719-02",
+    "recording": "1719",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1201, 2167, 2837, 3655, 4471, 5407, 6223, 7184, 8019, 8956, 9772, 10662],
+    "description": "正義の実現のアイコンが 2 人に付いたフレーム。初回と、S1 で消えた後の付き直し。付き直しは K の次の最後の弾丸",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1036〜1073）を 1 フレームずつ切り出して目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1719-03",
+    "recording": "1719",
+    "use": "record",
+    "kind": "interval",
+    "unit": "f",
+    "value": [
+      [978, 1270],
+      [6285, 6577]
+    ],
+    "description": "K の連射（最初の発と最後の発。戦闘開始 f897 からの動画のフレーム）のうち、ふだん（約 143f、59 発）の倍の長さ（292f、120 発ぶん）だったもの。どちらも、S1（戦闘開始から 887・6185f）が直前の込めの間に来た回で、ほかの S1 は込めの間に来ていない",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "200,000 未満の増分を、45f を超える間で区切った。戦闘開始は timer.ts --mode ticks"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1719-04",
+    "recording": "1719",
+    "use": "record",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": [
+      [21706, 19622],
+      [18088, 16352]
+    ],
+    "description": "K の同じ種類の通常攻撃の 1 ヒット（1 フレームの増分）の、S1 の前と後の値。前は 2615〜2653f・4367〜4419f、後は 2654〜2758f・4420〜4510f（戦闘開始から）。比はどちらも 1.1062（攻撃ダメージ 10.62%▲ の分）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "それぞれの区間でいちばん多い増分のうち、比が合う組"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1719-05",
+    "recording": "1719",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [887, 1770, 2653, 3536, 4419, 5302, 6185, 7068, 7951, 8835, 9718],
+    "description": "正義の実現が K から外れたフレーム（戦闘開始 f897 から。`1719-01` と同じ 11 回）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列を 1 フレームずつ切り出して目で読んだフレームから出した"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "fulfillmentOfRighteousness",
+        "count": 11
+      },
+      "tolerance": {
+        "abs": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1719-06",
+    "recording": "1719",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 9044,
+    "description": "5 回目の S1 の前の K の発（コアでない会心）。正義の実現の攻撃ダメージ▲が乗っている",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "戦闘開始 f897 から 4387・4392f の増分。S1 は 4419f"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 4392,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.000049999999999999996
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1719-07",
+    "recording": "1719",
+    "use": "compare",
+    "kind": "hit",
+    "unit": "ダメージ",
+    "value": 8176,
+    "description": "5 回目の S1 の後の K の発（コアでない会心）。正義の実現の攻撃ダメージ▲が無い",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "戦闘開始 f897 から 4443・4448f の増分。付き直しは 4510f"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 4448,
+        "core": false,
+        "crit": true,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.000049999999999999996
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "source": "V-1070",
+    "readAt": "2027-01-02"
+  }
+]

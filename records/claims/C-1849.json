@@ -1,0 +1,31 @@
+{
+  "id": "C-1849",
+  "text": "ココアの S1 の「デバフ効果解除 1 個」は、グレイブの放熱を外す。込めの途中で外れると、次の段からふだんの大きさで込める",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1720-13`・`1720-19`・`1720-20`。V-1070",
+  "model": "反映（`skills/buffType.ts` の `REMOVED_STATES`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/514.json の skill1 の effects[1]"]
+  },
+  "decidedOn": [],
+  "runs": [
+    {
+      "recording": "1720",
+      "reproduced": "6 回目",
+      "observations": ["1720-20"]
+    }
+  ],
+  "parameterFree": "外れるか外れないかだけの仮説で、S1 の時刻（C-0822）と、効果の付き始め・値・長さは説明文と確定の結論。合わせた値は無い",
+  "minimal": [
+    {
+      "observations": ["1720-13", "1720-19", "1720-20"],
+      "element": ["アスカ：WILLE skill2.effects[1]"],
+      "reason": "仮説は、緊急修復の立ち上げ速度▼が解除で外れるかだけ。この録画では、緊急修復の間に S1 が来た回が無いので、外れても外れなくても同じになる",
+      "decided": "2027-01-02"
+    }
+  ]
+}

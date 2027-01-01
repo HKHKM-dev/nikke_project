@@ -122,7 +122,8 @@
             "en": "Emergency Repair. \"When using Annihilation\" is read as when Annihilation State ends (on the range Anti A.T. Field is always applied during Annihilation State, so Annihilation happens)"
           },
           "claims": [
-            "C-1269"
+            "C-1269",
+            "C-1854"
           ]
         },
         {
@@ -201,7 +202,8 @@
             "en": "Normal attack damage multiplier down 40%: multiplies the normal attack weapon multiplier by (1 − 0.4) and rounds (the C-0121 form)"
           },
           "claims": [
-            "C-1262"
+            "C-1262",
+            "C-1850"
           ]
         },
         {

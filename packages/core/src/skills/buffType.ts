@@ -23,7 +23,22 @@ type Judged = {
   perCount?: unknown;
 };
 
-/** 例外 1: 説明文ではデバフだが、外れるかを録画で確かめていない状態。デバフとして扱わない（課題 2-112） */
+/**
+ * デバフ効果解除で▲も一緒に丸ごと外れる状態（C-1846〜C-1849。騒音公害・氷結の魔女・誓約違反立証は仮説の C-1851〜C-1853）。同じ「〜と引き換えに」でも
+ * アスカ：WILLE の殲滅態勢は外れない（C-1850）ので、欄の値では決めずに名前で並べる。ここに無い unknown・none と二日酔いは、確かめて
+ * いないので外さない（課題 2-112）
+ */
+const REMOVED_STATES: ReadonlySet<NamedStateId> = new Set([
+  'fulfillmentOfRighteousness',
+  'specialModification',
+  'prediction',
+  'heatEmission',
+  'noisePollution',
+  'freezingWitch',
+  'proofOfViolation',
+]);
+
+/** 例外: 説明文ではデバフだが、免疫が防ぐか・スタック量▼が減らすかを録画で確かめていない状態。デバフとして扱わない（課題 2-112・2-113） */
 const UNVERIFIED_DEBUFF_STATES: ReadonlySet<NamedStateId> = new Set([
   'hangover',
   'heatEmission',
@@ -34,14 +49,12 @@ const UNVERIFIED_DEBUFF_STATES: ReadonlySet<NamedStateId> = new Set([
 /** 味方に付くデバフとして計算するか */
 function isAllyDebuff(e: Judged): boolean {
   if (e.enemy === true || (e.stat !== undefined && isEnemyHeldStat(e.stat))) return false;
-  if (e.state !== undefined) return e.buffType === 'debuff' && !UNVERIFIED_DEBUFF_STATES.has(e.state);
-  // 例外 2: 名前の無い unknown（アスカ：WILLE の▼ 2 つ）は、デバフとして扱う（課題 2-112）
-  return e.buffType === 'debuff' || e.buffType === 'unknown';
+  return e.buffType === 'debuff' && !(e.state !== undefined && UNVERIFIED_DEBUFF_STATES.has(e.state));
 }
 
 /**
- * 状態の中身の 1 項目を、名前の無い timed に直す時の値（読み込みの検査と感度の計算）。付与の値は写さない: 付与の unknown・none を名前の無い
- * 効果に付けると、例外 2 で▲までデバフになる
+ * 状態の中身の 1 項目を、名前の無い timed に直す時の値（読み込みの検査と感度の計算）。付与の値は写さない: 付与の debuff を写すと、
+ * ▲の項目までデバフになる
  */
 export function buffTypeOfContent(item: { decrease?: unknown }): BuffType {
   return item.decrease === true ? 'debuff' : 'buff';
@@ -49,12 +62,12 @@ export function buffTypeOfContent(item: { decrease?: unknown }): BuffType {
 
 /** デバフ解除が外す効果か（解除不可を除く）。読む側の印 debuff も同じ */
 export function isRemovableDebuff(e: Judged): boolean {
-  return isAllyDebuff(e) && e.undispellable !== true;
+  return (isAllyDebuff(e) || (e.state !== undefined && REMOVED_STATES.has(e.state))) && e.undispellable !== true;
 }
 
-/** デバフ効果免疫が防ぐ・外す効果か。例外 3: 名前の無い効果は防がない（課題 2-112） */
+/** デバフ効果免疫が防ぐ・外す効果か。例外: 名前の無い効果と、解除だけで確かめた状態は防がない（課題 2-112） */
 export function isImmunityTarget(e: Judged): boolean {
-  return e.state !== undefined && isRemovableDebuff(e);
+  return e.state !== undefined && isAllyDebuff(e) && e.undispellable !== true;
 }
 
 /**
