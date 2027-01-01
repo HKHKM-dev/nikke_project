@@ -1,0 +1,187 @@
+[
+  {
+    "id": "1717-01",
+    "recording": "1717",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 682556,
+    "description": "マクスウェル：OM の 1 回目と 2 回目のバーストの間の発（コア・非会心。過電流 3 段階）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f2106・f2188・f2270 の増分。2 回目のバースト（f2302 の替わり目）より前。バーストだけで数えると 1 段階"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 1200,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1069",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1717-02",
+    "recording": "1717",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 1078775,
+    "description": "マクスウェル：OM の 1 回目のフルバーストの中の発（コア・非会心。スタック量▲の 1 回目の後で、過電流 2 段階）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f1660 の増分"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 2,
+        "frame": 700,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1069",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1717-03",
+    "recording": "1717",
+    "kind": "timing",
+    "use": "record",
+    "unit": "f",
+    "value": [1464, 1970, 2486],
+    "description": "過電流のアイコンの数字が、バーストと別の時に増えたフレーム（1 → 2・2 → 3・4 → 5）。どれも、整理整頓と最大HP▲の数字が増えるフレームと同じ（ミカ：スノーバディの S2）",
+    "method": {
+      "tool": "ffmpeg の切り出し",
+      "note": "マクスウェル：OM の枠の下のアイコンを 1〜2f ごとに切り出して目で読んだ（戦闘開始は f923）。3 → 4 は 2 回目のバースト"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "source": "V-1069",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1717-04",
+    "recording": "1717",
+    "kind": "interval",
+    "use": "compare",
+    "unit": "f",
+    "value": [211, 94, 94],
+    "description": "1 回目のフルバースト（スノーホワイト：HA のバースト）の後の、フルアクティブの 2 発（f1336・f1547）の間と、その後の 2 発（f1641・f1735。チャージ 1.2 秒）までの動画のフレーム。スタック量▲（f1464）は 2 発の間に来ている",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分。フルアクティブの発は 11,391,173・9,614,788 で、桁が違う。使用回数が増えるなら、2 つ目の間も約 212f になる"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "shotIntervals",
+      "args": {
+        "slot": 3,
+        "burst": 0,
+        "from": 100,
+        "to": 700
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1069",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1717-05",
+    "recording": "1717",
+    "kind": "count",
+    "use": "record",
+    "unit": "発",
+    "value": [2, 2, 2, 2, 2],
+    "description": "フルバーストごとの、フルアクティブの発の数",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f1336・1547、f3756・3968、f6111・6441、f8467・8679、f10820・11032。2 回目からは、数字が上限に届いていて、スタック量▲が間に来たかを読めない"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1069",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1717-06",
+    "recording": "1717",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 3092704,
+    "description": "1 回目のフルバーストの、フルアクティブの 2 発の次のスノーホワイト：HA の発（コア・非会心。フルアクティブのチャージダメージ▲ 528% が乗らない値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f1641 の増分。次の f1735 の 3,095,812 も、フルアクティブの乗らないモデルの値と同じ。フルアクティブの発（f1547）は 9,614,788"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 694,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1069",
+    "readAt": "2027-01-02"
+  }
+]

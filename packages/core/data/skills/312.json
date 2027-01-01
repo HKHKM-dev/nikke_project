@@ -97,8 +97,8 @@
           "targetElement": "Fire",
           "amountRef": 3,
           "assumes": {
-            "ja": "灼熱コードの味方（自分も入る）が持つ、上限のある状態と timed のスタックのバフの全部に、付いていれば 1 段足す（上限は上げない。付いていなければ足さない。ペッパーのバーストと同じ読み。C-1464）。水冷の味方には付かないことは確かめた。灼熱の味方に付くことと、効く時刻（遅れ 0）は確かめていない",
-            "en": "Adds one stack to every stackable buff (states and timed buffs with a stack cap) held by Fire Code allies (self included), only if present (the cap is not raised; not when absent; same reading as Pepper's Burst, C-1464). Verified not to apply to Water allies; applying to Fire allies and its timing (no delay) are not verified"
+            "ja": "灼熱コードの味方（自分も入る）が持つ、上限のある状態と timed のスタックのバフ（「最大 N 個」と使用回数の状態を除く。C-1842〜C-1844）に、付いていれば 1 段足す（上限は上げない。付いていなければ足さない。ペッパーのバーストと同じ読み。C-1464）。水冷の味方には付かないことは確かめた。灼熱の味方に付くことと、効く時刻（遅れ 0）は確かめていない",
+            "en": "Adds one stack to every stackable buff (states and timed buffs with a stack cap, except states written as \"up to N\" items or uses; C-1842 to C-1844) held by Fire Code allies (self included), only if present (the cap is not raised; not when absent; same reading as Pepper's Burst, C-1464). Verified not to apply to Water allies; applying to Fire allies and its timing (no delay) are not verified"
           },
           "claims": [
             "C-1473",

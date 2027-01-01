@@ -16,8 +16,8 @@
           "targetElement": "Iron",
           "amountRef": 2,
           "assumes": {
-            "ja": "通常攻撃の命中 値 01（100）回ごとに、鉄甲コードの味方（自分も入る）が持つ、上限のある状態と timed のスタックのバフの全部に、付いていれば 1 段足す（付いていなければ足さない。フローラの S1 と同じ読み）。上限で止まる（6 段にならない）。足すと全部の段の維持を付け直す（付与と同じに数える。確かめていない）。自分のマイレージにも足す",
-            "en": "Every value 01 (100) normal-attack hits, adds one stack to every stackable buff (states and timed buffs with a stack cap) held by Iron Code allies (self included), only if present (same reading as Flora's S1). Stops at the cap (never a 6th stack). Adding refreshes the duration of all stacks (counted like an application; unverified). Also adds to her own Mileage"
+            "ja": "通常攻撃の命中 値 01（100）回ごとに、鉄甲コードの味方（自分も入る）が持つ、上限のある状態と timed のスタックのバフ（「最大 N 個」と使用回数の状態を除く。C-1842〜C-1844）に、付いていれば 1 段足す（付いていなければ足さない。フローラの S1 と同じ読み）。上限で止まる（6 段にならない）。足すと全部の段の維持を付け直す（付与と同じに数える。確かめていない）。自分のマイレージにも足す",
+            "en": "Every value 01 (100) normal-attack hits, adds one stack to every stackable buff (states and timed buffs with a stack cap, except states written as \"up to N\" items or uses; C-1842 to C-1844) held by Iron Code allies (self included), only if present (same reading as Flora's S1). Stops at the cap (never a 6th stack). Adding refreshes the duration of all stacks (counted like an application; unverified). Also adds to her own Mileage"
           },
           "claims": [
             "C-1423"

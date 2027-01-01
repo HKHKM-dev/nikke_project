@@ -99,8 +99,8 @@
           "target": "allies",
           "amountRef": 3,
           "assumes": {
-            "ja": "味方全体が持つ、上限のある状態と timed のスタックのバフの全部に、付いていれば 1 段足す（上限は上げない。付いていなければ足さない。ディーゼルの宝物版 S1 と同じ読み。C-1182）",
-            "en": "Adds one stack to every stackable buff (states and timed buffs with a stack cap) held by all allies, only if present (the cap is not raised; not when absent; same reading as Diesel treasure S1, C-1182)"
+            "ja": "味方全体が持つ、上限のある状態と timed のスタックのバフ（「最大 N 個」と使用回数の状態を除く。C-1842〜C-1844）に、付いていれば 1 段足す（上限は上げない。付いていなければ足さない。ディーゼルの宝物版 S1 と同じ読み。C-1182）",
+            "en": "Adds one stack to every stackable buff (states and timed buffs with a stack cap, except states written as \"up to N\" items or uses; C-1842 to C-1844) held by all allies, only if present (the cap is not raised; not when absent; same reading as Diesel treasure S1, C-1182)"
           },
           "claims": [
             "C-1464"

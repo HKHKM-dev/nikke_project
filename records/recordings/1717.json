@@ -1,0 +1,46 @@
+{
+  "id": "1717",
+  "date": "2027-01-01",
+  "folder": "range",
+  "file": "20270101-1717_stack-increase-scope-b.mp4",
+  "original": "2027-01-01_23-41-31.mp4",
+  "durationSec": 203.5,
+  "frames": 12208,
+  "fps": 60,
+  "sizeMB": 246.7,
+  "sha256": "2683fb2268d0",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 62,
+      "name": "ミカ：スノーバディ",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 105,
+      "name": "マクスウェル：オーディナリーメカニック",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 471,
+      "name": "スノーホワイト：ヘビーアームズ",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1069 の撮り方 B。ミカ：スノーバディ・マクスウェル：オーディナリーメカニック・スノーホワイト：ヘビーアームズ（操作）。180 秒の最後まで",
+  "backup": {
+    "at": "2027-01-01T23:46+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

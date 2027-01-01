@@ -64,12 +64,15 @@
           "target": "allies",
           "amountRef": 2,
           "assumes": {
-            "ja": "通常攻撃の命中 値 01（150）回ごとに、味方全体が持つ、上限のある状態と timed のスタックのバフの全部に、付いていれば 1 段足す（付いていなければ足さない。上限で止まる。C-1182・C-1505）。足すと全部の段の維持を付け直す（C-1507）。自分の整理整頓にも足す。デバフ（マスト：ロマンチックメイドのほろ酔い）には足さない（C-1834）",
-            "en": "Every value 01 (150) normal-attack hits, adds one stack to every stackable buff (states and timed buffs with a stack cap) held by all allies, only if present (stops at the cap; C-1182, C-1505). Adding refreshes the duration of all stacks (C-1507). Also adds to her own Tidying Up. Does not add to debuffs (Mast: Romantic Maid's Drunken; C-1834)"
+            "ja": "通常攻撃の命中 値 01（150）回ごとに、味方全体が持つ、上限のある状態と timed のスタックのバフ（「最大 N 個」と使用回数の状態を除く。C-1842〜C-1844）に、付いていれば 1 段足す（付いていなければ足さない。上限で止まる。C-1182・C-1505）。足すと全部の段の維持を付け直す（C-1507）。自分の整理整頓にも足す。デバフ（マスト：ロマンチックメイドのほろ酔い）には足さない（C-1834）",
+            "en": "Every value 01 (150) normal-attack hits, adds one stack to every stackable buff (states and timed buffs with a stack cap, except states written as \"up to N\" items or uses; C-1842 to C-1844) held by all allies, only if present (stops at the cap; C-1182, C-1505). Adding refreshes the duration of all stacks (C-1507). Also adds to her own Tidying Up. Does not add to debuffs (Mast: Romantic Maid's Drunken; C-1834)"
           },
           "claims": [
             "C-1599",
-            "C-1834"
+            "C-1834",
+            "C-1841",
+            "C-1842",
+            "C-1843"
           ]
         },
         {

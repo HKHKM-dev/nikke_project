@@ -31,8 +31,8 @@
           "targetElement": "Electronic",
           "amountRef": 4,
           "assumes": {
-            "ja": "通常攻撃 値 03（100）回ごとに、電撃コードの味方（自分も入る）が持つ、上限のある状態と timed のスタックのバフの全部に、付いていれば 1 段足す（付いていなければ足さない。ディーゼルの宝物版 S1 と同じ読み。C-1182）。足すと全部の段の維持を付け直す（付与と同じに数える。確かめていない）",
-            "en": "Every value 03 (100) normal attacks, adds one stack to every stackable buff (states and timed buffs with a stack cap) held by Electric Code allies (self included), only if present (not when absent; same reading as Diesel treasure S1, C-1182). Adding refreshes the duration of all stacks (counted like an application; unverified)"
+            "ja": "通常攻撃 値 03（100）回ごとに、電撃コードの味方（自分も入る）が持つ、上限のある状態と timed のスタックのバフ（「最大 N 個」と使用回数の状態を除く。C-1842〜C-1844）に、付いていれば 1 段足す（付いていなければ足さない。ディーゼルの宝物版 S1 と同じ読み。C-1182）。足すと全部の段の維持を付け直す（付与と同じに数える。確かめていない）",
+            "en": "Every value 03 (100) normal attacks, adds one stack to every stackable buff (states and timed buffs with a stack cap, except states written as \"up to N\" items or uses; C-1842 to C-1844) held by Electric Code allies (self included), only if present (not when absent; same reading as Diesel treasure S1, C-1182). Adding refreshes the duration of all stacks (counted like an application; unverified)"
           },
           "claims": [
             "C-1236"
@@ -178,11 +178,11 @@
           "targetElement": "Electronic",
           "amountRef": 4,
           "assumes": {
-            "ja": "通常攻撃 値 03（100）回ごとに、電撃コードの味方（自分も入る）が持つ、上限のある状態と timed のスタックのバフの全部に、付いていれば 1 段足す（付いていなければ足さない。ディーゼルの宝物版 S1 と同じ読み。C-1182）。足すと全部の段の維持を付け直す（付与と同じに数える。確かめていない）",
-            "en": "Every value 03 (100) normal attacks, adds one stack to every stackable buff (states and timed buffs with a stack cap) held by Electric Code allies (self included), only if present (not when absent; same reading as Diesel treasure S1, C-1182). Adding refreshes the duration of all stacks (counted like an application; unverified)"
+            "ja": "通常攻撃 値 03（100）回ごとに、電撃コードの味方（自分も入る）が持つ、上限のある状態と timed のスタックのバフ（「最大 N 個」と使用回数の状態を除く。C-1842〜C-1844）に、付いていれば 1 段足す（付いていなければ足さない。ディーゼルの宝物版 S1 と同じ読み。C-1182）。足すと全部の段の維持を付け直す（付与と同じに数える。確かめていない）",
+            "en": "Every value 03 (100) normal attacks, adds one stack to every stackable buff (states and timed buffs with a stack cap, except states written as \"up to N\" items or uses; C-1842 to C-1844) held by Electric Code allies (self included), only if present (not when absent; same reading as Diesel treasure S1, C-1182). Adding refreshes the duration of all stacks (counted like an application; unverified)"
           },
           "claims": [
-            "C-1231"
+            "C-1845"
           ]
         },
         {
