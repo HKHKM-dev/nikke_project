@@ -6,7 +6,7 @@
 //     発数（countShotsInRanges）を掛ける。条件が自動の枠は、区間の着地点の条件で 1 トリガーの値を出す（plan/design-stage18.md 12.3 節）。
 //   - バーストスキル（computeBurstHit）と倍率ダメージ（damage）は、1 パス目の発動の列のとおりに足す。
 //   - 1 秒ごとのダメージ（タイムラインの表示用）は、射撃の列・バーストのヒット・倍率ダメージの列から直接足す。
-// 敵の出来事のうち、狙えない窓は 1 パス目で効き（plan/design-stage16.md 9 節）、ダメージの入らない区間（damageBlocks）はここで 0 にする。
+// 敵の出来事のうち、狙えない窓は 1 パス目で効き（plan/design-stage16.md 9 節）、ダメージの入らない・減る区間（damageBlocks）はここで倍率を掛ける。
 // フレームループは trace（出来事の列）のときだけ回し、値は作らない（__tests__/shotCount.test.ts で一致を固定）。
 import {
   hitFramesOf,
@@ -47,7 +47,7 @@ import {
   combineBurstHitParts,
   expectedHitCount,
   slotBurstHit,
-  withoutDamage,
+  withDamageFactor,
   withSkillHitValue,
   type BurstHitResult,
 } from '../skills/burstDamage.ts';
@@ -55,7 +55,7 @@ import { applyCompositionToTeam } from '../skills/composition.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import type { BuffTotals } from '../skills/buffs.ts';
 import type { BuildEffect } from '../buildEffects.ts';
-import { inRanges } from '../frame/events.ts';
+import { damageFactorAt } from '../frame/events.ts';
 import { EMPTY_BUFF_STATE, type BuffTimeline } from '../skills/timeline.ts';
 import {
   BURST_HIT_USES_PRE_ACTIVATION_BUFFS,
@@ -78,7 +78,6 @@ import {
   assertEveryShotCounted,
   countShotsInRanges,
   lowerBound,
-  partialShotsInRanges,
   weightedShotsInRanges,
   type ShotLog,
 } from '../frame/shots.ts';
@@ -123,7 +122,7 @@ export type SimSlotSegment = {
   /** この区間に実際に撃った数（整数。1 パス目の射撃の列から数えた発数） */
   triggers: number;
   /**
-   * この区間の発の命中の倍率（撃ち始めの外れ。ShotLog.hitWeights。ダメージの入らない区間の発は 0）の和。
+   * この区間の発の命中の倍率（撃ち始めの外れ。ShotLog.hitWeights。ダメージの入らない・減る区間の発は、その倍率も掛ける）の和。
    * damage の通常攻撃は triggers ではなくこの数で数える（plan/design-mg-start-misses.md 3 節）。どちらも無い枠はキーごと無い（triggers と同じ）
    */
   hitTriggers?: number;
@@ -206,7 +205,7 @@ type Runner = {
   shots: readonly number[];
   /** 射撃の列と同じ並びの、発の命中の倍率（SimSlotSegment.hitTriggers。undefined はどの発も 1） */
   weights: readonly number[] | undefined;
-  /** 同じ並びの、着弾で出す分（landAt）に掛ける倍率。ダメージの入らない区間かを着弾のフレームで見る */
+  /** 同じ並びの、着弾で出す分（landAt）に掛ける倍率。ダメージの入らない・減る区間かを着弾のフレームで見る */
   landingWeights: readonly number[] | undefined;
   /** 部分チャージの発のフレーム → チャージの進み */
   partial: ReadonlyMap<number, number>;
@@ -264,14 +263,17 @@ function simulate(simInput: SimInput, totalOnly: boolean): SimResult {
     total: new Array<number>(seconds).fill(0),
     slots: slots.map((slot) => (slot === null ? null : new Array<number>(seconds).fill(0))),
   };
-  // 枠 slotIndex のスキルのダメージ（バースト・倍率ダメージ・持続ダメージ）が、フレーム frame に入らないか
-  const skillBlocked = (slotIndex: number, frame: number): boolean =>
-    damageBlocks !== null && inRanges(damageBlocks[slotIndex]?.skill ?? [], frame);
+  // フレーム frame の、枠 slotIndex のスキルのダメージ（バースト・倍率ダメージ・持続ダメージ）に掛ける倍率（0 = 入らない）
+  const skillFactorAt = (slotIndex: number, frame: number): number =>
+    damageFactorAt(damageBlocks?.[slotIndex]?.skill, frame);
   // 2 パス目の結果の倍率ダメージの列（1 パス目の列は書き換えない。蓄積して爆発するダメージの値は下で置き換える）
   const skillHits: SkillHitEvent[] =
     damageBlocks === null
       ? [...plannedHits]
-      : plannedHits.map((h) => (skillBlocked(h.slotIndex, h.frame) ? { ...h, hit: withoutDamage(h.hit) } : h));
+      : plannedHits.map((h) => {
+          const factor = skillFactorAt(h.slotIndex, h.frame);
+          return factor === 1 ? h : { ...h, hit: withDamageFactor(h.hit, factor) };
+        });
   // 蓄積して爆発するダメージ（plan/design-accumulate-explosion.md 2.2 節）: 爆発の窓が読む、2 パス目のヒットの記録（使う編成だけ）
   const damageLog: DamageLogEntry[] | null = plannedHits.some((h) => h.accumulate?.source === 'team') ? [] : null;
   // 蓄積爆破（同 2.3 節）: 爆発の窓が読む、発動者の発の値と、値 × 蓄積割合▲ の累計（使う枠だけ。発のフレーム順）
@@ -323,7 +325,7 @@ function simulate(simInput: SimInput, totalOnly: boolean): SimResult {
     history,
     input,
     burstParts,
-    skillBlocked,
+    skillFactorAt,
     addPerSecond,
   };
   const burstHitDamages = burstHits.map((hitAt) => burstHitDamageOf(burstHitContext, hitAt));
@@ -364,7 +366,7 @@ function simulate(simInput: SimInput, totalOnly: boolean): SimResult {
   // 蓄積して爆発するダメージ（plan/design-accumulate-explosion.md 2.2 節）: 爆発のヒットの値を、窓の中に的が受けたダメージの和
   // （最大量で切る）にする。爆発のフレーム順に決め、前の爆発の値も後の窓に入れる
   if (damageLog !== null || ownShots.some((x) => x !== null))
-    settleAccumulates(skillHits, damageLog ?? [], ownShots, skillBlocked, addSkillHit);
+    settleAccumulates(skillHits, damageLog ?? [], ownShots, skillFactorAt, addSkillHit);
 
   const events = trace
     ? traceEvents(frames, schedule, timeline, history, burstHits, burstHitDamages, skillHits, instants, runners)
@@ -426,22 +428,20 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
   const flight = flights[index]?.shot ?? null;
   const landAt = flight === null || perShot.length === 0 ? null : (f: number) => f + flightFramesAt(flight, f);
   // 戦闘の終わりの後に着く発の射撃ごとの倍率ダメージは出さない
-  const landingsOf = (fired: readonly number[], counted: (at: number) => boolean = () => true): number[] =>
+  const landingsOf = (fired: readonly number[]): number[] =>
     landAt === null
       ? []
       : fired
           .map(landAt)
-          .filter((f) => f < frames && counted(f))
+          .filter((f) => f < frames)
           .sort((a, b) => a - b);
   // 発の命中の倍率（撃ち始めの外れ。plan/design-mg-start-misses.md 3 節）。着弾で出す枠は、着弾の列と同じ並びの倍率も作る
   const hitWeights = shots[index]?.hitWeights;
-  // ダメージの入らない区間の発は、命中の倍率を 0 にする
-  const noShotDamage = damageBlocks?.[index]?.shot ?? [];
-  const damages = (f: number): boolean => !inRanges(noShotDamage, f);
+  // ダメージの入らない・減る区間の発は、命中の倍率にその倍率を掛ける
+  const shotBlocks = damageBlocks?.[index]?.shot ?? [];
+  const factorAt = (f: number): number => damageFactorAt(shotBlocks, f);
   const weightsAt = (frameOf: (f: number) => number): readonly number[] | undefined =>
-    noShotDamage.length === 0
-      ? hitWeights
-      : shotFrames.map((f, k) => (damages(frameOf(f)) ? (hitWeights?.[k] ?? 1) : 0));
+    shotBlocks.length === 0 ? hitWeights : shotFrames.map((f, k) => (hitWeights?.[k] ?? 1) * factorAt(frameOf(f)));
   const weights = weightsAt((f) => f);
   const landingWeights = landAt === null ? undefined : weightsAt(landAt);
   let landings: number[];
@@ -456,11 +456,9 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
     sortedLandingWeights = order.map((x) => landingWeights[x.k]!);
   }
   const partialShots = shots[index]?.partialShots ?? [];
-  const partialLandings = landingsOf(
-    partialShots.map((p) => p.frame),
-    damages,
-  );
-  const partialDamaging = partialShots.filter((p) => damages(p.frame));
+  const partialLandings = landingsOf(partialShots.map((p) => p.frame));
+  const partialLandingWeights = shotBlocks.length === 0 ? undefined : partialLandings.map(factorAt);
+  const partialDamaging = partialShots.filter((p) => factorAt(p.frame) > 0);
   // 区間ごとの 1 トリガー値と発数。発数は射撃の列から二分探索で引く（区間は [0, frames) を隙間なく覆う）
   const segments: SimSlotSegment[] = timeline.segments.map((segment) => {
     const state = segment.slots[index] ?? EMPTY_BUFF_STATE;
@@ -492,18 +490,22 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
     );
     const hitTriggers = weightedShotsInRanges(shotFrames, weights, range);
     // 部分チャージの発（C-1001。値は C-0855）は、その発のチャージの進みで値を出し直す
-    const partial = partialShotsInRanges(partialDamaging, range);
-    const partialDamage = partial.reduce((sum, p) => sum + partialChargeTriggerDamage(trigger, p).perTrigger, 0);
+    const partial = partialDamaging.filter((p) => segment.start <= p.frame && p.frame < segment.end);
+    const partialWeight = partial.reduce((sum, p) => sum + factorAt(p.frame), 0);
+    const partialDamage = partial.reduce(
+      (sum, p) => sum + partialChargeTriggerDamage(trigger, p.progress).perTrigger * factorAt(p.frame),
+      0,
+    );
     const hitLanded = landAt === null ? undefined : weightedShotsInRanges(landings, sortedLandingWeights, range);
     // 着弾で出す枠は、射撃ごとの倍率ダメージを撃った数から着いた数に置き換える。部分チャージの発の射撃ごとの倍率ダメージは、
     // フルチャージの発にだけ乗る分を外す（shotParts と同じ。plan/design-full-charge-fold.md 3.3 節）
-    const landedPartial = landAt === null ? 0 : countShotsInRanges(partialLandings, range);
+    const landedPartial = landAt === null ? 0 : weightedShotsInRanges(partialLandings, partialLandingWeights, range);
     const damage =
-      trigger.perTrigger * (hitTriggers - partial.length) +
+      trigger.perTrigger * (hitTriggers - partialWeight) +
       partialDamage +
       (hitLanded === undefined
         ? 0
-        : trigger.perShot * (hitLanded - hitTriggers) - trigger.perShotFullCharge * (landedPartial - partial.length));
+        : trigger.perShot * (hitLanded - hitTriggers) - trigger.perShotFullCharge * (landedPartial - partialWeight));
     return {
       ...head,
       trigger,
@@ -583,14 +585,14 @@ type BurstHitContext = Pick<TeamPlan, 'timeline' | 'history'> & {
   runners: readonly (Runner | null)[];
   input: SimInput;
   burstParts: BurstParts;
-  /** 枠 slotIndex のスキルのダメージが、フレーム frame に入らないか */
-  skillBlocked: (slotIndex: number, frame: number) => boolean;
+  /** フレーム frame の、枠 slotIndex のスキルのダメージに掛ける倍率（0 = 入らない） */
+  skillFactorAt: (slotIndex: number, frame: number) => number;
   addPerSecond: (slotIndex: number, frame: number, damage: number) => void;
 };
 
 /** バーストのヒット 1 つの値（出さないヒットは null）。発動ごとの当たったヒットの部分（burstParts）に足す */
 function burstHitDamageOf(c: BurstHitContext, hitAt: BurstHitAt): number | null {
-  const { runners, timeline, history, input, burstParts, skillBlocked, addPerSecond } = c;
+  const { runners, timeline, history, input, burstParts, skillFactorAt, addPerSecond } = c;
   const { slots, enemy } = input;
   const { activation, frame: f, share } = hitAt;
   const index = activation.slotIndex;
@@ -617,7 +619,7 @@ function burstHitDamageOf(c: BurstHitContext, hitAt: BurstHitAt): number | null 
     slot,
   );
   if (planned === null) return null;
-  const hit = skillBlocked(index, f) ? withoutDamage(planned) : planned;
+  const hit = withDamageFactor(planned, skillFactorAt(index, f));
   const result = runner.result.burst;
   let entry = burstParts.get(activation);
   if (entry === undefined) {
@@ -644,13 +646,13 @@ type OwnShotLog = { frames: number[]; value: number[]; ratioValue: number[] };
  * 蓄積して爆発するダメージ（plan/design-accumulate-explosion.md 2.2・2.3 節）: skillHits の爆発のヒット（accumulate のあるもの）の値を、
  * 窓 [start, end) の累計を最大量で切ったものにする（式の補正は掛けない。C-0901・C-0903）。累計は、team なら的が受けた味方全員のダメージ
  * （log。通常攻撃・バーストのヒット・ほかの倍率ダメージと持続ダメージ）と前の爆発の和、self なら発動者の発の値 × (割合 + 蓄積割合▲) の和
- * （ownShots）。ダメージの入らない区間（blocked）の爆発は 0。skillHits の要素を置き換え、値の決まった爆発を add に渡す
+ * （ownShots）。ダメージの入らない・減る区間の爆発には、切った後に倍率（factorAt）を掛ける。skillHits の要素を置き換え、値の決まった爆発を add に渡す
  */
 function settleAccumulates(
   skillHits: SkillHitEvent[],
   log: DamageLogEntry[],
   ownShots: readonly (OwnShotLog | null)[],
-  blocked: (slotIndex: number, frame: number) => boolean,
+  factorAt: (slotIndex: number, frame: number) => number,
   add: (h: SkillHitEvent) => void,
 ): void {
   log.sort((x, y) => x.frame - y.frame);
@@ -671,7 +673,7 @@ function settleAccumulates(
       sum = prefix[lowerBound(logFrames, acc.end)]! - prefix[lowerBound(logFrames, acc.start)]!;
       for (const r of released) if (r.frame >= acc.start && r.frame < acc.end) sum += r.damage;
     }
-    const value = blocked(h.slotIndex, h.frame) ? 0 : Math.min(acc.cap, sum);
+    const value = Math.min(acc.cap, sum) * factorAt(h.slotIndex, h.frame);
     skillHits[i] = { ...h, hit: withSkillHitValue(h.hit, value) };
     released.push({ frame: h.frame, damage: value });
     add(skillHits[i]!);

@@ -956,9 +956,13 @@ export function withChanceWeight(hit: BurstHitResult, weight: number): BurstHitR
   };
 }
 
-/** ダメージの入らない 1 回の結果（敵のダメージの入らない時間に出たヒット。frame/events.ts の damageBlocksOf） */
-export function withoutDamage(hit: BurstHitResult): BurstHitResult {
-  return { ...hit, perEffect: hit.perEffect.map((p) => ({ ...p, expected: 0 })), perActivation: 0 };
+/** 1 回の結果に倍率を掛ける（敵のダメージの入らない・減る時間に出たヒット。frame/events.ts の damageBlocksOf） */
+export function withDamageFactor(hit: BurstHitResult, factor: number): BurstHitResult {
+  return {
+    ...hit,
+    perEffect: hit.perEffect.map((p) => ({ ...p, expected: p.expected * factor })),
+    perActivation: hit.perActivation * factor,
+  };
 }
 
 export type SkillHitResult = BurstHitResult;

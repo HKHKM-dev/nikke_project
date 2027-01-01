@@ -346,8 +346,10 @@ svg.roster-revert-icon {
 .advanced-settings .field.checkbox {
   grid-template-columns: auto minmax(0, 1fr);
 }
-/* 撃てない時間（ボスとカスタムの敵） */
+/* ダメージが入らない・減る時間（ボスとカスタムの敵） */
 .downtime-row {
+  /* 見出し（float）の横に回り込ませない */
+  clear: both;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

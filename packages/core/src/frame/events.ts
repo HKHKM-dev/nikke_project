@@ -1,5 +1,5 @@
 // 敵の出来事を共通のフレームループの入力（フレームの窓）にする（plan/design-stage16.md 9.2・9.3 節）。
-// untargetable（狙えない）は 1 パス目の射撃とオートバーストを止め、ダメージの入らない時間（damageBlocksOf）は 2 パス目のダメージを 0 にする
+// untargetable（狙えない）は 1 パス目の射撃とオートバーストを止め、ダメージの入らない・減る時間（damageBlocksOf）は 2 パス目のダメージに倍率を掛ける
 // （plan/design-boss-downtime-input.md 6 節）。
 import type { EnemyEvent, ModelNote } from '../damage.ts';
 import type { Element } from '../types.ts';
@@ -38,11 +38,26 @@ function passesBarrier(passes: Element, element: Element, treatedAsAdvantage: bo
   return element === passes || treatedAsAdvantage;
 }
 
-/** 1 枠のダメージが入らない区間（フレーム。昇順・重なりなし）。shot は通常攻撃、skill はバースト・倍率ダメージ・持続ダメージ */
-export type DamageBlocks = { shot: readonly FrameRange[]; skill: readonly FrameRange[] };
+/** ダメージに倍率 factor（0 = 入らない）を掛ける区間（フレーム） */
+type FactorRange = FrameRange & { factor: number };
+
+/** 1 枠のダメージが入らない・減る区間（重なりうる）。shot は通常攻撃、skill はバースト・倍率ダメージ・持続ダメージ */
+export type DamageBlocks = { shot: readonly FactorRange[]; skill: readonly FactorRange[] };
+
+/** フレーム frame のダメージに掛ける倍率。重なる区間は、いちばん小さい倍率だけを使う（plan/design-boss-downtime-input.md 11 節） */
+export function damageFactorAt(ranges: readonly FactorRange[] | undefined, frame: number): number {
+  let factor = 1;
+  for (const r of ranges ?? []) if (r.start <= frame && frame < r.end) factor = Math.min(factor, r.factor);
+  return factor;
+}
+
+/** 受けるダメージが減る出来事の倍率は 1 − 防御率の増加（C-1810。仮説）。ほかの出来事は 0 */
+function factorOf(e: EnemyEvent): number {
+  return e.kind === 'damageReduction' ? (100 - e.percent) / 100 : 0;
+}
 
 /**
- * 枠ごとの、ダメージが入らない区間（空枠は null）。ダメージを止める出来事が無ければ全体が null（2 パス目は何もしない）。
+ * 枠ごとの、ダメージが入らない・減る区間（空枠は null）。ダメージを止める・減らす出来事が無ければ全体が null（2 パス目は何もしない）。
  * 狙えない間（blocksSkills）に通常攻撃を止めないのは、隠れるまでの発がふだんどおり当たるため（撃たない間は 1 パス目が決める）
  */
 export function damageBlocksOf(
@@ -57,19 +72,10 @@ export function damageBlocksOf(
     const own = blocking.filter(
       (e) => e.kind !== 'barrier' || !passesBarrier(e.passes, slot.element, slot.treatedAsAdvantage),
     );
-    return {
-      shot: rangesOf(
-        own.filter((e) => e.kind !== 'untargetable'),
-        frames,
-      ),
-      skill: rangesOf(own, frames),
-    };
+    const factorRanges = (list: readonly EnemyEvent[]): FactorRange[] =>
+      list.flatMap((e) => rangesOf([e], frames).map((r) => ({ ...r, factor: factorOf(e) })));
+    return { shot: factorRanges(own.filter((e) => e.kind !== 'untargetable')), skill: factorRanges(own) };
   });
-}
-
-/** フレーム frame が区間の列に入るか */
-export function inRanges(ranges: readonly FrameRange[], frame: number): boolean {
-  return ranges.some((r) => r.start <= frame && frame < r.end);
 }
 
 /** 始まりの順に並べた区間の、重なる・接する区間を 1 つにする（ほかの欄は先に始まった区間のもの）。元の区間は書き換えない */

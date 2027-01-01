@@ -5,7 +5,7 @@
   "topic": "敵・的・場面",
   "grade": "単独実測",
   "basis": "`1625-08`・`1625-09`・`1636-04`・`1665-02`・`1665-03`・`1666-02`・`1666-03`。V-1042",
-  "model": "未反映。敵のプリセット（`solo-challenge-liberalio-body`）の注記に、時刻の目安を書く",
+  "model": "未反映（こちらから時刻を入れない。plan/design-boss-downtime-input.md 1 節）。敵のプリセット（`solo-challenge-liberalio-body`）の注記に、利用者が入れる秒の目安を書く",
   "replaces": [],
   "updated": "2027-01-01",
   "subject": {

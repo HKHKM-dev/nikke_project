@@ -160,14 +160,14 @@ describe('ニケの Lv を固定するボス（plan/design-solo-raid-presets.md 
   });
 });
 
-describe('ダメージが入らない時間の欄（plan/design-boss-downtime-input.md 7.1 節）', () => {
+describe('ダメージが入らない・減る時間の欄（plan/design-boss-downtime-input.md 7.1 節）', () => {
   const row: Downtime = { start: 56, seconds: 2, kind: 'untargetable' };
   const late: Downtime = { start: 200, seconds: 9, kind: 'untargetable' };
 
   it('射撃場の敵では出さず、ボスでは行を足せる', () => {
     form();
     fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
-    expect(screen.queryByRole('group', { name: 'ダメージが入らない時間' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'ダメージが入らない・減る時間' })).toBeNull();
     cleanup();
     const dispatch = form(withBoss(initialTeamState(), master, 'union-hard-sinister'));
     fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
@@ -210,6 +210,20 @@ describe('ダメージが入らない時間の欄（plan/design-boss-downtime-in
     expect(next).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [{ ...barrier, passes: 'Wind' }] });
   });
 
+  it('受けるダメージが減る行では、防御率の増加（初めは 60%）を入れられ、倍率を出す', () => {
+    const dispatch = form({ enemyKind: 'custom', downtimes: [row] });
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定（撃てない 2 秒）' }));
+    fireEvent.change(screen.getByLabelText('1 行目の種類'), { target: { value: 'damageReduction' } });
+    const reduction: Downtime = { start: 56, seconds: 2, kind: 'damageReduction', percent: 60 };
+    expect(dispatch).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [reduction] });
+    cleanup();
+    const next = form({ enemyKind: 'custom', downtimes: [reduction] });
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定（ダメージ減 2 秒）' }));
+    expect(screen.getByText(/0\.4 倍/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/防御率/), { target: { value: '30' } });
+    expect(next).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [{ ...reduction, percent: 30 }] });
+  });
+
   it('未対応の一覧に、行を入れたときだけ、その種類の注記を出し、ジャンプの注記は出さない', () => {
     const jump = { level: 'approx' as const, code: 'enemy-untargetable', message: { ja: 'ジャンプの文', en: '' } };
     const notes = (over: Partial<TeamEnemyPart>) => {
@@ -218,15 +232,17 @@ describe('ダメージが入らない時間の欄（plan/design-boss-downtime-in
       render(<NotesSummary slots={[]} enemyNotes={[jump]} enemy={enemy} />);
     };
     notes({ enemyKind: 'custom', downtimes: [row] });
-    expect(screen.getByText(/入らない時間は手入力/)).toBeTruthy();
+    expect(screen.getByText(/減る時間は手入力/)).toBeTruthy();
     expect(screen.getByText(/隠れている間のスキルのダメージも入らない/)).toBeTruthy();
     expect(screen.queryByText(/コードバリアは、選んだ属性/)).toBeNull();
     expect(screen.queryByText(/ジャンプの文/)).toBeNull();
     notes({ enemyKind: 'custom', downtimes: [{ ...row, kind: 'barrier', passes: 'Iron' }] });
     expect(screen.getByText(/コードバリアは、選んだ属性の攻撃.*仮説/)).toBeTruthy();
     expect(screen.queryByText(/隠れている間のスキル/)).toBeNull();
+    notes({ enemyKind: 'custom', downtimes: [{ ...row, kind: 'damageReduction', percent: 60 }] });
+    expect(screen.getByText(/防御率 N% 増加.*仮説/)).toBeTruthy();
     notes({ enemyKind: 'custom' });
-    expect(screen.queryByText(/入らない時間/)).toBeNull();
+    expect(screen.queryByText(/減る時間/)).toBeNull();
     notes({});
     expect(screen.getByText(/ジャンプの文/)).toBeTruthy();
   });
