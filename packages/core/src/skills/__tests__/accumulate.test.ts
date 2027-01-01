@@ -192,6 +192,7 @@ describe('蓄積爆破（トロニー単騎）', () => {
             kind: 'timed',
             trigger: 'battleStart',
             target: 'self',
+            buffType: 'buff',
             stat: 'chargeSpeed',
             lock: true,
             durationUntil: 'battleEnd',

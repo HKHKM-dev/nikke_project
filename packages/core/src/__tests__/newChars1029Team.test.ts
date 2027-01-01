@@ -43,6 +43,7 @@ const sequentialUp = {
   kind: 'timed',
   trigger: 'battleStart',
   target: 'self',
+  buffType: 'buff',
   stat: 'sequentialAttackDamage',
   ref: 3,
   durationUntil: 'battleEnd',
@@ -98,6 +99,7 @@ describe('5.2 「N 回順番に攻撃」（damage の hitsRef・hitIntervalFrame
       kind: 'timed',
       trigger: 'battleStart',
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
       ref: 3,
       durationSeconds: 4.05,
@@ -120,6 +122,7 @@ describe('10.2 節の e: 周期の付与の delayFrames', () => {
     state: 'openWounds',
     trigger: { everySeconds: 4 },
     target: 'enemy',
+    buffType: 'debuff',
     durationUntil: 'battleEnd',
     contents: [{ stat: 'damageTaken', ref: 3 }],
   };
@@ -188,7 +191,14 @@ describe('5.3 状態の間だけ縮む周期（damage の periodShorten）', () 
   const { hitsRef: _h, hitIntervalFrames: _i, ...single } = spear;
   const shortened = { ...single, periodShorten: { state: 'followUp', slot: 'skill1', ref: 4 } };
   // 戦闘開始から 10 秒、自分に状態（中身なし）
-  const grant = { kind: 'state', state: 'followUp', trigger: 'battleStart', target: 'self', durationSeconds: 10 };
+  const grant = {
+    kind: 'state',
+    state: 'followUp',
+    trigger: 'battleStart',
+    target: 'self',
+    buffType: 'buff',
+    durationSeconds: 10,
+  };
 
   it('keeps the plain period when the state is never on', () => {
     expect(run([shortened]).skillHits.map((h) => h.frame)).toEqual(run([single]).skillHits.map((h) => h.frame));
@@ -229,7 +239,14 @@ describe('5.3 状態の間だけ縮む周期（damage の periodShorten）', () 
 });
 
 describe('11.2 の b 周期の倍率ダメージのヒットごとのゲージ（damage の gaugePerHit。V-0545）', () => {
-  const grant = { kind: 'state', state: 'followUp', trigger: 'battleStart', target: 'self', durationSeconds: 10 };
+  const grant = {
+    kind: 'state',
+    state: 'followUp',
+    trigger: 'battleStart',
+    target: 'self',
+    buffType: 'buff',
+    durationSeconds: 10,
+  };
   const gauged = {
     ...spear,
     delayFrames: 3,
@@ -278,6 +295,7 @@ describe('5.6 マシンガン立ち上げ速度▲（spinUpSpeed）', () => {
     kind: 'timed',
     trigger: 'battleStart',
     target: 'self',
+    buffType: 'buff',
     stat: 'spinUpSpeed',
     ref: 3,
     durationUntil: 'battleEnd',
@@ -314,6 +332,7 @@ describe('5.7 クリティカル命中の回数（critHit）と、変更の外�
     kind: 'timed',
     trigger: 'battleStart',
     target: 'self',
+    buffType: 'buff',
     stat: 'normalCritRate',
     ref: 6,
     durationUntil: 'battleEnd',

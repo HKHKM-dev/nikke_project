@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "fullBurstEnd",
           "target": "allies",
+          "buffType": "buff",
           "targetWeapon": "SG",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -32,6 +33,7 @@
             "applied": "happyMemory"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 4,
           "durationUntil": "battleEnd",
           "contents": [
@@ -103,6 +105,7 @@
             }
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationUntil": "battleEnd",
           "contents": [
@@ -132,6 +135,7 @@
             }
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 5,
           "durationUntil": "battleEnd",
           "contents": [
@@ -179,6 +183,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "excludeSelf": "always",
           "targetWeapon": "SG",
           "stat": "attackDamage",
@@ -197,6 +202,7 @@
           "state": "memoryMaking",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "contents": [
             {

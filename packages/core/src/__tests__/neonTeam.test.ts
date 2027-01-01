@@ -24,12 +24,27 @@ describe('ネオンの定義', () => {
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['outOfScope']);
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects).toMatchObject([
-      { kind: 'timed', trigger: 'fullBurstStart', target: 'allies', stat: 'critRate', durationShotsRef: 2 },
+      {
+        kind: 'timed',
+        trigger: 'fullBurstStart',
+        target: 'allies',
+        buffType: 'buff',
+        stat: 'critRate',
+        durationShotsRef: 2,
+      },
     ]);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
       { kind: 'burstDamage', damageType: 'skill' },
-      { kind: 'timed', trigger: 'burstUse', target: 'allies', targetWeapon: 'SG', stat: 'maxAmmo', scaling: 'flat' },
+      {
+        kind: 'timed',
+        trigger: 'burstUse',
+        target: 'allies',
+        buffType: 'buff',
+        targetWeapon: 'SG',
+        stat: 'maxAmmo',
+        scaling: 'flat',
+      },
     ]);
   });
 });

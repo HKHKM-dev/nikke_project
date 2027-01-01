@@ -31,6 +31,7 @@
             "everyRef": 2
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 3,
           "maxStacksRef": 4,
@@ -46,6 +47,7 @@
             "everyRef": 2
           },
           "target": "self",
+          "buffType": "debuff",
           "stat": "maxAmmo",
           "decrease": true,
           "ref": 6,
@@ -68,6 +70,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "stat": "hitRate",
           "ref": 1,
           "durationRef": 2,
@@ -83,6 +86,7 @@
             "everyRef": 3
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 4,
           "durationRef": 5,
@@ -106,6 +110,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "infiniteAmmo",
           "durationRef": 2,
           "claims": [

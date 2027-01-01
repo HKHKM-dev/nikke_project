@@ -10,6 +10,7 @@
           "state": "proofOfViolation",
           "trigger": "healedByOthers",
           "target": "self",
+          "buffType": "debuff",
           "durationUntil": "battleEnd",
           "maxStacksRef": 3,
           "contents": [
@@ -82,6 +83,7 @@
             }
           },
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "assumes": {
             "ja": "誓約違反立証が最大数になった付与の次のフレームに付き、戦闘の終わりまで続く。誓約違反立証の免疫は、誓約解除が続くので計算に効かない",
@@ -149,6 +151,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "pierce",
           "durationRef": 2,
           "assumes": {

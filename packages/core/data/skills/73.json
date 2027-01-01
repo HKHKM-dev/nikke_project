@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 1,
           "durationRef": 2,
@@ -45,6 +46,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 3,
           "durationRef": 4,
@@ -84,6 +86,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "excludeSelf": "always",
           "stat": "attack",
           "scaling": "casterAttack",

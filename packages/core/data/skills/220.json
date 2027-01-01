@@ -32,6 +32,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 3,
           "durationRef": 4,
@@ -77,6 +78,7 @@
             "inFullBurst": true
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 2,
           "durationRef": 3,

@@ -41,7 +41,7 @@ describe('クルミの定義', () => {
     ]);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'damageTaken' },
+      { kind: 'timed', trigger: 'burstUse', target: 'allies', buffType: 'debuff', stat: 'damageTaken' },
     ]);
   });
 });

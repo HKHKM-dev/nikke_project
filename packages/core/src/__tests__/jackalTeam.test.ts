@@ -44,6 +44,7 @@ describe('ジャッカル（111）の定義', () => {
         kind: 'timed',
         trigger: 'burstUse',
         target: 'allies',
+        buffType: 'buff',
         stat: 'oneEnemyBurstDamage',
         ref: 1,
         durationRef: 2,

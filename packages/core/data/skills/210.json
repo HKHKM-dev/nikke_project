@@ -11,6 +11,7 @@
             "count": "lastShot"
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,
@@ -44,6 +45,7 @@
             "count": "lastShot"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 2,
           "durationRef": 3,
           "contents": [
@@ -83,6 +85,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,
@@ -124,6 +127,7 @@
             "count": "lastShot"
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,
@@ -142,6 +146,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "reloadSpeed",
           "ref": 5,
           "durationRef": 6,
@@ -173,6 +178,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 2,
           "durationRef": 3,
           "contents": [
@@ -195,6 +201,7 @@
             "count": "lastShot"
           },
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Electronic",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -233,6 +240,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,
@@ -263,6 +271,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 6,
           "durationRef": 7,

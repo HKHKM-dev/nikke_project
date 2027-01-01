@@ -10,12 +10,14 @@
           "state": "intoTheFraySereneMind",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd"
         },
         {
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "normalCritRate",
           "ref": 1,
           "durationUntil": "battleEnd",
@@ -64,6 +66,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 3,
           "durationRef": 4,
@@ -125,6 +128,7 @@
           "state": "intoTheFrayAtOneWithTheSword",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 4,
           "undispellable": true,
           "contents": [
@@ -170,6 +174,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 4,
           "durationRef": 5,

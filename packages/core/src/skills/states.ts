@@ -31,10 +31,6 @@ export type NamedStateInfo = {
    * （parse/crossChecks.ts の validateStateGrants）
    */
   withoutContents?: true;
-  /**
-   * デバフ解除（removeDebuff）で外れる味方の状態（plan/design-debuff-removal.md 2.1 節）。録画で外れると確かめた状態だけに付ける
-   */
-  debuff?: true;
   /** 切り替えの組（任意） */
   group?: StateSwitchGroup;
 };
@@ -213,7 +209,7 @@ export const NAMED_STATES = {
   /** 誓約解除（シラツルの S2）。誓約違反立証の免疫は、戦闘の終わりまで続くので中身に書かない */
   terminatedContract: { name: { ja: '誓約解除', en: 'Terminated Contract' }, holder: 'ally' },
   /** ほろ酔い（マスト：ロマンチックメイドの S1） */
-  drunken: { name: { ja: 'ほろ酔い', en: 'Drunken' }, holder: 'ally', debuff: true },
+  drunken: { name: { ja: 'ほろ酔い', en: 'Drunken' }, holder: 'ally' },
   /** 二日酔い（マスト：ロマンチックメイドの S2） */
   hangover: { name: { ja: '二日酔い', en: 'Hangover' }, holder: 'ally' },
   /** ルート探索1〜3段階（クエンシー：エスケープクイーンの S2） */
@@ -409,11 +405,6 @@ export function namedStateHolder(id: NamedStateId): StateHolder {
 /** 付与に中身を書かない敵の状態か */
 export function namedStateWithoutContents(id: NamedStateId): boolean {
   return (NAMED_STATES[id] as NamedStateInfo).withoutContents === true;
-}
-
-/** デバフ解除で外れる状態か */
-export function namedStateIsDebuff(id: NamedStateId): boolean {
-  return (NAMED_STATES[id] as NamedStateInfo).debuff === true;
 }
 
 /** 状態の切り替えの組（無ければ undefined） */

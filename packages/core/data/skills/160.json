@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "stat": "chargeSpeed",
           "ref": 1,
           "durationRef": 2,
@@ -26,6 +27,7 @@
             "count": "fullChargeShot"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "maxAmmo",
           "scaling": "flat",
           "ref": 5,

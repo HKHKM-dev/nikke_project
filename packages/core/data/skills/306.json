@@ -44,6 +44,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Fire",
           "stat": "maxAmmo",
           "ref": 1,

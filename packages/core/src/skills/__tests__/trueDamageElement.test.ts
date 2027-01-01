@@ -33,14 +33,29 @@ function withSkill2(effects: unknown[]): unknown {
   };
 }
 
-const conversion = { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'trueDamageConversion', durationRef: 1 };
+const conversion = {
+  kind: 'timed',
+  trigger: 'burstUse',
+  target: 'self',
+  buffType: 'buff',
+  stat: 'trueDamageConversion',
+  durationRef: 1,
+};
 
 describe('trueDamage・trueDamageConversion の検証', () => {
   it('parses the flag without ref, and the up with ref', () => {
     const def = parseSkillDefinition(
       withSkill2([
         conversion,
-        { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'trueDamage', ref: 2, durationRef: 1 },
+        {
+          kind: 'timed',
+          trigger: 'burstUse',
+          target: 'allies',
+          buffType: 'buff',
+          stat: 'trueDamage',
+          ref: 2,
+          durationRef: 1,
+        },
       ]),
     );
     expect(def.skills.skill2.effects[0]).toMatchObject({ stat: 'trueDamageConversion' });
@@ -77,6 +92,7 @@ describe('durationUntil・inFullBurst・atStart の検証', () => {
     kind: 'timed',
     trigger: 'burstUse',
     target: 'self',
+    buffType: 'buff',
     stat: 'elementDamage',
     ref: 1,
     durationUntil: 'fullBurstEnd',
@@ -128,6 +144,7 @@ describe('durationUntil・inFullBurst・atStart の検証', () => {
       state: 'highwayToHell1',
       trigger: { count: 'fullChargeShot' },
       target: 'self',
+      buffType: 'buff',
       durationRef: 1,
       contents: [{ stat: 'attackDamage', ref: 1 }],
     };
@@ -142,6 +159,7 @@ describe('durationUntil・inFullBurst・atStart の検証', () => {
       kind: 'timed',
       trigger: { everySeconds: 30, atStart: true },
       target: 'allies',
+      buffType: 'debuff',
       stat: 'damageTaken',
       ref: 1,
       durationRef: 2,
@@ -270,6 +288,7 @@ describe('件の作り方', () => {
             kind: 'timed',
             trigger: 'burstUse',
             target: 'self',
+            buffType: 'buff',
             stat: 'elementDamage',
             ref: 1,
             durationUntil: 'fullBurstEnd',
@@ -279,6 +298,7 @@ describe('件の作り方', () => {
             kind: 'timed',
             trigger: 'burstUse',
             target: 'self',
+            buffType: 'buff',
             stat: 'trueDamage',
             ref: 1,
             durationRef: 2,
@@ -288,6 +308,7 @@ describe('件の作り方', () => {
             kind: 'timed',
             trigger: 'battleStart',
             target: 'self',
+            buffType: 'debuff',
             stat: 'damageTaken',
             ref: 1,
             durationRef: 2,

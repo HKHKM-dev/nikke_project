@@ -114,6 +114,7 @@
           "state": "expansiveArmament",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 2,
           "undispellable": true,
           "contents": [
@@ -204,6 +205,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 6,
           "durationRef": 7,

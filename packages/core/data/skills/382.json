@@ -13,6 +13,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationRef": 4,
           "contents": [
@@ -36,6 +37,7 @@
             "everyRef": 5
           },
           "target": "allies",
+          "buffType": "buff",
           "targetWeapon": "SG",
           "stat": "maxEffectiveRange",
           "ref": 6,
@@ -58,6 +60,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "stat": "hitRate",
           "ref": 1,
           "durationRef": 2,
@@ -73,6 +76,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "topAttack",
+          "buffType": "buff",
           "targetCountRef": 3,
           "targetWeapon": "SG",
           "stat": "pelletCount",
@@ -96,6 +100,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 1,
           "durationRef": 2,
@@ -107,6 +112,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetWeapon": "SG",
           "stat": "critRate",
           "ref": 3,

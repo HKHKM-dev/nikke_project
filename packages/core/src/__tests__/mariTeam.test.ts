@@ -26,7 +26,7 @@ describe('マリの定義', () => {
   it('defines the pierce damage up, the S2 cooldown buffs and the burst, and leaves the shield damage up as a note', () => {
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill1.effects).toMatchObject([
-      { kind: 'timed', trigger: { count: 'coreHit' }, target: 'allies', stat: 'pierceDamage' },
+      { kind: 'timed', trigger: { count: 'coreHit' }, target: 'allies', buffType: 'buff', stat: 'pierceDamage' },
     ]);
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['outOfScope']);
     expect(def.skills.skill2.support).toBe('supported');
@@ -38,7 +38,7 @@ describe('マリの定義', () => {
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
       { kind: 'burstDamage' },
-      { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'attackDamage' },
+      { kind: 'timed', trigger: 'burstUse', target: 'allies', buffType: 'buff', stat: 'attackDamage' },
     ]);
   });
 });

@@ -29,6 +29,7 @@ const relax = {
   state: 'camouflage',
   trigger: { count: 'normalShot', every: 3 },
   target: 'self',
+  buffType: 'buff',
   maxStacks: 4,
   durationUntil: 'battleEnd',
 };
@@ -45,6 +46,7 @@ describe('フルスタックの消費のきっかけの読み込み', () => {
       kind: 'timed',
       trigger: { fullStack: 'camouflage' },
       target: 'allies',
+      buffType: 'buff',
       stat: 'pierceDamage',
       ref: 1,
       durationSeconds: 1,

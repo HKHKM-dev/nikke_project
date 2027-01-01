@@ -28,6 +28,7 @@
           "kind": "timed",
           "trigger": "fullBurstEnd",
           "target": "self",
+          "buffType": "buff",
           "stat": "burstGaugeSpeed",
           "ref": 1,
           "durationRef": 2,

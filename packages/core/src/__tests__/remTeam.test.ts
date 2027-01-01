@@ -22,7 +22,7 @@ describe('レムの定義', () => {
   it('defines the S1 stacks in Demon’s Breath and the Burst buffs, and leaves the heals as notes', () => {
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill1.effects).toMatchObject([
-      { kind: 'timed', trigger: { count: 'normalHit' }, target: 'self', stat: 'attack' },
+      { kind: 'timed', trigger: { count: 'normalHit' }, target: 'self', buffType: 'buff', stat: 'attack' },
     ]);
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['outOfScope']);
     expect(def.skills.skill2.support).toBe('noEffect');

@@ -40,7 +40,13 @@ describe('イサベルの定義', () => {
     expect(def.skills.burst.sequential).toBe(true);
     expect(def.skills.burst.effects).toMatchObject([
       { kind: 'burstDamage' },
-      { kind: 'timed', trigger: { count: 'burstUse', atLeast: 2 }, target: 'allies', stat: 'damageTaken' },
+      {
+        kind: 'timed',
+        trigger: { count: 'burstUse', atLeast: 2 },
+        target: 'allies',
+        buffType: 'debuff',
+        stat: 'damageTaken',
+      },
       { kind: 'damage', trigger: { count: 'burstUse', atLeast: 3 } },
       { kind: 'damage', trigger: { count: 'burstUse', atLeast: 4 } },
     ]);

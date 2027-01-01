@@ -11,6 +11,7 @@
             "everySeconds": 10
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,
@@ -69,6 +70,7 @@
             "atLeast": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 4,
           "durationRef": 5,
@@ -84,6 +86,7 @@
             "atLeast": 2
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 6,
           "durationRef": 7,
@@ -99,6 +102,7 @@
             "atLeast": 3
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 8,
           "durationRef": 9,

@@ -91,6 +91,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "pierce",
           "durationRef": 2,
           "claims": [

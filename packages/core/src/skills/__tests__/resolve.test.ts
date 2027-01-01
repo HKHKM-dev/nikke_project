@@ -240,7 +240,15 @@ describe('resolveTimed', () => {
         support: 'supported',
         effects: [
           // skill2 の values: [1] = 70（一定）、[2] = 8 + 0.5/Lv
-          { kind: 'timed', trigger: 'fullBurstStart', target: 'self', stat: 'attack', ref: 1, durationRef: 2 },
+          {
+            kind: 'timed',
+            trigger: 'fullBurstStart',
+            target: 'self',
+            buffType: 'buff',
+            stat: 'attack',
+            ref: 1,
+            durationRef: 2,
+          },
         ],
       },
       burst: { support: 'unsupported', effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] },
@@ -267,11 +275,27 @@ describe('resolveTimed', () => {
   it('takes a literal durationSeconds and converts it to frames', () => {
     const def = timedDef();
     def.skills.skill2.effects = [
-      { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'attack', ref: 1, durationSeconds: 10 },
+      {
+        kind: 'timed',
+        trigger: 'burstUse',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 1,
+        durationSeconds: 10,
+      },
     ];
     expect(resolveTimed(def, character, MAX_SKILL_LEVELS)[0]?.durationFrames).toBe(gameSecondsToFrames(10));
     def.skills.skill2.effects = [
-      { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'attack', ref: 1, durationSeconds: 0.05 },
+      {
+        kind: 'timed',
+        trigger: 'burstUse',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 1,
+        durationSeconds: 0.05,
+      },
     ];
     expect(resolveTimed(def, character, MAX_SKILL_LEVELS)[0]?.durationFrames).toBe(gameSecondsToFrames(0.05));
   });
@@ -305,7 +329,15 @@ describe('parseSkillDefinition with timed', () => {
     (raw.skills as Record<string, unknown>)[slot] = { effects: [effect] };
     return raw;
   };
-  const base = { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'attack', ref: 1, durationRef: 2 };
+  const base = {
+    kind: 'timed',
+    trigger: 'burstUse',
+    target: 'self',
+    buffType: 'buff',
+    stat: 'attack',
+    ref: 1,
+    durationRef: 2,
+  };
 
   it('accepts timed in any slot', () => {
     for (const slot of ['skill1', 'skill2', 'burst']) {

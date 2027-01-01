@@ -12,6 +12,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "elementDamage",
           "ref": 2,
           "durationRef": 3,
@@ -60,6 +61,7 @@
           "kind": "timed",
           "trigger": "burstStage3Enter",
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Fire",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -105,6 +107,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Fire",
           "stat": "attackDamage",
           "ref": 3,

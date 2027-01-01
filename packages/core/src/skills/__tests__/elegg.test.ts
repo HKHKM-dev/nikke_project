@@ -106,8 +106,8 @@ describe('エレグ（500）のバースト', () => {
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
       { kind: 'burstDamage', ref: 3, damageType: 'skill' },
-      { kind: 'state', state: 'boomInstall', trigger: 'burstHit', target: 'allies', enemy: true },
-      { kind: 'timed', trigger: 'burstUse', stat: 'distributedDamage' },
+      { kind: 'state', state: 'boomInstall', trigger: 'burstHit', target: 'allies', buffType: 'debuff', enemy: true },
+      { kind: 'timed', buffType: 'buff', trigger: 'burstUse', stat: 'distributedDamage' },
     ]);
   });
 
@@ -136,6 +136,7 @@ describe('エレグ（500）のバースト', () => {
       state: 'boomInstall',
       trigger: 'burstHit',
       target: 'enemy',
+      buffType: 'debuff',
       durationRef: 5,
       contents: [{ stat: 'enemyDefenseDown', ref: 4 }],
     };
@@ -156,6 +157,7 @@ describe('エレグ（500）のバースト', () => {
       state: 'boomInstall',
       trigger: 'burstHit',
       target: 'enemy',
+      buffType: 'debuff',
       durationRef: 5,
       contents: [{ stat: 'enemyDefenseDown', ref: 4 }],
       ...extra,
@@ -177,6 +179,7 @@ describe('エレグ（500）の S2 の攻撃力▲', () => {
       trigger: { count: 'normalHit', everyRef: 1 },
       condition: { enemyState: 'boomInstall' },
       target: 'allies',
+      buffType: 'buff',
       stat: 'attack',
       scaling: 'casterAttack',
     });
@@ -205,6 +208,7 @@ describe('エレグ（500）の S2 の攻撃力▲', () => {
       trigger: { count: 'normalHit', everyRef: 1 },
       condition: { enemyState: state },
       target: 'allies',
+      buffType: 'buff',
       stat: 'attack',
       scaling: 'casterAttack',
       ref: 2,

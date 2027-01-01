@@ -32,6 +32,7 @@ describe('parseSkillDefinition（ヘルム編）', () => {
         kind: 'timed',
         trigger: { count: 'lastShot' },
         target: 'allies',
+        buffType: 'buff',
         stat: 'normalCritRate',
         ref: 1,
         durationRef: 2,
@@ -45,6 +46,7 @@ describe('parseSkillDefinition（ヘルム編）', () => {
         kind: 'timed',
         trigger: 'burstUse',
         target: 'self',
+        buffType: 'buff',
         stat: 'chargeDamageMultiplier',
         ref: 4,
         durationShotsRef: 5,
@@ -55,6 +57,7 @@ describe('parseSkillDefinition（ヘルム編）', () => {
         kind: 'timed',
         trigger: 'fullBurstStart',
         target: 'allies',
+        buffType: 'buff',
         stat: 'critDamage',
         ref: 1,
         durationShots: 3,
@@ -80,7 +83,14 @@ describe('parseSkillDefinition（ヘルム編）', () => {
   });
 
   it('rejects a duration in shots mixed with seconds, conditions or stats tracked in the first pass', () => {
-    const timed = { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'chargeDamage', ref: 1 };
+    const timed = {
+      kind: 'timed',
+      trigger: 'burstUse',
+      target: 'self',
+      buffType: 'buff',
+      stat: 'chargeDamage',
+      ref: 1,
+    };
     expect(parseOne({ ...timed, durationShots: 10, durationRef: 2 })).toThrow(/either in seconds or in shots/);
     expect(parseOne({ ...timed, durationShots: 10, durationShotsRef: 2 })).toThrow(/at most one/);
     // ツバイ編（plan/design-zwei.md 2.3 節）: スタックとは組める（付くたびに 1 段増え、持ち主の N 発目で全部切れる）

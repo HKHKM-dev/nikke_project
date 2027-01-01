@@ -27,14 +27,21 @@ describe('モリーの定義', () => {
     expect(statesMatching('barrier')).toContain('struggle');
     expect(staticStatesOf(def)).toEqual(['struggle']);
     expect(def.skills.skill1.effects).toMatchObject([
-      { kind: 'state', state: 'struggle', trigger: 'battleStart', target: 'self', durationUntil: 'battleEnd' },
+      {
+        kind: 'state',
+        state: 'struggle',
+        trigger: 'battleStart',
+        target: 'self',
+        buffType: 'none',
+        durationUntil: 'battleEnd',
+      },
     ]);
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['outOfScope', 'outOfScope']);
     expect(def.skills.skill2.support).toBe('noEffect');
     expect(def.skills.skill2.notes?.map((n) => n.kind)).toEqual(['noDamage', 'outOfScope']);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'sustainedDamage' },
+      { kind: 'timed', trigger: 'burstUse', target: 'allies', buffType: 'buff', stat: 'sustainedDamage' },
     ]);
     expect(def.skills.burst.notes?.map((n) => n.kind)).toEqual(['outOfScope', 'outOfScope']);
   });

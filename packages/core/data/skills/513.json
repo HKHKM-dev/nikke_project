@@ -22,6 +22,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 2,
           "durationRef": 3,
@@ -66,6 +67,7 @@
           "state": "bubble",
           "trigger": "battleStart",
           "target": "enemy",
+          "buffType": "debuff",
           "durationUntil": "battleEnd",
           "contents": [
             {
@@ -146,6 +148,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 1,
           "durationRef": 2,
@@ -166,6 +169,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 4,

@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,
@@ -22,6 +23,7 @@
             "count": "coreHit"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 3,
           "durationRef": 4,
@@ -111,6 +113,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "lowestAttack",
+          "buffType": "buff",
           "targetCountRef": 8,
           "targetBurstStep": "Step3",
           "stat": "chargeSpeed",
@@ -138,6 +141,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "contents": [
             {
@@ -157,6 +161,7 @@
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "none",
           "stat": "chargeSpeed",
           "lock": true,
           "durationUntil": "battleEnd",
@@ -192,6 +197,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 1,
           "durationRef": 2,

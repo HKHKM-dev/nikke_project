@@ -138,6 +138,7 @@ describe('確率のきっかけの付与の読み込み', () => {
     const def = parseSkillDefinition(raw);
     expect(def.skills.skill1.effects[0]).toMatchObject({
       kind: 'state',
+      buffType: 'buff',
       state: 'temporaryModification',
       trigger: { count: 'normalShot', chanceRef: 1 },
     });
@@ -182,6 +183,7 @@ describe('確率のきっかけの付与の読み込み', () => {
       state: 'temporaryModification',
       trigger: 'fullBurstStart',
       target: 'self',
+      buffType: 'buff',
       durationRef: 5,
       maxStacksRef: 4,
       claims: ['C-0987'],
@@ -196,6 +198,7 @@ describe('確率のきっかけの付与の読み込み', () => {
       kind: 'timed',
       trigger: 'fullBurstStart',
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
       ref: 1,
       durationRef: 2,

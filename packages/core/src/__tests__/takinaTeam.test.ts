@@ -24,9 +24,30 @@ describe('たきなの定義', () => {
   it('defines every damage-relevant line of S1, S2 and the burst (only the unexplained missing shots stay in notes)', () => {
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill1.effects).toEqual([
-      expect.objectContaining({ kind: 'timed', trigger: 'battleStart', target: 'self', stat: 'attack', ref: 1 }),
-      expect.objectContaining({ kind: 'timed', trigger: 'fullBurstEnd', target: 'self', stat: 'attack', ref: 1 }),
-      expect.objectContaining({ kind: 'timed', trigger: 'fullBurstStart', target: 'self', stat: 'trueDamage', ref: 3 }),
+      expect.objectContaining({
+        kind: 'timed',
+        trigger: 'battleStart',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 1,
+      }),
+      expect.objectContaining({
+        kind: 'timed',
+        trigger: 'fullBurstEnd',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 1,
+      }),
+      expect.objectContaining({
+        kind: 'timed',
+        trigger: 'fullBurstStart',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'trueDamage',
+        ref: 3,
+      }),
     ]);
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects).toEqual([

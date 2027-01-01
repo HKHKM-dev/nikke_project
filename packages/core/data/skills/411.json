@@ -57,6 +57,7 @@
             "adjacentHpAtMostRef": 1
           },
           "target": "allies",
+          "buffType": "none",
           "durationRef": 3,
           "assumes": {
             "ja": "両隣の味方（左右の枠）のどちらかの HP の割合が 値 01（90）% 以下に下がったフレームに、味方全体にバリア（中身なし。バリアの量はダメージに関係しない）。割合を下げるのは最大HP のみ▲ と現在の HP▼ だけ（被弾なし・回復で戻る分は扱わない）。被弾でバリアが尽きる分は扱わず、維持の終わりまで付いているとみなす。「生存状態かつ」はいつも満たす",
@@ -72,6 +73,7 @@
             "adjacentHpFull": true
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "trueDamage",
           "ref": 4,
           "durationRef": 5,
@@ -118,6 +120,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "trueDamage",
           "ref": 2,
           "durationRef": 3,
@@ -138,6 +141,7 @@
           "trigger": "battleStart",
           "durationUntil": "battleEnd",
           "target": "allies",
+          "buffType": "buff",
           "targetAdjacent": true,
           "includeSelf": true,
           "assumes": {
@@ -185,6 +189,7 @@
           "kind": "timed",
           "trigger": "burstStage2Enter",
           "target": "allies",
+          "buffType": "buff",
           "targetState": "heartOfPeace",
           "stat": "maxHpOnly",
           "scaling": "casterMaxHp",
@@ -217,6 +222,7 @@
             "adjacentHpAtMostRef": 1
           },
           "target": "allies",
+          "buffType": "none",
           "durationRef": 3,
           "assumes": {
             "ja": "両隣の味方（左右の枠）のどちらかの HP の割合が 値 01（90）% 以下に下がったフレームに、味方全体にバリア（中身なし。バリアの量はダメージに関係しない）。割合を下げるのは最大HP のみ▲ と現在の HP▼ だけ（被弾なし・回復で戻る分は扱わない）。被弾でバリアが尽きる分は扱わず、維持の終わりまで付いているとみなす。「生存状態かつ」はいつも満たす",
@@ -232,6 +238,7 @@
             "adjacentHpFull": true
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "trueDamage",
           "ref": 4,
           "durationRef": 5,
@@ -249,6 +256,7 @@
             "applied": "barrier"
           },
           "target": "allies",
+          "buffType": "buff",
           "targetState": "heartOfPeace",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -299,6 +307,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "trueDamage",
           "ref": 2,
           "durationRef": 3,
@@ -310,6 +319,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 4,

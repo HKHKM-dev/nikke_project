@@ -45,18 +45,35 @@ describe('parseSkillDefinition (Stage 11, 7.1)', () => {
     const def = parseSkillDefinition(
       definition({
         skill1: supported(
-          { kind: 'timed', trigger: 'fullBurstStart', target: 'burstUsers', stat: 'attack', ref: 1, durationRef: 2 },
+          {
+            kind: 'timed',
+            trigger: 'fullBurstStart',
+            target: 'burstUsers',
+            buffType: 'buff',
+            stat: 'attack',
+            ref: 1,
+            durationRef: 2,
+          },
           {
             kind: 'timed',
             trigger: 'fullBurstEnd',
             target: 'burstUsers',
+            buffType: 'buff',
             targetWeapon: 'MG',
             stat: 'attackDamage',
             ref: 1,
             durationRef: 2,
           },
           { kind: 'heal', trigger: { count: 'normalShot', everyRef: 1, stacksRef: 3 }, target: 'self', ref: 6 },
-          { kind: 'timed', trigger: 'healed', target: 'allies', stat: 'attackDamage', ref: 7, durationRef: 8 },
+          {
+            kind: 'timed',
+            trigger: 'healed',
+            target: 'allies',
+            buffType: 'buff',
+            stat: 'attackDamage',
+            ref: 7,
+            durationRef: 8,
+          },
         ),
       }),
     );
@@ -66,7 +83,15 @@ describe('parseSkillDefinition (Stage 11, 7.1)', () => {
   it.each([
     [
       'burstUsers with a non full burst trigger',
-      { kind: 'timed', trigger: 'burstUse', target: 'burstUsers', stat: 'attack', ref: 1, durationRef: 2 },
+      {
+        kind: 'timed',
+        trigger: 'burstUse',
+        target: 'burstUsers',
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 1,
+        durationRef: 2,
+      },
       /burstUsers is only allowed with trigger/,
     ],
     [
@@ -80,6 +105,7 @@ describe('parseSkillDefinition (Stage 11, 7.1)', () => {
         kind: 'timed',
         trigger: 'burstUse',
         target: 'self',
+        buffType: 'buff',
         targetWeapon: 'MG',
         stat: 'attack',
         ref: 1,
@@ -215,7 +241,15 @@ const FRAMES = gameSecondsToFrames(180);
 describe('burstUsers: items per target (Stage 11, 3.2)', () => {
   // I・II（CT 20 秒）と III 2 体（CT 40 秒）: フルバーストごとに III が入れ替わる
   const crownLike = [
-    { kind: 'timed', trigger: 'fullBurstStart', target: 'burstUsers', stat: 'attack', ref: 1, durationRef: 2 },
+    {
+      kind: 'timed',
+      trigger: 'fullBurstStart',
+      target: 'burstUsers',
+      buffType: 'buff',
+      stat: 'attack',
+      ref: 1,
+      durationRef: 2,
+    },
   ];
   const slots = [
     slotOf(synthetic(1, 'Step1', 20)),
@@ -249,7 +283,15 @@ describe('burstUsers: items per target (Stage 11, 3.2)', () => {
 
   it('gives a firing stat (reload speed) on burstUsers to the slots of each chain, in the loop', () => {
     const reload = [
-      { kind: 'timed', trigger: 'fullBurstStart', target: 'burstUsers', stat: 'reloadSpeed', ref: 1, durationRef: 2 },
+      {
+        kind: 'timed',
+        trigger: 'fullBurstStart',
+        target: 'burstUsers',
+        buffType: 'buff',
+        stat: 'reloadSpeed',
+        ref: 1,
+        durationRef: 2,
+      },
     ];
     const s2 = [slots[0]!, slotOf(synthetic(2, 'Step2', 20, ['50', '15']), reload), slots[2]!, slots[3]!];
     const p = firstPassTimeline(s2, { frames: FRAMES, burst: true }).first;
@@ -268,7 +310,15 @@ describe('heal and healed (Stage 11, 3.3)', () => {
   // 自分の通常攻撃 5 回 × 4 スタック = 20 発ごとに自分を回復し、回復で味方全体に攻撃ダメージ▲ 1 秒
   const selfHeal = [
     { kind: 'heal', trigger: { count: 'normalShot', everyRef: 1, stacksRef: 2 }, target: 'self', ref: 3 },
-    { kind: 'timed', trigger: 'healed', target: 'allies', stat: 'attackDamage', ref: 4, durationRef: 5 },
+    {
+      kind: 'timed',
+      trigger: 'healed',
+      target: 'allies',
+      buffType: 'buff',
+      stat: 'attackDamage',
+      ref: 4,
+      durationRef: 5,
+    },
   ];
   const slots = [
     slotOf(synthetic(1, 'Step1', 20, ['5', '4', '5.23', '20', '1']), selfHeal),
@@ -307,7 +357,7 @@ describe('heal and healed (Stage 11, 3.3)', () => {
   it('heals on the burst frame itself for a burst trigger, and every ally reacts on that frame', () => {
     const burstHeal = [
       { kind: 'heal', trigger: 'burstUse', target: 'allies', ref: 1 },
-      { kind: 'timed', trigger: 'healed', target: 'self', stat: 'attack', ref: 2, durationRef: 3 },
+      { kind: 'timed', trigger: 'healed', target: 'self', buffType: 'buff', stat: 'attack', ref: 2, durationRef: 3 },
     ];
     const s = [slotOf(synthetic(1, 'Step1', 20, ['10', '10', '1']), burstHeal), slotOf(synthetic(2, 'Step3', 20))];
     const p = firstPassTimeline(s, { frames: 1800, burst: true }).first;

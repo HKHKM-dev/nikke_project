@@ -34,6 +34,7 @@ describe('鈴原サクラの定義', () => {
       kind: 'timed',
       trigger: { count: 'normalHit', everyRef: 1 },
       target: 'allies',
+      buffType: 'debuff',
       stat: 'damageTaken',
     });
     expect(def.skills.skill2.effects).toEqual([]);

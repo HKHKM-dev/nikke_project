@@ -42,6 +42,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "maxAmmo",
           "ref": 1,
           "durationRef": 2,

@@ -65,6 +65,7 @@
           "state": "barrier",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "none",
           "durationRef": 2,
           "assumes": {
             "ja": "味方全体のバリア（中身なし。バリアの量はダメージに関係しない）。被弾でバリアの HP が尽きて外れる分は扱わず、10 秒の維持の終わりまで付いているとみなす（射撃場の的の攻撃は操作キャラに向く。C-0551）",

@@ -33,6 +33,7 @@ describe('プロダクト12（303）の定義', () => {
       kind: 'timed',
       trigger: { count: 'normalShot', everyRef: 3 },
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
     });
     expect(def.skills.skill2.effects[0]).toMatchObject({

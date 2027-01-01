@@ -16,6 +16,7 @@ const LINE3 = {
   kind: 'timed',
   trigger: 'fullBurstStart',
   target: 'topAttack',
+  buffType: 'buff',
   targetCountRef: 7,
   excludeSelf: 'unlessShort',
   stat: 'normalCritRate',

@@ -33,6 +33,7 @@ const aliceS1 = {
   kind: 'timed',
   trigger: 'fullBurstStart',
   target: 'topAttack',
+  buffType: 'buff',
   targetCountRef: 1,
   stat: 'chargeSpeed',
   ref: 2,

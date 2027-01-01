@@ -36,6 +36,7 @@ const atk = (condition: unknown, stat = 'attack') => ({
   kind: 'timed',
   trigger: 'fullBurstStart',
   target: 'self',
+  buffType: 'buff',
   stat,
   ref: 1,
   durationSeconds: 1,
@@ -46,6 +47,7 @@ const forever = (state: string) => ({
   state,
   trigger: 'battleStart',
   target: 'self',
+  buffType: 'buff',
   durationUntil: 'battleEnd',
 });
 
@@ -64,7 +66,14 @@ describe('selfState と undispellable の読み込み', () => {
     expect(() => parse([atk({ selfState: { state: 'camouflage', present: true, extra: 1 } })])).toThrow(
       /unknown field/,
     );
-    const grant = { kind: 'state', state: 'camouflage', trigger: 'burstUse', target: 'self', durationSeconds: 1 };
+    const grant = {
+      kind: 'state',
+      state: 'camouflage',
+      trigger: 'burstUse',
+      target: 'self',
+      buffType: 'buff',
+      durationSeconds: 1,
+    };
     expect(() => parse([{ ...grant, condition: { selfState: 'camouflage' } }])).toThrow(/cannot look at its own state/);
     expect(parse([{ ...grant, condition: { selfState: 'followUp' } }]).skills.skill1.effects).toHaveLength(1);
   });
@@ -83,7 +92,7 @@ describe('編成の段で決まる selfState（plan/design-skill-stage1.md 1.1 �
     atk({ selfState: 'camouflage' }),
     atk({ selfState: 'batonPass' }),
     atk({ selfState: { state: 'batonPass', present: false } }),
-    { kind: 'state', state: 'followUp', trigger: 'burstUse', target: 'self', durationSeconds: 3 },
+    { kind: 'state', state: 'followUp', trigger: 'burstUse', target: 'self', buffType: 'buff', durationSeconds: 3 },
     // フルバーストタイム中の条件は、1 パス目で件を追う攻撃力▲には書けないので、攻撃ダメージ▲にする
     atk({ selfState: 'followUp', inFullBurst: true }, 'attackDamage'),
     atk({ selfState: { state: 'camouflage', present: false } }),
@@ -120,7 +129,7 @@ describe('時間で変わる状態を見る selfState（クイーン（真）の
   const withEffects = (effects: Record<string, unknown>[]) => {
     const raw = structuredClone(rawDefinition<RawDefinition>(QUEEN));
     raw.skills.skill1!.effects.push(
-      { kind: 'state', state: 'followUp', trigger: 'burstUse', target: 'self', durationSeconds: 2 },
+      { kind: 'state', state: 'followUp', trigger: 'burstUse', target: 'self', buffType: 'buff', durationSeconds: 2 },
       ...effects,
     );
     return planTeamRun(

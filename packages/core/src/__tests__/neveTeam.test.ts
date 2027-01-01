@@ -27,13 +27,27 @@ describe('ネヴェの定義', () => {
     ]);
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects).toMatchObject([
-      { kind: 'timed', trigger: 'fullBurstStart', target: 'self', stat: 'pierce', durationShotsRef: 1 },
-      { kind: 'timed', trigger: 'fullBurstStart', target: 'self', stat: 'attack', durationShotsRef: 3 },
+      {
+        kind: 'timed',
+        trigger: 'fullBurstStart',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'pierce',
+        durationShotsRef: 1,
+      },
+      {
+        kind: 'timed',
+        trigger: 'fullBurstStart',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'attack',
+        durationShotsRef: 3,
+      },
     ]);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'critRate' },
-      { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'hitRate' },
+      { kind: 'timed', trigger: 'burstUse', target: 'self', buffType: 'buff', stat: 'critRate' },
+      { kind: 'timed', trigger: 'burstUse', target: 'self', buffType: 'buff', stat: 'hitRate' },
     ]);
   });
 });

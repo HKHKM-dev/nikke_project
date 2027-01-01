@@ -139,6 +139,7 @@ describe('notes の effect・refers', () => {
       kind: 'timed',
       stat: 'critDamage',
       target: 'allies',
+     
       trigger: 'unknown',
     });
     expect(def.skills.skill2.notes?.[2]?.effect?.trigger).toBe('damaged');
@@ -154,7 +155,13 @@ describe('notes の effect・refers', () => {
       [{ kind: 'unimplemented', effect: { kind: 'timed', stat: 'attack', target: 'self' } }, /trigger.*required/],
       [{ kind: 'unimplemented', effect: { kind: 'passive', target: 'self' } }, /stat.*required/],
       [{ kind: 'unimplemented', effect: { kind: 'buff' } }, /expected one of/],
-      [{ kind: 'unimplemented', effect: { kind: 'timed', stat: 'luck', target: 'self', trigger: 'x' } }, /stat/],
+      [
+        {
+          kind: 'unimplemented',
+          effect: { kind: 'timed', stat: 'luck', target: 'self', trigger: 'x' },
+        },
+        /stat/,
+      ],
       [{ kind: 'unimplemented', effect: { kind: 'damage', value: 1 } }, /unknown field/],
       [{ kind: 'unimplemented', refers: 'effects[0]' }, /only allowed in a modeling note/],
       [{ kind: 'modeling', refers: 'effect0' }, /expected "effects\[<index>\]"/],

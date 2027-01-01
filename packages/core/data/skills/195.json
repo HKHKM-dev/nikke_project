@@ -30,6 +30,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "maxStacksRef": 4,
           "durationRef": 5,
           "assumes": {
@@ -83,6 +84,7 @@
           "kind": "timed",
           "trigger": "fullBurstEnd",
           "target": "allies",
+          "buffType": "buff",
           "stat": "burstGaugeSpeed",
           "ref": 1,
           "durationRef": 2,
@@ -98,6 +100,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "stat": "maxAmmo",
           "ref": 3,
           "durationRef": 4,

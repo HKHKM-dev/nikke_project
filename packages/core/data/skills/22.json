@@ -12,6 +12,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 2,
           "durationRef": 3,
@@ -60,6 +61,7 @@
           "kind": "timed",
           "trigger": "burstHit",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 2,
           "durationRef": 3,

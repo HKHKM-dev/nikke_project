@@ -103,6 +103,7 @@
           },
           "delayFrames": 14,
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 3,
           "maxStacksRef": 4,

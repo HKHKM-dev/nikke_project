@@ -120,6 +120,7 @@ describe('基本バースト段階が N の味方に再突入するキャラを�
     kind: 'timed',
     trigger: 'burstUse',
     target: 'allies',
+    buffType: 'buff',
     stat: 'attack',
     ref: 1,
     durationRef: 2,
@@ -151,6 +152,7 @@ describe('編成で決まる対象の枠（fixedTargetsOf）', () => {
     kind: 'timed',
     trigger: 'burstUse',
     target: 'allies',
+    buffType: 'buff',
     stat: 'attack',
     ref: 1,
     durationRef: 2,
@@ -160,6 +162,7 @@ describe('編成で決まる対象の枠（fixedTargetsOf）', () => {
     state: 'swordCoin',
     trigger: 'battleStart',
     target: 'allies',
+    buffType: 'buff',
     durationUntil: 'battleEnd',
     contents: [{ stat: 'attackDamage', ref: 1 }],
   };

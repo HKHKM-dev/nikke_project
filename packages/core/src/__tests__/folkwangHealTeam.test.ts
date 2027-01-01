@@ -64,7 +64,15 @@ describe('同じフレームに付く攻撃力▲（録画 0710 の編成で、�
       edit: (raw) => {
         const effects = raw.skills.burst!.effects;
         Object.assign(effects[0]!, { targetCount: 1, trigger });
-        effects.push({ kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'attack', ref: 3, durationRef: 4 });
+        effects.push({
+          kind: 'timed',
+          trigger: 'burstUse',
+          target: 'self',
+          buffType: 'buff',
+          stat: 'attack',
+          ref: 3,
+          durationRef: 4,
+        });
       },
     });
 

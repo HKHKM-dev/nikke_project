@@ -69,11 +69,13 @@ describe('ルピー：ウィンターショッパーの定義', () => {
       state: 'shopping',
       trigger: 'allyBurstUse',
       target: 'allies',
+      buffType: 'buff',
     });
     expect(def.skills.skill2.effects[1]).toMatchObject({
       kind: 'timed',
       trigger: 'fullBurstEnd',
       target: 'allies',
+      buffType: 'buff',
       stat: 'burstGaugeSpeed',
       condition: { selfState: { state: 'shopping', stacks: 'full' } },
     });

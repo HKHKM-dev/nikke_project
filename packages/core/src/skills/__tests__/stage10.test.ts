@@ -45,11 +45,20 @@ describe('parseSkillDefinition (Stage 10)', () => {
           },
         ),
         skill2: supported(
-          { kind: 'timed', trigger: 'fullBurstStart', target: 'allies', stat: 'reloadSpeed', ref: 1, durationRef: 2 },
+          {
+            kind: 'timed',
+            trigger: 'fullBurstStart',
+            target: 'allies',
+            buffType: 'buff',
+            stat: 'reloadSpeed',
+            ref: 1,
+            durationRef: 2,
+          },
           {
             kind: 'timed',
             trigger: { count: 'lastShot' },
             target: 'self',
+            buffType: 'buff',
             stat: 'chargeSpeed',
             ref: 1,
             durationSeconds: 5,
@@ -61,6 +70,7 @@ describe('parseSkillDefinition (Stage 10)', () => {
           kind: 'timed',
           trigger: 'burstUse',
           target: 'self',
+          buffType: 'buff',
           stat: 'maxAmmo',
           scaling: 'flat',
           ref: 1,
@@ -131,7 +141,15 @@ describe('resolve (Stage 10)', () => {
   const def = parseSkillDefinition(
     definition({
       skill1: supported(
-        { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'maxAmmo', ref: 1, durationRef: 2 },
+        {
+          kind: 'timed',
+          trigger: 'burstUse',
+          target: 'allies',
+          buffType: 'buff',
+          stat: 'maxAmmo',
+          ref: 1,
+          durationRef: 2,
+        },
         { kind: 'cooldownReduction', trigger: 'fullBurstStart', target: 'allies', ref: 3 },
       ),
       skill2: supported(

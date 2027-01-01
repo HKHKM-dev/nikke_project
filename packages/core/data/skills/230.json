@@ -48,6 +48,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "pierce",
           "durationShotsRef": 2,
           "assumes": {
@@ -64,6 +65,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 1,
           "durationShotsRef": 2,

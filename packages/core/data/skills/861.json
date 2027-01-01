@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,
@@ -20,6 +21,7 @@
           "kind": "timed",
           "trigger": "fullBurstEnd",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,
@@ -35,6 +37,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "trueDamage",
           "ref": 3,
           "durationRef": 4,
@@ -57,6 +60,7 @@
             "everySeconds": 15
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 1,
           "durationRef": 2,
@@ -76,6 +80,7 @@
             "everySeconds": 15
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "trueDamage",
           "ref": 4,
           "durationRef": 5,
@@ -128,6 +133,7 @@
             "count": "weaponChangeShot"
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 4,
           "durationRef": 5,

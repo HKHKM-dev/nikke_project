@@ -73,6 +73,7 @@
             "counterUp": "heroLevel"
           },
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Water",
           "stat": "elementDamage",
           "ref": 4,
@@ -94,6 +95,7 @@
             "counterUp": "heroLevel"
           },
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Water",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -123,6 +125,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationUntil": "battleEnd",
           "contents": [
@@ -147,6 +150,7 @@
             "everyRef": 4
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 6,
           "durationUntil": "battleEnd",
           "assumes": {
@@ -185,6 +189,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Water",
           "stat": "attackDamage",
           "ref": 1,
@@ -201,6 +206,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Water",
           "stat": "elementDamage",
           "ref": 3,

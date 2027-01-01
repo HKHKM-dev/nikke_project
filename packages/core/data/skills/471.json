@@ -14,6 +14,7 @@
             }
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 5,
           "durationUntil": "battleEnd",
           "assumes": {
@@ -47,6 +48,7 @@
             }
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 2,
           "durationRef": 8,
@@ -155,6 +157,7 @@
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "none",
           "stat": "fixedChargeTime",
           "ref": 1,
           "durationUntil": "battleEnd",
@@ -173,6 +176,7 @@
             "chargeFull": true
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 3,
           "durationRef": 4,
@@ -188,6 +192,7 @@
           "kind": "timed",
           "trigger": "burstStage3Enter",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 5,
           "durationRef": 6,
@@ -205,6 +210,7 @@
             "chargeFull": true
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "chargeDamage",
           "ref": 7,
           "durationShotsRef": 8,
@@ -225,6 +231,7 @@
             "chargeFull": true
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "sequentialAttackDamage",
           "ref": 9,
           "durationShotsRef": 10,
@@ -245,6 +252,7 @@
             "chargeFull": true
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "pierce",
           "durationRef": 2,
           "assumes": {
@@ -279,6 +287,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 3,
           "durationRef": 4,
@@ -291,6 +300,7 @@
           "state": "sevenDwarvesFullyActive",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "unknown",
           "maxStacksRef": 5,
           "stacksPerFireRef": 5,
           "durationUntil": "battleEnd",

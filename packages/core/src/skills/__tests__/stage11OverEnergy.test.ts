@@ -53,7 +53,14 @@ describe('語彙の検証', () => {
   it('rejects { counterFull } outside counterChange and an unknown counter', () => {
     expect(() =>
       parseSkillDefinition(
-        withSkill2({ kind: 'timed', trigger: { counterFull: 'overEnergy' }, target: 'self', stat: 'attack', ref: 1 }),
+        withSkill2({
+          kind: 'timed',
+          trigger: { counterFull: 'overEnergy' },
+          target: 'self',
+          buffType: 'buff',
+          stat: 'attack',
+          ref: 1,
+        }),
       ),
     ).toThrow();
     expect(() => parseSkillDefinition(withSkill2({ ...reset, trigger: { counterFull: 'unknown' } }))).toThrow(

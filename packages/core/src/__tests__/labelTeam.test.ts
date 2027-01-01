@@ -31,6 +31,7 @@ describe('レーベルの定義', () => {
         kind: 'timed',
         trigger: 'battleStart',
         target: 'self',
+        buffType: 'buff',
         stat: 'burstGaugeSpeed',
         condition: { selfState: { state: 'delusion' } },
       },
@@ -38,6 +39,7 @@ describe('レーベルの定義', () => {
         kind: 'timed',
         trigger: 'battleStart',
         target: 'self',
+        buffType: 'buff',
         stat: 'attack',
         condition: { selfState: { state: 'delusion' } },
       },
@@ -51,7 +53,7 @@ describe('レーベルの定義', () => {
       },
     ]);
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'state', state: 'sharedDelusion', trigger: 'burstUse', target: 'self' },
+      { kind: 'state', state: 'sharedDelusion', trigger: 'burstUse', target: 'self', buffType: 'buff' },
     ]);
     expect(def.skills.burst.notes?.map((n) => n.kind)).toEqual(['indirect']);
   });

@@ -52,6 +52,7 @@ describe('シンデレラの定義', () => {
       kind: 'timed',
       trigger: { count: 'fullChargeShot' },
       target: 'self',
+      buffType: 'buff',
       stat: 'chargeSpeed',
       ref: 3,
       durationUntil: 'reloadEnd',
@@ -102,6 +103,7 @@ describe('美しさと S1 の攻撃力▲の読み直し（段 6 の PR 2）', (
       kind: 'timed',
       trigger: 'burstStage3Enter',
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
       scaling: 'casterFinalMaxHp',
       ref: 1,
@@ -109,10 +111,25 @@ describe('美しさと S1 の攻撃力▲の読み直し（段 6 の PR 2）', (
     });
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects).toMatchObject([
-      { kind: 'state', state: 'decoy', trigger: 'battleStart', target: 'self', durationUntil: 'battleEnd' },
-      { kind: 'state', state: 'decoy', trigger: 'burstStage3Enter', target: 'self', durationUntil: 'battleEnd' },
       {
         kind: 'state',
+        state: 'decoy',
+        trigger: 'battleStart',
+        target: 'self',
+        buffType: 'none',
+        durationUntil: 'battleEnd',
+      },
+      {
+        kind: 'state',
+        state: 'decoy',
+        trigger: 'burstStage3Enter',
+        target: 'self',
+        buffType: 'none',
+        durationUntil: 'battleEnd',
+      },
+      {
+        kind: 'state',
+        buffType: 'buff',
         state: 'beauty',
         trigger: { everySeconds: 3 },
         condition: { selfState: { state: 'decoy', present: true } },

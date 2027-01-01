@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 1,
           "durationRef": 2,
@@ -26,6 +27,7 @@
             "count": "lastShot"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 1,
           "durationRef": 2,
@@ -45,6 +47,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "hitRate",
           "ref": 4,
           "durationRef": 5,

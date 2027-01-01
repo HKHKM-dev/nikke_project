@@ -30,7 +30,15 @@ function withBurst(effects: Record<string, unknown>[]): unknown {
   return copy;
 }
 
-const FIXED = { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'fixedChargeTime', ref: 10, durationRef: 2 };
+const FIXED = {
+  kind: 'timed',
+  trigger: 'burstUse',
+  target: 'self',
+  buffType: 'buff',
+  stat: 'fixedChargeTime',
+  ref: 10,
+  durationRef: 2,
+};
 const AUTO = { kind: 'autoAttack', trigger: 'burstUse', ref: 1, intervalSeconds: 0.25, durationRef: 2 };
 
 describe('アニス：スター（17）の S2 とバースト', () => {

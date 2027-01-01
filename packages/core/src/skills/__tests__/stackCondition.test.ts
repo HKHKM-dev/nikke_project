@@ -32,6 +32,7 @@ const grant = {
   state: 'camouflage',
   trigger: 'fullBurstStart',
   target: 'self',
+  buffType: 'buff',
   maxStacks: 5,
   durationUntil: 'battleEnd',
 };
@@ -39,6 +40,7 @@ const timedWith = (selfState: unknown, stat = 'attack') => ({
   kind: 'timed',
   trigger: 'fullBurstStart',
   target: 'self',
+  buffType: 'buff',
   stat,
   ref: 1,
   durationRef: 2,
@@ -275,6 +277,7 @@ describe('perCount の件の値を 1 パス目でも掛ける（skills/holders.t
     kind: 'timed',
     trigger: 'fullBurstStart',
     target: 'self',
+    buffType: 'buff',
     stat,
     ref: 1,
     durationRef: 2,

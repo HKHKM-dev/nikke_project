@@ -10,6 +10,7 @@
           "state": "camouflage",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 1,
           "contents": [
             {
@@ -38,6 +39,7 @@
             "inFullBurst": true
           },
           "target": "self",
+          "buffType": "buff",
           "durationRef": 1,
           "claims": [
             "C-0314",
@@ -145,6 +147,7 @@
             "count": "weaponChangeShot"
           },
           "target": "enemy",
+          "buffType": "debuff",
           "durationRef": 4,
           "leadFrames": 2,
           "contents": [

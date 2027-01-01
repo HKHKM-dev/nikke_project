@@ -12,6 +12,7 @@
             "chanceRef": 3
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,
@@ -33,6 +34,7 @@
             "everySeconds": 9
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "maxAmmo",
           "ref": 1,
           "durationRef": 2,

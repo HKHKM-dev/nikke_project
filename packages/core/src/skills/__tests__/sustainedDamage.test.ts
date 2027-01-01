@@ -38,7 +38,15 @@ describe('sustainedDamage stat', () => {
         skill2: { effects: [], notes: [{ ja: 'なし', en: 'none', kind: 'noDamage' }] },
         burst: {
           effects: [
-            { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'sustainedDamage', ref: 1, durationRef: 2 },
+            {
+              kind: 'timed',
+              trigger: 'burstUse',
+              target: 'self',
+              buffType: 'buff',
+              stat: 'sustainedDamage',
+              ref: 1,
+              durationRef: 2,
+            },
           ],
         },
       },

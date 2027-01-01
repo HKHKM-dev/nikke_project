@@ -64,6 +64,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetClass": "Attacker",
           "stat": "attack",
           "ref": 4,

@@ -67,7 +67,7 @@ describe('firesDuring の読み込み', () => {
       skill1: {
         effects: [
           kind === 'timed'
-            ? { kind, trigger, target: 'self', stat: 'attack', ref: 1, durationSeconds: 5 }
+            ? { kind, trigger, target: 'self', buffType: 'buff', stat: 'attack', ref: 1, durationSeconds: 5 }
             : { kind, trigger, target: 'allies', ref: 1 },
         ],
       },

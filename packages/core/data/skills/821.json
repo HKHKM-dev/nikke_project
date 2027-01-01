@@ -11,6 +11,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "chargeSpeed",
           "ref": 1,
           "durationShotsRef": 2,
@@ -24,6 +25,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "chargeDamage",
           "scaling": "perFinalMaxAmmo",
           "ref": 3,
@@ -63,6 +65,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "maxAmmo",
           "scaling": "flat",
           "ref": 2,
@@ -80,6 +83,7 @@
           "state": "freezingWitch",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "unknown",
           "durationShotsRef": 2,
           "contents": [
             {

@@ -8,12 +8,13 @@ import {
   type ResolvedShotCountTrigger,
 } from '../resolve.ts';
 import { tiedAtCutoff } from '../ranking.ts';
-import { namedStateGroup, namedStateIsDebuff, statesMatching, type NamedStateId } from '../states.ts';
+import { isImmunityTarget, isRemovableDebuff } from '../buffType.ts';
+import { namedStateGroup, statesMatching, type NamedStateId } from '../states.ts';
 import { isEffectTarget, type FireContext } from '../targets.ts';
 
 const buffKey = (holder: number, stat: BuffStat): string => `${holder}:${stat}`;
 import { chanceQ, shotsOf, type ShotEvent } from '../triggers.ts';
-import { type BuffStat, isAllyDecrease, type EffectCondition, type RankTie } from '../types.ts';
+import { type BuffStat, type EffectCondition, type RankTie } from '../types.ts';
 import type { AppliedRecord } from '../timeline.ts';
 import {
   ENEMY,
@@ -29,7 +30,14 @@ import {
   pickRemoveDebuff,
 } from './types.ts';
 import { HP_RATIO_EPS } from './hpViews.ts';
-import { closeTakesEffect, insertSorted, isBuffUp, isStackableBuffTrack, isStackableDebuffTrack } from './items.ts';
+import {
+  buffTypedOf,
+  closeTakesEffect,
+  insertSorted,
+  isBuffUp,
+  isStackableBuffTrack,
+  isStackableDebuffTrack,
+} from './items.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
 import type { Sources } from './sources.ts';
@@ -99,7 +107,7 @@ export function createFire({
   };
   /**
    * デバフ効果免疫（removeDebuff の immunity。plan/design-ade.md 9 節）の、持ち主ごとの残りの個数。ループのフレームの順に、免疫が付いて増え、
-   * デバフの印の付いた状態の付与を防いで減る（付与は、付く始まりではなく登録したフレームで防ぐ）
+   * デバフの付与（buffType.ts の isImmunityTarget）を防いで減る（付与は、付く始まりではなく登録したフレームで防ぐ）
    */
   const immunities = slots.map(() => 0);
   /** フレーム f に HP の割合が threshold（割合）以上の味方の枠の数（判定は HP の割合のほかの読み方と同じく誤差を許す） */
@@ -204,8 +212,8 @@ export function createFire({
     slots.forEach((target, holder) => {
       if (target === null) return;
       if (!isEffectTarget(g.grant, group.sourceSlotIndex, holder, target.character, context)) return;
-      // デバフ効果免疫があれば、デバフの印の付いた状態の付与（解除不可を除く）を 1 回防ぎ、免疫を 1 個減らす（C-1638）
-      if (immunities[holder]! > 0 && namedStateIsDebuff(group.state) && g.grant.undispellable !== true) {
+      // デバフ効果免疫があれば、デバフの付与を 1 回防ぎ、免疫を 1 個減らす（C-1638）
+      if (immunities[holder]! > 0 && isImmunityTarget(g.grant)) {
         immunities[holder]!--;
         return;
       }
@@ -281,7 +289,7 @@ export function createFire({
     for (const track of src.targets) pushExtension(track, { frame, frames: src.effect.frames });
   };
   /**
-   * 持ち主ごとの、デバフ 1 個ごとの件の列。デバフの印の付いた状態（解除不可を除く）は状態ごと、味方の timed の▼は効果ごと
+   * 持ち主ごとの、デバフ 1 個ごとの件の列。名前のあるデバフは状態ごと、名前の無いデバフ（timed）は効果ごと
    * （plan/design-debuff-removal-timed.md 2.1・2.2 節）。件の列は組み立ての後に増えないので、初めての発火で作る
    */
   let debuffTracks: HeldTrack[][][] | undefined;
@@ -291,27 +299,26 @@ export function createFire({
    */
   const pendingRemoveDebuffs = new Map<number, RemoveDebuffSource[]>();
   /**
-   * デバフ解除の効くフレーム at（ループがいるフレーム）に効いている、味方のデバフ（印の付いた状態と、timed の▼）の
+   * デバフ解除の効くフレーム at（ループがいるフレーム）に効いている、味方のデバフ（buffType.ts の isRemovableDebuff）の
    * 件を、対象の味方ごとに count 個まで、スタックごと閉じる（選び方は pickRemoveDebuff）。at のすべての段の付与を登録した後に呼ぶ
    */
   const fireRemoveDebuff = (src: RemoveDebuffSource, at: number): void => {
     debuffTracks ??= slots.map((_, holder) => {
       const byState = new Map<NamedStateId, HeldTrack[]>();
-      const allyDecreases: HeldTrack[][] = [];
+      const unnamed: HeldTrack[][] = [];
       for (const track of tracks) {
-        const o = track.origin;
         if (track.holder !== holder) continue;
-        if (o.kind === 'timed' && isAllyDecrease(o.effect)) {
-          allyDecreases.push([track]);
+        const effect = buffTypedOf(track);
+        if (effect === null || !isRemovableDebuff(effect)) continue;
+        if (!('state' in effect)) {
+          unnamed.push([track]);
           continue;
         }
-        if (o.kind !== 'state' || !namedStateIsDebuff(o.state)) continue;
-        if (o.grant.undispellable === true) continue;
-        const list = byState.get(o.state);
-        if (list === undefined) byState.set(o.state, [track]);
+        const list = byState.get(effect.state);
+        if (list === undefined) byState.set(effect.state, [track]);
         else list.push(track);
       }
-      return [...byState.values(), ...allyDecreases];
+      return [...byState.values(), ...unnamed];
     });
     // 持ち主ごとに、at に効いているデバフと、その最も早い始まり。at に別の解除が閉じた件の列はもう外れているので数えない。removable は
     // そのうちこの解除で外れるもの（閉じても付与が勝つ件の列（免疫は同じフレームの付与も外すので除かない）と、閉じるフレームを読まない確率の件の列を除く）。外すのは removable から選び
@@ -331,10 +338,9 @@ export function createFire({
           return starts.length === 0 ? [] : [{ tracks: ts, firstStart: Math.min(...starts) }];
         }),
       );
-    // デバフ効果免疫は、印の付いた状態だけを外す（timed の▼は外さない。plan/design-ade.md 9 節）
     const candidates = (removable: boolean) =>
       effect.immunity === true
-        ? heldOf(removable).map((debuffs) => debuffs.filter((d) => d.tracks[0]!.origin.kind === 'state'))
+        ? heldOf(removable).map((debuffs) => debuffs.filter((d) => isImmunityTarget(buffTypedOf(d.tracks[0]!)!)))
         : heldOf(removable);
     const pick = effect.target === 'debuffedRandom' ? effect.pick : undefined;
     const { chosen } = pickRemoveDebuff(candidates(true), effect.count, pick);

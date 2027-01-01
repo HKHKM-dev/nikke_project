@@ -188,12 +188,11 @@ export type RemoveStateEffect = {
 
 /**
  * 「デバフ効果解除 N 個」（plan/design-debuff-removal.md 2.2 節）。効くフレーム（発火のフレーム。delayFrames があればその後）に、
- * そのフレームまでに付いた状態から、対象の味方ごとに、デバフの印の付いた状態（skills/states.ts の debuff）を count 個、スタックごと外す
+ * そのフレームまでに付いた状態から、対象の味方ごとに、デバフ（skills/buffType.ts の isRemovableDebuff）を count 個、スタックごと外す
  * （解除不可の件は外さない）。target は味方全体（allies）か、デバフのかかった味方からランダムに N 機（debuffedRandom。N は
- * targetCount / targetCountRef。デバフのかかった味方が N 機以下なら全員。より多いときは選び方を確かめていないので、枠の若い順）。状態が
+ * targetCount / targetCountRef。デバフのかかった味方が N 機以下なら全員。より多いときは選び方を確かめていないので、枠の若い順）。デバフが
  * count 個より多く付いた味方では、付いたのが早い順（確かめていない）。決め打ちで選んだ時は sim の枠の注記を出す。
- * 味方に付く timed の▼（isAllyDecrease。plan/design-debuff-removal-timed.md 2.1 節）も外す。1 個は状態か▼の効果 1 つで、▲は外れない。
- * 定義を書くときの決まり: 恩恵の▼（受けるダメージ▼など）を味方の timed の decrease で書くと外れてしまうので、notes か状態の中身で書く
+ * 1 個は、状態 1 つか、名前の無い効果（timed）1 つ（plan/design-debuff-removal-timed.md 2.1 節）
  */
 export type RemoveDebuffEffect = TargetCountFields & {
   kind: 'removeDebuff';
@@ -204,8 +203,8 @@ export type RemoveDebuffEffect = TargetCountFields & {
   /** 時間の周期のきっかけの発動から外すまでのフレーム（coverHeal の delayFrames と同じ） */
   delayFrames?: number;
   /**
-   * 「デバフ効果免疫 N 個」（plan/design-ade.md 9 節。C-1638・C-1639）。効くフレームに、対象の味方ごとに、付いているデバフの印の付いた状態を
-   * count 個まで外し、外さなかった分を免疫として持つ（持てるのは count 個まで）。免疫は、その味方への次のデバフの印の付いた状態の付与を
+   * 「デバフ効果免疫 N 個」（plan/design-ade.md 9 節。C-1638・C-1639）。効くフレームに、対象の味方ごとに、付いているデバフの状態を
+   * count 個まで外し、外さなかった分を免疫として持つ（持てるのは count 個まで）。免疫は、その味方への次のデバフの状態の付与を
    * 1 回ずつ防ぐ（付与の件を足さない）。味方に付く timed の▼は、外さず防がない（確かめていない）。target は allies だけ。
    * 免疫が付くフレームちょうどに付いた状態も外す（枠の左右によらない。C-1833）。扱わないもの: スタック量の増加（stackChange）は
    * 防がない。確率のきっかけの付与も、確率によらず防いで免疫を使う
@@ -294,7 +293,7 @@ export type AllStackableChangeEffect = FixedTargetFields & {
   targetClass?: NikkeClass;
   amount?: number;
   amountRef?: number;
-  /** 「スタック可能デバフ効果のスタック量 N 個▼」。減らす先は、デバフの印（states.ts の debuff）と上限のある状態。最後の 1 段は残す（plan/design-maids.md 9.2 節） */
+  /** 「スタック可能デバフ効果のスタック量 N 個▼」。減らす先は skills/buffType.ts の isStackableDebuff。最後の 1 段は残す（plan/design-maids.md 9.2 節） */
   decrease?: true;
   condition?: EffectCondition;
   assumes?: LocalizedText;

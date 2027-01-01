@@ -66,6 +66,7 @@ const MODERNIA_DEF = {
       kind: 'timed',
       trigger: { count: 'normalHit', everyRef: 2 },
       target: 'self',
+      buffType: 'buff',
       stat: 'critDamage',
       ref: 3,
       maxStacksRef: 4,
@@ -75,6 +76,7 @@ const MODERNIA_DEF = {
       kind: 'timed',
       trigger: { count: 'normalHit', everyRef: 2 },
       target: 'self',
+      buffType: 'debuff',
       stat: 'maxAmmo',
       decrease: true,
       ref: 6,
@@ -83,11 +85,20 @@ const MODERNIA_DEF = {
     },
   ),
   skill2: supported(
-    { kind: 'timed', trigger: 'fullBurstStart', target: 'allies', stat: 'hitRate', ref: 1, durationRef: 2 },
+    {
+      kind: 'timed',
+      trigger: 'fullBurstStart',
+      target: 'allies',
+      buffType: 'buff',
+      stat: 'hitRate',
+      ref: 1,
+      durationRef: 2,
+    },
     {
       kind: 'timed',
       trigger: { count: 'normalHit', everyRef: 3 },
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
       ref: 4,
       durationRef: 5,
@@ -95,7 +106,7 @@ const MODERNIA_DEF = {
     },
   ),
   burst: supported(
-    { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'infiniteAmmo', durationRef: 2 },
+    { kind: 'timed', trigger: 'burstUse', target: 'self', buffType: 'buff', stat: 'infiniteAmmo', durationRef: 2 },
     { kind: 'weaponChange', trigger: 'burstUse', damageRef: 1, durationRef: 2 },
   ),
 };
@@ -114,7 +125,15 @@ describe('parseSkillDefinition (Stage 11 モダニア, 7.1)', () => {
     });
   });
 
-  const timed = { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'attack', ref: 1, durationRef: 2 };
+  const timed = {
+    kind: 'timed',
+    trigger: 'burstUse',
+    target: 'self',
+    buffType: 'buff',
+    stat: 'attack',
+    ref: 1,
+    durationRef: 2,
+  };
   const parse =
     (e: unknown, slot = 'skill1') =>
     () =>
@@ -364,11 +383,20 @@ describe('condition "自分が 〈stat〉 増加状態なら" (2.4・3.3)', () =
     const def = parseSkillDefinition(
       definition({
         skill2: supported(
-          { kind: 'timed', trigger: 'battleStart', target: 'self', stat: 'hitRate', ref: 1, durationSeconds: 3 },
+          {
+            kind: 'timed',
+            trigger: 'battleStart',
+            target: 'self',
+            buffType: 'buff',
+            stat: 'hitRate',
+            ref: 1,
+            durationSeconds: 3,
+          },
           {
             kind: 'timed',
             trigger: { count: 'normalHit', every: 30 },
             target: 'self',
+            buffType: 'buff',
             stat: 'attack',
             ref: 4,
             durationSeconds: 1.02,

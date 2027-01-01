@@ -10,6 +10,7 @@
           "state": "persona",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "contents": [
             {
@@ -37,6 +38,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 1,

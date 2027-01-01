@@ -51,6 +51,7 @@ describe('teamAmmo の読み込み', () => {
           kind: 'timed',
           trigger: { count: 'teamAmmo', every: 200 },
           target: 'self',
+          buffType: 'buff',
           stat: 'attack',
           ref: 3,
           durationRef: 4,

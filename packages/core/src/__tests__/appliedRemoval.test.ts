@@ -28,6 +28,7 @@ const grant = (every: number) => ({
   state: 'camouflage',
   trigger: { count: 'normalShot', every },
   target: 'self',
+  buffType: 'buff',
   durationSeconds: 10,
 });
 const removal = (extra: Record<string, unknown> = {}) => ({
@@ -55,6 +56,7 @@ describe('解除の { applied } の読み込み', () => {
       state: 'batonPass',
       trigger: { applied: 'camouflage' },
       target: 'self',
+      buffType: 'buff',
       durationUntil: 'battleEnd',
     };
     const onChained = { ...removal(), trigger: { applied: 'batonPass' } };

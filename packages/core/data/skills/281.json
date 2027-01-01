@@ -91,6 +91,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "infiniteAmmo",
           "durationRef": 4,
           "claims": [
@@ -147,6 +148,7 @@
           "state": "fervor",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "contents": [
             {
@@ -244,6 +246,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "infiniteAmmo",
           "durationRef": 4,
           "claims": [
@@ -254,6 +257,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 9,

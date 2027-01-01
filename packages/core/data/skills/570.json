@@ -12,6 +12,7 @@
             "counterFull": "battery"
           },
           "target": "self",
+          "buffType": "unknown",
           "durationUntil": {
             "counterEmpty": "battery"
           },
@@ -58,6 +59,7 @@
             "everyRef": 7
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "sustainedDamage",
           "ref": 8,
           "durationRef": 9,
@@ -105,6 +107,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "targetWeapon": "AR",
           "targetElement": "Wind",
           "stat": "sustainedDamage",
@@ -187,6 +190,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "sustainedDamage",
           "ref": 10,
           "durationRef": 11,

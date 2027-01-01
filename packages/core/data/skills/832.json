@@ -11,6 +11,7 @@
             "count": "coreHit"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "pierceDamage",
           "ref": 3,
           "durationRef": 4,
@@ -52,6 +53,7 @@
             "cooldown": true
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "pierce",
           "durationRef": 1,
           "assumes": {
@@ -69,6 +71,7 @@
             "cooldown": true
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 4,
           "durationRef": 5,
@@ -83,6 +86,7 @@
             "cooldown": true
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 2,
@@ -116,6 +120,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 2,
           "durationRef": 3,

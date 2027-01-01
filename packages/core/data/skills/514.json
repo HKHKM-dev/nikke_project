@@ -23,6 +23,7 @@
             "ended": "prediction"
           },
           "target": "self",
+          "buffType": "debuff",
           "durationUntil": "reloadEnd",
           "contents": [
             {
@@ -92,6 +93,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "reloadEnd",
           "contents": [
             {
@@ -114,6 +116,7 @@
             }
           },
           "target": "self",
+          "buffType": "buff",
           "condition": {
             "selfState": "overheatI"
           },
@@ -145,6 +148,7 @@
             }
           },
           "target": "self",
+          "buffType": "buff",
           "condition": {
             "selfState": "overheatII"
           },
@@ -171,6 +175,7 @@
           "state": "prediction",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "none",
           "durationSeconds": 10,
           "claims": [
             "C-1118",
@@ -181,6 +186,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "infiniteAmmo",
           "durationSeconds": 10,
           "claims": [
@@ -192,6 +198,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "pierce",
           "durationSeconds": 10,
           "claims": [
@@ -203,6 +210,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "pierceDamage",
           "ref": 2,
           "durationSeconds": 10,
@@ -215,6 +223,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 6,
           "durationSeconds": 10,
@@ -227,6 +236,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 3,
           "durationSeconds": 10,
@@ -239,6 +249,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "pierceDamage",
           "ref": 4,
           "durationSeconds": 10,
@@ -254,6 +265,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "maxAmmo",
           "scaling": "flat",
           "ref": 5,

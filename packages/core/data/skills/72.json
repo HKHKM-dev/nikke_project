@@ -34,6 +34,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 4,
           "durationRef": 3,
           "contents": [
@@ -142,6 +143,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationRef": 4,
           "contents": [
@@ -175,6 +177,7 @@
             "fullStack": "strawberryCandy"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "pierceDamage",
           "ref": 6,
           "durationRef": 7,
@@ -210,6 +213,7 @@
           "state": "attract",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "none",
           "durationRef": 5,
           "claims": [
             "C-1181"

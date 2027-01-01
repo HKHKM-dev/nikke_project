@@ -75,7 +75,15 @@ describe('6.3 A: a battleStart buff lasting the whole battle equals the same eff
   const asTimed = skillSlot(21, {
     skill1: supported([
       // 持続は切り捨て（21-B）なので、180 秒の持続は戦闘の最後のフレーム（179.996 秒。V-0086）を覆わない。戦闘より長い持続で書く
-      { kind: 'timed', trigger: 'battleStart', target: 'self', stat: 'attack', ref: 1, durationSeconds: 200 },
+      {
+        kind: 'timed',
+        trigger: 'battleStart',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 1,
+        durationSeconds: 200,
+      },
     ]),
   });
   const asPassive = skillSlot(21, {
@@ -98,7 +106,15 @@ describe('6.3 A: a battleStart buff lasting the whole battle equals the same eff
 describe('6.3 B: a burstUse buff lasting at least one cycle is on from the first activation to the end', () => {
   const slot20s = skillSlot(20, {
     burst: supported([
-      { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'attack', ref: 1, durationSeconds: 20 },
+      {
+        kind: 'timed',
+        trigger: 'burstUse',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 1,
+        durationSeconds: 20,
+      },
     ]),
   });
 
@@ -134,7 +150,15 @@ describe('6.3 C: a zero-duration buff is the same as no effect at all', () => {
   it('produces no window and the same total', () => {
     const zero = skillSlot(22, {
       skill1: supported([
-        { kind: 'timed', trigger: 'battleStart', target: 'self', stat: 'attack', ref: 1, durationSeconds: 0 },
+        {
+          kind: 'timed',
+          trigger: 'battleStart',
+          target: 'self',
+          buffType: 'buff',
+          stat: 'attack',
+          ref: 1,
+          durationSeconds: 0,
+        },
       ]),
     });
     const none = skillSlot(22, {});
@@ -192,7 +216,15 @@ describe('timed buff targets and levels', () => {
   it('gives an allies buff to every slot, including ones without definitions', () => {
     const caster = skillSlot(24, {
       burst: supported([
-        { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'attack', ref: 1, durationRef: 2 },
+        {
+          kind: 'timed',
+          trigger: 'burstUse',
+          target: 'allies',
+          buffType: 'buff',
+          stat: 'attack',
+          ref: 1,
+          durationRef: 2,
+        },
       ]),
     });
     const t = runTeam({
@@ -212,7 +244,15 @@ describe('timed buff targets and levels', () => {
   it('gives a self buff only to the caster', () => {
     const caster = skillSlot(28, {
       burst: supported([
-        { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'attack', ref: 1, durationRef: 2 },
+        {
+          kind: 'timed',
+          trigger: 'burstUse',
+          target: 'self',
+          buffType: 'buff',
+          stat: 'attack',
+          ref: 1,
+          durationRef: 2,
+        },
       ]),
     });
     const t = runTeam({
@@ -243,7 +283,15 @@ describe('timed buff targets and levels', () => {
         27,
         {
           burst: supported([
-            { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'attack', ref: 1, durationRef: 2 },
+            {
+              kind: 'timed',
+              trigger: 'burstUse',
+              target: 'self',
+              buffType: 'buff',
+              stat: 'attack',
+              ref: 1,
+              durationRef: 2,
+            },
           ]),
         },
         scaling,
@@ -267,7 +315,15 @@ describe('burst hit buff snapshot', () => {
     skillSlot(resourceId, {
       burst: supported([
         { kind: 'burstDamage', ref: 3, damageType: 'skill' },
-        { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'attack', ref: 1, durationSeconds: seconds },
+        {
+          kind: 'timed',
+          trigger: 'burstUse',
+          target: 'self',
+          buffType: 'buff',
+          stat: 'attack',
+          ref: 1,
+          durationSeconds: seconds,
+        },
       ]),
     });
 

@@ -15,6 +15,7 @@ const coreHitBuff = {
   kind: 'timed',
   trigger: { count: 'coreHit' },
   target: 'self',
+  buffType: 'buff',
   stat: 'attack',
   ref: 1,
   durationSeconds: 0.05,

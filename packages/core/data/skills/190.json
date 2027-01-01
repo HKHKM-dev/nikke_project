@@ -11,6 +11,7 @@
             "count": "lastShot"
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 1,
           "durationRef": 2,

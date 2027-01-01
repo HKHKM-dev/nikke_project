@@ -15,6 +15,7 @@
             "selfState": "demonsBreath"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 2,
           "maxStacksRef": 3,
@@ -68,6 +69,7 @@
           "state": "demonsBreath",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 2,
           "contents": [
             {
@@ -83,6 +85,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetWeapon": "RL",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -96,6 +99,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetWeapon": "RL",
           "stat": "maxAmmo",
           "scaling": "flat",

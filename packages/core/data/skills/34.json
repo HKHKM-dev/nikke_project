@@ -10,6 +10,7 @@
           "state": "clearVision",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "undispellable": true,
           "contents": [
@@ -40,6 +41,7 @@
           "state": "clearVision",
           "trigger": "fullBurstEnd",
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "undispellable": true,
           "claims": [
@@ -91,6 +93,7 @@
           "ref": 1,
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "claims": [
             "C-1752"
@@ -104,6 +107,7 @@
             "applied": "clearVision"
           },
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "claims": [
             "C-1752"
@@ -119,6 +123,7 @@
           "ref": 1,
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 2,
           "claims": [
             "C-1753"
@@ -138,6 +143,7 @@
           "state": "clearerVision",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "condition": {
             "selfState": "clearVision"
           },

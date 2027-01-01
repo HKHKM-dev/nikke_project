@@ -81,7 +81,15 @@ describe('語彙の検証', () => {
       /can only have the condition selfState/,
     );
     expect(
-      added('skill2', { kind: 'timed', trigger: during, target: 'self', stat: 'attack', ref: 2, durationSeconds: 1 }),
+      added('skill2', {
+        kind: 'timed',
+        trigger: during,
+        target: 'self',
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 2,
+        durationSeconds: 1,
+      }),
     ).toThrow(/only allowed in state grants/);
   });
 });

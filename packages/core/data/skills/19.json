@@ -10,6 +10,7 @@
           "state": "intoTheFraySharpenedResolve",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "none",
           "durationUntil": "battleEnd",
           "claims": [
             "C-0750"
@@ -52,6 +53,7 @@
           },
           "delayFrames": 19,
           "target": "enemy",
+          "buffType": "debuff",
           "durationUntil": "battleEnd",
           "contents": [
             {
@@ -72,6 +74,7 @@
           "state": "openWounds",
           "trigger": "burstUse",
           "target": "enemy",
+          "buffType": "debuff",
           "durationUntil": "battleEnd",
           "assumes": {
             "ja": "槍で付く弱点露出と同じ状態（中身は槍の付与に書いたもの）なので、重ならず 1 件（上書き）とみなす（plan/design-new-chars-1029.md 論点 C）",
@@ -91,6 +94,7 @@
           "state": "intoTheFrayPenetrantWish",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "none",
           "durationRef": 4,
           "claims": [
             "C-0738"
@@ -127,6 +131,7 @@
             }
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "sequentialAttackDamage",
           "ref": 5,
           "durationRef": 6,
@@ -141,6 +146,7 @@
             "selfState": "intoTheFrayPenetrantWish"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "coreDamage",
           "ref": 7,
           "durationRef": 8,
@@ -170,6 +176,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "spinUpSpeed",
           "ref": 2,
           "durationRef": 3,
@@ -185,6 +192,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 4,
           "durationRef": 5,
@@ -196,6 +204,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 6,
           "durationRef": 7,

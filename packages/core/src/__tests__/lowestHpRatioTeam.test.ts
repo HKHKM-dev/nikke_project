@@ -58,6 +58,7 @@ describe('lowestHpRatio の読み込み', () => {
         kind: 'timed',
         trigger: 'burstUse',
         target: 'lowestHpRatio',
+        buffType: 'buff',
         stat: 'attack',
         ref: 1,
         durationSeconds: 1,

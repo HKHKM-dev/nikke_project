@@ -76,6 +76,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "distributedDamage",
           "ref": 2,
           "durationRef": 3,
@@ -107,6 +108,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,
@@ -118,6 +120,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "accumulateRatio",
           "ref": 3,
           "durationRef": 4,

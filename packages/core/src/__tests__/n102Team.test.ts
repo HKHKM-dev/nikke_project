@@ -22,8 +22,21 @@ describe('N102 の定義', () => {
   it('defines the S1 ups on full charge shots, the S2 charge damage up on a cooldown and the Burst ATK up', () => {
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill1.effects).toMatchObject([
-      { kind: 'timed', trigger: { count: 'fullChargeShot' }, target: 'topAttack', stat: 'maxAmmo', scaling: 'flat' },
-      { kind: 'timed', trigger: { count: 'fullChargeShot' }, target: 'topAttack', stat: 'critDamage' },
+      {
+        kind: 'timed',
+        trigger: { count: 'fullChargeShot' },
+        target: 'topAttack',
+        buffType: 'buff',
+        stat: 'maxAmmo',
+        scaling: 'flat',
+      },
+      {
+        kind: 'timed',
+        trigger: { count: 'fullChargeShot' },
+        target: 'topAttack',
+        buffType: 'buff',
+        stat: 'critDamage',
+      },
     ]);
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects).toMatchObject([
@@ -31,13 +44,14 @@ describe('N102 の定義', () => {
         kind: 'timed',
         trigger: { everySeconds: 15, cooldown: true },
         target: 'topAttack',
+        buffType: 'buff',
         stat: 'chargeDamage',
         delayFrames: S2_DELAY,
       },
     ]);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'attack' },
+      { kind: 'timed', trigger: 'burstUse', target: 'allies', buffType: 'buff', stat: 'attack' },
     ]);
   });
 });

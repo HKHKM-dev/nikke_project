@@ -80,6 +80,7 @@ describe('使用武器の変更の状態（weaponChange の state）', () => {
       state: 'memoryIncineration',
       trigger: 'burstUse',
       target: 'self',
+      buffType: 'none',
       durationRef: 4,
       weaponChangeOf: true,
     });

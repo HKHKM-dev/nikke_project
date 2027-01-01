@@ -29,6 +29,7 @@
             "count": "lastShot"
           },
           "target": "allies",
+          "buffType": "buff",
           "maxStacksRef": 4,
           "durationRef": 5,
           "assumes": {

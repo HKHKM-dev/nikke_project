@@ -35,6 +35,7 @@ const marker = (every: number) => ({
   state: 'camouflage',
   trigger: { count: 'normalShot', every },
   target: 'self',
+  buffType: 'buff',
   durationSeconds: 0,
 });
 const healOnApplied = (target: string) => ({ kind: 'heal', trigger: { applied: 'camouflage' }, target, ref: 1 });
@@ -56,13 +57,21 @@ describe('heal の { applied } の読み込み', () => {
       state: 'batonPass',
       trigger: { applied: 'camouflage' },
       target: 'self',
+      buffType: 'buff',
       durationSeconds: 0,
     };
     expect(() =>
       defOf(TORB, [marker(5), chained, { kind: 'heal', trigger: { applied: 'batonPass' }, target: 'self', ref: 1 }]),
     ).toThrow(/do not chain/);
     for (const trigger of ['healed', 'healedByOthers']) {
-      const onHealed = { kind: 'state', state: 'camouflage', trigger, target: 'self', durationSeconds: 0 };
+      const onHealed = {
+        kind: 'state',
+        state: 'camouflage',
+        trigger,
+        target: 'self',
+        buffType: 'buff',
+        durationSeconds: 0,
+      };
       expect(() => defOf(TORB, [onHealed, healOnApplied('self')])).toThrow(/retrigger every frame/);
     }
   });
@@ -114,6 +123,7 @@ describe('きっかけ healedByOthers', () => {
     state: 'camouflage',
     trigger: 'healedByOthers',
     target: 'self',
+    buffType: 'buff',
     durationSeconds: 0,
   };
   const ownHeal = { kind: 'heal', trigger: { count: 'normalShot', every: 7 }, target: 'self', ref: 1 };
@@ -163,6 +173,7 @@ describe('シラツル（620）の誓約解除の書き方（plan/design-heal-tr
       state: 'proofOfViolation',
       trigger: 'healedByOthers',
       target: 'self',
+      buffType: 'debuff',
       maxStacks: 3,
       durationUntil: 'battleEnd',
     };
@@ -172,6 +183,7 @@ describe('シラツル（620）の誓約解除の書き方（plan/design-heal-tr
       trigger: { applied: 'proofOfViolation' },
       condition: { selfState: { state: 'proofOfViolation', stacks: 'full' } },
       target: 'self',
+      buffType: 'buff',
       durationUntil: 'battleEnd',
     };
     const heal = {

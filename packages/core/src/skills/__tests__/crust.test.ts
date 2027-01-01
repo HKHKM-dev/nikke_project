@@ -43,7 +43,15 @@ describe('語彙の検証', () => {
       /partialChargeShot count is only allowed in timed, state grants and removeDebuff/,
     );
     expect(
-      added('skill1', { kind: 'timed', trigger: PARTIAL, target: 'allies', stat: 'attack', ref: 5, durationRef: 6 }),
+      added('skill1', {
+        kind: 'timed',
+        trigger: PARTIAL,
+        target: 'allies',
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 5,
+        durationRef: 6,
+      }),
     ).not.toThrow();
   });
 

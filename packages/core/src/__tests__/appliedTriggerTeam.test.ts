@@ -33,12 +33,14 @@ const marker = (every: number) => ({
   state: 'camouflage',
   trigger: { count: 'normalShot', every },
   target: 'self',
+  buffType: 'buff',
   durationSeconds: 0,
 });
 const onApplied = (stat: string, durationSeconds: number, target = 'self') => ({
   kind: 'timed',
   trigger: { applied: 'camouflage' },
   target,
+  buffType: 'buff',
   stat,
   ref: 1,
   durationSeconds,
@@ -50,6 +52,7 @@ describe('{ applied } を timed・付与に開く読み込み', () => {
     state: 'batonPass',
     trigger: { applied: 'camouflage' },
     target: 'allies',
+    buffType: 'buff',
     durationSeconds: 1,
   };
 
@@ -72,7 +75,14 @@ describe('{ applied } を timed・付与に開く読み込み', () => {
   });
 
   it('does not chain inside a definition (timed and grants), but damage may look at a state granted on it', () => {
-    const chained = { kind: 'timed', trigger: { applied: 'batonPass' }, target: 'self', stat: 'attack', ref: 1 };
+    const chained = {
+      kind: 'timed',
+      trigger: { applied: 'batonPass' },
+      target: 'self',
+      buffType: 'buff',
+      stat: 'attack',
+      ref: 1,
+    };
     expect(() => defOf(TORB, [grant, { ...chained, durationSeconds: 1 }])).toThrow(/do not chain/);
     expect(() => defOf(TORB, [grant, { ...grant, state: 'followUp', trigger: { applied: 'batonPass' } }])).toThrow(
       /do not chain/,
@@ -118,6 +128,7 @@ describe('{ applied } の発火（timed・付与）', () => {
       state: 'camouflage',
       trigger: 'battleStart',
       target: 'allies',
+      buffType: 'buff',
       durationSeconds: 1,
     };
     const stack = {
@@ -125,6 +136,7 @@ describe('{ applied } の発火（timed・付与）', () => {
       state: 'batonPass',
       trigger: { applied: 'camouflage' },
       target: 'self',
+      buffType: 'buff',
       maxStacks: 5,
       durationUntil: 'battleEnd',
     };
@@ -147,6 +159,7 @@ describe('{ applied } の発火（timed・付与）', () => {
       state: 'persona',
       trigger: 'battleStart',
       target: 'self',
+      buffType: 'buff',
       durationUntil: 'battleEnd',
     };
     const onPersona = { ...onApplied('attack', 1), trigger: { applied: 'persona' } };
@@ -155,12 +168,20 @@ describe('{ applied } の発火（timed・付与）', () => {
   });
 
   it('does not chain across definitions, while damage still fires on the chained record', () => {
-    const atStart = { kind: 'state', state: 'camouflage', trigger: 'battleStart', target: 'self', durationSeconds: 1 };
+    const atStart = {
+      kind: 'state',
+      state: 'camouflage',
+      trigger: 'battleStart',
+      target: 'self',
+      buffType: 'buff',
+      durationSeconds: 1,
+    };
     const pass = {
       kind: 'state',
       state: 'batonPass',
       trigger: { applied: 'camouflage' },
       target: 'allies',
+      buffType: 'buff',
       durationSeconds: 1,
     };
     const onPass = { ...onApplied('attack', 1), trigger: { applied: 'batonPass' } };
@@ -175,11 +196,19 @@ describe('{ applied } の発火（timed・付与）', () => {
   });
 
   it('puts the effect on the stage of the grants of the state (stage 1 is seen by a same-frame condition)', () => {
-    const atStart = { kind: 'state', state: 'camouflage', trigger: 'battleStart', target: 'self', durationSeconds: 1 };
+    const atStart = {
+      kind: 'state',
+      state: 'camouflage',
+      trigger: 'battleStart',
+      target: 'self',
+      buffType: 'buff',
+      durationSeconds: 1,
+    };
     const conditional = {
       kind: 'timed',
       trigger: 'battleStart',
       target: 'self',
+      buffType: 'buff',
       stat: 'critRate',
       ref: 1,
       durationSeconds: 1,

@@ -49,7 +49,14 @@ describe('enemyState の否定の形', () => {
     expect(patched('skill1', CARD, { condition: { inFullBurst: true } })).toThrow(
       /a grant on the enemy can only have the conditions selfState and enemyState/,
     );
-    const shots = { kind: 'timed', trigger: { count: 'normalHit' }, target: 'self', stat: 'attackDamage', ref: 6 };
+    const shots = {
+      kind: 'timed',
+      trigger: { count: 'normalHit' },
+      target: 'self',
+      buffType: 'buff',
+      stat: 'attackDamage',
+      ref: 6,
+    };
     expect(
       patched('skill1', 2, { ...shots, durationShotsRef: 7, condition: { enemyState: 'callingCard' } }),
     ).not.toThrow();

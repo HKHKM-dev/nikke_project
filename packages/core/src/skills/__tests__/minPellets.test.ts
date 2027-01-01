@@ -97,6 +97,7 @@ describe('プリバティ：アンカインド・メイド（313）の S2 のリ
       kind: 'timed',
       trigger: { count: 'normalShot', minPelletsRef: 1 },
       target: 'self',
+      buffType: 'buff',
       stat: 'reloadSpeed',
       ref: 2,
       durationRef: 3,

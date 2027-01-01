@@ -13,6 +13,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationRef": 4,
           "contents": [

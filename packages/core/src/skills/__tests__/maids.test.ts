@@ -2,7 +2,7 @@
 // 種類 fullBurstEnd の語彙の検証
 import { describe, expect, it } from 'vitest';
 import { resolveAppliedPauses } from '../burstDamage.ts';
-import { namedStateIsDebuff } from '../states.ts';
+import { isRemovableDebuff } from '../buffType.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS, resolveAllStackableChanges } from '../resolve.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
@@ -76,8 +76,8 @@ describe('removeDebuff の検証', () => {
 
   it('accepts the definition and marks only Drunken as a debuff state', () => {
     expect(() => parseSkillDefinition(COCOA)).not.toThrow();
-    expect(namedStateIsDebuff('drunken')).toBe(true);
-    expect(namedStateIsDebuff('hangover')).toBe(false);
+    expect(isRemovableDebuff({ state: 'drunken', buffType: 'debuff' })).toBe(true);
+    expect(isRemovableDebuff({ state: 'hangover', buffType: 'debuff' })).toBe(false);
   });
 
   it('needs targetCount only for debuffedRandom, a known target, and delayFrames only with a timer trigger', () => {

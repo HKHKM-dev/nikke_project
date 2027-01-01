@@ -12,6 +12,7 @@
             "atStart": true
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 1,
           "durationRef": 2,
@@ -34,6 +35,7 @@
             "atStart": true
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 1,
           "durationRef": 2,
@@ -176,6 +178,7 @@
           "state": "battlefieldFormation",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "durationRef": 2,
           "contents": [
             {
@@ -197,6 +200,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "durationSeconds": 10,
           "amplifies": {

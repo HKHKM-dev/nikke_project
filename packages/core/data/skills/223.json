@@ -11,6 +11,7 @@
             "applied": "memoryAbsorption"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "coreDamage",
           "ref": 3,
           "durationRef": 4,
@@ -28,6 +29,7 @@
             "applied": "memoryAbsorption"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 5,
@@ -129,6 +131,7 @@
             "carry": true
           },
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "maxStacksRef": 2,
           "undispellable": true,
@@ -214,6 +217,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 1,
           "durationRef": 2,
@@ -264,6 +268,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "infiniteAmmo",
           "durationRef": 6,
           "assumes": {

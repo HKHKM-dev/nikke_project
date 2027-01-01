@@ -10,6 +10,7 @@
           "state": "aftershow",
           "trigger": "fullBurstEnd",
           "target": "allies",
+          "buffType": "buff",
           "targetCharacter": 17,
           "durationUntil": "battleEnd",
           "contents": [
@@ -68,6 +69,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "targetCharacter": 17,
           "stat": "projectileExplosionDamage",
           "ref": 3,
@@ -87,6 +89,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "targetCharacter": 17,
           "stat": "attackDamage",
           "ref": 4,
@@ -130,6 +133,7 @@
           "state": "stargazer",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationUntil": "battleEnd",
           "contents": [
             {

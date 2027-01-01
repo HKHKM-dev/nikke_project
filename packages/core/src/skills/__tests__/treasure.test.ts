@@ -179,7 +179,16 @@ describe('parseSkillDefinition (Stage 9)', () => {
   };
   const timedFor = (target: string, targetWeapon?: string) => ({
     effects: [
-      { kind: 'timed', trigger: 'fullBurstStart', target, stat: 'attack', ref: 1, durationSeconds: 10, targetWeapon },
+      {
+        kind: 'timed',
+        trigger: 'fullBurstStart',
+        target,
+        buffType: 'buff',
+        stat: 'attack',
+        ref: 1,
+        durationSeconds: 10,
+        targetWeapon,
+      },
     ],
   });
 
@@ -219,7 +228,15 @@ describe('resolved effects carry targetWeapon (Stage 9)', () => {
         },
         skill2: {
           effects: [
-            { kind: 'timed', trigger: 'battleStart', target: 'allies', stat: 'attack', ref: 1, durationSeconds: 5 },
+            {
+              kind: 'timed',
+              trigger: 'battleStart',
+              target: 'allies',
+              buffType: 'buff',
+              stat: 'attack',
+              ref: 1,
+              durationSeconds: 5,
+            },
           ],
         },
         burst: { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] },

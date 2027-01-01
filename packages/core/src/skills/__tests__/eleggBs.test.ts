@@ -44,6 +44,7 @@ describe('語彙の検証', () => {
         kind: 'timed',
         trigger: { count: 'teamHit', every: 100 },
         target: 'self',
+        buffType: 'buff',
         stat: 'attack',
         ref: 1,
         durationRef: 2,

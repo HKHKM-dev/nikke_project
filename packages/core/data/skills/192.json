@@ -13,6 +13,7 @@
             "chanceRef": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "maxStacksRef": 4,
           "durationRef": 5,
           "assumes": {
@@ -33,6 +34,7 @@
             "chanceRef": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 6,
           "durationRef": 7,
@@ -117,6 +119,7 @@
           "state": "miracleOfMakeshifts",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "durationRef": 2,
           "maxStacks": 3,
           "stacksFrom": {
@@ -146,6 +149,7 @@
           "state": "miracleOfMakeshiftsShotgun",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetWeapon": "SG",
           "durationRef": 4,
           "maxStacks": 3,
@@ -197,6 +201,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "none",
           "durationSeconds": 0,
           "assumes": {
             "ja": "代用弾丸の呼び名（中身なし。弾丸チャージは effects[0]）。即時効果なので維持は 0 秒で、付いた記録だけを作る",
@@ -213,6 +218,7 @@
             "applied": "emergencyCraftedBullets"
           },
           "target": "allies",
+          "buffType": "buff",
           "maxStacksRef": 4,
           "durationRef": 5,
           "contents": [
@@ -232,6 +238,7 @@
             "applied": "emergencyCraftedBullets"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 6,
           "durationRef": 7,
@@ -287,6 +294,7 @@
           "state": "miracleOfMakeshifts",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "durationRef": 2,
           "maxStacks": 3,
           "stacksFrom": {
@@ -314,6 +322,7 @@
           "state": "miracleOfMakeshiftsShotgun",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetWeapon": "SG",
           "durationRef": 4,
           "maxStacks": 3,

@@ -12,6 +12,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 2,
           "durationRef": 3,
@@ -47,6 +48,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 3,
           "durationRef": 4,
@@ -85,6 +87,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 2,
           "durationRef": 3,
@@ -138,6 +141,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 3,
           "durationRef": 4,

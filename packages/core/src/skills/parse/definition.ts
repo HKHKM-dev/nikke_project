@@ -49,7 +49,13 @@ function weaponChangeGrantsOf(
   effects.forEach((e, i) => {
     if (e.kind !== 'weaponChange' || e.state === undefined) return;
     const raw = raws[i] as Record<string, Json>;
-    const grant: Record<string, Json> = { kind: 'state', state: e.state, trigger: raw.trigger!, target: 'self' };
+    const grant: Record<string, Json> = {
+      kind: 'state',
+      state: e.state,
+      trigger: raw.trigger!,
+      target: 'self',
+      buffType: 'none',
+    };
     for (const key of ['durationRef', 'durationSeconds', 'condition', 'claims'] as const)
       if (raw[key] !== undefined) grant[key] = raw[key];
     const parsed = parseEffect(grant, `${path}.effects[${i}].state`, slot);

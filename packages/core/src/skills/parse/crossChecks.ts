@@ -788,6 +788,10 @@ function validateStateGrants(entries: Partial<Record<SkillSlot, SkillEntry>>, ro
       if ((g.effect.undispellable === true) !== (first.effect.undispellable === true)) {
         fail(g.path, `grants of "${state}" need the same undispellable`);
       }
+      // バフかデバフかも、同じ名前の付与は 1 つの件の列にまとまるので揃える
+      if (g.effect.buffType !== first.effect.buffType) {
+        fail(g.path, `grants of "${state}" need the same buffType`);
+      }
       // スタック量増減効果無効も状態の印なので揃える
       if ((g.effect.stackImmutable === true) !== (first.effect.stackImmutable === true)) {
         fail(g.path, `grants of "${state}" need the same stackImmutable`);
