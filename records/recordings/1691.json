@@ -4,11 +4,11 @@
   "folder": "raid",
   "file": "20270101-1691_solo_rush-altruia-electric_team-b.mp4",
   "original": "2027-01-01_13-27-33.mp4",
-  "durationSec": 193,
-  "frames": null,
+  "durationSec": 204.2,
+  "frames": 12254,
   "fps": 60,
-  "sizeMB": 234.3,
-  "sha256": "1754ebd5b70b",
+  "sizeMB": 247.5,
+  "sha256": "57f8dbf76d5e",
   "team": [
     {
       "slot": 1,
@@ -52,9 +52,9 @@
   "buildSnapshot": "2027-01-01-2",
   "autoFire": true,
   "autoBurst": true,
-  "conditionNote": "レイドラッシュ「アルトルイア」（電撃）。5 体編成。オート射撃・オートバースト ON で、阻止などのときだけ手で動かす。V-1048",
+  "conditionNote": "レイドラッシュ「アルトルイア」（電撃）。5 体編成。オート射撃・オートバースト ON で、阻止などのときだけ手で動かす。合計交戦時間 03:00。V-1048",
   "backup": {
-    "at": "2027-01-01T13:35+09:00",
+    "at": "2027-01-01T13:41+09:00",
     "via": "cloud-move",
     "matched": "sha256"
   }
