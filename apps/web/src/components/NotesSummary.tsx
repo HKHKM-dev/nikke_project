@@ -1,4 +1,4 @@
-// 未対応・近似・仮定の一覧を 1 画面にまとめる（plan/design-stage12.md 4.2 節。「未対応は明示」の原則）。
+// この計算の前提と、実戦と違いうる点を 1 画面にまとめる（plan/design-stage12.md 4.2 節。「未対応は明示」の原則）。
 // スキル・育成・計算の注記を出すのはここだけ。敵の選び方ごとの注意と、画面に欄の無い入力の既定もここに出す（plan/design-ui-rebuild.md 5.2 節）。
 import type { EnemyContent, ModelNote } from '@nikke/core';
 import { useContext, useMemo } from 'react';
@@ -206,7 +206,7 @@ export function NotesSummary({
   const { order } = useContext(ListOrderContext);
   return (
     <details className="panel notes-summary">
-      <summary>未対応・近似・仮定の一覧</summary>
+      <summary>この計算の前提と、実戦と違いうる点</summary>
       <h3>モデル全体</h3>
       <ItemList items={MODEL_WIDE} />
       <h3>敵と射撃条件</h3>

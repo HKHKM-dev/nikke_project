@@ -1,4 +1,4 @@
-// 未対応・近似・仮定の一覧（components/NotesSummary.tsx）の、スロットごとの行（スキル・計算のモデル・育成の注記）。
+// この計算の前提と、実戦と違いうる点（components/NotesSummary.tsx）の、スロットごとの行（スキル・計算のモデル・育成の注記）。
 // 間接の notes は、その経路を読む効果・notes が編成にあるときだけ出す（plan/design-optimal-party-build-stage2b.md 3.2 節）
 import {
   INDIRECT_PATH_NAMES,

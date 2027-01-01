@@ -73,7 +73,7 @@ export type InputSlot = {
   usesHpRatio: boolean;
   /** スキル定義の状態（未選択は null） */
   skillsStatus: SlotSkillsStatus | null;
-  /** 未対応・近似・仮定の一覧に出す育成の注記（未対応だけ。スペック固定では空） */
+  /** この計算の前提と、実戦と違いうる点に出す育成の注記（未対応だけ。スペック固定では空） */
   buildNotes: BuildEffectNote[];
   /** 計算の入力。キャラかスキル定義が揃っていないスロットは null（合計から除外） */
   input: TeamSlotInput | null;
