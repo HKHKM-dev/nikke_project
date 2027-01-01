@@ -38,9 +38,9 @@
     },
     {
       "observations": ["1090-05", "1090-06", "1091-05", "1091-06"],
-      "element": "ミルク treasureSkills.burst.notes[0]",
+      "element": "ミルク treasureSkills.burst.effects[2]",
       "reason": "ミルクのバースト（受ける HP 回復量▲）は使っていない（オートバースト OFF で手で使わない枠）ので出ない",
-      "decided": "2026-11-12"
+      "decided": "2027-01-02"
     }
   ]
 }
