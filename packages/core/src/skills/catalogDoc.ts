@@ -191,7 +191,7 @@ const KIND_INFO: Record<string, Info> = {
   'buffOp:dispel': [
     'バフ・デバフ効果の解除',
     'check',
-    '味方のデバフ効果解除は removeDebuff（buffType が debuff の状態と timed を、1 個につき 1 状態か 1 効果、スタックごと外す。解除不可は外れない。課題 2-59・2-64）。バフ効果解除は語彙なし',
+    '味方のデバフ効果解除は removeDebuff（`skills/buffType.ts` の isRemovableDebuff が選ぶ状態と timed を、1 個につき 1 状態か 1 効果、スタックごと外す。解除不可は外れない。課題 2-59・2-64）。バフ効果解除は語彙なし',
   ],
   'buffOp:immunity': [
     '効果の免疫',

@@ -78,13 +78,24 @@ describe('ココアの S1 のデバフ解除の相手（C-1846〜C-1850）', () 
       expect(items.some((w) => S1.includes(w.end))).toBe(true);
     });
 
-    it('完全計算が外れると、自分に付く装弾数無限も切れ、放熱が始まる', () => {
+    it('完全計算が外れると、自分に付く装弾数無限も切れ、放熱が始まる。味方全体の▲は残る', () => {
       const cut = windows(plan, 1, 'prediction').filter((w) => S1.includes(w.end));
       const infinite = piecesOf(plan).filter((w) => w.slotIndex === 1 && w.effect.stat === 'infiniteAmmo');
       const heat = windows(plan, 1, 'heatEmission');
       for (const w of cut) {
         expect(infinite.some((p) => p.end === w.end)).toBe(true);
         expect(heat.some((h) => h.start === w.end)).toBe(true);
+        for (const stat of ['attackDamage', 'pierceDamage', 'maxAmmo'])
+          expect(
+            piecesOf(plan).some(
+              (p) =>
+                p.sourceSlotIndex === 1 &&
+                p.slotIndex === 0 &&
+                p.effect.stat === stat &&
+                p.start < w.end &&
+                w.end < p.end,
+            ),
+          ).toBe(true);
       }
     });
 

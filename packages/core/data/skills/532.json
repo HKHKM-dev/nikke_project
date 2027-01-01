@@ -56,8 +56,8 @@
           "target": "allies",
           "count": 1,
           "assumes": {
-            "ja": "味方全体の、デバフ（デバフの状態（ほろ酔い・正義の実現・放熱など。中身の▲も一緒に外れる）か、味方に付く時間の▼）を 1 つ、スタックごと外す（同じ説明文のクレアのバーストの読み。C-0979）。発火のフレームは、バーストの効果の遅れの表に無いので発動のフレーム（ソラでは確かめていない）",
-            "en": "Removes one debuff (a debuff state (Drunken, Fulfillment of Righteousness, Heat Emission, etc., including any buffs inside) or a timed debuff on an ally), with all its stacks, from every ally (the same reading as Claire's burst with the same description; C-0979). The firing frame is the activation frame, since she is not in the burst effect delay table (not checked for Sora)"
+            "ja": "味方全体の、デバフ（デバフの状態（ほろ酔い・正義の実現・放熱など。中身の▲も一緒に外れる）か、味方に付く時間の▼）を 1 つ、スタックごと外す（同じ説明文のクレアのバーストの読み。C-0979）。発火のフレームは、バーストの効果の遅れの表に無いので発動のフレーム（ソラでは確かめていない）。ほろ酔いのほかの状態は、ココアの S1（C-1846〜C-1849）からの類推。B モード・アンコール・セブンスドワーフ・フルアクティブと二日酔い（気絶）は、外れるかを確かめていないので外さない（未実装）",
+            "en": "Removes one debuff (a debuff state (Drunken, Fulfillment of Righteousness, Heat Emission, etc., including any buffs inside) or a timed debuff on an ally), with all its stacks, from every ally (the same reading as Claire's burst with the same description; C-0979). The firing frame is the activation frame, since she is not in the burst effect delay table (not checked for Sora). States other than Drunken are carried over from Cocoa's S1 (C-1846 to C-1849). Mode B, Encore, Seven Dwarves: Fully Active, and Hangover (stun) are not removed, since that has not been checked (not implemented)"
           },
           "claims": ["C-1612", "C-0979"]
         }
