@@ -1,0 +1,16 @@
+{
+  "id": "C-1864",
+  "text": "クレイの S2 の「デバフ効果免疫 1 個」は、名前の付いた状態でない味方の▼（プリバティ・モダニアの最大装弾数▼）を 1 回防ぎ、付いた時に効いていればスタックごと外す。一緒に付いた▲は残る",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1725-10`・`1725-12`・`1725-13`・`1725-14`・`1725-15`。V-1075",
+  "model": "反映（`skills/buffType.ts` の `isRemovableDebuff`。デバフ解除と同じ判定。`sim/effects/holders/fire.ts` の `fireGrant`・`fireRemoveDebuff`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/551.json の skill2 の effects[1]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "外すか防ぐかだけの仮説で、免疫の付く時・個数・長さは説明文、防ぎ方・外し方は C-1638・C-1639・C-1833。合わせた値は無い"
+}
