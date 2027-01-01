@@ -124,6 +124,8 @@ export type BuffTotals = {
    * （sim/effects/holders/hpViews.ts の restoreAmountOf）だけが読む
    */
   healDealt: number;
+  /** 受ける HP 回復量▲ の比率の加算。healDealt と同じ所が、回復を受ける枠の分として読む（plan/design-hp-heal-over-time.md 2.2 節） */
+  healTaken: number;
   /**
    * 防御力▲ の比率の加算（plan/design-skill-stage7.md 1.2 節）。その枠の最終防御力 = バフ前の防御力 × (1 + defenseRatio)。
    * ダメージの式は読まず、対象の絞り込み「自分より最終防御力が低い味方」だけが読む（sim/effects/holders.ts）
@@ -268,6 +270,7 @@ export const ZERO_BUFFS: Readonly<BuffTotals> = Object.freeze({
   maxAmmoNoOverlap: 0,
   maxHpRatio: 0,
   healDealt: 0,
+  healTaken: 0,
   defenseRatio: 0,
   maxAmmoFlat: 0,
   reloadSpeed: 0,

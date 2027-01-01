@@ -44,8 +44,8 @@
           "scaling": "casterFinalMaxHp",
           "delayFrames": 6,
           "assumes": {
-            "ja": "「残りの HP の割合が最も低い味方」は、回復の時の HP の割合（枠の想定の割合（既定は満タン）を、最大HP のみ▲・現在の HP▼ で下げ、量で追う回復（スキル発動者の最終最大HP の X%）で戻した割合。持続回復・吸収回復では戻さない）の低い順に選び、並んだときは枠の若い順に選ぶ（自分も候補。C-0567）。実機では被弾で HP の割合が下がった味方が選ばれうる（射撃場 3 分モードでも、撃つ枠には的の攻撃が当たる）。満タンの味方にも回復は起き、「回復効果が適用された時」を起こす。「通常攻撃で 120 回攻撃した時」は、命中率▲（effects[0]）と同じく撃った発の通算で数える。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く。発動者の最終最大HP は、ミサト自身に付いた最大HP のみ▲ も入れる（C-1335）。S2 の与えるHP回復量▲は掛け、受けるHP回復量▲は掛けない（plan/design-heal-amount-up.md 2.1・2.3 節）",
-            "en": "\"The ally with the lowest remaining HP ratio\" uses the HP ratio at the heal (the slot's assumed ratio, full by default, lowered by max-HP-only ups and current HP downs and raised back by heals of X% of the caster's final max HP; heals over time and lifesteal do not raise it); ties go to the leftmost slot (self included; C-0567). In game, an ally whose HP ratio dropped from damage can be chosen instead (in the 3-minute range mode, the target attacks the slots that fire). The heal also lands on allies at full HP and triggers \"when healed\". \"After performing 120 normal attacks\" counts every normal shot fired, as for the hit rate up (effects[0]). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs. The caster's final max HP includes the max-HP-only ups on Misato herself (C-1335). The S2 Outgoing Healing up is applied; Incoming Healing ups are not (plan/design-heal-amount-up.md 2.1, 2.3)"
+            "ja": "「残りの HP の割合が最も低い味方」は、回復の時の HP の割合（枠の想定の割合（既定は満タン）を、最大HP のみ▲・現在の HP▼ で下げ、量で追う回復（スキル発動者の最終最大HP の X%。持続回復も）で戻した割合。吸収回復では戻さない）の低い順に選び、並んだときは枠の若い順に選ぶ（自分も候補。C-0567）。実機では被弾で HP の割合が下がった味方が選ばれうる（射撃場 3 分モードでも、撃つ枠には的の攻撃が当たる）。満タンの味方にも回復は起き、「回復効果が適用された時」を起こす。「通常攻撃で 120 回攻撃した時」は、命中率▲（effects[0]）と同じく撃った発の通算で数える。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く。発動者の最終最大HP は、ミサト自身に付いた最大HP のみ▲ も入れる（C-1335）。S2 の与えるHP回復量▲と、対象の受けるHP回復量▲を掛ける（plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "\"The ally with the lowest remaining HP ratio\" uses the HP ratio at the heal (the slot's assumed ratio, full by default, lowered by max-HP-only ups and current HP downs and raised back by heals of X% of the caster's final max HP, also over time; lifesteal does not raise it); ties go to the leftmost slot (self included; C-0567). In game, an ally whose HP ratio dropped from damage can be chosen instead (in the 3-minute range mode, the target attacks the slots that fire). The heal also lands on allies at full HP and triggers \"when healed\". \"After performing 120 normal attacks\" counts every normal shot fired, as for the hit rate up (effects[0]). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs. The caster's final max HP includes the max-HP-only ups on Misato herself (C-1335). The S2 Outgoing Healing up and the target's Incoming Healing ups are applied (plan/design-hp-heal-over-time.md 2.2)"
           },
           "claims": [
             "C-0567",
@@ -73,8 +73,8 @@
             }
           },
           "assumes": {
-            "ja": "射撃マニュアルのフルスタック（3 スタック）の間、量で追う S1 の回復の量に (1 + 30.05%) を掛ける（回復の発火のフレームより前にフルスタックになった時。plan/design-heal-amount-up.md 2.1 節）。量で追わないバーストの持続回復には効かない",
-            "en": "While Shooting Manual is at max stacks (3), multiplies the amount of the tracked S1 heal by (1 + 30.05%) (when max stacks were reached before the heal fires; plan/design-heal-amount-up.md 2.1). It does not affect the untracked heal over time of the Burst"
+            "ja": "射撃マニュアルのフルスタック（3 スタック）の間、量で追う回復（S1 とバーストの持続回復）の量に (1 + 30.05%) を掛ける（回復の発火のフレームより前にフルスタックになった時。plan/design-heal-amount-up.md 2.1 節）",
+            "en": "While Shooting Manual is at max stacks (3), multiplies the amount of the tracked heals (S1 and the heal over time of the Burst) by (1 + 30.05%) (when max stacks were reached before the heal fires; plan/design-heal-amount-up.md 2.1)"
           },
           "claims": [
             "C-1334",
@@ -106,10 +106,11 @@
           "trigger": "burstUse",
           "target": "allies",
           "ref": 1,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 2,
           "assumes": {
-            "ja": "持続回復（1 秒間隔・5 秒間維持）は、付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（ゲーム内の用語のツールチップの読み。C-0578 と同じ）。自分を含む味方全体に、満タンの味方にも付く。付く時刻はモデルのバーストの使用のフレーム（ミサトのバーストの効果の付き始めは未測定）。回復量はダメージに関係しない",
-            "en": "The heal over time (every 1 s for 5 s) triggers \"when healed\" once when applied, not on each 1-second tick (reading of the in-game term tooltip; as C-0578). It lands on all allies including self, also at full HP. Applied at the model's burst use frame (when Misato's burst effects actually start is unmeasured). The healed amount does not affect damage"
+            "ja": "持続回復（1 秒間隔・5 秒間維持）は、付いた時に 1 回だけ「回復効果が適用された時」を起こし、1 秒ごとの刻みでは起こさない（ゲーム内の用語のツールチップの読み。C-0578 と同じ）。自分を含む味方全体に、満タンの味方にも付く。付く時刻はモデルのバーストの使用のフレーム（ミサトのバーストの効果の付き始めは未測定）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
+            "en": "The heal over time (every 1 s for 5 s) triggers \"when healed\" once when applied, not on each 1-second tick (reading of the in-game term tooltip; as C-0578). It lands on all allies including self, also at full HP. Applied at the model's burst use frame (when Misato's burst effects actually start is unmeasured). The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)"
           },
           "claims": [
             "C-0646",

@@ -1,5 +1,5 @@
 // マルチャーナ（321）: S1 の最後の弾丸の味方全体への吸収回復（3 秒）と、S2 のバースト使用時の味方全体への 1 回の回復。
-// S1 の受けるHP回復量▲・バーストの保存と防御力▲は間接の notes（バーストは noEffect）。V-0756。
+// S1 の攻撃力の高い味方 2 機への受けるHP回復量▲（3 秒）。バーストの保存と防御力▲は間接の notes（バーストは noEffect）。V-0756。
 import { describe, expect, it } from 'vitest';
 import { gameSecondsToFrames } from '../../time.ts';
 import { characterOf, rawDefinition } from '../../__tests__/teamHelpers.ts';
@@ -37,13 +37,21 @@ describe('マルチャーナ（321）の定義', () => {
     expect(s2.value).toBeCloseTo(0.2811, 12);
   });
 
-  it('keeps the HP-recovery-received up, Storage and DEF up as indirect notes (the burst has no effect)', () => {
-    expect(resolveTimed(def, marciana, MAX_SKILL_LEVELS)).toEqual([]);
+  it('gives HP-recovery-received up to the top 2 attackers on the last bullet, and keeps Storage and DEF up as indirect notes', () => {
+    expect(resolveTimed(def, marciana, MAX_SKILL_LEVELS)).toEqual([
+      expect.objectContaining({
+        stat: 'healTaken',
+        target: 'topAttack',
+        targetCount: 2,
+        value: 0.2698,
+        durationFrames: gameSecondsToFrames(3),
+      }),
+    ]);
     expect(resolvePassives(def, marciana, MAX_SKILL_LEVELS)).toEqual([]);
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.burst.support).toBe('noEffect');
-    expect(def.skills.skill1.notes!.map((n) => [n.kind, n.path])).toEqual([['indirect', 'hp']]);
+    expect(def.skills.skill1.notes).toBeUndefined();
     expect(def.skills.burst.notes!.map((n) => [n.kind, n.path])).toEqual([
       ['indirect', 'hp'],
       ['indirect', 'defense'],

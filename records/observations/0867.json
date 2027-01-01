@@ -249,5 +249,59 @@
       "slot": 2,
       "source": "normal"
     }
+  },
+  {
+    "id": "0867-09",
+    "recording": "0867",
+    "kind": "position",
+    "use": "compare",
+    "value": [96.2, 98.4, 100, 93.6, 95.7, 97.8, 99.9],
+    "unit": "%",
+    "description": "ラプラス：アルティメットヒーローの HP のバーの割合が、エマ：タクティカル・アップの環境コントロールの持続回復で伸びるたびの、伸びた後の割合（1 回目の窓の 3 回と、2 回目の窓の 4 回）",
+    "method": {
+      "tool": "recipe:hp-bars@1",
+      "note": "f6154・6243・6302・7919・8008・8067・8125 の値（キャッシュ hp-bars@1 の 1f ごとの値。1 画素は約 1.1%）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hpRatiosAfterRises",
+      "args": {
+        "slot": 2,
+        "skip": 2,
+        "count": 7
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "burst": false
+      },
+      "tolerance": {
+        "abs": 1.2
+      }
+    },
+    "source": "V-1072",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "0867-10",
+    "recording": "0867",
+    "kind": "timing",
+    "use": "record",
+    "value": [
+      [89, 59],
+      [89, 59, 58]
+    ],
+    "unit": "f",
+    "description": "同じ伸びのフレームの、窓ごとの隣の伸びからの間隔。最初の伸びは持続回復の付いた瞬間、次が約 1.5 秒後、その後 1 秒ごと",
+    "method": {
+      "tool": "recipe:hp-bars@1",
+      "note": "伸びたフレームは f6154・6243・6302、f7919・8008・8067・8125（キャッシュ hp-bars@1 の 1f ごとの値。1 画素は約 1.1%）"
+    },
+    "source": "V-1072",
+    "readAt": "2027-01-02",
+    "scope": {
+      "slot": 2,
+      "source": "skill",
+      "frames": [6154, 8125]
+    }
   }
 ]

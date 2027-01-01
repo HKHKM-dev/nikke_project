@@ -5,9 +5,9 @@
   "topic": "スキル・キャラ固有",
   "grade": "推論",
   "basis": "説明文の読み（直接は測っていない）。V-0858 の録画 1375・1376 は単騎でフルバーストにならず、回復の量と最大HP はダメージに出ない",
-  "model": "data/skills/132.json",
+  "model": "data/skills/132.json（持続回復は 1 秒ごとの刻みで HP の割合を戻す。C-1856）",
   "replaces": [],
-  "updated": "2026-11-22",
+  "updated": "2027-01-02",
   "subject": {
     "places": [
       "data/skills/132.json の skill1 の effects[0]",

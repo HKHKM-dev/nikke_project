@@ -118,6 +118,7 @@ describe('computeTriggerDamage', () => {
       maxAmmoNoOverlap: 0,
       maxHpRatio: 0,
       healDealt: 0,
+      healTaken: 0,
       defenseRatio: 0,
       maxAmmoFlat: 0,
       reloadSpeed: 0,

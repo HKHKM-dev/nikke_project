@@ -1,0 +1,37 @@
+{
+  "id": "C-1857",
+  "text": "受けるHP回復量 X%▲ は、付いている枠が受ける回復（スキル発動者の最終最大HP の Y%）の量に (1 + X%) を掛ける",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1689-07`・`1689-08`。V-1072",
+  "model": "反映（stat `healTaken`。`sim/effects/holders/hpViews.ts` の restoreAmountOf）。与えるHP回復量▲と同時に付いたときに掛けて重ねることは、確かめていない仮定",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/121.json の skill2 の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1689",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1689",
+      "decided": "1 回目のバーストの回復",
+      "reproduced": "2〜6 回目のバーストの回復",
+      "observations": ["1689-08"]
+    }
+  ],
+  "parameterFree": "説明文の値（I-DOLL・オーシャンの S1・S2・バーストの回復と、エヌ：ミラクルフェアリーの S2 の値 02）とスペック固定のバフ前の最大HP",
+  "minimal": [
+    {
+      "element": ["I-DOLL・オーシャン burst.effects[0]"],
+      "reason": "比べるのはこの回復の伸びそのもの。S1（4.86%）・S2（9.69%）・バースト（29.7%）の 3 種の伸びが、どれも説明文の量の同じ倍率（1.23 倍）になる（1689-07）ので、ずれはオーシャンのバーストの読みからは来ない",
+      "decided": "2027-01-02",
+      "observations": ["1689-08"]
+    }
+  ]
+}

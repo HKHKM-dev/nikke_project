@@ -26,13 +26,14 @@
           "trigger": "fullBurstStart",
           "target": "allies",
           "ref": 6,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 7,
           "squad": {
             "present": true
           },
           "assumes": {
-            "ja": "同じ部隊（イージス）の味方がいる時だけの、8 秒の持続回復。付いた時に「回復効果が適用された時」を起こす。回復量はダメージに関係しない",
-            "en": "An 8 s heal over time only when an ally of the same squad (Aegis) is present. It triggers \"when healed\" when applied. The healed amount does not affect damage"
+            "ja": "同じ部隊（イージス）の味方がいる時だけの、8 秒の持続回復。付いた時に「回復効果が適用された時」を起こす。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
+            "en": "An 8 s heal over time only when an ally of the same squad (Aegis) is present. It triggers \"when healed\" when applied. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)"
           }
         },
         {

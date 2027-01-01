@@ -291,8 +291,16 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   };
   const rankSlots = rankSlotsOf(slots, passive);
   // HP の系（最大 HP▲・現在の HP▼・回復・HP の割合）
-  const { applyHeal, finalMaxHpAt, hpRatioStepsOf, lowerCurrentHp, selfHpAtMostAt, selfHpAtMostHolds, selfHpRatioAt } =
-    createHpViews({ ...layers, viewsOf });
+  const {
+    applyHeal,
+    extendRegens,
+    finalMaxHpAt,
+    hpRatioStepsOf,
+    lowerCurrentHp,
+    selfHpAtMostAt,
+    selfHpAtMostHolds,
+    selfHpRatioAt,
+  } = createHpViews({ ...layers, viewsOf });
   // 枠のそのフレームの最終防御力（常時 + 効いている防御力▲ の件）と、
   // 発動者より低い枠（同値は含まない）と発動者自身（plan/design-skill-stage7.md 1.2・1.4 節）
   const defenseViews = viewsOf((_, e) => e.stat === 'defense');
@@ -370,6 +378,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   };
   return {
     applyHeal,
+    extendRegens,
     chanceLevelsAt,
     conditionViews,
     cooldownSum,

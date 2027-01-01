@@ -17,7 +17,13 @@ import {
   isResolvedShotCount,
 } from '../../../skills/resolve.ts';
 import { chanceFires } from '../../../sim/effects/triggerFrames.ts';
-import { hpRatioStepIndexOf, isStateOrigin, itemsOf, stateEndFrames } from '../../../sim/effects/holders.ts';
+import {
+  hpRatioStepIndexOf,
+  isStateOrigin,
+  itemsOf,
+  selfHpRatioOf,
+  stateEndFrames,
+} from '../../../sim/effects/holders.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
 import type { CompareSpec } from '../types.ts';
 import { firstCount, type Metric, type MetricContext, slotIndexOf, slotOf, withArgs } from './context.ts';
@@ -229,6 +235,19 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot', 'event'],
     sim: eventFrames,
   },
+  // 録画では、枠の HP のバーの長さ ÷ 満タンの幅（レシピ hp-bars。1 画素は約 1.1%）
+  hpRatiosAfterRises: {
+    description: '枠の HP の割合が 1% より大きく上がるたびの、上がった後の割合（%。出来事 hpRise の順）',
+    optional: ['skip', 'count'],
+    args: ['slot'],
+    sim: (r, c) => firstCount(hpRisesOf(r, c), c, 'HP の割合の上がり').map((x) => x.ratio * 100),
+  },
+  // 録画では、HP のバーの伸びのうち回の大きさからその枠のバーストの回復と分かるもの（満タンに届かない回）の中央値
+  burstHealRatioGain: {
+    description: '枠 sourceSlot のバーストの回復 1 回で、枠の HP の割合が上がる量（%。満タンに届かない回の中央値）',
+    args: ['slot', 'sourceSlot'],
+    sim: burstHealRatioGain,
+  },
   // eventFrames と同じ出来事・基準・範囲の、出来事の数（B モードの間の現在の HP▼ の回数など）（V-0729）
   eventCount: {
     description: 'eventFrames と同じ出来事・基準・範囲の、出来事の数',
@@ -264,6 +283,22 @@ function healReceivedFrameCount(result: SimResult, ctx: MetricContext): number {
     .filter((h) => h.sourceSlotIndex === slotIndex && h.slotIndex === targetIndex)
     .map((h) => h.frame);
   return new Set(frames).size;
+}
+
+/** 枠 sourceSlot のバーストの使用のフレームに付いた回復ごとの、枠の HP の割合の上がり（付いた次のフレームまで。%。満タンに届かない回だけ）の中央値 */
+function burstHealRatioGain(result: SimResult, ctx: MetricContext): number {
+  const slot = slotIndexOf(ctx);
+  const source = Number(ctx.args.sourceSlot) - 1;
+  const uses = new Set((result.schedule?.activations ?? []).filter((a) => a.slotIndex === source).map((a) => a.frame));
+  const { history } = result;
+  const gains = history.heals
+    .filter((h) => h.sourceSlotIndex === source && h.slotIndex === slot && uses.has(h.frame))
+    // 満タン（想定の割合）まで戻った回は、上がりが削られているので外す
+    .filter((h) => selfHpRatioOf(history, slot, h.frame + 1) < (ctx.input.slots[slot]?.hpRatio ?? 1))
+    .map((h) => (selfHpRatioOf(history, slot, h.frame + 1) - selfHpRatioOf(history, slot, h.frame)) * 100)
+    .sort((a, b) => a - b);
+  if (gains.length === 0) throw new Error(`枠 ${source + 1} のバーストの回復が枠 ${slot + 1} に無い`);
+  return gains[gains.length >> 1]!;
 }
 
 /** 枠のフレーム frame の、与えるHP回復量の倍率（区間の trigger.buffs の healDealt。hpViews.ts の restoreAmountOf が回復に掛ける値） */
@@ -388,6 +423,14 @@ function counterUpFramesOf(result: SimResult, slotIndex: number, counter: string
   return out;
 }
 
+/** 枠の HP の割合が 1% より大きく上がったフレーム（回復の付いたフレーム。割合は次のフレームから上がる）と、上がった後の割合 */
+function hpRisesOf(result: SimResult, ctx: MetricContext): { frame: number; ratio: number }[] {
+  const steps = slotOf(result.history.hpRatios, ctx);
+  return steps.frames.flatMap((f, i) =>
+    i > 0 && steps.ratios[i]! - steps.ratios[i - 1]! > 0.01 ? [{ frame: f - 1, ratio: steps.ratios[i]! }] : [],
+  );
+}
+
 /** eventFrames の event: 枠の出来事の列（時刻の順） */
 function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
   const slotIndex = slotIndexOf(ctx);
@@ -436,6 +479,9 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
       return result.instants
         .filter((x) => x.slotIndex === slotIndex && x.effect.kind === 'currentHpDown')
         .map((x) => at(x.frame));
+    // 枠の HP の割合が 1% より大きく上がったフレーム（録画では、枠の HP のバーが伸びたフレーム。回復と、最大HP のみ▲ の切れ目）
+    case 'hpRise':
+      return hpRisesOf(result, ctx).map((r) => at(r.frame));
     // V-0742: 枠の通常攻撃の発（録画では、照準の左か枠アイコンの上の残弾が減ったフレーム）
     case 'shot':
       return slotOf(result.shots, ctx).frames.map(at);
@@ -444,7 +490,7 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
       return counterUpFramesOf(result, slotIndex, String(ctx.args.counter)).map(at);
     default:
       throw new Error(
-        `event は skillHit・dot・dotApply・dotTick・burstHit・activation・heal・stateStart・stateEnd・currentHpDown・shot・counterUp（${String(ctx.args.event)}）`,
+        `event は skillHit・dot・dotApply・dotTick・burstHit・activation・heal・stateStart・stateEnd・currentHpDown・hpRise・shot・counterUp（${String(ctx.args.event)}）`,
       );
   }
 }

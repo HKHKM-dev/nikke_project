@@ -7,6 +7,7 @@ import type {
   SquadCondition,
   WithCharacterCondition,
 } from './condition.ts';
+import type { NamedStateId } from '../states.ts';
 import type { BuffTarget, FixedTargetFields, TargetAdjacent, TargetCountFields } from './target.ts';
 import type { EffectTrigger, ShotCountTrigger } from './trigger.ts';
 
@@ -137,13 +138,18 @@ export type HealEffect = TargetCountFields &
     /** 回復量（%）の description_value_NN */
     ref: number;
     /**
-     * 「スキル発動者の最終最大HP の X% 回復」（維持の無い回復だけ）。発動者の最終最大HP（発火のフレームより前に付いた最大HP の件）× X を
+     * 「スキル発動者の最終最大HP の X% 回復」。維持を書けば持続回復（1 秒間隔。刻みは持続ダメージと同じ。
+     * plan/design-hp-heal-over-time.md 2.1 節）で、書かなければ 1 回の回復。発動者の最終最大HP（発火のフレームより前に付いた最大HP の件）× X を
      * 対象の現在の HP に足し、HP の割合を上げる（sim/effects/holders/hpViews.ts の selfHpRatioAt。plan/design-hp-heal-restore.md 2.2 節）
      */
     scaling?: 'casterFinalMaxHp';
     /** 維持秒数の description_value_NN（任意。durationSeconds と両方は書けない） */
     durationRef?: number;
     durationSeconds?: number;
+    /** 「持続」の持続回復（scaling を書いたときだけ）。戦闘の終わりまで 1 秒ごとに回復する */
+    durationUntil?: 'battleEnd';
+    /** この持続回復を中身に持つ状態（プリカのパフォーマンス）。その状態の維持の延長（stateExtend）で、回復の終わりも延びる */
+    ofState?: NamedStateId;
     /** バースト段階の構成の条件（アニス：スター S2 のみんなの星。plan/design-heal-vocabulary.md 2.1 節） */
     burstStepMix?: BurstStepMixCondition;
     /** 同じ部隊の味方の条件 */

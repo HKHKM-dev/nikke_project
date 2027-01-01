@@ -51,6 +51,7 @@
           },
           "target": "allies",
           "ref": 3,
+          "scaling": "casterFinalMaxHp",
           "durationRef": 4,
           "condition": {
             "selfState": "assignedPartDancing"
@@ -62,8 +63,8 @@
       ],
       "notes": [
         {
-          "ja": "ダンスエフェクトの持続回復（1 秒間隔）は、付いた時に 1 回だけ「回復効果が適用された時」を起こす（1 秒ごとの刻みでは起こさない。C-0578 と同じ読み）。満タンの味方にも付く。回復量はダメージに関係しない",
-          "en": "The Dancing Effect heal over time (every second) triggers 'when recovery takes effect' once when applied (not on each tick, as read in C-0578). It is applied to allies at full HP too. The amount does not affect damage",
+          "ja": "ダンスエフェクトの持続回復（1 秒間隔）は、付いた時に 1 回だけ「回復効果が適用された時」を起こす（1 秒ごとの刻みでは起こさない。C-0578 と同じ読み）。満タンの味方にも付く。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（刻みは持続ダメージと同じ形で、付いた時・1.5 秒後・以後 1 秒ごと。plan/design-hp-heal-over-time.md 2.1 節）",
+          "en": "The Dancing Effect heal over time (every second) triggers 'when recovery takes effect' once when applied (not on each tick, as read in C-0578). It is applied to allies at full HP too. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)",
           "kind": "modeling",
           "refers": "effects[2]",
           "claims": [

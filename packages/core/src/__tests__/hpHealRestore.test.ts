@@ -1,11 +1,12 @@
 // 回復で現在の HP が戻り、HP の割合が上がる分（plan/design-hp-heal-restore.md）: 量で追う回復（scaling casterFinalMaxHp）が、
 // 最大HP のみ▲・現在の HP▼ で下がった割合を戻し、上限（想定の割合 × 最大HP）で止まり、読む側（並び・きっかけの維持）に届くか
 import { describe, expect, it } from 'vitest';
+import { dotTickFrames, dotTickTracker } from '../sim/frame/dot.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf, selfHpRatioOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
-import { fixedSlot, fixedTeam, rawDefinition, skillValueOf } from './teamHelpers.ts';
+import { fixedEnemy, fixedSlot, fixedTeam, rawDefinition, skillValueOf } from './teamHelpers.ts';
 
 const FLOWER = 304;
 const MILK = 141;
@@ -14,6 +15,11 @@ const MISATO = 833;
 const MAST = 350;
 const SCARLET = 222;
 const NAGA = 450;
+const EMMA_TU = 93;
+const LAPLACE_UH = 103;
+const N_MF = 121;
+const MINT = 600;
+const PRIKA = 601;
 
 type Json = { skills: Record<string, { effects: Record<string, unknown>[] }> };
 
@@ -122,17 +128,121 @@ describe('紅蓮の現在の HP▼ とナガの S2 の回復', () => {
 describe('heal の scaling の書ける所', () => {
   const misato = () => rawDefinition<Json>(MISATO);
 
-  it('rejects scaling on a heal with a duration and other values', () => {
-    const lasting = misato();
-    lasting.skills.burst!.effects[0]!.scaling = 'casterFinalMaxHp';
-    expect(() => parseSkillDefinition(lasting)).toThrow(/a heal with a duration cannot take scaling/);
+  it('rejects other scaling values', () => {
     const other = misato();
     other.skills.skill1!.effects[1]!.scaling = 'flat';
     expect(() => parseSkillDefinition(other)).toThrow(/heal only takes "casterFinalMaxHp"/);
   });
 });
 
+describe('持続回復と受ける HP 回復量▲（plan/design-hp-heal-over-time.md 2.1・2.2 節）', () => {
+  // エマ：タクティカル・アップの環境コントロール（30 秒ごと・10 秒間）と、最大HP のみ▲で割合の下がるラプラス：アルティメットヒーロー。
+  // エヌ：ミラクルフェアリーの S2（味方全体に 23.46%▲）は healTaken の有無だけを変える
+  const run = (withUp: boolean) => {
+    const definition = rawDefinition<Json>(N_MF);
+    if (!withUp) definition.skills.skill2!.effects = [];
+    const input = fixedTeam([EMMA_TU, LAPLACE_UH], 1, { noBurstSlots: [2] });
+    input.slots[2] = fixedSlot(N_MF, { definition });
+    return planTeamRun(input).history;
+  };
+  /** 2 枠目の割合が、満タンに届かずに上がったフレームと量 */
+  const risesOf = ({ hpRatios }: ReturnType<typeof run>) => {
+    const { frames, ratios } = hpRatios[1]!;
+    return frames.flatMap((frame, i) =>
+      i > 0 && ratios[i]! > ratios[i - 1]! && ratios[i]! < 1 ? [{ frame, gain: ratios[i]! - ratios[i - 1]! }] : [],
+    );
+  };
+
+  it('raises the ratio on application, 1.5 s later and then every 1 s (C-1856)', () => {
+    const history = run(false);
+    const casts = history.heals.filter((h) => h.sourceSlotIndex === 0 && h.slotIndex === 1).map((h) => h.frame);
+    const ticks = casts.flatMap((c) => dotTickFrames([c], 1, 10, history.frames).map((t) => t + 1));
+    expect(ticks.slice(0, 4)).toEqual([1, 89, 148, 206]);
+    const rises = risesOf(history);
+    expect(rises.length).toBeGreaterThan(3);
+    for (const { frame } of rises) expect(ticks).toContain(frame);
+  });
+
+  it('multiplies the restored amount by (1 + healing received up) of the target (C-1857)', () => {
+    const ups = risesOf(run(true));
+    // どちらも満タンに届かず、エマのバーストの受ける▲も無い、最初の同じフレームの上がりを比べる
+    const base = risesOf(run(false)).find((r) => ups.some((u) => u.frame === r.frame))!;
+    const up = ups.find((u) => u.frame === base.frame)!;
+    expect(up.gain / base.gain).toBeCloseTo(1 + skillValueOf(N_MF, 'skill2', 2) / 100, 9);
+  });
+});
+
 it('keeps the HP ratio of the team without HP-lowering effects at the assumed ratio (heals change nothing)', () => {
   const plan = planTeamRun(fixedTeam([MISATO, NOIR, FLOWER], 1));
   for (const steps of plan.history.hpRatios) expect(steps.ratios).toEqual([1]);
+});
+
+describe('持続回復の付き直しと延長', () => {
+  it('keeps every tick, and never returns one twice, when re-applied between the last tick and the end', () => {
+    // 3 秒維持（180f）の刻みは 0・88・147f。265f の付き直しは、前の終わり（280f）より前で、264f の刻みより後
+    const t = dotTickTracker(1, 3, 10_000);
+    const ticks = [0, 100, 265].map((f) => t.fire(f).ticks);
+    expect(ticks[2]![0]).toBe(264);
+    expect(ticks.flat()).toEqual([...new Set(ticks.flat())].sort((a, b) => a - b));
+  });
+
+  it('runs a team whose heal over time is re-applied that way (Mint S1, 3 s, with moments when the enemy cannot be hit)', () => {
+    const events = Array.from({ length: 21 }, (_, i) => ({
+      kind: 'untargetable' as const,
+      start: 23.02 + i * 7.3,
+      end: 24.02 + i * 7.3,
+    }));
+    const input = fixedTeam([MINT, MISATO, LAPLACE_UH, 351, 470], 2, { enemy: fixedEnemy({ events }) });
+    expect(() => planTeamRun(input)).not.toThrow();
+  });
+
+  it('extends the heal of Performance with Encore (the HP ratio keeps being restored)', () => {
+    const plan = planTeamRun(fixedTeam([PRIKA, MINT, 351, LAPLACE_UH], 2));
+    const spans = itemsOf(plan.history, { sourceSlotIndex: 0, named: true, state: 'performance', holder: 3 });
+    const long = spans.find((it) => it.end - it.start > 50 * 60)!;
+    expect(long).toBeDefined();
+    const mean = (a: number, b: number) => {
+      let sum = 0;
+      for (let f = a; f < b; f++) sum += selfHpRatioOf(plan.history, 3, f);
+      return sum / (b - a);
+    };
+    // 最初の 25 秒と、延びた後とで、戻り方が同じ
+    expect(mean(long.start + 30 * 60, long.start + 45 * 60)).toBeGreaterThan(0.99);
+  });
+});
+
+it('heals until the end of the battle with durationUntil "battleEnd", and rejects it without an amount or with another duration', () => {
+  const raw = rawDefinition(EMMA_TU) as unknown as Json;
+  const heal = raw.skills.skill1!.effects.find((e) => e.kind === 'heal')!;
+  delete heal.durationRef;
+  heal.durationUntil = 'battleEnd';
+  expect(() => parseSkillDefinition(raw)).not.toThrow();
+  heal.durationSeconds = 5;
+  expect(() => parseSkillDefinition(raw)).toThrow('without another duration');
+  delete heal.durationSeconds;
+  delete heal.scaling;
+  expect(() => parseSkillDefinition(raw)).toThrow('needs scaling');
+});
+
+it('applies the healing received up of Emma: TU only for bursts used in the Environment Setup window', () => {
+  const plan = planTeamRun(fixedTeam([EMMA_TU, LAPLACE_UH, 160], 1));
+  const control = itemsOf(plan.history, { sourceSlotIndex: 0, named: true, state: 'environmentControl', holder: 0 });
+  const ups = itemsOf(plan.history, { sourceSlotIndex: 0, stat: 'healTaken', holder: 1 });
+  expect(control.length).toBeGreaterThan(1);
+  expect(ups.length).toBeGreaterThan(0);
+  for (const up of ups) expect(control.some((c) => c.start <= up.start && up.start <= c.end)).toBe(true);
+});
+
+it('drops the healing received up of N: Miracle Fairy while her own HP is below 90%, and puts it back after', () => {
+  // エードの最大HP のみ▲で、エヌの割合が 90% を下回る
+  const { history, frames } = planTeamRun(fixedTeam([MILK, 310, 101, N_MF], 2));
+  const ups = itemsOf(history, { sourceSlotIndex: 3, stat: 'healTaken', holder: 2 });
+  const upAt = (f: number) => ups.some((it) => it.start <= f && f < it.end);
+  const seen = new Set<string>();
+  for (let f = 2; f < frames; f++) {
+    const high = selfHpRatioOf(history, 3, f) >= 0.9;
+    if (high !== selfHpRatioOf(history, 3, f - 1) >= 0.9) continue;
+    seen.add(`${high}:${upAt(f)}`);
+  }
+  expect([...seen].sort()).toEqual(['false:false', 'true:true']);
 });

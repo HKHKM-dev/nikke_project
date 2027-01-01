@@ -58,6 +58,7 @@ export function createFire({
   conditionSkips,
   consumeTrack,
   counterValue,
+  extendRegens,
   extendSources,
   frames,
   grantSources,
@@ -261,6 +262,11 @@ export function createFire({
         );
       });
     }
+    const states = statesMatching(src.effect.state);
+    slots.forEach((slot, holder) => {
+      if (slot !== null && (src.effect.target === 'allies' || holder === src.sourceSlotIndex))
+        extendRegens(states, holder, frame, src.effect.frames);
+    });
     for (const track of src.targets) pushExtension(track, { frame, frames: src.effect.frames });
   };
   /**

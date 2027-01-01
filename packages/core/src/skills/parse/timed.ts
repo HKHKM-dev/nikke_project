@@ -978,11 +978,12 @@ function isFirstPassTrackedStat(stat: BuffStat): boolean {
   // 時間で変わるバーストゲージのチャージ速度は、1 パス目がゲージに読む（plan/design-skill-stage1.md 1.6 節）。
   // 最大HP▲ は、1 パス目の順位（攻撃力）が発動者の最終最大HP として読むので、攻撃力と同じに扱う
   // 防御力▲ は、1 パス目の発火の対象の絞り込み（最終防御力の比べ）が読むので、攻撃力と同じに扱う
-  // 与える HP 回復量▲ は、1 パス目が回復の量（HP の割合）に読む
+  // 与える・受ける HP 回復量▲ は、1 パス目が回復の量（HP の割合）に読む
   return (
     stat === 'attack' ||
     isMaxHpStat(stat) ||
     stat === 'healDealt' ||
+    stat === 'healTaken' ||
     stat === 'defense' ||
     stat === 'burstGaugeSpeed' ||
     stat === 'burstCooldown' ||
@@ -1073,12 +1074,13 @@ export function parsePassiveEffect(v: Record<string, Json>, path: string): Passi
   }
   // HP の割合が動きうる枠では while と同じ区間の件になるので、while に
   // 書けない stat（敵が持つ stat・静的に読むフラグ）と、1 パス目が射撃の時に読む stat（区間の可否はその後に出す。最大HP の stat は自分の
-  // 条件を自分で動かす。plan/design-hp-ratio-readers.md 2.1 節）は書けない（使い手がいない）
+  // 条件を自分で動かす。plan/design-hp-ratio-readers.md 2.1 節）は書けない（使い手がいない）。受ける HP 回復量▲ は、付いたフレームより
+  // 後の回復にだけ掛かり、割合はその次のフレームから動くので循環しない
   if (effect.condition?.selfHp !== undefined) {
     const at = `${path}.condition.selfHp`;
     if (isEnemyHeldStat(stat) || (STATIC_PASSIVE_FLAG_STATS as readonly string[]).includes(stat))
       fail(at, `selfHp is not supported for "${stat}" (it cannot be windowed like while)`);
-    if (isFirstPassTrackedStat(stat) && stat !== 'attack' && stat !== 'defense')
+    if (isFirstPassTrackedStat(stat) && stat !== 'attack' && stat !== 'defense' && stat !== 'healTaken')
       fail(at, `selfHp is not supported for "${stat}" (it moves the HP ratio, or the first pass reads it at a shot)`);
   }
   parseAssumes(v, effect, path);

@@ -108,8 +108,9 @@ const STAT_CLASS: Record<BuffStat, ElementClass> = {
   maxHp: 'damageValue',
   // 最大HP のみ▲ も同じ（最終最大HP への足し方が最大HP▲ と同じ）
   maxHpOnly: 'damageValue',
-  // 与える HP 回復量▲ も、量で追う回復の HP の割合を通して値に効く
+  // 与える・受ける HP 回復量▲ も、量で追う回復の HP の割合を通して値に効く
   healDealt: 'damageValue',
+  healTaken: 'damageValue',
   // 防御力▲ は、対象の絞り込み（自分より最終防御力が低い味方）を通して値に効く（防御力▲ だけの効果は、経路 defense の
   // 間接の要素と同じに見る。notRelevantReason）
   defense: 'damageValue',
@@ -605,6 +606,25 @@ function teamHasTrigger(recording: RecordingEntry, ctx: RelevanceContext, matche
   });
 }
 
+const HP_READ = /"(selfHp\w*|lowestHp\w*|perLostHp)"/;
+const isHealUp = (stat: unknown): boolean => stat === 'healDealt' || stat === 'healTaken';
+
+/** 編成に、HP の割合を読む効果（HP 回復量▲ 自身の条件は除く）か、経路 hp を読む notes を持つキャラがいるか（宝物版のスロットも見る） */
+function teamReadsHp(recording: RecordingEntry, ctx: RelevanceContext): boolean {
+  return recording.team.some((m) => {
+    const def = ctx.skills.get(m.rid);
+    if (def === undefined) return false;
+    const slots = [def.skills, def.treasureSkills ?? {}].flatMap((s) => Object.values(s) as SkillEntry[]);
+    return slots.some(
+      (s) =>
+        s.effects.some(
+          (e) =>
+            !('stat' in e && isHealUp(e.stat)) && (effectReads(e).includes('hp') || HP_READ.test(JSON.stringify(e))),
+        ) || (s.notes ?? []).some((n) => n.reads?.includes('hp')),
+    );
+  });
+}
+
 /** 録画の編成の要素（間接の要素の読む側を引くのに使う。文脈 × 録画ごとに作る） */
 const teamElements = new WeakMap<RelevanceContext, Map<string, MinimalElement[]>>();
 function elementsOfTeam(recording: RecordingEntry, ctx: RelevanceContext): MinimalElement[] {
@@ -682,6 +702,8 @@ export function notRelevantReason(
   if (cls === 'heal' && !teamHasHealedTrigger(recording, ctx)) return '回復を受けた時の効果を持つ味方がいない';
   if (cls === 'coverHeal' && !teamHasCoverHealedTrigger(recording, ctx))
     return '遮蔽物の HP を回復した時の効果を持つ味方がいない';
+  // HP 回復量▲ は回復の量だけを変えるので、HP の割合を読む効果を通してだけ効く（plan/design-hp-heal-over-time.md 2.2 節）
+  if (isHealUp(element.shape?.stat) && !teamReadsHp(recording, ctx)) return 'HP の割合を読む味方がいない';
   const single = o.kind === 'hit' || o.kind === 'rate';
   if (observedSource(o) === 'normal' && o.kind === 'hit' && cls === 'otherHit') return '別のヒット';
   const slots = observedSlots(o);
