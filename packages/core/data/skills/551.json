@@ -66,15 +66,16 @@
           "claims": [
             "C-1603"
           ]
+        },
+        {
+          "kind": "removeDebuff",
+          "trigger": "burstStage1Enter",
+          "target": "allies",
+          "count": 1,
+          "immunity": true
         }
       ],
-      "notes": [
-        {
-          "ja": "バースト 1 段階突入時の、味方全体へのデバフ効果免疫は、ダメージに関係しない",
-          "en": "The debuff immunity given to all allies on entering Burst Stage 1 does not affect damage",
-          "kind": "noDamage"
-        }
-      ]
+      "notes": []
     },
     "burst": {
       "effects": [
