@@ -652,7 +652,8 @@ describe('デバフ解除（removeDebuff）', () => {
   });
 
   // 課題 2-64（plan/design-debuff-removal-timed.md 2.1〜2.4 節）: 味方に付く timed の▼
-  const ammoDown = (over: Partial<TimedEffect> = {}) => timed({ stat: 'maxAmmo', buffType: 'debuff', decrease: true, ...over });
+  const ammoDown = (over: Partial<TimedEffect> = {}) =>
+    timed({ stat: 'maxAmmo', buffType: 'debuff', decrease: true, ...over });
   const timedOf = (history: HolderHistory, holder: number, stat: string) =>
     history.tracks
       .filter((t) => t.holder === holder && t.origin.kind === 'timed' && t.origin.effect.stat === stat)

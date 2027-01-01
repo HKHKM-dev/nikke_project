@@ -139,7 +139,7 @@ describe('notes の effect・refers', () => {
       kind: 'timed',
       stat: 'critDamage',
       target: 'allies',
-     
+
       trigger: 'unknown',
     });
     expect(def.skills.skill2.notes?.[2]?.effect?.trigger).toBe('damaged');

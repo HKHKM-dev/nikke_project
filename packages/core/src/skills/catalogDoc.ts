@@ -500,7 +500,7 @@ const TGT_INFO: Record<string, Info> = {
     'timed の allies と targetCount の targetRandom（候補の全員に N / 候補の数で配る期待値。リリー編）',
   ],
   'ally:debuffed': [
-    'デバフのかかった味方のうちランダムな N 機（デバフの状態か timed のある味方から選ぶ。removeDebuff の target debuffedRandom。N 機より多いときの選び方は未確認）',
+    'デバフのかかった味方のうちランダムな N 機（デバフ（状態か timed）の付いた味方から選ぶ。removeDebuff の target debuffedRandom。N 機より多いときの選び方は未確認）',
     'check',
   ],
   'ally:specific': ['特定のキャラ（自分の王＝クラウン・自分のアイドル＝アニス：スター）', 'ok', 'targetCharacter'],
