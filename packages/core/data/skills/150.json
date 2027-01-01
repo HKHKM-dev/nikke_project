@@ -7,7 +7,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "基礎版の S1 は説明文にきっかけの無いクールタイムごとのアクティブで、クールタイムは録画で読むもの。宝物を外せないので基礎版を撮れず、未対応（宝物版の S1 と同じクールタイムとは限らない）",
+          "ja": "基礎版の S1 は説明文にきっかけの無いクールタイムごとのアクティブで、クールタイムは実機で測るしかない。宝物を外せないので基礎版を確かめられず、未対応（宝物版の S1 と同じクールタイムとは限らない）",
           "en": "The base S1 is a cooldown-based active skill with no trigger in its description; the cooldown must be read from recordings. The treasure cannot be removed, so the base version cannot be recorded and is not modeled (its cooldown may differ from the treasure S1)",
           "kind": "unimplemented",
           "effect": {
@@ -99,7 +99,7 @@
           "ref": 1,
           "durationRef": 2,
           "assumes": {
-            "ja": "S1 は説明文にきっかけの無いクールタイムごとのアクティブで、クールタイムは録画で読んだ 20 秒（戦闘開始から。撃たない間も発動する）",
+            "ja": "S1 は説明文にきっかけの無いクールタイムごとのアクティブで、クールタイムは実測の 20 秒（戦闘開始から。撃たない間も発動する）",
             "en": "S1 is a cooldown-based active skill with no trigger in its description; the cooldown read from recordings is 20 s (from the start of battle; it also activates while not firing)"
           },
           "claims": [

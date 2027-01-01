@@ -114,7 +114,7 @@
           "hitsRef": 9,
           "hitIntervalFrames": 12,
           "assumes": {
-            "ja": "バブルバラージ。味方が消費した弾の合計（skill1 の burstGauge と同じ数え方）が 500 の倍数に届いた発の 6f 後から、ランダムな敵（敵 1 体の前提で的）に 12f おきに 10 回順番に攻撃する（録画の間隔は 11〜13f で、0.2 秒に近い）。10 ヒットとも発動の時点のバフで出す。コアには当たらない。バーストゲージを溜めるかは確かめていない（溜めない扱い）",
+            "ja": "バブルバラージ。味方が消費した弾の合計（skill1 の burstGauge と同じ数え方）が 500 の倍数に届いた発の 6f 後から、ランダムな敵（敵 1 体の前提で的）に 12f おきに 10 回順番に攻撃する（実機の間隔は 11〜13f で、0.2 秒に近い）。10 ヒットとも発動の時点のバフで出す。コアには当たらない。バーストゲージを溜めるかは確かめていない（溜めない扱い）",
             "en": "Bubble Barrage. From 6 frames after the shot where the total ammo expended by allies (counted as the skill1 burstGauge) reaches a multiple of 500, 10 sequential attacks 12 frames apart on a random enemy (the target, one enemy; the recorded spacing is 11 to 13 frames, close to 0.2 s). All 10 hits use the buffs at activation. No core. Whether it charges the burst gauge is unverified (treated as not charging)"
           },
           "delayFrames": 6,

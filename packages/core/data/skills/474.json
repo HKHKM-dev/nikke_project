@@ -137,7 +137,7 @@
           "damageType": "skill",
           "ref": 5,
           "assumes": {
-            "ja": "効果2 の 1 ヒット目（2〜5 ヒット目は effects[2]〜[5]。回数の 5 は説明文の即値で値の番号が無いので、ヒットごとに 1 つの効果で書く）。「1 秒ごとに…5回攻撃」は、1 秒ごとに 1 ヒットを全部で 5 回と読む（1 秒ごとに 5 ヒットではない）。1 ヒット目は発動の 98f 後（バースト欄の II → III の替わり目の 93f 後）、以後 59f おき（録画の値）。値はヒットの時のバフとフルバースト補正で決まる。ランダムな敵は敵 1 体の前提で的。コアには当たらない",
+            "ja": "効果2 の 1 ヒット目（2〜5 ヒット目は effects[2]〜[5]。回数の 5 は説明文の即値で値の番号が無いので、ヒットごとに 1 つの効果で書く）。「1 秒ごとに…5回攻撃」は、1 秒ごとに 1 ヒットを全部で 5 回と読む（1 秒ごとに 5 ヒットではない）。1 ヒット目は発動の 98f 後（バースト欄の II → III の替わり目の 93f 後）、以後 59f おき（実測の値）。値はヒットの時のバフとフルバースト補正で決まる。ランダムな敵は敵 1 体の前提で的。コアには当たらない",
             "en": "The first hit of effect 2 (hits 2 to 5 are effects[2] to [5]; the count 5 is a literal in the description without a value number, so each hit is its own effect). \"Every 1 sec ... attacks 5 times\" is one hit per second, 5 hits in total (not 5 hits every second). The first hit is 98 frames after activation (93 frames after the II to III change on the Burst panel), then 59 frames apart (recorded). The values use the buffs and the Full Burst bonus at each hit. The random enemy is the target (one enemy). No core"
           },
           "claims": [

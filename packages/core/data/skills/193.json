@@ -14,7 +14,7 @@
           "damageType": "skill",
           "delayFrames": 15,
           "assumes": {
-            "ja": "説明文にきっかけが無い。CT ごとのアクティブで、戦闘開始から 10 秒ごとに発動する（1 回目も 10 秒。戦闘開始時には発動しない）。「残りの HP の割合が最も低い敵 1 機」は、射撃場の的 1 体に 1 ヒット。発動からヒットまで 15f。値（撃つ側のバフ・フルバースト補正）は発動の直前で決める（録画 1336 の 2 回。ラピの S2 の C-1509 と同じ形）。ヒットは会心しうる",
+            "ja": "説明文にきっかけが無い。CT ごとのアクティブで、戦闘開始から 10 秒ごとに発動する（1 回目も 10 秒。戦闘開始時には発動しない）。「残りの HP の割合が最も低い敵 1 機」は、射撃場の的 1 体に 1 ヒット。発動からヒットまで 15f。値（撃つ側のバフ・フルバースト補正）は発動の直前で決める（確かめたのは 2 回だけ。ラピの S2 の C-1509 と同じ形）。ヒットは会心しうる",
             "en": "The description gives no trigger. It is an active skill on a cooldown, activating every 10 s from the start of combat (the first also at 10 s; not at the start of combat). \"1 enemy with the lowest remaining HP ratio\" is one hit on the single range target. 15 f from activation to hit. The value (shooter buffs and the Full Burst bonus) is fixed just before activation (two hits in recording 1336; the same form as Rapi S2, C-1509). The hit can be critical"
           },
           "claims": [
@@ -30,7 +30,7 @@
           },
           "delayFrames": 15,
           "assumes": {
-            "ja": "S1 のヒットは、ダメージと同じく発動の 15f 後のヒットのフレームにバーストゲージを溜める（C-1547）。量は射手の 1 ヒットぶん（target_burst_energy_pershot）で回す（ほかの周期のスキルのヒットと同じ形。録画では量を絞れていない。C-1548）",
+            "ja": "S1 のヒットは、ダメージと同じく発動の 15f 後のヒットのフレームにバーストゲージを溜める（C-1547）。量は射手の 1 ヒットぶん（target_burst_energy_pershot）で回す（ほかの周期のスキルのヒットと同じ形。実機では量を絞れていない。C-1548）",
             "en": "The S1 hit builds Burst gauge on the hit frame, 15 f after activation like the damage (C-1547). The amount is run as one shooter hit (target_burst_energy_pershot), the same form as other periodic skill hits (the recordings do not pin the amount down; C-1548)"
           },
           "claims": [
@@ -65,7 +65,7 @@
           "ref": 2,
           "durationShotsRef": 3,
           "assumes": {
-            "ja": "フルバーストの始まりのフレームから、自分の 2 発目の通常攻撃まで付く（貫通特化と同じ窓）。窓の中に出た S1 のヒットにも乗る形で回す（録画では、始まりの直後の S1 のヒットに乗らなかった回があり、値を決める時点を見分けていない。課題 2-74）",
+            "ja": "フルバーストの始まりのフレームから、自分の 2 発目の通常攻撃まで付く（貫通特化と同じ窓）。窓の中に出た S1 のヒットにも乗る形で回す（実機では、始まりの直後の S1 のヒットに乗らなかった回があり、値を決める時点を見分けていない。課題 2-74）",
             "en": "Applies from the Full Burst start frame through her 2nd normal attack (the same window as Pierce). It is run as also applying to an S1 hit landing inside the window (a recording has an S1 hit right after the start without it; which moment fixes the value is not distinguished. Backlog 2-74)"
           },
           "claims": [

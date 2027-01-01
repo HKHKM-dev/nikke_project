@@ -161,7 +161,7 @@
           "delayFrames": 11,
           "firstShotAfterSwapFrames": 39,
           "assumes": {
-            "ja": "スウィフトキャロット。発の間はチャージの 0.5 秒だけ（解放なし）、リロードなし（装弾数無限）、持ち替えは III のタイマーの 00.00 の 6f 後で、基礎の SR の構え解除の終わりの 39f 後に最初の発。どれも説明文に無く、録画で読んだ（V-1038）。レート（rateOfFire）は基礎の SR の値で、チャージ武器の発の間隔には使わない。1 発のバーストゲージは基礎の SR のまま（窓がフルバーストの中に収まるので、結果に効かない）",
+            "ja": "スウィフトキャロット。発の間はチャージの 0.5 秒だけ（解放なし）、リロードなし（装弾数無限）、持ち替えは III のタイマーの 00.00 の 6f 後で、基礎の SR の構え解除の終わりの 39f 後に最初の発。どれも説明文に無く、実機で測った（V-1038）。レート（rateOfFire）は基礎の SR の値で、チャージ武器の発の間隔には使わない。1 発のバーストゲージは基礎の SR のまま（窓がフルバーストの中に収まるので、結果に効かない）",
             "en": "Swift Carrot. The shot interval is the 0.5 s charge alone (no release), it never reloads (infinite ammo), the swap is 6 f after the stage III timer hits 00.00, and the first shot comes 39 f after the base SR finishes lowering its aim. None of these is in the description; they were read from recordings (V-1038). rateOfFire is the base SR value and is not used for the interval of a charge weapon. The burst gauge per shot stays that of the base SR (it has no effect because the window fits inside Full Burst)"
           },
           "claims": [

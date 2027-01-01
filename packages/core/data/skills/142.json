@@ -144,7 +144,7 @@
           "ref": 3,
           "durationRef": 4,
           "assumes": {
-            "ja": "フルチャージの発ごとに、その時に起きた状態なら付く（付いている間は維持を付け直す）。起きたが付いた発の S2 は、同じ発で付いた起きたを見て付く（次の発から乗る。V-0831。その発自身に乗る読みとは単騎の録画で見分けられない）",
+            "ja": "フルチャージの発ごとに、その時に起きた状態なら付く（付いている間は維持を付け直す）。起きたが付いた発の S2 は、同じ発で付いた起きたを見て付く（次の発から乗る。V-0831。その発自身に乗る読みとは単騎では見分けられない）",
             "en": "Applies on each Full Charge shot while in the Wake Up state (refreshing the duration while active). The S2 of the shot that grants Wake Up sees the Wake Up granted by the same shot (it reaches the next shot; V-0831. Not distinguishable in solo recordings from the reading where it applies to that shot itself)"
           },
           "claims": [

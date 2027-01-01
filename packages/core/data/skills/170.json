@@ -13,7 +13,7 @@
           "ref": 1,
           "durationRef": 2,
           "assumes": {
-            "ja": "基礎版は撮れない（スペック固定でも宝物版が出る）ので、根拠は宝物版の同じ行の録画",
+            "ja": "基礎版では確かめられない（スペック固定でも宝物版が出る）ので、宝物版の同じ行で確かめた",
             "en": "The base version cannot be recorded (the treasure version shows even with fixed spec), so the evidence is the recordings of the same line in the treasure version"
           },
           "claims": [
@@ -28,7 +28,7 @@
           "ref": 3,
           "durationRef": 4,
           "assumes": {
-            "ja": "基礎版は撮れない（スペック固定でも宝物版が出る）ので、根拠は宝物版の同じ行の録画",
+            "ja": "基礎版では確かめられない（スペック固定でも宝物版が出る）ので、宝物版の同じ行で確かめた",
             "en": "The base version cannot be recorded (the treasure version shows even with fixed spec), so the evidence is the recordings of the same line in the treasure version"
           },
           "claims": [
@@ -44,7 +44,7 @@
           "ref": 5,
           "durationRef": 6,
           "assumes": {
-            "ja": "基礎版は撮れない（スペック固定でも宝物版が出る）ので、根拠は宝物版の同じ行の録画",
+            "ja": "基礎版では確かめられない（スペック固定でも宝物版が出る）ので、宝物版の同じ行で確かめた",
             "en": "The base version cannot be recorded (the treasure version shows even with fixed spec), so the evidence is the recordings of the same line in the treasure version"
           },
           "claims": [
@@ -66,7 +66,7 @@
             0
           ],
           "assumes": {
-            "ja": "「最後の弾丸が命中した時」は、残弾を 0 にした射撃で起こす（最後の弾丸はいつも命中する前提）。基礎版は撮れない（スペック固定でも宝物版が出る）ので、根拠は宝物版の同じ行の録画",
+            "ja": "「最後の弾丸が命中した時」は、残弾を 0 にした射撃で起こす（最後の弾丸はいつも命中する前提）。基礎版では確かめられない（スペック固定でも宝物版が出る）ので、宝物版の同じ行で確かめた",
             "en": "\"When the last bullet hits\" fires on the shot that empties the magazine (the last bullet is assumed to hit). The base version cannot be recorded (the treasure version shows even with fixed spec), so the evidence is the recordings of the same line in the treasure version"
           },
           "claims": [
@@ -95,7 +95,7 @@
           "ref": 1,
           "damageType": "skill",
           "assumes": {
-            "ja": "敵全体は、敵 1 体の前提でその敵に 1 ヒット。基礎版は撮れない（スペック固定でも宝物版が出る）ので、根拠は宝物版の同じ行の録画。宝物版の 3 ヒットの分かれ方と遅れは、基礎版では未測定（遅れの表の行は宝物版だけ）",
+            "ja": "敵全体は、敵 1 体の前提でその敵に 1 ヒット。基礎版では確かめられない（スペック固定でも宝物版が出る）ので、宝物版の同じ行で確かめた。宝物版の 3 ヒットの分かれ方と遅れは、基礎版では未測定（遅れの表の行は宝物版だけ）",
             "en": "All enemies means one hit on the single enemy. The base version cannot be recorded (the treasure version shows even with fixed spec), so the evidence is the recordings of the same line in the treasure version. The three-hit split and delay of the treasure version are unmeasured for the base version (the delay table row is treasure-only)"
           },
           "claims": [
@@ -276,7 +276,7 @@
           "trigger": "burstUse",
           "frames": 97,
           "assumes": {
-            "ja": "バーストの発動の次のフレームから 97f、撃たない（ミサイルの 3 ヒットが終わるまで。長さは録画で読んだ値で、説明文に無い）。明けは、狙えない窓の明けと同じく構え直してから撃つ（発の刻みを持ち越さない）。止めている間はリロードも進めない（未確定。録画ではどの回も発動の時に残弾があった）",
+            "ja": "バーストの発動の次のフレームから 97f、撃たない（ミサイルの 3 ヒットが終わるまで。長さは実測の値で、説明文に無い）。明けは、狙えない窓の明けと同じく構え直してから撃つ（発の刻みを持ち越さない）。止めている間はリロードも進めない（未確定。実機ではどの回も発動の時に残弾があった）",
             "en": "Does not fire for 97 f from the frame after the Burst activation (until the three missile hits are over; the length is read from recordings and is not in the description). At the end she re-aims before firing, like the end of an untargetable window (the shot cadence is not carried over). Reload does not progress during the pause either (unverified; in the recordings she always had ammo left at the activation)"
           },
           "claims": [

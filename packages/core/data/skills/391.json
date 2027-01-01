@@ -27,7 +27,7 @@
             null
           ],
           "assumes": {
-            "ja": "戦闘開始時に 4 機を展開し、1 機ずつ 26・32・38 秒で消え、最後の 1 機は消えない（録画で読んだ値。V-0636）",
+            "ja": "戦闘開始時に 4 機を展開し、1 機ずつ 26・32・38 秒で消え、最後の 1 機は消えない（実測の値。V-0636）",
             "en": "Deploys 4 at the start of battle; they expire one by one at 26, 32 and 38 s and the last one stays (values read from recordings, V-0636)"
           },
           "claims": [

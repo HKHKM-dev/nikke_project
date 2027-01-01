@@ -98,7 +98,7 @@
           "gaugeOnApply": true,
           "gaugeOnTick": true,
           "assumes": {
-            "ja": "チェーンバインド。攻撃ごとに、その 2f 前に 1 スタック付き、付けた 1 スタックぶんの 1 ヒットが出る。付けるたびに刻みを付け直し、最後に付けた時から 0.5 間隔後と、その後 1 間隔ごとに全スタックの tick（1 tick の全スタックが一緒に会心する）。間隔はゲーム内のティックで 59.25（説明文の 1 秒より長い。3 本の録画で同じ）。持続（戦闘の終わりまで）・解除不可。付けた時の 1 ヒットと tick 1 回ごとに、射手の 1 ヒットぶんのバーストゲージを溜める（撃たなくても同じ量）",
+            "ja": "チェーンバインド。攻撃ごとに、その 2f 前に 1 スタック付き、付けた 1 スタックぶんの 1 ヒットが出る。付けるたびに刻みを付け直し、最後に付けた時から 0.5 間隔後と、その後 1 間隔ごとに全スタックの tick（1 tick の全スタックが一緒に会心する）。間隔はゲーム内のティックで 59.25（説明文の 1 秒より長い。3 回測って同じ）。持続（戦闘の終わりまで）・解除不可。付けた時の 1 ヒットと tick 1 回ごとに、射手の 1 ヒットぶんのバーストゲージを溜める（撃たなくても同じ量）",
             "en": "Ensnaring Chains. One stack is applied 2 frames before each attack, with a hit worth the one new stack. Each application restarts the ticks: all stacks tick 0.5 interval after the latest application and every interval after that (the whole tick crits together). The interval is 59.25 game ticks (longer than the 1 s in the description; the same in three recordings). Lasts until the end of battle and cannot be removed. The hit on application and each tick charge the shooter's per-hit burst gauge (the same amount even when she does not fire)"
           },
           "claims": [

@@ -82,7 +82,7 @@
             }
           ],
           "assumes": {
-            "ja": "チャージ速度▲は、いまの規則（チャージの長さだけを縮める）で効かせる（C-1136・C-1153）。射撃の姿勢の長さの倍率 0.5 は説明文に無く、録画で読んだ（B モードの間は姿勢が半分。C-1155。倍率が決まる幅は V-0758）。姿勢の縮みを確かめたのはマガジンの中の発と発の間だけで、リロード明けとハイドからの 1 発目にも同じ姿勢を使う（確かめていない）",
+            "ja": "チャージ速度▲は、いまの規則（チャージの長さだけを縮める）で効かせる（C-1136・C-1153）。射撃の姿勢の長さの倍率 0.5 は説明文に無く、実機で測った（B モードの間は姿勢が半分。C-1155。倍率が決まる幅は V-0758）。姿勢の縮みを確かめたのはマガジンの中の発と発の間だけで、リロード明けとハイドからの 1 発目にも同じ姿勢を使う（確かめていない）",
             "en": "Charge speed up uses the existing rule (it shortens only the charge; C-1136, C-1153). The fire stance scale 0.5 is not in the description and was read from recordings (the stance is halved during Mode B; C-1155; see V-0758 for the bounds of the scale). The halved stance was verified only for shot intervals within a magazine; the same stance is used after a reload and for the first shot after hiding (unverified)"
           },
           "claims": [

@@ -127,7 +127,7 @@
           },
           "frames": 600,
           "assumes": {
-            "ja": "二日酔い（気絶 10 秒 = 600f）の間は撃たない（V-0668）。待ち・リロードも進めず、バーストの候補にもならない扱い（plan/design-maids.md の論点 2）は、録画に出ていない（どの回もフルバーストの終わりまで撃っていて、気絶の間に II の番が来なかった）。明けは構え直す",
+            "ja": "二日酔い（気絶 10 秒 = 600f）の間は撃たない（V-0668）。待ち・リロードも進めず、バーストの候補にもならない扱い（plan/design-maids.md の論点 2）は、確かめていない（どの回もフルバーストの終わりまで撃っていて、気絶の間に II の番が来なかった）。明けは構え直す",
             "en": "During Hangover (a 10 s = 600 f stun) the unit does not fire (V-0668). That its wait and reload do not advance and that it is not a burst candidate does not show in the recordings (it fired until each Full Burst ended, and its turn at stage II never came during a stun). It re-aims when the stun ends"
           },
           "claims": [

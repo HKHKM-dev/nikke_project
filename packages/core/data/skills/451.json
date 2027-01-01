@@ -74,7 +74,7 @@
           "ref": 6,
           "durationRef": 7,
           "assumes": {
-            "ja": "自分の吸収回復（10 秒間維持）。付いていない状態から付いた時だけ「回復効果が適用された時」を起こす（C-0082 と同じ扱い）。回復量はダメージに関係しない。受け手の自分に回復を受けた時の効果が無いので録画（V-0566）では効かず、確かめていない",
+            "ja": "自分の吸収回復（10 秒間維持）。付いていない状態から付いた時だけ「回復効果が適用された時」を起こす（C-0082 と同じ扱い）。回復量はダメージに関係しない。受け手の自分に回復を受けた時の効果が無いので、実機で確かめられていない（V-0566）",
             "en": "Lifesteal on self (10 s). Triggers \"when healed\" only when newly applied (as in C-0082). The healed amount does not affect damage. The recipient (self) has no effect on being healed, so the recordings (V-0566) do not exercise it; unverified"
           }
         }

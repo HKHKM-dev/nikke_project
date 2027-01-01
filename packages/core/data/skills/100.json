@@ -70,7 +70,7 @@
           "instantFire": true,
           "infiniteAmmo": true,
           "assumes": {
-            "ja": "変更後の武器（ビーム）の形は CDN に無いので録画で読んだ（V-0772）: 即着弾でチャージせず、2.5f おき（2・3f の繰り返し。1412rpm）で、維持の間リロードしない。窓の終わりはフルバーストの終わりと同じ（録画の最後の発は 00.00 の 582f 後で、モデルの最後の発より 4f 早い。V-0772）。コアへの当たりは基礎の RL の行（照準がコアにある時。撃たない操作のバーストでは胴体）。追加効果の貫通特化で、変更後の発に味方の貫通ダメージ▲が乗る。変更後の発のバーストゲージは確かめていない（モデルは変更前の武器の 1 発の量）",
+            "ja": "変更後の武器（ビーム）の形は CDN に無いので実機で測った（V-0772）: 即着弾でチャージせず、2.5f おき（2・3f の繰り返し。1412rpm）で、維持の間リロードしない。窓の終わりはフルバーストの終わりと同じ（実機の最後の発は 00.00 の 582f 後で、モデルの最後の発より 4f 早い。V-0772）。コアへの当たりは基礎の RL の行（照準がコアにある時。撃たない操作のバーストでは胴体）。追加効果の貫通特化で、変更後の発に味方の貫通ダメージ▲が乗る。変更後の発のバーストゲージは確かめていない（モデルは変更前の武器の 1 発の量）",
             "en": "The changed weapon (beam) is not in CDN, so it was read from recordings (V-0772): instant hit, no charge, one shot every 2.5 frames (2/3-frame steps; 1412 rpm), no reload during the duration. The window ends with the Full Burst (the last recorded shot is 582 frames after 00.00, 4 frames before the model's last shot; V-0772). Core hits follow the base RL row (when the crosshair is on the core; body hits in a Burst without shooting input). The additional Pierce makes allies' Pierce Damage ups apply to the changed shots. Burst gauge per changed shot is unverified (the model uses one base weapon shot)"
           },
           "claims": [
@@ -126,7 +126,7 @@
           },
           "perBurstHit": true,
           "assumes": {
-            "ja": "初回ダメージのヒットと同じフレームに、同じ防御力無視ダメージがもう 2 ヒット出る（V-0772。録画で読んだ数で、説明文に無い）。この効果とその次の効果で 1 ヒットずつ",
+            "ja": "初回ダメージのヒットと同じフレームに、同じ防御力無視ダメージがもう 2 ヒット出る（V-0772。実機で数えた数で、説明文に無い）。この効果とその次の効果で 1 ヒットずつ",
             "en": "Two more hits of the same true damage land on the frame of the first damage (V-0772; a count read from recordings, not in the description). This effect and the next give one hit each"
           },
           "claims": [
@@ -147,7 +147,7 @@
           },
           "perBurstHit": true,
           "assumes": {
-            "ja": "初回ダメージのヒットと同じフレームに、同じ防御力無視ダメージがもう 2 ヒット出る（V-0772。録画で読んだ数で、説明文に無い）。この効果とその次の効果で 1 ヒットずつ",
+            "ja": "初回ダメージのヒットと同じフレームに、同じ防御力無視ダメージがもう 2 ヒット出る（V-0772。実機で数えた数で、説明文に無い）。この効果とその次の効果で 1 ヒットずつ",
             "en": "Two more hits of the same true damage land on the frame of the first damage (V-0772; a count read from recordings, not in the description). This effect and the next give one hit each"
           },
           "claims": [
@@ -242,7 +242,7 @@
             }
           },
           "assumes": {
-            "ja": "変更後の武器（ビーム）の形は CDN に無いので録画で読んだ（V-0772）: 即着弾でチャージせず、2.5f おき（2・3f の繰り返し。1412rpm）で、維持の間リロードしない。窓の終わりはフルバーストの終わりと同じ（録画の最後の発は 00.00 の 582f 後で、モデルの最後の発より 4f 早い。V-0772）。コアへの当たりは基礎の RL の行（照準がコアにある時。撃たない操作のバーストでは胴体）。追加効果の貫通特化で、変更後の発に味方の貫通ダメージ▲が乗る。変更後の発のバーストゲージは確かめていない（モデルは変更前の武器の 1 発の量）。「フルスタック状態なら通常ダメージを防御力無視ダメージとして適用」は、バーストを使った時に 1 回だけ見る（途中でヒーロービジョンが切れても、その後の発も防御力無視のまま）",
+            "ja": "変更後の武器（ビーム）の形は CDN に無いので実機で測った（V-0772）: 即着弾でチャージせず、2.5f おき（2・3f の繰り返し。1412rpm）で、維持の間リロードしない。窓の終わりはフルバーストの終わりと同じ（実機の最後の発は 00.00 の 582f 後で、モデルの最後の発より 4f 早い。V-0772）。コアへの当たりは基礎の RL の行（照準がコアにある時。撃たない操作のバーストでは胴体）。追加効果の貫通特化で、変更後の発に味方の貫通ダメージ▲が乗る。変更後の発のバーストゲージは確かめていない（モデルは変更前の武器の 1 発の量）。「フルスタック状態なら通常ダメージを防御力無視ダメージとして適用」は、バーストを使った時に 1 回だけ見る（途中でヒーロービジョンが切れても、その後の発も防御力無視のまま）",
             "en": "The changed weapon (beam) is not in CDN, so it was read from recordings (V-0772): instant hit, no charge, one shot every 2.5 frames (2/3-frame steps; 1412 rpm), no reload during the duration. The window ends with the Full Burst (the last recorded shot is 582 frames after 00.00, 4 frames before the model's last shot; V-0772). Core hits follow the base RL row (when the crosshair is on the core; body hits in a Burst without shooting input). The additional Pierce makes allies' Pierce Damage ups apply to the changed shots. Burst gauge per changed shot is unverified (the model uses one base weapon shot). \"Normal damage is applied as true damage at max Hero Vision stacks\" is judged once when the Burst is used (if Hero Vision ends midway, the later shots stay true damage)"
           },
           "claims": [
@@ -320,7 +320,7 @@
           },
           "perBurstHit": true,
           "assumes": {
-            "ja": "初回ダメージのヒットと同じフレームに、同じ防御力無視ダメージがもう 2 ヒット出る（V-0772。録画で読んだ数で、説明文に無い）。この効果とその次の効果で 1 ヒットずつ",
+            "ja": "初回ダメージのヒットと同じフレームに、同じ防御力無視ダメージがもう 2 ヒット出る（V-0772。実機で数えた数で、説明文に無い）。この効果とその次の効果で 1 ヒットずつ",
             "en": "Two more hits of the same true damage land on the frame of the first damage (V-0772; a count read from recordings, not in the description). This effect and the next give one hit each"
           },
           "claims": [
@@ -340,7 +340,7 @@
           },
           "perBurstHit": true,
           "assumes": {
-            "ja": "初回ダメージのヒットと同じフレームに、同じ防御力無視ダメージがもう 2 ヒット出る（V-0772。録画で読んだ数で、説明文に無い）。この効果とその次の効果で 1 ヒットずつ",
+            "ja": "初回ダメージのヒットと同じフレームに、同じ防御力無視ダメージがもう 2 ヒット出る（V-0772。実機で数えた数で、説明文に無い）。この効果とその次の効果で 1 ヒットずつ",
             "en": "Two more hits of the same true damage land on the frame of the first damage (V-0772; a count read from recordings, not in the description). This effect and the next give one hit each"
           },
           "claims": [

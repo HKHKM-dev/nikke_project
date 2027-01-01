@@ -23,7 +23,7 @@
       "effects": [],
       "notes": [
         {
-          "ja": "スナイパーライフルを持つ味方全体への攻撃力▲（10 秒）は未対応（きっかけの書かれていないクールタイムごとのアクティブで、周期を録画で読んでいない。撮影の機会が無い）",
+          "ja": "スナイパーライフルを持つ味方全体への攻撃力▲（10 秒）は未対応（きっかけの書かれていないクールタイムごとのアクティブで、周期を測れていない）",
           "en": "The ATK up (10 s) on all allies with a sniper rifle is not modeled (an active skill on its own cooldown with no trigger written; its interval has not been read from a recording, and there has been no chance to record it)",
           "kind": "unimplemented",
           "effect": {

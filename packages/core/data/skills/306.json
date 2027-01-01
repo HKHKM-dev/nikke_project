@@ -49,7 +49,7 @@
           "ref": 1,
           "durationRef": 2,
           "assumes": {
-            "ja": "灼熱コードの味方全体（自分を含む）の最大装弾数▲。C-1757 の形（効果ごとに四捨五入。残弾は増やさず、リロードで新しい最大まで込め、切れたら削る）。窓は発動のフレームから 10 秒（録画の窓の終わりはモデルより 4f 遅い。付き始めの遅れか維持の長さかは分けていない。C-1545）",
+            "ja": "灼熱コードの味方全体（自分を含む）の最大装弾数▲。C-1757 の形（効果ごとに四捨五入。残弾は増やさず、リロードで新しい最大まで込め、切れたら削る）。窓は発動のフレームから 10 秒（実機の窓の終わりはモデルより 4f 遅い。付き始めの遅れか維持の長さかは分けていない。C-1545）",
             "en": "Max Ammunition Capacity up for all Fire Code allies (including self), following C-1757 (each effect rounded on its own; current ammo is not increased, a reload fills to the new maximum, and it is trimmed when the buff ends). The window lasts 10 s from the activation frame (in recordings it ends 4 frames later than the model; whether the start is delayed or the duration is longer is not separated; C-1545)"
           },
           "claims": [

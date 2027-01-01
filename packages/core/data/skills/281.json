@@ -72,7 +72,7 @@
           "durationSeconds": 10,
           "firstShotDelayFrames": 12,
           "assumes": {
-            "ja": "変更後の武器は CDN の burstSkill.changeWeapon のレート（1440rpm）の AR で、即着弾。1 ヒットは最終攻撃力 × 説明文の値で、コア・会心・距離ボーナスは基礎の AR と同じに乗る。最初の発は、窓が射手に見える次のフレームから 12f 待つ（発動の 13f 後・ゲージの満タンから 37f。録画 0719 の 1 回目で決めた。V-0530）。10 秒の間は装弾数無限（effects[1]）でリロードしない。終わると変更前の AR を満タンで込め直して戻る（モダニア由来の決まり。録画 0719・0720 で照準の横の残弾が 60 から減る）。窓の最初の発から最後の発までは、録画がモデルより 1〜4f 長い（未解明）",
+            "ja": "変更後の武器は CDN の burstSkill.changeWeapon のレート（1440rpm）の AR で、即着弾。1 ヒットは最終攻撃力 × 説明文の値で、コア・会心・距離ボーナスは基礎の AR と同じに乗る。最初の発は、窓が射手に見える次のフレームから 12f 待つ（発動の 13f 後・ゲージの満タンから 37f。実測の 1 回で決めた。V-0530）。10 秒の間は装弾数無限（effects[1]）でリロードしない。終わると変更前の AR を満タンで込め直して戻る（モダニア由来の決まり。実機で照準の横の残弾が 60 から減る）。窓の最初の発から最後の発までは、実機がモデルより 1〜4f 長い（未解明）",
             "en": "The changed weapon is an AR at the CDN rate of burstSkill.changeWeapon (1440 rpm) with instant hits. One hit is final ATK × the description value, with the core, crit and range bonus applied as for the base AR. The first shot waits 12 frames from the frame after the window becomes visible to the shooter (13 frames after the activation, 37 frames after the gauge is full; set on the first window of recording 0719, V-0530). There is no reload during the 10 s thanks to unlimited ammo (effects[1]). At the end the base AR comes back with a full magazine (the rule from Modernia; in recordings 0719 and 0720 the reticle ammo counts down from 60). The span from the first to the last shot of a window is 1-4 frames longer in the recordings than in the model (unexplained)"
           },
           "claims": [
@@ -145,7 +145,7 @@
             }
           ],
           "assumes": {
-            "ja": "「ラプチャーが出現した時」は、射撃場では戦闘開始時（的が出る）とみる（V-0530: 180 秒に 5 回バーストを使い、どの回もゲージの満タンの直後に使う。基礎の CT 40 秒なら 4 回）。熱血は自分に付き、持続。中身のクールタイム▼は、効いている間に使ったバーストの CT を 20 秒短くする（T4。その間スキル自体のクールタイムを変える）。録画で見えるのは縮んだこと（7 秒以上）までで、20 秒は説明文の値",
+            "ja": "「ラプチャーが出現した時」は、射撃場では戦闘開始時（的が出る）とみる（V-0530: 180 秒に 5 回バーストを使い、どの回もゲージの満タンの直後に使う。基礎の CT 40 秒なら 4 回）。熱血は自分に付き、持続。中身のクールタイム▼は、効いている間に使ったバーストの CT を 20 秒短くする（T4。その間スキル自体のクールタイムを変える）。実機で確かめられるのは縮んだこと（7 秒以上）までで、20 秒は説明文の値",
             "en": "\"When Raptures appear\" is taken as the start of battle on the shooting range (the target appears; V-0530: 5 bursts in 180 s, each used right after the gauge is full, while a 40 s cooldown would allow only 4). Fervor applies to self and is continuous. Its cooldown reduction shortens the cooldown of each burst used while it is active by 20 s (T4: it changes the skill's own cooldown while active). The recordings show only that the cooldown is shorter (by 7 s or more); 20 s is the description value"
           },
           "claims": [
@@ -187,7 +187,7 @@
             "selfState": "fervor"
           },
           "assumes": {
-            "ja": "熱血（宝物版の S1。射撃場では戦闘開始時から持続。C-0706）が付いていれば、フルバーストの始まりのたびに自分を含む味方全体の残りの CT を縮める（V-0540: デルタの縮んだ量は説明文の値どおり。サンとモランは下限）。条件は発火のフレームに、timed の条件と同じ件を見る。熱血でない時に出ないことは録画で見ていない（説明文どおり）",
+            "ja": "熱血（宝物版の S1。射撃場では戦闘開始時から持続。C-0706）が付いていれば、フルバーストの始まりのたびに自分を含む味方全体の残りの CT を縮める（V-0540: デルタの縮んだ量は説明文の値どおり。サンとモランは下限）。条件は発火のフレームに、timed の条件と同じ件を見る。熱血でない時に出ないことは確かめていない（説明文どおりとした）",
             "en": "With Fervor on (treasure S1; from the start of battle and continuous on the shooting range; C-0706), each Full Burst start shortens the remaining cooldown of all allies including self (V-0540: the cut on Delta matches the description value; for Sun and Moran only lower bounds are seen). The condition looks at the same items as a timed condition at the firing frame. That it does not fire without Fervor is not seen in the recordings (as described)"
           },
           "claims": [
@@ -218,7 +218,7 @@
           "durationSeconds": 10,
           "firstShotDelayFrames": 12,
           "assumes": {
-            "ja": "変更後の武器は CDN の burstSkill.changeWeapon のレート（1440rpm）の AR で、即着弾。1 ヒットは最終攻撃力 × 説明文の値で、コア・会心・距離ボーナスは基礎の AR と同じに乗る。最初の発は、窓が射手に見える次のフレームから 12f 待つ（発動の 13f 後・ゲージの満タンから 37f。録画 0719 の 1 回目で決めた。V-0530）。10 秒の間は装弾数無限（effects[1]）でリロードしない。終わると変更前の AR を満タンで込め直して戻る（モダニア由来の決まり。録画 0719・0720 で照準の横の残弾が 60 から減る）。窓の最初の発から最後の発までは、録画がモデルより 1〜4f 長い（未解明）",
+            "ja": "変更後の武器は CDN の burstSkill.changeWeapon のレート（1440rpm）の AR で、即着弾。1 ヒットは最終攻撃力 × 説明文の値で、コア・会心・距離ボーナスは基礎の AR と同じに乗る。最初の発は、窓が射手に見える次のフレームから 12f 待つ（発動の 13f 後・ゲージの満タンから 37f。実測の 1 回で決めた。V-0530）。10 秒の間は装弾数無限（effects[1]）でリロードしない。終わると変更前の AR を満タンで込め直して戻る（モダニア由来の決まり。実機で照準の横の残弾が 60 から減る）。窓の最初の発から最後の発までは、実機がモデルより 1〜4f 長い（未解明）",
             "en": "The changed weapon is an AR at the CDN rate of burstSkill.changeWeapon (1440 rpm) with instant hits. One hit is final ATK × the description value, with the core, crit and range bonus applied as for the base AR. The first shot waits 12 frames from the frame after the window becomes visible to the shooter (13 frames after the activation, 37 frames after the gauge is full; set on the first window of recording 0719, V-0530). There is no reload during the 10 s thanks to unlimited ammo (effects[1]). At the end the base AR comes back with a full magazine (the rule from Modernia; in recordings 0719 and 0720 the reticle ammo counts down from 60). The span from the first to the last shot of a window is 1-4 frames longer in the recordings than in the model (unexplained)"
           },
           "claims": [
@@ -245,7 +245,7 @@
           "ref": 9,
           "durationRef": 10,
           "assumes": {
-            "ja": "発動者基準（発動者のバフ前攻撃力 × 説明文の値）の固定加算で、自分にも付く（単騎の録画で、変更後の武器の 1 ヒットに乗る。V-0530）",
+            "ja": "発動者基準（発動者のバフ前攻撃力 × 説明文の値）の固定加算で、自分にも付く（単騎の実測で、変更後の武器の 1 ヒットに乗る。V-0530）",
             "en": "A flat addition based on the caster (the caster's pre-buff ATK × the description value), which also applies to self (on solo recordings it is on the weapon-change hits; V-0530)"
           },
           "claims": [

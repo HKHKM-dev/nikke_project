@@ -66,7 +66,7 @@
           "ref": 1,
           "durationRef": 2,
           "assumes": {
-            "ja": "花の舞。S2 は説明文にきっかけの無いクールタイムごとのアクティブで、クールタイムは録画で読んだ 30 秒（戦闘開始から）。花の舞の名前を読むのは S1 のパーツの破壊の行（前提の外）だけなので、名前の無い▲で書いた",
+            "ja": "花の舞。S2 は説明文にきっかけの無いクールタイムごとのアクティブで、クールタイムは実測の 30 秒（戦闘開始から）。花の舞の名前を読むのは S1 のパーツの破壊の行（前提の外）だけなので、名前の無い▲で書いた",
             "en": "Dancing Flower. S2 is a cooldown-based active skill with no trigger in its description; the cooldown read from recordings is 30 s (from the start of battle). Only the S1 part-destruction lines (outside the assumptions) read the Dancing Flower name, so it is written as an unnamed ▲"
           },
           "claims": [
@@ -125,7 +125,7 @@
           "hitsRef": 2,
           "damageType": "skill",
           "assumes": {
-            "ja": "ランダムの敵への 10 回の順番の攻撃は、敵 1 体の前提ではすべてその敵に当たる。1 ヒットは説明文の値で、ヒットの時刻は遅れの表の分かれたヒット（録画で読む）",
+            "ja": "ランダムの敵への 10 回の順番の攻撃は、敵 1 体の前提ではすべてその敵に当たる。1 ヒットは説明文の値で、ヒットの時刻は遅れの表の分かれたヒット（実測）",
             "en": "With a single enemy, all 10 sequential attacks on random enemies hit that enemy. Each hit is the description value, timed by the split hits of the delay table (to be read from recordings)"
           },
           "claims": [
