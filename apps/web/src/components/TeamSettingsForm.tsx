@@ -191,14 +191,6 @@ export function TeamSettingsForm({
             </div>
           </Popover>
         </div>
-        {/* 表の無い敵（ボス・カスタム）は、射撃条件が決まらない。既定が高く出ることと、直せる場所を知らせる */}
-        {!range && (
-          <p className="hint settings-condition-hint">
-            {Object.keys(enemy.conditions).length === 0
-              ? '射撃条件は既定の値で計算するので、実戦より高く出ます。「詳細設定」で直せます。'
-              : '射撃条件は、直した値（直していない武器種は既定の値）で計算します。'}
-          </p>
-        )}
       </fieldset>
       <fieldset className="panel common-growth">
         <legend>共通育成</legend>
@@ -249,12 +241,6 @@ export function TeamSettingsForm({
             </InertButton>
           )}
         </div>
-        {!fixedSpec && enemy.fixedLevel !== null && (
-          <p className="hint settings-condition-hint">
-            このボスでは LV{enemy.fixedLevel} に固定して計算します。入れてあるシンクロ LV
-            は変わりません。敵の欄を書き換えると、カスタムの敵になり、固定も外れます。
-          </p>
-        )}
       </fieldset>
     </div>
   );

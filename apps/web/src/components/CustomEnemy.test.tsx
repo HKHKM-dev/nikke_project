@@ -76,7 +76,6 @@ describe('敵情報の枠のボス', () => {
       'カスタム',
     ]);
     expect(screen.getByRole('group', { name: 'ユニオンレイド（ハード）' })).toBeTruthy();
-    expect(screen.queryByText(/射撃条件は既定の値で/)).toBeNull();
     fireEvent.change(screen.getByLabelText('敵'), { target: { value: 'boss:union-hard-sinister' } });
     expect(dispatch).toHaveBeenCalledWith({
       type: 'selectBoss',
@@ -92,13 +91,12 @@ describe('敵情報の枠のボス', () => {
     });
   });
 
-  it('ボスでは、敵のデータの値を欄に出し、書き換えるとその値を元に送る（カスタムに切り替わる）。射撃条件の注意を出す', () => {
+  it('ボスでは、敵のデータの値を欄に出し、書き換えるとその値を元に送る（カスタムに切り替わる）', () => {
     const dispatch = form(withBoss(initialTeamState(), master, 'union-hard-sinister'));
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('boss:union-hard-sinister');
     fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByLabelText<HTMLInputElement>('防御力').value).toBe('11607');
     expect(screen.getByLabelText<HTMLSelectElement>('属性').value).toBe('Water');
-    expect(screen.getByText(/射撃条件は既定の値で/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('コア'), { target: { value: 'no' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...SINISTER, hasCore: false } });
     expect(screen.queryByLabelText('ジャンプ移動')).toBeNull();
@@ -143,17 +141,15 @@ describe('ニケの Lv を固定するボス（plan/design-solo-raid-presets.md 
     );
   };
 
-  it('シンクロ LV の欄に固定の LV を出して押せなくし、固定中であることを知らせる', () => {
+  it('シンクロ LV の欄に固定の LV を出して押せなくする', () => {
     show('solo-challenge-goddess-of-victory');
     expect(synchro().value).toBe('400');
     expect(synchro().readOnly).toBe(true);
-    expect(screen.getByText(/このボスでは LV400 に固定して計算します/)).toBeTruthy();
     expect(screen.getByRole('option', { name: '勝利の女神（風圧）' })).toBeTruthy();
   });
 
   it('スペック固定が優先し、Lv を固定しないボスではシンクロ LV を出す', () => {
     show('solo-challenge-goddess-of-victory', true);
-    expect(screen.queryByText(/に固定して計算します/)).toBeNull();
     cleanup();
     show('union-hard-sinister');
     expect(synchro().value).toBe(String(initialTeamState().synchroLevel));
