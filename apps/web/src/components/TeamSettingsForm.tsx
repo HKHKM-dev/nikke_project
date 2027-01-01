@@ -5,7 +5,6 @@ import type { RosterCommonGrowth } from '../roster.ts';
 import {
   ENEMY_KIND_LABEL,
   MAX_DURATION_SECONDS,
-  downtimeSummary,
   emptyConsole,
   enemyBossOf,
   sameConsole,
@@ -83,9 +82,6 @@ export function TeamSettingsForm({
   const range = enemy.kind === 'range';
   // 計算に使う、固定された LV（スペック固定が、ボスの固定より優先）。固定の間は、シンクロ LV の欄に出して押せなくする
   const fixedLevel = fixedSpec ? FIXED_SPEC_LEVEL : enemy.fixedLevel;
-  // 閉じたままでも、ダメージが入らない・減る時間を入れてあることが分かるようにする
-  const downtimeText = downtimeSummary(enemy.downtimes, durationSeconds);
-  const advancedLabel = downtimeText === '' ? '詳細設定' : `詳細設定（${downtimeText}）`;
   const { bosses } = bossGroup;
   const setEnemy = (patch: Partial<EnemyInput>) => dispatch({ type: 'setEnemy', enemy: { ...fields, ...patch } });
   const selected = enemy.bossId === null ? enemy.kind : bossOption(enemy.bossId);
@@ -143,7 +139,7 @@ export function TeamSettingsForm({
               ))}
             </select>
           </label>
-          <Popover button={advancedLabel} buttonClassName="advanced-settings-button" label={advancedLabel} align="left">
+          <Popover button="詳細設定" buttonClassName="advanced-settings-button" label="詳細設定" align="left">
             <div className="advanced-settings">
               {!range && (
                 <>

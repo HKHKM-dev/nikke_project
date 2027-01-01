@@ -57,12 +57,12 @@ function fixedLevelPart(fixedLevel: number | undefined): Pick<EnemyBoss, 'fixedL
 /** ボスにダメージが入らない・減る時間の種類（並びは画面の選択肢の順） */
 export const DOWNTIME_KINDS = ['untargetable', 'invulnerable', 'barrier', 'damageReduction'] as const;
 export type DowntimeKind = (typeof DOWNTIME_KINDS)[number];
-/** 種類の名前（行の選択欄）と、短い名前（閉じたボタンの合計の秒数） */
-export const DOWNTIME_KIND_LABEL: Record<DowntimeKind, { name: string; short: string }> = {
-  untargetable: { name: '撃てない', short: '撃てない' },
-  invulnerable: { name: '撃っても入らない', short: '入らない' },
-  barrier: { name: 'コードバリア', short: 'バリア' },
-  damageReduction: { name: '受けるダメージが減る', short: 'ダメージ減' },
+/** 種類の名前（行の選択欄） */
+export const DOWNTIME_KIND_LABEL: Record<DowntimeKind, { name: string }> = {
+  untargetable: { name: '撃てない' },
+  invulnerable: { name: '撃っても入らない' },
+  barrier: { name: 'コードバリア' },
+  damageReduction: { name: '受けるダメージが減る' },
 };
 /** ボスにダメージが入らない・減る時間 1 つ。利用者が入れるか、ボスの既定の行（core の型）。計算には敵の出来事として渡す（inputView.ts） */
 export type Downtime = EnemyDowntime;
@@ -83,16 +83,6 @@ export const MAX_DOWNTIMES = 10;
 export function downtimeSecondsOf(downtimes: readonly Downtime[], durationSeconds: number): number {
   const seconds = downtimes.flatMap((d) => Array.from({ length: d.seconds }, (_, k) => d.start + k));
   return new Set(seconds.filter((s) => s < durationSeconds)).size;
-}
-/** 種類ごとの秒数の合計の文（「撃てない 11 秒・バリア 5 秒」。戦闘時間の中に行が無ければ空） */
-export function downtimeSummary(downtimes: readonly Downtime[], durationSeconds: number): string {
-  return DOWNTIME_KINDS.flatMap((kind) => {
-    const seconds = downtimeSecondsOf(
-      downtimes.filter((d) => d.kind === kind),
-      durationSeconds,
-    );
-    return seconds === 0 ? [] : [`${DOWNTIME_KIND_LABEL[kind].short} ${seconds} 秒`];
-  }).join('・');
 }
 /** 敵の属性の既定。灼熱（plan/design-ui-rebuild.md 4 節の 1） */
 export const DEFAULT_ENEMY_ELEMENT: Element = 'Fire';

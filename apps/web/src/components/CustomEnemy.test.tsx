@@ -179,9 +179,9 @@ describe('ダメージが入らない・減る時間の欄（plan/design-boss-do
     });
   });
 
-  it('行を書き換え・消せて、残り時間と、閉じたボタンの合計の秒数を出す', () => {
+  it('行を書き換え・消せて、残り時間を出す', () => {
     const dispatch = form({ enemyKind: 'custom', downtimes: [row, late] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（撃てない 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByText('残り 2:04')).toBeTruthy();
     expect(screen.getByText('戦闘時間の後')).toBeTruthy();
     // 戦闘時間より後の行は、欄を通っても丸めない
@@ -199,27 +199,27 @@ describe('ダメージが入らない・減る時間の欄（plan/design-boss-do
   it('種類を選べて、コードバリアでは通る属性（初めは敵の弱点）も選べる', () => {
     const boss = withBoss(initialTeamState(), master, 'union-hard-mother-whale');
     const dispatch = form({ ...boss, downtimes: [row] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（撃てない 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.queryByLabelText('1 行目のバリアを通る属性')).toBeNull();
     fireEvent.change(screen.getByLabelText('1 行目の種類'), { target: { value: 'barrier' } });
     const barrier: Downtime = { start: 56, seconds: 2, kind: 'barrier', passes: 'Iron' };
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [barrier] });
     cleanup();
     const next = form({ ...boss, downtimes: [barrier] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（バリア 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     fireEvent.change(screen.getByLabelText('1 行目のバリアを通る属性'), { target: { value: 'Wind' } });
     expect(next).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [{ ...barrier, passes: 'Wind' }] });
   });
 
   it('受けるダメージが減る行では、防御率の増加（初めは 60%）を入れられ、倍率を出す', () => {
     const dispatch = form({ enemyKind: 'custom', downtimes: [row] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（撃てない 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     fireEvent.change(screen.getByLabelText('1 行目の種類'), { target: { value: 'damageReduction' } });
     const reduction: Downtime = { start: 56, seconds: 2, kind: 'damageReduction', percent: 60 };
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [reduction] });
     cleanup();
     const next = form({ enemyKind: 'custom', downtimes: [reduction] });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定（ダメージ減 2 秒）' }));
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByText(/0\.4 倍/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/防御率/), { target: { value: '30' } });
     expect(next).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [{ ...reduction, percent: 30 }] });

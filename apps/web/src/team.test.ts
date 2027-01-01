@@ -21,7 +21,6 @@ import {
   enemyForSim,
   enemyWithEvents,
   downtimeSecondsOf,
-  downtimeSummary,
   withDowntimeKind,
   enemyKeyOf,
   resolveEnemy,
@@ -312,8 +311,6 @@ describe('downtimes (plan/design-boss-downtime-input.md)', () => {
     expect(downtimeSecondsOf(downtimes, 180)).toBe(11);
     expect(downtimeSecondsOf([...downtimes, { start: 65, seconds: 10, kind: 'untargetable' }], 180)).toBe(16);
     expect(downtimeSecondsOf([{ start: 175, seconds: 10, kind: 'untargetable' }], 180)).toBe(5);
-    expect(downtimeSummary([...downtimes, barrier], 180)).toBe('撃てない 11 秒・バリア 9 秒');
-    expect(downtimeSummary([barrier], 60)).toBe('');
   });
 
   it('starts a barrier with the weakness of the enemy, and drops the element for the other kinds', () => {
