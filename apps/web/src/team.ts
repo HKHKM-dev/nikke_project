@@ -29,6 +29,8 @@ import {
   type RecycleRoomInput,
   type SkillLevels,
   type SlotCondition,
+  type EnemyDowntime,
+  type WeaponType,
   type TreasurePhase,
 } from '@nikke/core';
 
@@ -36,8 +38,8 @@ import {
 export const SHOOTING_RANGE_ENEMY: EnemyInput = { defence: 100, element: null, hasCore: true };
 /**
  * 敵の選び方（plan/design-union-raid.md 10.3 節・plan/design-union-raid-presets.md 4 節）。
- * range = 射撃場の敵（属性だけを選び、的の条件は表から自動）、boss = ボスのプリセット（値は敵のデータ。射撃条件はスロットの手入力）、
- * custom = 手入力の敵（防御力・属性・コアの有無を入れ、射撃条件はスロットの手入力）
+ * range = 射撃場の敵（属性だけを選び、的の条件は表から自動）、boss = ボスのプリセット（値は敵のデータ。射撃条件は敵の詳細設定）、
+ * custom = 手入力の敵（防御力・属性・コアの有無を入れ、射撃条件は敵の詳細設定）
  */
 const ENEMY_KINDS = ['range', 'boss', 'custom'] as const;
 export type EnemyKind = (typeof ENEMY_KINDS)[number];
@@ -62,15 +64,8 @@ export const DOWNTIME_KIND_LABEL: Record<DowntimeKind, { name: string; short: st
   barrier: { name: 'コードバリア', short: 'バリア' },
   damageReduction: { name: '受けるダメージが減る', short: 'ダメージ減' },
 };
-/**
- * 利用者が入れた、ボスにダメージが入らない・減る時間 1 つ（開始からの秒と長さ。整数。plan/design-boss-downtime-input.md）。passes は
- * コードバリアを通る属性、percent は防御率の増加（%。1〜99 の整数）。計算には敵の出来事として渡す（inputView.ts）
- */
-export type Downtime = { start: number; seconds: number } & (
-  | { kind: 'untargetable' | 'invulnerable' }
-  | { kind: 'barrier'; passes: Element }
-  | { kind: 'damageReduction'; percent: number }
-);
+/** ボスにダメージが入らない・減る時間 1 つ。利用者が入れるか、ボスの既定の行（core の型）。計算には敵の出来事として渡す（inputView.ts） */
+export type Downtime = EnemyDowntime;
 /** 防御率の増加の上限（%）。100% は「撃っても入らない」と同じ */
 export const MAX_REDUCTION_PERCENT = 99;
 /** 防御率の増加の初めの値（%）。説明文で見た値（plan/game-help/raid-rush-20261231.md） */
@@ -118,7 +113,9 @@ export function emptySlotBuild(): SlotBuild {
   const { recycleRoom: _recycleRoom, extraAttack: _extraAttack, ...build } = emptyBuild();
   return build;
 }
-/** 射撃条件の既定値。hitRate は弾丸命中率（射撃場 = 1）。条件が手入力の枠でだけ使う */
+export const WEAPON_TYPES = ['AR', 'SMG', 'SG', 'SR', 'RL', 'MG'] as const satisfies readonly WeaponType[];
+export type WeaponConditions = Partial<Record<WeaponType, SlotCondition>>;
+/** 射撃条件の既定値。hitRate は弾丸命中率（射撃場 = 1）。敵の詳細設定で直していない武器種に使う */
 export const DEFAULT_SLOT_CONDITION: SlotCondition = {
   coreHitRate: 1,
   distanceBonus: true,
@@ -141,7 +138,7 @@ export const DEFAULT_HP_RATIO = 1;
 export type SlotState = {
   resourceId: number | null;
   growth: SlotGrowth;
-  /** 射撃条件の手入力の値。ボスとカスタムの敵で計算に使う（欄はスロットの詳細設定）。射撃場の敵でも残す */
+  /** 計算には使わない（射撃条件は敵の conditions）。保存の形を変えないために残す */
   condition: SlotCondition;
   skillLevels: SkillLevels;
   /** 宝物の段階。キャラを選び直すと 0 に戻る。スペック固定でも上書きしない */
@@ -181,6 +178,8 @@ export type TeamState = {
   enemyBoss: EnemyBoss | null;
   /** ボスにダメージが入らない・減る時間（既定は空）。ボスとカスタムの敵で使う。敵を選び直すと消す（時刻はボスごとに違う） */
   downtimes: Downtime[];
+  /** 利用者が直した射撃条件（武器種ごと。無い武器種は既定値）。ボスとカスタムの敵で使う。敵を選び直すと消す */
+  conditions: WeaponConditions;
   durationSeconds: number;
   /** ユニオン射撃場スペック固定（編成共通） */
   fixedSpec: boolean;
@@ -210,24 +209,40 @@ export type TeamState = {
 /** 編成のうち、スロットと操作キャラとバーストの撃つ順（編成ごとに持つ。parties.ts） */
 export type TeamSlotsPart = Pick<TeamState, 'slots' | 'controlledSlot' | 'burstOrder'>;
 /** 編成のうち、敵の選び方・欄の値・選んだボス・ダメージが入らない・減る時間（ユニオンレイドでは編成ごとに持つ。parties.ts） */
-export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy' | 'enemyBoss' | 'downtimes'>;
+export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy' | 'enemyBoss' | 'downtimes' | 'conditions'>;
 /** 敵の部分だけを取り出す */
 export function enemyPartOf(team: TeamEnemyPart): TeamEnemyPart {
-  const { enemyKind, enemy, enemyBoss, downtimes } = team;
-  return { enemyKind, enemy, enemyBoss, downtimes };
+  const { enemyKind, enemy, enemyBoss, downtimes, conditions } = team;
+  return { enemyKind, enemy, enemyBoss, downtimes, conditions };
 }
 /**
  * 計算に使う敵の鍵（plan/design-optimal-party-build-stage4.md 2.3 節）。同じ鍵の敵は、同じ編成に同じ値を出す（敵のデータと、共通の設定が
  * 同じ間）。画面の入力（enemyPartOf）は、選んでいない種類の欄の値を持ったままなので、決めた後の敵（resolveEnemy）から作る
  */
 export function enemyKeyOf(team: TeamEnemyPart, master: EnemyPresetMaster | null): string {
-  const { kind, values, fixedLevel, preset, downtimes } = resolveEnemy(team, master);
+  const { kind, values, fixedLevel, preset, downtimes, conditions } = resolveEnemy(team, master);
   const { defence, element, hasCore } = values;
-  return JSON.stringify([kind, defence, element, hasCore, fixedLevel, preset?.id ?? null, downtimes]);
+  return JSON.stringify([
+    kind,
+    defence,
+    element,
+    hasCore,
+    fixedLevel,
+    preset?.id ?? null,
+    downtimes,
+    WEAPON_TYPES.map((t) => conditions[t] ?? null),
+  ]);
 }
 /** 敵の部分を除く（enemyPartOf の残り） */
 export function withoutEnemyPart<T extends TeamEnemyPart>(team: T): Omit<T, keyof TeamEnemyPart> {
-  const { enemyKind: _kind, enemy: _enemy, enemyBoss: _boss, downtimes: _downtimes, ...rest } = team;
+  const {
+    enemyKind: _kind,
+    enemy: _enemy,
+    enemyBoss: _boss,
+    downtimes: _downtimes,
+    conditions: _conditions,
+    ...rest
+  } = team;
   return rest;
 }
 
@@ -303,7 +318,7 @@ export type TeamAction =
   | { type: 'setControlledSlot'; index: number }
   | { type: 'clearSlot'; index: number }
   | { type: 'setGrowth'; index: number; growth: SlotGrowth }
-  | { type: 'setSlotCondition'; index: number; condition: SlotCondition }
+  | { type: 'setCondition'; weaponType: WeaponType; condition: SlotCondition }
   | { type: 'setSkillLevels'; index: number; skillLevels: SkillLevels }
   | { type: 'setTreasurePhase'; index: number; treasurePhase: TreasurePhase }
   | { type: 'setBuild'; index: number; build: SlotBuild }
@@ -314,7 +329,7 @@ export type TeamAction =
   /** 射撃場かカスタムを選ぶ（ボスは selectBoss） */
   | { type: 'setEnemyKind'; enemyKind: Exclude<EnemyKind, 'boss'> }
   /** ボスを選ぶ。values は選んだ時のプリセットの値（写し） */
-  | { type: 'selectBoss'; boss: EnemyBoss }
+  | { type: 'selectBoss'; boss: EnemyBoss; downtimes?: readonly Downtime[] }
   /** 敵の欄の値を書き換える。ボスを選んでいる間に書き換えると、カスタムの敵に切り替わる */
   | { type: 'setEnemy'; enemy: EnemyInput }
   | { type: 'setDowntimes'; downtimes: Downtime[] }
@@ -398,6 +413,7 @@ export function initialTeamState(): TeamState {
     enemy: { ...SHOOTING_RANGE_ENEMY, element: DEFAULT_ENEMY_ELEMENT },
     enemyBoss: null,
     downtimes: [],
+    conditions: {},
     durationSeconds: DEFAULT_DURATION_SECONDS,
     fixedSpec: false,
     enemyEventSets: [],
@@ -411,10 +427,7 @@ export function initialTeamState(): TeamState {
 
 export const INITIAL_TEAM_STATE: TeamState = initialTeamState();
 
-/**
- * スロットの詳細設定に出す射撃条件の欄（components/SlotOptions.tsx）。的の条件の表の無い敵（ボス・カスタム）でだけ出し
- * （射撃場の敵は表から自動で決める）、コアの無い敵ではコア命中率の欄を出さない。null は出さない
- */
+/** 敵の詳細設定に射撃条件の欄を出すか。的の条件の表の無い敵（ボス・カスタム）でだけ出し、コアの無い敵ではコア命中率の欄を出さない */
 export type ManualConditionFields = { hasCore: boolean } | null;
 
 /**
@@ -438,6 +451,8 @@ export type ResolvedEnemy = {
   manualCondition: ManualConditionFields;
   /** 計算に使う、ダメージが入らない・減る時間（射撃場の敵は空） */
   downtimes: readonly Downtime[];
+  /** 利用者が直した射撃条件（射撃場の敵は空） */
+  conditions: WeaponConditions;
 };
 
 /** 敵のデータのうち、選択欄に出すボス（射撃場の敵のほか） */
@@ -463,6 +478,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
     preset: undefined,
     manualCondition: { hasCore: values.hasCore },
     downtimes: team.downtimes,
+    conditions: team.conditions,
   });
   switch (team.enemyKind) {
     case 'range':
@@ -476,6 +492,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
         preset: master === null ? undefined : rangeEnemyPreset(master.enemies, team.enemy.element),
         manualCondition: null,
         downtimes: [],
+        conditions: {},
       };
     case 'custom':
       return custom(team.enemy);
@@ -495,6 +512,7 @@ export function resolveEnemy(team: TeamEnemyPart, master: EnemyPresetMaster | nu
         preset,
         manualCondition: { hasCore: values.hasCore },
         downtimes: team.downtimes,
+        conditions: team.conditions,
       };
     }
     default:
@@ -550,8 +568,8 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
       return action.index === state.controlledSlot ? state : { ...state, controlledSlot: action.index };
     case 'setGrowth':
       return updateSlot(state, action.index, (s) => ({ ...s, growth: action.growth }));
-    case 'setSlotCondition':
-      return updateSlot(state, action.index, (s) => ({ ...s, condition: action.condition }));
+    case 'setCondition':
+      return { ...state, conditions: { ...state.conditions, [action.weaponType]: action.condition } };
     case 'setSkillLevels':
       return updateSlot(state, action.index, (s) => ({ ...s, skillLevels: action.skillLevels }));
     case 'setTreasurePhase':
@@ -565,9 +583,15 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
     case 'setBurstOrder':
       return { ...state, burstOrder: { ...state.burstOrder, [action.step]: action.order.slice(0, MAX_BURST_ORDER) } };
     case 'setEnemyKind':
-      return { ...state, enemyKind: action.enemyKind, enemyBoss: null, downtimes: [] };
+      return { ...state, enemyKind: action.enemyKind, enemyBoss: null, downtimes: [], conditions: {} };
     case 'selectBoss':
-      return { ...state, enemyKind: 'boss', enemyBoss: action.boss, downtimes: [] };
+      return {
+        ...state,
+        enemyKind: 'boss',
+        enemyBoss: action.boss,
+        downtimes: [...(action.downtimes ?? [])],
+        conditions: {},
+      };
     case 'setEnemy':
       return state.enemyKind === 'boss'
         ? { ...state, enemyKind: 'custom', enemy: action.enemy, enemyBoss: null }
@@ -779,14 +803,37 @@ export function parseEnemyPart(raw: Record<string, Json>, version: number): Team
   if (version < 5) {
     const element = isRecord(v) ? parseEnemyElement(v.element) : undefined;
     if (element === undefined) return null;
-    return { enemyKind: 'range', enemy: { ...SHOOTING_RANGE_ENEMY, element }, enemyBoss: null, downtimes: [] };
+    return {
+      enemyKind: 'range',
+      enemy: { ...SHOOTING_RANGE_ENEMY, element },
+      enemyBoss: null,
+      downtimes: [],
+      conditions: {},
+    };
   }
   const enemy = parseEnemyValues(v);
   const downtimes = parseDowntimes(raw.downtimes);
-  if (enemy === null || downtimes === null || !(ENEMY_KINDS as readonly Json[]).includes(kind)) return null;
-  if (kind !== 'boss') return { enemyKind: kind as EnemyKind, enemy, enemyBoss: null, downtimes };
+  const conditions = parseConditions(raw.conditions);
+  if (enemy === null || downtimes === null || conditions === null || !(ENEMY_KINDS as readonly Json[]).includes(kind))
+    return null;
+  if (kind !== 'boss') return { enemyKind: kind as EnemyKind, enemy, enemyBoss: null, downtimes, conditions };
   const enemyBoss = parseEnemyBoss(raw.enemyBoss);
-  return enemyBoss === null ? null : { enemyKind: 'boss', enemy, enemyBoss, downtimes };
+  return enemyBoss === null ? null : { enemyKind: 'boss', enemy, enemyBoss, downtimes, conditions };
+}
+
+/** 射撃条件の上書き。欄の無い保存（前の版）は空 */
+function parseConditions(v: Json | undefined): WeaponConditions | null {
+  if (v === undefined) return {};
+  if (!isRecord(v)) return null;
+  const conditions: WeaponConditions = {};
+  for (const type of WEAPON_TYPES) {
+    const raw = v[type];
+    if (raw === undefined) continue;
+    const condition = parseCondition(raw);
+    if (condition === null) return null;
+    conditions[type] = condition;
+  }
+  return conditions;
 }
 
 export type ReadResult<T> = { ok: true; value: T } | { ok: false; error: string };

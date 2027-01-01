@@ -1,21 +1,12 @@
 // @vitest-environment happy-dom
 // 敵情報の枠の敵の選び方（射撃場・ボス・カスタム。plan/design-union-raid.md 10.2 節・plan/design-union-raid-presets.md 3 節）と、
-// スロットの詳細設定の射撃条件の欄
+// 敵の詳細設定の射撃条件の欄
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadEnemyMaster, withBoss } from '../__tests__/team.ts';
 import { bossGroupOf, enemyMasterForMode } from '../parties.ts';
-import {
-  emptySlot,
-  initialTeamState,
-  resolveEnemy,
-  type Downtime,
-  type ManualConditionFields,
-  type SlotState,
-  type TeamEnemyPart,
-} from '../team.ts';
+import { DEFAULT_SLOT_CONDITION, initialTeamState, resolveEnemy, type Downtime, type TeamEnemyPart } from '../team.ts';
 import { NotesSummary } from './NotesSummary.tsx';
-import { SlotOptions } from './SlotOptions.tsx';
 import { TeamSettingsForm } from './TeamSettingsForm.tsx';
 
 afterEach(cleanup);
@@ -24,14 +15,14 @@ const master = enemyMasterForMode(loadEnemyMaster(), 'union')!;
 const SINISTER = { defence: 11607, element: 'Water' as const, hasCore: true };
 
 /** ユニオンレイドのモードの敵情報の枠。loaded = false は、敵のデータの読み込み前 */
-function form(over: Partial<TeamEnemyPart> = {}, loaded = true) {
+function form(over: Partial<TeamEnemyPart> = {}, loaded = true, from = master) {
   const team = { ...initialTeamState(), ...over };
   const dispatch = vi.fn();
-  const enemies = loaded ? master : null;
+  const enemies = loaded ? from : null;
   render(
     <TeamSettingsForm
       enemy={resolveEnemy(team, enemies)}
-      bossGroup={bossGroupOf(enemies, 'union')}
+      bossGroup={bossGroupOf(enemies, from === master ? 'union' : 'solo')}
       fixedSpec={team.fixedSpec}
       consoleInput={team.console}
       synchroLevel={team.synchroLevel}
@@ -58,13 +49,13 @@ describe('敵情報の枠のカスタムの敵', () => {
   it('カスタムの敵では、防御力・属性・コアを変えてもほかの値を残し、ジャンプ移動の欄を出さない', () => {
     const enemy = { defence: 11607, element: 'Wind' as const, hasCore: true };
     const dispatch = form({ enemyKind: 'custom', enemy });
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     fireEvent.change(screen.getByLabelText('防御力'), { target: { value: '12181' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...enemy, defence: 12181 } });
     fireEvent.change(screen.getByLabelText('コア'), { target: { value: 'no' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...enemy, hasCore: false } });
     fireEvent.change(screen.getByLabelText('属性'), { target: { value: '' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...enemy, element: null } });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByLabelText('戦闘時間（秒）')).toBeTruthy();
     expect(screen.queryByLabelText('ジャンプ移動')).toBeNull();
   });
@@ -85,7 +76,7 @@ describe('敵情報の枠のボス', () => {
       'カスタム',
     ]);
     expect(screen.getByRole('group', { name: 'ユニオンレイド（ハード）' })).toBeTruthy();
-    expect(screen.queryByText(/射撃条件（コア命中率/)).toBeNull();
+    expect(screen.queryByText(/射撃条件は既定の値で/)).toBeNull();
     fireEvent.change(screen.getByLabelText('敵'), { target: { value: 'boss:union-hard-sinister' } });
     expect(dispatch).toHaveBeenCalledWith({
       type: 'selectBoss',
@@ -93,15 +84,23 @@ describe('敵情報の枠のボス', () => {
     });
   });
 
+  it('既定の時間を持つボスを選ぶと、その時間も一緒に送る', () => {
+    const dispatch = form({}, true, enemyMasterForMode(loadEnemyMaster(), 'solo')!);
+    fireEvent.change(screen.getByLabelText('敵'), { target: { value: 'boss:solo-challenge-nostalgia' } });
+    expect(dispatch.mock.lastCall?.[0]).toMatchObject({
+      downtimes: [{ kind: 'untargetable', start: 111, seconds: 13 }],
+    });
+  });
+
   it('ボスでは、敵のデータの値を欄に出し、書き換えるとその値を元に送る（カスタムに切り替わる）。射撃条件の注意を出す', () => {
     const dispatch = form(withBoss(initialTeamState(), master, 'union-hard-sinister'));
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('boss:union-hard-sinister');
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByLabelText<HTMLInputElement>('防御力').value).toBe('11607');
     expect(screen.getByLabelText<HTMLSelectElement>('属性').value).toBe('Water');
-    expect(screen.getByText(/射撃条件（コア命中率.*各スロットの詳細設定/)).toBeTruthy();
+    expect(screen.getByText(/射撃条件は既定の値で/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('コア'), { target: { value: 'no' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...SINISTER, hasCore: false } });
-    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.queryByLabelText('ジャンプ移動')).toBeNull();
   });
 
@@ -110,6 +109,7 @@ describe('敵情報の枠のボス', () => {
     form({ enemyKind: 'boss', enemyBoss: { id: 'union-hard-sinister', values: copy } }, false);
     expect(options()).toEqual(['射撃場BigArms', 'ボス', 'カスタム']);
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('boss:union-hard-sinister');
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     expect(screen.getByLabelText<HTMLInputElement>('防御力').value).toBe('123');
   });
 
@@ -117,6 +117,7 @@ describe('敵情報の枠のボス', () => {
     const copy = { defence: 123, element: 'Iron' as const, hasCore: false };
     const dispatch = form({ enemyKind: 'boss', enemyBoss: { id: 'gone', values: copy } });
     expect(screen.getByLabelText<HTMLSelectElement>('敵').value).toBe('custom');
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
     fireEvent.change(screen.getByLabelText('防御力'), { target: { value: '456' } });
     expect(dispatch).toHaveBeenLastCalledWith({ type: 'setEnemy', enemy: { ...copy, defence: 456 } });
   });
@@ -232,7 +233,7 @@ describe('ダメージが入らない・減る時間の欄（plan/design-boss-do
       render(<NotesSummary slots={[]} enemyNotes={[jump]} enemy={enemy} />);
     };
     notes({ enemyKind: 'custom', downtimes: [row] });
-    expect(screen.getByText(/減る時間は手入力/)).toBeTruthy();
+    expect(screen.getByText(/減る時間は、ボスの既定の値/)).toBeTruthy();
     expect(screen.getByText(/隠れている間のスキルのダメージも入らない/)).toBeTruthy();
     expect(screen.queryByText(/コードバリアは、選んだ属性/)).toBeNull();
     expect(screen.queryByText(/ジャンプの文/)).toBeNull();
@@ -248,57 +249,25 @@ describe('ダメージが入らない・減る時間の欄（plan/design-boss-do
   });
 });
 
-describe('スロットの詳細設定の射撃条件', () => {
-  function options(manualCondition: ManualConditionFields, slot: SlotState = emptySlot()) {
-    const dispatch = vi.fn();
-    render(
-      <SlotOptions
-        slotIndex={1}
-        slot={slot}
-        usesHpRatio={false}
-        manualCondition={manualCondition}
-        dispatch={dispatch}
-      />,
-    );
-    return dispatch;
-  }
+describe('敵の詳細設定の射撃条件', () => {
+  const open = () => {
+    fireEvent.click(screen.getByRole('button', { name: '詳細設定' }));
+    fireEvent.click(screen.getByText('射撃条件を手で直す（任意）'));
+  };
 
-  it('射撃場の敵では出さない', () => {
-    options(null);
-    expect(screen.queryByLabelText('コア命中率（%）')).toBeNull();
-    expect(screen.queryByLabelText('弾丸命中率（%）')).toBeNull();
-    expect(screen.queryByLabelText('距離ボーナス')).toBeNull();
-  });
-
-  it('カスタムの敵では、スロットの射撃条件を出して書き換える', () => {
-    const slot = { ...emptySlot(), condition: { coreHitRate: 0.3, distanceBonus: true } };
-    const dispatch = options({ hasCore: true }, slot);
-    expect(screen.getByLabelText<HTMLInputElement>('コア命中率（%）').value).toBe('30');
-    // 弾丸命中率の欠落は 100%
-    expect(screen.getByLabelText<HTMLInputElement>('弾丸命中率（%）').value).toBe('100');
-    fireEvent.change(screen.getByLabelText('コア命中率（%）'), { target: { value: '10' } });
+  it('武器種ごとに、直した値だけを送る。コアの無い敵ではコア命中率の欄を出さない', () => {
+    const dispatch = form({ enemyKind: 'custom', enemy: { defence: 100, element: null, hasCore: true } });
+    open();
+    fireEvent.change(screen.getByLabelText('SMG コア命中（%）'), { target: { value: '10' } });
     expect(dispatch).toHaveBeenLastCalledWith({
-      type: 'setSlotCondition',
-      index: 1,
-      condition: { coreHitRate: 0.1, distanceBonus: true },
+      type: 'setCondition',
+      weaponType: 'SMG',
+      condition: { ...DEFAULT_SLOT_CONDITION, coreHitRate: 0.1 },
     });
-    fireEvent.change(screen.getByLabelText('弾丸命中率（%）'), { target: { value: '80' } });
-    expect(dispatch).toHaveBeenLastCalledWith({
-      type: 'setSlotCondition',
-      index: 1,
-      condition: { coreHitRate: 0.3, distanceBonus: true, hitRate: 0.8 },
-    });
-    fireEvent.click(screen.getByLabelText('距離ボーナス'));
-    expect(dispatch).toHaveBeenLastCalledWith({
-      type: 'setSlotCondition',
-      index: 1,
-      condition: { coreHitRate: 0.3, distanceBonus: false },
-    });
-  });
-
-  it('コアの無い敵では、コア命中率の欄を出さない', () => {
-    options({ hasCore: false });
-    expect(screen.queryByLabelText('コア命中率（%）')).toBeNull();
-    expect(screen.getByLabelText('弾丸命中率（%）')).toBeTruthy();
+    cleanup();
+    form({ enemyKind: 'custom', enemy: { defence: 100, element: null, hasCore: false } });
+    open();
+    expect(screen.queryByLabelText('SMG コア命中（%）')).toBeNull();
+    expect(screen.getByLabelText('SMG 弾丸命中（%）')).toBeTruthy();
   });
 });

@@ -349,7 +349,6 @@ export function CockpitView({
                   fixedSpec={team.fixedSpec}
                   masters={masters}
                   mastersError={mastersError}
-                  manualCondition={inputView.enemy.manualCondition}
                   roster={roster}
                   onToggleFavorite={toggleFavorite}
                   dispatch={dispatch}

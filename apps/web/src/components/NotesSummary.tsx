@@ -1,4 +1,4 @@
-// 未対応・近似・仮定の一覧を 1 画面にまとめる（plan/design-stage12.md 4.2 節。「未対応は明示」の原則）。
+// この計算の前提と、実戦と違いうる点を 1 画面にまとめる（plan/design-stage12.md 4.2 節。「未対応は明示」の原則）。
 // スキル・育成・計算の注記を出すのはここだけ。敵の選び方ごとの注意と、画面に欄の無い入力の既定もここに出す（plan/design-ui-rebuild.md 5.2 節）。
 import type { EnemyContent, ModelNote } from '@nikke/core';
 import { useContext, useMemo } from 'react';
@@ -46,7 +46,10 @@ function downtimeItems(downtimes: readonly Downtime[]): Item[] {
   if (downtimes.length === 0) return [];
   const has = (...kinds: DowntimeKind[]) => downtimes.some((d) => kinds.includes(d.kind));
   const items: Item[] = [
-    { level: 'assumed', text: 'ダメージが入らない・減る時間は手入力。始まりが数秒違うと、結果が数 % 変わる' },
+    {
+      level: 'assumed',
+      text: 'ダメージが入らない・減る時間は、ボスの既定の値（録画から読んだ目安）と手入力の値。ボスの出来事の進み方でずれ、始まりが数秒違うと、結果が数 % 変わる',
+    },
   ];
   if (has('untargetable'))
     items.push({
@@ -72,7 +75,7 @@ function downtimeItems(downtimes: readonly Downtime[]): Item[] {
 }
 const MANUAL_CONDITION: Item = {
   level: 'assumed',
-  text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、スロットの詳細設定の手入力の値（測っていない値。既定のコア命中率 100%・弾丸命中率 100%・距離ボーナスありは、実戦より高く出る）。スロットごとの値で、ニケや敵を替えても残る',
+  text: '射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、測っていない値。既定のコア命中率 100%・弾丸命中率 100%・距離ボーナスありは、実戦より高く出る。敵の詳細設定で武器種ごとに直せる（敵を選び直すと既定に戻る）',
 };
 /** 敵の扱い（team.ts の ResolvedEnemy.kind）ごとの行。ボスは、この後にプリセットの注記（その敵にあると分かっている仕掛け）を足す */
 const enemyKindItems = (downtimes: readonly Downtime[]): Record<EnemyKind, readonly Item[]> => ({
@@ -206,7 +209,7 @@ export function NotesSummary({
   const { order } = useContext(ListOrderContext);
   return (
     <details className="panel notes-summary">
-      <summary>未対応・近似・仮定の一覧</summary>
+      <summary>この計算の前提と、実戦と違いうる点</summary>
       <h3>モデル全体</h3>
       <ItemList items={MODEL_WIDE} />
       <h3>敵と射撃条件</h3>

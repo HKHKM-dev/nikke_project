@@ -14,6 +14,7 @@ import {
   type TeamAction,
 } from '../team.ts';
 import { DowntimeFields } from './DowntimeFields.tsx';
+import { ConditionFields } from './ConditionFields.tsx';
 import { ConsoleFields } from './ConsoleFields.tsx';
 import { InertButton } from './InertButton.tsx';
 import { IntInput } from './IntInput.tsx';
@@ -60,8 +61,8 @@ type Props = {
  * チームの設定: 「敵情報」の枠（敵・属性。ソロレイドは全編成で共通、ユニオンレイドは選んでいる編成の敵）と、「共通育成」の枠（スペック固定（ユニオン射撃場の固定値）・シンクロレベルと、折りたたみのリサイクルルーム（コンソール））。
  * 敵は射撃場の敵（選べるのは属性。防御力 100・コアあり。team.ts の SHOOTING_RANGE_ENEMY）か、ボス（敵のデータの値を出す。欄を
  * 書き換えるとカスタムに切り替わる。plan/design-union-raid-presets.md 3 節）か、カスタム（防御力・属性・コアの有無を入れる。
- * plan/design-union-raid.md 10.2 節）。ボスとカスタムの射撃条件は、スロットの詳細設定の値。
- * 「詳細設定」のポップアップで、戦闘時間と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）か、ボスとカスタムの敵のダメージが入らない・減る時間を設定する（バーストを使うかはスロットの詳細設定）
+ * plan/design-union-raid.md 10.2 節）。ボスとカスタムの射撃条件は、詳細設定で直せる。
+ * 「詳細設定」のポップアップで、戦闘時間と、ボスとカスタムの敵の防御力・コアの有無と、射撃場の敵のジャンプ移動（3 分モードの敵のジャンプ）か、ボスとカスタムの敵のダメージが入らない・減る時間を設定する（バーストを使うかはスロットの詳細設定）
  */
 export function TeamSettingsForm({
   enemy,
@@ -91,7 +92,7 @@ export function TeamSettingsForm({
   const selectEnemy = (value: string) => {
     if (value === 'range' || value === 'custom') return dispatch({ type: 'setEnemyKind', enemyKind: value });
     const boss = bosses.find((p) => bossOption(p.id) === value);
-    if (boss !== undefined) dispatch({ type: 'selectBoss', boss: enemyBossOf(boss) });
+    if (boss !== undefined) dispatch({ type: 'selectBoss', boss: enemyBossOf(boss), downtimes: boss.defaultDowntimes });
   };
   // 育成状況の値に戻せるか: スペック固定の間と、いまの値が育成状況と同じときは押せない
   const canRevert =
@@ -142,26 +143,26 @@ export function TeamSettingsForm({
               ))}
             </select>
           </label>
-          {!range && (
-            <>
-              <label className="field">
-                <span>防御力</span>
-                <IntInput value={fields.defence} min={0} onCommit={(defence) => setEnemy({ defence })} />
-              </label>
-              <label className="field">
-                <span>コア</span>
-                <select
-                  value={fields.hasCore ? 'yes' : 'no'}
-                  onChange={(e) => setEnemy({ hasCore: e.target.value === 'yes' })}
-                >
-                  <option value="yes">あり</option>
-                  <option value="no">なし</option>
-                </select>
-              </label>
-            </>
-          )}
           <Popover button={advancedLabel} buttonClassName="advanced-settings-button" label={advancedLabel} align="left">
             <div className="advanced-settings">
+              {!range && (
+                <>
+                  <label className="field">
+                    <span>防御力</span>
+                    <IntInput value={fields.defence} min={0} onCommit={(defence) => setEnemy({ defence })} />
+                  </label>
+                  <label className="field">
+                    <span>コア</span>
+                    <select
+                      value={fields.hasCore ? 'yes' : 'no'}
+                      onChange={(e) => setEnemy({ hasCore: e.target.value === 'yes' })}
+                    >
+                      <option value="yes">あり</option>
+                      <option value="no">なし</option>
+                    </select>
+                  </label>
+                </>
+              )}
               <label className="field">
                 <span>戦闘時間（秒）</span>
                 <IntInput
@@ -190,13 +191,16 @@ export function TeamSettingsForm({
                   dispatch={dispatch}
                 />
               )}
+              {!range && <ConditionFields conditions={enemy.conditions} hasCore={fields.hasCore} dispatch={dispatch} />}
             </div>
           </Popover>
         </div>
-        {/* 表の無い敵（ボス・カスタム）は、射撃条件が手入力。欄がスロットの詳細設定にあることと、既定が高く出ることを知らせる */}
+        {/* 表の無い敵（ボス・カスタム）は、射撃条件が決まらない。既定が高く出ることと、直せる場所を知らせる */}
         {!range && (
           <p className="hint settings-condition-hint">
-            射撃条件（コア命中率・弾丸命中率・距離ボーナス）は、各スロットの詳細設定の値で計算します。既定の値は実戦より高く出ます。
+            {Object.keys(enemy.conditions).length === 0
+              ? '射撃条件は既定の値で計算するので、実戦より高く出ます。「詳細設定」で直せます。'
+              : '射撃条件は、直した値（直していない武器種は既定の値）で計算します。'}
           </p>
         )}
       </fieldset>

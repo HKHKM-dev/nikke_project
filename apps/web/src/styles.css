@@ -618,12 +618,23 @@ svg.roster-revert-icon {
   margin-right: 4px;
   color: #fff;
 }
+/* 端末のフォントごとに行の中の文字の高さが違うので、対応するブラウザでは文字の上下の余白を切り詰めて、地の中央に置く */
+@supports (text-box: trim-both cap alphabetic) {
+  .note .badge {
+    text-box: trim-both cap alphabetic;
+    padding-block: 0.4em;
+  }
+}
+/* 注記のバッジの文字は、本文と同じ大きさ */
+.note .badge {
+  font-size: inherit;
+}
 /* 区分ごとの背景色（文字は白）。仮定は近似と同じ色 */
 .note.unsupported .badge {
-  background: #c62828;
+  background: #b71c1c;
 }
 .note.approx .badge {
-  background: #ef6c00;
+  background: #b45309;
 }
 .note.out-of-scope .badge {
   background: #455a64;
@@ -722,13 +733,6 @@ svg.roster-revert-icon {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-/* スロットの詳細設定の射撃条件の欄（カスタムの敵。SlotOptions）。名前を折り返さず、数の欄は 3 桁が見える幅 */
-.slot-condition .field:not(.checkbox) {
-  grid-template-columns: max-content 6em;
-}
-.slot-condition .field > span {
-  white-space: nowrap;
 }
 .toggle-button {
   padding: 4px 12px;
@@ -2318,6 +2322,30 @@ html:has(.modern-view-container) {
 label:has([aria-disabled='true']) {
   cursor: default;
 }
+/* マウスを重ねた操作できる場所は、色を少し変える。contrast は白を少し暗く、黒を少し明るくするので、テーマを問わず 1 つで足りる。
+   指で押す画面では重ねたままになるので当てない */
+@media (hover: hover) {
+  :where(
+      button,
+      summary,
+      select,
+      label:has(input[type='checkbox'], input[type='radio'], input[type='range']),
+      a[href],
+      [role='button'],
+      .cockpit-slot-controller,
+      .modern-slot-char-area,
+      .modern-slot-empty-area
+    ):where(
+      :not(
+        :disabled,
+        [aria-disabled='true'],
+        :has([aria-disabled='true'], input:disabled),
+        :is(button, [role='button']) .modern-slot-char-area
+      )
+    ):hover {
+    filter: contrast(0.85);
+  }
+}
 /* ドラッグ中は、どこの上でも、つかんだ元の印と同じ人差し指のままにする（オーナーの指示）。画面いっぱいの透明な膜を 1 枚だけ敷く
    （全部の要素の cursor を :has で切り替えると、持ち上げた瞬間に全要素の描き直しが起きて、持ち上がるまでに遅れが出る） */
 .drag-cursor-shield {
@@ -2371,4 +2399,28 @@ label:has([aria-disabled='true']) {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* 敵の詳細設定の「射撃条件を手で直す」。武器種ごとに 1 行 */
+.condition-fields summary {
+  font-size: 0.85rem;
+}
+.condition-row {
+  display: grid;
+  grid-template-columns: 2.6em 1fr 1fr auto;
+  align-items: end;
+  gap: 6px;
+  margin-top: 8px;
+}
+.condition-row .field {
+  font-size: 0.8rem;
+}
+.condition-fields .condition-row .field:not(.checkbox) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.condition-fields .condition-row .field input[type='number'] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 5em;
 }

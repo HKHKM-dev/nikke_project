@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { parseEnemyPresets } from '@nikke/core';
 import {
   enemyInputOf,
   enemyPresetById,
@@ -8,6 +10,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { loadEnemyMaster, withBoss, withCharacters } from './__tests__/team.ts';
 import {
+  enemyBossOf,
   MAX_BURST_ORDER,
   INITIAL_TEAM_STATE,
   MAX_DURATION_SECONDS,
@@ -67,6 +70,12 @@ const index = [10, 20, 30, 40, 50, 60].map(entry);
 function versioned(raw: object): string {
   return JSON.stringify({ formatVersion: TEAM_FORMAT_VERSION, ...raw });
 }
+
+/** 枠の射撃条件は画面から変えられないので、保存の値はテストで直接置く */
+const withSlotCondition = (team: TeamState, index: number, condition: SlotState['condition']): TeamState => ({
+  ...team,
+  slots: team.slots.map((slot, i) => (i === index ? { ...slot, condition } : slot)),
+});
 
 describe('teamReducer', () => {
   it('starts with five empty slots and the fire shooting-range enemy', () => {
@@ -134,11 +143,7 @@ describe('teamReducer', () => {
 describe('parseTeamState', () => {
   it('round-trips a serialized state', () => {
     let s = withCharacters([10, null, 30]);
-    s = teamReducer(s, {
-      type: 'setSlotCondition',
-      index: 0,
-      condition: { coreHitRate: 0.4, distanceBonus: false },
-    });
+    s = withSlotCondition(s, 0, { coreHitRate: 0.4, distanceBonus: false });
     s = teamReducer(s, { type: 'setFixedSpec', fixedSpec: true });
     expect(parseTeamState(serializeTeamState(s), index)).toEqual(s);
   });
@@ -632,11 +637,7 @@ describe('hit rate (Stage 15)', () => {
   it('defaults to 1, round-trips, and reads Stage 14 data without it (treated as 1)', () => {
     let s = withCharacters([10]);
     expect(s.slots[0]?.condition.hitRate).toBe(1);
-    s = teamReducer(s, {
-      type: 'setSlotCondition',
-      index: 0,
-      condition: { ...s.slots[0]!.condition, hitRate: 0.8 },
-    });
+    s = withSlotCondition(s, 0, { ...s.slots[0]!.condition, hitRate: 0.8 });
     expect(parseTeamState(serializeTeamState(s), index)?.slots[0]?.condition.hitRate).toBe(0.8);
     const raw = JSON.parse(serializeTeamState(s)) as { slots: { condition: Record<string, unknown> }[] };
     for (const slot of raw.slots) delete slot.condition.hitRate;
@@ -783,11 +784,7 @@ describe('setMembers（5 つの枠のニケをまとめて置く。plan/design-o
       s = teamReducer(s, { type: 'setGrowth', index: i, growth: { grade: i, core: i } });
       s = teamReducer(s, { type: 'setSkillLevels', index: i, skillLevels: { skill1: i + 1, skill2: 1, burst: 1 } });
       s = teamReducer(s, { type: 'setBuild', index: i, build: { ...emptySlotBuild(), affectionRank: i + 1 } });
-      s = teamReducer(s, {
-        type: 'setSlotCondition',
-        index: i,
-        condition: { ...DEFAULT_SLOT_CONDITION, coreHitRate: i / 10 },
-      });
+      s = withSlotCondition(s, i, { ...DEFAULT_SLOT_CONDITION, coreHitRate: i / 10 });
     });
     s = teamReducer(s, { type: 'setTreasurePhase', index: 0, treasurePhase: 3 });
     s = teamReducer(s, { type: 'setHpRatio', index: 1, hpRatio: 0.5 });
@@ -1090,5 +1087,51 @@ describe('burst order (plan/design-burst-order.md)', () => {
       { Step1: Array(MAX_BURST_ORDER + 1).fill(10) },
     ])
       expect(parseTeamState(JSON.stringify({ ...old, burstOrder }), index)).toBeNull();
+  });
+});
+
+describe('ボスの既定の「ダメージが入らない・減る時間」（plan/design-raid-downtime.md 9 節）', () => {
+  const master = parseEnemyPresets(
+    JSON.parse(readFileSync(new URL('../../../packages/core/data/enemies.json', import.meta.url), 'utf8')) as unknown,
+  );
+  const defaults = master.enemies.filter((e) => e.defaultDowntimes !== undefined);
+
+  it('puts them in when the boss is selected', () => {
+    const boss = defaults.find((e) => e.id === 'solo-challenge-liberalio-body')!;
+    const s = teamReducer(initialTeamState(), {
+      type: 'selectBoss',
+      boss: enemyBossOf(boss),
+      downtimes: boss.defaultDowntimes,
+    });
+    expect(s.downtimes).toEqual(boss.defaultDowntimes);
+  });
+
+  it('keeps every default row readable as saved data', () => {
+    expect(defaults).toHaveLength(9);
+    for (const boss of defaults) {
+      const s = { ...initialTeamState(), downtimes: boss.defaultDowntimes! };
+      expect(parseTeamState(serializeTeamState(s), index)?.downtimes, boss.id).toEqual(boss.defaultDowntimes);
+    }
+  });
+
+  it('rejects a broken default row in the enemy data', () => {
+    const boss = {
+      ...defaults[0]!,
+      defaultDowntimes: [{ kind: 'damageReduction', start: 0, seconds: 1, percent: 100 }],
+    };
+    expect(() => parseEnemyPresets({ ...master, enemies: [boss] })).toThrow();
+  });
+});
+
+describe('敵の射撃条件の保存', () => {
+  const condition = { coreHitRate: 0.1, distanceBonus: false, hitRate: 0.5 };
+  const edited = teamReducer(initialTeamState(), { type: 'setCondition', weaponType: 'SMG', condition });
+
+  it('round-trips, rejects broken values, and is cleared when the enemy is selected again', () => {
+    expect(parseTeamState(serializeTeamState(edited), index)?.conditions).toEqual({ SMG: condition });
+    const raw = JSON.parse(serializeTeamState(edited)) as { conditions: { SMG: { hitRate: number } } };
+    raw.conditions.SMG.hitRate = 2;
+    expect(parseTeamState(JSON.stringify(raw), index)).toBeNull();
+    expect(teamReducer(edited, { type: 'setEnemyKind', enemyKind: 'custom' }).conditions).toEqual({});
   });
 });

@@ -8,7 +8,7 @@
 // 敵と射撃条件（plan/design-union-raid.md 10.3 節。未対応の一覧の「敵と射撃条件」に出す）:
 // - 射撃場の敵は、属性からプリセットを選んで的の条件の表を付け、ジャンプ移動（rangeJump）が ON ならそのプリセットの出来事のセットを
 //   入れる（保存データの enemyEventSets は使わない）。射撃条件は自動（表から。スロットの condition は使わない）
-// - ボスとカスタムの敵は、表を付けず、出来事は利用者が入れた、ダメージが入らない・減る時間（downtimes）だけ。射撃条件は、スロットの詳細設定の手入力の値（condition）
+// - ボスとカスタムの敵は、表を付けず、出来事は利用者が入れた、ダメージが入らない・減る時間（downtimes）だけ。射撃条件は、敵の詳細設定で直した武器種ごとの値（無ければ既定値）
 import {
   BURST_STEP_KEYS,
   EMPTY_BUILD,
@@ -73,7 +73,7 @@ export type InputSlot = {
   usesHpRatio: boolean;
   /** スキル定義の状態（未選択は null） */
   skillsStatus: SlotSkillsStatus | null;
-  /** 未対応・近似・仮定の一覧に出す育成の注記（未対応だけ。スペック固定では空） */
+  /** この計算の前提と、実戦と違いうる点に出す育成の注記（未対応だけ。スペック固定では空） */
   buildNotes: BuildEffectNote[];
   /** 計算の入力。キャラかスキル定義が揃っていないスロットは null（合計から除外） */
   input: TeamSlotInput | null;
@@ -188,7 +188,7 @@ function inputSlot(
   slot: SlotState,
   index: number,
   deps: InputDeps,
-  { manualCondition, fixedLevel }: ResolvedEnemy,
+  { manualCondition, fixedLevel, conditions }: ResolvedEnemy,
 ): InputSlot {
   const character = slot.resourceId === null ? undefined : deps.characters.get(slot.resourceId);
   const skillLevels = team.fixedSpec ? MAX_SKILL_LEVELS : slot.skillLevels;
@@ -231,7 +231,7 @@ function inputSlot(
           character,
           growth,
           conditionMode: manualCondition !== null ? 'manual' : 'auto',
-          condition: manualCondition !== null ? slot.condition : DEFAULT_SLOT_CONDITION,
+          condition: conditions[character.weaponType] ?? DEFAULT_SLOT_CONDITION,
           hpRatio: DEFAULT_HP_RATIO,
           ...(team.fixedSpec ? fixedSpecOverrides(character) : layer.overrides),
           skills,
