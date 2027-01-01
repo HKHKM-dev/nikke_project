@@ -168,7 +168,7 @@
 - **C-0700** ラプラス：アルティメットヒーローの S1 の「エレクトリックパワー・フル・フルチャージ状態が終了した時、自分に残弾数 X% 減少」（100%）で、変更前の武器は残弾が 0 になってリロードし、変更後の武器の最後の発から次の変更前の武器の最初の発まで 230f 空く（リロードとチャージの既存のモデルのまま）
   - 状態: 確定・等級: 厳密一致・更新日: 2026-10-27
   - 根拠: `0121-17`・`0130-12`・`0131-12`（1 回目と 2 回目のマガジンの境。モデルの値は残弾数減少のリロードとチャージの既存の規則から出て、合わせた値は無い）。V-0528
-  - モデル側: `data/skills/103.json` の skill1 の effects[3]（`ammoDecrease`・`{ weaponChangeEnd: true }`・ref 7）。`frame/firstPass.ts` が変更の終わりのフレームに `frame/shooter.ts` の drainAmmo を当てる（変更前の武器は終わりに満タンで戻り、この効果で 0 になる）
+  - モデル側: `data/skills/103.json` の skill1 の effects[3]（`ammoDecrease`・`{ weaponChangeEnd: true }`・ref 7）。`frame/firstPass.ts` が変更の終わりのフレームに `frame/shooter.ts` の drainAmmo を当てる（変更前の武器は持ち替えの時の残弾で戻り（C-1830）、この効果で 0 になる）
   - 決めるのに使った録画: 0121（仮説の出どころ）
   - 検証記録: V-0528
   - 定義: `data/skills/103.json` の skill1 の effects[3]
