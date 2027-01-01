@@ -1,5 +1,5 @@
 {
   "section": "8",
   "order": 190,
-  "text": "バフと状態の扱いをゲームに合わせる（2027-01-01 起票）→ 論点の判断待ち: [design-buff-state-alignment.md](design-buff-state-alignment.md) 5 節"
+  "text": "バフと状態の扱いをゲームに合わせる（2027-01-01 起票）→ 承認済み。core のフォルダを移す段の後に実装: [design-buff-state-alignment.md](design-buff-state-alignment.md) 4.4 節"
 }
