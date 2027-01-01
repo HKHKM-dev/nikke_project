@@ -1,0 +1,62 @@
+{
+  "id": "1666",
+  "date": "2027-01-01",
+  "folder": "raid",
+  "file": "20270101-1666_solo_rush-liberalio-body_team-c.mp4",
+  "original": "2027-01-01_10-38-49.mp4",
+  "durationSec": 206.8,
+  "frames": 12410,
+  "fps": 60,
+  "sizeMB": 250.6,
+  "sha256": "1a4acc73fc4d",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 513,
+      "name": "リトルマーメイド",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 16,
+      "name": "ラピ：レッドフード",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 352,
+      "name": "ヘルム",
+      "controlled": false,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 5,
+      "rid": 170,
+      "name": "プリバティ",
+      "controlled": false,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "リバーレリオ・ボディ",
+    "element": "Fire",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-01-2",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「リバーレリオ・ボディ」。5 体編成。オート射撃・オートバースト ON で、180 秒の最後まで（合計交戦時間 03:00）。V-1042",
+  "backup": {
+    "at": "2027-01-01T10:46+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
