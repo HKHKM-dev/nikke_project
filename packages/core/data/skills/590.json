@@ -10,6 +10,7 @@
           "state": "struggle",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "none",
           "durationUntil": "battleEnd",
           "assumes": {
             "ja": "必死の抵抗（自分へのバリア）は、中身なしの持続の状態とみなし、被弾でバリアの HP が尽きて切れる分は扱わない（要件 4.2 節）。家族はバリアなので、「バリア適用状態」を読む効果はモリーをバリア適用状態とみる。バリアの量はダメージに関係しない",
@@ -89,6 +90,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "sustainedDamage",
           "ref": 4,
           "durationRef": 5,

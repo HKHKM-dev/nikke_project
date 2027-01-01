@@ -66,6 +66,7 @@ describe('ナユタの条件と命中率', () => {
       state: 'fervor',
       trigger: 'burstUse',
       target: 'self',
+      buffType: 'buff',
       durationSeconds: 1,
     });
     const edited = fixedSlot(NAYUTA, { parsed: parseSkillDefinition(raw) });

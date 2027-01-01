@@ -45,6 +45,7 @@ describe('失った HP 1% ごとの▲（perLostHp）', () => {
       trigger: { selfHpAtMostRef: 4 },
       durationUntil: 'selfHpAbove',
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
       scaling: 'perLostHp',
     });

@@ -64,6 +64,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 4,
           "durationRef": 5,
@@ -113,6 +114,7 @@
           "state": "superFirepowerCharge",
           "trigger": "fullBurstEnd",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 3,
           "maxStacks": 100,
           "stacksFrom": {
@@ -142,6 +144,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 6,
           "durationRef": 7,
@@ -160,6 +163,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 10,
           "durationRef": 11,
@@ -172,6 +176,7 @@
           "state": "firepowerCharge",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "none",
           "durationRef": 2,
           "undispellable": true,
           "condition": {
@@ -205,6 +210,7 @@
           "state": "superFirepower",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 5,
           "condition": {
             "selfCounter": {

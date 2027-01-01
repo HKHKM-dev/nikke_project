@@ -12,6 +12,7 @@
             "cooldown": true
           },
           "target": "allies",
+          "buffType": "buff",
           "targetCount": 1,
           "targetRandom": true,
           "stat": "attack",
@@ -46,6 +47,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetCount": 1,
           "targetRandom": true,
           "stat": "attack",

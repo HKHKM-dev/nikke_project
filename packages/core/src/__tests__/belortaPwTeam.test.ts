@@ -22,19 +22,39 @@ describe('ベロータ：パンプキンウィッチの定義', () => {
   it('defines every slot, with the right-ally buffs on targetAdjacent "right"', () => {
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill1.effects).toMatchObject([
-      { kind: 'state', state: 'ghostCostume', trigger: 'fullBurstStart', target: 'self' },
-      { kind: 'timed', trigger: 'fullBurstStart', targetAdjacent: 'right', stat: 'attack', scaling: 'casterAttack' },
+      { kind: 'state', state: 'ghostCostume', trigger: 'fullBurstStart', target: 'self', buffType: 'buff' },
+      {
+        kind: 'timed',
+        buffType: 'buff',
+        trigger: 'fullBurstStart',
+        targetAdjacent: 'right',
+        stat: 'attack',
+        scaling: 'casterAttack',
+      },
     ]);
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['outOfScope', 'indirect']);
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects).toMatchObject([
       { kind: 'state', state: 'ghostlyPrank', condition: { selfState: { state: 'ghostCostume' } } },
-      { kind: 'timed', trigger: { count: 'fullChargeShot' }, targetAdjacent: 'right', stat: 'sustainedDamage' },
+      {
+        kind: 'timed',
+        buffType: 'buff',
+        trigger: { count: 'fullChargeShot' },
+        targetAdjacent: 'right',
+        stat: 'sustainedDamage',
+      },
     ]);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'timed', trigger: 'burstUse', targetAdjacent: 'right', stat: 'attack', scaling: 'casterAttack' },
-      { kind: 'timed', trigger: 'burstUse', targetAdjacent: 'right', stat: 'sustainedDamage' },
+      {
+        kind: 'timed',
+        buffType: 'buff',
+        trigger: 'burstUse',
+        targetAdjacent: 'right',
+        stat: 'attack',
+        scaling: 'casterAttack',
+      },
+      { kind: 'timed', buffType: 'buff', trigger: 'burstUse', targetAdjacent: 'right', stat: 'sustainedDamage' },
     ]);
   });
 });

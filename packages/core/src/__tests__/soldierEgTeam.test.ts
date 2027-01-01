@@ -37,6 +37,7 @@ describe('ソルジャーE.G. の定義', () => {
       kind: 'timed',
       trigger: { count: 'normalHit', chanceRef: 3 },
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
     });
     expect(def.skills.skill2.support).toBe('supported');

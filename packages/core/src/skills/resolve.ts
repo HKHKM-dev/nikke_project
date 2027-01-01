@@ -7,6 +7,7 @@ import { burstWindowTrimOf } from '../burst/landing.ts';
 import { GAME_SECONDS_PER_FRAME, gameSecondsToFrames } from '../time.ts';
 import { isChargeWeapon } from '../weapons.ts';
 import type { ChangedWeapon } from './buffs.ts';
+import type { BuffType } from './buffType.ts';
 import type { CounterId } from './counters.ts';
 import {
   SKILL_SLOTS,
@@ -599,6 +600,8 @@ export type ResolvedTimedEffect = ResolvedEffect & {
   durationShots?: number;
   /** 上書き延長の同一性判定に使う（同じスロットの何番目の効果か） */
   effectIndex: number;
+  /** 定義の buffType を写したもの（使用武器の変更は none） */
+  buffType: BuffType;
   /** 効果のあるスタックの最大数（解決済み）。無ければスタックしない（和集合 = 上書き延長） */
   maxStacks?: number;
   /** 「自分が 〈stat〉 増加状態なら」・「フルバーストタイムなら」 */
@@ -624,8 +627,7 @@ export type ResolvedTimedEffect = ResolvedEffect & {
    */
   perCount?: { state: NamedStateId } | { counter: CounterId };
   /**
-   * 定義の decrease（▼）を写したもの（値は負にした後。plan/design-debuff-removal-timed.md 2.1 節）。味方に付く▼はデバフ
-   * 解除で外れる（skills/holders/fire.ts の fireRemoveDebuff）
+   * 定義の decrease（▼）を写したもの（値は負にした後。plan/design-debuff-removal-timed.md 2.1 節）
    */
   decrease?: true;
   /**
@@ -826,6 +828,7 @@ function resolveItemFields(
     trigger: resolveTrigger(effect.trigger, skill, level),
     durationFrames: effect.durationUntil === 'battleEnd' ? BATTLE_END_FRAMES : gameSecondsToFrames(seconds),
     effectIndex,
+    buffType: effect.buffType,
   };
   copyTargetFields(r, effect, TARGET_KEYS.item);
   const count = resolveTargetCount(effect, skill, level);
@@ -1813,6 +1816,7 @@ function resolveWeaponChange(
     trigger: resolveTrigger(effect.trigger, skill, level),
     durationFrames: untilEmpty ? 0 : gameSecondsToFrames(durationSecondsOf(effect, skill, level)),
     effectIndex,
+    buffType: 'none',
   };
   if (effect.delayFrames !== undefined) r.delayFrames = effect.delayFrames;
   // 撃ち切りで終わる変更は、窓の終わりを 1 パス目の最後の弾丸の発で決める（論点 8）

@@ -20,6 +20,7 @@ const card = (item: unknown, extra: Record<string, unknown> = {}) => ({
   state: 'magician',
   trigger: 'fullBurstEnd',
   target: 'burstUsers',
+  buffType: 'buff',
   durationRef: 3,
   contents: [item],
   ...extra,

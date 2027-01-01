@@ -12,6 +12,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "pierce",
           "durationShotsRef": 2,
           "assumes": {
@@ -30,6 +31,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "hitRate",
           "ref": 3,
           "durationShotsRef": 2,
@@ -45,6 +47,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 4,
           "durationShotsRef": 2,
@@ -59,6 +62,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "none",
           "stat": "singlePellet",
           "durationShotsRef": 2,
           "assumes": {
@@ -108,6 +112,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 2,
           "durationSeconds": 10,
@@ -123,6 +128,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "hitRate",
           "ref": 3,
           "durationSeconds": 10,
@@ -139,6 +145,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackSpeed",
           "ref": 1,
           "durationRef": 2,
@@ -150,6 +157,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 3,
           "durationRef": 4,
@@ -161,6 +169,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "pelletCount",
           "scaling": "flat",
           "ref": 5,

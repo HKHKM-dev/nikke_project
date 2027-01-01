@@ -10,6 +10,7 @@
           "state": "ghostCostume",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 1,
           "assumes": {
             "ja": "おばけの仮装は S2 の受けるダメージ▲の条件として名前だけを持つ（中身なし）。単一攻撃の対象からの除外と、直接攻撃を受けた時の解除は被弾の無い前提では起きない（notes）。10 秒ずっと続くとみなす",
@@ -23,6 +24,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "targetAdjacent": "right",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -75,6 +77,7 @@
             "selfState": "ghostCostume"
           },
           "target": "enemy",
+          "buffType": "debuff",
           "durationRef": 2,
           "contents": [
             {
@@ -96,6 +99,7 @@
             "count": "fullChargeShot"
           },
           "target": "allies",
+          "buffType": "buff",
           "targetAdjacent": "right",
           "stat": "sustainedDamage",
           "ref": 3,
@@ -117,6 +121,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetAdjacent": "right",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -134,6 +139,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetAdjacent": "right",
           "stat": "sustainedDamage",
           "ref": 3,

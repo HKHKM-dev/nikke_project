@@ -110,6 +110,6 @@ describe('stateLabelOf', () => {
     expect(stateLabelOf(effect({ kind: 'stackChange', state: 'relax', target: 'self' }))).toBe(' relax');
     // 味方の全部のスタック可能バフへの増減は、状態を名指ししない
     expect(stateLabelOf(effect({ kind: 'stackChange', target: 'allies', allStackable: true }))).toBe(' allStackable');
-    expect(stateLabelOf(effect({ kind: 'timed', trigger: 'burstUse' }))).toBe('');
+    expect(stateLabelOf(effect({ kind: 'timed', buffType: 'buff', trigger: 'burstUse' }))).toBe('');
   });
 });

@@ -33,6 +33,7 @@ describe('everySeconds の検証', () => {
       kind: 'timed',
       trigger: { everySeconds: 10 },
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
       ref: 1,
       durationSeconds: 5,

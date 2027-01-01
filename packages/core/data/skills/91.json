@@ -30,6 +30,7 @@
             "resetAfterSeconds": 45
           },
           "target": "self",
+          "buffType": "buff",
           "durationRef": 2,
           "contents": [
             {
@@ -54,6 +55,7 @@
             "resetAfterSeconds": 45
           },
           "target": "self",
+          "buffType": "buff",
           "durationRef": 4,
           "contents": [
             {
@@ -74,6 +76,7 @@
             "resetAfterSeconds": 45
           },
           "target": "self",
+          "buffType": "buff",
           "durationRef": 6,
           "contents": [
             {

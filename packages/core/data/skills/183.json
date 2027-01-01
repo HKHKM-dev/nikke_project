@@ -67,6 +67,7 @@
             "everyRef": 6
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "maxHpOnly",
           "ref": 3,
           "maxStacksRef": 4,
@@ -93,6 +94,7 @@
             }
           },
           "target": "allies",
+          "buffType": "buff",
           "excludeSelf": "always",
           "targetElement": "Electronic",
           "stat": "elementDamage",
@@ -117,6 +119,7 @@
             }
           },
           "target": "allies",
+          "buffType": "buff",
           "excludeSelf": "always",
           "targetElement": "Electronic",
           "stat": "attack",
@@ -135,6 +138,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "elementDamage",
           "ref": 5,
           "durationRef": 6,
@@ -150,6 +154,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterFinalMaxHp",
           "ref": 7,

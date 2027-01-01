@@ -11,6 +11,7 @@
             "count": "fullChargeShot"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "projectileExplosionDamage",
           "ref": 1,
           "durationRef": 2,
@@ -24,6 +25,7 @@
             "count": "fullChargeShot"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "pierceDamage",
           "ref": 3,
           "durationRef": 4,
@@ -40,6 +42,7 @@
             "count": "fullChargeShot"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 5,
@@ -78,6 +81,7 @@
             "applied": "singAlong"
           },
           "target": "self",
+          "buffType": "unknown",
           "durationSeconds": 0,
           "condition": {
             "selfState": "performance"
@@ -93,6 +97,7 @@
             "applied": "singAlong"
           },
           "target": "appliedCaster",
+          "buffType": "none",
           "durationUntil": "battleEnd",
           "undispellable": true,
           "condition": {
@@ -123,6 +128,7 @@
             "applied": "singAlong"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 4,
           "durationRef": 5,
@@ -180,6 +186,7 @@
           "state": "performance",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "durationRef": 6,
           "undispellable": true,
           "contents": [

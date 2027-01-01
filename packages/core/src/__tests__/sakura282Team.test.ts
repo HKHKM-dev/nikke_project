@@ -31,7 +31,14 @@ describe('サクラの定義', () => {
     ]);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'attack', scaling: 'casterAttack' },
+      {
+        kind: 'timed',
+        trigger: 'burstUse',
+        target: 'allies',
+        buffType: 'buff',
+        stat: 'attack',
+        scaling: 'casterAttack',
+      },
     ]);
     expect(def.skills.burst.notes?.map((n) => n.kind)).toEqual(['noDamage', 'outOfScope']);
   });

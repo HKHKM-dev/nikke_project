@@ -12,6 +12,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 2,
           "durationRef": 3,
@@ -51,6 +52,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 2,
           "durationRef": 3,
@@ -69,6 +71,7 @@
           },
           "durationUntil": "selfHpAbove",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 5,
           "scaling": "perLostHp",

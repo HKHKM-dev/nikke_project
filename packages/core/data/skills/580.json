@@ -12,6 +12,7 @@
             "count": "normalHit"
           },
           "target": "enemy",
+          "buffType": "debuff",
           "condition": {
             "enemyState": {
               "state": "callingCard",
@@ -40,6 +41,7 @@
             "count": "normalHit"
           },
           "target": "self",
+          "buffType": "buff",
           "condition": {
             "enemyState": {
               "state": "callingCard",
@@ -81,6 +83,7 @@
             }
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 6,
           "durationShotsRef": 7,
@@ -137,6 +140,7 @@
             "fullStack": "thiefsDagger"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 2,
           "durationUntil": "battleEnd",
           "contents": [
@@ -169,6 +173,7 @@
             "everyRef": 3
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 4,
           "durationRef": 5,
@@ -183,6 +188,7 @@
             "everyRef": 3
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "distributedDamage",
           "ref": 6,
           "durationRef": 7,
@@ -221,6 +227,7 @@
             "count": "normalHit"
           },
           "target": "enemy",
+          "buffType": "debuff",
           "condition": {
             "enemyState": {
               "state": "callingCard",
@@ -249,6 +256,7 @@
             "count": "normalHit"
           },
           "target": "self",
+          "buffType": "buff",
           "condition": {
             "enemyState": {
               "state": "callingCard",
@@ -275,6 +283,7 @@
             "everyRef": 6
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 8,
           "durationRef": 9,
           "assumes": {
@@ -304,6 +313,7 @@
             }
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 10,
           "durationShotsRef": 11,
@@ -356,6 +366,7 @@
             "fullStack": "thiefsDagger"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationUntil": "battleEnd",
           "contents": [
@@ -400,6 +411,7 @@
             "everyRef": 5
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 6,
           "durationRef": 7,
@@ -414,6 +426,7 @@
             "everyRef": 5
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "distributedDamage",
           "ref": 8,
           "durationRef": 9,
@@ -442,6 +455,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "enemyElement": "Fire",
           "ref": 4,
@@ -458,6 +472,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "maxAmmo",
           "ref": 2,
           "durationRef": 3,

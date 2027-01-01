@@ -238,6 +238,7 @@ const selfBuff: TimedEffect = {
   kind: 'timed',
   trigger: 'burstUse',
   target: 'self',
+  buffType: 'buff',
   stat: 'attack',
   ref: 2,
   durationRef: 3,

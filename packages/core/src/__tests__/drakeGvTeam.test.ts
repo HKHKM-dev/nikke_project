@@ -155,6 +155,7 @@ it.each<[string, number, readonly number[], boolean, number]>([
           kind: 'timed',
           trigger: 'battleStart',
           target: 'self',
+          buffType: 'buff',
           stat: 'singlePellet',
           durationSeconds: 180,
         });

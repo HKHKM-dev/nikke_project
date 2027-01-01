@@ -13,6 +13,7 @@
             "everyRef": 4
           },
           "target": "allies",
+          "buffType": "buff",
           "durationRef": 6,
           "contents": [
             {
@@ -82,6 +83,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "targetState": "maillard",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -121,6 +123,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 1,
           "durationRef": 2,
@@ -132,6 +135,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "distributedDamage",
           "ref": 3,
           "durationRef": 4,

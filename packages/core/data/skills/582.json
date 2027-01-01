@@ -10,6 +10,7 @@
           "state": "delusion",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "none",
           "durationUntil": "battleEnd",
           "assumes": {
             "ja": "妄想（自分へのバリア）は、中身なしの持続の状態とみなし、被弾でバリアの HP が尽きて切れる分は扱わない（要件 4.2 節）。家族はバリアなので、「バリア適用状態」を読む効果はレーベルをバリア適用状態とみる。バリアの量はダメージに関係しない",
@@ -61,6 +62,7 @@
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "burstGaugeSpeed",
           "ref": 1,
           "durationUntil": "battleEnd",
@@ -79,6 +81,7 @@
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 2,
           "durationUntil": "battleEnd",
@@ -127,6 +130,7 @@
           "state": "sharedDelusion",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 3,
           "assumes": {
             "ja": "妄想共有（自分が展開したバリアに無敵付与）は中身なしの状態とみなす。無敵付与はダメージに関係せず、S2 の攻撃力▲の条件が読むだけ",

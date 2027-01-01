@@ -38,7 +38,15 @@ describe('読み込み', () => {
         /cannot be combined with a weapon/,
       );
       expect(() =>
-        withEffect({ kind: 'timed', trigger: 'burstUse', target, stat: 'attack', ref: 1, durationSeconds: 1 }),
+        withEffect({
+          kind: 'timed',
+          trigger: 'burstUse',
+          target,
+          buffType: 'buff',
+          stat: 'attack',
+          ref: 1,
+          durationSeconds: 1,
+        }),
       ).toThrow(new RegExp(`${target} is only allowed in heal`));
     }
   });

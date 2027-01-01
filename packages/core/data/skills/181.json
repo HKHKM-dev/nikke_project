@@ -28,6 +28,7 @@
             "cooldown": true
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 2,
           "durationRef": 3,

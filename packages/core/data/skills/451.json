@@ -11,6 +11,7 @@
             "coverHealed": true
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "burstCooldown",
           "scaling": "flat",
           "ref": 1,
@@ -34,6 +35,7 @@
             "coverHealed": true
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 4,
           "durationRef": 5,

@@ -33,6 +33,7 @@ describe('effectReads', () => {
           kind: 'timed',
           trigger: 'battleStart',
           target: 'self',
+          buffType: 'debuff',
           stat: 'attack',
           decrease: true,
           ref: 1,

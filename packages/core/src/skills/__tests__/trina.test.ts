@@ -162,6 +162,7 @@ const timed = {
   kind: 'timed',
   trigger: 'burstUse',
   target: 'allies',
+  buffType: 'buff',
   targetWeapon: 'AR',
   targetElement: 'Electronic',
   targetLeftmost: true,

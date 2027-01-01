@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,
@@ -23,6 +24,7 @@
             "buffApplied": "sustainedDamage"
           },
           "target": "self",
+          "buffType": "debuff",
           "durationRef": 4,
           "undispellable": true,
           "contents": [
@@ -57,6 +59,7 @@
             }
           },
           "target": "self",
+          "buffType": "debuff",
           "durationRef": 6,
           "undispellable": true,
           "contents": [
@@ -98,6 +101,7 @@
             "selfState": "lingeringTaste"
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 1,
           "durationRef": 2,
@@ -140,6 +144,7 @@
             "selfState": "recommendedTaste"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 5,
           "durationRef": 6,
@@ -179,6 +184,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 1,
           "durationRef": 2,
@@ -193,6 +199,7 @@
             "selfState": "lingeringTaste"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "dotEffect",
           "ref": 3,
           "durationRef": 4,
@@ -211,6 +218,7 @@
             "selfState": "recommendedTaste"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 5,
           "durationRef": 6,

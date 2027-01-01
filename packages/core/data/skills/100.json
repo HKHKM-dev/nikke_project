@@ -12,6 +12,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationRef": 2,
           "assumes": {
@@ -175,6 +176,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 2,
           "durationRef": 3,
           "assumes": {

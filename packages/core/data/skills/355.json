@@ -12,6 +12,7 @@
             "atLeast": 2
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "distributedDamage",
           "ref": 3,
           "durationRef": 4,
@@ -71,6 +72,7 @@
             "atLeast": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "hitRate",
           "ref": 1,
           "durationRef": 2,
@@ -86,6 +88,7 @@
             "atLeast": 2
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 3,
@@ -105,6 +108,7 @@
             "atLeast": 3
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "reloadSpeed",
           "ref": 5,
           "durationRef": 6,
@@ -131,6 +135,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 4,

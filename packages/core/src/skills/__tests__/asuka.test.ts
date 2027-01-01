@@ -19,6 +19,7 @@ const CORE_FIRE = {
   kind: 'timed',
   trigger: 'fullBurstStart',
   target: 'allies',
+  buffType: 'buff',
   targetElement: 'Fire',
   stat: 'coreDamage',
   ref: 3,

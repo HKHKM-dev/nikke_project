@@ -93,6 +93,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "trueDamageConversion",
           "durationRef": 1,
           "claims": [
@@ -134,6 +135,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 2,
           "durationRef": 3,

@@ -66,6 +66,7 @@
             "everyRef": 6
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 4,
           "durationRef": 5,
@@ -176,6 +177,7 @@
           "state": "exospineMk2",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 3,
           "assumes": {
             "ja": "エグゾスパインMk2 の 2 つの効果は、S1 の不安定エネルギー（skill1 の effects[2]）と S2 の攻撃力▲（skill2 の effects[2]）に、この状態の条件で書いた",

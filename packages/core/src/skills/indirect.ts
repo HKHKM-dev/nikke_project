@@ -2,18 +2,14 @@
 // その経路を読む効果・notes（reads）が編成にいるときだけ、与ダメージに効く。読む側の印の導き方は、最小構成の検査
 // （records/relevance.ts）と、画面の未対応の一覧（plan/design-optimal-party-build-stage2b.md 3.2 節）で同じにする
 import type { Element } from '../types.ts';
+import { isRemovableDebuff } from './buffType.ts';
 import { compositionAllows, type CompositionCharacter } from './composition.ts';
-import { namedStateIsDebuff } from './states.ts';
-import { SKILL_SLOTS, isAllyDecrease, type IndirectPath, type SkillDefinition, type SkillEffect } from './types.ts';
+import { SKILL_SLOTS, type IndirectPath, type SkillDefinition, type SkillEffect } from './types.ts';
 
-/**
- * 効果の読む側の印。書いた reads に、デバフの印の付いた状態の付与（目録の印から導く）と、味方に付く timed の▼
- * （plan/design-debuff-removal-timed.md 2.6 節）は debuff を足す
- */
+/** 効果の読む側の印。書いた reads に、デバフ解除が外す効果（plan/design-debuff-removal-timed.md 2.6 節）は debuff を足す */
 export function effectReads(e: SkillEffect): IndirectPath[] {
   const reads = new Set(e.reads ?? []);
-  if (e.kind === 'state' && namedStateIsDebuff(e.state)) reads.add('debuff');
-  if (e.kind === 'timed' && isAllyDecrease(e)) reads.add('debuff');
+  if ((e.kind === 'state' || e.kind === 'timed') && isRemovableDebuff(e)) reads.add('debuff');
   return [...reads];
 }
 

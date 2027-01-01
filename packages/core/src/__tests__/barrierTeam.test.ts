@@ -39,6 +39,7 @@ describe('目録の家族', () => {
       state: 'barrier',
       trigger: 'burstUse',
       target: 'self',
+      buffType: 'buff',
       durationSeconds: 5,
       condition: { selfState: 'barrier' },
     };

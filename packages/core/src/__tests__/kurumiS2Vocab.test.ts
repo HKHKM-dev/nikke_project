@@ -61,6 +61,7 @@ describe('during・reset と damage の condition の検証', () => {
       kind: 'timed',
       trigger: S2_H1.trigger,
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
       ref: 2,
       durationSeconds: 5,

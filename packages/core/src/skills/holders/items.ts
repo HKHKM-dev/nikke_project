@@ -21,14 +21,14 @@ import {
   type ResolvedTrigger,
 } from '../resolve.ts';
 import { stackItems, STACK_REFRESH, type MaxStacksAt, type StackDecrease } from '../stacks.ts';
-import { namedStateIsDebuff, type NamedStateId } from '../states.ts';
+import { isStackable, isStackableBuff, isStackableDebuff } from '../buffType.ts';
+import type { NamedStateId } from '../states.ts';
 import { dependsOnDefense, dependsOnRank } from '../targets.ts';
 import type { ShotCountEveryAt, TriggerTracker } from '../triggers.ts';
 import {
   type BuffStat,
   conditionReadsItems,
   isAllStackableChange,
-  isAllyDecrease,
   SKILL_SLOTS,
   type EdgeShift,
   type EffectCondition,
@@ -699,37 +699,25 @@ function stageOfGrant(grant: ResolvedStateGrant): HeldStage {
 }
 
 /**
- * 味方の全部のスタック可能バフへのスタック量▲（plan/design-adjacent-allies.md 2.5 節）が足す先の件の列か: 味方が持つ、上限のある
- * 状態の付与（敵に付く状態・スタック量増減効果無効を除く）か、上限のある timed（確率のきっかけ・perCount を除く）。デバフ（デバフ解除が
- * 外すものと同じ。印のある状態と味方に付く▼）には足さない（plan/design-maids.md 11.2 節）
+ * 味方の全部のスタック可能バフへのスタック量▲（plan/design-adjacent-allies.md 2.5 節・plan/design-maids.md 11.2 節）が足す先の件の列か。
+ * 確率のきっかけの timed（期待値の件の列）は除く
  */
 export function isStackableBuffTrack(track: HeldTrack): boolean {
-  if (track.holder === ENEMY || track.opportunities !== null) return false;
-  if (track.origin.kind === 'state') {
-    return !namedStateIsDebuff(track.origin.state) && isStackableBuffGrant(track.origin.grant);
-  }
-  // perCount の timed は件ごとの倍率（startScales）で持つので、始まりを足すと前の件が切れる。足す先にしない
-  return (
-    track.origin.kind === 'timed' &&
-    !isAllyDecrease(track.origin.effect) &&
-    track.origin.effect.maxStacks !== undefined &&
-    track.origin.effect.perCount === undefined
-  );
+  const effect = buffTypedOf(track);
+  return effect !== null && track.opportunities === null && isStackableBuff(effect);
 }
 
-/** 味方の全部のスタック可能バフへのスタック量▲が足しうる付与か（上限があり、敵に付かず、スタック量増減効果無効でない） */
-function isStackableBuffGrant(grant: ResolvedStateGrant): boolean {
-  return grant.maxStacks !== undefined && grant.enemy !== true && grant.stackImmutable !== true;
-}
-
-/** 味方のスタック可能デバフのスタック量▼が減らす先の件の列か: デバフの印と上限のある、味方の状態の付与（スタック量増減効果無効を除く） */
+/** 味方のスタック可能デバフのスタック量▼が減らす先の件の列か */
 export function isStackableDebuffTrack(track: HeldTrack): boolean {
-  return (
-    track.holder !== ENEMY &&
-    track.origin.kind === 'state' &&
-    namedStateIsDebuff(track.origin.state) &&
-    isStackableBuffGrant(track.origin.grant)
-  );
+  const effect = buffTypedOf(track);
+  return effect !== null && isStackableDebuff(effect);
+}
+
+/** 味方が持つ件の列の、buffType を持つ効果（timed か状態の付与）。敵の件の列とほかの出どころは null */
+export function buffTypedOf(track: HeldTrack): ResolvedTimedEffect | ResolvedStateGrant | null {
+  if (track.holder === ENEMY) return null;
+  if (track.origin.kind === 'state') return track.origin.grant;
+  return track.origin.kind === 'timed' ? track.origin.effect : null;
 }
 
 /** スタック量の増加の段（件を見る条件つきは段 1.5） */
@@ -770,7 +758,7 @@ export function appliedStagesOf(slots: readonly TimelineSlot[]): (state: NamedSt
         allStackable = true;
     }
     // 味方の全部のスタック可能バフへの▲（段 1.5）は、編成のどの上限のある状態にも足しうる（plan/design-adjacent-allies.md 2.5 節）
-    if (allStackable) for (const grant of grants) if (isStackableBuffGrant(grant)) bump(grant.state, 1.5);
+    if (allStackable) for (const grant of grants) if (isStackable(grant)) bump(grant.state, 1.5);
   });
 }
 

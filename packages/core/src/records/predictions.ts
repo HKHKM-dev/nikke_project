@@ -10,7 +10,7 @@ import { buildTeamInput, type RecordsData } from './observations/teamInput.ts';
 import { compareValue, isFiniteValue } from './observations/run.ts';
 import { METRICS } from './observations/metrics/index.ts';
 import { withArgs, type Metric, type MetricContext } from './observations/metrics/context.ts';
-import type { CompareSetup } from './observations/setup.ts';
+import { type CompareSetup, lacksBuffType } from './observations/setup.ts';
 import {
   type CompareSpec,
   isMeasured,
@@ -108,6 +108,9 @@ export type PredictionFile = {
   predicted: Predicted | null;
 };
 
+/** buffType の欄ができた時の、最後の検証記録の番号 */
+const LAST_V_WITHOUT_BUFF_TYPE = 1067;
+
 /** 予測ファイルの検証。問題があれば 1 件 1 行 */
 export function validatePredictions(
   files: readonly PredictionFile[],
@@ -136,6 +139,12 @@ export function validatePredictions(
       if (h.id.trim() === '' || hyp.has(h.id)) errors.push(`${at}: 仮説の id が空か重複している: ${h.id}`);
       hyp.add(h.id);
     }
+    // buffType の無い記録は、欄ができる前のものだけ（読む時に補う。observations/setup.ts の withBuffType）
+    if (
+      Number(f.verification.slice(2)) > LAST_V_WITHOUT_BUFF_TYPE &&
+      (f.hypotheses.some((h) => lacksBuffType(h.override)) || f.targets.some((t) => lacksBuffType(t.setup)))
+    )
+      errors.push(`${at}: addEffects の timed・state に buffType が要る（plan/skills-guide.md）`);
     for (const [id, v] of Object.entries(f.values ?? {})) {
       if (observationById.has(id)) errors.push(`${at}: values の id ${id} が観測値の id と重なる`);
       if (!isObservationValue(v)) errors.push(`${at}: values の ${id} は数か数の配列`);

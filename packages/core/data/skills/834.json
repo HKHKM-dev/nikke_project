@@ -70,6 +70,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "targetState": "annihilationState",
           "stat": "attack",
           "scaling": "casterAttack",
@@ -104,6 +105,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "burstUsers",
+          "buffType": "buff",
           "targetWeapon": "MG",
           "stat": "spinUpSpeed",
           "ref": 1,
@@ -116,6 +118,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 3,
@@ -133,6 +136,7 @@
           "state": "attackState",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 2,
           "contents": [
             {

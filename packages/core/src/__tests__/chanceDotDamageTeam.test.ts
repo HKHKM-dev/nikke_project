@@ -38,8 +38,8 @@ describe('定義', () => {
       restartOnReapply: true,
     });
     expect(def.skills.skill2.effects).toMatchObject([
-      { kind: 'timed', trigger: { count: 'fullChargeShot' }, stat: 'pierce', durationShotsRef: 2 },
-      { kind: 'timed', trigger: { count: 'fullChargeShot' }, stat: 'critRate', durationShotsRef: 2 },
+      { kind: 'timed', buffType: 'buff', trigger: { count: 'fullChargeShot' }, stat: 'pierce', durationShotsRef: 2 },
+      { kind: 'timed', buffType: 'buff', trigger: { count: 'fullChargeShot' }, stat: 'critRate', durationShotsRef: 2 },
     ]);
     expect(def.skills.burst.effects[0]).toMatchObject({ kind: 'burstDamage', damageType: 'skill' });
   });

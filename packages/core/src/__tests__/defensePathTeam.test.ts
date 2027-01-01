@@ -134,6 +134,7 @@ describe('防御力▲ と targetDefense の読み込み', () => {
     kind: 'timed',
     trigger: 'fullBurstStart',
     target: 'allies',
+    buffType: 'buff',
     stat: 'attackDamage',
     ref: 1,
     durationSeconds: 10,
@@ -155,7 +156,15 @@ describe('防御力▲ と targetDefense の読み込み', () => {
   });
 
   it('accepts DEF up as a ratio only', () => {
-    const up = { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'defense', ref: 1, durationSeconds: 10 };
+    const up = {
+      kind: 'timed',
+      trigger: 'burstUse',
+      target: 'self',
+      buffType: 'buff',
+      stat: 'defense',
+      ref: 1,
+      durationSeconds: 10,
+    };
     expect(() => withEffect(up)).not.toThrow();
     expect(() => withEffect({ ...up, scaling: 'casterAttack' })).toThrow(/casterAttack is only allowed/);
     expect(() => withEffect({ ...up, scaling: 'flat' })).toThrow(/flat is only allowed/);
@@ -168,6 +177,7 @@ describe('防御力▲ と targetDefense の読み込み', () => {
       kind: 'timed',
       trigger: 'fullBurstStart',
       target: 'allies',
+      buffType: 'buff',
       stat: 'projectileExplosionDamage',
       targetDefense: 'lowerThanSelf',
       reads: ['defense'],
@@ -177,6 +187,7 @@ describe('防御力▲ と targetDefense の読み込み', () => {
       kind: 'timed',
       trigger: 'burstUse',
       target: 'self',
+      buffType: 'buff',
       stat: 'defense',
       ref: 5,
       durationRef: 2,
@@ -274,6 +285,7 @@ describe('デルタの S2 の防御力▲（C-0589）', () => {
       kind: 'timed',
       trigger: 'burstUse',
       target: 'self',
+      buffType: 'buff',
       stat: 'defense',
       ref: 1,
       durationRef: 2,

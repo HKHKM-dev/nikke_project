@@ -160,10 +160,10 @@ describe('味方の▼の定義の検証（課題 2-64）', () => {
     return () => parseSkillDefinition(copy);
   };
 
-  it('rejects a chance trigger or perCount on an ally decrease (debuff removal cannot close those items)', () => {
+  it('rejects a chance trigger or perCount on an ally debuff (debuff removal cannot close those items)', () => {
     expect(patched({})).not.toThrow();
-    expect(patched({ stat: 'attack', trigger: { count: 'normalHit', chanceRef: 1 } })).toThrow(/ally decrease/);
-    expect(patched({ perCount: { state: 'drunken' } })).toThrow(/ally decrease/);
+    expect(patched({ stat: 'attack', trigger: { count: 'normalHit', chanceRef: 1 } })).toThrow(/ally debuff/);
+    expect(patched({ perCount: { state: 'drunken' } })).toThrow(/ally debuff/);
   });
 });
 

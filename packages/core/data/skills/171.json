@@ -28,6 +28,7 @@
             "cooldown": true
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,

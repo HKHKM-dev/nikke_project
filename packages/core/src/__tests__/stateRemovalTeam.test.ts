@@ -37,6 +37,7 @@ const forever = (state: string, extra: RawEffect = {}): RawEffect => ({
   state,
   trigger: 'battleStart',
   target: 'self',
+  buffType: 'buff',
   durationUntil: 'battleEnd',
   ...extra,
 });
@@ -93,6 +94,7 @@ describe('解除と usedBurst の読み込み', () => {
       kind: 'timed',
       trigger: 'fullBurstStart',
       target: 'self',
+      buffType: 'buff',
       stat: 'attack',
       ref: 1,
       durationSeconds: 1,
@@ -130,6 +132,7 @@ describe('解除で閉じる件（クイーン（真）の定義を書き換え�
       kind: 'timed',
       trigger: 'fullBurstStart',
       target: 'self',
+      buffType: 'buff',
       stat: 'attackDamage',
       ref: 1,
       durationSeconds: 1,

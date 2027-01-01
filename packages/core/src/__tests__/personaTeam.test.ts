@@ -41,6 +41,7 @@ const personaGrant = {
   state: 'persona',
   trigger: 'battleStart',
   target: 'self',
+  buffType: 'buff',
   durationUntil: 'battleEnd',
 };
 
@@ -80,7 +81,15 @@ const definitionWith = (effect: Record<string, unknown>, extra: Record<string, u
   skills: { skill1: { effects: [effect] }, skill2: empty, burst: empty },
   ...extra,
 });
-const timed = { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'attack', ref: 1, durationRef: 2 };
+const timed = {
+  kind: 'timed',
+  trigger: 'burstUse',
+  target: 'allies',
+  buffType: 'buff',
+  stat: 'attack',
+  ref: 1,
+  durationRef: 2,
+};
 
 describe('ペルソナの語彙の検証（parseSkillDefinition）', () => {
   it('reads the Persona state from a static grant, and rejects the old top-level states and unknown ids', () => {

@@ -1,5 +1,6 @@
 // スキル定義の型（DSL の語彙）のうち、常時の効果（passive）と持続の効果（timed）、持続の終わり（until）。読み込みの検査は ../parse/timed.ts
 import type { Element, LocalizedText, NikkeClass, SkillSlot, WeaponType } from '../../types.ts';
+import type { BuffType } from '../buffType.ts';
 import type { CounterId } from '../counters.ts';
 import type { NamedStateId } from '../states.ts';
 import type {
@@ -155,6 +156,8 @@ export type TimedEffect = TargetCountFields &
     /** 「〈クラス〉型の味方」 */
     targetClass?: NikkeClass;
     stat: BuffStat;
+    /** バフかデバフか（付いた相手にとって。説明文だけで決める） */
+    buffType: BuffType;
     /** 省略時 'ratio'。'casterAttack' は stat が 'attack' のときだけ許す（passive と同じ規則） */
     scaling?: BuffScaling;
     /**
@@ -168,6 +171,7 @@ export type TimedEffect = TargetCountFields &
     decrease?: true;
     /**
      * 効果のあるスタックの最大数（即値）。有れば発火のたびに 1 スタック足し（上限で止める）、値は 1 スタックあたり。
+     * 「N スタック」のほか、「最大 N 個」・「最大 N 段階」・使用回数・コピーした数の上限にも使う。
      * 維持時間の数え方は skills/stacks.ts の STACK_REFRESH。クラウンの ShotCountTrigger.stacksRef（数えるだけのスタックが満ちたら発火）とは別物
      */
     maxStacks?: number;

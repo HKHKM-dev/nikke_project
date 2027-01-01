@@ -13,6 +13,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationRef": 4,
           "assumes": {
@@ -92,6 +93,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 2,

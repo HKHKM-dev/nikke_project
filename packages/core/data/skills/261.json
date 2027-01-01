@@ -11,6 +11,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "pierce",
           "durationShotsRef": 1,
           "assumes": {
@@ -124,6 +125,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "maxAmmo",
           "scaling": "flat",
           "ref": 4,

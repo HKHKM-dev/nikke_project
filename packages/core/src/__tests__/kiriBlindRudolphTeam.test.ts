@@ -64,7 +64,15 @@ describe('fixedCritRate', () => {
     const raw = rawDefinition(KIRI) as { skills: { skill2: { effects: unknown[] } } };
     const copy = structuredClone(raw);
     copy.skills.skill2.effects = [
-      { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'fixedCritRate', ref: 1, durationRef: 2 },
+      {
+        kind: 'timed',
+        trigger: 'burstUse',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'fixedCritRate',
+        ref: 1,
+        durationRef: 2,
+      },
     ];
     expect(() => parseSkillDefinition(copy)).toThrow(/only allowed in the contents of a state/);
   });

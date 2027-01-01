@@ -48,6 +48,7 @@
             "atLeast": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "maxAmmo",
           "ref": 4,
           "durationRef": 5,
@@ -62,6 +63,7 @@
             "atLeast": 2
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 6,
           "durationRef": 7,
@@ -77,6 +79,7 @@
             "atLeast": 3
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 8,
           "durationRef": 9,
@@ -124,6 +127,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,

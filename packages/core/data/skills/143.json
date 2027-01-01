@@ -11,6 +11,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "pierce",
           "durationRef": 1,
           "assumes": {
@@ -143,6 +144,7 @@
           "state": "overconfidentHuh",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "durationSeconds": 10,
           "assumes": {
             "ja": "何見てんだよお前ら！！（10 秒）。中身は書かず、攻撃力▲・貫通ダメージ▲は同じ窓の timed で書く。S2 の周期の分配ダメージがこの状態を見る",
@@ -156,6 +158,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "pierceDamage",
           "ref": 1,
           "durationRef": 2,
@@ -174,6 +177,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 3,
           "durationRef": 4,

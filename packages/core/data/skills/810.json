@@ -12,6 +12,7 @@
             "atLeast": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "maxHp",
           "ref": 1,
           "durationUntil": "battleEnd",
@@ -30,6 +31,7 @@
             "atLeast": 2
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "maxHp",
           "ref": 2,
           "durationUntil": "battleEnd",
@@ -48,6 +50,7 @@
             "atLeast": 3
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "maxHp",
           "ref": 3,
           "durationUntil": "battleEnd",
@@ -86,6 +89,7 @@
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterFinalMaxHp",
           "ref": 3,

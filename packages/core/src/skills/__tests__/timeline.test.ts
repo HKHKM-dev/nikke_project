@@ -78,7 +78,7 @@ function timedSlot(
 }
 
 function timed(trigger: BuffTrigger, over: Partial<TimedEffect> = {}): TimedEffect {
-  return { kind: 'timed', trigger, target: 'self', stat: 'attack', ref: 1, durationRef: 2, ...over };
+  return { kind: 'timed', trigger, target: 'self', buffType: 'buff', stat: 'attack', ref: 1, durationRef: 2, ...over };
 }
 
 const schedule = planFixedCycle([{ burstStep: 'Step3' }, { burstStep: 'Step1' }], FRAMES);

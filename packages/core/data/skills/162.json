@@ -117,6 +117,7 @@
           "kind": "timed",
           "trigger": "burstStage3Enter",
           "target": "self",
+          "buffType": "buff",
           "stat": "sustainedDamage",
           "ref": 7,
           "durationRef": 8,

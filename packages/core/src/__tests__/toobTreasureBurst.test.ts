@@ -68,6 +68,7 @@ describe('トーブ（宝物版）のバースト（その場しのぎの奇跡�
         state: 'temporaryModification',
         trigger: 'battleStart',
         target: 'self',
+        buffType: 'buff',
         maxStacks: 3,
         durationSeconds: 12,
         contents: [{ stat: 'maxAmmo', scaling: 'flat', ref: 3 }],

@@ -147,7 +147,17 @@ describe('読み込み', () => {
   it('accepts { reloadEnd } in timed and state grants, and burstUse in ammoDecrease', () => {
     expect(() =>
       parseSkillDefinition(
-        def([{ kind: 'timed', trigger: { reloadEnd: true }, target: 'self', stat: 'attack', ref: 1, durationRef: 2 }]),
+        def([
+          {
+            kind: 'timed',
+            trigger: { reloadEnd: true },
+            target: 'self',
+            buffType: 'buff',
+            stat: 'attack',
+            ref: 1,
+            durationRef: 2,
+          },
+        ]),
       ),
     ).not.toThrow();
     expect(() =>
@@ -158,6 +168,7 @@ describe('読み込み', () => {
             state: 'acidRound',
             trigger: { reloadEnd: true },
             target: 'self',
+            buffType: 'buff',
             durationUntil: 'battleEnd',
           },
         ]),

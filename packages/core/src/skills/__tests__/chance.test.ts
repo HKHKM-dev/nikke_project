@@ -20,6 +20,7 @@ const S1 = {
   kind: 'timed',
   trigger: { count: 'normalHit', chanceRef: 3 },
   target: 'self',
+  buffType: 'buff',
   stat: 'attack',
   ref: 1,
   durationRef: 2,

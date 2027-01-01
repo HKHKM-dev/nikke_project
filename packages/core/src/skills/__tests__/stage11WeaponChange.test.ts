@@ -31,6 +31,7 @@ const warmUp = {
   state: 'warmUp',
   trigger: { count: 'fullChargeShot' },
   target: 'self',
+  buffType: 'buff',
   maxStacksRef: 3,
   durationUntil: 'battleEnd',
   contents: [{ stat: 'chargeSpeed', ref: 2 }],
@@ -111,7 +112,14 @@ describe('語彙の検証', () => {
     );
     expect(() =>
       parseSkillDefinition(
-        withSkill1({ kind: 'timed', trigger: { weaponChangeEnd: true }, target: 'self', stat: 'attack', ref: 1 }),
+        withSkill1({
+          kind: 'timed',
+          trigger: { weaponChangeEnd: true },
+          target: 'self',
+          buffType: 'buff',
+          stat: 'attack',
+          ref: 1,
+        }),
       ),
     ).toThrow(/only allowed in ammoDecrease/);
   });

@@ -25,6 +25,7 @@
             "atLeast": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "elementDamage",
           "ref": 1,
           "durationRef": 2,
@@ -43,6 +44,7 @@
             "atLeast": 2
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "elementDamage",
           "ref": 3,
           "durationRef": 4,
@@ -61,6 +63,7 @@
             "atLeast": 3
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "elementDamage",
           "ref": 5,
           "durationRef": 6,

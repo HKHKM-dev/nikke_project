@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "fullBurstEnd",
           "target": "burstUsers",
+          "buffType": "buff",
           "targetBurstStep": "Step3",
           "targetElement": "Electronic",
           "condition": {
@@ -30,6 +31,7 @@
           "kind": "timed",
           "trigger": "fullBurstEnd",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 6,
@@ -43,6 +45,7 @@
           "state": "magician",
           "trigger": "fullBurstEnd",
           "target": "burstUsers",
+          "buffType": "buff",
           "targetBurstStep": "Step3",
           "targetElement": "Electronic",
           "condition": {
@@ -89,6 +92,7 @@
           "state": "strength",
           "trigger": "fullBurstEnd",
           "target": "burstUsers",
+          "buffType": "buff",
           "targetBurstStep": "Step3",
           "targetElement": "Electronic",
           "condition": {
@@ -116,6 +120,7 @@
           "state": "death",
           "trigger": "fullBurstEnd",
           "target": "allies",
+          "buffType": "buff",
           "condition": {
             "selfState": "wheelOfFortune"
           },
@@ -145,6 +150,7 @@
           "kind": "timed",
           "trigger": "fullBurstEnd",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 7,
           "durationRef": 8,
@@ -161,6 +167,7 @@
           "state": "wheelOfFortune",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Electronic",
           "durationRef": 2,
           "contents": [
@@ -191,6 +198,7 @@
           "state": "judgment",
           "trigger": "burstUse",
           "target": "enemy",
+          "buffType": "debuff",
           "durationRef": 5,
           "contents": [
             {

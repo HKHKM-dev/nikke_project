@@ -99,7 +99,12 @@ function manaWithoutFiring() {
   const skill1 = def.skills.skill1;
   expect(skill1.effects[1]).toMatchObject({ kind: 'heal' });
   const skill2 = def.skills.skill2;
-  expect(skill2.effects[0]).toMatchObject({ kind: 'state', state: 'metalSigma', trigger: 'battleStart' });
+  expect(skill2.effects[0]).toMatchObject({
+    kind: 'state',
+    buffType: 'buff',
+    state: 'metalSigma',
+    trigger: 'battleStart',
+  });
   const effects: SkillEffect[] = [{ kind: 'passive', target: 'self', stat: 'burstGaugeSpeed', ref: 1 }];
   return {
     ...def,
@@ -182,7 +187,15 @@ describe('runFirstPass: firing windows (1.1)', () => {
   it('a window opened by a burst at frame f is not seen by the shot at f, only from f + 1', () => {
     const character = synthetic(1, 'Step3', 40, sr, ['0100', '5']);
     const def = defWith(1, [
-      { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'chargeSpeed', ref: 1, durationRef: 2 },
+      {
+        kind: 'timed',
+        trigger: 'burstUse',
+        target: 'self',
+        buffType: 'buff',
+        stat: 'chargeSpeed',
+        ref: 1,
+        durationRef: 2,
+      },
     ]);
     // 1 発目を 42f 目に置くため、ハイドからの構えを 23f（SR の短縮なし）にしたモデルで回す（23 + 19 + 1 − 1 = 42。C-0232）
     const model = { ...DEFAULT_WEAPON_MODEL, aimInFrames: 23, srHideAimShorterFrames: 0 };
@@ -207,6 +220,7 @@ describe('runFirstPass: firing windows (1.1)', () => {
         kind: 'timed',
         trigger: 'battleStart',
         target: 'self',
+        buffType: 'buff',
         stat: 'maxAmmo',
         scaling: 'flat',
         ref: 1,
@@ -243,6 +257,7 @@ describe('runFirstPass: firing windows (1.1)', () => {
             kind: 'timed',
             trigger: { count: 'burstUse', atLeast: 1 },
             target: 'allies',
+            buffType: 'buff',
             stat: 'maxAmmo',
             ref: 1,
             durationRef: 2,
@@ -251,6 +266,7 @@ describe('runFirstPass: firing windows (1.1)', () => {
             kind: 'timed',
             trigger: { count: 'normalShot', every: 30 },
             target: 'allies',
+            buffType: 'buff',
             stat: 'reloadSpeed',
             ref: 3,
             durationRef: 4,
@@ -265,12 +281,21 @@ describe('runFirstPass: firing windows (1.1)', () => {
             kind: 'timed',
             trigger: 'fullBurstStart',
             target: 'allies',
+            buffType: 'buff',
             stat: 'maxAmmo',
             scaling: 'flat',
             ref: 1,
             durationRef: 2,
           },
-          { kind: 'timed', trigger: 'burstUse', target: 'self', stat: 'maxAmmo', ref: 3, durationRef: 2 },
+          {
+            kind: 'timed',
+            trigger: 'burstUse',
+            target: 'self',
+            buffType: 'buff',
+            stat: 'maxAmmo',
+            ref: 3,
+            durationRef: 2,
+          },
         ]),
       ),
     ];
@@ -403,6 +428,7 @@ describe('runFirstPass: ammo refill', () => {
             kind: 'timed',
             trigger: 'fullBurstStart',
             target: 'allies',
+            buffType: 'buff',
             stat: 'maxAmmo',
             scaling: 'flat',
             ref: 1,

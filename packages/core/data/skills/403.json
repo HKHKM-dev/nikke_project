@@ -66,6 +66,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacks": 10,
           "durationSeconds": 2,
           "contents": [
@@ -97,6 +98,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacks": 10,
           "durationSeconds": 1,
           "condition": {
@@ -133,6 +135,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacks": 5,
           "durationSeconds": 0.5,
           "condition": {
@@ -166,6 +169,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 1,
           "durationRef": 2,
@@ -177,6 +181,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "reloadSpeed",
           "ref": 3,
           "durationRef": 4,

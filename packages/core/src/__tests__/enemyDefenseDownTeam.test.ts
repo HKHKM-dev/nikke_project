@@ -26,6 +26,7 @@ const down = {
   kind: 'timed',
   trigger: { count: 'lastShot' },
   target: 'allies',
+  buffType: 'debuff',
   stat: 'enemyDefenseDown',
   ref: 1,
   durationSeconds: 10,

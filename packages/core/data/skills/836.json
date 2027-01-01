@@ -12,6 +12,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 2,
           "durationRef": 3,

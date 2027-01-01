@@ -11,6 +11,7 @@
             "count": "lastShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "chargeDamage",
           "ref": 1,
           "durationShotsRef": 2,
@@ -25,6 +26,7 @@
             "count": "lastShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "chargeSpeed",
           "ref": 3,
           "durationShotsRef": 4,
@@ -42,6 +44,7 @@
             "count": "lastShot"
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 1,
           "durationRef": 2,
@@ -75,6 +78,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,
@@ -90,6 +94,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 5,
           "durationRef": 6,

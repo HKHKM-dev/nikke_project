@@ -79,6 +79,7 @@
             "enemyState": "boomInstall"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 2,
@@ -110,6 +111,7 @@
           "state": "boomInstall",
           "trigger": "burstHit",
           "target": "enemy",
+          "buffType": "debuff",
           "durationRef": 5,
           "contents": [
             {
@@ -125,6 +127,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "distributedDamage",
           "ref": 1,
           "durationRef": 2,

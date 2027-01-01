@@ -29,6 +29,7 @@ const amplify = {
   kind: 'timed',
   trigger: 'burstUse',
   target: 'allies',
+  buffType: 'debuff',
   stat: 'damageTaken',
   durationSeconds: 10,
   amplifies: { skill: 'skill1', percent: 100 },

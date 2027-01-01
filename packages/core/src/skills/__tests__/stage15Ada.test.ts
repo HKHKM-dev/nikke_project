@@ -63,7 +63,7 @@ describe('語彙（V-0569）', () => {
       def(
         [grenade],
         [
-          { kind: 'timed', ...s1, stat: 'attack', scaling: 'casterAttack', ref: 1, durationRef: 2 },
+          { kind: 'timed', buffType: 'buff', ...s1, stat: 'attack', scaling: 'casterAttack', ref: 1, durationRef: 2 },
           { kind: 'heal', ...s1, ref: 5, durationRef: 6 },
         ],
       ),

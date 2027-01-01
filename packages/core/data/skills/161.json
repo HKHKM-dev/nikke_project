@@ -11,6 +11,7 @@
             "count": "lastShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 1,
           "durationRef": 2,
@@ -30,6 +31,7 @@
             "atLeast": 1
           },
           "target": "self",
+          "buffType": "buff",
           "durationRef": 2,
           "contents": [
             {
@@ -49,6 +51,7 @@
             "atLeast": 2
           },
           "target": "self",
+          "buffType": "buff",
           "durationRef": 4,
           "contents": [
             {

@@ -33,13 +33,21 @@ describe('メアリー：ベイゴッデスの定義', () => {
         kind: 'timed',
         trigger: { count: 'burstUse', atLeast },
         target: 'allies',
+        buffType: 'buff',
         targetElement: 'Water',
         stat: 'elementDamage',
       })),
     );
     expect(def.skills.burst.effects).toMatchObject([
-      { kind: 'timed', trigger: 'burstUse', target: 'allies', targetElement: 'Water', stat: 'attack' },
-      { kind: 'timed', trigger: 'burstUse', target: 'allies', stat: 'maxHp', scaling: 'casterMaxHp' },
+      {
+        kind: 'timed',
+        trigger: 'burstUse',
+        target: 'allies',
+        buffType: 'buff',
+        targetElement: 'Water',
+        stat: 'attack',
+      },
+      { kind: 'timed', trigger: 'burstUse', target: 'allies', buffType: 'buff', stat: 'maxHp', scaling: 'casterMaxHp' },
     ]);
   });
 });

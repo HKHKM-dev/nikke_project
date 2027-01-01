@@ -1,4 +1,5 @@
 // スキル定義の読み込みの検査のうち、状態の付与・解除・取り消し、スタックとカウンタの増減の読み込み。型は ../types/state.ts
+import { BUFF_TYPES, buffTypeOfContent } from '../buffType.ts';
 import { COUNTER_IDS, counterMax } from '../counters.ts';
 import { type NamedStateId, stateMatches } from '../states.ts';
 import { dependsOnContext } from '../targets.ts';
@@ -103,7 +104,8 @@ export function parseStateGrantEffect(v: Record<string, Json>, path: string): St
   if (fields.target === 'topAttack' && fields.targetBurstStep !== undefined)
     fail(`${path}.targetBurstStep`, 'is only allowed in timed with target "topAttack"');
   if (fields.target === 'lowestAttack') fail(`${path}.target`, 'lowestAttack is only allowed in timed');
-  const effect: StateGrantEffect = { kind: 'state', state, ...fields };
+  const buffType = oneOf(BUFF_TYPES, v.buffType, `${path}.buffType`);
+  const effect: StateGrantEffect = { kind: 'state', state, ...fields, buffType };
   // 「〈stat〉増加効果が適用された時」の付与は自分にだけ（使い手はブレッディの味。plan/design-bready.md 2.1 節）
   if (isBuffAppliedTrigger(fields.trigger) && fields.target !== 'self')
     fail(`${path}.target`, 'a grant on a buff-applied trigger ({ buffApplied }) can only target "self"');
@@ -382,6 +384,7 @@ const STATE_GRANT_KEYS: readonly string[] = [
   'kind',
   'state',
   'contents',
+  'buffType',
   'undispellable',
   'trigger',
   'target',
@@ -568,7 +571,7 @@ export function contentAsTimed(grant: Record<string, Json>, item: Record<string,
   }
   // クリティカル確率の固定は条件なしの stat。付与の条件は付与が発火の時に見る
   if (value.stat === 'fixedCritRate') delete fields.condition;
-  return { ...fields, ...value, kind: 'timed' };
+  return { ...fields, ...value, kind: 'timed', buffType: buffTypeOfContent(item) };
 }
 
 /** カウンタの増減（plan/design-skill-stage10.md 2.3 節）。対象は自分だけ */

@@ -84,6 +84,7 @@ describe('回数トリガー weaponChangeShot（論点 12）', () => {
       kind: 'timed',
       trigger: { count: 'weaponChangeShot' },
       target: 'allies',
+      buffType: 'debuff',
       stat: 'damageTaken',
       ref: 1,
       durationRef: 2,

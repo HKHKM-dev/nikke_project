@@ -28,6 +28,7 @@
           "kind": "timed",
           "trigger": "burstStage3Enter",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterFinalMaxHp",
           "ref": 1,
@@ -46,6 +47,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "chargeSpeed",
           "ref": 3,
           "durationUntil": "reloadEnd",
@@ -66,6 +68,7 @@
           "state": "decoy",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "none",
           "durationUntil": "battleEnd",
           "assumes": {
             "ja": "デコイ（分身）は中身なしの状態として持続とみなし、被弾でデコイの HP が尽きて壊れる分は扱わない（射撃場の的の攻撃は撃つ枠に当たる（V-0438）が、デコイは 180 秒を通して壊れなかった。C-0584）。デコイの HP の量はダメージに関係しない",
@@ -80,6 +83,7 @@
           "state": "decoy",
           "trigger": "burstStage3Enter",
           "target": "self",
+          "buffType": "none",
           "durationUntil": "battleEnd",
           "claims": [
             "C-0584"
@@ -92,6 +96,7 @@
             "everySeconds": 3
           },
           "target": "self",
+          "buffType": "buff",
           "condition": {
             "selfState": "decoy"
           },

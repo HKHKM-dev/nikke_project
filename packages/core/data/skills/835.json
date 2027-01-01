@@ -54,6 +54,7 @@
             "selfState": "annihilationState"
           },
           "target": "enemy",
+          "buffType": "debuff",
           "maxStacksRef": 8,
           "durationRef": 9,
           "contents": [
@@ -93,6 +94,7 @@
             "selfState": "annihilationState"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 1,
           "durationRef": 2,
@@ -110,6 +112,7 @@
             "ended": "annihilationState"
           },
           "target": "self",
+          "buffType": "unknown",
           "stat": "spinUpSpeed",
           "decrease": true,
           "ref": 3,
@@ -143,6 +146,7 @@
             "ended": "annihilationState"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "reloadSpeed",
           "ref": 8,
           "durationUntil": "reloadEnd",
@@ -172,6 +176,7 @@
           "state": "annihilationState",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "unknown",
           "durationRef": 8,
           "assumes": {
             "ja": "殲滅態勢そのものの維持は説明文に無く、項目の維持（9 秒）と同じと読む",
@@ -186,6 +191,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "unknown",
           "stat": "normalAttackDamage",
           "decrease": true,
           "ref": 7,
@@ -211,6 +217,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 2,
@@ -223,6 +230,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 4,
           "durationRef": 5,

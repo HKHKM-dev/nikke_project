@@ -27,6 +27,7 @@
             "everySeconds": 20
           },
           "target": "topAttack",
+          "buffType": "buff",
           "targetCount": 2,
           "stat": "maxAmmo",
           "scaling": "flat",
@@ -69,6 +70,7 @@
           "kind": "timed",
           "trigger": "burstHit",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 2,
           "durationRef": 3,

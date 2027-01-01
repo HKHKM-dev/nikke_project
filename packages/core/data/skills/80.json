@@ -57,6 +57,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,
@@ -96,6 +97,7 @@
             "skillFired": "skill2"
           },
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Iron",
           "stat": "elementDamage",
           "ref": 2,
@@ -155,6 +157,7 @@
             "cooldown": true
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 3,
@@ -205,6 +208,7 @@
           "kind": "timed",
           "trigger": "burstHit",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,

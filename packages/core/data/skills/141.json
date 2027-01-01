@@ -82,6 +82,7 @@
             "everySeconds": 20
           },
           "target": "topAttack",
+          "buffType": "buff",
           "targetCountRef": 5,
           "stat": "attack",
           "ref": 1,
@@ -98,6 +99,7 @@
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "burstCooldown",
           "scaling": "flat",
           "ref": 4,

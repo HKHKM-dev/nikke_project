@@ -40,6 +40,7 @@ const camouflage = {
   state: 'camouflage',
   trigger: 'burstUse',
   target: 'self',
+  buffType: 'buff',
   durationSeconds: 5,
   contents: [{ stat: 'trueDamage', ref: 1 }],
 };
@@ -105,6 +106,7 @@ describe('状態の付与の検証（parseSkillDefinition）', () => {
       state: 'batonPass',
       trigger: 'burstUse',
       target: 'allies',
+      buffType: 'buff',
       durationSeconds: 5,
     };
     expect(() => parse([{ ...baton, targetState: 'batonPass' }])).toThrow(/cannot look at its own state/);
@@ -200,6 +202,7 @@ describe('条件つき・順位の対象の付与と「〈状態名〉が適用�
       trigger: { count: 'normalShot', every: 10 },
       condition: { selfBuffed: 'distributedDamage' },
       target: 'self',
+      buffType: 'buff',
       durationSeconds: 1,
     });
     const plan = planTeamRun(applyCompositionToTeam(input));
@@ -227,6 +230,7 @@ describe('条件つき・順位の対象の付与と「〈状態名〉が適用�
       state: 'followUp',
       trigger: 'fullBurstStart',
       target: 'topAttack',
+      buffType: 'buff',
       targetCount: 1,
       durationSeconds: 1,
     });

@@ -13,6 +13,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "durationRef": 2,
           "assumes": {
             "ja": "命中 値 01（120）回ごと（通算 120・240…回目）に付く。付いている間にまた付いたら維持を付け直す。被弾で外れない（前提の外。下の notes）",
@@ -29,6 +30,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 3,
           "durationRef": 4,
@@ -75,6 +77,7 @@
           "state": "concealment",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 1,
           "claims": [
             "C-1210"
@@ -157,6 +160,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "durationRef": 2,
           "assumes": {
             "ja": "命中 値 01（120）回ごと（通算 120・240…回目）に付く。付いている間にまた付いたら維持を付け直す。被弾で外れない（前提の外。下の notes）",
@@ -174,6 +178,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 3,
           "durationRef": 4,
@@ -234,6 +239,7 @@
           "state": "concealment",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "durationRef": 1,
           "claims": [
             "C-1210"
@@ -247,6 +253,7 @@
             "everyRef": 6
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 8,
           "durationRef": 9,
           "contents": [
@@ -342,6 +349,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 5,
           "durationRef": 6,

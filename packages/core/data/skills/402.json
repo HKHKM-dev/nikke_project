@@ -22,6 +22,7 @@
             "everySeconds": 8
           },
           "target": "topAttack",
+          "buffType": "buff",
           "targetCountRef": 1,
           "stat": "attack",
           "ref": 2,
@@ -43,6 +44,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "topAttack",
+          "buffType": "buff",
           "targetCountRef": 1,
           "stat": "critDamage",
           "ref": 4,

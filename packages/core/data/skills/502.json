@@ -10,6 +10,7 @@
           "state": "ghostPossession",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "none",
           "durationRef": 3,
           "assumes": {
             "ja": "憑依は戦闘開始時と、そこから 6 秒ごと（effects[1]）に付き、6 秒で外れる",
@@ -27,6 +28,7 @@
             "carry": true
           },
           "target": "self",
+          "buffType": "none",
           "durationRef": 3,
           "assumes": {
             "ja": "再発動周期は戦闘開始から 6 秒ごと（端数を持ち越す。マリアン：クイーンの S1 と同じ数え方）で、前の憑依でキャプチャーが起きたかによらない",
@@ -135,6 +137,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,

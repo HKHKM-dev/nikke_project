@@ -23,6 +23,7 @@ const naga = {
   kind: 'timed',
   trigger: { count: 'normalShot', everyRef: 1 },
   target: 'topAttack',
+  buffType: 'buff',
   targetCountRef: 2,
   rankTie: 'lastSlot',
   stat: 'coreDamage',

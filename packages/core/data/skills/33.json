@@ -11,6 +11,7 @@
             "count": "fullChargeShot"
           },
           "target": "allies",
+          "buffType": "buff",
           "targetClass": "Defender",
           "targetCountRef": 3,
           "stat": "attack",
@@ -66,6 +67,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "targetClass": "Defender",
           "stat": "critRate",
           "ref": 3,

@@ -23,6 +23,7 @@ describe('5.1 「自分と〈状態〉の味方」（includeSelf）', () => {
     kind: 'timed',
     trigger: 'fullBurstStart',
     target: 'allies',
+    buffType: 'buff',
     stat: 'attackDamage',
     ref: 1,
     durationRef: 2,
@@ -39,7 +40,14 @@ describe('5.1 「自分と〈状態〉の味方」（includeSelf）', () => {
   });
 
   it('also works on a state grant', () => {
-    const grant = { kind: 'state', state: 'followUp', trigger: 'burstUse', target: 'allies', durationRef: 2 };
+    const grant = {
+      kind: 'state',
+      state: 'followUp',
+      trigger: 'burstUse',
+      target: 'allies',
+      buffType: 'buff',
+      durationRef: 2,
+    };
     expect(fixedTargetsOf(effectOf({ ...grant, targetState: 'persona', includeSelf: true }), slots, 2, states)).toEqual(
       [1, 2, 3],
     );

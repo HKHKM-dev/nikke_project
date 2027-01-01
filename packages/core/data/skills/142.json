@@ -12,6 +12,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 2,
           "durationRef": 3,
@@ -54,6 +55,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,
@@ -82,6 +84,7 @@
             "count": "fullChargeShot"
           },
           "target": "enemy",
+          "buffType": "debuff",
           "maxStacksRef": 2,
           "durationRef": 3,
           "contents": [
@@ -109,6 +112,7 @@
             "enemyState": "sleepy"
           },
           "target": "self",
+          "buffType": "buff",
           "durationRef": 5,
           "contents": [
             {
@@ -140,6 +144,7 @@
             }
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "trueDamage",
           "ref": 3,
           "durationRef": 4,
@@ -179,6 +184,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,
@@ -193,6 +199,7 @@
             "selfState": "wakeUp"
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "trueDamage",
           "ref": 7,
           "durationRef": 8,

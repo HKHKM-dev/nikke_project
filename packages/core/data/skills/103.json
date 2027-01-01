@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterFinalMaxHp",
           "ref": 1,
@@ -27,6 +28,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationUntil": "battleEnd",
           "contents": [
@@ -110,6 +112,7 @@
           "kind": "timed",
           "trigger": "burstStage3Enter",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 6,
           "durationRef": 7,
@@ -227,6 +230,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,

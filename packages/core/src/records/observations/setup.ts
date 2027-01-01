@@ -6,7 +6,7 @@ import type { DefenceRounding, EnemyDebuffTiming } from '../../damage.ts';
 import type { AttackRounding } from '../../skills/buffs.ts';
 import type { SustainedDamagePlacement } from '../../skills/burstDamage.ts';
 import { parseSkillDefinition } from '../../skills/parse/definition.ts';
-import { SKILL_SLOTS, type SkillDefinition, type SkillSlot } from '../../skills/types.ts';
+import { isEnemyHeldStat, SKILL_SLOTS, type SkillDefinition, type SkillSlot } from '../../skills/types.ts';
 import type { LandingBand } from '../../types.ts';
 
 /** 予測の条件（録画に書かれていない、モデルの側の設定）。省略は既定値 */
@@ -234,6 +234,35 @@ export type AddedEffect = {
   replace?: number;
 };
 
+/** buffType（skills/buffType.ts）の要る効果なのに、書いていない addEffects があるか。欄ができる前の記録にだけある */
+export function lacksBuffType(setup: Partial<CompareSetup> | undefined): boolean {
+  return (setup?.addEffects ?? []).some((a) => needsBuffType(a.effect));
+}
+
+function needsBuffType(effect: Record<string, unknown>): boolean {
+  return (effect.kind === 'timed' || effect.kind === 'state') && effect.buffType === undefined;
+}
+
+/**
+ * buffType の無い古い記録の効果に、値を補う（plan/design-buff-state-alignment.md 4.4 節）: 定義の同じ名前の状態の値、無ければ置き換える
+ * 元の効果の値、それも無ければ、敵に付くものは debuff・味方に付くものは buff（味方の▼は決められないのでエラー）
+ */
+function withBuffType(
+  add: AddedEffect,
+  replaced: Record<string, unknown> | undefined,
+  definition: readonly Record<string, unknown>[],
+): Record<string, unknown> {
+  const { effect } = add;
+  if (!needsBuffType(effect)) return effect;
+  const sameName =
+    effect.state === undefined ? undefined : definition.find((e) => e.state === effect.state && e.buffType);
+  const buffType = sameName?.buffType ?? replaced?.buffType;
+  if (buffType !== undefined) return { ...effect, buffType };
+  if (effect.target === 'enemy' || isEnemyHeldStat(String(effect.stat))) return { ...effect, buffType: 'debuff' };
+  if (effect.decrease === true) throw new Error(`rid ${add.rid} の ${add.skill} に足す▼に buffType が要る`);
+  return { ...effect, buffType: 'buff' };
+}
+
 /**
  * 定義に効果を足して読み直す（読み込みの検査をそのまま通す）。support・burstStepMode は読み込みで決まる欄なので、JSON に戻すときに外す。
  * 敵に付く状態の付与は、読み込みで target を "allies" に読み替えて enemy の印を付けるので、JSON の形
@@ -266,8 +295,12 @@ export function withAddedEffects(definition: SkillDefinition, adds: readonly Add
     const entry = group?.[add.skill];
     if (entry === undefined)
       throw new Error(`rid ${add.rid} の ${add.treasure === true ? '宝物版の ' : ''}${add.skill} が無い`);
-    if (add.replace === undefined) entry.effects.push(add.effect);
-    else if (add.replace in entry.effects) entry.effects[add.replace] = add.effect;
+    const named = [group!, json.skills, json.treasureSkills ?? {}].flatMap((g) =>
+      SKILL_SLOTS.flatMap((slot) => (g[slot]?.effects ?? []) as Record<string, unknown>[]),
+    );
+    const effect = withBuffType(add, entry.effects[add.replace ?? -1] as Record<string, unknown> | undefined, named);
+    if (add.replace === undefined) entry.effects.push(effect);
+    else if (add.replace in entry.effects) entry.effects[add.replace] = effect;
     else throw new Error(`rid ${add.rid} の ${add.skill} に ${add.replace} 番目の効果が無い`);
   }
   return parseSkillDefinition(json);

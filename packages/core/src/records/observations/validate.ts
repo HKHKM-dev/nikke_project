@@ -10,6 +10,7 @@ import {
   FAR_LANDINGS,
   holdFireRangesOf,
   jumpWindowsOf,
+  lacksBuffType,
   manualBurstsOf,
   manualStep3SlotsOf,
   mapSetupRefs,
@@ -115,6 +116,9 @@ function fieldErrors(o: Observation, recordings: ReadonlyMap<string, RecordingEn
   return errors;
 }
 
+/** buffType の欄ができた日 */
+const LAST_READ_WITHOUT_BUFF_TYPE = '2027-01-01';
+
 /** 比べる指定。指標が語彙に無ければ、ほかは見ない */
 function compareErrors(
   o: Observation,
@@ -130,6 +134,9 @@ function compareErrors(
   for (const name of missingMetricArgs(metric, c.args)) errors.push(`${at}: ${c.metric} の引数 ${name} が無い`);
   if (c.model !== 'sim') errors.push(`${at}: model は sim だけ（calc は 2026-10-27 の一本化で消した）`);
   errors.push(...conditionErrors(c.setup, enemies, at));
+  // buffType の無い記録は、欄ができる前に読んだものだけ（読む時に補う。setup.ts の withBuffType）
+  if (o.readAt !== undefined && o.readAt > LAST_READ_WITHOUT_BUFF_TYPE && lacksBuffType(c.setup))
+    errors.push(`${at}: addEffects の timed・state に buffType が要る（plan/skills-guide.md）`);
   const filled = filledSlotsOf(recordings.get(o.recording));
   if (c.args.slot !== undefined && filled !== undefined && !filled.has(Number(c.args.slot)))
     errors.push(`${at}: ${c.metric} の引数 slot の枠 ${String(c.args.slot)} が編成の外`);

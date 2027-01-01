@@ -81,6 +81,7 @@ describe('stat burstCooldown（バーストスキルのクールタイム▼ の
     state: 'fervor',
     trigger: 'battleStart',
     target: 'self',
+    buffType: 'buff',
     durationUntil: 'battleEnd',
     contents: [content],
   });

@@ -13,6 +13,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 4,
           "durationRef": 3,
           "contents": [
@@ -62,6 +63,7 @@
             "everyRef": 1
           },
           "target": "allies",
+          "buffType": "buff",
           "targetElement": "Wind",
           "stat": "attack",
           "ref": 3,
@@ -91,6 +93,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,

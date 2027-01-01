@@ -36,6 +36,7 @@ describe('クイーン（真）の S1 の有利コードの攻撃ダメージ▲
         state: 'persona',
         trigger: 'battleStart',
         target: 'self',
+        buffType: 'buff',
         durationUntil: 'battleEnd',
         contents: [expect.objectContaining({ stat: 'elementDamage', claims: ['C-0296'] })],
       }),

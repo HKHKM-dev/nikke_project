@@ -13,6 +13,7 @@
             "resetAfterSeconds": 45
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 1,
           "durationRef": 2,
@@ -29,6 +30,7 @@
             "resetAfterSeconds": 45
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 3,
           "durationRef": 4,
@@ -45,6 +47,7 @@
             "resetAfterSeconds": 45
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 5,
           "durationRef": 6,
@@ -121,6 +124,7 @@
             "resetAfterSeconds": 45
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 2,
           "durationRef": 3,

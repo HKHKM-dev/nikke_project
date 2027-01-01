@@ -9,6 +9,7 @@
           "kind": "timed",
           "trigger": "fullBurstStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "elementDamage",
           "ref": 1,
           "durationRef": 2,
@@ -46,6 +47,7 @@
           "state": "stunImmunity",
           "trigger": "battleStart",
           "target": "allies",
+          "buffType": "buff",
           "durationRef": 3,
           "assumes": {
             "ja": "ターゲットが出現した時を、戦闘開始とみなす（射撃場の的はターゲットで、戦闘の始めからいる。V-0504）。気絶を防ぐことは射撃場では効かない（防ぐ気絶が無い）。バーストの条件が見る",
@@ -59,6 +61,7 @@
           "kind": "timed",
           "trigger": "battleStart",
           "target": "self",
+          "buffType": "buff",
           "stat": "elementDamage",
           "ref": 4,
           "durationRef": 5,

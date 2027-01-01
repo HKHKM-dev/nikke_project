@@ -55,6 +55,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "chargeSpeed",
           "ref": 2,
           "durationRef": 3,

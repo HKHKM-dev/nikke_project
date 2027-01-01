@@ -207,6 +207,7 @@ describe('使用武器変更の終わりのずれ', () => {
           kind: 'timed',
           trigger: 'battleStart',
           target: 'self',
+          buffType: 'buff',
           stat: 'spinUpSpeed',
           ref: 2,
           durationUntil: 'battleEnd',

@@ -12,6 +12,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attackSpeed",
           "ref": 2,
           "durationRef": 3,

@@ -19,7 +19,15 @@ const rawDefinition = readData<Record<string, unknown>>(`skills/${TIA}.json`);
 const definition = parseSkillDefinition(rawDefinition);
 
 const none = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
-const cooldown = { kind: 'timed', target: 'self', stat: 'burstCooldown', scaling: 'flat', ref: 1, durationRef: 3 };
+const cooldown = {
+  kind: 'timed',
+  target: 'self',
+  buffType: 'buff',
+  stat: 'burstCooldown',
+  scaling: 'flat',
+  ref: 1,
+  durationRef: 3,
+};
 const coverHeal = { kind: 'coverHeal', trigger: 'burstUse', target: 'self', ref: 5 };
 const def = (skill1: unknown[], skill2: unknown[]) => ({
   formatVersion: 1,

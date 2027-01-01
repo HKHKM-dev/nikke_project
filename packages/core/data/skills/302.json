@@ -25,6 +25,7 @@
             "everySeconds": 17
           },
           "target": "topAttack",
+          "buffType": "buff",
           "targetCountRef": 1,
           "stat": "critRate",
           "ref": 2,
@@ -46,6 +47,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,

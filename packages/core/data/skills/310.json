@@ -11,6 +11,7 @@
             "selfHpAtMostRef": 2
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 3,
@@ -49,6 +50,7 @@
             "everyRef": 3
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "maxHpOnly",
           "scaling": "casterMaxHp",
           "ref": 4,
@@ -88,6 +90,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "maxHpOnly",
           "scaling": "casterMaxHp",
           "ref": 1,
@@ -105,6 +108,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 3,

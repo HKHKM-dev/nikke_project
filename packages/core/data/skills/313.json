@@ -36,6 +36,7 @@
             "minPelletsRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "reloadSpeed",
           "ref": 2,
           "durationRef": 3,
@@ -73,6 +74,7 @@
             "firesDuring": "fullBurst"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 6,
           "maxStacksRef": 7,
@@ -95,6 +97,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 1,
           "durationRef": 2,
@@ -106,6 +109,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 3,
           "durationRef": 4,

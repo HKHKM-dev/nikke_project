@@ -1,5 +1,5 @@
 {
-  "section": "4",
-  "order": 20,
-  "text": "バフと状態を整理する。ゲーム内の扱いとコードの扱いを一致させるかを決める"
+  "section": "8",
+  "order": 190,
+  "text": "バフと状態の扱いをゲームに合わせる（2027-01-01 起票）→ 承認済み。1 本目（`buffType` の欄）は実装した。残りは 2〜4 本目: [design-buff-state-alignment.md](design-buff-state-alignment.md) 4.4 節"
 }

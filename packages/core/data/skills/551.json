@@ -14,6 +14,7 @@
             "firesDuring": "fullBurst"
           },
           "target": "allies",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationRef": 4,
           "contents": [
@@ -90,6 +91,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "trueDamage",
           "ref": 1,
           "durationRef": 2,
@@ -105,6 +107,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "trueDamageConversion",
           "durationRef": 3,
           "assumes": {

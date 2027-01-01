@@ -14,6 +14,7 @@
             "inEffectiveRange": true
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 1,
@@ -33,6 +34,7 @@
             "count": "fullChargeShot"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 4,
           "durationRef": 5,
           "contents": [
@@ -80,6 +82,7 @@
             "inEffectiveRange": true
           },
           "target": "allies",
+          "buffType": "buff",
           "stat": "pierceDamage",
           "ref": 1,
           "durationRef": 2,
@@ -149,6 +152,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "minEffectiveRange",
           "ref": 1,
           "durationRef": 2,
@@ -161,6 +165,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 3,
           "durationRef": 4,
@@ -172,6 +177,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "pierceDamage",
           "ref": 5,
           "durationRef": 6,

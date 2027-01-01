@@ -29,6 +29,7 @@
             "cooldown": true
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,
@@ -71,6 +72,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 3,
           "durationRef": 4,
           "contents": [
@@ -108,6 +110,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "debuff",
           "stat": "damageTaken",
           "ref": 4,
           "durationRef": 5,

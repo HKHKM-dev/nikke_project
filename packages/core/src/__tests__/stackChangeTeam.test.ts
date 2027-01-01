@@ -31,6 +31,7 @@ const chips = {
   state: 'camouflage',
   trigger: { count: 'normalShot', every: 3 },
   target: 'self',
+  buffType: 'buff',
   maxStacks: 5,
   durationUntil: 'battleEnd',
 };
@@ -56,7 +57,15 @@ describe('スタック量の増加の読み込み', () => {
   it('opens the full-burst counting window to grants and timed effects (with a reset)', () => {
     const during = { count: 'normalShot', every: 3, during: 'fullBurst', reset: 'fullBurstStart' };
     expect(parse([{ ...chips, trigger: during }]).skills.skill1.effects[0]).toMatchObject({ trigger: during });
-    const timed = { kind: 'timed', trigger: during, target: 'self', stat: 'attack', ref: 1, durationSeconds: 2 };
+    const timed = {
+      kind: 'timed',
+      trigger: during,
+      target: 'self',
+      buffType: 'buff',
+      stat: 'attack',
+      ref: 1,
+      durationSeconds: 2,
+    };
     expect(parse([timed]).skills.skill1.effects[0]).toMatchObject({ trigger: during });
     const { reset: _, ...noReset } = during;
     expect(() => parse([{ ...chips, trigger: noReset }])).toThrow(/during needs reset/);
@@ -93,6 +102,7 @@ describe('フルバースト中だけ数える付与（クイーン（真）の�
       state: 'camouflage',
       trigger: { count: 'normalShot', every: 1, during: 'fullBurst', reset: 'fullBurstStart' },
       target: 'self',
+      buffType: 'buff',
       maxStacks: 3,
       durationSeconds: 1,
     });

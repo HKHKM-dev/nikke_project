@@ -22,7 +22,7 @@ function definitionWith(effect: Record<string, unknown>): unknown {
 const parse = (effect: Record<string, unknown>): SkillEffect =>
   parseSkillDefinition(definitionWith(effect)).skills.skill1.effects[0]!;
 
-const timed = { kind: 'timed', trigger: 'fullBurstStart', stat: 'attack', ref: 1, durationRef: 2 };
+const timed = { kind: 'timed', buffType: 'buff', trigger: 'fullBurstStart', stat: 'attack', ref: 1, durationRef: 2 };
 
 describe('自分を除く（excludeSelf）', () => {
   const slot = (attack: number): RankSlot => ({
@@ -223,6 +223,7 @@ describe('特定のキャラ（targetCharacter。自分の王）', () => {
       state: 'persona',
       trigger: 'burstUse',
       target: 'allies',
+      buffType: 'buff',
       targetCharacter: 330,
       durationRef: 2,
       contents: [{ stat: 'attack', ref: 1 }],

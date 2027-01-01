@@ -12,6 +12,7 @@
             "everyRef": 1
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 2,
           "maxStacksRef": 4,
@@ -48,6 +49,7 @@
           },
           "durationUntil": "selfHpAbove",
           "target": "self",
+          "buffType": "buff",
           "stat": "critDamage",
           "ref": 4,
           "assumes": {
@@ -82,6 +84,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "critRate",
           "ref": 2,
           "durationRef": 3,

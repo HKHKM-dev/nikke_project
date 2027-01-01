@@ -11,6 +11,7 @@
             "count": "normalShot"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "chargeSpeed",
           "ref": 1,
           "maxStacksRef": 2,
@@ -44,6 +45,7 @@
             "applied": "redWolf"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 5,
           "durationRef": 6,
@@ -85,6 +87,7 @@
           "state": "beastCage",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "none",
           "durationSeconds": 0,
           "condition": {
             "burstStep": "Step1"
@@ -101,6 +104,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "scaling": "casterAttack",
           "ref": 1,
@@ -130,6 +134,7 @@
           "state": "theLastHowl",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "none",
           "durationSeconds": 0,
           "condition": {
             "burstStep": "Step2"
@@ -160,6 +165,7 @@
           "state": "redWolf",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "none",
           "durationSeconds": 0,
           "condition": {
             "burstStep": "Step3"
@@ -200,6 +206,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "chargeSpeed",
           "ref": 10,
           "durationRef": 11,

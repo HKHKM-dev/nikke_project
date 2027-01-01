@@ -225,7 +225,7 @@ export function hpRatioStepIndexOf(steps: HpRatioSteps, frame: number): number {
 
 /**
  * デバフ解除の選び方を確かめていない所（plan/design-debuff-removal.md 2.2 節）。targets は debuffedRandom でデバフのかかった味方が
- * N 機より多い（実機ではランダム）、states は味方にデバフ（印の付いた状態と、timed の▼）が count 個より多く付いている
+ * N 機より多い（実機ではランダム）、states は味方にデバフが count 個より多く付いている
  */
 export type RemoveDebuffGuess = 'targets' | 'states';
 
@@ -246,8 +246,8 @@ export type RemoveDebuffGuessRecord = {
 export type StateEndGuessRecord = { frame: number; holder: number; state: NamedStateId };
 
 /**
- * デバフ解除で外すデバフを選ぶ（plan/design-debuff-removal.md 2.2 節）。held は枠ごとの、効いているデバフ（印の付いた状態と、
- * timed の▼。とその最も早い始まり）。pick（debuffedRandom の N）があればデバフのある枠から N 機、無ければ全員。枠ごとに count 個。選び方を確かめていない所は
+ * デバフ解除で外すデバフを選ぶ（plan/design-debuff-removal.md 2.2 節）。held は枠ごとの、効いているデバフ
+ * （と、その最も早い始まり）。pick（debuffedRandom の N）があればデバフのある枠から N 機、無ければ全員。枠ごとに count 個。選び方を確かめていない所は
  * 決め打ち（N 機より多ければ枠の若い順、count 個より多ければ付いたのが早い順）で、guesses に超えた数と出す
  */
 export function pickRemoveDebuff<T>(

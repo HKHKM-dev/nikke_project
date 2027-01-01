@@ -26,6 +26,7 @@ const timed = {
   kind: 'timed',
   trigger: 'burstUse',
   target: 'allies',
+  buffType: 'buff',
   targetCount: 1,
   targetRandom: true,
   stat: 'attack',

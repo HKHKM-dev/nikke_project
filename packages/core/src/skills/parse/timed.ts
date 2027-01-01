@@ -1,5 +1,6 @@
 // スキル定義の読み込みの検査のうち、常時の効果（passive）と持続の効果（timed）の読み込み。timed の欄の規則は状態の付与（state.ts）と共有する。型は ../types/timed.ts
 import type { WeaponType } from '../../types.ts';
+import { BUFF_TYPES, isRemovableDebuff } from '../buffType.ts';
 import { COUNTER_IDS } from '../counters.ts';
 import {
   type Amplifies,
@@ -18,7 +19,6 @@ import {
   isAppliedTrigger,
   isAttackRanked,
   isHealOnlyTarget,
-  isAllyDecrease,
   isEnemyHeldStat,
   isChanceTrigger,
   isFiringStat,
@@ -212,12 +212,13 @@ export function parseTimedEffect(v: Record<string, Json>, path: string): TimedEf
   // 周期のトリガー（1 パス目で窓を追う stat にも）と、確率のきっかけも書ける
   // 鍵の順は kind・trigger・target・stat の後に残りの欄（最小構成の感度の鍵が定義の JSON から作られるので変えない）
   const { trigger, target, ...rest } = parseTimedFields(v, path, stat, true);
-  // 味方の▼はデバフ解除で外れる（件の列を閉じる。plan/design-debuff-removal-timed.md 2.1 節）。確率のきっかけと perCount の
-  // 件は閉じるフレームを読まないので、味方の▼には書けない
-  if (isAllyDecrease({ stat, ...rest }) && (isChanceTrigger(trigger) || rest.perCount !== undefined)) {
-    fail(path, 'an ally decrease (removed by debuff removal) cannot have a chance trigger or perCount');
+  // 味方のデバフはデバフ解除で外れる（件の列を閉じる。plan/design-debuff-removal-timed.md 2.1 節）。確率のきっかけと perCount の
+  // 件は閉じるフレームを読まないので、味方のデバフには書けない
+  const buffType = oneOf(BUFF_TYPES, v.buffType, `${path}.buffType`);
+  if (isRemovableDebuff({ stat, buffType }) && (isChanceTrigger(trigger) || rest.perCount !== undefined)) {
+    fail(path, 'an ally debuff (removed by debuff removal) cannot have a chance trigger or perCount');
   }
-  const effect = { kind: 'timed', trigger, target, stat, ...rest } as TimedEffect;
+  const effect = { kind: 'timed', trigger, target, stat, ...rest, buffType } as TimedEffect;
   if (v.lock !== undefined) {
     effect.lock = parseTrue(v.lock, `${path}.lock`);
     validateLock(effect, path);
@@ -243,7 +244,7 @@ function validateLock(effect: TimedEffect, path: string): void {
 }
 
 /** timed の、値（stat）を除いた欄。付与（StateGrantEffect）はこの欄を timed と同じ規則で持つ */
-type TimedFields = Omit<TimedEffect, 'kind' | 'stat'>;
+type TimedFields = Omit<TimedEffect, 'kind' | 'stat' | 'buffType'>;
 /**
  * 付与（stat が undefined）の欄。維持に { counterEmpty } と { selfHpAtMostRef } も書ける（StateGrantEffect）
  */
@@ -779,7 +780,7 @@ export function validateChanceStat(stat: BuffStat, path: string): void {
  * 意味のある stat（射撃に効かない・状態でない・フラグでない）だけに書け、スタック・条件・発数や出来事の維持・amplifies・名前・
  * 順位の対象とは組み合わせない（意味が決まっていない。使うキャラが出たら足す。plan/design-soldier-eg.md 3.1 節）
  */
-function validateChanceTimed(effect: TimedEffect, path: string): void {
+function validateChanceTimed(effect: Omit<TimedEffect, 'buffType'>, path: string): void {
   if (!isChanceTrigger(effect.trigger)) return;
   validateChanceStat(effect.stat, `${path}.stat`);
   if (isAttackRanked(effect.target)) fail(`${path}.target`, `a chance trigger cannot target "${effect.target}"`);
@@ -836,7 +837,7 @@ function parseAmplifies(v: Record<string, Json>, stat: BuffStat, target: BuffTar
  * チャージ時間の固定は秒なので倍率の書き方も無い（plan/design-anis-star-s2-burst.md 2.3 節）。射撃の姿勢の長さの倍率は掛け合わせる
  * 定数（plan/design-a2-bmode-stance.md 3.1 節）で、射撃姿勢維持型の武器のキャラだけに書けることは definitions.test.ts が確かめる
  */
-function validateSelfOnlyStat(effect: TimedEffect, path: string): void {
+function validateSelfOnlyStat(effect: Omit<TimedEffect, 'buffType'>, path: string): void {
   const { stat } = effect;
   if (!isSelfOnlyTimedStat(stat)) return;
   if (stat === 'fixedChargeTime' && effect.scaling !== undefined)
@@ -848,7 +849,7 @@ function validateSelfOnlyStat(effect: TimedEffect, path: string): void {
  * 足し合わせない値（自分にだけ付く stat と値の固定 lock）の形: 自分にだけ・減らす書き方なし・スタックなし・条件なし・perCount なし
  * （数に比例して値を掛ける perCount は、足し合わせない値には意味が無い）。label は文言の主語
  */
-function validateSelfOnlyShape(effect: TimedEffect, path: string, label: string): void {
+function validateSelfOnlyShape(effect: Omit<TimedEffect, 'buffType'>, path: string, label: string): void {
   if (effect.target !== 'self') fail(`${path}.target`, `${label} is only allowed with target "self"`);
   if (effect.decrease) fail(`${path}.decrease`, `${label} cannot be decreased`);
   if (effect.maxStacks !== undefined || effect.maxStacksRef !== undefined) fail(path, `${label} cannot stack`);

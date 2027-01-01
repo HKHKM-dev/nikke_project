@@ -11,6 +11,7 @@
             "count": "fullChargeShot"
           },
           "target": "topAttack",
+          "buffType": "buff",
           "targetCountRef": 1,
           "stat": "maxAmmo",
           "scaling": "flat",
@@ -30,6 +31,7 @@
             "count": "fullChargeShot"
           },
           "target": "topAttack",
+          "buffType": "buff",
           "targetCountRef": 1,
           "stat": "critDamage",
           "ref": 4,
@@ -53,6 +55,7 @@
             "cooldown": true
           },
           "target": "topAttack",
+          "buffType": "buff",
           "targetCountRef": 1,
           "stat": "chargeDamage",
           "ref": 2,
@@ -74,6 +77,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "allies",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 1,
           "durationRef": 2,

@@ -49,6 +49,7 @@ describe('parseSkillDefinition (Stage 8)', () => {
               kind: 'timed',
               trigger: { count: 'burstUse', atLeast: 2 },
               target: 'self',
+              buffType: 'buff',
               stat: 'critDamage',
               ref: 1,
               durationRef: 2,
@@ -64,6 +65,7 @@ describe('parseSkillDefinition (Stage 8)', () => {
               kind: 'timed',
               trigger: 'burstStage3Enter',
               target: 'self',
+              buffType: 'buff',
               stat: 'distributedDamage',
               ref: 1,
               durationRef: 2,
@@ -79,7 +81,7 @@ describe('parseSkillDefinition (Stage 8)', () => {
 
   const withEffect = (effect: unknown) =>
     definition({ skill1: { effects: [effect] } as SkillDefinition['skills']['skill1'] });
-  const timed = { kind: 'timed', target: 'self', stat: 'attack', ref: 1, durationRef: 2 };
+  const timed = { kind: 'timed', target: 'self', buffType: 'buff', stat: 'attack', ref: 1, durationRef: 2 };
 
   it('rejects malformed count triggers', () => {
     const bad = [
@@ -192,6 +194,7 @@ describe('triggerFrames / startOfFire (Stage 8)', () => {
               kind: 'timed',
               trigger: { count: 'normalShot', every: 10 },
               target: 'self',
+              buffType: 'buff',
               stat: 'attack',
               ref: 1,
               durationSeconds: 1,

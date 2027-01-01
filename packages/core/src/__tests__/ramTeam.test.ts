@@ -71,6 +71,7 @@ describe('ラムの定義', () => {
         state: 'barrier',
         trigger: 'burstUse',
         target: 'allies',
+        buffType: 'none',
         durationRef: 2,
         claims: ['C-0253', 'C-0557'],
       },

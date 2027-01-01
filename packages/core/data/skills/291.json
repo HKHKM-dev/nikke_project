@@ -55,6 +55,7 @@
             "everySeconds": 13
           },
           "target": "allies",
+          "buffType": "debuff",
           "stat": "enemyDefenseDown",
           "ref": 3,
           "durationRef": 4,

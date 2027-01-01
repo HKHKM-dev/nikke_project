@@ -24,6 +24,7 @@
             "firesDuring": "fullBurst"
           },
           "target": "self",
+          "buffType": "buff",
           "maxStacksRef": 4,
           "durationUntil": "battleEnd",
           "contents": [
@@ -47,6 +48,7 @@
             "firesDuring": "fullBurst"
           },
           "target": "self",
+          "buffType": "buff",
           "stat": "attackDamage",
           "ref": 5,
           "durationRef": 6,
@@ -66,6 +68,7 @@
             "firesDuring": "fullBurst"
           },
           "target": "topAttack",
+          "buffType": "buff",
           "targetCountRef": 7,
           "excludeSelf": "always",
           "rankTie": "lastSlot",
@@ -127,6 +130,7 @@
           "state": "timeExtension1",
           "trigger": "burstStage3Enter",
           "target": "allies",
+          "buffType": "buff",
           "durationUntil": "fullBurstEnd",
           "condition": {
             "selfState": {
@@ -143,6 +147,7 @@
           "state": "timeExtension2",
           "trigger": "burstStage3Enter",
           "target": "allies",
+          "buffType": "buff",
           "durationUntil": "fullBurstEnd",
           "condition": {
             "selfState": {
@@ -220,6 +225,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "hitRate",
           "ref": 4,
           "durationRef": 5,
@@ -237,6 +243,7 @@
           "kind": "timed",
           "trigger": "burstUse",
           "target": "self",
+          "buffType": "buff",
           "stat": "attack",
           "ref": 7,
           "durationRef": 8,

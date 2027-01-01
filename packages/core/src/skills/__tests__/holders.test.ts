@@ -52,7 +52,16 @@ function slotWith(resourceId: number, effects: SkillEntry['effects']): NonNullab
 }
 
 function timed(over: Partial<TimedEffect> = {}): TimedEffect {
-  return { kind: 'timed', trigger: 'fullBurstStart', target: 'self', stat: 'attack', ref: 1, durationRef: 2, ...over };
+  return {
+    kind: 'timed',
+    trigger: 'fullBurstStart',
+    target: 'self',
+    buffType: 'buff',
+    stat: 'attack',
+    ref: 1,
+    durationRef: 2,
+    ...over,
+  };
 }
 
 function listsOf(slots: TimelineSlot[], over: Partial<HolderListsOptions> = {}) {
@@ -294,6 +303,7 @@ describe('件の列の入力の版', () => {
       state,
       trigger: 'fullBurstStart',
       target: 'self',
+      buffType: 'buff',
       durationRef: 2,
       maxStacks: 3,
       contents: [{ maxStacksUp: { state: raises, amountRef: 3 } }],
@@ -310,6 +320,7 @@ describe('件の列の入力の版', () => {
       state: 'sevenDwarvesFullyActive',
       trigger: 'fullBurstStart',
       target: 'self',
+      buffType: 'buff',
       durationUntil: 'fullBurstEnd',
       contents: [{ maxStacksUp: { state: 'autoFireReady', amountRef: 3 } }],
     };
@@ -318,6 +329,7 @@ describe('件の列の入力の版', () => {
       state: 'autoFireReady',
       trigger: { count: 'normalShot', every: 1 },
       target: 'self',
+      buffType: 'buff',
       durationUntil: 'battleEnd',
       maxStacks: 1,
     };
@@ -569,6 +581,7 @@ describe('デバフ解除（removeDebuff）', () => {
     state: 'drunken',
     trigger: 'fullBurstStart',
     target: 'self',
+    buffType: 'debuff',
     durationRef: 2,
     maxStacks: 3,
     ...over,
@@ -639,7 +652,8 @@ describe('デバフ解除（removeDebuff）', () => {
   });
 
   // 課題 2-64（plan/design-debuff-removal-timed.md 2.1〜2.4 節）: 味方に付く timed の▼
-  const ammoDown = (over: Partial<TimedEffect> = {}) => timed({ stat: 'maxAmmo', decrease: true, ...over });
+  const ammoDown = (over: Partial<TimedEffect> = {}) =>
+    timed({ stat: 'maxAmmo', buffType: 'debuff', decrease: true, ...over });
   const timedOf = (history: HolderHistory, holder: number, stat: string) =>
     history.tracks
       .filter((t) => t.holder === holder && t.origin.kind === 'timed' && t.origin.effect.stat === stat)

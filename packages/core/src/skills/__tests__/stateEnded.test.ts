@@ -32,6 +32,7 @@ const prediction = (durationSeconds: number) => ({
   state: 'prediction',
   trigger: { everySeconds: 2 },
   target: 'self',
+  buffType: 'buff',
   durationSeconds,
   contents,
 });
@@ -40,6 +41,7 @@ const onEnded = (state: string) => ({
   state,
   trigger: ended,
   target: 'self',
+  buffType: 'buff',
   durationSeconds: 0.5,
   contents,
 });
@@ -81,6 +83,7 @@ const readers = (durationSeconds: number) => [
     state: 'overheatII',
     trigger: { everySeconds: 2 },
     target: 'self',
+    buffType: 'buff',
     durationUntil: { stateEnd: 'prediction' },
     contents,
   },

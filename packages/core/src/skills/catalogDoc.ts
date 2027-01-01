@@ -191,12 +191,12 @@ const KIND_INFO: Record<string, Info> = {
   'buffOp:dispel': [
     'バフ・デバフ効果の解除',
     'check',
-    '味方のデバフ効果解除は removeDebuff（デバフの印の付いた状態（いまはほろ酔い）と、味方に付く timed の▼を、1 個につき 1 状態か 1 効果、スタックごと外す。解除不可は外れない。課題 2-59・2-64）。バフ効果解除は語彙なし',
+    '味方のデバフ効果解除は removeDebuff（buffType が debuff の状態と timed を、1 個につき 1 状態か 1 効果、スタックごと外す。解除不可は外れない。課題 2-59・2-64）。バフ効果解除は語彙なし',
   ],
   'buffOp:immunity': [
     '効果の免疫',
     'check',
-    '自分に付く▼（デバフ）を防ぎうる。味方のデバフ効果免疫は removeDebuff の immunity（付いた時にデバフの印の付いた状態があれば外し、無ければ次のその付与を 1 回防ぐ。timed の▼は外さず防がない。plan/design-ade.md 9 節）。気絶免疫は射撃場では防ぐものが無く、状態（stunImmunity）としてだけ読む（D。C-0886）',
+    '自分に付く▼（デバフ）を防ぎうる。味方のデバフ効果免疫は removeDebuff の immunity（付いた時にデバフの状態があれば外し、無ければ次のその付与を 1 回防ぐ。timed の▼は外さず防がない。plan/design-ade.md 9 節）。気絶免疫は射撃場では防ぐものが無く、状態（stunImmunity）としてだけ読む（D。C-0886）',
   ],
   'buffOp:nullify': [
     '増減効果の無効',
@@ -500,7 +500,7 @@ const TGT_INFO: Record<string, Info> = {
     'timed の allies と targetCount の targetRandom（候補の全員に N / 候補の数で配る期待値。リリー編）',
   ],
   'ally:debuffed': [
-    'デバフのかかった味方のうちランダムな N 機（デバフの印の付いた状態か timed の▼のある味方から選ぶ。removeDebuff の target debuffedRandom。N 機より多いときの選び方は未確認）',
+    'デバフのかかった味方のうちランダムな N 機（デバフ（状態か timed）の付いた味方から選ぶ。removeDebuff の target debuffedRandom。N 機より多いときの選び方は未確認）',
     'check',
   ],
   'ally:specific': ['特定のキャラ（自分の王＝クラウン・自分のアイドル＝アニス：スター）', 'ok', 'targetCharacter'],
