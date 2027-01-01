@@ -6,7 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { hitFramesOf } from '../burst/schedule.ts';
 import { planTeamRun } from '../frame/plan.ts';
 import { firingParams } from '../frame/firing.ts';
-import { drainAmmo, initialShooter, resumeKeptShooter, type ShooterState, stepShooter } from '../frame/shooter.ts';
+import {
+  drainAmmo,
+  initialShooter,
+  refillAmmo,
+  resumeKeptShooter,
+  type ShooterState,
+  stepShooter,
+} from '../frame/shooter.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { itemsOf } from '../skills/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
@@ -251,6 +258,17 @@ describe('元の SG の残弾（returnKeepsAmmo。C-1807）', () => {
     // ディーゼルの弾丸チャージが変更の途中に来る回も、残弾が残ってリロードせずに撃つ
     const gaps = runs.map((r) => log.frames.find((f) => f >= r.end)! - r.end);
     expect(gaps.some((g) => g < 45)).toBe(true);
+  });
+
+  it('does not lose the kept rounds to a refill on the frame the change ends', () => {
+    const state: ShooterState = { ...initialShooter(shot), phase: 'ready', ammo: 17, acc: 0.5, wait: 0 };
+    resumeKeptShooter(state, shot, DEFAULT_WEAPON_MODEL, params, WAIT);
+    refillAmmo(state, 3, shot, DEFAULT_WEAPON_MODEL, params);
+    drainAmmo(state, params.maxAmmo, shot, DEFAULT_WEAPON_MODEL, params);
+    expect(state.ammo).toBe(4);
+    // 残弾数減少の後の弾丸チャージは、ふだんどおり入る
+    refillAmmo(state, 3, shot, DEFAULT_WEAPON_MODEL, params);
+    expect(state.ammo).toBe(7);
   });
 
   it('accepts the field only with returnFirstShotFrames', () => {

@@ -407,7 +407,8 @@ export function refillAmmo(
   model: WeaponModel = DEFAULT_WEAPON_MODEL,
   params: FiringParams = firingParams(shot),
 ): void {
-  if (amount <= 0) return;
+  // 最大を超えて残した残弾（keptAmmo）を、残弾数減少の前に最大へ削らない
+  if (amount <= 0 || state.keptAmmo) return;
   state.ammo = Math.min(params.maxAmmo, state.ammo + amount);
   if (state.phase === 'reloading' && state.ammo >= params.maxAmmo) {
     delete state.reloadLead;
