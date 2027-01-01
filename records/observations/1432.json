@@ -585,11 +585,11 @@
     "use": "compare",
     "kind": "timing",
     "unit": "f",
-    "value": [435],
-    "description": "戦闘開始から 1 回目の I の発動までの動画のフレーム",
+    "value": [440],
+    "description": "戦闘開始から 1 回目の I → II の替わり目（I の発動の表示）までの動画のフレーム",
     "method": {
       "tool": "tools/captures/hud.ts --mode jumps（戦闘開始）と、I → II の替わり目の観測値",
-      "note": "戦闘開始 f876（硫酸弾の 1 回目の刻み − 71f）。発動は I → II の替わり目 f1316 の 5f 前"
+      "note": "戦闘開始 f876（硫酸弾の 1 回目の刻み − 71f）。I → II の替わり目 f1316。V-1040 では替わり目の 5f 前（本当の発動）を値にしていたのを、指標 burstActivationVideoFrames と同じ替わり目の数え方に直した（V-1050）"
     },
     "compare": {
       "model": "sim",
