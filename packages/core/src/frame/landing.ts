@@ -154,7 +154,7 @@ function projectileRowKeyOf(by: TargetRateByProjectile['byProjectile'], characte
 }
 
 /** 行を引く表（コア命中率の表だけ fire_type の行 fireTypes を持つ） */
-type RateTableLookup = TargetRateTable & Pick<CoreHitRateTable, 'fireTypes' | 'dualWield'>;
+type RateTableLookup = TargetRateTable & Pick<CoreHitRateTable, 'fireTypes' | 'dualWield' | 'shrinkingSg'>;
 
 function isByProjectile(cell: TargetRateRow | TargetRateByProjectile): cell is TargetRateByProjectile {
   return 'byProjectile' in cell;
@@ -163,7 +163,7 @@ function isByProjectile(cell: TargetRateRow | TargetRateByProjectile): cell is T
 /**
  * キャラの行（武器種の行。弾の種類ごとの行なら、そのキャラの弾の種類の行）。null = 未測定。
  * コア命中率の表に fire_type の行（fireTypes）があれば、それを先に引く（plan/design-new-chars-1029.md 12.2 節の a）。
- * 次に、二丁持ちなら二丁持ちの行（dualWield）
+ * 次に、二丁持ちなら二丁持ちの行（dualWield）、撃つたびに照準円が縮む SG ならその行（shrinkingSg。V-1059）
  */
 export function rateRowOf(table: RateTableLookup, character: CharacterData): TargetRateRow | null {
   const byFireType = table.fireTypes?.[character.shot.fireType];
@@ -172,6 +172,9 @@ export function rateRowOf(table: RateTableLookup, character: CharacterData): Tar
   const dual =
     muzzleHitsOf(character.weaponType, character.shot) > 1 ? table.dualWield?.[character.weaponType] : undefined;
   if (dual !== undefined) return dual;
+  const circle = character.shot.accuracy;
+  if (character.weaponType === 'SG' && circle !== undefined && circle.autoEnd < circle.autoStart && table.shrinkingSg)
+    return table.shrinkingSg;
   const cell = table[character.weaponType];
   if (cell === null || cell === undefined) return null;
   if (!isByProjectile(cell)) return cell;

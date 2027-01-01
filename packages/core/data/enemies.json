@@ -215,6 +215,7 @@
             "all": 1
           }
         },
+        "shrinkingSg": { "near": 0.096, "midNear": 0.065, "midFar": 0.052, "far": 0.016 },
         "dualWield": {
           "SMG": {
             "nearA": 0.2142,
@@ -274,6 +275,7 @@
         "RL": {
           "all": 1
         },
+        "shrinkingSg": { "near": 0.94, "midNear": 0.879, "midFar": 0.769, "far": 0.751 },
         "SG": {
           "nearA": 0.845,
           "nearB": 0.951,
