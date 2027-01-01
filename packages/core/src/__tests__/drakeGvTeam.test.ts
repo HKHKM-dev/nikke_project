@@ -260,6 +260,20 @@ describe('元の SG の残弾（returnKeepsAmmo。C-1807）', () => {
     expect(gaps.some((g) => g < 45)).toBe(true);
   });
 
+  it('fires a charge weapon after the wait alone, without the charge held before the switch (Laplace. C-1830, C-1831)', () => {
+    const slots = [82, 600, 271, DRAKE_GV, 103].map((id): TeamSlotInput => fixedSlot(id, { conditionMode: 'auto' }));
+    const log = planTeamRun(fixedTeam(slots, 2, { enemy: rangeEnemyWithEvents() })).shots[4]!;
+    const changed = log.weaponChangeShotFrames!;
+    const gaps = log.weaponChangeEnds!.flatMap((end) => {
+      const next = log.frames.find((f) => f >= end);
+      return next === undefined ? [] : [next - changed.filter((f) => f < end).at(-1)!];
+    });
+    expect(gaps).toContain(82);
+    // 残弾が 0 になった回はリロードする
+    expect(gaps.some((g) => g > 200)).toBe(true);
+    expect(Math.min(...gaps)).toBe(82);
+  });
+
   it('does not lose the kept rounds to a refill on the frame the change ends', () => {
     const state: ShooterState = { ...initialShooter(shot), phase: 'ready', ammo: 17, acc: 0.5, wait: 0 };
     resumeKeptShooter(state, shot, DEFAULT_WEAPON_MODEL, params, WAIT);

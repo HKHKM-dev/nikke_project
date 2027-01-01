@@ -200,7 +200,8 @@ describe('ラプラス：アルティメットヒーローの S1（V-0528）', (
   it('records the ammo decrease when each change ends', () => {
     const decreases = r.instants.filter((x) => x.effect.kind === 'ammoDecrease');
     expect(decreases.map((x) => x.frame)).toEqual(log.weaponChangeEnds);
-    for (const x of decreases) expect(x.amount).toBe(-c.shot.maxAmmo);
+    // 変更前の武器は、フルスタックまでの 5 回を撃った残弾で戻る（C-1830）
+    for (const x of decreases) expect(x.amount).toBe(-(c.shot.maxAmmo - 5));
   });
 
   it('empties a changed magazine raised by an ally’s Max Ammo ▲ (maxAmmoBuffed, C-1745)', () => {
