@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
-// コックピット表示（CockpitView.tsx）を App ごと動かす: 一覧から置いたスロットを選ぶ・選んでいる編成のバーストの段階・打ちかけの値
+// コックピット表示（CockpitView.tsx）を App ごと動かす: 一覧から置いたスロットを選ぶ・選んでいる編成のバーストの段階・打ちかけの値・編成の保存・宝物のバッジ
 import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { coreDataFetch } from '../__tests__/coreData.ts';
 import { installFakeWorker } from '../__tests__/fakeWorker.ts';
 import { App } from '../App.tsx';
+import { treasureOptionValue } from '../collectionChoice.ts';
 import { UI_MODE_STORAGE_KEY } from '../uiMode.ts';
 
 // App ごと描くので、ほかのテストと並んで走ると、データを読み終えるまでが既定の 1 秒を超えうる
@@ -60,4 +61,27 @@ it('育成の欄の打ちかけの値を、次のニケへ持ち越さない', a
   fireEvent.click(slot(1));
   expect(growthOf()).toBe('アニス');
   expect((await skill1()).value).toBe(before);
+});
+
+it('右上の「編成」のメニューで、保存した編成を読み込む', () => {
+  const menu = (name: string) => fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name }));
+  pick('アニス');
+  menu('編成の保存');
+  menu('保存');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  pick('アリス');
+  expect(slot(2).textContent).toContain('アリス');
+  menu('編成の保存');
+  menu('編成1 を読み込む');
+  menu('読み込む');
+  expect(slot(1).textContent).toContain('アニス');
+  expect(slot(2).textContent).not.toContain('アリス');
+});
+
+it('舞台の立ち絵に、宝物のバッジを出す', async () => {
+  pick('ポリ');
+  expect(within(stage()).queryByLabelText(/^宝物 /)).toBeNull();
+  const option = await screen.findByRole('option', { name: /^宝物 .*3/ });
+  fireEvent.change(option.closest('select')!, { target: { value: treasureOptionValue(3) } });
+  expect(within(stage()).getByLabelText('宝物 段階 3')).toBeTruthy();
 });
