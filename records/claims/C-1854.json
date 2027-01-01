@@ -1,0 +1,15 @@
+{
+  "id": "C-1854",
+  "text": "味方の「デバフ効果解除」は、アスカ：WILLE の緊急修復のマシンガン立ち上げ速度▼を、殲滅態勢の▼と同じように外さない",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1720-10`。V-1070",
+  "model": "反映（`skills/buffType.ts` の `isAllyDebuff`。名前の無い `unknown` は外さない）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/835.json の skill2 の effects[1]"]
+  },
+  "decidedOn": []
+}
