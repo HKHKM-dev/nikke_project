@@ -3,7 +3,8 @@
 // テストは入力を式のまま渡すことが多いので、入力を 2 回書かずに済むようにここにまとめる
 import { runSimulation } from '../sim/engine.ts';
 import { simTeamResult } from '../sim/teamResult.ts';
-import type { TeamInput, TeamResult } from '../team.ts';
+import type { TeamInput } from '../team.ts';
+import type { TeamResult } from '../sim/teamResultTypes.ts';
 
 export function runTeam(input: TeamInput): TeamResult {
   return simTeamResult(input, runSimulation(input));

@@ -3,7 +3,7 @@
 // 射撃場の 3 分モード（条件は自動）で見る
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { effectFrameOf, hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
 import { runFirstPass } from '../sim/frame/firstPass.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
@@ -12,7 +12,8 @@ import { itemsOf } from '../sim/effects/holders.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import { staticStatesOf } from '../skills/types.ts';
 import { runSimulation } from '../sim/engine.ts';
-import { toTimelineSlots, type TeamInput, type TeamSlotInput } from '../team.ts';
+import { toTimelineSlots } from '../sim/timelineSlots.ts';
+import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { battleSecondsToFrames } from '../time.ts';
 import { fixedEnemy, fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 

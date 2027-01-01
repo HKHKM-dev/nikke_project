@@ -8,7 +8,8 @@ import { initialShooter, resumeShooter, stepShooter } from '../sim/frame/shooter
 import { itemsOf } from '../sim/effects/holders.ts';
 import { runTeam } from './runTeam.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import type { TeamInput, TeamSlotInput, TeamResult } from '../team.ts';
+import type { TeamInput, TeamSlotInput } from '../team.ts';
+import type { TeamResult } from '../sim/teamResultTypes.ts';
 import { DEFAULT_WEAPON_MODEL } from '../weapons.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { piecesOf, statePiecesOf } from './historyHelpers.ts';

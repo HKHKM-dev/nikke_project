@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
 import { runSimulation } from '../sim/engine.ts';

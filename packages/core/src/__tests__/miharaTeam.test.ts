@@ -4,7 +4,7 @@
 // （C-0564・C-0575）、追加ダメージは 3 ヒットのそれぞれに出てフルバースト補正が乗る（C-0565）
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { effectFrameOf, hitFramesOf, isInFullBurst } from '../sim/burst/schedule.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';

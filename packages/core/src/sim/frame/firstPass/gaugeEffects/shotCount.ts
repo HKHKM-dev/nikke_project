@@ -1,7 +1,7 @@
 // 1 パス目のゲージを溜める効果のうち、射撃の回数で溜まるゲージ（段の循環・倍率ダメージのゲージ・射撃の回数のゲージ）: 追跡を作る
 // createShotGaugeTrackers（件の一覧の前。../firstPass.ts が呼ぶ）と、フレームごとに数えて足すか予約する createShotCountGauges
 // （../gaugeEffects.ts の createGaugeEffects が呼ぶ）。
-import { burstDelaysOf } from '../../../burst/landing.ts';
+import { burstDelaysOf } from '../../../../burstDelays.ts';
 import { resolveDamageGauges, resolveShotGauges } from '../../../effects/burstDamage.ts';
 import { resolveCycleEvery, resolveCycles } from '../../../effects/cycles.ts';
 import { advanceShotCount, countShotEvent, shotsOf } from '../../../effects/triggers.ts';
@@ -44,7 +44,7 @@ export function createShotGaugeTrackers({ logs, slots }: FirstPassBase) {
         if (e.trigger !== 'burstUse') {
           throw new RangeError(`cycle gauge hits support only a burstUse cycleEvery, got ${JSON.stringify(e.trigger)}`);
         }
-        // 循環の窓は発動のフレームから数えるので、効果の発火が遅れるキャラ（sim/burst/landing.ts）には使えない
+        // 循環の窓は発動のフレームから数えるので、効果の発火が遅れるキャラ（burstDelays.ts）には使えない
         if (burstDelaysOf(slot.character).effectFrames !== 0) {
           throw new RangeError('cycleEvery is not supported for a character with a burst effect delay');
         }

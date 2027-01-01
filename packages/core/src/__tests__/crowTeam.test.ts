@@ -1,7 +1,7 @@
 // クロウ編（plan/design-crow.md）: クロウ（110）を含む編成で、S2 の最後の弾丸の追加ダメージと、バーストの倍率ダメージが
 // 意図どおりに出るか。S1 の敵の攻撃力▼は計算に無関係、S2 の自分の防御力▲は間接（V-0816）
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { burstHitsOfSlot } from '../sim/burst/schedule.ts';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';

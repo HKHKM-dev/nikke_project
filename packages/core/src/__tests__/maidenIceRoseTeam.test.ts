@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { effectFrameOf, hexagonFrameOf, hitFramesOf, hitShareOf } from '../sim/burst/schedule.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
 import { counterEffectiveFrom } from '../sim/effects/holders/types.ts';

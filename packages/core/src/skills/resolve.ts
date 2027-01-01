@@ -3,7 +3,7 @@
 // 状態の付与（resolveStateGrants）と中身（resolveStateContents）は別に解決する（plan/design-named-state-impl.md 1.2 節）。
 // 静的な付与の中身は resolvePassives が常時パッシブとして集める。
 import type { CharacterData, Locale, LocalizedText, ShotParams, SkillRaw } from '../types.ts';
-import { burstWindowTrimOf } from '../sim/burst/landing.ts';
+import { burstWindowTrimOf } from '../burstDelays.ts';
 import { GAME_SECONDS_PER_FRAME, gameSecondsToFrames } from '../time.ts';
 import { isChargeWeapon } from '../weapons.ts';
 import type { ChangedWeapon } from '../sim/effects/buffs.ts';

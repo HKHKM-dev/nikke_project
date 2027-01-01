@@ -68,8 +68,8 @@
           "ref": 1,
           "damageType": "skill",
           "assumes": {
-            "ja": "最終防御力が最も高い敵 1 機は的 1 体で 1 ヒット。遅れの表（burst/landing.ts）のブリッドの行の時刻に出る",
-            "en": "The single highest-DEF enemy is the lone target, hit once, at the time in the Brid row of the landing table (burst/landing.ts)"
+            "ja": "最終防御力が最も高い敵 1 機は的 1 体で 1 ヒット。遅れの表（burstDelays.ts）のブリッドの行の時刻に出る",
+            "en": "The single highest-DEF enemy is the lone target, hit once, at the time in the Brid row of the landing table (burstDelays.ts)"
           },
           "claims": [
             "C-1408"

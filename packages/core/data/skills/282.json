@@ -59,8 +59,8 @@
           "ref": 4,
           "durationRef": 5,
           "assumes": {
-            "ja": "発動者基準（発動者のバフ前攻撃力 × 説明文の値）の固定加算で、自分にも付く。同じ ■ の「戦闘中 1 回発動」は前の受けるダメージ▼にだけ掛かり、攻撃力▲はバーストのたびに付く。I の六角形の替わり目の 49f 後に付き、窓は遅れた始まりから数える（burst/landing.ts の遅れの表）",
-            "en": "A flat addition based on the caster (the caster's pre-buff ATK × the description value), which also applies to self. The \"once per battle\" in the same block applies only to the preceding damage-taken decrease, and the ATK increase applies on every burst. It starts 49 frames after the I hexagon changes, and the window counts from the delayed start (the delay table in burst/landing.ts)"
+            "ja": "発動者基準（発動者のバフ前攻撃力 × 説明文の値）の固定加算で、自分にも付く。同じ ■ の「戦闘中 1 回発動」は前の受けるダメージ▼にだけ掛かり、攻撃力▲はバーストのたびに付く。I の六角形の替わり目の 49f 後に付き、窓は遅れた始まりから数える（burstDelays.ts の遅れの表）",
+            "en": "A flat addition based on the caster (the caster's pre-buff ATK × the description value), which also applies to self. The \"once per battle\" in the same block applies only to the preceding damage-taken decrease, and the ATK increase applies on every burst. It starts 49 frames after the I hexagon changes, and the window counts from the delayed start (the delay table in burstDelays.ts)"
           },
           "claims": [
             "C-1469",

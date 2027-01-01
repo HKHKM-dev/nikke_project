@@ -4,6 +4,8 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const RECORDS_IMPORT = { group: ['**/records/*', '**/records/**'], message: 'モデルから records/ を読まない' };
+
 export default tseslint.config(
   {
     ignores: [
@@ -58,9 +60,40 @@ export default tseslint.config(
     files: ['packages/core/src/**/*.ts'],
     ignores: ['packages/core/src/records/**', 'packages/core/src/**/__tests__/**', 'packages/core/src/**/*.test.ts'],
     rules: {
+      'no-restricted-imports': ['error', { patterns: [RECORDS_IMPORT] }],
+    },
+  },
+  {
+    // 入力・定義（sim/ の外）は、計算（sim/）の値を読まない（plan/design-core-sim-calc-roles.md 9.3 節の B-2）。同じ規則は後の設定が
+    // 前の設定を消すので、上の records/ の制約もここに並べる
+    files: ['packages/core/src/**/*.ts'],
+    ignores: [
+      'packages/core/src/{sim,records}/**',
+      'packages/core/src/index.ts',
+      'packages/core/src/**/__tests__/**',
+      'packages/core/src/**/*.test.ts',
+    ],
+    rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['**/records/*', '**/records/**'], message: 'モデルから records/ を読まない' }] },
+        {
+          patterns: [
+            RECORDS_IMPORT,
+            { group: ['**/sim/*', '**/sim/**'], allowTypeImports: true, message: '入力・定義から sim/ の値を読まない' },
+            {
+              group: ['./index.ts', '../index.ts', '../**/index.ts', '@nikke/core'],
+              message: 'src/index.ts を経由せず、直に読む',
+            },
+          ],
+        },
+      ],
+      // 上の規則は import 文と再公開だけを見る
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: ':matches(ImportExpression, TSImportType)',
+          message: "import('…') を使わない（向きの検査を通らない）。import 文で読む",
+        },
       ],
     },
   },

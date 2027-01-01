@@ -606,7 +606,7 @@ export function applyResolvedEffectTo(
     return effect.value;
   }
   // クリティカル確率の固定は足し合わせず、後から当てた方で上書きする。2 つ当たるのは、発動の直前のバフに同じ発動の▲を足す
-  // バーストのヒット（sim/burst/landing.ts の sameActivationBuffsOnHit）だけ
+  // バーストのヒット（burstDelays.ts の sameActivationBuffsOnHit）だけ
   if (effect.stat === 'fixedCritRate') {
     totals.fixedCritRate = effect.value;
     return effect.value;

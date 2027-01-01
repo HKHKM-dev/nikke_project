@@ -10,7 +10,8 @@ import { bulletHitRateWithHitRateUp, hitRateSpanWith, hitRateSpansOf } from '../
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
-import { toTimelineSlots, type TeamInput, type TeamSlotInput } from '../team.ts';
+import { toTimelineSlots } from '../sim/timelineSlots.ts';
+import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { battleSecondsToFrames } from '../time.ts';
 import { fixedSlot, type FixedSlotOptions, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 

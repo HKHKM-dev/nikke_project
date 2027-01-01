@@ -10,7 +10,7 @@ import type { EffectTrigger } from './trigger.ts';
  * （射撃場の的 1 体では全額が当たる。C-0391 など。対象と周囲の敵の分配ダメージは、等分したヒットで合計が全額になる。C-0766）。
  * true = 防御力無視のバーストスキルダメージ（damage の true と同じ式。
  * sim/effects/burstDamage.ts の computeBurstHit。plan/design-skill-stage16.md 2.2 節。論点 5）。同じ発動の防御力無視ダメージ▲が乗るかは、
- * 着地点の表（sim/burst/landing.ts）の sameActivationBuffsOnHit
+ * 着地点の表（burstDelays.ts）の sameActivationBuffsOnHit
  */
 export type BurstDamageType = 'skill' | 'distributed' | 'true';
 export const BURST_DAMAGE_TYPES = ['skill', 'distributed', 'true'] as const satisfies readonly BurstDamageType[];
@@ -23,14 +23,14 @@ export type BurstDamageEffect = {
   damageType: BurstDamageType;
   /**
    * 「N 回順番に攻撃」の回数の description_value_NN（plan/design-skill-stage10.md 2.2 節）。1 回の発動の倍率は
-   * ref の値 × 回数で、遅れの表（sim/burst/landing.ts）の分かれたヒット（hitOffsets。長さは回数と同じ）で等分すると、各ヒットが ref の値に
+   * ref の値 × 回数で、遅れの表（burstDelays.ts）の分かれたヒット（hitOffsets。長さは回数と同じ）で等分すると、各ヒットが ref の値に
    * なる（シンデレラのバースト。V-0502）。省略は 1 回
    */
   hitsRef?: number;
   /**
    * 「所持〈カウンタ〉分の連続攻撃」（メイデン：アイスローズのバースト。plan/design-maiden-ice-rose.md 8 節）。1 回の発動のヒットの数を、
    * 発動のフレームの前のフレームの終わりの自分のそのカウンタの値（条件 selfCounter と同じ見え方）にする。各ヒットは ref の値（等分しない）で、
-   * k 個目（0 始まり）は遅れの表（sim/burst/landing.ts）の分かれたヒットの k 個目（表の行のヒットの数はカウンタの上限と同じ）。0 で発動する形は撮っていないので、1 パス目が止める。
+   * k 個目（0 始まり）は遅れの表（burstDelays.ts）の分かれたヒットの k 個目（表の行のヒットの数はカウンタの上限と同じ）。0 で発動する形は撮っていないので、1 パス目が止める。
    * 1 パス目（sim/frame/firstPass/burst.ts）が発動ごとにヒットを切る（固定サイクルは I・II・III が同じフレームで、1 段階突入の回復より前に読むので
    * 切らず、表のヒットで等分する）。hitsRef とは組まず、
    * バーストのスロットのほかの burstDamage とも組まない

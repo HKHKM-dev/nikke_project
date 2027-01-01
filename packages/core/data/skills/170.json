@@ -259,8 +259,8 @@
           "ref": 1,
           "damageType": "skill",
           "assumes": {
-            "ja": "敵全体は、敵 1 体の前提でその敵。III のタイマーの 00.00 から 40f・その 25f・55f 後の 3 ヒットに 3 等分する（遅れの表 burst/landing.ts）",
-            "en": "All enemies means the single enemy. Split into three equal hits 40 f after the Step III timer reaches 00.00 and 25 f and 55 f after that (delay table burst/landing.ts)"
+            "ja": "敵全体は、敵 1 体の前提でその敵。III のタイマーの 00.00 から 40f・その 25f・55f 後の 3 ヒットに 3 等分する（遅れの表 burstDelays.ts）",
+            "en": "All enemies means the single enemy. Split into three equal hits 40 f after the Step III timer reaches 00.00 and 25 f and 55 f after that (delay table burstDelays.ts)"
           },
           "claims": [
             "C-0923"

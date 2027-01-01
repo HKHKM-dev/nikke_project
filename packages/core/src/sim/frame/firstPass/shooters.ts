@@ -2,7 +2,7 @@
 // 射手の実効値と状態（createShooterStates）と、フレームごとに枠の射手を進めて発を記録する手順（createShooters）。
 import { stunSlot } from '../../burst/controller.ts';
 import { fullChargeGaugeOf, partialGaugeRatio } from '../../burst/dynamic.ts';
-import { holdsFireUntilEffect } from '../../burst/landing.ts';
+import { holdsFireUntilEffect } from '../../../burstDelays.ts';
 import { effectFrameOf, hexagonFrameOf } from '../../burst/schedule.ts';
 import {
   effectiveCritRate,
@@ -243,7 +243,7 @@ export function createShooters({
       else resumeShooter(shooters[i]!, slot.character.shot, model, params, wait);
     }
   };
-  // 持ち替えの空き（sim/burst/landing.ts の holdFireUntilEffect。C-0452）: 発動か発動の印から効果の発火のフレームまで、基礎の武器を撃たない
+  // 持ち替えの空き（burstDelays.ts の holdFireUntilEffect。C-0452）: 発動か発動の印から効果の発火のフレームまで、基礎の武器を撃たない
   // 枠ごとに、効果の発火が f 以降の最初の自分の発動を指す添字（同じ枠の発動の効果の発火は昇順なので、戻らない）
   const holdsUntilEffect = slots.map((slot) => (slot === null ? undefined : holdsFireUntilEffect(slot.character)));
   const gapNext = slots.map(() => 0);

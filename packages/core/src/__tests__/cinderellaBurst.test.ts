@@ -3,7 +3,7 @@
 // 美しさのスタック数を掛けて出す（perCount）。録画 0480・0481（V-0502）
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { effectFrameOf, hitFramesOf, isInFullBurst } from '../sim/burst/schedule.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { resolveBurstDamage } from '../sim/effects/burstDamage.ts';

@@ -6,7 +6,8 @@ import type { EnemyInput, TriggerDamage } from '../sim/damage.ts';
 import { isTimedItem } from '../skills/resolve.ts';
 import { runTeam } from './runTeam.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
-import type { TeamInput, TeamSlotInput, SlotSegmentResult } from '../team.ts';
+import type { TeamInput, TeamSlotInput } from '../team.ts';
+import type { SlotSegmentResult } from '../sim/teamResultTypes.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam, describeRuns } from './teamHelpers.ts';
 

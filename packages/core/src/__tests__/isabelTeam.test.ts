@@ -2,7 +2,7 @@
 // ▲の窓・掛かる先（C-0160〜C-0163）、着弾の遅れ（C-0165。plan/design-burst-landing.md）。
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
-import { MEASURED_BURST_DELAYS } from '../sim/burst/landing.ts';
+import { MEASURED_BURST_DELAYS } from '../burstDelays.ts';
 import { activationFramesOfSlot, effectFrameOf, hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';

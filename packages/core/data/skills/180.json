@@ -94,8 +94,8 @@
           "ref": 1,
           "damageType": "skill",
           "assumes": {
-            "ja": "最終攻撃力が最も高い敵 1 機は単体ボス。III のタイマーの 00.00 の 105f 後に出て、発動の直前の値で計算する（フルバースト補正は乗らない。遅れは burst/landing.ts の表）",
-            "en": "The one enemy with the highest final ATK is the single boss. It lands 105 f after the Step III timer shows 00.00 and uses the values just before the activation (no Full Burst bonus; the delay is in the burst/landing.ts table)"
+            "ja": "最終攻撃力が最も高い敵 1 機は単体ボス。III のタイマーの 00.00 の 105f 後に出て、発動の直前の値で計算する（フルバースト補正は乗らない。遅れは burstDelays.ts の表）",
+            "en": "The one enemy with the highest final ATK is the single boss. It lands 105 f after the Step III timer shows 00.00 and uses the values just before the activation (no Full Burst bonus; the delay is in the burstDelays.ts table)"
           },
           "claims": [
             "C-1372"

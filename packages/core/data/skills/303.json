@@ -56,8 +56,8 @@
           "ref": 2,
           "damageType": "skill",
           "assumes": {
-            "ja": "攻撃範囲内の敵は的 1 体で 1 ヒット。遅れの表（burst/landing.ts）のプロダクト12 の行の時刻に出る",
-            "en": "Enemies within attack range are the lone target, hit once, at the time in the Product 12 row of the delay table (burst/landing.ts)"
+            "ja": "攻撃範囲内の敵は的 1 体で 1 ヒット。遅れの表（burstDelays.ts）のプロダクト12 の行の時刻に出る",
+            "en": "Enemies within attack range are the lone target, hit once, at the time in the Product 12 row of the delay table (burstDelays.ts)"
           },
           "claims": [
             "C-1526"

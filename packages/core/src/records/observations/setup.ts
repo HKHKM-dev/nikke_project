@@ -1,7 +1,7 @@
 // 比べる設定（CompareSetup）とその部品、設定が ID で指す観測値の値の読み（plan/design-stage19.md 2.3 節）
 import type { BuildEffectKind } from '../../buildEffects.ts';
 import type { ObservationValue } from './types.ts';
-import type { BurstDelayOverride } from '../../sim/burst/landing.ts';
+import type { BurstDelayOverride } from '../../burstDelays.ts';
 import type { DefenceRounding, EnemyDebuffTiming } from '../../sim/damage.ts';
 import type { AttackRounding } from '../../sim/effects/buffs.ts';
 import type { SustainedDamagePlacement } from '../../sim/effects/burstDamage.ts';
@@ -104,7 +104,7 @@ export type CompareSetup = {
    */
   dropEffects?: DroppedEffect[];
   /**
-   * 比べる設定の拡張（plan/design-compare-setup-extension.md 2 節）: バーストの遅れの表（sim/burst/landing.ts）を rid ごとに上書きする。
+   * 比べる設定の拡張（plan/design-compare-setup-extension.md 2 節）: バーストの遅れの表（burstDelays.ts）を rid ごとに上書きする。
    * row が null なら表の行を外す（遅れ 0）。予測の仮説の override と、条件の違いを試す観測値に使う。省略は表のまま
    */
   burstDelays?: BurstDelayOverrideSetup[];

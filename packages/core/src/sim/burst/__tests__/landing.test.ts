@@ -3,16 +3,15 @@
 import { describe, expect, it } from 'vitest';
 import { C_ID } from '../../../ids.ts';
 import { burstDelayOverrideOf } from '../../../records/observations/setup.ts';
+import { burstDelaysFieldOf, withBurstDelays } from '../landing.ts';
 import {
-  burstDelaysFieldOf,
   burstDelaysOf,
   burstWindowTrimOf,
   holdsFireUntilEffect,
   isTreasureBurst,
   MEASURED_BURST_DELAYS,
   sameActivationBuffsOnHit,
-  withBurstDelays,
-} from '../landing.ts';
+} from '../../../burstDelays.ts';
 import {
   burstHitsOfSlot,
   effectFrameOf,
