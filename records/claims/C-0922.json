@@ -1,16 +1,13 @@
 {
   "id": "C-0922",
   "text": "プリバティの宝物版バーストのターゲット指定は、バーストの発動の時に敵に付き、説明文の 10 秒（588f）続く（バーストスキルダメージのヒットからではない）",
-  "state": "確定",
+  "state": "棄却",
   "topic": "スキル・キャラ固有",
   "grade": "反復実測",
-  "basis": "`0939-14`・`0938-11`・`0939-11`。V-0660",
-  "model": "`data/skills/170.json` の treasureSkills.burst の effects[2]（ターゲット指定。きっかけ `burstUse`）。目録 `skills/states.ts` の `designatedTarget`",
+  "basis": "`0939-14`・`0938-11`・`0939-11`。V-0660。2027-01-01 棄却（V-1047）: 根拠の `0939-14` は、+615f の最後の弾丸にターゲット指定の追加ダメージが出なかったという読み違いだった。3 ヒット目から 10 秒とする C-1811 に置き換えた",
+  "model": "C-1811 として反映",
   "replaces": [],
-  "updated": "2026-11-03",
-  "subject": {
-    "places": ["data/skills/170.json の treasureSkills.burst の effects[2]"]
-  },
+  "updated": "2027-01-01",
   "decidedOn": [
     {
       "recording": "0939",
