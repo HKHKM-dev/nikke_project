@@ -1,0 +1,58 @@
+{
+  "id": "1724",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1724_liter-ada-grave-clay-swha.mp4",
+  "original": "2027-01-02_02-10-13.mp4",
+  "durationSec": 206,
+  "frames": 12357,
+  "fps": 60,
+  "sizeMB": 249.7,
+  "sha256": "35571c87813a",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 82,
+      "name": "リター",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 840,
+      "name": "エイダ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 514,
+      "name": "グレイブ",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 551,
+      "name": "クレイ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 471,
+      "name": "スノーホワイト：ヘビーアームズ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1075 の撮り方 A。リター + エイダ + グレイブ（3 枠目・操作）+ クレイ + スノーホワイト：ヘビーアームズ",
+  "backup": {
+    "at": "2027-01-02T02:19+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

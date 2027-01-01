@@ -1,0 +1,59 @@
+{
+  "id": "1725",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1725_idollflower-asukawille-modernia-clay-privaty.mp4",
+  "original": "2027-01-02_02-14-20.mp4",
+  "durationSec": 206.7,
+  "frames": 12404,
+  "fps": 60,
+  "sizeMB": 250.4,
+  "sha256": "ac0e874660e6",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 835,
+      "name": "アスカ：WILLE",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 260,
+      "name": "モダニア",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 551,
+      "name": "クレイ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 170,
+      "name": "プリバティ",
+      "controlled": false,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1075 の撮り方 B。I-DOLL・フラワー + アスカ：WILLE + モダニア（3 枠目・操作）+ クレイ + プリバティ（宝物版）。バーストはアスカ：WILLE が使う",
+  "backup": {
+    "at": "2027-01-02T02:20+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
