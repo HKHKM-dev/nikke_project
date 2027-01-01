@@ -1,7 +1,7 @@
 // エピネル編（plan/design-epinel.md）: エピネル（241）を含む編成で、S2 の最後の弾丸の後の会心率▲・会心ダメージ▲（5 秒）と、
 // バーストの 1 ヒットが意図どおりに出るか。S1 と、バーストのフルスタックの時の追加ダメージは前提の外（V-0806）
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { burstHitsOfSlot } from '../sim/burst/schedule.ts';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';

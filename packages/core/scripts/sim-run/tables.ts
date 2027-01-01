@@ -17,7 +17,8 @@ import {
 import { expectedHitCount } from '../../src/sim/effects/burstDamage.ts';
 import { itemsOf } from '../../src/sim/effects/holders.ts';
 import { SKILL_SLOTS, type SkillEffect } from '../../src/skills/types.ts';
-import type { TeamInput, TeamResult, TeamSlotInput, TeamSlotResult } from '../../src/team.ts';
+import type { TeamInput, TeamSlotInput } from '../../src/team.ts';
+import type { TeamResult, TeamSlotResult } from '../../src/sim/teamResultTypes.ts';
 import { framesToGameSeconds, gameSecondsToFrame } from '../../src/time.ts';
 import type { Element, TargetProfile } from '../../src/types.ts';
 import { effectValueText, itemLabel, stateLabelOf, triggerLabel } from './labels.ts';

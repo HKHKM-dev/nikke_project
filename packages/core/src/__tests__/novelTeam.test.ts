@@ -2,7 +2,7 @@
 // S2 の証拠品収集（命中 100 回ごとに 5 スタック）と、バーストのダメージ（II の発動の 80f 後。C-1450）・フルスタックの時だけの
 // 受けるダメージ▲（ヒットのフレームから。C-1449）と、S1 のヒットのゲージ（ヒットのフレームに射手の 1 ヒットぶん。C-1503）が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';

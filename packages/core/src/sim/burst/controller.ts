@@ -14,7 +14,8 @@
 // 定数の根拠は plan/design-stage7.md 0 節・1 節。演出時間は録画からの目視で、tools/captures/gauge.ts で較正する。
 import { gameSecondsToFrames } from '../../time.ts';
 import type { BurstNextStep, BurstStep } from '../../types.ts';
-import { withBurstDelays, type BurstDelays } from './landing.ts';
+import { withBurstDelays } from './landing.ts';
+import type { BurstDelays } from '../../burstDelays.ts';
 import {
   BURST_STEP_KEYS,
   FULL_BURST_AFTER_ACTIVATION_FRAMES,
@@ -87,7 +88,7 @@ export type BurstUnit = {
    * 足してからフレームにする（切り捨てを 1 回にする）。省略は fullBurstFrames に延長の秒のフレームを足す
    */
   fullBurstSeconds?: number;
-  /** 発動からヒット・効果の発火までの遅れ（sim/burst/landing.ts）。省略は 0 */
+  /** 発動からヒット・効果の発火までの遅れ（burstDelays.ts）。省略は 0 */
   delays?: Readonly<BurstDelays>;
 } | null;
 

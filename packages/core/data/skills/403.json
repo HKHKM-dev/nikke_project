@@ -194,8 +194,8 @@
           "ref": 5,
           "damageType": "distributed",
           "assumes": {
-            "ja": "敵全体への分配ダメージは、的 1 体では全額が当たる。III のタイマーの 00.00 から 11f と、その 19f 後の 2 ヒットに等分し、どちらにも同じ発動の攻撃ダメージ▲（effects[0]）が乗る（着地点の表 burst/landing.ts の行）",
-            "en": "The distributed damage to all enemies lands in full on the lone target. It is split evenly into two hits, 11 frames after the Burst III timer reads 00.00 and 19 frames later, and both carry the Attack Damage increase of the same Burst (effects[0]) (row in burst/landing.ts)"
+            "ja": "敵全体への分配ダメージは、的 1 体では全額が当たる。III のタイマーの 00.00 から 11f と、その 19f 後の 2 ヒットに等分し、どちらにも同じ発動の攻撃ダメージ▲（effects[0]）が乗る（着地点の表 burstDelays.ts の行）",
+            "en": "The distributed damage to all enemies lands in full on the lone target. It is split evenly into two hits, 11 frames after the Burst III timer reads 00.00 and 19 frames later, and both carry the Attack Damage increase of the same Burst (effects[0]) (row in burstDelays.ts)"
           },
           "claims": [
             "C-1011"

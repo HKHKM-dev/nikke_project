@@ -3,7 +3,8 @@
 // 各サイクルの通常区間の終わり（= フルバースト区間の始まり）にバースト I → II → III が同一フレームで発動する
 // （III の遅れが負のニケでは、3 つとも窓の始まりよりその分だけ前）。
 // バースト CT・ゲージは見ず、毎サイクル必ず発動する（CT・ゲージで決めるのは dynamic.ts）。
-import { withBurstDelays, type BurstDelays } from './landing.ts';
+import { withBurstDelays } from './landing.ts';
+import type { BurstDelays } from '../../burstDelays.ts';
 import type { BurstStep } from '../../types.ts';
 import { gameSecondsToFrames } from '../../time.ts';
 import {
@@ -29,7 +30,7 @@ export const FIXED_BURST_CYCLE: Readonly<BurstCycleFrames> = Object.freeze({
 });
 
 /** 枠のバースト段階。null は空枠 */
-/** delays は sim/burst/landing.ts の遅れ（省略は 0） */
+/** delays は burstDelays.ts の遅れ（省略は 0） */
 export type BurstCandidate = { burstStep: BurstStep; delays?: Readonly<BurstDelays> } | null;
 
 /** 段階ごとに発動する枠番号。null = その段階のニケがいない（発動なし。フルバースト自体は起きると仮定） */

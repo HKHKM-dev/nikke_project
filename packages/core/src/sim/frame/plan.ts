@@ -17,8 +17,8 @@ import {
   validateObstacleBreaks,
   validatePelletHits,
   validateObservedCoreHitRates,
-  toTimelineSlots,
 } from '../../team.ts';
+import { toTimelineSlots } from '../timelineSlots.ts';
 import { type DamageBlocks, untargetableRanges, damageBlocksOf, damageFactorAt } from './events.ts';
 import { type InstantApplication, type FirstPassResult, runFirstPass } from './firstPass.ts';
 import {

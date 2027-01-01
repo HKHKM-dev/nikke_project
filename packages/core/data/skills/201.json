@@ -75,8 +75,8 @@
             "C-1457"
           ],
           "assumes": {
-            "ja": "攻撃範囲内の敵は単体ボスで 1 ヒット。ヒットは遅れの表（burst/landing.ts）の時刻（I の六角形の替わり目から 1f）に出し、値は発動の直前のバフで出す",
-            "en": "The enemies within attack range are the lone boss; one hit. The hit comes at the time in the delay table (burst/landing.ts; 1 frame after the Burst I hexagon change), with the buffs just before the activation"
+            "ja": "攻撃範囲内の敵は単体ボスで 1 ヒット。ヒットは遅れの表（burstDelays.ts）の時刻（I の六角形の替わり目から 1f）に出し、値は発動の直前のバフで出す",
+            "en": "The enemies within attack range are the lone boss; one hit. The hit comes at the time in the delay table (burstDelays.ts; 1 frame after the Burst I hexagon change), with the buffs just before the activation"
           }
         }
       ],

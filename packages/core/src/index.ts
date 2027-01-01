@@ -20,6 +20,8 @@ export { parseBuildFieldsJson, parseSkillLevelsJson, type BuildFields } from './
 export * from './buildSnapshot.ts';
 export * from './shiftypad.ts';
 export * from './team.ts';
+export * from './sim/teamResultTypes.ts';
+export * from './sim/timelineSlots.ts';
 export * from './sim/frame/plan.ts';
 export * from './sim/triggerDamage.ts';
 export * from './sim/skillHits.ts';
@@ -53,6 +55,18 @@ export * from './sim/burst/fixedCycle.ts';
 export * from './sim/burst/controller.ts';
 export * from './sim/burst/dynamic.ts';
 export * from './sim/burst/landing.ts';
+export {
+  type BurstDelays,
+  type MeasuredBurstDelayRow,
+  MEASURED_BURST_DELAYS,
+  type BurstDelayOverride,
+  isTreasureBurst,
+  measuredBurstDelayRow,
+  burstWindowTrimOf,
+  holdsFireUntilEffect,
+  sameActivationBuffsOnHit,
+  burstDelaysOf,
+} from './burstDelays.ts';
 export * from './sim/frame/events.ts';
 export * from './sim/frame/firing.ts';
 export * from './sim/frame/firstPass.ts';

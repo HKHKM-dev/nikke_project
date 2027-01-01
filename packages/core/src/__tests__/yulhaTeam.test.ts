@@ -1,7 +1,7 @@
 // ユルハ（171。V-0823）を含む編成で、S2 の 30 秒ごとの味方全体の攻撃力▲（CT ごとのアクティブ）と、
 // バーストのバーストスキルダメージが意図どおりに出るか。S1 の平常心とバーストの追加ダメージは被弾が要るので前提の外
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { hexagonFrameOf, hitFramesOf, hitShareOf } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';

@@ -162,8 +162,8 @@
           "ref": 5,
           "damageType": "skill",
           "assumes": {
-            "ja": "敵全体は、敵 1 体の前提でその敵に 1 ヒット。III のタイマーの 00.00 の 11f 後（動画で 33f）に出て、同じ発動の攻撃態勢が乗る（遅れの表 burst/landing.ts）",
-            "en": "All enemies means one hit on the single enemy. It lands 11 frames after the Step III timer reaches 00.00 (33 video frames), with the same activation's Attack State applied (delay table burst/landing.ts)"
+            "ja": "敵全体は、敵 1 体の前提でその敵に 1 ヒット。III のタイマーの 00.00 の 11f 後（動画で 33f）に出て、同じ発動の攻撃態勢が乗る（遅れの表 burstDelays.ts）",
+            "en": "All enemies means one hit on the single enemy. It lands 11 frames after the Step III timer reaches 00.00 (33 video frames), with the same activation's Attack State applied (delay table burstDelays.ts)"
           },
           "claims": [
             "C-1295"

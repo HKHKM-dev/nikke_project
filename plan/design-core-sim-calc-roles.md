@@ -210,7 +210,7 @@ packages/core/src/
 **B-2**
 
 - `team.ts` から、結果の型（`TeamResult` など）と、計算の入力に直す `toTimelineSlots` を `sim/` に移す。入力の型と検証、`treasureOf`・`skillSupportOf` は `team.ts` に残す。
-- `burst/landing.ts` から、キャラごとのバーストの遅れの表（`MEASURED_BURST_DELAYS`）・それを引く関数・型（`BurstDelays`・`MeasuredBurstDelayRow`・`BurstDelayOverride`）を、直下の `burstDelays.ts` に移す。実測値の表で、キャラのデータの型（`types.ts`）も読むので、`skills/` ではなく直下に置く。遅れを発動に当てる `withBurstDelays` と `isSplit` は `sim/burst/landing.ts` に残す。
+- `burst/landing.ts` から、キャラごとのバーストの遅れの表（`MEASURED_BURST_DELAYS`）・それを引く関数・型（`BurstDelays`・`MeasuredBurstDelayRow`・`BurstDelayOverride`）を、直下の `burstDelays.ts` に移す。実測値の表で、キャラのデータの型（`types.ts`）も読むので、`skills/` ではなく直下に置く。遅れを発動に当てる `withBurstDelays`・`burstDelaysFieldOf` と、`isSplit` は `sim/burst/landing.ts` に残す。
 - スキル定義の注記（`data/skills/`）のうち、遅れの表を指す `burst/landing.ts` は、B-1 では直さず、この段で `burstDelays.ts` に直す（2 度直さないため）。
 - ESLint で、`sim/` の外（`index.ts`・`records/`・テストを除く）から `sim/` の値を読めないようにする。
   - いまの `records/` の制約と同じ規則（`no-restricted-imports`）の 1 つの設定に並べる。別の設定に分けると、後の方が前の方を消す。型は `allowTypeImports` で許す。
@@ -354,3 +354,4 @@ B-1 の PR では、その時の main に当て直して、もう一度確かめ
 - 2027-01-01: 相互検証（agy・codex）の指摘を反映した（9.8・9.9 節）。割る順を変え、確かめることを段ごとの表にした。
 - 2027-01-01: オーナーが 9.7 節の 4 点を承認した。B-1（移すだけの段）を実装し、リファクタリングの時期の決まりを [pr-guide.md](pr-guide.md)「コードの整理をいつ行うか」に置いた。
 - 2027-01-01: B-1 を入れた（#1852）。B-4 の 1 で、`frame/plan.ts` を `sim/skillHits.ts`（倍率ダメージと持続ダメージのヒット）と `sim/triggerDamage.ts`（1 トリガーの値）に割った。
+- 2027-01-01: B-4 の 1 を入れた（#1853）。B-2 で、結果の型を `sim/teamResultTypes.ts`、`toTimelineSlots` を `sim/timelineSlots.ts`、遅れの表を `burstDelays.ts` に移し、ESLint で入力・定義から計算の値を読めないようにした。

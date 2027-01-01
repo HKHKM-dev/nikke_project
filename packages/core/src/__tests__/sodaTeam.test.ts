@@ -1,7 +1,7 @@
 // ソーダ（312。V-0838）を含む編成で、S1 のメイド精神、S2 の CT ごとの回復とフルスタックのときの追加の回復、
 // バーストのバーストスキルダメージ・灼熱コードの味方へのスタック可能バフのスタック量▲が意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { hexagonFrameOf, hitFramesOf } from '../sim/burst/schedule.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { itemsOf } from '../sim/effects/holders.ts';

@@ -1,7 +1,7 @@
 // ニヒリスター（261）を含む編成: バーストの倍率ダメージ・火傷（持続ダメージ dot）・最大装弾数▲。火傷の tick（plan/design-nihilister.md）。
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
-import { MEASURED_BURST_DELAYS } from '../sim/burst/landing.ts';
+import { MEASURED_BURST_DELAYS } from '../burstDelays.ts';
 import { HEXAGON_AFTER_ACTIVATION_FRAMES, effectFrameOf, hexagonFrameOf, hitFrameOf } from '../sim/burst/schedule.ts';
 import { gameSecondsToFrames } from '../time.ts';
 import { timerFrames } from '../sim/effects/timeline.ts';

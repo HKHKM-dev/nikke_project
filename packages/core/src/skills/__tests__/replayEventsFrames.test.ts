@@ -2,7 +2,8 @@
 // 作る遅れ（遅れの表 MEASURED_BURST_DELAYS と、観測値の比べる設定の burstDelays の上書き）が、そうしたフレームを作らないことを確かめる
 import { describe, expect, it } from 'vitest';
 import { loadRecordingsFile, loadRecordsData, recordingMap } from '../../../scripts/records-data.ts';
-import { MEASURED_BURST_DELAYS, withBurstDelays } from '../../sim/burst/landing.ts';
+import { MEASURED_BURST_DELAYS } from '../../burstDelays.ts';
+import { withBurstDelays } from '../../sim/burst/landing.ts';
 import type { BurstActivation, BurstSchedule } from '../../sim/burst/schedule.ts';
 import { validateObservations } from '../../records/observations/validate.ts';
 import type { BurstDelayOverrideSetup } from '../../records/observations/setup.ts';

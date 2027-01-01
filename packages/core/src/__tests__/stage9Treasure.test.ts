@@ -4,7 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { runTeam } from './runTeam.ts';
-import type { TeamInput, TeamSlotResult } from '../team.ts';
+import type { TeamInput } from '../team.ts';
+import type { TeamSlotResult } from '../sim/teamResultTypes.ts';
 import { gameSecondsToFrame } from '../time.ts';
 import { characterOf, readData } from './data.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions } from './teamHelpers.ts';

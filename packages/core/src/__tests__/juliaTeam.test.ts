@@ -2,7 +2,7 @@
 // スタック（宝物版はクリティカル命中の期待値の回数、基礎版は最後の弾丸）、マルカートとその会心の追加ダメージ（onSkillCrit）、バーストの
 // フルスタックの時の追加ダメージが意図どおりに出るか（V-0792）
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { hitFrameOf } from '../sim/burst/schedule.ts';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';

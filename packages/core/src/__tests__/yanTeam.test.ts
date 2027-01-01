@@ -1,7 +1,7 @@
 // ヤン編（V-0836）: ヤン（201）を含む編成で、S1 のフルバースト開始時の味方全体へのチャージダメージ▲（10 秒）と、S2 のフルチャージの
 // 発の後の味方全体への攻撃力▲・会心率▲（5 秒）と、バーストの 1 ヒットが意図どおりに出るか
 import { describe, expect, it } from 'vitest';
-import { burstDelaysOf } from '../sim/burst/landing.ts';
+import { burstDelaysOf } from '../burstDelays.ts';
 import { burstHitsOfSlot } from '../sim/burst/schedule.ts';
 import type { EnemyInput } from '../sim/damage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';

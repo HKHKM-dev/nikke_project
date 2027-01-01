@@ -56,8 +56,8 @@
           "ref": 2,
           "damageType": "skill",
           "assumes": {
-            "ja": "攻撃範囲内の敵は単体ボスで 1 ヒット。ヒットは遅れの表（burst/landing.ts）の時刻（III の発動から 7f）に出す",
-            "en": "Enemies in range are a lone boss, so it lands once. The hit lands at the time in the delay table (burst/landing.ts; 7 frames after the III activation)"
+            "ja": "攻撃範囲内の敵は単体ボスで 1 ヒット。ヒットは遅れの表（burstDelays.ts）の時刻（III の発動から 7f）に出す",
+            "en": "Enemies in range are a lone boss, so it lands once. The hit lands at the time in the delay table (burstDelays.ts; 7 frames after the III activation)"
           },
           "claims": [
             "C-0371",

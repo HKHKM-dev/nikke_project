@@ -6,7 +6,8 @@ import type { CombatAttack } from '../../src/build.ts';
 import type { BuildEffects } from '../../src/buildEffects.ts';
 import { runSimulation, type SimResult } from '../../src/sim/engine.ts';
 import { simTeamResult } from '../../src/sim/teamResult.ts';
-import type { TeamInput, TeamResult, TeamSlotInput } from '../../src/team.ts';
+import type { TeamInput, TeamSlotInput } from '../../src/team.ts';
+import type { TeamResult } from '../../src/sim/teamResultTypes.ts';
 import {
   activationRows,
   autoConditionRows,

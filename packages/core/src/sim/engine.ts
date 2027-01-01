@@ -65,7 +65,8 @@ import {
 } from './skillHits.ts';
 import { shotSkillDamageOf, slotHitTriggerDamage, slotTriggerDamage } from './triggerDamage.ts';
 import { planTeamRun, type TeamPlan } from './frame/plan.ts';
-import { validateTeamSlots, type DamagePerSecond, type PartialChargeTotals, type TeamInput } from '../team.ts';
+import { validateTeamSlots, type TeamInput } from '../team.ts';
+import type { DamagePerSecond, PartialChargeTotals } from './teamResultTypes.ts';
 import type { CharacterData } from '../types.ts';
 import { framesToGameSeconds } from '../time.ts';
 import { DEFAULT_WEAPON_MODEL } from '../weapons.ts';

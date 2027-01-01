@@ -1,6 +1,7 @@
 // 倍率ダメージと持続ダメージのヒットの列挙（planSkillHits）。1 パス目で確定した射撃の列・時刻表・バフの区間から作る。
 // バーストのヒットが見る発動の直前のバフ（burstHitBuffs）もここに置き、2 パス目（sim/engine.ts）も読む。
-import { burstDelaysOf, isSplit, sameActivationBuffsOnHit } from './burst/landing.ts';
+import { burstDelaysOf, sameActivationBuffsOnHit } from '../burstDelays.ts';
+import { isSplit } from './burst/landing.ts';
 import {
   type BurstSchedule,
   type BurstActivation,

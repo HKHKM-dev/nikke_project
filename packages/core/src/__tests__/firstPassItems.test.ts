@@ -7,7 +7,8 @@ import { runFirstPass } from '../sim/frame/firstPass.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import type { HeldTrack } from '../sim/effects/holders.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
-import { toTimelineSlots, type TeamInput, type TeamSlotInput } from '../team.ts';
+import { toTimelineSlots } from '../sim/timelineSlots.ts';
+import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { battleSecondsToFrames } from '../time.ts';
 import { fixedEnemy, fixedSlot, fixedTeam, rangeEnemyWithEvents } from './teamHelpers.ts';
 

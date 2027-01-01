@@ -98,8 +98,8 @@
           "ref": 2,
           "damageType": "skill",
           "assumes": {
-            "ja": "最終攻撃力が最も高い敵 1 機は敵 1 体。II の発動の 80f 後に 1 ヒット（burst/landing.ts のノベルの行）。同じ発動の受けるダメージ▲（effects[1]）は乗らない（発動の時点の値。C-0795）",
-            "en": "The enemy with the highest final ATK is the lone enemy. One hit 80 f after the Burst II activation (Novel row in burst/landing.ts). The damage-taken increase of the same Burst (effects[1]) does not apply (values at the activation; C-0795)"
+            "ja": "最終攻撃力が最も高い敵 1 機は敵 1 体。II の発動の 80f 後に 1 ヒット（burstDelays.ts のノベルの行）。同じ発動の受けるダメージ▲（effects[1]）は乗らない（発動の時点の値。C-0795）",
+            "en": "The enemy with the highest final ATK is the lone enemy. One hit 80 f after the Burst II activation (Novel row in burstDelays.ts). The damage-taken increase of the same Burst (effects[1]) does not apply (values at the activation; C-0795)"
           },
           "claims": [
             "C-1450",

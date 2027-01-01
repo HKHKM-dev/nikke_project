@@ -8,16 +8,14 @@ import { applyCompositionToTeam } from '../skills/composition.ts';
 import { applyTreasureToTeam } from '../skills/treasure.ts';
 import { cycleSummariesOf, effectSummariesOf, stateSummariesOf } from './effects/summaries.ts';
 import { groupTimeline, mergeAdjacentRanges } from './effects/timeline.ts';
-import {
-  skillSupportOf,
-  treasureOf,
-  type SlotSegmentResult,
-  type SlotSkillHitsResult,
-  type TeamInput,
-  type TeamResult,
-  type TeamSlotResult,
-  type PartialChargeTotals,
-} from '../team.ts';
+import { skillSupportOf, treasureOf, type TeamInput } from '../team.ts';
+import type {
+  SlotSegmentResult,
+  SlotSkillHitsResult,
+  TeamResult,
+  TeamSlotResult,
+  PartialChargeTotals,
+} from './teamResultTypes.ts';
 import { framesToGameSeconds } from '../time.ts';
 import type { SimResult, SimSlotSegment } from './engine.ts';
 
