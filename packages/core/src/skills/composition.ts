@@ -8,7 +8,7 @@
 //     条件から落とし、満たさなければ効果を外す（plan/design-skill-stage1.md 1.1 節）。
 //   - 自分の HP の割合の条件（selfHp）は、HP の割合が戦闘中に動かない枠（hpRatioMovesOf）だけ、枠の HP の割合の想定
 //     （TeamSlotInput.hpRatio。枠の入力の無い所は満タン）で決める。動きうる枠の常時の selfHp は残し、件の一覧が区間の件にする
-//     （skills/resolve.ts の resolveHpWhileEffects。plan/design-hp-ratio-readers.md 2.1 節）。
+//     （skills/resolve/effect.ts の resolveHpWhileEffects。plan/design-hp-ratio-readers.md 2.1 節）。
 //   - 枠の状態は、その枠の定義の静的な状態（staticStatesOf）から取る。静的な付与にも編成の条件を書けるので、効果を外した後の定義から
 //     集める（plan/design-named-state.md 3.4 節）。
 //   - 編成で決まる対象（targetSquad・targetCharacter・longestChargeTime・targetState・targetAdjacent・targetBurstStep・allies の excludeSelf: always・allies の targetCount）の枠は、

@@ -7,7 +7,7 @@ import type { EffectTrigger } from './trigger.ts';
 /**
  * 「殲滅モード」「使用武器変更」。維持時間のあいだ、自分の通常攻撃を別の武器にする（対象は常に自分）。
  * 変更後の武器のレートは CharacterData.burstSkill.changeWeapon（CDN の skill_value_data）から取る。
- * CDN に無いパラメータ（コア倍率・スピンアップなど）は仮の定数（skills/resolve.ts の changedWeaponShot）
+ * CDN に無いパラメータ（コア倍率・スピンアップなど）は仮の定数（skills/resolve/weapon.ts の changedWeaponShot）
  */
 export type WeaponChangeEffect = {
   kind: 'weaponChange';
@@ -39,7 +39,7 @@ export type WeaponChangeEffect = {
   /**
    * 使用武器変更の武器のパラメータ（plan/design-true-damage-element.md 9 節）: 変更後の武器のチャージ時間（秒・即値）。
    * 説明文に数字で書かれている（description_value でない）。省略は基礎の武器のまま。基礎の武器がチャージしなくても書け、そのときは
-   * 変更後の武器を押下チャージ型（DOWN_Charge。発と発の間はチャージ時間だけ。skills/resolve.ts の chargeInput）にし、その発だけを
+   * 変更後の武器を押下チャージ型（DOWN_Charge。発と発の間はチャージ時間だけ。skills/resolve/weapon.ts の chargeInput）にし、その発だけを
    * fullChargeShot に数える（plan/design-nayuta.md 2.6 節。C-1749）。そのときレート（rateOfFire）は書かず、最初の発の待ちは
    * firstShotDelayFrames、当たりは的の表の coreHitRate.weaponChanges・bulletHitRate.weaponChanges の行に書く
    */

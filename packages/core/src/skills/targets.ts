@@ -57,7 +57,7 @@ export type FireContext = {
 
 /**
  * 対象の絞り込みの欄（解決した後の形）。解決済みの効果の型（skills/resolve.ts）は、欄をここから取る。どの欄も、定義に無ければ
- * キーごと無い。欄を足すときは、skills/resolve.ts の TARGET_KEYS の、その欄を書ける効果の一覧にも足す（足さないと、解決済みの
+ * キーごと無い。欄を足すときは、skills/resolve/target.ts の TARGET_KEYS の、その欄を書ける効果の一覧にも足す（足さないと、解決済みの
  * 効果に載らない）。編成で決まる欄なら、needsFixedTargets と skills/composition.ts の fixedTargetsOf にも足す
  */
 export type TargetFields = {

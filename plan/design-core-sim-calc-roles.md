@@ -359,3 +359,4 @@ B-1 の PR では、その時の main に当て直して、もう一度確かめ
 - 2027-01-01: B-3 を入れた（#1855）。B-4 の 2 で、`frame/landing.ts` から、的の表を引く関数を `frame/landingRates.ts`、注記を `frame/landingNotes.ts` に分けた。
 - 2027-01-01: B-4 の 2 を入れた（#1857）。B-4 の 3 で、`sim/engine.ts` から、注記を `sim/engineNotes.ts`、出来事の列を `sim/traceEvents.ts`、両方が使う `shotParts` を `sim/shotParts.ts` に分けた。
 - 2027-01-01: B-4 の 3 を入れた（#1859）。B-4 の 4 で、`timeline.ts` から、トリガーの発火の列と件を作る関数を `sim/effects/triggerFrames.ts` に分けた。
+- 2027-01-01: B-4 の 4 を入れた（#1860）。相手の 3 本目（#1861）の後に、B-4 の 5 で、`skills/resolve.ts` を `skills/resolve/` の 12 ファイルに分けた。`resolve.ts` は再公開だけの入口で、読む側の import は変わらない。
