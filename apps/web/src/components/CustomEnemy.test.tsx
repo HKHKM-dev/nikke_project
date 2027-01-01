@@ -124,8 +124,8 @@ describe('敵情報の枠のボス', () => {
 describe('ニケの Lv を固定するボス（plan/design-solo-raid-presets.md 2 節）', () => {
   const all = loadEnemyMaster();
   const synchro = () => screen.getByLabelText<HTMLInputElement>('シンクロ LV');
-  const show = (id: string, fixedSpec = false) => {
-    const team = withBoss({ ...initialTeamState(), fixedSpec }, all, id);
+  const show = (id: string) => {
+    const team = withBoss(initialTeamState(), all, id);
     render(
       <TeamSettingsForm
         enemy={resolveEnemy(team, all)}
@@ -148,9 +148,7 @@ describe('ニケの Lv を固定するボス（plan/design-solo-raid-presets.md 
     expect(screen.getByRole('option', { name: '勝利の女神（風圧）' })).toBeTruthy();
   });
 
-  it('スペック固定が優先し、Lv を固定しないボスではシンクロ LV を出す', () => {
-    show('solo-challenge-goddess-of-victory', true);
-    cleanup();
+  it('Lv を固定しないボスではシンクロ LV を出す', () => {
     show('union-hard-sinister');
     expect(synchro().value).toBe(String(initialTeamState().synchroLevel));
     expect(synchro().readOnly).toBe(false);
