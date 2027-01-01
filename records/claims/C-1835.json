@@ -1,15 +1,24 @@
 {
   "id": "C-1835",
   "text": "「スタック可能バフ効果のスタック量 N 個▲」は、モダニアの S1 の最大装弾数▼（名前の付いた状態でない、味方のデバフ。C-1088）のスタックを増やさない",
-  "state": "仮説",
+  "state": "確定",
   "topic": "スキル・キャラ固有",
-  "grade": "推論",
-  "basis": "▲がデバフに足さないこと（C-1834）と、この▼がデバフ解除で外れるデバフであること（C-1088）からの類推（直接は測っていない）。V-1063",
-  "model": "反映（`skills/holders/items.ts` の `isStackableBuffTrack`。味方に付く▼（`isAllyDecrease`）を足す先から外す。plan/design-maids.md 11.2 節）",
+  "grade": "厳密一致",
+  "basis": "`1718-01`・`1718-04`。V-1069。V-1063（ほろ酔いの C-1834 からの類推で立てた仮説）",
+  "model": "反映（`skills/buffType.ts` の `isStackableBuff`。味方に付くデバフを足す先から外す）",
   "replaces": [],
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "subject": {
     "places": ["data/skills/260.json の skill1 の effects[2]"]
   },
-  "decidedOn": []
+  "decidedOn": [],
+  "parameterFree": "▼がデバフであること（C-1088）と説明文の「バフ」だけから決まる。合わせた値は無い",
+  "minimal": [
+    {
+      "observations": ["1718-01", "1718-04"],
+      "element": ["ブレッディ：サンタシュトーレン skill2.notes[1]"],
+      "reason": "この録画はバーストを一度も使わないので、バーストの使用で付く再突入は起きない。モダニアのスタック数にも関わらない",
+      "decided": "2027-01-02"
+    }
+  ]
 }

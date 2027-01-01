@@ -146,5 +146,42 @@
     },
     "source": "V-1069",
     "readAt": "2027-01-02"
+  },
+  {
+    "id": "1717-06",
+    "recording": "1717",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 3092704,
+    "description": "1 回目のフルバーストの、フルアクティブの 2 発の次のスノーホワイト：HA の発（コア・非会心。フルアクティブのチャージダメージ▲ 528% が乗らない値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "f1641 の増分。次の f1735 の 3,095,812 も、フルアクティブの乗らないモデルの値と同じ。フルアクティブの発（f1547）は 9,614,788"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 694,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "source": "V-1069",
+    "readAt": "2027-01-02"
   }
 ]
