@@ -1,75 +1,11 @@
 // 1 体が受けるバフの合計と、ダメージ式への適用（純関数）。computeTriggerDamage（damage.ts）はここの関数を呼ぶだけにする。
-import type { CharacterData, ShotParams } from '../../types.ts';
+import type { CharacterData } from '../../types.ts';
 import type { ResolvedEffect } from '../../skills/resolve.ts';
 import { isLockStat, type BuffStat, type LockStat } from '../../skills/types.ts';
-
-/**
- * 使用武器の変更（殲滅モード）で持ち替えた武器。shot は基礎の武器を写して、1 発のダメージとレートを差し替えたもの
- * （CDN に無いパラメータは仮の定数。skills/resolve.ts の changedWeaponShot）
- */
-export type ChangedWeapon = {
-  /** 区間の鍵・同一性の判定用（resourceId.slot.effectIndex） */
-  id: string;
-  /** 1 発のヒット数（shot.damage はヒット数ぶんを合計した武器倍率。表示用に残す） */
-  hits: number;
-  shot: ShotParams;
-  /** 変更後の武器の 1 発が防御力無視ダメージか（WeaponChangeEffect.trueDamage） */
-  trueDamage?: true;
-  /** 変更後の武器の発が発射体の爆発を持つか（WeaponChangeEffect.projectileExplosion。発射体爆発ダメージ▲が乗る） */
-  projectileExplosion?: true;
-  /** 変更後の武器の発が貫通特化か（WeaponChangeEffect.pierce。貫通ダメージ▲が乗る） */
-  pierce?: true;
-  /**
-   * 変更の窓が射手に見える最初のフレームから最初の発までの待ち
-   * （WeaponChangeEffect.firstShotDelayFrames。plan/design-skill-stage11.md 2.1 節）。省略は weaponChangeShooter の待ち
-   */
-  firstShotDelayFrames?: number;
-  /** 変更後の武器の 1 ヒット（SG は 1 ペレット）のゲージ（WeaponChangeEffect.gaugePerShot）。省略は基礎の武器の 1 発の量 */
-  gaugePerShot?: number;
-  /** 持ち替えから最初の発まで（WeaponChangeEffect.firstShotAfterSwapFrames） */
-  firstShotAfterSwapFrames?: number;
-  /** 構えたままの持ち替えで構え解除 1 回分を待たない（WeaponChangeEffect.aimedSwapNoAimOut） */
-  aimedSwapNoAimOut?: true;
-  /** 持ち替えを窓の始まりでなく変更の始まりにする（WeaponChangeEffect.swapAtActivation） */
-  swapAtActivation?: true;
-  /** 撃ち切りの最後の弾丸から基礎の武器の最初の発まで（WeaponChangeEffect.returnFirstShotFrames） */
-  returnFirstShotFrames?: number;
-  /** 基礎の武器を持ち替えの時の残弾で戻す（WeaponChangeEffect.returnKeepsAmmo） */
-  returnKeepsAmmo?: true;
-  /** 撃ち切りの最後の弾丸から、同じ枠のクールタイムの周期の発動の待ちが明けるまで（WeaponChangeEffect.returnCooldownFrames） */
-  returnCooldownFrames?: number;
-  /** 変更後の武器は撃っても残弾を減らさない（WeaponChangeEffect.infiniteAmmo） */
-  infiniteAmmo?: true;
-  /** 変更後の武器の解放の長さ（フレーム。端数あり。WeaponChangeEffect.chargeReleaseSeconds） */
-  chargeReleaseFrames?: number;
-  /**
-   * 同: 的の表の変更後の武器の行の鍵（`<resourceId>:<スロット>`。coreHitRate.weaponChanges・bulletHitRate.weaponChanges）。どの変更も
-   * 持ち、行のある変更（即着弾に替えた変更と、チャージ武器に替えた変更）は通常攻撃のコア命中率・弾丸命中率をこの行から引く
-   * （行が無ければ基礎の武器の行のまま）
-   */
-  targetRowKey?: string;
-  /** チャージ時間の固定（WeaponChangeEffect.chargeTimeFixed。plan/design-nayuta.md 2.4 節）。shot.chargeTime がチャージ速度▲を受けない */
-  fixedChargeTime?: true;
-  /**
-   * 撃ち切りで終わる変更（WeaponChangeEffect.maxAmmoRef・maxAmmo）。変更後の武器はリロードせず、狙えない窓のハイドでも込め直さない
-   * （sim/frame/shooter.ts の hideShooter。C-1427）
-   */
-  untilEmpty?: true;
-  /** 撃ち切りの変更後の武器の装弾数に、最大装弾数の▲▼を当てる（WeaponChangeEffect.maxAmmoBuffed） */
-  maxAmmoBuffed?: true;
-};
-
-/**
- * 攻撃力▲の丸め（V-0265）。最終攻撃力を整数にする所:
- * - 'total': ▲を全部足した最終攻撃力を四捨五入する（C-0027。いまのモデル）
- * - 'effect': ▲を効果ごとに四捨五入してから足す（同じスキルの同じ値の効果＝スタックは 1 つにまとめる）
- * - 'skill': ▲を出どころのスキル（キャラ × スロット）ごとに足して四捨五入してから足す
- * - 'self': 対象が自分（target self）の▲だけ効果ごとに四捨五入し、ほかの▲と合わせた最終攻撃力を四捨五入する（V-0266）
- * - 'selfCaster': 'self' に加えて、発動者基準の▲（scaling casterAttack）も効果ごとに四捨五入する（C-1538）。実数で足すほかの▲
- *   （copyTopAttack・casterFinalMaxHp）は、確かめた録画が無いので合算に入れる
- * 'effect'・'skill'・'self' は検証の予測の仮説（records/predictions の setup）だけが使う。利用者の計算には出さない
- */
-export type AttackRounding = 'total' | 'effect' | 'skill' | 'self' | 'selfCaster';
+import type { AttackRounding } from '../../inputTypes.ts';
+import type { ChangedWeapon } from '../../skills/changedWeapon.ts';
+export type { ChangedWeapon } from '../../skills/changedWeapon.ts';
+export type { AttackRounding } from '../../inputTypes.ts';
 
 /** いまのモデルの攻撃力▲の丸め（C-0027・C-1538） */
 export const ATTACK_ROUNDING: AttackRounding = 'selfCaster';

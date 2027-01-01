@@ -51,6 +51,8 @@ import {
   type ResolvedTrigger,
   type SkillLevels,
 } from '../../skills/resolve.ts';
+import type { SustainedDamagePlacement } from '../../inputTypes.ts';
+export type { SustainedDamagePlacement } from '../../inputTypes.ts';
 
 /**
  * バースト発動時の即時ダメージにフルバースト補正 +0.5 を乗せるか。
@@ -64,13 +66,6 @@ export const BURST_SKILL_FULL_BURST_BONUS = false;
 // SKILL_HIT_FULL_BURST_BONUS（倍率ダメージにフルバースト補正を乗せるか）は、1 トリガーの式（damage.ts の射撃ごとの倍率ダメージ）も
 // 使うので damage.ts に置く（循環 import を避けるため）。ここからも export する
 export { SKILL_HIT_FULL_BURST_BONUS } from '../damage.ts';
-
-/**
- * 持続ダメージ▲（sustainedDamage）の式の中の置き場所（plan/design-sustained-damage-up.md 3.3 節）。
- * separate = 別枠の乗数 (1 + Σ)（H1）、attackDamage = 攻撃ダメージ▲と同じ群 (1 + Σ攻撃ダメージ + Σ持続ダメージ)（H2）、
- * boost = 倍率グループに足す (1 + 会心 + フルバースト補正 + Σ)（H3）
- */
-export type SustainedDamagePlacement = 'separate' | 'attackDamage' | 'boost';
 
 /**
  * いまのモデルの置き場所。マナの録画（V-0185）の tick が H2 と合った（C-0299。H1 の C-0279 は棄却）。

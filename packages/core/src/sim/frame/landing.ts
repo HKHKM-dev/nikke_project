@@ -51,8 +51,7 @@ import type {
   TargetRateTable,
 } from '../../types.ts';
 import { endSecondsToFrame, framesToGameSeconds, gameSecondsToFrame } from '../../time.ts';
-
-export type ConditionMode = 'manual' | 'auto';
+export type { ConditionMode } from '../../inputTypes.ts';
 
 /**
  * 着地点の区間 1 つ（フレーム。[start, end)）。landing は着地点か配分の id、null は着地点が未測定。

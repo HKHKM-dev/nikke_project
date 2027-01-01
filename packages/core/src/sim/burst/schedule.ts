@@ -1,8 +1,8 @@
 // バーストの時刻表。段階ごとに発動フレームが違い、同じ段階の 2 体が CT で交互に撃つこともあるので、発動を 1 回ずつ列挙する。
 // 固定サイクル（fixedCycle.ts）も動的サイクル（dynamic.ts）もこの形を返す。
 import { framesToGameSeconds } from '../../time.ts';
-
-export type BurstStepKey = 'Step1' | 'Step2' | 'Step3';
+import type { BurstStepKey, BurstScheduleModel } from '../../inputTypes.ts';
+export type { BurstStepKey, BurstScheduleModel } from '../../inputTypes.ts';
 export const BURST_STEP_KEYS = ['Step1', 'Step2', 'Step3'] as const satisfies readonly BurstStepKey[];
 
 export type FullBurstWindow = {
@@ -79,8 +79,6 @@ export function hitShareOf(a: BurstActivation): number {
 export function effectFrameOf(a: BurstActivation): number {
   return a.effectFrame ?? a.frame;
 }
-
-export type BurstScheduleModel = 'fixed' | 'dynamic';
 
 /** 「バーストスキルクールタイム X 秒▼」を 1 枠に当てた記録（即時効果。plan/design-stage10.md 4 節） */
 export type CooldownReduction = {

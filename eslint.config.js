@@ -64,7 +64,7 @@ export default tseslint.config(
     },
   },
   {
-    // 入力・定義（sim/ の外）は、計算（sim/）の値を読まない（plan/design-core-sim-calc-roles.md 9.3 節の B-2）。同じ規則は後の設定が
+    // 入力・定義（sim/ の外）は、計算（sim/）を、型も含めて読まない（plan/design-core-sim-calc-roles.md 9.3 節の B-2・B-3）。同じ規則は後の設定が
     // 前の設定を消すので、上の records/ の制約もここに並べる
     files: ['packages/core/src/**/*.ts'],
     ignores: [
@@ -79,7 +79,10 @@ export default tseslint.config(
         {
           patterns: [
             RECORDS_IMPORT,
-            { group: ['**/sim/*', '**/sim/**'], allowTypeImports: true, message: '入力・定義から sim/ の値を読まない' },
+            {
+              group: ['**/sim/*', '**/sim/**'],
+              message: '入力・定義から sim/ を読まない（型は inputTypes.ts か skills/ に置く）',
+            },
             {
               group: ['./index.ts', '../index.ts', '../**/index.ts', '@nikke/core'],
               message: 'src/index.ts を経由せず、直に読む',

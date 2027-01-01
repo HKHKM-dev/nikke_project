@@ -355,3 +355,4 @@ B-1 の PR では、その時の main に当て直して、もう一度確かめ
 - 2027-01-01: オーナーが 9.7 節の 4 点を承認した。B-1（移すだけの段）を実装し、リファクタリングの時期の決まりを [pr-guide.md](pr-guide.md)「コードの整理をいつ行うか」に置いた。
 - 2027-01-01: B-1 を入れた（#1852）。B-4 の 1 で、`frame/plan.ts` を `sim/skillHits.ts`（倍率ダメージと持続ダメージのヒット）と `sim/triggerDamage.ts`（1 トリガーの値）に割った。
 - 2027-01-01: B-4 の 1 を入れた（#1853）。B-2 で、結果の型を `sim/teamResultTypes.ts`、`toTimelineSlots` を `sim/timelineSlots.ts`、遅れの表を `burstDelays.ts` に移し、ESLint で入力・定義から計算の値を読めないようにした。
+- 2027-01-01: B-2 を入れた（#1854）。B-3 で、入力の型を `inputTypes.ts`、変わった後の武器の型を `skills/changedWeapon.ts` に移し、型の import も ESLint で止めた。入力・定義 → 計算 → 検証の道具、の一方向になった。

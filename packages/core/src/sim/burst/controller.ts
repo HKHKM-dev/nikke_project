@@ -25,6 +25,8 @@ import {
   type CooldownReduction,
   type FullBurstWindow,
 } from './schedule.ts';
+import type { BurstOrder } from '../../inputTypes.ts';
+export type { BurstOrder } from '../../inputTypes.ts';
 
 /** バーストゲージの上限（CDN の target_burst_energy_pershot と同じ単位） */
 export const BURST_GAUGE_MAX = 1_000_000;
@@ -151,11 +153,6 @@ export type BurstControllerState = {
   /** 指定のニケを待ったフレームの数（ほかに撃てる枠があったのに撃たなかった分） */
   orderWaitFrames: number;
 };
-
-/**
- * 段ごとの撃つ順（枠番号の並び。最後まで行ったら初めに戻る。plan/design-burst-order.md 3 節）。段が無い・空の並びは指定なし（左側優先）
- */
-export type BurstOrder = Readonly<Partial<Record<BurstStepKey, readonly number[]>>>;
 
 function canFireAt(unit: BurstUnit | undefined, step: BurstStepKey): boolean {
   return unit != null && (unit.burstStep === step || unit.burstStep === 'AllStep');

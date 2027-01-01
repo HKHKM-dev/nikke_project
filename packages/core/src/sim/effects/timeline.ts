@@ -64,6 +64,8 @@ import {
   type BuffStat,
   type SkillDefinition,
 } from '../../skills/types.ts';
+import type { FrameRange } from '../../inputTypes.ts';
+export type { FrameRange } from '../../inputTypes.ts';
 
 /** 枠 1 つ分の入力。TeamSlotInput ではなく必要な情報だけを受けて循環 import を避ける（planFixedCycle と同じ流儀） */
 export type TimelineSlot = {
@@ -1003,8 +1005,6 @@ export function groupTimeline(timeline: BuffTimeline, slotIndex: number): Timeli
   }
   return groups;
 }
-
-export type FrameRange = { start: number; end: number };
 
 /** 区間の組み立てに渡す着地点（sim/frame/landing.ts の LandingPlan の一部） */
 export type TimelineLandings = {
