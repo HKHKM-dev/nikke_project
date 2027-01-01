@@ -162,7 +162,8 @@
             "en": "The changed weapon fires at the CDN changeWeapon rate (90 rpm), one hit per shot, with the same InstantBox core row as the base weapon (core in every segment). Shots do not use ammo (15 shots without a reload in the 10 s window; infinite ammo and 15 or more cannot be told apart). The first shot is counted from the state of the base weapon at the swap (the start of Full Burst; firstShotAfterSwapFrames 0, 35 frames after the III timer shows 00.00) (V-0679; plan/design-new-chars-1029.md 13.2 b, c)"
           },
           "claims": [
-            "C-0965"
+            "C-0965",
+            "C-1816"
           ]
         },
         {
