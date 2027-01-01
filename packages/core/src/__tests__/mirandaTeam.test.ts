@@ -6,7 +6,8 @@
 // 同じ編成で見る（V-0229。plan/design-ranked-shot-duration.md）。倍率ダメージに乗らないことは、録画 1602 と同じ編成で見る（V-1015）。
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
-import { coreHitRateWithHitRateUp, exponentSumHitRateUp, landingPartsWith } from '../sim/frame/landing.ts';
+import { coreHitRateWithHitRateUp, exponentSumHitRateUp } from '../sim/frame/landingRates.ts';
+import { landingPartsWith } from '../sim/frame/landing.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { hitRateNOf } from '../sim/effects/buffs.ts';

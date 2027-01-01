@@ -4,7 +4,7 @@
 // 「機構が確定したキャラ」は、スキル定義の効果（状態の付与の中身の項目の claims も）と notes（計算に無関係・間接を除く）の根拠がすべて確定（か範囲外）の結論に結び付き、
 // 通常攻撃の条件（コア命中率・弾丸命中率）がその的の表で測られているキャラ。
 import { rangeEnemyPreset, targetProfileOf } from '../enemies.ts';
-import { rateRowOf, targetRateOf } from '../sim/frame/landing.ts';
+import { rateRowOf, targetRateOf } from '../sim/frame/landingRates.ts';
 import type { SkillDefinition, SkillEntry } from '../skills/types.ts';
 import type { CharacterData, EnemyPresetMaster } from '../types.ts';
 import type { ClaimState } from './claims.ts';

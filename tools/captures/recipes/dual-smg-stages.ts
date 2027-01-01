@@ -22,7 +22,7 @@ import { buildTeamInput } from '../../../packages/core/src/records/observations/
 import { METRICS } from '../../../packages/core/src/records/observations/metrics/index.ts';
 import type { CompareSpec } from '../../../packages/core/src/records/observations/types.ts';
 import type { RecordingEntry } from '../../../packages/core/src/records/recordings.ts';
-import { coreHitRateWithHitRateUp, exponentSumHitRateUp } from '../../../packages/core/src/sim/frame/landing.ts';
+import { coreHitRateWithHitRateUp, exponentSumHitRateUp } from '../../../packages/core/src/sim/frame/landingRates.ts';
 import { valuePiecesOf } from '../../../packages/core/src/sim/effects/holders.ts';
 import { runSimulation } from '../../../packages/core/src/sim/engine.ts';
 import { resolveSetup } from './buff-edge.ts';

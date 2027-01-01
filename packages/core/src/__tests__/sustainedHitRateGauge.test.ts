@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import type { EnemyInput } from '../sim/damage.ts';
 import { runFirstPass } from '../sim/frame/firstPass.ts';
-import { bulletHitRateWithHitRateUp, hitRateSpanWith, hitRateSpansOf } from '../sim/frame/landing.ts';
+import { bulletHitRateWithHitRateUp } from '../sim/frame/landingRates.ts';
+import { hitRateSpanWith, hitRateSpansOf } from '../sim/frame/landing.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import { itemsOf } from '../sim/effects/holders.ts';

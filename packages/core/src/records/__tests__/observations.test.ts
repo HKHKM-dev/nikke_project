@@ -31,7 +31,7 @@ import {
   type BurstSchedule,
   videoFrameOf,
 } from '../../sim/burst/schedule.ts';
-import { coreHitRateWithHitRateUp } from '../../sim/frame/landing.ts';
+import { coreHitRateWithHitRateUp } from '../../sim/frame/landingRates.ts';
 import { computeBurstHit } from '../../sim/effects/burstDamage.ts';
 import { runSimulation, type SimResult } from '../../sim/engine.ts';
 import type { TeamInput } from '../../team.ts';

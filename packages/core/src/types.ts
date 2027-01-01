@@ -97,7 +97,7 @@ export type ShotParams = {
   burstEnergyPerShot: number;
   /** フルチャージ時のゲージ倍率（2.5 = ×2.5）。チャージなし武器は 1 */
   fullChargeBurstEnergy: number;
-  /** 照準円（CDN の *_accuracy_circle_scale 等の生値）。計算では、縮む SG の行を選ぶのにだけ使う（sim/frame/landing.ts の rateRowOf） */
+  /** 照準円（CDN の *_accuracy_circle_scale 等の生値）。計算では、縮む SG の行を選ぶのにだけ使う（sim/frame/landingRates.ts の rateRowOf） */
   accuracy?: AccuracyCircle;
   /** 飛ぶ弾（fireType が Instant 以外）の弾速・誘導・爆発の範囲。データとして持つだけで、計算にはまだ使わない */
   projectile?: ProjectileSpec;
@@ -460,7 +460,7 @@ export type CoreHitRateTable = RateTableWithWeaponChanges & {
  * ときの値。core はコア命中率で、着地点の行 base（N = 最初の段の値）に、N ごとの倍率 ratio を掛ける（倍率は着地点によらない）。
  * base を書かない行は、的のコア命中率の表の値（coreHitRate）に ratio を掛ける（SMG・AR の N = −100%。C-0036 の式。V-0870）。
  * bullet は弾丸命中率の N ごとの行（行に無い着地点は表の値のまま）。表に無い N は効かせない。▲と同時に効く区間の引き方は
- * sim/frame/landing.ts の downValueAt（plan/design-maids.md 10 節）
+ * sim/frame/landingRates.ts の downValueAt（plan/design-maids.md 10 節）
  */
 export type HitRateDownTable = Partial<
   Record<
@@ -512,7 +512,7 @@ export type TargetProfile = {
   hitRateDown?: HitRateDownTable;
   /**
    * 武器種ごとの、リロードの明けの撃ち始めのヒット順（1 ヒット目から）の胴体のヒットの割合（C-1554）。行のある武器種は、コア命中率の
-   * 外れをこの撃ち始めの外れとみて、命中率▲を 1 ヒットずつ当てて縮める（sim/frame/landing.ts の startBodyHitRateUp）。省略・行の無い武器種は
+   * 外れをこの撃ち始めの外れとみて、命中率▲を 1 ヒットずつ当てて縮める（sim/frame/landingRates.ts の startBodyHitRateUp）。省略・行の無い武器種は
    * 表の値に C-0036 の式をそのまま当てる
    */
   startBodyRatios?: Readonly<Partial<Record<WeaponType, readonly number[]>>>;

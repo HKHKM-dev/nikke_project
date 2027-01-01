@@ -71,6 +71,25 @@ export * from './sim/frame/events.ts';
 export * from './sim/frame/firing.ts';
 export * from './sim/frame/firstPass.ts';
 export * from './sim/frame/landing.ts';
+export {
+  projectileKeyOf,
+  rateRowOf,
+  projectileRowListedUnmeasured,
+  targetRateOf,
+  type HitRateDownAt,
+  hitRateDownAt,
+  type CoreHitRateUpForm,
+  coreHitRateAt,
+  coreHitRateUpFormOf,
+  coreHitRateUpIsExponent,
+  bulletHitRateAt,
+  coreHitRateWithHitRateUp,
+  startBodyHitRateUp,
+  exponentSumHitRateUp,
+  bulletHitRateWithHitRateUp,
+  hitRateUpRaisesBulletHitRate,
+} from './sim/frame/landingRates.ts';
+export * from './sim/frame/landingNotes.ts';
 export * from './sim/frame/shooter.ts';
 export * from './sim/frame/shots.ts';
 export * from './sim/engine.ts';

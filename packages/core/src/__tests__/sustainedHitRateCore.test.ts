@@ -10,11 +10,8 @@ import {
   bulletHitRateWithHitRateUp,
   coreHitRateWithHitRateUp,
   exponentSumHitRateUp,
-  hitRateSpansOf,
-  landingPartsOf,
-  landingPartsWith,
-  landingTriggerDamage,
-} from '../sim/frame/landing.ts';
+} from '../sim/frame/landingRates.ts';
+import { hitRateSpansOf, landingPartsOf, landingPartsWith, landingTriggerDamage } from '../sim/frame/landing.ts';
 import { perShotDamageOf } from '../sim/triggerDamage.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
