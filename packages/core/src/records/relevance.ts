@@ -606,7 +606,7 @@ function teamHasTrigger(recording: RecordingEntry, ctx: RelevanceContext, matche
   });
 }
 
-const HP_READ = /"(selfHp\w*|lowestHp\w*|perLostHp)"/;
+const HP_READ = /"(selfHp\w*|adjacentHp\w*|lowestHp\w*|perLostHp)"/;
 const isHealUp = (stat: unknown): boolean => stat === 'healDealt' || stat === 'healTaken';
 
 /** 編成に、HP の割合を読む効果（HP 回復量▲ 自身の条件は除く）か、経路 hp を読む notes を持つキャラがいるか（宝物版のスロットも見る） */

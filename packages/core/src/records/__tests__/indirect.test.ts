@@ -203,6 +203,12 @@ it('treats healing received up as irrelevant without an effect reading the HP ra
   // 1689 には HP の割合を読む A2 がいる
   const withReader = named(rec('1689'), 'エヌ : ミラクルフェアリー skill2.effects[0]');
   expect(notRelevantReason(withReader, obs({ recording: '1689', kind: 'total' }), rec('1689'), ctx)).toBeUndefined();
+  // 両隣の HP を読むフローラ（宝物版の S2）も読む側
+  const flora = {
+    ...rec('0227'),
+    team: [...rec('0227').team, { slot: 3, rid: 411, name: 'フローラ', controlled: false }],
+  };
+  expect(notRelevantReason(up, obs({ recording: '0227', kind: 'hit' }), flora, ctx)).toBeUndefined();
 });
 
 describe('キャラ単位の判定と表示', () => {
