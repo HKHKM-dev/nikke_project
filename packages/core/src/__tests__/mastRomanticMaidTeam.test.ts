@@ -164,9 +164,8 @@ describe('ほろ酔いの命中率▼（的の▼の表）', () => {
     expect([...seen].sort()).toEqual([1, 2, 3]);
   });
 
-  // 10 節（C-1828）: 常時の命中率▲ +20%（OL）を持たせても、和が負の区間（ほろ酔い 2・3 スタック）は、▲の無いときと同じ▼の側の値になる。
-  // 和が 0 の区間（1 スタック）は表を使わない
-  it('keeps the decrease-only values under a constant Hit Rate increase while the sum is negative (both passes)', () => {
+  // 10 節（C-1828・C-1829）: 常時の命中率▲ +20%（OL）を持たせても、ほろ酔いの区間は▲の無いときと同じ▼の側の値になる（1 スタックは和が 0）
+  it('keeps the decrease-only values under a constant Hit Rate increase (both passes)', () => {
     const up: BuildEffect = {
       source: { kind: 'overload', name: { ja: '', en: '' }, level: 15 },
       stat: 'hitRate',
@@ -188,9 +187,8 @@ describe('ほろ酔いの命中率▼（的の▼の表）', () => {
       seen.add(stacks);
       const core = s.trigger.boost.core / (slot.character.shot.coreDamageRate - 1 + s.buffs.coreDamage);
       const rate = landingMix(RANGE_BIGARMS, span.landing).reduce((sum, { landing, weight }) => {
-        const row = stacks === 1 ? RANGE_BIGARMS.coreHitRate.MG : table.core!.base!;
-        const value = (row as Record<string, number>)[landing.id] ?? (row as Record<string, number>)[landing.band]!;
-        return sum + weight * value * (stacks === 1 ? 1 : table.core!.ratio[`-0.${stacks * 2}`]!);
+        const row = table.core!.base! as Record<string, number>;
+        return sum + weight * (row[landing.id] ?? row[landing.band]!) * table.core!.ratio[`-0.${stacks * 2}`]!;
       }, 0);
       expect(core).toBeCloseTo(rate, 9);
     }

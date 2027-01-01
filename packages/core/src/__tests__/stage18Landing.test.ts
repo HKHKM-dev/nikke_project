@@ -563,19 +563,19 @@ describe('命中率▼の表（C-1734・C-0975。plan/design-maids.md 8 節）',
     expect(coreHitRateAt(0.1179, { n: 0.2 - 1, up: 0.2 }, d)).toBe(0.1179);
   });
 
-  // 10 節（C-1828）
-  it('reads the MG table by the decrease side alone while a Hit Rate increase is also active and the sum is negative', () => {
+  // 10 節（C-1828・C-1829）
+  it('reads the MG table by the decrease side alone while a Hit Rate increase is also active', () => {
     // ▲ +20% と▼ 2 スタック（−40%）: 和の −0.2 ではなく、▼の側の −0.4 の値
     expect(coreHitRateAt(0.9626, { n: 0.2 - 0.4, up: 0.2 }, down('nearA'))).toBeCloseTo(0.515 * 0.46, 12);
     expect(bulletHitRateAt(0.9917, { n: 0.2 - 0.4, up: 0.2 }, down('farB'))).toBe(0.74);
     // アンカー：イノセントメイドの S2 とほろ酔い 1 スタック（和は表のキーでない）
     expect(coreHitRateAt(0.965, { n: 0.1013 - 0.2, up: 0.1013 }, down('midNear'))).toBeCloseTo(0.378, 12);
-    // 和が 0 なら表を使わず、表の値のまま
-    expect(coreHitRateAt(0.9626, { n: 0, up: 0.2 }, down('nearA'))).toBe(0.9626);
-    // 和が正なら▲の式（和の N）
-    expect(coreHitRateAt(0.9626, { n: 0.4 - 0.2, up: 0.4 }, down('nearA'))).toBe(
-      coreHitRateWithHitRateUp(0.9626, 0.4 - 0.2),
-    );
+    // 和が 0 以上でも同じ（C-1829。レオナの S2 とほろ酔い 1 スタック）
+    for (const up of [0.2, 0.2028, 0.4]) {
+      expect(coreHitRateAt(0.965, { n: up - 0.2, up }, down('midNear'))).toBeCloseTo(0.378, 12);
+    }
+    // ▲だけなら▲の式
+    expect(coreHitRateAt(0.9626, { n: 0.2, up: 0.2 }, down('nearA'))).toBe(coreHitRateWithHitRateUp(0.9626, 0.2));
     const mg = autoConditionAt(profile, at('farA'), MG, { n: 0.2 - 0.6, up: 0.2 }, MANUAL);
     expect(mg.coreHitRate).toBeCloseTo(0.086 * 0.2, 12);
     expect(mg.hitRate).toBe(0.722);

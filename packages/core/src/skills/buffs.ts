@@ -289,7 +289,7 @@ export type BuffTotals = {
 
 /**
  * 命中率の和（plan/design-maids.md 10 節）。n は▲▼を足した符号つきの和 N（BuffTotals.hitRate）、up はそのうちの▲の側（正の値）の和
- * （BuffTotals.hitRateUp）。的の▼の表は、n < 0 の区間に▼の側の和 n − up で引く（frame/landing.ts の downValueAt）。
+ * （BuffTotals.hitRateUp）。的の▼の表は、▼の側の和 n − up で引く（frame/landing.ts の downValueAt）。
  * singlePellet はペレットの数の固定が効いているか（C-1074: その発は外れない。frame/landing.ts の landingPartsWith）
  */
 export type HitRateN = { readonly n: number; readonly up: number; readonly singlePellet?: true };
