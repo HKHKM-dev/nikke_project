@@ -155,31 +155,31 @@ export type ResolvedDamageEffect = ResolvedSkillDamage & {
    * （窓の外の間隔）で、実際の発動は sim/effects/cycles.ts の cycleFires が決める。damage 効果ではキーごと無い
    */
   cycle?: { step: number; steps: number };
-  /** damage の発火の条件（plan/design-kurumi-s2.md 2.2・2.3 節）。sim/frame/plan.ts の planSkillHits が絞る */
+  /** damage の発火の条件（plan/design-kurumi-s2.md 2.2・2.3 節）。sim/skillHits.ts の planSkillHits が絞る */
   condition?: EffectCondition;
-  /** きっかけからの遅れ（フレーム）。sim/frame/plan.ts の planSkillHits がそのフレームのバフで出す */
+  /** きっかけからの遅れ（フレーム）。sim/skillHits.ts の planSkillHits がそのフレームのバフで出す */
   delayFrames?: number;
-  /** バーストの倍率ダメージの分かれたヒットのそれぞれに出す（dot はそれぞれで付ける。sim/frame/plan.ts の planSkillHits） */
+  /** バーストの倍率ダメージの分かれたヒットのそれぞれに出す（dot はそれぞれで付ける。sim/skillHits.ts の planSkillHits） */
   perBurstHit?: true;
   /** 1 回の発動のヒット数と、ヒットの間（フレーム。plan/design-new-chars-1029.md 5.2 節） */
   hits?: number;
   hitIntervalFrames?: number;
   /**
    * エレグの S1（C-0766）: 等分したヒットの、delayFrames 後からの遅れ（multiplier は 1 ヒットの値 = 定義の値 ÷ ヒットの数）と、値を決める
-   * 発火からのフレーム数（sim/frame/plan.ts の planSkillHits。N 回（hits）は 0 = 発火のフレーム。無ければヒットのフレームの値）
+   * 発火からのフレーム数（sim/skillHits.ts の planSkillHits。N 回（hits）は 0 = 発火のフレーム。無ければヒットのフレームの値）
    */
   hitOffsets?: number[];
   valueDelayFrames?: number;
-  /** イサベルの S2（V-0632）: 値を発火の直前のもので決める（sim/frame/plan.ts の planSkillHits） */
+  /** イサベルの S2（V-0632）: 値を発火の直前のもので決める（sim/skillHits.ts の planSkillHits） */
   valueBeforeFire?: true;
   /**
-   * 同 5.3 節: 前の発動のフレームに自分が state なら、次の発動までを seconds 秒縮める（sim/frame/plan.ts の shortenedTimerFrames）。
+   * 同 5.3 節: 前の発動のフレームに自分が state なら、次の発動までを seconds 秒縮める（sim/effects/timeline.ts の shortenedTimerFrames）。
    * window なら、自分のバースト使用のフレームから durationFrames の間（縮めた次の発動のフレームだけで見る）
    */
   periodShorten?: ResolvedPeriodShorten;
   /**
    * 蓄積して爆発するダメージ（plan/design-accumulate-explosion.md 2.1 節）: 窓の長さ（フレーム）と爆発の遅れ。最大量の倍率は multiplier。
-   * team（烙印）は sim/frame/plan.ts の planSkillHits が爆発のヒットを置き、self（蓄積爆破）は sim/frame/firstPass.ts が付け方と爆発のフレームを
+   * team（烙印）は sim/skillHits.ts の planSkillHits が爆発のヒットを置き、self（蓄積爆破）は sim/frame/firstPass.ts が付け方と爆発のフレームを
    * 決める（ratio は溜める割合）。どちらも sim/engine.ts の 2 パス目が累計を値にする
    */
   accumulate?:
@@ -190,18 +190,18 @@ export type ResolvedDamageEffect = ResolvedSkillDamage & {
    * 召喚の攻撃は 2 以上の数も書ける）
    */
   gaugePerHit?: number;
-  /** 倍率に掛ける、発火のフレームの自分のその状態のスタック数・カウンタの値・敵のその状態のスタック数（sim/frame/plan.ts の planSkillHits） */
+  /** 倍率に掛ける、発火のフレームの自分のその状態のスタック数・カウンタの値・敵のその状態のスタック数（sim/skillHits.ts の planSkillHits） */
   perCount?: DamageEffect['perCount'];
-  /** perCount の数だけ、倍率を掛けずに 1 つずつこの間隔（秒）で出す（sim/frame/plan.ts の planSkillHits） */
+  /** perCount の数だけ、倍率を掛けずに 1 つずつこの間隔（秒）で出す（sim/skillHits.ts の planSkillHits） */
   perCountIntervalSeconds?: number;
   /**
-   * perCount の数だけ、delayFrames 後からこのフレーム数ごとに出す（damage）か付ける（dot）（sim/frame/plan.ts の
+   * perCount の数だけ、delayFrames 後からこのフレーム数ごとに出す（damage）か付ける（dot）（sim/skillHits.ts の
    * planSkillHits）
    */
   perCountIntervalFrames?: number;
   /**
    * 持続ダメージ（dot）の 1 tick なら、間隔と維持の秒。trigger は付く時で、tick のフレームは
-   * sim/frame/plan.ts の dotTickFrames が決める。damage 効果ではキーごと無い
+   * sim/frame/dot.ts の dotTickFrames が決める。damage 効果ではキーごと無い
    */
   dot?: {
     intervalSeconds: number;
@@ -237,7 +237,7 @@ export type ResolvedDamageEffect = ResolvedSkillDamage & {
     copyEachTick?: true;
     /**
      * 「〈状態〉解除まで」の状態（定義の durationUntil: { stateEnd }。durationSeconds は無限）。付いたフレームを含む自分の件の
-     * 終わりより後の tick を出さない（sim/frame/plan.ts の planSkillHits）
+     * 終わりより後の tick を出さない（sim/skillHits.ts の planSkillHits）
      */
     untilStateEnd?: NamedStateId;
   };
@@ -289,7 +289,7 @@ export function resolveBurstDamage(
 /** 定義の各 damage 効果を Lv の数値に解決する。support が 'unsupported' のスキルは空 */
 /**
  * 発火のフレーム fire の倍率ダメージのヒットのフレーム（plan/design-new-chars-1029.md 5.2 節）。delayFrames の後に
- * N ヒット（hits。無ければ 1）を hitIntervalFrames おきに出し、戦闘の終わりを越えるヒットは出さない。2 パス目（sim/frame/plan.ts）のヒットと、
+ * N ヒット（hits。無ければ 1）を hitIntervalFrames おきに出し、戦闘の終わりを越えるヒットは出さない。2 パス目（sim/skillHits.ts）のヒットと、
  * 1 パス目（sim/frame/firstPass.ts）のヒットごとのゲージ（gaugePerHit。V-0545）が同じ列を使う
  */
 export function damageHitFramesOf(
@@ -313,7 +313,7 @@ export function damageHitFramesOf(
  * perCount の数だけのヒット（付与）の、発火 frame からのフレーム。k 個目（0 始まり）は、秒の間隔なら
  * delay + floor(k × 間隔 ÷ 0.017) 後（端数を持ち越す。粘着榴弾の起爆。C-0726。オートファイアの順番の攻撃は、フルチャージの発の 44f 後から
  * 0.2 秒ごと。V-0552。plan/design-skill-stage14.md 2.5 節）、フレーム数の間隔なら delay + k × 間隔の後（キャプチャーチェーン。C-0745）。
- * 戦闘の終わり（end）より前だけ。2 パス目（sim/frame/plan.ts）のヒットと、1 パス目
+ * 戦闘の終わり（end）より前だけ。2 パス目（sim/skillHits.ts）のヒットと、1 パス目
  * （sim/frame/firstPass.ts）のヒットごとのゲージ（gaugePerHit）が同じ列を使う
  */
 export function perCountFrames(
@@ -334,7 +334,7 @@ export function perCountFrames(
 /**
  * 発火のフレーム fire の倍率ダメージのヒットのフレーム（plan/design-skill-stage14.md 2.5 節）。perCount の数だけ
  * 1 つずつ出すなら（splitsPerCount。count は発火のフレームの数）perCountFrames、そうでなければ damageHitFramesOf。2 パス目
- * （sim/frame/plan.ts）のヒットと、1 パス目（sim/frame/firstPass.ts）のヒットごとのゲージ（gaugePerHit）が同じ列を使う
+ * （sim/skillHits.ts）のヒットと、1 パス目（sim/frame/firstPass.ts）のヒットごとのゲージ（gaugePerHit）が同じ列を使う
  */
 export function effectHitFrames(
   effect: Pick<
@@ -737,9 +737,9 @@ export function resolveDotEffects(
         r.perCountIntervalFrames = effect.perCountIntervalFrames!;
       }
       if (auto && effect.projectileExplosion === true) r.projectileExplosion = true;
-      // バーストのヒットごとに付ける（sim/frame/plan.ts の dot の付くフレーム。plan/design-sakura-bis.md 2.2 節）
+      // バーストのヒットごとに付ける（sim/skillHits.ts の dot の付くフレーム。plan/design-sakura-bis.md 2.2 節）
       if (!auto && effect.perBurstHit === true) r.perBurstHit = true;
-      // 付くフレームの条件（sim/frame/plan.ts の dotApplicationFrames が絞る）
+      // 付くフレームの条件（sim/skillHits.ts の dotApplicationFrames が絞る）
       if (!auto && effect.condition) r.condition = resolveCondition(effect.condition, skill, levels[slot]);
       // 持続ダメージ▲は「持続ダメージ」にだけ掛ける。自動攻撃は持続ダメージではない（plan/design-sustained-damage-up.md 3.2 節）。
       // sustained: false の dot（暴風）も持続ダメージではない（plan/design-mast.md 2.3 節）
@@ -1107,7 +1107,7 @@ export function oneHitValue(hit: BurstHitResult, crit: boolean, core = false, di
 
 /**
  * 1 回の発動の、当たったヒットを足し合わせる（plan/design-burst-split-hits.md 4.2 節）。各ヒットは倍率の
- * share ぶん。撃つ側のバフも敵の側のデバフも発動の直前の値で見る（sim/frame/plan.ts の burstHitBuffs。plan/design-burst-landing.md 11 節）
+ * share ぶん。撃つ側のバフも敵の側のデバフも発動の直前の値で見る（sim/skillHits.ts の burstHitBuffs。plan/design-burst-landing.md 11 節）
  * ので、ヒットごとに違いうるのは、同じ発動で自分に付いた効果がヒットまで続いているか（同じ発動の▲がヒットに乗るキャラ。同 10 節）
  * だけ。perActivation・perEffect は share で重みをつけて足し、受けるダメージ（damageTakenMultiplier）は share で重みをつけた平均に
  * する（ほかの欄は最初のヒットのまま）。1 ヒット（share 1）ならそのまま返す

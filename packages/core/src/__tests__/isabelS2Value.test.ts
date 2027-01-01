@@ -3,7 +3,8 @@
 // イサベルの S2 と同じフレームに付く（どちらも 15 秒ごと。C-0418・C-0402）ので、ヒットの時点では付いているが乗らない
 import { describe, expect, it } from 'vitest';
 import { isInFullBurst } from '../sim/burst/schedule.ts';
-import { burstSnapshotState, planTeamRun } from '../sim/frame/plan.ts';
+import { burstSnapshotState } from '../sim/skillHits.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import raw from '../../data/skills/231.json' with { type: 'json' };
 import { fixedTeam } from './teamHelpers.ts';

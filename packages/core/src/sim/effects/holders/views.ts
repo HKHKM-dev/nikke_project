@@ -275,7 +275,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     return chanceStackLevelsAt(selfStateItemsAt(track, frame), frame, track.origin.grant.maxStacks ?? 1);
   };
   // エレグの段 3（plan/design-elegg-s3.md 3.2 節）: 条件 enemyState が見る、敵の状態の件の列（付与で付いた状態と、持続ダメージの状態）。
-  // damage の enemyState（sim/frame/plan.ts の damageConditionHolds）と同じく、そのフレームに付いた件も入れる
+  // damage の enemyState（sim/skillHits.ts の damageConditionHolds）と同じく、そのフレームに付いた件も入れる
   const enemyStateTracks = tracks.filter(
     (t) => t.holder === ENEMY && (t.origin.kind === 'state' || t.origin.kind === 'enemyState'),
   );

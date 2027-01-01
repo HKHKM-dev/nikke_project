@@ -15,7 +15,8 @@ import {
   landingPartsWith,
   landingTriggerDamage,
 } from '../sim/frame/landing.ts';
-import { perShotDamageOf, planTeamRun } from '../sim/frame/plan.ts';
+import { perShotDamageOf } from '../sim/triggerDamage.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { hitRateNOf } from '../sim/effects/buffs.ts';
 import type { TeamInput } from '../team.ts';

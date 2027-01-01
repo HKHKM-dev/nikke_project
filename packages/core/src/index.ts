@@ -21,6 +21,15 @@ export * from './buildSnapshot.ts';
 export * from './shiftypad.ts';
 export * from './team.ts';
 export * from './sim/frame/plan.ts';
+export * from './sim/triggerDamage.ts';
+export * from './sim/skillHits.ts';
+export {
+  DOT_LATER_TICK_DELAY_SECONDS,
+  dotTickFrames,
+  dotTickTracker,
+  dotTicks,
+  groupDotsByState,
+} from './sim/frame/dot.ts';
 export * from './skills/types.ts';
 export { parseSkillDefinition, parseSkillSupportIndex } from './skills/parse/definition.ts';
 export * from './skills/states.ts';

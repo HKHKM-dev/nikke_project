@@ -169,7 +169,7 @@ export function createHolderLists(slots: readonly TimelineSlot[], options: Holde
     burstCooldownAt: (holder, frame) => cooldownSum(holder, (it) => it.start <= frame && frame < it.end),
     burstCooldownStartedAt: (holder, frame) => cooldownSum(holder, (it) => it.start === frame),
     hasBurstCooldownTracks: (holder) => (cooldownViews[holder] ?? []).length > 0,
-    // holdsAt の selfState と違い、段によらず frame より前に付いた件だけを見る（sim/frame/plan.ts の selfStateHolds と同じ規則にする）。
+    // holdsAt の selfState と違い、段によらず frame より前に付いた件だけを見る（sim/skillHits.ts の selfStateHolds と同じ規則にする）。
     // 段は 1 始まりなので、付いていればスタック数は 1 以上
     selfStateAt: (holder, state, frame) => selfStackCountAt(holder, state, frame) > 0,
     stateStartedAt: (holder, state, frame) => {

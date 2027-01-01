@@ -1,6 +1,6 @@
 // 1 パス目（../firstPass.ts の runFirstPassOnce）の、カウンタが上限に届いた時（{ counterFull }）のきっかけのヒットのゲージ
 // （plan/design-mihara-bc-gauge.md 3 節。V-0761）: 倍率ダメージのヒット（gaugePerHit）・持続ダメージの付けた時（gaugeOnApply）と
-// 刻み（gaugeOnTick）を、2 パス目（sim/frame/plan.ts の planSkillHits）と同じ規則のフレームのゲージに予約する。
+// 刻み（gaugeOnTick）を、2 パス目（sim/skillHits.ts の planSkillHits）と同じ規則のフレームのゲージに予約する。
 import { counterMax, type CounterId } from '../../../skills/counters.ts';
 import {
   effectHitFrames,
@@ -44,7 +44,7 @@ type DotTickGauge = {
   anchor: number | null;
   k: number;
   cancels: TriggerTracker[];
-  /** 敵のスタック量▲（sim/frame/plan.ts の dotStackUps と同じく、同じ状態の付与として基点を付け直す。▲のヒットのゲージは溜めない） */
+  /** 敵のスタック量▲（sim/skillHits.ts の dotStackUps と同じく、同じ状態の付与として基点を付け直す。▲のヒットのゲージは溜めない） */
   ups: { tracker: TriggerTracker; enemyState: EnemyStateCheck | undefined }[];
 };
 

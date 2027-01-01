@@ -88,7 +88,7 @@ function resolveCycleEffect(
       effectIndex,
       cycle: { step: i, steps: effect.steps.length },
     };
-    // 段のダメージの遅れ（sim/frame/plan.ts が射撃の delayFrames 後に出す。C-0651）
+    // 段のダメージの遅れ（sim/skillHits.ts が射撃の delayFrames 後に出す。C-0651）
     if (step.delayFrames !== undefined) r.delayFrames = step.delayFrames;
     const assumes = step.assumes ?? effect.assumes;
     if (assumes) r.assumes = assumes;

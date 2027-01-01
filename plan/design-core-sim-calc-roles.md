@@ -234,7 +234,7 @@ packages/core/src/
 <!-- prettier-ignore -->
 | 順 | ファイル（いまの行数） | 割り方 | 守ること |
 | --- | --- | --- | --- |
-| 1 | `frame/plan.ts`（約 1,370） | 2 パス目の倍率ダメージと持続ダメージのヒット（約 950 行）を `sim/skillHits.ts` に移す。1 パス目の入口は残す | 1 トリガーの値の `slotTriggerDamage`・`slotHitTriggerDamage` は、両方の下の別のファイルに出す（入口・2 パス目・`engine.ts` が読む）。`shotSkillDamageOf`・`burstHitBuffs` は `skillHits.ts` に 1 つだけ置き、入口と `engine.ts` が読む |
+| 1 | `frame/plan.ts`（約 1,370） | 2 パス目の倍率ダメージと持続ダメージのヒット（約 950 行）を `sim/skillHits.ts` に移す。1 パス目の入口は残す | 1 トリガーの値の `slotTriggerDamage`・`slotHitTriggerDamage` は、両方の下の別のファイルに出す（入口・2 パス目・`engine.ts` が読む）。`burstHitBuffs` は `skillHits.ts` に 1 つだけ置き、`engine.ts` も読む。`shotSkillDamageOf` は 1 トリガーの値に畳む関数で、`skillHits.ts` は読まないので、`slotTriggerDamage` と同じファイルに置く |
 | 2 | `frame/landing.ts`（約 1,430） | 命中率の表を引く関数（約 320 行）と、画面の注記（約 350 行）を分ける。PR の中で、別のコミットにする | 注記 → 本体 → 表と、注記 → 表の片向き。覚え書きの `MANUAL_PART_CACHE`・`PARTS_WITH_CACHE` は、使う関数と一緒に本体に残す。テストがモックする `hitRateSpanWith` も本体に残す |
 | 3 | `sim/engine.ts`（約 900） | 注記（約 90 行）と、出来事の一覧（`traceEvents`。約 90 行）を分ける | `shotParts` は本体の集計と `traceEvents` の両方が値で読むので、両方の下の別のファイルに出す。出さないと import が循環する |
 | 4 | `timeline.ts`（約 1,040） | 発火のフレームと窓を作る部分（`replayCache` から `unionItems` まで。約 400 行）と、区間を作る部分を分ける | この境目なら、互いの参照は無い。覚え書きの `replayCache` と、その鍵になる空の配列 `NO_HEALS` は、`eventsOf` と一緒に動かす |
@@ -353,3 +353,4 @@ B-1 の PR では、その時の main に当て直して、もう一度確かめ
 - 2027-01-01: オーナーの決定を受けて、中身を割る段（B-3・B-4）を足した。相互検証に回す。
 - 2027-01-01: 相互検証（agy・codex）の指摘を反映した（9.8・9.9 節）。割る順を変え、確かめることを段ごとの表にした。
 - 2027-01-01: オーナーが 9.7 節の 4 点を承認した。B-1（移すだけの段）を実装し、リファクタリングの時期の決まりを [pr-guide.md](pr-guide.md)「コードの整理をいつ行うか」に置いた。
+- 2027-01-01: B-1 を入れた（#1852）。B-4 の 1 で、`frame/plan.ts` を `sim/skillHits.ts`（倍率ダメージと持続ダメージのヒット）と `sim/triggerDamage.ts`（1 トリガーの値）に割った。

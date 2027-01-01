@@ -721,7 +721,7 @@ function dotKindMatches(h: SimResult['skillHits'][number], kind: 'apply' | 'tick
   return h.effect.dot !== undefined && (h.onApply === true) === (kind === 'apply');
 }
 
-/** dotHitVideoFrames（V-0546）。付けた時のヒットは onApply の印（sim/frame/plan.ts の planSkillHits） */
+/** dotHitVideoFrames（V-0546）。付けた時のヒットは onApply の印（sim/skillHits.ts の planSkillHits） */
 function dotHitVideoFrames(result: SimResult, ctx: MetricContext): number[] {
   return eventFrames(result, withArgs(ctx, { event: dotEventOf(ctx) }));
 }

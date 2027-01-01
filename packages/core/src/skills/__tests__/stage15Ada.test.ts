@@ -95,7 +95,7 @@ describe('周期の発火の窓と短縮（C-0787・C-0788）', () => {
       cooldownReductions: [],
     }) as unknown as BurstSchedule;
   const trigger = { everySeconds: 2, carry: true as const };
-  // 2 パス目は、発火のフレームを条件 inFullBurst で絞る（sim/frame/plan.ts の damageConditionHolds）
+  // 2 パス目は、発火のフレームを条件 inFullBurst で絞る（sim/skillHits.ts の damageConditionHolds）
   const inFullBurst = (a: number) => (f: number) => a + 6 <= f && f < a + 594;
   const window = { window: { trigger: 'burstUse' as const, durationFrames: 588 }, seconds: 1 };
   const noState = () => false;

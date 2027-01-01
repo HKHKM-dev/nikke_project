@@ -44,7 +44,7 @@ import { asRecording, predictionRids, withPlannedValues, type PredictionFile } f
 import type { RecordingEntry } from '../src/records/recordings.ts';
 import { runSimulation, type SimResult } from '../src/sim/engine.ts';
 import type { BurstHitResult } from '../src/sim/effects/burstDamage.ts';
-import type { SkillHitEvent } from '../src/sim/frame/plan.ts';
+import type { SkillHitEvent } from '../src/sim/skillHits.ts';
 import type { TeamInput } from '../src/team.ts';
 import {
   PREDICTIONS_DIR,

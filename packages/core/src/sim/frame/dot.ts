@@ -1,6 +1,5 @@
-// 持続ダメージ（dot）のまとまりと tick の規則。sim/frame/plan.ts の planSkillHits（ダメージ）と
+// 持続ダメージ（dot）のまとまりと tick の規則。sim/skillHits.ts の planSkillHits（ダメージ）と
 // sim/frame/firstPass.ts（ゲージの予約）の両方が使うので、循環 import を避けて 1 つのモジュールに置く（plan/design-raven-s1.md 8 節の 2）。
-// sim/frame/plan.ts から同じ名前で再エクスポートする
 import type { ResolvedDamageEffect } from '../effects/burstDamage.ts';
 import type { NamedStateId } from '../../skills/states.ts';
 import type { DotFirstTick } from '../../skills/types.ts';

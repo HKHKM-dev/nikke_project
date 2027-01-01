@@ -532,7 +532,7 @@ export type HolderLists = {
   lowerCurrentHp(slotIndex: number, frame: number, ratio: number): void;
   /**
    * V-0545（plan/design-new-chars-1029.md 11.2 節の b）: 枠 holder が自分の状態 state（家族の根なら家族のどれか）をフレーム frame に
-   * 持つか。sim/frame/plan.ts の damage の selfState と同じく、静的な状態か、frame より前に付いて frame に続いている件を見る。1 パス目が
+   * 持つか。sim/skillHits.ts の damage の selfState と同じく、静的な状態か、frame より前に付いて frame に続いている件を見る。1 パス目が
    * 周期の短縮（periodShorten）を追うのに、frame までに登録した件で呼ぶ
    */
   selfStateAt(holder: number, state: NamedStateId, frame: number): boolean;
@@ -566,7 +566,7 @@ export type HolderLists = {
   endedAt(holder: number, state: NamedStateId, frame: number): boolean;
   /**
    * 枠 holder の自分の状態 state のスタック数（selfStateAt と同じ件の段の最大。
-   * 静的な状態は 1、無ければ 0。plan/design-skill-stage14.md 2.5 節）。sim/frame/plan.ts の damage の perCount { state }
+   * 静的な状態は 1、無ければ 0。plan/design-skill-stage14.md 2.5 節）。sim/skillHits.ts の damage の perCount { state }
    * と同じ見え方で、1 パス目がオートファイアの順番の攻撃の
    * ヒットごとのゲージ（gaugePerHit）を予約するのに、frame までに登録した件で呼ぶ
    */

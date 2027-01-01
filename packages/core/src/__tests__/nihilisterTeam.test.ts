@@ -6,7 +6,8 @@ import { HEXAGON_AFTER_ACTIVATION_FRAMES, effectFrameOf, hexagonFrameOf, hitFram
 import { gameSecondsToFrames } from '../time.ts';
 import { timerFrames } from '../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { dotTickFrames, planTeamRun } from '../sim/frame/plan.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
+import { dotTickFrames } from '../sim/frame/dot.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';
 import { rawDefinition } from './data.ts';

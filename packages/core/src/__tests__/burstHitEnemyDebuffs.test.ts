@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { hitFrameOf } from '../sim/burst/schedule.ts';
 import { computeTriggerDamage, defenceAfterDown } from '../sim/damage.ts';
-import { burstHitBuffs, burstSnapshotState, planTeamRun } from '../sim/frame/plan.ts';
+import { burstHitBuffs, burstSnapshotState } from '../sim/skillHits.ts';
+import { planTeamRun } from '../sim/frame/plan.ts';
 import { runSimulation } from '../sim/engine.ts';
 import { fixedTeam, skillValueOf } from './teamHelpers.ts';
 

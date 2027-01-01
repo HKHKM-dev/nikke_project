@@ -316,7 +316,7 @@ export function resolveSelfState<E extends SkillEffect>(effect: E, lookup: SelfS
   const has = lookup(self.state);
   if (has === undefined) return effect;
   // スタック数の条件は、付けうる枠が無ければ満たさない（plan/design-skill-stage3.md 1.4 節）。静的な状態（1 段）は
-  // 件を見る段（sim/effects/holders.ts・sim/frame/plan.ts。sim/effects/holders/items.ts の stacksHold）で決める。上の端（stacksBelow）だけの条件は、
+  // 件を見る段（sim/effects/holders.ts・sim/skillHits.ts。sim/effects/holders/items.ts の stacksHold）で決める。上の端（stacksBelow）だけの条件は、
   // 付けうる枠が無ければ 0 段で満たす（plan/design-maxwell-om.md 2.2 節）
   if (isStacksCondition(self)) {
     if (has) return effect;
@@ -346,7 +346,7 @@ export function resolveSelfHp<E extends SkillEffect>(
 ): E | null {
   const condition = 'condition' in effect ? effect.condition : undefined;
   const hp = condition?.selfHp;
-  // 決めるのは passive だけ。timed の「以下」の形（sim/effects/holders.ts）と damage の「以上」の形（sim/frame/plan.ts）は、
+  // 決めるのは passive だけ。timed の「以下」の形（sim/effects/holders.ts）と damage の「以上」の形（sim/skillHits.ts）は、
   // 発火のフレームの HP の割合で見るので、ここでは決めない
   if (effect.kind !== 'passive' || condition === undefined || hp === undefined) return effect;
   if (hpRatio < threshold(hp)) return null;

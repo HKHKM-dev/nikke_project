@@ -152,7 +152,7 @@ export type BuffTimeline = {
 /**
  * 状態が枠に付いた記録（1 パス目の履歴の applications。plan/design-persona.md 3.3 節）。state は
  * 目録の id。どの段の付与からも作る（静的な付与はフレーム 0）。付き直し（件が続いている間の再発火）も 1 回ずつ記録する。トリガー
- * { applied: 状態 } の発火に使う（sim/frame/plan.ts）
+ * { applied: 状態 } の発火に使う（sim/skillHits.ts）
  */
 export type AppliedRecord = { frame: number; state: NamedStateId; sourceSlotIndex: number; slotIndex: number };
 
@@ -491,7 +491,7 @@ export function shortenedTimer(
 }
 
 /**
- * 周期のきっかけの倍率ダメージの発火のフレーム（2 パス目。sim/frame/plan.ts。plan/design-skill-stage15.md 2.3 節。V-0569）。
+ * 周期のきっかけの倍率ダメージの発火のフレーム（2 パス目。sim/skillHits.ts。plan/design-skill-stage15.md 2.3 節。V-0569）。
  * 周期の短縮（periodShorten）があれば縮めた周期で並べる。state は自分の状態（selfState）、窓は自分のバースト使用（バーストの効果が付く
  * フレーム。burstUse のきっかけと同じ）から durationFrames の間で、縮めた次の発動のフレームだけで見る
  */
