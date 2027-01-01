@@ -1,0 +1,20 @@
+{
+  "id": "C-1844",
+  "text": "「スタック可能バフ効果のスタック量 N 個▲」は、説明文が「最大 N 個」のほかの状態（ブレッディ：サンタシュトーレンのジンジャーブレッドクッキー、シラツルの誓約違反立証）も増やさない",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1718-02`。V-1069",
+  "model": "反映（`skills/buffType.ts` の `isStackableBuff`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/62.json の skill2 の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1718",
+      "role": "仮説の出どころ"
+    }
+  ]
+}
