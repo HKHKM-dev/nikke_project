@@ -164,9 +164,9 @@ describe('ほろ酔いの命中率▼（的の▼の表）', () => {
     expect([...seen].sort()).toEqual([1, 2, 3]);
   });
 
-  // 8.4 節: ▲と同時に効く区間は▼の表を使わない。常時の命中率▲ +20%（OL）を持たせると、ほろ酔い 2・3 スタックの区間の和の N は
-  // −0.2・−0.4（表のキー）になるが、表の無い的と同じ値になる（1 パス目のゲージも 2 パス目のダメージも）
-  it('does not use the table while a Hit Rate increase is also active (both passes)', () => {
+  // 10 節（C-1828）: 常時の命中率▲ +20%（OL）を持たせても、和が負の区間（ほろ酔い 2・3 スタック）は、▲の無いときと同じ▼の側の値になる。
+  // 和が 0 の区間（1 スタック）は表を使わない
+  it('keeps the decrease-only values under a constant Hit Rate increase while the sum is negative (both passes)', () => {
     const up: BuildEffect = {
       source: { kind: 'overload', name: { ja: '', en: '' }, level: 15 },
       stat: 'hitRate',
@@ -179,16 +179,24 @@ describe('ほろ酔いの命中率▼（的の▼の表）', () => {
     });
     const { hitRateDown: _, ...noTable } = RANGE_BIGARMS;
     const on = runSimulation(withUp(RANGE_BIGARMS));
-    const off = runSimulation(withUp(noTable));
-    const keyed = on.slots[MAST_SLOT]!.segments.filter(
-      (s) => s.buffs.hitRateUp > 0 && Object.keys(table.core!.ratio).some((k) => close(Number(k), s.buffs.hitRate)),
-    );
-    expect(keyed.length).toBeGreaterThan(0);
-    expect(on.shotGauges).toEqual(off.shotGauges);
-    expect(on.slots[MAST_SLOT]!.segments.map((s) => s.trigger)).toEqual(
-      off.slots[MAST_SLOT]!.segments.map((s) => s.trigger),
-    );
-    expect(on.totalDamage).toBe(off.totalDamage);
+    const seen = new Set<number>();
+    for (const s of on.slots[MAST_SLOT]!.segments) {
+      const span = on.landings.find((l) => l.start <= s.start && s.start < l.end);
+      if (s.trigger.hitRate === 0 || span?.landing == null) continue;
+      const stacks = Math.round((0.2 - s.buffs.hitRate) / 0.2);
+      if (stacks === 0) continue;
+      seen.add(stacks);
+      const core = s.trigger.boost.core / (slot.character.shot.coreDamageRate - 1 + s.buffs.coreDamage);
+      const rate = landingMix(RANGE_BIGARMS, span.landing).reduce((sum, { landing, weight }) => {
+        const row = stacks === 1 ? RANGE_BIGARMS.coreHitRate.MG : table.core!.base!;
+        const value = (row as Record<string, number>)[landing.id] ?? (row as Record<string, number>)[landing.band]!;
+        return sum + weight * value * (stacks === 1 ? 1 : table.core!.ratio[`-0.${stacks * 2}`]!);
+      }, 0);
+      expect(core).toBeCloseTo(rate, 9);
+    }
+    expect([...seen].sort()).toEqual([1, 2, 3]);
+    // 遠の弾丸命中率の行は 1 パス目のゲージにも入る
+    expect(on.shotGauges).not.toEqual(runSimulation(withUp(noTable)).shotGauges);
   });
 });
 

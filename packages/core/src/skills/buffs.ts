@@ -242,8 +242,8 @@ export type BuffTotals = {
    */
   hitRate: number;
   /**
-   * hitRate のうちの命中率▲（正の値）の和。条件が自動の枠で、▲と同時に効いている区間に的の▼の表を使わないのに使う（HitRateN。
-   * plan/design-maids.md 8.4 節）
+   * hitRate のうちの命中率▲（正の値）の和。条件が自動の枠で、的の▼の表を▼の側の和で引くのに使う（HitRateN。
+   * plan/design-maids.md 10 節）
    */
   hitRateUp: number;
   /** 装弾数無限の窓の数（> 0 なら残弾を減らさない。射撃に効く） */
@@ -288,8 +288,8 @@ export type BuffTotals = {
 };
 
 /**
- * 命中率の和（plan/design-maids.md 8.4 節）。n は▲▼を足した符号つきの和 N（BuffTotals.hitRate）、up はそのうちの▲の側（正の値）の和
- * （BuffTotals.hitRateUp）。的の▼の表は、▼だけが効く N（up = 0 で n < 0）にだけ使う（frame/landing.ts の coreHitRateAt）。
+ * 命中率の和（plan/design-maids.md 10 節）。n は▲▼を足した符号つきの和 N（BuffTotals.hitRate）、up はそのうちの▲の側（正の値）の和
+ * （BuffTotals.hitRateUp）。的の▼の表は、n < 0 の区間に▼の側の和 n − up で引く（frame/landing.ts の downValueAt）。
  * singlePellet はペレットの数の固定が効いているか（C-1074: その発は外れない。frame/landing.ts の landingPartsWith）
  */
 export type HitRateN = { readonly n: number; readonly up: number; readonly singlePellet?: true };

@@ -10,10 +10,11 @@
 //   AR・SMG・MG は命中率▲ N で外れの割合を (1 − p) ^ (1 ÷ (1 − N)²) にする（C-0192・C-0519。確かめたのは SMG の遠と中遠 B・C だけ。plan/design-hit-rate-up-bullet-h2.md）。
 //   SG は近（近 A・近 B）だけ同じ式にし（C-0631）、中近・中遠・遠は表の値のまま（C-0527）。
 //   コア命中率と同じく、計画は常時の N で出し、持続の▲の区間は landingPartsWith で出し直す（1 パス目のゲージは計画の値のまま）。
-// - 命中率▼（N < 0）: ▼だけが効く区間で、的の▼の表（TargetProfile.hitRateDown。MG・N = −20%・−40%・−60%。plan/design-maids.md 8 節）にある
+// - 命中率▼（N < 0）: 的の▼の表（TargetProfile.hitRateDown。MG・N = −20%・−40%・−60%。plan/design-maids.md 8 節）にある
 //   N だけ、コア命中率を「着地点の最初の段の値 × N の倍率」に、弾丸命中率を表の行の値にする。最初の段の値を持たない行（SMG・AR の
 //   N = −100%。C-0036 の式 p ÷ (1 − N)²。V-0870）は、的の表の値 p × N の倍率にする。表に無い N・武器種は変えない。
-//   ▲と同時に効く区間は、和の N が表のキーに当たっても表を使わず、表に無い N と同じ扱い（和の N で▲の式。N ≤ 0 は変えない。8.4 節）。
+//   ▲と同時に効く区間は、和が負なら、MG（最初の段の値と弾丸命中率の行）は▼の側の和で表を引く（▲は効かない。C-1828。仮説。10 節）。
+//   和が 0 以上の区間と、倍率だけの行（SMG・AR）の▲と同時の区間は、表を使わない（和の N で▲の式。N ≤ 0 は変えない。未測定）。
 // - 表が null（未測定）の項目・的の表の無い敵・並びより後の区間は、手入力の値（slot.condition）を使い、注記を出す。
 // - 配分（中遠の 3 か所）の区間は、着地点ごとの 1 トリガーの値を重みで足す（Σ w_k × T_k）。
 import {
@@ -249,11 +250,11 @@ export function hitRateDownAt(
 }
 
 /**
- * 命中率の和が▼だけ（N < 0 で、▲が同時に効いていない）か。▼の表は▼だけが効く区間の実測（V-0683）で、▲と同時の区間は
- * 測っていないので、その区間には表を使わない（plan/design-maids.md 8.4 節）
+ * ▼の表 values の、命中率の和 hitRate のときの値。和が負なら▼の側の和で引く（▲が同時でも▲は効かない。C-1828。仮説。
+ * plan/design-maids.md 10 節）。和が 0 以上の区間は測っていないので使わない（undefined。0 は浮動小数のずれを見込んで 1e-9 で比べる）
  */
-function downOnly(hitRate: HitRateN): boolean {
-  return hitRate.up === 0 && hitRate.n < 0;
+function downValueAt(values: ValuesByN | undefined, hitRate: HitRateN): number | undefined {
+  return hitRate.n < -1e-9 ? valueAtN(values, hitRate.n - hitRate.up) : undefined;
 }
 
 /**
@@ -263,9 +264,9 @@ function downOnly(hitRate: HitRateN): boolean {
 export type CoreHitRateUpForm = 'sum' | 'exponent' | { readonly startBody: readonly number[] };
 
 /**
- * 的の表のコア命中率 p を、命中率の和 hitRate で出し直す。▼だけの和（downOnly）は命中率▼の値 down に N の値があればそれ
- * （plan/design-maids.md 8.2 節）、N の倍率（coreRatio）があれば p × 倍率（同 8.6 節）、どちらも無ければ p のまま。ほかは N で▲の式
- * （N ≤ 0 は p のまま）を form の形で当てる
+ * 的の表のコア命中率 p を、命中率の和 hitRate で出し直す。命中率▼の値 down に値があればそれ（downValueAt。
+ * plan/design-maids.md 8.2・10 節）、▲が無く N の倍率（coreRatio）があれば p × 倍率（同 8.6 節。▲と同時は測っていない）。ほかは N で
+ * ▲の式（N ≤ 0 は p のまま）を form の形で当てる
  */
 export function coreHitRateAt(
   p: number,
@@ -273,10 +274,10 @@ export function coreHitRateAt(
   down: HitRateDownAt | undefined,
   form: CoreHitRateUpForm = 'sum',
 ): number {
-  if (downOnly(hitRate)) {
-    const ratio = valueAtN(down?.coreRatio, hitRate.n);
-    return valueAtN(down?.core, hitRate.n) ?? (ratio === undefined ? p : p * ratio);
-  }
+  const core = downValueAt(down?.core, hitRate);
+  if (core !== undefined) return core;
+  const ratio = hitRate.up === 0 ? downValueAt(down?.coreRatio, hitRate) : undefined;
+  if (ratio !== undefined) return p * ratio;
   if (form === 'sum') return coreHitRateWithHitRateUp(p, hitRate.n);
   if (form === 'exponent') return exponentSumHitRateUp(p, hitRate.n);
   return startBodyHitRateUp(p, hitRate.n, form.startBody);
@@ -313,7 +314,7 @@ export function coreHitRateUpIsExponent(
 
 /** 弾丸命中率で coreHitRateAt と同じ（▲の式は bulletHitRateWithHitRateUp。plan/design-maids.md 8.3 節） */
 export function bulletHitRateAt(p: number, hitRate: HitRateN, down: HitRateDownAt | undefined): number {
-  return downOnly(hitRate) ? (valueAtN(down?.bullet, hitRate.n) ?? p) : bulletHitRateWithHitRateUp(p, hitRate.n);
+  return downValueAt(down?.bullet, hitRate) ?? bulletHitRateWithHitRateUp(p, hitRate.n);
 }
 
 /**
@@ -564,7 +565,7 @@ function sameHitRate(a: HitRateN, b: HitRateN): boolean {
 
 /**
  * C-0170: landingPartsOf の条件のコア命中率を、命中率の和 hitRate（常時 + その区間の持続の▲▼。区間の状態の hitRateNOf）で
- * 出し直す。C-0192: ▲を効かせる武器種は弾丸命中率も出し直す。▼だけの和なら命中率▼の値（plan/design-maids.md 8 節。coreHitRateAt）。
+ * 出し直す。C-0192: ▲を効かせる武器種は弾丸命中率も出し直す。▼の表に値があればその値（plan/design-maids.md 8・10 節。coreHitRateAt）。
  * C-1074: ペレットの数を 1 個に固定した発は、弾丸命中率が的の表の値の区間なら、どの帯でも外れない（弾丸命中率 1）。
  * 計画の常時の和と同じなら計画の配分をそのまま返す。
  * 適正射程距離の▲（range。区間の状態の minEffectiveRange・maxEffectiveRange）が
@@ -733,13 +734,13 @@ export function mixedCoreHits(parts: readonly LandingPart[]): number {
 /**
  * 着地点 1 か所の、撃ち始めの i 発目（0 始まり。マガジンの中の発の数）の弾丸命中率の列（plan/design-mg-start-misses.md 3 節）。最後の要素は
  * 形より後の発の値（外れない。1）。外れの量は、表の値の外れの数 (1 − base) × START_MISS_CLIP_SHOTS を撃ち始め 1 回に形 ratios で配る
- * （同 2 節の案 5B）。命中率▼だけが効いて的の▼の表の値を使うときは undefined（▼の表は撃ち始めの外れを含む。案 4A）。命中率▲は、発ごとの率に
+ * （同 2 節の案 5B）。的の▼の表の値を使うときは undefined（▼の表は撃ち始めの外れを含む。案 4A）。命中率▲は、発ごとの率に
  * 弾丸命中率と同じ式（bulletHitRateAt。C-0192）を当てる。撃ち始めの外れの無い部分は undefined
  */
 function partShotHitRates(part: LandingPart, hitRate: HitRateN): number[] | undefined {
   const miss = part.startMiss;
   if (miss === undefined) return undefined;
-  if (downOnly(hitRate) && valueAtN(part.hitRateDown?.bullet, hitRate.n) !== undefined) return undefined;
+  if (downValueAt(part.hitRateDown?.bullet, hitRate) !== undefined) return undefined;
   const sum = miss.ratios.reduce((a, r) => a + r, 0);
   const misses = (1 - miss.base) * START_MISS_CLIP_SHOTS;
   const raises = part.tableBulletHitRate !== undefined;
