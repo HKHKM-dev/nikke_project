@@ -42,7 +42,8 @@ import {
 import { ENEMY_PRESETS_PATH, MASTER_FILES } from '../src/load.ts';
 import type { GrowthInput } from '../src/stats.ts';
 import type { BurstOrder } from '../src/sim/burst/controller.ts';
-import { runSimulation, type SimEvent } from '../src/sim/engine.ts';
+import { runSimulation } from '../src/sim/engine.ts';
+import type { SimEvent } from '../src/sim/traceEvents.ts';
 import { simTeamResult } from '../src/sim/teamResult.ts';
 import { MAX_SKILL_LEVELS, type SkillLevels } from '../src/skills/resolve.ts';
 import type { TreasurePhase } from '../src/skills/treasure.ts';

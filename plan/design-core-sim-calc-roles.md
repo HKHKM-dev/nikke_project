@@ -357,3 +357,4 @@ B-1 の PR では、その時の main に当て直して、もう一度確かめ
 - 2027-01-01: B-4 の 1 を入れた（#1853）。B-2 で、結果の型を `sim/teamResultTypes.ts`、`toTimelineSlots` を `sim/timelineSlots.ts`、遅れの表を `burstDelays.ts` に移し、ESLint で入力・定義から計算の値を読めないようにした。
 - 2027-01-01: B-2 を入れた（#1854）。B-3 で、入力の型を `inputTypes.ts`、変わった後の武器の型を `skills/changedWeapon.ts` に移し、型の import も ESLint で止めた。入力・定義 → 計算 → 検証の道具、の一方向になった。
 - 2027-01-01: B-3 を入れた（#1855）。B-4 の 2 で、`frame/landing.ts` から、的の表を引く関数を `frame/landingRates.ts`、注記を `frame/landingNotes.ts` に分けた。
+- 2027-01-01: B-4 の 2 を入れた（#1857）。B-4 の 3 で、`sim/engine.ts` から、注記を `sim/engineNotes.ts`、出来事の列を `sim/traceEvents.ts`、両方が使う `shotParts` を `sim/shotParts.ts` に分けた。

@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { EnemyEvent, EnemyInput } from '../damage.ts';
 import { framesToGameSeconds, gameSecondsToFrame } from '../../time.ts';
 import { fixedEnemy, fixedSlot, rangeEnemyWithEvents } from '../../__tests__/teamHelpers.ts';
-import { runSimulation, type SimEvent, type SimInput, type SimResult } from '../engine.ts';
+import { runSimulation, type SimInput, type SimResult } from '../engine.ts';
+import type { SimEvent } from '../traceEvents.ts';
 
 const ANIS_STAR = 17; // 電撃
 const CINDERELLA_CW = 515;
