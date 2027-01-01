@@ -113,14 +113,16 @@ export type ShooterState = {
    */
   hideReloadStartIn?: number;
   /**
-   * チャージ武器の、前の発（押下チャージ型のリロードの後は、込め終えてから解放の分の後）からのフレーム数。
-   * 発と発の間で持ち、毎フレームその時の発と発の間（chargeShotIntervalFrames）で待ちを決め直す。
+   * チャージ武器の、前の発（押下チャージ型のリロードの後は、込め終えてから解放の分の後）からのフレーム数。入力が UP の、リロードの後と
+   * 狙えない窓の明けの 1 発目は、決めた待ちから逆に数えた値（elapsedForWait）から始める。
+   * 発と発の間と、この 1 発目の前で持ち、毎フレームその時の発と発の間（chargeShotIntervalFrames）で待ちを決め直す。
    * チャージの途中でチャージ時間が変わると、経過を持ち越して新しいチャージ時間に届いたら撃つ（撃った時点の待ちのまま・やり直しとは
    * 合わない）。押下チャージ型はバーストの発動（1 秒 → 0.7 秒）と窓の終わり（0.7 秒 → 1 秒）で確かめた（窓の終わりは C-0541、発動は C-0542（仮説）。V-0134・V-0151・V-0252）。
    * 入力が UP のチャージ武器は、SR（アリス）と RL（ユニ・I-DOLL・フラワー）のチャージ速度▲の付き始めで確かめた（C-0523・C-0526。
    * V-0403・V-0407・V-0410）。速度が下がるとき（▲の切れ目）も、SR（ココア）と RL（ユニ・I-DOLL・フラワー）で同じ規則と合った（C-0528・C-0529。V-0412・V-0413）。
-   * 込め終えてから 1 発目までは押下チャージ型だけ持つ（込め終えた時は −解放 から数える。入力が UP は込め終えた時に待ちを決める）。
-   * リロード中・ハイドの明け・戦闘開始の 1 発目は持たない。無ければキーごと無い
+   * 入力が UP の、明けとリロードの後の 1 発目も同じ規則（SR と RL の、速くなる回・遅くなる回。V-1058）。
+   * 戦闘開始・持ち替えた武器・弾丸チャージや装弾数無限で込め終えたマガジンの 1 発目、押下チャージ型の明けは、確かめていないので持たない
+   * （その時に待ちを決める）。リロード中も持たない。無ければキーごと無い
    */
   chargeElapsed?: number;
 };
@@ -229,6 +231,8 @@ function loadChunks(state: ShooterState, shot: ShotParams, model: WeaponModel, p
     // 押下チャージ型: 1 発目の待ち（チャージ + 解放）は、込め終えた時に決めず、解放の分を負の経過から数えて毎フレームその時の
     // チャージ時間で決め直す。窓の終わり（0.7 秒 → 1 秒）がこのチャージの途中に来ると、経過を持ち越して 1 秒に届いたら撃つ（C-0541）
     if (params.downCharge) state.chargeElapsed = -model.chargeReleaseFrames;
+    // 入力が UP: 1 発目の待ちも、溜めの途中でチャージ時間が変われば決め直す（V-1058）
+    else if (isChargeWeapon(shot)) state.chargeElapsed = elapsedForWait(params, model, state.wait);
     return false;
   }
 }
@@ -342,7 +346,10 @@ export function stepShooter(
     // チャージ武器: 前の発（押下チャージ型のリロードの後は、込め終えてから解放の分の後）からの経過と、このフレームのチャージ時間で
     // 待ちを決め直す（C-0541・C-0542・C-0523）
     state.chargeElapsed += 1;
-    state.wait = chargeWaitFrames(params, model, state.chargeElapsed);
+    const wait = chargeWaitFrames(params, model, state.chargeElapsed);
+    // ゲームの込め終わりの時刻は、1 発目の待ちが変わっても動かない
+    if (state.reloadEndWait !== undefined) state.reloadEndWait += wait - state.wait;
+    state.wait = wait;
   }
   // 押下チャージ型のマガジンの 2 発目以降は、AR・SMG・SG と同じく前の発の
   // 翌フレームから発射レートを蓄積し、1 発分たまるまで撃たない（チャージ 0 秒のシンデレラは 180rpm の 20・20・19f）。チャージを待つ間は
@@ -528,6 +535,15 @@ function chargeWaitFrames(
   return Math.max(0, Math.ceil(chargeShotIntervalFrames(params, model) - elapsed - 1e-9));
 }
 
+/** 次の stepShooter が待ちを wait と決める経過（chargeWaitFrames の逆。1 発目は前の発が無いので、いまの待ちから逆に数える） */
+function elapsedForWait(
+  params: FiringParams,
+  model: Pick<WeaponModel, 'chargeReleaseFrames' | 'aimInFrames'>,
+  wait: number,
+): number {
+  return chargeShotIntervalFrames(params, model) - wait - 1;
+}
+
 /**
  * チャージ武器が撃った後の、次の発の待ちと経過を決める（plan/design-red-hood.md 7.1 節の論点 10）。前の発からの経過が
  * 間隔を超えた端数（0 より大きく 1 未満。間隔が整数なら出ない）を次の発の経過の始まりに持ち越す（解放に端数のある変更後の武器）
@@ -648,9 +664,9 @@ export function hideShooter(
   if (state.phase !== 'ready' || params.infiniteAmmo || state.ammo >= params.maxAmmo || params.weapon?.untilEmpty)
     return;
   state.hideReload = true;
-  // 射撃姿勢維持型: 前の発からの経過（chargeElapsed）が姿勢の終わりに届くまで待つ
+  // 射撃姿勢維持型: 前の発からの経過（idleFrames。chargeElapsed は明けの 1 発目の前では前の発から数えない）が姿勢の終わりに届くまで待つ
   const stance = params.stance;
-  const lead = stance === null ? 0 : Math.max(0, stance.frames - stance.holdFrames - (state.chargeElapsed ?? Infinity));
+  const lead = stance === null ? 0 : Math.max(0, stance.frames - stance.holdFrames - state.idleFrames);
   state.hideReloadStartIn = lead - startedFramesAgo;
   // C-0959（plan/design-hide-reload.md 10 節の案 D）: 分割リロードでない武器の 1 回分は、端数つきの長さを切り上げる（切り捨てると、
   // リロード 1.67 秒が 118f の窓の明けの前に満ちてしまう）
@@ -828,13 +844,16 @@ export function reaimShooter(
   }
   // チャージは狙えない間には進まないので、込め終えて 1 発目を待っていた枠も明けからチャージする（入力が UP のチャージ武器は、
   // リロードの完了が窓の終わりに近く、残りの待ちのほうが長ければそちら。C-0537。押下チャージ型は確かめていない）
+  const left = framesToNextShot(state, params, model);
   delete state.chargeElapsed;
   // 入力が UP の RL は、明けの構えが戦闘開始より 1f 短い（C-0229。V-0143）。チャージの無い武器は構え（C-0114）
   const first = Math.max(0, windowEndFirstShotFrames(shot, model, params) - shorterFrames);
   const keep = isChargeWeapon(shot)
     ? state.phase === 'priming' && shot.inputType !== 'DOWN_Charge'
     : state.phase !== 'ready';
-  state.wait = keep ? Math.max(state.wait, first) : first;
+  state.wait = keep ? Math.max(left, first) : first;
+  // 入力が UP のチャージ武器は、明けの 1 発目の待ちも、溜めの途中でチャージ時間が変われば決め直す（V-1058。押下チャージ型は確かめていない）
+  if (isChargeWeapon(shot) && !params.downCharge) state.chargeElapsed = elapsedForWait(params, model, state.wait);
 }
 
 /** 最初の frames フレームで発射したフレームの列（同じフレームの発は発の数だけ並べる。テスト・CLI 用） */

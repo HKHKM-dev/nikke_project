@@ -4,7 +4,14 @@ import { computeCadence } from '../../cadence.ts';
 import type { ShotParams } from '../../types.ts';
 import { DEFAULT_WEAPON_MODEL } from '../../weapons.ts';
 import { ZERO_FIRING_BUFFS, chargeShotIntervalFrames, firingParams, type FiringParams } from '../firing.ts';
-import { initialShooter, shotFramesUpTo, stepShooter } from '../shooter.ts';
+import {
+  hideShooter,
+  initialShooter,
+  shotFramesUpTo,
+  stepShooter,
+  unhideShooter,
+  weaponFreeFrameAtSwap,
+} from '../shooter.ts';
 
 const fixtures: Record<string, Partial<ShotParams>> = {
   AR: {},
@@ -114,5 +121,95 @@ describe('UP charge weapons carry the charge elapsed over a mid-charge charge sp
   it('lengthens the wait when the buff ends mid-charge (same rule as C-0541, not measured for UP)', () => {
     // ▲の間隔に届く前に切れれば、基礎の間隔まで待つ
     expect(secondShotAfter(buffed, base, fast - 10)).toBe(slow);
+  });
+
+  /** switchAt フレーム目から after に切り替えたときの、1 発目のフレーム（始まりから数える） */
+  const firstShotFrom = (
+    start: () => ReturnType<typeof initialShooter>,
+    after: FiringParams,
+    switchAt: number,
+    before: FiringParams,
+  ) => {
+    const state = start();
+    for (let f = 0; f < 1000; f++)
+      if (stepShooter(state, alice, DEFAULT_WEAPON_MODEL, f >= switchAt ? after : before) > 0) return f;
+    throw new Error('撃たない');
+  };
+  /** 最終弾を撃ち、リロードを込め終えて 1 発目を待ち始めた射手 */
+  const primed = (params: FiringParams) => () => {
+    const state = initialShooter(alice, DEFAULT_WEAPON_MODEL, params);
+    while (state.phase !== 'priming') stepShooter(state, alice, DEFAULT_WEAPON_MODEL, params);
+    return state;
+  };
+  /** 満タンのまま狙えない窓が明けた射手 */
+  const unhidden = (params: FiringParams) => () => {
+    const state = initialShooter(alice, DEFAULT_WEAPON_MODEL, params);
+    unhideShooter(state, alice, 118, DEFAULT_WEAPON_MODEL, params);
+    return state;
+  };
+
+  it.each([
+    ['after a reload', primed],
+    ['after the enemy is back in sight', unhidden],
+  ])('applies the same rule to the first shot %s (V-1058)', (_name, start) => {
+    const slowFirst = firstShotFrom(start(base), base, 0, base);
+    const fastFirst = firstShotFrom(start(buffed), buffed, 0, buffed);
+    expect(slowFirst - fastFirst).toBe(slow - fast);
+    // 速くなる: 新しい待ちに届いたところで撃ち、もう過ぎていれば切り替えのフレームに撃つ
+    expect(firstShotFrom(start(base), buffed, fastFirst - 10, base)).toBe(fastFirst);
+    expect(firstShotFrom(start(base), buffed, fastFirst + 20, base)).toBe(fastFirst + 20);
+    // 遅くなる: 新しい待ちまで溜める
+    expect(firstShotFrom(start(buffed), base, fastFirst - 10, buffed)).toBe(slowFirst);
+  });
+
+  it.each([
+    ['faster', base, buffed],
+    ['slower', buffed, base],
+  ])(
+    'does not lose a change on the very frame the window ends while waiting for the first shot (%s)',
+    (_name, before, after) => {
+      // 込め終わりの 3f 後に窓が明ける。switchAt は明けから数える
+      const firstShot = (switchAt: number) => {
+        const state = primed(before)();
+        for (let f = -3; f < 1000; f++) {
+          const params = f >= switchAt ? after : before;
+          if (f === 0) unhideShooter(state, alice, 118, DEFAULT_WEAPON_MODEL, params);
+          if (stepShooter(state, alice, DEFAULT_WEAPON_MODEL, params, f < 0) > 0) return f;
+        }
+        throw new Error('撃たない');
+      };
+      expect(firstShot(0)).toBe(firstShot(1));
+      expect(firstShot(-1)).toBe(firstShot(1));
+    },
+  );
+
+  it('keeps the first shot of the battle on the wait decided at the start (not measured)', () => {
+    const start = (params: FiringParams) => () => initialShooter(alice, DEFAULT_WEAPON_MODEL, params);
+    expect(firstShotFrom(start(buffed), base, 1, buffed)).toBe(firstShotFrom(start(buffed), buffed, 0, buffed));
+  });
+
+  it('does not move the end of the reload when the charge time changes while waiting for the first shot', () => {
+    // 込め終わり（reloadEndWait）までの残りは、待ちが延びても同じ
+    const free = (after: FiringParams) => {
+      const state = primed(buffed)();
+      let f = 0;
+      while (weaponFreeFrameAtSwap(state, undefined, 0, { aimOutFrames: 11 }, true) === 0) {
+        stepShooter(state, alice, DEFAULT_WEAPON_MODEL, after);
+        f += 1;
+      }
+      return f;
+    };
+    expect(free(buffed)).toBeGreaterThan(0);
+    expect(free(base)).toBe(free(buffed));
+  });
+
+  it('counts the fire stance from the last shot, not from the re-aim, when it hides again before the first shot', () => {
+    const stance: FiringParams = { ...base, stance: { frames: 60, holdFrames: 5 } };
+    const state = initialShooter(alice, DEFAULT_WEAPON_MODEL, stance);
+    while (stepShooter(state, alice, DEFAULT_WEAPON_MODEL, stance) === 0);
+    for (let f = 0; f < 70; f++) stepShooter(state, alice, DEFAULT_WEAPON_MODEL, stance, true);
+    unhideShooter(state, alice, 70, DEFAULT_WEAPON_MODEL, stance);
+    hideShooter(state, alice, DEFAULT_WEAPON_MODEL, stance);
+    expect(state.hideReloadStartIn).toBe(0);
   });
 });
