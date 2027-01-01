@@ -2,10 +2,12 @@
 // 追加ダメージ、ターゲット指定状態なら追加ダメージをもう 1 つ）、バースト（自分の有利コードの攻撃ダメージ▲・敵にターゲット指定）。
 // ターゲット指定は中身を持たない敵の状態（目録の withoutContents）で、S2 の条件 enemyState だけが読む（C-0921・C-1811・C-0923・C-0924）。
 import { describe, expect, it } from 'vitest';
+import { hitFramesOf } from '../burst/schedule.ts';
 import { resolveBurstUsePause } from '../skills/burstDamage.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import { planTeamRun } from '../frame/plan.ts';
 import type { TeamInput } from '../team.ts';
+import { gameSecondsToFrames } from '../time.ts';
 import { piecesOf, stateItemsOf } from './historyHelpers.ts';
 import { fixedTeam, rawDefinition, SHOOTING_RANGE_ENEMY } from './teamHelpers.ts';
 
@@ -75,15 +77,14 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     expect(hitsOf(true).map((h) => h.frame)).toEqual(expected);
   });
 
-  it('ends Designated Target 10 s after the third missile hit, not after the activation (C-1811)', () => {
+  it('applies Designated Target from the first missile hit until 10 s after the third hit (C-1811)', () => {
     const mine = plan.schedule!.activations.filter((a) => a.slotIndex === PRIVATY_SLOT);
-    const ends = stateItemsOf(plan)
-      .filter((s) => s.state === 'designatedTarget')
-      .map((s) => s.end);
-    // 3 ヒット目は III の 00.00（発動の 6f 後）の 95f 後（C-0923）、10 秒は 588f
-    const expected = mine.map((a) => a.frame + 6 + 95 + 588).filter((f) => f < Math.max(...ends));
-    expect(expected.length).toBeGreaterThan(2);
-    expect(ends).toEqual(expect.arrayContaining(expected));
+    const windows = stateItemsOf(plan).filter((w) => w.state === 'designatedTarget');
+    expect(mine.length).toBeGreaterThan(2);
+    expect(windows.map((w) => w.start)).toEqual(mine.map((a) => hitFramesOf(a)[0]));
+    windows.forEach((w, k) => {
+      if (w.end < plan.frames) expect(w.end).toBe(hitFramesOf(mine[k]!).at(-1)! + gameSecondsToFrames(10));
+    });
   });
 
   it('does not fire from her burst activation until the pause ends (V-0661)', () => {
