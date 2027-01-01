@@ -20,6 +20,7 @@ import { triggerFrames } from '../../sim/effects/triggerFrames.ts';
 import type { TimelineSlot } from '../../sim/effects/timeline.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import type { SkillDefinition } from '../types.ts';
+import { kindOf } from '../../__tests__/kindOf.ts';
 
 const tenLevels = (v: string) => Array.from({ length: 10 }, () => v);
 const skillRaw = (values: string[]): SkillRaw => ({
@@ -78,7 +79,7 @@ describe('parseSkillDefinition (Stage 11, 7.1)', () => {
         ),
       }),
     );
-    expect(def.skills.skill1.effects.map((e) => e.kind)).toEqual(['timed', 'timed', 'heal', 'timed']);
+    expect(def.skills.skill1.effects.map(kindOf)).toEqual(['timed', 'timed', 'heal', 'timed']);
   });
 
   it.each([

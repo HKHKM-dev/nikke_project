@@ -10,7 +10,7 @@ import { timerFramesOf } from '../sim/effects/triggerFrames.ts';
 import type { TeamInput } from '../team.ts';
 import { rawDefinition, type RawDefinition } from './data.ts';
 import { characterOf, fixedSlot, fixedTeam } from './teamHelpers.ts';
-import { isStateGrant } from '../skills/types.ts';
+import { kindOf } from './kindOf.ts';
 
 const PEPPER = 131;
 const GUILLOTINE_WS = 182;
@@ -20,7 +20,7 @@ describe('ペッパーの定義', () => {
 
   it('defines the heal and Refresh Heart, the S2 damage, and the Burst damage, stack increase and heal', () => {
     expect(def.skills.skill1.support).toBe('supported');
-    expect(def.skills.skill1.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual(['heal', 'state']);
+    expect(def.skills.skill1.effects.map(kindOf)).toEqual(['heal', 'state']);
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['indirect']);
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.notes?.map((n) => n.kind)).toEqual(['noDamage']);

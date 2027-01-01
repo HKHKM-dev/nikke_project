@@ -135,7 +135,7 @@ export function parseSkillDefinition(raw: Json): SkillDefinition {
   const def: SkillDefinition = { formatVersion: 1, resourceId: raw.resourceId, checkedAt: raw.checkedAt, skills };
   // 古い形の states は弾く（静的な付与（名前 state のある timed）で書く）
   if (raw.states !== undefined) {
-    fail('states', 'states was replaced by a static state grant (kind "state". plan/design-named-state.md)');
+    fail('states', 'states was replaced by a static state grant (a timed with state. plan/design-named-state.md)');
   }
   if (raw.treasureSkills !== undefined) {
     const treasure = raw.treasureSkills;

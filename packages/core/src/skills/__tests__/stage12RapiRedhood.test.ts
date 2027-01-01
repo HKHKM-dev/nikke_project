@@ -10,6 +10,7 @@ import { MAX_SKILL_LEVELS, skillValue } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions } from '../../__tests__/teamHelpers.ts';
+import { kindOf } from '../../__tests__/kindOf.ts';
 
 const RAPI_RH = 16;
 const LITER = 82;
@@ -52,9 +53,9 @@ describe('戦闘補助でない側の効果は、基本バースト段階 I の�
       durationSeconds: 180,
     };
     const { skill1, burst } = effectsOf(input, 2);
-    expect(skill1.map((e) => e.kind)).toEqual(['timed']);
+    expect(skill1.map(kindOf)).toEqual(['timed']);
     // PR 2: バースト III の付着▲（timed）と回数条件▼（cycleEvery）も同じ条件
-    expect(burst.map((e) => e.kind)).toEqual(['damage', 'timed', 'cycleEvery']);
+    expect(burst.map(kindOf)).toEqual(['damage', 'timed', 'cycleEvery']);
   });
 
   it('drops both without an ally of base burst stage I (Combat Assist)', () => {
@@ -65,8 +66,8 @@ describe('戦闘補助でない側の効果は、基本バースト段階 I の�
     };
     const { skill1, burst } = effectsOf(input, 1);
     // PR 3: 残るのは戦闘補助の側（段の変更・味方全体のクールタイム▼・攻撃ダメージ▲、バースト I のクールタイム▼・攻撃力▲）だけ
-    expect(skill1.map((e) => e.kind)).toEqual(['burstStepChange', 'cooldownReduction', 'timed']);
-    expect(burst.map((e) => e.kind)).toEqual(['cooldownReduction', 'timed']);
+    expect(skill1.map(kindOf)).toEqual(['burstStepChange', 'cooldownReduction', 'timed']);
+    expect(burst.map(kindOf)).toEqual(['cooldownReduction', 'timed']);
     expect([...skill1, ...burst].every((e) => 'burstStepMix' in e && e.burstStepMix?.present === false)).toBe(true);
   });
 });

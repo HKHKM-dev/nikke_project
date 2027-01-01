@@ -10,6 +10,7 @@ import type { SlotCondition, TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';
 import { rawDefinition } from './data.ts';
 import { fixedEnemy, fixedSlot, fixedTeam, describeRuns } from './teamHelpers.ts';
+import { kindOf } from './kindOf.ts';
 
 const LUDMILLA = 194;
 const MANUAL: SlotCondition = { coreHitRate: 1, distanceBonus: false };
@@ -35,7 +36,7 @@ describe('ルドミラ：ウィンターオーナーの定義', () => {
   it('defines every line of the description (all slots supported), with S1 in order', () => {
     for (const slot of ['skill1', 'skill2', 'burst'] as const) expect(def.skills[slot].support).toBe('supported');
     expect(def.skills.skill1.sequential).toBe(true);
-    expect(def.skills.skill1.effects.map((e) => e.kind)).toEqual(['timed', 'damage', 'ammoRefill']);
+    expect(def.skills.skill1.effects.map(kindOf)).toEqual(['timed', 'damage', 'ammoRefill']);
     expect(def.skills.skill1.effects[2]).toMatchObject({ scaling: 'flat', ref: 6 });
     expect(def.skills.skill2.effects[0]).toMatchObject({ trigger: { count: 'coreHit', everyRef: 1 } });
   });

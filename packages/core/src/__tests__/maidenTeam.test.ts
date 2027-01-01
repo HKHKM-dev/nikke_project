@@ -9,6 +9,7 @@ import { timerFramesOf } from '../sim/effects/triggerFrames.ts';
 import type { TeamInput } from '../team.ts';
 import { rawDefinition } from './data.ts';
 import { characterOf, effectWindows, fixedTeam, windowsFrom } from './teamHelpers.ts';
+import { kindOf } from './kindOf.ts';
 
 const MAIDEN = 181;
 
@@ -19,7 +20,7 @@ describe('メイデンの定義', () => {
     expect(def.skills.skill1.support).toBe('noEffect');
     expect(def.skills.skill1.notes?.map((n) => n.kind)).toEqual(['outOfScope']);
     expect(def.skills.skill2.support).toBe('supported');
-    expect(def.skills.skill2.effects.map((e) => e.kind)).toEqual(['timed', 'burstGaugeHit']);
+    expect(def.skills.skill2.effects.map(kindOf)).toEqual(['timed', 'burstGaugeHit']);
     expect(def.skills.skill2.notes?.map((n) => n.kind)).toEqual(['noDamage']);
     expect(def.skills.burst.support).toBe('supported');
     expect(def.skills.burst.effects.map((e) => e.kind)).toEqual(['burstDamage']);

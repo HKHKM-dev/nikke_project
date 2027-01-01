@@ -43,7 +43,15 @@ describe('withAddedEffects', () => {
     expect(() => parseSkillDefinition(raw)).toThrow(/effects\[0\]\.kind/);
     // 名前のある効果だけの欄は、名前の無い効果では弾く
     const timed = { kind: 'timed', trigger: 'battleStart', target: 'self', durationSeconds: 5, buffType: 'buff' };
-    for (const key of ['contents', 'undispellable', 'stacksFrom', 'stacksPerFireRef', 'leadFrames', 'stackRefresh']) {
+    for (const key of [
+      'contents',
+      'undispellable',
+      'stacksFrom',
+      'stacksPerFireRef',
+      'leadFrames',
+      'stackRefresh',
+      'stackImmutable',
+    ]) {
       raw.skills.skill1!.effects = [{ ...timed, stat: 'attack', ref: 1, [key]: true }];
       expect(() => parseSkillDefinition(raw), key).toThrow(
         new RegExp(`${key} is not supported in a timed without state`),

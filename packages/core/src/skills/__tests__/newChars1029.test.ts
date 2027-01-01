@@ -70,7 +70,7 @@ describe('5.1 「自分と〈状態〉の味方」（includeSelf）', () => {
       parseSkillDefinition(
         definitionWith({ kind: 'passive', target: 'allies', stat: 'attack', ref: 1, includeSelf: true }),
       ),
-    ).toThrow(/includeSelf is only allowed in timed and state/);
+    ).toThrow(/includeSelf is only allowed in timed/);
   });
 });
 

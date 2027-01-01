@@ -7,11 +7,12 @@ import { planTeamRun } from '../sim/frame/plan.ts';
 import { applyCompositionToTeam } from '../skills/composition.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
-import { isStateGrant, staticStatesOf, type SkillDefinition } from '../skills/types.ts';
+import { staticStatesOf, type SkillDefinition } from '../skills/types.ts';
 import type { TeamInput, TeamSlotInput } from '../team.ts';
 import type { Element } from '../types.ts';
 import { rawDefinition } from './data.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';
+import { kindOf } from './kindOf.ts';
 
 type RawEffect = Record<string, unknown>;
 type RawDefinition = { skills: Record<string, { effects: RawEffect[]; notes?: unknown[] }> };
@@ -212,14 +213,7 @@ describe('マナ（2 段目の段 1 の 2.2 節）', () => {
   it('writes Metal γ as a static state and Metal σ as a state removed at the start of Full Burst', () => {
     const def = parseSkillDefinition(rawDefinition<RawDefinition>(MANA));
     expect(staticStatesOf(def)).toEqual(['metalGamma']);
-    expect(def.skills.skill2.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual([
-      'state',
-      'timed',
-      'timed',
-      'timed',
-      'removeState',
-      'state',
-    ]);
+    expect(def.skills.skill2.effects.map(kindOf)).toEqual(['state', 'timed', 'timed', 'timed', 'removeState', 'state']);
   });
 
   it('gives the same gauge as the old passive while Mana bursts in every Full Burst (録画 0020 の編成)', () => {

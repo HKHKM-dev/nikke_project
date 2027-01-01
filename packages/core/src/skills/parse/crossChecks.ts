@@ -366,7 +366,7 @@ function validateSameFiring(entries: Partial<Record<SkillSlot, SkillEntry>>, roo
       if (typeof enemy === 'object' && 'sameFiring' in enemy && (!isUnnamedTimed(e) || !isShotCountTrigger(e.trigger)))
         fail(
           `${path}.condition.enemyState.sameFiring`,
-          'sameFiring of enemyState is allowed only in timed with a shot count trigger',
+          'sameFiring of enemyState is allowed only in timed without state, with a shot count trigger',
         );
       const self = 'condition' in e ? e.condition?.selfState : undefined;
       if (self?.sameFiring !== true) return;
@@ -543,7 +543,7 @@ function validateCooldownTimers(entries: Partial<Record<SkillSlot, SkillEntry>>,
       if (!('trigger' in e) || !isTimerTrigger(e.trigger) || e.trigger.cooldown !== true) return;
       const path = `${root}.${slot}.effects[${i}].trigger.cooldown`;
       if (e.kind !== 'damage' && e.kind !== 'burstGaugeHit' && !isUnnamedTimed(e) && e.kind !== 'dot')
-        fail(path, `cooldown is only allowed in damage, burstGaugeHit, timed and dot, got ${e.kind}`);
+        fail(path, `cooldown is only allowed in damage, burstGaugeHit, timed without state and dot, got ${e.kind}`);
       if (e.trigger.carry === true || e.trigger.atStart === true)
         fail(path, 'cooldown cannot be used with carry or atStart');
       if (e.kind === 'damage' && (e.periodShorten !== undefined || e.gaugePerHit !== undefined))

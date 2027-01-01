@@ -12,6 +12,7 @@ import type { TeamInput, TeamSlotInput } from '../team.ts';
 import { piecesOf } from './historyHelpers.ts';
 import { rawDefinition } from './data.ts';
 import { fixedEnemy, fixedSlot, fixedTeam } from './teamHelpers.ts';
+import { kindOf } from './kindOf.ts';
 
 const enemy: EnemyInput = fixedEnemy();
 
@@ -40,7 +41,7 @@ describe('ニヒリスターの定義', () => {
     expect(def.skills.skill2.support).toBe('supported');
     expect(def.skills.skill2.effects.map((e) => e.kind)).toEqual(['damage', 'burstGaugeHit']);
     expect(def.skills.burst.support).toBe('supported');
-    expect(def.skills.burst.effects.map((e) => e.kind)).toEqual(['burstDamage', 'dot', 'timed']);
+    expect(def.skills.burst.effects.map(kindOf)).toEqual(['burstDamage', 'dot', 'timed']);
   });
 });
 

@@ -165,7 +165,7 @@ describe('ペルソナ状態の味方への絞り込み（skills/composition.ts�
   const targetsOf = (input: TeamInput, slot: number, skill: 'skill2', state: string) => {
     const applied = applyCompositionToTeam(input);
     const effect = applied.slots[slot]!.skills!.definition!.skills[skill].effects.find(
-      (e) => e.kind === 'timed' && e.state !== undefined && e.state === state,
+      (e) => e.kind === 'timed' && e.state === state,
     ) as StateGrantEffect;
     return effect.fixedTargets;
   };

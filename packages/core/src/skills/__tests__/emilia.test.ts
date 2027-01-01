@@ -11,7 +11,7 @@ import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 import { fixedEnemy } from '../../__tests__/teamHelpers.ts';
-import { isStateGrant } from '../types.ts';
+import { kindOf } from '../../__tests__/kindOf.ts';
 
 const none = { effects: [], notes: [{ ja: '-', en: '-', kind: 'unimplemented' }] };
 const def = (skill1: unknown[], skill2: unknown[] = []) => ({
@@ -193,9 +193,9 @@ describe('畳み込めない固定ダメージ', () => {
 describe('エミリア（821）の定義', () => {
   it('resolves the Lv10 values of the description', () => {
     const d = parseSkillDefinition(rawDefinition(821));
-    expect(d.skills.skill1.effects.map((e) => e.kind)).toEqual(['timed', 'timed']);
-    expect(d.skills.skill2.effects.map((e) => e.kind)).toEqual(['damage', 'timed']);
-    expect(d.skills.burst.effects.map((e) => (isStateGrant(e) ? 'state' : e.kind))).toEqual(['state']);
+    expect(d.skills.skill1.effects.map(kindOf)).toEqual(['timed', 'timed']);
+    expect(d.skills.skill2.effects.map(kindOf)).toEqual(['damage', 'timed']);
+    expect(d.skills.burst.effects.map(kindOf)).toEqual(['state']);
     expect(d.skills.burst.support).toBe('supported');
   });
 });
