@@ -29,7 +29,7 @@ import {
   pickRemoveDebuff,
 } from './types.ts';
 import { HP_RATIO_EPS } from './hpViews.ts';
-import { closeTakesEffect, insertSorted, isBuffUp, isStackableBuffTrack } from './items.ts';
+import { closeTakesEffect, insertSorted, isBuffUp, isStackableBuffTrack, isStackableDebuffTrack } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
 import type { Sources } from './sources.ts';
@@ -384,21 +384,27 @@ export function createFire({
    * 味方の全部のスタック可能バフへのスタック量▲（plan/design-adjacent-allies.md 2.5 節）。対象の枠の、上限のある状態の付与（敵に付く
    * 状態・スタック量増減効果無効を除く）と上限のある timed（確率のきっかけを除く）の件の列のうち、start に件が付いているものに
    * 始まりを足す（付与と同じに数える）。状態には記録を足す（{ applied } が読む。fireStackChange と同じ）。足す先の件の列は、件の列が
-   * 出そろった後の最初の発火で 1 回だけ選ぶ（fireExtend と同じ）
+   * 出そろった後の最初の発火で 1 回だけ選ぶ（fireExtend と同じ）。decrease は、上限のあるデバフの状態の件の列から段を減らし、記録は
+   * 作らない（plan/design-maids.md 9.2 節）
    */
   const fireAllStackable = (src: AllStackSource, start: number): void => {
     if (start >= frames) return;
     const enemyState = src.kind === 'enemyState' ? src.effect.state : undefined;
+    const decrease = src.kind === 'allies' && src.effect.decrease === true;
     src.tracks ??= tracks.filter((t) =>
       src.kind === 'enemyState'
         ? t.holder === ENEMY &&
           t.origin.kind === 'state' &&
           t.origin.state === enemyState &&
           t.origin.grant.stackImmutable !== true
-        : src.targets.includes(t.holder) && isStackableBuffTrack(t),
+        : src.targets.includes(t.holder) && (decrease ? isStackableDebuffTrack(t) : isStackableBuffTrack(t)),
     );
     for (const track of src.tracks) {
       if (!readItems(track).some((it) => it.start <= start && start < it.end)) continue;
+      if (decrease) {
+        insertDecrease(track, { frame: start, amount: src.effect.amount });
+        continue;
+      }
       for (let k = 0; k < src.effect.amount; k++) insertStart(track, start);
       // 敵の状態の記録は作らない（{ applied } が見るのは味方の状態だけ）
       if (track.origin.kind === 'state' && enemyState === undefined) {

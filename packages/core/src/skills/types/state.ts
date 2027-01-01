@@ -267,10 +267,10 @@ export type StateExtendEffect = {
  * 切る（同じフレームの判定には付いている）。最後の 1 段は残す（V-0437）。減らす先は、足す先と同じ（同じ定義の付与の、自分の件の列）。
  * 後の付与は減った段から数える
  */
-/** スタック量の増減。自分か敵の 1 つの状態（OwnStackChangeEffect）か、味方の全部のスタック可能バフ（AllStackableChangeEffect） */
+/** スタック量の増減。自分か敵の 1 つの状態（OwnStackChangeEffect）か、味方の全部のスタック可能バフ・デバフ（AllStackableChangeEffect） */
 export type StackChangeEffect = OwnStackChangeEffect | AllStackableChangeEffect;
 
-/** 味方の全部のスタック可能バフへのスタック量▲か（対象は allies か self） */
+/** 味方の全部のスタック可能バフへのスタック量▲か、スタック可能デバフのスタック量▼か（対象は allies か self） */
 export function isAllStackableChange(effect: StackChangeEffect): effect is AllStackableChangeEffect {
   return 'allStackable' in effect;
 }
@@ -280,7 +280,7 @@ export function isAllStackableChange(effect: StackChangeEffect): effect is AllSt
  * targetWeapon・targetElement・targetClass で絞った枠。self なら自分の枠だけ。plan/design-diesel.md 9 節）が持つ、上限のある状態の付与の件の列（敵に付く状態・stackImmutable を除く）と、
  * 上限のある timed の件の列（確率のきっかけを除く）の全部に、足す段の始まりのフレーム（射撃の回数のきっかけは発の次のフレーム）に
  * 件が付いていれば始まりを amount 個足す（付いていなければ足さない。OwnStackChangeEffect の existingOnly と同じ。C-1182）。
- * どの枠の定義から付いた件でもよい。増加だけ。段は 1.5（件を読む）
+ * どの枠の定義から付いた件でもよい。段は 1.5（件を読む）
  */
 export type AllStackableChangeEffect = FixedTargetFields & {
   kind: 'stackChange';
@@ -293,6 +293,8 @@ export type AllStackableChangeEffect = FixedTargetFields & {
   targetClass?: NikkeClass;
   amount?: number;
   amountRef?: number;
+  /** 「スタック可能デバフ効果のスタック量 N 個▼」。減らす先は、デバフの印（states.ts の debuff）と上限のある状態。最後の 1 段は残す（plan/design-maids.md 9.2 節） */
+  decrease?: true;
   condition?: EffectCondition;
   assumes?: LocalizedText;
 };

@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { resolveAppliedPauses } from '../burstDamage.ts';
 import { namedStateIsDebuff } from '../states.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
-import { rawDefinition } from '../../__tests__/data.ts';
+import { MAX_SKILL_LEVELS, resolveAllStackableChanges } from '../resolve.ts';
+import { characterOf, rawDefinition } from '../../__tests__/data.ts';
 
 type Effects = { effects: Record<string, unknown>[] };
 type Raw = { skills: { skill1: Effects; skill2: Effects; burst: Effects } };
@@ -53,6 +54,17 @@ describe('語彙の検証', () => {
     const hitRate = ANCHOR.skills.skill2.effects.findIndex((e) => e.stat === 'hitRate');
     expect(patched(ANCHOR, 'skill2', hitRate, { trigger: { count: 'fullBurstEnd', atLeast: 4 } })).not.toThrow();
     expect(patched(ANCHOR, 'skill2', hitRate, { trigger: { count: 'fullBurstStop', atLeast: 1 } })).toThrow();
+  });
+});
+
+// 課題 2-105（plan/design-maids.md 9.2 節）: スタック可能デバフのスタック量▼（stackChange の allStackable と decrease）の読み込み
+describe('allStackable の decrease の検証', () => {
+  const index = ANCHOR.skills.skill1.effects.findIndex((e) => e.kind === 'stackChange');
+
+  it('resolves decrease with the amount of the description, and takes only true', () => {
+    const [change] = resolveAllStackableChanges(parseSkillDefinition(ANCHOR), characterOf(355), MAX_SKILL_LEVELS);
+    expect(change).toMatchObject({ target: 'allies', amount: 1, decrease: true });
+    expect(patched(ANCHOR, 'skill1', index, { decrease: false })).toThrow(/decrease: expected true/);
   });
 });
 

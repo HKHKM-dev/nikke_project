@@ -712,7 +712,7 @@ export function parseStackChangeEffect(v: Record<string, Json>, path: string): S
 
 /**
  * 味方の全部のスタック可能バフへのスタック量▲（plan/design-adjacent-allies.md 2.5 節）。対象は allies（武器種・コード・クラスで
- * 絞れる）か self（自分の枠だけ。絞り込みは書けない。plan/design-diesel.md 9 節）。増加だけで、付いている件にだけ足す（existingOnly は書かない。いつもその読み）。条件は解除と同じ鍵
+ * 絞れる）か self（自分の枠だけ。絞り込みは書けない。plan/design-diesel.md 9 節）。付いている件にだけ足す（existingOnly は書かない。いつもその読み）。decrease なら、スタック可能デバフのスタック量▼（plan/design-maids.md 9.2 節）。条件は解除と同じ鍵
  */
 function parseAllStackableChange(v: Record<string, Json>, path: string): AllStackableChangeEffect {
   rejectUnknownKeys(
@@ -727,6 +727,7 @@ function parseAllStackableChange(v: Record<string, Json>, path: string): AllStac
       'targetClass',
       'amount',
       'amountRef',
+      'decrease',
       'condition',
       'assumes',
       'claims',
@@ -749,6 +750,7 @@ function parseAllStackableChange(v: Record<string, Json>, path: string): AllStac
     fail(path, 'expected exactly one of amount and amountRef');
   if (v.amount !== undefined) effect.amount = parsePositiveInt(v.amount, `${path}.amount`);
   else effect.amountRef = parseRef(v.amountRef, `${path}.amountRef`);
+  if (v.decrease !== undefined) effect.decrease = parseTrue(v.decrease, `${path}.decrease`);
   if (v.condition !== undefined) {
     const condition = parseCondition(v.condition, `${path}.condition`, CONDITION_KEYS_OF.removeState);
     validateUsedBurst(condition, trigger, `${path}.condition`);

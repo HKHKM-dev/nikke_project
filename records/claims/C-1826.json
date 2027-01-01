@@ -1,0 +1,25 @@
+{
+  "id": "C-1826",
+  "text": "アンカー：イノセントメイド（355）の S1 の使用回数別の効果の 3 回目「スタック可能デバフ効果のスタック量 1 個▼」は、3 回目からのフルバーストの始まりのたびに、マスト：ロマンチックメイドのほろ酔いを 1 個減らす（3 → 2、2 → 1）。1・2 回目の始まりでは減らない",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1693-07`。V-1057",
+  "model": "反映（`data/skills/355.json` の skill1 の effects[2]（stackChange・allStackable・decrease・{ count: fullBurstStart, atLeast: 3 }・味方全体））",
+  "replaces": [],
+  "updated": "2027-01-01",
+  "subject": {
+    "places": ["data/skills/355.json の skill1 の effects[2]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1648",
+      "role": "仮説の出どころ"
+    },
+    {
+      "recording": "1649",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "減る数（1 個）と始まる回（3 回目）は説明文。回数はフルバーストの始まりを部隊全体で数える（355 の S1 のほかの効果と同じ）"
+}

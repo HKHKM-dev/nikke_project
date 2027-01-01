@@ -12,13 +12,5 @@
     "places": ["data/skills/355.json の skill2 の effects[1]"]
   },
   "decidedOn": [],
-  "parameterFree": "回数の段・値・持続は説明文（Lv10）。発動者基準の攻撃力の乗り方は C-0020 の形。回数の種類 fullBurstEnd は plan/design-maids.md 2.3 節",
-  "minimal": [
-    {
-      "observations": ["0956-11", "0956-12", "0956-13", "0956-14", "0957-11", "0957-12", "0957-13", "0957-14"],
-      "element": "アンカー：イノセントメイド skill1.notes[1]",
-      "reason": "スタック可能デバフのスタック量▼は、味方に付いたデバフにだけ効く。射撃場の的は味方にスタック可能なデバフを付けず、効く相手がない（リターの 1 ヒットの値も▲の段だけで決まり、モデルと 1 の位まで合う）",
-      "decided": "2026-11-04"
-    }
-  ]
+  "parameterFree": "回数の段・値・持続は説明文（Lv10）。発動者基準の攻撃力の乗り方は C-0020 の形。回数の種類 fullBurstEnd は plan/design-maids.md 2.3 節"
 }

@@ -21,7 +21,7 @@ import {
   type ResolvedTrigger,
 } from '../resolve.ts';
 import { stackItems, STACK_REFRESH, type MaxStacksAt, type StackDecrease } from '../stacks.ts';
-import type { NamedStateId } from '../states.ts';
+import { namedStateIsDebuff, type NamedStateId } from '../states.ts';
 import { dependsOnDefense, dependsOnRank } from '../targets.ts';
 import type { ShotCountEveryAt, TriggerTracker } from '../triggers.ts';
 import {
@@ -717,6 +717,16 @@ function isStackableBuffGrant(grant: ResolvedStateGrant): boolean {
   return grant.maxStacks !== undefined && grant.enemy !== true && grant.stackImmutable !== true;
 }
 
+/** 味方のスタック可能デバフのスタック量▼が減らす先の件の列か: デバフの印と上限のある、味方の状態の付与（スタック量増減効果無効を除く） */
+export function isStackableDebuffTrack(track: HeldTrack): boolean {
+  return (
+    track.holder !== ENEMY &&
+    track.origin.kind === 'state' &&
+    namedStateIsDebuff(track.origin.state) &&
+    isStackableBuffGrant(track.origin.grant)
+  );
+}
+
 /** スタック量の増加の段（件を見る条件つきは段 1.5） */
 export function stageOfStackChange(effect: ResolvedStackChange): HeldStage {
   // 付いている時だけ足す増加は、その状態の件を読む（plan/design-diesel.md 8.1 節）
@@ -748,7 +758,9 @@ export function appliedStagesOf(slots: readonly TimelineSlot[]): (state: NamedSt
       }
       const def = slot.definition;
       if (
-        SKILL_SLOTS.some((s) => def.skills[s].effects.some((e) => e.kind === 'stackChange' && isAllStackableChange(e)))
+        SKILL_SLOTS.some((s) =>
+          def.skills[s].effects.some((e) => e.kind === 'stackChange' && isAllStackableChange(e) && !e.decrease),
+        )
       )
         allStackable = true;
     }

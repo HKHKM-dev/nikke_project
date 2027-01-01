@@ -1491,7 +1491,7 @@ export function resolveEnemyStackUps(
 }
 
 /**
- * 解決した、味方の全部のスタック可能バフへのスタック量▲（stackChange の allStackable。plan/design-adjacent-allies.md 2.5 節）。
+ * 解決した、味方の全部のスタック可能バフへのスタック量▲か、スタック可能デバフのスタック量▼（decrease）（stackChange の allStackable。plan/design-adjacent-allies.md 2.5 節）。
  * amount は足すスタックの数（amountRef はスロットの Lv の説明文の値を整数に丸めたもの）
  */
 export type ResolvedAllStackableChange = {
@@ -1500,10 +1500,11 @@ export type ResolvedAllStackableChange = {
   trigger: ResolvedTrigger;
   target: 'allies' | 'self';
   amount: number;
+  decrease?: true;
   condition?: EffectCondition;
 } & Pick<TargetFields, (typeof TARGET_KEYS.filter)[number]>;
 
-/** 定義の、味方の全部のスタック可能バフへのスタック量▲を Lv の数値に解く */
+/** 定義の、味方の全部のスタック可能バフへのスタック量▲・スタック可能デバフのスタック量▼を Lv の数値に解く */
 export function resolveAllStackableChanges(
   def: SkillDefinition,
   character: CharacterData,
@@ -1525,6 +1526,7 @@ export function resolveAllStackableChanges(
         amount: amountOf(effect, skill, levels[slot]),
       };
       copyTargetFields(r, effect, TARGET_KEYS.filter);
+      if (effect.decrease) r.decrease = true;
       if (effect.condition) r.condition = resolveCondition(effect.condition, skill, levels[slot]);
       out.push(r);
     });
