@@ -1,7 +1,7 @@
 // ffmpeg / ffprobe の薄いラッパ。録画解析ツールが共有する。
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, statSync } from 'node:fs';
+import { closeSync, createReadStream, openSync, readSync, statSync } from 'node:fs';
 
 export type Probe = {
   codec: string;
@@ -39,7 +39,6 @@ export function ffprobe(file: string): Probe {
     ],
     { encoding: 'utf8' },
   );
-  if (result.error) throw result.error; // ffprobe が無いなど
   if (result.status !== 0) throw new Error(`ffprobe failed for ${file}: ${result.stderr}`);
   const json = JSON.parse(result.stdout) as {
     streams?: { codec_name?: string; width?: number; height?: number; avg_frame_rate?: string; nb_frames?: string }[];
@@ -56,6 +55,35 @@ export function ffprobe(file: string): Probe {
     avgFps: parseRatio(stream.avg_frame_rate),
     sizeBytes: statSync(file).size,
   };
+}
+
+/**
+ * 撮影を終えた mp4 か: いちばん外の箱に moov があり、断片（moof）が無く、どの箱も終わりまである。OBS は撮影中は断片の並びで書き、
+ * 終えると 1 つの mdat と moov に直す
+ */
+export function mp4Finished(file: string): boolean {
+  const total = statSync(file).size;
+  const fd = openSync(file, 'r');
+  try {
+    const head = Buffer.alloc(16);
+    let moov = false;
+    for (let at = 0; at < total;) {
+      const n = readSync(fd, head, 0, 16, at);
+      if (n < 8) return false;
+      const type = head.toString('latin1', 4, 8);
+      if (type === 'moof') return false;
+      if (type === 'moov') moov = true;
+      // 大きさの 1 は後ろの 8 バイトに書くしるし、0 はファイルの終わりまで
+      const short = head.readUInt32BE(0);
+      if (short === 1 && n < 16) return false;
+      const size = short === 1 ? Number(head.readBigUInt64BE(8)) : short === 0 ? total - at : short;
+      if (size < 8 || at + size > total) return false;
+      at += size;
+    }
+    return moov;
+  } finally {
+    closeSync(fd);
+  }
 }
 
 export async function sha256(file: string): Promise<string> {

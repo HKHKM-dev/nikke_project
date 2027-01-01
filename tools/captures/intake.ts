@@ -25,8 +25,8 @@
 // plan/design-workflow-simplification.md 2 節）。JSON は置く前に書くので、backup の無い JSON は置けたと確かめていない。
 // クラウド環境では、元ファイルを drive:<record の中の相対パス> で指す（plan/design-cloud-environment.md 6.3 節）。サービスアカウントで
 // record から取り寄せ（Drive の sha256 と突き合わせる。下見の fetch.ts drive: で落とした、大きさとハッシュが record の写しと同じものが
-// あれば、落とし直さずにそれを使う）、撮影を終えた版かを確かめる: OBS は撮影中は断片の形（moof の並び。ffprobe の nb_frames が
-// 取れない）で書き、終えると 1 つの moov に直す。Drive for desktop は撮影の途中から上げるので、途中までの版なら、版が替わるのを
+// あれば、落とし直さずにそれを使う）、撮影を終えた版かを確かめる: OBS は撮影中は断片の形（moof の並び）で書き、
+// 終えると 1 つの moov に直す（ffmpeg.ts の mp4Finished）。Drive for desktop は撮影の途中から上げるので、途中までの版なら、版が替わるのを
 // 待って取り寄せ直し、上限（intake-lib.ts の waitFinished）で、何も移さず・書かずに止まる。途中で切れたまま終わった録画（0717・1378）は
 // --unfinished で取り込む（オーナーに確かめてから。record から移すので、上がっていない終わりまでの版は上がらなくなりうる）。その後、受け口の
 // move で種別フォルダへ規約名で移す（移せなければコピーと元のごみ箱への移動）、移した後も同じ版かをハッシュで確かめる。PC を付けると Drive for desktop が F:/record の写しを消し、
@@ -94,7 +94,7 @@ import {
   waitFinished,
 } from './intake-lib.ts';
 import { Drive, DRIVE_CALL_MS, isTransientDriveError, type DriveFile } from './drive.ts';
-import { ffprobe, sha256 } from './ffmpeg.ts';
+import { ffprobe, mp4Finished, sha256 } from './ffmpeg.ts';
 import { cliArgs, fail, orFail } from '../../packages/core/scripts/cli.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -128,6 +128,8 @@ function freeRecordingIds(n: number, branchIds: readonly string[]): string[] {
 }
 
 if (!values.child) {
+  // 切れていると確かめた録画にだけ付ける（ほかの録画の確かめを外さない）
+  if (values.unfinished && positionals.length > 1) fail('--unfinished は 1 本ずつ付ける');
   // まとめて取り込む（冒頭の説明）: 1 本ずつ子のプロセスで回し、終わりに一覧を作り直して番号を押さえる
   if (positionals.length === 0 || !values.name) fail('元ファイル・--name が要る');
   const { names, notes } = orFail(() => batchNamesAndNotes(positionals.length, values.name!, values.note));
@@ -422,16 +424,6 @@ async function localVersion(path: string, like: string): Promise<string> {
   return like.startsWith('md5:') ? `md5:${await md5(path)}` : `sha256:${await sha256(path)}`;
 }
 
-/** 撮影を終えたファイルか（冒頭の説明）。moov がまだ無いなど、ffprobe が読めないものも終えていないとみる */
-function recordingFinished(path: string): boolean {
-  try {
-    return ffprobe(path).nbFrames > 0;
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== undefined) throw e; // ffprobe を起動できない
-    return false;
-  }
-}
-
 /** Drive のいまの版を手元に置く。下見（fetch.ts drive:）で落とした同じものがあればそれ、無ければ part に取り寄せる */
 async function fetchVersion(part: string): Promise<Fetched & { path: string; preview: boolean }> {
   const id = driveSource!.id;
@@ -442,7 +434,8 @@ async function fetchVersion(part: string): Promise<Fetched & { path: string; pre
   if (!preview) await drive!.download(id, part);
   const version = await localVersion(path, want);
   // 取り寄せる間に版が替わっていれば、終えていないとみて取り寄せ直す
-  const finished = version === (await driveVersion(id)) && (values.unfinished || recordingFinished(path));
+  const finished = version === (await driveVersion(id)) && (values.unfinished || mp4Finished(path));
+  if (values.unfinished) ffprobe(path); // 読めないファイルは、置き場所へ移す前に止める
   return { path, preview, version, finished };
 }
 
@@ -564,12 +557,20 @@ async function moveInDrive(): Promise<boolean> {
         return r;
       },
       // 移したものは同じ ID のまま、コピーしたものは別の ID になる
-      async (r) =>
-        driveVersion(
-          r.how === 'move'
-            ? driveSource!.id
-            : (await drive!.resolve(envId('NIKKE_DRIVE_FOLDER_ID'), `${folder}/${file}`)).id,
-        ),
+      async (r) => {
+        for (let i = 1; ; i++) {
+          try {
+            const id =
+              r.how === 'move'
+                ? driveSource!.id
+                : (await drive!.resolve(envId('NIKKE_DRIVE_FOLDER_ID'), `${folder}/${file}`)).id;
+            return await driveVersion(id);
+          } catch (e) {
+            if (i === 3 || !isTransientDriveError(e)) throw e;
+            await sleep(5_000);
+          }
+        }
+      },
     );
     if (other !== null) {
       console.error(
@@ -630,7 +631,7 @@ if (!(await syncToDrive())) {
   if (drive !== null) {
     console.error(
       movedInDrive
-        ? `Drive では ${remoteFile} に移してある。${dest} を消して node tools/captures/fetch.ts ${folder}/${file} で取り寄せ直し、records/recordings/${values.id}.json の長さ・フレーム数・大きさ・sha256 を実体に合わせる`
+        ? `Drive では ${remoteFile} に移してある。${dest} を消して node tools/captures/fetch.ts ${folder}/${file} で取り寄せ直し、records/recordings/${values.id}.json の長さ・フレーム数・大きさ・sha256 を実体に合わせ、ほかの録画にならって backup を書く（sha256 が台帳と同じなら、backup だけでよい）`
         : `records/recordings/${values.id}.json と ${dest} は書いたが、Drive の record の写しは移していない。原因を直したら、その 2 つを消して回し直す`,
     );
     process.exit(1);
