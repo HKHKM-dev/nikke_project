@@ -1,12 +1,12 @@
 /* コックピット表示の見た目（plan/design-cockpit-ui.md 4 節）。ルート要素の data-app-ui="cockpit"（uiMode.ts）のときだけ使う。
    部品の形は modern.css の [data-app-ui] の規則と共用し、ここでは色の変数と、このモードだけの配置と部品を決める */
 :root[data-app-ui='cockpit'] {
-  --app-bg: light-dark(#f0f0f0, #000);
+  --app-bg: light-dark(#e6e3e6, #12080a);
   --app-fg: light-dark(#1a0d11, #f8eff0);
   --app-border: light-dark(#cbbfc4, #4a333a);
   --slot-frame-line: color-mix(in srgb, var(--app-fg) 25%, transparent);
-  --m-surface: var(--app-bg);
-  --m-surface-2: var(--control-bg);
+  --m-surface: light-dark(#ffffff, #201216);
+  --m-surface-2: light-dark(#efebed, #38222a);
   --m-accent: light-dark(#c4122f, #ff6a7e);
   --m-accent-fg: light-dark(#ffffff, #1a0d11);
   --m-shadow: 0 6px 20px light-dark(rgb(26 13 17 / 0.14), rgb(0 0 0 / 0.45));

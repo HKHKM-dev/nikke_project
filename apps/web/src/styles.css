@@ -2,10 +2,8 @@
   color-scheme: light dark;
   /* 画面の背景と文字の色。システムは Canvas・CanvasText（color-scheme に従い、アーティファクトの表示枠では閲覧側のテーマ）。
      ライト・ダークは色を直接決める（下）。表示枠がルート要素の color-scheme を閲覧側のテーマに書き換えても、画面の色がずれない */
-  /* 色の分け方: 操作できない場所（地・見出し）は一番濃い白黒（--app-bg）、操作できる場所は一段だけ薄い白黒（--control-bg） */
-  --app-bg: light-dark(#f0f0f0, #000);
-  --app-fg: light-dark(#000, #fff);
-  --control-bg: light-dark(#e3e3e3, #1c1c1c);
+  --app-bg: Canvas;
+  --app-fg: CanvasText;
   /* 枠線の色（入力欄のブラウザ既定の灰色と同じ値。パネル・入力欄で共通。ポップアップは --popover-border） */
   --app-border: light-dark(#767676, #858585);
   /* ポップアップの枠線の色。開くと後ろの画面が暗くなり、--app-border では見分けにくいので、ライトは濃く・ダークは明るくする */
@@ -27,11 +25,11 @@
 /* 右上の設定のテーマ（theme.ts）。値は各テーマの Canvas・CanvasText。入力欄などの部品の色はルート要素の style の
    color-scheme（theme.ts）で決め、body にも当てて表示枠のテーマより強くする */
 :root[data-app-theme='light'] {
-  --app-bg: #f0f0f0;
+  --app-bg: #fff;
   --app-fg: #000;
 }
 :root[data-app-theme='dark'] {
-  --app-bg: #000;
+  --app-bg: #121212;
   --app-fg: #fff;
 }
 :root[data-app-theme='light'] body {
@@ -57,19 +55,11 @@ input:not([type='radio'], [type='checkbox']) {
 input:not([type='radio'], [type='checkbox']) {
   border: 1px solid var(--app-border);
 }
+/* 入力欄の背景: ライトは白より少し灰色にする。ダークはブラウザの既定（Field）のまま */
 input:not([type='radio'], [type='checkbox']),
 select,
 textarea {
-  background-color: var(--control-bg);
-}
-/* ボタンは詳細度 0 にして、部品のクラスの色（選択中の青など）がそのまま勝つようにする */
-:where(button, summary) {
-  background-color: var(--control-bg);
-}
-:is(input, select, textarea, button):disabled,
-:is(input, select, textarea)[aria-disabled='true'],
-input:read-only:not([type='radio'], [type='checkbox'], [type='range']) {
-  background-color: var(--app-bg);
+  background-color: light-dark(#f0f0f0, Field);
 }
 /* フォーカスの枠も四角にする（ブラウザの既定の outline: auto は角が丸い） */
 :where(button, select, textarea, input, summary):focus-visible {
