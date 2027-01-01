@@ -1362,206 +1362,6 @@
       }
     },
     {
-      "observation": "0044-08",
-      "element": "モダニア skill1.effects[2]",
-      "key": "42321cbf94deeda8",
-      "effective": true,
-      "minus": 0,
-      "plus": 66
-    },
-    {
-      "observation": "0044-11",
-      "element": "モダニア skill1.effects[2]",
-      "key": "8f41f73c4adc1693",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-12",
-      "element": "モダニア skill1.effects[2]",
-      "key": "32e64abf9e8ecec4",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-14",
-      "element": "モダニア skill1.effects[2]",
-      "key": "0de0fb32e87adccf",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-15",
-      "element": "モダニア skill1.effects[2]",
-      "key": "4565896424be31e1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-16",
-      "element": "モダニア skill1.effects[2]",
-      "key": "88be448f61eb3f1a",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0044-18",
-      "element": "モダニア skill1.effects[2]",
-      "key": "ea0803ac4d626289",
-      "effective": false,
-      "minus": 6,
-      "plus": 6
-    },
-    {
-      "observation": "0045-03",
-      "element": "モダニア skill1.effects[2]",
-      "key": "abf2a912d0d42347",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-09",
-      "element": "モダニア skill1.effects[2]",
-      "key": "249330db7fdaedca",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-10",
-      "element": "モダニア skill1.effects[2]",
-      "key": "9d0bde461321a961",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-11",
-      "element": "モダニア skill1.effects[2]",
-      "key": "af8cedb70181c8e6",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-12",
-      "element": "モダニア skill1.effects[2]",
-      "key": "8b91713a6f2be3fd",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-13",
-      "element": "モダニア skill1.effects[2]",
-      "key": "d312751f1d63382e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-14",
-      "element": "モダニア skill1.effects[2]",
-      "key": "5f1b9789c1bfdadc",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-15",
-      "element": "モダニア skill1.effects[2]",
-      "key": "5a702e6497b211af",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-16",
-      "element": "モダニア skill1.effects[2]",
-      "key": "9b0759260ac5b46d",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-17",
-      "element": "モダニア skill1.effects[2]",
-      "key": "695113090d3fd37a",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-18",
-      "element": "モダニア skill1.effects[2]",
-      "key": "04c0d53b21358d96",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-19",
-      "element": "モダニア skill1.effects[2]",
-      "key": "69fcdb2e27643f8d",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0045-20",
-      "element": "モダニア skill1.effects[2]",
-      "key": "8be6c9df09b9486a",
-      "effective": true,
-      "minus": 0,
-      "plus": -15
-    },
-    {
-      "observation": "0045-21",
-      "element": "モダニア skill1.effects[2]",
-      "key": "5dd9e44b66dd9056",
-      "effective": true,
-      "minus": 15,
-      "plus": 0
-    },
-    {
-      "observation": "0045-22",
-      "element": "モダニア skill1.effects[2]",
-      "key": "8047aa6781f716d2",
-      "effective": true,
-      "minus": 30,
-      "plus": 15
-    },
-    {
-      "observation": "0045-23",
-      "element": "モダニア skill1.effects[2]",
-      "key": "9a5c9fbb13b97d14",
-      "effective": true,
-      "minus": 60,
-      "plus": 45
-    },
-    {
-      "observation": "0045-24",
-      "element": "モダニア skill1.effects[2]",
-      "key": "529537fc8780eaa5",
-      "effective": true,
-      "minus": 76,
-      "plus": 61
-    },
-    {
-      "observation": "0045-27",
-      "element": "モダニア skill1.effects[2]",
-      "key": "17c8d50ffbbead08",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "0047-01",
       "element": "紅蓮：ブラックシャドウ burst.effects[1]",
       "key": "6dd0782aaf2c0595",
@@ -2024,22 +1824,6 @@
         "widen": 0,
         "narrow": 0
       }
-    },
-    {
-      "observation": "0114-08",
-      "element": "モダニア skill1.effects[2]",
-      "key": "a766f26a9e5346b3",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0115-06",
-      "element": "モダニア skill1.effects[2]",
-      "key": "24d9b47d988e145a",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "0137-05",
@@ -7494,82 +7278,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "0317-03",
-      "element": "モダニア skill1.effects[2]",
-      "key": "3522d9398bfc1b6e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-04",
-      "element": "モダニア skill1.effects[2]",
-      "key": "9bf51e0c0768638f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-05",
-      "element": "モダニア skill1.effects[2]",
-      "key": "2124ba87b3f1981c",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-06",
-      "element": "モダニア skill1.effects[2]",
-      "key": "3f54a062960fd5fd",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-07",
-      "element": "モダニア skill1.effects[2]",
-      "key": "38e43d7966d7c188",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0317-19",
-      "element": "モダニア skill1.effects[2]",
-      "key": "936190a86b520603",
-      "effective": true,
-      "minus": null,
-      "plus": 0,
-      "error": "minus: 枠 1 の 0 回目の発動のフレームに効いている窓が無い"
-    },
-    {
-      "observation": "0317-20",
-      "element": "モダニア skill1.effects[2]",
-      "key": "b6a70fc3abe9cf8e",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "plus: 枠 1 の 1 回目の発動のフレームに効いている窓が無い"
-    },
-    {
-      "observation": "0317-21",
-      "element": "モダニア skill1.effects[2]",
-      "key": "7d4cb61eda40cc69",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "plus: 枠 1 の 2 回目の発動のフレームに効いている窓が無い"
-    },
-    {
-      "observation": "0317-22",
-      "element": "モダニア skill1.effects[2]",
-      "key": "e0d768cd8e933e30",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "plus: 枠 1 の 7 回目の発動のフレームに効いている窓が無い"
     },
     {
       "observation": "0318-03",
@@ -36671,6 +36379,14 @@
     },
     {
       "observation": "1447-07",
+      "element": "シラツル skill1.effects[0]",
+      "key": "e8f9e64b3c609768",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1447-07",
       "element": "シラツル skill2.effects[0]",
       "key": "e8f9e64b3c609768",
       "effective": false,
@@ -36687,6 +36403,14 @@
     },
     {
       "observation": "1447-08",
+      "element": "シラツル skill1.effects[0]",
+      "key": "73afbba756ea7374",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1447-08",
       "element": "シラツル skill2.effects[0]",
       "key": "73afbba756ea7374",
       "effective": false,
@@ -36703,6 +36427,14 @@
     },
     {
       "observation": "1447-09",
+      "element": "シラツル skill1.effects[0]",
+      "key": "dab2a23ca19c1677",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1447-09",
       "element": "シラツル skill2.effects[0]",
       "key": "dab2a23ca19c1677",
       "effective": false,
@@ -36719,6 +36451,14 @@
     },
     {
       "observation": "1447-10",
+      "element": "シラツル skill1.effects[0]",
+      "key": "c4f9566abe43e823",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1447-10",
       "element": "シラツル skill2.effects[0]",
       "key": "c4f9566abe43e823",
       "effective": false,
@@ -36732,6 +36472,14 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1447-11",
+      "element": "シラツル skill1.effects[0]",
+      "key": "35a9ef84cd11138b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
     },
     {
       "observation": "1447-11",
@@ -37641,6 +37389,14 @@
     },
     {
       "observation": "1484-04",
+      "element": "シラツル skill1.effects[0]",
+      "key": "fa381ddc20c7a231",
+      "effective": true,
+      "minus": 14,
+      "plus": 14
+    },
+    {
+      "observation": "1484-04",
       "element": "シラツル skill2.effects[0]",
       "key": "fa381ddc20c7a231",
       "effective": true,
@@ -37654,6 +37410,14 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1485-03",
+      "element": "シラツル skill1.effects[0]",
+      "key": "2acdbdac769983c1",
+      "effective": true,
+      "minus": 11,
+      "plus": 11
     },
     {
       "observation": "1485-03",
@@ -38093,6 +37857,226 @@
       "plus": null
     },
     {
+      "observation": "1508-09",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "74d9e5ef8f524690",
+      "effective": true,
+      "minus": 0,
+      "plus": 0.1
+    },
+    {
+      "observation": "1508-10",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "3c055dfb4b9d5664",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1508-11",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "60b0a7dec632134d",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1508-12",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "d8b9a46ec2c7e68f",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1508-13",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "5750f98ca9e41a93",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1508-14",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "885ccca12f62904a",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1508-15",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "bb9fdb618f8ae42c",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: 0 回目の倍率ダメージが無い"
+    },
+    {
+      "observation": "1508-16",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "d095ebf259d46409",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "plus: 1 回目の倍率ダメージが無い"
+    },
+    {
+      "observation": "1508-17",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "573393675e276136",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "plus: 2 回目の倍率ダメージが無い"
+    },
+    {
+      "observation": "1508-18",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "840ecde62f71a7ad",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "plus: 5 回目の倍率ダメージが無い"
+    },
+    {
+      "observation": "1508-20",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "779644c9e821de32",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: 出来事（skillHit）が 0 回しか無い"
+    },
+    {
+      "observation": "1508-21",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "d0662604149336bd",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "plus: 出来事（skillHit）が 0 回しか無い"
+    },
+    {
+      "observation": "1509-09",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "f8d6c406e464cbaf",
+      "effective": true,
+      "minus": 0,
+      "plus": 0.1
+    },
+    {
+      "observation": "1509-10",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "c1515c8a1cdea65b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1509-11",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "117e0db1c3eb5c76",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1509-12",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "451d9dbde3c670ec",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1509-13",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "3f20e5ffbdc20908",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1509-14",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "795a54cfd1437182",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1509-15",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "6b709ecc15430113",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: 0 回目の倍率ダメージが無い"
+    },
+    {
+      "observation": "1509-16",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "089c76a33534d676",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "plus: 1 回目の倍率ダメージが無い"
+    },
+    {
+      "observation": "1509-17",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "a895eca7bc7a453a",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "plus: 2 回目の倍率ダメージが無い"
+    },
+    {
+      "observation": "1509-18",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "f74028bfdc3d673a",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "plus: 5 回目の倍率ダメージが無い"
+    },
+    {
+      "observation": "1509-20",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "9ab1d3bad445bab9",
+      "effective": true,
+      "minus": null,
+      "plus": 0,
+      "error": "minus: 出来事（skillHit）が 0 回しか無い"
+    },
+    {
+      "observation": "1509-21",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "6f088ce1540bfb28",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "plus: 出来事（skillHit）が 0 回しか無い"
+    },
+    {
+      "observation": "1510-01",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "374a8b528523289d",
+      "effective": true,
+      "minus": -0.090908557978937,
+      "plus": 0
+    },
+    {
+      "observation": "1510-02",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "7a197f814c84c5c2",
+      "effective": true,
+      "minus": -0.16666729639831282,
+      "plus": -0.08333364819915641
+    },
+    {
       "observation": "1545-10",
       "element": "リバーレリオ skill2.effects[1]",
       "key": "d1353d010f6fa150",
@@ -38291,6 +38275,14 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1551-07",
+      "element": "シラツル skill1.effects[0]",
+      "key": "608fbda1ed6dbbae",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.09999999999999998
     },
     {
       "observation": "1551-07",
@@ -38307,6 +38299,14 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1552-07",
+      "element": "シラツル skill1.effects[0]",
+      "key": "624d0278b5e92d93",
+      "effective": true,
+      "minus": 0,
+      "plus": -0.09999999999999998
     },
     {
       "observation": "1552-07",
@@ -38750,14 +38750,6 @@
       "plus": 0
     },
     {
-      "observation": "1593-03",
-      "element": "モダニア skill1.effects[2]",
-      "key": "feda29411692f7ee",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-04",
       "element": "K burst.effects[0]",
       "key": "c1d3035e24da6e59",
@@ -38793,14 +38785,6 @@
     {
       "observation": "1593-04",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "c1d3035e24da6e59",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-04",
-      "element": "モダニア skill1.effects[2]",
       "key": "c1d3035e24da6e59",
       "effective": false,
       "minus": 0,
@@ -38848,14 +38832,6 @@
       "plus": 0
     },
     {
-      "observation": "1593-05",
-      "element": "モダニア skill1.effects[2]",
-      "key": "41895ec03e7bd237",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-06",
       "element": "K burst.effects[0]",
       "key": "86ed800cbb8f8fb5",
@@ -38897,14 +38873,6 @@
       "plus": 0
     },
     {
-      "observation": "1593-06",
-      "element": "モダニア skill1.effects[2]",
-      "key": "86ed800cbb8f8fb5",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-07",
       "element": "K burst.effects[0]",
       "key": "82b75073d20d3042",
@@ -38940,14 +38908,6 @@
     {
       "observation": "1593-07",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "82b75073d20d3042",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-07",
-      "element": "モダニア skill1.effects[2]",
       "key": "82b75073d20d3042",
       "effective": false,
       "minus": 0,
@@ -38995,14 +38955,6 @@
       "plus": 0
     },
     {
-      "observation": "1593-08",
-      "element": "モダニア skill1.effects[2]",
-      "key": "90399d7da68d1d24",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1593-09",
       "element": "K burst.effects[0]",
       "key": "fbb66aa36aacfd58",
@@ -39044,14 +38996,6 @@
       "plus": 0
     },
     {
-      "observation": "1593-09",
-      "element": "モダニア skill1.effects[2]",
-      "key": "fbb66aa36aacfd58",
-      "effective": true,
-      "minus": 76,
-      "plus": 61
-    },
-    {
       "observation": "1593-10",
       "element": "K burst.effects[0]",
       "key": "f9e81bbcc57155ff",
@@ -39093,14 +39037,6 @@
       "plus": 0
     },
     {
-      "observation": "1593-10",
-      "element": "モダニア skill1.effects[2]",
-      "key": "f9e81bbcc57155ff",
-      "effective": true,
-      "minus": 76,
-      "plus": 61
-    },
-    {
       "observation": "1593-11",
       "element": "K burst.effects[0]",
       "key": "d4884a9ae1c51251",
@@ -39140,14 +39076,6 @@
       "effective": false,
       "minus": 0,
       "plus": 0
-    },
-    {
-      "observation": "1593-11",
-      "element": "モダニア skill1.effects[2]",
-      "key": "d4884a9ae1c51251",
-      "effective": true,
-      "minus": -77,
-      "plus": 61
     },
     {
       "observation": "1593-13",
@@ -39185,14 +39113,6 @@
     {
       "observation": "1593-13",
       "element": "プリバティ treasureSkills.burst.effects[2]",
-      "key": "aabf817a2c69d189",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-13",
-      "element": "モダニア skill1.effects[2]",
       "key": "aabf817a2c69d189",
       "effective": false,
       "minus": 0,
@@ -39240,14 +39160,6 @@
       "plus": 0
     },
     {
-      "observation": "1593-14",
-      "element": "モダニア skill1.effects[2]",
-      "key": "7793b7c89aaba09f",
-      "effective": true,
-      "minus": -93,
-      "plus": 45
-    },
-    {
       "observation": "1593-15",
       "element": "K burst.effects[0]",
       "key": "60462def8c5726bc",
@@ -39286,14 +39198,6 @@
       "key": "60462def8c5726bc",
       "effective": false,
       "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1593-15",
-      "element": "モダニア skill1.effects[2]",
-      "key": "60462def8c5726bc",
-      "effective": true,
-      "minus": 15,
       "plus": 0
     },
     {
@@ -41275,6 +41179,22 @@
       "effective": false,
       "minus": 0,
       "plus": 0
+    },
+    {
+      "observation": "1718-01",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "3b43e49d7d7b8a64",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1718-02",
+      "element": "ブレッディ：サンタシュトーレン skill2.effects[0]",
+      "key": "389ff597dc86913a",
+      "effective": true,
+      "minus": 0,
+      "plus": 0.1
     }
   ]
 }
