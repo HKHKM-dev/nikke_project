@@ -109,7 +109,7 @@ function Cell({
         aria-label={`${label} 空き`}
         onClick={onPress}
       >
-        <span className="classic-cell-name">S{index + 1} 空き</span>
+        <span className="classic-cell-name">空き</span>
       </button>
     );
   }
