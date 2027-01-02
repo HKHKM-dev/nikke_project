@@ -1,0 +1,28 @@
+{
+  "id": "C-1883",
+  "text": "ラピ：レッドフードの粘着榴弾の付着がレイドのボスのコアに当たる割合は、同じ枠の通常攻撃のコア命中率と同じ",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1748-01`・`1749-01`・`1748-02`。V-1080",
+  "model": "`frame/landing.ts` の stickCoreFromCondition",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "mechanism": "targetTable"
+  },
+  "decidedOn": [
+    {
+      "recording": "1726",
+      "role": "仮説の出どころ"
+    },
+    {
+      "recording": "1727",
+      "role": "仮説の出どころ"
+    },
+    {
+      "recording": "1708",
+      "role": "仮説の出どころ"
+    }
+  ]
+}

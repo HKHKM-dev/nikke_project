@@ -5,7 +5,13 @@ import { SKILL_SLOTS } from '../../skills/types.ts';
 import type { TeamSlotInput } from '../../team.ts';
 import type { TargetProfile, LandingBand, CharacterData } from '../../types.ts';
 import { framesToGameSeconds } from '../../time.ts';
-import { type LandingPlan, type AutoConditionSummary, type LandingPart, isAutoCondition } from './landing.ts';
+import {
+  type LandingPlan,
+  type AutoConditionSummary,
+  type LandingPart,
+  isAutoCondition,
+  stickCoreFromCondition,
+} from './landing.ts';
 import {
   hitRateUpRaisesBulletHitRate,
   targetRateOf,
@@ -272,7 +278,8 @@ const SKILL_SLOT_TEXT = {
 
 /**
  * plan/design-anis-star-unimplemented.md 4 節: コアに当たりうるスキルのヒット（効果の core）のうち、敵の的の表に
- * coreHitRate.autoAttacks の行が無いスロットを知らせる（コアに当たらないとして計算した）。行のある敵・コアの無い敵・該当の効果の無い枠は空
+ * coreHitRate.autoAttacks の行が無いスロットを知らせる（コアに当たらないとして計算した）。行のある敵・コアの無い敵・該当の効果の無い枠と、
+ * 枠のコア命中率を使う付着（stickCoreFromCondition）は空
  */
 export function autoAttackCoreRowNotes(
   slot: Pick<TeamSlotInput, 'character' | 'skills'>,
@@ -284,7 +291,8 @@ export function autoAttackCoreRowNotes(
   const missing = SKILL_SLOTS.filter(
     (skill) =>
       definition.skills[skill].effects.some((e) => 'core' in e && e.core === true) &&
-      (rows?.[`${slot.character.resourceId}:${skill}`] ?? null) === null,
+      (rows?.[`${slot.character.resourceId}:${skill}`] ?? null) === null &&
+      !stickCoreFromCondition(slot, skill, enemy),
   );
   if (missing.length === 0) return [];
   return [
