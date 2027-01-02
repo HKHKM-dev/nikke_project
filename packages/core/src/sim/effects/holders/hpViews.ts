@@ -5,7 +5,7 @@ import { dotTickTracker, type DotTickTracker } from '../../frame/dot.ts';
 import { lowerBound } from '../../frame/shots.ts';
 import { isMaxHpStat, isSelfHpAtMost, selfHpHolds, type SelfHpCondition, SKILL_SLOTS } from '../../../skills/types.ts';
 import type { ResolvedInstantEffect } from '../../../skills/resolve.ts';
-import type { HolderLists, HpRatioSteps, ViewsOf } from './types.ts';
+import type { HealAmount, HolderLists, HpRatioSteps, ViewsOf } from './types.ts';
 import { valueOf } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Read } from './read.ts';
@@ -133,7 +133,8 @@ export function createHpViews({
   const lifestealAmountOf = (holder: number, frame: number, damage: number, value: number): number =>
     damage * value * (1 + healUpBefore('healTaken', holder, frame));
   /**
-   * 回復量（対象 holder のバフ前の最大HP を 1 とする値）。発動者の最終最大HP と与える HP 回復量▲ は発火のフレーム、対象の受ける HP
+   * 回復量（対象 holder のバフ前の最大HP を 1 とする値）。発動者の最終最大HP と与える HP 回復量▲ は発火のフレーム
+   * （持続回復は刻みのフレーム）、対象の受ける HP
    * 回復量▲ は付いたフレームより前に付いた件で求める。与える▲と受ける▲は掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）。
    * 吸収回復は lifestealAmountOf
    */
@@ -198,18 +199,36 @@ export function createHpViews({
     memo.upTo = frame;
     return e;
   };
+  /** 枠が受けた量で追う回復（吸収回復を除く）の量。最大HP の入力の無い枠は量を出せないので空 */
+  const healAmountsOf = (holder: number): HealAmount[] => {
+    const own = slots[holder]?.casterMaxHp;
+    if (own === undefined) return [];
+    return restores[holder]!.list.filter(
+      (r) => r.damage === undefined && slots[r.sourceSlotIndex]?.casterMaxHp !== undefined,
+    ).map((r) => ({
+      frame: r.frame,
+      sourceSlotIndex: r.sourceSlotIndex,
+      amount: restoreAmountOf(r, holder) * own,
+    }));
+  };
   /** 持続回復の刻み（効果・発動者・対象ごと。刻みの形は持続ダメージと同じ。C-1856。plan/design-hp-heal-over-time.md 2.1 節） */
   type Regen = {
     effect: ResolvedInstantEffect;
     source: number;
     holder: number;
-    fireFrame: number;
     ticks: DotTickTracker;
   };
   const regens = new Map<string, Regen>();
-  /** 刻みを HP に足す。付き直し・延長のフレームより前の刻み（最後の刻みから維持の終わりまでの間に付き直したとき）は、そのフレームに足す */
+  /**
+   * 刻みを HP に足す。付き直し・延長のフレームより前の刻み（最後の刻みから維持の終わりまでの間に付き直したとき）は、そのフレームに足す。
+   * 量は刻みのフレームの最終最大HP と与える▲で決める（V-1077）。状態の中身の回復は、状態と同じフレームに付いた▲も付いた瞬間の刻みに入れる
+   */
   const restoreTicks = (r: Regen, ticks: readonly number[], frame: number): void => {
-    for (const tick of ticks) restoreHp(r.source, r.holder, Math.max(tick, frame), r.fireFrame, r.effect.value);
+    for (const tick of ticks) {
+      const at = Math.max(tick, frame);
+      const amountFrame = r.effect.ofState === undefined ? at : at + 1;
+      restoreHp(r.source, r.holder, at, amountFrame, r.effect.value);
+    }
   };
   const fireRegen = (
     effect: ResolvedInstantEffect,
@@ -217,13 +236,10 @@ export function createHpViews({
     source: number,
     holder: number,
     frame: number,
-    fireFrame: number,
   ): void => {
     const key = `${effect.source.skill}:${effect.effectIndex}:${source}:${holder}`;
     let r = regens.get(key);
-    if (r === undefined)
-      regens.set(key, (r = { effect, source, holder, fireFrame, ticks: dotTickTracker(1, seconds, frames) }));
-    r.fireFrame = fireFrame;
+    if (r === undefined) regens.set(key, (r = { effect, source, holder, ticks: dotTickTracker(1, seconds, frames) }));
     restoreTicks(r, r.ticks.fire(frame).ticks, frame);
   };
   /** 状態 states の維持の延長（stateExtend）が枠 holder に付いたとき、その状態の中身の持続回復（heal の ofState）も延ばす */
@@ -237,7 +253,7 @@ export function createHpViews({
     const opens = recordHeal(effect, sourceSlotIndex, holder, frame);
     if (effect.scaling === 'casterFinalMaxHp') {
       if (effect.regenSeconds === undefined) restoreHp(sourceSlotIndex, holder, frame, fireFrame, effect.value);
-      else fireRegen(effect, effect.regenSeconds, sourceSlotIndex, holder, frame, fireFrame);
+      else fireRegen(effect, effect.regenSeconds, sourceSlotIndex, holder, frame);
     }
     return opens;
   };
@@ -311,6 +327,7 @@ export function createHpViews({
     restoreByDamage,
     extendRegens,
     finalMaxHpAt,
+    healAmountsOf,
     hpRatioStepsOf,
     lowerCurrentHp,
     selfHpAtMostAt,

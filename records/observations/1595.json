@@ -53,5 +53,194 @@
     },
     "source": "V-1011",
     "readAt": "2026-12-28"
+  },
+  {
+    "id": "1595-04",
+    "recording": "1595",
+    "use": "compare",
+    "kind": "count",
+    "value": 176,
+    "unit": "回",
+    "description": "操作枠のリバーレリオの上に出た緑の回復の数字の数（読めた 174 回と、演出で隠れた 2 回。回復を持つのはプリカだけで、ミントの回復量は戦闘履歴で 0）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "純緑の画素の数（V-0501 の読み方。x 560〜1360・y 400〜960、150 を超えた最初のフレームが出始め）。量は出始めの 6f 後の画を並べて目で読んだ。バーストの演出で隠れた 2 回（前後の数字の間が約 120f の所）は、刻みがあったと数える"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 2,
+        "event": "healTick",
+        "target": 3
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1077",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1595-05",
+    "recording": "1595",
+    "use": "compare",
+    "kind": "timing",
+    "value": [1, 111, 168, 228, 287, 346, 405, 463, 522, 581, 639, 698, 758, 819],
+    "unit": "f",
+    "description": "プリカのバースト（II → III の替わり目）から、1〜14 回目の回復の数字までのフレーム",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "純緑の画素の数（V-0501 の読み方。x 560〜1360・y 400〜960、150 を超えた最初のフレームが出始め）。量は出始めの 6f 後の画を並べて目で読んだ。バーストの演出で隠れた 2 回（前後の数字の間が約 120f の所）は、刻みがあったと数える"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "healTick",
+        "target": 3,
+        "anchor": "activation:0",
+        "count": 14
+      },
+      "tolerance": {
+        "abs": 8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1077",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1595-06",
+    "recording": "1595",
+    "use": "compare",
+    "kind": "timing",
+    "value": [10887],
+    "unit": "f",
+    "description": "戦闘の最後（176 回目）の回復の数字の、戦闘開始（f922）からのフレーム。アンコールが 12 回起きた後",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "純緑の画素の数（V-0501 の読み方。x 560〜1360・y 400〜960、150 を超えた最初のフレームが出始め）。量は出始めの 6f 後の画を並べて目で読んだ。バーストの演出で隠れた 2 回（前後の数字の間が約 120f の所）は、刻みがあったと数える"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "healTick",
+        "target": 3,
+        "skip": 175,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1077",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1595-07",
+    "recording": "1595",
+    "use": "compare",
+    "kind": "hit",
+    "value": [136994, 164366],
+    "unit": "HP",
+    "description": "プリカの 1・2 回目の回復の数字。1 回目はフルバーストの前、2 回目はフルバーストの中（プリカの S2 の最大HP▲の間）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "純緑の画素の数（V-0501 の読み方。x 560〜1360・y 400〜960、150 を超えた最初のフレームが出始め）。量は出始めの 6f 後の画を並べて目で読んだ。バーストの演出で隠れた 2 回（前後の数字の間が約 120f の所）は、刻みがあったと数える"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 2,
+        "target": 3,
+        "count": 2
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1077",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1595-08",
+    "recording": "1595",
+    "use": "compare",
+    "kind": "hit",
+    "value": [164366],
+    "unit": "HP",
+    "description": "戦闘の最後（176 回目）の回復の数字。13 回目のフルバーストの中（プリカの S2 の最大HP▲の間）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "純緑の画素の数（V-0501 の読み方。x 560〜1360・y 400〜960、150 を超えた最初のフレームが出始め）。量は出始めの 6f 後の画を並べて目で読んだ。バーストの演出で隠れた 2 回（前後の数字の間が約 120f の所）は、刻みがあったと数える"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 2,
+        "target": 3,
+        "skip": 175,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "condition": "auto"
+      }
+    },
+    "source": "V-1077",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1595-09",
+    "recording": "1595",
+    "use": "record",
+    "kind": "hit",
+    "value": [136994, 164366],
+    "unit": "HP",
+    "description": "読めた 174 回の回復の数字に出た値の全部。164,366 は III のタイマーの 00.00 の 35〜608f 後だけ、136,994 はその外（00.00 と同じフレームの 1 回と、610f 後からを含む）だけに出る",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "純緑の画素の数（V-0501 の読み方。x 560〜1360・y 400〜960、150 を超えた最初のフレームが出始め）。量は出始めの 6f 後の画を並べて目で読んだ。バーストの演出で隠れた 2 回（前後の数字の間が約 120f の所）は、刻みがあったと数える"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    },
+    "source": "V-1077",
+    "readAt": "2027-01-02"
   }
 ]

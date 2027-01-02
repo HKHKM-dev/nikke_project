@@ -158,21 +158,18 @@
           "claims": [
             "C-1133"
           ]
+        },
+        {
+          "kind": "timed",
+          "trigger": "fullBurstStart",
+          "target": "self",
+          "buffType": "buff",
+          "stat": "maxHp",
+          "ref": 1,
+          "durationRef": 2
         }
       ],
       "notes": [
-        {
-          "ja": "フルバーストタイムが発動した時の自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "Max HP up on self when Full Burst starts does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp",
-          "effect": {
-            "kind": "timed",
-            "stat": "maxHp",
-            "target": "self",
-            "trigger": "fullBurstStart"
-          }
-        },
         {
           "ja": "アンコールのボーカルは、シンガロングを付けた枠（ミントのバースト）に付き、同じフレームにミントのバーストが付けるダンスより後とみなす（ボーカルが残る）",
           "en": "Encore's Singing goes to the slot that applied Sing Along (Mint's Burst) and is taken as later than the Dancing that Mint's Burst applies in the same frame (Singing remains)",
