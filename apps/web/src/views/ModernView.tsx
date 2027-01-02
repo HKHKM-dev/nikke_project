@@ -93,7 +93,7 @@ export function ModernView({
     placement,
     // 選んでいない編成の行のスロットに落としたら、一覧のニケはそこへ置き、編成の行のニケはそこへ移す（いたニケと入れ替える）。
     // 選んでいない編成の行のニケは、一覧へ戻せる。どれも選んでいる編成は変えない（オーナーの指示）。
-    // 一覧で持ち上げられるのは、どの編成にもいないニケだけ（CharacterTrayItem）
+    // 一覧で持ち上げられるのは、どの編成にもいないニケだけ（CharacterTrayItem。同じニケを置けるモードでは、いるニケも）
     placeInParty,
     clearPartySlot,
     exchangeSlots,

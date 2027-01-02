@@ -284,7 +284,7 @@ export function ClassicView({
               }
               dispatch={dispatch}
             />
-            {errors.map((error) => (
+            {[...new Set(errors)].map((error) => (
               <p key={error} className="error">
                 {error}
               </p>

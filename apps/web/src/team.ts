@@ -149,7 +149,7 @@ export type SlotState = {
 
 /**
  * 段ごとの撃つ順（ニケの鍵の並び。鍵は memberKeys で、同じニケが 1 体だけなら ID。最後まで行ったら初めに戻る。plan/design-burst-order.md 3 節）。段が無い・空の並びはオート。
- * ニケに結び付けるので、枠を並べ替えても変わらない。いまの編成で使えるかは inputView.ts が決める
+ * ニケに結び付けるので、枠を並べ替えても変わらない（同じニケどうしを入れ替えたときは、左から何体目かで指す相手が替わる）。いまの編成で使えるかは inputView.ts が決める
  */
 export type BurstOrderIds = Partial<Record<BurstStepKey, number[]>>;
 /** 1 つの段の撃つ順の長さの上限 */

@@ -406,11 +406,12 @@ export function referenceTeam(
 export function customNikkeFieldsKey(teams: readonly TeamState[], roster: BuildSnapshot | null): string {
   const custom: [number, string][] = [];
   for (const team of teams) {
-    for (const s of team.slots) {
+    const keys = memberKeys(team.slots.map((s) => s.resourceId));
+    for (const [i, s] of team.slots.entries()) {
       if (s.resourceId === null) continue;
       const own = JSON.stringify(nikkeFieldsOfSlot(s));
       const outside = JSON.stringify(nikkeFieldsOfSlot(outsideSlot(roster, s.resourceId)));
-      if (own !== outside) custom.push([s.resourceId, own]);
+      if (own !== outside) custom.push([keys[i]!, own]);
     }
   }
   return JSON.stringify(custom.sort((a, b) => a[0] - b[0]));
