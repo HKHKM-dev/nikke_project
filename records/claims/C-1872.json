@@ -1,0 +1,16 @@
+{
+  "id": "C-1872",
+  "text": "クレイの S2 の「デバフ効果免疫 1 個」は、アークレンジャー・ブラックの変身を防がない。免疫は減らずに残る",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1734-12`。V-1078",
+  "model": "反映（`skills/buffType.ts` の `isRemovableDebuff`。変身は説明文の「解除不可」で外れる）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/551.json の skill2 の effects[1]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "外れるか・防ぐかだけの仮説で、免疫の付く時・S1 の時刻（C-0822）と、効果の付き始め・値・長さは説明文と確定の結論。合わせた値は無い"
+}
