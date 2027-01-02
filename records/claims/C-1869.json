@@ -1,0 +1,25 @@
+{
+  "id": "C-1869",
+  "text": "持続回復の量は、刻みごとに、その時の発動者の最終最大HP と与えるHP回復量▲で決まる。プリカのパフォーマンスの持続回復には、S1 の与えるHP回復量▲（パフォーマンスの間）が付いた瞬間の刻みから掛かり、S2 の最大HP▲（フルバーストから 10 秒）の間の刻みだけ量が増える",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1595-07`・`1595-08`・`1595-09`・`1647-15`。V-1077",
+  "model": "反映（sim/effects/holders/hpViews.ts の restoreTicks・restoreAmountOf）。ほかのキャラの持続回復も同じとみる（途中で量が変わる録画はプリカだけ）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": [
+      "data/skills/601.json の burst の effects[1]",
+      "data/skills/601.json の skill1 の effects[4]",
+      "data/skills/601.json の skill2 の effects[5]"
+    ]
+  },
+  "decidedOn": [
+    {
+      "recording": "1595",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "説明文の値（3.04%・49.92%・19.98%）とスペック固定のバフ前の最大HP"
+}
