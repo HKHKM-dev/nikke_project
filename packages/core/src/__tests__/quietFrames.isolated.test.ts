@@ -101,8 +101,7 @@ function* randomParties(seed: number): Generator<Party> {
       holders.get(word)!.add(id);
     }
   }
-  // どのキャラも持つ語は、機構を選んだことにならないので外す
-  const words = [...holders.values()].filter((set) => set.size <= ids.length / 10).map((set) => [...set]);
+  const words = [...holders.values()].map((set) => [...set]);
   const steps = (['Step1', 'Step2', 'Step3'] as const).map((step) =>
     ids.filter((id) => characterOf(id).burstStep === step),
   );
@@ -149,6 +148,23 @@ describe('静かなフレームの早送り', () => {
     expect(compare(party)).toEqual({ same: true, advanced: true });
   });
 
+  it('付き直しで刻みを数え直す持続回復と、HP の割合を読む効果のある部隊でも、同じ結果になる（ミント。C-1877。受ける▲と回復独占誓約）', () => {
+    const results = [
+      [600, 811, 17, 601, 16],
+      [600, 180, 310, 82, 16],
+      [600, 222, 310, 82, 16],
+      [836, 350, 222, 271, 830],
+      [812, 93, 811, 350, 471],
+      [242, 833, 180, 308, 310],
+      [620, 131, 811, 222, 82],
+    ].map((ids) => ({
+      ids,
+      ...compare({ ids, auto: false, treasure: false, controlledSlot: 0, seconds: 180 }),
+    }));
+    expect(results.filter((r) => !r.same).map((r) => r.ids)).toEqual([]);
+    expect(results.some((r) => r.advanced)).toBe(true);
+  });
+
   const seconds = Number(process.env.QUIET_SECONDS ?? 0);
   it.runIf(seconds > 0)('無作為の部隊でも同じ結果になる', { timeout: (seconds + 60) * 1000 }, () => {
     const seed = Number(process.env.QUIET_SEED ?? Date.now() % 0x7fffffff);
@@ -165,31 +181,14 @@ describe('静かなフレームの早送り', () => {
         if (!result.same) found.push(JSON.stringify(party));
       } catch (e) {
         found.push(`${JSON.stringify(party)} ${String(e)}`);
+        // 早送りを止めたまま落ちたときに、後の比べが止めたままにならないようにする
+        vi.mocked(createQuietWatch).mockReset();
       }
     }
-    console.log(`種 ${seed}: ${compared} 部隊を比べ、早送りが動いたのは ${advanced}、食い違い ${found.length}`);
+    console.log(
+      `種 ${seed}: ${compared} 部隊を比べ、早送りが動いたのは ${advanced}、食い違い ${found.length}\n${found.join('\n')}`,
+    );
     expect(found).toEqual([]);
     expect(advanced).toBeGreaterThan(compared * 0.5);
-  });
-
-  it('付き直しで刻みを数え直す持続回復と、HP の割合を読む効果のある部隊でも、同じ結果になる（ミント。C-1877。受ける▲と回復独占誓約）', () => {
-    const advanced = [
-      [600, 811, 17, 601, 16],
-      [600, 180, 310, 82, 16],
-      [600, 222, 310, 82, 16],
-      [836, 350, 222, 271, 830],
-      [812, 93, 811, 350, 471],
-      [242, 833, 180, 308, 310],
-      [620, 131, 811, 222, 82],
-    ].filter((ids) =>
-      expectSamePlan(
-        fixedTeam(
-          ids.map((id) => fixedSlot(id, { hp: true, defence: true })),
-          0,
-        ),
-        ids.join(),
-      ),
-    );
-    expect(advanced.length).toBeGreaterThan(0);
   });
 });
