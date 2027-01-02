@@ -87,7 +87,7 @@ describe('敵情報の枠のボス', () => {
     const dispatch = form({}, true, enemyMasterForMode(loadEnemyMaster(), 'solo')!);
     fireEvent.change(screen.getByLabelText('敵'), { target: { value: 'boss:solo-challenge-nostalgia' } });
     expect(dispatch.mock.lastCall?.[0]).toMatchObject({
-      downtimes: [{ kind: 'untargetable', start: 111, seconds: 13 }],
+      downtimes: [{ kind: 'untargetable', start: 111, seconds: 10 }],
     });
   });
 
