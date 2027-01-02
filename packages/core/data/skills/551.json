@@ -76,8 +76,8 @@
           "immunity": true,
           "durationRef": 3,
           "assumes": {
-            "ja": "デバフ効果免疫 1 個（{03} 秒）。付いた時に、デバフ（デバフ効果解除で外れるものと同じ）が付いていれば 1 つをスタックごと外して免疫は残らず、付いていなければ、{03} 秒のうちに次に付くデバフを 1 回防ぐ。グレイブの完全計算や A2 の B モードのように▲と▼が 1 つになった状態は、▲も一緒に付かない。アークレンジャー・ブラックの変身とセブンスドワーフ・フルアクティブは防がない。同じ突入で付くほろ酔い（マスト：ロマンチックメイド）は、枠の左右によらず無くす。録画で見ていない相手（K の正義の実現など）も、デバフ効果解除と同じとみた",
-            "en": "Debuff immunity ×1 ({03} s). When it is given, one debuff on the ally (the same ones a debuff cleanse removes) is removed with all its stacks and no immunity remains; with none, it blocks the next debuff gained within {03} s once. A state that combines buffs and debuffs, such as Grave's Prediction or A2's Mode B, is blocked as a whole. Arkranger Black's Transformation and Seven Dwarves: Fully Active are not blocked. It cancels the Drunken (Mast: Romantic Maid) gained on the same Burst stage 1 entry, regardless of which of the two is further left. Targets not seen in a recording (such as K's Fulfillment of Righteousness) are taken to work as with a debuff cleanse"
+            "ja": "デバフ効果免疫 1 個（{03} 秒）。付いた時に、デバフ（デバフ効果解除で外れるものと同じ）が付いていれば 1 つをスタックごと外して免疫は残らず、付いていなければ、{03} 秒のうちに次に付くデバフを 1 回防ぐ。グレイブの完全計算や A2 の B モードのように▲と▼が 1 つになった状態は、▲も一緒に付かない。アークレンジャー・ブラックの変身、セブンスドワーフ・フルアクティブ、プリカのアンコールは防がない。同じ突入で付くほろ酔い（マスト：ロマンチックメイド）は、枠の左右によらず無くす。録画で見ていない相手（K の正義の実現など）も、デバフ効果解除と同じとみた",
+            "en": "Debuff immunity ×1 ({03} s). When it is given, one debuff on the ally (the same ones a debuff cleanse removes) is removed with all its stacks and no immunity remains; with none, it blocks the next debuff gained within {03} s once. A state that combines buffs and debuffs, such as Grave's Prediction or A2's Mode B, is blocked as a whole. Arkranger Black's Transformation, Seven Dwarves: Fully Active and Prika's Encore are not blocked. It cancels the Drunken (Mast: Romantic Maid) gained on the same Burst stage 1 entry, regardless of which of the two is further left. Targets not seen in a recording (such as K's Fulfillment of Righteousness) are taken to work as with a debuff cleanse"
           },
           "claims": [
             "C-1833",
@@ -88,7 +88,8 @@
             "C-1865",
             "C-1866",
             "C-1871",
-            "C-1872"
+            "C-1872",
+            "C-1888"
           ]
         }
       ],
