@@ -1,0 +1,61 @@
+{
+  "id": "1738",
+  "date": "2027-01-02",
+  "folder": "raid",
+  "file": "20270102-1738_solo_rush-altruia-water_team-b.mp4",
+  "original": "2027-01-02_17-40-07.mp4",
+  "durationSec": 201,
+  "frames": 12057,
+  "fps": 60,
+  "sizeMB": 243.5,
+  "sha256": "f73b36e1429a",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 513,
+      "name": "リトルマーメイド",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 352,
+      "name": "ヘルム",
+      "controlled": true,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 4,
+      "rid": 17,
+      "name": "アニス：スター",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 511,
+      "name": "シンデレラ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "アルトルイア",
+    "element": "Water",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-02-2",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「アルトルイア」（水冷）。5 体編成。操作はヘルム。オート射撃・オートバースト ON で、阻止などのときだけ、操作するキャラを一時的に替えて手で動かし、終わったら戻す（依頼の条件）。合計交戦時間 03:00。V-1079",
+  "backup": {
+    "at": "2027-01-02T17:49+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

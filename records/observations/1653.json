@@ -296,5 +296,48 @@
     },
     "source": "V-1067",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1653-13",
+    "recording": "1653",
+    "use": "record",
+    "kind": "rate",
+    "value": {
+      "2": {
+        "weapon": "SR",
+        "hits": 4,
+        "core": 3,
+        "distance": 4,
+        "chance": 0,
+        "frames": [1160, 7716]
+      },
+      "3": {
+        "weapon": "RL",
+        "hits": 7,
+        "core": 0,
+        "chance": 0,
+        "frames": [1547, 8514]
+      },
+      "5": {
+        "weapon": "SR",
+        "hits": 12,
+        "core": 6,
+        "distance": 10,
+        "chance": 1,
+        "frames": [1295, 8283]
+      }
+    },
+    "unit": "発（枠ごと。hits は読めた発、core はコア、distance は距離ボーナスあり、chance は偶然に合う発の見積もり、frames は読めた始めと終わりの動画のフレーム）",
+    "description": "エゴビスタの部隊の録画で、操作していない枠を含む SR・RL の通常攻撃のうち、累計ダメージの増分から読めた発の、コアと距離ボーナスの数",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series と使い捨てのスクリプト",
+      "note": "1 フレーム差の増分を、近い時刻（前後 8 秒）のモデルの状態で「その枠の 1 発（重なる追加ダメージを含む）＋ほかの枠の 0〜2 ヒット」に整数で当て、1 つの分け方に決まる発だけを数えた。chance は、増分を 1,717〜6,203 ずらした空読み 6 回の平均"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "normal"
+    },
+    "source": "V-1079",
+    "readAt": "2027-01-02"
   }
 ]

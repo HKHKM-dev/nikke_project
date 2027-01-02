@@ -1,0 +1,106 @@
+[
+  {
+    "id": "1743-01",
+    "recording": "1743",
+    "use": "record",
+    "kind": "rate",
+    "value": {
+      "1": {
+        "weapon": "MG",
+        "hits": 2731,
+        "core": 0.624,
+        "distance": 0,
+        "crit": 0.244,
+        "critRate": 0.281
+      },
+      "2": {
+        "weapon": "SMG",
+        "hits": 1203,
+        "core": 0.605,
+        "distance": 0,
+        "crit": 0.17,
+        "critRate": 0.194
+      },
+      "4": {
+        "weapon": "RL",
+        "hits": 22,
+        "core": 0.757,
+        "crit": 0.086,
+        "critRate": 0.194
+      },
+      "5": {
+        "weapon": "AR",
+        "hits": 559,
+        "core": 0.656,
+        "distance": 0,
+        "crit": 0.189,
+        "critRate": 0.194
+      }
+    },
+    "unit": "割合（枠ごと）",
+    "description": "ウルトラの部隊の録画で、枠ごとの通常攻撃のコア・距離ボーナス・会心の割合。critRate はモデルの会心率で、読みの確かめ",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series と使い捨てのスクリプト",
+      "note": "V-1066「読み方」と同じ（増分を窓ごとにモデルの 5 人の 1 ヒットの和に当て、割合を最尤で出す）。45 フレームの窓の読み。20 ヒットに満たない枠は載せない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "normal"
+    },
+    "source": "V-1079",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1743-02",
+    "recording": "1743",
+    "use": "record",
+    "kind": "rate",
+    "value": {
+      "3": {
+        "weapon": "SR",
+        "shots": 76,
+        "core": 38,
+        "distance": 75
+      }
+    },
+    "unit": "発（枠ごと。shots は印を読めた発、core はコア、distance は距離ボーナスあり）",
+    "description": "ウルトラの部隊の録画で、操作枠の SR（オート射撃）の発射の直後の照準の印から数えた、発の数",
+    "method": {
+      "tool": "使い捨てのスクリプトと目視",
+      "note": "読み方は V-1066 と同じ。赤はコア、太いくさび形は距離ボーナスあり・細い棒は無し。演出で印を見分けられない発は数えていない"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1079",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1743-03",
+    "recording": "1743",
+    "use": "record",
+    "kind": "rate",
+    "value": {
+      "4": {
+        "weapon": "RL",
+        "hits": 25,
+        "core": 20,
+        "chance": 1.8,
+        "frames": [1034, 11584]
+      }
+    },
+    "unit": "発（枠ごと。hits は読めた発、core はコア、chance は偶然に合う発の見積もり、frames は読めた始めと終わりの動画のフレーム）",
+    "description": "ウルトラの部隊の録画で、RL の通常攻撃のうち累計ダメージの増分から読めた発の、コアの数",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series と使い捨てのスクリプト",
+      "note": "V-1079「読み方」。前後 15 秒の状態で読んだ。動画のフレーム 5500 より前は 6 発中 2 発、後は 19 発中 18 発がコア"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "normal"
+    },
+    "source": "V-1079",
+    "readAt": "2027-01-02"
+  }
+]
