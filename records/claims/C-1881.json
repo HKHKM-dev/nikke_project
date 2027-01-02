@@ -1,0 +1,21 @@
+{
+  "id": "C-1881",
+  "text": "アンカー：イノセントメイドの S1 の「スタック可能デバフ効果のスタック量 1 個▼」は、名前の無いスタック可能デバフ（モダニアの S1 の最大装弾数▼）も 1 個減らす（5 → 4。3 回目からのフルバーストの始まりのたび）。同じ条件で付くクリティカルダメージ▲は減らない",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1747-01`・`1747-02`・`1747-03`・`1747-04`。V-1081",
+  "model": "反映（skills/buffType.ts の isStackableDebuff）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/355.json の skill1 の effects[2]", "data/skills/260.json の skill1 の effects[2]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1747",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "減る数（1 個）と始まる回（3 回目）は説明文と C-1826"
+}
