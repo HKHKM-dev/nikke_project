@@ -1,7 +1,7 @@
 # 繰り返しの業務の見直しの手引き
 
 - 何のための文書か: 検証・PR・セッションごとに繰り返す手順を簡素化する、定期の見直しの進め方と、採らないと決めた案の表。
-- 関連: 回ごとの案と決定は [design-workflow-simplification.md](design-workflow-simplification.md)・[-2](design-workflow-simplification-2.md)〜[-25](design-workflow-simplification-25.md)。ふだんは読まず、下の表が指す節だけを開く。
+- 関連: 回ごとの案と決定は [design-workflow-simplification.md](design-workflow-simplification.md)・[-2](design-workflow-simplification-2.md)〜[-26](design-workflow-simplification-26.md)。ふだんは読まず、下の表が指す節だけを開く。
 - 書き方: 5KB までに収める。
 
 ## 進め方

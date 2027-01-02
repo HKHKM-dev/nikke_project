@@ -19,6 +19,7 @@ Claude Code では、次の順に行う。ほかの道具（Antigravity・Codex�
 - 指摘を直したら、直したファイルに関係するテスト（`npx vitest related --run <ファイル>`）を回す（全部は `pr:prep` が回す）。
 - Claude Code では、`/ponytail-review`（PR のリンクや番号を対象にしたものは除く）を呼んだ後、自動マージを予約する前に応答を終えようとすると、フック `tools/git/review-flow.ts` が止める。見直しを 1 回にした理由は [design-review-steps.md](design-review-steps.md) 5 節、別のエージェントに回させる理由は 6 節。
 - Claude Code から回した `pr:prep` は、コードを 10 行を超えて変えたブランチに見直しの印（スキルを呼ぶと付く。6 時間まで有効）が無ければ止まる。見直しが要らないか、済んでいるのに印が無いときは `--skip-review` を付け、理由を PR の本文に書く。
+- Antigravity と Cursor が読む ponytail の写し（`.agents/plugins/ponytail/`・`.cursor/skills/`）を元のプラグインから取り込み直すときは、表示だけのスキル `ponytail-gain` と `ponytail-help` を入れない（[design-workflow-simplification-26.md](design-workflow-simplification-26.md) 2 節）。
 
 ## PR を出す
 
