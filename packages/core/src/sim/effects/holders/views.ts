@@ -381,7 +381,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     // 回復は手順 3 の最初（このフレームの登録の前）に当てるので、順位が読む HP の割合の while の可否を先に出す
     // （f より前に始まった件と前の現在の HP▼ だけを読むので、登録の始めに出すのと同じ）
     updateHpAtLeast(frame);
-    // heal にだけ書ける対象（HEAL_ONLY_TARGETS）は、候補の枠（fixedTargets）を発火のフレームの値の順に並べる。同値は枠の若い順。
+    // HEAL_ONLY_TARGETS は、候補の枠（fixedTargets）を発火のフレームの値の順に並べる。同値は枠の若い順。
     // 「残りの HP の割合が最も低い味方」は HP の割合（frame より前に始まった件と前の現在の HP▼。plan/design-hp-ratio-readers.md 2.2 節）、
     // 「残りの HP の値が最も低い味方」は割合 × 最終最大HP の低い順、「最終防御力が最も高い味方」は最終防御力の高い順
     // （plan/design-heal-target-rank.md 2.2・2.3 節）。対象の HP の割合の閾値のある回復は、閾値以下の枠だけ（同 2.4 節）

@@ -30,6 +30,7 @@ import {
   isAllStackableChange,
   SKILL_SLOTS,
   type EdgeShift,
+  isHealOnlyTarget,
 } from '../../../skills/types.ts';
 import {
   holderHitStarts,
@@ -642,7 +643,7 @@ export function grantEntriesOf(slots: readonly TimelineSlot[]): { unnamed: Grant
 export function stageOfGrant(grant: ResolvedGrant): HeldStage {
   // 強化の受け付けと値は、履歴を閉じる時に決める
   if (grant.amplifies !== undefined) return 2.5;
-  if (dependsOnRank(grant) || dependsOnDefense(grant)) return 2;
+  if (dependsOnRank(grant) || dependsOnDefense(grant) || isHealOnlyTarget(grant.target)) return 2;
   return conditionReadsItems(grant.condition) ||
     grant.perCount !== undefined ||
     grant.targetStateHeld === true ||

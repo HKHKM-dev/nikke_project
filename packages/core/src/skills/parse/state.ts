@@ -440,7 +440,7 @@ function parseStateContentItem(
   if (item.skillCooldownDown !== undefined) return parseSkillCooldownDownItem(item, grant, path, onEnemy);
   rejectUnknownKeys(item, ['stat', 'ref', 'value', 'scaling', 'decrease', 'noOverlap', 'claims'], path);
   const timed = parseTimedEffect(contentAsTimed(grant, item), path);
-  rejectTimedOnlyScaling(timed.scaling, path);
+  if (timed.scaling !== 'casterMaxHp') rejectTimedOnlyScaling(timed.scaling, path);
   // 味方の状態の中身に敵の件（受けるダメージ▲）は書けない（plan/design-holder-effects.md 2.8 節）。
   // 敵に付く状態の中身は、敵が持つ stat だけ
   if (onEnemy) {
@@ -765,7 +765,7 @@ function parseAllStackableChange(v: Record<string, Json>, path: string): AllStac
 
 /**
  * 解除（plan/design-skill-stage1.md 1.2 節）。対象は自分・味方全体（plan/design-k.md 2.1 節）・敵（plan/design-phantom.md 2.3 節）。トリガーの確率のきっかけ・時間の周期の
- * きっかけは書けない（使い手の時に足す）。{ applied } は対象が自分の時だけで、条件は selfState だけ（plan/design-shiratsuru-proof-clear.md 2.1 節）。
+ * きっかけは書けない（使い手の時に足す）。{ applied } は対象が敵でない時だけで、条件は selfState だけ（plan/design-shiratsuru-proof-clear.md 2.1 節）。
  * 条件は、自分がその状態なら（selfState）のように、外す状態を見てもよい（閉じるのは f + 1 で、f の判定には付いている）
  */
 export function parseRemoveStateEffect(v: Record<string, Json>, path: string): RemoveStateEffect {
@@ -776,8 +776,8 @@ export function parseRemoveStateEffect(v: Record<string, Json>, path: string): R
   // 自分の状態の窓で数える回数も（憑依のキャプチャーで憑依を外す。plan/design-elegg-bs.md 2.2 節）。フルスタックの消費も
   // （予告状の解除。plan/design-phantom.md 2.3 節）
   const applied = parseAppliedTrigger(v.trigger, `${path}.trigger`);
-  if (applied !== undefined && target !== 'self')
-    fail(`${path}.target`, 'a removal on an applied trigger ({ applied }) can only target "self"');
+  if (applied !== undefined && target === 'enemy')
+    fail(`${path}.target`, 'a removal on an applied trigger ({ applied }) can only target "self" or "allies"');
   const trigger =
     applied ?? parseTrigger(v.trigger, `${path}.trigger`, { reloadEnd: true, during: 'stateOnly', fullStack: true });
   const effect: RemoveStateEffect = { kind: 'removeState', state, trigger, target };

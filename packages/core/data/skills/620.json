@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "resourceId": 620,
-  "checkedAt": "2026-11-28",
+  "checkedAt": "2027-01-02",
   "skills": {
     "skill1": {
       "effects": [
@@ -29,21 +29,31 @@
             "C-1844",
             "C-1853"
           ]
+        },
+        {
+          "kind": "timed",
+          "state": "healingMonopolyOath",
+          "trigger": "battleStart",
+          "target": "allies",
+          "buffType": "buff",
+          "durationUntil": "battleEnd",
+          "contents": [
+            {
+              "stat": "maxHp",
+              "ref": 1,
+              "scaling": "casterMaxHp"
+            }
+          ],
+          "assumes": {
+            "ja": "「自分が誓約解除状態ではない時のみ」は、戦闘開始に味方全体（自分も）へ付き、誓約解除になると外れて付き直さない形にする（外すのは skill2 の effects[3]）。最大HP▲ は、発動者の最大HP の X% を対象の最大HP に足す。HP の割合が下がっていない味方では、HP の割合は変わらない。自分にも付くので、S2 とバーストの回復の量に入る",
+            "en": "\"Only while this unit is not in Terminated Contract\" is modeled as applied to all allies (self included) at battle start and removed on Terminated Contract (by skill2 effects[3]), never re-applied. The Max HP up adds X% of the caster's max HP to the target's max HP. It does not change the HP ratio of an ally whose HP ratio is not lowered. It also applies to this unit, so it is part of the S2 and Burst heal amounts"
+          },
+          "claims": [
+            "C-1886"
+          ]
         }
       ],
-      "notes": [
-        {
-          "ja": "自分が誓約解除状態でない時の、味方全体の回復独占誓約（発動者基準の最大HP▲・持続）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "Healing Monopoly Oath on all allies while this unit is not in Terminated Contract (caster-based Max HP up, continuous) does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp",
-          "effect": {
-            "kind": "passive",
-            "stat": "maxHp",
-            "target": "allies"
-          }
-        }
-      ]
+      "notes": []
     },
     "skill2": {
       "effects": [
@@ -114,6 +124,27 @@
           },
           "claims": [
             "C-1709"
+          ]
+        },
+        {
+          "kind": "removeState",
+          "state": "healingMonopolyOath",
+          "trigger": {
+            "applied": "proofOfViolation"
+          },
+          "condition": {
+            "selfState": {
+              "state": "terminatedContract",
+              "present": true
+            }
+          },
+          "target": "allies",
+          "assumes": {
+            "ja": "自分が誓約解除になったら、味方全体の回復独占誓約を外す（付いた次のフレームに閉じる）。味方からも外れることは、シラツル自身の回復の量でしか確かめていない",
+            "en": "Removes Healing Monopoly Oath from all allies when this unit enters Terminated Contract (closed on the next frame). Only the removal from Snow Crane is confirmed, through the amount of this unit's own heals"
+          },
+          "claims": [
+            "C-1886"
           ]
         }
       ],

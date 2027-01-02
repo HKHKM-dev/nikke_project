@@ -51,6 +51,19 @@ describe('読み込み', () => {
     }
   });
 
+  it('accepts the HP rankings in timed healTaken, but not topDefense', () => {
+    const up = { kind: 'timed', trigger: 'burstUse', buffType: 'buff', stat: 'healTaken', ref: 1, durationSeconds: 1 };
+    for (const target of ['lowestHpRatio', 'lowestHp']) {
+      expect(withEffect({ ...up, target, targetCount: 1 }).skills.skill1.effects[0]).toMatchObject({ target });
+      expect(() => withEffect({ ...up, target, targetCount: 1, targetWeapon: 'AR' })).toThrow(
+        /cannot be combined with a weapon/,
+      );
+    }
+    expect(() => withEffect({ ...up, target: 'topDefense', targetCount: 1 })).toThrow(
+      /topDefense is only allowed in heal/,
+    );
+  });
+
   it('accepts excludeSelf "always" on a heal of all allies only', () => {
     expect(withEffect({ ...HEAL, target: 'allies', excludeSelf: 'always' }).skills.skill1.effects[0]).toMatchObject({
       excludeSelf: 'always',
@@ -74,7 +87,7 @@ describe('読み込み', () => {
     const pascal = parseSkillDefinition(rawDefinition(PASCAL)).skills;
     expect([pascal.skill1.support, pascal.skill2.support, pascal.burst.support]).toEqual([
       'supported',
-      'noEffect',
+      'supported',
       'supported',
     ]);
     expect(pascal.skill1.effects[0]).toMatchObject({ target: 'topDefense', targetCountRef: 2 });

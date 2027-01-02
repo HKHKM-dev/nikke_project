@@ -1,10 +1,31 @@
 {
   "formatVersion": 1,
   "resourceId": 242,
-  "checkedAt": "2026-10-31",
+  "checkedAt": "2027-01-02",
   "skills": {
     "skill1": {
-      "effects": [],
+      "effects": [
+        {
+          "kind": "timed",
+          "trigger": {
+            "everySeconds": 30
+          },
+          "target": "topAttack",
+          "targetCount": 2,
+          "buffType": "buff",
+          "stat": "healTaken",
+          "ref": 3,
+          "durationRef": 4,
+          "assumes": {
+            "ja": "周期の 30 秒は実測の値（説明文にきっかけが無い）。対象は発火のフレームの最終攻撃力の上位 2 機（自分も候補）。受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "The 30 s period is read from a recording (the description gives no trigger). The targets are the top 2 allies by final attack on the firing frame (self included). Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
+          },
+          "claims": [
+            "C-1885",
+            "C-1857"
+          ]
+        }
+      ],
       "notes": [
         {
           "ja": "最終攻撃力が最も高い味方 2 機へのバリアは、それ自体は与ダメージを変えない（バリアを読む効果のある部隊でだけ効く。この付与は定義していないので、モデルでは味方がバリア適用状態にならない。バリアの量は要件 5.2 節の外）",
@@ -20,12 +41,6 @@
           "claims": [
             "C-0443"
           ]
-        },
-        {
-          "ja": "最終攻撃力が最も高い味方 2 機への受けるHP回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "The HP-recovery-received increase on the 2 allies with the highest final attack does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp"
         }
       ]
     },

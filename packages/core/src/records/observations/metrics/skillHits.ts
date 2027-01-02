@@ -26,6 +26,7 @@ import {
   stateEndFrames,
 } from '../../../sim/effects/holders.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
+import type { SkillSlot } from '../../../skills/types.ts';
 import type { CompareSpec } from '../types.ts';
 import { firstCount, type Metric, type MetricContext, slotIndexOf, slotOf, withArgs } from './context.ts';
 
@@ -504,6 +505,18 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
           itemsOf(result.history, { holder: slotIndex, named: true })
             .filter((i) => isStateOrigin(i.origin, String(ctx.args.state) as NamedStateId))
             .map((i) => i.start),
+        ),
+      ].map(at);
+    // 枠のスロット skill の、状態の名前の無い維持つきの効果が付いたフレーム（録画では、左下にそのスキルの表示が出たフレーム）（V-1086）
+    case 'timedStart':
+      return [
+        ...new Set(
+          itemsOf(result.history, {
+            sourceSlotIndex: slotIndex,
+            named: false,
+            skill: ctx.args.skill as SkillSlot,
+            kind: 'timed',
+          }).map((i) => i.start),
         ),
       ].map(at);
     // 枠の自分への現在の HP▼ のフレーム（録画では、枠の HP のバーが下がったフレーム）（V-0729）

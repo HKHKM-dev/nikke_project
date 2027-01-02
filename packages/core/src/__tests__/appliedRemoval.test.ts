@@ -45,8 +45,8 @@ describe('解除の { applied } の読み込み', () => {
     expect(def.skills.skill1.effects[1]).toMatchObject({ kind: 'removeState', trigger: { applied: 'camouflage' } });
   });
 
-  it('rejects other targets and conditions other than selfState', () => {
-    expect(() => defOf([grant(5), removal({ target: 'allies' })])).toThrow(/can only target "self"/);
+  it('rejects all allies for a state kept by self, and conditions other than selfState', () => {
+    expect(() => defOf([grant(5), removal({ target: 'allies' })])).toThrow(/on all allies in the definition/);
     expect(() => defOf([grant(5), removal({ condition: { inFullBurst: false } })])).toThrow(/inFullBurst/);
   });
 

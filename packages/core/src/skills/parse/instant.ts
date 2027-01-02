@@ -33,6 +33,7 @@ import {
 import { CONDITION_KEYS_OF, parseCondition, validateBurstStep } from './condition.ts';
 import {
   HEAL_ONLY_TARGET,
+  rejectHealTargetFilters,
   parsePersonaTargetFields,
   parseTargetClass,
   parseTargetCount,
@@ -236,10 +237,7 @@ function parseInstantTarget(
   // 2.3 節）。武器・コードの絞り込みとは組み合わせない
   if (isHealOnlyTarget(target)) {
     if (kind !== 'heal') fail(`${path}.target`, HEAL_ONLY_TARGET(target));
-    for (const key of ['targetWeapon', 'targetElement', 'targetClass']) {
-      if (v[key] !== undefined)
-        fail(`${path}.${key}`, `${target} cannot be combined with a weapon, element or class filter`);
-    }
+    rejectHealTargetFilters(v, target, path);
   }
   // ゲージは編成で 1 本なので、対象は味方全体だけ（絞り込みも書けない）。フルバーストの窓も編成で 1 つ
   if (kind === 'burstGauge' || kind === 'fullBurstExtend') {

@@ -223,7 +223,17 @@ export function parseAlliesCount(v: Record<string, Json>, path: string): TargetC
 }
 
 /**
- * HP の割合・値の低い順と最終防御力の高い順の対象（HEAL_ONLY_TARGETS）は、使い手のいる heal にだけ書ける（plan/design-skill-stage8.md
- * 1.1 節・plan/design-heal-target-rank.md 2.2・2.3 節）
+ * HP の割合・値の低い順と最終防御力の高い順の対象（HEAL_ONLY_TARGETS）は、使い手のいる heal（HP の順位は timed の healTaken も）に
+ * だけ書ける（plan/design-skill-stage8.md 1.1 節・plan/design-heal-target-rank.md 2.2・2.3 節・plan/design-hp-heal-over-time.md 2.4 節）
  */
-export const HEAL_ONLY_TARGET = (target: string): string => `${target} is only allowed in heal`;
+export const HEAL_ONLY_TARGET = (target: string): string =>
+  target === 'topDefense'
+    ? `${target} is only allowed in heal`
+    : `${target} is only allowed in heal and in timed with stat "healTaken"`;
+
+/** HEAL_ONLY_TARGETS は、武器・コード・クラスの絞り込みとは組み合わせない */
+export function rejectHealTargetFilters(v: Record<string, Json>, target: string, path: string): void {
+  for (const key of ['targetWeapon', 'targetElement', 'targetClass'])
+    if (v[key] !== undefined)
+      fail(`${path}.${key}`, `${target} cannot be combined with a weapon, element or class filter`);
+}

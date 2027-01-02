@@ -19,7 +19,7 @@ import {
   fireCount,
   type TriggerTracker,
 } from '../triggers.ts';
-import { isEndedTrigger } from '../../../skills/types.ts';
+import { isEndedTrigger, isHealOnlyTarget } from '../../../skills/types.ts';
 import { ENEMY, type GrantSource, type HeldStage, type HolderLists, grantedStateOf, leadShotKey } from './types.ts';
 import { atBattleStart, grantStartOf, lastAtOrBefore, startOfFire } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
@@ -71,6 +71,7 @@ export function createRegister({
   ownAppliedOf,
   pendingRemoveDebuffs,
   pushChanceOpportunity,
+  rankContext,
   rankSlots,
   readItems,
   recordRanking,
@@ -483,6 +484,11 @@ export function createRegister({
       // 最終防御力の比べの対象（発火のフレームの最終防御力。段 1・1.5 の防御力▲ の件。同じフレームに付いたものも入れる）
       if (dependsOnDefense(g.grant)) {
         for (let k = 0; k < times; k++) fireGrant(g, start, { ...context, lowerDefense: lowerDefenseAt(source, f) });
+        continue;
+      }
+      // 残りの HP の順位の対象（受ける HP 回復量▲。発火のフレームより前に付いた件の HP。plan/design-hp-heal-over-time.md 2.4 節）
+      if (isHealOnlyTarget(g.grant.target)) {
+        for (let k = 0; k < times; k++) fireGrant(g, start, rankContext(g.grant, source, context, f));
         continue;
       }
       const finalAttacks = finalAttacksAtFrame(f);
