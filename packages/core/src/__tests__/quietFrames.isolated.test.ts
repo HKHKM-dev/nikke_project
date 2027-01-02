@@ -126,7 +126,10 @@ function* randomParties(seed: number): Generator<Party> {
 
 /** 早送りのある・なしの 1 パス目が同じか（same）と、早送りが動いたか（advanced） */
 function compare(party: Party): { same: boolean; advanced: boolean } {
-  const input = teamOf(party);
+  return compareInput(teamOf(party));
+}
+
+function compareInput(input: TeamInput): { same: boolean; advanced: boolean } {
   vi.mocked(run).mockClear();
   const quiet = planTeamRun(input);
   const advanced = vi.mocked(run).mock.calls.length > 0;
@@ -201,7 +204,7 @@ describe('静かなフレームの早送り', () => {
       buildEffects: [{ source: reload, stat: 'reloadSpeed' as const, value: 0.6 }],
     }));
     const input = fixedTeam(slots, 0);
-    expect(expectSamePlan(input, 'ヘルム')).toBe(true);
+    expect(compareInput(input)).toEqual({ same: true, advanced: true });
     const plan = planTeamRun(input);
     const window = plan.schedule!.fullBurstWindows[1]!;
     const last = plan.shots[2]!.lastShotFrames!;
