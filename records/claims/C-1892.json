@@ -1,0 +1,29 @@
+{
+  "id": "C-1892",
+  "text": "ラプンツェルの S2（最終攻撃力が最も高い味方 2 機への最大HP▲と受けるHP回復量▲。説明文にきっかけなし）は、戦闘開始から 15 秒ごと（ceil の周期で 883f）に発動する",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`1757-01`。V-1088",
+  "model": "反映（`data/skills/221.json` の skill2 の `everySeconds: 15`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/221.json の skill2 の effects[0]", "data/skills/221.json の skill2 の effects[1]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1757",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1757",
+      "decided": "1・2 回目",
+      "reproduced": "3〜11 回目",
+      "observations": ["1757-01"]
+    }
+  ],
+  "parameterFree": "周期は C-0502 の ceil(15 ÷ 0.017) = 883"
+}

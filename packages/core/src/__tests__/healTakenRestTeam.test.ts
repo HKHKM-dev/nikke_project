@@ -54,6 +54,20 @@ describe('受けるHP回復量▲の対象', () => {
     expect([...fires.keys()]).toEqual([1, 2, 3, 4, 5].map((k) => k * 1765));
     for (const holders of fires.values()) expect(holders).toHaveLength(2);
   });
+
+  it('fires Rapunzel S2 every 15 s, Max HP and Incoming Healing on the same 2 allies (C-1892)', () => {
+    const plan = planOf(822, 308, 221, 830);
+    const fires = healTakenHolders(plan, 2);
+    expect([...fires.keys()][0]).toBe(883);
+    for (const holders of fires.values()) expect(holders.length).toBeLessThanOrEqual(2);
+    const of = (stat: 'maxHp' | 'healTaken') =>
+      itemsOf(plan.history, { sourceSlotIndex: 2, named: false, skill: 'skill2', stat }).map((i) => [
+        i.holder,
+        i.start,
+        i.end,
+      ]);
+    expect(of('maxHp')).toEqual(of('healTaken'));
+  });
 });
 
 // ナガ（450）の回復でも誓約違反立証が付き、3 スタックで誓約解除になる（C-1657・C-1886）
