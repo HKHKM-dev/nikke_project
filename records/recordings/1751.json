@@ -1,0 +1,52 @@
+{
+  "id": "1751",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1751_sorinft-shiratsuru-emilia-cocoa.mp4",
+  "original": "2027-01-02_20-02-12.mp4",
+  "durationSec": 205,
+  "frames": 12300,
+  "fps": 60,
+  "sizeMB": 248.6,
+  "sha256": "2633109b4e25",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 74,
+      "name": "ソリン：フロストチケット",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 620,
+      "name": "シラツル",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 821,
+      "name": "エミリア",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1085 の撮影。ソリン：フロストチケット + シラツル + エミリア（3 枠目・操作）+ ココア。オートバーストは OFF で始め、残り 02:48 ごろ ON、フルバーストの間に OFF、残り 02:03 ごろから最後まで ON",
+  "backup": {
+    "at": "2027-01-02T20:06+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

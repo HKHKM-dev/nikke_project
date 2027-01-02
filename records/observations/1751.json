@@ -1,0 +1,472 @@
+[
+  {
+    "id": "1751-01",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "record",
+    "value": [1573, 4236, 5306, 6348, 7468, 8419, 9487, 10522, 11609],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 0・0・5・24・0・25・5・25・0f"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-02",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "record",
+    "value": [1602, 4265, 6377, 8449, 10551],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 0・0・24・24・25f"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-03",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "record",
+    "value": [1632, 4294, 6406, 8478, 10580],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレームか、その前に III の六角形が消えたフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ 40・B − G ≥ 25）の画素が 300 以上になったフレームでもよい）。字のある III の六角形の最後から 40f 以内で、間がどれも六角形の字の無いフレームなら、字のある III の最後の次（CT 待ちの回は、六角形が消えてから入りの止まりの後まで紫が出ない）"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-04",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "record",
+    "value": [2240, 4809, 7015, 9086, 11189],
+    "unit": "f",
+    "description": "右のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-05",
+    "recording": "1751",
+    "kind": "interval",
+    "use": "record",
+    "value": [608, 515, 609, 608, 609],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーの 00.00 から、フルバーストの終わり（六角形の所が灰色に替わったフレーム）までの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。上の 00.00 と終わりの差"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-06",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "record",
+    "value": [5301, 5303, 7464, 9482, 11605],
+    "unit": "f",
+    "description": "右のバースト欄の I の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、I → II の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。I → II の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: f3505"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-07",
+    "recording": "1751",
+    "kind": "total",
+    "use": "record",
+    "value": 201154513,
+    "description": "ソリン：フロストチケット・シラツル・エミリア・ココア の HUD の総ダメージの最後の値",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "最後の増分は f11506。増分は 415 個"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-08",
+    "recording": "1751",
+    "kind": "count",
+    "use": "record",
+    "value": 245,
+    "unit": "トリガー",
+    "description": "ソリン：フロストチケット・シラツル・エミリア・ココア のトリガーの数（総ダメージの増分の数）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "増分は 415 個。前の増分から 30f 未満の増分（257 個）は同じトリガーの読みが割れたものとしてまとめ、まとめた組が跨ぐ長さ（発の間 39f）から発の数を決めた（2 発になった組 74 個）"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-09",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "input",
+    "unit": "f",
+    "value": [663, 3302, 4348, 5390, 6486, 7437, 8481, 9516, 10579],
+    "description": "I（ソリン：フロストチケットかココア）のバーストの発動のゲーム内のフレーム（比べる指定の manualBursts に使う）。I → II の替わり目（`1751-01`）から、戦闘開始（f904）・替わり目までの 6f と、それより前のフルバーストの入りの止まり（1 回 24f）を引いた。1・2・4・6・8 回目がソリン：フロストチケット、3・5・7・9 回目がココア",
+    "method": {
+      "tool": "recipe:burst-panel@6 の I → II の替わり目と、tools/captures/timer.ts --mode ticks の戦闘開始"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-10",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "record",
+    "unit": "f",
+    "value": [1817, 4490, 10747],
+    "description": "エミリアの氷結の魔女の間に来たココアの S1 で、エミリアの枠の下の氷結の魔女のアイコン（赤いチャージ速度▼と、青いチャージダメージ▲）が同じフレームに消えた 3 回（1・2・5 回目のバースト）。S1 の来ない 3・4 回目（`1751-11`）は発まで残った",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1030〜1074）を 1 フレームずつ切り出して目で読んだ"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02",
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    }
+  },
+  {
+    "id": "1751-11",
+    "recording": "1751",
+    "kind": "hit",
+    "use": "record",
+    "unit": "ダメージ",
+    "value": [3021859, 5036433],
+    "description": "S1 の来ない 3 回目（f6689）・4 回目（f8737）のバーストの後の、エミリアの最初の発の増分（S2 の固定ダメージとの和）。氷結の魔女のチャージダメージ▲が乗った値で、4 回目は録画 1198・1199 の氷結の魔女の発（`1198-11`）と同じ値",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "S1 の来た 1・2・5 回目の最初の発（f1831・f4496・f10755）には、この大きさの増分が無い"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02",
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    }
+  },
+  {
+    "id": "1751-12",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "record",
+    "unit": "f",
+    "value": [1572, 4237, 6347],
+    "description": "シラツルの誓約違反立証の赤いアイコンの、1 スタック目が付いた・2 スタックになった・消えた（誓約解除になった）フレーム。ソリン：フロストチケットの 1・2・3 回目のバーストと同じ時。間に来たココアの S1（6 回。1817・4490 は氷結の魔女が外れたのと同じフレーム）とココアのバースト（f5306）では、消えず、スタックも減らない",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "シラツルの枠の下（x 770〜890・y 1034〜1074）の赤の画素を全フレームで数え（フルバーストの入りの演出で列が隠れる約 20f を除いて途切れない）、S1 とココアのバーストの前後は 1 フレームずつ切り出して目で読んだ。2 スタックになったフレームは、回復の数字の出始め"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02",
+    "scope": {
+      "slot": 2,
+      "source": "clock"
+    }
+  },
+  {
+    "id": "1751-13",
+    "recording": "1751",
+    "kind": "size",
+    "use": "record",
+    "unit": "HP",
+    "value": {
+      "beforeFirstBurst": 51963,
+      "afterFirstBurst": 50337,
+      "afterFirstS1": 50337,
+      "beforeSecondBurst": 50337,
+      "afterSecondBurst": 44744,
+      "afterFourthS1": 44744,
+      "afterCocoaBurst": 44744
+    },
+    "description": "操作枠のエミリアの上に出たシラツルの S2 の回復の数字。S1 の後もココアのバーストの後も変わらず、3 回目のソリン：フロストチケットのバースト（f6348）の後は、S2 の回復の数字が戦闘の終わりまで 1 つも出ない。段の値は V-0931 の録画（`1484-05`）と同じ",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "純緑（R < 60・G > 220・B < 70）の画素の区間を拾い、f1405・1800・2050・3970・4360・4610・5480 を切り出して目で読んだ"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02",
+    "scope": {
+      "slot": 2,
+      "source": "skill"
+    }
+  },
+  {
+    "id": "1751-14",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "compare",
+    "unit": "f",
+    "value": [185],
+    "description": "1 回目のフルバーストの 00.00 から、エミリアの氷結の魔女が S1 で外れたフレームまで（`1751-10`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "1817 − 00.00（`1751-03`）。許容 5f は V-1070 の `1720-16` と同じ。外れない時の終わりとは 10f 以上離れている"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "freezingWitch",
+        "anchor": "fullBurst:0",
+        "within": "window",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1751-09"
+      }
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-15",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "compare",
+    "unit": "f",
+    "value": [196],
+    "description": "2 回目のフルバーストの 00.00 から、エミリアの氷結の魔女が S1 で外れたフレームまで（`1751-10`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "4490 − 00.00（`1751-03`）。許容 5f は V-1070 の `1720-16` と同じ。外れない時の終わりとは 10f 以上離れている"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "freezingWitch",
+        "anchor": "fullBurst:1",
+        "within": "window",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1751-09"
+      }
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-16",
+    "recording": "1751",
+    "kind": "timing",
+    "use": "record",
+    "unit": "f",
+    "value": [167],
+    "description": "5 回目のフルバーストの 00.00 から、エミリアの氷結の魔女が S1 で外れたフレームまで（`1751-10`）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "10747 − 00.00（`1751-03`）。モデルは 161f で、6f 早い。S1 の周期は、フルバーストの入りをまたぐたびに録画の方が少しずつ長い（C-0502）ので、戦闘の終わりに近い回ほどずれる。モデルとは比べず、アイコンが消えたことだけを使う"
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-17",
+    "recording": "1751",
+    "kind": "hit",
+    "use": "compare",
+    "value": 860767,
+    "description": "1 回目のフルバーストの、S1 で氷結の魔女が外れた直後のエミリアの発（f1831）の 1 ヒット（コア・会心でない）と、S2 の固定ダメージの和。チャージダメージ▲ 1300.53% が残っていれば 5,036,433",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "次の発（75f 後）も同じ値"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitWithFixedShare",
+      "args": {
+        "slot": 3,
+        "fullBurst": 0,
+        "frame": 185,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1751-09"
+      }
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-18",
+    "recording": "1751",
+    "kind": "hit",
+    "use": "compare",
+    "value": 860767,
+    "description": "2 回目のフルバーストの、S1 で氷結の魔女が外れた直後のエミリアの発（f4496）の 1 ヒット（コア・会心でない）と、S2 の固定ダメージの和。チャージダメージ▲ 1300.53% が残っていれば 5,036,433",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "次の発（75f 後）も同じ値"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitWithFixedShare",
+      "args": {
+        "slot": 3,
+        "fullBurst": 1,
+        "frame": 185,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1751-09"
+      }
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-19",
+    "recording": "1751",
+    "kind": "rate",
+    "use": "compare",
+    "unit": "倍",
+    "value": 0.9,
+    "description": "シラツルの与えるHP回復量の倍率。1 回目の S1 の後（f2033）。1 スタックの 10%▼が残っている",
+    "method": {
+      "tool": "計算",
+      "note": "S2 の回復の数字（`1751-13`。50337・44744）÷ ▼なし・乗車券 2 枚の量 55930.7。▼なしの量は、乗車券 1 枚の 51963 に、乗車券 1 枚の分 3967.7（`1484-07`）を足した"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healDealtAt",
+      "args": {
+        "slot": 2,
+        "frame": 1105
+      },
+      "tolerance": {
+        "abs": 0.0001
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1751-09"
+      }
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-20",
+    "recording": "1751",
+    "kind": "rate",
+    "use": "compare",
+    "unit": "倍",
+    "value": 0.9,
+    "description": "シラツルの与えるHP回復量の倍率。3 回目の S1 の後・2 回目のソリン：フロストチケットのバーストの前（f3979）。1 スタックのまま",
+    "method": {
+      "tool": "計算",
+      "note": "S2 の回復の数字（`1751-13`。50337・44744）÷ ▼なし・乗車券 2 枚の量 55930.7。▼なしの量は、乗車券 1 枚の 51963 に、乗車券 1 枚の分 3967.7（`1484-07`）を足した"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healDealtAt",
+      "args": {
+        "slot": 2,
+        "frame": 3051
+      },
+      "tolerance": {
+        "abs": 0.0001
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1751-09"
+      }
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1751-21",
+    "recording": "1751",
+    "kind": "rate",
+    "use": "compare",
+    "unit": "倍",
+    "value": 0.8,
+    "description": "シラツルの与えるHP回復量の倍率。4 回目の S1（氷結の魔女が外れた S1）とココアのバーストの後（f5470）。2 スタックのまま",
+    "method": {
+      "tool": "計算",
+      "note": "S2 の回復の数字（`1751-13`。50337・44744）÷ ▼なし・乗車券 2 枚の量 55930.7。▼なしの量は、乗車券 1 枚の 51963 に、乗車券 1 枚の分 3967.7（`1484-07`）を足した"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healDealtAt",
+      "args": {
+        "slot": 2,
+        "frame": 4518
+      },
+      "tolerance": {
+        "abs": 0.0001
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1751-09"
+      }
+    },
+    "source": "V-1085",
+    "readAt": "2027-01-02"
+  }
+]
