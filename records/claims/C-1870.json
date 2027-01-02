@@ -1,0 +1,21 @@
+{
+  "id": "C-1870",
+  "text": "ドロシー：ゴッデスの S2 の持続回復の量は、S1 の常時の最大HP▲（30%）と、味方から受けた最大HP▲を入れた最終最大HP の 3.85%",
+  "state": "仮説",
+  "topic": "スキル・キャラ固有",
+  "grade": "単独実測",
+  "basis": "`1669-07`・`1669-08`。V-1077",
+  "model": "反映（data/skills/474.json の skill1 の effects[4]）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/474.json の skill1 の effects[4]", "data/skills/474.json の skill2 の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1669",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "説明文の値（30%・3.85%、メアリー：ベイゴッデスのバーストの 27.87%）とスペック固定のバフ前の最大HP"
+}
