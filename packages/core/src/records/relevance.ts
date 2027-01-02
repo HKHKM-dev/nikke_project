@@ -627,16 +627,16 @@ function hpRestoreIrrelevant(recording: RecordingEntry, ctx: RelevanceContext): 
     return [def?.skills ?? {}, def?.treasureSkills ?? {}].flatMap((s) => Object.values(s) as SkillEntry[]);
   });
   const effects = entries.flatMap((s) => s.effects);
-  if (!effects.some(lowersHp)) return 'HP の割合を下げる味方がいない';
+  const notes = entries.flatMap((s) => s.notes ?? []);
+  // 経路 hp を動かす notes には、割合を下げるもの（最大HP のみ▲・現在の HP▼）がある。見分ける欄が無いので、どれも下げうるとみる
+  if (!effects.some(lowersHp) && !notes.some((n) => n.path === 'hp')) return 'HP の割合を下げる味方がいない';
   const healed = teamHasHealedTrigger(recording, ctx);
   const reads = (e: SkillEffect) =>
     !('stat' in e && isHealUp(e.stat)) &&
     (e.kind !== 'heal' || healed) &&
     ((effectReads(e).includes('hp') && !('scaling' in e && e.scaling === 'casterFinalMaxHp')) ||
       HP_READ.test(JSON.stringify(e)));
-  return effects.some(reads) || entries.some((s) => (s.notes ?? []).some((n) => n.reads?.includes('hp')))
-    ? undefined
-    : 'HP の割合を読む味方がいない';
+  return effects.some(reads) || notes.some((n) => n.reads?.includes('hp')) ? undefined : 'HP の割合を読む味方がいない';
 }
 
 /** 録画の編成の要素（間接の要素の読む側を引くのに使う。文脈 × 録画ごとに作る） */

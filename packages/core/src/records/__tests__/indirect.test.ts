@@ -231,6 +231,17 @@ it('counts a heal by amount only in a team that both lowers and reads the HP rat
   ).toBeUndefined();
   // 下げる味方も読む味方もいない
   expect(reason('1234', burst, 'hit', [833, 304])).toBe('回復を受けた時の効果を持つ味方がいない');
+  // 下げるのが経路 hp の notes だけでも数える（ソリン：フロストチケットの最大HP のみ▲）
+  const r1705 = rec('1705');
+  const sorin = {
+    ...r1705,
+    team: [
+      ...r1705.team.filter((m) => [600, 271].includes(m.rid)),
+      { slot: 1, rid: 74, name: 'ソリン：フロストチケット', controlled: false },
+    ],
+  };
+  const mint = named(sorin, 'ミント skill1.effects[2]');
+  expect(notRelevantReason(mint, obs({ recording: '1705', kind: 'hit' }), sorin, ctx)).toBeUndefined();
   // 1667: ドレイク：グレイトヴィランは割合を下げるが、読むのは最終最大HP だけ（割合ではない）
   expect(reason('1667', 'アリス：ワンダーランドバニー burst.effects[1]', 'hit')).toBeDefined();
   // 1705: ノワールが割合を読む。ノワールがいなければ効かない
