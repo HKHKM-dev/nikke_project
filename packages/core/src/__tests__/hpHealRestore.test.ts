@@ -201,14 +201,16 @@ describe('持続回復の付き直しと延長', () => {
     expect(ticks.flat()).toEqual([...new Set(ticks.flat())].sort((a, b) => a - b));
   });
 
-  it('runs a team whose heal over time is re-applied that way (Mint S1, 3 s, with moments when the enemy cannot be hit)', () => {
-    const events = Array.from({ length: 21 }, (_, i) => ({
-      kind: 'untargetable' as const,
-      start: 23.02 + i * 7.3,
-      end: 24.02 + i * 7.3,
-    }));
-    const input = fixedTeam([MINT, MISATO, LAPLACE_UH, 351, 470], 2, { enemy: fixedEnemy({ events }) });
-    expect(() => planTeamRun(input)).not.toThrow();
+  it('keeps the end extended before a restart, counting the ticks from the restart', () => {
+    // 3 秒維持（180f）を 600f 延ばすと、最後の刻みは 147 + 600 = 747f まで
+    const t = dotTickTracker(1, 3, 10_000);
+    t.fire(0, true);
+    t.extend(100, 600);
+    const { ticks, newGroup } = t.fire(200, true);
+    expect(newGroup).toBe(false);
+    expect(ticks.slice(0, 3)).toEqual([200, 288, 347]);
+    expect(ticks.at(-1)).toBeGreaterThan(747 - 60);
+    expect(ticks.at(-1)).toBeLessThanOrEqual(747);
   });
 
   it('extends the heal of Performance with Encore (the HP ratio keeps being restored)', () => {

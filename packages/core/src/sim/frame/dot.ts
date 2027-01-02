@@ -386,7 +386,8 @@ export type DotTickTracker = {
  * 新しいまとまりなら起点から終わりまで、維持の途中の再発火（付け直し）なら延びた分だけの tick を返す。返した tick は変わらない
  * （終わりは延びるだけ）。返す tick が発火より前になることがある（atApplication で、最後の tick の位置が維持より短いとき）ので、
  * ループの中で後から予約する使い方は afterInterval で維持が間隔の整数倍のときだけ（skills/resolve/dot.ts の resolveDotEffects が見る）。
- * 持続回復（sim/effects/holders/hpViews.ts）は、延長より前の tick を延長のフレームに当てる
+ * 持続回復（sim/effects/holders/hpViews.ts）は、延長より前の tick を延長のフレームに当てる。吸収回復の予約（firstPass/lifesteal.ts）は
+ * atApplication でも使い、付き直しより前の tick は数えない
  */
 export function dotTickTracker(
   intervalSeconds: number,
