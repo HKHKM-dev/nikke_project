@@ -624,4 +624,4 @@
   - 決めるのに使った録画: なし
   - 合わせ込みの定数なし: 回復の時刻（バーストの使用）と対象（残りの HP の値が最も低い味方 3 機）は説明文の値 01 で決まり、受けた味方の効果はアスカの S1（C-0464）
   - 検証記録: V-0902
-  - 定義: `data/skills/812.json` の burst の effects[0]
+  - 定義: `data/skills/812.json` の skill2 の effects[0]、`data/skills/812.json` の burst の effects[0]

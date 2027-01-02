@@ -68,7 +68,7 @@
   - モデル側: `data/skills/833.json` の skill1 の effects[1]（heal・lowestHpRatio・targetCountRef 6）。並べ方は `skills/composition.ts` の fixedTargetsOf（枠の HP の割合の想定の低い順・同値は枠の若い順）
   - 決めるのに使った録画: なし
   - 検証記録: V-0438、V-0450
-  - 定義: `data/skills/130.json` の skill1 の effects[0]、`data/skills/221.json` の skill1 の effects[0]、`data/skills/833.json` の skill1 の effects[1]
+  - 定義: `data/skills/130.json` の skill1 の effects[0]、`data/skills/221.json` の skill1 の effects[0]、`data/skills/833.json` の skill1 の effects[1]、`data/skills/836.json` の skill2 の effects[0]
   - 等級の候補（機械）: 厳密一致
 - **C-0570** マナの S1「通常攻撃で 10 回攻撃した時、自分がマターガンマ状態なら味方全体にスキル発動者の最終最大 HP の X% 回復」は 1 回の回復で、マナの通常攻撃 10 発ごとに、HP が満タンの味方にも「回復効果が適用された時」を起こす
   - 状態: 確定・等級: 厳密一致・更新日: 2026-10-24
