@@ -1,6 +1,8 @@
 // 全部の編成を組む探索（最適編成計算の「全部の編成を組む」。plan/design-optimal-party-build-stage2.md 2.3〜2.5 節）。
 // 組み直す k 個の編成を、候補のニケでまとめて組む。手順:
-// 1. 候補の 1 人だけの編成の値を求め、値の大きい順に段ごとに取って、出発点を並べる（seedTeams）
+// 1. 候補の 1 人だけの編成の値を求める。必ず残す候補（setup.sure）のほかにも候補がいれば、候補の全員から 1 編成を組み、必ず残す候補と、
+//    枠ごとの上位と、その編成にいたニケに絞る（screen。plan/design-optimal-candidate-rating.md 3 節の案 5）。
+//    そのうえで、値の大きい順に段ごとに取って、出発点を並べる（seedTeams）
 // 2. 合計で入れ替える（控えとの入れ替え = 1 つの編成の探索 improveTeam と、編成の間の交換を、合計が増えなくなるまで繰り返す）。
 //    足切りの候補は、編成ごとに持ち越す（plan/design-optimal-party-build-speed.md 6 節）
 // 3. 組み直す編成にニケがいれば、いまの編成からも 2. を回す
@@ -44,13 +46,14 @@ export const EXCHANGE_MAX_PASSES = 30;
 export const SELECT_NODE_LIMIT = 3_000_000;
 
 /**
- * どこまで進んだか。solo: 1 人だけの編成の値。exchange: 合計で入れ替える（from: 並べた出発点からか、いまの編成からか、
+ * どこまで進んだか。solo: 1 人だけの編成の値。screen: 候補を絞る。exchange: 合計で入れ替える（from: 並べた出発点からか、いまの編成からか、
  * 仕上げ（手順の 5.）か。pass: 何周目か）。
  * single: 1 編成ずつ組む（index: 何編成目か。0 から。order: 敵の組の順の、何通り目か（at は 0 から）。順が 1 通りなら無い）。
  * select: 選び直し。seats: 選んだ編成の席の並び
  */
 export type BuildPhase =
   | { kind: 'solo' }
+  | { kind: 'screen' }
   | { kind: 'exchange'; from: ExchangeFrom; pass: number }
   | { kind: 'single'; index: number; order?: { at: number; total: number } }
   | { kind: 'select' }
@@ -72,6 +75,8 @@ export type BuildSetup = {
   current: readonly Members[];
   /** 候補のニケ（組み直す編成にいる候補のニケを含む。この順に試し、同じ値なら先のものを採る） */
   pool: readonly number[];
+  /** 必ず残す候補。ほかの候補は、1 編成を組んでみて、上位に入ったものだけ残す。無ければ、全員を残す */
+  sure?: ReadonlySet<number>;
   /** 編成ごとの、敵の組の番号（current の順。0 から詰めた番号） */
   groups: readonly number[];
   /** 操作キャラの枠（1 人だけの編成で、ニケを置く枠） */
@@ -217,10 +222,12 @@ export function assignedTeams<T extends Scored & { group: number }>(
 export const groupOrders: (groups: readonly number[]) => number[][] = distinctOrders;
 
 export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
-  const { current, pool, controlledSlot, stepOf, canFullBurst } = setup;
+  const { current, controlledSlot, stepOf, canFullBurst, sure } = setup;
+  /** 候補（screen が絞る） */
+  let pool = setup.pool;
   const k = current.length;
   const size = current[0]?.length ?? 0;
-  const inPool = new Set(pool);
+  let inPool = new Set(pool);
   /** 編成ごとの、敵の組の番号と、敵の組の数 */
   const groupOf = setup.groups;
   const groupCount = Math.max(0, ...groupOf) + 1;
@@ -482,6 +489,44 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   /** 1 編成ずつ組む順（敵の組の順の全部。先に組む編成が、どの敵にも強いニケを取る。同じ敵の組の中の順は、順の間で変えない） */
   const orders = groupOrders(groupOf);
   /**
+   * 候補 from から組んだ 1 編成（1 人だけの値で並べた出発点と、そこから探索した編成）。at: 置く編成の番号。by に end が付いたら null。
+   * onKept: 枠ごとの上位のニケを受け取る
+   */
+  const single = async (
+    from: readonly number[],
+    at: number,
+    by: Measurer,
+    onKept?: (kept: ReadonlySet<number>) => void,
+  ): Promise<{ seed: Members; team: Scored } | null> => {
+    const group = groupOf[at]!;
+    const seed = seedTeams(from, stepOf, (id) => solo(id, at), 1, size)[0]!;
+    await by.measure([seed], group);
+    if (by.end !== null) return null;
+    const start: Scored = { members: seed, total: by.valueOf(seed, group) };
+    const team = await improveTeam(start, {
+      measurer: by,
+      group,
+      pool: from,
+      canFullBurst,
+      prune: BUILD_PRUNE,
+      ...(onKept === undefined ? {} : { onKept }),
+    });
+    return by.end === null ? { seed, team } : null;
+  };
+  /** 候補を絞る（手順の 1.）。敵の組ごとに 1 編成を組み、残すニケを合わせる */
+  const screen = async () => {
+    if (sure === undefined || pool.every((id) => sure.has(id))) return;
+    enter({ kind: 'screen' });
+    const keep = new Set<number | null>(sure);
+    for (let g = 0; g < groupCount; g++) {
+      const built = await single(pool, groupOf.indexOf(g), measurer, (kept) => kept.forEach((id) => keep.add(id)));
+      if (built === null) return;
+      for (const id of [...built.seed, ...built.team.members]) keep.add(id);
+    }
+    pool = pool.filter((id) => keep.has(id));
+    inPool = new Set(pool);
+  };
+  /**
    * 1 編成ずつ組んだ組（手順の 4.）。敵の組の順 groups で、敵の組ごとに番号の順で編成を取り、by で値を求める。by に end が付いたら null。
    * enterTeam: index 番目の編成を組み始めるときに呼ぶ
    */
@@ -497,15 +542,14 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     for (const [index, group] of groups.entries()) {
       const at = queues[group]!.shift()!;
       enterTeam?.(index);
-      const rest = pool.filter((id) => !taken.has(id));
-      const members = seedTeams(rest, stepOf, (id) => solo(id, at), 1, size)[0]!;
-      await by.measure([members], group);
-      if (by.end !== null) return null;
-      const seed: Scored = { members, total: by.valueOf(members, group) };
-      const team = await improveTeam(seed, { measurer: by, group, pool: rest, canFullBurst, prune: BUILD_PRUNE });
-      if (by.end !== null) return null;
-      singles[at] = { ...team, group };
-      for (const id of team.members) taken.add(id);
+      const built = await single(
+        pool.filter((id) => !taken.has(id)),
+        at,
+        by,
+      );
+      if (built === null) return null;
+      singles[at] = { ...built.team, group };
+      for (const id of built.team.members) taken.add(id);
     }
     return singles;
   };
@@ -519,12 +563,14 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
     // 先回りの失敗は捨てる（同じ失敗に、本来の段が当たって知らせる）
     run().catch(() => {});
   };
-  /** 1 人だけの編成の値を（敵の組ごとに）求めて、出発点を並べる（end が付いたら null） */
+  /** 1 人だけの編成の値を（敵の組ごとに）求めて、候補を絞り、出発点を並べる（end が付いたら null） */
   const seedsOf = async (): Promise<Grouped[] | null> => {
     for (let g = 0; g < groupCount; g++) {
       await measurer.measure(pool.map(soloOf), g);
       if (measurer.end !== null) return null;
     }
+    await screen();
+    if (measurer.end !== null) return null;
     singlesAhead();
     const seeds = await scored(seedTeams(pool, stepOf, solo, k, size));
     return measurer.end !== null ? null : seeds;
@@ -532,7 +578,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
 
   const run = async () => {
     report();
-    // 1. 1 人だけの編成の値と、出発点
+    // 1. 1 人だけの編成の値と、候補の絞りと、出発点
     const seeds = await seedsOf();
     if (seeds === null) return;
     consider(seeds);

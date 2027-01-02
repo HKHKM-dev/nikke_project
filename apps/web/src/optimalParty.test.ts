@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { parseSkillDefinition, type BurstStep, type CharacterData, type CharacterIndexEntry } from '@nikke/core';
+import { parseSkillDefinition, type CharacterData, type CharacterIndexEntry } from '@nikke/core';
 import { describe, expect, it } from 'vitest';
 import {
   buildCandidatePool,
@@ -7,47 +7,75 @@ import {
   DEFAULT_MIN_SKILL_TOTAL,
   MIN_SKILL_TOTAL_RANGE,
   type BurstMember,
+  type CandidateRules,
 } from './optimalParty.ts';
+import type { Favorites } from './favorites.ts';
 import { teamReducer } from './team.ts';
 import { rosterOf, withCharacters } from './__tests__/team.ts';
 
-const entry = (resourceId: number, burstStep: BurstStep = 'Step1') =>
-  ({ resourceId, burstStep }) as CharacterIndexEntry;
+const entry = (resourceId: number, rarity: CharacterIndexEntry['rarity'] = 'SSR') =>
+  ({ resourceId, rarity, burstStep: 'Step1' }) as CharacterIndexEntry;
 
-describe('buildCandidatePool（全部の編成を組む探索の候補。plan/design-optimal-party-build-stage2.md 2.2 節）', () => {
-  // 編成 01: 1・2、編成 02: 3。4〜8 はどの編成にもいない
+describe('buildCandidatePool（全部の編成を組む探索の候補。plan/design-optimal-candidate-rating.md 6 節）', () => {
+  // 編成 01: 1・2、編成 02: 3。4〜8 はどの編成にもいない。2 と 5 は SR
   const teams = [withCharacters([1, 2]), withCharacters([3]), withCharacters([])];
-  const index = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => entry(id));
-  // 8 は育成状況にいない
+  const index = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => entry(id, id === 2 || id === 5 ? 'SR' : 'SSR'));
+  // 8 は育成状況にいない。オーバーロードの装備があるのは 6 だけ（7 は T9）
   const roster = rosterOf({ 1: [1, 1, 1], 3: [1, 1, 1], 4: [5, 5, 5], 5: [1, 7, 7], 6: [10, 10, 10], 7: [5, 5, 4] });
-  const ids = (min: number, o: { roster?: typeof roster | null; excluded?: number[]; on?: typeof teams } = {}) =>
-    buildCandidatePool(index, o.on ?? teams, o.roster === undefined ? roster : o.roster, min, new Set(o.excluded)).map(
-      (c) => c.resourceId,
-    );
+  roster.characters['6']!.gear.arm = { type: 'OL', level: 0, overload: [] };
+  roster.characters['7']!.gear.arm = { type: 'T9', level: 5 };
+  const fixedSpec = teams.map((t, i) => (i === 1 ? teamReducer(t, { type: 'setFixedSpec', fixedSpec: true }) : t));
+  const pool = (rules: Partial<CandidateRules>, o: { roster?: typeof roster | null; on?: typeof teams } = {}) => {
+    const { entries, sure } = buildCandidatePool(index, o.on ?? teams, o.roster === undefined ? roster : o.roster, {
+      minSkillTotal: 15,
+      excluded: new Set(),
+      ssrOnly: false,
+      overloadedOnly: false,
+      favoriteMarks: [],
+      favorites: {},
+      ...rules,
+    });
+    return { entries: entries.map((c) => c.resourceId), sure: [...sure] };
+  };
+  const ALL = [1, 2, 3, 4, 5, 6, 7, 8];
 
-  it('keeps the characters whose three skill levels add up to the minimum, and the members of the parties', () => {
-    // 合計がちょうど 15 のニケ（5/5/5・1/7/7）は残る。14 の 7 と、育成状況にいない 8 は除く。編成にいる 1・2・3 は届かなくても残す
-    expect(ids(15)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(ids(16)).toEqual([1, 2, 3, 6]);
-    expect(ids(MIN_SKILL_TOTAL_RANGE.min)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  it('takes the characters of the roster, and is sure of the trained ones and the members of the parties', () => {
+    // 合計がちょうど 15 のニケ（5/5/5・1/7/7）は必ず残す。14 の 7 は候補に入れるだけ。編成にいる 1・2・3 は届かなくても必ず残す
+    expect(pool({})).toEqual({ entries: [1, 2, 3, 4, 5, 6, 7], sure: [1, 2, 3, 4, 5, 6] });
+    expect(pool({ minSkillTotal: 16 }).sure).toEqual([1, 2, 3, 6]);
+    expect(pool({ minSkillTotal: MIN_SKILL_TOTAL_RANGE.min }).sure).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
-  it('does not narrow without a roster or with fixed spec, where every character is computed at skill levels 10/10/10', () => {
-    expect(ids(15, { roster: null })).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    const fixedSpec = teams.map((t, i) => (i === 1 ? teamReducer(t, { type: 'setFixedSpec', fixedSpec: true }) : t));
-    expect(ids(15, { on: fixedSpec })).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  it('is sure of everyone without a roster or with fixed spec, where every character has the same growth', () => {
+    for (const o of [{ roster: null }, { on: fixedSpec }]) {
+      expect(pool({ overloadedOnly: true }, o)).toEqual({ entries: ALL, sure: ALL });
+      expect(pool({ ssrOnly: true }, o).entries).toEqual([1, 2, 3, 4, 6, 7, 8]);
+    }
   });
 
-  it('leaves the excluded characters out whatever the filter is, even when they are in a party', () => {
-    expect(ids(15, { excluded: [1, 4] })).toEqual([2, 3, 5, 6]);
-    expect(ids(15, { roster: null, excluded: [1, 4] })).toEqual([2, 3, 5, 6, 7, 8]);
+  it('leaves the excluded characters out whatever the other rules are, even when they are in a party', () => {
+    const excluded = new Set([1, 4]);
+    expect(pool({ excluded })).toEqual({ entries: [2, 3, 5, 6, 7], sure: [2, 3, 5, 6] });
+    expect(pool({ excluded }, { roster: null }).entries).toEqual([2, 3, 5, 6, 7, 8]);
+  });
+
+  it('leaves out the characters by rarity and by overload gear, but not the members of the parties', () => {
+    expect(pool({ ssrOnly: true }).entries).toEqual([1, 2, 3, 4, 6, 7]);
+    expect(pool({ overloadedOnly: true }).entries).toEqual([1, 2, 3, 6]);
+  });
+
+  it('takes only the characters with one of the chosen marks, and is sure of them at any skill level', () => {
+    const favorites: Favorites = { 4: ['star'], 7: ['heart', 'club'], 8: ['heart'] };
+    expect(pool({ favorites })).toEqual(pool({}));
+    expect(pool({ favorites, favoriteMarks: ['heart'] })).toEqual({ entries: [1, 2, 3, 7], sure: [1, 2, 3, 7] });
+    expect(pool({ favorites, favoriteMarks: ['star', 'club'] }).entries).toEqual([1, 2, 3, 4, 7]);
   });
 });
 
 describe('MIN_SKILL_TOTAL_RANGE', () => {
-  it('lets the minimum go from every skill at 1 to every skill at 10, starting at 15', () => {
+  it('lets the minimum go from every skill at 1 to every skill at 10, starting at 7/7/7', () => {
     expect(MIN_SKILL_TOTAL_RANGE).toEqual({ min: 3, max: 30 });
-    expect(DEFAULT_MIN_SKILL_TOTAL).toBe(15);
+    expect(DEFAULT_MIN_SKILL_TOTAL).toBe(21);
   });
 });
 

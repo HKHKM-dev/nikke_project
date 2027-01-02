@@ -1,5 +1,4 @@
-// 最適編成計算（全部の編成を組む）の候補の決まりと、フルバーストの判定。候補は、育成状況があれば、育成したニケ
-// （スキルレベルの合計が設定の値以上）だけ（スペック固定のときは絞らない）
+// 最適編成計算（全部の編成を組む）の候補の決まりと、フルバーストの判定。候補の絞り方は buildCandidatePool
 import {
   assignBurstSteps,
   burstStepInTeam,
@@ -7,11 +6,13 @@ import {
   SKILL_LEVEL_MIN,
   SKILL_SLOTS,
   type BuildSnapshot,
+  type BuildInput,
   type CharacterData,
   type CharacterIndexEntry,
   type SkillDefinition,
   type SkillLevels,
 } from '@nikke/core';
+import { filterByFavorites, type FavoriteMark, type Favorites } from './favorites.ts';
 import type { TeamState } from './team.ts';
 
 /** 編成の 1 枠（読み込んだキャラと、そのスキル定義。定義が無い・読めないときは null） */
@@ -32,18 +33,24 @@ export function canFullBurst(members: readonly (BurstMember | null)[]): boolean 
 }
 
 /**
- * 候補にするニケの、3 つのスキル（スキル 1・スキル 2・バースト）のレベルの合計の下限（設定の「候補のスキルレベルの合計」）の、
- * 選べる範囲と既定。範囲の下端（どれも 1）は、育成状況にいるニケは全員（plan/design-optimal-party-trained-candidates.md 6 節）
+ * 必ず候補に残すニケの、3 つのスキル（スキル 1・スキル 2・バースト）のレベルの合計の下限（設定の「候補のスキルレベルの合計」）の、
+ * 選べる範囲と既定。範囲の下端（どれも 1）は、育成状況にいるニケは全員
  */
 export const MIN_SKILL_TOTAL_RANGE = {
   min: SKILL_SLOTS.length * SKILL_LEVEL_MIN,
   max: SKILL_SLOTS.length * SKILL_LEVEL_MAX,
 } as const;
-export const DEFAULT_MIN_SKILL_TOTAL = 15;
+/** 3 つとも 7（必要な素材が増える境）まで上げた合計 */
+export const DEFAULT_MIN_SKILL_TOTAL = 21;
 
 /** 3 つのスキルのレベルの合計 */
 function skillTotal(levels: SkillLevels): number {
   return SKILL_SLOTS.reduce((sum, slot) => sum + levels[slot], 0);
+}
+
+/** オーバーロードの装備を、1 つでも付けているか */
+function hasOverload(build: BuildInput): boolean {
+  return Object.values(build.gear).some((g) => g?.type === 'OL');
 }
 
 /** ニケの名前（一覧に無いニケと、空きは ''） */
@@ -56,25 +63,54 @@ export function nikkeLabel(index: readonly CharacterIndexEntry[], id: number): s
   return nikkeName(index, id) || `ID ${id}`;
 }
 
+/** 候補の決まり（設定の「最適編成計算」の欄と、お気に入りのバッジ） */
+export type CandidateRules = {
+  /** 必ず残すニケの、3 つのスキルのレベルの合計の下限 */
+  minSkillTotal: number;
+  /** 候補から除くニケ */
+  excluded: ReadonlySet<number>;
+  /** R・SR を外す */
+  ssrOnly: boolean;
+  /** オーバーロードの装備が 1 つも無いニケを外す */
+  overloadedOnly: boolean;
+  /** このバッジのどれかが付いたニケだけにする（空なら、絞らない） */
+  favoriteMarks: readonly FavoriteMark[];
+  favorites: Favorites;
+};
+
 /**
- * 全部の編成を組む探索の候補（一覧の順のまま。plan/design-optimal-party-build-stage2.md 2.2 節）。teams: 全部の編成。
- * 設定の「候補から除くニケ」（excluded）は、どこにいても入れない。育成状況があれば、そこにいて、3 つのスキルのレベルの合計が
- * minSkillTotal 以上のニケと、編成にいるニケだけにする（育成していないニケは計算しない）。スペック固定のとき（どのニケもスキルレベル
- * 10/10/10 で計算する。plan/design-optimal-party-trained-candidates.md 7 節）と、育成状況が無いとき（育成したかが分からない）は絞らない
+ * 全部の編成を組む探索の候補（entries。一覧の順のまま）と、そのうち必ず残すニケ（sure）。ほかの候補は、探索が、1 編成を組んでみて
+ * 上位に入ったものだけ残す（plan/design-optimal-candidate-rating.md 6 節）。teams: 全部の編成。
+ * - 「候補から除くニケ」（excluded）は、どこにいても候補にしない。ほかの決まりは、編成にいるニケを外さない（必ず残す）
+ * - 育成状況にいないニケは候補にしない。3 つのスキルのレベルの合計が minSkillTotal 以上なら、必ず残す
+ * - お気に入りで絞るときは、スキルレベルを見ずに、必ず残す
+ * - スペック固定のとき（どのニケもスキルレベル 10/10/10 で計算する）と、育成状況が無いとき（育成したかが分からない）は、スキルレベルと
+ *   オーバーロードを見ない
  */
 export function buildCandidatePool(
   index: readonly CharacterIndexEntry[],
   teams: readonly TeamState[],
   roster: BuildSnapshot | null,
-  minSkillTotal: number,
-  excluded: ReadonlySet<number>,
-): CharacterIndexEntry[] {
-  const free = index.filter((c) => !excluded.has(c.resourceId));
-  if (roster === null || teams.some((t) => t.fixedSpec)) return free;
-  const kept = new Set(teams.flatMap((t) => t.slots.map((s) => s.resourceId)));
-  return free.filter((c) => {
-    if (kept.has(c.resourceId)) return true;
-    const entry = roster.characters[String(c.resourceId)];
-    return entry !== undefined && skillTotal(entry.skillLevels) >= minSkillTotal;
-  });
+  rules: CandidateRules,
+): { entries: CharacterIndexEntry[]; sure: ReadonlySet<number> } {
+  const { favoriteMarks, favorites } = rules;
+  const builds = roster === null || teams.some((t) => t.fixedSpec) ? null : roster.characters;
+  const placed = new Set(teams.flatMap((t) => t.slots.map((s) => s.resourceId)));
+  const entries: CharacterIndexEntry[] = [];
+  const sure = new Set<number>();
+  for (const c of index) {
+    const id = c.resourceId;
+    if (rules.excluded.has(id)) continue;
+    const build = builds?.[String(id)];
+    if (!placed.has(id)) {
+      if (rules.ssrOnly && c.rarity !== 'SSR') continue;
+      if (filterByFavorites([c], favorites, favoriteMarks).length === 0) continue;
+      if (builds !== null && build === undefined) continue;
+      if (rules.overloadedOnly && build !== undefined && !hasOverload(build)) continue;
+    }
+    entries.push(c);
+    const trained = build === undefined || skillTotal(build.skillLevels) >= rules.minSkillTotal;
+    if (placed.has(id) || favoriteMarks.length > 0 || trained) sure.add(id);
+  }
+  return { entries, sure };
 }

@@ -1,13 +1,15 @@
-// 右上の設定の「最適編成計算」の欄（SettingsMenu.tsx）: 候補にするニケの
-// スキルレベルの合計（育成状況があるとき。plan/design-optimal-party-trained-candidates.md 6 節）と、候補から除くニケ
-// （plan/design-optimal-party-build-stage2.md 2.2 節）。設定は optimalSettings.ts が持つ
+// 右上の設定の「最適編成計算」の欄（SettingsMenu.tsx）: 候補にするニケの決まり（plan/design-optimal-candidate-rating.md 6 節）。
+// 設定は optimalSettings.ts が持つ
 import type { CharacterIndexEntry } from '@nikke/core';
 import { useMemo } from 'react';
+import { FavoriteButtons } from './modern/FavoriteBadge.tsx';
 import { NikkePickList } from './NikkePickList.tsx';
 import {
   getOptimalSettings,
   setOptimalExcluded,
+  setOptimalFlag,
   setOptimalSkillTotal,
+  toggleOptimalFavoriteMark,
   useOptimalSettings,
 } from '../optimalSettings.ts';
 import { MIN_SKILL_TOTAL_RANGE } from '../optimalParty.ts';
@@ -29,7 +31,7 @@ const removeExcluded = (id: number) =>
   setOptimalExcluded([...getOptimalSettings().excluded].filter((other) => other !== id));
 
 export function OptimalPartySettings({ index }: Props) {
-  const { minSkillTotal, excluded } = useOptimalSettings();
+  const { minSkillTotal, excluded, ssrOnly, overloadedOnly, favoriteMarks } = useOptimalSettings();
   const excludedIds = useMemo(() => [...excluded], [excluded]);
   return (
     <fieldset className="popover-group">
@@ -44,6 +46,29 @@ export function OptimalPartySettings({ index }: Props) {
           ))}
         </select>
       </label>
+      <p className="debug-tool-note">届かないニケも、組んでみて上位に入れば候補になります。</p>
+      <label className="popover-option">
+        <input type="checkbox" checked={ssrOnly} onChange={(e) => setOptimalFlag('ssrOnly', e.currentTarget.checked)} />
+        <span>R・SR を外す</span>
+      </label>
+      <label className="popover-option">
+        <input
+          type="checkbox"
+          checked={overloadedOnly}
+          onChange={(e) => setOptimalFlag('overloadedOnly', e.currentTarget.checked)}
+        />
+        <span>オーバーロード装備の無いニケを外す</span>
+      </label>
+      <div className="popover-option" role="group" aria-label="お気に入りだけにする">
+        <span>お気に入りだけ</span>
+        <span className="slot-build-favorites">
+          <FavoriteButtons
+            marks={favoriteMarks}
+            onToggle={toggleOptimalFavoriteMark}
+            buttonClassName="slot-build-favorite-button"
+          />
+        </span>
+      </div>
       <NikkePickList
         label="候補から除くニケ"
         ids={excludedIds}

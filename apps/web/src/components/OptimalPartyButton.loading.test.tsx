@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // 最適編成計算のボタン（OptimalPartyButton.tsx の OptimalPartyButton。クラシックとモダンの画面が置く）: 押すまでは何も読まず、
 // 押すと「全部の編成を組む」の候補のニケを読み始めること（ポップアップは出さない）。
-// 育成状況があれば、設定の「候補のスキルレベルの合計」に届くニケだけを読むこと（組み直す編成のニケと、スペック固定では絞らない）。
+// 育成状況があれば、そこにいて、設定の絞りに残るニケだけを読むこと（組み直す編成のニケと、スペック固定では絞らない）。
 // 探索を始めてからのこと（印・結果を置くこと・止めること・始められない訳）は、OptimalPartyButton.test.tsx で見る。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、Worker は偽のものに替える。
 // ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
@@ -72,6 +72,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   store.setOptimalSkillTotal(defaultMinSkillTotal);
   build.resetPartyBuild();
   workers.resetOptimalPartyWorkers();
@@ -124,7 +125,7 @@ const pause = (ms: number) => act(() => new Promise((resolve) => setTimeout(reso
 const loadedOf = (urls: readonly string[], baseUrl: string, id: number) =>
   urls.filter((url) => dataUrls(baseUrl, id).includes(url));
 
-/** 育成状況: スキルレベルの合計は、ネオンが 30、D が 12（既定の下限 15 に届かない）。デルタとラピはいない */
+/** 育成状況: スキルレベルの合計は、ネオンが 30、D が 12（既定の下限に届かない）。デルタとラピはいない */
 const ROSTER = () => rosterOf({ [I]: [10, 10, 10], [III2]: [4, 4, 4] });
 
 describe('OptimalPartyButton', () => {
@@ -147,7 +148,9 @@ describe('OptimalPartyButton', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('loads only the trained candidates, and loads the others when the minimum is lowered', async () => {
+  it('loads the candidates of the roster, even below the minimum, and loads the others when an option is turned off', async () => {
+    // ネオンは SR、D は SSR
+    act(() => store.setOptimalFlag('ssrOnly', true));
     const baseUrl = '/optimal-party-trained-test/';
     const urls = trackFetch(baseUrl);
     // 編成のダメージを計算している途中なので、探索を始めずに待つ（その間に設定を変える）
@@ -155,24 +158,24 @@ describe('OptimalPartyButton', () => {
     press();
     // 組み直す編成にいるデルタとラピは、育成状況にいなくても読む
     await waitFor(() =>
-      expect(urls()).toEqual(expect.arrayContaining([I, II, III].flatMap((id) => dataUrls(baseUrl, id)))),
+      expect(urls()).toEqual(expect.arrayContaining([II, III, III2].flatMap((id) => dataUrls(baseUrl, id)))),
     );
     await pause(20);
-    expect(loadedOf(urls(), baseUrl, III2)).toEqual([]);
-    // 下限を下げると、D を読む
-    act(() => store.setOptimalSkillTotal(12));
-    await waitFor(() => expect(loadedOf(urls(), baseUrl, III2).sort()).toEqual(dataUrls(baseUrl, III2).sort()));
+    expect(loadedOf(urls(), baseUrl, I)).toEqual([]);
+    // 絞りを外すと、ネオンを読む
+    act(() => store.setOptimalFlag('ssrOnly', false));
+    await waitFor(() => expect(loadedOf(urls(), baseUrl, I).sort()).toEqual(dataUrls(baseUrl, I).sort()));
     expect(button().getAttribute('aria-busy')).toBe('true');
     expect(button().textContent).toBe('止める');
     expect(sentCount()).toBe(0);
   });
 
-  it('does not narrow by the skill levels with fixed spec', async () => {
-    // D はスキルレベルの合計が 12 だが、スペック固定ではどのニケも 10/10/10 で計算するので、候補に入れる
+  it('does not narrow by the roster with fixed spec', async () => {
+    // D は育成状況にいないが、スペック固定ではどのニケも同じ育成で計算するので、候補に入れる
     const baseUrl = '/optimal-party-fixed-spec-test/';
     const urls = trackFetch(baseUrl);
     const team = teamReducer(withCharacters([II, III]), { type: 'setFixedSpec', fixedSpec: true });
-    renderButton(team, { baseUrl, roster: ROSTER() });
+    renderButton(team, { baseUrl, roster: rosterOf({ [I]: [10, 10, 10] }) });
     press();
     await waitFor(() => expect(loadedOf(urls(), baseUrl, III2).sort()).toEqual(dataUrls(baseUrl, III2).sort()));
   });
@@ -183,6 +186,15 @@ describe('OptimalPartyButton', () => {
     expect(select).toHaveProperty('value', String(defaultMinSkillTotal));
     fireEvent.change(select, { target: { value: '20' } });
     expect(store.getOptimalSettings().minSkillTotal).toBe(20);
+  });
+
+  it('chooses what to leave out in the settings', () => {
+    const view = render(<settings.OptimalPartySettings index={index} />);
+    fireEvent.click(view.getByRole('checkbox', { name: 'R・SR を外す' }));
+    fireEvent.click(view.getByRole('checkbox', { name: 'オーバーロード装備の無いニケを外す' }));
+    fireEvent.click(view.getByRole('button', { name: 'お気に入り（ハート）' }));
+    expect(store.getOptimalSettings()).toMatchObject({ ssrOnly: true, overloadedOnly: true, favoriteMarks: ['heart'] });
+    expect(view.getByRole('button', { name: 'お気に入り（ハート）' }).getAttribute('aria-pressed')).toBe('true');
   });
 });
 

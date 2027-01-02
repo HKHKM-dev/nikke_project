@@ -40,6 +40,7 @@ export const BUILD_STEPS = 4;
 export function buildStepOf(phase: BuildPhase, previous: number): number {
   switch (phase.kind) {
     case 'solo':
+    case 'screen':
       return 1;
     case 'exchange':
       return phase.from === 'refine' ? 4 : 2;
@@ -81,6 +82,8 @@ export type PartyBuildStart = {
   skills: SkillDefinitionCache;
   /** 候補のニケ（スキル定義を読めたもの。編成にいる候補のニケを含む。候補から除くニケは含まない） */
   candidates: readonly number[];
+  /** 候補のうち、必ず残すニケ（optimalParty.ts の buildCandidatePool） */
+  sure: ReadonlySet<number>;
   /** 設定の「候補から除くニケ」 */
   excluded: ReadonlySet<number>;
   /** 全部の編成の、いまの値（画面の合計。空・計算できない編成は null） */
@@ -244,6 +247,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     current: currents,
     groups,
     pool,
+    sure: start.sure,
     controlledSlot: DEFAULT_CONTROLLED_SLOT,
     stepOf,
     canFullBurst: fullBurst,

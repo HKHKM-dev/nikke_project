@@ -3,14 +3,14 @@
 // 終わったら、いまの合計より大きい組なら、その組を全部の編成に置く（大きくなければ、何も変えない）。
 // 押した後、探索が終わるまでは、ボタンを「止める」にし、右に印（準備中か、探索の進み具合。plan/design-optimal-party-build-progress.md）を出す
 // （ボタンの中心は動かさない。styles.css の .party-optimize）。「止める」は、準備中ならやめ、探索の間なら止めて、そこまでのいちばん良い組を同じように置く。
-// 候補は、スキルレベルの合計の絞りから、設定の「候補から除くニケ」を引いたもの（optimalParty.ts の buildCandidatePool。
-// useOptimalParty.ts の usePartyBuildData が読む）。
+// 候補は、optimalParty.ts の buildCandidatePool が決め、useOptimalParty.ts の usePartyBuildData が読む。
 // 押してから、候補のスキル定義と編成のダメージを読み終えるまで待って、探索を始める。
 // 始められない訳と探索の失敗と、データを読めずに候補から外したニケの数は、ボタンの下に出す。押した状態と出す文はページに 1 つで、UI を切り替えても続く。
 // 探索はページに 1 つで、条件（編成・設定・育成状況）が変わると、止めて結果を消す（PartySearchWatch.tsx）
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useEffect, useMemo } from 'react';
-import { useOptimalSettings } from '../optimalSettings.ts';
+import { buildCandidatePool } from '../optimalParty.ts';
+import { useCandidateRules } from '../optimalSettings.ts';
 import { allPartyTeams, type PartiesState } from '../parties.ts';
 import type { PartyTotal } from '../partyTotals.ts';
 import {
@@ -59,9 +59,13 @@ function BuildLauncher({
   totals,
   totalsPending,
 }: Omit<Props, 'onAdoptParties'>) {
-  const { minSkillTotal, excluded } = useOptimalSettings();
+  const rules = useCandidateRules();
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
-  const data = usePartyBuildData(teams, index, baseUrl, roster, minSkillTotal, excluded);
+  const { entries, sure } = useMemo(
+    () => buildCandidatePool(index, teams, roster, rules),
+    [index, teams, roster, rules],
+  );
+  const data = usePartyBuildData(teams, entries, baseUrl);
   const status = useMemo(() => candidateLoadStatus(data), [data]);
   const settled = optimalSlotSettled(status, masters);
 
@@ -91,13 +95,14 @@ function BuildLauncher({
       characters: data.characters,
       skills: data.skills,
       candidates: status.ready.map((c) => c.resourceId),
-      excluded,
+      sure,
+      excluded: rules.excluded,
       currentTotals: teams.map((_, i) => totals[i]?.total ?? null),
     });
     const message =
       status.unreadable > 0 ? `ニケ ${status.unreadable} 体のデータを読み込めなかったので、候補から外しました。` : null;
     request.set({ requested: false, message });
-  }, [stuck, ready, parties, team, roster, masters, enemyMaster, data, status, excluded, teams, totals]);
+  }, [stuck, ready, parties, team, roster, masters, enemyMaster, data, status, sure, rules, teams, totals]);
   return null;
 }
 
