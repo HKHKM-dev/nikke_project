@@ -106,5 +106,22 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
+  {
+    // テストはファイルごとに隔離しないので、先に読んだモジュールが残ると vi.mock が効かない（vitest.config.ts）
+    files: ['**/*.test.ts', '**/*.test.tsx'],
+    // 隔離して回す project があるのは core と web だけ
+    ignores: ['packages/core/**/*.isolated.test.ts', 'apps/web/**/*.isolated.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...['mock', 'doMock'].map((property) => ({
+          object: 'vi',
+          property,
+          message:
+            'vi.mock を使うテストは、隔離して回す *.isolated.test.ts(x) に置く（packages/core と apps/web だけ）',
+        })),
+      ],
+    },
+  },
   prettier,
 );
