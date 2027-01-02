@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "resourceId": 221,
-  "checkedAt": "2026-11-28",
+  "checkedAt": "2027-01-02",
   "skills": {
     "skill1": {
       "effects": [
@@ -27,13 +27,45 @@
       "notes": []
     },
     "skill2": {
-      "effects": [],
-      "notes": [
+      "effects": [
         {
-          "ja": "最終攻撃力が最も高い味方 2 機への最大HP▲と受けるHP回復量▲（どちらも 15 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）。説明文にきっかけが無い",
-          "en": "The Max HP increase and the Incoming Healing increase (both 15 s) on the two allies with the highest final ATK do not change damage by themselves (they matter only with an effect reading HP in the team). The description gives no trigger",
-          "kind": "indirect",
-          "path": "hp"
+          "kind": "timed",
+          "trigger": {
+            "everySeconds": 15
+          },
+          "target": "topAttack",
+          "targetCountRef": 1,
+          "buffType": "buff",
+          "stat": "maxHp",
+          "ref": 2,
+          "durationRef": 3,
+          "assumes": {
+            "ja": "周期の 15 秒は実測の値（説明文にきっかけが無い）。対象は発火のフレームの最終攻撃力の上位 2 機（自分も候補）。最大HP▲ は、対象の最大HP の X% を足す。HP の割合が下がっていない味方では、HP の割合は変わらない",
+            "en": "The 15 s period is read from a recording (the description gives no trigger). The targets are the top 2 allies by final attack on the firing frame (self included). The Max HP up adds X% of the target's max HP and does not change the HP ratio of an ally whose HP ratio is not lowered"
+          },
+          "claims": [
+            "C-1892"
+          ]
+        },
+        {
+          "kind": "timed",
+          "trigger": {
+            "everySeconds": 15
+          },
+          "target": "topAttack",
+          "targetCountRef": 1,
+          "buffType": "buff",
+          "stat": "healTaken",
+          "ref": 4,
+          "durationRef": 5,
+          "assumes": {
+            "ja": "最大HP▲ と同じ時に、同じ味方 2 機へ付く。受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "Applied together with the Max HP up, to the same 2 allies. Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
+          },
+          "claims": [
+            "C-1892",
+            "C-1857"
+          ]
         }
       ]
     },
