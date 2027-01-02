@@ -1,16 +1,55 @@
 {
   "id": "C-1875",
   "text": "1 回の回復の量は、説明文のとおり、スキル発動者の最終最大HP × X%（ヘルムの宝物版 S1 0.59%、アンカー：イノセントメイドのバースト 40.18%、フローラの宝物版バースト 10.45%、センチの宝物版 S1 の戦闘開始時 7% とバースト 30.2%）で、最終最大HP には発動者に付いている最大HP のみ▲も入る",
-  "state": "仮説",
+  "state": "確定",
   "topic": "スキル・キャラ固有",
-  "grade": "反復実測",
+  "grade": "厳密一致",
   "basis": "`0264-08`・`0956-15`・`1693-22`・`1603-10`・`1619-18`・`1587-30`。V-1082",
   "model": "反映（定義の `scaling: casterFinalMaxHp`）",
   "replaces": [],
   "updated": "2027-01-02",
   "subject": {
-    "places": ["data/skills/352.json の treasureSkills.skill1 の effects[2]"]
+    "places": [
+      "data/skills/352.json の treasureSkills.skill1 の effects[2]",
+      "data/skills/355.json の burst の effects[0]",
+      "data/skills/411.json の treasureSkills.burst の effects[0]",
+      "data/skills/80.json の treasureSkills.skill1 の effects[2]",
+      "data/skills/80.json の treasureSkills.burst の effects[2]"
+    ]
   },
   "decidedOn": [],
-  "parameterFree": "説明文の値とスペック固定のバフ前の最大HP"
+  "parameterFree": "説明文の値とスペック固定のバフ前の最大HP",
+  "gradeReason": "5 つの回復の数字が、どれも説明文の値とスペック固定の最大HP だけの式と整数で一致する",
+  "minimal": [
+    {
+      "element": ["アンカー：イノセントメイド skill1.effects[3]"],
+      "reason": "フルバーストの入りから 5 秒の▲。バーストの回復はその前か、前の▲が切れた後に起き、掛かっていない（数字が▲の無い式と整数で一致）",
+      "decided": "2027-01-02",
+      "observations": ["0956-15", "1693-22"]
+    },
+    {
+      "element": ["フローラ treasureSkills.skill1.effects[1]"],
+      "reason": "別の持続回復。数字は別に出て、読んだ数字と量が違う",
+      "decided": "2027-01-02",
+      "observations": ["1619-18"]
+    },
+    {
+      "element": ["フローラ treasureSkills.skill1.effects[4]"],
+      "reason": "受けるHP回復量▲ 4%。この倍率も入れた式と、数字が整数で一致する",
+      "decided": "2027-01-02",
+      "observations": ["1619-18"]
+    },
+    {
+      "element": ["フローラ treasureSkills.skill2.notes[0]", "レイ burst.notes[0]"],
+      "reason": "この回復の量に入る最大HP・HP回復量▲ではない。数字が、この効果を入れない式と整数で一致する",
+      "decided": "2027-01-02",
+      "observations": ["1619-18"]
+    },
+    {
+      "element": ["センチ treasureSkills.skill1.notes[0]", "センチ treasureSkills.skill1.notes[1]"],
+      "reason": "この回復の量に入る最大HP・HP回復量▲ではない。数字が、この効果を入れない式と整数で一致する",
+      "decided": "2027-01-02",
+      "observations": ["1587-30"]
+    }
+  ]
 }

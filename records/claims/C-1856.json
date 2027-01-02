@@ -5,7 +5,7 @@
   "topic": "スキル・キャラ固有",
   "grade": "反復実測",
   "basis": "`0866-09`・`0866-10`・`0867-09`・`0867-10`。V-1072",
-  "model": "反映（`sim/effects/holders/hpViews.ts` の applyHeal。定義は `heal` の `scaling: casterFinalMaxHp` と維持）。維持の途中の付け直しで刻みを変えないことは、確かめていない仮定。量は刻みごとに決める（C-1869）",
+  "model": "反映（`sim/effects/holders/hpViews.ts` の applyHeal。定義は `heal` の `scaling: casterFinalMaxHp` と維持）。維持の途中の付け直しは、いまは刻みを変えずに終わりだけを延ばす（実機は数え直す。C-1877。未反映）。量は刻みごとに決める（C-1869）",
   "replaces": [],
   "updated": "2027-01-02",
   "subject": {

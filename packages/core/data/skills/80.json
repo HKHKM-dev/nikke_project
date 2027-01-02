@@ -116,10 +116,14 @@
           "trigger": "battleStart",
           "target": "allies",
           "ref": 8,
+          "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "戦闘開始時の味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こすとみなす。回復量はダメージに関係しない",
-            "en": "A one-off heal on all allies at the start of battle, assumed to trigger \"when healed\" even on allies at full HP. The healed amount does not affect damage"
-          }
+            "ja": "戦闘開始時の味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こすとみなす。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は定義にある分を掛ける。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "A one-off heal on all allies at the start of battle, assumed to trigger \"when healed\" even on allies at full HP. The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups in the definitions are applied; plan/design-hp-heal-over-time.md 2.2)"
+          },
+          "claims": [
+            "C-1875"
+          ]
         }
       ],
       "notes": [
@@ -225,12 +229,14 @@
           "trigger": "burstUse",
           "target": "allies",
           "ref": 5,
+          "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "II の発動と同時の、味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こす。回復量はダメージに関係しない",
-            "en": "A one-off heal on all allies at the same time as the Burst activation, which triggers \"when healed\" even on allies at full HP. The healed amount does not affect damage"
+            "ja": "II の発動と同時の、味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こす。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は定義にある分を掛ける。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "A one-off heal on all allies at the same time as the Burst activation, which triggers \"when healed\" even on allies at full HP. The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups in the definitions are applied; plan/design-hp-heal-over-time.md 2.2)"
           },
           "claims": [
-            "C-1744"
+            "C-1744",
+            "C-1875"
           ]
         }
       ]

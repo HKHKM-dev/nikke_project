@@ -177,5 +177,37 @@
         "condition": "auto"
       }
     }
+  },
+  {
+    "id": "0264-08",
+    "recording": "0264",
+    "use": "compare",
+    "kind": "hit",
+    "value": [15967],
+    "unit": "HP",
+    "description": "ヘルムの宝物版 S1 の、フルチャージの発ごとの味方全体の回復の数字（ヘルムの上）",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）と目視",
+      "note": "出始めは純緑の画素の数（V-0501 の読み方）。量は出始めの 6f ほど後の画の緑の数字を目で読んだ。数字は操作枠の上に、満タンでも名目の量で出る（V-0456）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 2,
+        "target": 2,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": false
+      }
+    },
+    "source": "V-1082",
+    "readAt": "2027-01-02"
   }
 ]

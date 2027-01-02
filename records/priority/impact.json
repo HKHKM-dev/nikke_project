@@ -3,7 +3,7 @@
   "entries": [
     {
       "claim": "C-0098",
-      "key": "78d3f4f18957e90a",
+      "key": "030f01706334ea45",
       "ratio": 0.07857698083943253,
       "rid": 352
     },
@@ -40,7 +40,7 @@
     },
     {
       "claim": "C-0346",
-      "key": "211917068808c8a5",
+      "key": "ec190b96914b07bd",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
@@ -431,21 +431,21 @@
     },
     {
       "claim": "C-1234",
-      "key": "0c933d0a0f681385",
+      "key": "c4aaf17598ac888a",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1235",
-      "key": "84d8ab79fc31a696",
+      "key": "46d5d12e77ece9e1",
       "ratio": null,
       "rid": null,
       "unknown": "代表の編成で効かない"
     },
     {
       "claim": "C-1236",
-      "key": "8a3f4e63721e5a1a",
+      "key": "8667ea0ce5af609d",
       "ratio": 0.006187653923246492,
       "rid": 411
     },
