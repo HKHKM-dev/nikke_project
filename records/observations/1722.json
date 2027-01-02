@@ -63,5 +63,65 @@
       "source": "skill",
       "frames": [2528, 2528]
     }
+  },
+  {
+    "id": "1722-04",
+    "recording": "1722",
+    "kind": "rate",
+    "use": "compare",
+    "value": [28.3608, 28.3608, 28.3608],
+    "unit": "%",
+    "description": "ドレイクのバーストのヒットの、緑の回復の数字 ÷ ダメージ（1722-01 の 3 回）",
+    "method": {
+      "tool": "目視",
+      "note": "1722-01 の値から"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "lifestealRates",
+      "args": {
+        "slot": 3,
+        "event": "burstHit",
+        "count": 3
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire"
+      },
+      "tolerance": {
+        "abs": 0.01
+      }
+    },
+    "source": "V-1073",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1722-05",
+    "recording": "1722",
+    "kind": "rate",
+    "use": "compare",
+    "value": [28.3614],
+    "unit": "%",
+    "description": "ドレイクの通常攻撃の 1 ペレット（非会心）の、緑の回復の数字 ÷ ダメージ（1722-02）",
+    "method": {
+      "tool": "目視",
+      "note": "1722-02 の値から"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "lifestealRates",
+      "args": {
+        "slot": 3,
+        "event": "shot",
+        "count": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire"
+      },
+      "tolerance": {
+        "abs": 0.01
+      }
+    },
+    "source": "V-1073",
+    "readAt": "2027-01-02"
   }
 ]

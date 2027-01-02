@@ -261,8 +261,13 @@ export function createHpViews({
     return base.cap - base.current - surplusAt(holder, frame) > HP_RATIO_EPS;
   };
   const restoreByDamage: HolderLists['restoreByDamage'] = (holder, frame, damage) => {
-    for (const { track, value } of lifestealAt(holder, frame))
+    const up = 1 + healUpBefore('healTaken', holder, frame);
+    let restored = 0;
+    for (const { track, value } of lifestealAt(holder, frame)) {
       restoreHp(track.sourceSlotIndex, holder, frame, frame, value, damage);
+      restored += damage * value * up;
+    }
+    return restored;
   };
   const selfHpRatioAt = (slotIndex: number, frame: number): number => {
     const e = surplusAt(slotIndex, frame);

@@ -236,10 +236,10 @@ export type FirstPassResult = {
    */
   summonHits: { slotIndex: number; summon: SummonId; frame: number }[];
   /**
-   * 吸収回復に使った、枠がフレーム frame に与えたダメージ（窓が続いていて HP の割合が下がっている間だけ。発生順）。観測値の比べと
+   * 吸収回復に使った、枠がフレーム frame に与えたダメージと、戻した HP（上限で切る前の値。窓が続いていて HP の割合が下がっている間だけ。発生順）。観測値の比べと
    * テスト用
    */
-  lifestealHits: { slotIndex: number; frame: number; damage: number }[];
+  lifestealHits: { slotIndex: number; frame: number; damage: number; restored: number }[];
   /** 蓄積爆破の爆発（発生順）。2 パス目（sim/skillHits.ts の planSkillHits）がこの列で爆発のヒットを出す */
   accumulateReleases: AccumulateRelease[];
   /**

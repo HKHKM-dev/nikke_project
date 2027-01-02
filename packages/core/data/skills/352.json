@@ -76,7 +76,8 @@
           },
           "claims": [
             "C-0346",
-            "C-1858"
+            "C-1858",
+            "C-1859"
           ]
         }
       ],
@@ -218,7 +219,8 @@
             "en": "The lifesteal (10 s) triggers \"when healed\" only when newly applied, as with Yuni's S2 and Asuka's Burst (by analogy with C-0082 and C-0087). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst and skill damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). Damage over time is not counted"
           },
           "claims": [
-            "C-0346"
+            "C-0346",
+            "C-1859"
           ]
         }
       ]

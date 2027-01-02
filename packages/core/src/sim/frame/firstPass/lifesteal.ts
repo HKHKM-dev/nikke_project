@@ -264,10 +264,9 @@ export function createLifesteal({
       for (const h of pending) if (h.at === f && h.slotIndex === i) damage += hitValue(h);
       for (const r of accumulateReleases) if (r.frame === f && r.slotIndex === i) damage += Math.min(r.cap, r.stored);
       if (damage === 0) continue;
-      lists.restoreByDamage(i, f, damage);
-      lifestealHits.push({ slotIndex: i, frame: f, damage });
+      lifestealHits.push({ slotIndex: i, frame: f, damage, restored: lists.restoreByDamage(i, f, damage) });
     }
-    pending = pending.filter((h) => h.at > f);
+    if (pending.length > 0) pending = pending.filter((h) => h.at > f);
   };
   return { lifestealHits, stepLifesteal };
 }

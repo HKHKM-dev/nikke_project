@@ -19,7 +19,8 @@
             "en": "A lifesteal (X% of attack damage, 3 s) on all allies, herself included. It triggers \"when healed\" only when newly applied, not when refreshed before it expires (as in C-0082), and also on allies at full HP. \"When the last bullet hits\" fires on the shot that empties the magazine (whether a miss skips it is unverified). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst and skill damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). Damage over time is not counted"
           },
           "claims": [
-            "C-1156"
+            "C-1156",
+            "C-1859"
           ]
         },
         {

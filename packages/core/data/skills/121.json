@@ -21,7 +21,8 @@
             "en": "An absorbing heal (X% of attack damage, 5 s) on all Supporter allies (herself included, as a Supporter). It triggers \"when healed\" once when applied, not on re-application inside the window (C-0082), and also on allies at full HP. \"After performing 3 normal attacks\" counts every normal shot fired. The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst and skill damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). Damage over time is not counted"
           },
           "claims": [
-            "C-0598"
+            "C-0598",
+            "C-1859"
           ]
         }
       ]

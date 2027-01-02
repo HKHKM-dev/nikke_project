@@ -507,7 +507,7 @@ export type HolderLists = {
    */
   canLifesteal(holder: number): boolean;
   lifestealOpensAt(holder: number, frame: number): boolean;
-  restoreByDamage(holder: number, frame: number, damage: number): void;
+  restoreByDamage(holder: number, frame: number, damage: number): number;
   /** 枠 holder の、撃ち切りで終わる使用武器の変更（weaponId）の開いている件があるか（閉じる前に見る） */
   openWeaponChange(holder: number, weaponId: string, end: number): boolean;
   /** 枠 slotIndex の、段の循環 targetSkill に効く間隔の変更の件のうち、フレーム frame に効いているものの間隔 */
