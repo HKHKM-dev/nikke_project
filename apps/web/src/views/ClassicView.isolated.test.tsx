@@ -108,6 +108,16 @@ it('モードを切り替えると、最初の空きを選び直す', () => {
   expect([nameAt(1, 1), nameAt(1, 2)]).toEqual(['アニス', 'アリス']);
 });
 
+it('協同作戦ではシンクロ LV の欄が 40 で押せず、戻すと元の値になる', () => {
+  const synchro = () => screen.getByRole<HTMLInputElement>('spinbutton', { name: 'シンクロ LV' });
+  const before = synchro().value;
+  expect(before).not.toBe('40');
+  press('協同作戦');
+  expect([synchro().value, synchro().readOnly]).toEqual(['40', true]);
+  press('ソロレイド');
+  expect([synchro().value, synchro().readOnly]).toEqual([before, false]);
+});
+
 it('差し替えて外れたニケの育成状況を変えたら、元に戻せない', async () => {
   const undoable = () => screen.getByRole('button', { name: '元に戻す' }).getAttribute('aria-disabled') !== 'true';
   const importRoster = async (level: number) => {

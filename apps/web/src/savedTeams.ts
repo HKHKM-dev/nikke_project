@@ -168,7 +168,7 @@ export function restoreSaves(
 export function unreadableMessage(save: UnreadableSave): string {
   const when = save.savedAt === null ? '以前に' : `${jstDateTime(save.savedAt)} に`;
   if (save.broken) return `${when}退避した、読めなかった編成の保存の中身を読めません（壊れています）。`;
-  // ソロレイドの文は、モードを足す前からのまま。ユニオンレイドの保存は、モードの名前を添える
+  // ソロレイドの文は、モードを足す前からのまま。ほかのモードの保存は、モードの名前を添える
   const slot = saveSlotOf(save.kind) ?? { mode: 'solo', part: 'team' };
   const head = `${when}、ブラウザに保存した${slot.mode === 'solo' ? '' : `${RAID_MODE_DEFS[slot.mode].label}の`}`;
   if (slot.part === 'team') {

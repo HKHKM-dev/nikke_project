@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // 編成の組の復元・保存とモードの切り替え（useSavedTeam.ts。plan/design-union-raid.md 11.3 節）。ブラウザの保存（localStorage）に
-// 2 つのモードの組を置き、切り替えても互いの保存が変わらないことを通す
+// モードごとの組を置き、切り替えても互いの保存が変わらないことを通す
 import type { CharacterIndex } from '@nikke/core';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { useReducer, useState } from 'react';

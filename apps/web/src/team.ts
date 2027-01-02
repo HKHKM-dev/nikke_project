@@ -434,7 +434,7 @@ export type ResolvedEnemy = {
   values: EnemyInput;
   /** 敵の欄に出す値。欄を書き換えるときは、これに書き換えた欄を入れて送る（setEnemy） */
   fields: EnemyInput;
-  /** この敵との戦闘で固定されるニケの Lv（シンクロ LV の代わりに使う）。固定しなければ null */
+  /** 固定されるニケの Lv（この敵の固定。モードの固定があれば buildInputView がそれに替える。シンクロ LV の代わりに使う）。固定しなければ null */
   fixedLevel: number | null;
   /** 的の条件の表と出来事のセットを引くプリセット（plan/design-union-raid.md 8.3 節）。射撃場の敵は属性から選ぶ。カスタムの敵と、敵のデータの読み込み前は無い */
   preset: EnemyPreset | undefined;

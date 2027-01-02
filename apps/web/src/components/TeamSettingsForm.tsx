@@ -39,7 +39,7 @@ type Props = {
   fixedSpec: boolean;
   /** コンソール（リサイクルルームの研究 Lv）。スペック固定の間は使わない */
   consoleInput: ConsoleInput;
-  /** シンクロレベル（編成共通）。スペック固定の間と、ニケの Lv を固定するボスの間は使わない */
+  /** シンクロレベル（編成共通）。スペック固定の間と、ニケの Lv を固定するボスかモードの間は使わない */
   synchroLevel: number;
   /** 詳細設定（ポップアップ）の欄 */
   durationSeconds: number;
@@ -80,7 +80,7 @@ export function TeamSettingsForm({
   const { fields } = enemy;
   const { element } = fields;
   const range = enemy.kind === 'range';
-  // 計算に使う、固定された LV（スペック固定が、ボスの固定より優先）。固定の間は、シンクロ LV の欄に出して押せなくする
+  // 計算に使う、固定された LV（スペック固定が、ボスとモードの固定より優先）。固定の間は、シンクロ LV の欄に出して押せなくする
   const fixedLevel = fixedSpec ? FIXED_SPEC_LEVEL : enemy.fixedLevel;
   const { bosses } = bossGroup;
   const setEnemy = (patch: Partial<EnemyInput>) => dispatch({ type: 'setEnemy', enemy: { ...fields, ...patch } });

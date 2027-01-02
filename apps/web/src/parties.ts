@@ -248,12 +248,12 @@ export function settingsWithoutEnemyOf(team: TeamState): Omit<TeamState, keyof T
   return withoutEnemyPart(withoutSlotsPart(team));
 }
 
-/** 全編成で共通の設定（編成ごとに持つ部分のほか）。敵は、ソロレイドではここに、ユニオンレイドでは編成にある */
+/** 全編成で共通の設定（編成ごとに持つ部分のほか）。敵は、編成が敵を持つモード（partyOwnsEnemy）では編成に、ほかではここにある */
 export type SharedSettings = Omit<TeamState, keyof TeamSlotsPart | keyof TeamEnemyPart> & Partial<TeamEnemyPart>;
 
 /** 共通の設定はそのままに、編成ごとに持つ部分を編成のものにする。null は空の編成 */
 export function withParty(shared: SharedSettings, party: Party | null, mode: RaidMode): TeamState {
-  // 敵は、共通の設定（ソロレイド）か編成（ユニオンレイド。空の編成は初めの敵）のどちらかにある。先に初めの敵を置いて型を満たす
+  // 敵は、共通の設定か編成（編成が敵を持つモード。空の編成は初めの敵）のどちらかにある。先に初めの敵を置いて型を満たす
   return { ...enemyPartOf(INITIAL_TEAM_STATE), ...shared, ...(party ?? emptyParty(mode)) };
 }
 

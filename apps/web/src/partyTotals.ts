@@ -1,5 +1,5 @@
 // 全編成の合計ダメージ（App.tsx の「合計ダメージ」の枠）。選んでいないほかの編成の計算の入力を、選んでいる編成と同じ
-// buildInputView で作る（共通の設定はいまの画面のもの。敵は、ソロレイドでは共通の設定、ユニオンレイドでは編成のもの）。計算は useBatchComputation、選んでいる編成の値は画面の計算の結果
+// buildInputView で作る（共通の設定はいまの画面のもの。敵は、編成が敵を持つモードでは編成のもの、ほかでは共通の設定）。計算は useBatchComputation、選んでいる編成の値は画面の計算の結果
 import type { TeamInput } from '@nikke/core';
 import { buildInputView, type InputDeps } from './inputView.ts';
 import type { Computed, ScreenResult } from './compute.ts';
