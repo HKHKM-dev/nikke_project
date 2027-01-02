@@ -15,7 +15,7 @@ export const MAX_UNREADABLE_PER_KIND = 5;
 const MAX_DATE_MS = 8.64e15;
 
 /** 保存の種類。編成（選んでいる編成と共通の設定）か、ほかの編成の一覧（parties.ts）を、モードごとに */
-export type SaveKind = 'team' | 'parties' | 'unionTeam' | 'unionParties';
+export type SaveKind = 'team' | 'parties' | 'unionTeam' | 'unionParties' | 'coopTeam' | 'coopParties';
 /** モードごとの保存のキーと、退避の種類。ソロレイドは、モードを足す前からのキーと種類のまま */
 export const SAVE_SLOTS: Record<RaidMode, Record<'team' | 'parties', { key: string; kind: SaveKind }>> = {
   solo: {
@@ -25,6 +25,10 @@ export const SAVE_SLOTS: Record<RaidMode, Record<'team' | 'parties', { key: stri
   union: {
     team: { key: 'nikke-calc.union.team.v1', kind: 'unionTeam' },
     parties: { key: 'nikke-calc.union.parties.v1', kind: 'unionParties' },
+  },
+  coop: {
+    team: { key: 'nikke-calc.coop.team.v1', kind: 'coopTeam' },
+    parties: { key: 'nikke-calc.coop.parties.v1', kind: 'coopParties' },
   },
 };
 /** 退避の種類 → モードと、編成か一覧か */

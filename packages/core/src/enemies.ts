@@ -32,6 +32,7 @@ export const ENEMY_CONTENTS = [
   'interception',
   'soloRaid',
   'unionRaid',
+  'coop',
 ] as const satisfies readonly EnemyContent[];
 
 export const ENEMY_PRESET_NOTE_LEVELS = ['outOfScope', 'assumed'] as const satisfies readonly EnemyPresetNoteLevel[];

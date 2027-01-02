@@ -5,6 +5,7 @@ import {
   computeCombatAttack,
   computeCombatStat,
   computeFixedSpecAttack,
+  FIXED_SPEC_LEVEL,
   fixedSpecBuild,
   parseEnemyPresets,
   parseSkillDefinition,
@@ -63,6 +64,7 @@ function deps(over: Partial<InputDeps> = {}): InputDeps {
     skillsStatuses: [0, 1, 2, 3, 4].map(() => ({ kind: 'undefined' as const })),
     masters: null,
     enemyMaster: null,
+    modeLevel: null,
     ...over,
   };
 }
@@ -490,5 +492,19 @@ describe('buildInputView: burst order (plan/design-burst-order.md 4 節)', () =>
     expect(wrong.input).not.toHaveProperty('burstOrder');
     const back = teamReducer(noBurst, { type: 'setNoBurst', index: 1, noBurst: false });
     expect(buildInputView(back, deps()).input.burstOrder).toEqual({ Step2: [0, 1] });
+  });
+});
+
+describe('モードが固定する LV（協同作戦。plan/design-coop-mode.md 8 節）', () => {
+  it('シンクロ LV と、ボスの固定より優先し、スペック固定には譲る', () => {
+    const level = (s: TeamState) => {
+      const view = buildInputView(s, deps({ enemyMaster, modeLevel: 40 }));
+      return [view.enemy.fixedLevel, view.slots[0]!.growth.level];
+    };
+    const s = teamReducer(withCharacters([LAPI]), { type: 'setSynchroLevel', synchroLevel: 300 });
+    expect(level(s)).toEqual([40, 40]);
+    expect(level(teamReducer(s, { type: 'setEnemyKind', enemyKind: 'custom' }))).toEqual([40, 40]);
+    expect(level(withBoss(s, enemyMaster, 'solo-challenge-nostalgia'))).toEqual([40, 40]);
+    expect(level({ ...s, fixedSpec: true })[1]).toBe(FIXED_SPEC_LEVEL);
   });
 });

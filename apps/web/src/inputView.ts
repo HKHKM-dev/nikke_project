@@ -106,6 +106,8 @@ export type InputDeps = {
   masters: BuildMasters | null;
   /** そのモードで使う敵のデータ（parties.ts の enemyMasterForMode。読み込みの前は null） */
   enemyMaster: EnemyPresetMaster | null;
+  /** モードが固定するニケの Lv（parties.ts の RAID_MODE_DEFS の fixedLevel。固定しなければ null）。敵の固定より優先する */
+  modeLevel: number | null;
 };
 
 type StatOverrides = Pick<TeamSlotInput, 'attackOverride' | 'hpOverride' | 'defenceOverride' | 'buildEffects'>;
@@ -284,7 +286,8 @@ function burstOrderViews(team: TeamState, slots: readonly InputSlot[]): BurstOrd
 }
 
 export function buildInputView(team: TeamState, deps: InputDeps): InputView {
-  const enemy = resolveEnemy(team, deps.enemyMaster);
+  const resolved = resolveEnemy(team, deps.enemyMaster);
+  const enemy = { ...resolved, fixedLevel: deps.modeLevel ?? resolved.fixedLevel };
   const slots = withHpRatios(
     team,
     team.slots.map((slot, i) => inputSlot(team, slot, i, deps, enemy)),

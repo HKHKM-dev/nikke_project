@@ -1,9 +1,10 @@
 // 編成の組（モードごとに別に持つ。plan/design-union-raid.md 11 節）と、その中の編成の切り替え。
-// モードの違いは RAID_MODE_DEFS（編成の数・編成が敵を持つか・選べるボス）に置く。
+// モードの違いは RAID_MODE_DEFS（編成の数・編成が敵を持つか・選べるボス・ニケの Lv の固定・初めの値）に置く。
 // - ソロレイド: 編成 01〜05。編成ごとに持つのは、スロット（ニケ・育成・スキル・スロットの詳細設定）と操作キャラだけ。敵は全編成で共通
 //   （5 編成で同じボスに挑む）
 // - ユニオンレイド: 編成 01〜03。編成ごとに、敵（選び方と値）も持つ（編成ごとにボスを選ぶ）
-// どちらも、共通育成・チームの詳細設定（3 分モード・戦闘時間）・スペック固定は全編成で共通。
+// - 協同作戦: 部隊 1 つ。ニケの Lv を 40 に固定する（plan/design-coop-mode.md 8 節）
+// どれも、共通育成・チームの詳細設定（3 分モード・戦闘時間）・スペック固定は全編成で共通。
 // 選んでいる編成は、編成の保存（team.ts の TeamState）そのもの。ほかの編成を別のキーに保存する（切り替えたときだけ書く。キーは savedTeams.ts）
 import type { BuildSnapshot, CharacterIndexEntry, EnemyContent, EnemyPreset, EnemyPresetMaster } from '@nikke/core';
 import { rosterGrowthOf } from './roster.ts';
@@ -35,7 +36,8 @@ import {
 
 /**
  * モードの定義。違うのは、編成の数（partyCount）と、編成が敵を持つか（partyOwnsEnemy。持たなければ、敵は全編成で共通）と、
- * 敵の選択欄に出すボス（bosses。敵のプリセットの content と、選択欄のグループの見出し）。
+ * 敵の選択欄に出すボス（bosses。敵のプリセットの content と、選択欄のグループの見出し）と、どの敵でも固定するニケの Lv
+ * （fixedLevel。固定しなければ null）と、保存が無いときの初めの値のうち、ほかのモードと違うもの（initial）。
  * 保存のキーは savedTeams.ts の SAVE_SLOTS
  */
 export const RAID_MODE_DEFS = {
@@ -44,12 +46,25 @@ export const RAID_MODE_DEFS = {
     partyCount: 5,
     partyOwnsEnemy: false,
     bosses: { content: 'soloRaid', label: 'ソロレイド（チャレンジモード）' },
+    fixedLevel: null,
+    initial: {},
   },
   union: {
     label: 'ユニオンレイド',
     partyCount: 3,
     partyOwnsEnemy: true,
     bosses: { content: 'unionRaid', label: 'ユニオンレイド（ハード）' },
+    fixedLevel: null,
+    initial: {},
+  },
+  // Lv40 と 120 秒は攻略サイトの情報で、実機では確かめていない（plan/design-coop-mode.md 2 節）
+  coop: {
+    label: '協同作戦',
+    partyCount: 1,
+    partyOwnsEnemy: false,
+    bosses: { content: 'coop', label: '協同作戦' },
+    fixedLevel: 40,
+    initial: { enemyKind: 'custom', durationSeconds: 120 },
   },
 } as const satisfies Record<
   string,
@@ -58,6 +73,8 @@ export const RAID_MODE_DEFS = {
     partyCount: number;
     partyOwnsEnemy: boolean;
     bosses: { content: EnemyContent; label: string };
+    fixedLevel: number | null;
+    initial: Partial<TeamState>;
   }
 >;
 export type RaidMode = keyof typeof RAID_MODE_DEFS;
@@ -108,7 +125,7 @@ export const INITIAL_PARTIES: PartiesState = initialParties('solo');
 
 /** モードの初めの組（保存が無いとき）。未使用の編成の中身も、この編成（空の 5 スロットと初めの敵）から作る */
 function initialRaidSet(mode: RaidMode): PartiesChange {
-  return { team: INITIAL_TEAM_STATE, parties: initialParties(mode) };
+  return { team: { ...INITIAL_TEAM_STATE, ...RAID_MODE_DEFS[mode].initial }, parties: initialParties(mode) };
 }
 
 export function partyOf(team: TeamState, mode: RaidMode): Party {

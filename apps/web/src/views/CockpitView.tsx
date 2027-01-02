@@ -213,12 +213,14 @@ export function CockpitView({
                     {formatDamage(activeTotal?.total ?? null)}
                   </strong>
                 </p>
-                <p className="cockpit-stage-all">
-                  {parties.parties.length} 部隊の合計
-                  <strong className="cockpit-number" data-computing={totalsPending}>
-                    {formatDamage(totals.total)}
-                  </strong>
-                </p>
+                {parties.parties.length > 1 && (
+                  <p className="cockpit-stage-all">
+                    {parties.parties.length} 部隊の合計
+                    <strong className="cockpit-number" data-computing={totalsPending}>
+                      {formatDamage(totals.total)}
+                    </strong>
+                  </p>
+                )}
                 <div className="party-optimize">
                   <OptimalPartyButton
                     team={team}
@@ -371,6 +373,7 @@ export function CockpitView({
         >
           {shown?.computed.ok === false && <p className="error">{shown.computed.error}</p>}
           <NotesSummary
+            mode={parties.mode}
             slots={summarySlots}
             enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []}
             enemy={inputView.enemy}

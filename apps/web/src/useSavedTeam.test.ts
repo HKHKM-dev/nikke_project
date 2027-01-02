@@ -78,6 +78,20 @@ describe('useSavedTeam', () => {
     expect(JSON.parse(stored(SAVE_SLOTS.union.team.key)!).durationSeconds).toBe(60);
   });
 
+  it('協同作戦は部隊 1 つ・120 秒で始まり、切り替えてもシンクロ LV とほかのモードの戦闘時間は変わらない', async () => {
+    const result = await start();
+    act(() => result.current.selectRaidMode('coop'));
+    expect(result.current.parties).toEqual(initialParties('coop'));
+    expect(result.current.parties.parties).toHaveLength(1);
+    expect(result.current.team).toMatchObject({ durationSeconds: 120, enemyKind: 'custom', synchroLevel: 300 });
+    act(() => result.current.dispatch({ type: 'selectCharacter', index: 0, resourceId: 11 }));
+    act(() => result.current.selectRaidMode('solo'));
+    expect(result.current.team).toEqual(SOLO);
+    const saved = JSON.parse(stored(SAVE_SLOTS.coop.team.key)!);
+    expect(saved.slots[0].resourceId).toBe(11);
+    expect(saved.durationSeconds).toBe(120);
+  });
+
   it('前に選んでいたモードの組から始める', async () => {
     localStorage.setItem(RAID_MODE_STORAGE_KEY, 'union');
     const result = await start();
@@ -87,7 +101,10 @@ describe('useSavedTeam', () => {
 
   it('育成状況の変更は、開いていないモードの組にも入る', async () => {
     const result = await start();
-    expect(result.current.otherModeTeams()).toEqual([{ team: UNION_TEAM, parties: UNION_SET.parties }]);
+    expect(result.current.otherModeTeams()).toEqual([
+      { team: UNION_TEAM, parties: UNION_SET.parties },
+      expect.objectContaining({ parties: initialParties('coop') }),
+    ]);
     act(() => result.current.editOtherModes((team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties })));
     expect(JSON.parse(stored(SAVE_SLOTS.union.team.key)!).synchroLevel).toBe(321);
     expect(stored(SAVE_SLOTS.union.parties.key)).toBe(serializeParties(UNION_SET.parties));

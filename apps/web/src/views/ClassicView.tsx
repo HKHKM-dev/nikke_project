@@ -294,6 +294,7 @@ export function ClassicView({
               fallback={(e) => <p className="error">計算の結果を表示できませんでした: {e.message}</p>}
             >
               <NotesSummary
+                mode={parties.mode}
                 slots={summarySlots}
                 enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []}
                 enemy={inputView.enemy}

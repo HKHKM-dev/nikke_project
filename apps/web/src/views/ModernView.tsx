@@ -288,6 +288,7 @@ export function ModernView({
           >
             {shown?.computed.ok === false && <p className="error">{shown.computed.error}</p>}
             <NotesSummary
+              mode={parties.mode}
               slots={summarySlots}
               enemyNotes={shown?.computed.ok ? shown.computed.result.enemyNotes : []}
               enemy={inputView.enemy}
