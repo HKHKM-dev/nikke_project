@@ -19,7 +19,7 @@ import {
   autoConditionSummary,
   hitRateNSpansOf,
 } from './frame/landing.ts';
-import { type AppliedEffect, type AppliedTimedEffect, MAX_SKILL_LEVELS } from '../skills/resolve.ts';
+import type { AppliedEffect, AppliedTimedEffect } from '../skills/resolve.ts';
 import {
   type BurstHitResult,
   withDamageFactor,
