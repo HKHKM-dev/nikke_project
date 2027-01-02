@@ -6,7 +6,7 @@
 // 候補のニケは集合で比べる（ID の順に並べた文字列）。一覧の並べ替えで替わる一覧そのものは見ない
 import type { BuildMasters, BuildSnapshot, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useEffect, useMemo } from 'react';
-import { useOptimalSettings } from '../optimalSettings.ts';
+import { useCandidateRules } from '../optimalSettings.ts';
 import { buildCandidatePool } from '../optimalParty.ts';
 import { allPartyTeams, customNikkeFieldsKey, type PartiesState } from '../parties.ts';
 import { partyBuildConditions, watchPartyBuildConditions } from '../partySearch/buildStore.ts';
@@ -22,22 +22,19 @@ type Props = {
   index: readonly CharacterIndexEntry[];
 };
 
-/** 候補のニケの集合の鍵 */
-function poolKey(pool: readonly CharacterIndexEntry[]): string {
-  return pool
-    .map((c) => c.resourceId)
-    .sort((a, b) => a - b)
-    .join(',');
+/** 候補と、そのうち必ず残すニケの、集合の鍵 */
+function poolKey({ entries, sure }: ReturnType<typeof buildCandidatePool>): string {
+  return [entries.map((c) => c.resourceId), [...sure]].map((ids) => ids.sort((a, b) => a - b).join(',')).join('|');
 }
 
 export function PartySearchWatch({ team, parties, roster, masters, enemyMaster, index }: Props) {
-  const { minSkillTotal, excluded } = useOptimalSettings();
-  const conditions = { team, parties, roster, masters, enemyMaster, excluded };
+  const rules = useCandidateRules();
+  const conditions = { team, parties, roster, masters, enemyMaster, excluded: rules.excluded };
 
   const teams = useMemo(() => allPartyTeams(parties, team), [parties, team]);
   const buildCandidates = useMemo(
-    () => poolKey(buildCandidatePool(index, teams, roster, minSkillTotal, excluded)),
-    [index, teams, roster, minSkillTotal, excluded],
+    () => poolKey(buildCandidatePool(index, teams, roster, rules)),
+    [index, teams, roster, rules],
   );
   const custom = useMemo(() => customNikkeFieldsKey(teams, roster), [teams, roster]);
   useEffect(() => {

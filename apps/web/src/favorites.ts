@@ -1,6 +1,7 @@
 // ニケのお気に入り（育成・設定の窓の main_○○ のバッジ 5 種）。ニケ（resourceId）ごとに押したバッジを持ち、ブラウザに覚える
-import { createContext, useCallback, useEffect, useRef, useState } from 'react';
+import { createContext } from 'react';
 import { readStorage, writeStorage } from './storage.ts';
+import { createValueStore } from './valueStore.ts';
 
 export const FAVORITE_MARKS = ['star', 'spade', 'heart', 'diamond', 'club'] as const;
 export type FavoriteMark = (typeof FAVORITE_MARKS)[number];
@@ -70,16 +71,17 @@ export function filterByFavorites<T extends { resourceId: number }>(
 /** 立ち絵（CharacterVisual）がバッジを出すために読む。モダン UI（ModernView）とコックピット（CockpitView）が渡す */
 export const FavoritesContext = createContext<Favorites>({});
 
-/** いまのお気に入りと、バッジを押す関数（押した結果はブラウザに覚える） */
+/** いまのお気に入り（ページに 1 つ。画面と、最適編成計算の候補の絞りが読む） */
+const store = createValueStore<Favorites>(parseFavorites(readStorage(FAVORITES_STORAGE_KEY)));
+
+/** バッジを押す（押した結果はブラウザに覚える） */
+function pressFavorite(resourceId: number, mark: FavoriteMark) {
+  const next = toggleFavorite(store.get(), resourceId, mark);
+  writeStorage(FAVORITES_STORAGE_KEY, JSON.stringify(next));
+  store.set(next);
+}
+
+/** いまのお気に入りと、バッジを押す関数 */
 export function useFavorites(): [Favorites, (resourceId: number, mark: FavoriteMark) => void] {
-  const [favorites, setFavorites] = useState(() => parseFavorites(readStorage(FAVORITES_STORAGE_KEY)));
-  // 押した結果を覚える（読んだだけの最初の描画では書かない）
-  const loaded = useRef(favorites);
-  useEffect(() => {
-    if (favorites !== loaded.current) writeStorage(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
-  }, [favorites]);
-  const toggle = useCallback((resourceId: number, mark: FavoriteMark) => {
-    setFavorites((prev) => toggleFavorite(prev, resourceId, mark));
-  }, []);
-  return [favorites, toggle];
+  return [store.use(), pressFavorite];
 }

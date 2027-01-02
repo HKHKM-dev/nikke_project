@@ -1,6 +1,6 @@
 # 設計書: 最適編成計算の候補を、育成したニケだけにする（スキルレベルで絞る）
 
-- 状態: 完了（6・7 節）
+- 状態: 完了（6・7 節）。下限の既定と、下限に届かないニケの扱いは、[design-optimal-candidate-rating.md](design-optimal-candidate-rating.md) 7 節の決定に替わった
 - 関連: [design-optimal-party-speed.md](design-optimal-party-speed.md) 3 節（候補は全員を計算する、という前の指示の下での案）、[design-optimal-party-search.md](design-optimal-party-search.md) Context（同じ前の指示）、[design-optimal-party-workers.md](design-optimal-party-workers.md)（Worker の組と、1 件の計算を軽くする手立ての残り）、[design-modern-ui.md](design-modern-ui.md)（最適編成計算の振る舞いと経過）
 - 作成日: 2026-12-16
 - 調べた時点: main の 23543eba4

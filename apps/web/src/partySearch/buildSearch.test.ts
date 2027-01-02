@@ -30,6 +30,7 @@ function setupOf(
   const setup: BuildSetup = {
     current,
     pool,
+    sure: new Set(pool),
     groups: current.map(() => 0),
     controlledSlot: 2,
     stepOf,
@@ -189,6 +190,65 @@ describe('buildParties', () => {
     expect(sumOf(result.teams)).toBe(27);
     // 値の大きい編成を、番号の小さい編成に置く
     expect(result.teams[0]!.total).toBeGreaterThan(result.teams[1]!.total);
+  });
+
+  describe('with candidates it is not sure of (plan/design-optimal-candidate-rating.md 6 節)', () => {
+    // 必ず残すのは POOL。ほかに、III が 30 人（値は 11〜40）と、値の小さい I（100）がいる
+    const others = Array.from({ length: 30 }, (_, i) => 311 + i);
+    const wide = [...others, 100, ...POOL].sort((a, b) => a - b);
+    const sure = new Set(POOL);
+    const phases = (into: string[]) => ({
+      onProgress: (p: BuildProgress) => {
+        if (into.at(-1) !== p.phase.kind) into.push(p.phase.kind);
+      },
+    });
+
+    it('builds one team from everyone, and leaves out the ones that are neither sure nor at the top of a slot', async () => {
+      const seen: string[] = [];
+      const fake = setupOf([EMPTY, EMPTY], wide, valueOf(), { sure, ...phases(seen) });
+      const result = await buildParties(fake.setup);
+      expect(seen.slice(0, 3)).toEqual(['solo', 'screen', 'exchange']);
+      // 拾ったニケで組む（POOL だけなら 27）
+      expect(result.teams.flatMap((t) => t.members)).toEqual(expect.arrayContaining([335, 336, 337, 338, 339, 340]));
+      expect(result.teams.every((t) => canFullBurst(t.members))).toBe(true);
+      // 絞った後は、上位に入らなかった 311 を試さない
+      const all = setupOf([EMPTY, EMPTY], wide, valueOf());
+      await buildParties(all.setup);
+      const tries = (asked: readonly string[]) => asked.filter((key) => key.includes('311')).length;
+      expect(tries(fake.asked)).toBeLessThan(tries(all.asked));
+    });
+
+    it('does not screen when it is sure of every candidate', async () => {
+      const seen: string[] = [];
+      const fake = setupOf([EMPTY, EMPTY], POOL, valueOf(), { sure, ...phases(seen) });
+      const plain = setupOf([EMPTY, EMPTY], POOL, valueOf());
+      expect(await buildParties(fake.setup)).toEqual(await buildParties(plain.setup));
+      expect(fake.asked).toEqual(plain.asked);
+      expect(seen).not.toContain('screen');
+    });
+
+    it('keeps the candidates that are at the top against the enemy of any group', async () => {
+      // 敵の組 1 でだけ強い 311
+      const value = (members: Members, group: number) => valueOf(group === 1 ? { 311: 500 } : { 311: 0 })(members);
+      const fake = setupOf([EMPTY, EMPTY], wide, value, { sure, groups: [0, 1] });
+      const result = await buildParties(fake.setup);
+      expect(result.teams[1]!.members).toContain(311);
+    });
+
+    it('goes no further when it is stopped while it screens', async () => {
+      let stop = false;
+      const fake = setupOf([EMPTY, EMPTY], wide, valueOf(), {
+        sure,
+        onProgress: (p) => {
+          stop ||= p.phase.kind === 'screen';
+        },
+      });
+      const evaluate: BuildSetup['evaluate'] = (batch, settled, group) =>
+        stop ? Promise.resolve(null) : fake.setup.evaluate(batch, settled, group);
+      const result = await buildParties({ ...fake.setup, evaluate });
+      expect(result.end).toBe('stopped');
+      expect(result.teams.every((t) => t.members.every((id) => id === null))).toBe(true);
+    });
   });
 
   it('exchanges members between the teams when the sum gets larger', async () => {

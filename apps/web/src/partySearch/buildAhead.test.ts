@@ -52,6 +52,7 @@ async function run(options: Options) {
   buildParties({
     current: options.current ?? groups.map(() => EMPTY),
     pool: POOL,
+    sure: new Set(POOL),
     groups,
     controlledSlot: 2,
     stepOf,

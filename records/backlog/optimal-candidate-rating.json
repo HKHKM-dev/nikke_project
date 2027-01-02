@@ -1,5 +1,0 @@
-{
-  "section": "4",
-  "order": 20,
-  "text": "最適編成計算の候補に入れるニケを判別する評価を、実態に近づけて効率よくするかを決める。いまの絞り込みはスキルレベルの合計で見る（[design-optimal-party-trained-candidates.md](design-optimal-party-trained-candidates.md)）。オーバーロードのオプションやニケどうしのシナジーなど、ダメージに効くほかの要素も見て、精度と計算の件数の削減を両立させたい"
-}

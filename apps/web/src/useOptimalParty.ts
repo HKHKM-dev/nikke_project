@@ -1,9 +1,9 @@
 // 「最適編成計算」のボタン（components/OptimalPartyButton.tsx）と探索（partySearch/buildStore.ts）が使う部品。
 // 全部の編成のニケと、その探索の候補のキャラとスキル定義を読み（usePartyBuildData）、読み込みの状況をまとめる（candidateLoadStatus）
-import type { BuildMasters, BuildSnapshot, CharacterData, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
+import type { BuildMasters, CharacterData, CharacterIndexEntry, EnemyPresetMaster } from '@nikke/core';
 import { useMemo, useState } from 'react';
 import type { InputDeps } from './inputView.ts';
-import { buildCandidatePool, type BurstMember } from './optimalParty.ts';
+import type { BurstMember } from './optimalParty.ts';
 import type { TeamState } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
 import { slotSkillsStatus, useSkillDefinitions, type SkillDefinitionCache } from './useSkillDefinitions.ts';
@@ -34,21 +34,14 @@ export type CandidateLoadStatus = {
 };
 
 /**
- * 全部の編成（teams。番号の順）のニケと、全部の編成を組む探索の候補（optimalParty.ts の buildCandidatePool）の
+ * 全部の編成（teams。番号の順）のニケと、全部の編成を組む探索の候補（pool。optimalParty.ts の buildCandidatePool）の
  * キャラとスキル定義を読み、計算に使う表を返す。teamIds は、全部の編成のニケ
  */
 export function usePartyBuildData(
   teams: readonly TeamState[],
-  index: readonly CharacterIndexEntry[],
+  pool: readonly CharacterIndexEntry[],
   baseUrl: string,
-  roster: BuildSnapshot | null,
-  minSkillTotal: number,
-  excluded: ReadonlySet<number>,
 ): OptimalPartyData {
-  const pool = useMemo(
-    () => buildCandidatePool(index, teams, roster, minSkillTotal, excluded),
-    [index, teams, roster, minSkillTotal, excluded],
-  );
   const teamIds = useMemo(() => teams.flatMap((t) => t.slots.map((s) => s.resourceId)), [teams]);
   return useLoadedPartyData(teamIds, pool, baseUrl);
 }

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// 最適編成計算の設定（optimalSettings.ts）のうち、候補のスキルレベルの合計と、候補から除くニケ: ブラウザに保存し、読み込んだときに
+// 最適編成計算の設定（optimalSettings.ts）: ブラウザに保存し、読み込んだときに
 // 保存どおりに始める。スキルレベルの合計は、保存が無い・範囲の外なら既定で始め、範囲の外の値は選べない。候補から除くニケは、
 // 保存が無い・読めないなら空で始める。設定はモジュールに 1 つなので、読み直すテストはモジュールを読み直す
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -18,11 +18,11 @@ describe('setOptimalSkillTotal', () => {
   it('starts at the default, saves the chosen value and starts from it after reloading', async () => {
     let store = await freshStore();
     expect(store.getOptimalSettings().minSkillTotal).toBe(DEFAULT_MIN_SKILL_TOTAL);
-    store.setOptimalSkillTotal(21);
-    expect(store.getOptimalSettings().minSkillTotal).toBe(21);
-    expect(localStorage.getItem(KEY)).toBe('21');
+    store.setOptimalSkillTotal(18);
+    expect(store.getOptimalSettings().minSkillTotal).toBe(18);
+    expect(localStorage.getItem(KEY)).toBe('18');
     store = await freshStore();
-    expect(store.getOptimalSettings().minSkillTotal).toBe(21);
+    expect(store.getOptimalSettings().minSkillTotal).toBe(18);
     // 既定に戻すと、保存を消す
     store.setOptimalSkillTotal(DEFAULT_MIN_SKILL_TOTAL);
     expect(store.getOptimalSettings().minSkillTotal).toBe(DEFAULT_MIN_SKILL_TOTAL);
@@ -90,5 +90,38 @@ describe('setOptimalExcluded', () => {
     expect([...before]).toEqual([10, 30]);
     store.setOptimalExcluded([10, 30]);
     expect(store.getOptimalSettings().excluded).toBe(before);
+  });
+});
+
+describe('setOptimalFlag・toggleOptimalFavoriteMark', () => {
+  it('starts off, saves what is chosen, starts from it after reloading, and removes the save when turned off', async () => {
+    let store = await freshStore();
+    const off = { ssrOnly: false, overloadedOnly: false, favoriteMarks: [] };
+    expect(store.getOptimalSettings()).toMatchObject(off);
+    store.setOptimalFlag('ssrOnly', true);
+    store.setOptimalFlag('overloadedOnly', true);
+    store.toggleOptimalFavoriteMark('club');
+    store.toggleOptimalFavoriteMark('star');
+    store = await freshStore();
+    const on = { ssrOnly: true, overloadedOnly: true, favoriteMarks: ['star', 'club'] };
+    expect(store.getOptimalSettings()).toMatchObject(on);
+    store.setOptimalFlag('ssrOnly', false);
+    store.setOptimalFlag('overloadedOnly', false);
+    store.toggleOptimalFavoriteMark('star');
+    store.toggleOptimalFavoriteMark('club');
+    expect(store.getOptimalSettings()).toMatchObject(off);
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('drops the saved marks it cannot read', async () => {
+    const KEY = 'nikke-calc.optimalParty.favoriteMarks';
+    for (const [saved, marks] of [
+      ['x', []],
+      ['{}', []],
+      ['["club","x","star"]', ['star', 'club']],
+    ] as const) {
+      localStorage.setItem(KEY, saved);
+      expect((await freshStore()).getOptimalSettings().favoriteMarks).toEqual(marks);
+    }
   });
 });

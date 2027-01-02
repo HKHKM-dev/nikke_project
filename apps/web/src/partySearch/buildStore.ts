@@ -40,6 +40,7 @@ export const BUILD_STEPS = 4;
 export function buildStepOf(phase: BuildPhase, previous: number): number {
   switch (phase.kind) {
     case 'solo':
+    case 'screen':
       return 1;
     case 'exchange':
       return phase.from === 'refine' ? 4 : 2;
@@ -81,6 +82,8 @@ export type PartyBuildStart = {
   skills: SkillDefinitionCache;
   /** 候補のニケ（スキル定義を読めたもの。編成にいる候補のニケを含む。候補から除くニケは含まない） */
   candidates: readonly number[];
+  /** 候補のうち、必ず残すニケ（optimalParty.ts の buildCandidatePool） */
+  sure: ReadonlySet<number>;
   /** 設定の「候補から除くニケ」 */
   excluded: ReadonlySet<number>;
   /** 全部の編成の、いまの値（画面の合計。空・計算できない編成は null） */
@@ -117,7 +120,7 @@ export const resetPartyBuild = session.reset;
  * 入れる（入れた後・手で入れ替えた後も、覚えは残る。plan/design-optimal-party-build-stage2b.md 3.1 節）。選んでいる編成の番号は見ない。
  * 敵は、値の鍵に入れず、覚えの区分にする（敵を替えても、前の敵の覚えは残る。plan/design-optimal-party-build-stage4.md 2.5 節）。
  * 編成ごとの敵（team.ts の enemyKeyOf）は、探索の鍵に入れる。
- * teams: 全部の編成の中身。candidates: 候補のニケの集合の鍵
+ * teams: 全部の編成の中身。candidates: 候補と、そのうち必ず残すニケの、集合の鍵
  */
 export function partyBuildConditions(c: {
   teams: readonly TeamState[];
@@ -244,6 +247,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     current: currents,
     groups,
     pool,
+    sure: start.sure,
     controlledSlot: DEFAULT_CONTROLLED_SLOT,
     stepOf,
     canFullBurst: fullBurst,
