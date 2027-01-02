@@ -232,7 +232,8 @@ export type DamageEffect = {
   sequentialAttack?: true;
   /**
    * ヒットがコアに当たりうるか（plan/design-skill-stage12.md 2.2 節）。当たる割合は的の表の coreHitRate.autoAttacks の
-   * `<resourceId>:<スロット>` の行（無ければ 0）で、当たったヒットは倍率グループに (コア倍率 − 1) を足す（autoAttack の core と同じ。
+   * `<resourceId>:<スロット>` の行（無ければ 0。的の表の無い敵の付着は枠のコア命中率）で、
+   * 当たったヒットは倍率グループに (コア倍率 − 1) を足す（autoAttack の core と同じ。
    * 粘着榴弾の付着）
    */
   core?: true;

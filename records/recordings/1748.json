@@ -1,0 +1,36 @@
+{
+  "id": "1748",
+  "date": "2027-01-02",
+  "folder": "raid",
+  "file": "20270102-1748_solo_rush-annihilio_rapi-rh1.mp4",
+  "original": "2027-01-02_18-41-37.mp4",
+  "durationSec": 27.5,
+  "frames": 1648,
+  "fps": 60,
+  "sizeMB": 33.3,
+  "sha256": "65f314ec54bb",
+  "team": [
+    {
+      "slot": 3,
+      "rid": 16,
+      "name": "ラピ：レッドフード",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "アニヒリオ",
+    "element": "Iron",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-02-2",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「アニヒリオ」。出撃画面から始まる。操作なし。単騎（3 枠目）・本番の挑戦。戦闘不能で終わる。V-1080",
+  "backup": {
+    "at": "2027-01-02T18:43+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

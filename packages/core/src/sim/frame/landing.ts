@@ -810,23 +810,40 @@ export function slotFlightsOf(
 }
 
 /**
- * 枠ごと・スキルのスロットごとの、周期の自動攻撃のヒットのコアに当たる割合の区間
+ * スロットのコアに当たりうるヒットが発射体の付着だけで、敵に的の表が無いか。付着は通常攻撃と同じ照準の先に付くので、
+ * コアに当たる割合に枠のコア命中率を使う（コアに当たることは C-1884、割合は仮説の C-1883）
+ */
+export function stickCoreFromCondition(
+  slot: Pick<TeamSlotInput, 'skills'>,
+  skill: SkillSlot,
+  enemy: EnemyInput,
+): boolean {
+  if (enemy.target !== undefined) return false;
+  const effects = slot.skills?.definition?.skills[skill].effects ?? [];
+  const core = effects.filter((e) => 'core' in e && e.core === true);
+  return core.length > 0 && core.every((e) => 'projectileStick' in e && e.projectileStick === true);
+}
+
+/**
+ * 枠ごと・スキルのスロットごとの、周期の自動攻撃と発射体の付着のヒットのコアに当たる割合の区間
  * （plan/design-anis-star-core-path.md 3.2 節）。的の表の coreHitRate.autoAttacks と着地点の時間割りで決まる（飛ぶ
- * 時間と同じ引き方。値は frames に入れる）。行の無いスロットは省き、どこにも無ければ null（コアに当たらない）
+ * 時間と同じ引き方。値は frames に入れる）。的の表の無い敵の付着は枠のコア命中率。ほかの行の無いスロットは省き、
+ * どこにも無ければ null（コアに当たらない）
  */
 export function slotAutoAttackCoreRatesOf(
-  slots: readonly (Pick<TeamSlotInput, 'character'> | null)[],
+  slots: readonly (Pick<TeamSlotInput, 'character' | 'condition' | 'skills'> | null)[],
   enemy: EnemyInput,
   frames: number,
 ): (Partial<Record<SkillSlot, FlightFrameSpan[]>> | null)[] {
   const rows = enemy.target?.coreHitRate.autoAttacks;
-  if (rows === undefined) return slots.map(() => null);
   const spans = landingFrameSpans(enemy, frames);
   return slots.map((slot) => {
     if (slot === null) return null;
     const out: Partial<Record<SkillSlot, FlightFrameSpan[]>> = {};
     for (const skill of SKILL_SLOTS) {
-      const s = flightSpansOf(spans, rows[`${slot.character.resourceId}:${skill}`]);
+      const s = stickCoreFromCondition(slot, skill, enemy)
+        ? [{ start: 0, end: frames, frames: slot.condition.coreHitRate }]
+        : flightSpansOf(spans, rows?.[`${slot.character.resourceId}:${skill}`]);
       if (s !== null) out[skill] = s;
     }
     return Object.keys(out).length === 0 ? null : out;
