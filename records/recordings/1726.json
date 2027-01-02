@@ -1,0 +1,62 @@
+{
+  "id": "1726",
+  "date": "2027-01-02",
+  "folder": "raid",
+  "file": "20270102-1726_solo_rush-annihilio_team-c.mp4",
+  "original": "2027-01-02_15-32-16.mp4",
+  "durationSec": 211.8,
+  "frames": 12709,
+  "fps": 60,
+  "sizeMB": 256.7,
+  "sha256": "0920ed9e4d7a",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 513,
+      "name": "リトルマーメイド",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 352,
+      "name": "ヘルム",
+      "controlled": true,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 4,
+      "rid": 16,
+      "name": "ラピ：レッドフード",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 170,
+      "name": "プリバティ",
+      "controlled": false,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "アニヒリオ",
+    "element": "Iron",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-02-2",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「アニヒリオ」。5 体編成。操作はヘルム。オート射撃・オートバースト ON で、阻止などのときだけ、操作するキャラを一時的に替えて手で動かし、終わったら戻す（オーナー）。合計交戦時間 03:00。V-1066",
+  "backup": {
+    "at": "2027-01-02T16:16+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
