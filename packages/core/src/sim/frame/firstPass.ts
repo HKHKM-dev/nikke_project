@@ -292,6 +292,7 @@ function runFirstPassOnce(
   slots: readonly TimelineSlot[],
   options: FirstPassOptions,
   known: LeadShots,
+  advances = true,
 ): { result: FirstPassResult | null; leadShots: LeadShots } {
   const { frames } = options;
   if (!Number.isInteger(frames) || frames < 0) {
@@ -309,7 +310,7 @@ function runFirstPassOnce(
   // ---- 効果の準備 ----
   const passive = resolvePassiveStates(slots);
   // 静かなフレームの早送り（quiet/）。件の読みを毎フレーム確かめるとき（verifyItems）は、早送りせず全フレームを進める
-  const quiet = options.verifyItems === true ? null : createQuietWatch(frames, slots.length);
+  const quiet = options.verifyItems === true || !advances ? null : createQuietWatch(frames, slots.length);
   // 件の一覧は即時効果の出どころの後に作るので、出どころは発火の時に listsOf で読む（作る前に読めば、宣言より前の読みで落ちる）
   const instantSourcesLayer = createInstantSources({ slots, frames, quiet, scheduleModel, listsOf: () => lists });
   const { instant } = instantSourcesLayer;
@@ -404,6 +405,8 @@ function runFirstPassOnce(
   const { applyHeals, collectFrameEvents } = createFrameEvents(upToShooters);
   // ほかの作り手が、止まるフレームや早送りできないことを知らせ終えてから作る
   const quietFrames = createQuietFrames({ ...upToShooters, ...shootersLayer });
+  // 早送りしないと決まったら、見張りなしで準備からやり直す（毎フレームの知らせの手間のほうが、準備より長い）
+  if (quiet !== null && quietFrames === null) return runFirstPassOnce(slots, options, known, false);
 
   for (let f = 0; f < frames; f++) {
     // 時間で変わるゲージ速度の枠の、このフレームの (1 + 速度)（f − 1 までに付いた件）と、その速度の周期のゲージ

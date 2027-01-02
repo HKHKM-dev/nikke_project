@@ -91,13 +91,15 @@ export function createInstantSources({
     // （plan/design-heal-trigger-vocab.md 2.1 節の A1）
     if (isResolvedApplied(effect.trigger)) {
       const state = effect.trigger.applied;
-      quiet?.watchItemEdges(appliedLag > 0);
+      quiet?.watchItemEdges(appliedLag > 0, state);
       return (ev) => ev.frame >= appliedLag && listsOf().appliedAt(sourceSlotIndex, state, ev.frame - appliedLag);
     }
     // 「〈状態〉が終了した時」（ammoDecrease）は件の一覧の endedAt で決める（plan/design-grave.md 2.1 節）
     const trigger = effect.trigger;
-    quiet?.watchItemEdges(isEndedTrigger(trigger));
-    if (isEndedTrigger(trigger)) return (ev) => listsOf().endedAt(sourceSlotIndex, trigger.ended, ev.frame);
+    if (isEndedTrigger(trigger)) {
+      quiet?.watchItemEdges(true, trigger.ended);
+      return (ev) => listsOf().endedAt(sourceSlotIndex, trigger.ended, ev.frame);
+    }
     // 「〈カウンタ〉が上がった時」（弾丸チャージ・回復）は件の一覧のカウンタの記録で決める（plan/design-guillotine-ws.md 2.2 節）
     if (isResolvedCounterUp(trigger))
       return (ev) => listsOf().counterUpFiresAt(sourceSlotIndex, trigger.counterUp, ev.frame);

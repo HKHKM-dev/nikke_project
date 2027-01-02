@@ -104,12 +104,7 @@ export function createFires({
   ): TriggerTracker => {
     // { applied } は出来事では発火しない（段の登録の後に、付いた記録から発火する。dispatchApplied）
     if (isRecordTriggered(trigger)) return () => false;
-    options.quiet?.watchItemEdges(
-      isResolvedSelfHpAtMost(trigger) ||
-        isResolvedAdjacentHp(trigger) ||
-        isResolvedStacks(trigger) ||
-        isEndedTrigger(trigger),
-    );
+    options.quiet?.watchItemEdges(isResolvedSelfHpAtMost(trigger) || isResolvedAdjacentHp(trigger));
     // 自分の HP の割合が閾値以下に下がったフレーム（上がったフレームは窓の終わりに書く。plan/design-mast.md 8 節）
     if (isResolvedSelfHpAtMost(trigger)) {
       const state = selfHpStateOf(slotIndex, trigger.selfHpAtMost);
@@ -150,6 +145,7 @@ export function createFires({
     // 自分のその状態のスタック数が N の倍数を越えたフレーム（同 2.2 節）。毎フレームの判定で、前に見た段と比べる
     if (isResolvedStacks(trigger)) {
       const { stateStacks: state, step } = trigger;
+      options.quiet?.watchItemEdges(true, state);
       let seen = 0;
       return (ev) => {
         const level = late.stackLevelAt(slotIndex, state, ev.frame);
@@ -161,6 +157,7 @@ export function createFires({
     // 自分のその状態の件が外れた最初のフレーム（counterChange の { ended } と同じ endedAt。plan/design-grave.md 2.1 節）
     if (isEndedTrigger(trigger)) {
       const state = trigger.ended;
+      options.quiet?.watchItemEdges(true, state);
       return (ev) => late.endedAt(slotIndex, state, ev.frame);
     }
     // 同 2.4 節: 自分の状態の間だけ数える回数（状態が付くたびに 0 から数え直す）

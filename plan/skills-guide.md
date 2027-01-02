@@ -53,7 +53,7 @@
   1. `skills/types/` の型と、`skills/parse/` の検証（入口は `skills/parse/definition.ts` の `parseSkillDefinition`）、その単体テスト。どちらも語彙の種類ごとのファイルに分かれていて、同じ名前のファイル（`types/trigger.ts` と `parse/trigger.ts` など）を対で触る。効果の種類を足すときは、`types/definition.ts` の `SkillEffect` と `SKILL_EFFECT_KINDS` にも足す。種類ごとのファイルを新しく足すときは、入口の `skills/types.ts` に `export *` の行を足す。ファイルどうしの読む向きと、種類をまたぐものの置き場所（`types/definition.ts`）は `skills/types.ts` の冒頭にある。stat には対の `parse/` のファイルが無い（`types/stat.ts` の一覧と、それを読む性質の判定の一覧を見る）。
   2. 解決（`skills/resolve/` ほか。入口は `skills/resolve.ts`）と、共通のフレームループ（`sim/frame/`）。
   3. **早送りへの知らせ**。1 パス目（`sim/effects/`・`sim/frame/firstPass/`）に、フレームで何かをする仕組み・きっかけ・件の条件を足したら、`QuietWatch`（`sim/frame/quiet/watch.ts`）に知らせる。忘れると、早送りがそのフレームを飛ばして、値が黙ってずれる。
-     - 起きるフレームが決まったら `stopAt`、件の付き・切れで起きるなら `watchItemEdges`、射撃の回数なら `count`、件の列の外の値（カウンタ・HP の割合など）で件が変わるなら `changedOutside`。どれにも当てはまらなければ `unsupported`（その部隊は早送りしない。遅くなるだけで、値はずれない）。`watchItemEdges`・`count`・`unsupported` は、フレームのループの前の準備で呼ぶ（ループの中で呼んでも間に合わない）。
+     - 起きるフレームが決まったら `stopAt`、件の付き・切れで起きるなら `watchItemEdges`（見る状態が決まっていれば渡す。渡さないと、全部の件の境目で止まって遅くなる）、射撃の回数なら `count`、件の列の外の値（カウンタ・HP の割合など）で件が変わるなら `changedOutside`。どれにも当てはまらなければ `unsupported`（その部隊は早送りしない。遅くなるだけで、値はずれない）。`watchItemEdges`・`count`・`unsupported` は、フレームのループの前の準備で呼ぶ（ループの中で呼んでも間に合わない）。
      - 射手の状態機械（`sim/frame/` の `shooter.ts`・`cadence.ts`・`firing.ts`）を変えたら、`quiet/kernel.ts` の写しと、`quiet/frames.ts` の状態の受け渡しも直す。
      - 下の「定義を書く」で、その語彙を使う定義を置いた後に、`QUIET_SECONDS=300 npx vitest run --project core-isolated quietFrames`（無作為の部隊で、早送りのある・なしを比べる）が通ることを確かめる。定義が無いうちは、新しい機構を通らない。
   4. **既存のテストが数値を変えずに通る**ことを確かめる（退化）。

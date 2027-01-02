@@ -21,6 +21,7 @@ import type {
   RemoveDebuffGuessRecord,
   StateEndGuessRecord,
 } from './types.ts';
+import { heldStateOf } from './types.ts';
 import { type ClosedItemsMemo, type TrackReads, insertSorted, trackReadsOf } from './items.ts';
 
 /**
@@ -104,13 +105,13 @@ export function createRecords({ options, slots }: HolderBase) {
   const inputVersion = (): number => version;
   const bumpVersion = (track: HeldTrack): void => {
     version++;
-    options.quiet?.changed(track.holder, track);
+    options.quiet?.changed(track.holder, track, heldStateOf(track.origin));
   };
   /** 件の列に始まりを入れる（昇順。同じフレームは後ろ） */
   const insertStart = (track: HeldTrack, frame: number): void => {
     bumpVersion(track);
     insertSorted(inputsOf(track).starts, frame);
-    options.quiet?.itemStarts(frame);
+    options.quiet?.itemStarts(frame, heldStateOf(track.origin));
   };
   /** 件の列の閉じるフレームを入れる（同じフレームも入れる。closeTrack は重ねない） */
   const insertClose = (track: HeldTrack, frame: number): void => {
