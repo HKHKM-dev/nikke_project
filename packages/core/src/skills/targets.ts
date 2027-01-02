@@ -43,7 +43,7 @@ export type FireContext = {
   attackRank?: readonly number[];
   lowerDefense?: readonly number[];
   /**
-   * heal にだけ書ける対象（lowestHpRatio・lowestHp・topDefense）の並び。fixedTargets の候補の枠を、発火のフレームの HP の割合の低い順
+   * HEAL_ONLY_TARGETS（lowestHpRatio・lowestHp・topDefense）の並び。fixedTargets の候補の枠を、発火のフレームの HP の割合の低い順
    * （plan/design-hp-ratio-readers.md 2.2 節）・HP の値の低い順・最終防御力の高い順（plan/design-heal-target-rank.md 2.2・2.3 節）に並べ、
    * 同値は枠の若い順。targetHpAtMost のある効果では、割合がそれ以下の枠だけ。無ければ fixedTargets（枠の想定の順）
    */

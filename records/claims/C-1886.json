@@ -18,7 +18,7 @@
       "element": ["ソリン：フロストチケット skill1.notes[1]", "ソリン：フロストチケット skill2.notes[1]"],
       "reason": "早期割引（付与と解除）は、乗車券の減少にしか効かない。乗車券が減った後の式とは数字が合わず、減っていない",
       "decided": "2027-01-02",
-      "observations": ["1484-07", "1485-06"]
+      "observations": "*"
     },
     {
       "element": ["シラツル skill1.effects[0]"],

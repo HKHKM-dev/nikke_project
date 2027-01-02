@@ -59,6 +59,9 @@ describe('読み込み', () => {
         /cannot be combined with a weapon/,
       );
     }
+    const ranked = { ...up, target: 'lowestHp', targetCount: 1 };
+    for (const extra of [{ condition: { inFullBurst: true } }, { trigger: { count: 'normalShot', chance: 50 } }])
+      expect(() => withEffect({ ...ranked, ...extra })).toThrow(/cannot target "lowestHp"/);
     expect(() => withEffect({ ...up, target: 'topDefense', targetCount: 1 })).toThrow(
       /topDefense is only allowed in heal/,
     );
