@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rosterOf } from './__tests__/team.ts';
+import { rosterOf, withCharacters } from './__tests__/team.ts';
 import {
   FORMATION_KEYS,
   applyFormation,
@@ -9,7 +9,7 @@ import {
   readFormations,
   withSaved,
 } from './savedFormations.ts';
-import { INITIAL_PARTIES, type PartiesState } from './parties.ts';
+import { INITIAL_PARTIES, initialParties, type PartiesState } from './parties.ts';
 import { INITIAL_TEAM_STATE, TEAM_FORMAT_VERSION, teamReducer, type TeamState } from './team.ts';
 
 const index = [1, 2].map((resourceId) => ({ resourceId })) as never;
@@ -54,6 +54,22 @@ describe('savedFormations', () => {
       { skill1: 7, skill2: 7, burst: 7 },
       { skill1: 4, skill2: 5, burst: 6 },
     ]);
+  });
+
+  it('協同作戦では同じニケを 2 体持て、読み込んでも、それぞれの育成を保つ。ほかのモードでは読まない', () => {
+    const coop = initialParties('coop');
+    const twice = teamReducer(withCharacters([1, 2, 1]), {
+      type: 'setSkillLevels',
+      index: 2,
+      skillLevels: { skill1: 7, skill2: 7, burst: 7 },
+    });
+    const item = formationOf('A', coop, twice);
+    const next = applyFormation(coop, twice, formationParties(item, index, 'coop')!, null).team;
+    expect(next.slots.slice(0, 3).map((s) => [s.resourceId, s.skillLevels])).toEqual(
+      twice.slots.slice(0, 3).map((s) => [s.resourceId, s.skillLevels]),
+    );
+    const padded = { ...item, parties: [...item.parties, ...saved.parties.slice(1)] };
+    expect(formationParties(padded, index, 'solo')).toBeNull();
   });
 
   it('新しい版は読まない', () => {

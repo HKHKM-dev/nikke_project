@@ -29,7 +29,7 @@ import { activeDragData, dropIntentOf } from '../components/modern/dropIntent.ts
 import { DragCursorShield } from '../components/modern/SlotDragOverlay.tsx';
 import { suppressNextClick, useDragSensors } from '../components/modern/useSlotDrag.ts';
 import { formatDamage } from '../format.ts';
-import { allPartyTeams, partyLabel, type PartySlotRef } from '../parties.ts';
+import { RAID_MODE_DEFS, allPartyTeams, partyLabel, type PartySlotRef } from '../parties.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
 import { growthFieldsActions, type TeamState } from '../team.ts';
 import type { ViewProps } from './ViewProps.ts';
@@ -114,8 +114,9 @@ export function ClassicView({
     if (teams[to.party]!.slots[to.index]!.resourceId === null && window.matchMedia(NARROW).matches)
       barRef.current?.scrollIntoView({ block: 'start' });
   };
+  const { sameNikke } = RAID_MODE_DEFS[parties.mode];
   const pressNikke = (resourceId: number) => {
-    const at = located.get(resourceId);
+    const at = sameNikke ? undefined : located.get(resourceId);
     if (at) return show(selectSlot(current, at));
     const next = placeNikke(current, resourceId, roster);
     if (next) edit(next);
@@ -217,6 +218,7 @@ export function ClassicView({
                 located={located}
                 fullySupported={fullySupported}
                 listOrder={listOrder}
+                sameNikke={sameNikke}
                 onPress={pressNikke}
               />
             </div>

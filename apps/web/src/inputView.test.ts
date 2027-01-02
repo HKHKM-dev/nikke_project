@@ -447,12 +447,7 @@ describe('slotResultFor: the result shown in a slot', () => {
 
 describe('buildInputView: burst order (plan/design-burst-order.md 4 節)', () => {
   const names = (view: InputView) =>
-    view.burstOrder.map((v) => [
-      v.step,
-      v.candidates.map((c) => c.resourceId),
-      v.order.map((c) => c.resourceId),
-      v.unused,
-    ]);
+    view.burstOrder.map((v) => [v.step, v.candidates.map((c) => c.key), v.order.map((c) => c.key), v.unused]);
   const order = (s: TeamState, ids: number[]) => teamReducer(s, { type: 'setBurstOrder', step: 'Step2', order: ids });
 
   it('offers the steps with two or more Nikkes, and passes the order as slots of the current positions', () => {
@@ -479,6 +474,20 @@ describe('buildInputView: burst order (plan/design-burst-order.md 4 節)', () =>
       ['Step2', [CROWN, RED_HOOD], [], false],
       ['Step3', [RED_HOOD, LAPI], [], false],
     ]);
+  });
+
+  it('同じニケが 2 体いれば、左からの何体目かで見分け、名前にスロットの番号を添える', () => {
+    const s = withCharacters([CROWN, null, MAST, CROWN]);
+    const [step] = buildInputView(s, deps()).burstOrder;
+    expect(step!.candidates.map((c) => c.slot)).toEqual([0, 2, 3]);
+    expect(step!.candidates.map((c) => c.name)).toEqual([
+      'クラウン（スロット 1）',
+      expect.not.stringContaining('スロット'),
+      'クラウン（スロット 4）',
+    ]);
+    const keys = step!.candidates.map((c) => c.key);
+    const ordered = order(s, [keys[2]!, keys[1]!, keys[0]!]);
+    expect(buildInputView(ordered, deps()).input.burstOrder).toEqual({ Step2: [3, 2, 0] });
   });
 
   it('does not use an order with a Nikke that cannot fire at the step, and uses it again when the Nikke is back', () => {

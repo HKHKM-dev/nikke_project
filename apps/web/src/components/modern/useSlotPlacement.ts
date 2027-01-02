@@ -17,7 +17,7 @@ export type SlotPlacement = {
   clearSlot: (index: number, content?: Element | null) => void;
   /**
    * 一覧のニケをスロット index に置く。いたニケは一覧へ、置いたニケは from（無ければ一覧のそのニケの絵）からスロットへ動かす。
-   * 置けない（どこかのスロットにいる）ときは何もしない。置いたかを返す
+   * 置けない（placeCharacterAction が null）ときは何もしない。置いたかを返す
    */
   placeFromTray: (resourceId: number, index: number, from?: DOMRect) => boolean;
   /**
@@ -32,7 +32,8 @@ export type SlotPlacement = {
   queueArrivalAt: (key: string, card: () => Element | null, from: DOMRect | undefined) => void;
 };
 
-export function useSlotPlacement(team: TeamState, dispatch: Dispatch<TeamAction>): SlotPlacement {
+/** sameNikke: 同じニケを 2 体以上置けるモードか（parties.ts の RAID_MODE_DEFS） */
+export function useSlotPlacement(team: TeamState, dispatch: Dispatch<TeamAction>, sameNikke: boolean): SlotPlacement {
   // 置いたニケがスロットへ動き始める位置。置いた後の描画（スロットに絵が入った後）で動かし始める
   // スロットにまだ絵が入っていない描画（置く操作と別の描画が先に来たとき）では動かさず、次の描画を待つ（ARRIVAL_WAIT_MS まで）
   const arrivalsRef = useRef<{ key: string; card: () => Element | null; from: DOMRect; until: number }[]>([]);
@@ -79,7 +80,7 @@ export function useSlotPlacement(team: TeamState, dispatch: Dispatch<TeamAction>
     index: number,
     from = trayVisualAt(resourceId)?.getBoundingClientRect(),
   ): boolean => {
-    const action = placeCharacterAction(team, resourceId, index);
+    const action = placeCharacterAction(team, resourceId, index, sameNikke);
     if (!action) return false;
     sendToTray(index);
     queueArrival(index, from);

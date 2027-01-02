@@ -144,7 +144,7 @@ export function restoreSaves(
   let team: TeamState | null = null;
   const teamRaw = store.read(slots.team.key);
   if (teamRaw !== null) {
-    const read = readTeamJson(teamRaw, index);
+    const read = readTeamJson(teamRaw, index, RAID_MODE_DEFS[mode].sameNikke);
     if (read.ok) team = read.value;
     else keep({ kind: slots.team.kind, raw: teamRaw, error: read.error });
   }

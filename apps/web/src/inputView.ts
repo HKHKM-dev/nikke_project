@@ -47,6 +47,7 @@ import {
   DEFAULT_SLOT_CONDITION,
   clampInt,
   enemyForSim,
+  memberKeys,
   resolveEnemy,
   type Downtime,
   type ResolvedEnemy,
@@ -79,13 +80,16 @@ export type InputSlot = {
   input: TeamSlotInput | null;
 };
 
+/** 撃つ順に並べるニケ。key は撃つ順の鍵（team.ts の memberKeys）、name は画面に出す名前（同じニケがほかの枠にもいれば、スロットの番号を添える） */
+export type BurstCandidate = { key: number; slot: number; name: string };
+
 /** 撃つ順の欄の 1 つの段 */
 export type BurstOrderView = {
   step: BurstStepKey;
   /** その段で撃てるニケ（枠の順） */
-  candidates: CharacterData[];
+  candidates: BurstCandidate[];
   /** 計算に使っている撃つ順（空はオート） */
-  order: CharacterData[];
+  order: BurstCandidate[];
   /** 指定はあるが、撃てないニケ（編成にいない・段が違う・バーストしない）が入っているので、使っていない */
   unused: boolean;
 };
@@ -273,16 +277,25 @@ function burstOrderViews(team: TeamState, slots: readonly InputSlot[]): BurstOrd
       ? null
       : burstStepInTeam(s.input.character, s.input.skills?.definition ?? null, characters, i),
   );
+  const ids = team.slots.map((s) => s.resourceId);
+  const keys = memberKeys(ids);
   return BURST_STEP_KEYS.flatMap((step) => {
-    const candidates = characters.flatMap((c, i) =>
-      c !== null && (steps[i] === step || steps[i] === 'AllStep') ? [c] : [],
-    );
-    const ids = team.burstOrder[step] ?? [];
-    const order = ids.flatMap((id) => candidates.find((c) => c.resourceId === id) ?? []);
-    const unused = order.length < ids.length;
+    const candidates = characters.flatMap((c, slot): BurstCandidate[] => {
+      if (c === null || (steps[slot] !== step && steps[slot] !== 'AllStep')) return [];
+      const repeated = ids.indexOf(c.resourceId) !== ids.lastIndexOf(c.resourceId);
+      return [{ key: keys[slot]!, slot, name: repeated ? `${c.name.ja}（スロット ${slot + 1}）` : c.name.ja }];
+    });
+    const wanted = team.burstOrder[step] ?? [];
+    const order = wanted.flatMap((key) => candidates.find((c) => c.key === key) ?? []);
+    const unused = order.length < wanted.length;
     if (candidates.length < 2 && !unused) return [];
     return [{ step, candidates, order: unused ? [] : order, unused }];
   });
+}
+
+function hasSameNikke(team: TeamState): boolean {
+  const ids = team.slots.flatMap((s) => s.resourceId ?? []);
+  return new Set(ids).size < ids.length;
 }
 
 export function buildInputView(team: TeamState, deps: InputDeps): InputView {
@@ -297,7 +310,6 @@ export function buildInputView(team: TeamState, deps: InputDeps): InputView {
   const noBurstSlots = team.slots.flatMap((s, i) => (s.noBurst && s.resourceId !== null ? [i] : []));
   const burstOrder = burstOrderViews(team, slots);
   const ordered = burstOrder.filter((v) => v.order.length > 0);
-  const slotOf = (c: CharacterData) => slots.findIndex((s) => s.character === c);
   return {
     slots,
     burstOrder,
@@ -314,7 +326,8 @@ export function buildInputView(team: TeamState, deps: InputDeps): InputView {
       ...(noBurstSlots.length === 0 ? {} : { noBurstSlots }),
       ...(ordered.length === 0
         ? {}
-        : { burstOrder: Object.fromEntries(ordered.map((v) => [v.step, v.order.map(slotOf)])) }),
+        : { burstOrder: Object.fromEntries(ordered.map((v) => [v.step, v.order.map((c) => c.slot)])) }),
+      ...(hasSameNikke(team) ? { allowSameCharacter: true } : {}),
       controlledSlot: team.controlledSlot,
     },
   };

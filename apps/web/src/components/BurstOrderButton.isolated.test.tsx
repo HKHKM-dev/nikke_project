@@ -2,14 +2,14 @@
 // 隔離して回す: ボタンが useCharacterCache.ts などまで読むので、隔離しないと、後のファイルの vi.mock が効かない
 // バーストの撃つ順の欄（BurstOrderButton.tsx）: 足す・消す・オートに戻すと、待った時間の表示。自動で探す欄（BurstOrderSearch.tsx）:
 // 押したときだけ入れること、見つからないとき、編成が変わったとき
-import type { CharacterData, TeamInput } from '@nikke/core';
+import type { TeamInput } from '@nikke/core';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { FakeWorker, installFakeWorker } from '../__tests__/fakeWorker.ts';
 import { resetOptimalPartyWorkers } from '../batchWorkers.ts';
 import { clearOrderSearch } from '../burstOrderStore.ts';
 import type { Shown } from '../compute.ts';
-import type { InputView } from '../inputView.ts';
+import type { BurstCandidate, InputView } from '../inputView.ts';
 import * as buildStore from '../partySearch/buildStore.ts';
 import { BurstOrderButton } from './BurstOrderButton.tsx';
 import { orderText } from './BurstOrderSearch.tsx';
@@ -22,12 +22,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const nikke = (resourceId: number, ja: string) => ({ resourceId, name: { ja } }) as CharacterData;
-const A = nikke(1, 'ア');
-const B = nikke(2, 'イ');
-const C = nikke(3, 'ウ');
+const A: BurstCandidate = { key: 1, slot: 0, name: 'ア' };
+const B: BurstCandidate = { key: 2, slot: 1, name: 'イ' };
+const C: BurstCandidate = { key: 3, slot: 2, name: 'ウ' };
 
-function open(order: CharacterData[], unused = false) {
+function open(order: BurstCandidate[], unused = false) {
   const dispatch = vi.fn();
   const inputView = { burstOrder: [{ step: 'Step2', candidates: [A, B], order, unused }] } as unknown as InputView;
   const burst = {
@@ -68,7 +67,6 @@ async function search(rate: (share: number) => number) {
   installFakeWorker();
   const viewOf = (durationSeconds: number) =>
     ({
-      slots: [{ character: A }, { character: B }],
       burstOrder: [{ step: 'Step2', candidates: [A, B], order: [A], unused: false }],
       input: { slots: [], enemy: {}, durationSeconds, burstOrder: { Step2: [0] } } as unknown as TeamInput,
     }) as unknown as InputView;
@@ -108,7 +106,6 @@ async function search(rate: (share: number) => number) {
   /** 枠 1 のイを外しても、同じ段に撃てるニケが 2 人残る編成 */
   const removed = {
     ...viewOf(180),
-    slots: [{ character: A }, { character: undefined }, { character: C }],
     burstOrder: [{ step: 'Step2', candidates: [A, C], order: [], unused: false }],
     input: { slots: [null], enemy: {}, durationSeconds: 180 },
   } as unknown as InputView;

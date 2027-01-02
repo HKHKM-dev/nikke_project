@@ -155,6 +155,11 @@ export type TeamInput = {
    */
   burstOrder?: BurstOrder;
   /**
+   * 同じキャラが 2 つ以上の枠にいてよい（協同作戦。plan/design-coop-mode.md 8 節）。それぞれを別のキャラと同じに計算し、スキルの効果は重なる。
+   * 省略は、設定の書き間違いとして落とす
+   */
+  allowSameCharacter?: boolean;
+  /**
    * V-0605: 枠ごとの、オート射撃を手で OFF にしていた時間（ゲーム内のフレームの [start, end)。昇順・重なりなし）。その枠だけ、敵を
    * 狙えない窓（sim/frame/firstPass.ts の untargetable）と同じくハイドする（撃たず、ハイド中のリロードをし、明けから構えてチャージし直す）。
    * 狙えない窓と違い、入るフレームに部分チャージの発を撃たない（録画 0860・0861 の OFF の 4 回）。ゲージとバーストの使用は止めない。
@@ -261,8 +266,8 @@ export function validateControlledSlot(
   }
 }
 
-/** 枠数と重複を検証する */
-export function validateTeamSlots(slots: readonly (TeamSlotInput | null)[]): void {
+/** 枠数と重複（allowSameCharacter なら見ない）を検証する */
+export function validateTeamSlots(slots: readonly (TeamSlotInput | null)[], allowSameCharacter = false): void {
   if (slots.length < 1 || slots.length > TEAM_SIZE) {
     throw new RangeError(`slots must have 1..${TEAM_SIZE} entries, got ${slots.length}`);
   }
@@ -270,7 +275,7 @@ export function validateTeamSlots(slots: readonly (TeamSlotInput | null)[]): voi
   for (const slot of slots) {
     if (slot === null) continue;
     const id = slot.character.resourceId;
-    if (seen.has(id)) throw new RangeError(`character ${id} appears in more than one slot`);
+    if (!allowSameCharacter && seen.has(id)) throw new RangeError(`character ${id} appears in more than one slot`);
     seen.add(id);
     // HP の割合の想定は 0 より大きく 1 以下、最大HP は正の数
     if (slot.hpRatio !== undefined && !(slot.hpRatio > 0 && slot.hpRatio <= 1)) {

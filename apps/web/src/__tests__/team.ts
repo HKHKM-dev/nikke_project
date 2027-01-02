@@ -15,7 +15,8 @@ import { enemyBossOf, initialTeamState, teamReducer, type TeamState } from '../t
 /** スロットの順にニケを入れた編成（null の枠は空のまま） */
 export function withCharacters(ids: readonly (number | null)[]): TeamState {
   return ids.reduce(
-    (state, id, i) => (id === null ? state : teamReducer(state, { type: 'selectCharacter', index: i, resourceId: id })),
+    (state, id, i) =>
+      id === null ? state : teamReducer(state, { type: 'selectCharacter', index: i, resourceId: id, allowSame: true }),
     initialTeamState(),
   );
 }

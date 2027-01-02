@@ -20,6 +20,7 @@ import {
   isRecord,
   nikkeFieldsOfSlot,
   parseEnemyPart,
+  memberKeys,
   parseSlotsPart,
   readVersionedJson,
   resolveEnemy,
@@ -37,7 +38,8 @@ import {
 /**
  * モードの定義。違うのは、編成の数（partyCount）と、編成が敵を持つか（partyOwnsEnemy。持たなければ、敵は全編成で共通）と、
  * 敵の選択欄に出すボス（bosses。敵のプリセットの content と、選択欄のグループの見出し）と、どの敵でも固定するニケの Lv
- * （fixedLevel。固定しなければ null）と、保存が無いときの初めの値のうち、ほかのモードと違うもの（initial）。
+ * （fixedLevel。固定しなければ null）と、1 つの部隊に同じニケを 2 体以上
+ * 入れられるか（sameNikke。入れられるのは、部隊が 1 つのモードだけ。plan/design-coop-mode.md 8 節）と、保存が無いときの初めの値のうち、ほかのモードと違うもの（initial）。
  * 保存のキーは savedTeams.ts の SAVE_SLOTS
  */
 export const RAID_MODE_DEFS = {
@@ -47,6 +49,7 @@ export const RAID_MODE_DEFS = {
     partyOwnsEnemy: false,
     bosses: { content: 'soloRaid', label: 'ソロレイド（チャレンジモード）' },
     fixedLevel: null,
+    sameNikke: false,
     initial: {},
   },
   union: {
@@ -55,6 +58,7 @@ export const RAID_MODE_DEFS = {
     partyOwnsEnemy: true,
     bosses: { content: 'unionRaid', label: 'ユニオンレイド（ハード）' },
     fixedLevel: null,
+    sameNikke: false,
     initial: {},
   },
   // Lv40 と 120 秒は攻略サイトの情報で、実機では確かめていない（plan/design-coop-mode.md 2 節）
@@ -64,6 +68,7 @@ export const RAID_MODE_DEFS = {
     partyOwnsEnemy: false,
     bosses: { content: 'coop', label: '協同作戦' },
     fixedLevel: 40,
+    sameNikke: true,
     initial: { enemyKind: 'custom', durationSeconds: 120 },
   },
 } as const satisfies Record<
@@ -74,6 +79,7 @@ export const RAID_MODE_DEFS = {
     partyOwnsEnemy: boolean;
     bosses: { content: EnemyContent; label: string };
     fixedLevel: number | null;
+    sameNikke: boolean;
     initial: Partial<TeamState>;
   }
 >;
@@ -190,9 +196,10 @@ export function placesOtherPartyNikke(action: TeamAction, otherPartyIds: Readonl
 /**
  * 同じニケを 2 つ以上の編成に入れていたら、番号の小さい編成にだけ残し、後の編成のスロットからは外す（読み込んだ保存に使う。
  * 同じニケは、同じモードの 2 つの編成に入れられない）。選んでいる編成（state.active）の中身は team。
- * 外したものが無ければ、受け取ったものをそのまま返す
+ * 外したものが無ければ、受け取ったものをそのまま返す。同じニケを入れられるモードでは、何もしない
  */
 export function withoutCrossPartyDuplicates(state: PartiesState, team: TeamState): PartiesChange {
+  if (RAID_MODE_DEFS[state.mode].sameNikke) return { parties: state, team };
   const seen = new Set<number>();
   const dedupe = (slots: readonly SlotState[]): SlotState[] | null => {
     let changed = false;
@@ -353,14 +360,15 @@ export function allPartyTeams(state: PartiesState, team: TeamState): TeamState[]
   return state.parties.map((_, i) => teamOfParty(state, team, i));
 }
 
-/** 全部の編成のニケの、ニケに付く値（同じニケは 2 つの編成に入れられないので、1 つに決まる） */
+/** 全部の編成のニケの、ニケに付く値。鍵は memberKeys（2 つの編成に同じニケは入れられないので、1 つに決まる） */
 export function nikkeFieldsOf(state: PartiesState, team: TeamState): Map<number, NikkeFields> {
   const fields = new Map<number, NikkeFields>();
   for (const party of allPartyTeams(state, team)) {
-    for (const s of party.slots) {
-      if (s.resourceId === null || fields.has(s.resourceId)) continue;
-      fields.set(s.resourceId, nikkeFieldsOfSlot(s));
-    }
+    const keys = memberKeys(party.slots.map((s) => s.resourceId));
+    party.slots.forEach((s, i) => {
+      const key = keys[i]!;
+      if (key !== null && !fields.has(key)) fields.set(key, nikkeFieldsOfSlot(s));
+    });
   }
   return fields;
 }
@@ -372,7 +380,7 @@ function outsideSlot(roster: BuildSnapshot | null, id: number): SlotState {
 
 /**
  * 基準の編成（全部の編成を組む探索が値を付ける編成。plan/design-optimal-party-build-stage2.md 2.1 節）。team の 5 つの枠に members を置く。
- * ニケに付く値は、どれかの編成にいるニケは自分の値（fields）、いないニケは、育成状況にいればその育成、いなければ既定。
+ * ニケに付く値は、どれかの編成にいるニケは自分の値（fields。nikkeFieldsOf）、いないニケは、育成状況にいればその育成、いなければ既定。
  * 枠に付く値（射撃条件の手入力・バーストしない）と操作キャラ・バーストの撃つ順は既定（オート）にする。編成の値は、members だけで決まる
  */
 export function referenceTeam(
@@ -381,9 +389,10 @@ export function referenceTeam(
   fields: ReadonlyMap<number, NikkeFields>,
   roster: BuildSnapshot | null,
 ): TeamState {
-  const slots = members.map((id): SlotState => {
+  const keys = memberKeys(members);
+  const slots = members.map((id, i): SlotState => {
     if (id === null) return emptySlot();
-    const own = fields.get(id);
+    const own = fields.get(keys[i]!);
     return own === undefined ? outsideSlot(roster, id) : { ...emptySlot(), resourceId: id, ...own };
   });
   return { ...team, slots, controlledSlot: DEFAULT_CONTROLLED_SLOT, burstOrder: {} };
@@ -453,7 +462,7 @@ export function readParties(json: string, index: readonly CharacterIndexEntry[],
   if (!raw.ok) return raw;
   const { fields, version } = raw.value;
   const { active, parties } = fields;
-  const { partyCount: count, partyOwnsEnemy } = RAID_MODE_DEFS[mode];
+  const { partyCount: count, partyOwnsEnemy, sameNikke } = RAID_MODE_DEFS[mode];
   if (
     typeof active !== 'number' ||
     !Number.isInteger(active) ||
@@ -466,7 +475,7 @@ export function readParties(json: string, index: readonly CharacterIndexEntry[],
   }
   const readParty = (p: unknown): Party | null => {
     if (!isRecord(p)) return null;
-    const slots = parseSlotsPart(p, index, version);
+    const slots = parseSlotsPart(p, index, version, sameNikke);
     if (slots === null || !partyOwnsEnemy) return slots;
     const enemy = parseEnemyPart(p, version);
     return enemy === null ? null : { ...slots, ...enemy };

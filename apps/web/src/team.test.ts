@@ -113,6 +113,10 @@ describe('teamReducer', () => {
     expect(placeCharacterAction(state, 20, 0)).toEqual({ type: 'selectCharacter', index: 0, resourceId: 20 });
     expect(placeCharacterAction(state, 30, 4)).toBeNull();
     expect(placeCharacterAction(state, 30, 2)).toBeNull();
+    // 同じニケを置けるモード: ほかの枠にいても置く。その枠に同じニケがいれば、何もしない
+    const again = placeCharacterAction(state, 30, 4, true)!;
+    expect(teamReducer(state, again).slots.filter((s) => s.resourceId === 30)).toHaveLength(2);
+    expect(placeCharacterAction(state, 30, 2, true)).toBeNull();
   });
 
   it('clearSlot keeps growth and condition of that slot', () => {

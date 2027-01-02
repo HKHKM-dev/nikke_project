@@ -114,7 +114,7 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
   // 直接呼ばれても宝物の段階が効くように。最上位で適用済みなら何もしない（同じオブジェクト）
   const input = applyCompositionToTeam(applyTreasureToTeam(teamInput));
   const { slots, enemy, model } = input;
-  validateTeamSlots(slots);
+  validateTeamSlots(slots, input.allowSameCharacter);
   validateControlledSlot(slots, input.controlledSlot);
   validateObstacleBreaks(slots, input.obstacleBreaks);
   validatePelletHits(slots, input.pelletHits);

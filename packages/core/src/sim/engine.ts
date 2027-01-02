@@ -170,7 +170,7 @@ export function simTotalDamage(input: TeamInput): number {
 /** totalOnly の結果は、totalDamage のほかは揃っていない（simTotalDamage だけが使い、外に出さない） */
 function simulate(simInput: SimInput, totalOnly: boolean): SimResult {
   // 宝物版への差し替えの前に確かめる
-  validateTeamSlots(simInput.slots);
+  validateTeamSlots(simInput.slots, simInput.allowSameCharacter);
   // 宝物版への差し替えは最上位で 1 回だけ（planTeamRun の外でもバーストの定義と character を読むため）
   const input = applyCompositionToTeam(applyTreasureToTeam(simInput));
   const { slots, enemy } = input;
