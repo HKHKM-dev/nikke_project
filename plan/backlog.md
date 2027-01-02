@@ -123,4 +123,4 @@
 - 戦闘力による一覧の並び替え（2026-11-07 起票）→ 一部完了（残りはデータ待ち）: [design-combat-power-sort.md](design-combat-power-sort.md) 4 節
 - ユニオンレイドの計算（2026-12-05 起票）→ 進行中（今の回の 5 機は載せた）: [design-union-raid.md](design-union-raid.md) 6 節、[design-union-raid-presets.md](design-union-raid-presets.md) 6 節の 2・10
 - 最適編成計算で、複数の編成を 1 から組む（2026-12-16 起票）→ 段 4 とモダン UI の入口まで実装済み: [design-optimal-party-build.md](design-optimal-party-build.md) 7 節
-- 射撃条件の既定値を決める調査（2027-01-01）→ 状態: 未着手: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 4 節・8 節。アニヒリオの SMG・AR など、録画の足りない組の既定値を、録画が増えたら決める。武器や弾の種類が変わるニケの値を分けるかも、そこで見る。
+- 射撃条件の既定値の、録画の足りない組（2027-01-02）→ 状態: 未着手: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 10 節の「既定のまま残る組」。ボスを撃てる催しのときに撮り、2 節の決め方で値を決める（レイドラッシュは 2027-01-28 04:59 まで。ユニオンレイドの 5 機は開催中だけ）。アニヒリオで計算が実戦より約 1 割低く出るわけと、武器や弾の種類が変わるニケの値を分けるかも、そこで見る。
