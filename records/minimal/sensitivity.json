@@ -43669,6 +43669,30 @@
       "effective": true,
       "minus": -152,
       "plus": null
+    },
+    {
+      "observation": "1734-09",
+      "element": "クレイ skill2.effects[1]",
+      "key": "bc298bbe5f66a39d",
+      "effective": true,
+      "minus": 1,
+      "plus": null
+    },
+    {
+      "observation": "1734-10",
+      "element": "クレイ skill2.effects[1]",
+      "key": "f0967594bbe3aa11",
+      "effective": true,
+      "minus": 23,
+      "plus": null
+    },
+    {
+      "observation": "1734-12",
+      "element": "クレイ skill2.effects[1]",
+      "key": "6a7814c6636860eb",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     }
   ]
 }
