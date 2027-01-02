@@ -295,6 +295,11 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   });
   const enemyStateAt = (state: NamedStateId, frame: number): boolean =>
     enemyStateTracks.some((t) => stateMatches(state, t.state) && activeAt(t.track, frame).length > 0);
+  const enemyStackCountAt: HolderLists['enemyStackCountAt'] = (source, state, frame) =>
+    enemyStateTracks
+      .filter((t) => t.state === state && t.track.sourceSlotIndex === source)
+      .flatMap((t) => activeAt(t.track, frame))
+      .reduce((max, it) => Math.max(max, it.stack ?? 0), 0);
   // ゲージ: 時間で変わるバーストゲージのチャージ速度の件（plan/design-skill-stage1.md 1.6 節。段によらない。状態の中身も）
   const gaugeViews = viewsOf((_, e) => e.stat === 'burstGaugeSpeed');
   const gaugeSpeedAt = spanSumsOf(gaugeViews);
@@ -412,6 +417,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     critUpAt,
     fixedCritAt,
     damageBuffsAt,
+    enemyStackCountAt,
     enemyStateAt,
     finalAttacksAtFrame,
     firingBuffsAt,

@@ -62,8 +62,8 @@
           "scaling": "attackDamage",
           "durationRef": 3,
           "assumes": {
-            "ja": "1 回の回復（effects[0]）と同じフレームに付くので、「回復効果が適用された時」は effects[0] と合わせて 1 回だけ起こす（C-0082）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（窓の間に与えた通常攻撃・バースト・倍率ダメージの X% を、受けるHP回復量▲を掛けて戻す。plan/design-hp-heal-over-time.md 2.3 節）。持続ダメージの分は入れていない",
-            "en": "It lands on the same frame as the one-off heal (effects[0]), so the two trigger \"when healed\" once (C-0082). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst and skill damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). Damage over time is not counted"
+            "ja": "1 回の回復（effects[0]）と同じフレームに付くので、「回復効果が適用された時」は effects[0] と合わせて 1 回だけ起こす（C-0082）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（窓の間に与えた通常攻撃・バースト・倍率ダメージ・持続ダメージの X% を、受けるHP回復量▲を掛けて戻す。plan/design-hp-heal-over-time.md 2.3 節）",
+            "en": "It lands on the same frame as the one-off heal (effects[0]), so the two trigger \"when healed\" once (C-0082). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst, skill and damage-over-time damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3)"
           },
           "claims": [
             "C-0686",

@@ -622,6 +622,8 @@ export type HolderLists = {
    * 1 パス目が、条件 enemyState の付いた射撃の回数の倍率ダメージのヒットごとのゲージ（gaugePerHit）を予約するのに、frame までに登録した件で呼ぶ
    */
   enemyStateAt(state: NamedStateId, frame: number): boolean;
+  /** 枠 source が敵に付けた状態 state のスタック数（sim/skillHits.ts の enemyGrantStacksAt と同じ見え方。そのフレームに付いた段も入れる） */
+  enemyStackCountAt(source: number, state: NamedStateId, frame: number): number;
   /**
    * 枠 holder のカウンタ counter の { counterFull } が、フレーム frame に発火するか（上限に届いた記録の次のフレーム。戦闘開始時の記録は 1。
    * counterFullFrames と同じ）。1 パス目が { counterFull } のきっかけのヒットのゲージを予約するのに、frame − 1 までに登録した件で呼ぶ

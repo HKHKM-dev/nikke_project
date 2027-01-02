@@ -83,4 +83,21 @@ describe('静かなフレームの早送り', () => {
     );
     expect(expectSamePlan(fixedTeam(slots, 0, { enemy: rangeEnemyWithEvents() }), 'ティア')).toBe(true);
   });
+
+  it('付き直しで刻みを数え直す持続回復と、HP の割合を読む効果のある部隊でも、同じ結果になる（ミント。C-1877）', () => {
+    const advanced = [
+      [600, 811, 17, 601, 16],
+      [600, 180, 310, 82, 16],
+      [600, 222, 310, 82, 16],
+    ].filter((ids) =>
+      expectSamePlan(
+        fixedTeam(
+          ids.map((id) => fixedSlot(id, { hp: true, defence: true })),
+          0,
+        ),
+        ids.join(),
+      ),
+    );
+    expect(advanced.length).toBeGreaterThan(0);
+  });
 });

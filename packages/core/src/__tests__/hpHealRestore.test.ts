@@ -180,6 +180,19 @@ it('keeps the HP ratio of the team without HP-lowering effects at the assumed ra
 });
 
 describe('持続回復の付き直しと延長', () => {
+  it('restarts the ticks on every re-application of a heal over time, dropping the rest of the old ones (Mint S1, C-1877)', () => {
+    // ミントの S1 は 3 秒維持。ほかの回復は持たない味方
+    const { history } = planTeamRun(fixedTeam([MINT, 515, 19, 513, 354], 2));
+    const ticks = history.healAmounts[2]!.filter((h) => h.sourceSlotIndex === 0).map((h) => h.frame);
+    const gaps = ticks.slice(1).map((f, i) => f - ticks[i]!);
+    // 3 秒維持の刻みは、付いた時と 88f 後・さらに 59f 後。88f より短い間隔で付き直す間は、刻みは付き直しの 1 回ずつ
+    const at = gaps.findIndex((g, i) => g < 88 && g > 70 && gaps[i + 1] === g);
+    expect(at).toBeGreaterThanOrEqual(0);
+    const stop = gaps.findIndex((g, i) => i > at && g === 88);
+    expect(gaps.slice(stop, stop + 2)).toEqual([88, 59]);
+    expect(new Set(ticks).size).toBe(ticks.length);
+  });
+
   it('keeps every tick, and never returns one twice, when re-applied between the last tick and the end', () => {
     // 3 秒維持（180f）の刻みは 0・88・147f。265f の付き直しは、前の終わり（280f）より前で、264f の刻みより後
     const t = dotTickTracker(1, 3, 10_000);
@@ -301,17 +314,17 @@ describe('吸収回復（plan/design-hp-heal-over-time.md 2.3 節）', () => {
   const result = runSimulation({ ...team(drake()), trace: true });
   const hits = result.lifestealHits.filter((h) => h.slotIndex === DRAKE_SLOT);
 
-  /** 3 枠目の、数えたダメージが同じフレームの 2 パス目のダメージと合うか。合った出来事の種類（倍率ダメージはスロット）を返す */
-  const expectSecondPass = (r: ReturnType<typeof runSimulation>): string[] => {
-    const counted = r.lifestealHits.filter((h) => h.slotIndex === DRAKE_SLOT);
+  /** 枠 slot の、数えたダメージが同じフレームの 2 パス目のダメージと合うか。合った出来事の種類（倍率ダメージはスロット）を返す */
+  const expectSecondPass = (r: ReturnType<typeof runSimulation>, slot = DRAKE_SLOT): string[] => {
+    const counted = r.lifestealHits.filter((h) => h.slotIndex === slot);
     const frames = new Set(counted.map((h) => h.frame));
     const byFrame = new Map<number, number>();
     const kinds = new Set<string>();
     for (const e of r.events) {
       if (e.kind !== 'trigger' && e.kind !== 'burst' && e.kind !== 'skillHit') continue;
-      if (e.slot !== DRAKE_SLOT || !frames.has(e.frame) || (e.kind === 'skillHit' && e.effect.dot)) continue;
+      if (e.slot !== slot || !frames.has(e.frame)) continue;
       byFrame.set(e.frame, (byFrame.get(e.frame) ?? 0) + e.damage);
-      kinds.add(e.kind === 'skillHit' ? e.effect.source.skill : e.kind);
+      kinds.add(e.kind !== 'skillHit' ? e.kind : e.effect.dot ? 'dot' : e.effect.source.skill);
     }
     expect(counted.length).toBeGreaterThan(0);
     for (const h of counted) expect(h.damage / byFrame.get(h.frame)!).toBeCloseTo(1, 9);
@@ -331,8 +344,18 @@ describe('吸収回復（plan/design-hp-heal-over-time.md 2.3 節）', () => {
     [391, '召喚の攻撃', 'skill2'],
     [835, 'スタック数の条件', 'skill1'],
     [225, '段の循環', 'skill1'],
+    [75, '持続ダメージ 3 種', 'dot'],
+    [290, '持続ダメージ（付いた時から）', 'dot'],
+    [182, 'カウンタの数を写す持続ダメージ', 'dot'],
   ])('matches the second pass for %i (%s)', (id, _, kind) => {
     expect(expectSecondPass(runSimulation({ ...team(fixedSlot(id, { hp: true })), trace: true }))).toContain(kind);
+  });
+
+  it('matches the second pass for Mast, whose damage over time copies the stacks on the enemy', () => {
+    const slots = [MAST, MILK, ADE, 180, 82].map((id) =>
+      fixedSlot(id, { hp: true, ...(id === MILK ? { treasurePhase: 3 } : {}) }),
+    );
+    expect(expectSecondPass(runSimulation({ ...fixedTeam(slots, 0), trace: true }), 0)).toContain('dot');
   });
 
   // leadFrames のある効果（95 のバースト）で 1 パス目が回し直しになり、着地点の変わる的

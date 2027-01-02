@@ -15,8 +15,8 @@
           "scaling": "attackDamage",
           "durationRef": 2,
           "assumes": {
-            "ja": "味方全体（自分を含む）への吸収回復（攻撃ダメージの X% 回復・3 秒）。付いていない状態から付いた時だけ「回復効果が適用された時」を起こし、切れる前の付き直しでは起こさない（C-0082 と同じ扱い）。満タンの味方にも起きるとみなす。「最後の弾丸が命中した時」は、残弾を 0 にした射撃で起こす（外れた時に起きないかは確かめていない）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（窓の間に与えた通常攻撃・バースト・倍率ダメージの X% を、受けるHP回復量▲を掛けて戻す。plan/design-hp-heal-over-time.md 2.3 節）。持続ダメージの分は入れていない",
-            "en": "A lifesteal (X% of attack damage, 3 s) on all allies, herself included. It triggers \"when healed\" only when newly applied, not when refreshed before it expires (as in C-0082), and also on allies at full HP. \"When the last bullet hits\" fires on the shot that empties the magazine (whether a miss skips it is unverified). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst and skill damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). Damage over time is not counted"
+            "ja": "味方全体（自分を含む）への吸収回復（攻撃ダメージの X% 回復・3 秒）。付いていない状態から付いた時だけ「回復効果が適用された時」を起こし、切れる前の付き直しでは起こさない（C-0082 と同じ扱い）。満タンの味方にも起きるとみなす。「最後の弾丸が命中した時」は、残弾を 0 にした射撃で起こす（外れた時に起きないかは確かめていない）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（窓の間に与えた通常攻撃・バースト・倍率ダメージ・持続ダメージの X% を、受けるHP回復量▲を掛けて戻す。plan/design-hp-heal-over-time.md 2.3 節）",
+            "en": "A lifesteal (X% of attack damage, 3 s) on all allies, herself included. It triggers \"when healed\" only when newly applied, not when refreshed before it expires (as in C-0082), and also on allies at full HP. \"When the last bullet hits\" fires on the shot that empties the magazine (whether a miss skips it is unverified). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst, skill and damage-over-time damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3)"
           },
           "claims": [
             "C-1156",
