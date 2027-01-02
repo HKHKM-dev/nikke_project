@@ -78,7 +78,7 @@ function isStackable(e: Judged): boolean {
 }
 
 /**
- * 上限はあるが、スタック可能バフのスタック量▲では増えない状態: 説明文が「最大 N 個」（C-1842。クッキーと誓約違反立証は仮説の C-1844）と
+ * 上限はあるが、スタック可能バフのスタック量▲では増えない状態: 説明文が「最大 N 個」（C-1842・C-1844）と
  * 「使用回数 N 回」（C-1843）。「最大 N 段階」の過電流は増える（C-1841）ので、書き方では決めずに名前で並べる
  */
 const NOT_INCREASED_STATES: ReadonlySet<NamedStateId> = new Set([

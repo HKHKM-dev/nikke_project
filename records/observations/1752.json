@@ -1,0 +1,409 @@
+[
+  {
+    "id": "1752-01",
+    "recording": "1752",
+    "kind": "timing",
+    "use": "record",
+    "value": [1096, 3154, 4342, 6690, 7884],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 0・25・25・24・24f"
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-02",
+    "recording": "1752",
+    "kind": "timing",
+    "use": "record",
+    "value": [4327, 7879],
+    "unit": "f",
+    "description": "右のバースト欄の I の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、I → II の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。I → II の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: f2268・f5515・f7863・f9057"
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-03",
+    "recording": "1752",
+    "kind": "timing",
+    "use": "input",
+    "unit": "f",
+    "value": [260, 2318, 3506, 5854, 7048],
+    "description": "手で使ったミカ：スノーバディのバースト（I）の発動の、戦闘開始からのゲーム内のフレームの並び（5 回）",
+    "method": {
+      "tool": "recipe:burst-panel@6・timer.ts",
+      "note": "戦闘開始は f836（timer.ts）。1752-01 の I から II への替わり目 − 戦闘開始。フルバーストが無い（III がいない）ので止まりは無い"
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-04",
+    "recording": "1752",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 682334,
+    "description": "サンタシュトーレンの発（コア・非会心。1 回目のバーストのクッキー 1 個。スタック量▲の 1 回目の後で、有利コードの攻撃ダメージ▲は 2 スタック）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "f1600 の増分（戦闘開始は f836）。同じ値の発が f1518・f1846 にもある"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 764,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1752-03",
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-05",
+    "recording": "1752",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 703011,
+    "description": "サンタシュトーレンの発（コア・非会心。1 回目のクッキーが 25 秒で消えた後。その間にスタック量▲は 3 回）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "f2784 の増分（戦闘開始は f836）。f2784 は会心。f2866・f2948・f3030・f3112 も同じ値"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 1948,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1752-03",
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-06",
+    "recording": "1752",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 773312,
+    "description": "サンタシュトーレンの発（コア・非会心。2 回目のバーストのクッキー 1 個）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "f3478 の増分（戦闘開始は f836）。f3478〜f4334 の同じ条件の発は、どれも同じ値。0 個の発の 1.1 倍"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 2642,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1752-03",
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-07",
+    "recording": "1752",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 970155,
+    "description": "サンタシュトーレンの発（コア・非会心。3 回目のバーストのクッキー 2 個・距離ボーナスあり）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "f5092 の増分（戦闘開始は f836）。f4646〜f5620 の同じ条件の発は、どれも同じ値"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 4256,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1752-03",
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-08",
+    "recording": "1752",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 808462,
+    "description": "サンタシュトーレンの発（コア・非会心。3 回目のバーストのクッキーが 25 秒で消えた後・距離ボーナスあり）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "f6031 の増分（戦闘開始は f836）。"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 5195,
+        "core": true,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1752-03",
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-09",
+    "recording": "1752",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 773312,
+    "description": "サンタシュトーレンの発（コア・非会心。4 回目のバーストのクッキー 1 個）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "f7424 の増分（戦闘開始は f836）。f7342〜f7834 の同じ条件の発は、どれも同じ値"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 6588,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1752-03",
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-10",
+    "recording": "1752",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 843613,
+    "description": "サンタシュトーレンの発（コア・非会心。5 回目のバーストのクッキー 2 個。消える直前）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "f9284 の増分（戦闘開始は f836）。f8282〜f9284 の同じ条件の発は、どれも同じ値。0 個の発の 1.2 倍"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 8448,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1752-03",
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-11",
+    "recording": "1752",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 703011,
+    "description": "サンタシュトーレンの発（コア・非会心。5 回目のバーストのクッキーが 25 秒で消えた後）",
+    "method": {
+      "tool": "hud.ts --mode jumps",
+      "note": "f9448 の増分（戦闘開始は f836）。その後の終わりまでの同じ条件の発も同じ値"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 3,
+        "frame": 8612,
+        "core": true,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.0005
+      },
+      "setup": {
+        "enemy": "range-bigarms-iron",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1752-03",
+        "noBurstSlots": [3]
+      }
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-12",
+    "recording": "1752",
+    "kind": "count",
+    "use": "record",
+    "unit": "個",
+    "value": [
+      [1, 2],
+      [1, 3],
+      [1, 4]
+    ],
+    "description": "サンタシュトーレンの枠の下の、クッキーと有利コードの攻撃ダメージ▲（4 スタック）のアイコンの数字の組。1 回目のバーストの後の、スタック量▲の 1〜3 回目のフレームの直後。▲の方だけが増える。クッキーの数字は、5 回のバーストの後で 1・1・2・1・2 で、バーストの時のほかには増えない",
+    "method": {
+      "tool": "ffmpeg の切り出し",
+      "note": "枠の下のアイコンを 1 秒ごとに切り出して目で読んだ（1 個は数字なし）。スタック量▲のフレームは f1357・f1869・f2508（整理整頓の数字も同時に増える）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1752-13",
+    "recording": "1752",
+    "kind": "timing",
+    "use": "record",
+    "unit": "f",
+    "value": [1470, 1470],
+    "description": "クッキーのアイコンが、最後に付いたバースト（1 回目・3 回目）から消えるまでの動画のフレーム。25 秒は 1470f。その間にスタック量▲が来ても、維持は付け直されない",
+    "method": {
+      "tool": "ffmpeg の切り出し",
+      "note": "消えたフレームは f2566・f5812（アイコンの列が詰まるフレーム）。付いたフレームは 1752-01 の f1096・f4342。5 回目（f7884）は、f9284 の発に 2 個分が乗り、f9366 の発には乗らない（25 秒は f9354）"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1083",
+    "readAt": "2027-01-02"
+  }
+]
