@@ -111,6 +111,7 @@ export function createFire({
    * デバフ効果免疫（removeDebuff の immunity。plan/design-ade.md 9 節）の、持ち主ごとの残りの個数と、切れるフレーム。ループのフレームの順に、
    * 免疫が付いて増え、デバフの付与（buffType.ts の isRemovableDebuff）を防いで減る（付与は、付く始まりではなく登録したフレームで防ぐ）
    */
+  // shortcut: 免疫を味方ごとに個数と期限の 1 組で持ち、別のキャラの免疫が重なっても count 個までにする（仮定。いまの使い手は 1 個ずつなので、期限は延びすぎない）, 2 個以上の免疫を足す時か、重なった分が別々に残ると分かった時に分ける（課題 2-114）
   const immunities = slots.map(() => ({ count: 0, until: 0 }));
   /** フレーム f に残っている免疫の個数 */
   const immunityAt = (holder: number, f: number): number =>

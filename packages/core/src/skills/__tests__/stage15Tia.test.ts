@@ -96,7 +96,7 @@ describe('ティア（V-0566）', () => {
   const STACK_SECONDS = Number(character.skills.skill1.values[0]![9]);
 
   // 単騎の発動の間隔（30 秒あまり）は維持 12 秒より長いので、どの発動の▼も、その発動から付いた 1 スタック（発動の後に付いた件を縮める
-  // 処理。sim/frame/firstPass.ts の burstCooldownStartedAt）だけ
+  // 処理。sim/effects/holders.ts の burstCooldownStartedAt）だけ
   it('shortens each cooldown by 13 s from the stack its own activation applies', () => {
     const shortened = run(definition).schedule!.activations.map((a) => a.cooldownShortenedFrames ?? 0);
     expect(shortened.length).toBeGreaterThan(2);

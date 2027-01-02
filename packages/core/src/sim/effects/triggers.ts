@@ -697,7 +697,7 @@ function trackerBody(
   if (isEndedTrigger(t)) {
     throw new RangeError(`an ended trigger (${t.ended}) is not tracked per event; the holder lists track it`);
   }
-  // 召喚の攻撃は 1 パス目が機数と進みを追って決める（sim/frame/firstPass.ts の summonHits）。出来事の列では追わない
+  // 召喚の攻撃は 1 パス目が機数と進みを追って決める（sim/frame/firstPass/summons.ts の summonHits）。出来事の列では追わない
   if (isSummonAttackTrigger(t)) {
     throw new RangeError(`a summon trigger (${t.summon}) is not tracked per event; use the first pass summonHits`);
   }

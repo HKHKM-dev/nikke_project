@@ -139,7 +139,7 @@ export function dotActiveSpans(
   durationSeconds: number,
   firstTick: DotFirstTick = 'atApplication',
 ): { start: number; end: number }[] {
-  // 戦闘の終わりまでの持続（チェーンバインド）は、最初に付いた時から終わりまで（消去は sim/effects/holders.ts の
+  // 戦闘の終わりまでの持続（チェーンバインド）は、最初に付いた時から終わりまで（消去は sim/effects/holders/items.ts の
   // closedStateItems が切る）
   if (firstTick === 'halfAfterLatest')
     return fires.length === 0 ? [] : [{ start: fires[0]!, end: Number.POSITIVE_INFINITY }];
