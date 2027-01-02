@@ -134,8 +134,7 @@ export function createHpViews({
     damage * value * (1 + healUpBefore('healTaken', holder, frame));
   /**
    * 回復量（対象 holder のバフ前の最大HP を 1 とする値）。発動者の最終最大HP と与える HP 回復量▲ は発火のフレーム
-   * （持続回復は刻みのフレーム）、対象の受ける HP
-   * 回復量▲ は付いたフレームより前に付いた件で求める。与える▲と受ける▲は掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）。
+   * （持続回復は刻みのフレーム）、対象の受ける HP 回復量▲ は付いたフレームより前に付いた件で求める。与える▲と受ける▲は掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）。
    * 吸収回復は lifestealAmountOf
    */
   const restoreAmountOf = (r: HpRestore, holder: number): number => {
@@ -221,12 +220,12 @@ export function createHpViews({
   const regens = new Map<string, Regen>();
   /**
    * 刻みを HP に足す。付き直し・延長のフレームより前の刻み（最後の刻みから維持の終わりまでの間に付き直したとき）は、そのフレームに足す。
-   * 量は刻みのフレームの最終最大HP と与える▲で決める（C-1869）。状態の中身の回復は、状態と同じフレームに付いた▲も付いた瞬間の刻みに入れる
+   * 量は刻みのフレームの最終最大HP と与える▲で決める（C-1869）。状態の中身の回復が新しく付いた瞬間（opens）の刻みには、状態と同じフレームに付いた▲も入れる
    */
-  const restoreTicks = (r: Regen, ticks: readonly number[], frame: number): void => {
+  const restoreTicks = (r: Regen, ticks: readonly number[], frame: number, opens = false): void => {
     for (const tick of ticks) {
       const at = Math.max(tick, frame);
-      const amountFrame = r.effect.ofState === undefined ? at : at + 1;
+      const amountFrame = opens && tick === frame && r.effect.ofState !== undefined ? at + 1 : at;
       restoreHp(r.source, r.holder, at, amountFrame, r.effect.value);
     }
   };
@@ -240,7 +239,8 @@ export function createHpViews({
     const key = `${effect.source.skill}:${effect.effectIndex}:${source}:${holder}`;
     let r = regens.get(key);
     if (r === undefined) regens.set(key, (r = { effect, source, holder, ticks: dotTickTracker(1, seconds, frames) }));
-    restoreTicks(r, r.ticks.fire(frame).ticks, frame);
+    const { ticks, newGroup } = r.ticks.fire(frame);
+    restoreTicks(r, ticks, frame, newGroup);
   };
   /** 状態 states の維持の延長（stateExtend）が枠 holder に付いたとき、その状態の中身の持続回復（heal の ofState）も延ばす */
   const extendRegens = (states: readonly NamedStateId[], holder: number, frame: number, by: number): void => {

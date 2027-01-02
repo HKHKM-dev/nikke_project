@@ -213,23 +213,25 @@ describe('持続回復の付き直しと延長', () => {
 });
 
 describe('持続回復の量は刻みごとに決まる（C-1869）', () => {
-  it('applies the healing dealt up of Prika from the first tick, and her max HP up only while it is on', () => {
-    const { history } = planTeamRun(fixedTeam([PRIKA, FLOWER, LAPLACE_UH], 2));
+  // 後の 2 つは、刻みが最大HP▲ の窓の最後のフレームと、始まりのフレームに来る部隊
+  it.each([
+    { rids: [PRIKA, FLOWER, LAPLACE_UH], edge: undefined },
+    { rids: [PRIKA, MINT, 351, LAPLACE_UH, MISATO], edge: 'end' },
+    { rids: [PRIKA, MINT, 470, LAPLACE_UH, MISATO], edge: 'start' },
+  ])('applies the ups of Prika tick by tick ($rids)', ({ rids, edge }) => {
+    const { history } = planTeamRun(fixedTeam(rids, 2));
     const base = history.slots[0]!.casterMaxHp! * (skillValueOf(PRIKA, 'burst', 1) / 100);
     const dealt = 1 + skillValueOf(PRIKA, 'skill1', 7) / 100;
     const maxHp = 1 + skillValueOf(PRIKA, 'skill2', 1) / 100;
     const ups = itemsOf(history, { sourceSlotIndex: 0, stat: 'maxHp', holder: 0 });
-    const ticks = history.healAmounts[2]!;
+    const ticks = history.healAmounts[2]!.filter((t) => t.sourceSlotIndex === 0);
+    // 与えるHP回復量▲ は、パフォーマンスと同じフレームの最初の刻みから掛かる
     expect(ticks[0]!.amount).toBeCloseTo(base * dealt, 6);
-    const seen = new Set<boolean>();
-    for (const { frame, amount } of ticks) {
-      // 付いたフレームの刻みは境目なので飛ばす
-      if (ups.some((it) => it.start === frame || it.end === frame + 1)) continue;
-      const on = ups.some((it) => it.start < frame && frame < it.end);
-      seen.add(on);
-      expect(amount).toBeCloseTo(base * dealt * (on ? maxHp : 1), 6);
-    }
-    expect(seen.size).toBe(2);
+    const on = (frame: number) => ups.some((it) => it.start < frame && frame < it.end);
+    for (const { frame, amount } of ticks) expect(amount).toBeCloseTo(base * dealt * (on(frame) ? maxHp : 1), 6);
+    expect(new Set(ticks.map((t) => on(t.frame))).size).toBe(2);
+    if (edge === 'end') expect(ticks.some((t) => ups.some((it) => it.end === t.frame + 1))).toBe(true);
+    if (edge === 'start') expect(ticks.some((t) => ups.some((it) => it.start === t.frame))).toBe(true);
   });
 });
 
