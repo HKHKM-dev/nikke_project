@@ -1,0 +1,550 @@
+[
+  {
+    "id": "1735-01",
+    "recording": "1735",
+    "kind": "timing",
+    "use": "record",
+    "value": [1112, 2313, 3515, 4715, 5916, 7118, 8319, 9521, 10722],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が I から II に替わったフレーム（I の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II の色が出るまでの読めないフレーム（白い光り）: 0・0・5・0・0・5・0・5・0f"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-02",
+    "recording": "1735",
+    "kind": "timing",
+    "use": "record",
+    "value": [1142, 2342, 3544, 4744, 5945, 7147, 8348, 9550, 10751],
+    "unit": "f",
+    "description": "右のバースト欄の六角形が II から III に替わったフレーム（II の色の最後のフレームの次）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。III の色が出るまでの読めないフレーム（白い光り）: 6・0・6・0・0・0・0・6・0f"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-03",
+    "recording": "1735",
+    "kind": "timing",
+    "use": "record",
+    "value": [1171, 2371, 3572, 4773, 5974, 7176, 8377, 9672, 10780],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーが 00.00 になったフレーム（フルバーストの始まり。バーの行が紫になった最初のフレームか、その前に III の六角形が消えたフレーム）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。II → III の替わり目の後、最初にバーの行の紫の画素が 100 以上になったフレーム（III の六角形が灰色に沈んでいた回は、沈んだ紫（R − G ≥ 40・B − G ≥ 25）の画素が 300 以上になったフレームでもよい）。字のある III の六角形の最後から 40f 以内で、間がどれも六角形の字の無いフレームなら、字のある III の最後の次（CT 待ちの回は、六角形が消えてから入りの止まりの後まで紫が出ない）"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-04",
+    "recording": "1735",
+    "kind": "timing",
+    "use": "record",
+    "value": [1758, 2980, 4125, 5282, 6525, 7785, 8901, 10194, 11301],
+    "unit": "f",
+    "description": "右のバースト欄の六角形の所が、フルバーストの背景の橙から次の段の灰色に替わったフレーム（フルバーストの終わり。00.00 と同じ並び）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。00.00 の 300f 後から、青と緑が一度に上がり（青 30・緑 15 以上）、バーの紫が 0 になったフレーム"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-05",
+    "recording": "1735",
+    "kind": "interval",
+    "use": "record",
+    "value": [587, 609, 553, 509, 551, 609, 524, 522, 521],
+    "unit": "f",
+    "description": "右のバースト欄の III のタイマーの 00.00 から、フルバーストの終わり（六角形の所が灰色に替わったフレーム）までの動画のフレーム（入りの止まりを含む）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。上の 00.00 と終わりの差"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-06",
+    "recording": "1735",
+    "kind": "timing",
+    "use": "record",
+    "value": [2307, 3508, 4709, 5910, 7111, 8313, 9514, 10716],
+    "unit": "f",
+    "description": "右のバースト欄の I の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、I → II の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。I → II の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-07",
+    "recording": "1735",
+    "kind": "timing",
+    "use": "record",
+    "value": [2336, 3537, 4738, 5939, 8342, 9543, 10745],
+    "unit": "f",
+    "description": "右のバースト欄の II の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、II → III の替わり目の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。II → III の替わり目の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-08",
+    "recording": "1735",
+    "kind": "timing",
+    "use": "record",
+    "value": [3566, 5968, 8370, 9668, 10773],
+    "unit": "f",
+    "description": "右のバースト欄の III の段の顔（候補の 1 人目）の CT の秒の表示が消えたフレーム（CT の明け）のうち、00.00の 15f 前までにあるもの（CT が律速の発動の明け）",
+    "method": {
+      "tool": "recipe:burst-panel@6",
+      "note": "右の欄（1740,400 から 180×180）のフレームごとの特徴（キャッシュ burst-panel@2）。顔の枠の白以外の明るさが上がり、前の 2 フレームに秒の字（白の画素）があったフレーム（顔が動く形を除く）。00.00の前にない候補（ゲージを待つ間の明けなど。偽物が混ざるので画で確かめる）: なし"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-09",
+    "recording": "1735",
+    "kind": "timing",
+    "use": "record",
+    "value": [
+      1170, 1219, 1278, 1338, 1397, 1456, 1515, 1575, 1634, 1693, 1752, 3572, 5973, 6023, 6082, 6142, 6201, 6260, 8376,
+      8426, 8485, 8545, 8604
+    ],
+    "unit": "f",
+    "description": "A2（枠 3）の HP のバーの割合が 1% より大きく縮んだ測りのフレーム（1f おき）",
+    "method": {
+      "tool": "recipe:hp-bars@1",
+      "note": "画面下の顔のカードの HP のバー（白。y1033・1035・1037 の中央値）の右端までの長さを、水色のバー（y1025〜1027）の右端までの長さ（満タンの幅）で割った（左端と水色の右端は録画を通した中央値。端の画素は明るさで按分。1f おきの測り。キャッシュ hp-bars@1）。カードが隠れた画・暗い画（白の明るさ 238 未満）・シールドの出ている画は読まない。縮みは、読めた測りをつなぎ、前の測りから 1% より大きく動き、次の測りでも動いたままの測り（続く測りにまたがる動きは 1 つにまとめた）"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-10",
+    "recording": "1735",
+    "kind": "rate",
+    "use": "record",
+    "value": [
+      -3.88, -3.95, -3.6, -3.38, -3.39, -3.38, -3.17, -3.11, -2.83, -2.87, -2.49, -2.66, -2.48, -2.24, -2.5, -1.98,
+      -2.25, -2.03, -1.99, -1.62, -1.76, -1.89, -1.46
+    ],
+    "unit": "%",
+    "description": "A2（枠 3）の HP のバーの割合の縮みの量（上のフレームの前の測りから次の測りまで）。前の測りの値は 100.03・96.14・92.14・88.48・85.1・81.77・78.4・75.25・72.19・69.37・66.53・63.97・61.43・58.93・56.7・54.14・52.19・49.94・47.93・45.92・44.26・42.55・40.67",
+    "method": {
+      "tool": "recipe:hp-bars@1",
+      "note": "画面下の顔のカードの HP のバー（白。y1033・1035・1037 の中央値）の右端までの長さを、水色のバー（y1025〜1027）の右端までの長さ（満タンの幅）で割った（左端と水色の右端は録画を通した中央値。端の画素は明るさで按分。1f おきの測り。キャッシュ hp-bars@1）。カードが隠れた画・暗い画（白の明るさ 238 未満）・シールドの出ている画は読まない。縮みは、読めた測りをつなぎ、前の測りから 1% より大きく動き、次の測りでも動いたままの測り（続く測りにまたがる動きは 1 つにまとめた）"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-11",
+    "recording": "1735",
+    "use": "input",
+    "kind": "timing",
+    "unit": "f",
+    "value": [231, 1408, 2586, 3762, 4939, 6117, 7294, 8472, 9649],
+    "description": "ココア（I）のバーストの発動のゲーム内のフレーム（比べる指定の manualBursts に使う）。I → II の替わり目（`1735-01`）から、戦闘開始（f875）・替わり目までの 6f と、それより前のフルバーストの入りの止まり（1 回 24f）を引いた",
+    "method": {
+      "tool": "recipe:burst-panel@6 の I → II の替わり目と、tools/captures/timer.ts --mode ticks の戦闘開始"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-12",
+    "recording": "1735",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1785, 2692, 3598, 4482, 5389, 6296, 7204, 8088, 8994, 9900, 10809],
+    "description": "ココアの S1 の帯「スキル1 プロ折り紙」が開いたフレーム。戦闘開始（f875）からの CT の刻み（C-0822）に、それより前のフルバーストの入りの止まり（1 回 24f）を足した値と 2f 以内で合う",
+    "method": {
+      "tool": "tools/captures/banner.ts",
+      "note": "欄の明るさの立ち上がりのうち、CT の刻みから出した時刻の 2f 以内のもの（ほかの人の帯や光の立ち上がりが混ざるので、刻みで選んだ）"
+    },
+    "scope": {
+      "slot": 1,
+      "source": "clock"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-13",
+    "recording": "1735",
+    "use": "record",
+    "kind": "timing",
+    "unit": "f",
+    "value": [1786, 3602, 6297],
+    "description": "A2 の B モードのアイコン（HP▼の赤・攻撃力▲・チャージ速度▲）が 3 つとも同時に消えたフレーム。どれも S1（f1785・3598・6296）の直後。2 回目は、フルバーストの入りの演出（斜線）が晴れた最初のフレームで、消えたのは f3601〜3602。S1 の力でない A2 の▲（チャージダメージ▲・爆発範囲▲）は残った",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1016〜1080）を切り出し、決まった時点のフレームを並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-14",
+    "recording": "1735",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 4,
+    "description": "A2 に B モードが付いた回数。1〜4 回目のバースト（1・3・5・7 回目のフルバースト）で付き、5 回目（HP 39%）では付かなかった。外れなければ 1 回だけ",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1016〜1080）を切り出し、決まった時点のフレームを並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 3,
+        "event": "stateStart",
+        "state": "modeB"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1735-11"
+      }
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-15",
+    "recording": "1735",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 11,
+    "description": "1 回目の B モードで、S1 に外れるまでに A2 の HP のバーが縮んだ回数（`1735-09`）。外れなければ 23 回。11 回目は S1 の 34f 前で、モデルのバーストが数 f 遅いと 10 回になるので、許容は 1 回",
+    "method": {
+      "tool": "recipe:hp-bars@1",
+      "note": "`1735-09` の縮みを数えた"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 3,
+        "event": "currentHpDown",
+        "anchor": "activation:0",
+        "within": "untilNext"
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1735-11"
+      }
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-16",
+    "recording": "1735",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [911],
+    "description": "戦闘開始（f875）から、1 回目の B モードが S1 で外れたフレームまで（動画のフレーム。`1735-13` の 1 つ目）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1016〜1080）を切り出し、決まった時点のフレームを並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "modeB",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1735-11"
+      }
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-17",
+    "recording": "1735",
+    "kind": "timing",
+    "use": "record",
+    "unit": "f",
+    "value": [7350, 10144],
+    "description": "フルアクティブの間に来た S1（f7204・9900）の後の、スノーホワイト：ヘビーアームズの最初の大きい発（順番攻撃の続く増分）の始まり。1 つ目はバーストの 174f 後、2 つ目は前の発（f9932）の 212f 後で、フルアクティブの長い溜めのまま。外れれば、どちらも溜めが短くなり、間は 94f",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分のうち、20f 以内で続くものをまとめ、和が 500 万を超える塊の始まりを取った"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-18",
+    "recording": "1735",
+    "use": "record",
+    "kind": "interval",
+    "unit": "f",
+    "value": [74, 75, 120, 118, 74, 74, 115, 122],
+    "description": "A2 の発の間隔。1 回目の B モードの間の 2 つ（f1214・1288・1363）、S1（f1785）の後の 2 つ（f1758・1878・1996）、5 回目のフルバーストの B モードの間の 2 つ（f6042・6116・6190）、S1（f6296）の後の 2 つ（f6483・6598・6720）。B モードの間は 74f、外れた後は▲なしの 120f",
+    "method": {
+      "tool": "tools/captures/reticle-ammo.ts --mode series",
+      "note": "操作枠の照準の左の残弾が減ったフレームの差。読めない空白の後のフレームがあるので、1〜3f 揺れる"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-19",
+    "recording": "1735",
+    "use": "compare",
+    "kind": "count",
+    "unit": "回",
+    "value": 4,
+    "description": "スノーホワイト：ヘビーアームズにセブンスドワーフ・フルアクティブが付いた回数（4 回のバーストの全部）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1016〜1080）を切り出し、決まった時点のフレームを並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventCount",
+      "args": {
+        "slot": 4,
+        "event": "stateStart",
+        "state": "sevenDwarvesFullyActive"
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1735-11"
+      }
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-20",
+    "recording": "1735",
+    "use": "record",
+    "kind": "count",
+    "unit": "回",
+    "value": 0,
+    "description": "フルアクティブの間に来た S1（f2692・7204・9900）の 3 回のうち、スノーホワイト：ヘビーアームズのアイコンが消えた回数。S1 の前後 30f でアイコンの並びが変わらない（f9875〜9896 の入れ替わりは S1 の前）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1016〜1080）を切り出し、決まった時点のフレームを並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "clock"
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-21",
+    "recording": "1735",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 53303359,
+    "description": "A2 の与えたダメージの合計",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ。枠の値の和は HUD の総ダメージの最後の値（レシピ hud-jumps@3）と 1 の位まで同じ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 3
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1735-11",
+        "condition": "auto"
+      }
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-22",
+    "recording": "1735",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 477685182,
+    "description": "スノーホワイト：ヘビーアームズの与えたダメージの合計（フルアクティブが S1 で外れると約 18% 減る）",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ。枠の値の和は HUD の総ダメージの最後の値（レシピ hud-jumps@3）と 1 の位まで同じ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "slotTotalDamage",
+      "args": {
+        "slot": 4
+      },
+      "tolerance": {
+        "rel": 0.04
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1735-11",
+        "condition": "auto"
+      }
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-23",
+    "recording": "1735",
+    "use": "compare",
+    "kind": "total",
+    "unit": "ダメージ",
+    "value": 601593907,
+    "description": "4 人の与えたダメージの和。バーストの時刻は録画から読んだもの",
+    "method": {
+      "tool": "戦闘履歴のパネル",
+      "note": "録画の終わりの画を目で読んだ。枠の値の和は HUD の総ダメージの最後の値（レシピ hud-jumps@3）と 1 の位まで同じ"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "teamTotalDamage",
+      "args": {},
+      "tolerance": {
+        "rel": 0.02
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1735-11",
+        "condition": "auto"
+      }
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-24",
+    "recording": "1735",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [5422],
+    "description": "戦闘開始（f875）から、3 回目の B モードが S1 で外れたフレームまで（動画のフレーム。`1735-13` の 3 つ目）。2 回目は、S1 がフルバーストの入りの 26f 後で、モデルでは順が入れ替わるので比べない",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "枠の下のアイコンの列（1920×1080 で y 1016〜1080）を切り出し、決まった時点のフレームを並べて目で読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "clock"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 3,
+        "event": "stateEnd",
+        "state": "modeB",
+        "skip": 2,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 5
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1735-11"
+      }
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
+  }
+]

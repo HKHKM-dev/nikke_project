@@ -32,6 +32,7 @@ const REMOVED_STATES: ReadonlySet<NamedStateId> = new Set([
   'fulfillmentOfRighteousness',
   'specialModification',
   'prediction',
+  'modeB',
   'heatEmission',
   'noisePollution',
   'freezingWitch',
