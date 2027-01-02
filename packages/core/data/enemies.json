@@ -759,7 +759,7 @@
       "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1067。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":26,"seconds":3},{"kind":"untargetable","start":37,"seconds":2},{"kind":"untargetable","start":43,"seconds":4},{"kind":"untargetable","start":49,"seconds":2},{"kind":"untargetable","start":79,"seconds":12}],
-      "defaultConditions": {"AR":{"coreHitRate":0.3,"distanceBonus":false},"SMG":{"coreHitRate":0.2,"distanceBonus":false}},
+      "defaultConditions": {"AR":{"coreHitRate":0.3,"distanceBonus":false},"SMG":{"coreHitRate":0.2,"distanceBonus":false},"MG":{"coreHitRate":0.7,"distanceBonus":false},"SR":{"coreHitRate":0.85,"distanceBonus":true}},
       "notes": [
         { "level": "assumed", "ja": "赤い丸を撃つ段の間と、ボスが画面の外へ動く間（始めの 1 分に 4 回）、ダメージがほぼ入らなかった。この時間を消して計算すると、実戦は約 1.5 割低く出る。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。秒は目安で、部隊やボスの出来事の進み方でずれることがある" },
         { "level": "assumed", "ja": "ほかに、ボスが短く消えて別の所に出るたびに、全員が 1 秒前後撃てなくなる（始めの 2 分で約 20 回）。この分は計算に入れていないので、実戦はさらに約 1.5 割低く出る" }
@@ -775,12 +775,12 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-12-31",
-      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036。英語の名前は確かめていない",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1066。英語の名前は確かめていない",
       "eventSets": [],
-      "defaultConditions": {"AR":{"coreHitRate":0.55,"distanceBonus":false},"SMG":{"coreHitRate":0.55,"distanceBonus":false},"MG":{"coreHitRate":0.55,"distanceBonus":false}},
+      "defaultConditions": {"AR":{"coreHitRate":0.55,"distanceBonus":false},"SMG":{"coreHitRate":0.55,"distanceBonus":false},"MG":{"coreHitRate":0.55,"distanceBonus":false},"SR":{"coreHitRate":0.55,"distanceBonus":true}},
       "notes": [
-        { "level": "assumed", "ja": "MG・AR・SMG のオートの射撃は、始めの約 80 秒はコアにほとんど当たらず、その後は約 9 割が当たった。計算では時間で分けず、始めから終わりまでの割合の目安を使うので、ダメージが前半か後半に偏る部隊では実戦とずれる" },
-        { "level": "assumed", "ja": "SR のオートの射撃はコアに当たらなかった（確かめたのは約 16 秒の間だけ）。手動で顔の中央の少し上を狙うと当たった" },
+        { "level": "assumed", "ja": "MG・AR・SMG・SR のオートの射撃は、始めの約 80 秒はコアにほとんど当たらず、その後は約 9 割が当たった。計算では時間で分けず、始めから終わりまでの割合の目安を使うので、ダメージが前半か後半に偏る部隊では実戦とずれる" },
+        { "level": "assumed", "ja": "SR は、手動で顔の中央の少し上を狙うと、始めからコアに当たった" },
         { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には全部乗り、AR の手動の射撃には乗らなかった" }
       ]
     },
@@ -794,13 +794,15 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2027-01-01",
-      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036。英語の名前は確かめていない",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1066。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":59,"seconds":13}],
+      "defaultConditions": {"AR":{"coreHitRate":0.65,"distanceBonus":true},"SMG":{"coreHitRate":0.4,"distanceBonus":false},"MG":{"coreHitRate":0.9,"distanceBonus":true},"SR":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
+        { "level": "assumed", "ja": "射撃条件の目安の値を入れて計算すると、実戦は約 1 割高く出た（2 本の録画）。わけは分かっていない" },
         { "level": "assumed", "ja": "コアは胸の中央にある。AR を手動で胸の中央に向けて撃つと、約 1〜2 割のヒットがコアに当たった" },
-        { "level": "assumed", "ja": "距離ボーナスは、胸の中央を狙った AR の射撃には約 1〜2 割だけ乗った" },
-        { "level": "assumed", "ja": "画面が紫の場面に替わる段の間、ダメージがほぼ入らなかった。この時間を消して計算すると、実戦は約 1 割低く出る。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。秒は目安で、部隊やボスの出来事の進み方でずれることがある" }
+        { "level": "assumed", "ja": "距離ボーナスは、胸の中央を狙った AR の射撃には約 1〜2 割だけ乗った。計算には、オートの射撃の目安の値を使う" },
+        { "level": "assumed", "ja": "画面が紫の場面に替わる段の間、ダメージがほぼ入らなかった。この時間を消すと、計算は約 1 割高くなる。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。秒は目安で、部隊やボスの出来事の進み方でずれることがある" }
       ]
     },
     {
@@ -813,12 +815,12 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-12-31",
-      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036。英語の名前は確かめていない",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1066。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":53,"seconds":9}],
       "defaultConditions": {"AR":{"coreHitRate":0.35,"distanceBonus":true},"SMG":{"coreHitRate":0.25,"distanceBonus":false}},
       "notes": [
-        { "level": "assumed", "ja": "SR のオートの射撃は全部がコアに当たり、距離ボーナスも乗った。確かめたのは約 17 秒の間だけで、ほかの武器種は確かめていない" },
+        { "level": "assumed", "ja": "SR のオートの射撃は約 9 割がコアに当たり、距離ボーナスは始めの約 45 秒は全部に乗り、その後はほとんど乗らなかった。距離ボーナスの割合が録画で食い違うので、SR には既定の値を使う（実戦より高く出る）" },
         { "level": "assumed", "ja": "赤い丸を撃つ段の間、ダメージがほぼ入らなかった。この時間を消して計算すると、実戦は約 5% 低く出る。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。秒は目安で、部隊やボスの出来事の進み方でずれることがある" }
       ]
     },
@@ -835,6 +837,7 @@
       "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"barrier","passes":"Fire","start":33,"seconds":9},{"kind":"untargetable","start":43,"seconds":6},{"kind":"barrier","passes":"Fire","start":92,"seconds":11},{"kind":"barrier","passes":"Fire","start":143,"seconds":7}],
+      "defaultConditions": {"SR":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "コアなしとして計算する。始めから終わりまでのオートの射撃にも、始めの約 20 秒に手動で頭・腹・腹の先・脚を撃ったヒットにも、コアの倍率は乗らなかった。後半は、手動では撃っていない（本体の形は変わらない）" },
         { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には乗らず、AR の手動の射撃には約 8 割に乗った" },
@@ -854,10 +857,9 @@
       "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1042・C-1804・C-1805・C-1810。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"damageReduction","percent":60,"start":3,"seconds":16},{"kind":"damageReduction","percent":60,"start":45,"seconds":15},{"kind":"damageReduction","percent":60,"start":76,"seconds":16},{"kind":"damageReduction","percent":60,"start":124,"seconds":9},{"kind":"damageReduction","percent":60,"start":166,"seconds":9}],
-      "defaultConditions": {"AR":{"coreHitRate":0.45,"distanceBonus":true},"SMG":{"coreHitRate":0.3,"distanceBonus":true},"MG":{"coreHitRate":1,"distanceBonus":false}},
+      "defaultConditions": {"AR":{"coreHitRate":0.45,"distanceBonus":true},"SMG":{"coreHitRate":0.3,"distanceBonus":true},"MG":{"coreHitRate":1,"distanceBonus":false},"SR":{"coreHitRate":0.85,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "紫のドームか紫の渦が出ている間（180 秒に 5 回、合わせて約 65 秒）、ゲーム内の説明の「防御率60%増加」で、受けるダメージが 0.4 倍になる。この時間を消して計算すると、実戦は約 2 割低く出る。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。2 回目からの始まりは、ボスの出来事の進み方で前後に約 4 秒ずれる" },
-        { "level": "assumed", "ja": "SR のオートの射撃は全部がコアに当たり、距離ボーナスは乗らなかった。確かめたのは約 17 秒の間だけで、SR には既定の値を使う" },
         { "level": "assumed", "ja": "MG のコアに当たる割合は録画で食い違うので、目安の値を入れず、既定のコア命中率 100% のまま計算する（実戦より高く出る）" }
       ]
     },
@@ -890,13 +892,14 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-11-17",
-      "source": "ソロレイド第 43 シーズンのチャレンジモード。防御力は C-1356、属性は C-1353、Lv の固定は C-1357、コアの有無は V-0802（コアのセルを読んだ）。notes は C-1354・C-1355・C-1741・C-1799・C-1800。英語の名前は確かめていない",
+      "source": "ソロレイド第 43 シーズンのチャレンジモード。防御力は C-1356、属性は C-1353、Lv の固定は C-1357、コアの有無は V-0802（コアのセルを読んだ）。notes は C-1354・C-1355・C-1741・C-1799・C-1800・V-1066。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":56,"seconds":11}],
-      "defaultConditions": {"AR":{"coreHitRate":0.85,"distanceBonus":false},"MG":{"coreHitRate":0.95,"distanceBonus":false}},
+      "defaultConditions": {"AR":{"coreHitRate":0.85,"distanceBonus":false},"MG":{"coreHitRate":0.95,"distanceBonus":false},"SMG":{"coreHitRate":0.9,"distanceBonus":true},"SR":{"coreHitRate":0.95,"distanceBonus":true}},
       "notes": [
         { "level": "assumed", "ja": "ソロレイドのシーズン中は、部隊が与えた累計ダメージが約 20 億に届いたころに、防御力が少し上がったとみられる。レイドラッシュでは上がらなかった。計算では、始めの値のまま変えない" },
-        { "level": "assumed", "ja": "第 1 形態では、オートの射撃は、AR・SR・RL はどの発もコアに当たり、SMG・MG もほぼ全部コアに当たった。距離ボーナスは、SR には乗り、MG にはほとんど乗り、AR・SMG には乗らなかった。第 2 形態（残り 01:53 ごろから）では、コアに当たる割合が MG は約 8 割〜ほぼ全部、AR・SMG は約 7〜9 割に下がり、距離ボーナスは AR・SMG に約半分乗り、MG にはあまり乗らず、SR には乗らなかった" },
+        { "level": "assumed", "ja": "第 1 形態では、オートの射撃は、AR・SR・RL はどの発もコアに当たり、SMG・MG もほぼ全部コアに当たった。距離ボーナスは、SR には乗り、MG にはほとんど乗り、AR・SMG には乗らなかった。第 2 形態（残り 01:53 ごろから）では、コアに当たる割合が MG は約 8 割〜ほぼ全部、AR・SMG は約 7〜9 割に下がり、距離ボーナスは AR に約半分、SMG に約半分〜ほぼ全部乗り、MG にはあまり乗らず、SR は録画によって、ほぼ乗らないか約 4 割に乗った" },
+        { "level": "assumed", "ja": "SMG と SR の距離ボーナスの割合は録画で食い違うので、既定の「あり」のまま計算する（実戦より少し高く出ることがある）" },
         { "level": "outOfScope", "ja": "残り 02:24 ごろにバリアが出て、残り 02:05〜01:54 ごろにボスの内部の段を挟み、その後は第 2 形態になった" },
         { "level": "assumed", "ja": "レイドラッシュでは、内部の段の間、ダメージがほぼ入らなかった。この時間を消して計算すると、実戦は約 1 割低く出る。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。秒は目安で、部隊やボスの出来事の進み方でずれることがある" }
       ]

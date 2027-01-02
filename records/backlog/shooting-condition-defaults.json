@@ -1,5 +1,5 @@
 {
   "section": "8",
   "order": 180,
-  "text": "射撃条件の既定値を決める調査（2027-01-01）→ 状態: 未着手: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 4 節・8 節。アニヒリオの SMG・AR など、録画の足りない組の既定値を、録画が増えたら決める。武器や弾の種類が変わるニケの値を分けるかも、そこで見る。"
+  "text": "射撃条件の既定値の、録画の足りない組（2027-01-02）→ 状態: 未着手: [design-shooting-condition-defaults.md](design-shooting-condition-defaults.md) 10 節の「既定のまま残る組」。ボスを撃てる催しのときに撮り、2 節の決め方で値を決める（レイドラッシュは 2027-01-28 04:59 まで。ユニオンレイドの 5 機は開催中だけ）。アニヒリオで計算が実戦より約 1 割低く出るわけと、武器や弾の種類が変わるニケの値を分けるかも、そこで見る。"
 }

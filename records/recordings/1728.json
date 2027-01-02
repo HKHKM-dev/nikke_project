@@ -1,0 +1,62 @@
+{
+  "id": "1728",
+  "date": "2027-01-02",
+  "folder": "raid",
+  "file": "20270102-1728_solo_rush-egovista_team-c.mp4",
+  "original": "2027-01-02_15-41-53.mp4",
+  "durationSec": 191,
+  "frames": 11462,
+  "fps": 60,
+  "sizeMB": 231.5,
+  "sha256": "5b4a0ee66793",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 330,
+      "name": "クラウン",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 513,
+      "name": "リトルマーメイド",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 352,
+      "name": "ヘルム",
+      "controlled": true,
+      "treasurePhase": 3
+    },
+    {
+      "slot": 4,
+      "rid": 16,
+      "name": "ラピ：レッドフード",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 170,
+      "name": "プリバティ",
+      "controlled": false,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "エゴビスタ",
+    "element": "Water",
+    "level": 400
+  },
+  "mode": null,
+  "fixedSpec": false,
+  "buildSnapshot": "2027-01-02-2",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "レイドラッシュ「エゴビスタ」。5 体編成。操作はヘルム。オート射撃・オートバースト ON で、阻止などのときだけ、操作するキャラを一時的に替えて手で動かし、終わったら戻す（オーナー）。全員が戦闘不能で終わる（1 本目の合計交戦時間は 02:41）。V-1066",
+  "backup": {
+    "at": "2027-01-02T16:17+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
