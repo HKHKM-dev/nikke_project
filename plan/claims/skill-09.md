@@ -323,7 +323,7 @@
   - モデル側: 反映（data/skills/601.json の skill2 の effects[0]・effects[1]（appliedCaster）・effects[2]（stateExtend）・effects[4]（cooldownReduction の increase）、skills/holders.ts の dispatchApplied・switchGroup・extendItems、burst/controller.ts の extendCooldown）
   - 決めるのに使った録画: なし
   - 検証記録: V-0736
-  - 定義: `data/skills/601.json` の skill2 の effects[0]、`data/skills/601.json` の skill2 の effects[1]、`data/skills/601.json` の skill2 の effects[2]、`data/skills/601.json` の skill2 の effects[4]、`data/skills/601.json` の skill2 の notes[1]
+  - 定義: `data/skills/601.json` の skill2 の effects[0]、`data/skills/601.json` の skill2 の effects[1]、`data/skills/601.json` の skill2 の effects[2]、`data/skills/601.json` の skill2 の effects[4]、`data/skills/601.json` の skill2 の notes[0]
 - **C-1134** プリカの S2 のアンコールの、味方全体の攻撃ダメージ▲（25.01%・10 秒）は説明文どおりと読む（値では確かめていない。フルバーストの後の区間では切れている）
   - 状態: 仮説・等級: 推論・更新日: 2026-11-11
   - 根拠: 説明文の読み（値では確かめていない。録画のフルバーストの後の区間では 10 秒が切れている）。V-0736

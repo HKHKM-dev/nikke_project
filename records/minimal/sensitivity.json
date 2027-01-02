@@ -28237,96 +28237,48 @@
     },
     {
       "observation": "1105-01",
-      "element": "プリカ skill1.effects[4]",
-      "key": "9e7e8730be08860f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1105-01",
       "element": "プリカ skill2.effects[3]",
-      "key": "9e7e8730be08860f",
+      "key": "7b1a039c03d859f1",
       "effective": true,
       "minus": 0,
       "plus": 107729
     },
     {
       "observation": "1105-02",
-      "element": "プリカ skill1.effects[4]",
-      "key": "6e0bb6d88725a62b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1105-02",
       "element": "プリカ skill2.effects[3]",
-      "key": "6e0bb6d88725a62b",
+      "key": "e473ea94f62b6805",
       "effective": true,
       "minus": 0,
       "plus": 103438
     },
     {
       "observation": "1105-03",
-      "element": "プリカ skill1.effects[4]",
-      "key": "d04b7e56dd217b61",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1105-03",
       "element": "プリカ skill2.effects[3]",
-      "key": "d04b7e56dd217b61",
+      "key": "89f050a23b531007",
       "effective": true,
       "minus": 0,
       "plus": 107729
     },
     {
       "observation": "1106-01",
-      "element": "プリカ skill1.effects[4]",
-      "key": "607257adab89e306",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1106-01",
       "element": "プリカ skill2.effects[3]",
-      "key": "607257adab89e306",
+      "key": "b1b717b3405a44b4",
       "effective": true,
       "minus": 0,
       "plus": 86183
     },
     {
       "observation": "1106-02",
-      "element": "プリカ skill1.effects[4]",
-      "key": "8bc0c0aa58795c6d",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1106-02",
       "element": "プリカ skill2.effects[3]",
-      "key": "8bc0c0aa58795c6d",
+      "key": "457bb8b6eeabaebb",
       "effective": true,
       "minus": 0,
       "plus": 103438
     },
     {
       "observation": "1106-03",
-      "element": "プリカ skill1.effects[4]",
-      "key": "32417b9f9cf9d5e8",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1106-03",
       "element": "プリカ skill2.effects[3]",
-      "key": "32417b9f9cf9d5e8",
+      "key": "ed24e54defa6435a",
       "effective": true,
       "minus": 0,
       "plus": 86183
@@ -28654,23 +28606,15 @@
     {
       "observation": "1111-08",
       "element": "プリカ burst.effects[1]",
-      "key": "ebc1477b3bda9d94",
+      "key": "fdb853d13ef60346",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1111-08",
-      "element": "プリカ skill1.effects[4]",
-      "key": "ebc1477b3bda9d94",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1111-08",
       "element": "プリカ skill2.effects[3]",
-      "key": "ebc1477b3bda9d94",
+      "key": "fdb853d13ef60346",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28678,7 +28622,7 @@
     {
       "observation": "1111-08",
       "element": "ミント skill1.effects[1]",
-      "key": "ebc1477b3bda9d94",
+      "key": "fdb853d13ef60346",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28686,7 +28630,7 @@
     {
       "observation": "1111-08",
       "element": "ミント skill1.effects[2]",
-      "key": "ebc1477b3bda9d94",
+      "key": "fdb853d13ef60346",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28694,23 +28638,15 @@
     {
       "observation": "1111-09",
       "element": "プリカ burst.effects[1]",
-      "key": "3da8b5e5039eb178",
+      "key": "1cb132d327e32792",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1111-09",
-      "element": "プリカ skill1.effects[4]",
-      "key": "3da8b5e5039eb178",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1111-09",
       "element": "プリカ skill2.effects[3]",
-      "key": "3da8b5e5039eb178",
+      "key": "1cb132d327e32792",
       "effective": true,
       "minus": 0,
       "plus": 4198
@@ -28718,7 +28654,7 @@
     {
       "observation": "1111-09",
       "element": "ミント skill1.effects[1]",
-      "key": "3da8b5e5039eb178",
+      "key": "1cb132d327e32792",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28726,7 +28662,7 @@
     {
       "observation": "1111-09",
       "element": "ミント skill1.effects[2]",
-      "key": "3da8b5e5039eb178",
+      "key": "1cb132d327e32792",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28734,23 +28670,15 @@
     {
       "observation": "1111-10",
       "element": "プリカ burst.effects[1]",
-      "key": "4aa01882bcd973df",
+      "key": "e3c07c1e6618a029",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1111-10",
-      "element": "プリカ skill1.effects[4]",
-      "key": "4aa01882bcd973df",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1111-10",
       "element": "プリカ skill2.effects[3]",
-      "key": "4aa01882bcd973df",
+      "key": "e3c07c1e6618a029",
       "effective": true,
       "minus": 0,
       "plus": 9769
@@ -28758,7 +28686,7 @@
     {
       "observation": "1111-10",
       "element": "ミント skill1.effects[1]",
-      "key": "4aa01882bcd973df",
+      "key": "e3c07c1e6618a029",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28766,7 +28694,7 @@
     {
       "observation": "1111-10",
       "element": "ミント skill1.effects[2]",
-      "key": "4aa01882bcd973df",
+      "key": "e3c07c1e6618a029",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28774,23 +28702,15 @@
     {
       "observation": "1111-11",
       "element": "プリカ burst.effects[1]",
-      "key": "9fac9c5d00e6b26a",
+      "key": "1927663b731f47d8",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1111-11",
-      "element": "プリカ skill1.effects[4]",
-      "key": "9fac9c5d00e6b26a",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1111-11",
       "element": "プリカ skill2.effects[3]",
-      "key": "9fac9c5d00e6b26a",
+      "key": "1927663b731f47d8",
       "effective": true,
       "minus": 0,
       "plus": 113781
@@ -28798,7 +28718,7 @@
     {
       "observation": "1111-11",
       "element": "ミント skill1.effects[1]",
-      "key": "9fac9c5d00e6b26a",
+      "key": "1927663b731f47d8",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28806,7 +28726,7 @@
     {
       "observation": "1111-11",
       "element": "ミント skill1.effects[2]",
-      "key": "9fac9c5d00e6b26a",
+      "key": "1927663b731f47d8",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28814,23 +28734,15 @@
     {
       "observation": "1111-12",
       "element": "プリカ burst.effects[1]",
-      "key": "a97f45a459a41889",
+      "key": "9e3b0a50d9a45067",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1111-12",
-      "element": "プリカ skill1.effects[4]",
-      "key": "a97f45a459a41889",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1111-12",
       "element": "プリカ skill2.effects[3]",
-      "key": "a97f45a459a41889",
+      "key": "9e3b0a50d9a45067",
       "effective": true,
       "minus": 0,
       "plus": 156503
@@ -28838,7 +28750,7 @@
     {
       "observation": "1111-12",
       "element": "ミント skill1.effects[1]",
-      "key": "a97f45a459a41889",
+      "key": "9e3b0a50d9a45067",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28846,7 +28758,7 @@
     {
       "observation": "1111-12",
       "element": "ミント skill1.effects[2]",
-      "key": "a97f45a459a41889",
+      "key": "9e3b0a50d9a45067",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28854,23 +28766,15 @@
     {
       "observation": "1111-13",
       "element": "プリカ burst.effects[1]",
-      "key": "7cdbac545a8452bb",
+      "key": "fc6576c0c1bc284d",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1111-13",
-      "element": "プリカ skill1.effects[4]",
-      "key": "7cdbac545a8452bb",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1111-13",
       "element": "プリカ skill2.effects[3]",
-      "key": "7cdbac545a8452bb",
+      "key": "fc6576c0c1bc284d",
       "effective": true,
       "minus": 0,
       "plus": 101025
@@ -28878,7 +28782,7 @@
     {
       "observation": "1111-13",
       "element": "ミント skill1.effects[1]",
-      "key": "7cdbac545a8452bb",
+      "key": "fc6576c0c1bc284d",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28886,7 +28790,7 @@
     {
       "observation": "1111-13",
       "element": "ミント skill1.effects[2]",
-      "key": "7cdbac545a8452bb",
+      "key": "fc6576c0c1bc284d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28894,23 +28798,15 @@
     {
       "observation": "1112-08",
       "element": "プリカ burst.effects[1]",
-      "key": "5ccf9806fa662fc1",
+      "key": "7684e6c22c33539f",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1112-08",
-      "element": "プリカ skill1.effects[4]",
-      "key": "5ccf9806fa662fc1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1112-08",
       "element": "プリカ skill2.effects[3]",
-      "key": "5ccf9806fa662fc1",
+      "key": "7684e6c22c33539f",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28918,7 +28814,7 @@
     {
       "observation": "1112-08",
       "element": "ミント skill1.effects[1]",
-      "key": "5ccf9806fa662fc1",
+      "key": "7684e6c22c33539f",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28926,7 +28822,7 @@
     {
       "observation": "1112-08",
       "element": "ミント skill1.effects[2]",
-      "key": "5ccf9806fa662fc1",
+      "key": "7684e6c22c33539f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28934,23 +28830,15 @@
     {
       "observation": "1112-09",
       "element": "プリカ burst.effects[1]",
-      "key": "521137f44e86c3b5",
+      "key": "67eee2a03c52864b",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1112-09",
-      "element": "プリカ skill1.effects[4]",
-      "key": "521137f44e86c3b5",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1112-09",
       "element": "プリカ skill2.effects[3]",
-      "key": "521137f44e86c3b5",
+      "key": "67eee2a03c52864b",
       "effective": true,
       "minus": 0,
       "plus": 4198
@@ -28958,7 +28846,7 @@
     {
       "observation": "1112-09",
       "element": "ミント skill1.effects[1]",
-      "key": "521137f44e86c3b5",
+      "key": "67eee2a03c52864b",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -28966,7 +28854,7 @@
     {
       "observation": "1112-09",
       "element": "ミント skill1.effects[2]",
-      "key": "521137f44e86c3b5",
+      "key": "67eee2a03c52864b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -28974,23 +28862,15 @@
     {
       "observation": "1112-10",
       "element": "プリカ burst.effects[1]",
-      "key": "6188c9cf8a2f87b2",
+      "key": "fcbf0dc583997080",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1112-10",
-      "element": "プリカ skill1.effects[4]",
-      "key": "6188c9cf8a2f87b2",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1112-10",
       "element": "プリカ skill2.effects[3]",
-      "key": "6188c9cf8a2f87b2",
+      "key": "fcbf0dc583997080",
       "effective": true,
       "minus": 0,
       "plus": 9769
@@ -28998,7 +28878,7 @@
     {
       "observation": "1112-10",
       "element": "ミント skill1.effects[1]",
-      "key": "6188c9cf8a2f87b2",
+      "key": "fcbf0dc583997080",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -29006,7 +28886,7 @@
     {
       "observation": "1112-10",
       "element": "ミント skill1.effects[2]",
-      "key": "6188c9cf8a2f87b2",
+      "key": "fcbf0dc583997080",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -29014,23 +28894,15 @@
     {
       "observation": "1112-11",
       "element": "プリカ burst.effects[1]",
-      "key": "b7d0e2a46e3e249f",
+      "key": "f938a95012ac0869",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1112-11",
-      "element": "プリカ skill1.effects[4]",
-      "key": "b7d0e2a46e3e249f",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1112-11",
       "element": "プリカ skill2.effects[3]",
-      "key": "b7d0e2a46e3e249f",
+      "key": "f938a95012ac0869",
       "effective": true,
       "minus": 0,
       "plus": 113781
@@ -29038,7 +28910,7 @@
     {
       "observation": "1112-11",
       "element": "ミント skill1.effects[1]",
-      "key": "b7d0e2a46e3e249f",
+      "key": "f938a95012ac0869",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -29046,7 +28918,7 @@
     {
       "observation": "1112-11",
       "element": "ミント skill1.effects[2]",
-      "key": "b7d0e2a46e3e249f",
+      "key": "f938a95012ac0869",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -29054,23 +28926,15 @@
     {
       "observation": "1112-12",
       "element": "プリカ burst.effects[1]",
-      "key": "f98df56d4168ab24",
+      "key": "6efcf9cb074d9176",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1112-12",
-      "element": "プリカ skill1.effects[4]",
-      "key": "f98df56d4168ab24",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1112-12",
       "element": "プリカ skill2.effects[3]",
-      "key": "f98df56d4168ab24",
+      "key": "6efcf9cb074d9176",
       "effective": true,
       "minus": 0,
       "plus": 156503
@@ -29078,7 +28942,7 @@
     {
       "observation": "1112-12",
       "element": "ミント skill1.effects[1]",
-      "key": "f98df56d4168ab24",
+      "key": "6efcf9cb074d9176",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -29086,7 +28950,7 @@
     {
       "observation": "1112-12",
       "element": "ミント skill1.effects[2]",
-      "key": "f98df56d4168ab24",
+      "key": "6efcf9cb074d9176",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -29094,23 +28958,15 @@
     {
       "observation": "1112-13",
       "element": "プリカ burst.effects[1]",
-      "key": "ca0a472d4e20ac4e",
+      "key": "35ea628b054a1e34",
       "effective": false,
       "minus": 0,
       "plus": null
     },
     {
       "observation": "1112-13",
-      "element": "プリカ skill1.effects[4]",
-      "key": "ca0a472d4e20ac4e",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1112-13",
       "element": "プリカ skill2.effects[3]",
-      "key": "ca0a472d4e20ac4e",
+      "key": "35ea628b054a1e34",
       "effective": true,
       "minus": 0,
       "plus": 101025
@@ -29118,7 +28974,7 @@
     {
       "observation": "1112-13",
       "element": "ミント skill1.effects[1]",
-      "key": "ca0a472d4e20ac4e",
+      "key": "35ea628b054a1e34",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -29126,7 +28982,7 @@
     {
       "observation": "1112-13",
       "element": "ミント skill1.effects[2]",
-      "key": "ca0a472d4e20ac4e",
+      "key": "35ea628b054a1e34",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -40810,6 +40666,490 @@
       "plus": null
     },
     {
+      "observation": "1595-04",
+      "element": "アニス：スター burst.effects[0]",
+      "key": "4904c6b9ceea0c58",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-04",
+      "element": "アニス：スター burst.effects[1]",
+      "key": "4904c6b9ceea0c58",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-04",
+      "element": "アニス：スター burst.effects[2]",
+      "key": "4904c6b9ceea0c58",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-04",
+      "element": "プリカ burst.effects[1]",
+      "key": "4904c6b9ceea0c58",
+      "effective": true,
+      "minus": -176,
+      "plus": null
+    },
+    {
+      "observation": "1595-04",
+      "element": "プリカ skill2.effects[3]",
+      "key": "4904c6b9ceea0c58",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-04",
+      "element": "ミント skill1.effects[1]",
+      "key": "4904c6b9ceea0c58",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-04",
+      "element": "ミント skill1.effects[2]",
+      "key": "4904c6b9ceea0c58",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-04",
+      "element": "リバーレリオ skill2.effects[1]",
+      "key": "4904c6b9ceea0c58",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-04",
+      "element": "紅蓮：ブラックシャドウ burst.effects[1]",
+      "key": "4904c6b9ceea0c58",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 4],
+          "end": [0, 4]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-05",
+      "element": "アニス：スター burst.effects[0]",
+      "key": "506f6ae9fbd548bc",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-05",
+      "element": "アニス：スター burst.effects[1]",
+      "key": "506f6ae9fbd548bc",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-05",
+      "element": "アニス：スター burst.effects[2]",
+      "key": "506f6ae9fbd548bc",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-05",
+      "element": "プリカ burst.effects[1]",
+      "key": "506f6ae9fbd548bc",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 出来事（healTick）が 0 回しか無い"
+    },
+    {
+      "observation": "1595-05",
+      "element": "プリカ skill2.effects[3]",
+      "key": "506f6ae9fbd548bc",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-05",
+      "element": "ミント skill1.effects[1]",
+      "key": "506f6ae9fbd548bc",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-05",
+      "element": "ミント skill1.effects[2]",
+      "key": "506f6ae9fbd548bc",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-05",
+      "element": "リバーレリオ skill2.effects[1]",
+      "key": "506f6ae9fbd548bc",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-05",
+      "element": "紅蓮：ブラックシャドウ burst.effects[1]",
+      "key": "506f6ae9fbd548bc",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 4],
+          "end": [0, 4]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-06",
+      "element": "アニス：スター burst.effects[0]",
+      "key": "8fcf7a5c0637f9c5",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-06",
+      "element": "アニス：スター burst.effects[1]",
+      "key": "8fcf7a5c0637f9c5",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-06",
+      "element": "アニス：スター burst.effects[2]",
+      "key": "8fcf7a5c0637f9c5",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-06",
+      "element": "プリカ burst.effects[1]",
+      "key": "8fcf7a5c0637f9c5",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 出来事（healTick）が 0 回しか無い"
+    },
+    {
+      "observation": "1595-06",
+      "element": "プリカ skill2.effects[3]",
+      "key": "8fcf7a5c0637f9c5",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-06",
+      "element": "ミント skill1.effects[1]",
+      "key": "8fcf7a5c0637f9c5",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-06",
+      "element": "ミント skill1.effects[2]",
+      "key": "8fcf7a5c0637f9c5",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-06",
+      "element": "リバーレリオ skill2.effects[1]",
+      "key": "8fcf7a5c0637f9c5",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-06",
+      "element": "紅蓮：ブラックシャドウ burst.effects[1]",
+      "key": "8fcf7a5c0637f9c5",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 4],
+          "end": [0, 4]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-07",
+      "element": "アニス：スター burst.effects[0]",
+      "key": "d2ae167e58b8ce05",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-07",
+      "element": "アニス：スター burst.effects[1]",
+      "key": "d2ae167e58b8ce05",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-07",
+      "element": "アニス：スター burst.effects[2]",
+      "key": "d2ae167e58b8ce05",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-07",
+      "element": "プリカ burst.effects[1]",
+      "key": "d2ae167e58b8ce05",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 量で追う回復が 0 回しか無い"
+    },
+    {
+      "observation": "1595-07",
+      "element": "プリカ skill2.effects[3]",
+      "key": "d2ae167e58b8ce05",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-07",
+      "element": "ミント skill1.effects[1]",
+      "key": "d2ae167e58b8ce05",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-07",
+      "element": "ミント skill1.effects[2]",
+      "key": "d2ae167e58b8ce05",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-07",
+      "element": "リバーレリオ skill2.effects[1]",
+      "key": "d2ae167e58b8ce05",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-07",
+      "element": "紅蓮：ブラックシャドウ burst.effects[1]",
+      "key": "d2ae167e58b8ce05",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 4],
+          "end": [0, 4]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-08",
+      "element": "アニス：スター burst.effects[0]",
+      "key": "54d3399fb8af9cea",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-08",
+      "element": "アニス：スター burst.effects[1]",
+      "key": "54d3399fb8af9cea",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-08",
+      "element": "アニス：スター burst.effects[2]",
+      "key": "54d3399fb8af9cea",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 3],
+          "end": [0, 3]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
+      "observation": "1595-08",
+      "element": "プリカ burst.effects[1]",
+      "key": "54d3399fb8af9cea",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 量で追う回復が 0 回しか無い"
+    },
+    {
+      "observation": "1595-08",
+      "element": "プリカ skill2.effects[3]",
+      "key": "54d3399fb8af9cea",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-08",
+      "element": "ミント skill1.effects[1]",
+      "key": "54d3399fb8af9cea",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-08",
+      "element": "ミント skill1.effects[2]",
+      "key": "54d3399fb8af9cea",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1595-08",
+      "element": "リバーレリオ skill2.effects[1]",
+      "key": "54d3399fb8af9cea",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1595-08",
+      "element": "紅蓮：ブラックシャドウ burst.effects[1]",
+      "key": "54d3399fb8af9cea",
+      "effective": false,
+      "minus": null,
+      "plus": null,
+      "edge": {
+        "range": {
+          "start": [0, 4],
+          "end": [0, 4]
+        },
+        "widen": 0,
+        "narrow": 0
+      }
+    },
+    {
       "observation": "1598-05",
       "element": "紅蓮：神殺 skill1.effects[0]",
       "key": "efecb81bd6d749d8",
@@ -41142,7 +41482,7 @@
     {
       "observation": "1654-01",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "8927c5e370e4283e",
+      "key": "643aa1f80f11f085",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41150,7 +41490,7 @@
     {
       "observation": "1654-02",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "ec37ffd24e42ab27",
+      "key": "815edda5de90aa1c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41158,7 +41498,7 @@
     {
       "observation": "1654-03",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "a947246d5a6e212c",
+      "key": "44c400d6d5a875e7",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41166,7 +41506,7 @@
     {
       "observation": "1654-04",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "50581e64088d9875",
+      "key": "7c95de9b2538edbe",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41174,7 +41514,7 @@
     {
       "observation": "1654-06",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "b423f5df8490df50",
+      "key": "368df5d4959ef7fb",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41182,7 +41522,7 @@
     {
       "observation": "1654-07",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "4e6e440995a80e26",
+      "key": "8a4f44a2cebff8cd",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41190,7 +41530,7 @@
     {
       "observation": "1654-08",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "3102d8944240f1f9",
+      "key": "562e1fab6d366d32",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41198,7 +41538,7 @@
     {
       "observation": "1654-09",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "3c95f9f66f0cdc31",
+      "key": "a5e5ec79207c6cca",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41206,7 +41546,7 @@
     {
       "observation": "1654-10",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "3dbefbd4286b34c1",
+      "key": "190ce96bf88b493a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41214,7 +41554,7 @@
     {
       "observation": "1654-11",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "3936a51fd4651a38",
+      "key": "ca97199433aed1e3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41222,7 +41562,7 @@
     {
       "observation": "1654-12",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "85062a78fc461163",
+      "key": "9bddf00f9bf02968",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41230,7 +41570,7 @@
     {
       "observation": "1654-13",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "59d375924bc5f03f",
+      "key": "86c2fbe50e3240f4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41238,7 +41578,7 @@
     {
       "observation": "1654-16",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "41292c73eba5a7a0",
+      "key": "232631e8ce73516b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41246,7 +41586,7 @@
     {
       "observation": "1654-17",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "3c1ef8e7dc56a48c",
+      "key": "594808fc09840c07",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41254,7 +41594,7 @@
     {
       "observation": "1654-18",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "9cfbf0cda7f76d8a",
+      "key": "0fd5277699d6a641",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41262,7 +41602,7 @@
     {
       "observation": "1654-19",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "115abdfcde2ec651",
+      "key": "6fac5073c63e2a2a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41270,7 +41610,7 @@
     {
       "observation": "1654-20",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "12bdb3d521545cc8",
+      "key": "8caf6ebe70c8a713",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41278,7 +41618,7 @@
     {
       "observation": "1654-21",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "a60210c0b1390a57",
+      "key": "e9f108179e650a2c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41286,7 +41626,7 @@
     {
       "observation": "1654-22",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "d7ba355a4b0d092f",
+      "key": "7b46ef2db0f64cc4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41294,7 +41634,7 @@
     {
       "observation": "1654-23",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "0ccf3970fec6fecb",
+      "key": "f9193ea79d2722b0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41302,7 +41642,7 @@
     {
       "observation": "1654-26",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "323cc18139ecbf62",
+      "key": "f1ab885a3dd99d19",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41310,7 +41650,7 @@
     {
       "observation": "1655-01",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "b76eec11a0369c9c",
+      "key": "09acd9ac1f6bc3f3",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41318,7 +41658,7 @@
     {
       "observation": "1655-02",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "f0ac81720b671bb7",
+      "key": "65b751e713e085a0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41326,7 +41666,7 @@
     {
       "observation": "1655-03",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "47e15ee189116e7c",
+      "key": "7b368f1c3d7fc013",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41334,7 +41674,7 @@
     {
       "observation": "1655-04",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "7e00a90325cefd6c",
+      "key": "30782be2d3370d63",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41342,7 +41682,7 @@
     {
       "observation": "1655-05",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "bba297d6d3c7a5ab",
+      "key": "20041d8ba26759a4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41350,7 +41690,7 @@
     {
       "observation": "1655-06",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "ae30436d2e19d590",
+      "key": "e79e0998f20be3b7",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41358,7 +41698,7 @@
     {
       "observation": "1655-07",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "7374ead17238141c",
+      "key": "de2f29ec994b4f73",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41366,7 +41706,7 @@
     {
       "observation": "1655-10",
       "element": "ドロシー：ゴッデス skill1.effects[0]",
-      "key": "3f96ce1eb97408b1",
+      "key": "838dab135ae4286e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41530,6 +41870,86 @@
       "effective": false,
       "minus": 0,
       "plus": 0
+    },
+    {
+      "observation": "1669-07",
+      "element": "ドロシー：ゴッデス skill1.effects[0]",
+      "key": "692f3dc8032d3343",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1669-07",
+      "element": "メアリー：ベイゴッデス burst.effects[1]",
+      "key": "692f3dc8032d3343",
+      "effective": true,
+      "minus": -32252.813346599985,
+      "plus": 0
+    },
+    {
+      "observation": "1669-07",
+      "element": "メアリー：ベイゴッデス skill1.effects[0]",
+      "key": "692f3dc8032d3343",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1669-07",
+      "element": "メアリー：ベイゴッデス skill1.effects[1]",
+      "key": "692f3dc8032d3343",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1669-07",
+      "element": "メアリー：ベイゴッデス skill1.effects[2]",
+      "key": "692f3dc8032d3343",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1669-08",
+      "element": "ドロシー：ゴッデス skill1.effects[0]",
+      "key": "f7cef77a304a725d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1669-08",
+      "element": "メアリー：ベイゴッデス burst.effects[1]",
+      "key": "f7cef77a304a725d",
+      "effective": true,
+      "minus": 0,
+      "plus": 32252.813346599985
+    },
+    {
+      "observation": "1669-08",
+      "element": "メアリー：ベイゴッデス skill1.effects[0]",
+      "key": "f7cef77a304a725d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1669-08",
+      "element": "メアリー：ベイゴッデス skill1.effects[1]",
+      "key": "f7cef77a304a725d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1669-08",
+      "element": "メアリー：ベイゴッデス skill1.effects[2]",
+      "key": "f7cef77a304a725d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     },
     {
       "observation": "1689-08",
