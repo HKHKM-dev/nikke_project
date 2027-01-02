@@ -88,7 +88,7 @@
 
 ## 4. オーナーの判断待ち
 
-- ゲージやダメージを伸ばす手動の操作（手動速射・バーストに合わせてリロードを終えておくなど）を、オプションで再現するかを決める。いまの前提はオートの射撃だけ（[requirements.md](requirements.md) 4.2 節）。バーストの撃つ順の指定は入っている（[design-burst-order.md](design-burst-order.md)）
+- 手動の操作の残り。リロードを合わせる操作と、フルチャージを保つ操作のミルク：ブルーミングバニーのほかのキャラは、入れていない（[design-manual-operation.md](design-manual-operation.md) 6.2・7.3 節）
 - 協同作戦のモードを残すかを決める（plan/design-coop-mode.md 7 節）。残すなら、Lv40 の固定・戦闘時間・ボスの防御力を撮影で確かめる（同 3 節）
 
 ## 5. 道具・記録の整備

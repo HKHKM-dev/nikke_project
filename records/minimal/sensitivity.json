@@ -30974,7 +30974,7 @@
     {
       "observation": "1194-08",
       "element": "ミルク：ブルーミングバニー skill2.effects[0]",
-      "key": "cdd63e11633bb98a",
+      "key": "62a9a58748d88142",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -30983,7 +30983,7 @@
     {
       "observation": "1194-09",
       "element": "ミルク：ブルーミングバニー skill2.effects[0]",
-      "key": "e5d909b4ae70ab5f",
+      "key": "3050a0646d4ab4bb",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30991,7 +30991,7 @@
     {
       "observation": "1194-10",
       "element": "ミルク：ブルーミングバニー skill2.effects[0]",
-      "key": "0a63d54c9562c359",
+      "key": "a38cc9ecb9aa541d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30999,7 +30999,7 @@
     {
       "observation": "1194-11",
       "element": "ミルク：ブルーミングバニー skill2.effects[0]",
-      "key": "46a90183889e5eec",
+      "key": "7e0a0765e9f36dfc",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -31008,7 +31008,7 @@
     {
       "observation": "1194-12",
       "element": "ミルク：ブルーミングバニー skill2.effects[0]",
-      "key": "e2d3d4b6b09f59bf",
+      "key": "59e9b0aa3e73921b",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -31017,7 +31017,7 @@
     {
       "observation": "1194-13",
       "element": "ミルク：ブルーミングバニー skill2.effects[0]",
-      "key": "7c872024a07e57fd",
+      "key": "4ac630145deb3b51",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -31026,7 +31026,7 @@
     {
       "observation": "1194-14",
       "element": "ミルク：ブルーミングバニー skill2.effects[0]",
-      "key": "2e76ef7f9d89a4b4",
+      "key": "c1c923f9e6a96b64",
       "effective": true,
       "minus": null,
       "plus": null,
@@ -31035,7 +31035,7 @@
     {
       "observation": "1194-16",
       "element": "ミルク：ブルーミングバニー skill2.effects[0]",
-      "key": "9755d8118694fc36",
+      "key": "19b6f3874d05914e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -43085,6 +43085,62 @@
       "minus": null,
       "plus": null,
       "error": "minus: 量で追う回復が 0 回しか無い"
+    },
+    {
+      "observation": "1756-09",
+      "element": "ミルク：ブルーミングバニー skill2.effects[0]",
+      "key": "f99c9f38059a1693",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1756-10",
+      "element": "ミルク：ブルーミングバニー skill2.effects[0]",
+      "key": "ee4470266e4b7ce9",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1756-11",
+      "element": "ミルク：ブルーミングバニー skill2.effects[0]",
+      "key": "6bc1fcac8021dfd5",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1756-12",
+      "element": "ミルク：ブルーミングバニー skill2.effects[0]",
+      "key": "7a44b307f311a392",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1756-13",
+      "element": "ミルク：ブルーミングバニー skill2.effects[0]",
+      "key": "b68c39ddabc0795e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1756-14",
+      "element": "ミルク：ブルーミングバニー skill2.effects[0]",
+      "key": "fa39d8600332c739",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1756-15",
+      "element": "ミルク：ブルーミングバニー skill2.effects[0]",
+      "key": "411d4f317f94408a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
     },
     {
       "observation": "1757-01",
