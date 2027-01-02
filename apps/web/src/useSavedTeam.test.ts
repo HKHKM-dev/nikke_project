@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // 編成の組の復元・保存とモードの切り替え（useSavedTeam.ts。plan/design-union-raid.md 11.3 節）。ブラウザの保存（localStorage）に
-// 2 つのモードの組を置き、切り替えても互いの保存が変わらないことを通す
+// モードごとの組を置き、切り替えても互いの保存が変わらないことを通す
 import type { CharacterIndex } from '@nikke/core';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { useReducer, useState } from 'react';
@@ -78,6 +78,20 @@ describe('useSavedTeam', () => {
     expect(JSON.parse(stored(SAVE_SLOTS.union.team.key)!).durationSeconds).toBe(60);
   });
 
+  it('協同作戦は部隊 1 つ・120 秒で始まり、切り替えてもシンクロ LV とほかのモードの戦闘時間は変わらない', async () => {
+    const result = await start();
+    act(() => result.current.selectRaidMode('coop'));
+    expect(result.current.parties).toEqual(initialParties('coop'));
+    expect(result.current.parties.parties).toHaveLength(1);
+    expect(result.current.team).toMatchObject({ durationSeconds: 120, enemyKind: 'custom', synchroLevel: 300 });
+    act(() => result.current.dispatch({ type: 'selectCharacter', index: 0, resourceId: 11 }));
+    act(() => result.current.selectRaidMode('solo'));
+    expect(result.current.team).toEqual(SOLO);
+    const saved = JSON.parse(stored(SAVE_SLOTS.coop.team.key)!);
+    expect(saved.slots[0].resourceId).toBe(11);
+    expect(saved.durationSeconds).toBe(120);
+  });
+
   it('前に選んでいたモードの組から始める', async () => {
     localStorage.setItem(RAID_MODE_STORAGE_KEY, 'union');
     const result = await start();
@@ -87,7 +101,10 @@ describe('useSavedTeam', () => {
 
   it('育成状況の変更は、開いていないモードの組にも入る', async () => {
     const result = await start();
-    expect(result.current.otherModeTeams()).toEqual([{ team: UNION_TEAM, parties: UNION_SET.parties }]);
+    expect(result.current.otherModeTeams()).toEqual([
+      { team: UNION_TEAM, parties: UNION_SET.parties },
+      expect.objectContaining({ parties: initialParties('coop') }),
+    ]);
     act(() => result.current.editOtherModes((team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties })));
     expect(JSON.parse(stored(SAVE_SLOTS.union.team.key)!).synchroLevel).toBe(321);
     expect(stored(SAVE_SLOTS.union.parties.key)).toBe(serializeParties(UNION_SET.parties));

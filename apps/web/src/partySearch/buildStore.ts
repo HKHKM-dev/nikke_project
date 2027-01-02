@@ -11,7 +11,14 @@
 import type { BuildMasters, BuildSnapshot, BurstStep, CharacterData, EnemyPresetMaster, TeamInput } from '@nikke/core';
 import { buildInputView } from '../inputView.ts';
 import { canFullBurst } from '../optimalParty.ts';
-import { allPartyTeams, nikkeFieldsOf, referenceTeam, settingsWithoutEnemyOf, type PartiesState } from '../parties.ts';
+import {
+  RAID_MODE_DEFS,
+  allPartyTeams,
+  nikkeFieldsOf,
+  referenceTeam,
+  settingsWithoutEnemyOf,
+  type PartiesState,
+} from '../parties.ts';
 import { DEFAULT_CONTROLLED_SLOT, enemyKeyOf, enemyPartOf, type TeamState } from '../team.ts';
 import { burstMemberOf, inputDepsOf } from '../useOptimalParty.ts';
 import type { SkillDefinitionCache } from '../useSkillDefinitions.ts';
@@ -175,6 +182,7 @@ function selectWith<Answer>(request: SelectRequest): Promise<Answer | null> {
 /** 探索を始める。探索が走っている間は何もしない。前の結果は消す */
 export function startPartyBuild(start: PartyBuildStart) {
   const { parties, team, roster, masters, enemyMaster, characters, currentTotals } = start;
+  const modeLevel = RAID_MODE_DEFS[parties.mode].fixedLevel;
   const teams = allPartyTeams(parties, team);
   const currents = teams.map((t): Members => t.slots.map((s) => s.resourceId));
   // いまの編成に、候補から除くニケがいる
@@ -199,7 +207,7 @@ export function startPartyBuild(start: PartyBuildStart) {
     inputOf: (members: Members): TeamInput | null => {
       if (isEmptyTeam(members)) return null;
       const placed = referenceTeam(groupTeams[group]!, members, fields, roster);
-      return buildInputView(placed, inputDepsOf(start, placed, masters, enemyMaster)).input;
+      return buildInputView(placed, inputDepsOf(start, placed, masters, enemyMaster, modeLevel)).input;
     },
   }));
   const fullBurst = (members: Members) => canFullBurst(members.map((id) => burstMemberOf(start, id)));

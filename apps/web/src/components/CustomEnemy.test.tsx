@@ -227,12 +227,24 @@ describe('ダメージが入らない・減る時間の欄（plan/design-boss-do
     expect(next).toHaveBeenLastCalledWith({ type: 'setDowntimes', downtimes: [{ ...reduction, percent: 30 }] });
   });
 
+  it('未対応の一覧に、協同作戦のときだけ、そのモードの前提を出す', () => {
+    const notes = (mode: 'union' | 'coop') => {
+      cleanup();
+      const enemy = resolveEnemy(initialTeamState(), master);
+      render(<NotesSummary mode={mode} slots={[]} enemyNotes={[]} enemy={enemy} />);
+    };
+    notes('coop');
+    expect(screen.getByText(/手動で戦う「挑戦」のスコアとは合わない/)).toBeTruthy();
+    notes('union');
+    expect(screen.queryByText(/協同作戦/)).toBeNull();
+  });
+
   it('未対応の一覧に、行を入れたときだけ、その種類の注記を出し、ジャンプの注記は出さない', () => {
     const jump = { level: 'approx' as const, code: 'enemy-untargetable', message: { ja: 'ジャンプの文', en: '' } };
     const notes = (over: Partial<TeamEnemyPart>) => {
       cleanup();
       const enemy = resolveEnemy({ ...initialTeamState(), ...over }, master);
-      render(<NotesSummary slots={[]} enemyNotes={[jump]} enemy={enemy} />);
+      render(<NotesSummary mode="solo" slots={[]} enemyNotes={[jump]} enemy={enemy} />);
     };
     notes({ enemyKind: 'custom', downtimes: [row] });
     expect(screen.getByText(/減る時間は、ボスの既定の値/)).toBeTruthy();

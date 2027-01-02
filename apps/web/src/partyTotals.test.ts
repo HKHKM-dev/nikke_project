@@ -82,6 +82,19 @@ describe('partyInputs（ユニオンレイド）', () => {
   });
 });
 
+describe('partyInputs（協同作戦）', () => {
+  it('シンクロ LV によらず、LV40 で計算の入力を作る', () => {
+    const shared = sharedSettingsOf(teamReducer(team, { type: 'setSynchroLevel', synchroLevel: 300 }), 'coop');
+    const levelIn = (mode: 'solo' | 'coop') => {
+      const state: PartiesState = { ...initialParties(mode), active: -1, parties: [partyOf(team, mode)] };
+      const p = partyInputs(state, shared, deps())[0]!;
+      return p.kind === 'ready' && p.input.slots[0]?.growth.level;
+    };
+    expect(levelIn('coop')).toBe(40);
+    expect(levelIn('solo')).not.toBe(40);
+  });
+});
+
 describe('partyTotals', () => {
   const ok = (totalDamage: number) => ({
     ok: true as const,

@@ -29,7 +29,7 @@ export type ViewProps = {
   shown: Shown<InputView> | null;
   slotResults: readonly (SlotResultView | null)[];
   parties: PartiesState;
-  /** モード（ソロレイド / ユニオンレイド）を切り替える。編成の組はモードごとに別（useSavedTeam.ts） */
+  /** モード（RAID_MODE_DEFS）を切り替える。編成の組はモードごとに別（useSavedTeam.ts） */
   selectRaidMode: (mode: RaidMode) => void;
   /** 編成ごとの敵（編成が敵を持つモード＝ユニオンレイド。敵が全編成で共通のモードは null） */
   partyEnemies: readonly EnemyLabel[] | null;

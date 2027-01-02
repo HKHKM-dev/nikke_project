@@ -15,7 +15,7 @@ export const MAX_UNREADABLE_PER_KIND = 5;
 const MAX_DATE_MS = 8.64e15;
 
 /** 保存の種類。編成（選んでいる編成と共通の設定）か、ほかの編成の一覧（parties.ts）を、モードごとに */
-export type SaveKind = 'team' | 'parties' | 'unionTeam' | 'unionParties';
+export type SaveKind = 'team' | 'parties' | 'unionTeam' | 'unionParties' | 'coopTeam' | 'coopParties';
 /** モードごとの保存のキーと、退避の種類。ソロレイドは、モードを足す前からのキーと種類のまま */
 export const SAVE_SLOTS: Record<RaidMode, Record<'team' | 'parties', { key: string; kind: SaveKind }>> = {
   solo: {
@@ -25,6 +25,10 @@ export const SAVE_SLOTS: Record<RaidMode, Record<'team' | 'parties', { key: stri
   union: {
     team: { key: 'nikke-calc.union.team.v1', kind: 'unionTeam' },
     parties: { key: 'nikke-calc.union.parties.v1', kind: 'unionParties' },
+  },
+  coop: {
+    team: { key: 'nikke-calc.coop.team.v1', kind: 'coopTeam' },
+    parties: { key: 'nikke-calc.coop.parties.v1', kind: 'coopParties' },
   },
 };
 /** 退避の種類 → モードと、編成か一覧か */
@@ -164,7 +168,7 @@ export function restoreSaves(
 export function unreadableMessage(save: UnreadableSave): string {
   const when = save.savedAt === null ? '以前に' : `${jstDateTime(save.savedAt)} に`;
   if (save.broken) return `${when}退避した、読めなかった編成の保存の中身を読めません（壊れています）。`;
-  // ソロレイドの文は、モードを足す前からのまま。ユニオンレイドの保存は、モードの名前を添える
+  // ソロレイドの文は、モードを足す前からのまま。ほかのモードの保存は、モードの名前を添える
   const slot = saveSlotOf(save.kind) ?? { mode: 'solo', part: 'team' };
   const head = `${when}、ブラウザに保存した${slot.mode === 'solo' ? '' : `${RAID_MODE_DEFS[slot.mode].label}の`}`;
   if (slot.part === 'team') {

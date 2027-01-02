@@ -314,7 +314,7 @@ export type BuildMasters = {
 // ---- 敵のプリセット（data/enemies.json、手書き）。plan/design-stage12.md 5.2 節 ----
 
 /** どのコンテンツの敵か */
-export type EnemyContent = 'range' | 'interception' | 'soloRaid' | 'unionRaid';
+export type EnemyContent = 'range' | 'interception' | 'soloRaid' | 'unionRaid' | 'coop';
 
 /** 未対応の一覧のバッジの種類。outOfScope = 計算に入れない仕掛け、assumed = 手入力の値で合わせるもの */
 export type EnemyPresetNoteLevel = 'outOfScope' | 'assumed';

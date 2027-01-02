@@ -3,7 +3,7 @@
 //
 // 画面に欄の無い入力は、ここで既定値にする（未対応の一覧の「画面に無い入力の既定」に出す。components/NotesSummary.tsx）。
 // - スロット: 想定 HP（欄の無いスロットは満タン）・その他攻撃加算（0）。リサイクルルームは編成共通のコンソールから取り、
-//   LV は編成共通のシンクロレベル（Lv を固定するボスでは、その Lv）。好感度はキャラごとの上限に収める
+//   LV は編成共通のシンクロレベル（Lv を固定するボスかモードでは、その Lv）。好感度はキャラごとの上限に収める
 // - 編成: バースト（回す。使わないスロットはスロットの詳細設定の noBurst）・撃つ順（既定はオート。撃つ順の欄 components/BurstOrderButton.tsx）・操作キャラ（既定はスロット 3。クラシックは表の下の「操作キャラ」、モダン UI は操作の印のドラッグで変える）。
 // 敵と射撃条件（plan/design-union-raid.md 10.3 節。未対応の一覧の「敵と射撃条件」に出す）:
 // - 射撃場の敵は、属性からプリセットを選んで的の条件の表を付け、ジャンプ移動（rangeJump）が ON ならそのプリセットの出来事のセットを
@@ -106,6 +106,8 @@ export type InputDeps = {
   masters: BuildMasters | null;
   /** そのモードで使う敵のデータ（parties.ts の enemyMasterForMode。読み込みの前は null） */
   enemyMaster: EnemyPresetMaster | null;
+  /** モードが固定するニケの Lv（parties.ts の RAID_MODE_DEFS の fixedLevel。固定しなければ null）。敵の固定より優先する */
+  modeLevel: number | null;
 };
 
 type StatOverrides = Pick<TeamSlotInput, 'attackOverride' | 'hpOverride' | 'defenceOverride' | 'buildEffects'>;
@@ -182,7 +184,7 @@ function fixedSpecOverrides(character: CharacterData): StatOverrides {
   };
 }
 
-/** 敵が射撃条件の欄を出す（ボス・カスタム）なら、その欄の値で計算する。敵がニケの Lv を固定するなら、シンクロレベルの代わりにその Lv を使う */
+/** 敵が射撃条件の欄を出す（ボス・カスタム）なら、その欄の値で計算する。ボスかモードがニケの Lv を固定するなら、シンクロレベルの代わりにその Lv を使う */
 function inputSlot(
   team: TeamState,
   slot: SlotState,
@@ -284,7 +286,8 @@ function burstOrderViews(team: TeamState, slots: readonly InputSlot[]): BurstOrd
 }
 
 export function buildInputView(team: TeamState, deps: InputDeps): InputView {
-  const enemy = resolveEnemy(team, deps.enemyMaster);
+  const resolved = resolveEnemy(team, deps.enemyMaster);
+  const enemy = { ...resolved, fixedLevel: deps.modeLevel ?? resolved.fixedLevel };
   const slots = withHpRatios(
     team,
     team.slots.map((slot, i) => inputSlot(team, slot, i, deps, enemy)),

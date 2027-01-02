@@ -4,6 +4,7 @@ import type { EnemyContent, ModelNote } from '@nikke/core';
 import { useContext, useMemo } from 'react';
 import { ListOrderContext } from '../useListOrder.ts';
 import type { NotesSummarySlot } from '../inputView.ts';
+import { RAID_MODE_DEFS, type RaidMode } from '../parties.ts';
 import { slotNoteItems, teamReadsOf, type NoteItem } from '../slotNotes.ts';
 import type { Downtime, DowntimeKind, EnemyKind, ResolvedEnemy } from '../team.ts';
 
@@ -121,6 +122,34 @@ function enemyItems(enemy: ResolvedEnemy): Item[] {
   ];
 }
 
+/** モードごとの行（plan/design-coop-mode.md 8 節） */
+const MODE_ITEMS: Record<RaidMode, readonly Item[]> = {
+  solo: [],
+  union: [],
+  coop: [
+    {
+      level: 'assumed',
+      text: '協同作戦の、ニケの LV40 固定と、初めに入れてある戦闘時間 120 秒は、攻略サイトの情報による値（実機で確かめていない）。戦闘時間は敵の詳細設定で直せる。スペック固定が ON の間は、LV もスペック固定の値を使う',
+    },
+    {
+      level: 'outOfScope',
+      text: '協同作戦の値は、出すニケを比べる目安。オートの射撃で計算するので、手動で戦う「挑戦」のスコアとは合わない。バーストの押し遅れや、途中で倒れることも入れない',
+    },
+    {
+      level: 'outOfScope',
+      text: '協同作戦で 5 人が 1 体ずつ操作することは、計算に入れない（操作キャラは 1 体）。チャージ武器の多い部隊では、バーストの回る速さが違いうる',
+    },
+    {
+      level: 'outOfScope',
+      text: '協同作戦の日替わりの決まり（企業ごとの攻撃力の上昇など）と、同じニケを 2 人が出すことは、計算に入れない',
+    },
+    {
+      level: 'assumed',
+      text: '協同作戦のほかの参加者のニケも、スロットに入っている育成と、共通育成のリサイクルルームで計算する',
+    },
+  ],
+};
+
 /** 画面に欄の無い入力の既定（inputView.ts の冒頭）。欄が無いので変えられないことを知らせる */
 const INPUT_DEFAULTS: Item[] = [
   {
@@ -191,10 +220,12 @@ function ItemList({ items }: { items: readonly Item[] }) {
 }
 
 export function NotesSummary({
+  mode,
   slots,
   enemyNotes,
   enemy,
 }: {
+  mode: RaidMode;
   slots: readonly (NotesSummarySlot | null)[];
   /** 敵の出来事の注記（未実装の種類・近似）。出来事が無ければ空 */
   enemyNotes: readonly ModelNote[];
@@ -212,6 +243,12 @@ export function NotesSummary({
       <summary>この計算の前提と、実戦と違いうる点</summary>
       <h3>モデル全体</h3>
       <ItemList items={MODEL_WIDE} />
+      {MODE_ITEMS[mode].length > 0 && (
+        <>
+          <h3>{RAID_MODE_DEFS[mode].label}</h3>
+          <ItemList items={MODE_ITEMS[mode]} />
+        </>
+      )}
       <h3>敵と射撃条件</h3>
       <ItemList items={enemyItems(enemy)} />
       <h3>画面に無い入力の既定</h3>

@@ -22,6 +22,7 @@ import {
 export const FORMATION_KEYS: Record<RaidMode, string> = {
   solo: 'nikke-calc.formations.v1',
   union: 'nikke-calc.union.formations.v1',
+  coop: 'nikke-calc.coop.formations.v1',
 };
 
 /** 保存した 1 件。parties は読むときに確かめる（読めない件も、消すまで残す） */

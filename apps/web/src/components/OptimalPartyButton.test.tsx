@@ -237,6 +237,17 @@ describe('OptimalPartyButton', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
+  it('searches the coop party with the level the mode fixes', async () => {
+    renderScreen({ team: withCharacters([I, II, III]), parties: initialParties('coop') });
+    await start();
+    await finish();
+    const levels = FakeWorker.instances
+      .flatMap((w) => w.posted)
+      .filter((r) => selectRequestOf(r) === null)
+      .flatMap((r) => r.input.slots.flatMap((s) => (s === null ? [] : [s.growth.level])));
+    expect(new Set(levels)).toEqual(new Set([40]));
+  });
+
   it('shows the step and the number of teams it has evaluated', async () => {
     renderScreen(BASE());
     await start();

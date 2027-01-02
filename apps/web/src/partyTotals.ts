@@ -1,22 +1,23 @@
 // 全編成の合計ダメージ（App.tsx の「合計ダメージ」の枠）。選んでいないほかの編成の計算の入力を、選んでいる編成と同じ
-// buildInputView で作る（共通の設定はいまの画面のもの。敵は、ソロレイドでは共通の設定、ユニオンレイドでは編成のもの）。計算は useBatchComputation、選んでいる編成の値は画面の計算の結果
+// buildInputView で作る（共通の設定はいまの画面のもの。敵は、編成が敵を持つモードでは編成のもの、ほかでは共通の設定）。計算は useBatchComputation、選んでいる編成の値は画面の計算の結果
 import type { TeamInput } from '@nikke/core';
 import { buildInputView, type InputDeps } from './inputView.ts';
 import type { Computed, ScreenResult } from './compute.ts';
-import { partyHasCharacters, withParty, type PartiesState, type SharedSettings } from './parties.ts';
+import { RAID_MODE_DEFS, partyHasCharacters, withParty, type PartiesState, type SharedSettings } from './parties.ts';
 import { slotSkillsStatus, type SkillDefinitionCache } from './useSkillDefinitions.ts';
 
 /** 編成ごとの計算の入力。active は選んでいる編成（画面の計算を使う）、empty はニケのいない編成、loading はデータの読み込み中 */
 export type PartyInput =
   { kind: 'active' } | { kind: 'empty' } | { kind: 'loading' } | { kind: 'ready'; input: TeamInput };
 
-export type PartyInputDeps = Omit<InputDeps, 'skillsStatuses'> & {
+export type PartyInputDeps = Omit<InputDeps, 'skillsStatuses' | 'modeLevel'> & {
   skills: SkillDefinitionCache;
   /** 読み込みに失敗したキャラ（そのスロットは合計から除く。選んでいる編成と同じ） */
   characterErrors: ReadonlyMap<number, string>;
 };
 
 export function partyInputs(state: PartiesState, shared: SharedSettings, deps: PartyInputDeps): PartyInput[] {
+  const modeLevel = RAID_MODE_DEFS[state.mode].fixedLevel;
   return state.parties.map((party, i): PartyInput => {
     if (i === state.active) return { kind: 'active' };
     if (party === null || !partyHasCharacters(party)) return { kind: 'empty' };
@@ -31,7 +32,7 @@ export function partyInputs(state: PartiesState, shared: SharedSettings, deps: P
           skillsStatuses[k]?.kind === 'loading'),
     );
     if (loading) return { kind: 'loading' };
-    return { kind: 'ready', input: buildInputView(team, { ...deps, skillsStatuses }).input };
+    return { kind: 'ready', input: buildInputView(team, { ...deps, skillsStatuses, modeLevel }).input };
   });
 }
 

@@ -108,12 +108,14 @@ export function inputDepsOf(
   team: TeamState,
   masters: BuildMasters,
   enemyMaster: EnemyPresetMaster | null,
+  modeLevel: number | null,
 ): InputDeps {
   return {
     characters: data.characters,
     skillsStatuses: team.slots.map((s) => (s.resourceId === null ? null : slotSkillsStatus(data.skills, s.resourceId))),
     masters,
     enemyMaster,
+    modeLevel,
   };
 }
 

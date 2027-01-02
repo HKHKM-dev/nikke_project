@@ -13,6 +13,7 @@ import { INITIAL_TEAM_STATE, teamReducer, type TeamAction } from './team.ts';
 import { useCharacterCache } from './useCharacterCache.ts';
 import {
   INITIAL_PARTIES,
+  RAID_MODE_DEFS,
   exchangePartySlots,
   otherPartyResourceIds,
   bossGroupOf,
@@ -50,7 +51,7 @@ export function App() {
   // 見出しの行の、画面ごとの中身を差し込む所（クラシックの合計ダメージと最適編成計算）
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
   const [team, dispatch] = useReducer(teamReducer, INITIAL_TEAM_STATE);
-  // モードと、そのモードの編成の組（parties.ts。ソロレイドは 01〜05、ユニオンレイドは 01〜03）。選んでいる編成の中身は team
+  // モードと、そのモードの編成の組（parties.ts。ソロレイドは 01〜05、ユニオンレイドは 01〜03、協同作戦は 1 つ）。選んでいる編成の中身は team
   const [parties, setParties] = useState<PartiesState>(INITIAL_PARTIES);
   // 育成のマスタと敵のプリセット（起動時に 1 回読む）。敵のプリセットは、選んでいるモードで使うものだけにして下へ渡す
   const { masters, mastersError, enemyMaster: allEnemies } = useMasters(BASE_URL);
@@ -131,8 +132,9 @@ export function App() {
         skillsStatuses,
         masters,
         enemyMaster,
+        modeLevel: RAID_MODE_DEFS[parties.mode].fixedLevel,
       }),
-    [team, cache.characters, skillsStatuses, masters, enemyMaster],
+    [team, cache.characters, skillsStatuses, masters, enemyMaster, parties.mode],
   );
   // 計算は Web Worker で回す（plan/design-unify-sim-calc.md 6.2 節）。欄の表示は計算を待たない。計算中は前の結果を出したまま印を出し、
   // 古い入力の結果は捨てる（compute.ts の LatestComputeQueue）。

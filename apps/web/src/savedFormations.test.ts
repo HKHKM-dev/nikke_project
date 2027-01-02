@@ -66,6 +66,7 @@ describe('savedFormations', () => {
     expect(FORMATION_KEYS).toEqual({
       solo: 'nikke-calc.formations.v1',
       union: 'nikke-calc.union.formations.v1',
+      coop: 'nikke-calc.coop.formations.v1',
     });
   });
 
