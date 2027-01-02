@@ -120,7 +120,7 @@ export const resetPartyBuild = session.reset;
  * 入れる（入れた後・手で入れ替えた後も、覚えは残る。plan/design-optimal-party-build-stage2b.md 3.1 節）。選んでいる編成の番号は見ない。
  * 敵は、値の鍵に入れず、覚えの区分にする（敵を替えても、前の敵の覚えは残る。plan/design-optimal-party-build-stage4.md 2.5 節）。
  * 編成ごとの敵（team.ts の enemyKeyOf）は、探索の鍵に入れる。
- * teams: 全部の編成の中身。candidates: 候補のニケの集合の鍵
+ * teams: 全部の編成の中身。candidates: 候補と、そのうち必ず残すニケの、集合の鍵
  */
 export function partyBuildConditions(c: {
   teams: readonly TeamState[];

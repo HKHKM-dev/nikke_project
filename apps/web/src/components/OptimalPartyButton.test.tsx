@@ -502,6 +502,7 @@ describe('OptimalPartyButton', () => {
 describe('buildStepOf', () => {
   it('numbers the phases, and keeps the number through a reselection', () => {
     expect(build.buildStepOf({ kind: 'solo' }, 1)).toBe(1);
+    expect(build.buildStepOf({ kind: 'screen' }, 1)).toBe(1);
     expect(build.buildStepOf({ kind: 'exchange', from: 'seeds', pass: 0 }, 1)).toBe(2);
     expect(build.buildStepOf({ kind: 'exchange', from: 'current', pass: 1 }, 2)).toBe(2);
     expect(build.buildStepOf({ kind: 'select' }, 2)).toBe(2);

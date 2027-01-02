@@ -30,6 +30,7 @@ function setupOf(
   const setup: BuildSetup = {
     current,
     pool,
+    sure: new Set(pool),
     groups: current.map(() => 0),
     controlledSlot: 2,
     stepOf,

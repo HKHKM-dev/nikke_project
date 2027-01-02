@@ -75,8 +75,8 @@ export type BuildSetup = {
   current: readonly Members[];
   /** 候補のニケ（組み直す編成にいる候補のニケを含む。この順に試し、同じ値なら先のものを採る） */
   pool: readonly number[];
-  /** 必ず残す候補。ほかの候補は、1 編成を組んでみて、上位に入ったものだけ残す。無ければ、全員を残す */
-  sure?: ReadonlySet<number>;
+  /** 必ず残す候補。ほかの候補は、1 編成を組んでみて、上位に入ったものだけ残す */
+  sure: ReadonlySet<number>;
   /** 編成ごとの、敵の組の番号（current の順。0 から詰めた番号） */
   groups: readonly number[];
   /** 操作キャラの枠（1 人だけの編成で、ニケを置く枠） */
@@ -515,7 +515,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
   };
   /** 候補を絞る（手順の 1.）。敵の組ごとに 1 編成を組み、残すニケを合わせる */
   const screen = async () => {
-    if (sure === undefined || pool.every((id) => sure.has(id))) return;
+    if (pool.every((id) => sure.has(id))) return;
     enter({ kind: 'screen' });
     const keep = new Set<number | null>(sure);
     for (let g = 0; g < groupCount; g++) {
