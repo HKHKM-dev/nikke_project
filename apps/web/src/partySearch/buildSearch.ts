@@ -75,6 +75,8 @@ export type BuildSetup = {
   current: readonly Members[];
   /** 候補のニケ（組み直す編成にいる候補のニケを含む。この順に試し、同じ値なら先のものを採る） */
   pool: readonly number[];
+  /** 1 つの編成に同じニケを 2 体以上入れるか（編成の間では、入れられるモードでも重ねない） */
+  allowSame?: boolean;
   /** 必ず残す候補。ほかの候補は、1 編成を組んでみて、上位に入ったものだけ残す */
   sure: ReadonlySet<number>;
   /** 編成ごとの、敵の組の番号（current の順。0 から詰めた番号） */
@@ -222,7 +224,7 @@ export function assignedTeams<T extends Scored & { group: number }>(
 export const groupOrders: (groups: readonly number[]) => number[][] = distinctOrders;
 
 export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
-  const { current, controlledSlot, stepOf, canFullBurst, sure } = setup;
+  const { current, controlledSlot, stepOf, canFullBurst, sure, allowSame = false } = setup;
   /** 候補（screen が絞る） */
   let pool = setup.pool;
   const k = current.length;
@@ -292,6 +294,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       measurer,
       group,
       pool: candidates,
+      allowSame,
       canFullBurst,
       prune: BUILD_PRUNE,
       ...(prior === undefined ? {} : { kept: new Set([...prior, ...placed]) }),
@@ -507,6 +510,7 @@ export async function buildParties(setup: BuildSetup): Promise<BuildResult> {
       measurer: by,
       group,
       pool: from,
+      allowSame,
       canFullBurst,
       prune: BUILD_PRUNE,
       ...(onKept === undefined ? {} : { onKept }),

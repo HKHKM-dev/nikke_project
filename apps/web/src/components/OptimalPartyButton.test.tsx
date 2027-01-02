@@ -248,19 +248,18 @@ describe('OptimalPartyButton', () => {
     expect(new Set(levels)).toEqual(new Set([40]));
   });
 
-  it('builds the coop party with one of each nikke, from a party that has the same nikke twice', async () => {
+  it('builds the coop party with the same nikke more than once', async () => {
     const { onAdoptParties } = renderScreen({
       team: withCharacters([III, III, I, II]),
       parties: initialParties('coop'),
     });
     await start();
     await finish();
-    const placed = onAdoptParties.mock.calls[0]![0].get(0)!;
-    expect(placed.every((id) => id !== null)).toBe(true);
-    expect(new Set(placed).size).toBe(5);
+    // フルバーストに要る I と II のほかは、値のいちばん大きい III
+    expect([...onAdoptParties.mock.calls[0]![0].get(0)!].sort()).toEqual([I, II, III3, III3, III3].sort());
   });
 
-  it('keeps the same nikke placed twice when no party of distinct nikkes is better', async () => {
+  it('places nothing when the coop party already has the best nikkes', async () => {
     const { onAdoptParties } = renderScreen({
       team: withCharacters([III3, III3, III3, I, II]),
       parties: initialParties('coop'),

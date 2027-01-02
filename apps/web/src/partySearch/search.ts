@@ -106,7 +106,7 @@ export function distinctOrders<T>(items: readonly T[]): T[][] {
   return out;
 }
 
-/** members の並べ方の全部（同じ並びは 1 つ。members 自身を含む）。members のニケは重ならない */
+/** members の並べ方の全部（同じ並びは 1 つ。members 自身を含む） */
 export function seatings(members: Members): Members[] {
   return distinctOrders(members);
 }
@@ -215,6 +215,8 @@ export type ImproveSetup = {
   group: number;
   /** 候補のニケ（この順に試し、同じ値なら先のものを採る。編成にいるニケは飛ばす） */
   pool: readonly number[];
+  /** 編成にいるニケも飛ばさない（1 つの編成に同じニケを 2 体以上入れる。parties.ts の RAID_MODE_DEFS の sameNikke） */
+  allowSame?: boolean;
   canFullBurst: (members: Members) => boolean;
   /**
    * 足切り: 2 周目からは、1 周目の枠ごとの上位 prune 人を合わせた候補だけを試す（席の並びの後の周も同じ候補。
@@ -236,7 +238,7 @@ export type ImproveSetup = {
  * （その時点の編成でも、試す編成のどれでも起きないときは絞らない）。measurer に end が付いたら、そこまでの編成を返す
  */
 export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<Scored> {
-  const { measurer, pool, canFullBurst, prune } = setup;
+  const { measurer, pool, allowSame = false, canFullBurst, prune } = setup;
   let best = start;
   /** 足切りで残した候補（渡されなければ、1 周目が済むまでは null） */
   let kept: ReadonlySet<number> | null = setup.kept ?? null;
@@ -269,16 +271,16 @@ export async function improveTeam(start: Scored, setup: ImproveSetup): Promise<S
         const base = best.members;
         const allowed = kept;
         const batch = pool
-          .filter((id) => !base.includes(id) && (allowed === null || allowed.has(id)))
+          .filter((id) => (allowSame ? base[slot] !== id : !base.includes(id)) && (allowed === null || allowed.has(id)))
           .map((id) => base.map((member, i) => (i === slot ? id : member)));
         const { measured, improved } = await improve(batch);
         if (improved) changed = true;
         if (measurer.end !== null) return best;
         if (prune !== undefined && kept === null) {
-          // 候補ごとの値で、順位を付ける（置いた候補は、並びのうち、元の編成にいないニケ）
+          // 候補ごとの値で、順位を付ける
           const top = new Map<number, number>();
           for (const m of measured) {
-            const id = m.members.find((member) => member !== null && !base.includes(member))!;
+            const id = m.members[slot]!;
             if (m.total > (top.get(id) ?? -Infinity)) top.set(id, m.total);
           }
           const ranked = [...top].sort((a, b) => b[1] - a[1]).slice(0, prune);
