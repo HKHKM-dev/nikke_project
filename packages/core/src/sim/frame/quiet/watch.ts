@@ -2,7 +2,7 @@
 // フレームで何かをする仕組みは、次のどれかを必ず知らせる: 止まるフレーム（stopAt・stopBefore）・射撃の回数（count）・件の変化（changed）・
 // 件の境目（watchItemEdges）・早送りできないこと（unsupported）。知らせが抜けると、そのフレームを飛ばして値がずれる。
 // 抜けは __tests__/quietFrames.isolated.test.ts（全キャラで、早送りのある・なしを比べる）で見つける。
-import type { NamedStateId } from '../../../skills/states.ts';
+import { statesMatching, type NamedStateId } from '../../../skills/states.ts';
 import type { ShotCountKind } from '../../../skills/types.ts';
 import type { FirstPassResult } from '../firstPass.ts';
 import {
@@ -72,6 +72,10 @@ export function createQuietWatch(frames: number, slotCount: number) {
   const mark = (f: number, kind: number): void => {
     if (f >= 0 && f < frames && MARKS[f]! < kind) MARKS[f] = kind;
   };
+  let allEdges = false;
+  const edgeStates = new Set<NamedStateId>();
+  const watchesEdgesOf = (state: NamedStateId | undefined): boolean =>
+    allEdges || (state !== undefined && edgeStates.has(state));
   const watch = {
     /** フレームに予約したゲージと、フレーム × SLOTS + 枠 に着くゲージの回数（どちらも早送りと共有する） */
     gauges: GAUGES,
@@ -89,9 +93,7 @@ export function createQuietWatch(frames: number, slotCount: number) {
     isSupported: (): boolean => supported,
     /** 早送りの核が知らない仕組みがある（when が真のとき）。1 つでもあれば、この回は早送りしない */
     unsupported: (when: boolean): void => {
-      if (!when) return;
-      supported = false;
-      watch.itemEdges = false;
+      if (when) supported = false;
     },
     /** フレーム f で、射手の後の手順を通す */
     stopAt: (f: number): void => mark(f, MARK_AFTER),
@@ -99,21 +101,29 @@ export function createQuietWatch(frames: number, slotCount: number) {
     stopBefore: (f: number): void => mark(f, MARK_BEFORE),
     /**
      * 件の変わったフレーム・次のフレーム・終わりで何かが起きる仕組みがある（when が真のとき）。以後に読む件の境目と、件の変わった次の
-     * フレームで止まる
+     * フレームで止まる。見る件が状態 state のものだけなら state を渡す（ほかの件では止まらない）
      */
-    watchItemEdges: (when: boolean): void => {
-      if (when && supported) watch.itemEdges = true;
+    watchItemEdges: (when: boolean, state?: NamedStateId): void => {
+      if (!when) return;
+      if (state === undefined) allEdges = true;
+      else for (const s of statesMatching(state)) edgeStates.add(s);
+      watch.itemEdges = true;
     },
+    /** 境目で止まる件があるか */
     itemEdges: false,
-    /** フレーム f に件の始まりを入れた */
-    itemStarts: (f: number): void => {
-      if (!watch.itemEdges) return;
+    /** フレーム f に、状態 state（無名なら undefined）の件の始まりを入れた */
+    itemStarts: (f: number, state: NamedStateId | undefined): void => {
+      if (!watchesEdgesOf(state)) return;
       mark(f, MARK_AFTER);
       mark(f + 1, MARK_AFTER);
     },
-    /** 件の列 key の件を読んだ（itemEdges のときだけ呼ぶ） */
-    readItems: (key: object, items: readonly { start: number; end: number }[]): void => {
-      if (seenItems.get(key) === items) return;
+    /** 状態 state の件の列 key の件を読んだ（itemEdges のときだけ呼ぶ） */
+    readItems: (
+      key: object,
+      items: readonly { start: number; end: number }[],
+      state: NamedStateId | undefined,
+    ): void => {
+      if (!watchesEdgesOf(state) || seenItems.get(key) === items) return;
       seenItems.set(key, items);
       for (const it of items) {
         mark(it.start, MARK_AFTER);
@@ -123,13 +133,17 @@ export function createQuietWatch(frames: number, slotCount: number) {
     },
     /** 件の入力・カウンタ・HP の割合の区間が変わった回数 */
     changes: 0,
+    /** そのうち、境目で止まる件に効きうるもの */
+    edgeChanges: 0,
     /** 件の列の外の、件を決める値（カウンタ・HP の割合の区間・見る状態の終わり・味方に配る while の件が見る射撃の記録）が変わった */
     changedOutside: (): void => {
       watch.changes += 1;
+      watch.edgeChanges += 1;
     },
-    /** 件の列 track の入力が変わった */
-    changed: (holder: number, track: object): void => {
+    /** 状態 state の件の列 track の入力が変わった */
+    changed: (holder: number, track: object, state: NamedStateId | undefined): void => {
       watch.changes += 1;
+      if (watchesEdgesOf(state)) watch.edgeChanges += 1;
       if (inputTracks.has(track)) versions[holder]! += 1;
     },
     /** 枠 slotIndex の入力（実効値・当たりなど）が件の列 track を読む。others は、その件がほかの件の列・HP の割合・カウンタで変わるか */
@@ -146,7 +160,7 @@ export function createQuietWatch(frames: number, slotCount: number) {
     },
     /** 自分の状態 state の間だけ数える回数。状態の間は発で止まる（数は今の計算の追い手が数える） */
     countInState: (slotIndex: number, count: ShotCountKind, state: NamedStateId): void => {
-      watch.watchItemEdges(true);
+      watch.watchItemEdges(true, state);
       watch.count(slotIndex, count === 'teamHit' ? 'teamHit' : 'normalShot', { n: 0 }, (f) =>
         watch.stateHeldAt(slotIndex, state, f) || watch.stateHeldAt(slotIndex, state, f - 1) ? 'stop' : 'off',
       );

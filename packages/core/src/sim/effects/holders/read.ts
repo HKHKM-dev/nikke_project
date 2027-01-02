@@ -20,6 +20,7 @@ import {
   type HolderLists,
   counterEffectiveFrom,
   grantedStateOf,
+  heldStateOf,
   unnamedEffectOf,
 } from './types.ts';
 import { ALL_READS, type TrackReads, buildTrackItems, maxStacksOf, setLength, whileItems } from './items.ts';
@@ -136,7 +137,7 @@ export function createRead({
   const { quiet } = options;
   const readItems = (track: HeldTrack): readonly HeldItem[] => {
     const items = builtItems(track);
-    if (quiet && quiet.itemEdges) quiet.readItems(track, items);
+    if (quiet && quiet.itemEdges) quiet.readItems(track, items, heldStateOf(track.origin));
     if (quiet && quiet.building && itemsSeen.get(track)!.reads.shots)
       quiet.shotReaders |= 1 << Math.max(0, track.holder);
     return items;
@@ -258,7 +259,7 @@ export function createRead({
   }));
   /** 消費のある件の列の、フルスタックの件の始まり（件の配列が変わったら作り直す。plan/design-normal-candidates-speed.md 3.2 節） */
   const fullStartsOf = new Map<HeldTrack, { items: readonly HeldItem[]; starts: Set<number> }>();
-  options.quiet?.watchItemEdges(consumingTracks.length > 0);
+  for (const { state } of consumingTracks) options.quiet?.watchItemEdges(true, state);
   const consumeFullStacks: HolderLists['consumeFullStacks'] = (frame) => {
     const out: FullStackEvent[] = [];
     for (const { holder, state, own } of consumingTracks) {

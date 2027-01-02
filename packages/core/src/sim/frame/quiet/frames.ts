@@ -107,12 +107,19 @@ export function createQuietFrames({
   const inputs: (SlotInput | null)[] = slots.map(() => null);
   const stateOf = (i: number): ShooterState => (activeWeapon[i] !== null ? changedShooters[i]! : shooters[i]!);
 
-  /** 枠 i の入力の版: 件の版に、持ち主の射撃の記録とフルバーストの窓の数を足す（どれも増えるだけなので、変われば和が変わる） */
-  const versionOf = (i: number): number =>
-    quiet.versionOf(i) +
-    (logs[i]!.reloadEnds?.length ?? 0) +
-    (logs[i]!.weaponChangeEnds?.length ?? 0) +
-    windowsOf().length;
+  /**
+   * 枠 i の入力の版: 件の版に、持ち主の射撃の記録とフルバーストの窓の数と、入力が読んだ射撃の列（shotReaders の枠）の発の数を足す
+   * （どれも増えるだけなので、変われば和が変わる）
+   */
+  const versionOf = (i: number, shotReaders: number): number => {
+    let version =
+      quiet.versionOf(i) +
+      (logs[i]!.reloadEnds?.length ?? 0) +
+      (logs[i]!.weaponChangeEnds?.length ?? 0) +
+      windowsOf().length;
+    for (let j = 0; shotReaders >> j !== 0; j++) if ((shotReaders >> j) & 1) version += logs[j]!.frames.length;
+    return version;
+  };
   /** 枠 i のフレーム f の入力を組む */
   const buildInput = (i: number, f: number): SlotInput => {
     const slot = slots[i]!;
@@ -191,12 +198,27 @@ export function createQuietFrames({
     endAtSpanEdge(options.hitRates?.[i], f, quiet);
     endAtSpanEdge(flights[i]?.shot, f, quiet);
     if (rowKey !== undefined) endAtSpanEdge(flights[i]?.weaponChanges[rowKey], f, quiet);
-    return { until: quiet.until, version: versionOf(i), shotReaders: quiet.shotReaders, params, uncharged };
+    return {
+      until: quiet.until,
+      version: versionOf(i, quiet.shotReaders),
+      shotReaders: quiet.shotReaders,
+      params,
+      uncharged,
+    };
   };
+
+  /**
+   * 次のフレームも残りの手順を通すか: 即時効果を当てた（クールタイムが縮むと、バーストの候補が次のフレームに現れうる）か、件の境目を見る仕組みが
+   * あって件が変わった。フレーム 0 は、戦闘開始時のきっかけが発火するので通す
+   */
+  let settling = true;
+  let changesBefore = 0;
+  let instantsBefore = 0;
 
   /** フレーム f から核に任せられるか（入力も組む） */
   const canAdvance = (f: number): boolean => {
-    if (untargetable.some((b) => b.start <= f && f <= b.end)) return false;
+    // 進めないと分かっているフレームは、入力を組まずに今の計算で進める
+    if (settling || K.MARKS[f] !== 0) return false;
     for (let i = 0; i < slots.length; i++) {
       if (slots[i] === null) continue;
       // 止まりが明けるフレームは構え直す
@@ -208,7 +230,7 @@ export function createQuietFrames({
       if (holdsUntilEffect[i] !== undefined && activationsOf().some((a) => a.slotIndex === i && effectFrameOf(a) >= f))
         return false;
       let input = inputs[i]!;
-      if (input === null || f >= input.until || input.version !== versionOf(i) || input.shotReaders !== 0)
+      if (input === null || f >= input.until || input.version !== versionOf(i, input.shotReaders))
         input = inputs[i] = buildInput(i, f);
       if (activeWeapon[i] !== (input.params.weapon?.id ?? null)) {
         // 持ち替えるフレームは今の計算で進め、持ち替えた後に組み直す
@@ -359,14 +381,6 @@ export function createQuietFrames({
     }
   };
 
-  /**
-   * 次のフレームも残りの手順を通すか: 即時効果を当てた（クールタイムが縮むと、バーストの候補が次のフレームに現れうる）か、件の境目を見る仕組みが
-   * あって件が変わった。フレーム 0 は、戦闘開始時のきっかけが発火するので通す
-   */
-  let settling = true;
-  let changesBefore = 0;
-  let instantsBefore = 0;
-
   return {
     canAdvance,
     /**
@@ -406,7 +420,7 @@ export function createQuietFrames({
       });
       const charging = controller.phase === 'charging';
       K.RESULT[K.OUT_STORED] = controller.gauge;
-      const next = settling ? f : nextBurstFrame(f);
+      const next = nextBurstFrame(f);
       const frame = K.run(f, end, next, frames, counts.length, adders.length, charging, controller.timing.gaugeMax);
       const stopped = K.RESULT[K.OUT_STOPPED] !== 0;
       if (charging) controller.gauge = K.RESULT[K.OUT_STORED]!;
@@ -426,11 +440,11 @@ export function createQuietFrames({
     },
     /** フレームの残りの手順の前と後に呼ぶ */
     beforeRest: (): void => {
-      changesBefore = quiet.changes;
+      changesBefore = quiet.edgeChanges;
       instantsBefore = instants.length;
     },
     afterRest: (): void => {
-      settling = instants.length !== instantsBefore || (quiet.itemEdges && quiet.changes !== changesBefore);
+      settling = instants.length !== instantsBefore || (quiet.itemEdges && quiet.edgeChanges !== changesBefore);
     },
   };
 }

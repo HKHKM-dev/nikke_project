@@ -36,7 +36,7 @@ export function createLandingGauge({ quiet, frames, lists, pendingGauge, slots }
   const receives = slots.map((_, i) => allyAdders.some((a) => a.slotIndex !== i));
   /** フレーム × SLOTS + 枠 に着くゲージの回数（期待値。早送りするときは核と共有する） */
   const allyHits = quiet?.allyHits ?? new Float64Array(allyAdders.length === 0 ? 0 : frames * SLOTS);
-  quiet?.watchItemEdges(allyAdders.length > 0);
+  for (const { whileState } of allyAdders) if (whileState !== null) quiet?.watchItemEdges(true, whileState);
   if (quiet && allyAdders.length > 0) quiet.ally = { adders: allyAdders, receives, gauges: allyGauges };
   const reserveAllyHits = (i: number, at: number, hits: number): void => {
     if (allyAdders.length === 0) return;

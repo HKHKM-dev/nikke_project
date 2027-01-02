@@ -571,7 +571,7 @@ export function createRegister({
       slots.map(() => false),
     );
   for (const l of leads.values()) for (const f of l.early.keys()) options.quiet?.stopAt(f);
-  options.quiet?.watchItemEdges(stateEndTracks.length > 0);
+  for (const { state } of stateEndTracks) options.quiet?.watchItemEdges(true, state);
   // 自分の HP が閾値まで下がると終わる付与は、HP の動きを毎フレーム見る
   options.quiet?.unsupported(selfHpUntilTracks.length > 0);
   const registerBattleStart: HolderLists['registerBattleStart'] = () => {

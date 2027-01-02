@@ -543,7 +543,8 @@ function createCounterSources(
     if (slot === null || slot.definition === null) return;
     for (const effect of resolveCounterChanges(slot.definition, slot.character, slot.levels)) {
       const t = effect.trigger;
-      options.quiet?.watchItemEdges(isEndedTrigger(t));
+      if (isEndedTrigger(t)) options.quiet?.watchItemEdges(true, t.ended);
+      if (isResolvedApplied(t)) options.quiet?.watchItemEdges(true, t.applied);
       counterSources.push({
         sourceSlotIndex,
         effect,
