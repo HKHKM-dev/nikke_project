@@ -42,6 +42,7 @@ import type {
 import { type BuffStat, isEnemyHeldStat, type SelfStateCondition, type TimerTrigger } from '../../../skills/types.ts';
 import type { SkillSlot } from '../../../types.ts';
 import type { AppliedRecord, ConditionSkip, SlotBuffState, TimelineSlot } from '../timeline.ts';
+import type { QuietWatch } from '../../frame/quiet/watch.ts';
 
 /**
  * 件の列の持ち主（plan/design-holder-effects.md 2.8 節）。0 以上は味方の枠、ENEMY は敵（1 体の前提）。
@@ -346,6 +347,8 @@ export type HolderListsOptions = {
    * 件の登録は全部の出どころを毎フレーム見て、追い手が、呼ばなくてよいフレームの見方（sim/effects/triggers.ts の pollCheckedTracker）を確かめる
    */
   verifyItems?: boolean;
+  /** 静かなフレームの早送り（sim/frame/quiet/）に、件の変化と止まるフレームを知らせる口。省略は早送りしない */
+  quiet?: QuietWatch | null;
   /**
    * 1 パス目も件の始まりから見る（plan/design-explosive-round-lead.md 5.2 節の案 1）: leadFrames のある付与の、前の回で発火した発の
    * フレーム（leadShotKey ごと）。渡された発は、発 − leadFrames のフレームで件を登録し、発のフレームでは足さない（sim/frame/firstPass.ts の

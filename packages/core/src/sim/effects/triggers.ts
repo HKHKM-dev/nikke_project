@@ -47,6 +47,7 @@ import {
 } from '../../skills/types.ts';
 import type { NamedStateId } from '../../skills/states.ts';
 import { GAME_SECONDS_PER_FRAME } from '../../time.ts';
+import type { QuietWatch } from '../frame/quiet/watch.ts';
 
 /** 1 枠の 1 回の射撃 */
 export type ShotEvent = {
@@ -546,8 +547,9 @@ export function createTriggerTracker(
   slotIndex: number,
   scheduleModel: BurstScheduleModel | null,
   everyAt?: ShotCountEveryAt,
+  quiet?: QuietWatch | null,
 ): TriggerTracker {
-  return createPolledTracker(trigger, slotIndex, scheduleModel, everyAt).fires;
+  return createPolledTracker(trigger, slotIndex, scheduleModel, everyAt, quiet).fires;
 }
 
 /** createTriggerTracker の追い手と、射撃のほかの出来事が無いフレームでの見方（件の一覧の firesOf が、件の登録の見回りに使う） */
@@ -556,8 +558,9 @@ export function createPolledTracker(
   slotIndex: number,
   scheduleModel: BurstScheduleModel | null,
   everyAt?: ShotCountEveryAt,
+  quiet?: QuietWatch | null,
 ): { poll: ShotsOnlyPoll; fires: TriggerTracker } {
-  return trackerBody(trigger, slotIndex, scheduleModel, everyAt);
+  return trackerBody(trigger, slotIndex, scheduleModel, everyAt, quiet);
 }
 
 /** 追い手の中身（発火の数か、0・1 の代わりの真偽を返す）と、射撃のほかの出来事が無いフレームでの見方 */
@@ -571,8 +574,9 @@ function trackerBody(
   slotIndex: number,
   scheduleModel: BurstScheduleModel | null,
   everyAt?: ShotCountEveryAt,
+  quiet?: QuietWatch | null,
 ): PolledFires {
-  let count = 0;
+  const counter = { n: 0 };
   let lastEventFrame: number | undefined;
   const t = trigger;
   if (isResolvedShotCount(t)) {
@@ -595,7 +599,7 @@ function trackerBody(
         if (ev.fullBurstEnd) inFullBurst = false;
         if (ev.fullBurstStart) {
           inFullBurst = true;
-          if (t.reset === 'fullBurstStart') count = 0;
+          if (t.reset === 'fullBurstStart') counter.n = 0;
         }
         if (t.during === 'fullBurst' && !inFullBurst) return false;
       }
@@ -605,8 +609,8 @@ function trackerBody(
       if (readsTeamShots) {
         const weight = teamShotWeight('teamAmmo', ev.shots);
         const every = t.every;
-        const fired = crossedMultiples(count, weight, every) > 0;
-        count += weight;
+        const fired = crossedMultiples(counter.n, weight, every) > 0;
+        counter.n += weight;
         return fired ? 1 : 0;
       }
       const shot = ev.shots[slotIndex];
@@ -616,8 +620,8 @@ function trackerBody(
       // 確率のきっかけは、回数の量が正の射撃のたびに引く（同じフレームの発は発の数だけ。付く確率は sim/effects/chance.ts。
       // plan/design-soldier-eg.md 3.1 節）
       if (t.chance !== undefined) return oneShotWeight(t.count, shot) > 0 ? shotsOf(shot) : 0;
-      const next = countShotEvent(count, t.count, shot, everyAt?.(ev.frame) ?? t.every);
-      count = next.count;
+      const next = countShotEvent(counter.n, t.count, shot, everyAt?.(ev.frame) ?? t.every);
+      counter.n = next.count;
       // ソーダ：トゥインクルバニー S1 の数え方（V-0443）: 窓の外の発も数え、窓の外で届いた回は発火せずに過ぎる
       if (t.firesDuring === 'fullBurst' && !inFullBurst) return false;
       // 使用武器の変更で持ち替えた武器の発のときだけ発火する（数えるのは基礎の武器の発も）（V-0530）
@@ -626,6 +630,13 @@ function trackerBody(
       if (t.firesOutside === 'weaponChange' && shot.weaponChange === true) return false;
       return next.fires;
     };
+    quiet?.count(slotIndex, t.count, counter, () => {
+      if (t.during === 'fullBurst' && !inFullBurst) return 'off';
+      if (t.chance !== undefined || t.minPellets !== undefined || everyAt !== undefined) return 'stop';
+      if (t.firesDuring === 'fullBurst' && !inFullBurst) return Infinity;
+      if (t.firesDuring === 'weaponChange' && !quiet.holdsChangedWeapon(slotIndex)) return Infinity;
+      return t.every;
+    });
     return { poll, fires };
   }
   // 時間の周期のトリガーは出来事の列に無いフレームで起きるので、ここでは追わない（sim/effects/triggerFrames.ts の triggerFires が並べる）
@@ -708,11 +719,11 @@ function trackerBody(
         lastEventFrame !== undefined &&
         (ev.frame - lastEventFrame) * GAME_SECONDS_PER_FRAME > t.resetAfterSeconds
       )
-        count = 0;
+        counter.n = 0;
       lastEventFrame = ev.frame;
-      count += 1;
+      counter.n += 1;
       // atMost 回目まで（plan/design-diesel-ws.md 2.1 節）
-      return count >= t.atLeast && (t.atMost === undefined || count <= t.atMost);
+      return counter.n >= t.atLeast && (t.atMost === undefined || counter.n <= t.atMost);
     });
   }
   switch (t) {

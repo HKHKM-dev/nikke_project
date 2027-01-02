@@ -72,9 +72,12 @@ export function createBurstStep({
   instants,
   lists,
   passive,
+  quiet,
   slots,
   untargetable,
 }: FirstPassBase & InstantSources & BurstScheduleLayer) {
+  // 発動の後に付いた T4 の▼は、付いた次のフレームに CT を縮める（stepBurst）
+  quiet?.watchItemEdges(slots.some((_, i) => lists.hasBurstCooldownTracks(i)));
   // T4 の▼ の件を持ちうる枠の、最後の発動（発動の後に付いた▼ の縮めた長さを足す先）
   const lastActivationOf = new Map<number, BurstActivation>();
   // まだ窓に足していない延長（予約）の記録。窓を作ったら残し、窓を作らずにチェーンが切れたら（状態機械が予約を捨てる）か
@@ -158,7 +161,10 @@ export function createBurstStep({
       // （発動のフレームより後に付いた件は、下の「発動の後に付いた▼」が縮める。同じ件を 2 回数えない。plan/design-skill-stage15.md 2.2 節。V-0566）
       const shorten = (a: BurstActivation, seconds: number) => {
         const applied = shortenCooldown(controller!, a.slotIndex, gameSecondsToFrames(seconds), f);
-        if (applied > 0) a.cooldownShortenedFrames = (a.cooldownShortenedFrames ?? 0) + applied;
+        if (applied <= 0) return;
+        a.cooldownShortenedFrames = (a.cooldownShortenedFrames ?? 0) + applied;
+        // このフレームに CT が明けたら、次のフレームから撃てる
+        quiet?.stopAt(f + 1);
       };
       for (let i = before; i < controller.activations.length; i++) {
         const a = controller.activations[i]!;

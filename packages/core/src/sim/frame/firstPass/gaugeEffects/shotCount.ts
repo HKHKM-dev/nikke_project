@@ -30,7 +30,7 @@ type CycleGaugeTracker = {
 };
 
 /** 射撃の回数で溜まるゲージ（段の循環・倍率ダメージのゲージ・射撃の回数のゲージ）の追跡を作る */
-export function createShotGaugeTrackers({ logs, slots }: FirstPassBase) {
+export function createShotGaugeTrackers({ quiet, logs, slots }: FirstPassBase) {
   // V-0030: 段のヒットでゲージを溜める循環。溜めるゲージは当たるフレームに予約する（pendingGauge）
   const cycleTrackers: CycleGaugeTracker[] = [];
   slots.forEach((slot, i) => {
@@ -109,6 +109,10 @@ export function createShotGaugeTrackers({ logs, slots }: FirstPassBase) {
       });
     }
   });
+  // 段の循環の間隔は窓で変わるので、数える発では必ず止まる（数は countCycles が数える）
+  for (const t of cycleTrackers)
+    quiet?.count(t.slotIndex, t.fullChargeOnly ? 'fullChargeShot' : 'normalShot', { n: 0 }, () => 'stop');
+  for (const t of [...damageGaugeTrackers, ...shotGaugeTrackers]) quiet?.count(t.slotIndex, t.count, t, () => t.every);
   return { cycleTrackers, damageGaugeTrackers, shotGaugeTrackers };
 }
 
@@ -149,7 +153,7 @@ export function createShotCountGauges({
         for (const d of t.gaugeHits[t.step]!) {
           const at = f + d;
           cycleGaugeHits.push({ slotIndex: t.slotIndex, shotFrame: f, frame: at, energy });
-          if (at < frames) pendingGauge.set(at, (pendingGauge.get(at) ?? 0) + energy);
+          if (at < frames) pendingGauge[at]! += energy;
         }
         t.step = (t.step + 1) % t.gaugeHits.length;
       }
@@ -185,7 +189,7 @@ export function createShotCountGauges({
       const energy = hitGaugeEnergy(t.slotIndex) * counted.fires;
       if (t.delayFrames === 0) gauge += energy;
       else if (f + t.delayFrames < frames) {
-        pendingGauge.set(f + t.delayFrames, (pendingGauge.get(f + t.delayFrames) ?? 0) + energy);
+        pendingGauge[f + t.delayFrames]! += energy;
       }
     }
     return gauge;

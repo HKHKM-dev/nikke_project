@@ -23,6 +23,7 @@ type DotGaugeShotCount = {
 
 /** ゲージを溜める持続ダメージを追い、付けたときと tick のゲージを足すか予約する */
 export function createDotGauges({
+  quiet,
   flights,
   frames,
   hitGaugeEnergy,
@@ -118,6 +119,8 @@ export function createDotGauges({
       });
     }
   });
+  quiet?.unsupported(timerDotFires.size > 0);
+  for (const t of dotGaugeTrackers) for (const e of t.effects) quiet?.count(t.slotIndex, e.count, e, () => e.every);
   const dotGauges: FirstPassResult['dotGauges'] = [];
   const trackDotBurstUse = dotGaugeTrackers.some((t) => t.onBurstUse);
   /** 持続ダメージがフレーム f に付いた。新しく決まった tick の分を、tick のフレームに予約する（どれも f より後） */
@@ -130,7 +133,7 @@ export function createDotGauges({
       if (tick <= f) throw new RangeError(`dot gauge tick at ${tick} is not after the fire at ${f}`);
       // 自動攻撃のヒットは、刻みのフレーム + 飛ぶ時間に着く（C-0504。ダメージの tick のフレームは変えない）
       const at = tick + flightFramesAt(t.flight, tick);
-      pendingGauge.set(at, (pendingGauge.get(at) ?? 0) + energy);
+      pendingGauge[at]! += energy;
       dotGauges.push({ slotIndex: t.slotIndex, kind: 'tick', frame: at, energy });
     }
   };
@@ -161,7 +164,7 @@ export function createDotGauges({
           gauge += energy;
           dotGauges.push({ slotIndex: t.slotIndex, kind: 'apply', frame: f, energy });
         } else if (f + t.applyDelay < frames) {
-          pendingGauge.set(f + t.applyDelay, (pendingGauge.get(f + t.applyDelay) ?? 0) + energy);
+          pendingGauge[f + t.applyDelay]! += energy;
           dotGauges.push({ slotIndex: t.slotIndex, kind: 'apply', frame: f + t.applyDelay, energy });
         }
       }

@@ -25,6 +25,7 @@ import type { GaugeEffects } from './gaugeEffects.ts';
 
 /** フレームの出来事を集める手順と、回復を当てる手順を作る */
 export function createFrameEvents({
+  quiet,
   activationsOf,
   burstModel,
   burstPauseAim,
@@ -93,18 +94,27 @@ export function createFrameEvents({
       }
       const at = effectFrameOf(a);
       if (at === f) burstEffects.push(a);
-      else if (at < frames) pendingBurstEffects.set(at, [...(pendingBurstEffects.get(at) ?? []), a]);
+      else if (at < frames) {
+        pendingBurstEffects.set(at, [...(pendingBurstEffects.get(at) ?? []), a]);
+        quiet?.stopAt(at);
+      }
     }
     // ヒットのフレームも同じに積む（遅れの無いキャラは本当の発動か、III なら 00.00。分かれたヒットはそれぞれ。hitFramesOf）
     for (const a of now)
       for (const at of hitFramesOf(a))
-        if (at < frames) pendingBurstHits.set(at, [...(pendingBurstHits.get(at) ?? []), a]);
+        if (at < frames) {
+          pendingBurstHits.set(at, [...(pendingBurstHits.get(at) ?? []), a]);
+          quiet?.stopAt(at);
+        }
     const burstHits = pendingBurstHits.get(f);
     if (burstHits !== undefined) pendingBurstHits.delete(f);
     for (const a of now) {
       if (a.enteredStep === null) continue;
       const at = stageEnterFrameOf(a, burstModel);
-      if (at < frames) pendingStageEntries.set(at, [...(pendingStageEntries.get(at) ?? []), a.enteredStep]);
+      if (at < frames) {
+        pendingStageEntries.set(at, [...(pendingStageEntries.get(at) ?? []), a.enteredStep]);
+        quiet?.stopAt(at);
+      }
     }
     const stageEntries = pendingStageEntries.get(f);
     if (stageEntries !== undefined) pendingStageEntries.delete(f);
@@ -231,6 +241,7 @@ export function createFrameEvents({
           const list = pendingHeals.get(at) ?? [];
           list.push({ sourceSlotIndex: src.sourceSlotIndex, slotIndex: target, effect: src.effect });
           pendingHeals.set(at, list);
+          quiet?.stopAt(at);
         }
       }
     };
@@ -247,6 +258,7 @@ export function createFrameEvents({
           const list = pendingCoverHeals.get(at) ?? [];
           if (!list.includes(target)) list.push(target);
           pendingCoverHeals.set(at, list);
+          quiet?.stopAt(at);
         }
       }
     }

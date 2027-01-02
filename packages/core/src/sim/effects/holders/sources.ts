@@ -260,7 +260,7 @@ function isOnEnemy(grant: ResolvedGrant, contents: readonly GrantContent[]): boo
  * 状態の間だけ効く常時の効果（while。plan/design-skill-stage9.md 1.3 節）。対象ごとに件の列（段 1.5）。
  * 件は出どころの枠の状態の件から作るので、始まりは登録しない（readWhileItems）
  */
-function createWhileSources({ frames, late, newTrack, slots }: SourceDeps) {
+function createWhileSources({ frames, late, newTrack, options, slots }: SourceDeps) {
   /**
    * 出どころの枠 × 閾値ごとの、HP の割合が閾値以上の区間の件（plan/design-hp-ratio-readers.md 2.1 節。開いて
    * いる件の終わりは戦闘の終わり。変わった時だけ新しい配列にする）。フレーム f の可否は、f の登録の始め（updateHpAtLeast）に、f より前に始まった最大HP の件と前の現在の
@@ -291,6 +291,7 @@ function createWhileSources({ frames, late, newTrack, slots }: SourceDeps) {
         ? [...state.items, { start: frame, end: frames }]
         : state.items.with(-1, { ...state.items.at(-1)!, end: frame });
       state.holds = holds;
+      options.quiet?.changedOutside();
     }
   };
   const whileTracks: HeldTrack[] = [];
@@ -310,6 +311,7 @@ function createWhileSources({ frames, late, newTrack, slots }: SourceDeps) {
       });
     }
   });
+  options.quiet?.watchItemEdges(hpAtLeastStates.size > 0);
   return { hpWhileStates, updateHpAtLeast, whileTracks };
 }
 
@@ -457,7 +459,7 @@ function createAllStackSources({ firesOf, slots }: SourceDeps): AllStackSource[]
  * 自分に付いた記録と、それを読むきっかけ（周期の since・状態の窓の中の射撃の回数）。stateTracks は、件の列が出そろった後に作る
  * 持ち主ごとの状態の件の列を読む（作る前に読むと落ちる。返す関数はそれより後に呼ばれる）
  */
-function createOwnApplied({ applications, frames, late }: SourceDeps, stateTracks: () => StateTracks) {
+function createOwnApplied({ applications, frames, late, options }: SourceDeps, stateTracks: () => StateTracks) {
   /**
    * 枠 × 状態ごとの、その枠に付いた記録のフレーム（昇順。plan/design-skill-stage19.md 2.1 節）。counterChange の { applied } と
    * 周期の since が読む。読むたびに、まだ見ていない記録を足す
@@ -492,6 +494,7 @@ function createOwnApplied({ applications, frames, late }: SourceDeps, stateTrack
    * 1 パス目の即時効果も件の一覧の sinceFires で決める）
    */
   const sinceFires = (trigger: TimerTrigger, slotIndex: number): TriggerTracker => {
+    options.quiet?.unsupported(true);
     const state = trigger.since!.applied;
     const offsets = new Set(timerFramesOf(trigger, frames));
     if (trigger.atStart === true) offsets.add(0);
@@ -531,7 +534,7 @@ function createOwnApplied({ applications, frames, late }: SourceDeps, stateTrack
 
 /** カウンタの増減（対象は自分。値は枠 × カウンタごとに 1 つ。plan/design-skill-stage10.md 2.3 節） */
 function createCounterSources(
-  { counterKey, firesOf, slots }: SourceDeps,
+  { counterKey, firesOf, options, slots }: SourceDeps,
   shotCountEveryOf: HolderLists['shotCountEveryOf'],
   sinceFires: HolderLists['sinceFires'],
 ) {
@@ -540,6 +543,7 @@ function createCounterSources(
     if (slot === null || slot.definition === null) return;
     for (const effect of resolveCounterChanges(slot.definition, slot.character, slot.levels)) {
       const t = effect.trigger;
+      options.quiet?.watchItemEdges(isEndedTrigger(t));
       counterSources.push({
         sourceSlotIndex,
         effect,

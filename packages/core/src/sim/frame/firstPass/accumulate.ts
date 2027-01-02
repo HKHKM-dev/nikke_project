@@ -8,6 +8,7 @@ import { createShotValues } from './shotValues.ts';
 
 /** 蓄積爆破の蓄積と爆発を追う */
 export function createAccumulate({
+  quiet,
   damageEffects,
   hitGaugeEnergy,
   lists,
@@ -48,6 +49,7 @@ export function createAccumulate({
   const accumulateReleases: AccumulateRelease[] = [];
   const { shotAt: accumulateShotAt, shotPartsOf } = createShotValues({ lists, logs, options, passive, windowsOf });
   /** フレーム f の頭: 前のフレームまでの発を溜め、爆発があれば記録する。切れたら溜めるゲージを返す */
+  quiet?.unsupported(accumulators.length > 0);
   const stepAccumulator = (a: (typeof accumulators)[number], f: number): number => {
     const s = a.active;
     if (s === null) return 0;

@@ -246,11 +246,14 @@ export function createRegister({
       const after = Math.max(Math.min(floor, before), Math.min(counterMax(counter), before + delta));
       if (after === before) continue;
       counterValues.set(key, after);
+      options.quiet?.changedOutside();
       counterRecords.push(
         battleStartOnly
           ? { frame: 0, slotIndex, counter, value: after, battleStart: true }
           : { frame: f, slotIndex, counter, value: after },
       );
+      // counterFullAt・counterUpAt のきっかけは次のフレームに発火する
+      options.quiet?.stopAt((battleStartOnly ? 0 : f) + 1);
       if (after === counterMax(counter)) counterFullAt.set(key, (battleStartOnly ? 0 : f) + 1);
       // 増えた次のフレームに { counterUp } が発火する（戦闘開始時の増減では起きない。plan/design-guillotine-ws.md 2.2 節）
       if (after > before && !battleStartOnly) {
@@ -270,7 +273,10 @@ export function createRegister({
     if (!battleStartOnly)
       for (const { track, state } of stateEndTracks) {
         const ends = track.untilEnds!;
-        if (ends.at(-1) !== f && endedAt(track.holder, state, f)) ends.push(f);
+        if (ends.at(-1) !== f && endedAt(track.holder, state, f)) {
+          ends.push(f);
+          options.quiet?.changedOutside();
+        }
       }
     // HP の割合が閾値を上回るまでの窓（plan/design-mast.md 8 節）の終わりを、同じフレームの読み手より前に決める
     if (!battleStartOnly) advanceSelfHpStates(f);
@@ -502,6 +508,7 @@ export function createRegister({
     for (const r of seen.removeDebuffs) {
       if (!take(r.effect.trigger) || !(battleStartOnly || r.fires(ev))) continue;
       const at = battleStartOnly ? 0 : startOfFire(r.effect.trigger, f, r.effect.delayFrames);
+      options.quiet?.stopAt(at);
       if (at === f) fireRemoveDebuff(r, at);
       else if (at < frames) {
         const list = pendingRemoveDebuffs.get(at);
@@ -557,6 +564,10 @@ export function createRegister({
       slots.map(() => null),
       slots.map(() => false),
     );
+  for (const l of leads.values()) for (const f of l.early.keys()) options.quiet?.stopAt(f);
+  options.quiet?.watchItemEdges(stateEndTracks.length > 0);
+  // 自分の HP が閾値まで下がると終わる付与は、HP の動きを毎フレーム見る
+  options.quiet?.unsupported(selfHpUntilTracks.length > 0);
   const registerBattleStart: HolderLists['registerBattleStart'] = () => {
     if (frames <= 0) return;
     register(emptyEvents(0), true);

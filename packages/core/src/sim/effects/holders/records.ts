@@ -102,24 +102,29 @@ export function createRecords({ options, slots }: HolderBase) {
    */
   let version = 0;
   const inputVersion = (): number => version;
+  const bumpVersion = (track: HeldTrack): void => {
+    version++;
+    options.quiet?.changed(track.holder, track);
+  };
   /** 件の列に始まりを入れる（昇順。同じフレームは後ろ） */
   const insertStart = (track: HeldTrack, frame: number): void => {
-    version++;
+    bumpVersion(track);
     insertSorted(inputsOf(track).starts, frame);
+    options.quiet?.itemStarts(frame);
   };
   /** 件の列の閉じるフレームを入れる（同じフレームも入れる。closeTrack は重ねない） */
   const insertClose = (track: HeldTrack, frame: number): void => {
-    version++;
+    bumpVersion(track);
     insertSorted(inputsOf(track).closes, frame);
   };
   /** 件の列の消費のフレームを入れる（consumeTrack は重ねない） */
   const insertConsume = (track: HeldTrack, frame: number): void => {
-    version++;
+    bumpVersion(track);
     insertSorted(inputsOf(track).consumes, frame);
   };
   /** スタック量の減少を入れる（フレームの昇順。同じフレームは後ろ） */
   const insertDecrease = (track: HeldTrack, decrease: StackDecrease): void => {
-    version++;
+    bumpVersion(track);
     const decreases = inputsOf(track).decreases;
     let i = decreases.length;
     while (i > 0 && decreases[i - 1]!.frame > decrease.frame) i--;
@@ -127,12 +132,12 @@ export function createRecords({ options, slots }: HolderBase) {
   };
   /** 状態の維持の延長を足す（発火のフレームの順に呼ぶ） */
   const pushExtension = (track: HeldTrack, extension: { frame: number; frames: number }): void => {
-    version++;
+    bumpVersion(track);
     (inputsOf(track).extensions ??= []).push(extension);
   };
   /** 確率のきっかけの機会を足す（出どころで共有する列。発のフレームの順に呼ぶ） */
   const pushOpportunity = (track: HeldTrack, opportunity: ChanceOpportunity): void => {
-    version++;
+    bumpVersion(track);
     inputsOf(track).opportunities!.push(opportunity);
   };
   /**

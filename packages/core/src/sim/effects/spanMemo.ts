@@ -9,7 +9,8 @@ import { endedHead, type Span } from './liveItems.ts';
  * の中で、どの件の列も作り直されておらず、base が同じなら、前の値を返す。フレームは前後してよい（射撃の回数のきっかけは f + 1 で読む）。
  * 毎フレーム呼ぶので、呼ぶたびの割り当てをしない（関数は作る時に 1 回だけ受け取る）。
  * version（件の列の入力の版。plan/design-normal-candidates-speed.md 3.1 節）が前に全部の件の列を見た時から進んでいなければ、
- * volatile の件の列（版によらず作り直されうるもの）だけを読む。省くと、毎回全部の件の列を読む
+ * volatile の件の列（版によらず作り直されうるもの）だけを読む。省くと、毎回全部の件の列を読む。
+ * watch を渡すと、返した値が変わらない終わりまで watch.until を早める（静かなフレームの早送り。sim/frame/quiet/）
  */
 export function createSpanMemo<B, T>(
   count: number,
@@ -17,6 +18,7 @@ export function createSpanMemo<B, T>(
   compute: (frame: number, base: B) => T,
   version: () => number = () => 0,
   volatile: readonly number[] = Array.from({ length: count }, (_, i) => i),
+  watch?: { until: number } | null,
 ): (frame: number, base: B) => T {
   /** 前に全部の件の列を見た時の版（まだ見ていなければ undefined） */
   let checkedAt: number | undefined;
@@ -37,7 +39,10 @@ export function createSpanMemo<B, T>(
       items[i] = list;
     }
     checkedAt = now;
-    if (same) return value as T;
+    if (same) {
+      if (watch && until < watch.until) watch.until = until;
+      return value as T;
+    }
     from = 0;
     until = Infinity;
     for (let i = 0; i < count; i++) {
@@ -53,6 +58,7 @@ export function createSpanMemo<B, T>(
         else until = Math.min(until, it.end);
       }
     }
+    if (watch && until < watch.until) watch.until = until;
     lastBase = base;
     value = compute(frame, base);
     return value;

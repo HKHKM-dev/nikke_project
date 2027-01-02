@@ -7,10 +7,13 @@ import type { FrameRange, resolvePassiveStates, TimelineSlot } from '../../effec
 import type { ShotEvent } from '../../effects/triggers.ts';
 import type { FirstPassOptions, InstantApplication } from '../firstPass.ts';
 import type { ShotLog } from '../shots.ts';
+import type { QuietWatch } from '../quiet/watch.ts';
 
 export type FirstPassBase = {
   slots: readonly TimelineSlot[];
   options: FirstPassOptions;
+  /** 静かなフレームの早送りに、止まるフレームなどを知らせる口（早送りしない回は null。../quiet/watch.ts） */
+  quiet: QuietWatch | null;
   frames: number;
   passive: ReturnType<typeof resolvePassiveStates>;
   lists: HolderLists;

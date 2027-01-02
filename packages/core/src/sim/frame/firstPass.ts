@@ -61,6 +61,8 @@ import { createBurstSchedule, createBurstStep } from './firstPass/burst.ts';
 import { createInstantSources, createInstants } from './firstPass/instants.ts';
 import { createLifesteal } from './firstPass/lifesteal.ts';
 import { createShotLogs } from './firstPass/shotLogs.ts';
+import { createQuietFrames } from './quiet/frames.ts';
+import { createQuietWatch } from './quiet/watch.ts';
 import { createShooterStates, createShooters } from './firstPass/shooters.ts';
 import { createFrameEvents } from './firstPass/frameEvents.ts';
 import { createCounterGauges } from './firstPass/counterGauges.ts';
@@ -306,8 +308,10 @@ function runFirstPassOnce(
 
   // ---- 効果の準備 ----
   const passive = resolvePassiveStates(slots);
+  // 静かなフレームの早送り（quiet/）。件の読みを毎フレーム確かめるとき（verifyItems）は、早送りせず全フレームを進める
+  const quiet = options.verifyItems === true ? null : createQuietWatch(frames, slots.length);
   // 件の一覧は即時効果の出どころの後に作るので、出どころは発火の時に listsOf で読む（作る前に読めば、宣言より前の読みで落ちる）
-  const instantSourcesLayer = createInstantSources({ slots, frames, scheduleModel, listsOf: () => lists });
+  const instantSourcesLayer = createInstantSources({ slots, frames, quiet, scheduleModel, listsOf: () => lists });
   const { instant } = instantSourcesLayer;
   const shotLogsLayer = createShotLogs({ slots });
   const { logs } = shotLogsLayer;
@@ -318,6 +322,7 @@ function runFirstPassOnce(
     logs,
     fullBurstWindows: windowsOf,
     verifyItems: options.verifyItems,
+    quiet,
     leadShots: known,
     ...(options.effectiveRangeAt === undefined ? {} : { effectiveRangeAt: options.effectiveRangeAt }),
   });
@@ -334,6 +339,7 @@ function runFirstPassOnce(
   const layerBase: FirstPassBase = {
     slots,
     options,
+    quiet,
     frames,
     passive,
     lists,
@@ -390,23 +396,39 @@ function runFirstPassOnce(
     ...burstScheduleLayer,
     ...instantSourcesLayer,
   };
-  const { stepShooters } = createShooters(upToShooters);
+  const shootersLayer = createShooters(upToShooters);
+  const { stepShooters } = shootersLayer;
   const burstStepLayer = createBurstStep(upToShooters);
   const { blockedAt, discardedExtensions, discardPendingExtensions, stepBurst } = burstStepLayer;
   const { addGaugeCharges, applyInstants } = createInstants({ ...upToShooters, ...burstStepLayer });
   const { applyHeals, collectFrameEvents } = createFrameEvents(upToShooters);
+  // ほかの作り手が、止まるフレームや早送りできないことを知らせ終えてから作る
+  const quietFrames = createQuietFrames({ ...upToShooters, ...shootersLayer });
 
   for (let f = 0; f < frames; f++) {
-    // 狙えない窓（バーストの制御が見る。射手のハイドは枠ごとの slotBlocks で、下の射手の中）
-    const blocked = blockedAt(f);
     // 時間で変わるゲージ速度の枠の、このフレームの (1 + 速度)（f − 1 までに付いた件）と、その速度の周期のゲージ
     updateTimedGaugeSpeed(f);
     reserveTimerGauges(f);
     // 1. 射手（V-0030: 前のフレームまでに予約した段のヒットのゲージも、このフレームのゲージに入れる）
-    let gauge = takeReservedGauge(f);
-    gauge = addAccumulatedGauge(gauge, f);
-    gauge = stepShooters(gauge, f);
-    recordAccumulatorShots(f);
+    let gauge: number;
+    if (quietFrames !== null && quietFrames.canAdvance(f)) {
+      const advanced = quietFrames.advance(f);
+      if (advanced.gauge === null) {
+        f = advanced.frame - 1;
+        continue;
+      }
+      if (advanced.frame !== f) updateTimedGaugeSpeed(advanced.frame);
+      f = advanced.frame;
+      gauge = advanced.gauge;
+    } else {
+      gauge = takeReservedGauge(f);
+      gauge = addAccumulatedGauge(gauge, f);
+      gauge = stepShooters(gauge, f);
+      recordAccumulatorShots(f);
+    }
+    quietFrames?.beforeRest();
+    // 狙えない窓（バーストの制御が見る。射手のハイドは枠ごとの slotBlocks で、射手の中）
+    const blocked = blockedAt(f);
     gauge = addShotGauges(gauge, f);
     gauge = addGaugeCharges(gauge, f);
     gauge = addAllyGauge(gauge, f);
@@ -431,6 +453,7 @@ function runFirstPassOnce(
     countSummons(f);
     countCounterGauges(f, ev);
     stepLifesteal(f, ev);
+    quietFrames?.afterRest();
   }
 
   const leadShots = lists.leadShots();

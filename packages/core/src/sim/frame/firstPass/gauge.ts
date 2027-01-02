@@ -74,6 +74,8 @@ export function createGauge({
     if (rates === undefined || span!.hitRate <= 0) return 1;
     return shotHitRateAt(rates, k) / span!.hitRate;
   };
+  /** 撃ち始めの外れの列の長さ（無ければ 0。その後の発は最後の値） */
+  const hitWeightCountAt = (i: number, f: number): number => spanValueAt(i, f)?.shotHits?.length ?? 0;
   /**
    * 枠 i のフレーム f の発の、基礎のペレットの数に対する実効のペレットの数の比（固定なら 1 ÷ 基礎、▲なら (基礎 + Σ) ÷ 基礎。
    * plan/design-dorothy-serendipity.md 2.1・2.2 節）。ゲージとペレットの命中の量は、当たったペレットの数に比例する（C-0150・C-1075）。
@@ -101,12 +103,15 @@ export function createGauge({
   };
   /** 枠 i の 1 発のゲージに乗るフルチャージ倍率（C-0007。操作キャラのチャージ武器だけ。energyPerTrigger が掛ける値） */
   const chargeGaugeOf = (i: number): number => fullChargeGaugeOf(slots[i]!.character.shot, i === controlledSlot);
+  /** 枠 i のゲージ 1 回の量 */
+  const gaugeUnitOf = (i: number): number =>
+    targetEnergies[i]! * chargeGaugeOf(i) * (timedGauge[i] ? gaugeScale[i]! : 1 + gaugeSpeed[i]!);
   /**
    * 枠 i の 1 発のゲージ（energyAt の値）が、ゲージ何回ぶんか（弾のヒットの期待値。SG は当たった
    * ペレットの数）。1 回のゲージ（targetBurstEnergyPerShot × フルチャージ倍率 × いまのゲージ速度）で割る
    */
   const gaugeHitsOf = (i: number, shotEnergy: number): number => {
-    const unit = targetEnergies[i]! * chargeGaugeOf(i) * (timedGauge[i] ? gaugeScale[i]! : 1 + gaugeSpeed[i]!);
+    const unit = gaugeUnitOf(i);
     return unit > 0 ? shotEnergy / unit : 0;
   };
   // 同 2 節（C-0177・C-0243）: 枠ごとの「発の番号 → 壊した障害物の数」と、物 1 個のゲージ
@@ -173,9 +178,11 @@ export function createGauge({
     chargeGaugeOf,
     energyAt,
     gaugeHitsOf,
+    gaugeUnitOf,
     heldHitGaugeEnergy,
     hitGaugeEnergy,
     hitWeightAt,
+    hitWeightCountAt,
     hitsAt,
     muzzleHits,
     obstacleEnergyAt,

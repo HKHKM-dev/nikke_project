@@ -53,8 +53,10 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     activeAt,
     counterKey,
     inputVersion,
+    options,
     passive,
     readItems,
+    readsOthers,
     slots,
     stateTracks,
     tracks,
@@ -85,15 +87,17 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     viewsByHolder: readonly View[][],
     compute: (views: readonly View[], frame: number, base: B) => T,
   ): ((frame: number, base: B) => T)[] =>
-    viewsByHolder.map((views) =>
-      createSpanMemo(
+    viewsByHolder.map((views, holder) => {
+      for (const { track } of views) options.quiet?.slotReads(holder, track, readsOthers(track));
+      return createSpanMemo(
         views.length,
         (i) => readItems(views[i]!.track),
         (frame, base: B) => compute(views, frame, base),
         inputVersion,
         views.flatMap((v, i) => (volatileTrack(v.track) ? [i] : [])),
-      ),
-    );
+        options.quiet,
+      );
+    });
   // 射手: 射撃に効く stat（timed は段によらない。状態の中身も）
   const firingViews = viewsOf((_, e) => isFiringStat(e.stat));
   const hasFiring = slots.map((_, i) => (firingViews[i] ?? []).length > 0);

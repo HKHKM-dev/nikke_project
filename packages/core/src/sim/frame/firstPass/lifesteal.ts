@@ -57,6 +57,7 @@ type PendingHit = {
 
 /** 吸収回復を追う。返す関数は、フレームの最後（そのフレームの件の登録と召喚・クールタイムの記録の後）に毎フレーム呼ぶ */
 export function createLifesteal({
+  quiet,
   accumulateReleases,
   activationsOf,
   cooldownTimerFires,
@@ -75,6 +76,7 @@ export function createLifesteal({
   const lifestealHits: FirstPassResult['lifestealHits'] = [];
   const holders = slots.flatMap((slot, i) => (slot !== null && lists.canLifesteal(i) ? [i] : []));
   if (holders.length === 0) return { lifestealHits, stepLifesteal: (): void => {} };
+  quiet?.unsupported(true);
   const { shotValueAt, skillFactorAt, skillHitValueAt } = options;
   if (shotValueAt === undefined || skillHitValueAt === undefined || skillFactorAt === undefined)
     throw new Error('a lifesteal needs shotValueAt, skillHitValueAt and skillFactorAt');

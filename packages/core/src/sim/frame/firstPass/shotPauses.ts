@@ -6,7 +6,7 @@ import type { ShotCountKind } from '../../../skills/types.ts';
 import type { FirstPassBase } from './base.ts';
 
 /** 射撃の止まりを追う */
-export function createShotPauses({ lists, logs, shotEvents, slots }: FirstPassBase) {
+export function createShotPauses({ quiet, lists, logs, shotEvents, slots }: FirstPassBase) {
   // V-0534（ラピ：レッドフード S2 の粘着榴弾。C-0717・C-0718）: 射撃の止まり（shotPause）。射撃を数えて、発火した射撃の次のフレームから
   // 止めるフレーム数のあいだ射手を進めない（pauseLeft。手順 1 で減らす）。発火した射撃がマガジンの最後の弾丸なら framesOnLastShot
   // 回数の間隔の変更（cycleEvery の shotCounts）の窓の中は、通算の回数が窓の
@@ -29,6 +29,8 @@ export function createShotPauses({ lists, logs, shotEvents, slots }: FirstPassBa
       shotPauseTrackers.push({ slotIndex: i, ...rest, everyAt: lists.shotCountEveryOf(i, skill), n: 0 });
     }
   });
+  for (const t of shotPauseTrackers)
+    quiet?.count(t.slotIndex, t.count, t, () => (t.everyAt === undefined ? t.every : 'stop'));
   const pauseLeft = slots.map(() => 0);
   // 自分のバーストの発動の次のフレームから止めるフレーム数（手順 3 で立てる）
   // 立っている止まりの、明けで構え直すときに unhideShooter に渡す止めたフレーム数（0 は立っていない。
@@ -44,6 +46,8 @@ export function createShotPauses({ lists, logs, shotEvents, slots }: FirstPassBa
       ? []
       : resolveAppliedPauses(slot.definition).map((p) => ({ ...p, was: false })),
   );
+
+  quiet?.unsupported(appliedPauses.some((p) => p.length > 0));
 
   /**
    * V-0534: 射撃の止まり。このフレームの射撃で発火したら、次のフレームから止める。回数の間隔の変更の窓を

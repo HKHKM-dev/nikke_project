@@ -17,6 +17,7 @@ const NO_FIRES: readonly SkillFiredEvent[] = Object.freeze([]);
 
 /** クールタイムの印のある周期の発火をフレームの順に追い、その枠の印のある burstGaugeHit のゲージを予約する */
 export function createCooldownTimers({
+  quiet,
   frames,
   hitGaugeEnergy,
   lists,
@@ -64,6 +65,7 @@ export function createCooldownTimers({
       const { everySeconds } = first.trigger;
       const fires: number[] = [];
       cooldownTimerFires.push({ slotIndex, skill, frames: fires });
+      quiet?.unsupported(true);
       cooldownTrackers.push({
         slotIndex,
         skill,
