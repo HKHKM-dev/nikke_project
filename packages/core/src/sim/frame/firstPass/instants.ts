@@ -91,7 +91,7 @@ export function createInstantSources({
     // （plan/design-heal-trigger-vocab.md 2.1 節の A1）
     if (isResolvedApplied(effect.trigger)) {
       const state = effect.trigger.applied;
-      quiet?.watchItemEdges(appliedLag > 0, state);
+      quiet?.watchItemEdges(true, state);
       return (ev) => ev.frame >= appliedLag && listsOf().appliedAt(sourceSlotIndex, state, ev.frame - appliedLag);
     }
     // 「〈状態〉が終了した時」（ammoDecrease）は件の一覧の endedAt で決める（plan/design-grave.md 2.1 節）

@@ -219,7 +219,6 @@ export function createQuietFrames({
   const canAdvance = (f: number): boolean => {
     // 進めないと分かっているフレームは、入力を組まずに今の計算で進める
     if (settling || K.MARKS[f] !== 0) return false;
-    if (untargetable.some((b) => b.start <= f && f <= b.end)) return false;
     for (let i = 0; i < slots.length; i++) {
       if (slots[i] === null) continue;
       // 止まりが明けるフレームは構え直す
