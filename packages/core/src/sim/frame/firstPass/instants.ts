@@ -37,6 +37,7 @@ import type { ShooterStates } from './shooters.ts';
 import type { BurstScheduleLayer, BurstStep } from './burst.ts';
 import { WEAPON_CHANGE_END_DELAY } from './shotLogs.ts';
 import { lastBulletShotsOf } from '../../../weapons.ts';
+import type { QuietWatch } from '../quiet/watch.ts';
 
 type InstantSource = {
   sourceSlotIndex: number;
@@ -57,6 +58,7 @@ function refillRounds(maxAmmo: number, ratio: number): number {
 
 /** 即時効果の出どころ（回復・遮蔽物 HP 回復・ゲージのチャージ・発動の延長・ほか）と発火の追跡を作る。件の一覧はこの後に作るので、発火の時に late から読む */
 export function createInstantSources({
+  quiet,
   frames,
   scheduleModel,
   slots,
@@ -64,6 +66,7 @@ export function createInstantSources({
 }: {
   slots: readonly TimelineSlot[];
   frames: number;
+  quiet: QuietWatch | null;
   scheduleModel: BurstScheduleModel | null;
   /** 件の一覧（出どころの後に作るので、発火の時に読む） */
   listsOf: () => Pick<HolderLists, 'appliedAt' | 'counterUpFiresAt' | 'endedAt' | 'sinceFires' | 'stateWindowFires'>;
@@ -88,10 +91,12 @@ export function createInstantSources({
     // （plan/design-heal-trigger-vocab.md 2.1 節の A1）
     if (isResolvedApplied(effect.trigger)) {
       const state = effect.trigger.applied;
+      quiet?.watchItemEdges(appliedLag > 0);
       return (ev) => ev.frame >= appliedLag && listsOf().appliedAt(sourceSlotIndex, state, ev.frame - appliedLag);
     }
     // 「〈状態〉が終了した時」（ammoDecrease）は件の一覧の endedAt で決める（plan/design-grave.md 2.1 節）
     const trigger = effect.trigger;
+    quiet?.watchItemEdges(isEndedTrigger(trigger));
     if (isEndedTrigger(trigger)) return (ev) => listsOf().endedAt(sourceSlotIndex, trigger.ended, ev.frame);
     // 「〈カウンタ〉が上がった時」（弾丸チャージ・回復）は件の一覧のカウンタの記録で決める（plan/design-guillotine-ws.md 2.2 節）
     if (isResolvedCounterUp(trigger))
@@ -99,18 +104,21 @@ export function createInstantSources({
     // 自分の状態の窓で数える回数（弾丸チャージ）は、件の一覧の状態の付与と同じ数え方で決める（plan/design-fortune-mate.md 2.2 節）
     if (isResolvedShotCount(trigger) && isStateCountWindow(trigger.during)) {
       const window = trigger.during.state;
+      quiet?.countInState(sourceSlotIndex, trigger.count, window);
       let fires: TriggerTracker | undefined;
       return (ev) => (fires ??= listsOf().stateWindowFires(trigger, sourceSlotIndex, window))(ev);
     }
     if (!isResolvedTimer(effect.trigger))
-      return createTriggerTracker(effect.trigger, sourceSlotIndex, scheduleModel, everyAt);
+      return createTriggerTracker(effect.trigger, sourceSlotIndex, scheduleModel, everyAt, quiet);
     // 件の一覧（lists）は即時効果の後に作るので、最初の呼び出しで作る
     if (effect.trigger.since !== undefined) {
       const trigger = effect.trigger;
+      quiet?.unsupported(true);
       let fires: TriggerTracker | undefined;
       return (ev) => (fires ??= listsOf().sinceFires(trigger, sourceSlotIndex))(ev);
     }
     const at = new Set(triggerFrames(effect.trigger, null, sourceSlotIndex, frames));
+    for (const f of at) quiet?.stopAt(f);
     return (ev) => at.has(ev.frame);
   };
   slots.forEach((slot, sourceSlotIndex) => {
@@ -178,6 +186,7 @@ export type InstantSources = ReturnType<typeof createInstantSources>;
 
 /** フレームごとにゲージのチャージとほかの即時効果を当てる手順を作る */
 export function createInstants({
+  quiet,
   controller,
   frames,
   instants,
@@ -253,6 +262,7 @@ export function createInstants({
         const list = pendingGaugeCharges.get(f + 1) ?? [];
         list.push({ sourceSlotIndex: src.sourceSlotIndex, effect: src.effect });
         pendingGaugeCharges.set(f + 1, list);
+        quiet?.stopAt(f + 1);
         return;
       }
       // 窓の外で発火したフルバーストタイムの延長（バースト 3 段階突入時）は、対象によらず 1 回だけ、次に作る窓に予約する

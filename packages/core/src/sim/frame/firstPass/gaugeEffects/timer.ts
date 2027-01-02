@@ -7,6 +7,7 @@ import type { GaugeReserve } from './reserve.ts';
 
 /** クールタイムの印の無い周期のゲージを、発火の後のフレームに予約する */
 export function createTimerGauges({
+  quiet,
   frames,
   hitGaugeEnergy,
   reserveTimerGauge,
@@ -25,9 +26,10 @@ export function createTimerGauges({
       for (const fire of timerFramesOf(timer, frames)) {
         const at = fire + delayFrames;
         if (at >= frames) continue;
-        if (timedGauge[i])
+        if (timedGauge[i]) {
           timedTimerGauges.set(fire, [...(timedTimerGauges.get(fire) ?? []), { slotIndex: i, delayFrames }]);
-        else reserveTimerGauge(i, fire, at, hitGaugeEnergy(i));
+          quiet?.stopBefore(fire);
+        } else reserveTimerGauge(i, fire, at, hitGaugeEnergy(i));
       }
     }
   });

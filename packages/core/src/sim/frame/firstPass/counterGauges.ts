@@ -49,6 +49,7 @@ type DotTickGauge = {
 };
 
 export function createCounterGauges({
+  quiet,
   burstModel,
   damageEffects,
   frames,
@@ -103,14 +104,14 @@ export function createCounterGauges({
           k: 0,
           cancels: resolveDotCancels(definition, character, levels)
             .filter((c) => state !== undefined && c.state === state)
-            .map((c) => createTriggerTracker(c.trigger, i, scheduleModel)),
+            .map((c) => createTriggerTracker(c.trigger, i, scheduleModel, undefined, quiet)),
           ups: resolveDotStackUps(definition, character, levels)
             .filter((u) => state !== undefined && u.state === state)
             .map((u) => {
               if (Object.keys(u.condition).some((k) => k !== 'enemyState'))
                 throw new RangeError('a stack up of a dot with tick gauge supports only the condition enemyState');
               return {
-                tracker: createTriggerTracker(u.trigger, i, scheduleModel),
+                tracker: createTriggerTracker(u.trigger, i, scheduleModel, undefined, quiet),
                 enemyState: enemyStateOf(u.condition),
               };
             }),
@@ -132,6 +133,7 @@ export function createCounterGauges({
       }
     }
   });
+  quiet?.unsupported(tickGauges.length > 0);
   const counterGauges: FirstPassResult['counterGauges'] = [];
   const reserve = (slotIndex: number, kind: CounterGaugeKind, frame: number): void => {
     const energy = hitGaugeEnergy(slotIndex);

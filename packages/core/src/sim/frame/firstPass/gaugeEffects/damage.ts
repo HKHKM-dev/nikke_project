@@ -23,6 +23,7 @@ import type { GaugeReserve } from './reserve.ts';
 
 /** 倍率ダメージのヒットごとのゲージを追って予約する */
 export function createDamageGauges({
+  quiet,
   frames,
   heldHitGaugeEnergy,
   hitGaugeEnergy,
@@ -72,6 +73,7 @@ export function createDamageGauges({
         const state = shorten?.state;
         const shortened = (frame: number) => state !== undefined && lists.selfStateAt(i, state, frame);
         const fires = shortenedTimer(trigger, shorten?.seconds ?? 0, frames, shortened);
+        quiet?.unsupported(true);
         damageTimerGauges.push({ slotIndex: i, effect, fires });
       } else if (isResolvedShotCount(trigger)) {
         if (trigger.count === 'fullChargeShot' && !logs[i]!.fullCharge) continue;
@@ -90,6 +92,8 @@ export function createDamageGauges({
       }
     }
   });
+  for (const t of shotDamageGauges)
+    quiet?.count(t.slotIndex, t.count, t, () => (t.everyAt === undefined ? t.every : 'stop'));
   const countDamageHitGauges = (f: number): void => {
     for (const t of damageTimerGauges) {
       if (!t.fires(f)) continue;

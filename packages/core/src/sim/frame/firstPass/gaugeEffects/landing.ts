@@ -4,9 +4,10 @@ import { resolveAllyGaugeAdd } from '../../../../skills/resolve.ts';
 import type { FirstPassResult } from '../../firstPass.ts';
 import type { FirstPassBase } from '../base.ts';
 import type { GaugeReserve } from './reserve.ts';
+import { SLOTS } from '../../quiet/kernel.ts';
 
 /** 発のゲージを着弾のフレームに入れ（味方のゲージの回数も数える）、味方のゲージを足す */
-export function createLandingGauge({ frames, lists, pendingGauge, slots }: FirstPassBase & GaugeReserve) {
+export function createLandingGauge({ quiet, frames, lists, pendingGauge, slots }: FirstPassBase & GaugeReserve) {
   const shotGauges: FirstPassResult['shotGauges'] = [];
   const allyGauges: FirstPassResult['allyGauges'] = [];
   // allyGaugeAdd を持つ枠（plan/design-anis-star-ally-gauge.md 3 節）は、ほかの枠のゲージ 1 回（弾のヒット・射撃ごとの倍率ダメージの
@@ -33,29 +34,32 @@ export function createLandingGauge({ frames, lists, pendingGauge, slots }: First
   });
   /** 枠ごとに、自分のほかに持つ枠があるか（無ければその枠の回は足す先が無いので数えない） */
   const receives = slots.map((_, i) => allyAdders.some((a) => a.slotIndex !== i));
-  /** フレーム → 枠ごとの、そのフレームに着くゲージの回数（期待値） */
-  const pendingAllyHits = new Map<number, number[]>();
+  /** フレーム × SLOTS + 枠 に着くゲージの回数（期待値。早送りするときは核と共有する） */
+  const allyHits = quiet?.allyHits ?? new Float64Array(allyAdders.length === 0 ? 0 : frames * SLOTS);
+  quiet?.watchItemEdges(allyAdders.length > 0);
+  if (quiet && allyAdders.length > 0) quiet.ally = { adders: allyAdders, receives, gauges: allyGauges };
   const reserveAllyHits = (i: number, at: number, hits: number): void => {
     if (allyAdders.length === 0) return;
     for (const a of allyAdders) if (a.slotIndex === i && (a.landing === null || at < a.landing)) a.landing = at;
     if (hits <= 0 || at >= frames || !receives[i]) return;
-    let row = pendingAllyHits.get(at);
-    if (row === undefined) pendingAllyHits.set(at, (row = slots.map(() => 0)));
-    row[i]! += hits;
+    allyHits[at * SLOTS + i]! += hits;
   };
   /** 枠 i の発のゲージを、着弾のフレーム（f + 飛ぶ時間）に入れる。f のフレームならこのフレームのゲージに返す。hits はその回数（期待値） */
   const landingGauge = (i: number, at: number, f: number, energy: number, hits: number): number => {
     reserveAllyHits(i, at, hits);
     if (energy > 0 && at < frames) shotGauges.push({ slotIndex: i, shotFrame: f, frame: at, energy });
     if (at === f) return energy;
-    if (at < frames) pendingGauge.set(at, (pendingGauge.get(at) ?? 0) + energy);
+    if (at < frames) pendingGauge[at]! += energy;
     return 0;
   };
   const addAllyGauge = (gauge: number, f: number): number => {
     // 味方のゲージ（allyGaugeAdd）: このフレームに着いたほかの枠のゲージの回数に、持つ枠ごとのこのフレームの量を足す
-    const row = pendingAllyHits.get(f);
-    if (row === undefined) return gauge;
-    pendingAllyHits.delete(f);
+    if (allyAdders.length === 0) return gauge;
+    let any = false;
+    for (let k = f * SLOTS; k < (f + 1) * SLOTS; k++) if (allyHits[k] !== 0) any = true;
+    if (!any) return gauge;
+    const row = allyHits.slice(f * SLOTS, (f + 1) * SLOTS);
+    allyHits.fill(0, f * SLOTS, (f + 1) * SLOTS);
     for (const a of allyAdders) {
       if (row.every((hits, i) => i === a.slotIndex || hits === 0)) continue;
       if (a.whileState !== null && !lists.selfStateAt(a.slotIndex, a.whileState, f)) continue;

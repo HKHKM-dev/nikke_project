@@ -152,6 +152,7 @@ export function createShooters({
   pauseLeft,
   muzzleHits,
   pelletsAt,
+  quiet,
   shooters,
   shotEvents,
   shotFlightAt,
@@ -319,6 +320,14 @@ export function createShooters({
     return true;
   };
   /**
+   * 撃ち切りで終わる変更の最後の弾丸から、この枠のクールタイムの周期の発動を待たせる（plan/design-snow-white.md 8.3 節の論点 7）。
+   * 敵のジャンプの始まりの部分チャージの発で撃ち切った回も同じ（V-0840）
+   */
+  const holdCooldown = (i: number, state: ShooterState, params: FiringParams, f: number): void => {
+    if (params.weapon?.returnCooldownFrames !== undefined && state.ammo === 0)
+      cooldownHoldUntil[i] = f + params.weapon.returnCooldownFrames;
+  };
+  /**
    * 射手を 1 フレーム進め、チャージの見張り・撃ち切りのクールタイムの待ち・リロードの込め終わりを書く。このフレームに撃った発の数
    * （ふだんの発か、partial の狙えない窓で撃った部分チャージの発。MG の撃ち始めは 2 発もある）を返す
    */
@@ -339,11 +348,7 @@ export function createShooters({
         : null;
     const fired = stepShooter(state, shot, model, params, slotBlocked);
     const shotNow = fired > 0 || partial !== null;
-    // 撃ち切りで終わる変更の最後の弾丸から、この枠のクールタイムの周期の発動を待たせる（plan/design-snow-white.md 8.3 節の論点 7）。
-    // 敵のジャンプの始まりの部分チャージの発で撃ち切った回も同じ（V-0840）
-    if (shotNow && params.weapon?.returnCooldownFrames !== undefined && state.ammo === 0) {
-      cooldownHoldUntil[i] = f + params.weapon.returnCooldownFrames;
-    }
+    if (shotNow) holdCooldown(i, state, params, f);
     if (chargeWatches[i] !== null) {
       const fullShot = shotNow && isChargeWeapon(shot) && (partial === null || partial >= 1);
       watchCharge(i, f, progress, shotNow, fullShot, params.chargeFrames);
@@ -357,8 +362,11 @@ export function createShooters({
       params.weapon === null &&
       state.phase !== 'reloading' &&
       (reloading || (fired > 0 && state.lastShot))
-    )
+    ) {
       (logs[i]!.reloadEnds ??= []).push(f + 1);
+      quiet?.stopAt(f + 1);
+      quiet?.changedOutside();
+    }
     return partial !== null && fired === 0 ? 1 : fired;
   };
   /**
@@ -393,18 +401,28 @@ export function createShooters({
     );
   };
   /**
-   * 発のゲージ（着地のフレームに足す分）。partialProgress は 1 未満の部分チャージの発の進み（ほかの発は null）、weight は発の命中の倍率
-   * （撃ち始めの外れ。壊した障害物のゲージには掛けない）
+   * 発の会心率（plan/design-new-chars-1029.md 5.7 節）。基礎 + 常時の▲ + 時間で変わる▲（f − 1 までに付いた件）で、通常攻撃の
+   * クリティカル確率▲も足す（上限 1。固定があれば固定の値）
    */
-  const shotGauge = (
+  const critRateAt = (i: number, slot: Slot, f: number): number => {
+    const passive = passiveFiring[i]!;
+    return effectiveCritRate(slot.character.crit.rate, {
+      critRate: passive.critRate + passive.normalCritRate + lists.critUpAt(i, f),
+      normalCritRate: 0,
+      fixedCritRate: lists.fixedCritAt(i, f),
+    });
+  };
+  /**
+   * 1 発のゲージ（部分チャージの割合と壊した障害物の前。全部のチャージの発）と、ゲージの回数を出す量。weight は発の命中の倍率
+   */
+  const shotEnergyOf = (
     i: number,
     slot: Slot,
     f: number,
     uncharged: boolean,
-    partialProgress: number | null,
     weapon: FiringParams['weapon'],
     weight: number,
-  ): number => {
+  ): { shotEnergy: number; gainEnergy: number } => {
     const base = slot.character.shot;
     // 読んだ値のある変更は、変更後のペレット数で数える（ドレイク：グレイトヴィランの S1 は 10 → 15。V-1020）
     const pelletScale = weapon?.gaugePerShot !== undefined ? changedPelletRatio(i, slot, f, weapon) : 1;
@@ -423,17 +441,56 @@ export function createShooters({
         : uncharged
           ? shotEnergy / chargeGaugeOf(i)
           : shotEnergy;
+    return { shotEnergy, gainEnergy };
+  };
+  /**
+   * 発のゲージ（着地のフレームに足す分）。partialProgress は 1 未満の部分チャージの発の進み（ほかの発は null）、weight は発の命中の倍率
+   * （撃ち始めの外れ。壊した障害物のゲージには掛けない）
+   */
+  const shotGauge = (
+    i: number,
+    slot: Slot,
+    f: number,
+    uncharged: boolean,
+    partialProgress: number | null,
+    weapon: FiringParams['weapon'],
+    weight: number,
+  ): number => {
+    const { shotEnergy, gainEnergy } = shotEnergyOf(i, slot, f, uncharged, weapon, weight);
     const energy =
       gainEnergy *
         (partialProgress !== null
           ? partialGaugeRatio(
-              weapon?.gaugePerShot !== undefined ? weapon.shot : base,
+              weapon?.gaugePerShot !== undefined ? weapon.shot : slot.character.shot,
               i === controlledSlot,
               partialProgress,
             )
           : 1) +
       (obstacles[i]!.get(shotCounts[i]!) ?? 0) * obstacleEnergyAt(i);
     return landingGauge(i, f + shotFlightAt(i, f, weapon?.targetRowKey), f, energy, gaugeHitsOf(i, shotEnergy));
+  };
+  /**
+   * 撃ち切りで終わる変更は、最後の弾丸を撃ったら次のフレームで基礎の武器に戻す（変更後の武器はリロードしない。
+   * plan/design-true-damage-element.md 9 節の論点 8）。件の終わりも同じ列から作る（sim/effects/holders.ts）
+   */
+  const endChangedWeapon = (
+    i: number,
+    state: ShooterState,
+    params: FiringParams,
+    weapon: ChangedWeapon,
+    f: number,
+  ): void => {
+    if (!lists.openWeaponChange(i, weapon.id, f + WEAPON_CHANGE_END_DELAY)) return;
+    (logs[i]!.weaponChangeEnds ??= []).push(f + WEAPON_CHANGE_END_DELAY);
+    quiet?.stopAt(f + WEAPON_CHANGE_END_DELAY);
+    quiet?.changedOutside();
+    weaponChangeEndOffset[i] = reloadStartOffset(
+      weapon.shot,
+      model,
+      params,
+      state.acc,
+      spunBeforeLastShot(state, params),
+    );
   };
   /**
    * 撃った発を記録し（射撃の列・命中・クリティカル・ペレット・出来事）、発のゲージを返す。同じフレームに続けて撃った発（MG の撃ち始めの
@@ -459,16 +516,7 @@ export function createShooters({
     // 数えない（どちらも、発の武器がチャージ武器でない。plan/design-nayuta.md 2.6 節）
     const uncharged = log.fullCharge && !isChargeWeapon(shot);
     if (uncharged) (log.unchargedShotFrames ??= []).push(f);
-    // 撃ち切りで終わる変更は、最後の弾丸を撃ったら次のフレームで基礎の武器に戻す（変更後の武器はリロードしない。
-    // plan/design-true-damage-element.md 9 節の論点 8）。件の終わりも同じ列から作る（sim/effects/holders.ts）
-    if (
-      params.weapon !== null &&
-      lastShot &&
-      lists.openWeaponChange(i, params.weapon.id, f + WEAPON_CHANGE_END_DELAY)
-    ) {
-      (log.weaponChangeEnds ??= []).push(f + WEAPON_CHANGE_END_DELAY);
-      weaponChangeEndOffset[i] = reloadStartOffset(shot, model, params, state.acc, spunBeforeLastShot(state, params));
-    }
+    if (params.weapon !== null && lastShot) endChangedWeapon(i, state, params, params.weapon, f);
     const isPartial = partial !== null && partial < 1;
     if (isPartial) (log.partialShots ??= []).push({ frame: f, progress: partial });
     // 撃ち始めの外れ（基礎の武器の発だけ。使用武器の変更の発の撃ち始めは測っていない。plan/design-mg-start-misses.md 2 節の案 2A）。
@@ -484,14 +532,7 @@ export function createShooters({
     const pelletCount = pelletsAt(i, f, shotCounts[i]!, hits);
     log.hits!.push(hits);
     log.coreHits!.push(coreHits);
-    // 発のクリティカルの命中の期待値（plan/design-new-chars-1029.md 5.7 節）。会心率は基礎 + 常時の▲ +
-    // 時間で変わる▲（f − 1 までに付いた件）で、通常攻撃のクリティカル確率▲も足す（上限 1。固定があれば固定の値）
-    const passive = passiveFiring[i]!;
-    const critRate = effectiveCritRate(slot.character.crit.rate, {
-      critRate: passive.critRate + passive.normalCritRate + lists.critUpAt(i, f),
-      normalCritRate: 0,
-      fixedCritRate: lists.fixedCritAt(i, f),
-    });
+    const critRate = critRateAt(i, slot, f);
     const critHits = hits * critRate;
     log.critHits!.push(critHits);
     const critPellets = critPelletsOf(i, slot, f, params.weapon, critRate, hits, pelletCount);
@@ -546,5 +587,17 @@ export function createShooters({
     });
     return gauge;
   };
-  return { stepShooters };
+  return {
+    activeWeapon,
+    changedShooters,
+    critPelletsOf,
+    critRateAt,
+    endChangedWeapon,
+    holdCooldown,
+    holdsUntilEffect,
+    shotEnergyOf,
+    stepShooters,
+  };
 }
+
+export type Shooters = ReturnType<typeof createShooters>;

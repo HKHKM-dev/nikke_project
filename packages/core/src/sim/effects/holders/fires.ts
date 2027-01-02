@@ -77,7 +77,10 @@ export function createFires({
     if (state.frame !== frame) {
       const low = late.selfHpAtMostAt(state.slotIndex, frame, state.threshold);
       state.rose = state.low && !low && frame < frames;
-      if (state.rose) state.ends.push(frame);
+      if (state.rose) {
+        state.ends.push(frame);
+        options.quiet?.changedOutside();
+      }
       state.dropped = low && !state.low;
       state.low = low;
       state.frame = frame;
@@ -101,6 +104,12 @@ export function createFires({
   ): TriggerTracker => {
     // { applied } は出来事では発火しない（段の登録の後に、付いた記録から発火する。dispatchApplied）
     if (isRecordTriggered(trigger)) return () => false;
+    options.quiet?.watchItemEdges(
+      isResolvedSelfHpAtMost(trigger) ||
+        isResolvedAdjacentHp(trigger) ||
+        isResolvedStacks(trigger) ||
+        isEndedTrigger(trigger),
+    );
     // 自分の HP の割合が閾値以下に下がったフレーム（上がったフレームは窓の終わりに書く。plan/design-mast.md 8 節）
     if (isResolvedSelfHpAtMost(trigger)) {
       const state = selfHpStateOf(slotIndex, trigger.selfHpAtMost);
@@ -158,11 +167,12 @@ export function createFires({
     // （stateWindowFires は件の一覧の後に作るので、最初の呼び出しで作る）
     if (isResolvedShotCount(trigger) && isStateCountWindow(trigger.during)) {
       const window = trigger.during.state;
+      options.quiet?.countInState(slotIndex, trigger.count, window);
       let fires: TriggerTracker | undefined;
       return (ev) => (fires ??= late.stateWindowFires(trigger, slotIndex, window, condition?.selfState?.state))(ev);
     }
     if (!isResolvedTimer(trigger)) {
-      const tracker = () => createPolledTracker(trigger, slotIndex, options.scheduleModel, everyAt);
+      const tracker = () => createPolledTracker(trigger, slotIndex, options.scheduleModel, everyAt, options.quiet);
       const { poll, fires } = tracker();
       // テスト用: 件の登録が呼ぶはずのフレームだけ呼ぶ追い手を別に持ち、毎フレーム呼ぶ追い手と発火を比べる。見方は覚えないので、
       // 件の登録はこの追い手を毎フレーム呼ぶ（pollOf）
@@ -171,6 +181,7 @@ export function createFires({
       return fires;
     }
     const at = new Set(timerFramesOf(trigger, frames));
+    for (const f of at) options.quiet?.stopAt(f);
     return (ev) => at.has(ev.frame);
   };
   /**

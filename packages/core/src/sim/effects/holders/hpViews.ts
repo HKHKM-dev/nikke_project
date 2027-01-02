@@ -72,6 +72,7 @@ export function createHpViews({
     const n = downs.frames.length;
     if (n > 0 && downs.frames[n - 1]! > frame) throw new RangeError('lowerCurrentHp must be called in frame order');
     downs.frames.push(frame);
+    options.quiet?.stopAt(frame + 1);
     downs.products.push((n > 0 ? downs.products[n - 1]! : 1) * (1 - ratio));
   };
   /** 枠の frame より前の現在の HP▼ の積（無ければ 1） */
@@ -116,6 +117,8 @@ export function createHpViews({
     if (frame <= memo.upTo - 1)
       throw new RangeError(`restoreHp: frame ${frame} is before the advanced frame of slot ${holder}`);
     const i = memo.list.findLastIndex((r) => r.frame <= frame) + 1;
+    options.quiet?.stopAt(frame);
+    options.quiet?.stopAt(frame + 1);
     memo.list.splice(i, 0, { frame, fireFrame, sourceSlotIndex, value, ...(damage === undefined ? {} : { damage }) });
   };
   // 与える・受ける HP 回復量▲ の件（plan/design-heal-amount-up.md 2.1 節・plan/design-hp-heal-over-time.md 2.2 節）

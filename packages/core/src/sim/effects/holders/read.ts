@@ -133,7 +133,15 @@ export function createRead({
    * 件の列の件（件を作る関数が読む入力が変わったときだけ作り直す）。外の入力を読まない件の列は、件の列の入力の版（inputVersion）が
    * 前に読んだ時と同じなら、入力の長さを見比べずに前の件を返す（plan/design-normal-candidates-speed.md 3.1 節）
    */
+  const { quiet } = options;
   const readItems = (track: HeldTrack): readonly HeldItem[] => {
+    const items = builtItems(track);
+    if (quiet && quiet.itemEdges) quiet.readItems(track, items);
+    if (quiet && quiet.building && itemsSeen.get(track)!.reads.shots)
+      quiet.shotReaders |= 1 << Math.max(0, track.holder);
+    return items;
+  };
+  const builtItems = (track: HeldTrack): readonly HeldItem[] => {
     // while の件は、出どころの枠の状態の件から作る（入力の長さでなく、元の件が作り直されたかで見る）
     if (track.origin.kind === 'while') {
       const effect = track.origin.effect;
@@ -250,6 +258,7 @@ export function createRead({
   }));
   /** 消費のある件の列の、フルスタックの件の始まり（件の配列が変わったら作り直す。plan/design-normal-candidates-speed.md 3.2 節） */
   const fullStartsOf = new Map<HeldTrack, { items: readonly HeldItem[]; starts: Set<number> }>();
+  options.quiet?.watchItemEdges(consumingTracks.length > 0);
   const consumeFullStacks: HolderLists['consumeFullStacks'] = (frame) => {
     const out: FullStackEvent[] = [];
     for (const { holder, state, own } of consumingTracks) {
@@ -274,6 +283,9 @@ export function createRead({
   };
   /** 件の列の入力の版によらず件が作り直されうる件の列（while と、外の入力を読む件の列） */
   const volatileTrack = (track: HeldTrack): boolean => itemsSeen.get(track)!.volatile;
-  return { activeAt, consumeFullStacks, openWeaponChange, readItems, recordHeal, volatileTrack };
+  /** 持ち主の射撃の記録・フルバーストの窓のほかの、件の列の外の入力で件が変わるか（ほかの件の列・HP の割合・カウンタ） */
+  const readsOthers = (track: HeldTrack): boolean =>
+    track.origin.kind === 'while' || itemsSeen.get(track)!.reads.untilEnds || capRaisers.has(track);
+  return { activeAt, consumeFullStacks, openWeaponChange, readItems, readsOthers, recordHeal, volatileTrack };
 }
 export type Read = ReturnType<typeof createRead>;

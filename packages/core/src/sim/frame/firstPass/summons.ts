@@ -17,6 +17,7 @@ import type { GaugeEffects } from './gaugeEffects.ts';
 
 /** 召喚の攻撃を追う */
 export function createSummons({
+  quiet,
   activationsOf,
   damageEffects,
   frames,
@@ -83,6 +84,7 @@ export function createSummons({
       const atStart = deploys.find((d) => d.summon === summon && d.trigger === 'battleStart');
       if (atStart !== undefined) deploySummon(t, 0, atStart);
       summonTrackers.push(t);
+      quiet?.unsupported(true);
     }
   });
   /** フレーム f の終わりに、f のバーストの展開を入れ、次のフレームの攻撃の進みを積む（発火したら次のフレームのゲージに予約する） */
