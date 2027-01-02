@@ -1,0 +1,75 @@
+[
+  {
+    "id": "1737-01",
+    "recording": "1737",
+    "use": "record",
+    "kind": "rate",
+    "value": {
+      "1": {
+        "weapon": "MG",
+        "hits": 935,
+        "distance": 0,
+        "crit": 0.249,
+        "critRate": 0.335
+      },
+      "2": {
+        "weapon": "SMG",
+        "hits": 378,
+        "distance": 1,
+        "crit": 0.158,
+        "critRate": 0.248
+      },
+      "4": {
+        "weapon": "MG",
+        "hits": 938,
+        "distance": 0,
+        "crit": 0.146,
+        "critRate": 0.248
+      },
+      "5": {
+        "weapon": "AR",
+        "hits": 170,
+        "distance": 1,
+        "crit": 0.146,
+        "critRate": 0.248
+      }
+    },
+    "unit": "割合（枠ごと）",
+    "description": "アルトルイア（電撃）の部隊の録画で、枠ごとの通常攻撃の距離ボーナス・会心の割合。critRate はモデルの会心率で、読みの確かめ",
+    "method": {
+      "tool": "hud.ts --screen raid --mode series と使い捨てのスクリプト",
+      "note": "V-1066「読み方」と同じ（増分を窓ごとにモデルの 5 人の 1 ヒットの和に当て、割合を最尤で出す）。使えた窓の多い、30 フレームの窓の読み。20 ヒットに満たない枠は載せない"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "normal"
+    },
+    "source": "V-1079",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1737-02",
+    "recording": "1737",
+    "use": "record",
+    "kind": "rate",
+    "value": {
+      "3": {
+        "weapon": "SR",
+        "shots": 84,
+        "distance": 0
+      }
+    },
+    "unit": "発（枠ごと。shots は印を読めた発、core はコア、distance は距離ボーナスあり）",
+    "description": "アルトルイア（電撃）の部隊の録画で、操作枠の SR（オート射撃）の発射の直後の照準の印から数えた、発の数",
+    "method": {
+      "tool": "使い捨てのスクリプトと目視",
+      "note": "読み方は V-1066 と同じ。赤はコア、太いくさび形は距離ボーナスあり・細い棒は無し。演出で印を見分けられない発は数えていない"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "normal"
+    },
+    "source": "V-1079",
+    "readAt": "2027-01-02"
+  }
+]
