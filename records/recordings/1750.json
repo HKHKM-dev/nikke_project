@@ -1,0 +1,58 @@
+{
+  "id": "1750",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1750_flower-prika-mint-clay-sun.mp4",
+  "original": "2027-01-02_19-58-09.mp4",
+  "durationSec": 200.1,
+  "frames": 12005,
+  "fps": 60,
+  "sizeMB": 242.7,
+  "sha256": "f8bb9678bb24",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 601,
+      "name": "プリカ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 600,
+      "name": "ミント",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 551,
+      "name": "クレイ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 308,
+      "name": "I-DOLL・サン",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Wind"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1084。戦闘履歴の画面は映っていない（総ダメージの画面で終わる）",
+  "backup": {
+    "at": "2027-01-02T20:02+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
