@@ -42533,6 +42533,31 @@
       "plus": 0
     },
     {
+      "observation": "1705-13",
+      "element": "ノワール burst.effects[1]",
+      "key": "a7e6968eb877ec6b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1705-13",
+      "element": "ミント skill1.effects[1]",
+      "key": "a7e6968eb877ec6b",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1705-13",
+      "element": "ミント skill1.effects[2]",
+      "key": "a7e6968eb877ec6b",
+      "effective": true,
+      "minus": null,
+      "plus": null,
+      "error": "minus: 出来事（healTick）が 0 回しか無い"
+    },
+    {
       "observation": "1712-06",
       "element": "ナユタ burst.effects[2]",
       "key": "4b0b8aa72b07df18",
@@ -43423,6 +43448,102 @@
       "effective": false,
       "minus": 0,
       "plus": null
+    },
+    {
+      "observation": "1747-02",
+      "element": "アンカー：イノセントメイド skill1.effects[0]",
+      "key": "7e4ca1510aa5430e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-02",
+      "element": "アンカー：イノセントメイド skill2.effects[0]",
+      "key": "7e4ca1510aa5430e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-02",
+      "element": "アンカー：イノセントメイド skill2.effects[2]",
+      "key": "7e4ca1510aa5430e",
+      "effective": true,
+      "minus": 0,
+      "plus": 45
+    },
+    {
+      "observation": "1747-02",
+      "element": "モダニア skill2.effects[0]",
+      "key": "7e4ca1510aa5430e",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-03",
+      "element": "アンカー：イノセントメイド skill1.effects[0]",
+      "key": "8ac8e2e8dd1c95c9",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-03",
+      "element": "アンカー：イノセントメイド skill2.effects[0]",
+      "key": "8ac8e2e8dd1c95c9",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-03",
+      "element": "アンカー：イノセントメイド skill2.effects[2]",
+      "key": "8ac8e2e8dd1c95c9",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-03",
+      "element": "モダニア skill2.effects[0]",
+      "key": "8ac8e2e8dd1c95c9",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-04",
+      "element": "アンカー：イノセントメイド skill1.effects[0]",
+      "key": "44c3888fb9b57a18",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-04",
+      "element": "アンカー：イノセントメイド skill2.effects[0]",
+      "key": "44c3888fb9b57a18",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-04",
+      "element": "アンカー：イノセントメイド skill2.effects[2]",
+      "key": "44c3888fb9b57a18",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
+    },
+    {
+      "observation": "1747-04",
+      "element": "モダニア skill2.effects[0]",
+      "key": "44c3888fb9b57a18",
+      "effective": false,
+      "minus": 0,
+      "plus": 0
     }
   ]
 }
