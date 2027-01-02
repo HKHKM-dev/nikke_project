@@ -88,7 +88,8 @@
             "en": "Charge speed up uses the existing rule (it shortens only the charge; C-1136, C-1153). The fire stance scale 0.5 is not in the description and was read from recordings (the stance is halved during Mode B; C-1155; see V-0758 for the bounds of the scale). The halved stance was verified only for shot intervals within a magazine; the same stance is used after a reload and for the first shot after hiding (unverified)"
           },
           "claims": [
-            "C-1100"
+            "C-1100",
+            "C-1873"
           ]
         },
         {

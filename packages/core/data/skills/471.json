@@ -321,7 +321,8 @@
             "en": "The use count (value 05 = 2) is held as stacks; the burst grants 2 stacks (lasting; the decrease and removal are S1 effects[5] and effects[6]). The contents apply once regardless of the stacks: charge time fixed to 3.2 s (wins over the S2 1.2 s fix while held; a charge in progress also becomes 3.2 s) and Auto Fire Ready max loads +10 (5 to 15; a 3.2 s charge ticks 16 times and stops at 15). The lock-on target increase does not matter with one enemy"
           },
           "claims": [
-            "C-0760"
+            "C-0760",
+            "C-1874"
           ]
         }
       ],

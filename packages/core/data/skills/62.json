@@ -111,8 +111,8 @@
           "target": "allies",
           "count": 1,
           "assumes": {
-            "ja": "味方全体の、デバフ（ほろ酔いなどの名前のある状態か、味方に付く時間の▼）を 1 つ、スタックごと外す（1・2 スタックのほろ酔いは全部外れた。V-1068）。時間の▼も外す形は、同じ説明文のココアの S1（C-1038）とバースト（C-1088）からの類推で、ミカ：スノーバディでは確かめていない。発火は発動のフレーム（同じバーストの攻撃力▲と同時）",
-            "en": "Removes one debuff (a named state such as Drunken, or a timed debuff on an ally), with all its stacks, from every ally (1 and 2 stacks of Drunken were all removed; V-1068). Removing timed debuffs is carried over from the recordings of Cocoa's S1 (C-1038) and burst (C-1088), which have the same description, and is not checked for Mica: Snow Buddy. It fires on the activation frame, together with the ATK up of the same burst"
+            "ja": "味方全体の、デバフ（ほろ酔いなどの名前のある状態か、味方に付く時間の▼）を 1 つ、スタックごと外す（1・2 スタックのほろ酔いは全部外れた。V-1068）。時間の▼も外す形は、同じ説明文のココアの S1（C-1038）とバースト（C-1088）からの類推で、ミカ：スノーバディでは確かめていない。ほろ酔いのほかの状態は、ココアの S1（C-1846〜C-1849・C-1873・C-1874）からの類推。発火は発動のフレーム（同じバーストの攻撃力▲と同時）",
+            "en": "Removes one debuff (a named state such as Drunken, or a timed debuff on an ally), with all its stacks, from every ally (1 and 2 stacks of Drunken were all removed; V-1068). Removing timed debuffs is carried over from the recordings of Cocoa's S1 (C-1038) and burst (C-1088), which have the same description, and is not checked for Mica: Snow Buddy. States other than Drunken are carried over from Cocoa's S1 (C-1846 to C-1849, C-1873, C-1874). It fires on the activation frame, together with the ATK up of the same burst"
           },
           "claims": [
             "C-1840"

@@ -43,6 +43,7 @@ describe('buffType の判定', () => {
         "514 prediction",
         "620 proofOfViolation",
         "75 noisePollution",
+        "811 modeB",
         "821 freezingWitch",
         "840 specialModification",
       ]

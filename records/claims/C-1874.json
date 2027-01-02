@@ -1,0 +1,16 @@
+{
+  "id": "C-1874",
+  "text": "ココアの S1 の「デバフ効果解除 1 個」は、スノーホワイト：ヘビーアームズのセブンスドワーフ・フルアクティブを外さない",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1735-19`・`1735-25`。V-1078",
+  "model": "反映（`skills/buffType.ts` の `REMOVED_STATES` に無いので外さない）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/471.json の burst の effects[1]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "外れるか・防ぐかだけの仮説で、免疫の付く時・S1 の時刻（C-0822）と、効果の付き始め・値・長さは説明文と確定の結論。合わせた値は無い"
+}

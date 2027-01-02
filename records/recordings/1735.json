@@ -1,0 +1,52 @@
+{
+  "id": "1735",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1735_cocoa-sfa-a2-swha.mp4",
+  "original": "2027-01-02_17-11-09.mp4",
+  "durationSec": 203.4,
+  "frames": 12206,
+  "fps": 60,
+  "sizeMB": 246.6,
+  "sha256": "a97a923fa027",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 311,
+      "name": "ココア",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 301,
+      "name": "ソルジャーF.A.",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 811,
+      "name": "A2",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 471,
+      "name": "スノーホワイト：ヘビーアームズ",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1078 の撮り方 B",
+  "backup": {
+    "at": "2027-01-02T17:15+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

@@ -94,3 +94,17 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     expect(conversion.map((w) => w.start)).toEqual(uses);
   });
 });
+
+// V-1078（録画 1734 の編成）
+describe('クレイの免疫の相手（C-1871・C-1872）', () => {
+  const plan = planTeamRun(fixedTeam([82, 20, 811, CLAY, 570].map(autoSlot), 2, { enemy: rangeEnemy }));
+
+  it('A2 の B モードは一度も付かず、HP も減らない', () => {
+    expect(itemsOf(plan.history, { holder: 2, state: 'modeB' })).toEqual([]);
+    expect(plan.instants.filter((e) => e.effect.kind === 'currentHpDown')).toEqual([]);
+  });
+
+  it('アークレンジャー・ブラックの変身は、バーストのたびに付く', () => {
+    expect(itemsOf(plan.history, { holder: 4, state: 'transformation' })).toHaveLength(5);
+  });
+});
