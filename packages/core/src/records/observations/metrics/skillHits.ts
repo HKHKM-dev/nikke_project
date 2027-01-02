@@ -18,6 +18,7 @@ import {
 } from '../../../skills/resolve.ts';
 import { chanceFires } from '../../../sim/effects/triggerFrames.ts';
 import {
+  type HealAmount,
   hpRatioStepIndexOf,
   isStateOrigin,
   itemsOf,
@@ -129,6 +130,13 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot', 'target'],
     sim: healReceivedFrameCount,
   },
+  // 録画では、操作枠の target の上に出る緑の回復の数字（名目の量。V-0456）。持続回復は刻みごとに 1 つ（V-1077）
+  healAmounts: {
+    description: '枠が出した量で追う回復（持続回復は刻みごと）のうち、枠 target が受けたものの量',
+    optional: ['skip', 'count'],
+    args: ['slot', 'target'],
+    sim: (r, c) => firstCount(receivedHealsOf(r, c), c, '量で追う回復').map((h) => h.amount),
+  },
   // 枠のフレーム frame（戦闘開始からのゲーム内のフレーム）の、与えるHP回復量の倍率（1 + 与えるHP回復量。その区間の値）
   // （plan/design-shiratsuru-proof-clear.md 2.3 節）。録画では、操作枠の上の回復の数字（名目の量。V-0456）を、同じ最終最大HP の
   // ▼の無い回復の量から出した量で割って比べる。モデルでその枠の回復が起きなくても出す（チェーンの一部でだけ手で撃ったバーストなど）
@@ -231,7 +239,7 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
   // 時刻の指標はこれの包み
   eventFrames: {
     description: '枠の出来事（event）の動画のフレームの、基準（anchor）からの差の列',
-    optional: [...EVENT_FILTERS, 'state', 'counter'],
+    optional: [...EVENT_FILTERS, 'state', 'counter', 'target'],
     args: ['slot', 'event'],
     sim: eventFrames,
   },
@@ -263,7 +271,7 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
   // eventFrames と同じ出来事・基準・範囲の、出来事の数（B モードの間の現在の HP▼ の回数など）（V-0729）
   eventCount: {
     description: 'eventFrames と同じ出来事・基準・範囲の、出来事の数',
-    optional: [...EVENT_FILTERS, 'state', 'counter'],
+    optional: [...EVENT_FILTERS, 'state', 'counter', 'target'],
     args: ['slot', 'event'],
     sim: (r, c) => eventFrames(r, c).length,
   },
@@ -281,6 +289,13 @@ function healFramesOf(result: SimResult, ctx: MetricContext): number[] {
   const slotIndex = slotIndexOf(ctx);
   const frames = result.history.heals.filter((h) => h.sourceSlotIndex === slotIndex).map((h) => h.frame);
   return [...new Set(frames)].sort((a, b) => a - b);
+}
+
+/** 枠が出した量で追う回復（持続回復は刻みごと）のうち、枠 target が受けたもの（フレームの昇順） */
+function receivedHealsOf(result: SimResult, ctx: MetricContext): HealAmount[] {
+  slotOf(result.shots, ctx);
+  const targetCtx = withArgs(ctx, { slot: ctx.args.target });
+  return slotOf(result.history.healAmounts, targetCtx).filter((h) => h.sourceSlotIndex === slotIndexOf(ctx));
 }
 
 /** 枠が出した回復のうち、枠 target に当たったもののフレームの数（同じフレームの回復は 1 つ）（V-0930） */
@@ -468,6 +483,9 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
       return mine().map((a) => ({ frame: a.frame, video: activationVideoFrameOf(schedule!, a) }));
     case 'heal':
       return healFramesOf(result, ctx).map(at);
+    // 枠が出した量で追う回復（持続回復は刻みごと）が、枠 target（1 始まり）に付いたフレーム（V-1077）
+    case 'healTick':
+      return receivedHealsOf(result, ctx).map((h) => at(h.frame));
     // 状態（引数 state。家族の根なら家族のどれか）が外れたフレーム（続く件をつないだ塊の終わり。戦闘の終わりで切れた塊は入れない。
     // plan/design-debuff-removal.md 7.3 節）
     case 'stateEnd':
@@ -502,7 +520,7 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
       return counterUpFramesOf(result, slotIndex, String(ctx.args.counter)).map(at);
     default:
       throw new Error(
-        `event は skillHit・dot・dotApply・dotTick・burstHit・activation・heal・stateStart・stateEnd・currentHpDown・hpRise・shot・counterUp（${String(ctx.args.event)}）`,
+        `event は skillHit・dot・dotApply・dotTick・burstHit・activation・heal・healTick・stateStart・stateEnd・currentHpDown・hpRise・shot・counterUp（${String(ctx.args.event)}）`,
       );
   }
 }

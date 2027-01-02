@@ -35,6 +35,7 @@ export {
   type HeldItem,
   type HeldTrack,
   type HolderHistory,
+  type HealAmount,
   selfHpRatioOf,
   hpRatioStepIndexOf,
   type RemoveDebuffGuessRecord,

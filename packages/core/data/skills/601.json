@@ -70,10 +70,9 @@
           "while": {
             "selfState": "performance"
           },
-          "assumes": {
-            "ja": "パフォーマンスの間、量で追う回復の量に (1 + 49.92%) を掛ける（回復の発火のフレームより前にパフォーマンスが付いていた時。バーストの持続回復はパフォーマンスと同じフレームに付くので、付いていない状態からの回復には掛からない。確かめていない。plan/design-heal-amount-up.md 2.1 節）",
-            "en": "While in Performance, multiplies the amount of the tracked heals by (1 + 49.92%) (when Performance was on before the heal fires; the heal over time of the Burst lands in the same frame as Performance, so it is not applied when Performance was off. Not verified; plan/design-heal-amount-up.md 2.1)"
-          }
+          "claims": [
+            "C-1869"
+          ]
         }
       ]
     },
@@ -158,21 +157,21 @@
           "claims": [
             "C-1133"
           ]
+        },
+        {
+          "kind": "timed",
+          "trigger": "fullBurstStart",
+          "target": "self",
+          "buffType": "buff",
+          "stat": "maxHp",
+          "ref": 1,
+          "durationRef": 2,
+          "claims": [
+            "C-1869"
+          ]
         }
       ],
       "notes": [
-        {
-          "ja": "フルバーストタイムが発動した時の自分の最大HP▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "Max HP up on self when Full Burst starts does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp",
-          "effect": {
-            "kind": "timed",
-            "stat": "maxHp",
-            "target": "self",
-            "trigger": "fullBurstStart"
-          }
-        },
         {
           "ja": "アンコールのボーカルは、シンガロングを付けた枠（ミントのバースト）に付き、同じフレームにミントのバーストが付けるダンスより後とみなす（ボーカルが残る）",
           "en": "Encore's Singing goes to the slot that applied Sing Along (Mint's Burst) and is taken as later than the Dancing that Mint's Burst applies in the same frame (Singing remains)",
@@ -212,12 +211,10 @@
           "scaling": "casterFinalMaxHp",
           "durationRef": 2,
           "ofState": "performance",
-          "assumes": {
-            "ja": "アンコールの「パフォーマンス維持時間▲」で、パフォーマンスの中身のこの持続回復も延びるとする（説明文の読み。録画では確かめていない）",
-            "en": "Encore's Performance duration up is assumed to extend this heal over time too, as it is part of Performance (a reading of the description; not checked in a recording)"
-          },
           "claims": [
-            "C-1135"
+            "C-1135",
+            "C-1868",
+            "C-1869"
           ]
         }
       ],

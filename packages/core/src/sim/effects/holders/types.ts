@@ -225,6 +225,8 @@ export type HolderHistory = {
   stateEndGuesses: readonly StateEndGuessRecord[];
   /** 回復の記録（回復を起こした適用。吸収回復の付き直しは入らない） */
   heals: readonly HealRecord[];
+  /** 枠ごとの、受けた量で追う回復（吸収回復を除く。フレームの昇順）とその量。照合の指標が読む */
+  healAmounts: readonly (readonly HealAmount[])[];
   /** フルスタックの消費の記録（フレームの順） */
   fullStacks: readonly FullStackRecord[];
   /** ループで分かったフルバーストの窓（終わりで閉じる件を作り直すのに使う） */
@@ -238,6 +240,9 @@ export type HolderHistory = {
    */
   hpRatios: readonly HpRatioSteps[];
 };
+
+/** 量で追う回復 1 回（持続回復は刻みごと）。amount は上限で切る前の HP の量 */
+export type HealAmount = { frame: number; sourceSlotIndex: number; amount: number };
 
 /** 枠の HP の割合の段。frames（昇順・先頭は 0）のフレームから次の変わり目の前まで、割合は ratios の同じ番号 */
 export type HpRatioSteps = { frames: readonly number[]; ratios: readonly number[] };

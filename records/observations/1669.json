@@ -115,5 +115,70 @@
     },
     "source": "V-1046",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1669-07",
+    "recording": "1669",
+    "use": "compare",
+    "kind": "hit",
+    "value": [183695],
+    "unit": "HP",
+    "description": "操作枠のシン：スウィフトバニーの上の、ドロシー：ゴッデスの持続回復の数字（メアリー：ベイゴッデスのバーストの最大HP▲の間）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "純緑の画素の数（V-0501 の読み方。x 560〜1360・y 400〜960、150 を超えた最初のフレームが出始め）。量は出始めの 6f 後の画を並べて目で読んだ。バーストの演出で隠れた 2 回（前後の数字の間が約 120f の所）は、刻みがあったと数える"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 2,
+        "target": 3,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1077",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1669-08",
+    "recording": "1669",
+    "use": "compare",
+    "kind": "hit",
+    "value": [151442],
+    "unit": "HP",
+    "description": "同じ数字の、メアリー：ベイゴッデスの最大HP▲の外の値（自分の S1 の最大HP▲ 30% は入る）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "純緑の画素の数（V-0501 の読み方。x 560〜1360・y 400〜960、150 を超えた最初のフレームが出始め）。量は出始めの 6f 後の画を並べて目で読んだ。バーストの演出で隠れた 2 回（前後の数字の間が約 120f の所）は、刻みがあったと数える"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 2,
+        "target": 3,
+        "skip": 5,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1077",
+    "readAt": "2027-01-02"
   }
 ]
