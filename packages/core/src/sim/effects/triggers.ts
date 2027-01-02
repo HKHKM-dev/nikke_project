@@ -37,6 +37,7 @@ import type { FireContext } from '../../skills/targets.ts';
 import {
   burstUsersEventOf,
   isChargeFullTrigger,
+  isChargeHeldTrigger,
   isChargeTickTrigger,
   isCounterFullTrigger,
   isEndedTrigger,
@@ -408,6 +409,8 @@ export type FrameEvents = {
   chargeTicks?: readonly ChargeTickEvent[];
   /** 同 2.6 節: このフレームに溜めが満ちた枠（ShotLog.chargeFullFrames）。トリガー { chargeFull } が見る。省略は無し */
   chargeFulls?: readonly number[];
+  /** このフレームに、フルチャージを保ってきっかけ { chargeHeld } が起きた枠（1 パス目の ShotLog.chargeHeldFrames） */
+  chargeHelds?: readonly number[];
 };
 
 /** 開いた・閉じたチェーンの枠が無いときの、共有の空の列 */
@@ -445,6 +448,7 @@ export function emptyFrameEvents(
     stageEntries: undefined,
     chargeTicks: undefined,
     chargeFulls: undefined,
+    chargeHelds: undefined,
   };
 }
 
@@ -469,6 +473,7 @@ export function isShotsOnlyFrame(ev: FrameEvents): boolean {
     ev.stageEntries === undefined &&
     ev.chargeTicks === undefined &&
     ev.chargeFulls === undefined &&
+    ev.chargeHelds === undefined &&
     !ev.healed.includes(true) &&
     (ev.coverHealed === undefined || !ev.coverHealed.includes(true))
   );
@@ -669,6 +674,7 @@ function trackerBody(
       (ev) => ev.chargeTicks?.some((x) => x.slotIndex === slotIndex && x.everySeconds === every) === true,
     );
   }
+  if (isChargeHeldTrigger(t)) return eventOnly((ev) => ev.chargeHelds?.includes(slotIndex) === true);
   if (isChargeFullTrigger(t)) return eventOnly((ev) => ev.chargeFulls?.includes(slotIndex) === true);
   // 効果名のトリガーは 1 パス目の履歴の記録（HolderHistory.applications）で決まる。出来事の列では追わない
   if (isResolvedApplied(t)) {
@@ -833,7 +839,8 @@ export function replayEvents(
     return (byFrame[frame] ??= emptyFrameEvents(frame, new Array<ShotEvent | null>(slotCount).fill(null), noHeal));
   };
   /** フレーム f（frames 未満のときだけ）の出来事の、列の欄 key に value を足す（欄が無ければ列を作る） */
-  type ListKey = 'weaponChangeEnds' | 'reloadEnds' | 'chargeTicks' | 'chargeFulls' | 'stageEntries' | 'burstHits';
+  type ListKey =
+    'weaponChangeEnds' | 'reloadEnds' | 'chargeTicks' | 'chargeFulls' | 'chargeHelds' | 'stageEntries' | 'burstHits';
   const pushAt = <K extends ListKey>(f: number, key: K, value: NonNullable<FrameEvents[K]>[number]): void => {
     if (f >= frames) return;
     const ev = at(f);
@@ -876,6 +883,7 @@ export function replayEvents(
     for (const { everySeconds, frames: ticks } of log.chargeTicks ?? [])
       for (const f of ticks) pushAt(f, 'chargeTicks', { slotIndex, everySeconds });
     for (const f of log.chargeFullFrames ?? []) pushAt(f, 'chargeFulls', slotIndex);
+    for (const f of log.chargeHeldFrames ?? []) pushAt(f, 'chargeHelds', slotIndex);
   });
   if (schedule !== null) {
     for (const a of schedule.activations) if (a.frame < frames) (at(a.frame).activations as BurstActivation[]).push(a);

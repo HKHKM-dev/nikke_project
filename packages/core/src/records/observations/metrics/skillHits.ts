@@ -500,13 +500,7 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
     // 状態（引数 state。家族の根なら家族のどれか）の件が始まったフレーム（付いた・スタックが足された）の、重ならない列。上限のスタックでの
     // 付き直しは件を足さずに維持を延ばすので入らない。録画では、その状態の▲が乗った発の値が上がったフレーム（V-0893）
     case 'stateStart':
-      return [
-        ...new Set(
-          itemsOf(result.history, { holder: slotIndex, named: true })
-            .filter((i) => isStateOrigin(i.origin, String(ctx.args.state) as NamedStateId))
-            .map((i) => i.start),
-        ),
-      ].map(at);
+      return stateStartFramesOf(result, slotIndex, String(ctx.args.state) as NamedStateId).map(at);
     // 枠のスロット skill の、状態の名前の無い維持つきの効果が付いたフレーム（録画では、左下にそのスキルの表示が出たフレーム）（V-1086）
     case 'timedStart':
       return [
@@ -540,12 +534,23 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
   }
 }
 
+/** 枠の状態 state（家族の根なら家族のどれか）の件が始まったフレームの、重ならない列 */
+function stateStartFramesOf(result: SimResult, slotIndex: number, state: NamedStateId): number[] {
+  return [
+    ...new Set(
+      itemsOf(result.history, { holder: slotIndex, named: true })
+        .filter((i) => isStateOrigin(i.origin, state))
+        .map((i) => i.start),
+    ),
+  ];
+}
+
 /**
  * 簡素化・第 7 回の案 2（plan/design-workflow-simplification-7.md 2 節）: 枠の出来事（event）の録画の動画のフレームを、基準（anchor）からの
  * 差の列にする（フルバーストの入りの止まりを含む）。新しい「時刻の列」の比べは、指標を足さずにこれの引数で書く。
  * - anchor: start（戦闘の始まり。省略時）・fullBurst:<n>（n 回目のフルバーストの窓の始まり。III のタイマーの 00.00）・activation:<n>
  *   （枠の n 回目の発動。起点は activationVideoFrameOf）・prevBurstHit（出来事ごとに、その前の最後の自分のバーストの 1 ヒット目）・prevShot
- *   （出来事ごとに、その前の最後の自分の発。同じフレームの発を含む）・accumulateOpened（蓄積して爆発するダメージの爆発ごとに、その窓を
+ *   （出来事ごとに、その前の最後の自分の発。同じフレームの発を含む）・prevStateStart（出来事ごとに、その前の最後の、枠の状態 state の始まり）・accumulateOpened（蓄積して爆発するダメージの爆発ごとに、その窓を
  *   開けた（付けた）フレーム。plan/design-accumulate-explosion.md 3.2 節）
  * - within: window（フルバーストの窓の中）・afterWindow（窓の終わりから次の窓の始まりまで）・untilNext（基準から次の同じ基準まで）。
  *   省略すると基準から終わりまで（start は全部）
@@ -563,7 +568,7 @@ function eventFrames(result: SimResult, ctx: MetricContext): number[] {
       if (p.opened === undefined) throw new Error(`フレーム ${p.frame} の出来事は蓄積の爆発でない`);
       return p.video - videoFrameOf(schedule, p.opened);
     });
-  } else if (anchor === 'start' || anchor === 'prevBurstHit' || anchor === 'prevShot') {
+  } else if (anchor === 'start' || anchor === 'prevBurstHit' || anchor === 'prevShot' || anchor === 'prevStateStart') {
     if (within !== undefined) throw new Error(`anchor ${anchor} に within は使えない`);
     if (anchor === 'start') offsets = points.map((p) => p.video);
     else {
@@ -573,6 +578,9 @@ function eventFrames(result: SimResult, ctx: MetricContext): number[] {
       if (anchor === 'prevShot') {
         bases = slotOf(result.shots, ctx).frames;
         label = '発';
+      } else if (anchor === 'prevStateStart') {
+        bases = stateStartFramesOf(result, slotIndexOf(ctx), String(ctx.args.state) as NamedStateId);
+        label = '状態の始まり';
       } else {
         if (schedule === null) throw new Error('バーストの時刻表が無い');
         bases = schedule.activations.filter((a) => a.slotIndex === slotIndexOf(ctx)).map((a) => hitFrameOf(a));

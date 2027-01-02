@@ -1,0 +1,41 @@
+{
+  "id": "1755",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1755_idoll-flower_rapunzel-pg_manual-hold-2.mp4",
+  "original": "2027-01-02_20-32-15.mp4",
+  "durationSec": 57.3,
+  "frames": 3440,
+  "fps": 60,
+  "sizeMB": 69.5,
+  "sha256": "0101d56b517d",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 304,
+      "name": "I-DOLL・フラワー",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 226,
+      "name": "ラプンツェル：ピュアグレイス",
+      "controlled": true
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire",
+    "level": 1
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": false,
+  "conditionNote": "V-1089。手動操作: 満ちたらすぐ離す発の間に、満ちてから約 2 秒保って離す発を混ぜる。途中で止めた",
+  "backup": {
+    "at": "2027-01-02T20:38+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}

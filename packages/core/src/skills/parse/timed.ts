@@ -84,6 +84,7 @@ import {
 import {
   parseAppliedTrigger,
   parseBuffAppliedTrigger,
+  parseChargeHeldTrigger,
   parseChargeTrigger,
   parseCounterFullTrigger,
   parseCoverHealedTrigger,
@@ -318,6 +319,7 @@ export function parseTimedFields(
  * 「フルチャージした時」（{ chargeFull }）も書ける（plan/design-skill-stage14.md 2.1・2.6 節）
  * 「遮蔽物の HP を回復した時」（{ coverHealed }）は timed だけ（plan/design-skill-stage17.md 2.1 節）
  * 「〈名前〉のフルスタック状態の時、スタック解除後」（{ fullStack }）も（plan/design-diesel.md 2.1 節・plan/design-phantom.md 2.2 節）
+ * 「フルチャージを N 秒以上維持した時」（{ chargeHeld }）は状態の付与だけ
  * 「〈カウンタ〉が 100% になった時」（{ counterFull }）は状態の付与だけ
  * （validateCounterGrant。plan/design-skill-stage19.md 2.1 節）
  */
@@ -342,7 +344,7 @@ function parseTimedTrigger(
     // 「〈状態〉が終了した時」（{ ended }。付与と timed。plan/design-grave.md 2.1 節・plan/design-asuka-wille.md 2.1 節）
     parseEndedTrigger(v.trigger, at) ??
     (stat === undefined
-      ? parseCounterFullTrigger(v.trigger, at)
+      ? (parseChargeHeldTrigger(v.trigger, at) ?? parseCounterFullTrigger(v.trigger, at))
       : (parseCoverHealedTrigger(v.trigger, at) ??
         parseSelfHpAtMostTrigger(v.trigger, at) ??
         parseSkillFiredTrigger(v.trigger, at))) ??
@@ -856,12 +858,13 @@ function validateSelfOnlyStat(effect: Omit<TimedEffect, 'buffType'>, path: strin
 }
 
 /**
- * 足し合わせない値（自分にだけ付く stat と値の固定 lock）の形: 自分にだけ・減らす書き方なし・スタックなし・条件なし・perCount なし
+ * 足し合わせない値（自分にだけ付く stat と値の固定 lock）の形: 自分にだけ・減らす書き方なし（lock は書ける）・スタックなし・条件なし・perCount なし
  * （数に比例して値を掛ける perCount は、足し合わせない値には意味が無い）。label は文言の主語
  */
 function validateSelfOnlyShape(effect: Omit<TimedEffect, 'buffType'>, path: string, label: string): void {
   if (effect.target !== 'self') fail(`${path}.target`, `${label} is only allowed with target "self"`);
-  if (effect.decrease) fail(`${path}.decrease`, `${label} cannot be decreased`);
+  // リロード速度の低下の固定（ミルク：ブルーミングバニーの羞恥心）は、減らす向きの値で上書きする
+  if (effect.decrease && effect.lock !== true) fail(`${path}.decrease`, `${label} cannot be decreased`);
   if (effect.maxStacks !== undefined || effect.maxStacksRef !== undefined) fail(path, `${label} cannot stack`);
   if (effect.condition !== undefined) fail(`${path}.condition`, `${label} cannot have a condition`);
   if (effect.perCount !== undefined) fail(`${path}.perCount`, `${label} cannot have perCount`);

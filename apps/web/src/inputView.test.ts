@@ -50,8 +50,9 @@ const DRAKE = 101;
 // レッドフード（全段階）、ラピ：レッドフード（III。編成の条件で I に替わる）
 const RED_HOOD = 470;
 const RAPI_RED_HOOD = 16;
+const MILK_BB = 143;
 const characters = new Map(
-  [LAPI, CROWN, LAPLACE, NOIR, MAST, OCEAN, DRAKE, RED_HOOD, RAPI_RED_HOOD].map((id) => [id, character(id)]),
+  [LAPI, CROWN, LAPLACE, NOIR, MAST, OCEAN, DRAKE, RED_HOOD, RAPI_RED_HOOD, MILK_BB].map((id) => [id, character(id)]),
 );
 const definitionOf = (id: number) =>
   parseSkillDefinition(readJson<unknown>(`../../../packages/core/data/skills/${id}.json`));
@@ -501,6 +502,24 @@ describe('buildInputView: burst order (plan/design-burst-order.md 4 節)', () =>
     expect(wrong.input).not.toHaveProperty('burstOrder');
     const back = teamReducer(noBurst, { type: 'setNoBurst', index: 1, noBurst: false });
     expect(buildInputView(back, deps()).input.burstOrder).toEqual({ Step2: [0, 1] });
+  });
+});
+
+describe('フルチャージを保つ操作（plan/design-manual-operation.md 7.3 節）', () => {
+  const ids = [CROWN, MILK_BB, MAST];
+  const viewOf = (controlledSlot: number, holdCharge: number | null) =>
+    buildInputView(
+      { ...withCharacters(ids), controlledSlot, holdCharge },
+      deps({ skillsStatuses: [...ids.map(ready), null, null] }),
+    );
+
+  it('効果のあるニケが操作キャラのときだけ使い、外れたら使っていないと出す', () => {
+    expect(viewOf(1, null).holdCharge).toMatchObject({ nikke: { resourceId: MILK_BB }, on: false, unused: false });
+    expect(viewOf(1, null).input).not.toHaveProperty('holdCharge');
+    expect(viewOf(1, MILK_BB).holdCharge.on).toBe(true);
+    expect(viewOf(1, MILK_BB).input.holdCharge).toBe(true);
+    expect(viewOf(0, MILK_BB).holdCharge).toEqual({ nikke: null, on: false, unused: true });
+    expect(viewOf(0, MILK_BB).input).not.toHaveProperty('holdCharge');
   });
 });
 

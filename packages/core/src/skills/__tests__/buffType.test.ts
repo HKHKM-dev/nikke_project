@@ -34,6 +34,7 @@ describe('buffType の判定', () => {
   it('デバフ解除が外し、免疫が防ぐのは、録画で確かめた状態（と同じ扱いの仮説）と、味方に付く名前の無い debuff だけ', () => {
     expect(named(isRemovableDebuff)).toMatchInlineSnapshot(`
       [
+        "143 reloadSpeed",
         "15 maxAmmo",
         "170 maxAmmo",
         "260 maxAmmo",

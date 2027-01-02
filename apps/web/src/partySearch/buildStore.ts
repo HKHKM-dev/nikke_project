@@ -144,7 +144,7 @@ export function partyBuildConditions(c: {
   return {
     value: [c.custom, JSON.stringify(settingsWithoutEnemyOf(c.team)), mode, c.roster, c.masters, c.enemyMaster],
     extra: [
-      ...c.teams.flatMap((t) => [t.slots, t.controlledSlot, t.burstOrder, enemyKeyOf(t, c.enemyMaster)]),
+      ...c.teams.flatMap((t) => [t.slots, t.controlledSlot, t.burstOrder, t.holdCharge, enemyKeyOf(t, c.enemyMaster)]),
       c.candidates,
       c.excluded,
     ],

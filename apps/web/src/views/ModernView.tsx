@@ -1,6 +1,7 @@
 import { DndContext, pointerWithin } from '@dnd-kit/core';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { BurstOrderButton } from '../components/BurstOrderButton.tsx';
+import { OperationButton } from '../components/OperationButton.tsx';
 import { DamageTotalPanel } from '../components/DamageTotalPanel.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
@@ -196,6 +197,7 @@ export function ModernView({
                 />
               </div>
               <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
+              <OperationButton party={parties.active} inputView={inputView} dispatch={dispatch} />
             </div>
             {/* 編成（数はモードで決まる）のスロットを 1 行ずつ並べる（オーナーの指示）。行の左に編成の番号。選んでいる編成の行だけ操作でき、
               ほかの行は押すとその編成を選ぶ。ドラッグで、一覧のニケを置き、選んでいる編成のニケを移せる（PartyPreviewRow） */}

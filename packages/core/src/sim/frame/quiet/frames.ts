@@ -41,6 +41,7 @@ export function createQuietFrames({
   activeWeapon,
   changedShooters,
   chargeGaugeOf,
+  chargeHold,
   chargeWatches,
   controller,
   critPelletsOf,
@@ -79,6 +80,7 @@ export function createQuietFrames({
     controller.manualBursts !== null ||
       controller.order !== null ||
       chargeWatches.some((w) => w !== null) ||
+      chargeHold !== null ||
       [options.holdFire, options.obstacleBreaks, options.pelletHits].some((x) => x !== undefined && x.length > 0),
   );
   if (!quiet.isSupported()) return null;

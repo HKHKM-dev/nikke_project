@@ -276,6 +276,7 @@ function triggerLabel(e: SkillEffect): string | undefined {
   if ('stateStacks' in t) return `${t.stateStacks} の値 ${String(t.everyRef).padStart(2, '0')} スタックごと`;
   if ('chargeTick' in t) return `チャージ中の ${t.chargeTick.everySeconds} 秒ごと`;
   if ('chargeFull' in t) return 'フルチャージした時';
+  if ('chargeHeld' in t) return `フルチャージを ${t.chargeHeld.seconds} 秒以上維持した時`;
   // 下がったフレームに発火する（続く長さは維持で決まる。selfHpAbove なら閾値以下の間、秒の維持なら N 秒）
   if ('selfHpAtMostRef' in t) return '自分の HP が閾値以下に下がった時';
   if ('skillFired' in t) return `${t.skillFired} を発動した時`;

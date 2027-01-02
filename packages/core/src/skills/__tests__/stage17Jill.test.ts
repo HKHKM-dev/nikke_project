@@ -181,7 +181,7 @@ describe('読み込み', () => {
     ).not.toThrow();
     expect(() =>
       parseSkillDefinition(def([{ kind: 'ammoDecrease', trigger: 'battleStart', target: 'self', ref: 1 }])),
-    ).toThrow(/weaponChangeEnd: true \}, \{ ended \} or "burstUse"/);
+    ).toThrow(/weaponChangeEnd: true \}, \{ ended \}, \{ applied \} or "burstUse"/);
   });
 
   it('allows only selfState as a dot condition, and only the tick gauge with a plain selfState on a shot count', () => {

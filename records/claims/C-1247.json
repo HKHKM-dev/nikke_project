@@ -5,18 +5,11 @@
   "topic": "スキル・キャラ固有",
   "grade": "厳密一致",
   "basis": "`1194-16`。V-0783",
-  "model": "いまのまま（`frame/shooter.ts` のチャージ武器の射手はフルチャージを保たない。C-0839）。羞恥心まわりは `data/skills/143.json` の skill1・skill2・burst の notes（前提の外）",
+  "model": "いまのまま（`frame/shooter.ts` のチャージ武器の射手はフルチャージを保たない。C-0839）。羞恥心の付与（`data/skills/143.json` の skill1 の effects[1]）は、フルチャージを保つ計算（TeamInput.holdCharge）でだけ起きる（C-1893）",
   "replaces": [],
   "updated": "2026-11-14",
   "subject": {
-    "places": [
-      "data/skills/143.json の skill1 の notes[0]",
-      "data/skills/143.json の skill1 の notes[1]",
-      "data/skills/143.json の skill1 の notes[2]",
-      "data/skills/143.json の skill1 の notes[3]",
-      "data/skills/143.json の skill2 の notes[1]",
-      "data/skills/143.json の burst の notes[0]"
-    ]
+    "places": ["data/skills/143.json の skill1 の effects[1]"]
   },
   "decidedOn": [],
   "parameterFree": "マガジンの発数は武器のデータ（装弾数 6）、射撃の形は C-0839"

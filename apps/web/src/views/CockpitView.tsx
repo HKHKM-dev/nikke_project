@@ -3,6 +3,7 @@
 import { DndContext } from '@dnd-kit/core';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { BurstOrderButton } from '../components/BurstOrderButton.tsx';
+import { OperationButton } from '../components/OperationButton.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
 import { OptimalPartyButton } from '../components/OptimalPartyButton.tsx';
@@ -280,6 +281,7 @@ export function CockpitView({
                     )}
                     {burst && <span>フルバースト {burst.fullBursts} 回</span>}
                     <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
+                    <OperationButton party={parties.active} inputView={inputView} dispatch={dispatch} />
                   </>
                 )}
               </div>

@@ -167,6 +167,11 @@ export type TeamInput = {
    */
   holdFire?: readonly HoldFire[];
   /**
+   * 操作する枠（controlledSlot）が、フルチャージを保つ（plan/design-manual-operation.md 7.3 節）。きっかけ { chargeHeld } の効果を持つ
+   * キャラだけで、効果が起きる間（unless の状態が付いていない間）の満ちた溜めを、起きるまで撃たずに保つ。省略・false はオートの射撃
+   */
+  holdCharge?: boolean;
+  /**
    * 「ランダムな味方 N 機」（timed の targetRandom）の対象を、この枠（0 始まり）に決める（plan/design-lily.md 2.2 節）。決めると、その枠が
    * 候補なら値のまま付き、ほかの枠には付かない（期待値で配らない）。省略は期待値。録画の照合（records/observations/teamInput.ts）だけが
    * 使う。利用者の計算には出さない

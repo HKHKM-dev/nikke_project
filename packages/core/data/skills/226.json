@@ -22,8 +22,8 @@
           ]
         },
         {
-          "ja": "フルチャージ状態を 1 秒以上維持した時、自分がバリア適用状態なら味方全体の攻撃ダメージ▲（持続）は、オートの射撃ではフルチャージを保たないので起きない（要件 4.2 節）",
-          "en": "The attack damage increase on all allies (permanent) when full charge is held for 1 s or more while she has a barrier never happens, since auto fire does not hold full charge (requirements 4.2)",
+          "ja": "フルチャージ状態を 1 秒以上維持した時、自分がバリア適用状態なら味方全体の攻撃ダメージ▲（持続）は、オートの射撃ではフルチャージを保たないので起きない（要件 4.2 節）。手で保っても、▲はフルチャージを保っている間だけで、撃つと消える。保つ計算には入れていない",
+          "en": "The attack damage increase on all allies (permanent) when full charge is held for 1 s or more while she has a barrier never happens, since auto fire does not hold full charge (requirements 4.2). Even when held manually, it lasts only while full charge is held and ends with the shot; holding is not modeled for her",
           "kind": "outOfScope",
           "effect": {
             "kind": "timed",
@@ -32,7 +32,8 @@
             "trigger": "unknown"
           },
           "claims": [
-            "C-0839"
+            "C-0839",
+            "C-1894"
           ]
         }
       ]

@@ -5,6 +5,7 @@ import type { CharacterIndexEntry } from '@nikke/core';
 import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BurstOrderButton } from '../components/BurstOrderButton.tsx';
+import { OperationButton } from '../components/OperationButton.tsx';
 import { ErrorBoundary } from '../components/ErrorBoundary.tsx';
 import { NotesSummary } from '../components/NotesSummary.tsx';
 import { OptimalPartyButton } from '../components/OptimalPartyButton.tsx';
@@ -280,7 +281,10 @@ export function ClassicView({
               controlled={team.controlledSlot === selected}
               onUndo={undoable && (() => show(undoable))}
               burstOrder={
-                <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
+                <>
+                  <BurstOrderButton party={parties.active} inputView={inputView} shown={shown} dispatch={dispatch} />
+                  <OperationButton party={parties.active} inputView={inputView} dispatch={dispatch} />
+                </>
               }
               dispatch={dispatch}
             />

@@ -38,6 +38,8 @@ import { type BuffTarget, isAttackRanked, isHealOnlyTarget } from './target.ts';
 import type { PassiveEffect, TimedEffect } from './timed.ts';
 import {
   isChargeFullTrigger,
+  isChargeHeldTrigger,
+  type ChargeHeldTrigger,
   isChargeTickTrigger,
   isReloadEndTrigger,
   isShotCountTrigger,
@@ -96,6 +98,14 @@ export function chargeTriggersOf(definition: SkillDefinition): { tickSeconds: nu
     }
   }
   return { tickSeconds: [...tickSeconds], full };
+}
+
+/** 定義の { chargeHeld } のきっかけ（無ければ undefined。1 つの定義に 1 つ。parse/crossChecks.ts） */
+export function chargeHeldOf(definition: SkillDefinition): ChargeHeldTrigger['chargeHeld'] | undefined {
+  for (const slot of SKILL_SLOTS)
+    for (const e of definition.skills[slot].effects)
+      if ('trigger' in e && isChargeHeldTrigger(e.trigger)) return e.trigger.chargeHeld;
+  return undefined;
 }
 
 /** コアの命中の回数をきっかけにする count（1 パス目のコアの命中の期待値を読む） */

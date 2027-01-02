@@ -305,6 +305,8 @@ export const NAMED_STATES = {
    * 激流（リバーレリオの S2）。対になる緩流（ターゲットでないラプチャーに命中した時）は前提の外で付かないので、目録に置かない
    */
   ragingCurrent: { name: { ja: '激流', en: 'Raging Current' }, holder: 'ally' },
+  /** 羞恥心（ミルク：ブルーミングバニーの S1） */
+  embarrassment: { name: { ja: '羞恥心', en: 'Embarrassment' }, holder: 'ally' },
   /** 何見てんだよお前ら！！（ミルク：ブルーミングバニーのバースト） */
   overconfidentHuh: { name: { ja: '何見てんだよお前ら！！', en: 'Overconfident, Huh?!' }, holder: 'ally' },
   /** 殲滅態勢（アスカ：WILLE のバースト） */

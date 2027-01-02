@@ -4,7 +4,7 @@
 // 画面に欄の無い入力は、ここで既定値にする（未対応の一覧の「画面に無い入力の既定」に出す。components/NotesSummary.tsx）。
 // - スロット: 想定 HP（欄の無いスロットは満タン）・その他攻撃加算（0）。リサイクルルームは編成共通のコンソールから取り、
 //   LV は編成共通のシンクロレベル（Lv を固定するボスかモードでは、その Lv）。好感度はキャラごとの上限に収める
-// - 編成: バースト（回す。使わないスロットはスロットの詳細設定の noBurst）・撃つ順（既定はオート。撃つ順の欄 components/BurstOrderButton.tsx）・操作キャラ（既定はスロット 3。クラシックは表の下の「操作キャラ」、モダン UI は操作の印のドラッグで変える）。
+// - 編成: バースト（回す。使わないスロットはスロットの詳細設定の noBurst）・撃つ順（既定はオート。撃つ順の欄 components/BurstOrderButton.tsx）・フルチャージを保つ操作（既定はオート。components/OperationButton.tsx）・操作キャラ（既定はスロット 3。クラシックは表の下の「操作キャラ」、モダン UI は操作の印のドラッグで変える）。
 // 敵と射撃条件（plan/design-union-raid.md 10.3 節。未対応の一覧の「敵と射撃条件」に出す）:
 // - 射撃場の敵は、属性からプリセットを選んで的の条件の表を付け、ジャンプ移動（rangeJump）が ON ならそのプリセットの出来事のセットを
 //   入れる（保存データの enemyEventSets は使わない）。射撃条件は自動（表から。スロットの condition は使わない）
@@ -17,6 +17,7 @@ import {
   applyTreasure,
   buildOverridesOf,
   burstStepInTeam,
+  chargeHeldOf,
   computeFixedSpecAttack,
   computeFixedSpecDefence,
   computeFixedSpecHp,
@@ -94,10 +95,21 @@ export type BurstOrderView = {
   unused: boolean;
 };
 
+/** フルチャージを保つ操作（plan/design-manual-operation.md 7.3 節） */
+export type HoldChargeView = {
+  /** 操作キャラが、フルチャージを保つと起きる効果を持つニケならそのニケ（ほかは null） */
+  nikke: { resourceId: number; name: string } | null;
+  /** 計算に使っている */
+  on: boolean;
+  /** 指定はあるが、そのニケが操作キャラでないので使っていない */
+  unused: boolean;
+};
+
 export type InputView = {
   slots: InputSlot[];
   /** 撃てるニケが 2 人以上いる段の、バーストの撃つ順 */
   burstOrder: BurstOrderView[];
+  holdCharge: HoldChargeView;
   /** 編成の敵を、敵のデータと照らして決めたもの（team.ts の resolveEnemy）。敵の欄・未対応の一覧・射撃条件の欄が読む */
   enemy: ResolvedEnemy;
   input: TeamInput;
@@ -293,6 +305,19 @@ function burstOrderViews(team: TeamState, slots: readonly InputSlot[]): BurstOrd
   });
 }
 
+function holdChargeView(team: TeamState, slots: readonly InputSlot[]): HoldChargeView {
+  const input = slots[team.controlledSlot]?.input;
+  const definition = input?.skills?.definition;
+  const nikke =
+    input && definition && chargeHeldOf(definition) !== undefined
+      ? { resourceId: input.character.resourceId, name: input.character.name.ja }
+      : null;
+  const on = nikke !== null && team.holdCharge === nikke.resourceId;
+  // スキル定義の読み込みの前は、使っていないと知らせない
+  const unused = team.holdCharge !== null && team.slots[team.controlledSlot]?.resourceId !== team.holdCharge;
+  return { nikke, on, unused };
+}
+
 function hasSameNikke(team: TeamState): boolean {
   const ids = team.slots.flatMap((s) => s.resourceId ?? []);
   return new Set(ids).size < ids.length;
@@ -309,10 +334,12 @@ export function buildInputView(team: TeamState, deps: InputDeps): InputView {
   const eventSets = team.rangeJump ? (preset?.eventSets ?? []) : [];
   const noBurstSlots = team.slots.flatMap((s, i) => (s.noBurst && s.resourceId !== null ? [i] : []));
   const burstOrder = burstOrderViews(team, slots);
+  const holdCharge = holdChargeView(team, slots);
   const ordered = burstOrder.filter((v) => v.order.length > 0);
   return {
     slots,
     burstOrder,
+    holdCharge,
     enemy,
     input: {
       slots: slots.map((s) => s.input),
@@ -329,6 +356,7 @@ export function buildInputView(team: TeamState, deps: InputDeps): InputView {
         : { burstOrder: Object.fromEntries(ordered.map((v) => [v.step, v.order.map((c) => c.slot)])) }),
       ...(hasSameNikke(team) ? { allowSameCharacter: true } : {}),
       controlledSlot: team.controlledSlot,
+      ...(holdCharge.on ? { holdCharge: true } : {}),
     },
   };
 }

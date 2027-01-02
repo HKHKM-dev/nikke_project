@@ -194,10 +194,15 @@ export type TeamState = {
   controlledSlot: number;
   /** バーストの撃つ順（編成ごと。既定は空 = オート） */
   burstOrder: BurstOrderIds;
+  /**
+   * 操作キャラのときにフルチャージを保つニケの ID（編成ごと。既定は null = オート。plan/design-manual-operation.md 7.3 節）。
+   * いまの操作キャラで使えるかは inputView.ts が決める
+   */
+  holdCharge: number | null;
 };
 
-/** 編成のうち、スロットと操作キャラとバーストの撃つ順（編成ごとに持つ。parties.ts） */
-export type TeamSlotsPart = Pick<TeamState, 'slots' | 'controlledSlot' | 'burstOrder'>;
+/** 編成のうち、スロットと操作キャラとバーストの撃つ順とフルチャージを保つニケ（編成ごとに持つ。parties.ts） */
+export type TeamSlotsPart = Pick<TeamState, 'slots' | 'controlledSlot' | 'burstOrder' | 'holdCharge'>;
 /** 編成のうち、敵の選び方・欄の値・選んだボス・ダメージが入らない・減る時間（ユニオンレイドでは編成ごとに持つ。parties.ts） */
 export type TeamEnemyPart = Pick<TeamState, 'enemyKind' | 'enemy' | 'enemyBoss' | 'downtimes' | 'conditions'>;
 /** 敵の部分だけを取り出す */
@@ -317,6 +322,7 @@ export type TeamAction =
   | { type: 'setNoBurst'; index: number; noBurst: boolean }
   /** 段 step の撃つ順（空はオート） */
   | { type: 'setBurstOrder'; step: BurstStepKey; order: number[] }
+  | { type: 'setHoldCharge'; resourceId: number | null }
   /** 射撃場かカスタムを選ぶ（ボスは selectBoss） */
   | { type: 'setEnemyKind'; enemyKind: Exclude<EnemyKind, 'boss'> }
   /** ボスを選ぶ。values は選んだ時のプリセットの値（写し） */
@@ -422,6 +428,7 @@ export function initialTeamState(): TeamState {
     rangeJump: true,
     controlledSlot: DEFAULT_CONTROLLED_SLOT,
     burstOrder: {},
+    holdCharge: null,
   };
 }
 
@@ -586,6 +593,8 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
       return updateSlot(state, action.index, (s) => ({ ...s, noBurst: action.noBurst }));
     case 'setBurstOrder':
       return { ...state, burstOrder: { ...state.burstOrder, [action.step]: action.order.slice(0, MAX_BURST_ORDER) } };
+    case 'setHoldCharge':
+      return { ...state, holdCharge: action.resourceId };
     case 'setEnemyKind':
       return { ...state, enemyKind: action.enemyKind, enemyBoss: null, downtimes: [], conditions: {} };
     case 'selectBoss':
@@ -994,7 +1003,16 @@ export function parseSlotsPart(
   const burstOrder = parseBurstOrder(raw.burstOrder);
   if (burstOrder === null) return null;
 
-  return { slots, controlledSlot: controlled === undefined ? DEFAULT_CONTROLLED_SLOT : controlled, burstOrder };
+  // 古い保存データには無いので、欠落はオート。編成にいないニケの ID も読む（使うかは inputView.ts が決める）
+  const holdCharge = raw.holdCharge ?? null;
+  if (holdCharge !== null && !isInt(holdCharge, 0)) return null;
+
+  return {
+    slots,
+    controlledSlot: controlled === undefined ? DEFAULT_CONTROLLED_SLOT : controlled,
+    burstOrder,
+    holdCharge,
+  };
 }
 
 /** バーストの撃つ順。古い保存データには無いので、欠落はオート。編成にいないニケの ID も読む（使うかは inputView.ts が決める） */

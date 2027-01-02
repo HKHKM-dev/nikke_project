@@ -94,6 +94,8 @@ export type FirstPassOptions = {
    * 入るフレームに部分チャージの発は撃たない（狙えない窓の始まりと重なるフレームは撃つ）。ゲージとバーストの使用は止めない
    */
   holdFire?: readonly HoldFire[];
+  /** 操作する枠がフルチャージを保つ（TeamInput.holdCharge） */
+  holdCharge?: boolean;
   /**
    * 枠ごとの弾丸命中率の区間（条件が自動の枠。sim/frame/landing.ts の hitRateSpansOf）。null・省略の枠は
    * TimelineSlot.hitRate の定数のまま。区間は昇順で [0, frames) を覆う
@@ -314,7 +316,10 @@ function runFirstPassOnce(
   // 件の一覧は即時効果の出どころの後に作るので、出どころは発火の時に listsOf で読む（作る前に読めば、宣言より前の読みで落ちる）
   const instantSourcesLayer = createInstantSources({ slots, frames, quiet, scheduleModel, listsOf: () => lists });
   const { instant } = instantSourcesLayer;
-  const shotLogsLayer = createShotLogs({ slots });
+  const shotLogsLayer = createShotLogs({
+    slots,
+    holdSlot: options.holdCharge === true ? (options.controlledSlot ?? null) : undefined,
+  });
   const { logs } = shotLogsLayer;
   // 持ち主ごとの件の一覧（plan/design-holder-effects.md 2 節）。スキルの効果をすべて、受ける枠ごとの件の列で持つ
   const lists = createHolderLists(slots, {

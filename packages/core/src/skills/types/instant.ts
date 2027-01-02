@@ -196,7 +196,7 @@ export type BurstGaugeEffect = TargetCountFields & {
  */
 export type AmmoDecreaseEffect = TargetCountFields & {
   kind: 'ammoDecrease';
-  /** 使用武器の変更の終わり・バースト使用時・{ ended }（plan/design-grave.md 2.1 節） */
+  /** 使用武器の変更の終わり・バースト使用時・{ ended }（plan/design-grave.md 2.1 節）・{ applied }（plan/design-manual-operation.md 7.3 節） */
   trigger: EffectTrigger;
   target: 'self';
   /** 絞り込みの欄は即時効果の型をそろえるためだけにある（検証で弾く） */

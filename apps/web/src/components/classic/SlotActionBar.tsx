@@ -16,7 +16,7 @@ type Props = {
   controlled: boolean;
   /** 直前の「置く・外す・ドラッグでの入れ替え」を戻す（戻せないときは null） */
   onUndo: (() => void) | null;
-  /** バースト順のボタン */
+  /** バースト順と操作のボタン */
   burstOrder: ReactNode;
   dispatch: Dispatch<TeamAction>;
 };

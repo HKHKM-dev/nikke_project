@@ -172,6 +172,7 @@ export function createFrameEvents({
     let reloadEnds: number[] | undefined;
     let chargeTicks: ChargeTickEvent[] | undefined;
     let chargeFulls: number[] | undefined;
+    let chargeHelds: number[] | undefined;
     for (let i = 0; i < logs.length; i++) {
       const log = logs[i];
       if (log == null) continue;
@@ -181,6 +182,7 @@ export function createFrameEvents({
         for (const t of log.chargeTicks)
           if (lastIs(t.frames, f)) (chargeTicks ??= []).push({ slotIndex: i, everySeconds: t.everySeconds });
       if (lastIs(log.chargeFullFrames, f)) (chargeFulls ??= []).push(i);
+      if (lastIs(log.chargeHeldFrames, f)) (chargeHelds ??= []).push(i);
     }
     // 前のフレームの自分のスロットの発動（クールタイムの印のある周期。1 パス目の記録。きっかけ { skillFired }。plan/design-centi.md 2.2 節）
     const skillFired = skillFiredBefore();
@@ -212,6 +214,7 @@ export function createFrameEvents({
     ev.stageEntries = stageEntries;
     ev.chargeTicks = chargeTicks;
     ev.chargeFulls = chargeFulls;
+    ev.chargeHelds = chargeHelds;
     return ev;
   };
   /** 回復と遮蔽物 HP 回復を、件の登録の前に当てる */

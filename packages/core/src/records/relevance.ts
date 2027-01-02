@@ -232,7 +232,7 @@ function stateStatsOf(def: SkillDefinition, state: NamedStateId): string[] {
 }
 
 /** 鍵の名前をそのままきっかけの名前にするきっかけ（shapeOfEffect） */
-const NAMED_TRIGGER_KEYS = ['applied', 'fullStack', 'chargeTick', 'chargeFull', 'skillFired'] as const;
+const NAMED_TRIGGER_KEYS = ['applied', 'fullStack', 'chargeTick', 'chargeFull', 'chargeHeld', 'skillFired'] as const;
 
 /** 効果の形のきっかけの名前（shapeOfEffect。名前に直せないきっかけは無し） */
 function triggerNameOf(t: unknown): string | undefined {
@@ -536,6 +536,9 @@ export function impossibleReason(element: MinimalElement, recording: RecordingEn
     if (trigger === 'burstUse' || trigger === 'burstHit') return why;
   }
   if (single && trigger !== undefined && TEAM_BURST_TRIGGERS.has(trigger)) return '単騎（C-0024）';
+  // フルチャージを保つのは操作キャラの手動の射撃だけで、オートの射撃では起きない（C-0839。plan/design-manual-operation.md 7.3 節）
+  if (trigger === 'chargeHeld' && (recording.autoFire === true || member?.controlled === false))
+    return 'オートの射撃（C-0839）';
   // 部分チャージの発は、射撃場 3 分モードの敵のジャンプの始まりにだけ出る（C-1001。plan/design-crust.md 0.1 節）
   if (trigger === 'partialChargeShot' && recording.mode !== 'range-3min') return '敵のジャンプが無い（C-1001）';
   return undefined;

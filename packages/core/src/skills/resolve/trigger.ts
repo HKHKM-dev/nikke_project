@@ -12,6 +12,7 @@ import {
   type SkillFiredTrigger,
   type ChargeTickTrigger,
   type ChargeFullTrigger,
+  type ChargeHeldTrigger,
   type CounterFullTrigger,
   type CounterUpTrigger,
   type SummonAttackTrigger,
@@ -54,6 +55,8 @@ export type ResolvedTrigger =
   // 溜めの周期と、溜めが満ちた時（1 パス目の射撃の記録 ShotLog.chargeTicks・chargeFullFrames。sim/effects/triggers.ts）
   | ChargeTickTrigger
   | ChargeFullTrigger
+  // フルチャージを保った時（ShotLog.chargeHeldFrames）
+  | ChargeHeldTrigger
   // カウンタが上限に届いた次のフレーム。damage・dot・counterChange・状態の付与だけ。1 パス目のカウンタの記録で決まる
   // （sim/effects/holders/types.ts の counterFullFrames）ので、出来事の列では追わない
   | CounterFullTrigger

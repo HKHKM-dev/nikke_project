@@ -402,6 +402,17 @@ export function isChargeFullTrigger(t: unknown): t is ChargeFullTrigger {
 }
 
 /**
+ * 「フルチャージを N 秒以上維持した時、〈状態〉でなければ」（plan/design-manual-operation.md 7.3 節）。操作する枠がフルチャージを保つ計算
+ * （TeamInput.holdCharge）でだけ起きる。保つ枠は、満ちた溜めを unless のどの状態も付いていない間は撃たずに保ち、満ちたフレームから
+ * 数えて発火する。1 パス目が発火のフレームを射撃の記録（ShotLog.chargeHeldFrames）に書く。状態の付与にだけ書ける
+ */
+export type ChargeHeldTrigger = { chargeHeld: { seconds: number; unless: NamedStateId[] } };
+
+export function isChargeHeldTrigger(t: unknown): t is ChargeHeldTrigger {
+  return typeof t === 'object' && t !== null && 'chargeHeld' in t;
+}
+
+/**
  * 「自分の HP が X% 以下である限り」（plan/design-mast.md 8 節の論点 7）。自分の HP の割合が閾値（description_value_NN の X%）以下に
  * 下がったフレームに発火し、durationUntil: "selfHpAbove" で閾値を上回るフレームまで続く。HP の割合 = 枠の想定の割合 × (1 + Σ 最大HP▲ −
  * Σ 最大HP のみ▲) ÷ (1 + Σ 最大HP▲)（Σ 最大HP▲ は最大HP のみ▲ も含む。plan/design-skill-stage6.md 2.4 節の式）で、そのフレームより前に
@@ -492,6 +503,8 @@ export type EffectTrigger =
   // { chargeTick }・{ chargeFull }（timed・状態の付与だけが受ける。parseChargeTrigger）
   | ChargeTickTrigger
   | ChargeFullTrigger
+  // { chargeHeld }（状態の付与だけが受ける。parseChargeHeldTrigger）
+  | ChargeHeldTrigger
   // { selfHpAtMostRef }（timed だけが受ける。parseSelfHpAtMostTrigger）
   | SelfHpAtMostTrigger
   // { skillFired }（timed だけが受ける。parseSkillFiredTrigger）

@@ -1,6 +1,6 @@
 // ミルク：ブルーミングバニー（143）を含む編成（V-0783）: S1 はフルチャージの発の後に自分へ貫通特化（6 秒）、バーストは何見てんだよお前ら！！と
-// 攻撃力▲・貫通ダメージ▲（10 秒）、S2 は何見てんだよお前ら！！の間だけ、戦闘開始から 2 秒ごとの周期で分配ダメージ。羞恥心（フルチャージの維持）は
-// 前提の外の notes で、起きない
+// 攻撃力▲・貫通ダメージ▲（10 秒）、S2 は何見てんだよお前ら！！の間だけ、戦闘開始から 2 秒ごとの周期で分配ダメージ。羞恥心は、操作する枠が
+// フルチャージを保つ計算（TeamInput.holdCharge）でだけ起きる（V-1090）
 import { describe, expect, it } from 'vitest';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf } from '../sim/effects/holders.ts';
@@ -69,8 +69,54 @@ describe.each(Object.entries(TEAMS))('%s', (name, input) => {
     for (const h of s2Hits) expect(h.hit.attackDamageMultiplier).toBe(1);
   });
 
-  it('never applies Embarrassment (holding full charge is out of scope)', () => {
+  it('never applies Embarrassment with auto fire', () => {
     expect(plan.skillHits.filter((h) => h.slotIndex === m && h.effect.source.skill === 'skill1')).toEqual([]);
     expect(plan.instants.filter((x) => x.slotIndex === m && x.effect.kind === 'ammoDecrease')).toEqual([]);
   });
+});
+
+describe.each(Object.entries(TEAMS))('フルチャージを保つ: %s', (_, auto) => {
+  const m = 2;
+  const plan = planTeamRun({ ...auto, holdCharge: true });
+  const held = plan.shots[m]!.chargeHeldFrames!;
+  const windows = itemsOf(plan.history, { holder: m, state: 'embarrassment' });
+  const immune = itemsOf(plan.history, { holder: m, state: 'overconfidentHuh' });
+
+  it('applies Embarrassment for 40 s on each hold, again after it ends, and never while immune', () => {
+    expect(held.length).toBeGreaterThan(2);
+    expect(windows.map(({ start, end }) => ({ start, end }))).toEqual(windowsFrom(held, 40, plan.frames));
+    for (const [k, w] of windows.entries()) {
+      if (k > 0) expect(w.start).toBeGreaterThanOrEqual(windows[k - 1]!.end);
+      expect(immune.some((x) => x.start < w.start && w.start < x.end)).toBe(false);
+    }
+  });
+
+  it('羞恥心の間だけ、攻撃力▲と貫通ダメージ▲が付く', () => {
+    const spans = windows.map(({ start, end }) => ({ start, end }));
+    for (const [skill, stat] of [
+      ['skill1', 'attack'],
+      ['skill2', 'pierceDamage'],
+    ] as const)
+      expect(effectWindows(plan, m, { resourceId: MILK_BB, skill, stat }), stat).toEqual(spans);
+  });
+
+  it('リロード速度の固定で、羞恥心からリロードの終わりまで 179 f かかる', () => {
+    const ends = plan.shots[m]!.reloadEnds!;
+    for (const f of held) if (f + 179 < plan.frames) expect(ends.find((e) => e > f)).toBe(f + 179);
+  });
+
+  it('empties the magazine without firing the held shot, and deals the distributed damage 6 f later', () => {
+    const shots = plan.shots[m]!.frames;
+    for (const f of held) expect(shots.some((s) => f - 25 <= s && s < f + 180)).toBe(false);
+    const hits = plan.skillHits.filter((h) => h.slotIndex === m && h.effect.source.skill === 'skill1');
+    expect(hits.map((h) => h.frame)).toEqual(held.map((f) => f + 6).filter((f) => f < plan.frames));
+    const drains = plan.instants.filter((x) => x.slotIndex === m && x.effect.kind === 'ammoDecrease');
+    expect(drains.map((x) => x.frame)).toEqual(held);
+  });
+});
+
+it('holdCharge は、きっかけ { chargeHeld } の無いキャラと、操作する枠の無い編成では落とす', () => {
+  const input = Object.values(TEAMS)[0]!;
+  expect(() => planTeamRun({ ...input, holdCharge: true, controlledSlot: 0 })).toThrow(/holdCharge/);
+  expect(() => planTeamRun({ ...input, holdCharge: true, controlledSlot: null })).toThrow(/holdCharge/);
 });

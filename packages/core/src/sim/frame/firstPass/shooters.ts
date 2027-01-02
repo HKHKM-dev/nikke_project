@@ -132,6 +132,7 @@ export function createShooters({
   appliedPauses,
   burstPauseAim,
   chargeGaugeOf,
+  chargeHold,
   chargeWatches,
   controlledSlot,
   cooldownHoldUntil,
@@ -341,6 +342,21 @@ export function createShooters({
     partial: number | null,
   ): number => {
     const reloading = state.phase === 'reloading';
+    if (chargeHold !== null && i === controlledSlot) {
+      if (
+        params.weapon === null &&
+        !reloading &&
+        !slotBlocked &&
+        chargeProgressFrames(state, params, model) > params.chargeFrames &&
+        !chargeHold.unless.some((s) => lists.selfStateAt(i, s, f))
+      ) {
+        // 満ちたフレームは、保ち始めたフレームの 1 つ前
+        chargeHold.held += 1;
+        if (chargeHold.held === chargeHold.frames) logs[i]!.chargeHeldFrames!.push(f);
+        return 0;
+      }
+      chargeHold.held = 0;
+    }
     // 撃つ前の溜めの進み（部分チャージの進みと同じ見え方）。リロード中・狙えない窓の間は溜めていない
     const progress =
       chargeWatches[i] !== null && isChargeWeapon(shot) && !reloading && !slotBlocked

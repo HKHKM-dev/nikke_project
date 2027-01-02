@@ -150,6 +150,22 @@ describe('録画で起きうるか（2 節の 4）', () => {
     expect(impossibleReason({ ...fake, slot: 1 }, r)).toBeUndefined();
   });
 
+  it('フルチャージを保つきっかけは、オートの射撃と、操作していない枠でだけ外す（C-0839）', () => {
+    const held: MinimalElement = {
+      slot: 3,
+      name: 'h',
+      places: [],
+      type: 'effect',
+      claims: [],
+      shape: { kind: 'state', trigger: 'chargeHeld' },
+    };
+    const manual = rec('1756');
+    expect(impossibleReason(held, manual)).toBeUndefined();
+    expect(impossibleReason(held, { ...manual, autoFire: true })).toBe('オートの射撃（C-0839）');
+    const team = manual.team.map((m) => ({ ...m, controlled: false }));
+    expect(impossibleReason(held, { ...manual, team })).toBe('オートの射撃（C-0839）');
+  });
+
   it('drops partial-charge-shot elements outside the 3-minute range mode (C-1001)', () => {
     const r = rec('0248');
     const partial: MinimalElement = {
