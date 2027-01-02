@@ -103,7 +103,7 @@ describe('assignedTeams', () => {
 describe('with the same member more than once (allowSame)', () => {
   /** 同じニケを重ねた並びを求めた段（入れ替えは、どこからか）と、組んだ編成 */
   async function run(allowSame: boolean) {
-    const fake = setupOf([EMPTY], POOL, valueOf(), { allowSame, sure: new Set() });
+    const fake = setupOf([[303, 101, 201, 302, 301]], POOL, valueOf(), { allowSame, sure: new Set() });
     const phases = new Set<string>();
     let phase: BuildProgress['phase'] = { kind: 'solo' };
     const result = await buildParties({
@@ -125,7 +125,7 @@ describe('with the same member more than once (allowSame)', () => {
     const { phases, crew } = await run(true);
     expect(crew).toEqual([[102, 202, 306, 306, 306]]);
     expect(phases.has('screen')).toBe(true);
-    expect(phases.has('seeds')).toBe(true);
+    expect(phases.has('current')).toBe(true);
   });
 
   it('never tries them when it is not allowed', async () => {
