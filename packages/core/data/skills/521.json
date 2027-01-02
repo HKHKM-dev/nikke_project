@@ -71,8 +71,8 @@
           "target": "allies",
           "count": 1,
           "assumes": {
-            "ja": "たっぷりクッキング状態の味方はいないとみなし、味方全体から外す（付くのはフルチャージではない通常攻撃の 3 回ごとで、その間は維持の 10 秒より長い。plan/design-crust.md 5 節の論点 4）",
-            "en": "Treats no ally as being in Reliable Cooking and removes from all allies (it is applied every 3 normal attacks not at Full Charge, which are more than its 10-second duration apart; plan/design-crust.md 5, issue 4)"
+            "ja": "たっぷりクッキング状態の味方はいないとみなし、味方全体から外す（付くのはフルチャージではない通常攻撃の 3 回ごとで、その間は維持の 10 秒より長い。plan/design-crust.md 5 節の論点 4）。ほろ酔いのほかの状態は、ココアの S1（C-1846〜C-1849・C-1873・C-1874）からの類推",
+            "en": "Treats no ally as being in Reliable Cooking and removes from all allies (it is applied every 3 normal attacks not at Full Charge, which are more than its 10-second duration apart; plan/design-crust.md 5, issue 4). States other than Drunken are carried over from Cocoa's S1 (C-1846 to C-1849, C-1873, C-1874)"
           },
           "claims": [
             "C-1594",
