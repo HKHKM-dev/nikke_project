@@ -100,6 +100,41 @@ describe('assignedTeams', () => {
   });
 });
 
+describe('with the same member more than once (allowSame)', () => {
+  /** 同じニケを重ねた並びを求めた段（入れ替えは、どこからか）と、組んだ編成 */
+  async function run(allowSame: boolean) {
+    const fake = setupOf([EMPTY], POOL, valueOf(), { allowSame, sure: new Set() });
+    const phases = new Set<string>();
+    let phase: BuildProgress['phase'] = { kind: 'solo' };
+    const result = await buildParties({
+      ...fake.setup,
+      onProgress: (p) => (phase = p.phase),
+      evaluate: (batch, settled, group) => {
+        const repeats = (members: Members) => {
+          const ids = members.filter((id) => id !== null);
+          return new Set(ids).size < ids.length;
+        };
+        if (batch.some(repeats)) phases.add(phase.kind === 'exchange' ? phase.from : phase.kind);
+        return fake.evaluate(batch, settled, group);
+      },
+    });
+    return { phases, crew: crews(result.teams) };
+  }
+
+  it('tries them both when it screens the candidates and when it exchanges the members', async () => {
+    const { phases, crew } = await run(true);
+    expect(crew).toEqual([[102, 202, 306, 306, 306]]);
+    expect(phases.has('screen')).toBe(true);
+    expect(phases.has('seeds')).toBe(true);
+  });
+
+  it('never tries them when it is not allowed', async () => {
+    const { phases, crew } = await run(false);
+    expect(crew).toEqual([[102, 202, 304, 305, 306]]);
+    expect(phases.size).toBe(0);
+  });
+});
+
 describe('with enemy groups (plan/design-optimal-party-build-stage4.md 2.4 節)', () => {
   /** 敵の組 0 では 30x の下 1 桁が小さいほど、敵の組 1 では大きいほど、値が大きい III のニケ（ほかのニケは、ID の下 2 桁） */
   const value = (members: Members, group: number) =>
