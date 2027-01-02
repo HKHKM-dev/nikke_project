@@ -46,7 +46,7 @@
       "element": ["ノワール burst.effects[1]", "ラプラス：アルティメットヒーロー skill1.notes[0]"],
       "reason": "ミントの発の間隔を変えない（間隔はミントのフルチャージの 82f のまま）",
       "decided": "2027-01-02",
-      "observations": ["1705-12"]
+      "observations": ["1705-12", "1705-13"]
     }
   ]
 }
