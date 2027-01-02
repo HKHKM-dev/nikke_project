@@ -1,0 +1,58 @@
+{
+  "id": "1734",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1734_liter-delta-a2-clay-arkblack.mp4",
+  "original": "2027-01-02_17-06-54.mp4",
+  "durationSec": 227.4,
+  "frames": 13646,
+  "fps": 60,
+  "sizeMB": 275.1,
+  "sha256": "2c8954e7853b",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 82,
+      "name": "リター",
+      "controlled": false
+    },
+    {
+      "slot": 2,
+      "rid": 20,
+      "name": "デルタ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 811,
+      "name": "A2",
+      "controlled": true
+    },
+    {
+      "slot": 4,
+      "rid": 551,
+      "name": "クレイ",
+      "controlled": false
+    },
+    {
+      "slot": 5,
+      "rid": 570,
+      "name": "アークレンジャー・ブラック",
+      "controlled": false
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire"
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1078 の撮り方 A",
+  "backup": {
+    "at": "2027-01-02T17:15+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
