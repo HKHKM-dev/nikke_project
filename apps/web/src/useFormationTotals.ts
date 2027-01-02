@@ -38,17 +38,19 @@ export function formationTotal(
 }
 
 const NONE: readonly StoredFormation[] = [];
+// メニューを開き直しても計算し直さないように、画面全体で持つ。画面の計算の覚え（16 件）は押し出さない
+const computeCache = new ComputeCache(200);
 
 /** source が無ければ何も計算しない */
 export function useFormationTotals(
-  formations: readonly StoredFormation[],
+  formations: readonly StoredFormation[] | null,
   team: TeamState,
   parties: PartiesState,
   index: readonly CharacterIndexEntry[],
   roster: BuildSnapshot | null,
   source: FormationDamageSource | undefined,
 ): FormationTotal[] {
-  const list = source ? formations : NONE;
+  const list = (source && formations) || NONE;
   const { masters = null, enemyMaster = null, baseUrl = '' } = source ?? {};
   const applied = useMemo(
     () =>
@@ -89,13 +91,22 @@ export function useFormationTotals(
     () => inputs.flatMap((ps) => ps?.map((p) => (p.kind === 'ready' ? p.input : null)) ?? []),
     [inputs],
   );
-  // 画面の計算の覚え（16 件）を押し出さないように、ここの分は別に持つ
-  const [computeCache] = useState(() => new ComputeCache(200));
   const [workers] = useState(() => new BatchWorkers(1, 0));
   const batch = useBatchComputation(flat, computeCache, workers);
+  // 読めなかったものがある編成は、その分が抜けた低い値になるので出さない
+  const failed = (i: number) =>
+    skills.indexError !== null ||
+    applied[i]!.parties.parties.concat(applied[i]!.team).some((p) =>
+      p?.slots.some(
+        (s) => s.resourceId !== null && (cache.errors.has(s.resourceId) || skills.errors.has(s.resourceId)),
+      ),
+    );
   return inputs.map((ps, i) => {
     const from = inputs.slice(0, i).reduce((n, q) => n + (q?.length ?? 0), 0);
     const to = from + (ps?.length ?? 0);
+    if (ps && failed(i)) return 'error';
+    // 装備と敵のデータが読める前の値は、いまの敵への値ではない
+    if (ps && (masters === null || enemyMaster === null)) return 'computing';
     return formationTotal(ps, batch.results?.slice(from, to) ?? [], batch.pending.slice(from, to));
   });
 }

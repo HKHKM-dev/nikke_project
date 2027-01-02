@@ -195,3 +195,20 @@ it('名前を変えると順番と中身はそのままで、ほかの編成と�
   expect(storedNames()).toEqual(['C', 'B']);
   expect(button('C を読込').disabled).toBe(false);
 });
+
+it('壊れた保存があっても、ダメージの計算つきでメニューが開き、部隊を空にできる', () => {
+  vi.stubGlobal('fetch', () => new Promise(() => {}));
+  localStorage.setItem(KEY, '{');
+  render(
+    <FormationMenu
+      team={withCharacters([1])}
+      parties={INITIAL_PARTIES}
+      index={index}
+      roster={null}
+      onApply={() => {}}
+      damage={{ masters: null, enemyMaster: null, baseUrl: '/' }}
+    />,
+  );
+  press('編成の保存');
+  expect(button('部隊01を空にする').disabled).toBe(false);
+});

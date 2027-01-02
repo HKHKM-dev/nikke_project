@@ -108,7 +108,7 @@ function FormationList({ team, parties, index, roster, onApply, onDone, damage }
   /** 名前を変えている編成（from）と、入力中の名前（to） */
   const [renaming, setRenaming] = useState<{ from: string; to: string } | null>(null);
 
-  const totals = useFormationTotals(list ?? [], team, parties, index, roster, damage);
+  const totals = useFormationTotals(list, team, parties, index, roster, damage);
 
   if (list === null) return <p className="error">保存した編成を読めません（壊れています）。上書きはしません。</p>;
 
