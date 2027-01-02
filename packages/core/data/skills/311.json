@@ -32,8 +32,8 @@
           "count": 1,
           "delayFrames": 3,
           "assumes": {
-            "ja": "遮蔽物 HP 回復と同じ CT ごとのアクティブ（C-0822 の時刻）で、デバフのかかった味方からランダムに 2 機の、デバフを 1 個外す。デバフは、デバフの状態（ほろ酔い・正義の実現・B モード・放熱など。中身の▲も一緒に外れる）と、味方に付く時間の▼（アニス：スパークリングサマーのバーストの最大装弾数▼など。▲は外さない）で、1 個は状態か▼の効果 1 つをスタックごと。セブンスドワーフ・フルアクティブは外れない。アンコールと二日酔い（気絶）は、外れるかを確かめていないので外さない（未実装）",
-            "en": "On the same cooldown active as the cover heal (C-0822 timing), removes one debuff from 2 random debuffed allies. Debuffs are debuff states (Drunken, Fulfillment of Righteousness, Mode B, Heat Emission, etc., including any buffs inside) and timed debuffs on allies (e.g. Anis: Sparkling Summer's burst Max Ammo down; buffs stay); one debuff is one state or one debuff effect, with all its stacks. Seven Dwarves: Fully Active is not removed. Encore and Hangover (stun) are not removed, since that has not been checked (not implemented)"
+            "ja": "遮蔽物 HP 回復と同じ CT ごとのアクティブ（C-0822 の時刻）で、デバフのかかった味方からランダムに 2 機の、デバフを 1 個外す。デバフは、デバフの状態（ほろ酔い・正義の実現・B モード・放熱など。中身の▲も一緒に外れる）と、味方に付く時間の▼（アニス：スパークリングサマーのバーストの最大装弾数▼など。▲は外さない）で、1 個は状態か▼の効果 1 つをスタックごと。セブンスドワーフ・フルアクティブと、シラツルの誓約違反立証は外れない。アンコールと二日酔い（気絶）は、外れるかを確かめていないので外さない（未実装）",
+            "en": "On the same cooldown active as the cover heal (C-0822 timing), removes one debuff from 2 random debuffed allies. Debuffs are debuff states (Drunken, Fulfillment of Righteousness, Mode B, Heat Emission, etc., including any buffs inside) and timed debuffs on allies (e.g. Anis: Sparkling Summer's burst Max Ammo down; buffs stay); one debuff is one state or one debuff effect, with all its stacks. Seven Dwarves: Fully Active and Snow Crane's Proof of Violation are not removed. Encore and Hangover (stun) are not removed, since that has not been checked (not implemented)"
           },
           "claims": [
             "C-0978",
@@ -66,8 +66,8 @@
           "target": "allies",
           "count": 1,
           "assumes": {
-            "ja": "味方全体の、デバフ（デバフの状態（ほろ酔い・正義の実現・B モード・放熱など。中身の▲も一緒に外れる）か、味方に付く時間の▼）を 1 つ、スタックごと外す（1 個は状態か▼の効果 1 つ。クレアのバーストで 2・3 スタックとも全部外れた）。時間の▼も外す（C-1088。モダニアの最大装弾数▼が、I の替わり目からバーストの効果の遅れの次のフレームで外れた）。ほろ酔いのほかの状態は、ココアの S1（C-1846〜C-1849・C-1873・C-1874）からの類推。セブンスドワーフ・フルアクティブは外れない。アンコールと二日酔い（気絶）は、外れるかを確かめていないので外さない（未実装）",
-            "en": "Removes one debuff (a debuff state (Drunken, Fulfillment of Righteousness, Mode B, Heat Emission, etc., including any buffs inside) or a timed debuff on an ally), with all its stacks, from every ally (one debuff = one state or one debuff effect; Claire's burst removed 2 and 3 stacks alike). It removes timed debuffs too (C-1088: Modernia's Max Ammo down went off the frame after the burst effect delay from the I switch). States other than Drunken are carried over from Cocoa's S1 (C-1846 to C-1849, C-1873, C-1874). Seven Dwarves: Fully Active is not removed. Encore and Hangover (stun) are not removed, since that has not been checked (not implemented)"
+            "ja": "味方全体の、デバフ（デバフの状態（ほろ酔い・正義の実現・B モード・放熱など。中身の▲も一緒に外れる）か、味方に付く時間の▼）を 1 つ、スタックごと外す（1 個は状態か▼の効果 1 つ。クレアのバーストで 2・3 スタックとも全部外れた）。時間の▼も外す（C-1088。モダニアの最大装弾数▼が、I の替わり目からバーストの効果の遅れの次のフレームで外れた）。ほろ酔いのほかの状態は、ココアの S1（C-1846〜C-1849・C-1873・C-1874）からの類推。セブンスドワーフ・フルアクティブと、シラツルの誓約違反立証は外れない。アンコールと二日酔い（気絶）は、外れるかを確かめていないので外さない（未実装）",
+            "en": "Removes one debuff (a debuff state (Drunken, Fulfillment of Righteousness, Mode B, Heat Emission, etc., including any buffs inside) or a timed debuff on an ally), with all its stacks, from every ally (one debuff = one state or one debuff effect; Claire's burst removed 2 and 3 stacks alike). It removes timed debuffs too (C-1088: Modernia's Max Ammo down went off the frame after the burst effect delay from the I switch). States other than Drunken are carried over from Cocoa's S1 (C-1846 to C-1849, C-1873, C-1874). Seven Dwarves: Fully Active and Snow Crane's Proof of Violation are not removed. Encore and Hangover (stun) are not removed, since that has not been checked (not implemented)"
           },
           "claims": [
             "C-0976",

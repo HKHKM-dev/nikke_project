@@ -41,7 +41,6 @@ describe('buffType の判定', () => {
         "41 fulfillmentOfRighteousness",
         "514 heatEmission",
         "514 prediction",
-        "620 proofOfViolation",
         "75 noisePollution",
         "811 modeB",
         "821 freezingWitch",
