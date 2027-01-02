@@ -489,5 +489,122 @@
     },
     "source": "V-1060",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1693-22",
+    "recording": "1693",
+    "use": "compare",
+    "kind": "hit",
+    "value": [1207758],
+    "unit": "HP",
+    "description": "アンカー：イノセントメイドのバーストの回復の数字（マスト：ロマンチックメイドの上）",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）と目視",
+      "note": "出始めは純緑の画素の数（V-0501 の読み方）。量は出始めの 6f ほど後の画の緑の数字を目で読んだ。数字は操作枠の上に、満タンでも名目の量で出る（V-0456）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 2,
+        "target": 3,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1082",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1693-23",
+    "recording": "1693",
+    "use": "compare",
+    "kind": "hit",
+    "value": [119669],
+    "unit": "HP",
+    "description": "アンカー：イノセントメイドの S1 の持続回復の、フルバーストの入りから 5 秒の間の刻みの数字（HP回復量 30.96%▲ の間）",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）と目視",
+      "note": "出始めは純緑の画素の数（V-0501 の読み方）。量は出始めの 6f ほど後の画の緑の数字を目で読んだ。数字は操作枠の上に、満タンでも名目の量で出る（V-0456）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 2,
+        "target": 3,
+        "count": 1,
+        "skip": 2
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1082",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1693-24",
+    "recording": "1693",
+    "use": "compare",
+    "kind": "hit",
+    "value": [91378],
+    "unit": "HP",
+    "description": "アンカー：イノセントメイドの S1 の持続回復の、フルバーストの入りから 5 秒より後の刻みの数字",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）と目視",
+      "note": "出始めは純緑の画素の数（V-0501 の読み方）。量は出始めの 6f ほど後の画の緑の数字を目で読んだ。数字は操作枠の上に、満タンでも名目の量で出る（V-0456）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 2,
+        "target": 3,
+        "count": 1,
+        "skip": 6
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1082",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1693-25",
+    "recording": "1693",
+    "use": "record",
+    "kind": "hit",
+    "value": [1391, 119669],
+    "description": "アンカー：イノセントメイドの S1 の持続回復の最初の刻みの数字。[読んだフレーム, 量]。同じフレームに付く HP回復量 30.96%▲ が、最初の刻みから掛かっている（掛からなければ 91,378）",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）と目視",
+      "note": "出始めは純緑の画素の数（V-0501 の読み方）。量は出始めの 6f ほど後の画の緑の数字を目で読んだ。数字は操作枠の上に、満タンでも名目の量で出る（V-0456）"
+    },
+    "scope": {
+      "slot": 2,
+      "source": "skill",
+      "frames": [1384, 1391]
+    },
+    "source": "V-1082",
+    "readAt": "2027-01-02"
   }
 ]

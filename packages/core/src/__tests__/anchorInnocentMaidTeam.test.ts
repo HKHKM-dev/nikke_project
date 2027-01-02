@@ -57,12 +57,14 @@ describe.each(Object.entries(TEAMS))('編成: %s', (_name, input) => {
     expect(mergeRanges(reload.map((p) => [p.start, p.end] as const))).toEqual(expected);
   });
 
-  it('gives the S1 Distributed Damage from the 2nd full burst start onward', () => {
+  it('gives the S1 HP recovery up from the 1st and the Distributed Damage from the 2nd full burst start onward', () => {
     const s1 = piecesOf(plan).filter(
       (p) => p.sourceSlotIndex === ANCHOR_SLOT && p.effect.source.skill === 'skill1' && p.slotIndex === 0,
     );
-    expect(s1.every((p) => p.effect.stat === 'distributedDamage')).toBe(true);
-    expect([...new Set(s1.map((p) => p.start))]).toEqual(windows.slice(1).map((w) => w.start));
+    const starts = (stat: string) => [...new Set(s1.filter((p) => p.effect.stat === stat).map((p) => p.start))];
+    expect(new Set(s1.map((p) => p.effect.stat))).toEqual(new Set(['healTaken', 'distributedDamage']));
+    expect(starts('healTaken')).toEqual(windows.map((w) => w.start));
+    expect(starts('distributedDamage')).toEqual(windows.slice(1).map((w) => w.start));
   });
 
   it('gives all allies the burst ATK up', () => {

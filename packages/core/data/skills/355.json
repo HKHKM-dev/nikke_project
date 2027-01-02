@@ -53,16 +53,25 @@
           "claims": [
             "C-1826"
           ]
+        },
+        {
+          "kind": "timed",
+          "trigger": "fullBurstStart",
+          "target": "allies",
+          "buffType": "buff",
+          "stat": "healTaken",
+          "ref": 1,
+          "durationRef": 2,
+          "assumes": {
+            "ja": "使用回数別の効果の 1 回目から。説明文は「HP回復量▲」で、与えるとも受けるとも書いていない。味方全体に付き、受けるHP回復量▲とみなす（仮定。味方の間の回復では、どちらでも一度は掛かる）。実機では、同じフレームに付く自分の持続回復の最初の刻みにも掛かるが、計算では次の刻みから掛ける",
+            "en": "From the first use of the per-use effects. The description says only \"HP recovery up\", neither outgoing nor incoming; it is on all allies and treated as Incoming Healing up (an assumption; either way it applies once to heals between allies). In game it also applies to the first tick of her own heal over time applied on the same frame; the simulation applies it from the next tick"
+          },
+          "claims": [
+            "C-1876"
+          ]
         }
       ],
-      "notes": [
-        {
-          "ja": "使用回数別の効果の 1 回目からの HP 回復量▲（5 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "The Healing increase (5 s) from the first use of the per-use effects does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp"
-        }
-      ]
+      "notes": []
     },
     "skill2": {
       "effects": [
@@ -127,10 +136,14 @@
           "trigger": "burstUse",
           "target": "allies",
           "ref": 3,
+          "scaling": "casterFinalMaxHp",
           "assumes": {
-            "ja": "味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こす。回復量はダメージに関係しない",
-            "en": "A one-off heal on all allies that triggers \"when healed\" even on allies at full HP. The healed amount does not affect damage"
-          }
+            "ja": "味方全体への 1 回の回復で、HP が満タンの味方にも「回復効果が適用された時」を起こす。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（与えるHP回復量▲・受けるHP回復量▲は定義にある分を掛ける。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "A one-off heal on all allies that triggers \"when healed\" even on allies at full HP. The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (Outgoing/Incoming Healing ups in the definitions are applied; plan/design-hp-heal-over-time.md 2.2)"
+          },
+          "claims": [
+            "C-1875"
+          ]
         },
         {
           "kind": "timed",

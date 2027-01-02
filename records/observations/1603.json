@@ -172,5 +172,37 @@
     },
     "source": "V-1049",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1603-10",
+    "recording": "1603",
+    "use": "compare",
+    "kind": "hit",
+    "value": [231380],
+    "unit": "HP",
+    "description": "センチの宝物版 S1 の、戦闘開始時の味方全体の回復の数字（センチの上）",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）と目視",
+      "note": "出始めは純緑の画素の数（V-0501 の読み方）。量は出始めの 6f ほど後の画の緑の数字を目で読んだ。数字は操作枠の上に、満タンでも名目の量で出る（V-0456）"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 3,
+        "target": 3,
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-electric",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1082",
+    "readAt": "2027-01-02"
   }
 ]

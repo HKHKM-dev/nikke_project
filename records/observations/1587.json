@@ -1127,5 +1127,43 @@
     },
     "source": "V-1006",
     "readAt": "2026-12-25"
+  },
+  {
+    "id": "1587-30",
+    "recording": "1587",
+    "use": "compare",
+    "kind": "hit",
+    "value": [998240],
+    "unit": "HP",
+    "description": "センチの宝物版バーストの回復の数字（クラウンの上）。値は 1587-28 の量",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）と目視",
+      "note": "1587-28 と同じ読み方"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "healAmounts",
+      "args": {
+        "slot": 2,
+        "target": 3,
+        "count": 1,
+        "skip": 1
+      },
+      "tolerance": {
+        "abs": 1
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1587-03"
+          }
+        ]
+      }
+    },
+    "source": "V-1082",
+    "readAt": "2027-01-02"
   }
 ]
