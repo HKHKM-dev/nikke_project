@@ -68,10 +68,11 @@
           "target": "topAttack",
           "targetCount": 2,
           "ref": 3,
+          "scaling": "attackDamage",
           "durationRef": 4,
           "assumes": {
-            "ja": "吸収回復（10 秒間維持）は、付いていない状態から付いた時だけ「回復効果が適用された時」を起こし、窓の中の命中では起こさない（C-0082・C-0695）。対象は、バーストを使ったフレームの、そのフレームに付く窓（回復を受けた時の攻撃力▲を含む）を入れない最終攻撃力の上位 2 機（自分も候補。plan/design-heal-top-attack.md 2 節の A）。最も高い 1 機に届くことは確かめた（C-0695）が、順位を比べる時点（同じフレームに付く攻撃力▲を入れるか。いまの定義には無い）と、2 機目に届くことは確かめていない。満タンの味方にも起きるとみなす。回復量はダメージに関係しない",
-            "en": "The lifesteal (10 s) triggers \"when healed\" only when newly applied, not on hits inside its window (C-0082, C-0695). The targets are the top 2 allies by final attack at the burst-use frame, leaving out windows applied in that frame (including the attack increase from being healed; self is a candidate; option A of plan/design-heal-top-attack.md section 2). Reaching the ally with the highest final attack was seen in recording 0710 (C-0695); the time the ranking is taken (whether an attack increase applied in the same frame counts; no current definition has one) and reaching the second ally are not verified. Assumed to apply to allies at full HP. The healed amount does not affect damage"
+            "ja": "吸収回復（10 秒間維持）は、付いていない状態から付いた時だけ「回復効果が適用された時」を起こし、窓の中の命中では起こさない（C-0082・C-0695）。対象は、バーストを使ったフレームの、そのフレームに付く窓（回復を受けた時の攻撃力▲を含む）を入れない最終攻撃力の上位 2 機（自分も候補。plan/design-heal-top-attack.md 2 節の A）。最も高い 1 機に届くことは確かめた（C-0695）が、順位を比べる時点（同じフレームに付く攻撃力▲を入れるか。いまの定義には無い）と、2 機目に届くことは確かめていない。満タンの味方にも起きるとみなす。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（窓の間に与えた通常攻撃・バースト・倍率ダメージの X% を、受けるHP回復量▲を掛けて戻す。plan/design-hp-heal-over-time.md 2.3 節）。持続ダメージの分は入れていない",
+            "en": "The lifesteal (10 s) triggers \"when healed\" only when newly applied, not on hits inside its window (C-0082, C-0695). The targets are the top 2 allies by final attack at the burst-use frame, leaving out windows applied in that frame (including the attack increase from being healed; self is a candidate; option A of plan/design-heal-top-attack.md section 2). Reaching the ally with the highest final attack was seen in recording 0710 (C-0695); the time the ranking is taken (whether an attack increase applied in the same frame counts; no current definition has one) and reaching the second ally are not verified. Assumed to apply to allies at full HP. The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst and skill damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). Damage over time is not counted"
           },
           "claims": [
             "C-0695",

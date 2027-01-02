@@ -2,6 +2,7 @@
 // 最大HP のみ▲・現在の HP▼ で下がった割合を戻し、上限（想定の割合 × 最大HP）で止まり、読む側（並び・きっかけの維持）に届くか
 import { describe, expect, it } from 'vitest';
 import { dotTickFrames, dotTickTracker } from '../sim/frame/dot.ts';
+import { runSimulation } from '../sim/engine.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf, selfHpRatioOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
@@ -131,7 +132,7 @@ describe('heal の scaling の書ける所', () => {
   it('rejects other scaling values', () => {
     const other = misato();
     other.skills.skill1!.effects[1]!.scaling = 'flat';
-    expect(() => parseSkillDefinition(other)).toThrow(/heal only takes "casterFinalMaxHp"/);
+    expect(() => parseSkillDefinition(other)).toThrow(/expected one of casterFinalMaxHp, attackDamage/);
   });
 });
 
@@ -245,4 +246,67 @@ it('drops the healing received up of N: Miracle Fairy while her own HP is below 
     seen.add(`${high}:${upAt(f)}`);
   }
   expect([...seen].sort()).toEqual(['false:false', 'true:true']);
+});
+
+describe('吸収回復（plan/design-hp-heal-over-time.md 2.3 節）', () => {
+  const ADE = 310;
+  const DRAKE = 101;
+  const DRAKE_SLOT = 2;
+  // V-1073 の部隊: エードの最大HP のみ▲ で下がったドレイクの割合を、ミルクの宝物版バーストの吸収回復が戻す
+  const team = (drake: ReturnType<typeof fixedSlot>, milkId: number | null = MILK) =>
+    fixedTeam(
+      [milkId === null ? null : fixedSlot(milkId, { hp: true, treasurePhase: 3 }), fixedSlot(ADE, { hp: true }), drake],
+      DRAKE_SLOT,
+    );
+  const drake = () => fixedSlot(DRAKE, { hp: true, treasurePhase: 3 });
+  const result = runSimulation({ ...team(drake()), trace: true });
+  const hits = result.lifestealHits.filter((h) => h.slotIndex === DRAKE_SLOT);
+
+  it('counts the damage of normal attacks, bursts and skill hits, equal to the second pass', () => {
+    const byFrame = new Map<number, number>();
+    const kinds = new Set<string>();
+    const frames = new Set(hits.map((h) => h.frame));
+    for (const e of result.events) {
+      if (e.kind !== 'trigger' && e.kind !== 'burst' && e.kind !== 'skillHit') continue;
+      if (e.slot !== DRAKE_SLOT || !frames.has(e.frame)) continue;
+      byFrame.set(e.frame, (byFrame.get(e.frame) ?? 0) + e.damage);
+      kinds.add(e.kind);
+    }
+    expect([...kinds].sort()).toEqual(['burst', 'skillHit', 'trigger']);
+    for (const h of hits) expect(h.damage / byFrame.get(h.frame)!).toBeCloseTo(1, 9);
+  });
+
+  it('restores damage × 16.16% × (1 + 75.5%) on the next frame, up to full HP', () => {
+    const { frames, ratios } = result.history.hpRatios[DRAKE_SLOT]!;
+    const at = (f: number) => ratios[frames.findLastIndex((x) => x <= f)]!;
+    const maxHp = drake().hpOverride!;
+    const gains = hits.map((h) => ({ ...h, before: at(h.frame), after: at(h.frame + 1) }));
+    const rising = gains.filter((g) => g.after > g.before && g.after < 1);
+    expect(rising.length).toBeGreaterThan(0);
+    // 割合の分母は、エードの最大HP のみ▲ で増えた最大HP（1 倍より大きく 2 倍より小さい）
+    for (const g of rising) {
+      const denominator = (g.damage * 0.1616 * 1.755) / maxHp / (g.after - g.before);
+      expect(denominator).toBeGreaterThan(1);
+      expect(denominator).toBeLessThan(2);
+    }
+  });
+
+  it('counts nothing without a lifesteal, and nothing when no HP ratio can fall', () => {
+    expect(runSimulation(team(drake(), null)).lifestealHits).toEqual([]);
+    const noAde = team(drake());
+    noAde.slots[1] = null;
+    expect(runSimulation(noAde).lifestealHits).toEqual([]);
+  });
+
+  it('needs a duration, and takes no state or open end', () => {
+    const parse = (edit: (heal: Record<string, unknown>) => void) => {
+      const json = rawDefinition<Json & { treasureSkills: Json['skills'] }>(MILK);
+      edit(json.treasureSkills.burst!.effects.find((e) => e.kind === 'heal')!);
+      return () => parseSkillDefinition(json);
+    };
+    expect(parse(() => {})).not.toThrow();
+    expect(parse((h) => delete h.durationRef)).toThrow(/attackDamage/);
+    expect(parse((h) => (h.durationUntil = 'battleEnd'))).toThrow(/durationUntil/);
+    expect(parse((h) => (h.ofState = 'performance'))).toThrow(/ofState/);
+  });
 });

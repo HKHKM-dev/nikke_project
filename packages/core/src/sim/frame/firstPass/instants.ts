@@ -26,6 +26,7 @@ import {
   fireContextOf,
   fireCount,
   type FrameEvents,
+  type ShotCountEveryAt,
   type TriggerTracker,
 } from '../../effects/triggers.ts';
 import { isEndedTrigger, isStateCountWindow } from '../../../skills/types.ts';
@@ -79,6 +80,7 @@ export function createInstantSources({
     effect: { trigger: ResolvedTrigger },
     sourceSlotIndex: number,
     appliedLag: 0 | 1 = 0,
+    everyAt?: ShotCountEveryAt,
   ): TriggerTracker => {
     // 「〈状態〉が適用された時」は、件の一覧がそのフレームに付けた記録で見る（件を
     // 登録した後に読む。即時効果のループは lists.registerFrame の後。plan/design-mint-prika.md 2.6 節）
@@ -100,7 +102,8 @@ export function createInstantSources({
       let fires: TriggerTracker | undefined;
       return (ev) => (fires ??= listsOf().stateWindowFires(trigger, sourceSlotIndex, window))(ev);
     }
-    if (!isResolvedTimer(effect.trigger)) return createTriggerTracker(effect.trigger, sourceSlotIndex, scheduleModel);
+    if (!isResolvedTimer(effect.trigger))
+      return createTriggerTracker(effect.trigger, sourceSlotIndex, scheduleModel, everyAt);
     // 件の一覧（lists）は即時効果の後に作るので、最初の呼び出しで作る
     if (effect.trigger.since !== undefined) {
       const trigger = effect.trigger;
@@ -159,7 +162,16 @@ export function createInstantSources({
   const otherInstants = instant.filter(
     (src) => src.effect.kind !== 'heal' && !isShotGaugeCharge(src) && !isActivationExtension(src),
   );
-  return { activationExtensions, coverHeals, heals, instant, otherInstants, shotGaugeCharges, targetsAt };
+  return {
+    activationExtensions,
+    coverHeals,
+    heals,
+    instant,
+    instantTracker,
+    otherInstants,
+    shotGaugeCharges,
+    targetsAt,
+  };
 }
 
 export type InstantSources = ReturnType<typeof createInstantSources>;

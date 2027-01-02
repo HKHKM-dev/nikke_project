@@ -367,17 +367,7 @@ function slotHitPusherOf(
   definition: SkillDefinition,
   sequential: boolean,
 ): PushHit {
-  const {
-    enemy,
-    timeline,
-    schedule,
-    sustainedDamagePlacement,
-    autoAttackCoreRates,
-    attackRounding,
-    distanceRates,
-    hits,
-    pieces,
-  } = ctx;
+  const { enemy, timeline, schedule, hits, pieces } = ctx;
   // 同じ発動の順は、ヒットと効果の発火が同じフレームのキャラだけで決めてある（plan/design-burst-landing.md 3.2 節）
   const delays = burstDelaysOf(slot.character);
   if (sequential && delays.hitFrames !== delays.effectFrames) {
@@ -427,36 +417,60 @@ function slotHitPusherOf(
         : skill !== 'burst' && definition.skills[skill].sequential === true && isResolvedShotCount(effect.trigger)
           ? withEarlierSequentialEffects(pieces, atHit, frame + 1, slotIndex, skill, effect.effectIndex)
           : atHit;
-    const trigger = slotHitTriggerDamage(slot, enemy, buffs, attackRounding);
     // フルバースト補正はフルバースト中に出た倍率ダメージにだけ乗る（2026-09-23 実測）
     const fullBurst = SKILL_HIT_FULL_BURST_BONUS && schedule !== null && isInFullBurst(schedule, valueFrame);
-    // スタックする持続ダメージの tick は、1 スタックの倍率 × スタックの数（C-0182）
-    const scaled = stacks === undefined ? effect : { ...effect, multiplier: effect.multiplier * stacks };
-    // core の自動攻撃は、ヒットのフレームの着地点の行の割合（plan/design-anis-star-core-path.md 3.2 節）
-    // コア命中ダメージは割合 1（plan/design-new-chars-1029.md 5.4 節）。damage の core も自動攻撃と同じ行
-    const coreRate =
-      effect.coreHit === true
-        ? 1
-        : effect.core === true
-          ? flightFramesAt(autoAttackCoreRates[slotIndex]?.[effect.source.skill], frame)
-          : 0;
-    // distance のヒットは、ヒットのフレームの撃った枠の通常攻撃と同じ距離ボーナスの割合
-    const distanceRate = effect.distance === true ? flightFramesAt(distanceRates[slotIndex], frame) : 0;
-    const hit = computeSkillHit(
-      [scaled],
-      slot.character,
-      enemy,
-      trigger,
-      buffs,
-      fullBurst,
-      sustainedDamagePlacement,
-      coreRate,
-      distanceRate,
-    );
+    const { trigger, hit } = skillHitValueOf(ctx, slot, slotIndex, effect, buffs, frame, fullBurst, stacks);
     const event: SkillHitEvent = { frame, slotIndex, effect, hit, ...(stacks === undefined ? {} : { stacks }) };
     hits.push(event);
     return { trigger, event };
   };
+}
+
+/** skillHitValueOf が読む、入力と、フレームで引く割合 */
+export type SkillHitValueInput = Pick<
+  SkillHitsInput,
+  'enemy' | 'sustainedDamagePlacement' | 'autoAttackCoreRates' | 'attackRounding' | 'distanceRates'
+>;
+
+/**
+ * フレーム frame に当たる倍率ダメージ 1 ヒットの値。buffs はヒットが見るバフ、fullBurst はフルバースト補正が乗るか。1 パス目の吸収回復
+ * （sim/frame/firstPass/lifesteal.ts）も同じ関数で出す
+ */
+export function skillHitValueOf(
+  { enemy, sustainedDamagePlacement, autoAttackCoreRates, attackRounding, distanceRates }: SkillHitValueInput,
+  slot: TeamSlotInput,
+  slotIndex: number,
+  effect: ResolvedDamageEffect,
+  buffs: BuffTotals,
+  frame: number,
+  fullBurst: boolean,
+  stacks?: number,
+): { trigger: TriggerDamage; hit: SkillHitResult } {
+  const trigger = slotHitTriggerDamage(slot, enemy, buffs, attackRounding);
+  // スタックする持続ダメージの tick は、1 スタックの倍率 × スタックの数（C-0182）
+  const scaled = stacks === undefined ? effect : { ...effect, multiplier: effect.multiplier * stacks };
+  // core の自動攻撃は、ヒットのフレームの着地点の行の割合（plan/design-anis-star-core-path.md 3.2 節）
+  // コア命中ダメージは割合 1（plan/design-new-chars-1029.md 5.4 節）。damage の core も自動攻撃と同じ行
+  const coreRate =
+    effect.coreHit === true
+      ? 1
+      : effect.core === true
+        ? flightFramesAt(autoAttackCoreRates[slotIndex]?.[effect.source.skill], frame)
+        : 0;
+  // distance のヒットは、ヒットのフレームの撃った枠の通常攻撃と同じ距離ボーナスの割合
+  const distanceRate = effect.distance === true ? flightFramesAt(distanceRates[slotIndex], frame) : 0;
+  const hit = computeSkillHit(
+    [scaled],
+    slot.character,
+    enemy,
+    trigger,
+    buffs,
+    fullBurst,
+    sustainedDamagePlacement,
+    coreRate,
+    distanceRate,
+  );
+  return { trigger, hit };
 }
 
 /** 枠の倍率ダメージ（damage）のヒットを積む */

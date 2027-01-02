@@ -3,25 +3,28 @@
 import type { NamedStateId } from '../../../skills/states.ts';
 import { dotTickTracker, type DotTickTracker } from '../../frame/dot.ts';
 import { lowerBound } from '../../frame/shots.ts';
-import { isMaxHpStat, isSelfHpAtMost, selfHpHolds, type SelfHpCondition } from '../../../skills/types.ts';
+import { isMaxHpStat, isSelfHpAtMost, selfHpHolds, type SelfHpCondition, SKILL_SLOTS } from '../../../skills/types.ts';
 import type { ResolvedInstantEffect } from '../../../skills/resolve.ts';
 import type { HolderLists, HpRatioSteps, ViewsOf } from './types.ts';
 import { valueOf } from './items.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Read } from './read.ts';
+import type { Sources } from './sources.ts';
 
 /** HP の割合の閾値の比べで許す浮動小数の誤差（selfHpAtMostAt。「HP が最大」の判定も同じ幅を使う。sim/effects/holders/fires.ts） */
 export const HP_RATIO_EPS = 1e-9;
 
 /** 最大 HP▲・現在の HP▼・回復・HP の割合を読む。viewsOf は見る側の索引（createViews の viewsOf） */
 export function createHpViews({
+  activeAt,
   frames,
+  healTracks,
   passive,
   readItems,
   recordHeal,
   slots,
   viewsOf,
-}: HolderBase & Records & Read & { viewsOf: ViewsOf }) {
+}: HolderBase & Records & Sources & Read & { viewsOf: ViewsOf }) {
   // 枠のそのフレームの最終最大HP（常時 + 効いている最大HP▲ の件。plan/design-skill-stage6.md 2.4 節）。
   // 発動者の最終最大HP 基準の攻撃力▲（casterFinalMaxHp）の順位の値が読む
   const maxHpViews = viewsOf((_, e) => isMaxHpStat(e.stat));
@@ -81,7 +84,14 @@ export function createHpViews({
    * （plan/design-hp-heal-restore.md 2.1 節。値はその枠のバフ前の最大HP を 1 とする）。E は回復を受けた枠だけ、フレームの昇順に進める
    * （upTo まで進めた。next は次に足す回復の位置）。E が 0 より大きくなるのは、最大HP のみ▲ か現在の HP▼ で下がった枠だけ
    */
-  type HpRestore = { frame: number; fireFrame: number; sourceSlotIndex: number; value: number };
+  type HpRestore = {
+    frame: number;
+    fireFrame: number;
+    sourceSlotIndex: number;
+    value: number;
+    /** 吸収回復（scaling 'attackDamage'）の回復なら、もとのダメージ */
+    damage?: number;
+  };
   const restores = slots.map(() => ({
     list: [] as HpRestore[],
     upTo: -1,
@@ -98,13 +108,14 @@ export function createHpViews({
     frame: number,
     fireFrame: number,
     value: number,
+    damage?: number,
   ): void => {
     const memo = restores[holder];
     if (memo === undefined) throw new RangeError(`restoreHp: no slot ${holder}`);
     if (frame <= memo.upTo - 1)
       throw new RangeError(`restoreHp: frame ${frame} is before the advanced frame of slot ${holder}`);
     const i = memo.list.findLastIndex((r) => r.frame <= frame) + 1;
-    memo.list.splice(i, 0, { frame, fireFrame, sourceSlotIndex, value });
+    memo.list.splice(i, 0, { frame, fireFrame, sourceSlotIndex, value, ...(damage === undefined ? {} : { damage }) });
   };
   // 与える・受ける HP 回復量▲ の件（plan/design-heal-amount-up.md 2.1 節・plan/design-hp-heal-over-time.md 2.2 節）
   const healUpViews = {
@@ -120,9 +131,15 @@ export function createHpViews({
   };
   /**
    * 回復量（対象 holder のバフ前の最大HP を 1 とする値）。発動者の最終最大HP と与える HP 回復量▲ は発火のフレーム、対象の受ける HP
-   * 回復量▲ は付いたフレームより前に付いた件で求める。与える▲と受ける▲は掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）
+   * 回復量▲ は付いたフレームより前に付いた件で求める。与える▲と受ける▲は掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）。
+   * 吸収回復は、与えたダメージ × X × (1 + 受ける▲)（C-1858・C-1860）
    */
   const restoreAmountOf = (r: HpRestore, holder: number): number => {
+    if (r.damage !== undefined) {
+      const own = slots[holder]?.casterMaxHp;
+      if (own === undefined) throw new RangeError(`slot ${holder}: a lifesteal needs the base max HP of the target`);
+      return (r.damage * r.value * (1 + healUpBefore('healTaken', holder, r.frame))) / own;
+    }
     const caster = finalMaxHpAt(r.sourceSlotIndex, r.fireFrame, true);
     const own = slots[holder]?.casterMaxHp;
     if (caster === undefined || own === undefined)
@@ -221,6 +238,32 @@ export function createHpViews({
     }
     return opens;
   };
+  /** 枠ごとの、吸収回復（heal の scaling 'attackDamage'）の窓の件の列 */
+  const lifestealTracks = slots.map((_, holder) =>
+    [...healTracks.values()].flatMap((byHolder) => {
+      const track = byHolder[holder];
+      return track?.origin.kind === 'healWindow' && track.origin.effect.scaling === 'attackDamage'
+        ? [{ track, value: track.origin.effect.value }]
+        : [];
+    }),
+  );
+  /** 吸収回復が付きえて、HP の割合も下がりうる枠か（ほかの枠は、与えたダメージを数えない） */
+  const canLifesteal: HolderLists['canLifesteal'] = (holder) =>
+    lifestealTracks[holder]!.length > 0 &&
+    (maxHpOnlyMoves[holder]! ||
+      SKILL_SLOTS.some((s) => slots[holder]?.definition?.skills[s].effects.some((e) => e.kind === 'currentHpDown')));
+  const lifestealAt = (holder: number, frame: number) =>
+    lifestealTracks[holder]!.filter(({ track }) => activeAt(track, frame).some((it) => it.start < frame));
+  /** 上限までの空きは、frame の現在の HP▼ を掛ける前の余りと比べる（空きを小さく見ないので、戻る分を落とさない） */
+  const lifestealOpensAt: HolderLists['lifestealOpensAt'] = (holder, frame) => {
+    if (lifestealAt(holder, frame).length === 0) return false;
+    const base = hpBaseAt(holder, frame + 1);
+    return base.cap - base.current - surplusAt(holder, frame) > HP_RATIO_EPS;
+  };
+  const restoreByDamage: HolderLists['restoreByDamage'] = (holder, frame, damage) => {
+    for (const { track, value } of lifestealAt(holder, frame))
+      restoreHp(track.sourceSlotIndex, holder, frame, frame, value, damage);
+  };
   const selfHpRatioAt = (slotIndex: number, frame: number): number => {
     const e = surplusAt(slotIndex, frame);
     if (e === 0 && !maxHpOnlyMoves[slotIndex])
@@ -256,6 +299,9 @@ export function createHpViews({
     selfHpRatioAt(slotIndex, frame) <= threshold + HP_RATIO_EPS;
   return {
     applyHeal,
+    canLifesteal,
+    lifestealOpensAt,
+    restoreByDamage,
     extendRegens,
     finalMaxHpAt,
     hpRatioStepsOf,

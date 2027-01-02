@@ -39,7 +39,7 @@ import type {
   ShotCountEveryAt,
   TriggerTracker,
 } from '../triggers.ts';
-import { type BuffStat, isEnemyHeldStat, type TimerTrigger } from '../../../skills/types.ts';
+import { type BuffStat, isEnemyHeldStat, type SelfStateCondition, type TimerTrigger } from '../../../skills/types.ts';
 import type { SkillSlot } from '../../../types.ts';
 import type { AppliedRecord, ConditionSkip, SlotBuffState, TimelineSlot } from '../timeline.ts';
 
@@ -499,6 +499,15 @@ export type HolderLists = {
     frame: number,
     fireFrame: number,
   ): boolean;
+  /**
+   * 吸収回復（heal の scaling 'attackDamage'。plan/design-hp-heal-over-time.md 2.3 節）。canLifesteal は、窓が付きえて HP の割合も
+   * 下がりうる枠か。lifestealOpensAt は、フレーム frame に窓が続いていて（frame より前に付いた件）HP の割合が下がっているか。
+   * restoreByDamage は、枠がフレーム frame に与えたダメージの分を、窓ごとに frame の次のフレームから HP に足す。あとの 2 つは
+   * frame の登録が済んだ後に呼ぶ
+   */
+  canLifesteal(holder: number): boolean;
+  lifestealOpensAt(holder: number, frame: number): boolean;
+  restoreByDamage(holder: number, frame: number, damage: number): void;
   /** 枠 holder の、撃ち切りで終わる使用武器の変更（weaponId）の開いている件があるか（閉じる前に見る） */
   openWeaponChange(holder: number, weaponId: string, end: number): boolean;
   /** 枠 slotIndex の、段の循環 targetSkill に効く間隔の変更の件のうち、フレーム frame に効いているものの間隔 */
@@ -555,6 +564,8 @@ export type HolderLists = {
    * 掛ける。plan/design-scarlet.md 2.1 節）。selfHpRatioAt は frame より後のフレームから読む。フレームの昇順に呼ぶ
    */
   lowerCurrentHp(slotIndex: number, frame: number, ratio: number): void;
+  /** 枠 slotIndex のフレーム frame の HP の割合（frame より前に付いた件・現在の HP▼・回復まで） */
+  selfHpRatioAt(slotIndex: number, frame: number): number;
   /**
    * V-0545（plan/design-new-chars-1029.md 11.2 節の b）: 枠 holder が自分の状態 state（家族の根なら家族のどれか）をフレーム frame に
    * 持つか。sim/skillHits.ts の damage の selfState と同じく、静的な状態か、frame より前に付いて frame に続いている件を見る。1 パス目が
@@ -596,6 +607,8 @@ export type HolderLists = {
    * ヒットごとのゲージ（gaugePerHit）を予約するのに、frame までに登録した件で呼ぶ
    */
   selfStackCountAt(holder: number, state: NamedStateId, frame: number): number;
+  /** スタック数の条件 condition が、selfStackCountAt と同じ件で成り立つか（sim/skillHits.ts の damage の selfState と同じ見え方） */
+  selfStacksHoldAt(holder: number, condition: SelfStateCondition, frame: number): boolean;
   /**
    * エレグの S1（C-0773）: 敵が状態 state をフレーム frame に持つか（条件 enemyState と同じ見え方。そのフレームに付いた件も入れる）。
    * 1 パス目が、条件 enemyState の付いた射撃の回数の倍率ダメージのヒットごとのゲージ（gaugePerHit）を予約するのに、frame までに登録した件で呼ぶ

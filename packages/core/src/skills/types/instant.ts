@@ -140,9 +140,11 @@ export type HealEffect = TargetCountFields &
     /**
      * 「スキル発動者の最終最大HP の X% 回復」。維持を書けば持続回復（1 秒間隔。刻みは持続ダメージと同じ。
      * plan/design-hp-heal-over-time.md 2.1 節）で、書かなければ 1 回の回復。発動者の最終最大HP（発火のフレームより前に付いた最大HP の件）× X を
-     * 対象の現在の HP に足し、HP の割合を上げる（sim/effects/holders/hpViews.ts の selfHpRatioAt。plan/design-hp-heal-restore.md 2.2 節）
+     * 対象の現在の HP に足し、HP の割合を上げる（sim/effects/holders/hpViews.ts の selfHpRatioAt。plan/design-hp-heal-restore.md 2.2 節）。
+     * attackDamage は「攻撃ダメージの X% 回復」（吸収回復。維持が要る）: 対象が窓の中で与えたダメージ × X を、対象の現在の HP に足す
+     * （sim/frame/firstPass/lifesteal.ts。plan/design-hp-heal-over-time.md 2.3 節）
      */
-    scaling?: 'casterFinalMaxHp';
+    scaling?: 'casterFinalMaxHp' | 'attackDamage';
     /** 維持秒数の description_value_NN（任意。durationSeconds と両方は書けない） */
     durationRef?: number;
     durationSeconds?: number;

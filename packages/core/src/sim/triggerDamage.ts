@@ -7,6 +7,7 @@ import {
   MAX_SKILL_LEVELS,
 } from '../skills/resolve.ts';
 import { type BuffTotals, type AttackRounding, hitRateNOf, rangeUpOf } from './effects/buffs.ts';
+import { type BurstHitResult, slotBurstHit } from './effects/burstDamage.ts';
 import type { TeamSlotInput } from '../team.ts';
 import {
   type LandingPlan,
@@ -80,6 +81,24 @@ export function slotHitTriggerDamage(
     buffs,
     condition: { ...slot.condition, fullBurst: false },
   });
+}
+
+/** 枠のバーストのヒットの値（buffs はヒットが見るバフ）。倍率ダメージが無ければ null */
+export function slotBurstHitOf(
+  slot: TeamSlotInput,
+  enemy: EnemyInput,
+  buffs: BuffTotals,
+  attackRounding: AttackRounding | undefined,
+): BurstHitResult | null {
+  return slotBurstHit(
+    slot.skills?.definition,
+    slot.skills?.levels ?? MAX_SKILL_LEVELS,
+    slot.character,
+    enemy,
+    slotHitTriggerDamage(slot, enemy, buffs, attackRounding),
+    buffs,
+    slot,
+  );
 }
 
 /** その枠の射撃ごとの倍率ダメージ（1 トリガーの値に畳み込む）。定義が無ければ空 */

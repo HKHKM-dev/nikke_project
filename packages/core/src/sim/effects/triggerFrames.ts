@@ -174,10 +174,7 @@ export function shortenedTimerFrames(
   shortened: (frame: number) => boolean,
   nextOnly = false,
 ): number[] {
-  const fires = shortenedTimer(trigger, shortenSeconds, frames, shortened, nextOnly);
-  const out: number[] = [];
-  for (let f = 0; f < frames; f++) if (fires(f)) out.push(f);
-  return out;
+  return firesIn(shortenedTimer(trigger, shortenSeconds, frames, shortened, nextOnly), frames);
 }
 
 /**
@@ -234,13 +231,40 @@ export function timerDamageFrames(
   selfState: (state: NamedStateId, frame: number) => boolean,
 ): number[] {
   if (shorten === undefined) return timerFramesOf(trigger, frames);
-  const { state, window } = shorten;
-  if (window === undefined) return shortenedTimerFrames(trigger, shorten.seconds, frames, (f) => selfState(state, f));
   const starts = (schedule?.activations ?? []).filter((a) => a.slotIndex === slotIndex).map(effectFrameOf);
-  if (window.elapsed === true)
-    return elapsedShortenedTimerFrames(trigger, shorten.seconds, frames, starts, window.durationFrames);
-  const inWindow = (f: number) => starts.some((s) => s <= f && f < s + window.durationFrames);
-  return shortenedTimerFrames(trigger, shorten.seconds, frames, inWindow, true);
+  return firesIn(
+    timerDamageTimer(trigger, shorten, frames, () => starts, selfState),
+    frames,
+  );
+}
+
+/**
+ * timerDamageFrames の規則を、フレームの順に決める形にしたもの（0 から順に呼ぶ）。windowStarts は、そのフレームまでの自分のバーストの
+ * 効果のフレーム。1 パス目の吸収回復（sim/frame/firstPass/lifesteal.ts）が使う
+ */
+export function timerDamageTimer(
+  trigger: TimerTrigger,
+  shorten: ResolvedPeriodShorten | undefined,
+  frames: number,
+  windowStarts: () => readonly number[],
+  selfState: (state: NamedStateId, frame: number) => boolean,
+): (frame: number) => boolean {
+  if (shorten === undefined) {
+    const at = new Set(timerFramesOf(trigger, frames));
+    return (f) => at.has(f);
+  }
+  const { state, window, seconds } = shorten;
+  if (window === undefined) return shortenedTimer(trigger, seconds, frames, (f) => selfState(state, f));
+  if (window.elapsed === true) return elapsedShortenedTimer(trigger, seconds, windowStarts, window.durationFrames);
+  const inWindow = (f: number) => windowStarts().some((s) => s <= f && f < s + window.durationFrames);
+  return shortenedTimer(trigger, seconds, frames, inWindow, true);
+}
+
+/** フレームの順に決める発火（0 から順に呼ぶ）を、戦闘の終わりまで並べる */
+function firesIn(fires: (frame: number) => boolean, frames: number): number[] {
+  const out: number[] = [];
+  for (let f = 0; f < frames; f++) if (fires(f)) out.push(f);
+  return out;
 }
 
 /**
@@ -256,15 +280,26 @@ export function elapsedShortenedTimerFrames(
   windowStarts: readonly number[],
   durationFrames: number,
 ): number[] {
+  return firesIn(
+    elapsedShortenedTimer(trigger, shortenSeconds, () => windowStarts, durationFrames),
+    frames,
+  );
+}
+
+/** elapsedShortenedTimerFrames の規則を、フレームの順に決める形にしたもの */
+function elapsedShortenedTimer(
+  trigger: TimerTrigger,
+  shortenSeconds: number,
+  windowStarts: () => readonly number[],
+  durationFrames: number,
+): (frame: number) => boolean {
   const short = gameSecondsToFirstFrame(trigger.everySeconds - shortenSeconds);
-  const inWindow = (f: number) => windowStarts.some((s) => s <= f && f < s + durationFrames);
-  const starts = new Set(windowStarts);
   const tick = cooldownTimer(gameSecondsToFirstFrame(trigger.everySeconds));
-  const out: number[] = [];
-  for (let f = 1; f < frames; f++) {
-    if (tick(f, starts.has(f) ? short : undefined, () => (inWindow(f) ? short : undefined))) out.push(f);
-  }
-  return out;
+  return (f) => {
+    const starts = windowStarts();
+    const inWindow = () => (starts.some((s) => s <= f && f < s + durationFrames) ? short : undefined);
+    return f > 0 && tick(f, starts.includes(f) ? short : undefined, inWindow);
+  };
 }
 
 /**

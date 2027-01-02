@@ -76,7 +76,7 @@ export type ResolvedInstantEffect = Pick<TargetFields, InstantTargetKey> & {
    * 弾丸チャージの発数（ammoRefill の scaling 'flat'）。value は発数のまま。heal の 'casterFinalMaxHp' は、value（割合）× 発動者の
    * 最終最大HP を対象の現在の HP に足す（plan/design-hp-heal-restore.md 2.2 節）
    */
-  scaling?: 'flat' | 'casterFinalMaxHp';
+  scaling?: 'flat' | 'casterFinalMaxHp' | 'attackDamage';
   /**
    * cooldownReduction の発火の条件（selfState。stacksRef は解いてある。plan/design-skill-stage12.md 2.6 節）。
    * fullBurstExtend も。cooldownReduction の使った段階（burstStep）も
@@ -139,7 +139,7 @@ export function resolveInstant(
         effectIndex,
       };
       if (effect.kind === 'ammoRefill' && effect.scaling === 'flat') r.scaling = 'flat';
-      if (effect.kind === 'heal' && effect.scaling === 'casterFinalMaxHp') r.scaling = 'casterFinalMaxHp';
+      if (effect.kind === 'heal' && effect.scaling !== undefined) r.scaling = effect.scaling;
       copyTargetFields(r, effect, TARGET_KEYS.filter);
       const count = resolveTargetCount(effect, skill, levels[slot]);
       if (count !== undefined) r.targetCount = count;
@@ -150,7 +150,7 @@ export function resolveInstant(
       if (effect.kind === 'heal' && (effect.durationRef !== undefined || effect.durationSeconds !== undefined)) {
         r.durationFrames = gameSecondsToFrames(durationSecondsOf(effect, skill, levels[slot]));
       }
-      if (effect.kind === 'heal' && effect.scaling !== undefined && r.durationFrames !== undefined)
+      if (effect.kind === 'heal' && effect.scaling === 'casterFinalMaxHp' && r.durationFrames !== undefined)
         r.regenSeconds = durationSecondsOf(effect, skill, levels[slot]);
       if (effect.kind === 'heal' && effect.durationUntil === 'battleEnd') r.regenSeconds = Number.POSITIVE_INFINITY;
       if (effect.kind === 'heal' && effect.ofState !== undefined) r.ofState = effect.ofState;

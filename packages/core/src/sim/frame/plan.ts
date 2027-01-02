@@ -4,7 +4,7 @@
 // 倍率ダメージの発動は、確定した射撃の列と時刻表から作る。
 import { battleSecondsToFrames } from '../../time.ts';
 import type { BurstSchedule } from '../burst/schedule.ts';
-import { partialChargeTriggerDamage } from '../damage.ts';
+import { partialChargeTriggerDamage, SKILL_HIT_FULL_BURST_BONUS } from '../damage.ts';
 import { type BuffTimeline, type FrameRange, resolvePassiveStates } from '../effects/timeline.ts';
 import { type HolderHistory, buffTimelineOf } from '../effects/holders.ts';
 import type { HitRateN, RangeUp } from '../effects/buffs.ts';
@@ -36,8 +36,8 @@ import {
   slotDistanceRatesOf,
 } from './landing.ts';
 import type { ShotLog } from './shots.ts';
-import { type SkillHitEvent, planSkillHits } from '../skillHits.ts';
-import { type ShotSkillDamage, slotTriggerDamage, shotSkillDamageOf } from '../triggerDamage.ts';
+import { type SkillHitEvent, planSkillHits, skillHitValueOf } from '../skillHits.ts';
+import { type ShotSkillDamage, slotBurstHitOf, slotTriggerDamage, shotSkillDamageOf } from '../triggerDamage.ts';
 
 /** 1 パス目の結果 */
 export type TeamPlan = {
@@ -70,6 +70,8 @@ export type TeamPlan = {
   timerGauges: FirstPassResult['timerGauges'];
   /** 蓄積して爆発するダメージ（plan/design-accumulate-explosion.md 2.4 節）: 蓄積爆破の爆発（1 パス目の記録。テスト用） */
   accumulateReleases: FirstPassResult['accumulateReleases'];
+  /** 吸収回復に使った、枠が与えたダメージ（1 パス目の記録） */
+  lifestealHits: FirstPassResult['lifestealHits'];
   /** 1 パス目の件の一覧の履歴（plan/design-holder-effects.md 2.9 節） */
   history: HolderHistory;
 };
@@ -138,6 +140,13 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
   // 蓄積爆破の発の値（下の shotValueAt）: 枠ごとの着弾の区間のカーソルと、1 発の倍率ダメージの解決
   const shotSpanAt: number[] = [];
   const shotSkillsOf: ShotSkillDamage[] = [];
+  const skillHitInput = {
+    enemy,
+    sustainedDamagePlacement: input.sustainedDamagePlacement,
+    autoAttackCoreRates: slotAutoAttackCoreRatesOf(slots, enemy, frames),
+    attackRounding: input.attackRounding,
+    distanceRates: slotDistanceRatesOf(landing, slots, frames),
+  };
   const first = runFirstPass(timelineSlots, {
     frames,
     model,
@@ -202,14 +211,30 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
         progress === undefined ? trigger.perTrigger : partialChargeTriggerDamage(trigger, progress).perTrigger;
       return { value: value * damageFactorAt(damageBlocks?.[slotIndex]?.shot, frame), attack: trigger.attack };
     },
+    skillHitValueAt: (slotIndex, frame, effect, buffs, fullBurst) => {
+      const slot = slots[slotIndex]!;
+      const hit =
+        effect === null
+          ? slotBurstHitOf(slot, enemy, buffs, input.attackRounding)
+          : skillHitValueOf(
+              skillHitInput,
+              slot,
+              slotIndex,
+              effect,
+              buffs,
+              frame,
+              SKILL_HIT_FULL_BURST_BONUS && fullBurst,
+            ).hit;
+      return (hit?.perActivation ?? 0) * damageFactorAt(damageBlocks?.[slotIndex]?.skill, frame);
+    },
   });
   const { shots, schedule, instants, cycleGaugeHits, dotGauges, shotGauges, allyGauges, timerGauges } = first;
   // バフの区間は、1 パス目の件の一覧の履歴から作る（plan/design-holder-effects.md 2.7 節）
   const sustainedHitRateUp = input.sustainedHitRateUp ?? true;
   const timeline = buffTimelineOf(first.history, schedule, landing, sustainedHitRateUp);
   const skillHits = planSkillHits({
+    ...skillHitInput,
     slots,
-    enemy,
     timeline,
     history: first.history,
     schedule,
@@ -218,10 +243,6 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
     summonHits: first.summonHits,
     accumulateReleases: first.accumulateReleases,
     cooldownTimerFires: first.cooldownTimerFires,
-    sustainedDamagePlacement: input.sustainedDamagePlacement,
-    autoAttackCoreRates: slotAutoAttackCoreRatesOf(slots, enemy, frames),
-    attackRounding: input.attackRounding,
-    distanceRates: slotDistanceRatesOf(landing, slots, frames),
   });
   return {
     frames,
@@ -240,6 +261,7 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
     allyGauges,
     timerGauges,
     accumulateReleases: first.accumulateReleases,
+    lifestealHits: first.lifestealHits,
     history: first.history,
   };
 }

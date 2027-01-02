@@ -39,7 +39,7 @@ import {
   heldStateOf,
   valueEffectsOf,
 } from './types.ts';
-import { STAGE_RANK, maxStacksOf, scaledEffect, valueOf } from './items.ts';
+import { STAGE_RANK, maxStacksOf, scaledEffect, stacksHold, valueOf } from './items.ts';
 import { alliesOf } from './history.ts';
 import type { HolderBase, Records } from './records.ts';
 import type { Fires } from './fires.ts';
@@ -155,7 +155,8 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
           buffs,
           effect,
           fixedAttackBaseOf(effect, v.track.casterBaseAttack, slots),
-          v.track.casterMaxHp,
+          // 発動者の最終最大HP 基準の攻撃力▲は、そのフレームの最大HP▲の件で読み直す（2 パス目の区間と同じ）
+          effect.scaling === 'casterFinalMaxHp' ? finalMaxHpAt(v.track.sourceSlotIndex, frame) : undefined,
           // 発動者基準の防御力▼（casterDefence）は付けた枠の基礎防御力を読む（2 パス目の sim/effects/timeline.ts と同じ）
           slots[v.track.sourceSlotIndex]?.baseDefence,
         ).totals;
@@ -227,6 +228,19 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     }
     return level;
   };
+  const selfStacksHoldAt: HolderLists['selfStacksHoldAt'] = (holder, condition, frame) => {
+    const family = statesMatching(condition.state);
+    return stacksHold(
+      condition,
+      family.some((s) => staticStates[holder]?.has(s) === true),
+      family.flatMap((s) =>
+        (stateTracks[holder]?.get(s) ?? []).map((t) => ({
+          origin: t.origin,
+          items: activeAt(t, frame).filter((it) => it.start < frame),
+        })),
+      ),
+    );
+  };
   /**
    * 持ち主 × カウンタごとの、そのカウンタが 0 に届いたら閉じる自分の状態の件の列（付与の untilCounterEmpty。
    * 解除不可でも閉じる。registerCounters）
@@ -293,6 +307,9 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   // HP の系（最大 HP▲・現在の HP▼・回復・HP の割合）
   const {
     applyHeal,
+    canLifesteal,
+    lifestealOpensAt,
+    restoreByDamage,
     extendRegens,
     finalMaxHpAt,
     hpRatioStepsOf,
@@ -378,6 +395,9 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
   };
   return {
     applyHeal,
+    canLifesteal,
+    lifestealOpensAt,
+    restoreByDamage,
     extendRegens,
     chanceLevelsAt,
     conditionViews,
@@ -408,6 +428,7 @@ export function createViews(layers: HolderBase & Records & Fires & Sources & Rea
     selfHpRatioAt,
     selfHpUntilTracks,
     selfStackCountAt,
+    selfStacksHoldAt,
     selfStateItemsAt,
     singlePelletAt,
     singlePelletViews,
