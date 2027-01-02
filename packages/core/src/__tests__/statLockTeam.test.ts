@@ -83,7 +83,8 @@ describe('エクシアの宝物版 S1 のリロード速度の固定（クラウ
 
   it('would shorten the reload if the reload speed ups were added', () => {
     const gaps = reloadGaps(team([CROWN, SOLINE, EXIA], 2, EXIA));
-    expect(gaps.length).toBeGreaterThan(3);
+    // 合計が 100% 以上の間は発と発の間に込め直すので（shooter.ts の reloadsBetweenShots）、弾切れの回は少ない
+    expect(gaps.length).toBeGreaterThan(0);
     for (const g of gaps) expect(g).toBeLessThan(88);
   });
 });

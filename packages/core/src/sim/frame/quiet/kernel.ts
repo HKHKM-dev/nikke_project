@@ -379,6 +379,9 @@ function fireShot(x: Slot): void {
   if (!x.infinite) x.ammo -= 1.0;
   x.lastShot = !x.infinite && x.ammo <= 0.0;
   if (!x.lastShot) {
+    // 発と発の間の込め直し（shooter.ts の reloadsBetweenShots）
+    if (x.charge && !x.infinite && x.chunkFrames <= 0.0 && x.input === 1 && x.fireType === 0 && !x.stance)
+      x.ammo = Math.max(x.ammo, x.maxAmmo);
     if (x.charge) startNextCharge(x);
     return;
   }

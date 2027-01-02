@@ -1109,7 +1109,7 @@ describe('ボスの既定の「ダメージが入らない・減る時間」（p
   });
 
   it('keeps every default row readable as saved data', () => {
-    expect(defaults).toHaveLength(9);
+    expect(defaults).toHaveLength(10);
     for (const boss of defaults) {
       const s = { ...initialTeamState(), downtimes: boss.defaultDowntimes! };
       expect(parseTeamState(serializeTeamState(s), index)?.downtimes, boss.id).toEqual(boss.defaultDowntimes);

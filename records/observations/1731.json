@@ -9,7 +9,7 @@
         "weapon": "MG",
         "hits": 842,
         "core": 0.647,
-        "distance": 0.0,
+        "distance": 0,
         "crit": 0.241,
         "critRate": 0.369
       },
@@ -17,7 +17,7 @@
         "weapon": "SMG",
         "hits": 462,
         "core": 0.637,
-        "distance": 0.0,
+        "distance": 0,
         "crit": 0.149,
         "critRate": 0.283
       },
@@ -25,7 +25,7 @@
         "weapon": "MG",
         "hits": 1252,
         "core": 0.689,
-        "distance": 0.0,
+        "distance": 0,
         "crit": 0.238,
         "critRate": 0.353
       },
@@ -33,7 +33,7 @@
         "weapon": "AR",
         "hits": 228,
         "core": 0.681,
-        "distance": 0.0,
+        "distance": 0,
         "crit": 0.157,
         "critRate": 0.283
       }
@@ -75,6 +75,44 @@
       "source": "normal"
     },
     "source": "V-1066",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1731-03",
+    "recording": "1731",
+    "use": "record",
+    "kind": "timing",
+    "value": [95.5, 102],
+    "unit": "秒（動画）",
+    "description": "ウルトラの、赤い丸を撃つ段の始まりと終わり（動画の秒）。残り 1:37〜1:31 ごろ",
+    "method": {
+      "tool": "目視（0.5 秒ごとの並べ画と右上の残り時間）",
+      "note": "始まりは画面が赤くなる所、終わりは CLEAR の表示の消える所。±0.5 秒。始めの約 1〜1.5 秒は、ボスがまだ映っている"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1087",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1731-04",
+    "recording": "1731",
+    "use": "record",
+    "kind": "total",
+    "value": [375186875, 949797534, 1678659377, 2119871913, 629880760],
+    "unit": "ダメージ",
+    "description": "戦闘履歴の枠 1〜5 の与ダメージ",
+    "method": {
+      "tool": "目視（戦闘履歴の画面を拡大）",
+      "note": "枠の並びは部隊の並び"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1087",
     "readAt": "2027-01-02"
   }
 ]

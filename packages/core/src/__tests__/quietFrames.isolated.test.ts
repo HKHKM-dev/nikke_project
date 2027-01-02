@@ -126,7 +126,10 @@ function* randomParties(seed: number): Generator<Party> {
 
 /** 早送りのある・なしの 1 パス目が同じか（same）と、早送りが動いたか（advanced） */
 function compare(party: Party): { same: boolean; advanced: boolean } {
-  const input = teamOf(party);
+  return compareInput(teamOf(party));
+}
+
+function compareInput(input: TeamInput): { same: boolean; advanced: boolean } {
   vi.mocked(run).mockClear();
   const quiet = planTeamRun(input);
   const advanced = vi.mocked(run).mock.calls.length > 0;
@@ -192,5 +195,20 @@ describe('静かなフレームの早送り', () => {
     );
     expect(found).toEqual([]);
     expect(advanced).toBeGreaterThan(compared * 0.5);
+  });
+
+  it('リロード速度▲の合計が 100% 以上で、発と発の間に込め直す SR でも、同じ結果になる（ヘルム。V-1087）', () => {
+    const reload = { kind: 'cube', level: 15, name: { ja: '', en: '' } } as const;
+    const slots = [513, 330, 352].map((id) => ({
+      ...fixedSlot(id),
+      buildEffects: [{ source: reload, stat: 'reloadSpeed' as const, value: 0.6 }],
+    }));
+    const input = fixedTeam(slots, 0);
+    expect(compareInput(input)).toEqual({ same: true, advanced: true });
+    const plan = planTeamRun(input);
+    const window = plan.schedule!.fullBurstWindows[1]!;
+    const last = plan.shots[2]!.lastShotFrames!;
+    expect(last.length).toBeGreaterThan(0);
+    expect(last.filter((f) => window.start + 120 <= f && f < window.end)).toEqual([]);
   });
 });
