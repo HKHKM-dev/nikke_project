@@ -477,8 +477,12 @@ function slotStateOf(
     timedEffects.push({ ...p.effect, sourceSlotIndex: p.sourceSlotIndex, appliedAmount });
   }
   // 働いていない重複不可の▼は、値の固定で止めた効果と同じく、一覧に残して足した量を 0 にする
-  if (buffs.maxAmmoDown !== 0 && buffs.maxAmmoNoOverlap !== 0) {
-    timedEffects = timedEffects.map((e) => (e.noOverlap ? { ...e, appliedAmount: 0 } : e));
+  if (buffs.maxAmmoNoOverlap !== 0) {
+    const working =
+      buffs.maxAmmoDown === 0
+        ? timedEffects.findIndex((e) => e.noOverlap && e.appliedAmount === buffs.maxAmmoNoOverlap)
+        : -1;
+    timedEffects = timedEffects.map((e, i) => (e.noOverlap && i !== working ? { ...e, appliedAmount: 0 } : e));
   }
   // 値の固定（plan/design-stat-lock.md 3.4 節）: ほかの小片を全部足した後に、枠の和を固定の値で上書きする。止めた効果は一覧に
   // 残し、足した量を 0 にする（付いたが効いていないことが表示で分かるように）。常時の効果（スキルの passive）も同じ

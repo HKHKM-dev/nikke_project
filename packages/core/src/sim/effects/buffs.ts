@@ -112,7 +112,7 @@ export type BuffTotals = {
   maxAmmoParts: readonly MaxAmmoPart[];
   /** 最大装弾数▼（重複不可でないもの）の和。0 でない間は、重複不可の▼が働かない（addRatioTo） */
   maxAmmoDown: number;
-  /** 「同一効果は重複不可」の最大装弾数▼の和（StatContentItem.noOverlap。働いているかは問わない） */
+  /** 「同一効果は重複不可」の最大装弾数▼（同じキャラが 2 体いて 2 件付いていても、いちばん大きい▼の 1 件だけ。StatContentItem.noOverlap。働いているかは問わない） */
   maxAmmoNoOverlap: number;
   /**
    * 最大HP▲ の比率の加算（plan/design-skill-stage6.md 2.4 節）。その枠の最終最大HP = バフ前の最大HP ×
@@ -348,6 +348,13 @@ function addRatioTo(
   self: boolean,
   noOverlap: boolean,
 ): void {
+  if (stat === 'maxAmmo' && noOverlap && totals.maxAmmoNoOverlap !== 0) {
+    // 重複不可どうしも重ねず、大きいほうの▼だけにする
+    if (ratio >= totals.maxAmmoNoOverlap) return;
+    if (totals.maxAmmoDown === 0) totals.maxAmmoRatio -= totals.maxAmmoNoOverlap;
+    totals.maxAmmoNoOverlap = 0;
+    totals.maxAmmoParts = totals.maxAmmoParts.filter((p) => !p.noOverlap);
+  }
   const field = ratioFieldOf(stat);
   const before = totals[field];
   totals[field] = before + ratio;

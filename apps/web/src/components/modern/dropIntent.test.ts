@@ -118,6 +118,7 @@ describe('applyDropIntent（動きを付けずに反映する）', () => {
     applyDropIntent(intent, {
       team: withCharacters([7]),
       activeParty: 1,
+      sameNikke: false,
       dispatch: record('dispatch'),
       placeInParty: record('placeInParty'),
       clearPartySlot: record('clearPartySlot'),

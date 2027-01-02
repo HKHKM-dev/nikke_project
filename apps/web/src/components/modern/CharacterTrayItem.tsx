@@ -13,8 +13,10 @@ import { PartyNumberBadges } from './PartyNumberBadges.tsx';
 
 type Props = {
   character: CharacterIndexEntry;
-  /** いまの編成のどこかのスロットにいる（置けない。plan/design-ui-rebuild.md 5.2 節） */
+  /** いまの編成のどこかのスロットにいる（sameNikke でなければ置けない。plan/design-ui-rebuild.md 5.2 節） */
   isTaken: boolean;
+  /** 同じニケを 2 体以上置けるモードか（parties.ts の RAID_MODE_DEFS） */
+  sameNikke?: boolean;
   /** ほかの編成で使っている（置けない） */
   inOtherParty: boolean;
   /** ほかの編成で使っていても押せるか（暗くしない） */
@@ -95,6 +97,7 @@ export function TrayItemFace({
 export function CharacterTrayItem({
   character,
   isTaken,
+  sameNikke = false,
   inOtherParty,
   otherPartySelectable = false,
   partyNumbers,
@@ -111,8 +114,8 @@ export function CharacterTrayItem({
       type: 'tray-character',
       character,
     } satisfies ActiveDragData,
-    // いまの編成にいるニケと、ほかの編成で使っているニケは持ち上げられない
-    disabled: isTaken || inOtherParty || onClick === null,
+    // いまの編成にいるニケ（sameNikke のほか）と、ほかの編成で使っているニケは持ち上げられない
+    disabled: (isTaken && !sameNikke) || inOtherParty || onClick === null,
   });
   // いまの編成にいるニケは、実機の部隊編成と同じく水色の枠と ✓ を重ねて示す（右上にいまの編成の P○ のバッジも出す）
   return (
@@ -120,7 +123,7 @@ export function CharacterTrayItem({
       ref={setNodeRef}
       type="button"
       className={`char-tray-item ${isTaken ? 'char-tray-item-taken' : ''} ${unavailable ? 'char-tray-item-other-party' : ''} ${isDragging ? 'char-tray-item-dragging' : ''} ${isPending ? 'char-tray-item-pending' : ''}`}
-      // いまの編成にいるニケのクリックは View が決める（モダンは外す、コックピットは選ぶ）。ドラッグはできない（useDraggable の disabled）が、
+      // いまの編成にいるニケのクリックは View が決める（モダンは外す、コックピットは選ぶ。sameNikke なら、どちらももう 1 体置く）。ドラッグはできない（useDraggable の disabled）が、
       // クリックはできるので aria-disabled は付けない（attributes が付けるものを打ち消す）。ほかの編成で使っているニケは、
       // otherPartySelectable でなければクリックしても何もしないので aria-disabled を付ける
       // スロットとの間を動くアニメーションが、このニケの絵を探す（ModernView の trayVisualAt）
@@ -153,7 +156,7 @@ const TrayItemContent = memo(function TrayItemContent({
   growthMarks,
   collectionBadge,
   shape,
-}: Omit<Props, 'isPending' | 'onClick' | 'inOtherParty' | 'otherPartySelectable'>) {
+}: Omit<Props, 'isPending' | 'onClick' | 'inOtherParty' | 'otherPartySelectable' | 'sameNikke'>) {
   return (
     <TrayItemFace
       character={character}

@@ -74,6 +74,8 @@ type Props = {
   onSelectCharacter: ((resourceId: number) => void) | null;
   /** ほかの編成で使っているニケも押せるか（コックピット。既定は押せない。どちらでも持ち上げられない） */
   otherPartySelectable?: boolean;
+  /** いまの編成にいるニケも持ち上げられる（parties.ts の RAID_MODE_DEFS の sameNikke） */
+  sameNikke: boolean;
 };
 
 export function CharacterTray({
@@ -89,6 +91,7 @@ export function CharacterTray({
   onToggleShape,
   onSelectCharacter,
   otherPartySelectable = false,
+  sameNikke,
 }: Props) {
   // 並びは受け取った一覧の順（App が名前順か戦闘力順に並べる。listOrder.ts）
   const { filters, setFilters, treasureOnly, setTreasureOnly, filtered: badgeFiltered } = useCharacterFilter(index);
@@ -159,6 +162,7 @@ export function CharacterTray({
         shape={shape}
         onSelectCharacter={onSelectCharacter}
         otherPartySelectable={otherPartySelectable}
+        sameNikke={sameNikke}
       />
     </section>
   );
@@ -175,6 +179,7 @@ type TrayListProps = Pick<
   | 'shape'
   | 'onSelectCharacter'
   | 'otherPartySelectable'
+  | 'sameNikke'
 > & { characters: readonly CharacterIndexEntry[] };
 
 /**
@@ -192,6 +197,7 @@ const TrayList = memo(function TrayList({
   shape,
   onSelectCharacter,
   otherPartySelectable,
+  sameNikke,
 }: TrayListProps) {
   // いまの編成にいるニケの P○ のバッジ（項目の memo のため、編成が変わるまで同じ配列）
   const activeParties = useMemo(() => [activeParty], [activeParty]);
@@ -210,6 +216,7 @@ const TrayList = memo(function TrayList({
               isTaken={isTaken}
               inOtherParty={otherParties.length > 0}
               otherPartySelectable={otherPartySelectable}
+              sameNikke={sameNikke}
               partyNumbers={isTaken ? activeParties : otherParties}
               isPending={pendingId === char.resourceId}
               growthMarks={trayGrowthMarks(char, roster, fixedSpec)}

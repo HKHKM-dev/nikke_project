@@ -29,10 +29,12 @@ type Props = {
   /** すべてのスキルに未実装が無いキャラ。ほかのキャラの名前に「（未）」を付ける。読み込み前は null（付けない） */
   fullySupported: ReadonlySet<number> | null;
   listOrder: ListOrderControls;
+  /** 編成にいるニケも置ける（parties.ts の RAID_MODE_DEFS の sameNikke） */
+  sameNikke: boolean;
   onPress: (resourceId: number) => void;
 };
 
-export function NikkeList({ index, located, fullySupported, listOrder, onPress }: Props) {
+export function NikkeList({ index, located, fullySupported, listOrder, sameNikke, onPress }: Props) {
   const { filtering: _filtering, filtered, ...filter } = useCharacterFilter(index);
   const { isOver, active, setNodeRef } = useDroppable({
     id: 'tray-drop',
@@ -48,11 +50,11 @@ export function NikkeList({ index, located, fullySupported, listOrder, onPress }
       ),
     [filtered, name, unplacedOnly, located],
   );
-  // 名前を打って Enter: 先頭の、編成にいないニケを置く
+  // 名前を打って Enter: 先頭の、置けるニケを置く
   const onSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     // 日本語の変換を確定する Enter（Safari は isComposing が偽で、keyCode が 229）と、押し続けたときの繰り返しでは置かない
     if (e.key !== 'Enter' || e.nativeEvent.isComposing || e.keyCode === 229 || e.repeat || name.trim() === '') return;
-    const first = shown.find((c) => !located.has(c.resourceId));
+    const first = shown.find((c) => sameNikke || !located.has(c.resourceId));
     if (first === undefined) return;
     onPress(first.resourceId);
     e.currentTarget.select();
@@ -118,6 +120,7 @@ export function NikkeList({ index, located, fullySupported, listOrder, onPress }
               key={c.resourceId}
               character={c}
               party={at?.party ?? null}
+              placeable={sameNikke || at === undefined}
               unsupported={fullySupported !== null && !fullySupported.has(c.resourceId)}
               onPress={() => onPress(c.resourceId)}
             />
@@ -128,23 +131,25 @@ export function NikkeList({ index, located, fullySupported, listOrder, onPress }
   );
 }
 
-/** 一覧の 1 行。押すと選んでいるマスに置く。編成にいないニケは、持ち上げてマスに落とせる */
+/** 一覧の 1 行。押すと選んでいるマスに置く。置けるニケは、持ち上げてマスに落とせる */
 function NikkeRow({
   character,
   party,
+  placeable,
   unsupported,
   onPress,
 }: {
   character: CharacterIndexEntry;
   /** いる編成（いなければ null） */
   party: number | null;
+  placeable: boolean;
   unsupported: boolean;
   onPress: () => void;
 }) {
   const { listeners, setNodeRef, isDragging } = useDraggable({
     id: `tray-${character.resourceId}`,
     data: { type: 'tray-character', character } satisfies ActiveDragData,
-    disabled: party !== null,
+    disabled: !placeable,
   });
   return (
     <button

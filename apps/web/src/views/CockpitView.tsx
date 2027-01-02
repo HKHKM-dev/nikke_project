@@ -24,7 +24,7 @@ import { formatDamage } from '../format.ts';
 import { slotCollectionBadge, slotGrowthMarks } from '../components/modern/slotBadges.ts';
 import { knownMissingSteps } from '../missingBurstSteps.ts';
 import { BURST_STEP_LABEL } from '../skillLabels.ts';
-import { partyLabel, partyNumber } from '../parties.ts';
+import { RAID_MODE_DEFS, partyLabel, partyNumber } from '../parties.ts';
 import { commonGrowthOf } from '../roster.ts';
 import { placeCharacterAction, type TeamAction } from '../team.ts';
 import { useTrayShape } from '../trayShape.ts';
@@ -76,6 +76,7 @@ export function CockpitView({
   const indexMap = useMemo(() => new Map(index.map((c) => [c.resourceId, c])), [index]);
   const [trayShape, toggleTrayShape] = useTrayShape();
   const [favorites, toggleFavorite] = useFavorites();
+  const { sameNikke } = RAID_MODE_DEFS[parties.mode];
   const narrow = useSyncExternalStore(subscribeNarrow, isNarrow);
 
   // 選んでいるスロット（いつも 1 つ）と、開いている欄。広い画面では一覧がいつも出ているので、「一覧」のときは育成を出す
@@ -105,7 +106,7 @@ export function CockpitView({
     dispatch(action);
   };
   const place = (resourceId: number, slotIndex: number) => {
-    const action = placeCharacterAction(team, resourceId, slotIndex);
+    const action = placeCharacterAction(team, resourceId, slotIndex, sameNikke);
     if (action) dispatchAndSelect(action);
   };
   const drag = useSlotDrag({
@@ -128,7 +129,7 @@ export function CockpitView({
     [parties, team.slots],
   );
   const pressTrayCharacter = (resourceId: number) => {
-    const to = trayPress(partySlots, parties.active, selected, resourceId);
+    const to = trayPress(partySlots, parties.active, selected, resourceId, sameNikke);
     if (to.kind === 'wait') setPendingId(resourceId);
     else if (to.kind === 'place') place(resourceId, to.slotIndex);
     else {
@@ -297,6 +298,7 @@ export function CockpitView({
                 onToggleShape={toggleTrayShape}
                 onSelectCharacter={pressTrayCharacter}
                 otherPartySelectable
+                sameNikke={sameNikke}
               />
             </div>
             <section className="cockpit-rows" aria-label="部隊の一覧">

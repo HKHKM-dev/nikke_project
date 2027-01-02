@@ -19,6 +19,7 @@ import { SlotDragOverlay } from '../components/modern/SlotDragOverlay.tsx';
 import { slotCollectionBadge, slotGrowthEdited, slotGrowthMarks } from '../components/modern/slotBadges.ts';
 import { useSlotDrag } from '../components/modern/useSlotDrag.ts';
 import { useSlotPlacement } from '../components/modern/useSlotPlacement.ts';
+import { RAID_MODE_DEFS } from '../parties.ts';
 import { commonGrowthOf, rosterGrowthOf } from '../roster.ts';
 import { useTrayShape } from '../trayShape.ts';
 import { favoriteMarksOf, FavoritesContext, useFavorites } from '../favorites.ts';
@@ -78,8 +79,9 @@ export function ModernView({
   const slotsGridRef = useRef<HTMLElement>(null);
   useSlotFit(slotsGridRef, team.slots.length, String(parties.active));
 
+  const { sameNikke } = RAID_MODE_DEFS[parties.mode];
   // 置く・外す（絵を飛ばす）と、ドラッグ
-  const placement = useSlotPlacement(team, dispatch);
+  const placement = useSlotPlacement(team, dispatch, sameNikke);
   const { clearSlot, placeFromTray } = placement;
   // ドラッグを始めたら、一覧のクリックで待っているニケをやめる
   const drag = useSlotDrag({
@@ -91,7 +93,7 @@ export function ModernView({
     placement,
     // 選んでいない編成の行のスロットに落としたら、一覧のニケはそこへ置き、編成の行のニケはそこへ移す（いたニケと入れ替える）。
     // 選んでいない編成の行のニケは、一覧へ戻せる。どれも選んでいる編成は変えない（オーナーの指示）。
-    // 一覧で持ち上げられるのは、どの編成にもいないニケだけ（CharacterTrayItem）
+    // 一覧で持ち上げられるのは、どの編成にもいないニケだけ（CharacterTrayItem。同じニケを置けるモードでは、いるニケも）
     placeInParty,
     clearPartySlot,
     exchangeSlots,
@@ -105,8 +107,8 @@ export function ModernView({
   const handleSelectCharacter = (resourceId: number) => {
     // ほかの編成で使っているニケは選べない（App の dispatch も止める）
     if (otherPartyIds.has(resourceId)) return;
-    // いまの編成のスロットにいるニケをクリックしたら、そのスロットから外す
-    const takenIndex = team.slots.findIndex((s) => s.resourceId === resourceId);
+    // いまの編成のスロットにいるニケをクリックしたら、そのスロットから外す（同じニケを置けるモードでは、もう 1 体置く）
+    const takenIndex = sameNikke ? -1 : team.slots.findIndex((s) => s.resourceId === resourceId);
     if (takenIndex !== -1) {
       clearSlot(takenIndex);
       return;
@@ -262,6 +264,7 @@ export function ModernView({
             shape={trayShape}
             onToggleShape={toggleTrayShape}
             onSelectCharacter={handleSelectCharacter}
+            sameNikke={sameNikke}
           />
 
           {editingSlotIndex !== null && editingResourceId !== null && editingInputSlot && (

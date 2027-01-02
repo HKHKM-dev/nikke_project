@@ -41,6 +41,13 @@ it('一覧から置いたニケのスロットを選び、そのニケの育成�
   expect(growthOf()).toBe('アリス');
 });
 
+it('協同作戦では、部隊にいるニケを一覧で押すと、もう 1 体置く', () => {
+  fireEvent.click(screen.getByRole('button', { name: '協同作戦' }));
+  pick('アニス');
+  pick('アニス');
+  expect([slot(1), slot(2)].map((s) => s.textContent!.includes('アニス'))).toEqual([true, true]);
+});
+
 it('選んでいる編成の、足りないバーストの段階を出す', async () => {
   pick('ラピ');
   await waitFor(() => expect(within(stage()).getByText('バースト Ⅰ・Ⅱ が足りません')).toBeTruthy());

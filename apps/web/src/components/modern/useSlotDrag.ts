@@ -11,7 +11,7 @@ import {
 import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
 import { useLayoutEffect, useRef, useState, type Dispatch, type MouseEvent as ReactMouseEvent } from 'react';
 import type { InputView } from '../../inputView.ts';
-import type { PartiesState } from '../../parties.ts';
+import { RAID_MODE_DEFS, type PartiesState } from '../../parties.ts';
 import type { TeamAction, TeamState } from '../../team.ts';
 import { trayCollectionBadge, type Badge } from './badges.ts';
 import { setDropPlaced } from './dropAnimation.ts';
@@ -294,6 +294,7 @@ export function useSlotDrag({
       applyDropIntent(intent, {
         team,
         activeParty: parties.active,
+        sameNikke: RAID_MODE_DEFS[parties.mode].sameNikke,
         dispatch,
         placeInParty,
         clearPartySlot,

@@ -118,6 +118,36 @@ it('協同作戦ではシンクロ LV の欄が 40 で押せず、戻すと元�
   expect([synchro().value, synchro().readOnly]).toEqual([before, false]);
 });
 
+it('協同作戦では、部隊にいるニケをもう 1 体置け、育成は別々で、読み込み直しても残る。ほかのモードでは置けない', async () => {
+  press('協同作戦');
+  pick('アニス');
+  pick('アニス');
+  const search = screen.getByRole('searchbox', { name: 'ニケの名前で探す' });
+  fireEvent.change(search, { target: { value: 'アニス' } });
+  fireEvent.keyDown(search, { key: 'Enter' });
+  const names = () => [1, 2, 3, 4].map((slot) => nameAt(1, slot));
+  expect(names()).toEqual(['アニス', 'アニス', 'アニス', '空き']);
+
+  fireEvent.click(cell(1, 2));
+  fireEvent.click(screen.getByRole('radio', { name: 'ニケの育成' }));
+  const skill1 = async () => (await screen.findByLabelText('スキル1LV')) as HTMLInputElement;
+  const before = (await skill1()).value;
+  fireEvent.change(await skill1(), { target: { value: '3' } });
+  fireEvent.blur(await skill1());
+  fireEvent.click(cell(1, 1));
+  expect((await skill1()).value).toBe(before);
+
+  cleanup();
+  render(<App />);
+  await screen.findByRole('group', { name: 'ニケ' });
+  expect(names()).toEqual(['アニス', 'アニス', 'アニス', '空き']);
+
+  press('ソロレイド');
+  pick('アニス');
+  pick('アニス');
+  expect([nameAt(1, 1), nameAt(1, 2)]).toEqual(['アニス', '空き']);
+});
+
 it('差し替えて外れたニケの育成状況を変えたら、元に戻せない', async () => {
   const undoable = () => screen.getByRole('button', { name: '元に戻す' }).getAttribute('aria-disabled') !== 'true';
   const importRoster = async (level: number) => {

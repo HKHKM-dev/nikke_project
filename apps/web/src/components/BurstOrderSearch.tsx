@@ -46,11 +46,10 @@ export function BurstOrderSearch({ inputView, shown, dispatch }: Props) {
   const building = usePartyBuild().kind === 'running';
   const views = inputView.burstOrder.filter((v) => v.candidates.length > 1);
   if (views.length === 0) return null;
-  const slotOf = (id: number) => inputView.slots.findIndex((s) => s.character?.resourceId === id);
   const start = () =>
     void startOrderSearch(
       inputView.input,
-      views.map((v) => ({ step: v.step, slots: v.candidates.map((c) => slotOf(c.resourceId)) })),
+      views.map((v) => ({ step: v.step, slots: v.candidates.map((c) => c.slot) })),
     );
   const ready = shown?.source === inputView && shown.computed.ok;
 
@@ -86,7 +85,6 @@ export function BurstOrderSearch({ inputView, shown, dispatch }: Props) {
           result={state.result}
           stopped={state.stopped}
           evaluated={state.evaluated}
-          inputView={inputView}
           views={views}
           dispatch={dispatch}
         />
@@ -99,27 +97,25 @@ function Results({
   result,
   stopped,
   evaluated,
-  inputView,
   views,
   dispatch,
 }: {
   result: OrderSearchResult;
   stopped: boolean;
   evaluated: number;
-  inputView: InputView;
   views: readonly BurstOrderView[];
   dispatch: Dispatch<TeamAction>;
 }) {
   const auto = result.auto.total;
   const { best, short, current } = result;
   const nikkes = (order: BurstOrder, view: BurstOrderView) =>
-    (order[view.step] ?? []).map((slot) => inputView.slots[slot]!.character!);
+    (order[view.step] ?? []).map((slot) => view.candidates.find((c) => c.slot === slot)!);
   const used = (order: BurstOrder) =>
     views.every(
       (v) =>
         nikkes(order, v)
-          .map((c) => c.resourceId)
-          .join() === v.order.map((c) => c.resourceId).join(),
+          .map((c) => c.key)
+          .join() === v.order.map((c) => c.key).join(),
     );
   const rows = [
     { title: stopped ? 'ここまででいちばん高い順' : 'いちばん高い順', found: best },
@@ -141,7 +137,7 @@ function Results({
           </p>
           <ul>
             {views.map((v) => {
-              const names = nikkes(found.order, v).map((c) => c.name.ja);
+              const names = nikkes(found.order, v).map((c) => c.name);
               return (
                 <li key={v.step}>
                   バースト {BURST_STEP_LABEL[v.step]}・{names.length === 0 ? 'オート' : orderText(names)}
@@ -161,7 +157,7 @@ function Results({
                   dispatch({
                     type: 'setBurstOrder',
                     step: v.step,
-                    order: nikkes(found.order, v).map((c) => c.resourceId),
+                    order: nikkes(found.order, v).map((c) => c.key),
                   });
               }}
             >

@@ -127,6 +127,23 @@ describe('正義の実現の最大装弾数▼（同一効果は重複不可。C
     expect([2600, 2900, 3350].map((f) => maxAmmoAt(i, f))).toEqual(shown);
   });
 
+  it('does not stack between two K (plan/design-coop-mode.md 8 節)', () => {
+    const input = fixedTeam([K, 330, 82, 170, K], 2);
+    const two = runSimulation({ ...input, allowSameCharacter: true });
+    const segments = two.slots[1]!.segments.map((s) => ({
+      buffs: s.trigger.buffs,
+      applied: s.timedEffects.filter((e) => e.noOverlap).map((e) => e.appliedAmount),
+    }));
+    const both = segments.filter((s) => s.applied.length === 2 && s.buffs.maxAmmoDown === 0);
+    expect(both.length).toBeGreaterThan(0);
+    for (const s of both) {
+      expect(s.buffs.maxAmmoNoOverlap).toBeCloseTo(-0.5113, 4);
+      expect(s.buffs.maxAmmoParts.filter((p) => p.noOverlap)).toHaveLength(1);
+      expect([...s.applied].sort((a, b) => a - b)).toEqual([expect.closeTo(-0.5113, 4), 0]);
+    }
+    expect(() => runSimulation(input)).toThrow(/more than one slot/);
+  });
+
   it('shows the yielded ▼ as applied 0', () => {
     const amountAt = (f: number) =>
       sim.slots[1]!.segments.find((s) => s.start <= f && f < s.end)!.timedEffects.find(

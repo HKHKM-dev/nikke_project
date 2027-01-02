@@ -2,6 +2,7 @@
 // 「置いてから、別の編成の空きへ進む」のように 2 つの変更を続けるものも、1 回の変更にまとめて返す（続けて dispatch すると、後の変更が前の変更を古い値で上書きする）
 import type { BuildSnapshot } from '@nikke/core';
 import {
+  RAID_MODE_DEFS,
   allPartyTeams,
   exchangePartySlots,
   partyOf,
@@ -42,14 +43,17 @@ function nextEmpty({ parties, team }: PartiesChange): PartySlotRef | null {
   return null;
 }
 
-/** 選んでいるマスにニケを置く。空きに置いたら次の空きを選び、埋まっていれば差し替えて選択は変えない。どこかの編成にいるニケは置かない（null） */
+/** 選んでいるマスにニケを置く。空きに置いたら次の空きを選び、埋まっていれば差し替えて選択は変えない。どこかの編成にいるニケは置かない（null。
+ * 同じニケを入れられるモードでは、そのマスに同じニケがいるときだけ） */
 export function placeNikke(state: ClassicState, resourceId: number, roster: BuildSnapshot | null): ClassicState | null {
-  if (locateNikkes(state).has(resourceId)) return null;
   const { parties, selected } = state;
+  const allowSame = RAID_MODE_DEFS[parties.mode].sameNikke;
+  if (allowSame ? state.team.slots[selected]!.resourceId === resourceId : locateNikkes(state).has(resourceId))
+    return null;
   const wasEmpty = state.team.slots[selected]!.resourceId === null;
   const team = teamReducer(
     state.team,
-    withRosterFields({ type: 'selectCharacter', index: selected, resourceId }, roster),
+    withRosterFields({ type: 'selectCharacter', index: selected, resourceId, allowSame }, roster),
   );
   const next = wasEmpty ? nextEmpty({ parties, team }) : null;
   return next === null ? { parties, team, selected } : selectSlot({ parties, team }, next);

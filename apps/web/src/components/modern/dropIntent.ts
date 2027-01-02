@@ -44,7 +44,7 @@ export type DropIntent =
   | { kind: 'controller'; index: number }
   /** スロットのニケを一覧へ戻し、そのスロットを空にする */
   | { kind: 'unplace'; index: number }
-  /** 一覧のニケをスロットに置く（どこかのスロットにいるニケは置かない。placeCharacterAction） */
+  /** 一覧のニケをスロットに置く（置けるかは placeCharacterAction が決める） */
   | { kind: 'place'; character: CharacterIndexEntry; index: number }
   /** スロットどうしを入れ替える（空のスロットも） */
   | { kind: 'swap'; from: number; to: number }
@@ -131,9 +131,10 @@ export function applyDropIntent(
   {
     team,
     activeParty,
+    sameNikke,
     dispatch,
     ...actions
-  }: { team: TeamState; activeParty: number; dispatch: Dispatch<TeamAction> } & PartyDropActions,
+  }: { team: TeamState; activeParty: number; sameNikke: boolean; dispatch: Dispatch<TeamAction> } & PartyDropActions,
 ): void {
   const at = (ref: SlotRef): PartySlotRef => ({ party: ref.party ?? activeParty, index: ref.index });
   switch (intent.kind) {
@@ -144,7 +145,7 @@ export function applyDropIntent(
     case 'unplace':
       return dispatch({ type: 'clearSlot', index: intent.index });
     case 'place': {
-      const action = placeCharacterAction(team, intent.character.resourceId, intent.index);
+      const action = placeCharacterAction(team, intent.character.resourceId, intent.index, sameNikke);
       if (action) dispatch(action);
       return;
     }

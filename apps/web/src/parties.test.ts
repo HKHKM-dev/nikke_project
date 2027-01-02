@@ -572,4 +572,10 @@ describe('基準の編成と、組み直した編成を置く操作（plan/desig
     const regrown = teamReducer(first, { type: 'setGrowth', index: 0, growth: { grade: 9, core: 7 } });
     expect(keyOf(parties, regrown)).not.toBe(key);
   });
+
+  it('同じニケ 2 体の育成を入れ替えると、鍵が変わる（計算は 1 体目の育成を使う）', () => {
+    const twice = teamReducer(withCharacters([10, 10]), { type: 'setSkillLevels', index: 1, skillLevels: levels });
+    const swapped = teamReducer(twice, { type: 'swapSlots', fromIndex: 0, toIndex: 1 });
+    expect(customNikkeFieldsKey([swapped], null)).not.toBe(customNikkeFieldsKey([twice], null));
+  });
 });

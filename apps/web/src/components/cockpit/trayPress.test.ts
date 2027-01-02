@@ -15,4 +15,9 @@ describe('trayPress', () => {
   ])('%s', (_name, active, selected, resourceId, expected) => {
     expect(trayPress(parties, active, selected, resourceId)).toEqual(expected);
   });
+
+  it('同じニケを置けるモードでは、部隊にいるニケも、いないニケと同じに置く', () => {
+    expect(trayPress([slots(1, null, 3)], 0, 0, 1, true)).toEqual({ kind: 'place', slotIndex: 1 });
+    expect(trayPress([slots(1, 2, 3)], 0, 0, 1, true)).toEqual({ kind: 'wait' });
+  });
 });

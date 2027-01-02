@@ -48,7 +48,7 @@ export function BurstOrderButton({ party, inputView, shown, dispatch }: Props) {
 
 function StepOrder({ view, dispatch }: { view: BurstOrderView; dispatch: Dispatch<TeamAction> }) {
   const { step, candidates, order, unused } = view;
-  const ids = order.map((c) => c.resourceId);
+  const keys = order.map((c) => c.key);
   const set = (next: number[]) => dispatch({ type: 'setBurstOrder', step, order: next });
   const stepLabel = `バースト ${BURST_STEP_LABEL[step]}`;
   return (
@@ -63,10 +63,10 @@ function StepOrder({ view, dispatch }: { view: BurstOrderView; dispatch: Dispatc
               <button
                 type="button"
                 className="burst-order-entry"
-                aria-label={`${i + 1} 番目の${c.name.ja}を消す`}
-                onClick={() => set(ids.filter((_, k) => k !== i))}
+                aria-label={`${i + 1} 番目の${c.name}を消す`}
+                onClick={() => set(keys.filter((_, k) => k !== i))}
               >
-                {i + 1}. {c.name.ja} <span aria-hidden="true">✕</span>
+                {i + 1}. {c.name} <span aria-hidden="true">✕</span>
               </button>
             </li>
           ))}
@@ -77,14 +77,14 @@ function StepOrder({ view, dispatch }: { view: BurstOrderView; dispatch: Dispatc
         {candidates.length > 1 &&
           candidates.map((c) => (
             <button
-              key={c.resourceId}
+              key={c.key}
               type="button"
               className="advanced-settings-button"
               disabled={order.length >= MAX_BURST_ORDER}
-              aria-label={`${stepLabel}の順に${c.name.ja}を足す`}
-              onClick={() => set([...ids, c.resourceId])}
+              aria-label={`${stepLabel}の順に${c.name}を足す`}
+              onClick={() => set([...keys, c.key])}
             >
-              ＋ {c.name.ja}
+              ＋ {c.name}
             </button>
           ))}
         {(order.length > 0 || unused) && (

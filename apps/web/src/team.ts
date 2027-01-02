@@ -148,8 +148,8 @@ export type SlotState = {
 };
 
 /**
- * 段ごとの撃つ順（ニケの ID の並び。最後まで行ったら初めに戻る。plan/design-burst-order.md 3 節）。段が無い・空の並びはオート。
- * ニケに結び付けるので、枠を並べ替えても変わらない。いまの編成で使えるかは inputView.ts が決める
+ * 段ごとの撃つ順（ニケの鍵の並び。鍵は memberKeys で、同じニケが 1 体だけなら ID。最後まで行ったら初めに戻る。plan/design-burst-order.md 3 節）。段が無い・空の並びはオート。
+ * ニケに結び付けるので、枠を並べ替えても変わらない（同じニケどうしを入れ替えたときは、左から何体目かで指す相手が替わる）。いまの編成で使えるかは inputView.ts が決める
  */
 export type BurstOrderIds = Partial<Record<BurstStepKey, number[]>>;
 /** 1 つの段の撃つ順の長さの上限 */
@@ -298,7 +298,8 @@ export function nikkeFieldsOfSlot(s: SlotState): NikkeFields {
 
 export type TeamAction =
   /** fields: 育成状況（roster.ts）にいるキャラの育成。別のニケに変えたときだけ写す */
-  | { type: 'selectCharacter'; index: number; resourceId: number; fields?: SlotGrowthFields }
+  /** allowSame: 同じニケがほかの枠にいても置く（parties.ts の RAID_MODE_DEFS の sameNikke） */
+  | { type: 'selectCharacter'; index: number; resourceId: number; fields?: SlotGrowthFields; allowSame?: boolean }
   /**
    * 5 つの枠のニケをまとめて置く（最適編成計算の「入れる」と、探索の入力。plan/design-optimal-party-build-stage1.md 2.1 節）。
    * members: 枠の順のニケ（空きは null）。fields: 育成状況にいるニケの育成（いまの編成にいないニケにだけ写す）
@@ -378,6 +379,15 @@ function withMembers(
     return { ...s, resourceId: id, ...nikkeFieldsOfSlot(from) };
   });
   return slots.every((s, i) => s === state.slots[i]) ? state : { ...state, slots };
+}
+
+/** memberKeys の、同じニケの 2 体目からに足す数（どのニケの ID よりも大きい） */
+const COPY_KEY_STEP = 1_000_000;
+/** 枠ごとのニケの鍵（枠の順。空きは null）。ID に、同じニケの n 体目（左から、0 始まり）なら n * COPY_KEY_STEP を足したもの */
+export function memberKeys(ids: readonly (number | null)[]): (number | null)[] {
+  return ids.map((id, i) =>
+    id === null ? null : id + COPY_KEY_STEP * ids.slice(0, i).filter((other) => other === id).length,
+  );
 }
 
 export function emptySlot(): SlotState {
@@ -527,8 +537,12 @@ function updateSlot(state: TeamState, index: number, patch: (slot: SlotState) =>
 export function teamReducer(state: TeamState, action: TeamAction): TeamState {
   switch (action.type) {
     case 'selectCharacter': {
-      // 同じニケは 1 枠まで。他の枠にいれば何もしない（UI 側でも選択肢から除外している）
-      if (state.slots.some((s, i) => i !== action.index && s.resourceId === action.resourceId)) return state;
+      // allowSame でなければ、同じニケは 1 枠まで。他の枠にいれば何もしない（UI 側でも選択肢から除外している）
+      if (
+        action.allowSame !== true &&
+        state.slots.some((s, i) => i !== action.index && s.resourceId === action.resourceId)
+      )
+        return state;
       // 宝物の段階と HP の割合の想定はキャラごとのものなので、別のニケに変えたら既定に戻す
       return updateSlot(state, action.index, (s) =>
         s.resourceId === action.resourceId ? s : reselectedSlot(s, action.resourceId, action.fields),
@@ -607,10 +621,20 @@ export function teamReducer(state: TeamState, action: TeamAction): TeamState {
 
 /**
  * ニケを枠に置く操作（モダン UI のトレイからのドラッグ・クリック。plan/design-modern-ui.md）。同じニケは 1 枠までなので、
- * どこかの枠にいれば何もしない（null）。スロットどうしの入れ替えは、スロットのドラッグ（swapSlots）でする
+ * どこかの枠にいれば何もしない（null）。allowSame（parties.ts の RAID_MODE_DEFS の sameNikke）なら、その枠に同じニケがいるときだけ何もしない。スロットどうしの入れ替えは、スロットのドラッグ（swapSlots）でする
  * （plan/design-ui-rebuild.md 5.2 節）
  */
-export function placeCharacterAction(state: TeamState, resourceId: number, index: number): TeamAction | null {
+export function placeCharacterAction(
+  state: TeamState,
+  resourceId: number,
+  index: number,
+  allowSame = false,
+): TeamAction | null {
+  if (allowSame) {
+    return state.slots[index]?.resourceId === resourceId
+      ? null
+      : { type: 'selectCharacter', index, resourceId, allowSame };
+  }
   if (state.slots.some((s) => s.resourceId === resourceId)) return null;
   return { type: 'selectCharacter', index, resourceId };
 }
@@ -855,12 +879,16 @@ export const TEAM_SHAPE_ERROR = '部隊の JSON の形が合いません（範�
 
 /**
  * 編成の JSON（localStorage・書き出したファイル・貼り付け）を検証して復元する。失敗の理由を返す（取り込み欄に出す）。
- * 未知の formatVersion（新しい版で書き出したもの）・形が合わない・index に存在しないニケ・同じニケが 2 枠は失敗
+ * 未知の formatVersion（新しい版で書き出したもの）・形が合わない・index に存在しないニケ・同じニケが 2 枠（sameNikke なら読む）は失敗
  */
-export function readTeamJson(json: string, index: readonly CharacterIndexEntry[]): ReadResult<TeamState> {
+export function readTeamJson(
+  json: string,
+  index: readonly CharacterIndexEntry[],
+  sameNikke = false,
+): ReadResult<TeamState> {
   const raw = readVersionedJson(json, '部隊');
   if (!raw.ok) return raw;
-  const state = parseTeamFields(raw.value.fields, index, raw.value.version);
+  const state = parseTeamFields(raw.value.fields, index, raw.value.version, sameNikke);
   return state === null ? { ok: false, error: TEAM_SHAPE_ERROR } : { ok: true, value: state };
 }
 
@@ -868,8 +896,9 @@ function parseTeamFields(
   raw: Record<string, Json>,
   index: readonly CharacterIndexEntry[],
   version: number,
+  sameNikke: boolean,
 ): TeamState | null {
-  const slotsPart = parseSlotsPart(raw, index, version);
+  const slotsPart = parseSlotsPart(raw, index, version, sameNikke);
   if (slotsPart === null) return null;
   const enemy = parseEnemyPart(raw, version);
   if (enemy === null) return null;
@@ -903,12 +932,13 @@ function parseTeamFields(
 
 /**
  * スロットと操作キャラ（編成ごとに持つ部分）を、版 version の保存データから読む。保存した編成の一覧（parties.ts）も、編成 1 つを
- * これで読む。形が合わない・index に存在しないニケ・同じニケが 2 スロットは null
+ * これで読む。形が合わない・index に存在しないニケ・同じニケが 2 スロット（sameNikke なら読む）は null
  */
 export function parseSlotsPart(
   raw: Record<string, Json>,
   index: readonly CharacterIndexEntry[],
   version: number,
+  sameNikke: boolean,
 ): TeamSlotsPart | null {
   if (!Array.isArray(raw.slots) || raw.slots.length !== TEAM_SIZE) return null;
 
@@ -919,7 +949,7 @@ export function parseSlotsPart(
     if (!isRecord(s)) return null;
     const id = s.resourceId;
     if (id !== null) {
-      if (!isInt(id, 0) || !known.has(id) || seen.has(id)) return null;
+      if (!isInt(id, 0) || !known.has(id) || (!sameNikke && seen.has(id))) return null;
       seen.add(id);
     }
     const growth = parseGrowth(s.growth);

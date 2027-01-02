@@ -248,6 +248,28 @@ describe('OptimalPartyButton', () => {
     expect(new Set(levels)).toEqual(new Set([40]));
   });
 
+  it('builds the coop party with one of each nikke, from a party that has the same nikke twice', async () => {
+    const { onAdoptParties } = renderScreen({
+      team: withCharacters([III, III, I, II]),
+      parties: initialParties('coop'),
+    });
+    await start();
+    await finish();
+    const placed = onAdoptParties.mock.calls[0]![0].get(0)!;
+    expect(placed.every((id) => id !== null)).toBe(true);
+    expect(new Set(placed).size).toBe(5);
+  });
+
+  it('keeps the same nikke placed twice when no party of distinct nikkes is better', async () => {
+    const { onAdoptParties } = renderScreen({
+      team: withCharacters([III3, III3, III3, I, II]),
+      parties: initialParties('coop'),
+    });
+    await start();
+    await finish();
+    expect(onAdoptParties).not.toHaveBeenCalled();
+  });
+
   it('shows the step and the number of teams it has evaluated', async () => {
     renderScreen(BASE());
     await start();

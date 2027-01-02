@@ -69,8 +69,11 @@ export function formationParties(
   index: readonly CharacterIndexEntry[],
   mode: RaidMode,
 ): TeamSlotsPart[] | null {
-  if (item.formatVersion > TEAM_FORMAT_VERSION || item.parties.length !== RAID_MODE_DEFS[mode].partyCount) return null;
-  const parsed = item.parties.map((p) => (isRecord(p) ? parseSlotsPart(p, index, item.formatVersion) : null));
+  const { partyCount, sameNikke } = RAID_MODE_DEFS[mode];
+  if (item.formatVersion > TEAM_FORMAT_VERSION || item.parties.length !== partyCount) return null;
+  const parsed = item.parties.map((p) =>
+    isRecord(p) ? parseSlotsPart(p, index, item.formatVersion, sameNikke) : null,
+  );
   return parsed.every((p) => p !== null) ? parsed : null;
 }
 
