@@ -68,6 +68,11 @@ export type ShotLog = {
    */
   chargeFullFrames?: number[];
   /**
+   * フルチャージを保って、きっかけ { chargeHeld } が起きたフレーム（昇順。plan/design-manual-operation.md 7.3 節）。フルチャージを
+   * 保つ計算（TeamInput.holdCharge）の操作する枠だけ、1 パス目が書く。省略は無し
+   */
+  chargeHeldFrames?: number[];
+  /**
    * チャージしない変更後の武器（instantFire）で撃った射撃のフレーム（frames の
    * 部分列。plan/design-skill-stage11.md 2.1 節）。fullChargeShot に数えない。1 パス目が書く。省略は無し
    */

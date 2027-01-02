@@ -219,6 +219,9 @@
 .cockpit-stage-footer > .burst-order {
   margin: 0 0 0 auto;
 }
+.cockpit-stage-footer > .burst-order + .burst-order {
+  margin: 0;
+}
 .cockpit-slots {
   flex: 1;
   display: flex;

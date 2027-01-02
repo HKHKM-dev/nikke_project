@@ -235,16 +235,16 @@ const KIND_INFO: Record<string, Info> = {
     'stackChange（増加と decrease の減少。2 段目の段 3。敵の持続ダメージのスタック量▲は target enemy。段 13）',
   ],
   'instant:ammoRefill': ['弾丸チャージ', 'ok', 'ammoRefill'],
-  // ジルのバーストの「残弾数 100% 減少」「強制リロード」は ammoDecrease の burstUse で書いた。ミルク：ブルーミングバニーの羞恥心の形が残る
+  // ジルのバーストは ammoDecrease の burstUse、ミルク：ブルーミングバニーの羞恥心は { applied } で書いた
   'instant:forceReload': [
     '強制リロード',
     'check',
-    '残弾数 100% 減少の ammoDecrease（バースト使用時のきっかけ burstUse。リロードを始める。2 段目の段 17）だけ',
+    '残弾数 100% 減少の ammoDecrease（バースト使用時のきっかけ burstUse と、{ applied }。リロードを始める）だけ',
   ],
   'instant:ammoDrain': [
     '残弾数の減少',
     'ok',
-    'ammoDecrease（自分。使用武器の変更の終わりのきっかけ（2 段目の段 11）と、バースト使用時のきっかけ burstUse（段 17）だけ）',
+    'ammoDecrease（自分。使用武器の変更の終わりのきっかけ（2 段目の段 11）と、バースト使用時のきっかけ burstUse（段 17）・{ ended }・{ applied } だけ）',
   ],
   'instant:burstGauge': ['バーストゲージのチャージ', 'ok', 'burstGauge'],
   'instant:burstCooldown': [
@@ -370,7 +370,11 @@ const TRIG_INFO: Record<string, Info> = {
   ],
   critHit: ['クリティカル命中した時', 'ok'],
   // オートの射撃はフルチャージを保たない（C-0839。要件 4.2 節）
-  chargeHold: ['フルチャージを N 秒以上維持した時', 'premise', 'オートの射撃では起きない（C-0839）'],
+  chargeHold: [
+    'フルチャージを N 秒以上維持した時',
+    'premise',
+    'オートの射撃では起きない（C-0839）。フルチャージを保つ計算では { chargeHeld }（自分への状態の付与だけ。ミルク：ブルーミングバニー）',
+  ],
   partialChargeShot: [
     'フルチャージでない通常攻撃',
     'ok',

@@ -30,6 +30,7 @@ describe('triggerLabel', () => {
     [{ skillFired: 'skill2' }, 'skillFired:skill2'],
     [{ chargeTick: { everySeconds: 0.2 } }, 'chargeTick0.2s'],
     [{ chargeFull: true }, 'chargeFull'],
+    [{ chargeHeld: { seconds: 0.5, unless: ['embarrassment'] } }, 'chargeHeld0.5s'],
     [{ selfHpAtMost: 0.6 }, 'hp<=60%'],
     [{ adjacentHpAtMost: 0.905 }, 'adjacentHp<=90.5%'],
     [{ adjacentHpFull: true }, 'adjacentHpFull'],

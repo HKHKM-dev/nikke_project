@@ -1,4 +1,4 @@
-// 名前を付けて残した編成（plan/design-saved-formations.md）。部隊ごとの並び・操作キャラ・バーストの撃つ順だけを持ち、敵と育成は持たない。
+// 名前を付けて残した編成（plan/design-saved-formations.md）。部隊ごとの並び・操作キャラ・バーストの撃つ順・フルチャージを保つニケだけを持ち、敵と育成は持たない。
 // React に依存しない純関数だけを置く。保存はモードごとに別のキー
 import type { BuildSnapshot, CharacterIndexEntry } from '@nikke/core';
 import {
@@ -42,10 +42,11 @@ export function readFormations(json: string | null): StoredFormation[] | null {
 }
 
 export function formationOf(name: string, state: PartiesState, team: TeamState): StoredFormation {
-  const parties = allPartyTeams(state, team).map(({ slots, controlledSlot, burstOrder }) => ({
+  const parties = allPartyTeams(state, team).map(({ slots, controlledSlot, burstOrder, holdCharge }) => ({
     slots: slots.map((s) => ({ ...emptySlot(), resourceId: s.resourceId })),
     controlledSlot,
     burstOrder,
+    holdCharge,
   }));
   return { name, formatVersion: TEAM_FORMAT_VERSION, parties };
 }
@@ -88,9 +89,9 @@ export function applyFormation(
   const built = withBuiltParties(state, team, members, roster);
   let nextTeam = built.team;
   const parties = built.parties.parties.slice();
-  formation.forEach(({ controlledSlot, burstOrder }, i) => {
-    if (i === state.active) nextTeam = { ...nextTeam, controlledSlot, burstOrder };
-    else parties[i] = { ...parties[i]!, controlledSlot, burstOrder };
+  formation.forEach(({ controlledSlot, burstOrder, holdCharge }, i) => {
+    if (i === state.active) nextTeam = { ...nextTeam, controlledSlot, burstOrder, holdCharge };
+    else parties[i] = { ...parties[i]!, controlledSlot, burstOrder, holdCharge };
   });
   return withoutCrossPartyDuplicates({ ...built.parties, parties }, nextTeam);
 }

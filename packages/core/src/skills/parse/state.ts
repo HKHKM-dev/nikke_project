@@ -9,6 +9,7 @@ import {
   type EffectTrigger,
   isAppliedTrigger,
   isBuffAppliedTrigger,
+  isChargeHeldTrigger,
   isChanceTrigger,
   isCounterFullTrigger,
   isEndedTrigger,
@@ -109,6 +110,8 @@ export function parseStateGrantEffect(v: Record<string, Json>, path: string): St
   // 「〈stat〉増加効果が適用された時」の付与は自分にだけ（使い手はブレッディの味。plan/design-bready.md 2.1 節）
   if (isBuffAppliedTrigger(fields.trigger) && fields.target !== 'self')
     fail(`${path}.target`, 'a grant on a buff-applied trigger ({ buffApplied }) can only target "self"');
+  if (isChargeHeldTrigger(fields.trigger) && (onEnemy || fields.target !== 'self'))
+    fail(`${path}.target`, 'a grant on { chargeHeld } can only target "self"');
   if (onEnemy) {
     if (isAppliedTrigger(fields.trigger))
       fail(`${path}.trigger`, 'a grant on the enemy cannot be triggered by { applied }');

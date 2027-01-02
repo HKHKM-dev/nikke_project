@@ -69,6 +69,7 @@ export const NOTE_EFFECT_TRIGGERS = [
   'applied',
   'chargeTick',
   'chargeFull',
+  'chargeHeld',
   'damaged',
 ] as const;
 export type NoteEffectTrigger = (typeof NOTE_EFFECT_TRIGGERS)[number];

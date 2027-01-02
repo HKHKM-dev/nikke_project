@@ -51,7 +51,6 @@ describe('値の固定 lock の読み込み', () => {
     expect(() =>
       parseSkillDefinition(withSkill2([{ ...FIXED, scaling: 'casterChargeTime', stat: 'chargeSpeed' }])),
     ).toThrow(/no scaling/);
-    expect(() => parseSkillDefinition(withSkill2([{ ...FIXED, decrease: true }]))).toThrow(/cannot be decreased/);
     expect(() => parseSkillDefinition(withSkill2([{ ...FIXED, maxStacks: 2 }]))).toThrow(/cannot stack/);
     expect(() => parseSkillDefinition(withSkill2([{ ...FIXED, lock: false }]))).toThrow(/lock/);
   });

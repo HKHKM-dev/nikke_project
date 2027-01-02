@@ -31,15 +31,18 @@ describe('savedFormations', () => {
   });
 
   it('操作キャラとバーストの撃つ順を、選んでいる部隊にも、ほかの部隊にも戻す', () => {
-    const ordered = formationOf('A', INITIAL_PARTIES, { ...team, burstOrder: { Step2: [2, 1] } });
+    const ordered = formationOf('A', INITIAL_PARTIES, { ...team, burstOrder: { Step2: [2, 1] }, holdCharge: 143 });
     const formation = formationParties(readFormations(JSON.stringify([ordered]))![0]!, index, 'solo')!;
     expect(applyFormation(INITIAL_PARTIES, INITIAL_TEAM_STATE, formation, null).team).toMatchObject({
       controlledSlot: 1,
       burstOrder: { Step2: [2, 1] },
+      holdCharge: 143,
     });
     const other = applyFormation({ ...INITIAL_PARTIES, active: 2 }, INITIAL_TEAM_STATE, formation, null);
     expect(other.parties.parties[0]!.burstOrder).toEqual({ Step2: [2, 1] });
     expect(other.team.burstOrder).toEqual({});
+    expect(other.parties.parties[0]!.holdCharge).toBe(143);
+    expect(other.team.holdCharge).toBeNull();
   });
 
   it('育成は、部隊にいるニケはいまの値、いないニケは育成状況の値を入れる', () => {

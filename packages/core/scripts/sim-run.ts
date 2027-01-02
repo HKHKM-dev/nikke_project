@@ -103,6 +103,8 @@ const { values } = cliArgs(import.meta.url, {
     'fixed-cycle': { type: 'boolean', default: false },
     // 操作キャラの枠（1 始まり）。省略は全員 AI 扱い（SR / RL のフルチャージ倍率がゲージに乗らない）
     controlled: { type: 'string' },
+    // 操作キャラがフルチャージを保つ（TeamInput.holdCharge。ミルク：ブルーミングバニーの羞恥心）
+    'hold-charge': { type: 'boolean' },
     // --enemy を省いたときの敵。--defence も省くと射撃場の敵（属性は --element。省略は属性なし）。--defence を書くと、
     // プリセットなしの敵（防御力と属性だけ。的の条件の表も出来事も無い。plan/design-union-raid.md 8.3 節）
     defence: { type: 'string' },
@@ -489,6 +491,7 @@ const input = {
   controlledSlot: values.controlled === undefined ? null : Number(values.controlled) - 1,
   ...(manualBursts === undefined ? {} : { manualBursts }),
   ...(burstOrder === undefined ? {} : { burstOrder }),
+  ...(values['hold-charge'] ? { holdCharge: true } : {}),
 };
 // 頭書きに出す、引数で決まること
 const runSettings: RunSettings = {

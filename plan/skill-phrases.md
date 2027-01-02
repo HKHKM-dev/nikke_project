@@ -158,6 +158,8 @@
 | ランダムな味方 N 機 | timed の `target: "allies"` と `targetCount`（`targetCountRef`）と `targetRandom: true` | リリーの S1・バースト | [design-lily.md](design-lily.md) 2 節 |
 | クールタイムごとのアクティブ（説明文にきっかけが無い）の持続ダメージ | dot の周期のきっかけ `{ "everySeconds": T, "cooldown": true }` | サクラ：ブルーム・イン・サマーの S2 の桜かんむり | [design-sakura-bis.md](design-sakura-bis.md) 2.1 節 |
 | 「N 回順番に攻撃」の同じ敵に「持続ダメージ」「N スタック」（ヒットごとに 1 スタック） | dot の `burstUse`・`perBurstHit: true`・`maxStacksRef` | サクラ：ブルーム・イン・サマーのバースト | 同 2.2・8.3 節 |
+| フルチャージを N 秒以上維持した時、自分が〈状態〉でなければ、自分に「〈状態〉」（操作でフルチャージを保つ計算だけで起きる。ほかの効果は `{ applied }` で受ける） | 状態の付与のきっかけ `{ "chargeHeld": { "seconds": N, "unless": ["<状態>"] } }` | ミルク：ブルーミングバニーの S1 の羞恥心 | [design-manual-operation.md](design-manual-operation.md) 7.3 節 |
+| 「リロード速度 X% 低下で固定」「リロード 1 回に適用」 | timed の `reloadSpeed`・`lock: true`・`decrease: true`・`durationUntil: "reloadEnd"` | ミルク：ブルーミングバニーの S1 | 同上 |
 | フルチャージではない通常攻撃を N 回行った時 | きっかけ `{ "count": "partialChargeShot", "everyRef": N }` | クラストの S1 のメイラード・S2 のデバフ効果解除 | [design-crust.md](design-crust.md) 2.1 節 |
 | 〈状態 A〉または〈状態 B〉状態の対象に（B が起きない時） | timed の `targetState: "<A>"`（時間で変わる状態の味方） | クラストの S2 の「メイラードまたはブランチング状態の対象」 | [design-crust.md](design-crust.md) 1 節・[design-rei-tentative.md](design-rei-tentative.md) 2.2 節 |
 | （攻撃力▲の）解除条件：フルバーストタイムが終了した時 | timed・状態の中身の `durationUntil: "fullBurstEnd"` | アイギスの S2 のパピヨンハート | [design-aigis.md](design-aigis.md) 2.1 節 |

@@ -1081,6 +1081,10 @@ describe('burst order (plan/design-burst-order.md)', () => {
   it('reads old data without it as auto, and rejects a broken one', () => {
     const { burstOrder: _order, ...old } = JSON.parse(serializeTeamState(s));
     expect(parseTeamState(JSON.stringify(old), index)?.burstOrder).toEqual({});
+    // フルチャージを保つニケも、欠落はオートで、ID でない値は読めない
+    expect(parseTeamState(JSON.stringify({ ...old, holdCharge: undefined }), index)?.holdCharge).toBeNull();
+    expect(parseTeamState(JSON.stringify({ ...old, holdCharge: 143 }), index)?.holdCharge).toBe(143);
+    expect(parseTeamState(JSON.stringify({ ...old, holdCharge: 'x' }), index)).toBeNull();
     for (const burstOrder of [
       null,
       [],

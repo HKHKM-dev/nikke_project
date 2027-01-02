@@ -143,6 +143,11 @@ export type CompareSetup = {
    */
   holdFire?: { slot: number; frames: string }[];
   /**
+   * 操作キャラがフルチャージを保つ（TeamInput.holdCharge。plan/design-manual-operation.md 7.3 節）。モデルは効果が切れるたびに保つので、
+   * 手で保った時刻の違う録画とは、保った回の中の長さと値だけを比べる。省略はオートの射撃
+   */
+  holdCharge?: true;
+  /**
    * 録画で読んだコア命中率（plan/design-observed-core-rates.md 2 節）。slot は枠（1 始まり。条件が自動の枠）、band は着地点の距離帯、
    * fullBurst は true がフルバーストの窓の中・false が外、counts は [コアの数, 数えた数] を持つ観測値の id（同じ録画・use が input）。
    * 書いた組だけ、1 発の値のコア命中率をコアの数 ÷ 数えた数にする（TeamSlotInput.observedCoreHitRates）。省略は的の表のまま

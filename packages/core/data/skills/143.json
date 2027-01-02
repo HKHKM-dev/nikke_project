@@ -21,65 +21,94 @@
           "claims": [
             "C-1244"
           ]
-        }
-      ],
-      "notes": [
+        },
         {
-          "ja": "フルチャージを 0.5 秒以上維持した時の「羞恥心」の効果 1（敵全体に最終攻撃力の 290% の分配ダメージ）は、オートの射撃ではフルチャージを保たないので起きない（要件 4.2 節）",
-          "en": "Embarrassment effect 1 (distributed damage of 290% of final ATK to all enemies) on holding full charge for 0.5 s or more never happens, since auto fire does not hold full charge (requirements 4.2)",
-          "kind": "outOfScope",
-          "effect": {
-            "kind": "damage",
-            "target": "enemy",
-            "trigger": "unknown"
+          "kind": "timed",
+          "state": "embarrassment",
+          "trigger": {
+            "chargeHeld": {
+              "seconds": 0.5,
+              "unless": [
+                "embarrassment",
+                "overconfidentHuh"
+              ]
+            }
+          },
+          "target": "self",
+          "buffType": "buff",
+          "durationRef": 6,
+          "assumes": {
+            "ja": "羞恥心（40 秒）。操作する枠がフルチャージを保つ計算（フルチャージを保つ指定）でだけ起きる。オートの射撃では起きない。羞恥心と何見てんだよお前ら！！（羞恥心免疫）の間は保たずに撃つ（免疫の間に保った回は撮っていない）",
+            "en": "Embarrassment (40 s). It only happens when the controlled unit is set to hold full charge, never with auto fire. While Embarrassment or Overconfident, Huh?! (immunity) is on, the unit fires without holding (holding during the immunity is not recorded)"
           },
           "claims": [
-            "C-0839",
-            "C-1247"
+            "C-1247",
+            "C-1893"
           ]
         },
         {
-          "ja": "羞恥心の効果 2・4（自分の残弾数 100% 減少・強制リロード）は、羞恥心が起きないので起きない（要件 4.2 節）",
-          "en": "Embarrassment effects 2 and 4 (removes 100% of own ammo, forced reload) never happen, since Embarrassment does not occur (requirements 4.2)",
-          "kind": "outOfScope",
-          "effect": {
-            "kind": "ammoDecrease",
-            "target": "self",
-            "trigger": "unknown"
+          "kind": "damage",
+          "trigger": {
+            "applied": "embarrassment"
+          },
+          "ref": 2,
+          "damageType": "distributed",
+          "delayFrames": 6,
+          "assumes": {
+            "ja": "羞恥心の効果 1。敵全体は敵 1 体に全額。同時に付く攻撃力▲が乗る。バーストゲージを溜めるかは確かめていない（溜めない形で回す）",
+            "en": "Embarrassment effect 1. All enemies is the single enemy, in full. The ATK up applied at the same time is included. Whether it charges the burst gauge is unchecked (modeled as not charging)"
           },
           "claims": [
-            "C-0839",
-            "C-1247"
+            "C-1893"
           ]
         },
         {
-          "ja": "羞恥心の効果 3（自分のリロード速度 50% 低下で固定・リロード 1 回）は、羞恥心が起きないので起きない（要件 4.2 節）",
-          "en": "Embarrassment effect 3 (own reload speed fixed at a 50% reduction for 1 reload) never happens, since Embarrassment does not occur (requirements 4.2)",
-          "kind": "outOfScope",
-          "effect": {
-            "kind": "timed",
-            "stat": "reloadSpeed",
-            "target": "self",
-            "trigger": "unknown"
+          "kind": "timed",
+          "trigger": {
+            "applied": "embarrassment"
+          },
+          "target": "self",
+          "buffType": "debuff",
+          "stat": "reloadSpeed",
+          "decrease": true,
+          "ref": 3,
+          "durationUntil": "reloadEnd",
+          "lock": true,
+          "assumes": {
+            "ja": "羞恥心の効果 3（リロード速度 50% 低下で固定・リロード 1 回）。次の込め終わりまでとする。固定の間は、ほかのリロード速度▲▼を足さない（リロード速度▲のある部隊では確かめていない）",
+            "en": "Embarrassment effect 3 (reload speed fixed at a 50% reduction for 1 reload), taken to last until the next reload completes. While fixed, other reload speed changes are not added (unverified in a team with reload speed up)"
           },
           "claims": [
-            "C-0839",
-            "C-1247"
+            "C-1893"
           ]
         },
         {
-          "ja": "羞恥心の効果 5（自分に攻撃力 118.7%▲・40 秒）は、羞恥心が起きないので起きない（要件 4.2 節）",
-          "en": "Embarrassment effect 5 (ATK up 118.7% on self for 40 s) never happens, since Embarrassment does not occur (requirements 4.2)",
-          "kind": "outOfScope",
-          "effect": {
-            "kind": "timed",
-            "stat": "attack",
-            "target": "self",
-            "trigger": "unknown"
+          "kind": "ammoDecrease",
+          "trigger": {
+            "applied": "embarrassment"
+          },
+          "target": "self",
+          "ref": 8,
+          "assumes": {
+            "ja": "羞恥心の効果 2・4（残弾数 100% 減少・強制リロード）。残弾が 0 になり、そのフレームからリロードを始める",
+            "en": "Embarrassment effects 2 and 4 (removes 100% of ammo, forced reload). Ammo becomes 0 and the reload starts on that frame"
           },
           "claims": [
-            "C-0839",
-            "C-1247"
+            "C-1893"
+          ]
+        },
+        {
+          "kind": "timed",
+          "trigger": {
+            "applied": "embarrassment"
+          },
+          "target": "self",
+          "buffType": "buff",
+          "stat": "attack",
+          "ref": 5,
+          "durationRef": 6,
+          "claims": [
+            "C-1893"
           ]
         }
       ]
@@ -106,6 +135,25 @@
             "C-1245",
             "C-1243"
           ]
+        },
+        {
+          "kind": "passive",
+          "target": "self",
+          "stat": "pierceDamage",
+          "ref": 1,
+          "while": {
+            "selfState": "embarrassment"
+          },
+          "reads": [
+            "pierce"
+          ],
+          "assumes": {
+            "ja": "羞恥心の間だけの貫通ダメージ▲。S1 の貫通特化の効いている発にだけ乗る。羞恥心の強制リロードの後の最初の発は、貫通特化が切れていれば乗らない",
+            "en": "Pierce damage up only while in Embarrassment. It applies to shots with Pierce from S1. The first shot after the forced reload does not get it if Pierce has expired"
+          },
+          "claims": [
+            "C-1893"
+          ]
         }
       ],
       "notes": [
@@ -116,23 +164,6 @@
           "refers": "effects[0]",
           "claims": [
             "C-1246"
-          ]
-        },
-        {
-          "ja": "羞恥心状態の時のみの自分の貫通ダメージ 64.7%▲（持続）は、羞恥心がオートの射撃では起きない（S1 の notes）ので効かない（要件 4.2 節）",
-          "en": "The pierce damage up of 64.7% on self only while in Embarrassment (continuous) never applies, since Embarrassment does not occur with auto fire (see the S1 notes; requirements 4.2)",
-          "kind": "outOfScope",
-          "effect": {
-            "kind": "passive",
-            "stat": "pierceDamage",
-            "target": "self"
-          },
-          "reads": [
-            "pierce"
-          ],
-          "claims": [
-            "C-0839",
-            "C-1247"
           ]
         }
       ]
@@ -183,21 +214,6 @@
           "durationRef": 4,
           "claims": [
             "C-1244"
-          ]
-        }
-      ],
-      "notes": [
-        {
-          "ja": "何見てんだよお前ら！！の羞恥心免疫（10 秒）は、羞恥心がオートの射撃では起きない（S1 の notes）ので効かない（要件 4.2 節）",
-          "en": "The immunity to Embarrassment in Overconfident, Huh?! (10 s) has no effect, since Embarrassment does not occur with auto fire (see the S1 notes; requirements 4.2)",
-          "kind": "outOfScope",
-          "effect": {
-            "kind": "unknown",
-            "target": "self"
-          },
-          "claims": [
-            "C-0839",
-            "C-1247"
           ]
         }
       ]

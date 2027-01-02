@@ -1,5 +1,5 @@
 {
   "section": "4",
   "order": 10,
-  "text": "手動の操作を計算できるようにする。「フルチャージを保つ」だけを入れる（オーナーの判断待ち。[design-manual-operation.md](design-manual-operation.md) 7.2 節）。リロードを合わせる操作は今回は入れない（同 6.2 節に案）"
+  "text": "手動の操作の残り。リロードを合わせる操作と、フルチャージを保つ操作のミルク：ブルーミングバニーのほかのキャラは、入れていない（[design-manual-operation.md](design-manual-operation.md) 6.2・7.3 節）"
 }

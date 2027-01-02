@@ -108,6 +108,7 @@ function eventsOf(seed: number): FrameEvents[] {
       if (on()) ev.stageEntries = [step()];
       if (on()) ev.chargeTicks = [{ slotIndex: slot(), everySeconds: 1 }];
       if (on()) ev.chargeFulls = slotList();
+      if (on()) ev.chargeHelds = slotList();
     }
     out.push(ev);
   }
@@ -139,6 +140,7 @@ const TRIGGERS: [ResolvedTrigger, ShotsOnlyPoll][] = [
   [{ skillFired: 'skill1' }, 'never'],
   [{ chargeTick: { everySeconds: 1 } }, 'never'],
   [{ chargeFull: true }, 'never'],
+  [{ chargeHeld: { seconds: 0.5, unless: [STATE] } }, 'never'],
   [{ count: 'normalShot', every: 3 }, 'ownShot'],
   [{ count: 'normalHit', every: 4 }, 'ownShot'],
   [{ count: 'coreHit', every: 2 }, 'ownShot'],
@@ -194,6 +196,7 @@ describe('追い手の見方（createPolledTracker の poll）', () => {
     stageEntries: { stageEntries: ['Step1'] },
     chargeTicks: { chargeTicks: [{ slotIndex: OWN, everySeconds: 1 }] },
     chargeFulls: { chargeFulls: [OWN] },
+    chargeHelds: { chargeHelds: [OWN] },
   } satisfies { [K in keyof FrameEvents]?: Pick<FrameEvents, K> };
   const shotsOnly = (): FrameEvents => emptyFrameEvents(10, [shotOf(randomOf(1)), null], [false, false]);
 

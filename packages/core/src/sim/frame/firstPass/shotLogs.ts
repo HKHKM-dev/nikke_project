@@ -3,14 +3,20 @@
 import { gameSecondsToFrames } from '../../../time.ts';
 import { firesChargeShots } from '../../../skills/resolve.ts';
 import type { TimelineSlot } from '../../effects/timeline.ts';
-import { chargeTriggersOf, hasReloadEndEffect } from '../../../skills/types.ts';
+import { chargeHeldOf, chargeTriggersOf, hasReloadEndEffect } from '../../../skills/types.ts';
 import type { ShotLog } from '../shots.ts';
 
 /** 撃ち切りで終わる使用武器の変更を、最後の発から何フレーム後に終えるか（ShotLog.weaponChangeEnds） */
 export const WEAPON_CHANGE_END_DELAY = 1;
 
-/** 枠ごとの射撃の記録と、チャージの見張りを作る */
-export function createShotLogs({ slots }: { slots: readonly TimelineSlot[] }) {
+/**
+ * きっかけ { chargeHeld } が、説明文の秒数（チャージが満ちたフレームから）より早く起きるフレーム数。秒数の違う 2 体の録画で同じ
+ * （0.5 秒と 1 秒。V-1089・V-1090）
+ */
+const CHARGE_HELD_LEAD_FRAMES = 4;
+
+/** 枠ごとの射撃の記録と、チャージの見張りを作る。holdSlot はフルチャージを保つ枠（省略はどの枠も保たない） */
+export function createShotLogs({ slots, holdSlot }: { slots: readonly TimelineSlot[]; holdSlot?: number | null }) {
   const logs: (ShotLog | null)[] = slots.map((slot) =>
     slot === null
       ? null
@@ -45,6 +51,20 @@ export function createShotLogs({ slots }: { slots: readonly TimelineSlot[] }) {
     if (full) log.chargeFullFrames = [];
     return { ticks, fullDone: false };
   });
+  // フルチャージを保つ枠（TeamInput.holdCharge）の、保つ長さと保っているフレームの数
+  const holdDefinition = slots[holdSlot ?? -1]?.definition;
+  const heldTrigger = holdDefinition == null ? undefined : chargeHeldOf(holdDefinition);
+  if (holdSlot !== undefined && heldTrigger === undefined)
+    throw new RangeError('holdCharge needs a controlled slot whose skills have a { chargeHeld } trigger');
+  const chargeHold =
+    heldTrigger === undefined
+      ? null
+      : {
+          unless: heldTrigger.unless,
+          frames: Math.max(1, gameSecondsToFrames(heldTrigger.seconds) - CHARGE_HELD_LEAD_FRAMES),
+          held: 0,
+        };
+  if (chargeHold !== null) logs[holdSlot!]!.chargeHeldFrames = [];
   /** 溜めを数え直す（撃った・溜めていないフレーム） */
   const restartCharge = (w: NonNullable<(typeof chargeWatches)[number]>): void => {
     for (const t of w.ticks) {
@@ -88,7 +108,7 @@ export function createShotLogs({ slots }: { slots: readonly TimelineSlot[] }) {
     }
     if (!charging) restartCharge(w);
   };
-  return { chargeWatches, logs, watchCharge, writesReloadEnds };
+  return { chargeHold, chargeWatches, logs, watchCharge, writesReloadEnds };
 }
 
 export type ShotLogs = ReturnType<typeof createShotLogs>;

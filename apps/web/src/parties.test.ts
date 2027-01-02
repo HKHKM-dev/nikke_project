@@ -326,7 +326,12 @@ describe('ユニオンレイドの編成の組（編成ごとに敵を持つ）'
     const team = withCustomEnemy(INITIAL_TEAM_STATE);
     const to1 = switchParty(INITIAL_PARTIES, team, 1);
     expect(to1.team.enemy).toEqual(CUSTOM);
-    expect(Object.keys(to1.parties.parties[0]!).sort()).toEqual(['burstOrder', 'controlledSlot', 'slots']);
+    expect(Object.keys(to1.parties.parties[0]!).sort()).toEqual([
+      'burstOrder',
+      'controlledSlot',
+      'holdCharge',
+      'slots',
+    ]);
   });
 
   it('編成の中身を入れ替えると、敵も編成と一緒に動く。ほかの編成のスロットを変えても、その編成の敵は残る', () => {

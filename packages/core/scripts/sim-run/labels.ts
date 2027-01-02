@@ -58,6 +58,7 @@ export function triggerLabel(t: ResolvedTrigger): string {
   // 溜めの周期（chargeTick0.2s）と、溜めが満ちた時
   if ('chargeTick' in t) return `chargeTick${t.chargeTick.everySeconds}s`;
   if ('chargeFull' in t) return 'chargeFull';
+  if ('chargeHeld' in t) return `chargeHeld${t.chargeHeld.seconds}s`;
   // 自分の HP の割合が閾値以下の間（hp<=70%）
   if ('selfHpAtMost' in t) return `hp<=${+(t.selfHpAtMost * 100).toFixed(2)}%`;
   // 両隣の味方の HP の割合（adjacentHp<=90%・adjacentHpFull）

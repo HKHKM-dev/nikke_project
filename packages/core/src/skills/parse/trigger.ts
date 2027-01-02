@@ -8,6 +8,7 @@ import {
   BUFF_TRIGGERS,
   CHANCE_COUNT_KINDS,
   type ChargeFullTrigger,
+  type ChargeHeldTrigger,
   type ChargeTickTrigger,
   type CounterFullTrigger,
   type StateStacksTrigger,
@@ -136,6 +137,8 @@ export function parseTrigger(v: Json, path: string, options: TriggerOptions = {}
   if (v.chargeTick !== undefined || v.chargeFull !== undefined) {
     fail(path, 'a charge trigger ({ chargeTick } / { chargeFull }) is only allowed in timed and state grants');
   }
+  // フルチャージを保った時のきっかけは付与だけ（parseChargeHeldTrigger で先に読む）
+  if (v.chargeHeld !== undefined) fail(path, 'a { chargeHeld } trigger is only allowed in state grants');
   // 使用武器の変更の終わりのきっかけは ammoDecrease だけ（plan/design-skill-stage11.md 2.2.1 節）
   if (v.weaponChangeEnd !== undefined) {
     if (!options.weaponChangeEnd)
@@ -542,6 +545,22 @@ export function parseChargeTrigger(v: Json, path: string): ChargeTickTrigger | C
   const seconds = tick.everySeconds;
   assertPositiveFinite(seconds, `${path}.chargeTick.everySeconds`);
   return { chargeTick: { everySeconds: seconds } };
+}
+
+/** { chargeHeld: { seconds, unless } }（plan/design-manual-operation.md 7.3 節）。それ以外の形なら undefined（状態の付与だけが読む） */
+export function parseChargeHeldTrigger(v: Json, path: string): ChargeHeldTrigger | undefined {
+  if (!isRecord(v) || v.chargeHeld === undefined) return undefined;
+  rejectUnknownKeys(v, ['chargeHeld'], path);
+  const held = v.chargeHeld;
+  const at = `${path}.chargeHeld`;
+  if (!isRecord(held)) fail(at, 'expected { seconds, unless }');
+  rejectUnknownKeys(held, ['seconds', 'unless'], at);
+  const { seconds, unless } = held;
+  assertPositiveFinite(seconds, `${at}.seconds`);
+  if (!Array.isArray(unless) || unless.length === 0) fail(`${at}.unless`, 'expected a non-empty list of states');
+  return {
+    chargeHeld: { seconds, unless: unless.map((s, i) => parseNamedStateId(s, `${at}.unless[${i}]`, 'ally')) },
+  };
 }
 
 /**

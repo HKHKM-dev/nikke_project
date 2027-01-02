@@ -134,10 +134,12 @@ for (const kind of Object.keys(INSTANT_KIND_KEYS) as InstantKind[])
 /** 即時効果。欄のまとまりごとの関数を決まった順に呼ぶ（plan/design-split-long-functions.md 3.1 節） */
 export function parseInstantEffect(v: Record<string, Json>, path: string, kind: InstantKind): InstantEffect {
   rejectUnknownKeys(v, INSTANT_KEYS_OF[kind], path);
-  // CT▼▲と回復は「〈状態〉が適用された時」（{ applied }）も書ける。CT▼▲の対象は自分・条件は selfState だけ（plan/design-mint-prika.md
+  // CT▼▲・回復・残弾数減少は「〈状態〉が適用された時」（{ applied }）も書ける。CT▼▲の対象は自分・条件は selfState だけ（plan/design-mint-prika.md
   // 2.6 節）。回復の対象は限らない（plan/design-heal-trigger-vocab.md 2.1 節・論点 4）
   const applied =
-    kind === 'cooldownReduction' || kind === 'heal' ? parseAppliedTrigger(v.trigger, `${path}.trigger`) : undefined;
+    kind === 'cooldownReduction' || kind === 'heal' || kind === 'ammoDecrease'
+      ? parseAppliedTrigger(v.trigger, `${path}.trigger`)
+      : undefined;
   if (applied !== undefined && kind === 'cooldownReduction' && v.target !== 'self')
     fail(`${path}.target`, 'a cooldown change on an applied trigger must target "self"');
   const trigger = applied ?? parseInstantTrigger(v, kind, path);
@@ -205,7 +207,10 @@ function parseInstantTrigger(v: Record<string, Json>, kind: InstantKind, path: s
     !isEndedTrigger(trigger) &&
     trigger !== 'burstUse'
   )
-    fail(`${path}.trigger`, 'ammoDecrease needs the trigger { weaponChangeEnd: true }, { ended } or "burstUse"');
+    fail(
+      `${path}.trigger`,
+      'ammoDecrease needs the trigger { weaponChangeEnd: true }, { ended }, { applied } or "burstUse"',
+    );
   // 回復で回復を起こすと連鎖が閉じないので、heal のトリガーに healed は書けない（plan/design-stage11.md 3.3 節）
   if (kind === 'heal' && (trigger === 'healed' || trigger === 'healedByOthers'))
     fail(`${path}.trigger`, `heal cannot be triggered by "${trigger}"`);
