@@ -546,5 +546,44 @@
     },
     "source": "V-1078",
     "readAt": "2027-01-02"
+  },
+  {
+    "id": "1735-25",
+    "recording": "1735",
+    "use": "compare",
+    "kind": "timing",
+    "unit": "f",
+    "value": [174],
+    "description": "6 回目のフルバースト（f7176）の 00.00 から、スノーホワイト：ヘビーアームズの最初の発の順番攻撃が始まるまで。28f 後の S1（f7204）が来ても、フルアクティブの長い溜めのまま撃った。外れれば溜めが短くなり、60f ほどで撃つ",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "HUD の総ダメージの増分のうち、20f 以内で続くものをまとめ、和が 500 万を超える塊の始まりを取った"
+    },
+    "scope": {
+      "slot": 4,
+      "source": "normal"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 4,
+        "event": "shot",
+        "anchor": "fullBurst:5",
+        "within": "window",
+        "count": 1
+      },
+      "tolerance": {
+        "abs": 10
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true,
+        "manualBursts": "1735-11"
+      }
+    },
+    "source": "V-1078",
+    "readAt": "2027-01-02"
   }
 ]
