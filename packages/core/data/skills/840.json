@@ -46,11 +46,15 @@
           "target": "burstUsers",
           "targetBurstStep": "Step3",
           "ref": 5,
+          "scaling": "attackDamage",
           "durationRef": 6,
           "assumes": {
-            "ja": "対象は effects[0] と同じ。吸収回復（10 秒間維持）は、付いていない状態から付いた時だけ「回復効果が適用された時」を起こす（C-0082 と同じ扱い）。回復量はダメージに関係しない。回復を受けた時の効果を持つ味方のいる部隊を撮っておらず（V-0569）、確かめていない",
-            "en": "Same targets as effects[0]. Lifesteal (10 s) triggers \"when healed\" only when newly applied (as in C-0082). The healed amount does not affect damage. No team with an ally that has an effect on being healed was recorded (V-0569); unverified"
-          }
+            "ja": "対象は effects[0] と同じ。吸収回復（10 秒間維持）は、付いていない状態から付いた時だけ「回復効果が適用された時」を起こす（C-0082 と同じ扱い）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（窓の間に与えた通常攻撃・バースト・倍率ダメージの X% を、受けるHP回復量▲を掛けて戻す。plan/design-hp-heal-over-time.md 2.3 節）。持続ダメージの分は入れていない。回復を受けた時の効果を持つ味方のいる部隊を撮っておらず（V-0569）、確かめていない",
+            "en": "Same targets as effects[0]. Lifesteal (10 s) triggers \"when healed\" only when newly applied (as in C-0082). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst and skill damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). Damage over time is not counted. No team with an ally that has an effect on being healed was recorded (V-0569); unverified"
+          },
+          "claims": [
+            "C-1859"
+          ]
         }
       ]
     },

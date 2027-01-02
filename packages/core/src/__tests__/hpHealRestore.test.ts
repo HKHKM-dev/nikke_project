@@ -2,11 +2,12 @@
 // 最大HP のみ▲・現在の HP▼ で下がった割合を戻し、上限（想定の割合 × 最大HP）で止まり、読む側（並び・きっかけの維持）に届くか
 import { describe, expect, it } from 'vitest';
 import { dotTickFrames, dotTickTracker } from '../sim/frame/dot.ts';
+import { runSimulation } from '../sim/engine.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf, selfHpRatioOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
-import { fixedEnemy, fixedSlot, fixedTeam, rawDefinition, skillValueOf } from './teamHelpers.ts';
+import { fixedEnemy, fixedSlot, fixedTeam, rangeEnemyWithEvents, rawDefinition, skillValueOf } from './teamHelpers.ts';
 
 const FLOWER = 304;
 const MILK = 141;
@@ -131,7 +132,7 @@ describe('heal の scaling の書ける所', () => {
   it('rejects other scaling values', () => {
     const other = misato();
     other.skills.skill1!.effects[1]!.scaling = 'flat';
-    expect(() => parseSkillDefinition(other)).toThrow(/heal only takes "casterFinalMaxHp"/);
+    expect(() => parseSkillDefinition(other)).toThrow(/expected one of casterFinalMaxHp, attackDamage/);
   });
 });
 
@@ -245,4 +246,110 @@ it('drops the healing received up of N: Miracle Fairy while her own HP is below 
     seen.add(`${high}:${upAt(f)}`);
   }
   expect([...seen].sort()).toEqual(['false:false', 'true:true']);
+});
+
+describe('吸収回復（plan/design-hp-heal-over-time.md 2.3 節）', () => {
+  const ADE = 310;
+  const DRAKE = 101;
+  const DRAKE_SLOT = 2;
+  // V-1073 の部隊: エードの最大HP のみ▲ で下がったドレイクの割合を、ミルクの宝物版バーストの吸収回復が戻す
+  const team = (drake: ReturnType<typeof fixedSlot>, milkId: number | null = MILK) =>
+    fixedTeam(
+      [milkId === null ? null : fixedSlot(milkId, { hp: true, treasurePhase: 3 }), fixedSlot(ADE, { hp: true }), drake],
+      DRAKE_SLOT,
+    );
+  const drake = () => fixedSlot(DRAKE, { hp: true, treasurePhase: 3 });
+  const result = runSimulation({ ...team(drake()), trace: true });
+  const hits = result.lifestealHits.filter((h) => h.slotIndex === DRAKE_SLOT);
+
+  /** 3 枠目の、数えたダメージが同じフレームの 2 パス目のダメージと合うか。合った出来事の種類（倍率ダメージはスロット）を返す */
+  const expectSecondPass = (r: ReturnType<typeof runSimulation>): string[] => {
+    const counted = r.lifestealHits.filter((h) => h.slotIndex === DRAKE_SLOT);
+    const frames = new Set(counted.map((h) => h.frame));
+    const byFrame = new Map<number, number>();
+    const kinds = new Set<string>();
+    for (const e of r.events) {
+      if (e.kind !== 'trigger' && e.kind !== 'burst' && e.kind !== 'skillHit') continue;
+      if (e.slot !== DRAKE_SLOT || !frames.has(e.frame) || (e.kind === 'skillHit' && e.effect.dot)) continue;
+      byFrame.set(e.frame, (byFrame.get(e.frame) ?? 0) + e.damage);
+      kinds.add(e.kind === 'skillHit' ? e.effect.source.skill : e.kind);
+    }
+    expect(counted.length).toBeGreaterThan(0);
+    for (const h of counted) expect(h.damage / byFrame.get(h.frame)!).toBeCloseTo(1, 9);
+    return [...kinds].sort();
+  };
+
+  it('counts the damage of normal attacks, bursts and skill hits, equal to the second pass', () => {
+    expect(expectSecondPass(result)).toEqual(['burst', 'skill2', 'trigger']);
+  });
+
+  // 1 パス目の発火と条件の写し（lifesteal.ts）の枝ごとに 1 体
+  it.each([
+    [511, 'perBurstHit と perCount', 'burst'],
+    [471, '順番の攻撃', 'skill1'],
+    [840, '周期の短縮', 'skill2'],
+    [220, 'クールタイム', 'skill2'],
+    [391, '召喚の攻撃', 'skill2'],
+    [835, 'スタック数の条件', 'skill1'],
+    [225, '段の循環', 'skill1'],
+  ])('matches the second pass for %i (%s)', (id, _, kind) => {
+    expect(expectSecondPass(runSimulation({ ...team(fixedSlot(id, { hp: true })), trace: true }))).toContain(kind);
+  });
+
+  // leadFrames のある効果（95 のバースト）で 1 パス目が回し直しになり、着地点の変わる的
+  it('matches the second pass when the first pass reruns on a target with changing landing spots', () => {
+    const jumping = fixedTeam(
+      [
+        fixedSlot(MILK, { hp: true, treasurePhase: 3, conditionMode: 'auto' }),
+        fixedSlot(ADE, { hp: true, conditionMode: 'auto' }),
+        fixedSlot(DRAKE, { hp: true, treasurePhase: 3, conditionMode: 'auto' }),
+        fixedSlot(95, { conditionMode: 'auto', hp: true }),
+      ],
+      DRAKE_SLOT,
+      { enemy: rangeEnemyWithEvents({}) },
+    );
+    expectSecondPass(runSimulation({ ...jumping, trace: true }));
+  });
+
+  it('applies the damage reduction of the enemy to an accumulated explosion too', () => {
+    const reduced = {
+      ...team(fixedSlot(501, { hp: true })),
+      enemy: fixedEnemy({ events: [{ start: 0, end: 180, kind: 'damageReduction', percent: 90 }] }),
+    };
+    expect(expectSecondPass(runSimulation({ ...reduced, trace: true }))).toContain('skill1');
+  });
+
+  it('restores damage × 16.16% × (1 + 75.5%) on the next frame, up to full HP', () => {
+    const { frames, ratios } = result.history.hpRatios[DRAKE_SLOT]!;
+    const at = (f: number) => ratios[frames.findLastIndex((x) => x <= f)]!;
+    const maxHp = drake().hpOverride!;
+    const gains = hits.map((h) => ({ ...h, before: at(h.frame), after: at(h.frame + 1) }));
+    const rising = gains.filter((g) => g.after > g.before && g.after < 1);
+    expect(rising.length).toBeGreaterThan(0);
+    // 割合の分母は、エードの最大HP のみ▲ で増えた最大HP（1 倍より大きく 2 倍より小さい）
+    for (const g of rising) {
+      const denominator = (g.damage * 0.1616 * 1.755) / maxHp / (g.after - g.before);
+      expect(denominator).toBeGreaterThan(1);
+      expect(denominator).toBeLessThan(2);
+    }
+  });
+
+  it('counts nothing without a lifesteal, and nothing when no HP ratio can fall', () => {
+    expect(runSimulation(team(drake(), null)).lifestealHits).toEqual([]);
+    const noAde = team(drake());
+    noAde.slots[1] = null;
+    expect(runSimulation(noAde).lifestealHits).toEqual([]);
+  });
+
+  it('needs a duration, and takes no state or open end', () => {
+    const parse = (edit: (heal: Record<string, unknown>) => void) => {
+      const json = rawDefinition<Json & { treasureSkills: Json['skills'] }>(MILK);
+      edit(json.treasureSkills.burst!.effects.find((e) => e.kind === 'heal')!);
+      return () => parseSkillDefinition(json);
+    };
+    expect(parse(() => {})).not.toThrow();
+    expect(parse((h) => delete h.durationRef)).toThrow(/attackDamage/);
+    expect(parse((h) => (h.durationUntil = 'battleEnd'))).toThrow(/durationUntil/);
+    expect(parse((h) => (h.ofState = 'performance'))).toThrow(/ofState/);
+  });
 });

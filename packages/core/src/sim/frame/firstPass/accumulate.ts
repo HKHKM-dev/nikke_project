@@ -1,11 +1,10 @@
 // 1 パス目（../firstPass.ts の runFirstPassOnce）の蓄積して爆発するダメージ（plan/design-split-first-pass.md 3.4 節。
 // plan/design-accumulate-explosion.md）: 付いている間の発を溜め、爆発のゲージを足す。
-import { ZERO_BUFFS, isNoRangeUp } from '../../effects/buffs.ts';
-import { shotsOf } from '../../effects/triggers.ts';
 import type { AccumulateRelease } from '../firstPass.ts';
 import type { FirstPassBase } from './base.ts';
 import type { Gauge } from './gauge.ts';
 import type { GaugeEffects } from './gaugeEffects.ts';
+import { createShotValues } from './shotValues.ts';
 
 /** 蓄積爆破の蓄積と爆発を追う */
 export function createAccumulate({
@@ -44,28 +43,10 @@ export function createAccumulate({
       ];
     }),
   );
-  const shotValueAt = options.shotValueAt;
-  if (accumulators.length > 0 && shotValueAt === undefined) throw new Error('accumulate (self) needs shotValueAt');
+  if (accumulators.length > 0 && options.shotValueAt === undefined)
+    throw new Error('accumulate (self) needs shotValueAt');
   const accumulateReleases: AccumulateRelease[] = [];
-  /** 枠 i がフレーム frame に撃った発の値と最終攻撃力、そのフレームの件の合計（frame より後のフレームに呼ぶ） */
-  const accumulateShotAt = (i: number, frame: number, progress: number | undefined) => {
-    let buffs = lists.damageBuffsAt(i, frame, passive[i]?.buffs ?? ZERO_BUFFS);
-    // 持続の命中率▲を区間に足すとき（2 パス目の区間と同じ。sim/frame/plan.ts の planTeamRun が hitRateWith を渡す時）
-    if (options.hitRateWith !== undefined && lists.hasHitTracks) {
-      const timed = lists.hitRateAt(i, frame);
-      buffs = { ...buffs, hitRate: buffs.hitRate + timed.n, hitRateUp: buffs.hitRateUp + timed.up };
-    }
-    // 時間で変わる適正射程距離の▲も、2 パス目の区間と同じに足す（距離ボーナスの出し直し）
-    const range = lists.rangeUpAt(i, frame);
-    if (!isNoRangeUp(range))
-      buffs = {
-        ...buffs,
-        minEffectiveRange: buffs.minEffectiveRange + range.min,
-        maxEffectiveRange: buffs.maxEffectiveRange + range.max,
-      };
-    const fullBurst = windowsOf().some((w) => w.start <= frame && frame < w.end);
-    return { ...shotValueAt!(i, frame, buffs, fullBurst, progress), buffs };
-  };
+  const { shotAt: accumulateShotAt, shotPartsOf } = createShotValues({ lists, logs, options, passive, windowsOf });
   /** フレーム f の頭: 前のフレームまでの発を溜め、爆発があれば記録する。切れたら溜めるゲージを返す */
   const stepAccumulator = (a: (typeof accumulators)[number], f: number): number => {
     const s = a.active;
@@ -122,18 +103,7 @@ export function createAccumulate({
             reached: null,
           };
       } else if (a.active.reached === null) {
-        const log = logs[a.slotIndex]!;
-        const last = log.partialShots?.at(-1);
-        // 発の命中の倍率（撃ち始めの外れ。2 パス目の発の値と同じ。同じフレームの発は 1 つの発として溜めるので、その平均）
-        let weight = 1;
-        const weights = log.hitWeights;
-        if (weights !== undefined) {
-          const n = shotsOf(shot);
-          let sum = 0;
-          for (let k = weights.length - n; k < weights.length; k++) sum += weights[k]!;
-          weight = sum / n;
-        }
-        a.pending.push({ frame: f, progress: last?.frame === f ? last.progress : undefined, weight });
+        a.pending.push({ frame: f, ...shotPartsOf(a.slotIndex, f, shot) });
       }
     }
   };

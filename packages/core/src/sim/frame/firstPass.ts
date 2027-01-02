@@ -59,6 +59,7 @@ import { createAccumulate } from './firstPass/accumulate.ts';
 import { createSummons } from './firstPass/summons.ts';
 import { createBurstSchedule, createBurstStep } from './firstPass/burst.ts';
 import { createInstantSources, createInstants } from './firstPass/instants.ts';
+import { createLifesteal } from './firstPass/lifesteal.ts';
 import { createShotLogs } from './firstPass/shotLogs.ts';
 import { createShooterStates, createShooters } from './firstPass/shooters.ts';
 import { createFrameEvents } from './firstPass/frameEvents.ts';
@@ -152,6 +153,20 @@ export type FirstPassOptions = {
     fullBurst: boolean,
     progress: number | undefined,
   ) => { value: number; attack: number };
+  /**
+   * 吸収回復（plan/design-hp-heal-over-time.md 2.3 節）: 枠 slotIndex のフレーム frame に当たる倍率ダメージ effect（null はバーストスキルの
+   * ダメージの全部）の値（2 パス目と同じ関数）。buffs はヒットが見るバフ、fullBurst はフルバースト補正が乗るか。吸収回復で HP の割合が
+   * 戻りうる枠があれば要る
+   */
+  skillHitValueAt?: (
+    slotIndex: number,
+    frame: number,
+    effect: ResolvedDamageEffect | null,
+    buffs: BuffTotals,
+    fullBurst: boolean,
+  ) => number;
+  /** スキルのダメージ（skillHitValueAt と蓄積爆破の爆発）に掛ける、被ダメージ減少・無敵・バリアの倍率。skillHitValueAt と一緒に要る */
+  skillFactorAt?: (slotIndex: number, frame: number) => number;
 };
 
 /**
@@ -222,6 +237,11 @@ export type FirstPassResult = {
    * 1 パス目が機数と進みを追って決め、2 パス目（sim/skillHits.ts の planSkillHits）がこの列で倍率ダメージを出す
    */
   summonHits: { slotIndex: number; summon: SummonId; frame: number }[];
+  /**
+   * 吸収回復に使った、枠がフレーム frame に与えたダメージと、戻した HP（上限で切る前の値。窓が続いていて HP の割合が下がっている間だけ。発生順）。観測値の比べと
+   * テスト用
+   */
+  lifestealHits: { slotIndex: number; frame: number; damage: number; restored: number }[];
   /** 蓄積爆破の爆発（発生順）。2 パス目（sim/skillHits.ts の planSkillHits）がこの列で爆発のヒットを出す */
   accumulateReleases: AccumulateRelease[];
   /**
@@ -356,6 +376,12 @@ function runFirstPassOnce(
   const { accumulateReleases, addAccumulatedGauge, recordAccumulatorShots } = createAccumulate(upToGaugeEffects);
   const { countSummons, summonHits } = createSummons(upToGaugeEffects);
   const { countCounterGauges, counterGauges, trackCounterEvents } = createCounterGauges(upToGaugeEffects);
+  const { lifestealHits, stepLifesteal } = createLifesteal({
+    ...upToGaugeEffects,
+    ...instantSourcesLayer,
+    accumulateReleases,
+    summonHits,
+  });
   const upToShooters = {
     ...upToGaugeEffects,
     ...shotPausesLayer,
@@ -404,6 +430,7 @@ function runFirstPassOnce(
     countCooldownTimers(f);
     countSummons(f);
     countCounterGauges(f, ev);
+    stepLifesteal(f, ev);
   }
 
   const leadShots = lists.leadShots();
@@ -423,6 +450,7 @@ function runFirstPassOnce(
     allyGauges,
     timerGauges,
     summonHits,
+    lifestealHits,
     accumulateReleases,
     cooldownTimerFires,
     history,

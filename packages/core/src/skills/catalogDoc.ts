@@ -165,7 +165,11 @@ const KIND_INFO: Record<string, Info> = {
     'heal + 維持（付いた時の 1 回だけ healed。ツールチップ「回復効果が適用された時」で D-a）',
   ],
   'heal:overTime': ['持続回復', 'ok', 'heal + durationRef（scaling casterFinalMaxHp なら 1 秒ごとに HP の割合を戻す）'],
-  'heal:lifesteal': ['吸収回復（攻撃ダメージの X% 回復）', 'ok', 'heal + durationRef（C-0082。HP の割合は戻さない）'],
+  'heal:lifesteal': [
+    '吸収回復（攻撃ダメージの X% 回復）',
+    'ok',
+    'heal + durationRef（C-0082。scaling attackDamage なら、与えたダメージの X% で HP の割合を戻す）',
+  ],
   'heal:barrier': ['バリアの HP 回復', 'damaged', 'バリアの HP（壊れるまでの長さ）'],
   'heal:decoy': ['デコイの回復', 'damaged', 'デコイの HP'],
   'heal:revive': ['復活', 'oos', '倒れない前提'],

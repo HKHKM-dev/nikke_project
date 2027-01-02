@@ -34,7 +34,7 @@ export function createDamageGauges({
   slots,
 }: FirstPassBase & Gauge & GaugeReserve & LandingGauge) {
   // V-0545（plan/design-new-chars-1029.md 11.2 節の b）: 周期の倍率ダメージのヒットごとのゲージ（gaugePerHit）。発火をフレームの順に
-  // 追い（periodShorten の短縮は、そのフレームまでに登録した自分の状態で決める。2 パス目の shortenedTimerFrames と同じ規則）、
+  // 追い（periodShorten の短縮は、そのフレームまでに登録した自分の状態で決める。2 パス目の timerDamageFrames と同じ規則）、
   // N ヒットのフレームのゲージに予約する（delayFrames は 1 以上なので、どのヒットも発火より後のフレーム）
   const damageTimerGauges: { slotIndex: number; effect: ResolvedDamageEffect; fires: (f: number) => boolean }[] = [];
   // 射撃の回数のきっかけの倍率ダメージのヒットごとのゲージ

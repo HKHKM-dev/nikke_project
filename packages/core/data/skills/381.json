@@ -80,13 +80,15 @@
           "target": "allies",
           "targetClass": "Supporter",
           "ref": 5,
+          "scaling": "attackDamage",
           "durationRef": 6,
           "assumes": {
-            "ja": "支援型の味方全体（自分も入る）への吸収回復（攻撃ダメージの X% 回復・10 秒）。付いた時に 1 回だけ「回復効果が適用された時」を起こし、窓の中の付き直しでは起こさない（C-0082）。満タンの味方にも起きるとみなす。回復量はダメージに関係しない",
-            "en": "An absorbing heal (X% of attack damage, 10 s) on all Supporter allies (herself included). It triggers \"when healed\" once when applied, not on re-application inside the window (C-0082), and also on allies at full HP. The healed amount does not affect damage"
+            "ja": "支援型の味方全体（自分も入る）への吸収回復（攻撃ダメージの X% 回復・10 秒）。付いた時に 1 回だけ「回復効果が適用された時」を起こし、窓の中の付き直しでは起こさない（C-0082）。満タンの味方にも起きるとみなす。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（窓の間に与えた通常攻撃・バースト・倍率ダメージの X% を、受けるHP回復量▲を掛けて戻す。plan/design-hp-heal-over-time.md 2.3 節）。持続ダメージの分は入れていない",
+            "en": "An absorbing heal (X% of attack damage, 10 s) on all Supporter allies (herself included). It triggers \"when healed\" once when applied, not on re-application inside the window (C-0082), and also on allies at full HP. The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst and skill damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). Damage over time is not counted"
           },
           "claims": [
-            "C-1225"
+            "C-1225",
+            "C-1859"
           ]
         }
       ],

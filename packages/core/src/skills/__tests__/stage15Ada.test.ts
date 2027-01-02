@@ -10,7 +10,7 @@ import { runSimulation } from '../../sim/engine.ts';
 import type { TeamInput, TeamSlotInput } from '../../team.ts';
 import { gameSecondsToFirstFrame } from '../../time.ts';
 import { computeBurstHit } from '../../sim/effects/burstDamage.ts';
-import { shortenedTimerFrames, timerDamageFrames } from '../../sim/effects/triggerFrames.ts';
+import { timerDamageFrames } from '../../sim/effects/triggerFrames.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 import { MAX_SKILL_LEVELS } from '../resolve.ts';
 import { characterOf, rawDefinition } from '../../__tests__/data.ts';
@@ -113,7 +113,9 @@ describe('周期の発火の窓と短縮（C-0787・C-0788）', () => {
     const fires = timerDamageFrames(trigger, window, frames * 2, scheduleOf(a), 0, noState);
     expect(fires.filter(inFullBurst(a))).toEqual([51, 52, 53, 54, 55, 56, 57, 58, 59, 60].map(second));
     const inWindow = (f: number) => a <= f && f < a + 588;
-    const marian = shortenedTimerFrames(trigger, 1, frames * 2, inWindow).filter(inFullBurst(a));
+    const marian = timerDamageFrames(trigger, { state: 'persona', seconds: 1 }, frames * 2, null, 0, (_, f) =>
+      inWindow(f),
+    ).filter(inFullBurst(a));
     expect(marian[0]).toBe(second(52));
   });
 });

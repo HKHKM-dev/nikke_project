@@ -1,0 +1,30 @@
+{
+  "id": "C-1860",
+  "text": "受けるHP回復量▲は、吸収回復の量にも掛かる。同時に付いた受けるHP回復量▲どうしは足して重ねる（回復の量 × (1 + X% + Y%)）",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "gradeReason": "`1723-01`・`1723-02` は、受ける▲を足して重ねる式（1 + 75.5% + 38.4%）と回復の数字が整数で一致し、掛けて重ねる式に合わない。パスカルの S2 の受ける▲は定義に無いので、モデルとは比べていない",
+  "basis": "`1722-01`・`1722-02`・`1722-04`・`1723-01`・`1723-02`・`1723-03`。V-1073",
+  "model": "反映（`sim/effects/holders/hpViews.ts` の healUpBefore と restoreAmountOf）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/141.json の treasureSkills.burst の effects[2]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1723",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1723",
+      "decided": "1 回目のバースト（f1296）",
+      "reproduced": "2 回目のバースト（f3344）",
+      "observations": ["1723-01"]
+    }
+  ],
+  "parameterFree": "説明文の値（ミルクの宝物版バーストの 16.16%・75.5%、パスカルの S2 の 38.4%）と、録画の総ダメージの増分"
+}

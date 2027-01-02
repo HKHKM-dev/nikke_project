@@ -242,6 +242,18 @@ export const skillHitsMetrics: Readonly<Record<string, Metric>> = {
     args: ['slot'],
     sim: (r, c) => firstCount(hpRisesOf(r, c), c, 'HP の割合の上がり').map((x) => x.ratio * 100),
   },
+  // 録画では、操作キャラの上に出る緑の回復の数字 ÷ そのヒットのダメージ（V-1073）
+  lifestealRates: {
+    description:
+      '出来事 event（shot・burstHit・skillHit など）のフレームの、枠の吸収回復の量 ÷ ダメージ（%。回復のあった出来事の順）',
+    optional: [...EVENT_FILTERS, 'skip', 'count'],
+    args: ['slot', 'event'],
+    sim: (r, c) => {
+      const hits = new Map(r.lifestealHits.filter((h) => h.slotIndex === slotIndexOf(c)).map((h) => [h.frame, h]));
+      const found = eventPointsOf(r, c).flatMap(({ frame }) => hits.get(frame) ?? []);
+      return firstCount(found, c, '吸収回復のあった出来事').map((h) => (100 * h.restored) / h.damage);
+    },
+  },
   // 録画では、HP のバーの伸びのうち回の大きさからその枠のバーストの回復と分かるもの（満タンに届かない回）の中央値
   burstHealRatioGain: {
     description: '枠 sourceSlot のバーストの回復 1 回で、枠の HP の割合が上がる量（%。満タンに届かない回の中央値）',

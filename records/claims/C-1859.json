@@ -1,0 +1,30 @@
+{
+  "id": "C-1859",
+  "text": "吸収回復（攻撃ダメージの X% 回復・N 秒間維持）は、バーストスキルのダメージと倍率ダメージでも、通常攻撃と同じく、1 ヒットごとに、当たったフレームで、そのヒットのダメージ × X% を自分の現在の HP に足す",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "gradeReason": "`1722-01`・`1723-01`（バースト）と `1723-03`（倍率ダメージ）は、説明文の値だけで決まる式と、回復の数字が整数で一致する。機械の候補は、比べる指標が割合なので低く出る",
+  "basis": "`1722-01`・`1722-03`・`1722-04`・`1723-01`・`1723-03`。V-1073",
+  "model": "反映（`sim/frame/firstPass/lifesteal.ts` が与えたダメージを 1 パス目で数え、`sim/effects/holders/hpViews.ts` の restoreByDamage が次のフレームの HP に足す。定義は `heal` の `scaling: attackDamage` と維持）。持続ダメージの分と、味方全員のダメージを溜める爆発の分は入れていない",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/141.json の treasureSkills.burst の effects[1]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1722",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "1722",
+      "decided": "1 回目のバースト（f1368）",
+      "reproduced": "2 回目と 3 回目のバースト（f3476・f5643）",
+      "observations": ["1722-01", "1722-04"]
+    }
+  ],
+  "parameterFree": "説明文の値（ミルクの宝物版バーストの 16.16%・75.5%、パスカルの S2 の 38.4%）と、録画の総ダメージの増分"
+}

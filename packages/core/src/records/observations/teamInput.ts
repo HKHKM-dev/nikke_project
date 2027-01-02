@@ -63,7 +63,7 @@ function buildInputOf(build: RecordingBuild): BuildInput {
 }
 
 /**
- * 定義に発動者の最終最大HP を読む効果（scaling casterFinalMaxHp。状態の中身も）があるか。宝物版の定義も見る。量で追う回復は、
+ * 定義に発動者の最終最大HP を読む効果（scaling casterFinalMaxHp。状態の中身も）があるか。宝物版の定義も見る。量で追う回復（吸収回復も）は、
  * HP の割合を下げる効果のある編成（teamHpMoves）でだけ数える（割合の下がった枠に当たる時だけ量を読む。plan/design-hp-heal-restore.md 2.2 節）
  */
 function readsCasterMaxHp(definition: SkillDefinition | null, teamHpMoves: boolean): boolean {
@@ -72,7 +72,9 @@ function readsCasterMaxHp(definition: SkillDefinition | null, teamHpMoves: boole
   return entries.some((entry) =>
     entry.effects.some(
       (e) =>
-        ('scaling' in e && e.scaling === 'casterFinalMaxHp' && (e.kind !== 'heal' || teamHpMoves)) ||
+        (e.kind === 'heal'
+          ? e.scaling !== undefined && teamHpMoves
+          : 'scaling' in e && e.scaling === 'casterFinalMaxHp') ||
         (isStateGrant(e) && statContentsOf(e.contents).some((c) => c.scaling === 'casterFinalMaxHp')),
     ),
   );

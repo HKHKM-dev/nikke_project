@@ -19,12 +19,11 @@ import {
   autoConditionSummary,
   hitRateNSpansOf,
 } from './frame/landing.ts';
-import { type AppliedEffect, type AppliedTimedEffect, MAX_SKILL_LEVELS } from '../skills/resolve.ts';
+import type { AppliedEffect, AppliedTimedEffect } from '../skills/resolve.ts';
 import {
   type BurstHitResult,
   withDamageFactor,
   expectedHitCount,
-  slotBurstHit,
   combineBurstHitParts,
   withSkillHitValue,
 } from './effects/burstDamage.ts';
@@ -40,7 +39,7 @@ import {
   BURST_HIT_USES_PRE_ACTIVATION_BUFFS,
   sameActivationPiecesOf,
 } from './skillHits.ts';
-import { shotSkillDamageOf, slotTriggerDamage, slotHitTriggerDamage } from './triggerDamage.ts';
+import { shotSkillDamageOf, slotBurstHitOf, slotTriggerDamage } from './triggerDamage.ts';
 import { type TeamPlan, planTeamRun } from './frame/plan.ts';
 import { type TeamInput, validateTeamSlots } from '../team.ts';
 import type { PartialChargeTotals, DamagePerSecond } from './teamResultTypes.ts';
@@ -148,6 +147,8 @@ export type SimResult = {
   timerGauges: TeamPlan['timerGauges'];
   /** 持続ダメージのゲージ（付けた時と tick。1 パス目の記録（V-0847）。照合用） */
   dotGauges: TeamPlan['dotGauges'];
+  /** 吸収回復に使った、枠が与えたダメージ（1 パス目の記録。照合用） */
+  lifestealHits: TeamPlan['lifestealHits'];
   /** 1 パス目の件の一覧の履歴（観測値の指標が読む。plan/design-holder-effects.md 段 D の 5） */
   history: TeamPlan['history'];
   /** trace: false なら空 */
@@ -191,6 +192,7 @@ function simulate(simInput: SimInput, totalOnly: boolean): SimResult {
     allyGauges,
     timerGauges,
     dotGauges,
+    lifestealHits,
     history,
   } = planTeamRun({
     ...input,
@@ -341,6 +343,7 @@ function simulate(simInput: SimInput, totalOnly: boolean): SimResult {
     allyGauges,
     timerGauges,
     dotGauges,
+    lifestealHits,
     history,
     events,
   };
@@ -494,17 +497,7 @@ function createRunner(c: RunnerContext, slot: SimInput['slots'][number], index: 
       // 代表値（1 発動の内訳）は割当に関係なく出す。発動があれば 1 回目のスナップショットで上書きする
       burst: {
         activations: [],
-        hit: totalOnly
-          ? null
-          : slotBurstHit(
-              slot.skills?.definition,
-              slot.skills?.levels ?? MAX_SKILL_LEVELS,
-              slot.character,
-              enemy,
-              slotHitTriggerDamage(slot, enemy, passive.buffs, input.attackRounding),
-              passive.buffs,
-              slot,
-            ),
+        hit: totalOnly ? null : slotBurstHitOf(slot, enemy, passive.buffs, input.attackRounding),
         damage: 0,
         hits: [],
       },
@@ -546,16 +539,7 @@ function burstHitDamageOf(c: BurstHitContext, hitAt: BurstHitAt): number | null 
     sameActivationPiecesOf(history, slot.character),
     enemy.burstHitEnemyDebuffs,
   );
-  const trigger = slotHitTriggerDamage(slot, enemy, buffs, input.attackRounding);
-  const planned = slotBurstHit(
-    slot.skills?.definition,
-    slot.skills?.levels ?? MAX_SKILL_LEVELS,
-    slot.character,
-    enemy,
-    trigger,
-    buffs,
-    slot,
-  );
+  const planned = slotBurstHitOf(slot, enemy, buffs, input.attackRounding);
   if (planned === null) return null;
   const hit = withDamageFactor(planned, skillFactorAt(index, f));
   const result = runner.result.burst;
