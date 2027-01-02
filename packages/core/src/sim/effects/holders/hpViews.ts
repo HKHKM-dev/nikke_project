@@ -221,7 +221,7 @@ export function createHpViews({
   const regens = new Map<string, Regen>();
   /**
    * 刻みを HP に足す。付き直し・延長のフレームより前の刻み（最後の刻みから維持の終わりまでの間に付き直したとき）は、そのフレームに足す。
-   * 量は刻みのフレームの最終最大HP と与える▲で決める（V-1077）。状態の中身の回復は、状態と同じフレームに付いた▲も付いた瞬間の刻みに入れる
+   * 量は刻みのフレームの最終最大HP と与える▲で決める（C-1869）。状態の中身の回復は、状態と同じフレームに付いた▲も付いた瞬間の刻みに入れる
    */
   const restoreTicks = (r: Regen, ticks: readonly number[], frame: number): void => {
     for (const tick of ticks) {

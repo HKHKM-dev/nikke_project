@@ -57,7 +57,10 @@
           "kind": "passive",
           "target": "self",
           "stat": "maxHp",
-          "ref": 4
+          "ref": 4,
+          "claims": [
+            "C-1870"
+          ]
         }
       ]
     },
@@ -78,7 +81,8 @@
             "en": "Heal over time on all allies (every 1 s for 5 s). It first comes 10 s after the start of battle, and the fraction of a frame is carried to the next period. It triggers \"when healed\" once on application, not on each 1 s tick. It applies to allies at full HP too. The amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (ticks follow damage over time: on application, 1.5 s later, then every 1 s; plan/design-hp-heal-over-time.md 2.1)"
           },
           "claims": [
-            "C-1787"
+            "C-1787",
+            "C-1870"
           ]
         }
       ],

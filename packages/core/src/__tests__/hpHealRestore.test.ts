@@ -212,6 +212,27 @@ describe('持続回復の付き直しと延長', () => {
   });
 });
 
+describe('持続回復の量は刻みごとに決まる（C-1869）', () => {
+  it('applies the healing dealt up of Prika from the first tick, and her max HP up only while it is on', () => {
+    const { history } = planTeamRun(fixedTeam([PRIKA, FLOWER, LAPLACE_UH], 2));
+    const base = history.slots[0]!.casterMaxHp! * (skillValueOf(PRIKA, 'burst', 1) / 100);
+    const dealt = 1 + skillValueOf(PRIKA, 'skill1', 7) / 100;
+    const maxHp = 1 + skillValueOf(PRIKA, 'skill2', 1) / 100;
+    const ups = itemsOf(history, { sourceSlotIndex: 0, stat: 'maxHp', holder: 0 });
+    const ticks = history.healAmounts[2]!;
+    expect(ticks[0]!.amount).toBeCloseTo(base * dealt, 6);
+    const seen = new Set<boolean>();
+    for (const { frame, amount } of ticks) {
+      // 付いたフレームの刻みは境目なので飛ばす
+      if (ups.some((it) => it.start === frame || it.end === frame + 1)) continue;
+      const on = ups.some((it) => it.start < frame && frame < it.end);
+      seen.add(on);
+      expect(amount).toBeCloseTo(base * dealt * (on ? maxHp : 1), 6);
+    }
+    expect(seen.size).toBe(2);
+  });
+});
+
 it('heals until the end of the battle with durationUntil "battleEnd", and rejects it without an amount or with another duration', () => {
   const raw = rawDefinition(EMMA_TU) as unknown as Json;
   const heal = raw.skills.skill1!.effects.find((e) => e.kind === 'heal')!;
