@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "resourceId": 836,
-  "checkedAt": "2026-10-18",
+  "checkedAt": "2027-01-02",
   "skills": {
     "skill1": {
       "effects": [
@@ -31,18 +31,32 @@
       ]
     },
     "skill2": {
-      "effects": [],
-      "notes": [
+      "effects": [
         {
-          "ja": "通常攻撃 60 回ごとの、残りの HP の割合が最も低い味方 2 機の受ける HP 回復量▲は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "Incoming Healing up on the 2 allies with the lowest HP ratio every 60 normal attacks does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp",
+          "kind": "timed",
+          "trigger": {
+            "count": "normalShot",
+            "everyRef": 1
+          },
+          "target": "lowestHpRatio",
+          "targetCountRef": 2,
+          "buffType": "buff",
+          "stat": "healTaken",
+          "ref": 3,
+          "durationRef": 4,
+          "assumes": {
+            "ja": "通常攻撃 60 発ごとに、そのフレームの HP の割合が低い順の味方 2 機（自分も候補。同値は枠の若い順。C-0567）へ付く。並びはバーストの持続回復と同じ決め方で、実機では被弾で HP の割合が下がった味方が先に選ばれうる。受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "Every 60 normal-attack shots, applied to the 2 allies with the lowest HP ratio on that frame (self included; ties go to the leftmost slots; C-0567). The ranking is the same as for the Burst heal over time; in game, allies whose HP ratio dropped from damage can be chosen first. Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
+          },
           "claims": [
             "C-0316",
-            "C-0321"
+            "C-0321",
+            "C-0567",
+            "C-1857"
           ]
-        },
+        }
+      ],
+      "notes": [
         {
           "ja": "通常攻撃 120 回ごとの、残りの HP の割合が最も低い味方 2 機の受けるダメージ▼は、防御系でダメージに関係しない",
           "en": "Damage Taken down on the 2 allies with the lowest HP ratio every 120 normal attacks is defensive and does not affect damage",

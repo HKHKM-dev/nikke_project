@@ -168,7 +168,7 @@ export type StacksFrom = { counter: CounterId } | { state: NamedStateId } | { al
  * 閉じない。同じフレーム f に同じ状態が付いた件の列は閉じない（付与が勝つ）。段は、条件なし（と usedBurst だけ）は 1、件を見る
  * 条件つきは 1.5。消去（Cancels。解除不可の件も閉じる）は別の種類（cancelState）。
  * きっかけに「〈名前〉のフルスタック状態の時」（{ fullStack }）も書け、そのときは消費と同じく同じフレームに付いた件も閉じる
- * （plan/design-phantom.md 2.3 節。V-0839）。{ applied } は target が self のときだけで、条件は selfState だけ
+ * （plan/design-phantom.md 2.3 節。V-0839）。{ applied } は target が self か allies のときだけで、条件は selfState だけ
  * （plan/design-shiratsuru-proof-clear.md 2.1 節）
  */
 export type RemoveStateEffect = {

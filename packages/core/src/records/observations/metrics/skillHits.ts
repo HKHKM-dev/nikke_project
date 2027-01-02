@@ -26,6 +26,7 @@ import {
   stateEndFrames,
 } from '../../../sim/effects/holders.ts';
 import type { NamedStateId } from '../../../skills/states.ts';
+import type { SkillSlot } from '../../../skills/types.ts';
 import type { CompareSpec } from '../types.ts';
 import { firstCount, type Metric, type MetricContext, slotIndexOf, slotOf, withArgs } from './context.ts';
 
@@ -506,6 +507,18 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
             .map((i) => i.start),
         ),
       ].map(at);
+    // 枠のスロット skill の、状態の名前の無い維持つきの効果が付いたフレーム（録画では、左下にそのスキルの表示が出たフレーム）（V-1086）
+    case 'timedStart':
+      return [
+        ...new Set(
+          itemsOf(result.history, {
+            sourceSlotIndex: slotIndex,
+            named: false,
+            skill: ctx.args.skill as SkillSlot,
+            kind: 'timed',
+          }).map((i) => i.start),
+        ),
+      ].map(at);
     // 枠の自分への現在の HP▼ のフレーム（録画では、枠の HP のバーが下がったフレーム）（V-0729）
     case 'currentHpDown':
       return result.instants
@@ -522,7 +535,7 @@ function eventPointsOf(result: SimResult, ctx: MetricContext): EventPoint[] {
       return counterUpFramesOf(result, slotIndex, String(ctx.args.counter)).map(at);
     default:
       throw new Error(
-        `event は skillHit・dot・dotApply・dotTick・burstHit・activation・heal・healTick・stateStart・stateEnd・currentHpDown・hpRise・shot・counterUp（${String(ctx.args.event)}）`,
+        `event は skillHit・dot・dotApply・dotTick・burstHit・activation・heal・healTick・timedStart・stateStart・stateEnd・currentHpDown・hpRise・shot・counterUp（${String(ctx.args.event)}）`,
       );
   }
 }

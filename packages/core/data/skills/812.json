@@ -1,7 +1,7 @@
 {
   "formatVersion": 1,
   "resourceId": 812,
-  "checkedAt": "2026-11-28",
+  "checkedAt": "2027-01-02",
   "skills": {
     "skill1": {
       "effects": [
@@ -27,13 +27,24 @@
       "notes": []
     },
     "skill2": {
-      "effects": [],
-      "notes": [
+      "effects": [
         {
-          "ja": "バースト I 段階突入時の、残りの HP の値が最も低い味方 3 機への受けるHP回復量▲（10 秒）は、それ自体は与ダメージを変えない（HP を読む効果のある部隊でだけ効く）",
-          "en": "The Incoming Healing increase (10 s) on the three allies with the lowest remaining HP on entering Burst Stage 1 does not change damage by itself (it matters only with an effect reading HP in the team)",
-          "kind": "indirect",
-          "path": "hp"
+          "kind": "timed",
+          "trigger": "burstStage1Enter",
+          "target": "lowestHp",
+          "targetCountRef": 1,
+          "buffType": "buff",
+          "stat": "healTaken",
+          "ref": 2,
+          "durationRef": 3,
+          "assumes": {
+            "ja": "バースト I 段階に入ったフレームの、残りの HP の値（HP の割合 × 最終最大HP）が低い順の味方 3 機（自分も候補。同値は枠の若い順で、確かめていない）へ付く。並びはバーストの回復と同じ決め方で、実機では被弾で HP が減った味方が選ばれうる。受けるHP回復量▲は、与えるHP回復量▲と掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）",
+            "en": "Applied to the 3 allies with the lowest remaining HP (HP ratio × final max HP) on the frame Burst Stage 1 is entered (self included; ties go to the leftmost slots, unverified). The ranking is the same as for the Burst heal; in game an ally that lost HP from hits can be chosen. Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
+          },
+          "claims": [
+            "C-1630",
+            "C-1857"
+          ]
         }
       ]
     },

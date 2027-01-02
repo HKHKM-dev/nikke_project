@@ -1,0 +1,29 @@
+{
+  "id": "C-1885",
+  "text": "フォルクヴァンの S1（最終攻撃力が最も高い味方 2 機へのバリアと受けるHP回復量▲。説明文にきっかけなし）は、戦闘開始から 30 秒ごと（ceil の周期で 1765f）に発動する",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "反復実測",
+  "basis": "`0309-06`。V-1086",
+  "model": "反映（`data/skills/242.json` の skill1 の effects[0] の `everySeconds: 30`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/242.json の skill1 の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "0309",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "runs": [
+    {
+      "recording": "0309",
+      "decided": "1・3・5 回目（0309-02 の説明にある回。約 3530f ごと）",
+      "reproduced": "2 回目と 4 回目（30 秒ごとなら出る時刻を見て、S2 の帯の上に見つけた）",
+      "observations": ["0309-06"]
+    }
+  ],
+  "parameterFree": "周期は C-0502 の ceil(30 ÷ 0.017) = 1765"
+}

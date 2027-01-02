@@ -178,7 +178,7 @@ function fullCharacter(c: CompositionCharacter, index: number): Required<Composi
 
 /**
  * 編成で決まる対象の枠（順位の順）。編成で決まる対象かは skills/targets.ts の needsFixedTargets で見る。heal が持つのは、両隣と
- * 基本バースト段階と allies の excludeSelf と、heal にだけ書ける対象（HEAL_ONLY_TARGETS。空でない全部の枠。lowestHpRatio は HP の割合の
+ * 基本バースト段階と allies の excludeSelf と、HEAL_ONLY_TARGETS（timed の healTaken も。空でない全部の枠。lowestHpRatio は HP の割合の
  * 想定の順、lowestHp・topDefense は枠の順で、並びは発火の時に sim/effects/holders/views.ts の rankContext が決める）だけ。
  * targetSquad = 部隊が自分と同じ枠（自分を含む。枠の順）、targetCharacter = resourceId がそれの枠（「自分の王」。いなければ空。
  * plan/design-chime.md 2.1 節）、
@@ -201,11 +201,11 @@ export function fixedTargetsOf(
   /** targetState が時間で変わる状態なら true（isHeldTargetState）。状態で絞らず、発火のフレームに絞る */
   held = false,
 ): number[] | undefined {
-  // heal にだけ書ける対象（HEAL_ONLY_TARGETS）は、空でない全部の枠が候補（自分も）。並びは発火のフレームの値で
+  // HEAL_ONLY_TARGETS は、空でない全部の枠が候補（自分も）。並びは発火のフレームの値で
   // sim/effects/holders/views.ts の rankContext が決め、先頭の N 枠は skills/targets.ts が取る（plan/design-heal-target-rank.md 2.2・2.3 節）。
   // 文脈の無い呼び出しの並びは、「残りの HP の割合が最も低い味方」なら枠の HP の割合の想定（省略は満タン）の低い順・同値は枠の若い順
   // （C-0567。plan/design-skill-stage8.md 1.1 節）、ほかは枠の順
-  if (effect.kind === 'heal' && isHealOnlyTarget(effect.target)) {
+  if ((effect.kind === 'heal' || isUnnamedTimed(effect)) && isHealOnlyTarget(effect.target)) {
     const slots = characters.flatMap((c, i) => (c === null ? [] : [i]));
     if (effect.target !== 'lowestHpRatio') return slots;
     const ratio = (i: number) => characters[i]?.hpRatio ?? 1;
@@ -356,7 +356,7 @@ export function resolveSelfHp<E extends SkillEffect>(
 
 /**
  * 定義のうち、枠の HP の割合の想定（TeamSlotInput.hpRatio）を読む効果があるか。self は自分の HP の割合の条件（condition.selfHp・
- * トリガー { selfHpAtMostRef }）、lowestHpRatioTarget は「残りの HP の割合（値）が最も低い味方」が対象の回復（lowestHpRatio・lowestHp。編成の全員の想定を読む。
+ * トリガー { selfHpAtMostRef }）、lowestHpRatioTarget は「残りの HP の割合（値）が最も低い味方」が対象の効果（lowestHpRatio・lowestHp。編成の全員の想定を読む。
  * fixedTargetsOf）。画面は、これがあるスロットにだけ想定の欄を出す（apps/web/src/inputView.ts）
  */
 export function hpRatioReadersOf(definition: SkillDefinition): { self: boolean; lowestHpRatioTarget: boolean } {
@@ -367,7 +367,7 @@ export function hpRatioReadersOf(definition: SkillDefinition): { self: boolean; 
         ('condition' in e && e.condition?.selfHp !== undefined) || ('trigger' in e && isSelfHpAtMostTrigger(e.trigger)),
     ),
     lowestHpRatioTarget: effects.some(
-      (e) => e.kind === 'heal' && (e.target === 'lowestHpRatio' || e.target === 'lowestHp'),
+      (e) => 'target' in e && (e.target === 'lowestHpRatio' || e.target === 'lowestHp'),
     ),
   };
 }

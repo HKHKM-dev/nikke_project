@@ -69,6 +69,7 @@ import {
 } from './condition.ts';
 import {
   HEAL_ONLY_TARGET,
+  rejectHealTargetFilters,
   parseAlliesCount,
   parsePersonaTargetFields,
   parseTargetClass,
@@ -134,7 +135,7 @@ function validateScaling(scaling: BuffScaling | undefined, stat: BuffStat, path:
 /**
  * timed だけに書ける scaling。発動者の最大HP 基準（casterMaxHp）は対象の枠ごとに件の列で直し（plan/design-hp-ratio-readers.md 9 節）、
  * 最終最大装弾数 1 発ごと（perFinalMaxAmmo）と失った HP 1% ごと（perLostHp）は使い手が timed だけ（plan/design-emilia.md 2.1 節・
- * plan/design-guillotine.md 2.1 節）。passive と状態の中身は拒む
+ * plan/design-guillotine.md 2.1 節）。passive と状態の中身は拒む（casterMaxHp は状態の中身にも書ける。parse/state.ts）
  */
 export function rejectTimedOnlyScaling(scaling: BuffScaling | undefined, path: string): void {
   if (scaling === 'casterMaxHp' || scaling === 'perFinalMaxAmmo' || scaling === 'perLostHp')
@@ -410,7 +411,15 @@ function parseTimedTarget(
   path: string,
 ): { target: BuffTarget; narrowing: TimedNarrowing; count: ReturnType<typeof parseTargetCount> } {
   const target = oneOf(BUFF_TARGETS, v.target, `${path}.target`);
-  if (isHealOnlyTarget(target)) fail(`${path}.target`, HEAL_ONLY_TARGET(target));
+  // 残りの HP の順位は、受ける HP 回復量▲ にも書ける（plan/design-hp-heal-over-time.md 2.4 節）
+  if (isHealOnlyTarget(target)) {
+    if (stat !== 'healTaken' || target === 'topDefense' || isAppliedTrigger(trigger))
+      fail(`${path}.target`, HEAL_ONLY_TARGET(target));
+    rejectHealTargetFilters(v, target, path);
+    // 件の一覧の段 2 は、条件・確率・強化を見ない（topAttack と同じ）
+    if (v.condition !== undefined || v.amplifies !== undefined || isChanceTrigger(trigger))
+      fail(`${path}.target`, `a conditional, chance or amplifies effect cannot target "${target}"`);
+  }
   // { applied } の効果は順位の対象・強化を書けない（使い手がいない。plan/design-skill-stage4.md 論点 6）。条件は
   // 自分の状態（selfState）だけ書ける（parseTimedCondition が CONDITION_KEYS_OF.selfStateOnly で見る。
   // plan/design-mint-prika.md 2.3 節）

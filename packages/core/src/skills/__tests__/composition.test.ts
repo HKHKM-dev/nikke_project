@@ -181,7 +181,5 @@ describe('編成で決まる対象の枠（fixedTargetsOf）', () => {
     // 読み込みを通さずに作った効果。枠を書かないので、対象の判定（skills/targets.ts）が枠の無い対象として落とす
     const leftmostGrant = { ...effectOf(grant), targetLeftmost: true } as ReturnType<typeof effectOf>;
     expect(fixedTargetsOf(leftmostGrant, team, 0)).toBeUndefined();
-    const lowestHpTimed = { ...effectOf(timed), target: 'lowestHpRatio' } as ReturnType<typeof effectOf>;
-    expect(fixedTargetsOf(lowestHpTimed, team, 0)).toBeUndefined();
   });
 });

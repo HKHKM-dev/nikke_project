@@ -156,7 +156,7 @@ describe('常時の selfHp の書けない stat', () => {
 describe('発動者の最大HP 基準（casterMaxHp）の書ける所', () => {
   const ade = () => JSON.parse(readFileSync(new URL('../../data/skills/310.json', import.meta.url), 'utf8'));
 
-  it('rejects casterMaxHp outside max HP stats, in passive, and in state contents', () => {
+  it('rejects casterMaxHp outside max HP stats and in passive, and accepts it in state contents', () => {
     const attack = ade();
     attack.skills.burst.effects[0].stat = 'attack';
     expect(() => parseSkillDefinition(attack)).toThrow(/casterMaxHp is only allowed with stat "maxHp" or "maxHpOnly"/);
@@ -172,6 +172,6 @@ describe('発動者の最大HP 基準（casterMaxHp）の書ける所', () => {
       state: 'barrier',
       contents: [{ stat, ref, scaling }],
     };
-    expect(() => parseSkillDefinition(state)).toThrow(/casterMaxHp is only allowed in timed/);
+    expect(parseSkillDefinition(state).skills.burst.effects[0]).toMatchObject({ contents: [{ stat, ref, scaling }] });
   });
 });

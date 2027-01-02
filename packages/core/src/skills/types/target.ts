@@ -21,12 +21,12 @@ export type TargetAdjacent = true | 'right';
  * lowestHpRatio = 「残りの HP の割合が最も低い味方 N 機」（回復の発火のフレームの HP の割合（枠の想定 TeamSlotInput.hpRatio を
  * 最大HP のみ▲・現在の HP▼ で下げ、量で追う回復で戻した割合。sim/effects/holders/hpViews.ts の selfHpRatioAt）の低い順。
  * 同値は枠の若い順（C-0567）。自分も候補。候補の枠は skills/composition.ts が決める。
- * plan/design-skill-stage8.md 1.1 節・plan/design-hp-ratio-readers.md 2.2 節）。N は topAttack と同じ欄。heal にだけ書ける。
+ * plan/design-skill-stage8.md 1.1 節・plan/design-hp-ratio-readers.md 2.2 節）。N は topAttack と同じ欄。heal と、timed の healTaken にだけ書ける。
  * 定義を書くときの決まり: 被弾した味方が選ばれうることを assumes に書く。
  * lowestHp = 「残りの HP の値が最も低い味方 N 機」（回復の発火のフレームの HP の割合 × 最終最大HP の低い順。時点は lowestHpRatio と
  * 同じ。同値は枠の若い順・確かめていない）。topDefense = 「最終防御力が最も高い味方 N 機」（発火のフレームの最終防御力の高い順。
- * 同値は枠の若い順・確かめていない）。どちらも自分も候補で、N は topAttack と同じ欄。heal にだけ書ける
- * （plan/design-heal-target-rank.md 2.2・2.3 節）。
+ * 同値は枠の若い順・確かめていない）。どちらも自分も候補で、N は topAttack と同じ欄。heal と、
+ * lowestHp は timed の healTaken にだけ書ける（plan/design-heal-target-rank.md 2.2・2.3 節・plan/design-hp-heal-over-time.md 2.4 節）。
  * appliedCaster = 「〈状態〉のスキル発動者に」（そのフレームにきっかけの状態を付けた枠。plan/design-mint-prika.md 2.4 節）。
  * { applied } のきっかけの timed・付与にだけ書ける
  */
@@ -55,7 +55,7 @@ export const BUFF_TARGETS = [
 ] as const satisfies readonly BuffTarget[];
 
 /**
- * heal にだけ書ける対象（plan/design-heal-target-rank.md 2.2・2.3 節）。lowestHpRatio = 残りの HP の割合が最も低い味方、
+ * heal（HP の順位の 2 つは timed の healTaken も）にだけ書ける対象（plan/design-heal-target-rank.md 2.2・2.3 節）。lowestHpRatio = 残りの HP の割合が最も低い味方、
  * lowestHp = 残りの HP の値が最も低い味方、topDefense = 最終防御力が最も高い味方。どれも発火のフレームの値で並べ、同値は枠の若い順
  */
 export const HEAL_ONLY_TARGETS = ['lowestHpRatio', 'lowestHp', 'topDefense'] as const satisfies readonly BuffTarget[];

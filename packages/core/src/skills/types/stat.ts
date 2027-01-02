@@ -300,7 +300,7 @@ export function isEnemyHeldStat(stat: string): boolean {
  * 未確定）、
  * copyTopAttack = バフ前攻撃力が最も高い味方 1 機（自分も候補。空枠は除く）のバフ前攻撃力 × 比率の固定加算
  * （stat が attack のときだけ。「攻撃力が最も高い味方 1 機の攻撃力のコピー X%」。順位も写す値も「最終」の付かない攻撃力で読む。V-0627）、
- * casterMaxHp = 発動者のバフ前の最大HP × 比率を対象の最大HP に足す（stat が maxHp・maxHpOnly の timed だけ。
+ * casterMaxHp = 発動者のバフ前の最大HP × 比率を対象の最大HP に足す（stat が maxHp・maxHpOnly の timed と状態の中身だけ。
  * 「スキル発動者基準で最大HP（のみ）X%▲」。対象の比率は X × 発動者のバフ前の最大HP ÷ 対象のバフ前の最大HP で、件の列を対象の枠ごとに
  * 作る時に直す（sim/effects/holders.ts）。plan/design-hp-ratio-readers.md 9 節の論点 8。V-0730）。定義を書くときの決まり: 自分にだけ付く効果には
  * 書かない（比率は X のままなので ratio で書く）、
