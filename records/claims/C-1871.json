@@ -1,0 +1,16 @@
+{
+  "id": "C-1871",
+  "text": "クレイの S2 の「デバフ効果免疫 1 個」は、A2 のバーストの B モードを丸ごと防ぐ。現在の HP▼も、攻撃力▲・チャージ速度▲も付かず、免疫は使われて消える",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1734-09`・`1734-10`。V-1078",
+  "model": "反映（`skills/buffType.ts` の `REMOVED_STATES`）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/551.json の skill2 の effects[1]"]
+  },
+  "decidedOn": [],
+  "parameterFree": "外れるか・防ぐかだけの仮説で、免疫の付く時・S1 の時刻（C-0822）と、効果の付き始め・値・長さは説明文と確定の結論。合わせた値は無い"
+}
