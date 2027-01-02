@@ -19,6 +19,7 @@ export function createHpViews({
   activeAt,
   frames,
   healTracks,
+  options,
   passive,
   readItems,
   recordHeal,
@@ -296,19 +297,32 @@ export function createHpViews({
     return current + e >= cap ? (slots[slotIndex]?.hpRatio ?? 1) : (current + e) / max;
   };
   /**
-   * 履歴に置く、枠の HP の割合の段（selfHpRatioAt を毎フレーム取り、値の変わったフレームだけを残す）。最大HP のみ▲ も現在の
-   * HP▼ も無い枠は割合が動かない（回復も戻さない）ので 1 段。ループの後に呼ぶ
+   * 履歴に置く、枠の HP の割合の段（値の変わったフレームだけを残す）。最大HP のみ▲ も現在の HP▼ も無い枠は割合が動かない
+   * （回復も戻さない）ので 1 段。ループの後に呼ぶ
    */
   const hpRatioStepsOf = (slotIndex: number): HpRatioSteps => {
     if (!maxHpOnlyMoves[slotIndex] && hpDowns[slotIndex]!.frames.length === 0)
       return { frames: [0], ratios: [selfHpRatioAt(slotIndex, 0)] };
-    const steps = { frames: [] as number[], ratios: [] as number[] };
-    for (let f = 0; f < Math.max(frames, 1); f++) {
-      const ratio = selfHpRatioAt(slotIndex, f);
-      if (steps.ratios.at(-1) === ratio) continue;
-      steps.frames.push(f);
-      steps.ratios.push(ratio);
-    }
+    const every = Array.from({ length: Math.max(frames, 1) }, (_, f) => f);
+    const stepsAt = (at: readonly number[]): HpRatioSteps => {
+      const steps = { frames: [] as number[], ratios: [] as number[] };
+      for (const f of at) {
+        const ratio = selfHpRatioAt(slotIndex, f);
+        if (steps.ratios.at(-1) === ratio) continue;
+        steps.frames.push(f);
+        steps.ratios.push(ratio);
+      }
+      return steps;
+    };
+    if (restores[slotIndex]!.list.length > 0) return stepsAt(every);
+    // 量で追う回復が無ければ、割合は最大HP の件の境目（付いた次のフレームと終わり）と現在の HP▼ の次のフレームでだけ変わる
+    const edges = new Set([0]);
+    for (const v of maxHpViews[slotIndex] ?? [])
+      for (const it of readItems(v.track)) edges.add(it.start + 1).add(it.end);
+    for (const f of hpDowns[slotIndex]!.frames) edges.add(f + 1);
+    const steps = stepsAt([...edges].filter((f) => f < every.length).sort((x, y) => x - y));
+    if (options.verifyItems === true && JSON.stringify(steps) !== JSON.stringify(stepsAt(every)))
+      throw new Error(`hp ratio steps miss a change: slot ${slotIndex}`);
     return steps;
   };
   /** 1 パス目の発火の文脈の selfHp（以下の形だけ。以上の形が来たら定義の読み込みの漏れなので投げる） */

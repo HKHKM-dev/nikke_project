@@ -67,6 +67,7 @@ export type ShooterPhase =
   /** 込め終えて 1 発目の遅延中（wait が切れたら撃つ。マガジンの状態はここで戻す） */
   | 'priming';
 
+/** 射手の状態。欄は初めから全部持たせ、消すときは undefined を入れる（欄を足し引きすると実行エンジンが遅い形で扱う） */
 export type ShooterState = {
   phase: ShooterPhase;
   /** 残弾 */
@@ -83,35 +84,35 @@ export type ShooterState = {
   idleFrames: number;
   /**
    * 最終弾を撃って始めたリロードの最中か、その込め終わりの 1 発目を待っている（fire が付け、マガジンを戻すとき・弾丸チャージで満タンに
-   * したとき・構え直し（reaimShooter）で消す）。残弾数減少・ハイド中のリロードには付かない。無ければキーごと無い
+   * したとき・構え直し（reaimShooter）で消す）。残弾数減少・ハイド中のリロードには付かない。無ければ undefined
    */
-  lastShotReload?: true;
+  lastShotReload: true | undefined;
   /**
    * 最終弾から始めた全弾リロード（分割でない・ハイド中でない・押下チャージ型でない）で込め終えて 1 発目を待つ間（priming）の、ゲームの込め終わり
    * （RELOADING のバーが消える）の時の wait。射手は込め終わりの k 前に残弾を満たす（cadence.ts の fullReloadFrames）ので、wait がこれより
-   * 大きい間はゲームではまだリロード中（weaponFreeFrameAtSwap）。lastShotReload があるときだけ意味を持つ。無ければキーごと無い
+   * 大きい間はゲームではまだリロード中（weaponFreeFrameAtSwap）。lastShotReload があるときだけ意味を持つ。無ければ undefined
    */
-  reloadEndWait?: number;
+  reloadEndWait: number | undefined;
   /** 次に何かが起きるまでの残りフレーム（初弾遅延・チャージ・リロードの 1 回分） */
   wait: number;
   /** レート蓄積（非チャージ武器の 2 発目以降） */
   acc: number;
   /** 直前に撃った射撃で残弾が 0 になったか（「最後の弾丸」の印。stepShooter が撃ったフレームだけ意味を持つ） */
   lastShot: boolean;
-  /** 分割リロードの、込め始めの前の弾を込めない 1 段の最中（C-0154）。無ければキーごと無い */
-  reloadLead?: true;
-  /** ハイド中に始めたリロード（明けるまでに込め終わらなければ取り消す）。無ければキーごと無い */
-  hideReload?: true;
+  /** 分割リロードの、込め始めの前の弾を込めない 1 段の最中（C-0154）。無ければ undefined */
+  reloadLead: true | undefined;
+  /** ハイド中に始めたリロード（明けるまでに込め終わらなければ取り消す）。無ければ undefined */
+  hideReload: true | undefined;
   /**
    * 狙えない窓の始まりから D（WeaponModel.hideDetectFrames）までの待ちと、チャージの途中だった枠の部分チャージの発までの待ち
-   * （beginHide・stepHide。plan/design-hide-reload-detect.md 案 A）。無ければキーごと無い
+   * （beginHide・stepHide。plan/design-hide-reload-detect.md 案 A）。無ければ undefined
    */
-  hidePending?: HidePending;
+  hidePending: HidePending | undefined;
   /**
    * ハイド中のリロードを始めたフレームから見た、リロードの始まり（RELOADING のバーの 0 の点）までのフレーム（負は前。射撃姿勢維持型の
-   * 姿勢の終わりを待つ分と、D から数える分。hideShooter が書き、1 パス目が ShotLog.hideReloadStarts に移して消す）。無ければキーごと無い
+   * 姿勢の終わりを待つ分と、D から数える分。hideShooter が書き、1 パス目が ShotLog.hideReloadStarts に移して消す）。無ければ undefined
    */
-  hideReloadStartIn?: number;
+  hideReloadStartIn: number | undefined;
   /**
    * チャージ武器の、前の発（押下チャージ型のリロードの後は、込め終えてから解放の分の後）からのフレーム数。入力が UP の、リロードの後と
    * 狙えない窓の明けの 1 発目は、決めた待ちから逆に数えた値（elapsedForWait）から始める。
@@ -122,11 +123,11 @@ export type ShooterState = {
    * V-0403・V-0407・V-0410）。速度が下がるとき（▲の切れ目）も、SR（ココア）と RL（ユニ・I-DOLL・フラワー）で同じ規則と合った（C-0528・C-0529。V-0412・V-0413）。
    * 入力が UP の、明けとリロードの後の 1 発目も同じ規則（SR と RL の、速くなる回・遅くなる回。V-1058）。
    * 戦闘開始・持ち替えた武器・弾丸チャージや装弾数無限で込め終えたマガジンの 1 発目、押下チャージ型の明けは、確かめていないので持たない
-   * （その時に待ちを決める）。リロード中も持たない。無ければキーごと無い
+   * （その時に待ちを決める）。リロード中も持たない。無ければ undefined
    */
-  chargeElapsed?: number;
-  /** 持ち替えの時の残弾で戻ったフレーム（resumeKeptShooter）。同じフレームの残弾数減少まで、残弾を最大に削らない。無ければキーごと無い */
-  keptAmmo?: true;
+  chargeElapsed: number | undefined;
+  /** 持ち替えの時の残弾で戻ったフレーム（resumeKeptShooter）。同じフレームの残弾数減少まで、残弾を最大に削らない。無ければ undefined */
+  keptAmmo: true | undefined;
 };
 
 /** 窓の始まりの後の待ち（ShooterState.hidePending） */
@@ -164,6 +165,14 @@ export function initialShooter(
     wait: firstShotFrames(shot, model, params),
     acc: 0,
     lastShot: false,
+    lastShotReload: undefined,
+    reloadEndWait: undefined,
+    reloadLead: undefined,
+    hideReload: undefined,
+    hidePending: undefined,
+    hideReloadStartIn: undefined,
+    chargeElapsed: undefined,
+    keptAmmo: undefined,
   };
 }
 
@@ -187,7 +196,7 @@ export function weaponChangeShooter(
  * 1 段（reloadLead）を待つ（最終弾 → 込め終わりが段の数 + 1 段ぶん。C-0154）
  */
 function beginReload(state: ShooterState, params: FiringParams): void {
-  delete state.chargeElapsed;
+  state.chargeElapsed = undefined;
   state.phase = 'reloading';
   if (params.splitReload) state.reloadLead = true;
 }
@@ -209,7 +218,7 @@ function firstChunkFrames(shot: ShotParams, model: WeaponModel, params: FiringPa
  */
 function loadChunks(state: ShooterState, shot: ShotParams, model: WeaponModel, params: FiringParams): boolean {
   for (;;) {
-    if (state.reloadLead) delete state.reloadLead;
+    if (state.reloadLead) state.reloadLead = undefined;
     else state.ammo = Math.min(params.maxAmmo, state.ammo + reloadChunkAmmo(params.maxAmmo, params.reloadBullet));
     if (state.ammo < params.maxAmmo) {
       const chunk = ceilChunkFrames(params);
@@ -296,8 +305,8 @@ function fire(state: ShooterState, shot: ShotParams, model: WeaponModel, params:
 
 /** マガジンを戻す（込め終えて 1 発目を撃つフレーム。MG のレートもここで最初に戻す） */
 function startMagazine(state: ShooterState): void {
-  delete state.lastShotReload;
-  delete state.reloadEndWait;
+  state.lastShotReload = undefined;
+  state.reloadEndWait = undefined;
   state.phase = 'ready';
   state.shotsInMagazine = 0;
   state.spunShots = 0;
@@ -411,9 +420,9 @@ export function refillAmmo(
   if (amount <= 0 || state.keptAmmo) return;
   state.ammo = Math.min(params.maxAmmo, state.ammo + amount);
   if (state.phase === 'reloading' && state.ammo >= params.maxAmmo) {
-    delete state.reloadLead;
-    delete state.lastShotReload;
-    delete state.reloadEndWait;
+    state.reloadLead = undefined;
+    state.lastShotReload = undefined;
+    state.reloadEndWait = undefined;
     state.phase = 'priming';
     state.wait = Math.max(0, reloadFirstShotFrames(shot, model, params) - 1);
   }
@@ -432,7 +441,7 @@ export function drainAmmo(
   params: FiringParams,
   startOffset = 0,
 ): void {
-  delete state.keptAmmo;
+  state.keptAmmo = undefined;
   if (amount <= 0 || params.infiniteAmmo) return;
   state.ammo = Math.max(0, state.ammo - amount);
   if (state.ammo > 0 || state.phase === 'reloading') return;
@@ -457,7 +466,7 @@ export function resumeAfterLastShotRefill(
 ): boolean {
   if (state.phase !== 'reloading' || state.ammo <= 0) return false;
   state.phase = 'ready';
-  delete state.reloadLead;
+  state.reloadLead = undefined;
   state.lastShot = false;
   state.wait = isChargeWeapon(shot) ? Math.max(0, chargeShotIntervalFrames(params, model) - 1) : 0;
   if (isChargeWeapon(shot)) state.chargeElapsed = 0;
@@ -486,8 +495,8 @@ export function resumeShooter(
 ): void {
   // リロード中・込め終えて 1 発目を待っていた枠と、待ちを渡した枠は、込め終えたマガジンの 1 発目から（スピンアップも最初から）
   if (state.phase !== 'ready' || wait !== undefined) startMagazine(state);
-  delete state.reloadLead;
-  delete state.chargeElapsed;
+  state.reloadLead = undefined;
+  state.chargeElapsed = undefined;
   state.ammo = params.maxAmmo;
   state.lastShot = false;
   state.wait = wait ?? reloadFirstShotFrames(shot, model, params);
@@ -777,11 +786,11 @@ function settleHide(state: ShooterState, shot: ShotParams, model: WeaponModel, p
     // 満ちていた枠: 待ちを数えず、このフレームの stepShooter が決める待ち（前の発からの経過とこのフレームのチャージ時間）が 0 の
     // フレームに撃つ（ふだんの刻みと同じ時刻）。リロードは、射撃姿勢維持型はこの発の姿勢の終わりから、ほかの武器はこの発から
     if (state.phase === 'reloading') {
-      delete state.hidePending;
+      state.hidePending = undefined;
       return null;
     }
     if (framesToNextShot(state, params, model) > 0) return null;
-    delete state.hidePending;
+    state.hidePending = undefined;
     fireAndHide(state, shot, model, params);
     return 1;
   }
@@ -791,7 +800,7 @@ function settleHide(state: ShooterState, shot: ShotParams, model: WeaponModel, p
     pending.progress = partialChargeProgress(state, shot, model, params) ?? pending.progress;
   }
   if (pending.framesLeft > 0) return null;
-  delete state.hidePending;
+  state.hidePending = undefined;
   if (!charging) {
     hideShooter(state, shot, model, params);
     return null;
@@ -838,11 +847,11 @@ export function unhideShooter(
   params: FiringParams = firingParams(shot),
   shorterFrames = 0,
 ): void {
-  delete state.hidePending;
+  state.hidePending = undefined;
   if (state.hideReload) {
-    delete state.hideReload;
+    state.hideReload = undefined;
     if (state.phase === 'reloading') {
-      delete state.reloadLead;
+      state.reloadLead = undefined;
       state.phase = 'ready';
       state.wait = 0;
     }
@@ -863,8 +872,8 @@ export function reaimShooter(
   params: FiringParams = firingParams(shot),
   shorterFrames = 0,
 ): void {
-  delete state.lastShotReload;
-  delete state.reloadEndWait;
+  state.lastShotReload = undefined;
+  state.reloadEndWait = undefined;
   if (state.phase === 'reloading') return;
   if (state.phase === 'ready' && stoppedFrames >= shot.rateOfFireResetTime * FRAMES_PER_GAME_SECOND) {
     state.shotsInMagazine = 0;
@@ -874,7 +883,7 @@ export function reaimShooter(
   // チャージは狙えない間には進まないので、込め終えて 1 発目を待っていた枠も明けからチャージする（入力が UP のチャージ武器は、
   // リロードの完了が窓の終わりに近く、残りの待ちのほうが長ければそちら。C-0537。押下チャージ型は確かめていない）
   const left = framesToNextShot(state, params, model);
-  delete state.chargeElapsed;
+  state.chargeElapsed = undefined;
   // 入力が UP の RL は、明けの構えが戦闘開始より 1f 短い（C-0229。V-0143）。チャージの無い武器は構え（C-0114）
   const first = Math.max(0, windowEndFirstShotFrames(shot, model, params) - shorterFrames);
   const keep = isChargeWeapon(shot)
