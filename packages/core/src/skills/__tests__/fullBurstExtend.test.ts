@@ -78,7 +78,7 @@ describe('ソーダ：トゥインクルバニーの時間延長（ラム + デ�
   });
 
   // 3 段階に入って延長を予約した後、ソーダが III を撃つ前に戦闘が終わると、予約は窓に足されないまま残る。その延長も即時効果の記録
-  // （画面と trace）に残さない（sim/frame/firstPass.ts の戦闘の終わりの pendingExtensions）
+  // （画面と trace）に残さない（sim/frame/firstPass/burst.ts の戦闘の終わりの pendingExtensions）
   it('戦闘の終わりまで窓に足されずに残った延長は、即時効果の記録に残さない', () => {
     const full = planTeamRun(team());
     const reserved = full.instants.find((x) => x.effect.kind === 'fullBurstExtend')!.frame;

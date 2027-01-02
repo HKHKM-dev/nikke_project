@@ -144,7 +144,7 @@ export function validatePredictions(
       Number(f.verification.slice(2)) > LAST_V_WITHOUT_BUFF_TYPE &&
       (f.hypotheses.some((h) => lacksBuffType(h.override)) || f.targets.some((t) => lacksBuffType(t.setup)))
     )
-      errors.push(`${at}: addEffects の timed・state に buffType が要る（plan/skills-guide.md）`);
+      errors.push(`${at}: addEffects の timed に buffType が要る（plan/skills-guide.md）`);
     for (const [id, v] of Object.entries(f.values ?? {})) {
       if (observationById.has(id)) errors.push(`${at}: values の id ${id} が観測値の id と重なる`);
       if (!isObservationValue(v)) errors.push(`${at}: values の ${id} は数か数の配列`);

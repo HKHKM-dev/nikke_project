@@ -315,7 +315,7 @@ describe('buildInputView: team settings', () => {
   });
 });
 
-// 育成のマスタ（画面は起動時に読む。App.tsx の loadBuildMasters）
+// 育成のマスタ（画面は起動時に読む。useMasters.ts の loadBuildMasters）
 const masters = Object.fromEntries(
   Object.keys(MASTER_FILES).map((k) => [
     k,

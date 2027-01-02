@@ -50,7 +50,7 @@ export function createDamageGauges({
     every: number;
     /**
      * V-0692（ラピ：レッドフードの粘着榴弾の付着。C-0991）: 回数の間隔の変更（cycleEvery の shotCounts）の窓の中の間隔。射撃の止まり
-     * （../firstPass.ts の shotPauseTrackers）と同じく、窓の中は通算の回数が窓の間隔の倍数に届いた発で発火する（C-0727）
+     * （../shotPauses.ts の shotPauseTrackers）と同じく、窓の中は通算の回数が窓の間隔の倍数に届いた発で発火する（C-0727）
      */
     everyAt: ShotCountEveryAt | undefined;
     n: number;

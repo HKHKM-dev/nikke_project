@@ -766,7 +766,7 @@ export function validateChanceStat(stat: BuffStat, path: string): void {
   if (!addsUpLinearly(stat)) {
     fail(path, `a chance trigger is not supported for "${stat}" (it needs a value that adds up linearly)`);
   }
-  // T4 の▼は、件の始まりごとに走っている CT を縮める（sim/frame/firstPass.ts の burstCooldownStartedAt）。期待値の窓は機会の始まりと終わりで
+  // T4 の▼は、件の始まりごとに走っている CT を縮める（sim/effects/holders.ts の burstCooldownStartedAt）。期待値の窓は機会の始まりと終わりで
   // 小片に割る（sim/effects/chance.ts）ので、小片の始まりのたびに縮め直してしまう
   if (stat === 'burstCooldown') {
     fail(

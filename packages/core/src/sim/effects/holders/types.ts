@@ -540,12 +540,12 @@ export type HolderLists = {
   damageBuffsAt(holder: number, frame: number, base: BuffTotals): BuffTotals;
   /**
    * 枠 holder にフレーム frame に効いている、バーストスキルの
-   * クールタイム▼ の秒の和（burstCooldown。timed・状態の中身。plan/design-skill-stage11.md 3.3 節）。発動したフレームに呼ぶ（sim/frame/firstPass.ts）
+   * クールタイム▼ の秒の和（burstCooldown。timed・状態の中身。plan/design-skill-stage11.md 3.3 節）。発動したフレームに呼ぶ（sim/frame/firstPass/burst.ts）
    */
   burstCooldownAt(holder: number, frame: number): number;
   /**
    * 枠 holder の、バーストスキルのクールタイム▼ の件のうち、フレーム
-   * frame に始まったものの秒の和（発動の後に付いた▼。sim/frame/firstPass.ts が、走っている CT をその場で縮めるのに使う。plan/design-skill-stage15.md 2.2 節）
+   * frame に始まったものの秒の和（発動の後に付いた▼。sim/frame/firstPass/burst.ts が、走っている CT をその場で縮めるのに使う。plan/design-skill-stage15.md 2.2 節）
    */
   burstCooldownStartedAt(holder: number, frame: number): number;
   /** 同: バーストスキルのクールタイム▼ の件の列を持ちうるか */
