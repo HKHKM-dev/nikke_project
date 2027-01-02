@@ -287,7 +287,7 @@ export function createShooters({
     else if (slotBlocked) windowShot = stepHide(state, shot, model, params);
     if (state.hideReloadStartIn !== undefined) {
       (logs[i]!.hideReloadStarts ??= []).push(f + state.hideReloadStartIn);
-      delete state.hideReloadStartIn;
+      state.hideReloadStartIn = undefined;
     }
     if (ownBlock !== undefined && ownBlock.end === f) {
       // オート射撃を手で ON に戻した明けは、構えが短い（C-1550・C-1564。使用武器の変更の間は確かめていないので窓の明けと同じ）
