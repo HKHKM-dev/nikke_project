@@ -1668,7 +1668,7 @@
     {
       "observation": "0079-01",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "66863153e8bbd170",
+      "key": "a32c0222b0e1da25",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -1676,7 +1676,7 @@
     {
       "observation": "0079-02",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "f71b2891411866fa",
+      "key": "f581b09c88821297",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -1684,7 +1684,7 @@
     {
       "observation": "0079-03",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "e1822c020efad0cf",
+      "key": "c5fb5e5909f7391e",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -1692,7 +1692,7 @@
     {
       "observation": "0079-04",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "86f3f550ae251453",
+      "key": "939787ebe6e3abb2",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -1700,7 +1700,7 @@
     {
       "observation": "0079-05",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "216846db0b405144",
+      "key": "46cc170a673f0409",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -1708,7 +1708,7 @@
     {
       "observation": "0079-06",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "558d6f76d55a51a3",
+      "key": "bc526425a6abafe2",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -1716,7 +1716,7 @@
     {
       "observation": "0079-07",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "725e9118bdec2b1b",
+      "key": "aabb45b302f09daa",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -6090,7 +6090,7 @@
     {
       "observation": "0264-03",
       "element": "アスカ burst.effects[0]",
-      "key": "c21f348dfbc740e2",
+      "key": "ea28dacc989b2177",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -6106,7 +6106,7 @@
     {
       "observation": "0264-03",
       "element": "アスカ burst.effects[2]",
-      "key": "c21f348dfbc740e2",
+      "key": "ea28dacc989b2177",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -6114,7 +6114,7 @@
     {
       "observation": "0264-03",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "c21f348dfbc740e2",
+      "key": "ea28dacc989b2177",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -6122,7 +6122,7 @@
     {
       "observation": "0264-04",
       "element": "アスカ burst.effects[0]",
-      "key": "7276c2b037673561",
+      "key": "88b882efe3278c68",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -6138,7 +6138,7 @@
     {
       "observation": "0264-04",
       "element": "アスカ burst.effects[2]",
-      "key": "7276c2b037673561",
+      "key": "88b882efe3278c68",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -6146,7 +6146,7 @@
     {
       "observation": "0264-04",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "7276c2b037673561",
+      "key": "88b882efe3278c68",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -6154,7 +6154,7 @@
     {
       "observation": "0264-05",
       "element": "アスカ burst.effects[0]",
-      "key": "2474128a8b7284c3",
+      "key": "88d3baed19c1b2f2",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -6170,7 +6170,7 @@
     {
       "observation": "0264-05",
       "element": "アスカ burst.effects[2]",
-      "key": "2474128a8b7284c3",
+      "key": "88d3baed19c1b2f2",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -6178,39 +6178,7 @@
     {
       "observation": "0264-05",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "2474128a8b7284c3",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "0264-08",
-      "element": "アスカ burst.effects[0]",
-      "key": "9372b514da37a2a1",
-      "effective": false,
-      "minus": null,
-      "plus": null,
-      "edge": {
-        "range": {
-          "start": [0, 7],
-          "end": [0, 7]
-        },
-        "widen": 0,
-        "narrow": 0
-      }
-    },
-    {
-      "observation": "0264-08",
-      "element": "アスカ burst.effects[2]",
-      "key": "9372b514da37a2a1",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0264-08",
-      "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "9372b514da37a2a1",
+      "key": "88d3baed19c1b2f2",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -6218,7 +6186,7 @@
     {
       "observation": "0265-03",
       "element": "アスカ burst.effects[0]",
-      "key": "55a78d492819e768",
+      "key": "c3b19ab044f62805",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -6234,7 +6202,7 @@
     {
       "observation": "0265-03",
       "element": "アスカ burst.effects[2]",
-      "key": "55a78d492819e768",
+      "key": "c3b19ab044f62805",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -6242,7 +6210,7 @@
     {
       "observation": "0265-03",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "55a78d492819e768",
+      "key": "c3b19ab044f62805",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -6250,7 +6218,7 @@
     {
       "observation": "0265-04",
       "element": "アスカ burst.effects[0]",
-      "key": "a3e36e047c3cafd3",
+      "key": "6875cd2ba737f622",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -6266,7 +6234,7 @@
     {
       "observation": "0265-04",
       "element": "アスカ burst.effects[2]",
-      "key": "a3e36e047c3cafd3",
+      "key": "6875cd2ba737f622",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -6274,7 +6242,7 @@
     {
       "observation": "0265-04",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "a3e36e047c3cafd3",
+      "key": "6875cd2ba737f622",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -6282,7 +6250,7 @@
     {
       "observation": "0265-05",
       "element": "アスカ burst.effects[0]",
-      "key": "57e7f77ed619c471",
+      "key": "64096759311efa58",
       "effective": false,
       "minus": null,
       "plus": null,
@@ -6298,7 +6266,7 @@
     {
       "observation": "0265-05",
       "element": "アスカ burst.effects[2]",
-      "key": "57e7f77ed619c471",
+      "key": "64096759311efa58",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -6306,7 +6274,7 @@
     {
       "observation": "0265-05",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "57e7f77ed619c471",
+      "key": "64096759311efa58",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8690,7 +8658,7 @@
     {
       "observation": "0414-03",
       "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
-      "key": "6d12e4f3471dae8c",
+      "key": "66ec0b8e7a281431",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8698,7 +8666,7 @@
     {
       "observation": "0414-03",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "6d12e4f3471dae8c",
+      "key": "66ec0b8e7a281431",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8706,7 +8674,7 @@
     {
       "observation": "0414-04",
       "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
-      "key": "6ffe1c0d154c6d6e",
+      "key": "d2d0f6dc8fc6d52b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8714,7 +8682,7 @@
     {
       "observation": "0414-04",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "6ffe1c0d154c6d6e",
+      "key": "d2d0f6dc8fc6d52b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8722,7 +8690,7 @@
     {
       "observation": "0414-05",
       "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
-      "key": "755ef6ee10feed55",
+      "key": "51dcbde100eb820c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8730,7 +8698,7 @@
     {
       "observation": "0414-05",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "755ef6ee10feed55",
+      "key": "51dcbde100eb820c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8738,7 +8706,7 @@
     {
       "observation": "0414-06",
       "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
-      "key": "e4ebcdf40e0cb65d",
+      "key": "35d786cbe7b273a4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8746,7 +8714,7 @@
     {
       "observation": "0414-06",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "e4ebcdf40e0cb65d",
+      "key": "35d786cbe7b273a4",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8754,7 +8722,7 @@
     {
       "observation": "0414-07",
       "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
-      "key": "2eff3759406682f2",
+      "key": "5cc214200bb1f40f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -8762,7 +8730,7 @@
     {
       "observation": "0414-07",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "2eff3759406682f2",
+      "key": "5cc214200bb1f40f",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -23715,8 +23683,16 @@
     },
     {
       "observation": "0956-07",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "c7e4908284e1cceb",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0956-07",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "af26b051eea9b1cc",
+      "key": "c7e4908284e1cceb",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23724,7 +23700,7 @@
     {
       "observation": "0956-07",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "af26b051eea9b1cc",
+      "key": "c7e4908284e1cceb",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23732,15 +23708,23 @@
     {
       "observation": "0956-07",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "af26b051eea9b1cc",
+      "key": "c7e4908284e1cceb",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0956-08",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "1937bcf9d01d1d4e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0956-08",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "f78d231079aa34d5",
+      "key": "1937bcf9d01d1d4e",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23748,7 +23732,7 @@
     {
       "observation": "0956-08",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "f78d231079aa34d5",
+      "key": "1937bcf9d01d1d4e",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23756,15 +23740,23 @@
     {
       "observation": "0956-08",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "f78d231079aa34d5",
+      "key": "1937bcf9d01d1d4e",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0956-09",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "c2830bdd871333d2",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0956-09",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "c0a101cc4ea881e9",
+      "key": "c2830bdd871333d2",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23772,7 +23764,7 @@
     {
       "observation": "0956-09",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "c0a101cc4ea881e9",
+      "key": "c2830bdd871333d2",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23780,15 +23772,23 @@
     {
       "observation": "0956-09",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "c0a101cc4ea881e9",
+      "key": "c2830bdd871333d2",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0956-10",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "9b8b9fc489f3b38b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0956-10",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "41d507f30c5784ac",
+      "key": "9b8b9fc489f3b38b",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23796,7 +23796,7 @@
     {
       "observation": "0956-10",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "41d507f30c5784ac",
+      "key": "9b8b9fc489f3b38b",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23804,15 +23804,23 @@
     {
       "observation": "0956-10",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "41d507f30c5784ac",
+      "key": "9b8b9fc489f3b38b",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0956-11",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "d87247bbdaba29b4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0956-11",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "690ade32b9e9c247",
+      "key": "d87247bbdaba29b4",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23820,7 +23828,7 @@
     {
       "observation": "0956-11",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "690ade32b9e9c247",
+      "key": "d87247bbdaba29b4",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23828,15 +23836,23 @@
     {
       "observation": "0956-11",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "690ade32b9e9c247",
+      "key": "d87247bbdaba29b4",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0956-12",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "9219238cc43bfcd1",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0956-12",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "a27ce1fbdeab5fde",
+      "key": "9219238cc43bfcd1",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23844,7 +23860,7 @@
     {
       "observation": "0956-12",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "a27ce1fbdeab5fde",
+      "key": "9219238cc43bfcd1",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23852,15 +23868,23 @@
     {
       "observation": "0956-12",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "a27ce1fbdeab5fde",
+      "key": "9219238cc43bfcd1",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0956-13",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "471c68b2a1901959",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0956-13",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "cf15f2e115b02096",
+      "key": "471c68b2a1901959",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23868,7 +23892,7 @@
     {
       "observation": "0956-13",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "cf15f2e115b02096",
+      "key": "471c68b2a1901959",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23876,15 +23900,23 @@
     {
       "observation": "0956-13",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "cf15f2e115b02096",
+      "key": "471c68b2a1901959",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0956-14",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "99ba35332795f360",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0956-14",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "09689caa0f545753",
+      "key": "99ba35332795f360",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23892,7 +23924,7 @@
     {
       "observation": "0956-14",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "09689caa0f545753",
+      "key": "99ba35332795f360",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23900,39 +23932,23 @@
     {
       "observation": "0956-14",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "09689caa0f545753",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0956-15",
-      "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "12cf6c0bb0f80d98",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0956-15",
-      "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "12cf6c0bb0f80d98",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "0956-15",
-      "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "12cf6c0bb0f80d98",
+      "key": "99ba35332795f360",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0957-07",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "6921425668bedc01",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0957-07",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "c989ef1d0fd8be0e",
+      "key": "6921425668bedc01",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23940,7 +23956,7 @@
     {
       "observation": "0957-07",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "c989ef1d0fd8be0e",
+      "key": "6921425668bedc01",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23948,15 +23964,23 @@
     {
       "observation": "0957-07",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "c989ef1d0fd8be0e",
+      "key": "6921425668bedc01",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0957-08",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "68248f4dcfac8424",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0957-08",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "71736b1c8bfac5f7",
+      "key": "68248f4dcfac8424",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23964,7 +23988,7 @@
     {
       "observation": "0957-08",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "71736b1c8bfac5f7",
+      "key": "68248f4dcfac8424",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23972,15 +23996,23 @@
     {
       "observation": "0957-08",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "71736b1c8bfac5f7",
+      "key": "68248f4dcfac8424",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0957-09",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "15e632a92e68f5d0",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0957-09",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "c2fc51603ee6bac3",
+      "key": "15e632a92e68f5d0",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23988,7 +24020,7 @@
     {
       "observation": "0957-09",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "c2fc51603ee6bac3",
+      "key": "15e632a92e68f5d0",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -23996,15 +24028,23 @@
     {
       "observation": "0957-09",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "c2fc51603ee6bac3",
+      "key": "15e632a92e68f5d0",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0957-10",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "c4c5b9808ca837c9",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0957-10",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "2bbce527c77b7686",
+      "key": "c4c5b9808ca837c9",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24012,7 +24052,7 @@
     {
       "observation": "0957-10",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "2bbce527c77b7686",
+      "key": "c4c5b9808ca837c9",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24020,15 +24060,23 @@
     {
       "observation": "0957-10",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "2bbce527c77b7686",
+      "key": "c4c5b9808ca837c9",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0957-11",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "1deef1ef389f9fbe",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0957-11",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "bf0ec52e115b4245",
+      "key": "1deef1ef389f9fbe",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24036,7 +24084,7 @@
     {
       "observation": "0957-11",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "bf0ec52e115b4245",
+      "key": "1deef1ef389f9fbe",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24044,15 +24092,23 @@
     {
       "observation": "0957-11",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "bf0ec52e115b4245",
+      "key": "1deef1ef389f9fbe",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0957-12",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "992e07406e9e29db",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0957-12",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "08c433e7f61ad53c",
+      "key": "992e07406e9e29db",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24060,7 +24116,7 @@
     {
       "observation": "0957-12",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "08c433e7f61ad53c",
+      "key": "992e07406e9e29db",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24068,15 +24124,23 @@
     {
       "observation": "0957-12",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "08c433e7f61ad53c",
+      "key": "992e07406e9e29db",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0957-13",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "fc412bce03aa67fb",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0957-13",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "9e76d035c9e5021c",
+      "key": "fc412bce03aa67fb",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24084,7 +24148,7 @@
     {
       "observation": "0957-13",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "9e76d035c9e5021c",
+      "key": "fc412bce03aa67fb",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24092,15 +24156,23 @@
     {
       "observation": "0957-13",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "9e76d035c9e5021c",
+      "key": "fc412bce03aa67fb",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "0957-14",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "93d3d6afd1572d02",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "0957-14",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "cc49c0eed6b94b19",
+      "key": "93d3d6afd1572d02",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24108,7 +24180,7 @@
     {
       "observation": "0957-14",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "cc49c0eed6b94b19",
+      "key": "93d3d6afd1572d02",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -24116,7 +24188,7 @@
     {
       "observation": "0957-14",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "cc49c0eed6b94b19",
+      "key": "93d3d6afd1572d02",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -29948,6 +30020,174 @@
       }
     },
     {
+      "observation": "1164-01",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "2a08a13b87fb2546",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1164-02",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "3956245a8fa0431f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1165-01",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "d4d48f05ba3b98d4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1165-02",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "5d14acfe90a3eb67",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1166-02",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "892492c2be7ad07b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1167-02",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "2915e6cbcb86ca30",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1168-01",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "012293ab10e10c3c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1168-02",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "f27b94879276dcec",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-01",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "c9500a88577ed443",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-02",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "83c1f6197fda6c12",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-03",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "b4580da21abafb0f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-04",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "3fe12f1b91087cf8",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-05",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "4cd0e1dcbdf48855",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-06",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "e6c6a5c908b1253a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-07",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "88acd3c4b17c2ba1",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-11",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "d5495c84f0a537a3",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-12",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "5e26b7756e9cde02",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-13",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "9a94206650eb2af7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-14",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "ef742cde28ab2639",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-15",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "56ccfda3f1b682c4",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1169-16",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "a8f5d2740bdc70bf",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
       "observation": "1170-04",
       "element": "ロザンナ treasureSkills.skill2.effects[0]",
       "key": "fc1e157367d522c2",
@@ -30156,6 +30396,22 @@
       "plus": 0
     },
     {
+      "observation": "1178-01",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "d862030f6a6464ec",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1178-02",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "76566d8eb93aa20f",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
       "observation": "1179-09",
       "element": "ビスケット burst.effects[1]",
       "key": "a94271d2c7b05fa5",
@@ -30462,7 +30718,7 @@
     {
       "observation": "1184-01",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "512b750aebf4d0cb",
+      "key": "e696e2c1906c1dda",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30470,7 +30726,7 @@
     {
       "observation": "1184-01",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "512b750aebf4d0cb",
+      "key": "e696e2c1906c1dda",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30478,7 +30734,7 @@
     {
       "observation": "1184-01",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "512b750aebf4d0cb",
+      "key": "e696e2c1906c1dda",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30486,7 +30742,7 @@
     {
       "observation": "1184-01",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "512b750aebf4d0cb",
+      "key": "e696e2c1906c1dda",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30494,7 +30750,7 @@
     {
       "observation": "1184-01",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "512b750aebf4d0cb",
+      "key": "e696e2c1906c1dda",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30502,7 +30758,7 @@
     {
       "observation": "1184-02",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "dc19d93bd9e50f3a",
+      "key": "c1853366820c17ef",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30510,7 +30766,7 @@
     {
       "observation": "1184-02",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "dc19d93bd9e50f3a",
+      "key": "c1853366820c17ef",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30518,7 +30774,7 @@
     {
       "observation": "1184-02",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "dc19d93bd9e50f3a",
+      "key": "c1853366820c17ef",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30526,7 +30782,7 @@
     {
       "observation": "1184-02",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "dc19d93bd9e50f3a",
+      "key": "c1853366820c17ef",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30534,7 +30790,7 @@
     {
       "observation": "1184-02",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "dc19d93bd9e50f3a",
+      "key": "c1853366820c17ef",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30542,7 +30798,7 @@
     {
       "observation": "1184-03",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "7919b03092fd666f",
+      "key": "7e26bc2b9de867ce",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30550,7 +30806,7 @@
     {
       "observation": "1184-03",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "7919b03092fd666f",
+      "key": "7e26bc2b9de867ce",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30558,7 +30814,7 @@
     {
       "observation": "1184-03",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "7919b03092fd666f",
+      "key": "7e26bc2b9de867ce",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30566,7 +30822,7 @@
     {
       "observation": "1184-03",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "7919b03092fd666f",
+      "key": "7e26bc2b9de867ce",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30574,7 +30830,7 @@
     {
       "observation": "1184-03",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "7919b03092fd666f",
+      "key": "7e26bc2b9de867ce",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30582,7 +30838,7 @@
     {
       "observation": "1185-01",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "e19a9ce97f110184",
+      "key": "420315102f3a3071",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30590,7 +30846,7 @@
     {
       "observation": "1185-01",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "e19a9ce97f110184",
+      "key": "420315102f3a3071",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30598,7 +30854,7 @@
     {
       "observation": "1185-01",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "e19a9ce97f110184",
+      "key": "420315102f3a3071",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30606,7 +30862,7 @@
     {
       "observation": "1185-01",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "e19a9ce97f110184",
+      "key": "420315102f3a3071",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30614,7 +30870,7 @@
     {
       "observation": "1185-01",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "e19a9ce97f110184",
+      "key": "420315102f3a3071",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30622,7 +30878,7 @@
     {
       "observation": "1185-02",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "1a99169c6f48a2e5",
+      "key": "c216427fa39a344c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30630,7 +30886,7 @@
     {
       "observation": "1185-02",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "1a99169c6f48a2e5",
+      "key": "c216427fa39a344c",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30638,7 +30894,7 @@
     {
       "observation": "1185-02",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "1a99169c6f48a2e5",
+      "key": "c216427fa39a344c",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30646,7 +30902,7 @@
     {
       "observation": "1185-02",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "1a99169c6f48a2e5",
+      "key": "c216427fa39a344c",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30654,7 +30910,7 @@
     {
       "observation": "1185-02",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "1a99169c6f48a2e5",
+      "key": "c216427fa39a344c",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30662,7 +30918,7 @@
     {
       "observation": "1185-03",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "ec69c43d375f9e84",
+      "key": "aba70fecdbf8c971",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30670,7 +30926,7 @@
     {
       "observation": "1185-03",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "ec69c43d375f9e84",
+      "key": "aba70fecdbf8c971",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30678,7 +30934,7 @@
     {
       "observation": "1185-03",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "ec69c43d375f9e84",
+      "key": "aba70fecdbf8c971",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30686,7 +30942,7 @@
     {
       "observation": "1185-03",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "ec69c43d375f9e84",
+      "key": "aba70fecdbf8c971",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30694,7 +30950,7 @@
     {
       "observation": "1185-03",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "ec69c43d375f9e84",
+      "key": "aba70fecdbf8c971",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30702,7 +30958,7 @@
     {
       "observation": "1186-01",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "f83bad341afea085",
+      "key": "3e9f6197f7608aec",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30710,7 +30966,7 @@
     {
       "observation": "1186-01",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "f83bad341afea085",
+      "key": "3e9f6197f7608aec",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30718,7 +30974,7 @@
     {
       "observation": "1186-01",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "f83bad341afea085",
+      "key": "3e9f6197f7608aec",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30726,7 +30982,7 @@
     {
       "observation": "1186-01",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "f83bad341afea085",
+      "key": "3e9f6197f7608aec",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30734,7 +30990,7 @@
     {
       "observation": "1186-01",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "f83bad341afea085",
+      "key": "3e9f6197f7608aec",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30742,7 +30998,7 @@
     {
       "observation": "1186-03",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "408ad00937c5553e",
+      "key": "b57cba70ad1d8563",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30750,7 +31006,7 @@
     {
       "observation": "1186-03",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "408ad00937c5553e",
+      "key": "b57cba70ad1d8563",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30758,7 +31014,7 @@
     {
       "observation": "1186-03",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "408ad00937c5553e",
+      "key": "b57cba70ad1d8563",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30766,7 +31022,7 @@
     {
       "observation": "1186-03",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "408ad00937c5553e",
+      "key": "b57cba70ad1d8563",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30774,7 +31030,7 @@
     {
       "observation": "1186-03",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "408ad00937c5553e",
+      "key": "b57cba70ad1d8563",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30782,7 +31038,7 @@
     {
       "observation": "1187-01",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "083b94a9ebb7e656",
+      "key": "469619d07809c0ab",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30790,7 +31046,7 @@
     {
       "observation": "1187-01",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "083b94a9ebb7e656",
+      "key": "469619d07809c0ab",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30798,7 +31054,7 @@
     {
       "observation": "1187-01",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "083b94a9ebb7e656",
+      "key": "469619d07809c0ab",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30806,7 +31062,7 @@
     {
       "observation": "1187-01",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "083b94a9ebb7e656",
+      "key": "469619d07809c0ab",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30814,7 +31070,7 @@
     {
       "observation": "1187-01",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "083b94a9ebb7e656",
+      "key": "469619d07809c0ab",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30822,7 +31078,7 @@
     {
       "observation": "1187-03",
       "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "7a7244e337318542",
+      "key": "02990bae635c2947",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30830,7 +31086,7 @@
     {
       "observation": "1187-03",
       "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "7a7244e337318542",
+      "key": "02990bae635c2947",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30838,7 +31094,7 @@
     {
       "observation": "1187-03",
       "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "7a7244e337318542",
+      "key": "02990bae635c2947",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -30846,7 +31102,7 @@
     {
       "observation": "1187-03",
       "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "7a7244e337318542",
+      "key": "02990bae635c2947",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -30854,7 +31110,7 @@
     {
       "observation": "1187-03",
       "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "7a7244e337318542",
+      "key": "02990bae635c2947",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -35720,7 +35976,7 @@
     {
       "observation": "1356-01",
       "element": "アリス：ワンダーランドバニー burst.effects[1]",
-      "key": "f6b84b415f4fec50",
+      "key": "eea60d0997662110",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -35728,7 +35984,7 @@
     {
       "observation": "1356-01",
       "element": "アリス：ワンダーランドバニー burst.effects[2]",
-      "key": "f6b84b415f4fec50",
+      "key": "eea60d0997662110",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -35736,7 +35992,7 @@
     {
       "observation": "1356-01",
       "element": "アリス：ワンダーランドバニー skill1.effects[2]",
-      "key": "f6b84b415f4fec50",
+      "key": "eea60d0997662110",
       "effective": true,
       "minus": -2904,
       "plus": null
@@ -35744,17 +36000,33 @@
     {
       "observation": "1356-01",
       "element": "アリス：ワンダーランドバニー skill2.effects[0]",
-      "key": "f6b84b415f4fec50",
+      "key": "eea60d0997662110",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
+      "observation": "1356-01",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "eea60d0997662110",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
       "observation": "1357-01",
       "element": "ギルティ skill2.effects[0]",
-      "key": "85b2cffbff4e40b2",
+      "key": "5483e15b33746532",
       "effective": true,
       "minus": -4146,
+      "plus": null
+    },
+    {
+      "observation": "1357-01",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "5483e15b33746532",
+      "effective": false,
+      "minus": 0,
       "plus": null
     },
     {
@@ -35896,8 +36168,16 @@
     },
     {
       "observation": "1361-01",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "794c31106bbac66d",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1361-01",
       "element": "ディーゼル treasureSkills.skill2.effects[1]",
-      "key": "865fe9800beeb09d",
+      "key": "794c31106bbac66d",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -35905,7 +36185,7 @@
     {
       "observation": "1361-01",
       "element": "ディーゼル treasureSkills.skill2.effects[2]",
-      "key": "865fe9800beeb09d",
+      "key": "794c31106bbac66d",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -39742,9 +40022,201 @@
       "plus": -4931
     },
     {
+      "observation": "1587-04",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "53941ce656c09ac9",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-05",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "5357d1272dbe7178",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-06",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "a990e0585682099b",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-07",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "c37aa099ae8f3e2a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-08",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "94172c4ad694ed85",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-09",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "d2bb07cbdf93d764",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-10",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "fe96ebdcbc8753f7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-11",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "07251ddce2526091",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-12",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "cece5fd3bdc8ea9c",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-13",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "7909de22a3b68ecb",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-14",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "8ca731618b130f76",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-15",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "e8d7be409b464ced",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-16",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "170a27c7969c5e18",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-17",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "a6ffad160b0cd2e7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-18",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "4f34b901ef199f3a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-19",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "ce8e688a5f7ef0a7",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-20",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "fc94549bf9dadc40",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-21",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "347a37dc2c7704cd",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-22",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "2ecf66cdce0fa70e",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-23",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "940d4ac6b05b89ab",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-24",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "6445e0e7d9c99e14",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-25",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "cbee4726af13b9fd",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-26",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "56237638e860e339",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1587-27",
+      "element": "センチ treasureSkills.skill1.effects[2]",
+      "key": "8fdfe06b40ab3be2",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
       "observation": "1591-03",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "df4c5cc3d3203fc2",
+      "key": "e9a3a93098b89f4b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39752,7 +40224,7 @@
     {
       "observation": "1591-04",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "49490a9400a9fca5",
+      "key": "dc4498b9731259f0",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39760,7 +40232,7 @@
     {
       "observation": "1591-05",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "e43b7c6835475ae7",
+      "key": "37a386c5bfb5b5aa",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39768,7 +40240,7 @@
     {
       "observation": "1591-06",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "133af0145a540339",
+      "key": "fba3153938a6b514",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39776,7 +40248,7 @@
     {
       "observation": "1591-07",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "ab95daa111da852a",
+      "key": "e6a7974a6dac7b23",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39784,7 +40256,7 @@
     {
       "observation": "1591-08",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "9b2ff269154bb2c2",
+      "key": "4b9e7932167ed64b",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -39792,7 +40264,7 @@
     {
       "observation": "1591-09",
       "element": "ヘルム treasureSkills.burst.effects[2]",
-      "key": "b4ee105691bde503",
+      "key": "44797ee79ff6ade6",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -40822,30 +41294,6 @@
       "plus": 0
     },
     {
-      "observation": "1603-10",
-      "element": "ナユタ burst.effects[2]",
-      "key": "b9d8de66fab5080d",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1603-10",
-      "element": "ナユタ burst.effects[4]",
-      "key": "b9d8de66fab5080d",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1603-10",
-      "element": "ナユタ skill2.effects[0]",
-      "key": "b9d8de66fab5080d",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
       "observation": "1609-07",
       "element": "ウンファ：タクティカル・アップ skill2.effects[0]",
       "key": "079f688fabbd3bfe",
@@ -41030,71 +41478,6 @@
       "minus": null,
       "plus": null,
       "error": "minus: 219 発目が無い"
-    },
-    {
-      "observation": "1619-18",
-      "element": "アスカ burst.effects[0]",
-      "key": "7d73c7f62ae0dd2b",
-      "effective": false,
-      "minus": null,
-      "plus": null,
-      "edge": {
-        "range": {
-          "start": [0, 7],
-          "end": [0, 7]
-        },
-        "widen": 0,
-        "narrow": 0
-      }
-    },
-    {
-      "observation": "1619-18",
-      "element": "アスカ burst.effects[2]",
-      "key": "7d73c7f62ae0dd2b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1619-18",
-      "element": "フローラ treasureSkills.burst.effects[0]",
-      "key": "7d73c7f62ae0dd2b",
-      "effective": true,
-      "minus": -339758.754766704,
-      "plus": null
-    },
-    {
-      "observation": "1619-18",
-      "element": "フローラ treasureSkills.burst.effects[1]",
-      "key": "7d73c7f62ae0dd2b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1619-18",
-      "element": "フローラ treasureSkills.skill1.effects[1]",
-      "key": "7d73c7f62ae0dd2b",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 量で追う回復が 5 回しか無い"
-    },
-    {
-      "observation": "1619-18",
-      "element": "フローラ treasureSkills.skill1.effects[4]",
-      "key": "7d73c7f62ae0dd2b",
-      "effective": true,
-      "minus": -14450.463928823941,
-      "plus": 0
-    },
-    {
-      "observation": "1619-18",
-      "element": "フローラ treasureSkills.skill2.effects[1]",
-      "key": "7d73c7f62ae0dd2b",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
     },
     {
       "observation": "1654-01",
@@ -41587,8 +41970,16 @@
     },
     {
       "observation": "1693-07",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "16a0414152b3e014",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-07",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "74087c2ad29094db",
+      "key": "16a0414152b3e014",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41596,7 +41987,7 @@
     {
       "observation": "1693-07",
       "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "74087c2ad29094db",
+      "key": "16a0414152b3e014",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41604,7 +41995,7 @@
     {
       "observation": "1693-07",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "74087c2ad29094db",
+      "key": "16a0414152b3e014",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41612,7 +42003,7 @@
     {
       "observation": "1693-07",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "74087c2ad29094db",
+      "key": "16a0414152b3e014",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41620,7 +42011,7 @@
     {
       "observation": "1693-07",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "74087c2ad29094db",
+      "key": "16a0414152b3e014",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41628,7 +42019,7 @@
     {
       "observation": "1693-07",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "74087c2ad29094db",
+      "key": "16a0414152b3e014",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41636,15 +42027,23 @@
     {
       "observation": "1693-07",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "74087c2ad29094db",
+      "key": "16a0414152b3e014",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1693-11",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "7f27f350880d7029",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-11",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "cf56bf7d7fb87e52",
+      "key": "7f27f350880d7029",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41652,7 +42051,7 @@
     {
       "observation": "1693-11",
       "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "cf56bf7d7fb87e52",
+      "key": "7f27f350880d7029",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41660,7 +42059,7 @@
     {
       "observation": "1693-11",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "cf56bf7d7fb87e52",
+      "key": "7f27f350880d7029",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41668,7 +42067,7 @@
     {
       "observation": "1693-11",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "cf56bf7d7fb87e52",
+      "key": "7f27f350880d7029",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41676,7 +42075,7 @@
     {
       "observation": "1693-11",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "cf56bf7d7fb87e52",
+      "key": "7f27f350880d7029",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41684,7 +42083,7 @@
     {
       "observation": "1693-11",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "cf56bf7d7fb87e52",
+      "key": "7f27f350880d7029",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41692,15 +42091,23 @@
     {
       "observation": "1693-11",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "cf56bf7d7fb87e52",
+      "key": "7f27f350880d7029",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1693-12",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "e20718b849c20867",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-12",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "c0dca5a5f69f54d4",
+      "key": "e20718b849c20867",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41708,7 +42115,7 @@
     {
       "observation": "1693-12",
       "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "c0dca5a5f69f54d4",
+      "key": "e20718b849c20867",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41716,7 +42123,7 @@
     {
       "observation": "1693-12",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "c0dca5a5f69f54d4",
+      "key": "e20718b849c20867",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41724,7 +42131,7 @@
     {
       "observation": "1693-12",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "c0dca5a5f69f54d4",
+      "key": "e20718b849c20867",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41732,7 +42139,7 @@
     {
       "observation": "1693-12",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "c0dca5a5f69f54d4",
+      "key": "e20718b849c20867",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41740,7 +42147,7 @@
     {
       "observation": "1693-12",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "c0dca5a5f69f54d4",
+      "key": "e20718b849c20867",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41748,15 +42155,23 @@
     {
       "observation": "1693-12",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "c0dca5a5f69f54d4",
+      "key": "e20718b849c20867",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1693-13",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "de391ddce6e5ed61",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-13",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "40b1772121c414ba",
+      "key": "de391ddce6e5ed61",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41764,7 +42179,7 @@
     {
       "observation": "1693-13",
       "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "40b1772121c414ba",
+      "key": "de391ddce6e5ed61",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41772,7 +42187,7 @@
     {
       "observation": "1693-13",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "40b1772121c414ba",
+      "key": "de391ddce6e5ed61",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41780,7 +42195,7 @@
     {
       "observation": "1693-13",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "40b1772121c414ba",
+      "key": "de391ddce6e5ed61",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41788,7 +42203,7 @@
     {
       "observation": "1693-13",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "40b1772121c414ba",
+      "key": "de391ddce6e5ed61",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41796,7 +42211,7 @@
     {
       "observation": "1693-13",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "40b1772121c414ba",
+      "key": "de391ddce6e5ed61",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41804,15 +42219,23 @@
     {
       "observation": "1693-13",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "40b1772121c414ba",
+      "key": "de391ddce6e5ed61",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1693-14",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "3268e6440d0c8557",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-14",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "a58d9f092cbd7e44",
+      "key": "3268e6440d0c8557",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41820,7 +42243,7 @@
     {
       "observation": "1693-14",
       "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "a58d9f092cbd7e44",
+      "key": "3268e6440d0c8557",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41828,7 +42251,7 @@
     {
       "observation": "1693-14",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "a58d9f092cbd7e44",
+      "key": "3268e6440d0c8557",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41836,7 +42259,7 @@
     {
       "observation": "1693-14",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "a58d9f092cbd7e44",
+      "key": "3268e6440d0c8557",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41844,7 +42267,7 @@
     {
       "observation": "1693-14",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "a58d9f092cbd7e44",
+      "key": "3268e6440d0c8557",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41852,7 +42275,7 @@
     {
       "observation": "1693-14",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "a58d9f092cbd7e44",
+      "key": "3268e6440d0c8557",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41860,15 +42283,23 @@
     {
       "observation": "1693-14",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "a58d9f092cbd7e44",
+      "key": "3268e6440d0c8557",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1693-15",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "e530a34f3109865a",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-15",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "0fe264a87a8856a5",
+      "key": "e530a34f3109865a",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41876,7 +42307,7 @@
     {
       "observation": "1693-15",
       "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "0fe264a87a8856a5",
+      "key": "e530a34f3109865a",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41884,7 +42315,7 @@
     {
       "observation": "1693-15",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "0fe264a87a8856a5",
+      "key": "e530a34f3109865a",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41892,7 +42323,7 @@
     {
       "observation": "1693-15",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "0fe264a87a8856a5",
+      "key": "e530a34f3109865a",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41900,7 +42331,7 @@
     {
       "observation": "1693-15",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "0fe264a87a8856a5",
+      "key": "e530a34f3109865a",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41908,7 +42339,7 @@
     {
       "observation": "1693-15",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "0fe264a87a8856a5",
+      "key": "e530a34f3109865a",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41916,15 +42347,23 @@
     {
       "observation": "1693-15",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "0fe264a87a8856a5",
+      "key": "e530a34f3109865a",
       "effective": false,
       "minus": 0,
       "plus": 0
     },
     {
       "observation": "1693-16",
+      "element": "アンカー：イノセントメイド burst.effects[0]",
+      "key": "d289fdd82e525851",
+      "effective": false,
+      "minus": 0,
+      "plus": null
+    },
+    {
+      "observation": "1693-16",
       "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "283eaac5b9d620ea",
+      "key": "d289fdd82e525851",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41932,7 +42371,7 @@
     {
       "observation": "1693-16",
       "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "283eaac5b9d620ea",
+      "key": "d289fdd82e525851",
       "effective": false,
       "minus": 0,
       "plus": null
@@ -41940,7 +42379,7 @@
     {
       "observation": "1693-16",
       "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "283eaac5b9d620ea",
+      "key": "d289fdd82e525851",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41948,7 +42387,7 @@
     {
       "observation": "1693-16",
       "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "283eaac5b9d620ea",
+      "key": "d289fdd82e525851",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41956,7 +42395,7 @@
     {
       "observation": "1693-16",
       "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "283eaac5b9d620ea",
+      "key": "d289fdd82e525851",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41964,7 +42403,7 @@
     {
       "observation": "1693-16",
       "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "283eaac5b9d620ea",
+      "key": "d289fdd82e525851",
       "effective": false,
       "minus": 0,
       "plus": 0
@@ -41972,176 +42411,7 @@
     {
       "observation": "1693-16",
       "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "283eaac5b9d620ea",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-22",
-      "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "718ccdccee466fd9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-22",
-      "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "718ccdccee466fd9",
-      "effective": false,
-      "minus": 0,
-      "plus": null
-    },
-    {
-      "observation": "1693-22",
-      "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "718ccdccee466fd9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-22",
-      "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "718ccdccee466fd9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-22",
-      "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "718ccdccee466fd9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-22",
-      "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "718ccdccee466fd9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-22",
-      "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "718ccdccee466fd9",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-23",
-      "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "cdbcff13f22c7704",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-23",
-      "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "cdbcff13f22c7704",
-      "effective": true,
-      "minus": 1088088.6265228798,
-      "plus": null
-    },
-    {
-      "observation": "1693-23",
-      "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "cdbcff13f22c7704",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-23",
-      "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "cdbcff13f22c7704",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-23",
-      "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "cdbcff13f22c7704",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-23",
-      "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "cdbcff13f22c7704",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-23",
-      "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "cdbcff13f22c7704",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-24",
-      "element": "アンカー：イノセントメイド skill1.effects[0]",
-      "key": "993ee19fca29cc10",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-24",
-      "element": "アンカー：イノセントメイド skill1.effects[1]",
-      "key": "993ee19fca29cc10",
-      "effective": true,
-      "minus": null,
-      "plus": null,
-      "error": "minus: 量で追う回復が 5 回しか無い"
-    },
-    {
-      "observation": "1693-24",
-      "element": "アンカー：イノセントメイド skill2.effects[0]",
-      "key": "993ee19fca29cc10",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-24",
-      "element": "アンカー：イノセントメイド skill2.effects[2]",
-      "key": "993ee19fca29cc10",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-24",
-      "element": "マスト：ロマンチックメイド burst.effects[0]",
-      "key": "993ee19fca29cc10",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-24",
-      "element": "マスト：ロマンチックメイド skill2.effects[0]",
-      "key": "993ee19fca29cc10",
-      "effective": false,
-      "minus": 0,
-      "plus": 0
-    },
-    {
-      "observation": "1693-24",
-      "element": "マスト：ロマンチックメイド skill2.effects[1]",
-      "key": "993ee19fca29cc10",
+      "key": "d289fdd82e525851",
       "effective": false,
       "minus": 0,
       "plus": 0
