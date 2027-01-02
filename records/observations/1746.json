@@ -1,0 +1,612 @@
+[
+  {
+    "id": "1746-01",
+    "recording": "1746",
+    "kind": "timing",
+    "use": "input",
+    "unit": "f",
+    "value": [708, 2067, 3246, 4582, 5884, 7172, 8492, 9810],
+    "description": "トーブのバースト（I）を手で使ったゲーム内のフレーム（戦闘開始から。比べる設定 manualBursts の入力）。8 回",
+    "method": {
+      "tool": "recipe:burst-panel@6・timer.ts --mode changes",
+      "note": "右のバースト欄の六角形が I から II に替わったフレーム（f1450・2810・3990・5327・6630・7919・9240・10559）− 戦闘開始 f742 − その前の発動の止まり（1 回 1f）。枠の下の奇跡のアイコンが替わるフレームも、この ±2f"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-02",
+    "recording": "1746",
+    "kind": "timing",
+    "use": "input",
+    "unit": "f",
+    "value": [
+      0, 99, 151, 610, 1376, 1990, 2672, 3134, 3917, 4490, 5301, 5807, 6559, 7098, 7788, 8410, 9104, 9746, 10445, 10800
+    ],
+    "description": "トーブ（3 枠目・操作）のオート射撃を手で OFF・ON にしたゲーム内のフレーム（戦闘開始から。[OFF, ON, OFF, ON, …]。比べる設定 holdFire の入力）",
+    "method": {
+      "tool": "recipe:hud-jumps@3・timer.ts --mode changes",
+      "note": "HUD の総ダメージの増分を、ミカ：スノーバディとトーブの 1 ヒット（奇跡 0〜3 × 会心・コア・距離ボーナス）の格子に当て、トーブが入らないと作れない増分の並びを、撃っている区間とした（間の空き 91〜146f はリロード）。ON は区間の最初の発（f846・1357・2738・3883・5240・6558・7850・9163・10500）の 5f 前（モデルで ON から次の発まで）、OFF は区間の最後の発（f891・2117・3414・4660・6045・7304・8534・9851・11193）の 2f 後とした"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-03",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 15536,
+    "description": "S2（f3946）で奇跡が 3 から 1 に替わった後。その時の応急改造は 1（同じ S2 で 2 に増える前の数）の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスあり。f3950〜3986 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 3224,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-04",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 11951,
+    "description": "S2（f5160）で奇跡が 3 から 1 に替わった後。応急改造は切れていて 0の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスなし。f5162〜5320 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 4496,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-05",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 12493,
+    "description": "S2（f5936）で奇跡が 1 から 3 に替わった後。応急改造は 3の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスなし。f5945〜6548 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 5500,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-06",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 11951,
+    "description": "S2（f6554）で奇跡が 3 から 1 に替わった後。応急改造は 0の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスなし。f6558〜6622 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 5844,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-07",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 12222,
+    "description": "奇跡が 1 の時にバースト（f6630）を使い、2 に置き換わった後。応急改造は 2（積み増しなら 3）の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスなし。f6636〜7228 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 6185,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-08",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 12493,
+    "description": "S2（f7236）で奇跡が 2 から 3 に替わった後。応急改造は 3の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスなし。f7242〜7750 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 6749,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-09",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 11951,
+    "description": "S2（f7758）で奇跡が 3 から 1 に替わった後。応急改造は 0の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスなし。f7762〜7912 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 7090,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-10",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 12222,
+    "description": "奇跡が 1 の時にバースト（f7918）を使い、2 に置き換わった後。応急改造は 2（積み増しなら 3）の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスなし。f7926〜8278 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 7354,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-11",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 15536,
+    "description": "S2（f10316）で奇跡が 3 から 1 に替わった後。応急改造は 0の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスあり。f10318〜10550 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 9685,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-12",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 15536,
+    "description": "奇跡が 1 の時にバースト（f10559）を使い、1 に置き換わった後。応急改造は 1（積み増しなら 2）の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスあり。f10564〜10790 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 9927,
+        "core": false,
+        "crit": false,
+        "distance": true
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-13",
+    "recording": "1746",
+    "kind": "hit",
+    "use": "compare",
+    "unit": "ダメージ",
+    "value": 12493,
+    "description": "S2（f10800〜10840 の間）で奇跡が 1 から 3 に替わった後。応急改造は 3の、ミカ：スノーバディの 1 ヒット（胴体・会心なし・距離ボーナスなし。f10845〜11430 の最頻値）",
+    "method": {
+      "tool": "recipe:hud-jumps@3",
+      "note": "区間の HUD の総ダメージの増分のうち、1 ヒットの格子（11.7% ×（攻撃力 99,925 − 防御力 100 + 奇跡 1 スタック 2,318.26 × n）× 距離ボーナス 1 か 1.3。n = 0〜3）に ±1.2 で当たる値の最頻値。1 スタックの差は 2.2%。比べるフレームは区間の真ん中。許容は、遠の帯で距離ボーナスの付く割合の分（0.3%）だけ広げた"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "hitDamage",
+      "args": {
+        "slot": 1,
+        "frame": 10387,
+        "core": false,
+        "crit": false,
+        "distance": false
+      },
+      "tolerance": {
+        "rel": 0.005
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "condition": "auto",
+        "burst": true,
+        "manualBursts": "1746-01",
+        "holdFire": [
+          {
+            "slot": 3,
+            "frames": "1746-02"
+          }
+        ],
+        "noBurstSlots": [1]
+      }
+    },
+    "scope": {
+      "slot": 1,
+      "source": "normal"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-14",
+    "recording": "1746",
+    "kind": "count",
+    "use": "record",
+    "unit": "スタック",
+    "value": [
+      [1450, 2, 2],
+      [1869, 3, 3],
+      [2812, 1, 1],
+      [2936, 3, 3],
+      [3946, 1, 1],
+      [3990, 3, 3],
+      [5160, 1, 0],
+      [5328, 1, 1],
+      [5936, 3, 3],
+      [6554, 1, 0],
+      [6630, 2, 2],
+      [7236, 3, 3],
+      [7758, 1, 0],
+      [7918, 2, 2],
+      [8285, 3, 3],
+      [9240, 2, 2],
+      [10316, 1, 0],
+      [10560, 1, 1]
+    ],
+    "description": "奇跡（攻撃力▲）のアイコンの数字が替わった（か付け直された）ところの、[動画のフレーム, 替わった後の奇跡の数, その時の応急改造の数]。f1450・2812・3990・5328・6630・7918・9240・10560 がトーブのバースト、ほかは S2。f3946 は S2 で応急改造が 1 から 2 に増える前の数",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "1 枠目と 3 枠目のカードの下のアイコンを切り出して並べ、右上の数字を目で読んだ（1 スタックは数字なし）。替わり目は 2f 刻み、f1869・2936・5936・7236・8285 は 10f ほどの幅"
+    },
+    "scope": {
+      "slot": [1, 3],
+      "source": "skill"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1746-15",
+    "recording": "1746",
+    "kind": "count",
+    "use": "record",
+    "unit": "スタック",
+    "value": [
+      [3918, 1],
+      [3946, 2],
+      [3968, 3]
+    ],
+    "description": "応急改造のアイコンの数字が替わった [動画のフレーム, スタック数]。f3918 と f3968 はトーブの通常攻撃 10 回ごと（50f おき）、間の f3946 は S2 で奇跡が 3 から 1 に替わったのと同じフレーム。応急改造もスタック量▲で 1 増える",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "3 枠目のカードの下のアイコンを f3880〜3980 で 2f おきに並べて読んだ"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  }
+]

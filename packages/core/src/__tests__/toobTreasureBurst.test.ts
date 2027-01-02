@@ -89,6 +89,31 @@ describe('トーブ（宝物版）のバースト（その場しのぎの奇跡�
     expect(stacksAt(items, second + 10)).toBe(0);
   });
 
+  it('a stackable-buff increase re-copies the base version by chance without raising the chance of being applied', () => {
+    const input: TeamInput = {
+      slots: [fixedSlot(62, SLOT_OPTIONS), fixedSlot(TOOB, SLOT_OPTIONS), fixedSlot(308, SLOT_OPTIONS)],
+      enemy,
+      durationSeconds: 180,
+      burst: true,
+      controlledSlot: 2,
+      manualBursts: [1200],
+      noBurstSlots: [0],
+    };
+    const plan = planTeamRun(input);
+    const items = itemsOf(plan.history, { holder: 2, state: 'miracleOfMakeshifts' });
+    const burst = effectFrameOf(plan.schedule!.activations.find((a) => a.slotIndex === 1)!);
+    const scaleAt = (frame: number, level: number) =>
+      items.find((i) => i.start <= frame && frame < i.end && (i.stack ?? 1) === level)?.scale ?? 0;
+    const first = scaleAt(burst, 1);
+    expect(first).toBeGreaterThan(0);
+    expect(first).toBeLessThan(1);
+    // 元の 15 秒を過ぎても▲で続き、付いている確率は上がらない
+    const later = burst + gameSecondsToFrames(15) + 60;
+    expect(scaleAt(later, 1)).toBeCloseTo(first, 10);
+    expect(scaleAt(later, 3)).toBeGreaterThan(0);
+    expect(scaleAt(later, 3)).toBeLessThan(first);
+  });
+
   it('rejects malformed stacksFrom', () => {
     const def = rawDefinition<{ treasureSkills: Record<string, { effects: Record<string, unknown>[] }> }>(192);
     const withEffect = (patch: Record<string, unknown>) => {

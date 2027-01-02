@@ -31,9 +31,9 @@
   },
   "mode": "range-3min",
   "fixedSpec": true,
-  "autoFire": null,
-  "autoBurst": null,
-  "conditionNote": "撮り方 A（V-1081）",
+  "autoFire": false,
+  "autoBurst": false,
+  "conditionNote": "V-1081 の撮り方 A。ミカ：スノーバディ（1 枠目）・トーブ（3 枠目・操作）。トーブのオート射撃を手で OFF・ON にし、バーストはトーブだけを手で 8 回使った。180 秒の最後まで",
   "backup": {
     "at": "2027-01-02T18:28+09:00",
     "via": "cloud-move",

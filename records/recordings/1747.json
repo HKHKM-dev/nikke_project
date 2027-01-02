@@ -36,9 +36,9 @@
   },
   "mode": "range-3min",
   "fixedSpec": true,
-  "autoFire": null,
-  "autoBurst": null,
-  "conditionNote": "撮り方 B（V-1081）",
+  "autoFire": true,
+  "autoBurst": true,
+  "conditionNote": "V-1081 の撮り方 B。リター・アンカー：イノセントメイド・モダニア（操作）。180 秒の最後まで",
   "backup": {
     "at": "2027-01-02T18:28+09:00",
     "via": "cloud-move",

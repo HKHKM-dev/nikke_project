@@ -20,6 +20,7 @@ import {
   ENEMY,
   type ExtendSource,
   type GrantSource,
+  type HeldItem,
   type HeldStage,
   type HeldTrack,
   type RemoveDebuffSource,
@@ -162,6 +163,8 @@ export function createFire({
         fires = byStart.get(start);
         if (fires === undefined) byStart.set(start, (fires = []));
       }
+      // 状態のスタックコピーの撃ち直しは、積み増さずに置き換える
+      if (from !== undefined && 'state' in from && track.starts.length > 0) consumeTrack(track, start - 1);
       for (let k = 0; k < count; k++) {
         insertStart(track, start);
         if (fires !== undefined) insertSorted(fires, fire!);
@@ -376,32 +379,58 @@ export function createFire({
     };
     applications.push(record);
   };
+  /** 状態のスタックコピー（stacksFrom: { state }）の件の列の、数え元。ほかの件の列は undefined */
+  const stateCopiedBy = ({ origin }: HeldTrack): { state: NamedStateId } | undefined => {
+    const from = origin.kind === 'timed' ? origin.grant.stacksFrom : undefined;
+    return from !== undefined && 'state' in from ? from : undefined;
+  };
+  /**
+   * 状態のスタックコピーへのスタック量▲: 付いている件を、数え元のいまのスタック数（0 なら 1）の件に置き換え、維持を付け直す。
+   * 確率の状態の写しは、写しが付いている確率（いまの件の段 1 の scale）を段ごとの確率に掛ける
+   */
+  const recopyStacks = (track: HeldTrack, from: { state: NamedStateId }, held: HeldItem, start: number): void => {
+    const source = track.sourceSlotIndex;
+    const levels = chanceLevelsAt(source, from.state, start);
+    const count = levels?.filter((p) => p > 0).length ?? stackLevelAt(source, from.state, start);
+    consumeTrack(track, start - 1);
+    for (let k = Math.max(1, count); k > 0; k--) insertStart(track, start);
+    if (levels === undefined) return;
+    const on = held.scale ?? 1;
+    (track.levelScales ??= new Map()).set(start, [on, ...levels.slice(1).map((p) => on * p)]);
+  };
   /**
    * 味方の全部のスタック可能バフへのスタック量▲（plan/design-adjacent-allies.md 2.5 節）。対象の枠の、上限のある状態の付与（敵に付く
    * 状態・スタック量増減効果無効を除く）と上限のある timed（確率のきっかけを除く）の、デバフでない件の列のうち、start に件が付いているものに
    * 始まりを足す（付与と同じに数える）。状態には記録を足す（{ applied } が読む。fireStackChange と同じ）。足す先の件の列は、件の列が
-   * 出そろった後の最初の発火で 1 回だけ選ぶ（fireExtend と同じ）。decrease は、上限のあるデバフの状態の件の列から段を減らし、記録は
-   * 作らない（plan/design-maids.md 9.2 節）
+   * 出そろった後の最初の発火で 1 回だけ選ぶ（fireExtend と同じ）。decrease は、上限のあるデバフの件の列から段を減らし、記録は
+   * 作らない（plan/design-maids.md 9.2 節）。状態のスタックコピーは、足さずに写し直す（recopyStacks）
    */
   const fireAllStackable = (src: AllStackSource, start: number): void => {
     if (start >= frames) return;
     const enemyState = src.kind === 'enemyState' ? src.effect.state : undefined;
     const decrease = src.kind === 'allies' && src.effect.decrease === true;
-    src.tracks ??= tracks.filter((t) =>
-      src.kind === 'enemyState'
-        ? t.holder === ENEMY &&
-          t.origin.kind === 'timed' &&
-          t.origin.grant.state === enemyState &&
-          t.origin.grant.stackImmutable !== true
-        : src.targets.includes(t.holder) && (decrease ? isStackableDebuffTrack(t) : isStackableBuffTrack(t)),
-    );
+    // スタックコピーは、同じ▲で数え元が増える前の数を写すので、先に回す
+    src.tracks ??= tracks
+      .filter((t) =>
+        src.kind === 'enemyState'
+          ? t.holder === ENEMY &&
+            t.origin.kind === 'timed' &&
+            t.origin.grant.state === enemyState &&
+            t.origin.grant.stackImmutable !== true
+          : src.targets.includes(t.holder) && (decrease ? isStackableDebuffTrack(t) : isStackableBuffTrack(t)),
+      )
+      .sort((a, b) => Number(stateCopiedBy(a) === undefined) - Number(stateCopiedBy(b) === undefined));
     for (const track of src.tracks) {
-      if (!readItems(track).some((it) => it.start <= start && start < it.end)) continue;
+      const from = stateCopiedBy(track);
+      const on = readItems(track).filter((it) => it.start <= start && start < it.end);
+      if (on.length === 0) continue;
       if (decrease) {
         insertDecrease(track, { frame: start, amount: src.effect.amount });
         continue;
       }
-      for (let k = 0; k < src.effect.amount; k++) insertStart(track, start);
+      const base = on.find((it) => (it.stack ?? 1) === 1);
+      if (from !== undefined && base !== undefined) recopyStacks(track, from, base, start);
+      else for (let k = 0; k < src.effect.amount; k++) insertStart(track, start);
       // 敵の状態の記録は作らない（{ applied } が見るのは味方の状態だけ）
       const held = grantedStateOf(track.origin);
       if (held !== undefined && enemyState === undefined) {

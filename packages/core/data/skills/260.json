@@ -54,12 +54,13 @@
           "maxStacksRef": 7,
           "durationRef": 8,
           "assumes": {
-            "ja": "味方の「スタック可能バフ効果のスタック量▲」は、デバフなのでこの▼には足さない（C-1835）",
-            "en": "Allies' \"stack count of stackable buffs ▲\" does not add to this decrease, as it is a debuff (C-1835)"
+            "ja": "味方の「スタック可能バフ効果のスタック量▲」は、デバフなのでこの▼には足さない（C-1835）。アンカー：イノセントメイドの「スタック可能デバフ効果のスタック量▼」は、この▼を減らす（C-1881）",
+            "en": "Allies' \"stack count of stackable buffs ▲\" does not add to this decrease, as it is a debuff (C-1835). Anchor: Innocent Maid's \"stack count of stackable debuffs ▼\" reduces it (C-1881)"
           },
           "claims": [
             "C-0272",
-            "C-1835"
+            "C-1835",
+            "C-1881"
           ]
         }
       ]

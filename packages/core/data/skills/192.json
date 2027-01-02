@@ -17,14 +17,15 @@
           "maxStacksRef": 4,
           "durationRef": 5,
           "assumes": {
-            "ja": "代用弾丸が付く発（攻撃した時、{01}% の確率）で、味方全体に 1 スタック付き、付き直す（宝物版と同じ。C-0559・C-0561）。確率は期待値で持ち、件はスタック数の分布の期待値の小片（plan/design-tove-base.md 2.2 節）。中身の最大装弾数▲は notes[1]",
-            "en": "On a shot that gets Emergency-Crafted Bullets ({01}% chance on attack), all allies get one stack and it refreshes (same as the treasure version; C-0559, C-0561). The chance is held as an expectation, and the windows are expected pieces of the stack distribution (plan/design-tove-base.md 2.2). Its Max Ammunition Capacity up is notes[1]"
+            "ja": "代用弾丸が付く発（攻撃した時、{01}% の確率）で、味方全体に 1 スタック付き、付き直す（宝物版と同じ。C-0559・C-0561）。確率は期待値で持ち、件はスタック数の分布の期待値の小片（plan/design-tove-base.md 2.2 節）。味方の「スタック可能バフ効果のスタック量▲」では増やさない（未実装。ゲームでは増えるとみる。C-1882）。中身の最大装弾数▲は notes[1]",
+            "en": "On a shot that gets Emergency-Crafted Bullets ({01}% chance on attack), all allies get one stack and it refreshes (same as the treasure version; C-0559, C-0561). The chance is held as an expectation, and the windows are expected pieces of the stack distribution (plan/design-tove-base.md 2.2). Allies' \"stack count of stackable buffs ▲\" does not add to it (not implemented; in the game it likely does; C-1882). Its Max Ammunition Capacity up is notes[1]"
           },
           "claims": [
             "C-0559",
             "C-0561",
             "C-0986",
-            "C-0987"
+            "C-0987",
+            "C-1882"
           ]
         },
         {
@@ -133,15 +134,17 @@
             }
           ],
           "assumes": {
-            "ja": "応急改造スタックコピー: バーストを使った時のトーブの応急改造のスタック数で付き、維持の間は変わらない（宝物版と同じ。V-0523）。応急改造は確率で付くので、段ごとに「スタック数がその段以上の確率」を掛けた期待値で効く（plan/design-tove-base.md 2.1 節）。上限は応急改造の上限（3 スタック。説明文に出ないので即値）",
-            "en": "Mirrors the Temporary Modification stack count: granted with the stack count Tove has when the Burst is used, and kept for the duration (same as the treasure version; V-0523). Temporary Modification comes by chance, so each stack works with the probability of having at least that many stacks (plan/design-tove-base.md 2.1). The cap is that of Temporary Modification (3 stacks; not in the description, so written as a literal)"
+            "ja": "応急改造スタックコピー: バーストを使った時のトーブの応急改造のスタック数で付き、維持の間は変わらない（宝物版と同じ。V-0523）。味方の「スタック可能バフ効果のスタック量▲」が当たると、その時の応急改造のスタック数（0 なら 1）に合わせ直し、維持も付け直す（C-1879）。付いている間にもう 1 度バーストを使うと、積み増さずに置き換わる（C-1880）。応急改造は確率で付くので、段ごとに「スタック数がその段以上の確率」を掛けた期待値で効く（plan/design-tove-base.md 2.1 節）。上限は応急改造の上限（3 スタック。説明文に出ないので即値）",
+            "en": "Mirrors the Temporary Modification stack count: granted with the stack count Tove has when the Burst is used, and kept for the duration (same as the treasure version; V-0523). When an ally's \"stack count of stackable buffs ▲\" hits it, it is reset to the current Temporary Modification count (1 if none) and its duration restarts (C-1879). Using the Burst again while it is active replaces it instead of adding (C-1880). Temporary Modification comes by chance, so each stack works with the probability of having at least that many stacks (plan/design-tove-base.md 2.1). The cap is that of Temporary Modification (3 stacks; not in the description, so written as a literal)"
           },
           "claims": [
             "C-0668",
             "C-0669",
             "C-0670",
             "C-0986",
-            "C-0987"
+            "C-0987",
+            "C-1879",
+            "C-1880"
           ]
         },
         {
@@ -164,14 +167,16 @@
             }
           ],
           "assumes": {
-            "ja": "応急改造スタックコピー: バーストを使った時のトーブの応急改造のスタック数で付き、維持の間は変わらない（宝物版と同じ。V-0523）。応急改造は確率で付くので、段ごとに「スタック数がその段以上の確率」を掛けた期待値で効く（plan/design-tove-base.md 2.1 節）。上限は応急改造の上限（3 スタック。説明文に出ないので即値）。ショットガンの味方には、effects[0] と重なって乗る（V-0523）",
-            "en": "Mirrors the Temporary Modification stack count: granted with the stack count Tove has when the Burst is used, and kept for the duration (same as the treasure version; V-0523). Temporary Modification comes by chance, so each stack works with the probability of having at least that many stacks (plan/design-tove-base.md 2.1). The cap is that of Temporary Modification (3 stacks; not in the description, so written as a literal). On allies with shotguns it stacks with effects[0] (V-0523)"
+            "ja": "応急改造スタックコピー: バーストを使った時のトーブの応急改造のスタック数で付き、維持の間は変わらない（宝物版と同じ。V-0523）。味方の「スタック可能バフ効果のスタック量▲」が当たると、その時の応急改造のスタック数（0 なら 1）に合わせ直し、維持も付け直す（C-1879）。付いている間にもう 1 度バーストを使うと、積み増さずに置き換わる（C-1880）。応急改造は確率で付くので、段ごとに「スタック数がその段以上の確率」を掛けた期待値で効く（plan/design-tove-base.md 2.1 節）。上限は応急改造の上限（3 スタック。説明文に出ないので即値）。ショットガンの味方には、effects[0] と重なって乗る（V-0523）",
+            "en": "Mirrors the Temporary Modification stack count: granted with the stack count Tove has when the Burst is used, and kept for the duration (same as the treasure version; V-0523). When an ally's \"stack count of stackable buffs ▲\" hits it, it is reset to the current Temporary Modification count (1 if none) and its duration restarts (C-1879). Using the Burst again while it is active replaces it instead of adding (C-1880). Temporary Modification comes by chance, so each stack works with the probability of having at least that many stacks (plan/design-tove-base.md 2.1). The cap is that of Temporary Modification (3 stacks; not in the description, so written as a literal). On allies with shotguns it stacks with effects[0] (V-0523)"
           },
           "claims": [
             "C-0669",
             "C-0670",
             "C-0986",
-            "C-0987"
+            "C-0987",
+            "C-1879",
+            "C-1880"
           ]
         }
       ],
@@ -229,7 +234,8 @@
             }
           ],
           "claims": [
-            "C-0559"
+            "C-0559",
+            "C-1882"
           ]
         },
         {
@@ -308,13 +314,15 @@
             }
           ],
           "assumes": {
-            "ja": "応急改造スタックコピー: バーストを使った時のトーブの応急改造のスタック数で付き、維持の間は、後で応急改造が減っても変わらない（V-0523）。上限は応急改造の上限（3 スタック。説明文に出ないので即値）",
-            "en": "Mirrors the Temporary Modification stack count: it is granted with the stack count Tove has when the Burst is used, and keeps it for the duration even if Temporary Modification drops later (V-0523). The cap is that of Temporary Modification (3 stacks; not in the description, so written as a literal)"
+            "ja": "応急改造スタックコピー: バーストを使った時のトーブの応急改造のスタック数で付き、維持の間は、後で応急改造が減っても変わらない（V-0523）。味方の「スタック可能バフ効果のスタック量▲」が当たると、その時の応急改造のスタック数（0 なら 1）に合わせ直し、維持も付け直す（C-1879）。付いている間にもう 1 度バーストを使うと、積み増さずに置き換わる（C-1880）。上限は応急改造の上限（3 スタック。説明文に出ないので即値）",
+            "en": "Mirrors the Temporary Modification stack count: it is granted with the stack count Tove has when the Burst is used, and keeps it for the duration even if Temporary Modification drops later (V-0523). When an ally's \"stack count of stackable buffs ▲\" hits it, it is reset to the current Temporary Modification count (1 if none) and its duration restarts (C-1879). Using the Burst again while it is active replaces it instead of adding (C-1880). The cap is that of Temporary Modification (3 stacks; not in the description, so written as a literal)"
           },
           "claims": [
             "C-0668",
             "C-0669",
-            "C-0670"
+            "C-0670",
+            "C-1879",
+            "C-1880"
           ]
         },
         {
@@ -337,12 +345,14 @@
             }
           ],
           "assumes": {
-            "ja": "応急改造スタックコピー: バーストを使った時のトーブの応急改造のスタック数で付き、維持の間は、後で応急改造が減っても変わらない（V-0523）。上限は応急改造の上限（3 スタック。説明文に出ないので即値）。ショットガンの味方には、effects[0] と重なって乗る（V-0523）",
-            "en": "Mirrors the Temporary Modification stack count: it is granted with the stack count Tove has when the Burst is used, and keeps it for the duration even if Temporary Modification drops later (V-0523). The cap is that of Temporary Modification (3 stacks; not in the description, so written as a literal). On allies with shotguns it stacks with effects[0] (V-0523)"
+            "ja": "応急改造スタックコピー: バーストを使った時のトーブの応急改造のスタック数で付き、維持の間は、後で応急改造が減っても変わらない（V-0523）。味方の「スタック可能バフ効果のスタック量▲」が当たると、その時の応急改造のスタック数（0 なら 1）に合わせ直し、維持も付け直す（C-1879）。付いている間にもう 1 度バーストを使うと、積み増さずに置き換わる（C-1880）。上限は応急改造の上限（3 スタック。説明文に出ないので即値）。ショットガンの味方には、effects[0] と重なって乗る（V-0523）",
+            "en": "Mirrors the Temporary Modification stack count: it is granted with the stack count Tove has when the Burst is used, and keeps it for the duration even if Temporary Modification drops later (V-0523). When an ally's \"stack count of stackable buffs ▲\" hits it, it is reset to the current Temporary Modification count (1 if none) and its duration restarts (C-1879). Using the Burst again while it is active replaces it instead of adding (C-1880). The cap is that of Temporary Modification (3 stacks; not in the description, so written as a literal). On allies with shotguns it stacks with effects[0] (V-0523)"
           },
           "claims": [
             "C-0669",
-            "C-0670"
+            "C-0670",
+            "C-1879",
+            "C-1880"
           ]
         }
       ]

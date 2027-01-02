@@ -41,7 +41,7 @@ const REMOVED_STATES: ReadonlySet<NamedStateId> = new Set([
 
 /**
  * 例外: 説明文ではデバフだが、スタック量▼が減らすか（二日酔いは、解除と免疫で外れるかも）を録画で確かめていない状態。デバフとして
- * 扱わない（課題 2-112・2-113）
+ * 扱わない（二日酔いは課題 2-112。誓約違反立証のスタック量▼はダメージに関係しない）
  */
 const UNVERIFIED_DEBUFF_STATES: ReadonlySet<NamedStateId> = new Set([
   'hangover',
@@ -88,12 +88,12 @@ const NOT_INCREASED_STATES: ReadonlySet<NamedStateId> = new Set([
   'sevenDwarvesFullyActive',
 ]);
 
-/** スタック可能バフのスタック量▲が増やす効果か。トーブのスタックコピーは確かめていない（課題 2-113） */
+/** スタック可能バフのスタック量▲が増やす効果か */
 export function isStackableBuff(e: Judged): boolean {
   return isStackable(e) && !isAllyDebuff(e) && !(e.state !== undefined && NOT_INCREASED_STATES.has(e.state));
 }
 
-/** スタック可能デバフのスタック量▼が減らす効果か。名前の無い効果は減らさない（課題 2-113） */
+/** スタック可能デバフのスタック量▼が減らす効果か。名前の無い効果も減らす */
 export function isStackableDebuff(e: Judged): boolean {
-  return e.state !== undefined && isStackable(e) && isAllyDebuff(e);
+  return isStackable(e) && isAllyDebuff(e);
 }
