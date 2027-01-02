@@ -129,16 +129,19 @@ export function createHpViews({
       for (const it of readItems(v.track)) if (it.start < frame && frame < it.end) up += valueOf(v.effect, it);
     return up;
   };
+  /** 吸収回復で戻す HP（上限で切る前）: 与えたダメージ × X × (1 + 受ける▲)（C-1858・C-1860） */
+  const lifestealAmountOf = (holder: number, frame: number, damage: number, value: number): number =>
+    damage * value * (1 + healUpBefore('healTaken', holder, frame));
   /**
    * 回復量（対象 holder のバフ前の最大HP を 1 とする値）。発動者の最終最大HP と与える HP 回復量▲ は発火のフレーム、対象の受ける HP
    * 回復量▲ は付いたフレームより前に付いた件で求める。与える▲と受ける▲は掛けて重ねる（仮定。plan/design-hp-heal-over-time.md 2.2 節）。
-   * 吸収回復は、与えたダメージ × X × (1 + 受ける▲)（C-1858・C-1860）
+   * 吸収回復は lifestealAmountOf
    */
   const restoreAmountOf = (r: HpRestore, holder: number): number => {
     if (r.damage !== undefined) {
       const own = slots[holder]?.casterMaxHp;
       if (own === undefined) throw new RangeError(`slot ${holder}: a lifesteal needs the base max HP of the target`);
-      return (r.damage * r.value * (1 + healUpBefore('healTaken', holder, r.frame))) / own;
+      return lifestealAmountOf(holder, r.frame, r.damage, r.value) / own;
     }
     const caster = finalMaxHpAt(r.sourceSlotIndex, r.fireFrame, true);
     const own = slots[holder]?.casterMaxHp;
@@ -261,11 +264,10 @@ export function createHpViews({
     return base.cap - base.current - surplusAt(holder, frame) > HP_RATIO_EPS;
   };
   const restoreByDamage: HolderLists['restoreByDamage'] = (holder, frame, damage) => {
-    const up = 1 + healUpBefore('healTaken', holder, frame);
     let restored = 0;
     for (const { track, value } of lifestealAt(holder, frame)) {
       restoreHp(track.sourceSlotIndex, holder, frame, frame, value, damage);
-      restored += damage * value * up;
+      restored += lifestealAmountOf(holder, frame, damage, value);
     }
     return restored;
   };

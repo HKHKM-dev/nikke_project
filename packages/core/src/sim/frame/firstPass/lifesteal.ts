@@ -4,7 +4,7 @@
 //
 // shortcut: 持続ダメージ（戻すかを確かめていない）・味方全員のダメージを溜める爆発（accumulate の team）・敵のスタック数を掛ける倍率
 // ダメージ（perCount の enemyState）は数えない。飛ぶ弾の着弾の遅れ・同じ発動で前に付いた▲（sequential と sameActivationBuffsOnHit）・
-// 持続の▲の増幅（amplifies）は値に入れない（2 パス目との差は 4% 以内）。吸収回復の付いた枠で HP の割合がずれたと分かったら足す
+// 持続の▲の増幅（amplifies）は値に入れない（1 ヒットの値は 2 パス目より最大で半分近く小さい）。吸収回復の付いた枠で HP の割合がずれたと分かったら足す
 import { burstDelaysOf } from '../../../burstDelays.ts';
 import { effectFrameOf, hitFramesOf, hitShareOf } from '../../burst/schedule.ts';
 import {
@@ -75,9 +75,9 @@ export function createLifesteal({
   const lifestealHits: FirstPassResult['lifestealHits'] = [];
   const holders = slots.flatMap((slot, i) => (slot !== null && lists.canLifesteal(i) ? [i] : []));
   if (holders.length === 0) return { lifestealHits, stepLifesteal: (): void => {} };
-  const { shotValueAt, skillHitValueAt } = options;
-  if (shotValueAt === undefined || skillHitValueAt === undefined)
-    throw new Error('a lifesteal needs shotValueAt and skillHitValueAt');
+  const { shotValueAt, skillFactorAt, skillHitValueAt } = options;
+  if (shotValueAt === undefined || skillHitValueAt === undefined || skillFactorAt === undefined)
+    throw new Error('a lifesteal needs shotValueAt, skillHitValueAt and skillFactorAt');
   const { shotAt, shotPartsOf } = createShotValues({ lists, logs, options, passive, windowsOf });
   let pending: PendingHit[] = [];
   const buffsAt = (i: number, frame: number): BuffTotals =>
@@ -261,8 +261,10 @@ export function createLifesteal({
         const { progress, weight } = shotPartsOf(i, f, shot);
         damage += shotAt(i, f, progress).value * weight * shotsOf(shot);
       }
-      for (const h of pending) if (h.at === f && h.slotIndex === i) damage += hitValue(h);
-      for (const r of accumulateReleases) if (r.frame === f && r.slotIndex === i) damage += Math.min(r.cap, r.stored);
+      let skill = 0;
+      for (const h of pending) if (h.at === f && h.slotIndex === i) skill += hitValue(h);
+      for (const r of accumulateReleases) if (r.frame === f && r.slotIndex === i) skill += Math.min(r.cap, r.stored);
+      if (skill > 0) damage += skill * skillFactorAt(i, f);
       if (damage === 0) continue;
       lifestealHits.push({ slotIndex: i, frame: f, damage, restored: lists.restoreByDamage(i, f, damage) });
     }

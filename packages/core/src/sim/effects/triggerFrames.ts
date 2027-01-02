@@ -165,20 +165,8 @@ export function timerFramesOf(trigger: TimerTrigger, frames: number): number[] {
  * 状態の間だけ縮む周期の発火フレーム（plan/design-new-chars-1029.md 5.3 節・10.2 節の f）。前の発動
  * （初めは戦闘開始）のフレームで shortened(frame) なら次の発動までを everySeconds − shortenSeconds 秒にする。ただし縮めた次の発動の
  * フレームでもう shortened でなければ（縮めた周期の間に状態が切れた）、縮めない周期に戻す（V-0538）。どちらも timerFrames と
- * 同じく N 秒に達した最初のフレームを数え直し（carry なら端数を持ち越して秒で足す）、縮めない間は timerFrames と同じ列になる
- */
-export function shortenedTimerFrames(
-  trigger: TimerTrigger,
-  shortenSeconds: number,
-  frames: number,
-  shortened: (frame: number) => boolean,
-  nextOnly = false,
-): number[] {
-  return firesIn(shortenedTimer(trigger, shortenSeconds, frames, shortened, nextOnly), frames);
-}
-
-/**
- * V-0545（plan/design-new-chars-1029.md 11.2 節の b）: shortenedTimerFrames の規則を、フレームの順に決める形にしたもの。返す関数は
+ * 同じく N 秒に達した最初のフレームを数え直し（carry なら端数を持ち越して秒で足す）、縮めない間は timerFrames と同じ列になる。
+ * フレームの順に決める（V-0545。同 11.2 節の b）。返す関数は
  * 0 から frames − 1 まで順に呼び、そのフレームに発動すれば true。shortened は戦闘開始・発動のフレームと、縮めた次の発動のフレームに
  * だけ、そのフレームで呼ぶ。1 パス目（sim/frame/firstPass.ts）が、そのフレームまでに分かった状態で周期のゲージを追うのに使う。
  * nextOnly なら、前の発動のフレームは見ず、縮めた次の発動のフレームで shortened なら縮める（名前の無い
@@ -273,20 +261,6 @@ function firesIn(fires: (frame: number) => boolean, frames: number): number[] {
  * 次の発動を s + 縮めた周期に早める（もっと早い予定ならそのまま）。周期はどれも gameSecondsToFirstFrame（端数は持ち越さない）。窓の終わりを
  * 越えた発動も、窓の中の発動から縮めた周期で来る（V-0612。窓の 5 回目）
  */
-export function elapsedShortenedTimerFrames(
-  trigger: TimerTrigger,
-  shortenSeconds: number,
-  frames: number,
-  windowStarts: readonly number[],
-  durationFrames: number,
-): number[] {
-  return firesIn(
-    elapsedShortenedTimer(trigger, shortenSeconds, () => windowStarts, durationFrames),
-    frames,
-  );
-}
-
-/** elapsedShortenedTimerFrames の規則を、フレームの順に決める形にしたもの */
 function elapsedShortenedTimer(
   trigger: TimerTrigger,
   shortenSeconds: number,

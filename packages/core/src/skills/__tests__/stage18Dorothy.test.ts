@@ -5,7 +5,7 @@ import type { EnemyInput } from '../../sim/damage.ts';
 import { effectFrameOf } from '../../sim/burst/schedule.ts';
 import { runSimulation } from '../../sim/engine.ts';
 import { fixedEnemy, fixedSlot, type FixedSlotOptions, fixedTeam, rawDefinition } from '../../__tests__/teamHelpers.ts';
-import { elapsedShortenedTimerFrames } from '../../sim/effects/triggerFrames.ts';
+import { timerDamageTimer } from '../../sim/effects/triggerFrames.ts';
 import { parseSkillDefinition } from '../parse/definition.ts';
 
 const DOROTHY = 233;
@@ -14,15 +14,30 @@ const SLOT_OPTIONS: FixedSlotOptions = { condition: { coreHitRate: 1, distanceBo
 
 const enemy: EnemyInput = fixedEnemy({ element: 'Fire' });
 
-describe('クールタイムを縮める窓（elapsedShortenedTimerFrames）', () => {
+describe('クールタイムを縮める窓（periodShorten の elapsed）', () => {
+  const firesOf = (frames: number, start: number) => {
+    const shorten = {
+      seconds: 18,
+      window: { trigger: 'burstUse' as const, durationFrames: 588, elapsed: true as const },
+    };
+    const fires = timerDamageTimer(
+      { everySeconds: 20 },
+      shorten,
+      frames,
+      () => [start],
+      () => false,
+    );
+    return Array.from({ length: frames }, (_, f) => f).filter(fires);
+  };
+
   it('fires every long period, then the short period from the window start, and from activations inside the window', () => {
     // 20 秒（1177f）を 18 秒縮める（118f）。窓は 1690 から 588f
-    const fires = elapsedShortenedTimerFrames({ everySeconds: 20 }, 18, 6000, [1690], 588);
+    const fires = firesOf(6000, 1690);
     expect(fires).toEqual([1177, 1808, 1926, 2044, 2162, 2280, 3457, 4634, 5811]);
   });
 
   it('keeps an earlier scheduled activation when the window opens', () => {
-    expect(elapsedShortenedTimerFrames({ everySeconds: 20 }, 18, 1500, [1100], 588)).toEqual([1177, 1295, 1413]);
+    expect(firesOf(1500, 1100)).toEqual([1177, 1295, 1413]);
   });
 });
 

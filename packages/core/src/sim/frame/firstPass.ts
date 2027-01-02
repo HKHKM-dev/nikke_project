@@ -165,6 +165,8 @@ export type FirstPassOptions = {
     buffs: BuffTotals,
     fullBurst: boolean,
   ) => number;
+  /** スキルのダメージ（skillHitValueAt と蓄積爆破の爆発）に掛ける、被ダメージ減少・無敵・バリアの倍率。skillHitValueAt と一緒に要る */
+  skillFactorAt?: (slotIndex: number, frame: number) => number;
 };
 
 /**

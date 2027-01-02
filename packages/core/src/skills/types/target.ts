@@ -22,7 +22,7 @@ export type TargetAdjacent = true | 'right';
  * 最大HP のみ▲・現在の HP▼ で下げ、量で追う回復で戻した割合。sim/effects/holders/hpViews.ts の selfHpRatioAt）の低い順。
  * 同値は枠の若い順（C-0567）。自分も候補。候補の枠は skills/composition.ts が決める。
  * plan/design-skill-stage8.md 1.1 節・plan/design-hp-ratio-readers.md 2.2 節）。N は topAttack と同じ欄。heal にだけ書ける。
- * 定義を書くときの決まり: 被弾した味方が選ばれうることと、吸収回復では割合が戻らないことを assumes に書く。
+ * 定義を書くときの決まり: 被弾した味方が選ばれうることを assumes に書く。
  * lowestHp = 「残りの HP の値が最も低い味方 N 機」（回復の発火のフレームの HP の割合 × 最終最大HP の低い順。時点は lowestHpRatio と
  * 同じ。同値は枠の若い順・確かめていない）。topDefense = 「最終防御力が最も高い味方 N 機」（発火のフレームの最終防御力の高い順。
  * 同値は枠の若い順・確かめていない）。どちらも自分も候補で、N は topAttack と同じ欄。heal にだけ書ける

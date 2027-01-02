@@ -34,6 +34,7 @@ import {
   inEffectiveRangeAt,
   slotAutoAttackCoreRatesOf,
   slotDistanceRatesOf,
+  spanAt,
 } from './landing.ts';
 import type { ShotLog } from './shots.ts';
 import { type SkillHitEvent, planSkillHits, skillHitValueOf } from '../skillHits.ts';
@@ -137,8 +138,7 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
           },
     ),
   );
-  // 蓄積爆破の発の値（下の shotValueAt）: 枠ごとの着弾の区間のカーソルと、1 発の倍率ダメージの解決
-  const shotSpanAt: number[] = [];
+  // 蓄積爆破と吸収回復の発の値（下の shotValueAt）が読む、1 発の倍率ダメージの解決
   const shotSkillsOf: ShotSkillDamage[] = [];
   const skillHitInput = {
     enemy,
@@ -188,14 +188,7 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
     // 蓄積して爆発するダメージ（plan/design-accumulate-explosion.md 2.4 節）: 蓄積爆破の発の値は、2 パス目の区間と同じ関数で数える
     shotValueAt: (slotIndex, frame, buffs, fullBurst, progress) => {
       const slot = slots[slotIndex]!;
-      // 溜める発のフレームは枠ごとに増えるだけなので、着弾の区間（[0, frames) を隙間なく覆う）は枠ごとのカーソルで進める
-      let segmentLanding;
-      if (landing !== null) {
-        let at = shotSpanAt[slotIndex] ?? 0;
-        while (at + 1 < landing.spans.length && landing.spans[at]!.end <= frame) at += 1;
-        shotSpanAt[slotIndex] = at;
-        segmentLanding = landing.spans[at]?.landing ?? null;
-      }
+      const segmentLanding = landing === null ? undefined : (spanAt(landing.spans, frame)?.landing ?? null);
       const trigger = slotTriggerDamage(
         slot,
         slotIndex,
@@ -225,8 +218,9 @@ export function planTeamRun(teamInput: TeamInput): TeamPlan {
               frame,
               SKILL_HIT_FULL_BURST_BONUS && fullBurst,
             ).hit;
-      return (hit?.perActivation ?? 0) * damageFactorAt(damageBlocks?.[slotIndex]?.skill, frame);
+      return hit?.perActivation ?? 0;
     },
+    skillFactorAt: (slotIndex, frame) => damageFactorAt(damageBlocks?.[slotIndex]?.skill, frame),
   });
   const { shots, schedule, instants, cycleGaugeHits, dotGauges, shotGauges, allyGauges, timerGauges } = first;
   // バフの区間は、1 パス目の件の一覧の履歴から作る（plan/design-holder-effects.md 2.7 節）

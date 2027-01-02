@@ -296,7 +296,7 @@ export type AccumulateSpec =
  *   slot のスロットの description_value_NN（durationRef）秒の間。縮めた次の発動のフレームが窓の中なら縮める（前の発動のフレームは見ない。
  *   エイダの S2 の閃光手榴弾投擲の発動間隔▼。V-0569）。elapsed なら（plan/design-skill-stage18.md 2.2 節。V-0612）、
  *   クールタイムを縮める窓（T4 のクールタイム▼の読み）。発動のフレームが窓の中なら次の発動まで縮めた周期、外なら縮めない周期で、窓が始まった
- *   フレームからは縮めた周期で次の発動が来る（ドロシーの発現。sim/effects/triggerFrames.ts の elapsedShortenedTimerFrames）。carry の周期とは組まない。
+ *   フレームからは縮めた周期で次の発動が来る（ドロシーの発現。sim/effects/triggerFrames.ts の elapsedShortenedTimer）。carry の周期とは組まない。
  *   window は gaugePerHit とは組まない
  */
 export type PeriodShorten = { slot: SkillSlot; ref: number } & (

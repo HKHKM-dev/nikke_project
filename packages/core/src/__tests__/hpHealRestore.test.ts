@@ -7,7 +7,7 @@ import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf, selfHpRatioOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
 import type { TeamInput } from '../team.ts';
-import { fixedEnemy, fixedSlot, fixedTeam, rawDefinition, skillValueOf } from './teamHelpers.ts';
+import { fixedEnemy, fixedSlot, fixedTeam, rangeEnemyWithEvents, rawDefinition, skillValueOf } from './teamHelpers.ts';
 
 const FLOWER = 304;
 const MILK = 141;
@@ -262,18 +262,61 @@ describe('吸収回復（plan/design-hp-heal-over-time.md 2.3 節）', () => {
   const result = runSimulation({ ...team(drake()), trace: true });
   const hits = result.lifestealHits.filter((h) => h.slotIndex === DRAKE_SLOT);
 
-  it('counts the damage of normal attacks, bursts and skill hits, equal to the second pass', () => {
+  /** 3 枠目の、数えたダメージが同じフレームの 2 パス目のダメージと合うか。合った出来事の種類（倍率ダメージはスロット）を返す */
+  const expectSecondPass = (r: ReturnType<typeof runSimulation>): string[] => {
+    const counted = r.lifestealHits.filter((h) => h.slotIndex === DRAKE_SLOT);
+    const frames = new Set(counted.map((h) => h.frame));
     const byFrame = new Map<number, number>();
     const kinds = new Set<string>();
-    const frames = new Set(hits.map((h) => h.frame));
-    for (const e of result.events) {
+    for (const e of r.events) {
       if (e.kind !== 'trigger' && e.kind !== 'burst' && e.kind !== 'skillHit') continue;
-      if (e.slot !== DRAKE_SLOT || !frames.has(e.frame)) continue;
+      if (e.slot !== DRAKE_SLOT || !frames.has(e.frame) || (e.kind === 'skillHit' && e.effect.dot)) continue;
       byFrame.set(e.frame, (byFrame.get(e.frame) ?? 0) + e.damage);
-      kinds.add(e.kind);
+      kinds.add(e.kind === 'skillHit' ? e.effect.source.skill : e.kind);
     }
-    expect([...kinds].sort()).toEqual(['burst', 'skillHit', 'trigger']);
-    for (const h of hits) expect(h.damage / byFrame.get(h.frame)!).toBeCloseTo(1, 9);
+    expect(counted.length).toBeGreaterThan(0);
+    for (const h of counted) expect(h.damage / byFrame.get(h.frame)!).toBeCloseTo(1, 9);
+    return [...kinds].sort();
+  };
+
+  it('counts the damage of normal attacks, bursts and skill hits, equal to the second pass', () => {
+    expect(expectSecondPass(result)).toEqual(['burst', 'skill2', 'trigger']);
+  });
+
+  // 1 パス目の発火と条件の写し（lifesteal.ts）の枝ごとに 1 体
+  it.each([
+    [511, 'perBurstHit と perCount', 'burst'],
+    [471, '順番の攻撃', 'skill1'],
+    [840, '周期の短縮', 'skill2'],
+    [220, 'クールタイム', 'skill2'],
+    [391, '召喚の攻撃', 'skill2'],
+    [835, 'スタック数の条件', 'skill1'],
+    [225, '段の循環', 'skill1'],
+  ])('matches the second pass for %i (%s)', (id, _, kind) => {
+    expect(expectSecondPass(runSimulation({ ...team(fixedSlot(id, { hp: true })), trace: true }))).toContain(kind);
+  });
+
+  // leadFrames のある効果（95 のバースト）で 1 パス目が回し直しになり、着地点の変わる的
+  it('matches the second pass when the first pass reruns on a target with changing landing spots', () => {
+    const jumping = fixedTeam(
+      [
+        fixedSlot(MILK, { hp: true, treasurePhase: 3, conditionMode: 'auto' }),
+        fixedSlot(ADE, { hp: true, conditionMode: 'auto' }),
+        fixedSlot(DRAKE, { hp: true, treasurePhase: 3, conditionMode: 'auto' }),
+        fixedSlot(95, { conditionMode: 'auto', hp: true }),
+      ],
+      DRAKE_SLOT,
+      { enemy: rangeEnemyWithEvents({}) },
+    );
+    expectSecondPass(runSimulation({ ...jumping, trace: true }));
+  });
+
+  it('applies the damage reduction of the enemy to an accumulated explosion too', () => {
+    const reduced = {
+      ...team(fixedSlot(501, { hp: true })),
+      enemy: fixedEnemy({ events: [{ start: 0, end: 180, kind: 'damageReduction', percent: 90 }] }),
+    };
+    expect(expectSecondPass(runSimulation({ ...reduced, trace: true }))).toContain('skill1');
   });
 
   it('restores damage × 16.16% × (1 + 75.5%) on the next frame, up to full HP', () => {
