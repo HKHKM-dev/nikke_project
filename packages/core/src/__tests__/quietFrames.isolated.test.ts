@@ -101,7 +101,8 @@ function* randomParties(seed: number): Generator<Party> {
       holders.get(word)!.add(id);
     }
   }
-  const words = [...holders.values()].map((set) => [...set]);
+  // どのキャラも持つ語は、機構を選んだことにならないので外す
+  const words = [...holders.values()].filter((set) => set.size <= ids.length / 10).map((set) => [...set]);
   const steps = (['Step1', 'Step2', 'Step3'] as const).map((step) =>
     ids.filter((id) => characterOf(id).burstStep === step),
   );
