@@ -49,6 +49,8 @@
             "en": "Every 60 normal-attack shots, applied to the 2 allies with the lowest HP ratio on that frame (self included; ties go to the leftmost slots; C-0567). The ranking is the same as for the Burst heal over time; in game, allies whose HP ratio dropped from damage can be chosen first. Incoming Healing ups multiply with Outgoing Healing ups (an assumption; plan/design-hp-heal-over-time.md 2.2)"
           },
           "claims": [
+            "C-0316",
+            "C-0321",
             "C-0567",
             "C-1857"
           ]

@@ -29,7 +29,7 @@ describe('定義のスロットの対応状況', () => {
     expect(support(SORA)).toEqual(['supported', 'noEffect', 'supported']);
     expect(support(BAY)).toEqual(['noEffect', 'noEffect', 'noEffect']);
     expect(support(BAY, true)).toEqual(['supported', 'noEffect', 'noEffect']);
-    expect(support(PASCAL)).toEqual(['supported', 'noEffect', 'supported']);
+    expect(support(PASCAL)).toEqual(['supported', 'supported', 'supported']);
   });
 });
 

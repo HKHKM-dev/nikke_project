@@ -28,7 +28,7 @@ function s1Windows(input: TeamInput) {
 describe('鈴原サクラの定義', () => {
   const def = parseSkillDefinition(rawDefinition(SAKURA));
 
-  it('defines S1 as Damage Taken on all allies, S2 without effects, and the burst as a heal over time on the 2 lowest-HP-ratio allies', () => {
+  it('defines S1 as Damage Taken on all allies, S2 as Incoming Healing up, and the burst as a heal over time on the 2 lowest-HP-ratio allies', () => {
     expect(def.skills.skill1.support).toBe('supported');
     expect(def.skills.skill1.effects[0]).toMatchObject({
       kind: 'timed',
@@ -37,8 +37,9 @@ describe('鈴原サクラの定義', () => {
       buffType: 'debuff',
       stat: 'damageTaken',
     });
-    expect(def.skills.skill2.effects).toEqual([]);
-    expect(def.skills.skill2.support).toBe('noEffect');
+    expect(def.skills.skill2.effects).toMatchObject([
+      { stat: 'healTaken', target: 'lowestHpRatio', targetCountRef: 2 },
+    ]);
     // V-0451・C-0590: 残りの HP の割合が最も低い味方 2 機に持続回復（付いた時に 1 回だけ healed を起こす）
     expect(def.skills.burst.effects).toHaveLength(1);
     expect(def.skills.burst.effects[0]).toMatchObject({
