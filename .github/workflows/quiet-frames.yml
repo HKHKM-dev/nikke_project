@@ -1,0 +1,28 @@
+# 早送りのある・なしの 1 パス目を、無作為の部隊で毎日比べる（packages/core/src/__tests__/quietFrames.isolated.test.ts。
+# plan/design-wasm-sim.md 10 節）。毎回の CI に入れるには長いので、分けて回す。落ちたら、出た部隊をそのテストの FOUND に足して直す
+name: 早送りの比べ
+
+on:
+  schedule:
+    - cron: '37 18 * * *' # 日本時間の 3:37
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --project core-isolated quietFrames
+        env:
+          QUIET_SECONDS: 600
