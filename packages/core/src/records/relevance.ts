@@ -195,6 +195,8 @@ export type MinimalElement = {
      * 付ける状態の中身で数える。plan/design-skill-stage1.md 3 節）。解除（removeState）も、外す状態の中身
      */
     stats?: string[];
+    /** 回復の量の基準（HP の割合を戻す回復だけ） */
+    scaling?: string;
     target?: string;
     trigger?: string;
     targetWeapon?: string;
@@ -259,6 +261,7 @@ function shapeOfEffect(e: SkillEffect, def: SkillDefinition): NonNullable<Minima
     (e.kind === 'cancelState' && e.target === 'self')
       ? { stats: stateStatsOf(def, e.state) }
       : {}),
+    ...(e.kind === 'heal' && e.scaling !== undefined ? { scaling: e.scaling } : {}),
     ...(typeof v.target === 'string' ? { target: v.target } : {}),
     ...(trigger !== undefined ? { trigger } : {}),
     ...(typeof v.targetWeapon === 'string' ? { targetWeapon: v.targetWeapon } : {}),
@@ -609,20 +612,31 @@ function teamHasTrigger(recording: RecordingEntry, ctx: RelevanceContext, matche
 const HP_READ = /"(selfHp\w*|adjacentHp\w*|lowestHp\w*|perLostHp)"/;
 const isHealUp = (stat: unknown): boolean => stat === 'healDealt' || stat === 'healTaken';
 
-/** 編成に、HP の割合を読む効果（HP 回復量▲ 自身の条件は除く）か、経路 hp を読む notes を持つキャラがいるか（宝物版のスロットも見る） */
-function teamReadsHp(recording: RecordingEntry, ctx: RelevanceContext): boolean {
-  return recording.team.some((m) => {
+/** HP の割合を下げる効果（現在の HP▼・最大HP のみ▲。状態の中身も） */
+const lowersHp = (e: SkillEffect): boolean =>
+  e.kind === 'currentHpDown' || JSON.stringify(e).includes('"stat":"maxHpOnly"');
+
+/**
+ * 量で戻す HP（量で追う回復・HP 回復量▲）が効かないなら理由。効くのは、部隊に HP の割合を下げる効果と読む効果（経路 hp を読む
+ * notes も）の両方があるときだけ（plan/design-hp-heal-over-time.md 2 節。宝物版のスロットも見る）。読む側に数えないもの: HP 回復量▲
+ * 自身の条件、最終最大HP を読む攻撃力▲（回復は最大HP を変えない）、回復を受けた時の効果の無い部隊での回復の対象の選び方
+ */
+function hpRestoreIrrelevant(recording: RecordingEntry, ctx: RelevanceContext): string | undefined {
+  const entries = recording.team.flatMap((m) => {
     const def = ctx.skills.get(m.rid);
-    if (def === undefined) return false;
-    const slots = [def.skills, def.treasureSkills ?? {}].flatMap((s) => Object.values(s) as SkillEntry[]);
-    return slots.some(
-      (s) =>
-        s.effects.some(
-          (e) =>
-            !('stat' in e && isHealUp(e.stat)) && (effectReads(e).includes('hp') || HP_READ.test(JSON.stringify(e))),
-        ) || (s.notes ?? []).some((n) => n.reads?.includes('hp')),
-    );
+    return [def?.skills ?? {}, def?.treasureSkills ?? {}].flatMap((s) => Object.values(s) as SkillEntry[]);
   });
+  const effects = entries.flatMap((s) => s.effects);
+  const notes = entries.flatMap((s) => s.notes ?? []);
+  // 経路 hp を動かす notes には、割合を下げるもの（最大HP のみ▲・現在の HP▼）がある。見分ける欄が無いので、どれも下げうるとみる
+  if (!effects.some(lowersHp) && !notes.some((n) => n.path === 'hp')) return 'HP の割合を下げる味方がいない';
+  const healed = teamHasHealedTrigger(recording, ctx);
+  const reads = (e: SkillEffect) =>
+    !('stat' in e && isHealUp(e.stat)) &&
+    (e.kind !== 'heal' || healed) &&
+    ((effectReads(e).includes('hp') && !('scaling' in e && e.scaling === 'casterFinalMaxHp')) ||
+      HP_READ.test(JSON.stringify(e)));
+  return effects.some(reads) || notes.some((n) => n.reads?.includes('hp')) ? undefined : 'HP の割合を読む味方がいない';
 }
 
 /** 録画の編成の要素（間接の要素の読む側を引くのに使う。文脈 × 録画ごとに作る） */
@@ -698,12 +712,17 @@ export function notRelevantReason(
     return effective ? undefined : `${name}を読む効果がこの観測値に効かない`;
   }
   const cls = classOf(element);
-  // 回復は「回復を受けた時」の効果を通してだけ観測量に効く（11.8 節）
-  if (cls === 'heal' && !teamHasHealedTrigger(recording, ctx)) return '回復を受けた時の効果を持つ味方がいない';
+  const restoresHp = element.shape?.scaling !== undefined && hpRestoreIrrelevant(recording, ctx) === undefined;
+  // 回復は「回復を受けた時」の効果か、HP の割合（量で追う回復だけ）を通してだけ観測量に効く（11.8 節）
+  if (cls === 'heal' && !restoresHp && !teamHasHealedTrigger(recording, ctx))
+    return '回復を受けた時の効果を持つ味方がいない';
   if (cls === 'coverHeal' && !teamHasCoverHealedTrigger(recording, ctx))
     return '遮蔽物の HP を回復した時の効果を持つ味方がいない';
-  // HP 回復量▲ は回復の量だけを変えるので、HP の割合を読む効果を通してだけ効く（plan/design-hp-heal-over-time.md 2.2 節）
-  if (isHealUp(element.shape?.stat) && !teamReadsHp(recording, ctx)) return 'HP の割合を読む味方がいない';
+  // HP 回復量▲ は回復の量だけを変えるので、HP の割合を通してだけ効く（plan/design-hp-heal-over-time.md 2.2 節）
+  const hpReason = isHealUp(element.shape?.stat) ? hpRestoreIrrelevant(recording, ctx) : undefined;
+  if (hpReason !== undefined) return hpReason;
+  // 割合を読む効果は、回復の対象でない枠の値も、値のほかに会心率や B モードの切れ目も変えるので、対象と分類では外さない（寸法と位置は除く）
+  if ((restoresHp || isHealUp(element.shape?.stat)) && allowedClasses(o).length > 0) return undefined;
   const single = o.kind === 'hit' || o.kind === 'rate';
   if (observedSource(o) === 'normal' && o.kind === 'hit' && cls === 'otherHit') return '別のヒット';
   const slots = observedSlots(o);

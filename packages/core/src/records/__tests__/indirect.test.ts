@@ -198,7 +198,7 @@ it('treats healing received up as irrelevant without an effect reading the HP ra
   const up = named(rec('0227'), 'エマ：タクティカル・アップ burst.effects[2]');
   expect(up.shape?.stat).toBe('healTaken');
   expect(notRelevantReason(up, obs({ recording: '0227', kind: 'hit' }), rec('0227'), ctx)).toBe(
-    'HP の割合を読む味方がいない',
+    'HP の割合を下げる味方がいない',
   );
   // 1689 には HP の割合を読む A2 がいる
   const withReader = named(rec('1689'), 'エヌ : ミラクルフェアリー skill2.effects[0]');
@@ -209,6 +209,44 @@ it('treats healing received up as irrelevant without an effect reading the HP ra
     team: [...rec('0227').team, { slot: 3, rid: 411, name: 'フローラ', controlled: false }],
   };
   expect(notRelevantReason(up, obs({ recording: '0227', kind: 'hit' }), flora, ctx)).toBeUndefined();
+});
+
+// 量で HP の割合を戻す回復（heal の scaling）も同じ条件（plan/design-minimal-relevance.md 4.2 節の 4）
+it('counts a heal by amount only in a team that both lowers and reads the HP ratio', () => {
+  const reason = (id: string, name: string, kind: Observation['kind'], rids?: number[]) => {
+    const r = rec(id);
+    const recording = rids === undefined ? r : { ...r, team: r.team.filter((m) => rids.includes(m.rid)) };
+    return notRelevantReason(named(recording, name), obs({ recording: id, kind }), recording, ctx);
+  };
+  const burst = 'ミサト burst.effects[0]';
+  // 1234: エードが最大HP のみ▲ で下げ、自分の S1 で割合を読む。間隔・率の観測値でも外さない
+  expect(reason('1234', burst, 'hit')).toBeUndefined();
+  expect(reason('1234', burst, 'rate')).toBeUndefined();
+  expect(reason('1234', burst, 'size')).toBeDefined();
+  // 自分だけへの回復でも、割合を読む効果がほかの枠に効くので、観測した枠（1）では外さない
+  const r = rec('1234');
+  const self = { ...named(r, burst), slot: 3, shape: { kind: 'heal', target: 'self', scaling: 'casterFinalMaxHp' } };
+  expect(
+    notRelevantReason(self, obs({ recording: '1234', kind: 'hit', scope: { slot: 1, source: 'normal' } }), r, ctx),
+  ).toBeUndefined();
+  // 下げる味方も読む味方もいない
+  expect(reason('1234', burst, 'hit', [833, 304])).toBe('回復を受けた時の効果を持つ味方がいない');
+  // 下げるのが経路 hp の notes だけでも数える（ソリン：フロストチケットの最大HP のみ▲）
+  const r1705 = rec('1705');
+  const sorin = {
+    ...r1705,
+    team: [
+      ...r1705.team.filter((m) => [600, 271].includes(m.rid)),
+      { slot: 1, rid: 74, name: 'ソリン：フロストチケット', controlled: false },
+    ],
+  };
+  const mint = named(sorin, 'ミント skill1.effects[2]');
+  expect(notRelevantReason(mint, obs({ recording: '1705', kind: 'hit' }), sorin, ctx)).toBeUndefined();
+  // 1667: ドレイク：グレイトヴィランは割合を下げるが、読むのは最終最大HP だけ（割合ではない）
+  expect(reason('1667', 'アリス：ワンダーランドバニー burst.effects[1]', 'hit')).toBeDefined();
+  // 1705: ノワールが割合を読む。ノワールがいなければ効かない
+  expect(reason('1705', 'ミント skill1.effects[2]', 'hit')).toBeUndefined();
+  expect(reason('1705', 'ミント skill1.effects[2]', 'hit', [82, 600, 104, 103])).toBeDefined();
 });
 
 describe('キャラ単位の判定と表示', () => {
