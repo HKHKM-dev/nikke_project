@@ -714,12 +714,11 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-12-31",
-      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041・V-1048。英語の名前は確かめていない",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041・V-1048・V-1079。英語の名前は確かめていない",
       "eventSets": [],
-      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false}},
+      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false},"SR":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "コアなしとして計算する。始めから終わりまでのオートの射撃にも、始めの約 13 秒に手動で頭・胸・下の方・左右の盾の緑の玉を撃ったヒットにも、コアの倍率は乗らなかった。背中に光の輪が出た後（残り 1:41 ごろから）は、手動では撃っていない。同じ形の水冷では、輪が出た後もコアの倍率は乗らなかった" },
-        { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には乗らず、AR の手動の射撃には全部乗った" },
         { "level": "outOfScope", "ja": "紫のバリアが出た後、有利コードの乗らないニケ（電撃）の射撃では、ダメージが入らなかった" },
         { "level": "outOfScope", "ja": "「聖女の後光」を 9 個とも残すと、約 12 秒後に無敵になり、約 23 秒ダメージが入らない。時間の目安は、残り 2:28〜2:05 と 1:07〜0:44。全部壊すと、無敵にならない。一部だけ残したときの長さは確かめていない。計算には入れていない" },
         { "level": "outOfScope", "ja": "盾を正面に構える間、ボスの防御力が約 7 倍に上がり、ダメージが大きく減る。盾を 2 枚とも壊すと、約 2 秒後に元に戻る。後光を全部壊したときの時間の目安は、残り 2:00〜1:50・1:17〜1:06・0:33〜0:24。計算には入れていない" }
@@ -735,13 +734,13 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-12-31",
-      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041・V-1080。英語の名前は確かめていない",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041・V-1079・V-1080。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":37,"seconds":9}],
-      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false}},
+      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false},"SR":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "コアなしとして計算する。始めから終わりまでのオートの射撃にも、形が変わった後（残り 2:04 ごろから）に手動で左右の柱・頭・胸の中央・左右の緑の結晶・下の方を撃ったヒットにも、コアの倍率は乗らなかった" },
-        { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には乗らず、AR の手動の射撃には約 7 割に乗った" },
+        { "level": "assumed", "ja": "距離ボーナスは、AR の手動の射撃には約 7 割に乗った" },
         { "level": "outOfScope", "ja": "ニケに弱体のアイコンが付いている間、攻撃力が 30% 下がることがあるとみられる。下がらないこともあった。計算には入れていない" },
         { "level": "assumed", "ja": "赤い丸を撃つ段の間、ダメージがほぼ入らなかった。この時間を消して計算すると、実戦は約 3% 低く出る。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。長さは目安で、赤い丸を早く壊すほど短い（録画では約 7〜11 秒）。始まりも、ボスの出来事の進み方でずれることがある" }
       ]
@@ -756,13 +755,14 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-12-31",
-      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1067。英語の名前は確かめていない",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1067・V-1079。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":26,"seconds":3},{"kind":"untargetable","start":37,"seconds":2},{"kind":"untargetable","start":43,"seconds":4},{"kind":"untargetable","start":49,"seconds":2},{"kind":"untargetable","start":79,"seconds":12}],
-      "defaultConditions": {"AR":{"coreHitRate":0.3,"distanceBonus":false},"SMG":{"coreHitRate":0.2,"distanceBonus":false},"MG":{"coreHitRate":0.7,"distanceBonus":false},"SR":{"coreHitRate":0.85,"distanceBonus":true}},
+      "defaultConditions": {"AR":{"coreHitRate":0.3,"distanceBonus":false},"SMG":{"coreHitRate":0.2,"distanceBonus":false},"MG":{"coreHitRate":0.7,"distanceBonus":false},"SR":{"coreHitRate":0.85,"distanceBonus":true},"RL":{"coreHitRate":0.5,"distanceBonus":true}},
       "notes": [
         { "level": "assumed", "ja": "赤い丸を撃つ段の間と、ボスが画面の外へ動く間（始めの 1 分に 4 回）、ダメージがほぼ入らなかった。この時間を消して計算すると、実戦は約 1.5 割低く出る。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。秒は目安で、部隊やボスの出来事の進み方でずれることがある" },
-        { "level": "assumed", "ja": "ほかに、ボスが短く消えて別の所に出るたびに、全員が 1 秒前後撃てなくなる（始めの 2 分で約 20 回）。この分は計算に入れていないので、実戦はさらに約 1.5 割低く出る" }
+        { "level": "assumed", "ja": "ほかに、ボスが短く消えて別の所に出るたびに、全員が 1 秒前後撃てなくなる（始めの 2 分で約 20 回）。この分は計算に入れていないので、実戦はさらに約 1.5 割低く出る" },
+        { "level": "assumed", "ja": "RL のコアに当たる割合は、2 本の録画でそろった約 5 割を使う。別の 1 本では、読めた 7 発がどれもコアに当たらなかった。わけは分かっていない" }
       ]
     },
     {
@@ -775,11 +775,11 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-12-31",
-      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1066。英語の名前は確かめていない",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1066・V-1079。英語の名前は確かめていない",
       "eventSets": [],
-      "defaultConditions": {"AR":{"coreHitRate":0.55,"distanceBonus":false},"SMG":{"coreHitRate":0.55,"distanceBonus":false},"MG":{"coreHitRate":0.55,"distanceBonus":false},"SR":{"coreHitRate":0.55,"distanceBonus":true}},
+      "defaultConditions": {"AR":{"coreHitRate":0.55,"distanceBonus":false},"SMG":{"coreHitRate":0.55,"distanceBonus":false},"MG":{"coreHitRate":0.55,"distanceBonus":false},"SR":{"coreHitRate":0.55,"distanceBonus":true},"RL":{"coreHitRate":0.6,"distanceBonus":true}},
       "notes": [
-        { "level": "assumed", "ja": "MG・AR・SMG・SR のオートの射撃は、始めの約 80 秒はコアにほとんど当たらず、その後は約 9 割が当たった。計算では時間で分けず、始めから終わりまでの割合の目安を使うので、ダメージが前半か後半に偏る部隊では実戦とずれる" },
+        { "level": "assumed", "ja": "MG・AR・SMG・SR・RL のオートの射撃は、始めの約 80 秒はコアにほとんど当たらず、その後は約 9 割が当たった。計算では時間で分けず、始めから終わりまでの割合の目安を使うので、ダメージが前半か後半に偏る部隊では実戦とずれる" },
         { "level": "assumed", "ja": "SR は、手動で顔の中央の少し上を狙うと、始めからコアに当たった" },
         { "level": "assumed", "ja": "距離ボーナスは、SR のオートの射撃には全部乗り、AR の手動の射撃には乗らなかった" }
       ]
@@ -815,12 +815,12 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-12-31",
-      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1066。英語の名前は確かめていない",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789、コアの有無は C-1790。notes は V-1036・V-1066・V-1079。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":53,"seconds":9}],
-      "defaultConditions": {"AR":{"coreHitRate":0.35,"distanceBonus":true},"SMG":{"coreHitRate":0.25,"distanceBonus":false}},
+      "defaultConditions": {"AR":{"coreHitRate":0.35,"distanceBonus":true},"SMG":{"coreHitRate":0.25,"distanceBonus":false},"MG":{"coreHitRate":0.95,"distanceBonus":true},"SR":{"coreHitRate":0.95,"distanceBonus":false}},
       "notes": [
-        { "level": "assumed", "ja": "SR のオートの射撃は約 9 割がコアに当たり、距離ボーナスは始めの約 45 秒は全部に乗り、その後はほとんど乗らなかった。距離ボーナスの割合が録画で食い違うので、SR には既定の値を使う（実戦より高く出る）" },
+        { "level": "assumed", "ja": "SR のオートの射撃の距離ボーナスは、始めの約 45 秒は全部に乗り、その後はほとんど乗らなかった。計算では時間で分けず「なし」にするので、ダメージが始めに偏る部隊では、実戦のほうが高く出る" },
         { "level": "assumed", "ja": "赤い丸を撃つ段の間、ダメージがほぼ入らなかった。この時間を消して計算すると、実戦は約 5% 低く出る。ボスを選ぶと、この時間を敵の詳細設定の「ダメージが入らない・減る時間」に入れます（直したり消したりできます）。行が無いときは、敵をいったん別のものにしてから選び直すと入ります。秒は目安で、部隊やボスの出来事の進み方でずれることがある" }
       ]
     },
@@ -874,9 +874,9 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-12-31",
-      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041・V-1048。英語の名前は確かめていない",
+      "source": "催し「レイドラッシュ」（2026-12-31〜2027-01-28）。防御力と Lv の固定は C-1788、属性は C-1789。コアなしは仮説（C-1803）。notes は V-1036・V-1041・V-1048・V-1079。英語の名前は確かめていない",
       "eventSets": [],
-      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false}},
+      "defaultConditions": {"MG":{"coreHitRate":1,"distanceBonus":false},"SR":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
         { "level": "assumed", "ja": "コアなしとして計算する。始めから終わりまでのオートの射撃にも、背中に光の輪が出た後（残り 1:50 ごろから）に手動で頭・輪・胸・下の方・左右の盾を撃ったヒットにも、コアの倍率は乗らなかった" },
         { "level": "outOfScope", "ja": "盾を正面に構え、ボスの名前の上に盾のアイコンが出ている間、受けるダメージが 0.4 倍になる。盾を 2 枚とも壊すと終わる。時間の目安は、残り 2:25 ごろから約 2 秒。計算には入れていない" },
@@ -915,12 +915,12 @@
       "level": null,
       "fixedLevel": 400,
       "measuredAt": "2026-12-14",
-      "source": "ソロレイド第 44 シーズンのチャレンジモード。防御力は C-1698、属性は C-1692、Lv の固定は C-1357、コアの有無は V-0957（コアのセルを読んだ）。notes は C-1694・C-1695・C-1737・C-1741・C-1799・V-1080。英語の名前は確かめていない",
+      "source": "ソロレイド第 44 シーズンのチャレンジモード。防御力は C-1698、属性は C-1692、Lv の固定は C-1357、コアの有無は V-0957（コアのセルを読んだ）。notes は C-1694・C-1695・C-1737・C-1741・C-1799・V-1079・V-1080。英語の名前は確かめていない",
       "eventSets": [],
       "defaultDowntimes": [{"kind":"untargetable","start":111,"seconds":10}],
       "defaultConditions": {"AR":{"coreHitRate":0.25,"distanceBonus":false},"SMG":{"coreHitRate":0.15,"distanceBonus":false},"MG":{"coreHitRate":1,"distanceBonus":false}},
       "notes": [
-        { "level": "assumed", "ja": "MG のコアに当たる割合は、始めから終わりまでの目安の値がまだ無いので、既定のコア命中率 100% のまま計算する（実戦より高く出る）" },
+        { "level": "assumed", "ja": "MG と RL のコアに当たる割合は、録画やキャラで食い違うので、目安の値を入れず、既定のコア命中率 100% のまま計算する（実戦より高く出る）" },
         { "level": "assumed", "ja": "ソロレイドのシーズン中は、部隊が与えた累計ダメージが約 20 億に届いたころに、防御力が少し上がったとみられる。レイドラッシュでは上がらなかった。計算では、始めの値のまま変えない" },
         { "level": "assumed", "ja": "始まりから 12〜31 秒の間、オートの射撃は、SR・MG はほぼ全部コアに当たり、AR は約 3 割、SMG・RL は約 1.5 割だけコアに当たった。距離ボーナスは、残り 02:46 ごろまでは SR に、その後は AR に乗り、MG は約 3 割に乗り、SMG には乗らなかった" },
         { "level": "outOfScope", "ja": "残り 02:08 ごろから数秒、赤い丸の部位が出てダメージの増えが大きく落ち、残り 01:08〜01:00 ごろに画面が割れて別の段に替わった（始まりは、前の赤い丸を早く壊すほど早い）" },
