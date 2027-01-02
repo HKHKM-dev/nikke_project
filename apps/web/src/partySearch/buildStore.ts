@@ -182,11 +182,9 @@ function selectWith<Answer>(request: SelectRequest): Promise<Answer | null> {
 /** 探索を始める。探索が走っている間は何もしない。前の結果は消す */
 export function startPartyBuild(start: PartyBuildStart) {
   const { parties, team, roster, masters, enemyMaster, characters, currentTotals } = start;
-  const modeLevel = RAID_MODE_DEFS[parties.mode].fixedLevel;
+  const { fixedLevel: modeLevel, sameNikke } = RAID_MODE_DEFS[parties.mode];
   const teams = allPartyTeams(parties, team);
   const currents = teams.map((t): Members => t.slots.map((s) => s.resourceId));
-  // 探索は、1 つの部隊に同じニケを 2 体入れない。いまの部隊から始めるときは、2 体目からを空きにして埋める
-  const starts = currents.map((ids): Members => ids.map((id, i) => (ids.indexOf(id) === i ? id : null)));
   // いまの編成に、候補から除くニケがいる
   const forced = currents.some((members) => members.some((id) => id !== null && start.excluded.has(id)));
   // 候補は ID の順にして、一覧の並べ替えで結果が変わらないようにする
@@ -254,9 +252,10 @@ export function startPartyBuild(start: PartyBuildStart) {
     run.alive() && !run.stopped() ? selectWith(request) : Promise.resolve(null);
 
   buildParties({
-    current: starts,
+    current: currents,
     groups,
     pool,
+    allowSame: sameNikke,
     sure: start.sure,
     controlledSlot: DEFAULT_CONTROLLED_SLOT,
     stepOf,

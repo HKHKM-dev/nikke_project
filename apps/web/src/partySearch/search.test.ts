@@ -192,6 +192,14 @@ describe('improveTeam', () => {
     expect(again).toBe(false);
   });
 
+  it('puts the same member in more than one slot only when it is allowed, and keeps it among the top candidates', async () => {
+    const same = await improveFrom(start, pool, sumOf(), { prune: 1, allowSame: true });
+    expect([...same.result.members].sort()).toEqual([105, 202, 309, 309, 309]);
+    expect(new Set(same.asked).size).toBe(same.asked.length);
+    const { asked } = await improveFrom(start, pool, sumOf(), { prune: 1 });
+    expect(asked.map(membersOfKey).every((members) => new Set(members).size === members.length)).toBe(true);
+  });
+
   it('stops where the measurer ends', async () => {
     const fake = fakeEvaluator(sumOf());
     const measurer = new Measurer(fake.evaluate, 3, () => {});
