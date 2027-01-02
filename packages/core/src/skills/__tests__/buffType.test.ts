@@ -49,7 +49,7 @@ describe('buffType の判定', () => {
       ]
     `);
     expect(isStackableDebuff({ state: 'drunken', buffType: 'debuff', maxStacks: 5 })).toBe(true);
-    expect(isStackableDebuff({ stat: 'maxAmmo', buffType: 'debuff', maxStacks: 3 })).toBe(false);
+    expect(isStackableDebuff({ stat: 'maxAmmo', buffType: 'debuff', maxStacks: 3 })).toBe(true);
   });
 
   it('スタック可能バフは、デバフを除く上限のある効果', () => {

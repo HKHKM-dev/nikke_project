@@ -89,6 +89,108 @@ describe('トーブ（宝物版）のバースト（その場しのぎの奇跡�
     expect(stacksAt(items, second + 10)).toBe(0);
   });
 
+  describe('ミカ：スノーバディの S2（スタック可能バフ効果のスタック量▲）と一緒の時（C-1879・C-1880）', () => {
+    /**
+     * トーブのバーストだけを bursts のフレームに使う部隊。grant を渡すと、応急改造を、戦闘開始時に 90 秒付ける 1 つの付与に差し替える。
+     * holdFrom からは、トーブは撃たない
+     */
+    const withMica = (grant: Record<string, unknown> | null, bursts: number[], holdFrom?: number) => {
+      const raw = structuredClone(
+        rawDefinition<{ treasureSkills: Record<string, { effects: Record<string, unknown>[] }> }>(TOOB),
+      );
+      if (grant !== null)
+        raw.treasureSkills.skill1!.effects = [
+          {
+            kind: 'timed',
+            state: 'temporaryModification',
+            trigger: 'battleStart',
+            target: 'self',
+            buffType: 'buff',
+            maxStacks: 3,
+            durationSeconds: 90,
+            contents: [{ stat: 'maxAmmo', scaling: 'flat', ref: 3 }],
+            ...grant,
+          },
+        ];
+      const plan = planTeamRun({
+        slots: [
+          fixedSlot(62, SLOT_OPTIONS),
+          fixedSlot(TOOB, { ...SLOT_OPTIONS, parsed: parseSkillDefinition(raw), treasurePhase: 3 }),
+        ],
+        enemy,
+        durationSeconds: 90,
+        burst: true,
+        controlledSlot: 1,
+        manualBursts: bursts,
+        noBurstSlots: [0],
+        ...(holdFrom === undefined ? {} : { holdFire: [{ slotIndex: 1, ranges: [{ start: holdFrom, end: 5400 }] }] }),
+      });
+      return {
+        at: (state: 'miracleOfMakeshifts' | 'temporaryModification', frame: number) =>
+          stacksAt(itemsOf(plan.history, { holder: 1, state }), frame),
+        bursts: plan.schedule!.activations.map(effectFrameOf),
+        // 整理整頓ではなく奇跡に▲が当たったフレーム
+        increases: plan.history.applications
+          .filter((a) => a.state === 'miracleOfMakeshifts' && a.slotIndex === 1 && a.sourceSlotIndex === 0)
+          .map((a) => a.frame),
+      };
+    };
+
+    it('re-copies the count Temporary Modification had before the same increase', () => {
+      const { at, increases } = withMica({}, [1200]);
+      expect(increases.length).toBeGreaterThan(3);
+      for (const f of increases) {
+        expect(at('miracleOfMakeshifts', f)).toBe(at('temporaryModification', f - 1));
+      }
+      expect(at('miracleOfMakeshifts', increases.at(-1)!)).toBe(3);
+    });
+
+    it('drops to one stack when Temporary Modification is gone, and restarts the duration', () => {
+      const { at, bursts, increases } = withMica(null, [1200], 1300);
+      const gone = increases.find((f) => at('temporaryModification', f - 1) === 0)!;
+      expect(at('miracleOfMakeshifts', gone - 1)).toBe(3);
+      expect(at('miracleOfMakeshifts', gone)).toBe(1);
+      expect(gone + 1).toBeLessThan(bursts[0]! + 2 * gameSecondsToFrames(15));
+      expect(at('miracleOfMakeshifts', gone + gameSecondsToFrames(15) - 1)).toBe(1);
+    });
+
+    it('replaces the stacks when the Burst is used again, also on the frame of an increase', () => {
+      const grant = { stackImmutable: true };
+      const { increases } = withMica(grant, [1200]);
+      const target = increases.find((f) => f > 1200 + gameSecondsToFrames(20))!;
+      for (const second of [target - 1, target, target + 1]) {
+        const { at, bursts } = withMica(grant, [1200, second]);
+        expect(bursts).toHaveLength(2);
+        for (let f = bursts[0]!; f < bursts[1]! + 300; f++) expect(at('miracleOfMakeshifts', f)).toBe(1);
+      }
+    });
+  });
+
+  it('a stackable-buff increase re-copies the base version by chance without raising the chance of being applied', () => {
+    const input: TeamInput = {
+      slots: [fixedSlot(62, SLOT_OPTIONS), fixedSlot(TOOB, SLOT_OPTIONS), fixedSlot(308, SLOT_OPTIONS)],
+      enemy,
+      durationSeconds: 180,
+      burst: true,
+      controlledSlot: 2,
+      manualBursts: [1200],
+      noBurstSlots: [0],
+    };
+    const plan = planTeamRun(input);
+    const items = itemsOf(plan.history, { holder: 2, state: 'miracleOfMakeshifts' });
+    const burst = effectFrameOf(plan.schedule!.activations.find((a) => a.slotIndex === 1)!);
+    const scaleAt = (frame: number, level: number) =>
+      items.find((i) => i.start <= frame && frame < i.end && (i.stack ?? 1) === level)?.scale ?? 0;
+    const first = scaleAt(burst, 1);
+    expect(first).toBeGreaterThan(0);
+    expect(first).toBeLessThan(1);
+    // 元の 15 秒を過ぎても▲で続き、付いている確率は上がらない
+    const later = burst + gameSecondsToFrames(15) + 60;
+    expect(scaleAt(later, 1)).toBeCloseTo(first, 10);
+    expect(scaleAt(later, 3)).toBeGreaterThan(0);
+    expect(scaleAt(later, 3)).toBeLessThan(first);
+  });
+
   it('rejects malformed stacksFrom', () => {
     const def = rawDefinition<{ treasureSkills: Record<string, { effects: Record<string, unknown>[] }> }>(192);
     const withEffect = (patch: Record<string, unknown>) => {

@@ -8,6 +8,7 @@ import { landingMix } from '../sim/frame/landing.ts';
 import { planTeamRun, type TeamPlan } from '../sim/frame/plan.ts';
 import { removeDebuffNotes } from '../sim/engineNotes.ts';
 import { runSimulation } from '../sim/engine.ts';
+import { itemsOf } from '../sim/effects/holders.ts';
 import type { BuildEffect } from '../buildEffects.ts';
 import type { TeamInput } from '../team.ts';
 import { piecesOf, stateItemsOf, statePiecesOf } from './historyHelpers.ts';
@@ -356,6 +357,24 @@ describe('アンカー：イノセントメイドのスタック可能デバフ�
     // 3 から減った回があり、二日酔いは 3 のまま終わった 1・2 回目の分だけ
     expect(windows.slice(2).some((w) => w.before === 3)).toBe(true);
     expect(hangovers).toBe(windows.slice(0, 2).filter((w) => w.end === 3).length);
+  });
+
+  it('also takes one stack of an unnamed debuff (Modernia max ammo, C-1881), but not of her buff', () => {
+    const plan = planTeamRun({ ...team([82, ANCHOR, 260]), controlledSlot: SLOT });
+    const levelAt = (stat: 'maxAmmo' | 'critDamage', f: number) =>
+      Math.max(
+        0,
+        ...itemsOf(plan.history, { holder: SLOT, stat })
+          .filter((i) => i.sourceSlotIndex === SLOT && i.start < f && f <= i.end)
+          .map((i) => i.stack ?? 1),
+      );
+    const starts = plan.schedule!.fullBurstWindows.map((w) => w.start);
+    expect(starts.length).toBeGreaterThanOrEqual(5);
+    starts.slice(1).forEach((s, n) => {
+      expect(levelAt('maxAmmo', s)).toBe(5);
+      expect(levelAt('maxAmmo', s + 2)).toBe(n < 1 ? 5 : 4);
+      expect(levelAt('critDamage', s + 2)).toBe(5);
+    });
   });
 
   it('keeps the last stack (the first Full Burst starts at one stack; the trigger changed to every Full Burst)', () => {

@@ -1,0 +1,21 @@
+{
+  "id": "C-1880",
+  "text": "トーブのその場しのぎの奇跡が付いている間にもう 1 度トーブのバーストを使うと、奇跡は積み増されず、その時の応急改造のスタック数に置き換わる（3 → 1・3 → 2・1 → 1・1 → 2）",
+  "state": "確定",
+  "topic": "スキル・キャラ固有",
+  "grade": "厳密一致",
+  "basis": "`1746-07`・`1746-10`・`1746-12`・`1746-14`。V-1081",
+  "model": "反映（sim/effects/holders/fire.ts の fireGrant）",
+  "replaces": [],
+  "updated": "2027-01-02",
+  "subject": {
+    "places": ["data/skills/192.json の treasureSkills.burst の effects[0]"]
+  },
+  "decidedOn": [
+    {
+      "recording": "1746",
+      "role": "仮説の出どころ"
+    }
+  ],
+  "parameterFree": "置き換わる先の数は画面の応急改造の数そのもので、合わせた値は無い"
+}

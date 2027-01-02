@@ -1,0 +1,129 @@
+[
+  {
+    "id": "1747-01",
+    "recording": "1747",
+    "kind": "count",
+    "use": "record",
+    "unit": "スタック",
+    "value": [
+      [1365, 1, 1],
+      [4207, 5, 5],
+      [6289, 5, 4],
+      [8256, 5, 4],
+      [10230, 5, 4]
+    ],
+    "description": "フルバーストの始まり（00.00。動画のフレーム）の前と後の、モダニアの最大装弾数▼（S1。赤いアイコン）のスタック数。3〜5 回目だけ 1 減り、次の命中 200 回（f6351・f8455・f10299）で 5 に戻る。同じ条件で付くクリティカルダメージ▲（青いアイコン）は、どの回も 5 のまま",
+    "method": {
+      "tool": "使い捨てのスクリプト・recipe:burst-panel@6",
+      "note": "3 枠目のカードの下のアイコンを切り出して並べ、右上の数字を目で読んだ（1 スタックは数字なし）。始まりの後の数f〜20f は「FULL BURST!」の暗転で読めず、f6312・f8278・f10251 で 4 と読める"
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1747-02",
+    "recording": "1747",
+    "kind": "count",
+    "use": "compare",
+    "unit": "発",
+    "value": 240,
+    "description": "3 回目のフルバーストが始まった後（f6312）の、モダニアの最大装弾数。画面の▼のスタック数（4）から出した値で、残弾の表示は読んでいない（300 × (1 − 5.04% × 4) を四捨五入。減る前の 5 スタックなら 224）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "赤いアイコンの数字が 5 から 4 に替わった。比べるフレームは、モデルの同じ回のフルバーストの始まりの 3〜5f 後"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 3,
+        "frame": 4800
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1747-03",
+    "recording": "1747",
+    "kind": "count",
+    "use": "compare",
+    "unit": "発",
+    "value": 240,
+    "description": "4 回目のフルバーストが始まった後（f8278）の、モダニアの最大装弾数。画面の▼のスタック数（4）から出した値で、残弾の表示は読んでいない（300 × (1 − 5.04% × 4) を四捨五入。減る前の 5 スタックなら 224）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "赤いアイコンの数字が 5 から 4 に替わった。比べるフレームは、モデルの同じ回のフルバーストの始まりの 3〜5f 後"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 3,
+        "frame": 6670
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1747-04",
+    "recording": "1747",
+    "kind": "count",
+    "use": "compare",
+    "unit": "発",
+    "value": 240,
+    "description": "5 回目のフルバーストが始まった後（f10251）の、モダニアの最大装弾数。画面の▼のスタック数（4）から出した値で、残弾の表示は読んでいない（300 × (1 − 5.04% × 4) を四捨五入。減る前の 5 スタックなら 224）",
+    "method": {
+      "tool": "使い捨てのスクリプト",
+      "note": "赤いアイコンの数字が 5 から 4 に替わった。比べるフレームは、モデルの同じ回のフルバーストの始まりの 3〜5f 後"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "maxAmmoAt",
+      "args": {
+        "slot": 3,
+        "frame": 8640
+      },
+      "tolerance": {
+        "abs": 0
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"]
+      }
+    },
+    "scope": {
+      "slot": 3,
+      "source": "skill"
+    },
+    "source": "V-1081",
+    "readAt": "2027-01-02"
+  }
+]

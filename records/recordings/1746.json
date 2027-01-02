@@ -1,0 +1,42 @@
+{
+  "id": "1746",
+  "date": "2027-01-02",
+  "folder": "range",
+  "file": "20270102-1746_mica_snow_buddy-tove.mp4",
+  "original": "2027-01-02_18-17-58.mp4",
+  "durationSec": 198.4,
+  "frames": 11906,
+  "fps": 60,
+  "sizeMB": 240.4,
+  "sha256": "51a685152dc1",
+  "team": [
+    {
+      "slot": 1,
+      "rid": 62,
+      "name": "ミカ：スノーバディ",
+      "controlled": false
+    },
+    {
+      "slot": 3,
+      "rid": 192,
+      "name": "トーブ",
+      "controlled": true,
+      "treasurePhase": 3
+    }
+  ],
+  "target": {
+    "name": "BigArms",
+    "element": "Fire",
+    "level": 1
+  },
+  "mode": "range-3min",
+  "fixedSpec": true,
+  "autoFire": false,
+  "autoBurst": false,
+  "conditionNote": "V-1081 の撮り方 A。ミカ：スノーバディ（1 枠目）・トーブ（3 枠目・操作）。トーブのオート射撃を手で OFF・ON にし、バーストはトーブだけを手で 8 回使った。180 秒の最後まで",
+  "backup": {
+    "at": "2027-01-02T18:28+09:00",
+    "via": "cloud-move",
+    "matched": "sha256"
+  }
+}
