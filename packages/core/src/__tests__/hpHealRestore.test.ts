@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { dotTickFrames, dotTickTracker } from '../sim/frame/dot.ts';
 import { runSimulation } from '../sim/engine.ts';
+import { METRICS } from '../records/observations/metrics/index.ts';
 import { planTeamRun } from '../sim/frame/plan.ts';
 import { itemsOf, selfHpRatioOf } from '../sim/effects/holders.ts';
 import { parseSkillDefinition } from '../skills/parse/definition.ts';
@@ -233,6 +234,21 @@ describe('持続回復の量は刻みごとに決まる（C-1869）', () => {
     if (edge === 'end') expect(ticks.some((t) => ups.some((it) => it.end === t.frame + 1))).toBe(true);
     if (edge === 'start') expect(ticks.some((t) => ups.some((it) => it.start === t.frame))).toBe(true);
   });
+});
+
+it('stops healTick and healAmounts when the target slot is empty, instead of reading 0 heals', () => {
+  const team = fixedTeam([PRIKA, FLOWER, LAPLACE_UH], 2);
+  const input: TeamInput = { ...team, slots: [...team.slots, null] };
+  const result = runSimulation(input);
+  const read = (target: number) => {
+    const args = { slot: 1, target };
+    return [
+      () => METRICS.healAmounts!.sim(result, { input, args }),
+      () => METRICS.eventCount!.sim(result, { input, args: { ...args, event: 'healTick' } }),
+    ];
+  };
+  for (const sim of read(3)) expect(sim).not.toThrow();
+  for (const sim of read(4)) expect(sim).toThrow('枠 4 が無い');
 });
 
 it('heals until the end of the battle with durationUntil "battleEnd", and rejects it without an amount or with another duration', () => {
