@@ -5,7 +5,7 @@
   "topic": "スキル・キャラ固有",
   "grade": "厳密一致",
   "basis": "`1734-12`。V-1078",
-  "model": "反映（`skills/buffType.ts` の `isRemovableDebuff`。変身は説明文の「解除不可」で外れる）",
+  "model": "反映（`skills/buffType.ts` の `isRemovableDebuff`。変身は説明文の「解除不可」の印（`undispellable`）があるので、相手にしない）",
   "replaces": [],
   "updated": "2027-01-02",
   "subject": {

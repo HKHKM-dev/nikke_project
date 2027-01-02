@@ -105,4 +105,24 @@ describe('ココアの S1 のデバフ解除の相手（C-1846〜C-1850）', () 
       for (const w of down) expect(S1).not.toContain(w.end);
     });
   });
+
+  // V-1078（録画 1735 の編成）
+  describe('A2・スノーホワイト：ヘビーアームズ', () => {
+    const plan = planTeamRun(team([fixedSlot(COCOA), fixedSlot(301), fixedSlot(811), fixedSlot(471)], 2));
+
+    it('B モードは S1 で外れて現在の HP▼も止まり、後のバーストでまた付く（C-1873）', () => {
+      const items = windows(plan, 2, 'modeB');
+      expect(items.length).toBeGreaterThan(1);
+      expect(items.filter(during)).toEqual([]);
+      expect(S1).toContain(items[0]!.end);
+      const downs = plan.instants.filter((e) => e.slotIndex === 2 && e.effect.kind === 'currentHpDown');
+      expect(downs.every((e) => items.some((w) => w.start <= e.frame && e.frame <= w.end))).toBe(true);
+    });
+
+    it('セブンスドワーフ・フルアクティブは、途中に S1 が来ても続く（C-1874）', () => {
+      const items = windows(plan, 3, 'sevenDwarvesFullyActive');
+      expect(items.some(during)).toBe(true);
+      for (const w of items) expect(S1).not.toContain(w.end);
+    });
+  });
 });
