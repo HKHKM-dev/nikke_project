@@ -163,3 +163,24 @@
 - ゲームエイト「ユニオンレイドのおすすめ編成と報酬」: https://game8.jp/nikke/510135 。ルールとボスごとの仕掛け
 - 公式の告知（ハード難易度の改善）: https://x.com/NIKKE_japan/status/1925825529778725079 。ハードのボスの選択・Level 4 からの HP 無制限・討伐で入場回数が減ること
 - ゲーム内のヘルプの書き起こしは [game-help.md](game-help.md)「ユニオンレイド」
+
+## ソロレイド解説動画（第33回〜第44回）
+
+- PESU MY（`@pesumy6416`）による第 33 回〜第 44 回ソロレイド（チャレンジモード）の攻略・行動解説動画から、行動パターン・ギミック仕様・第 1 戦闘の 1fps タイムラインを抽出した参考メモ（[game-help/raid-rush-20261231.md](game-help/raid-rush-20261231.md) の 12 体に対応）。
+- 外部資料のため、ここに書いた数値・秒数・挙動は未検証の参考情報として扱い、モデルや結論の確定は自前録画と検証記録で行う。元動画と自動字幕は `E:/nikke_project_captures/reference/youtube/`（[captures/storage.md](captures/storage.md)「参照資料」）。
+
+<!-- prettier-ignore -->
+| 回 | ボス | 有利属性 | 動画 ID | 要約・1fps タイムライン |
+| --- | --- | --- | --- | --- |
+| 第33回 | オンリーワン | 水冷 | https://www.youtube.com/watch?v=NWP-fv5FX14 | [sr33-only-one.md](references/solo-raid-33-44/sr33-only-one.md) |
+| 第34回 | アルトルイア（電撃） | 鉄甲 | https://www.youtube.com/watch?v=7bZJCXAbDLg | [sr34-altruia-electric.md](references/solo-raid-33-44/sr34-altruia-electric.md) |
+| 第35回 | クリスタルチャンバー | 灼熱 | https://www.youtube.com/watch?v=NtMHWm4t04E | [sr35-crystal-chamber.md](references/solo-raid-33-44/sr35-crystal-chamber.md) |
+| 第36回 | エゴビスタ | 電撃 | https://www.youtube.com/watch?v=QrJ6Myyo1P8 | [sr36-egovista.md](references/solo-raid-33-44/sr36-egovista.md) |
+| 第37回 | ウルトラ | 水冷 | https://www.youtube.com/watch?v=AruO3NMxHAA | [sr37-ultra.md](references/solo-raid-33-44/sr37-ultra.md) |
+| 第38回 | アニヒリオ（再開後） | 風圧 | https://www.youtube.com/watch?v=TSDq5EebcOA | [sr38-annihilio.md](references/solo-raid-33-44/sr38-annihilio.md) |
+| 第39回 | アイランドイーター | 鉄甲 | https://www.youtube.com/watch?v=hUIGI-mNVKY | [sr39-island-eater.md](references/solo-raid-33-44/sr39-island-eater.md) |
+| 第40回 | ラグジュリアス・スパイダー | 灼熱 | https://www.youtube.com/watch?v=T8p8zMUvQkI | [sr40-luxurious-spider.md](references/solo-raid-33-44/sr40-luxurious-spider.md) |
+| 第41回 | リバーレリオ・ボディ | 水冷 | https://www.youtube.com/watch?v=-OJAzs96wjQ | [sr41-liberalio-body.md](references/solo-raid-33-44/sr41-liberalio-body.md) |
+| 第42回 | アルトルイア（水冷） | 電撃 | https://www.youtube.com/watch?v=Zyz6MTqaqqE | [sr42-altruia-water.md](references/solo-raid-33-44/sr42-altruia-water.md) |
+| 第43回 | 勝利の女神 | 灼熱 | https://www.youtube.com/watch?v=e6i2FCFtXFc | [sr43-goddess-of-victory.md](references/solo-raid-33-44/sr43-goddess-of-victory.md) |
+| 第44回 | ノスタルジア | 風圧 | https://www.youtube.com/watch?v=hIR7V68J654 | [sr44-nostalgia.md](references/solo-raid-33-44/sr44-nostalgia.md) |
