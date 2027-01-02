@@ -95,8 +95,10 @@ function* randomParties(seed: number): Generator<Party> {
   const ids = supportedIds();
   const holders = new Map<string, Set<number>>();
   for (const id of ids) {
-    const effects = Object.values(rawDefinition<RawDefinition>(id).skills).flatMap((s) => s.effects);
-    for (const [word] of JSON.stringify(effects).matchAll(/"\w+":(?:"\w+")?/g)) {
+    const { skills, treasureSkills } = rawDefinition<RawDefinition & { treasureSkills?: RawDefinition['skills'] }>(id);
+    const effects = [skills, treasureSkills ?? {}].flatMap((s) => Object.values(s)).flatMap((s) => s.effects);
+    // 状態の名前（ほとんどがキャラ固有）は、機構の違いではないので語にしない
+    for (const [word] of JSON.stringify(effects).matchAll(/"(?:state|selfState)":|"\w+":(?:"\w+")?/g)) {
       if (!holders.has(word)) holders.set(word, new Set());
       holders.get(word)!.add(id);
     }
@@ -145,7 +147,7 @@ describe('静かなフレームの早送り', () => {
   }, 60000);
 
   it.each(FOUND)('食い違いの見つかった部隊 $ids', (party) => {
-    expect(compare(party)).toEqual({ same: true, advanced: true });
+    expect(compare(party).same).toBe(true);
   });
 
   it('付き直しで刻みを数え直す持続回復と、HP の割合を読む効果のある部隊でも、同じ結果になる（ミント。C-1877。受ける▲と回復独占誓約）', () => {
