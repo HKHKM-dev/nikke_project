@@ -295,6 +295,8 @@ function healFramesOf(result: SimResult, ctx: MetricContext): number[] {
 function receivedHealsOf(result: SimResult, ctx: MetricContext): HealAmount[] {
   slotOf(result.shots, ctx);
   const targetCtx = withArgs(ctx, { slot: ctx.args.target });
+  // healAmounts は空の枠にも空の配列を持つので、編成にいるかは shots で見る
+  slotOf(result.shots, targetCtx);
   return slotOf(result.history.healAmounts, targetCtx).filter((h) => h.sourceSlotIndex === slotIndexOf(ctx));
 }
 
