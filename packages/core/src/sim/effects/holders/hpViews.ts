@@ -93,6 +93,8 @@ export function createHpViews({
     value: number;
     /** 吸収回復（scaling 'attackDamage'）の回復なら、もとのダメージ */
     damage?: number;
+    /** 持続回復の刻みなら、その持続回復 */
+    regen?: Regen;
   };
   const restores = slots.map(() => ({
     list: [] as HpRestore[],
@@ -110,7 +112,7 @@ export function createHpViews({
     frame: number,
     fireFrame: number,
     value: number,
-    damage?: number,
+    from: Pick<HpRestore, 'damage' | 'regen'> = {},
   ): void => {
     const memo = restores[holder];
     if (memo === undefined) throw new RangeError(`restoreHp: no slot ${holder}`);
@@ -119,7 +121,7 @@ export function createHpViews({
     const i = memo.list.findLastIndex((r) => r.frame <= frame) + 1;
     options.quiet?.stopAt(frame);
     options.quiet?.stopAt(frame + 1);
-    memo.list.splice(i, 0, { frame, fireFrame, sourceSlotIndex, value, ...(damage === undefined ? {} : { damage }) });
+    memo.list.splice(i, 0, { frame, fireFrame, sourceSlotIndex, value, ...from });
   };
   // 与える・受ける HP 回復量▲ の件（plan/design-heal-amount-up.md 2.1 節・plan/design-hp-heal-over-time.md 2.2 節）
   const healUpViews = {
@@ -223,14 +225,14 @@ export function createHpViews({
   };
   const regens = new Map<string, Regen>();
   /**
-   * 刻みを HP に足す。付き直し・延長のフレームより前の刻み（最後の刻みから維持の終わりまでの間に付き直したとき）は、そのフレームに足す。
+   * 刻みを HP に足す。延長のフレームより前の刻み（最後の刻みから維持の終わりまでの間に延びたとき）は、そのフレームに足す。
    * 量は刻みのフレームの最終最大HP と与える▲で決める（C-1869）。状態の中身の回復が新しく付いた瞬間（opens）の刻みには、状態と同じフレームに付いた▲も入れる
    */
   const restoreTicks = (r: Regen, ticks: readonly number[], frame: number, opens = false): void => {
     for (const tick of ticks) {
       const at = Math.max(tick, frame);
       const amountFrame = opens && tick === frame && r.effect.ofState !== undefined ? at + 1 : at;
-      restoreHp(r.source, r.holder, at, amountFrame, r.effect.value);
+      restoreHp(r.source, r.holder, at, amountFrame, r.effect.value, { regen: r });
     }
   };
   const fireRegen = (
@@ -243,7 +245,10 @@ export function createHpViews({
     const key = `${effect.source.skill}:${effect.effectIndex}:${source}:${holder}`;
     let r = regens.get(key);
     if (r === undefined) regens.set(key, (r = { effect, source, holder, ticks: dotTickTracker(1, seconds, frames) }));
-    const { ticks, newGroup } = r.ticks.fire(frame);
+    const { ticks, newGroup } = r.ticks.fire(frame, true);
+    // 付き直しは刻みを数え直すので、前の付与の残りの刻みを消す（C-1877）
+    const { list } = restores[holder]!;
+    for (let i = list.length - 1; i >= 0 && list[i]!.frame >= frame; i--) if (list[i]!.regen === r) list.splice(i, 1);
     restoreTicks(r, ticks, frame, newGroup);
   };
   /** 状態 states の維持の延長（stateExtend）が枠 holder に付いたとき、その状態の中身の持続回復（heal の ofState）も延ばす */
@@ -286,7 +291,7 @@ export function createHpViews({
   const restoreByDamage: HolderLists['restoreByDamage'] = (holder, frame, damage) => {
     let restored = 0;
     for (const { track, value } of lifestealAt(holder, frame)) {
-      restoreHp(track.sourceSlotIndex, holder, frame, frame, value, damage);
+      restoreHp(track.sourceSlotIndex, holder, frame, frame, value, { damage });
       restored += lifestealAmountOf(holder, frame, damage, value);
     }
     return restored;

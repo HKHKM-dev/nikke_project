@@ -226,5 +226,40 @@
     },
     "source": "V-1082",
     "readAt": "2027-01-02"
+  },
+  {
+    "id": "1705-13",
+    "recording": "1705",
+    "use": "compare",
+    "kind": "timing",
+    "value": [91, 173, 255, 337, 419, 501, 583, 665, 754, 813],
+    "unit": "f",
+    "description": "ミントのダンスの持続回復の数字の出始めの、1 回目のフルバーストの始まり（1705-03 の 1 つ目）からのフレーム（1705-12 の 1 つ目の区間）。付き直しで数え直すモデルと比べる",
+    "method": {
+      "tool": "純緑の画素の数（使い捨てのスクリプト）",
+      "note": "1705-12 の値から。数字の表示の遅れを含む"
+    },
+    "compare": {
+      "model": "sim",
+      "metric": "eventFrames",
+      "args": {
+        "slot": 2,
+        "event": "healTick",
+        "target": 3,
+        "anchor": "fullBurst:0",
+        "from": 30,
+        "count": 10
+      },
+      "tolerance": {
+        "abs": 8
+      },
+      "setup": {
+        "enemy": "range-bigarms-fire",
+        "events": ["range-3min-jump"],
+        "burst": true
+      }
+    },
+    "source": "V-1082",
+    "readAt": "2027-01-02"
   }
 ]

@@ -5,7 +5,7 @@
   "topic": "スキル・キャラ固有",
   "grade": "厳密一致",
   "basis": "`1399-04`・`1399-05`。V-1082",
-  "model": "未反映。`sim/frame/firstPass/lifesteal.ts` は持続ダメージを数えない",
+  "model": "反映（`sim/frame/firstPass/lifesteal.ts` の fireDot）。スタックする持続ダメージ・付くたびに刻みを数え直す持続ダメージ・同じ状態を 2 つ以上の効果が付ける持続ダメージ・状態の終わりまで続く持続ダメージは数えない（未実装。総ダメージには、HP の割合を読む枠の分だけが効く）",
   "replaces": [],
   "updated": "2027-01-02",
   "subject": {

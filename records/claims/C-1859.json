@@ -6,7 +6,7 @@
   "grade": "厳密一致",
   "gradeReason": "`1722-01`・`1723-01`（バースト）と `1723-03`（倍率ダメージ）は、説明文の値だけで決まる式と、回復の数字が整数で一致する。機械の候補は、比べる指標が割合なので低く出る",
   "basis": "`1722-01`・`1722-03`・`1722-04`・`1723-01`・`1723-03`。V-1073",
-  "model": "反映（`sim/frame/firstPass/lifesteal.ts` が与えたダメージを 1 パス目で数え、`sim/effects/holders/hpViews.ts` の restoreByDamage が次のフレームの HP に足す。定義は `heal` の `scaling: attackDamage` と維持）。持続ダメージの分（C-1878。未反映）と、味方全員のダメージを溜める爆発の分は入れていない",
+  "model": "反映（`sim/frame/firstPass/lifesteal.ts` が与えたダメージを 1 パス目で数え、`sim/effects/holders/hpViews.ts` の restoreByDamage が次のフレームの HP に足す。定義は `heal` の `scaling: attackDamage` と維持）。持続ダメージの分は C-1878。味方全員のダメージを溜める爆発の分は入れていない",
   "replaces": [],
   "updated": "2027-01-02",
   "subject": {

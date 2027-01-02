@@ -4,8 +4,8 @@
   "state": "確定",
   "topic": "スキル・キャラ固有",
   "grade": "反復実測",
-  "basis": "`1590-03`・`1590-04`・`1705-12`。V-1082",
-  "model": "未反映。いまは刻みを変えずに終わりだけを延ばす（`sim/effects/holders/hpViews.ts` の fireRegen）",
+  "basis": "`1590-03`・`1590-04`・`1705-12`・`1705-13`。V-1082",
+  "model": "反映（`sim/effects/holders/hpViews.ts` の fireRegen が、付き直しで `dotTickTracker` を数え直し、前の刻みの残りを消す）。状態の延長（C-1868）では数え直さない",
   "replaces": [],
   "updated": "2027-01-02",
   "subject": {
@@ -46,7 +46,7 @@
       "element": ["ノワール burst.effects[1]", "ラプラス：アルティメットヒーロー skill1.notes[0]"],
       "reason": "ミントの発の間隔を変えない（間隔はミントのフルチャージの 82f のまま）",
       "decided": "2027-01-02",
-      "observations": ["1705-12"]
+      "observations": ["1705-12", "1705-13"]
     }
   ]
 }

@@ -77,8 +77,8 @@
           "scaling": "attackDamage",
           "durationRef": 7,
           "assumes": {
-            "ja": "自分の吸収回復（10 秒間維持）。付いていない状態から付いた時だけ「回復効果が適用された時」を起こす（C-0082 と同じ扱い）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（窓の間に与えた通常攻撃・バースト・倍率ダメージの X% を、受けるHP回復量▲を掛けて戻す。plan/design-hp-heal-over-time.md 2.3 節）。持続ダメージの分は入れていない。受け手の自分に回復を受けた時の効果が無いので、実機で確かめられていない（V-0566）",
-            "en": "Lifesteal on self (10 s). Triggers \"when healed\" only when newly applied (as in C-0082). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst and skill damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). Damage over time is not counted. The recipient (self) has no effect on being healed, so the recordings (V-0566) do not exercise it; unverified"
+            "ja": "自分の吸収回復（10 秒間維持）。付いていない状態から付いた時だけ「回復効果が適用された時」を起こす（C-0082 と同じ扱い）。回復量は、最大HP のみ▲・現在の HP▼ で下がった HP の割合を戻す分だけ効く（窓の間に与えた通常攻撃・バースト・倍率ダメージ・持続ダメージの X% を、受けるHP回復量▲を掛けて戻す。plan/design-hp-heal-over-time.md 2.3 節）。受け手の自分に回復を受けた時の効果が無いので、実機で確かめられていない（V-0566）",
+            "en": "Lifesteal on self (10 s). Triggers \"when healed\" only when newly applied (as in C-0082). The healed amount matters only by raising back an HP ratio lowered by max-HP-only ups or current HP downs (X% of the normal attack, Burst, skill and damage-over-time damage dealt inside the window, times Incoming Healing ups; plan/design-hp-heal-over-time.md section 2.3). The recipient (self) has no effect on being healed, so the recordings (V-0566) do not exercise it; unverified"
           },
           "claims": [
             "C-1859"
