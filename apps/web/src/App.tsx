@@ -238,6 +238,7 @@ export function App() {
                 index={index}
                 roster={rosterControls.roster}
                 onApply={applyPartiesChange}
+                damage={{ masters, enemyMaster, baseUrl: BASE_URL }}
               />
             )}
             <AccountMenu uiMode={uiMode} roster={rosterControls} onEditRoster={() => setRosterEditing(true)} />

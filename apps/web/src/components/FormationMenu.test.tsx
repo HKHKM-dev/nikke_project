@@ -4,7 +4,7 @@ import type { BuildSnapshot } from '@nikke/core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { rosterOf, withCharacters } from '../__tests__/team.ts';
-import { INITIAL_PARTIES, initialParties, type PartiesChange } from '../parties.ts';
+import { INITIAL_PARTIES, initialParties, partyOf, type PartiesChange } from '../parties.ts';
 import { FORMATION_KEYS, formationOf } from '../savedFormations.ts';
 import { INITIAL_TEAM_STATE, TEAM_FORMAT_VERSION } from '../team.ts';
 import { FormationMenu } from './FormationMenu.tsx';
@@ -110,9 +110,9 @@ it('確かめてから、選んだ編成だけを削除する', () => {
 it('確かめてから、選んだ編成を育成状況の値で読み込んで閉じる', () => {
   store(formationOf('空', INITIAL_PARTIES, INITIAL_TEAM_STATE), formation('A'));
   const onApply = open(INITIAL_PARTIES, rosterOf({ 2: [4, 5, 6] }));
-  press('A を読み込む');
+  press('A を読込');
   expect(onApply).not.toHaveBeenCalled();
-  press('読み込む');
+  press('読込');
   expect(onApply).toHaveBeenCalledOnce();
   const { slots } = onApply.mock.calls[0]![0].team;
   expect(slots.map((s) => s.resourceId)).toEqual([1, 2, null, null, null]);
@@ -123,8 +123,8 @@ it('確かめてから、選んだ編成を育成状況の値で読み込んで�
 it('読めない編成は、読み込めないが削除できる', () => {
   store({ ...formation('新しい版'), formatVersion: TEAM_FORMAT_VERSION + 1 }, formation('A'));
   open();
-  expect(button('新しい版 を読み込む').disabled).toBe(true);
-  expect(button('A を読み込む').disabled).toBe(false);
+  expect(button('新しい版 を読込').disabled).toBe(true);
+  expect(button('A を読込').disabled).toBe(false);
   press('新しい版 を削除');
   press('消す');
   expect(storedNames()).toEqual(['A']);
@@ -142,4 +142,73 @@ it('書けなかったら知らせ、打った名前を残す', () => {
   expect(screen.getByText(/保存できませんでした/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'A を削除' })).toBeNull();
   expect(screen.getByLabelText<HTMLInputElement>('編成の名前').value).toBe('A');
+});
+
+describe('部隊を空にする', () => {
+  /** 部隊01 と 部隊02 にニケがいる状態で開く */
+  function openFilled() {
+    const parties = {
+      ...INITIAL_PARTIES,
+      parties: INITIAL_PARTIES.parties.map((p, i) =>
+        i === 1 ? { ...p!, ...partyOf(withCharacters([2]), 'solo') } : p,
+      ),
+    };
+    const onApply = vi.fn<(next: PartiesChange) => void>();
+    render(
+      <FormationMenu team={withCharacters([1])} parties={parties} index={index} roster={null} onApply={onApply} />,
+    );
+    press('編成の保存');
+    return onApply;
+  }
+  const ids = ({ parties, team }: PartiesChange) => [
+    team.slots.map((s) => s.resourceId).filter((id) => id !== null),
+    parties.parties[1]!.slots.map((s) => s.resourceId).filter((id) => id !== null),
+  ];
+
+  it('選んでいる部隊だけを、確かめてから空にする', () => {
+    const onApply = openFilled();
+    press('部隊01を空にする');
+    expect(onApply).not.toHaveBeenCalled();
+    press('空にする');
+    expect(ids(onApply.mock.calls[0]![0])).toEqual([[], [2]]);
+  });
+
+  it('全部隊を空にする', () => {
+    const onApply = openFilled();
+    press('全部隊を空にする');
+    press('空にする');
+    expect(ids(onApply.mock.calls[0]![0])).toEqual([[], []]);
+  });
+});
+
+it('名前を変えると順番と中身はそのままで、ほかの編成と同じ名前にはしない', () => {
+  store(formation('A'), formation('B'));
+  open();
+  const renameA = (to: string) => {
+    fireEvent.change(screen.getByLabelText('A の新しい名前'), { target: { value: to } });
+    press('決定');
+  };
+  press('A の名前変更');
+  renameA('B');
+  expect(screen.getByText('同じ名前の編成があります。')).toBeTruthy();
+  renameA(' C ');
+  expect(storedNames()).toEqual(['C', 'B']);
+  expect(button('C を読込').disabled).toBe(false);
+});
+
+it('壊れた保存があっても、ダメージの計算つきでメニューが開き、部隊を空にできる', () => {
+  vi.stubGlobal('fetch', () => new Promise(() => {}));
+  localStorage.setItem(KEY, '{');
+  render(
+    <FormationMenu
+      team={withCharacters([1])}
+      parties={INITIAL_PARTIES}
+      index={index}
+      roster={null}
+      onApply={() => {}}
+      damage={{ masters: null, enemyMaster: null, baseUrl: '/' }}
+    />,
+  );
+  press('編成の保存');
+  expect(button('部隊01を空にする').disabled).toBe(false);
 });

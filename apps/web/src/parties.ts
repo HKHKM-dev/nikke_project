@@ -207,6 +207,14 @@ export function withoutCrossPartyDuplicates(state: PartiesState, team: TeamState
   return { parties: changed ? { ...state, parties } : state, team: nextTeam };
 }
 
+/** 選んでいる部隊（only = 'active'）か、いまのモードの全部隊のニケを外す。育成・敵・操作キャラは残す */
+export function clearedParties(state: PartiesState, team: TeamState, only?: 'active'): PartiesChange {
+  const nextTeam = { ...team, slots: team.slots.map(clearedSlot) };
+  if (only) return { parties: state, team: nextTeam };
+  const parties = state.parties.map((p) => p && { ...p, slots: p.slots.map(clearedSlot) });
+  return { parties: { ...state, parties }, team: nextTeam };
+}
+
 /** 編成ごとに持つ部分（スロット・操作キャラ・バーストの撃つ順）を除く */
 function withoutSlotsPart(team: TeamState): Omit<TeamState, keyof TeamSlotsPart> {
   const { slots: _slots, controlledSlot: _controlled, burstOrder: _order, ...rest } = team;
