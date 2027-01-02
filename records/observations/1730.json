@@ -9,7 +9,7 @@
         "weapon": "MG",
         "hits": 1053,
         "core": 0.626,
-        "distance": 0.0,
+        "distance": 0,
         "crit": 0.25,
         "critRate": 0.365
       },
@@ -17,7 +17,7 @@
         "weapon": "SMG",
         "hits": 530,
         "core": 0.646,
-        "distance": 0.0,
+        "distance": 0,
         "crit": 0.168,
         "critRate": 0.278
       },
@@ -25,7 +25,7 @@
         "weapon": "MG",
         "hits": 1389,
         "core": 0.665,
-        "distance": 0.0,
+        "distance": 0,
         "crit": 0.222,
         "critRate": 0.349
       },
@@ -33,7 +33,7 @@
         "weapon": "AR",
         "hits": 258,
         "core": 0.675,
-        "distance": 0.0,
+        "distance": 0,
         "crit": 0.155,
         "critRate": 0.278
       }
@@ -75,6 +75,25 @@
       "source": "normal"
     },
     "source": "V-1066",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1730-03",
+    "recording": "1730",
+    "use": "record",
+    "kind": "total",
+    "value": [375263609, 940218069, 1606575802, 2120965864, 619229919],
+    "unit": "ダメージ",
+    "description": "戦闘履歴の枠 1〜5 の与ダメージ",
+    "method": {
+      "tool": "目視（戦闘履歴の画面を拡大）",
+      "note": "枠の並びは部隊の並び"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1080",
     "readAt": "2027-01-02"
   }
 ]

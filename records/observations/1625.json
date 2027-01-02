@@ -334,5 +334,43 @@
     },
     "source": "V-1066",
     "readAt": "2027-01-01"
+  },
+  {
+    "id": "1625-15",
+    "recording": "1625",
+    "use": "record",
+    "kind": "total",
+    "value": [1165474041, 296015002, 240829650, 1526828135, 833772693],
+    "unit": "ダメージ",
+    "description": "戦闘履歴の枠 1〜5 の与ダメージ",
+    "method": {
+      "tool": "目視（戦闘履歴の画面を拡大）",
+      "note": "枠の並びは部隊の並び"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1080",
+    "readAt": "2027-01-02"
+  },
+  {
+    "id": "1625-16",
+    "recording": "1625",
+    "use": "record",
+    "kind": "timing",
+    "value": [103.5, 116],
+    "unit": "秒（動画）",
+    "description": "赤い丸の段から後半の姿への変身の終わりまで、累計ダメージがほぼ増えない区間（動画の秒）",
+    "method": {
+      "tool": "目視（並べ画と右上の残り時間）と累計ダメージ",
+      "note": "±1 秒"
+    },
+    "scope": {
+      "slot": "all",
+      "source": "target"
+    },
+    "source": "V-1080",
+    "readAt": "2027-01-02"
   }
 ]
