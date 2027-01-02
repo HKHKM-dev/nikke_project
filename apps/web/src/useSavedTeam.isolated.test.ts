@@ -144,7 +144,7 @@ describe('useSavedTeam', () => {
 
   it('開いていないモードの退避を書けなかったら、そのモードは保存しない', async () => {
     localStorage.setItem(SAVE_SLOTS.union.team.key, 'x');
-    // 退避だけを書けなくする（localStorage を spy すると、隔離しないほかのテストファイルに漏れる）
+    // 退避だけを書けなくする
     vi.spyOn(BROWSER_STORE, 'write').mockReturnValue(false);
     const result = await start();
     act(() => result.current.editOtherModes((team, parties) => ({ team: { ...team, synchroLevel: 321 }, parties })));

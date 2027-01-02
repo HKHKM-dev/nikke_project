@@ -4,9 +4,8 @@
 // 育成状況があれば、そこにいて、設定の絞りに残るニケだけを読むこと（組み直す編成のニケと、スペック固定では絞らない）。
 // 探索を始めてからのこと（印・結果を置くこと・止めること・始められない訳）は、OptimalPartyButton.test.tsx で見る。
 // キャラとスキル定義は packages/core/data から読み（fetch の代わり）、Worker は偽のものに替える。
-// ファイルごとに隔離しないので、ほかのテストが @nikke/core を差し替えて読んだ部品（useCharacterCache など）を使わないように、
-// モジュールを読み直す。押した状態（OptimalPartyButton.tsx の request）・探索・最適編成計算の Worker の組はページに 1 つなので、
-// テストごとに読み直す
+// 押した状態（OptimalPartyButton.tsx の request）・探索・最適編成計算の Worker の組はページに 1 つなので、
+// テストごとにモジュールを読み直す
 import {
   characterDataPath,
   loadBuildMasters,
