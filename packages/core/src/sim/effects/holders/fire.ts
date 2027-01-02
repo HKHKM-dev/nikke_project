@@ -118,6 +118,16 @@ export function createFire({
   /** フレーム f に HP の割合が threshold（割合）以上の味方の枠の数（判定は HP の割合のほかの読み方と同じく誤差を許す） */
   const alliesAtLeastHp = (threshold: number, f: number): number =>
     slots.reduce((n, slot, i) => (slot !== null && selfHpRatioAt(i, f) >= threshold - HP_RATIO_EPS ? n + 1 : n), 0);
+  /** 状態のスタックコピー（stacksFrom: { state }）の件の列の、数え元。ほかの件の列は undefined */
+  const stateCopiedBy = ({ origin }: HeldTrack): { state: NamedStateId } | undefined => {
+    const from = origin.kind === 'timed' ? origin.grant.stacksFrom : undefined;
+    return from !== undefined && 'state' in from ? from : undefined;
+  };
+  /** 付いている件を、start から count スタックの件に置き換える（同じフレームに▲とバーストが重なっても積み増さない） */
+  const replaceStarts = (track: HeldTrack, start: number, count: number): void => {
+    consumeTrack(track, start - 1);
+    for (let k = track.starts.filter((s) => s === start).length; k < count; k++) insertStart(track, start);
+  };
   // ---- 登録 ----
   /**
    * 付与の発火 1 つを、対象の持ち主の件の列と、（名前があれば）付いた記録に足す。対象になった枠を返す。fire は leadFrames のある付与の
@@ -163,12 +173,13 @@ export function createFire({
         fires = byStart.get(start);
         if (fires === undefined) byStart.set(start, (fires = []));
       }
-      // 状態のスタックコピーの撃ち直しは、積み増さずに置き換える
-      if (from !== undefined && 'state' in from && track.starts.length > 0) consumeTrack(track, start - 1);
-      for (let k = 0; k < count; k++) {
-        insertStart(track, start);
-        if (fires !== undefined) insertSorted(fires, fire!);
-      }
+      // shortcut: 確率の状態の写しの撃ち直しは、数え元が 0 で前の写しが残る分を落とす。基礎版の奇跡を▲で切らさない部隊の差が要る時に直す
+      if (stateCopiedBy(track) !== undefined) replaceStarts(track, start, count);
+      else
+        for (let k = 0; k < count; k++) {
+          insertStart(track, start);
+          if (fires !== undefined) insertSorted(fires, fire!);
+        }
       if (scale !== undefined) (track.startScales ??= new Map()).set(start, scale);
       if (levels !== undefined) (track.levelScales ??= new Map()).set(start, levels);
       // 元の付与と維持の違う付与（スタックしない秒の維持だけ。skills/resolve/state.ts の secondsOnly）は、始まりごとの維持を持つ
@@ -379,11 +390,6 @@ export function createFire({
     };
     applications.push(record);
   };
-  /** 状態のスタックコピー（stacksFrom: { state }）の件の列の、数え元。ほかの件の列は undefined */
-  const stateCopiedBy = ({ origin }: HeldTrack): { state: NamedStateId } | undefined => {
-    const from = origin.kind === 'timed' ? origin.grant.stacksFrom : undefined;
-    return from !== undefined && 'state' in from ? from : undefined;
-  };
   /**
    * 状態のスタックコピーへのスタック量▲: 付いている件を、数え元のいまのスタック数（0 なら 1）の件に置き換え、維持を付け直す。
    * 確率の状態の写しは、写しが付いている確率（いまの件の段 1 の scale）を段ごとの確率に掛ける
@@ -392,8 +398,7 @@ export function createFire({
     const source = track.sourceSlotIndex;
     const levels = chanceLevelsAt(source, from.state, start);
     const count = levels?.filter((p) => p > 0).length ?? stackLevelAt(source, from.state, start);
-    consumeTrack(track, start - 1);
-    for (let k = Math.max(1, count); k > 0; k--) insertStart(track, start);
+    replaceStarts(track, start, Math.max(1, count));
     if (levels === undefined) return;
     const on = held.scale ?? 1;
     (track.levelScales ??= new Map()).set(start, [on, ...levels.slice(1).map((p) => on * p)]);

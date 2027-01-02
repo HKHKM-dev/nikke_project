@@ -9,10 +9,7 @@
   "replaces": [],
   "updated": "2027-01-02",
   "subject": {
-    "places": [
-      "data/skills/192.json の treasureSkills.skill1 の effects[2]",
-      "data/skills/192.json の skills.skill1 の effects[0]"
-    ]
+    "places": ["data/skills/192.json の skill1 の effects[0]"]
   },
   "decidedOn": [
     {
