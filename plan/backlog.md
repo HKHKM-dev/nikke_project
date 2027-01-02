@@ -96,7 +96,6 @@
 - 2 パス目の倍率ダメージ（`sim/skillHits.ts` の `damageEffectHits`）と持続ダメージ（`dotHits`）は、発火のフレームをきっかけの種類ごとに別々に選び、持続ダメージは〈状態〉の終わり・フルスタックの消費・自分の状態の数える窓・回数の間隔の変更を受けない。4 つとも持続ダメージの読み込みで止めている。持続ダメージの付くフレームは名前の付いた状態の件と 1 パス目のゲージも別に選ぶので、使い手が出たら、選ぶ関数を 1 つにして 3 か所から呼び、読み込みの制限を外す（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.3 節）
 - スタックする dot の `atApplication`（付けるたびに刻みを数え直す。`sim/frame/dot.ts` の `stackingApplicationTicks`）は 2 パス目の tick だけが持ち、付いている区間（`dotActiveSpans`）と 1 パス目のゲージ（`dotTickTracker`）は前の刻みの規則のままなので、名前の付いた状態・ゲージとは組ませていない（`skills/parse/dot.ts`）。使い手が出たら、ゲージの予約を次の付与で取り消せる形にして 3 か所の刻みを揃える（[design-backlog-latent-fixes.md](design-backlog-latent-fixes.md) 2.4 節）
 - 確率で付くスタック（`sim/effects/chance.ts` の `chanceStackPieces`）は、前に付いてからちょうど維持の長さの後のフレームの機会を、窓を落としてから扱う（段 1 から数え直す）。必ず付くスタック（`sim/effects/stacks.ts` の `refreshAll`・`foldAllStart`）は、同じフレームの発火を続きとみなす（段を上げる）。トーブの確率の状態（C-0559）で境目に当たると、2 つの決まりで段が違う。C-0559 は付き直すことだけを決め、ちょうどのフレームの扱いは決めていない。テストの比べる側（`chanceStack.test.ts`）も確率の側と同じ決まりなので、食い違いはテストに出ない。境目の扱いを確かめる撮り方か根拠が出たら、どちらかに揃え、q = 1 の機会で `refreshAll` と比べるテストを足す（コードの監査で起票）
-- 最小構成の検査（`packages/core/src/records/relevance.ts`）は、回復を「回復を受けた時」の効果を通してだけ効く要素とみる。量で HP の割合を戻す回復（`heal` の `scaling`）は、HP の割合を下げる効果と読む効果の両方がある部隊では、ダメージの値にも効くので、要素に数える（[design-hp-heal-over-time.md](design-hp-heal-over-time.md) 2 節）。試すと、警告のある確定の結論が 10 件ほど増える（ミサトのバースト・トリナの S1・ミントの S1 などの回復）。1 件ずつ、効かない理由を印に書くか、回復の結論を確かめるかが要る
 
 ## 6. スキル定義の未対応（ダメージに効くもの）
 
