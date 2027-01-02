@@ -299,8 +299,20 @@ function fire(state: ShooterState, shot: ShotParams, model: WeaponModel, params:
     return;
   }
   if (charge) {
+    if (reloadsBetweenShots(shot, params)) state.ammo = Math.max(state.ammo, params.maxAmmo);
     startNextCharge(state, params, model);
   }
+}
+
+/**
+ * 発と発の間に満タンへ込め直すか。入力が UP の SR は 1 発ごとに構えを解くので、リロードの長さが 0（リロード速度▲の合計が 100% 以上）
+ * ならその間に込め終わり、最後の弾が起きない（V-1087）。射撃姿勢維持型は構えを解かないので込めない
+ * shortcut: 入力が UP の RL は込めない扱い（リロード速度▲ 100% 以上の録画が無い）, 録画で残弾を読めたら
+ */
+function reloadsBetweenShots(shot: ShotParams, params: FiringParams): boolean {
+  return (
+    params.reloadChunkFrames <= 0 && shot.inputType === 'UP' && shot.fireType === 'Instant' && params.stance === null
+  );
 }
 
 /** マガジンを戻す（込め終えて 1 発目を撃つフレーム。MG のレートもここで最初に戻す） */

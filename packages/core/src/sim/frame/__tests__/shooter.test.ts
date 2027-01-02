@@ -82,6 +82,28 @@ describe('stepShooter', () => {
     expect(shotFramesUpTo(shot, 200, { ...DEFAULT_WEAPON_MODEL, srHideAimShorterFrames: 0 })).toEqual([71, 153]);
   });
 
+  // V-1087: リロードの長さが 0 なら、入力が UP の SR は 1 発ごとに満タンに戻り、最後の弾が起きない
+  it.each<[string, Partial<ShotParams>, number, boolean]>([
+    ['SR at 100%', fixtures.SR!, 1, true],
+    ['SR at 95.51%', fixtures.SR!, 0.9551, false],
+    ['press-to-charge SR', { ...fixtures.SR, inputType: 'DOWN_Charge' }, 1, false],
+    ['SR that keeps its stance', { ...fixtures.SR, maintainFireStance: 0.5 }, 1, false],
+    ['RL', { ...fixtures.RL, fireType: 'ProjectileDirect' }, 1, false],
+  ])('refills between shots only for an UP SR with no reload time (%s)', (_name, partial, reloadSpeed, refills) => {
+    const shot = makeCharacter(partial).shot;
+    const params = firingParams(shot, { ...ZERO_FIRING_BUFFS, reloadSpeed });
+    const state = initialShooter(shot);
+    let last = false;
+    let frame = 0;
+    for (let shots = 0; shots < shot.maxAmmo; frame++)
+      if (stepShooter(state, shot, DEFAULT_WEAPON_MODEL, params) > 0) {
+        shots += 1;
+        last ||= state.lastShot;
+      }
+    expect(last).toBe(!refills);
+    if (refills) expect(state.ammo).toBe(params.maxAmmo);
+  });
+
   it('rejects invalid shot params', () => {
     expect(() => initialShooter(makeCharacter({ maxAmmo: 0 }).shot)).toThrow(RangeError);
     expect(() => initialShooter(makeCharacter({ rateOfFire: 0 }).shot)).toThrow(RangeError);
